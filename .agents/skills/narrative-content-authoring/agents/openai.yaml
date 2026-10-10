@@ -1,0 +1,4 @@
+interface:
+  display_name: "분기 콘텐츠 데이터 집필"
+  short_description: "원본 설정을 보존하며 대사와 조건 및 효과를 데이터로 집필"
+  default_prompt: "$narrative-content-authoring으로 이 사건의 선택과 분기 데이터를 작성해줘."
