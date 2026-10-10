@@ -12,3 +12,11 @@
 세션을 이어가면 [handoff/README.md](handoff/README.md)의 최신 노트도 읽는다.
 
 전체 분류는 [INDEX.md](INDEX.md)다.
+
+## 현재 개발 진입 · 2026-10-10
+
+7. [../PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md)
+8. [DECISIONS.md](DECISIONS.md) → [ARCHITECTURE.md](ARCHITECTURE.md)
+9. [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) → [../DEVELOPMENT_LOG.md](../DEVELOPMENT_LOG.md)
+
+Ren’Py PC 데모가 현재 구현 범위다. 전체 16배역 구조와 미정 규칙은 유지한다.

@@ -1,0 +1,91 @@
+# 문법 확인: 2026-10-10, GitHub 공식 문서
+# https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms
+# https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema
+name: 버그 보고
+description: 문서·데이터·게임 동작의 문제와 재현 근거를 남깁니다.
+title: "[버그] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        실제로 관찰한 내용과 추측을 구분해 주세요. 모르는 값은 `모름`, 적용되지 않는 항목은 `해당 없음`으로 적어도 됩니다.
+        계정 정보·토큰·개인 경로 등은 가리고, 개인 원본 세이브 대신 합성한 최소 재현 상태를 사용해 주세요. 파일 첨부는 필수가 아닙니다.
+  - type: textarea
+    id: versions
+    attributes:
+      label: 확인한 버전
+      description: 문서 문제라면 파일 경로와 커밋을 적고, 없는 빌드나 버전을 만들지 마세요.
+      placeholder: |
+        빌드(buildID) 또는 커밋:
+        콘텐츠(contentVersion):
+        규칙(rulesetVersion):
+        저장 구조(schemaVersion):
+        배역 연결(castMappingVersion):
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 환경
+      description: 적용되는 환경만 적어 주세요. 엔진 미선정·게임 미실행 상태도 그대로 적습니다.
+      placeholder: "OS와 버전, 엔진과 버전, 언어·입력 방식, 관련 설정:"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction_steps
+    attributes:
+      label: 재현 순서
+      description: 시작 상태와 정확한 선택·입력 순서를 적어 주세요. 문서 문제는 확인할 파일·절·문장을 적습니다.
+      placeholder: |
+        시작 상태(새 회차/로드, 날짜, 관련 값):
+        1.
+        2.
+        3.
+        재현 횟수 / 시도 횟수:
+    validations:
+      required: true
+  - type: textarea
+    id: expected_result
+    attributes:
+      label: 기대한 결과와 근거
+      description: 원본 페이지, 확정 결정 ID, 규칙 문서 등 근거를 연결해 주세요. 미정 규칙은 미정으로 표시합니다.
+    validations:
+      required: true
+  - type: textarea
+    id: actual_result
+    attributes:
+      label: 실제 결과와 영향
+      description: 관찰한 증상·오류 문구와 진행 중단, 저장 손실 등 영향을 적어 주세요. 추측한 원인은 따로 표시합니다.
+    validations:
+      required: true
+  - type: textarea
+    id: related_ids
+    attributes:
+      label: 관련 ID 또는 위치
+      description: 아는 항목만 적어 주세요. 인물 이름만으로 배역을 추정하지 않습니다.
+      placeholder: "nodeID, eventID, choiceID, gameCastID, canonicalMemberID, 규칙 ID, 문서 위치:"
+    validations:
+      required: false
+  - type: dropdown
+    id: runtime_test_status
+    attributes:
+      label: 실제 게임 실행 확인 상태
+      options:
+        - 실행하여 문제를 재현함
+        - 실행했지만 문제를 재현하지 못함
+        - 실행을 시도했으나 환경·도구 문제로 차단됨
+        - 문서·정적 검사만 확인했고 게임은 실행하지 않음
+        - 아직 확인하지 않음
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 확인 근거와 남은 검증
+      description: 실행한 명령·시각·관찰 기록, 가린 로그·화면 또는 합성 재현 상태를 적어 주세요. 없으면 이유나 미실행 항목을 적습니다. 비밀값과 개인 원본 세이브는 붙이지 마세요.
+      placeholder: |
+        수행한 확인과 결과:
+        근거 또는 첨부 설명:
+        미실행·차단 항목과 이유:
+    validations:
+      required: false

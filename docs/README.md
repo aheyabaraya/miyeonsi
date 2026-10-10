@@ -28,3 +28,12 @@ Last reviewed: 2026-09-15
 - 전체 흐름이나 빈칸을 볼 때 쓴다.
 - 코드가 생기기 전에는 원본 PDF가 기획 정본이다.
 - 원본과 인덱스가 다르면 원본을 다시 연다.
+
+## 현재 개발 문서 · 2026-10-10
+
+- [현재 결정](DECISIONS.md), [전체 구조](ARCHITECTURE.md), [제작 계획](DEVELOPMENT_PLAN.md)
+- [프로젝트 맥락](../PROJECT_CONTEXT.md), [공통 작업 스킬](../.agents/skills/)
+- [개발 일지](../DEVELOPMENT_LOG.md), [설계 패키지 검수](VALIDATION.md)
+- [Ren’Py PC 데모 선택](adr/0001-renpy-pc-demo.md)
+
+원본 PDF는 보존한다. 사용자 승인에 따른 후속 각색·구현 결정은 결정 문서에서 구분한다.
