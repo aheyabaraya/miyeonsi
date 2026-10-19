@@ -1,0 +1,1711 @@
+{
+  "preparedAt": "2026-10-18",
+  "status": "LOCAL_PREPARED_NOT_UPLOADED",
+  "sourceCheckpoint": "Phase6 motionfix final native QA",
+  "runtimeAndAuthoringByteParity": "PASS",
+  "copiedFiles": 415,
+  "files": [
+    {
+      "path": "renpy/phase3-year-runtime/.agents/skills/game-project-maintenance/SKILL.md",
+      "sha256": "2702d770ae47b2e3fd086667dbdec58501f4933a793858814813cc9ab60a1da7"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/.agents/skills/game-project-maintenance/agents/openai.yaml",
+      "sha256": "5e71983c2e939f68ef5eeaea8f8356cab2b0188e42f5efe43833894d173dece3"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/.agents/skills/game-project-maintenance/assets/change-impact.md",
+      "sha256": "315cd74f4b7471847e66b199ee908007955b0bd419d038bd2806dadc42fce7b9"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/.agents/skills/game-project-maintenance/assets/skill-review.md",
+      "sha256": "577cce1e61429251c114a1413b41e13464d22e911062920c38cfc5e84e60fe4f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/.agents/skills/game-qa-release/SKILL.md",
+      "sha256": "c1d1c4532c0ad00040dd820705b7edb92005c3c8ea83e802b137d41cb7aa593e"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/.agents/skills/game-qa-release/agents/openai.yaml",
+      "sha256": "4a6485c9c8a0db6a41299088892f1af8b3f79377859cacccdd82de6dab5ef8a4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/.agents/skills/game-save-migration/SKILL.md",
+      "sha256": "4984a3821a3e232b2e7ff7285f6fe1b04109cad98470204dc02b58e9824e234f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/.agents/skills/game-save-migration/agents/openai.yaml",
+      "sha256": "9a3835b6000ee95b24e80638cb0b8e415b43ed05d3873cf42752d0da6c42c6c7"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/.agents/skills/narrative-content-authoring/SKILL.md",
+      "sha256": "096824d824f9fadc352369bb3935074b75851921b6e55de94d30f12587e2f975"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/.agents/skills/narrative-content-authoring/agents/openai.yaml",
+      "sha256": "0d597cf4702a712f36cb2350cf0e9d4b13e8837db2867e03170213fc0539855f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/.agents/skills/narrative-graph-design/SKILL.md",
+      "sha256": "499d4b3271c7326c11879545694539f227e49ac17d1538304c9c15f148ecb6e2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/.agents/skills/narrative-graph-design/agents/openai.yaml",
+      "sha256": "3d34869b2ee7c89dde14d7cb20e38b027965ff38c652b5d03782f43d9a2c2bc0"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/AGENTS.md",
+      "sha256": "51ad1148532009b213e29e5d33b1bfd981c46cbeb9db8e5bcaa840d863beceb1"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/PROJECT_CONTEXT.md",
+      "sha256": "6c016074292ce177c327861ac7731173d830b690b042bc766dfaa6458c7e28b4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/README.md",
+      "sha256": "f4d1a9b90b9507da97518dd413a1606616b5927fc286674672fdd1bad7031f61"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/data/year-graph.json",
+      "sha256": "99565eaa88aad7da72634517afd1371f00755cc13cbdbf23e9e0e58bf1ef17bf"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/AUDIO_PROVENANCE.json",
+      "sha256": "fe5e5af18113739d920b069ee90e6be4faea541a6b1efa4f1e940b3bf5b1db51"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/CAPABILITIES_AND_SAVES.md",
+      "sha256": "d7fd75b00dd0c1f20b05c25509a1041ff5e3f7f30ba9e6798fc2968ea2d04585"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/INDEPENDENT_CORE_AUDIT.md",
+      "sha256": "d3d1dd13ccd67f4c5fa35fa2d839754ccd08f33f84087907b0f57cdf814b41e5"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/LICENSES.md",
+      "sha256": "7133c8dc0111aa63b4c5bf497badacf0e9565aad009946859f3d655978b929f7"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/MVP_BACKGROUND_PROVENANCE.json",
+      "sha256": "66934f7b4442df5e9b66d2587c25f09b71e351d1718bcd83deb347f1090ce796"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/PHASE3B_ENGINE_GATE.md",
+      "sha256": "4d4150eee7a2e5629c0286fb08a8e26d9071f8978c06750c585d502e97453731"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/PHASE4_BACKGROUND_PROVENANCE.txt",
+      "sha256": "eb64c51eea2423bebec5af551497fe1542fcfd415dbdbcdad42a88efb27b3ac3"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/PHASE4_CHANGELOG.md",
+      "sha256": "3ef1f901d65719515335f7a37819321c16cde46b3d69ff3b1d514030d6d3ba6f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/PHASE4_SITUATIONAL_UI.md",
+      "sha256": "1c2c8a689cdf4d1b35d277ba8048504bf9bd289a7fa839f6d7c9e7a345f3e614"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/PHASE5_NATIVE_QA.md",
+      "sha256": "4a660ee44f9db536fd4f18171f62af59d2481de79242d9920f9a5242878a756c"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/SAEYAN_ASSET_INSPECTION.json",
+      "sha256": "e58f066e92876d2a77ed5c3c2a576e962ba479bbb0b82bf24964db9f16ffc0fc"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/SAEYAN_ASSET_MANIFEST.json",
+      "sha256": "1c382e175be2652a47d461b66e00cd6f5a1e83a96ac394f616efc9584108074d"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/SAEYAN_ASSET_PROVENANCE.json",
+      "sha256": "c05979375b0f63634e993d11cc351f7bb55f5eae31dba724695f7131394a27cb"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/TRANSFORMATION_MANIFEST.json",
+      "sha256": "02c67f04ba2820ea2e8084ae53d49cc849583254ce8ef23c0ab1dc0083e627ae"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/phase5/ADR-005-configurable-event-graphs.md",
+      "sha256": "2878030e278ed363562c640cc271bfdceca9fea1d922ef905c819806821f4652"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/phase5/CHANGELOG.md",
+      "sha256": "1be97e60bd77139542ef3aa1c0861784d3922a143288ba60849149d357ce61a7"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/phase5/MODULAR_NARRATIVE_ARCHITECTURE.ko.md",
+      "sha256": "e58287db4cc4e2d19439a2ac83d678c5168a248cb3b8aed7bc95714bb4460b96"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/docs/phase5/runtime-graph.json",
+      "sha256": "af0859d5796f98edecbc3443f2012e292a6e66cbc73ddbf0af5ed1741e45a7c0"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/EXPOSED_READING_COUNTS.json",
+      "sha256": "019a53b216e141084156d33f5eb8a345f2c68060ec7e36018dd1ffda5bbfb813"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/PHASE3B_GATE_RESULT.json",
+      "sha256": "fa04d82b18239fea166b1a3d068c06dbf17dca352bfc751fd38905d78dc27cd4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/PHASE3_LEGAL_PATHS.json",
+      "sha256": "fb367f1b696a917b3314dc20e4fbf0ec5a3528212d6254d8e0221ab485243b3c"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/PHASE3_LEGAL_PATHS.md",
+      "sha256": "1dd471ac7d075ac6349c0e2c4f657814437cefa4eaa5d0a8d303dbef1108a4fe"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/PHASE3_LEGAL_PATHS.stdout.txt",
+      "sha256": "d270f34016e707bab5dc35abc69bdbd43fa18d7dc97b4e985bf1fb97052c654e"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/archive-verification.json",
+      "sha256": "e6bfec8d198efe8789bead4ef73995b1943853e13ed2bf18ae30a266ea3febc4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/asset-reuse.json",
+      "sha256": "fba85f9c5f6686c7b1e7c8e4d96ac80197cf6545b10c8e0b057d7ea3b259eaaf"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/baseline-preservation.json",
+      "sha256": "5a499fc6aeeb06816da9d34c71a6227db35c6128f2dfaacb090426ffe8ae3715"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/final-build.log",
+      "sha256": "c0a4c661438e6ca0bcf672857a6c9870e741ef272644da2abecf7e9b5032e254"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/final-lint.log",
+      "sha256": "c3a6aac89e21e35cbde218511b97e5237c3455e4f5810623378c8444afc28f96"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/final-source-parity.json",
+      "sha256": "73b2c768bcc8bd4aeb63d8979461075e7629534a92860beda833bdb07e88a321"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/font-coverage.json",
+      "sha256": "d0efe071a74d204b532a31db51d5e4ebc6774c278b3ec26235a2ccab356d8513"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/independent/INDEPENDENT_CORE_RESULTS.json",
+      "sha256": "d9699ac8bd69097668fa3c42e784ee83ed1b97f46632c8b8a879530c1e065511"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/independent/README.md",
+      "sha256": "9fca3eef8603bcb6ac775115854c61150b51e28b0a88e6ff7307c70ba10e7a5c"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/independent/audit_annual_core.py",
+      "sha256": "62752738c7f3311d61e1d3e36b65f5eb52684698a29c08cfdb1de45795f0fa22"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/independent/core-audit-final.log",
+      "sha256": "e7441a08fd9fe0674df75e24bef0bf394337c8fd664a6fd06f454efc45d4c1dc"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/lint-initial.log",
+      "sha256": "25a77ccc4d197d88615282fa98b42d81184c37033c6ba8537171e3bb2c4f28f8"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/fixed-before-final/first-date-null-gap.log",
+      "sha256": "d2bf58944fed8b4447bd3cebdf17e03cf6070f57d2bf31781d9212b8846a6f46"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_load_choice_after.log",
+      "sha256": "9da4e4e96386e940578c33e39d1b2cde9943276dc2e16886fcd04522d9efc200"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_load_choice_before.log",
+      "sha256": "1bc574010b221d381fb488090be7acac069eda4c2539dbb9316270bc7cee3b8a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_load_intruder.log",
+      "sha256": "d54f175b9a3715ae2c4f7497b31478a4bfa169d06b2782c15597210e52fce7a1"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_load_last_activity.log",
+      "sha256": "b01f31dc7edb094bcdfcadb578e3777dad7d1b9b34b94c4dcda957768fb0c51a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_load_postlock.log",
+      "sha256": "07c130eb400abf67a8b569152119ebe009486993c37e0ae3f375ebe933c79340"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_load_prefinale.log",
+      "sha256": "bc36d7f57d4a4bf68c9da8910e7348faab7f728c47315f122a8eaeb27909caa8"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_load_prelock.log",
+      "sha256": "01322f660a5eb377f95c241167fea558e634ed8dba53f29ec72bedde6ae717b2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_load_repair_after.log",
+      "sha256": "40f73abcaae39e8b203315fb11c4c858e1d9101104d2597e102bd35e97e2c5aa"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_load_repair_before.log",
+      "sha256": "407ceef3dd9682d366519c46028c3840395f9bc4af440b5d61b8fe507f74ad6e"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_load_result.log",
+      "sha256": "263ae4842ffd9cbb7affb31e1b030a89f23cf8e5eba53df7b259d71d262c0464"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_native_decline.log",
+      "sha256": "ac6a031ddddb28afe38436cf6f775fa218733a7ef2c58f60267bcaacb8d35471"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_native_full_happy.log",
+      "sha256": "ccd8e014a89173504cccf54bdd4c14b6d9ace927aebb475d0f3396571fe88e35"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_native_hidden.log",
+      "sha256": "a65bdc5e2f42bcd75b7888f060d22a7071c5a14b2cbf13f394597de4036cb6ad"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_native_route_rollback.log",
+      "sha256": "5bf8c0e542f541600a9d165c3934bf4d881081689c626bda628050043d5b026a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/p3_native_save_isolation.log",
+      "sha256": "97ded7b6dcbd2974860d21233af868c1dae590a91c3d3b32b70d5670c04886c4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/readstats-draft.common.early_close-explicit_decline.json",
+      "sha256": "5c59d6904be697ebe2ccb9e0e50128095a5919441a88e3276fc28cf9e0e7b47d"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/readstats-draft.route.01.happy-affection100_and_identity.json",
+      "sha256": "5eb9dbc9cdbb48ac6bcae7830413dd752994ff8d430cfac6c7353452d922f1f2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/readstats-draft.route.01.hidden-affection100_bond100_without_identity.json",
+      "sha256": "d87ae29447ae4236c95e49d6091665ae68a523a5cca49018c00b3c3018f51d3e"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-load-choice_after.json",
+      "sha256": "e0d45fd8ab945388b8b766571bd8cecf6bdf83206fb7a73fed698830413c06a2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-load-choice_before.json",
+      "sha256": "9c5c249729d55b8bfc3fe4f7212df8bc4698709228f80809f3d65ee058630f72"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-load-intruder.json",
+      "sha256": "c6d0f6f5414c59820c8451e953e375cbf3f155976f8dd9d825b1073f7af06ff7"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-load-last_activity.json",
+      "sha256": "66dc5fab431b065cc87c2896eb44152771dc620741ba256ff68852b7347b3581"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-load-postlock.json",
+      "sha256": "64c4a39529b3e7aae416695d7db11cf81f18c260241bdc7e497fda47b37d4bd5"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-load-prefinale.json",
+      "sha256": "4295c2d676adc3486bd32e3ab4be81637b954f98e471b21a82dc8cc0c2688fb2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-load-prelock.json",
+      "sha256": "16d59c73d829af0f51a85a1774d82df0c29565bc086da0711ea99e81b053a3a4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-load-repair_after.json",
+      "sha256": "0c0fd886e171c08a687db77bc1e078b5d3e8d548292483bf05ec32a04e85ce04"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-load-repair_before.json",
+      "sha256": "67832bb4ed5cc30f5b251550a491c5dce293d076400ee6b0542630a2da058341"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-load-result.json",
+      "sha256": "9a1801529746a218a8472f36d6a1a9c04a2c94920d9d6a6902835e146ae610fd"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-native-decline.json",
+      "sha256": "302a0da47673f33e56ea6ab5fb98e2f3b368804ad6a8a3d3eba2884091d94f2a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-native-hidden.json",
+      "sha256": "010eb3bd0669300a979a3157af9b0a9462c7580c182441bc6307e855843b83d3"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-native-save-isolation.json",
+      "sha256": "0bb8f5e2b99370be802cf55f8ce33ac6ea7fca91798ef82c28e881a6d84adcb0"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-p3_native_full_happy.json",
+      "sha256": "de35efa85034fc5a7643ee4ce08a2ea93ce8f7f8fe15d4a54c37879aec91f729"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/report-route-native-rollback.json",
+      "sha256": "9431c00faf8c526082ccbad7d19d989ed10273d19afde7e3ae11e0830c4fdfc0"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/source-hashes.json",
+      "sha256": "068637d0aaf424fc359d672caccdd9f9f2dc4f724606c7fa10f7f94803c5e107"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native/summary.json",
+      "sha256": "59cd3884e0568dc5dce65a636a110afe74c38461998c46819399a325e2260cb0"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native-assertion-counts.json",
+      "sha256": "bb86b3381f677a329b1be6b03f6d77a7bdb05ca00fd8af97085de25e1aa9fbe7"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native-checkpoints.json",
+      "sha256": "13a0a14b29e62981712795ab1edf784d011bb709ae972f459e12c732c203ccec"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/native-planned-cases.json",
+      "sha256": "acac7ff420f9caf1f92e2ae0465838dadc3cfce7f80efe3f287858d322d023bf"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-game-hashes.json",
+      "sha256": "12db6e964a436c4efb4eb6f0c034b6446b815244c629b867c340b2aad65efcd5"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/bad/archive-proof.json",
+      "sha256": "056b828655efca81eb91b0ef976574a0e4ffa078175b0c38d1e0aded03bc184d"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/bad/p3_native_early_close.log",
+      "sha256": "5fef6ff7e65a267236ceffd66fb0f6382c7b3660bdfc37f88a4741ce11b0a7cb"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/bad/p3_native_romance100_bad.log",
+      "sha256": "0f491a120a5a602bca93ebf354ccb19c05827dd917a83ae9721087a4e7042d53"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/bad/readstats-draft.common.early_close-no_eligible_routes.json",
+      "sha256": "65b5aaa7086f83633a26130ec453a2c7e96f73ab3b5c084c38a89afd98ed0df4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/bad/readstats-draft.route.01.bad-comparison_B_other_combination_development_only.json",
+      "sha256": "98512d0c32a04449d8b9a56fa15fe2431b1061b882638c6e73ad74f3b9c0f0ca"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/bad/report-p3_native_early_close.json",
+      "sha256": "f8c7f8c18b8e815465a398fbac69288e9b7a75e8744f0e94663e2f699a4e4a2c"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/bad/report-p3_native_romance100_bad.json",
+      "sha256": "a5f14b7e8fb11702979ee18a65065be03ec3e87dd28019a98f7ec16c6574ec59"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/bad/summary.json",
+      "sha256": "7a3d0a144b36e3b455a5237194d3b513d945bc45c9a5a9975672f6b5c1bf198c"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/happy/archive-proof.json",
+      "sha256": "056b828655efca81eb91b0ef976574a0e4ffa078175b0c38d1e0aded03bc184d"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/happy/p3_load_choice_after.log",
+      "sha256": "ca91fac95ea841929fd493b2222c3ebe94610120374f142344bd033bb2a59c39"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/happy/p3_native_full_happy.log",
+      "sha256": "c9bf669cf887b28ab992dc324fc6623f8f37d80bdfd005936210ca185aaa031a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/happy/p3_native_hidden.log",
+      "sha256": "a18565bd8d8875d174cf47d18bfe58620105d6acf769e651d40ac73bc5bf837e"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/happy/readstats-draft.route.01.happy-affection100_and_identity.json",
+      "sha256": "fdb30b51f06accd19cc1a06c2cdc1eeebda70652a61d1df38112b5324bfe0922"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/happy/readstats-draft.route.01.hidden-affection100_bond100_without_identity.json",
+      "sha256": "bc4f961f0e799b593444e916a02988305131d740ece14cbfe4371bb941824c47"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/happy/report-native-hidden.json",
+      "sha256": "010eb3bd0669300a979a3157af9b0a9462c7580c182441bc6307e855843b83d3"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/happy/report-p3_native_full_happy.json",
+      "sha256": "b075f45cfbe67da089a5a0b7ffe10bd4b7bdd42349a3f381155914d19f1141a4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/package-smoke/happy/summary.json",
+      "sha256": "a3053cb7b1857a5aff7a3cd05e095c3e15136696d923141b49f34865b63a02a8"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase4/baseline-hashes.json",
+      "sha256": "6bac034ae77134f0d00ba5b0a4728c5cc6180db4c58dd4279c2c1bdf47b9d7db"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase4/baseline-presentation.log",
+      "sha256": "a3b77ec0c9d59f4009414518b5d4ff2ce75d9ac69931f3e133ac03b8cfb0a708"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase4/baseline-year-paths.log",
+      "sha256": "7e277be52af7087e3987a52fb028850064e38660d9e42f76cef2a297e751e972"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase4/change-manifest.json",
+      "sha256": "365487604f5b8c0ba7b427b76d8e0cb93950d5a796d38582010ab73496c24bd3"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase4/final-source-hashes.json",
+      "sha256": "bcec418941b8732cf735fab42627ea33e96a9ecd3f2d4f14ce1704ad70e6e853"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase4/font-coverage.json",
+      "sha256": "7c605f4f6d699caa92fc0cf2a27eaa5eb0b687205591527238d9114122448446"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase4/presentation-tests.log",
+      "sha256": "b8276f273fe02d5f859bbc8adf2a0e7c4a2864ae8749e26e359239bd74e133b7"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase4/situational-tests.log",
+      "sha256": "62cfbeb2911bb226088bfb0918eb4b05008ea70b20bce854ee2ca8a564bd37a5"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase4-native/lint.txt",
+      "sha256": "516a211311b54fea1d3da9a2012101a7ade6bcb7cde7aa8c28a664b1b1018db6"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5/IMPLEMENTATION_REPORT.json",
+      "sha256": "1791b512dc1c818fd1d1f372a41bf99c7e6ba7195aeb6560518308e6dc3a816d"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5/annual-module-parity.json",
+      "sha256": "2e8895e74b836c8cfb09531920245423426cf65d55aea7fff7bb3954862d104e"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5/annual-module-tests.log",
+      "sha256": "f5da7f9b9cab3f9423c7dfe8050a724968f1363d8eee56595f758ce2d9c6475b"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5/annual-regression.log",
+      "sha256": "51425a509a2d595d843736246db7b9ac5adaddfa96f163b814283cffd851885f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5/modular-tests.log",
+      "sha256": "45ed9781b87d9cd76208a1a269a6d843629c587ce16479e28a529c5cd2717355"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-independent/REVIEW.md",
+      "sha256": "accbfcbeae73d17b26b4964b987eff286cf4fa4415c1691e009013eac39ed9f0"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-independent/annual-probes.json",
+      "sha256": "482a4a4063cae4d70ca35e249149a58dc824c9c03b34a0a2c190694ce01de98b"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-independent/annual-probes.log",
+      "sha256": "40fb4c57868b943f9baad93f8f57265583764351c87d9745c413079b2378dd85"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-independent/cast-probes.json",
+      "sha256": "fb47236c434cf251e94b4d78bd224f9bd92e7ca910c5311bcd9642d1c12c264c"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-independent/graph-probes.json",
+      "sha256": "f5b57ef2628c3a6f90ba3fcd3ccd34b7f19a7b8cdb02c2130c0c5577a173d568"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/assertion-counts.json",
+      "sha256": "1770f33e98325dbf93714b7ff54edc940d1d5912acd0bc2d7d32117dca05cd89"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_load_choice_after.log",
+      "sha256": "bc5ebce5ddee5a5eae65ab7de88e5fad965fed088209e7485b89e8d522ab6fc4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_load_choice_before.log",
+      "sha256": "b1a919baf539dfebdab1069f8515f6623c30f8fdc6115f7993d02ff4b669cdc3"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_load_intruder.log",
+      "sha256": "07cb459743cd509baced52885bf7ff77783d5e096bb62867b11c0daf779a8fa5"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_load_last_activity.log",
+      "sha256": "d5c3be20e7b02b73c9fd8cfc24da732f046d15ba25596f4c78d089bb250891f9"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_load_postlock.log",
+      "sha256": "ee683382dc08072c693514f81b8223019e4672b62c8047ec6b5569d5d66ff28b"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_load_prefinale.log",
+      "sha256": "2ee41c2c8b536acdcf80a639ea30d85390d495a289344fd5096900f2c32804f8"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_load_prelock.log",
+      "sha256": "4ded824c4d291034540a2662d399084a42eb0e97eadaeabc3d1e977792d6caa4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_load_repair_after.log",
+      "sha256": "ee1544ec7dd7af7000437e934ce6cd117720bf535e2f3c133e63d8e288499a33"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_load_repair_before.log",
+      "sha256": "8812682c0eb31c0df57a194c9e86fcbcd4bcc19225eaca32308b9a627d3baaf9"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_load_result.log",
+      "sha256": "57e6ec6006ee29096d738d5a9921dfca0704f3f621d5b93af9b0906d07e8192f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_native_decline.log",
+      "sha256": "ee363a3df5c2931c719de80fd218ccdf6589888a8999eb3b18c7054a5c21c5cb"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_native_early_close.log",
+      "sha256": "32d0bdc024ce01e14e890a84cd154238ab9c07b96408e936eb02668b079813a3"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_native_full_happy.log",
+      "sha256": "cf6453bc0abe854cdb9f30a27c46568a1f66d0c54dd070e0007916300e84bb42"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_native_hidden.log",
+      "sha256": "4f3cf3d8d4f2a809071374399b73df1cc4f423a3b9cfa5d718d6be5163d3829a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_native_romance100_bad.log",
+      "sha256": "f9d0d7a0652548117275f7853ab185456bc46e7aecad48095753182db5945c91"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_native_route_rollback.log",
+      "sha256": "69b129c8cec9ded4ee1131a9fb48d46289c6bbbf2c0459a710fdde215474a951"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_native_save_isolation.log",
+      "sha256": "4648fcc836eef74dde1a20bcfe37416ee024dae6895976d73b52ac2491eb4b1e"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/p3_native_ui_first_unlock_replay.log",
+      "sha256": "dac814fd6c3d0dda1670359403608a8ef6ae311ac640d3432a0cbe19bd50e207"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-load-choice_after.json",
+      "sha256": "e0d45fd8ab945388b8b766571bd8cecf6bdf83206fb7a73fed698830413c06a2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-load-choice_before.json",
+      "sha256": "9c5c249729d55b8bfc3fe4f7212df8bc4698709228f80809f3d65ee058630f72"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-load-intruder.json",
+      "sha256": "c6d0f6f5414c59820c8451e953e375cbf3f155976f8dd9d825b1073f7af06ff7"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-load-last_activity.json",
+      "sha256": "66dc5fab431b065cc87c2896eb44152771dc620741ba256ff68852b7347b3581"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-load-postlock.json",
+      "sha256": "64c4a39529b3e7aae416695d7db11cf81f18c260241bdc7e497fda47b37d4bd5"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-load-prefinale.json",
+      "sha256": "4295c2d676adc3486bd32e3ab4be81637b954f98e471b21a82dc8cc0c2688fb2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-load-prelock.json",
+      "sha256": "16d59c73d829af0f51a85a1774d82df0c29565bc086da0711ea99e81b053a3a4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-load-repair_after.json",
+      "sha256": "0c0fd886e171c08a687db77bc1e078b5d3e8d548292483bf05ec32a04e85ce04"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-load-repair_before.json",
+      "sha256": "67832bb4ed5cc30f5b251550a491c5dce293d076400ee6b0542630a2da058341"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-load-result.json",
+      "sha256": "9a1801529746a218a8472f36d6a1a9c04a2c94920d9d6a6902835e146ae610fd"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-native-decline.json",
+      "sha256": "302a0da47673f33e56ea6ab5fb98e2f3b368804ad6a8a3d3eba2884091d94f2a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-native-hidden.json",
+      "sha256": "010eb3bd0669300a979a3157af9b0a9462c7580c182441bc6307e855843b83d3"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-native-save-isolation.json",
+      "sha256": "f6fb019e94d1b5a5cadc2833f507b03832daf4a19d7069bd10fc7d1bfdde5995"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-p3_native_early_close.json",
+      "sha256": "60a3a50c6f1e5be7b6b3d48a63f190e71afafb96282bf97e922204b9a71591dc"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-p3_native_full_happy.json",
+      "sha256": "54f35c87ad58ad8f505ad9d42ce4056d1844b562f716e9066ab66bfdff45207b"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-p3_native_romance100_bad.json",
+      "sha256": "8f0564819af9c07b7f23f1ce32474e95ba7b3e061c3fdac8eb0acdd984c38b82"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/report-route-native-rollback.json",
+      "sha256": "9431c00faf8c526082ccbad7d19d989ed10273d19afde7e3ae11e0830c4fdfc0"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/reports/replay-first-unlock-snapshot.json",
+      "sha256": "a4cf6712dced6ecd3b293b7b0488eac387ed7115fa023569c305bdd3a2ea4fcb"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/source-hashes.json",
+      "sha256": "c3196df59f8341018ae60874107261bd572737ad9b3eede6a8c75dcb50db962f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/annual/summary.json",
+      "sha256": "9e8cfd56eeee2b90f466db6f20b2156aa0c59f018d3c35042b5ef22245cb3a16"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/clean-delivery/p4_native_title.log",
+      "sha256": "8d8168fca6b81fb8f39f27b7efa0dbc3ff759ff418e5dc9d1c26244cdb52554a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/clean-delivery/p5_native_annual_photo_delivery.log",
+      "sha256": "fb5a6afd4e9abec8c5d4a07abab63862a11ef5fbedb8534e4165b3ec1976d474"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/clean-delivery/reports/p5-annual-photo-delivery.json",
+      "sha256": "09d3884ef1ff73e0103684bd1899d8406876889bf840176ee7428491ea8f0fd5"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/clean-delivery/source-hashes.json",
+      "sha256": "c3196df59f8341018ae60874107261bd572737ad9b3eede6a8c75dcb50db962f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/clean-delivery/summary.json",
+      "sha256": "c67d7da2e5f7661993458881e231ab2a64606d7f783098446031e326660a7848"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/final-packages.json",
+      "sha256": "96745c971992a30b519dfc19c2bae99c98606927b274383a8a6dd586771647c3"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/legacy/p5_native_legacy_save_rejection.log",
+      "sha256": "d13197679d5f6b121f0b6f0b8a10479435938dd28b4f9344b7b903af8a0271b5"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/legacy/reports/p5-legacy-save-rejection.json",
+      "sha256": "89bfa61e0d0ea6ec040a37df34b3e5874180411b915da4bd3c352fcd3d5a7610"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/legacy/source-hashes.json",
+      "sha256": "c3196df59f8341018ae60874107261bd572737ad9b3eede6a8c75dcb50db962f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/legacy/summary.json",
+      "sha256": "97af4cfacf8874c6643d4286447f7b9fbcb4559c21902d207ff2bb4aaaecc24b"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/motion/p4_native_motion_capture.log",
+      "sha256": "9ac18e63e7e27e0d4e178c4144b3f64e963ada191a960010a1fc0a73223e6bb8"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/motion/reports/motion-video-capture.json",
+      "sha256": "3aae8411283e6a44d0329e247d0268fff672f08bd9eb57bc5f2c5d19e3045d75"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/motion/reports/p4-video-frames.json",
+      "sha256": "0769f8caf36600161556491bbed7aa5b5b6f931ed135a79a329faca509d1da08"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/motion/source-hashes.json",
+      "sha256": "c3196df59f8341018ae60874107261bd572737ad9b3eede6a8c75dcb50db962f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/motion/summary.json",
+      "sha256": "8f5877770b252e3ca809cec18064d0e6cc344155f187fb91c489794dbc92ad93"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/package-proof.json",
+      "sha256": "24e27f77d6fae803f5efab5fcf3cbc10d2a8654ea28e71eb0307ae17c8a085ee"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/packaged-linux/p4_native_choice_agenda_save.log",
+      "sha256": "3cbda109ca9c99110f8899e76ae261eeb92bba2da59c13e9be061cd4f5644241"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/packaged-linux/p4_native_title.log",
+      "sha256": "18f9e1b54d44a807cad4be0b1e937ddd2dc42a5560023e85546d8f6b9bf78ee7"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/packaged-linux/p5_native_review_cancel.log",
+      "sha256": "c8741575f3607d94d6052c8b05e77a662235a5025b2196975d05697c4a54b7b4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/packaged-linux/p5_native_review_enfp.log",
+      "sha256": "ef51fa74d91193c5cfe69db78dfe0bd2e9e82e3482e293dc537162b000d650ed"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/packaged-linux/p5_native_review_infp.log",
+      "sha256": "69c4399b5dd26bb0453f131eb46ce8511e254d5a858839287a0a7683dd55c9c4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/packaged-linux/reports/module-review-isolation.json",
+      "sha256": "e90164ff1b050eb528af845f400afe21865275c5ba53db1e806ced4853b307f6"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/packaged-linux/reports/p4-choice-save-rollback.json",
+      "sha256": "3d70bc662e148c8f0db5ffc745081b63348304fa93759ca6f793eed121c8fefc"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/packaged-linux/reports/p4-repeat-choice.json",
+      "sha256": "4deae0df97e63a374b7a8c044c20fc34e14bc299e24eceec0b9e64fb135b1093"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/packaged-linux/source-hashes.json",
+      "sha256": "5d79a05b6f6e2bbad60f60180fd5f2967a47b6e21841091783f5bfca8bcb5fb0"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/packaged-linux/summary.json",
+      "sha256": "441e2f16c6b667f54c53e03f7fd4888475067017406c3c1e418ab8c1c51b936a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/p3_native_ui_motion.log",
+      "sha256": "b589ddb8794d8a2331d49a20e72384ce67a7f635eabe029781bd372afca10eb2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/p4_native_choice_agenda_save.log",
+      "sha256": "5dcb02b44529c85ec216c8c17de70c53688d412e857ccbcc62d87ab6d422049c"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/p4_native_compositions.log",
+      "sha256": "230e4791bfac4b602d8335df34efaf41b5c6bb3d8842a801eeb16b7d17e03d16"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/p4_native_input_gate.log",
+      "sha256": "d2d2d17380871cc78949e7ba23a872f65f3dcfa567aa7cffbcd441694dae71a8"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/p4_native_motion_capture.log",
+      "sha256": "ad7e876353faf1cf470e355a1a6be0c1281144c2f8963d2fc6fa4ce661b05576"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/p4_native_resize.log",
+      "sha256": "b61c31f677e23bb44734d36dd45299738c6e1f806fbedc88f19c02c2c0973808"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/p4_native_text_scroll.log",
+      "sha256": "b8dad510afea843af76f1228960affb8e68e4f46c54c5cf17d432b0cc2a62078"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/p4_native_title.log",
+      "sha256": "3312e40d38f5382da955c9c7cae1a75c534edbaf7d55b808347a4931dec954ae"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/p5_native_annual_photo_capture.log",
+      "sha256": "d368bad0633c3238f66df3d52cf2187b72bc00924515b8977f70328f8182c613"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/p5_native_legacy_save_rejection.log",
+      "sha256": "ad12f88cfd762f38ec7eb6bb52578c270e7901404ce6f88cc94d5b29ce972acf"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/p5_native_review_cancel.log",
+      "sha256": "86009e4af4fe8a65261a5bc22228159923579316283e2c71f4f2cd7f9282c24a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/p5_native_review_enfp.log",
+      "sha256": "1e9fb152d90aafd22c6e824d4ed769944ebd17ddf7d89e3344e36aeda89b6dae"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/p5_native_review_infp.log",
+      "sha256": "d703a23311f76dff89069e4faa358691edf216156988fe20d429a38e312d53d4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/module-review-isolation.json",
+      "sha256": "e90164ff1b050eb528af845f400afe21865275c5ba53db1e806ced4853b307f6"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/motion-empty-stage.json",
+      "sha256": "350c05cc67994142fa3869301deb6e63ad415e3efa35e6585af12d17952a4514"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/motion-intruder-not-saeyan.json",
+      "sha256": "e9e787aafb68f9ebe2b7e4b9c37ca8beffb07a67219d83c1cbbb1c6422f4794a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/motion-naingi-text-only.json",
+      "sha256": "0665d914f950c51e3bf168000407425366af24dbf36098f5251d43ba291a95b8"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/motion-reduced-motion.json",
+      "sha256": "c0f241b1e29dedb0ddc5b60e1e664ecf63f51ad2ecf2ef9c09a5828fbb2bb5c7"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/motion-saeyan-own-id.json",
+      "sha256": "df698eb038059a4a9abb72808ce20a2c1fe36e18e3dba1b8fc17c446ddf9cb58"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/p4-choice-metrics.json",
+      "sha256": "0048ff35649aab8931530fd8d35533228b1fd8551a77534e6ef9732335bf06d6"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/p4-choice-save-rollback.json",
+      "sha256": "3d70bc662e148c8f0db5ffc745081b63348304fa93759ca6f793eed121c8fefc"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/p4-compositions.json",
+      "sha256": "a2f51da980e3d880cc76de3937a34b43e48a3d76d5d86a90296d6233d8b3f03f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/p4-dialogue-metrics.json",
+      "sha256": "007f01d448dfd0f719e6c96ca2d452f551088effba8890f9c627a4f4b076c34c"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/p4-held-input-gate.json",
+      "sha256": "04a05b1f7ccc5b65d1fa1bee0bf0eb00b1e196eead9fed81cef12c8ab842cbac"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/p4-repeat-choice.json",
+      "sha256": "4deae0df97e63a374b7a8c044c20fc34e14bc299e24eceec0b9e64fb135b1093"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/p4-resize-large.json",
+      "sha256": "d9201d5e2ad497f9056dd4cdabf529713074200da53b9c300a3fa1e760e5bc4a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/p4-resize-small.json",
+      "sha256": "d9201d5e2ad497f9056dd4cdabf529713074200da53b9c300a3fa1e760e5bc4a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/p4-video-frames.json",
+      "sha256": "f5daef0bb040ccb9d8bf906791005478867e0fd0cf1e6da388779f360c3ce9f1"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/reports/p5-annual-photo-played.json",
+      "sha256": "09d3884ef1ff73e0103684bd1899d8406876889bf840176ee7428491ea8f0fd5"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/source-hashes.json",
+      "sha256": "c3196df59f8341018ae60874107261bd572737ad9b3eede6a8c75dcb50db962f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui/summary.json",
+      "sha256": "6a0ec562c7b7ef78c64f65af630b0a397375a04e2a87b93d74ca9d514b8577a5"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/ui-consolidated.json",
+      "sha256": "3723f4a02c942a7e34b46bf30071ec465248562bbdfde9c3c98f07d60a16992a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase5-native/verification-manifest.json",
+      "sha256": "3702dc2afe677095b786620847f2a28465cd1a9dbc91fb0c3c058a281ef11cb4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase6/MOUTH_IMPLEMENTATION.json",
+      "sha256": "d363e6568db0184bca6e82538974787922e748782ca952a07d3d3ba89b87ad81"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase6/native/README.md",
+      "sha256": "afe83377d670f77ddf93a0a43103bad459a2ad51c77e06a35ab6f886756b57a4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase6/native/capture-summary.json",
+      "sha256": "3456331d10f77d8777ff4c76ca834260aeab7f27c12c3fde661d75d868c99989"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase6/native/lint.txt",
+      "sha256": "3638b8b5688945e2089bdb547b8920f9c08a343f6a83384352fbb56f2a953d6b"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase6/native/motion-samples.json",
+      "sha256": "5e49666ba555e1321cc76fd11b492e0e0e6abd2ae8a27e4e1de6002db90255f2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase6/native/package-proof.json",
+      "sha256": "7e76c94fabac3e160e48f204ced33a6ff7b7afce2af876b7052f21576a69ffa2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase6/native/reduced-samples.json",
+      "sha256": "5c7f073025634b1d4c9c1ed84ed341cc1b8483bbfd2ed228e095521f0da4ae95"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase6/native/regression-summary.json",
+      "sha256": "8bd61b6bdb964a1539ecefddf5dc8a7826196b1fc9673514bac8b89b0c113c4f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase6/native/verification.json",
+      "sha256": "a5f8ce63caf2e63973221efd2349609ece018354255f73e95b7eff41e6bd9cd5"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/phase6/phase5-preservation-baseline.json",
+      "sha256": "9455f97be81aac5627a6a696afc1680e8be5572900b6c9754bb218055704202e"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/checks.json",
+      "sha256": "0292a5db2e7faba1e45d8d45c8bca52f1fdd87efac24d7f77925194c94050a66"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native/environment.json",
+      "sha256": "dbbf131c205a1ec5356c0a7599088d206a6df7073c98c3f65c86ca1d89509c19"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native/keyboard-guidance-cancels.json",
+      "sha256": "3972e1974a5617152083f09bc9de823fa5386604ef24dc930987133b9aecce22"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native/korean-text-metrics.json",
+      "sha256": "69f00f96c4a5d7c8d6615a2dc81da2868df977a858aac8e08f7ba7bb49a95a63"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native/motion-empty-stage.json",
+      "sha256": "350c05cc67994142fa3869301deb6e63ad415e3efa35e6585af12d17952a4514"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native/motion-intruder-not-saeyan.json",
+      "sha256": "6f71abecaf8b8a9dd1a2d0dcfe4c4b122ffc67b8cd0b7fe0fdcdf9254563a16f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native/motion-naingi-text-only.json",
+      "sha256": "62ffd2422261fd07651fd425fa442722b70f1c0d3d0adcfd2c43cb37bfcaf719"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native/motion-reduced-motion.json",
+      "sha256": "b5f4e78722ac7667a4466d163189da3089a65f005e9ff840b5a69cd136359958"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native/motion-saeyan-own-id.json",
+      "sha256": "3c5964ec95948b2b95812e2e61900a2641344ee669d0c495f9deb29d5e2aa782"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native/p3_native_ui_keyboard_guidance_cancel.log",
+      "sha256": "dc71edebd4fce85df751a2c4a342a075f064948feed495885c58a281edc4f1f6"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native/p3_native_ui_motion.log",
+      "sha256": "321709422fb9703fb2ce91d401e5d6fc02c17ab3af56128a5d4afed30d13d091"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native/p3_native_ui_text_metrics.log",
+      "sha256": "37792e64c51db45f208b8adf4471744e8b54bfbec0b4c8a562e515ec7349f88a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native/save-write-failure.json",
+      "sha256": "5a10cc788127b1f2ce9f685afeb0feaa57491933628937bfe0371a21f96f4e8d"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native/summary.json",
+      "sha256": "0c459d02bb919b92969d52deea4c8366c3fc6c11218ad14d07f470b650a3479f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-before-input-polish/environment.json",
+      "sha256": "7b5c519b7564a83561209d098bca22c27fb5e2cef77f51898de5001bf2d3fe49"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-before-input-polish/keyboard-guidance-cancels.json",
+      "sha256": "3972e1974a5617152083f09bc9de823fa5386604ef24dc930987133b9aecce22"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-before-input-polish/korean-text-metrics.json",
+      "sha256": "69f00f96c4a5d7c8d6615a2dc81da2868df977a858aac8e08f7ba7bb49a95a63"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-before-input-polish/motion-empty-stage.json",
+      "sha256": "350c05cc67994142fa3869301deb6e63ad415e3efa35e6585af12d17952a4514"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-before-input-polish/motion-intruder-not-saeyan.json",
+      "sha256": "42e7984b8ee4311f326b079a9e73c527fb2ef93978398e4f27f22959d622f99e"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-before-input-polish/motion-naingi-text-only.json",
+      "sha256": "22957149f3dcc01fc2116cdadd1ed08048afd4b594639e2c75e7df7c5e2a743f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-before-input-polish/motion-reduced-motion.json",
+      "sha256": "0bf1c7b2b0a684819b11bbeda5b40fcc0c87c46e14c134122dbca416168e15f9"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-before-input-polish/motion-saeyan-own-id.json",
+      "sha256": "f97b45fa2fefb0740b64d963e23b669eb97960cf16a9fe9ac25169dd1af43898"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-before-input-polish/p3_native_ui_keyboard_guidance_cancel.log",
+      "sha256": "f27c7a4d0be1b4ba445d2b362347cf2511d9e0cf3a52aef3a0892595d75c1917"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-before-input-polish/p3_native_ui_motion.log",
+      "sha256": "0a7251d25aa3f4500c4077a6a3016bce26242378ee33498bdec2015c3acdbf9c"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-before-input-polish/p3_native_ui_text_metrics.log",
+      "sha256": "c9f055000c81a611a0060e73cfc38c1ba70d32932e96e01e410314e2e2442a58"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-before-input-polish/save-write-failure.json",
+      "sha256": "d0f9643dc3336bdd424d0ae706be1d05c8f0673cec2ceade79fe6a454bb02f46"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-before-input-polish/summary.json",
+      "sha256": "6752db9f5ca0b6b322079df46f39e939c9ffe41ac3c1eaf19fb7e3323e429000"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-initial-failed/environment.json",
+      "sha256": "46841985a84e70cc4d73f03e890c6492fe85383714406aab809ed0081411a185"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-initial-failed/motion-empty-stage.json",
+      "sha256": "350c05cc67994142fa3869301deb6e63ad415e3efa35e6585af12d17952a4514"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-initial-failed/motion-intruder-not-saeyan.json",
+      "sha256": "e25640b80924d8dd6b4303daf58bf93b3e9a84e33efd24fae33f7842f22ed5fc"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-initial-failed/motion-naingi-text-only.json",
+      "sha256": "2dddb2ffbf4d99093efd10bbafd35c05eecbe6054e74aba6709e87cef3c2a691"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-initial-failed/motion-reduced-motion.json",
+      "sha256": "8c56fc7b1dc8e05ecaa9a1b4a7f6743666d128dbf3e1735b333843a34fec37af"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-initial-failed/motion-saeyan-own-id.json",
+      "sha256": "ef1126b057de52ad5c704f9d4addfa28899f40d75fa985426a1b611e51c5c80c"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-initial-failed/p3_native_ui_motion.log",
+      "sha256": "9c8f64a966d006c6d309b43e5825cc45ac702757f2408cf4f7bb2a9a9d837371"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-initial-failed/p3_native_ui_text_metrics.log",
+      "sha256": "a93dcfe25331a960a03fee903ff797404f6c3702eec7db0ab05fb47f15ec27bf"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-initial-failed/summary.json",
+      "sha256": "37a968b5bf76f307d10423a9ae04e24a19de1789a2bf69e5d096cedfb0d13c24"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-lint.log",
+      "sha256": "5adf2089404d470d43ddae965125b887f166c5d4cc6a268475edb32fecda7848"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-replay/environment.json",
+      "sha256": "75a0aacce318fcf8409b99d84effccd170f88bc4d3f24f38cc9e624d90c00ffc"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-replay/initial-duplicate-harness.log",
+      "sha256": "1802eb529a9e92446384b45e941f6dd65197ca33da79f39a69d28c3da0432fbf"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-replay/p3_native_ui_first_unlock_replay.log",
+      "sha256": "59c394bcef935fbc47f05e86bb6784c41ee0b7adfcd28d080fad43e3f708e8ae"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-replay/replay-first-unlock-snapshot.json",
+      "sha256": "dae19806f8bf877a87099de0b5d9cf5968b5c7a6f2cb702262d5d59694d8b3bd"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-replay/summary.json",
+      "sha256": "17496be7c8bc90884d7672dfc56db8c8ea631fb5911a398c94d7551223ce6102"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-touch/environment.json",
+      "sha256": "7f4f90be28b221846ffc786b2b9cfedf08dd5099f58a480a85e98eaae28a1668"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-touch/p3_native_ui_touch_controls.log",
+      "sha256": "5a33e0e9ea4c110f4a4dd04313c313f9ca79124fd1e79968c3fdd4d6c455647d"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-touch/summary.json",
+      "sha256": "7125ad67360bc7bcc9929746cc4c7df5f5149745fec53187d776e91ead9428a0"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-touch/touch-emulator-controls.json",
+      "sha256": "3c252592a5bdbcb1d53e4d1e7c603a9470525158e9c24a7603c7a8402537d734"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-touch-before-input-polish/environment.json",
+      "sha256": "e47892e343da8db1566362fe7490c64f4d73146bcd2ad1e978c54a24d7bf16f4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-touch-before-input-polish/p3_native_ui_touch_controls.log",
+      "sha256": "c4147bc3f5477b5ea6a22162184b04469ae55e84d8f86d6f2eda39cd24fac7a2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-touch-before-input-polish/summary.json",
+      "sha256": "df21ea8e9c0cab6c750b50c628841c2e9f45fe0956ed9010aa3e75cac83f5fac"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-touch-before-input-polish/touch-emulator-controls.json",
+      "sha256": "3c252592a5bdbcb1d53e4d1e7c603a9470525158e9c24a7603c7a8402537d734"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-touch-initial-failed/environment.json",
+      "sha256": "8e54f8e831e07a72cbe55c45ed7fe68c6f60ca680721054996681e2b193ff239"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-touch-initial-failed/p3_native_ui_touch_controls.log",
+      "sha256": "107ba55f1b662aaf62e5ee8fce7f55e0647667dff9ee4c0d2ca91c33461624bf"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native-touch-initial-failed/summary.json",
+      "sha256": "2ed5708b26b16ff01252075691bd5f6c5f5e5e2596340af7cbdc15634a7d162b"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/presentation/native_runner.py",
+      "sha256": "bbfd477b8cf34d362bc88abf951e7e2661d9c1db6a59653bb8d463bc7e450fb4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/evidence/source-cleanup.json",
+      "sha256": "74a137996f5ac15ecab3d348f4a80a2f01b077323a43f9531861ff1e475e41d0"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/audio/quiet-pages.ogg",
+      "sha256": "1bb3b5eeba99f42597725180cca3271eb2f4546c0089e5873a86132444243b46"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/data/actors.json",
+      "sha256": "d1e9fd44d854c748502e6d833f2cfd713a3d305065eac36c39e8974a6bf11a91"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/data/content.json",
+      "sha256": "ffc53badc2b036566b35bb3cf206bd57a64856150376243cbe5bc2dda22a377b"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/data/lua_actor.json",
+      "sha256": "fbe394fefd7cc3e8a9af576251473b3cecd44637a6046cdcb0e40df6a05312b5"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/data/narrative/annual-bundle.json",
+      "sha256": "29c6c0dda833bd74df700e3b053ff48ba66bb357c02dc11b1c6adca21dd6ade8"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/data/narrative/annual-config.json",
+      "sha256": "158e75ab00dc09a57170e4e173ee8c01bb522969766011ae0b7bad3ff51f7103"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/data/narrative/review-bundle.json",
+      "sha256": "635cfcea5fdbd2e8882f3553ceac1c1b8a7d5e1ad1859ff926e503f3030dff26"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/data/route.json",
+      "sha256": "dc75939a554f02a8d7bc0da6859027992dcbf03aa3f85bf181a58848c051980c"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/data/saeyan_actor.json",
+      "sha256": "6baa4a882566d80c94b6fc636a6218c1a28e675e15df60a28cf5bbc06b651054"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/data/slice.json",
+      "sha256": "9bf3c2f72d9c3b6c671d6cb80f8b2681691435d489cbeee3ad3ef8f016a2cbd6"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/data/year.json",
+      "sha256": "388e1b253c32d227174221b7564258b6e9ed64d92fbda6ac72de9985f2a903c4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/fonts/LICENSE-Noto.txt",
+      "sha256": "849f4ea9c214fa4ac3593b770c699f387534b11ce671264c1b10d85bdcb5997b"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/fonts/NotoSansCJKkr-Regular.otf",
+      "sha256": "6b0685b1e3ca261a150ccb10d81f01a2a659277e61940816c3cdb3fe984a9086"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/fonts/NotoSerifCJKkr-Regular.otf",
+      "sha256": "7ed633b2ab0d212f2db523bf10793e6aa868aae38ec2e6e69e3f874a6263e2c0"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/guidance.py",
+      "sha256": "34a98a463a9a51f4450298fd54addd1f0b9a68cddcaa9cebe424a890cb2d5439"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/M01-saeyan.jpg",
+      "sha256": "85768b8d0e5aa6ac5e835c882971ce74b13fa70a66dea603e51a165f5378b4c9"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/M04-lua.jpg",
+      "sha256": "9175b564f4d383e354107b0f8421ab5d20f758c3b829804c46675e0d0c9cfc47"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/M08-natsu.jpg",
+      "sha256": "9ce060ec07babc0e3b8e7db4d6cf7d85051e5adddc4bfa5a20688caa07198424"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/bg-campus.jpg",
+      "sha256": "90d210cda34bf597b2ff363b9d8f9493f865aa1dd1a803b6aa91dc937dd13ed1"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/bg-dorm.jpg",
+      "sha256": "a169707cc6f7003a8a0cce8e56caec198e90b1b1ac81efd5e89f2086406c9820"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/bg-library.jpg",
+      "sha256": "0373474e30d27feee269268c909895f326cba37f64c368984a598672585344a0"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/lua/lua_base_open.png",
+      "sha256": "0ba5e8a2f271db00f2c5e36ba78c1913882bf4071907d464b03726f711784d49"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/lua/lua_blink.png",
+      "sha256": "9e79a7eb123099ab9419622cc437195813a9c77b52af9e81854dadcb6a5ecdf7"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/lua/lua_smile.png",
+      "sha256": "b29cc726d4817c95abe1549f4d657c379f4f61a3757cff65b933486d81bbc011"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/lua/lua_talk.png",
+      "sha256": "fe867aa1df7f05c4721d8edcad0de0ffd96245231e515fd8db8150ad23db955c"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/saeyan/mask-eyes.png",
+      "sha256": "9d069bac1500df1e18e3a2ecfbf7cfae12e38f611a03868b65ec96cf27b34e02"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/saeyan/mask-eyes.svg",
+      "sha256": "7c4e9d530ac195a91a0d0d3818838cff69585ed44a27ac9a39531927cb1dbb7f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/saeyan/mask-mouth.png",
+      "sha256": "912aacd821a642d8916e8eca9f8ad4b2bac72f5a13c1d1d8b1ab27aac4b00c23"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/saeyan/mask-mouth.svg",
+      "sha256": "013dc9d5a69ccdcf47ef60171c2ae598c49beb12c36dfb5b5f3fff432f26efb2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/saeyan/mask-smile.png",
+      "sha256": "88a47269510c088c4875b5a8d73f7bb3d95662f43fa6044293755940248d8091"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/saeyan/mask-smile.svg",
+      "sha256": "28cc3b6f8467278cbd85cef70e7bc77d8a332755a905dc65119abb111e2e6d52"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/saeyan/saeyan_base_open.png",
+      "sha256": "73c3edb1429c21ca079a724e52dee0e47c62abee6da27a9955010740dbc64347"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/saeyan/saeyan_blink.png",
+      "sha256": "4e338d9a30a021ffdefcbd9192262658994f9586e26c78e263be896a5a0df0ea"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/saeyan/saeyan_smile.png",
+      "sha256": "45e4d559363099b54398a464eec1481e9e865f3947c3f4b4672aeaed4cc829a0"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/saeyan/saeyan_talk.png",
+      "sha256": "225f9e9952593818c95dfd1d837b1f6bf676397d3a6c39e92da0e494f1e7d9a7"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/saeyan/saeyan_talk_restrained_v1.png",
+      "sha256": "54aa4b60c357a7f967c6babc93b4999a65a9cbb2df5657153fb7ac4f844604cc"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/saeyan/saeyan_talk_restrained_v1.provenance.txt",
+      "sha256": "d9c743e6c87e72c91ba144a501fc7147c57132a71f6cfe9175b55d5b87bc279e"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/scenes/bright-campus-courtyard-v1.png",
+      "sha256": "393509b92e1c236319ea13ebbf422f09208cd3862d2aee06b4131f915534fb59"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/scenes/campus_day_mvp_v1.png",
+      "sha256": "f3428b61ff9133525c69f415fe31eefcf9f71171ee473a126f7b16f518249a30"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/scenes/dorm_evening_mvp_v1.png",
+      "sha256": "916fcfb168b62afffbd6eeaaee7598f3c67e60cbf0c7c5c77c967c44d363d35b"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/scenes/lake_evening_mvp_v1.png",
+      "sha256": "98b0c3d326adf0448e845bdf6725bebdb9af7d53f3124dfcdf32f82a87eccf59"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/scenes/library_day.png",
+      "sha256": "ca8ce2360563ac5510149ec2e765c8d8b1fe8c0a804ca874e7e705b0f24e4f42"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/ui/dialogue-shade.png",
+      "sha256": "3b9c62afc4038493e5c3c1908dea886d5f31b05a111bc9800ea4dcc74418c0b2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/ui/mask-eyes.png",
+      "sha256": "38bcdfd28d286712463d56a8cff383541b87b8fb0497e13fc30eb60ecd3db616"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/ui/mask-mouth.png",
+      "sha256": "642a7882bc0c2c054d3c0b80e05efc5ccdb39a9a48020c99dc3ccf73b197caf6"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/ui/mask-smile.png",
+      "sha256": "ea76cc56aa65b13ade4c0ed70fc4043627b7be8ddc5829f63635e06f054a72cc"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/ui/p4-choice-ink.png",
+      "sha256": "c146c935825ba8641527e47a96697b90768d48141aa7b41dea7ed0bc15e23471"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/ui/p4-dialogue-ink.png",
+      "sha256": "efe49a4f91868d20267482ae2cd6a4e13adbb8e09d88a8dffcad1ea48e1212e2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/ui/p4-title-pearl.png",
+      "sha256": "bfe609f3d9b434b60bbaae129d4d52e9bfe615cb1c2df5dd88ff427ee88a5871"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/ui/p4-top-ink.png",
+      "sha256": "c5c5031bf01faaa4614320c976790622b7d681cc9973475ee2b844ce6b065e24"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/images/ui/title-shade.png",
+      "sha256": "445b69ca257b93ac120646786a552665887d71c587e389fd81cc14d5cd03274b"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/module_review.rpy",
+      "sha256": "721d1321b35aafd64653e7db3a71d702bd4cf7c034056845c2e9212979394265"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/motion.rpy",
+      "sha256": "8051aee20824278af7bd0a34173ca5b1be32f8dcca68ba8b1f101d3cd9694073"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/mvp_core.py",
+      "sha256": "3cd535a8059ffe1763793a278f2b274d9e895fcfb86258084bf71be94e91871a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/narrative_config.py",
+      "sha256": "6d4a550331225574401f67519f55bd87929a6855f8ebebc68e1e12fbfc8125d7"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/narrative_graph.py",
+      "sha256": "26d3f5b97eb0fecb0ab7c5a824d3ac4ccb159011f272934cb32440d212f0d5eb"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/narrative_loader.py",
+      "sha256": "ca42fe9aa654b6a073ba7ea5564ebedb744357a769c4631968b9bd63ba6e2d67"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/options.rpy",
+      "sha256": "6daaa4818f8db9466c58475d89a6a74a56fcbcb331b9c1dec76593ae0573bfed"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/p2_core.py",
+      "sha256": "6484137311a1df1f5967f4b761f5a9db3bce0416cd99aefff42a1cfdb03330b7"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/p2_presentation.py",
+      "sha256": "e020b3519d023a7c09c5a37d1ef7d870d81d7169b625d642943e65f34a1f0532"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/p4_composition.py",
+      "sha256": "3843c38d43a406628568ff321da32ff24c4ae17becf8259c6babb42c60c8bc19"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/presentation.py",
+      "sha256": "3123b02b631437260f328e0a85b0cabad8cd1161bff9bdddb0c42bdd5b94c3c3"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/screens.rpy",
+      "sha256": "ea8efc744caafeb769284d0c19429d1fc8f613c7f02e76e09095fe1abcb2cdf4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/script.rpy",
+      "sha256": "fa056403fc75a497ba7ace0e610c413d7be4656add278eaf5c2567020434f660"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/game/situational.rpy",
+      "sha256": "b4028568bb621513afc52954bf7511e495c4ec902daa23d8dd75ff2dc811d76b"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/scripts/build_annual_module.py",
+      "sha256": "96a67e67392b414d7f424f66a24b30791bcb09f7624084ad2bbf8384131498f9"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/scripts/build_pc.sh",
+      "sha256": "5fd6bbec27b46226e32972486169368e9f294a87200d1923c64af1f2e14022d2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/scripts/compile_year.py",
+      "sha256": "d429cb76cf0ad2bf3fa207dba07abb82a88a0a2bb985723ee6b7db0f08b5a7ed"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/scripts/create_backgrounds.py",
+      "sha256": "1ad6577e22d013ba8117ab92b4642329241101274ca0a1aca4981a8f98a2c93c"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/scripts/create_music.py",
+      "sha256": "7d840b28ea2fadeecef69e1fade4b5695cf240a6031fafff3b044ee93d68609a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/scripts/create_source_archive.py",
+      "sha256": "c5a4b2dbe966ce73a6fb4eb25e8a41bfccceeb4ee360019bcc90638120c0c62f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/scripts/encode_native_capture.py",
+      "sha256": "309532d2d2b8d9792c951c96bf0b868822b56ffe1204889927959d05ceff5b30"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/scripts/export_narrative_graph.py",
+      "sha256": "32295d7ad9eb3bf765f359c4b5ab69bb6a0559fa6f89e8372b70d085e5f9e13f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/scripts/subset_fonts.py",
+      "sha256": "eb1c8efef0c35cd245b9ee7121a03272555b84258d42444cbe9dbd9fbab7319f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/scripts/validate_year_graph.py",
+      "sha256": "580b91c80512aa1dbf2caacaf0107aef28e42ff9f46aef49663aa9c0a3bbdc4f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/scripts/verify_archives.py",
+      "sha256": "fb2ea118a614f9864205b7de5d3ef3628ad03cebe3cd2ba1e9234a83e6af444a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase3/native/generate.py",
+      "sha256": "6c4bb615bc20b2f3fde1afea5588bf8742f954b578db22fc00f0405e56e8a8c9"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase3/native/run_native.py",
+      "sha256": "d12d6c6b4b1ad92b8777482cddfb03e7b301cf2af3bdf6e3c878cf893805634f"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase3/native/run_package.py",
+      "sha256": "0b90973665ac7c93c342f84c324dec560450824d64c9833b89052a664df3e4ea"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase3/native_common.rpy",
+      "sha256": "a2e6e1718ac48c3e08277986971c798939764a26a7c39a0dfbb8b405b9fecfa9"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase3/native_integrity.rpy",
+      "sha256": "1bdf22daa7a1db535170db0437f01950abc0b13a331d7cd7fa1c2a9ded2fa51a"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase3/native_paths.rpy",
+      "sha256": "2046bd6aaa69e5782168bbadc1dc988fa5ecf4d00bf9aad34d78f8966c7b577b"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase3/native_ui.rpy",
+      "sha256": "e8e53a8718be11c9dea75bbbe46c47c073dd7f212710779f63a65ba2bfe213b3"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase3/paths.py",
+      "sha256": "f39d00bb5f4959b1e55c402537945d48a112da5488b4e3ffb01a733d057eac32"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase3/test_presentation.py",
+      "sha256": "c528efafb15d8fafc44da26f8d3a0a96cf26ada4ec2ea2a4ed5b8dbdf6f4f90c"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase3/test_year_paths.py",
+      "sha256": "85480bdd4dd3b797db2603449f0d705f6abaf4534551709f0d87f0f6abf1c8a2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase4/README.md",
+      "sha256": "68ef6500bacf5c16e7a16568ff3c116a439f7d456505eac33ffa765df9d3480d"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase4/native_annual_capture.rpy",
+      "sha256": "4d7c3c3fc3de044c3bd03af6e9a3c62dc04dedf75d909cf30c172910ed6725d1"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase4/native_capture.rpy",
+      "sha256": "98dbb69c810b22f2c820be41eb674db92daa6954ca9fd0eb2cb7d7b0ea4ca8cd"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase4/native_review.rpy",
+      "sha256": "b983a5e98f604567612032b8a2a68d66837d9e791c6ab11cf313a351d4eab9cb"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase4/native_situational.rpy",
+      "sha256": "611082d4ea52b57ee90a281eba60d506b8c932f8c248849e5ea130f763d31518"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase4/test_situational.py",
+      "sha256": "866314da82a6f02d227879fb0a91edd4f28b0868b98554761d9ca0412f870552"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase5/independent_annual_probes.py",
+      "sha256": "0a412fde96eef0d75765acc1a85a35d96604bac6a50f6a0e7243abe8763aadb4"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase5/independent_cast_probes.py",
+      "sha256": "85d504e3a9f1dd02a6986aa0f031170548af5761ce0873e9c89f519f10b98e79"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase5/independent_graph_probes.py",
+      "sha256": "f7386ad98c60ece1f117df3bfa54a47482ac4c4854d47d4488f9ee33068216c1"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase5/legacy-golden.json",
+      "sha256": "aa3365d7bcb3e7756999f896a3eb6d4d9c8cfc9c7e7f1f7cf9a527433ca87e76"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase5/test_annual_module.py",
+      "sha256": "f7a41e818619fda5f3b49e262d9b0ffeb186e8c524b63263523353304e04b1d2"
+    },
+    {
+      "path": "renpy/phase3-year-runtime/tests/phase5/test_modular_graph.py",
+      "sha256": "e2bf78c856787683d6908e39568ccfb5ee5eed98b1f086c300891eecab432d61"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/README.md",
+      "sha256": "c44320d42f358da522bc286a0a654efe4bb6206c1041cc76a09ead70a620a821"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/contracts/source-register.json",
+      "sha256": "ee583a99b8c8b223b7736015ad7786a5a7886dc3f078d32401016024192fce43"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/contracts/year-contract.json",
+      "sha256": "983e943d0f4be552ad5d9fa6ac5f64d5170f5d7f687cc6ab88c282b85614cad9"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/data/saeyan-activities-prose.json",
+      "sha256": "1d7f93c6a31d7053786bb17959f403319294924bd296e4d69edd1ca9eccd7a4c"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/data/saeyan-main-prose.json",
+      "sha256": "b6d328853c6537f8892f46e4841134b98143c7eacc0aa47541ca01bb57b13d2a"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/data/saeyan-year.draft.json",
+      "sha256": "45a66a1c814b087c5f1601c58da076714fe6c7dd76d64677633c21264de9c0ad"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/data/shared-prose-notes.md",
+      "sha256": "b7aa1a0597cc6cefc03bbb592536bb6ee6edb77a0984e00ff14298a8a7f8b423"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/data/shared-prose.json",
+      "sha256": "1ff7de00ffea7cf577cb871d3d6fff596a14916e3129882963960d65e8cdac21"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/data/texts.ko.draft.json",
+      "sha256": "df06970842ab5df3bbc95d74dd72dae6f7d8687aabad056dafff6b4dc80228b7"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/docs/01_STORY_ARC.md",
+      "sha256": "95f521c359d1f5b3dbbd72784405e704adc6ab0de93cdec5e6691c569850c279"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/docs/02_CONTENT_BUDGET.md",
+      "sha256": "17a2544bb46ecf7a8f7d5369f1565d6eda91e091e52c96586fd923b1fc1635e3"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/docs/03_ENGINE_HANDOFF.md",
+      "sha256": "f1f96244c0cd7ad37f913d6d04070e2c2937804ad85c6934b6a3a4804c55882c"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/docs/04_REVIEW_GATE.md",
+      "sha256": "8d170829abaed114f271bac772f9d78408512d93e89f4ed536f539c60f9065f9"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/docs/05_FULL_SCRIPT_KO.md",
+      "sha256": "c077080f46191652744ea7cb28c4dc8185f926434778d0f6c7ad03d65f8c8bbd"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/docs/06_AUTHORING_REPORT.md",
+      "sha256": "351286119899d4703ba768c2ef32f3f3e6e3a1788558b1c68791b039b2388a10"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/qa/CONTRACT_REVIEW.json",
+      "sha256": "9b9b14ed9e8e3cf3088882fbe3ee84186df2aea78af75dddedd7bfad9785e764"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/qa/MBTI_BUDGET.json",
+      "sha256": "3dbdeff5483c2cee2a430ec9da9aef6b5c2deb1dc03f6ec25b8cf5fcb5c291c3"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/qa/MBTI_BUDGET.md",
+      "sha256": "ae7df4374fbc7656c22a54bf800b7f9d80a86bb35c4a073776b151182fe1788a"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/qa/MBTI_BUDGET_calc.py",
+      "sha256": "4f1c6357202a96580dffcf973e3bc214cbace6092358abd2cbd805497b6aeab8"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/qa/PHASE3A_GATE_RESULT.json",
+      "sha256": "c4a1b68707204d4e23579cdac730d4110f5f616598c4ac5d1b5660261f331ad4"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/qa/build_and_check_draft.py",
+      "sha256": "63f2eac7f1b5f58689977ba08dae43107cd0c105f905881076bd5641a519e44b"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/qa/immutable-input-hashes.json",
+      "sha256": "f1583feb68b42ec3e74b313fa67ff1d8f3a5b8741b1d82cf26a8b229a8412151"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/qa/independent/NARRATIVE_CONTENT_REVIEW.md",
+      "sha256": "46000276855749a0b5777b26456f0f00efc6d47dd905eed61387458cc77d39bc"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/qa/independent/SNAPSHOT_PROVENANCE.json",
+      "sha256": "5401c5e139d3ea9bb3c3bf59b3eb56a083f75e074016b7c11c25c21af4cbd993"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/qa/independent/independent_contract_checks.py",
+      "sha256": "5a97e21de1a81c7f5c57c1e1e870df243cf55a48ebb2249bd3e6f60437dd4f39"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/qa/independent/independent_contract_results.json",
+      "sha256": "ec4793eaf6deb2474d5259806cab9fa453fa329bdc7d4ccfcdc8a1074887582a"
+    },
+    {
+      "path": "renpy/phase3-saeyan-year/qa/independent/pre_reorder_common_buddy_options.json",
+      "sha256": "cc9a22fdfe87e4663726d67bd50f8cc6fa200e0f58fd801433761311c3e6f6b2"
+    }
+  ],
+  "excludedFiles": [
+    "phase3-year-runtime/delivery-previews/01-saeyan-legal-dialogue.png",
+    "phase3-year-runtime/delivery-previews/01-saeyan-speaking.png",
+    "phase3-year-runtime/delivery-previews/02-october-post-exam-gate.png",
+    "phase3-year-runtime/delivery-previews/03-annual-happy-result.png",
+    "phase3-year-runtime/delivery-previews/PREVIEWS.json",
+    "phase3-year-runtime/game/__pycache__/narrative_config.cpython-312.pyc",
+    "phase3-year-runtime/game/__pycache__/narrative_graph.cpython-312.pyc",
+    "phase3-year-runtime/game/__pycache__/narrative_loader.cpython-312.pyc",
+    "phase3-year-runtime/game/__pycache__/p2_core.cpython-312.pyc",
+    "phase3-year-runtime/game/__pycache__/p2_presentation.cpython-312.pyc",
+    "phase3-year-runtime/game/__pycache__/p4_composition.cpython-312.pyc",
+    "phase3-year-runtime/game/cache/bytecode-312.rpyb",
+    "phase3-year-runtime/game/cache/py3analysis.rpyb",
+    "phase3-year-runtime/game/cache/screens.rpyb",
+    "phase3-year-runtime/game/module_review.rpyc",
+    "phase3-year-runtime/game/motion.rpyc",
+    "phase3-year-runtime/game/options.rpyc",
+    "phase3-year-runtime/game/saves/navigation.json",
+    "phase3-year-runtime/game/saves/persistent",
+    "phase3-year-runtime/game/screens.rpyc",
+    "phase3-year-runtime/game/script.rpyc",
+    "phase3-year-runtime/game/situational.rpyc",
+    "phase3-year-runtime/log.txt",
+    "phase3-year-runtime/scripts/__pycache__/build_annual_module.cpython-312.pyc",
+    "phase3-year-runtime/tests/phase3/__pycache__/paths.cpython-312.pyc",
+    "phase3-year-runtime/tests/phase3/__pycache__/test_presentation.cpython-312.pyc",
+    "phase3-year-runtime/tests/phase3/__pycache__/test_year_paths.cpython-312.pyc",
+    "phase3-year-runtime/tests/phase3/native/__pycache__/generate.cpython-312.pyc",
+    "phase3-year-runtime/tests/phase3/native/__pycache__/run_native.cpython-312.pyc",
+    "phase3-year-runtime/tests/phase4/__pycache__/test_situational.cpython-312.pyc"
+  ],
+  "oldRemoteCommit": "3191f28a8d24eba6a5b8d4efceef7baf93eae71f",
+  "limitations": [
+    "no public rights clearance",
+    "native Windows/macOS not run"
+  ],
+  "historicalSnapshot": {
+    "files": 59,
+    "gitBlobParity": "PASS",
+    "commit": "3191f28a8d24eba6a5b8d4efceef7baf93eae71f"
+  }
+}

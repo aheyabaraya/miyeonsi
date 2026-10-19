@@ -1,0 +1,146 @@
+{
+  "fixtureNotice": {
+    "purpose": "논리 데이터 계약을 설명하는 문서용 예제",
+    "isExecutable": false,
+    "isNativeRenPySave": false,
+    "isApprovedCasting": false,
+    "reviewedAt": "2026-10-10",
+    "limitations": [
+      "엔진이 읽는 실제 저장 파일이나 배포 콘텐츠가 아니다.",
+      "16배역의 실제 캐스팅과 추가 중복 3명의 대상은 모두 미정이다.",
+      "illustrativeScenario의 두 배역은 중복 참조의 독립성 설명만을 위한 가정이다.",
+      "호감·일차·규칙 숫자는 합성 값이며 실제 초기 MBTI 궁합표나 승인된 달력을 뜻하지 않는다.",
+      "두 배역만 담은 부분 예제다. 완성판의 16배역 저장 크기를 대표하지 않는다.",
+      "profileStateExample과 settingsExample은 설명 편의를 위해 나란히 넣었으며 회차 세이브 내부 저장을 지시하지 않는다."
+    ]
+  },
+  "saveEnvelope": {
+    "formatKind": "logical_contract_example_not_native_engine_save",
+    "schemaVersion": 1,
+    "productChannel": "test",
+    "intendedScenario": "demo",
+    "buildID": "documentation-only-no-game-build",
+    "engineVersion": null,
+    "slotID": "example.manual.01",
+    "savedAtUtc": "2026-10-10T00:00:00Z",
+    "savedAtIsSynthetic": true,
+    "contentVersion": "example.content.v1",
+    "rulesetVersion": "example.rules.v1",
+    "castMappingVersion": "example.mapping.v1",
+    "integrity": {
+      "algorithm": null,
+      "digest": null,
+      "status": "not_implemented"
+    }
+  },
+  "runState": {
+    "schemaVersion": 1,
+    "runID": "example.run.demo01",
+    "profileID": "example.local.default",
+    "revision": 12,
+    "contentVersion": "example.content.v1",
+    "rulesetVersion": "example.rules.v1",
+    "castMappingVersion": "example.mapping.v1",
+    "player": {
+      "name": "플레이어 예시",
+      "mbti": "ENTJ"
+    },
+    "progress": {
+      "macroState": "CommonCalendar",
+      "dayPhase": "free_activity",
+      "activeEventOccurrenceID": "example.occurrence.afterclass.01",
+      "returnPoint": {
+        "macroState": "CommonCalendar",
+        "dayPhase": "dorm_night"
+      }
+    },
+    "calendar": {
+      "dayIndex": 7,
+      "timeSlotID": "example.after_class",
+      "activitySpent": 1,
+      "processedBoundaryIDs": []
+    },
+    "relationships": {
+      "example.cast_a": {
+        "affection": 25,
+        "relationshipFlags": []
+      },
+      "example.cast_b": {
+        "affection": 40,
+        "relationshipFlags": []
+      }
+    },
+    "route": {
+      "chosenRouteID": null,
+      "chosenGameCastID": null,
+      "lockedAt": null
+    },
+    "buddy": {
+      "bond": 0,
+      "memoryFragmentIDs": []
+    },
+    "mystery": {
+      "clueStates": {},
+      "identityRevealed": false
+    },
+    "world": {
+      "questFlags": {},
+      "inventory": {},
+      "completedEventOccurrences": []
+    },
+    "cursor": {
+      "eventID": "example.afterclass",
+      "nodeID": "example.afterclass.library_reply",
+      "visitIndex": 1,
+      "waitKind": "advance",
+      "pendingDecisionToken": null
+    },
+    "receipts": {
+      "processedDecisionTokens": {
+        "example.run.demo01|example.occurrence.afterclass.01|example.afterclass.offer|visit1|wait1": {
+          "eventOccurrenceID": "example.occurrence.afterclass.01",
+          "nodeID": "example.afterclass.offer",
+          "choiceID": "example.choice.library",
+          "appliedRevision": 12,
+          "resultNodeID": "example.afterclass.library_reply"
+        }
+      }
+    },
+    "ending": {
+      "endingID": null,
+      "reason": null,
+      "resolvedAt": null
+    }
+  },
+  "profileStateExample": {
+    "profileID": "example.local.default",
+    "profileSchemaVersion": 1,
+    "seenSceneIDs": [],
+    "unlockedEndingIDs": [],
+    "demoCompleted": false
+  },
+  "settingsExample": {
+    "settingsSchemaVersion": 1,
+    "portable": {
+      "language": "ko",
+      "textSpeedPreference": "default"
+    },
+    "device": {
+      "windowMode": "windowed",
+      "audioVolumes": {
+        "music": 0.7,
+        "voice": 0.8,
+        "sound": 0.7
+      }
+    }
+  },
+  "expectedAssertions": [
+    "배역 A의 합성 이전 값 20에 도서관 선택 +5가 한 번 적용되어 25다.",
+    "동일 M04를 참조하는 배역 B는 40을 유지한다.",
+    "선택의 receipt와 다음 대화 cursor가 같은 revision 12 상태에 있다.",
+    "같은 token과 같은 choiceID 재요청은 AlreadyApplied이며 상태를 다시 올리지 않는다.",
+    "같은 token에 다른 choiceID는 Rejected이며 reason은 DecisionPayloadConflict다. 두 선택의 효과를 합치지 않는다.",
+    "eventOccurrence는 아직 대화 중이므로 완료 목록이 비어 있다.",
+    "게임 날짜·초기 호감·활동 비용은 승인된 제작 데이터가 아니다."
+  ]
+}

@@ -1,0 +1,12 @@
+# Internal Project Index
+
+Status: canonical
+Scope: markdown files under `docs/internal/**`
+Last reviewed: 2026-09-15
+
+| file | domain | type | status | audience | owner | depends_on | supersedes | notes |
+|---|---|---|---|---|---|---|---|---|
+| `docs/internal/README.md` | governance | reference | supporting | internal | governance | `DOC_GOVERNANCE.md`, `PROJECT_INDEX.md` | — | 내부 트리 진입 |
+| `docs/internal/DOC_GOVERNANCE.md` | governance | reference | canonical | internal | governance | — | — | 분류·이름·아카이브 규칙 |
+| `docs/internal/PROJECT_INDEX.md` | governance | index | canonical | internal | governance | `DOC_GOVERNANCE.md` | — | 파일 목록 |
+| `docs/internal/10-design-proposal-index.md` | design | index | supporting | internal | design | `docs/sources/공동기획자_창작게임_기획서_두근두근새내기.pdf` | — | 첫 기획서 페이지 인덱스. 원본을 대체하지 않음 |
