@@ -1,0 +1,21 @@
+{
+  "p3_native_full_happy": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 144.146,
+    "runtime": "actual extracted PC Linux binary; test instrumentation only added to disposable extracted copy"
+  },
+  "p3_native_hidden": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 8.16,
+    "runtime": "actual extracted PC Linux binary; test instrumentation only added to disposable extracted copy"
+  },
+  "p3_load_choice_after": {
+    "status": "PASS",
+    "returnCode": 0,
+    "rpytestSeconds": 3.705,
+    "purpose": "additional final-package restart-first-input and representative screenshot verification",
+    "runtime": "actual extracted PC Linux binary"
+  }
+}

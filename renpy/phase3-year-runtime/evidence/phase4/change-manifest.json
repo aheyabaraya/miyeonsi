@@ -1,0 +1,16 @@
+{
+  "changed": [
+    "game/screens.rpy"
+  ],
+  "added": [
+    "game/p4_composition.py",
+    "game/situational.rpy",
+    "game/images/scenes/bright-campus-courtyard-v1.png",
+    "game/images/ui/p4-dialogue-ink.png",
+    "game/images/ui/p4-choice-ink.png",
+    "game/images/ui/p4-title-pearl.png",
+    "game/images/ui/p4-top-ink.png"
+  ],
+  "native": "NOT_RUN pending engine authorization",
+  "immutableCoreAndStory": true
+}

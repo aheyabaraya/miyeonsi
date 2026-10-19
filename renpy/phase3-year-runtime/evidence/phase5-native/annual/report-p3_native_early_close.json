@@ -1,0 +1,34 @@
+{
+  "buddy": {
+    "bond": 40
+  },
+  "commands": 288,
+  "ending": {
+    "contentScope": "annual-development-only",
+    "endingID": "draft.common.early_close",
+    "eventID": "p3.common.ending.early_close",
+    "gameCastID": null,
+    "kind": "early_close",
+    "official": false,
+    "reason": "no_eligible_routes",
+    "resolvedAtRevision": 274,
+    "routeID": null
+  },
+  "kind": "fresh-native-input-trace",
+  "relationships": {
+    "cast.01": {
+      "affection": 0,
+      "flags": {
+        "autumn_friend": true,
+        "introduced": true,
+        "one_caption": true,
+        "show_recorded": true,
+        "withdrew_sound": true
+      }
+    }
+  },
+  "revision": 288,
+  "stateInjection": false,
+  "stateSHA256": "d74f011bdeb2dde6b9a3ae579631e834fa1013f071b03d487c3ef8bbc9450976",
+  "status": "PASS"
+}

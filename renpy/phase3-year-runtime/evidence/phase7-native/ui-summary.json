@@ -1,0 +1,77 @@
+{
+  "p7_native_route_selector": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 8.3425744999995
+  },
+  "p7_native_route_cancel": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.824810332999732
+  },
+  "p7_native_approved_defaults": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.7753533149998475
+  },
+  "p7_native_lua_try": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 23.247605452999778
+  },
+  "p7_native_lua_wait": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 23.028656599999522
+  },
+  "p7_native_lua_approved": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 23.480526084999838
+  },
+  "p4_native_choice_agenda_save": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.342813091999233
+  },
+  "p4_native_input_gate": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.278613313999813
+  },
+  "p3_native_ui_motion": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 13.60064660199987
+  },
+  "p4_native_text_scroll": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 8.336800475000018
+  },
+  "p5_native_legacy_save_rejection": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.7252624309994644
+  },
+  "p5_native_review_enfp": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 8.23935472500034
+  },
+  "p5_native_review_infp": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.780806453999503
+  },
+  "p5_native_review_cancel": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.029487660000086
+  },
+  "p6_native_real_say_reduced": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.893162619000577
+  }
+}

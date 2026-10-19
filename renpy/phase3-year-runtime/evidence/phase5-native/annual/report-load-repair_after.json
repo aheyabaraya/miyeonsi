@@ -1,0 +1,25 @@
+{
+  "cursor": {
+    "eventID": "p3.saeyan.repair",
+    "gameCastID": "cast.01",
+    "nodeID": "p3.saeyan.repair.complete",
+    "occurrenceID": "p3.cal.2024-12-20/p3.saeyan.repair/1",
+    "returnPoint": {
+      "index": 1,
+      "mode": "mandatory"
+    }
+  },
+  "point": "repair_after",
+  "profileRecords": [
+    "draft.route.01.happy"
+  ],
+  "receipts": 619,
+  "revision": 619,
+  "route": {
+    "chosenGameCastID": "cast.01",
+    "chosenRouteID": "route.01",
+    "lockBoundaryID": "p3.boundary.exam.completed",
+    "lockedAtRevision": 500
+  },
+  "status": "PASS"
+}

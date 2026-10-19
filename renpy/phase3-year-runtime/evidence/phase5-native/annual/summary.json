@@ -1,0 +1,92 @@
+{
+  "p3_native_full_happy": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 162.94322213799978
+  },
+  "p3_load_choice_before": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.0266242650000095
+  },
+  "p3_load_choice_after": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.6736578519999057
+  },
+  "p3_load_prelock": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.6732978720001483
+  },
+  "p3_load_postlock": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.8238920169997073
+  },
+  "p3_load_intruder": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.82362140899977
+  },
+  "p3_load_repair_before": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.174535292000201
+  },
+  "p3_load_repair_after": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.674032765999982
+  },
+  "p3_load_last_activity": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.5735356660002253
+  },
+  "p3_load_prefinale": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.426322108000022
+  },
+  "p3_load_result": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.2260716790001425
+  },
+  "p3_native_ui_first_unlock_replay": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 8.235310089999984
+  },
+  "p3_native_route_rollback": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.474606662000042
+  },
+  "p3_native_save_isolation": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.175406457999998
+  },
+  "p3_native_hidden": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 8.48414770799991
+  },
+  "p3_native_decline": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.525972840000122
+  },
+  "p3_native_romance100_bad": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 150.85224525400008
+  },
+  "p3_native_early_close": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 59.27792244800003
+  }
+}

@@ -1,0 +1,2572 @@
+{
+  "schema": "phase3.prose-draft.v1",
+  "events": [
+    {
+      "id": "p3.common.prologue",
+      "lines": [
+        {
+          "id": "p3.common.prologue.line.001",
+          "speaker": "narrator",
+          "text": "짐 상자를 침대 쪽으로 밀었다. 펜던트를 내려놓은 책상 근처에서, 내 혼잣말보다 한 박자 빠른 목소리가 났다."
+        },
+        {
+          "id": "p3.common.prologue.line.002",
+          "speaker": "naingi",
+          "text": "거긴 발 디딜 자리인데. 아, 내 발을 걱정할 상황은 아니구나."
+        },
+        {
+          "id": "p3.common.prologue.line.003",
+          "speaker": "player",
+          "text": "누구야? 방을 잘못 찾아온 거면 문은 저쪽인데."
+        },
+        {
+          "id": "p3.common.prologue.line.004",
+          "speaker": "naingi",
+          "text": "나인기. 방을 잘못 찾은 사람보다 설명이 조금 오래 걸려. 우선, 살아 있는 쪽은 너 하나야."
+        },
+        {
+          "id": "p3.common.prologue.line.005",
+          "speaker": "narrator",
+          "text": "나는 상자에 붙인 이름과 비어 있는 방을 번갈아 보았다. 농담이라고 말해 주기를 기다렸지만 목소리는 없어지지 않았다."
+        },
+        {
+          "id": "p3.common.prologue.line.006",
+          "speaker": "player",
+          "text": "그 펜던트랑 관계가 있어? 그리고 왜 하필 나한테 말을 걸어?"
+        },
+        {
+          "id": "p3.common.prologue.line.007",
+          "speaker": "naingi",
+          "text": "관계는 있어. 그런데 나도 기억이 다 돌아온 건 아니야. 빈 부분까지 아는 척하면 너만 더 헷갈리겠지."
+        },
+        {
+          "id": "p3.common.prologue.line.008",
+          "speaker": "naingi",
+          "text": "내게는 일 년 안에 여기서 떠나야 한다는 제한이 있어. 그 전에 내게 무슨 일이 있었는지 정리하고 싶어. 너도 내년 입대 전까지 여기 있을 거고."
+        },
+        {
+          "id": "p3.common.prologue.line.009",
+          "speaker": "player",
+          "text": "내 일정이랑 네 사정이 묶인 셈이네. 도울 수 있는 건 알아보겠지만, 지금 다 약속할 수는 없어."
+        },
+        {
+          "id": "p3.common.prologue.line.010",
+          "speaker": "naingi",
+          "text": "그 정도면 출발은 되지. 내 쪽에서도 줄 게 있어. 이름하여 카사노바의 눈. 작명에 관한 불만은 잠시 뒤에 받아."
+        },
+        {
+          "id": "p3.common.prologue.line.011",
+          "speaker": "narrator",
+          "text": "나인기가 설명한 것은 사람과의 관계를 숫자로 볼 수 있는 힘이었다. 방 안의 물건에는 숫자가 붙지 않았다. 당장 시험해 볼 상대도 없었다."
+        },
+        {
+          "id": "p3.common.prologue.line.012",
+          "speaker": "player",
+          "text": "보인다고 해서 상대가 만나 주겠다는 뜻은 아니지?"
+        },
+        {
+          "id": "p3.common.prologue.line.013",
+          "speaker": "naingi",
+          "text": "그건 직접 물어야지. 내가 조언은 해도 상대 대신 대답할 수는 없어. 작명보다 중요한 질문을 먼저 했네."
+        }
+      ],
+      "choice": {
+        "id": "p3.common.prologue.decision",
+        "options": [
+          {
+            "id": "p3.common.prologue.choice.practical",
+            "response": [
+              {
+                "id": "p3.common.prologue.choice.practical.line.001",
+                "speaker": "player",
+                "text": "우선 내일 OT 장소부터 확인하자. 네 일은 찾아볼 자료와 모르는 부분을 따로 적어 두고."
+              },
+              {
+                "id": "p3.common.prologue.choice.practical.line.002",
+                "speaker": "naingi",
+                "text": "좋아. 내 소개보다 강의실 위치가 먼저 머리에 들어가겠네. 네 일정을 불러 봐. 빠진 줄이 있나 같이 볼게."
+              }
+            ]
+          },
+          {
+            "id": "p3.common.prologue.choice.together",
+            "response": [
+              {
+                "id": "p3.common.prologue.choice.together.line.001",
+                "speaker": "player",
+                "text": "대화하다 멈추고 싶으면 문턱을 두 번 두드리자. 말이 안 나오는 날에도 쓸 수 있게."
+              },
+              {
+                "id": "p3.common.prologue.choice.together.line.002",
+                "speaker": "naingi",
+                "text": "두 번. 알았어. 세 번은 택배라고 우기고 싶지만, 일단 오늘은 두 번만 기억할게."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.common.prologue.after.line.001",
+          "speaker": "narrator",
+          "text": "내일은 OT다. 짐 정리를 마친 뒤에는 조사, 나인기와의 시간, 쉬기를 합쳐 두 번의 활동을 고를 수 있다. 이후에도 자유 활동일마다 같은 두 자리를 나눠 쓴다."
+        },
+        {
+          "id": "p3.common.prologue.after.line.002",
+          "speaker": "narrator",
+          "text": "달력에는 10월 25일을 표시했다. 그날 공통 시험 일정을 끝낸 뒤, 지금까지의 관계를 확인하고 앞으로 함께할 상대를 직접 고른다. 후보가 한 명이어도 확인은 필요하다."
+        },
+        {
+          "id": "p3.common.prologue.after.line.003",
+          "speaker": "narrator",
+          "text": "1월 17일은 조사와 만남을 더할 수 있는 마지막 활동일이다. 2월 14일에는 추가 활동 없이 입대 전의 마지막 이야기를 나눈다."
+        },
+        {
+          "id": "p3.common.prologue.after.line.004",
+          "speaker": "naingi",
+          "text": "첫 일정은 정했네. 이제 저 상자부터 어떻게 해 봐. 살아 있는 쪽도 발 디딜 데가 없어."
+        }
+      ]
+    },
+    {
+      "id": "p3.common.orientation",
+      "lines": [
+        {
+          "id": "p3.common.orientation.line.001",
+          "speaker": "narrator",
+          "text": "입주 다음 날의 OT는 이미 지나갔다. 안내 종이를 들고 다니던 며칠 뒤, 나는 그 종이를 보면서도 엉뚱한 층에 도착했다."
+        },
+        {
+          "id": "p3.common.orientation.line.002",
+          "speaker": "player",
+          "text": "호수가 맞는데 왜 문에 적힌 이름이 다르지?"
+        },
+        {
+          "id": "p3.common.orientation.line.003",
+          "speaker": "naingi",
+          "text": "건물 이름도 읽어. 종이에 큰 글씨가 두 개나 있었는데 너는 하나만 믿었잖아."
+        },
+        {
+          "id": "p3.common.orientation.line.004",
+          "speaker": "player",
+          "text": "아까 자신 있게 이쪽이라고 한 목소리는 누구였는데."
+        },
+        {
+          "id": "p3.common.orientation.line.005",
+          "speaker": "naingi",
+          "text": "길 찾기를 응원한 거야. 방향까지 보증한 건 아니고. 아, 그런 표정 짓지 마. 나도 틀렸어."
+        },
+        {
+          "id": "p3.common.orientation.line.006",
+          "speaker": "narrator",
+          "text": "건물 입구로 돌아가 표지판을 다시 보았다. 잘못 걸은 구간을 지우는 대신, 지도에 헷갈린 입구를 작게 표시했다."
+        },
+        {
+          "id": "p3.common.orientation.line.007",
+          "speaker": "player",
+          "text": "다음에는 여기서 멈추고 확인한다. 자신 있는 목소리에 끌려서 올라가지 말고."
+        },
+        {
+          "id": "p3.common.orientation.line.008",
+          "speaker": "naingi",
+          "text": "알겠습니다. 안내 방송의 자신감을 한 단계 낮추겠습니다."
+        },
+        {
+          "id": "p3.common.orientation.line.009",
+          "speaker": "narrator",
+          "text": "아직 오늘 새로 만날 사람의 이름은 모른다. 지금은 수업이 끝난 뒤 어디로 나가야 하는지만 알면 된다."
+        },
+        {
+          "id": "p3.common.orientation.line.010",
+          "speaker": "narrator",
+          "text": "필수 일정을 마치면 자유 활동 두 번을 고를 수 있다. 사람을 만나든 자료를 찾든 같은 두 자리를 쓰며, 쉬어도 한 번이 지난다."
+        }
+      ],
+      "after": []
+    },
+    {
+      "id": "p3.common.spring_exam",
+      "lines": [
+        {
+          "id": "p3.common.spring_exam.line.001",
+          "speaker": "narrator",
+          "text": "답안지를 내고 나오자 손에 쥔 필기 묶음이 갑자기 할 일을 잃었다. 나는 첫 장에 끼워 둔 시험 안내를 빼냈다."
+        },
+        {
+          "id": "p3.common.spring_exam.line.002",
+          "speaker": "player",
+          "text": "끝났는데도 뭘 하나 안 쓴 것 같아. 이름은 썼겠지?"
+        },
+        {
+          "id": "p3.common.spring_exam.line.003",
+          "speaker": "naingi",
+          "text": "그 질문은 시험장 문을 나오기 전에 했으면 좋았을 텐데."
+        },
+        {
+          "id": "p3.common.spring_exam.line.004",
+          "speaker": "player",
+          "text": "지금 큰 위로가 됐어."
+        },
+        {
+          "id": "p3.common.spring_exam.line.005",
+          "speaker": "naingi",
+          "text": "그럼 수정. 네가 제출 전에 위쪽을 두 번 본 건 내가 봤어. 이름을 읽었는지까지는 모르겠고."
+        },
+        {
+          "id": "p3.common.spring_exam.line.006",
+          "speaker": "narrator",
+          "text": "확실한 말과 아닌 말이 나뉘자 오히려 웃음이 났다. 나는 종이 모서리를 맞춰 가방에 넣었다."
+        },
+        {
+          "id": "p3.common.spring_exam.line.007",
+          "speaker": "player",
+          "text": "오늘은 머릿속에서도 시험지를 좀 내려놓을래. 뭘 할지는 약속부터 확인하고."
+        },
+        {
+          "id": "p3.common.spring_exam.line.008",
+          "speaker": "naingi",
+          "text": "좋아. 시험 끝났다고 모든 약속이 저절로 끝나는 건 아니니까. 그리고 가방 지퍼, 종이가 끼었어."
+        },
+        {
+          "id": "p3.common.spring_exam.line.009",
+          "speaker": "narrator",
+          "text": "손끝으로 종이를 빼냈다. 시험이 끝난 오후는 비어 있었지만, 누구와 무엇을 할지는 아직 정하지 않았다."
+        }
+      ],
+      "after": []
+    },
+    {
+      "id": "p3.common.echo",
+      "lines": [
+        {
+          "id": "p3.common.echo.line.001",
+          "speaker": "narrator",
+          "text": "빗줄기가 굵어져 나는 젖은 길에서 건물 안쪽으로 방향을 바꿨다. 그때 나인기가 있는 쪽과 다른 곳에서 낮은 말이 들렸다."
+        },
+        {
+          "id": "p3.common.echo.line.002",
+          "speaker": "intruder",
+          "text": "아직 끝난 게 아니야."
+        },
+        {
+          "id": "p3.common.echo.line.003",
+          "speaker": "player",
+          "text": "방금, 네가 말했어?"
+        },
+        {
+          "id": "p3.common.echo.line.004",
+          "speaker": "naingi",
+          "text": "아니. 나는 들어가라고 하려던 참이었어. 지금 들은 건 내 말이 아니야."
+        },
+        {
+          "id": "p3.common.echo.line.005",
+          "speaker": "narrator",
+          "text": "나는 소리를 찾아 돌아가지 않았다. 문 안으로 들어서고 나서야 젖은 손을 닦았다. 지나가는 사람들이 보이는 자리였다."
+        },
+        {
+          "id": "p3.common.echo.line.006",
+          "speaker": "player",
+          "text": "끝난 게 아니라는 말. 나는 그걸 들었어. 어디서 난 건지는 모르겠어."
+        },
+        {
+          "id": "p3.common.echo.line.007",
+          "speaker": "naingi",
+          "text": "나도 소리를 들었어. 예전의 누군가를 떠올렸다는 것까지는 말할 수 있어. 같은 사람이라는 뜻은 아니고."
+        },
+        {
+          "id": "p3.common.echo.line.008",
+          "speaker": "narrator",
+          "text": "휴대전화에 지금 들은 문장과 장소를 적었다. 과거 녹음을 갖고 있는지와 무관하게, 오늘 내가 들은 말은 오늘의 관찰로 남겼다."
+        }
+      ],
+      "choice": {
+        "id": "p3.common.echo.decision",
+        "options": [
+          {
+            "id": "p3.common.echo.choice.together",
+            "response": [
+              {
+                "id": "p3.common.echo.choice.together.line.001",
+                "speaker": "player",
+                "text": "내가 들은 문장 옆에는 네 기억을 바로 붙이지 않을게. 네가 들은 말과 떠오른 기억을 따로 적자."
+              },
+              {
+                "id": "p3.common.echo.choice.together.line.002",
+                "speaker": "naingi",
+                "text": "좋아. 나는 끝이 더 길게 들렸어. 확실하지 않다는 표시도 해 줘. 네 문장에 맞춰 줄이지 말고."
+              },
+              {
+                "id": "p3.common.echo.choice.together.line.003",
+                "speaker": "narrator",
+                "text": "서로 다른 부분을 남겨 두었다. 한쪽을 고쳐 같은 문장으로 만들지 않았다."
+              }
+            ]
+          },
+          {
+            "id": "p3.common.echo.choice.practical",
+            "response": [
+              {
+                "id": "p3.common.echo.choice.practical.line.001",
+                "speaker": "player",
+                "text": "일단 비를 피할 자리랑 연락할 일을 먼저 확인하자. 소리를 다시 들으려고 밖에 나가지는 않을 거야."
+              },
+              {
+                "id": "p3.common.echo.choice.practical.line.002",
+                "speaker": "naingi",
+                "text": "문에서 조금 떨어진 자리로 가자. 네 휴대전화도 물부터 닦고. 기록은 지금 써 놓은 그대로 두면 돼."
+              },
+              {
+                "id": "p3.common.echo.choice.practical.line.003",
+                "speaker": "narrator",
+                "text": "나는 젖은 물건을 정리하고 오늘 이동할 곳을 확인했다. 누가 말했다는 이름은 관찰 옆에 쓰지 않았다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.common.echo.after.line.001",
+          "speaker": "player",
+          "text": "다시 이런 일이 생기면 혼자 쫓아가지는 않을게. 확인하기 전에 사람 있는 곳부터 찾고."
+        },
+        {
+          "id": "p3.common.echo.after.line.002",
+          "speaker": "naingi",
+          "text": "응. 나도 기억이 난다는 이유로 먼저 결론 내리지 않을게. 방금 네가 멈춘 건 잘했어."
+        }
+      ]
+    },
+    {
+      "id": "p3.common.memory_review",
+      "lines": [
+        {
+          "id": "p3.common.memory_review.line.001",
+          "speaker": "narrator",
+          "text": "한산해진 캠퍼스에서 나인기는 움직이지 않는 안내판을 보며 중계할 거리를 찾고 있었다."
+        },
+        {
+          "id": "p3.common.memory_review.line.002",
+          "speaker": "naingi",
+          "text": "오늘의 강력한 우승 후보, 끝까지 자리를 지키는 안내판. 도전자 바람은 아직 별다른 성과가 없습니다."
+        },
+        {
+          "id": "p3.common.memory_review.line.003",
+          "speaker": "player",
+          "text": "승패를 정할 수 있는 종목이기는 해?"
+        },
+        {
+          "id": "p3.common.memory_review.line.004",
+          "speaker": "naingi",
+          "text": "그걸 정하면 너무 빨리 끝나잖아."
+        },
+        {
+          "id": "p3.common.memory_review.line.005",
+          "speaker": "player",
+          "text": "지난 기록은 이미 읽었으니 같은 이야기를 처음부터 시킬 생각은 없어. 오늘 네 기분이 어떤지 궁금했어.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.ledger",
+            "value": true
+          }
+        },
+        {
+          "id": "p3.common.memory_review.line.006",
+          "speaker": "player",
+          "text": "옛 기록은 아직 찾아보지 못했어. 그렇다고 오늘 네가 기억을 다 끌어내야 하는 건 아니야.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.ledger",
+            "value": false
+          }
+        },
+        {
+          "id": "p3.common.memory_review.line.007",
+          "speaker": "naingi",
+          "text": "오늘은 목소리가 들렸던 날을 떠올리다가도, 저 안내판이 자꾸 신경 쓰여. 한쪽 나사만 너무 성실해."
+        },
+        {
+          "id": "p3.common.memory_review.line.008",
+          "speaker": "narrator",
+          "text": "나는 나인기가 지금 느끼는 것과 사건에 관해 짐작하는 것을 별도 줄에 적었다. 빈 줄은 억지로 채우지 않았다."
+        }
+      ],
+      "choice": {
+        "id": "p3.common.memory_review.decision",
+        "options": [
+          {
+            "id": "p3.common.memory_review.choice.practical",
+            "response": [
+              {
+                "id": "p3.common.memory_review.choice.practical.line.001",
+                "speaker": "player",
+                "text": "중계는 여기까지 듣고 다음 이동을 정하자. 오늘 마칠 일하고 미뤄도 될 일을 나눠 볼게."
+              },
+              {
+                "id": "p3.common.memory_review.choice.practical.line.002",
+                "speaker": "naingi",
+                "text": "알았어. 안내판 인터뷰는 취소. 네 목록에 같은 일이 두 번 적혔어. 하나 지우면 실제로 하나 줄어드네."
+              },
+              {
+                "id": "p3.common.memory_review.choice.practical.line.003",
+                "speaker": "narrator",
+                "text": "겹친 항목을 지우고 필요한 순서만 남겼다. 나인기는 남은 빈칸에 자기 일을 억지로 끼워 넣지 않았다."
+              }
+            ]
+          },
+          {
+            "id": "p3.common.memory_review.choice.together",
+            "response": [
+              {
+                "id": "p3.common.memory_review.choice.together.line.001",
+                "speaker": "player",
+                "text": "그럼 오늘은 안내판 경기를 조금 더 보자. 바람이 포기하면 누가 인터뷰해?"
+              },
+              {
+                "id": "p3.common.memory_review.choice.together.line.002",
+                "speaker": "naingi",
+                "text": "해설인 네가 해. 첫 질문은 왜 흔들리지 않았습니까. 답변은 묵묵부답. 이미 아주 유력해."
+              },
+              {
+                "id": "p3.common.memory_review.choice.together.line.003",
+                "speaker": "narrator",
+                "text": "나는 진지한 얼굴로 안내판 앞에서 한 박자를 기다렸다. 나인기는 자기 농담의 침묵을 견디지 못하고 먼저 웃었다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.common.memory_review.after.line.001",
+          "speaker": "naingi",
+          "text": "어느 쪽이든 안내판이 이겼다는 건 기록해 둬. 내 기억 말고, 오늘 내 판정으로."
+        }
+      ]
+    },
+    {
+      "id": "p3.common.archive_context",
+      "lines": [
+        {
+          "id": "p3.common.archive_context.line.001",
+          "speaker": "narrator",
+          "text": "가을 시간표 안내 옆에서 나는 지금까지 적은 메모를 폈다. 종이 위의 이름과 지금 들리는 목소리는 같은 자리에 놓이지 않았다."
+        },
+        {
+          "id": "p3.common.archive_context.line.002",
+          "speaker": "player",
+          "text": "과거 기록에는 김집착이 나인기를 해친 일이 남아 있어. 그가 저지른 일은 확인했지만, 지난번 목소리의 주인까지 확인한 건 아니야.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.ledger",
+            "value": true
+          }
+        },
+        {
+          "id": "p3.common.archive_context.line.003",
+          "speaker": "player",
+          "text": "과거 사건의 기록부터 아직 확인하지 못했어. 자료 열람으로 이름과 당시 일을 확인하는 것부터 남아 있네.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.ledger",
+            "value": false
+          }
+        },
+        {
+          "id": "p3.common.archive_context.line.004",
+          "speaker": "naingi",
+          "text": "예전 녹음도 있지. 그것 역시 그때의 말이야. 비 오는 날의 짧은 소리와 비슷하다고 덮어씌울 수는 없어.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.recording",
+            "value": true
+          }
+        },
+        {
+          "id": "p3.common.archive_context.line.005",
+          "speaker": "naingi",
+          "text": "당시 음성 기록도 찾아볼 수 있어. 들었다고 가정하고 지금 소리를 설명할 수는 없지.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.recording",
+            "value": false
+          }
+        },
+        {
+          "id": "p3.common.archive_context.line.006",
+          "speaker": "player",
+          "text": "앞으로 이상한 일이 생기면 그 자리에서 시간과 순서를 적자. 안전한 곳으로 옮긴 다음에. 다음에 기억나겠지 하고 두지 말고."
+        },
+        {
+          "id": "p3.common.archive_context.line.007",
+          "speaker": "naingi",
+          "text": "그리고 네 메모 속의 나도 고칠 말이 있어. 내가 처음 한 말이라고 계속 같은 뜻으로 살 필요는 없잖아."
+        },
+        {
+          "id": "p3.common.archive_context.line.008",
+          "speaker": "player",
+          "text": "어느 부분인데?"
+        },
+        {
+          "id": "p3.common.archive_context.line.009",
+          "speaker": "naingi",
+          "text": "일 년 안에 내 일을 정리하고 싶다고 했지. 지금도 그래. 그런데 그 일 말고는 할 이야기가 없는 건 아니야."
+        }
+      ],
+      "choice": {
+        "id": "p3.common.archive_context.decision",
+        "options": [
+          {
+            "id": "p3.common.archive_context.choice.together",
+            "response": [
+              {
+                "id": "p3.common.archive_context.choice.together.line.001",
+                "speaker": "player",
+                "text": "첫날 말은 지우지 않고 오늘 말을 옆에 적자. 그때는 그 말을 했고, 오늘은 더 할 말이 생긴 거니까."
+              },
+              {
+                "id": "p3.common.archive_context.choice.together.line.002",
+                "speaker": "naingi",
+                "text": "그럼 오늘 말도 적어. 나도 네 얘기에 끼어들고 싶고, 내가 먼저 시답잖은 걸 물어보고 싶어."
+              },
+              {
+                "id": "p3.common.archive_context.choice.together.line.003",
+                "speaker": "player",
+                "text": "방금 둘 다 했어. 새 항목을 시작하자마자 실적이 생겼네."
+              }
+            ]
+          },
+          {
+            "id": "p3.common.archive_context.choice.practical",
+            "response": [
+              {
+                "id": "p3.common.archive_context.choice.practical.line.001",
+                "speaker": "player",
+                "text": "그 말은 오늘 메모에 남길게. 지금은 확인할 자료와 다음 이동 순서를 정리하자. 이미 본 건 다시 찾지 않도록."
+              },
+              {
+                "id": "p3.common.archive_context.choice.practical.line.002",
+                "speaker": "naingi",
+                "text": "좋아. 제목은 읽었는데 본문은 안 본 걸 구분해 줘. 나도 제목만 보고 아는 척할 때가 있거든."
+              },
+              {
+                "id": "p3.common.archive_context.choice.practical.line.003",
+                "speaker": "narrator",
+                "text": "완료한 열람만 표시하고, 아직 읽지 않은 자료는 다음 행동으로 남겼다. 메모 정리 자체가 새 자료가 되지는 않았다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.common.archive_context.after.line.001",
+          "speaker": "narrator",
+          "text": "종이를 접기 전에 날짜를 썼다. 앞으로의 관찰을 담을 빈칸은 남겨 두었지만, 아직 일어나지 않은 사건의 답은 쓰지 않았다."
+        }
+      ]
+    },
+    {
+      "id": "p3.common.deadline",
+      "lines": [
+        {
+          "id": "p3.common.deadline.line.001",
+          "speaker": "narrator",
+          "text": "9월 20일. 달력에서 다음 중요한 날짜를 짚다가 나인기가 손 대신 목소리로 멈춰 세웠다."
+        },
+        {
+          "id": "p3.common.deadline.line.002",
+          "speaker": "naingi",
+          "text": "그 칸은 그냥 다음 만남이 아니야. 시험 끝나고 누구와 더 이어 갈지 네가 고르는 날이지."
+        },
+        {
+          "id": "p3.common.deadline.line.003",
+          "speaker": "player",
+          "text": "10월 25일. 시험을 실제로 끝내고 나서 확인하는 거지? 날짜가 됐다고 저절로 정해지는 건 아니고."
+        },
+        {
+          "id": "p3.common.deadline.line.004",
+          "speaker": "naingi",
+          "text": "응. 한 명만 남더라도 네 대답을 빼먹으면 안 되지. 여기서 내 연애 조언보다 중요한 건 네가 하겠다는 말이야."
+        },
+        {
+          "id": "p3.common.deadline.line.005",
+          "speaker": "narrator",
+          "text": "오늘은 그 확인 전에 자유 활동을 고를 수 있는 마지막 날이며, 두 자리가 남아 있다. 만남과 조사와 나인기의 활동이 이 두 자리를 함께 쓴다."
+        },
+        {
+          "id": "p3.common.deadline.line.006",
+          "speaker": "narrator",
+          "text": "10월 25일의 자유 활동 두 자리는 상대를 고른 뒤에 열린다. 그때 얻는 관계 변화로 이미 끝난 후보 확인을 되돌리지는 않는다."
+        },
+        {
+          "id": "p3.common.deadline.line.007",
+          "speaker": "player",
+          "text": "그러면 오늘 할 일을 다음 달로 미뤄도 같은 건 아니네. 아직 가능한 일부터 제대로 봐야겠다."
+        },
+        {
+          "id": "p3.common.deadline.line.008",
+          "speaker": "naingi",
+          "text": "가능한 사람을 고르는 것과, 그 사람이 네 고백에 대답하는 것도 다르지. 달력 칸이 대신 사귀어 주지는 않으니까."
+        },
+        {
+          "id": "p3.common.deadline.line.009",
+          "speaker": "narrator",
+          "text": "선택하지 않기로 하거나 이어 갈 후보가 없으면 공통 구간이 여기서 닫힌다. 두 경우의 뜻은 다르게 남는다."
+        },
+        {
+          "id": "p3.common.deadline.line.010",
+          "speaker": "narrator",
+          "text": "이후의 현재 개입 대조는 11월 15일 사건을 실제로 겪은 뒤, 과거 기록과 과거 녹음을 모두 확인해야 가능하다. 지금 미래의 관찰을 미리 얻을 수는 없다."
+        },
+        {
+          "id": "p3.common.deadline.line.011",
+          "speaker": "narrator",
+          "text": "계속 진행한다면 1월 17일까지 활동을 고를 수 있다. 이미 끝낸 활동은 다시 보상을 주지 않으며, 보기만 하거나 선택을 취소하는 일은 활동 자리를 쓰지 않는다."
+        },
+        {
+          "id": "p3.common.deadline.line.012",
+          "speaker": "player",
+          "text": "오늘 두 번. 그 뒤의 시간을 미리 끌어다 쓸 수는 없다는 거네. 우선 지금 하고 싶은 것부터 고르자."
+        }
+      ],
+      "after": []
+    },
+    {
+      "id": "p3.common.exam",
+      "lines": [
+        {
+          "id": "p3.common.exam.line.001",
+          "speaker": "narrator",
+          "text": "10월 25일, 마지막 답안지를 넘겼다. 답안 위에 더 쓸 말이 떠올랐지만 제출한 종이를 다시 가져오지는 않았다."
+        },
+        {
+          "id": "p3.common.exam.line.002",
+          "speaker": "player",
+          "text": "끝났어. 이번엔 지퍼에 끼운 종이도 없어."
+        },
+        {
+          "id": "p3.common.exam.line.003",
+          "speaker": "naingi",
+          "text": "그러네. 제출하지 않은 시험지가 가방에서 나오면 무서울 뻔했어."
+        },
+        {
+          "id": "p3.common.exam.line.004",
+          "speaker": "narrator",
+          "text": "시험장 문을 닫고 복도로 나왔다. 문 너머의 소리가 작아진 뒤에야 나는 숨을 길게 내쉬었다."
+        },
+        {
+          "id": "p3.common.exam.line.005",
+          "speaker": "player",
+          "text": "이제 확인할 차례구나."
+        },
+        {
+          "id": "p3.common.exam.line.006",
+          "speaker": "naingi",
+          "text": "응. 먼저 오늘 시험을 끝낸 일을 마무리하고. 누구를 고를지에는 내가 대답하지 않을게."
+        },
+        {
+          "id": "p3.common.exam.line.007",
+          "speaker": "narrator",
+          "text": "여기까지가 공통 시험 일정이다. 이 사건의 완료가 확정된 다음에 지금까지의 관계를 바탕으로 후보를 확인한다."
+        },
+        {
+          "id": "p3.common.exam.line.008",
+          "speaker": "narrator",
+          "text": "아직 상대는 선택되지 않았다. 확인 전에 자유 활동을 끼워 넣지 않으며, 후보가 보여도 그 자체로 연애가 확정되지는 않는다."
+        },
+        {
+          "id": "p3.common.exam.line.009",
+          "speaker": "narrator",
+          "text": "이어 갈 상대를 직접 고르면 그 사람과의 만남으로 간다. 고르지 않으면 그 뜻을 남기고 공통 이야기를 닫는다."
+        }
+      ],
+      "after": []
+    },
+    {
+      "id": "p3.common.possession",
+      "lines": [
+        {
+          "id": "p3.common.possession.line.001",
+          "speaker": "narrator",
+          "text": "11월 15일. 새얀이 가방에서 종이를 꺼내려다 멈췄다. 하려던 말의 첫 음절이 끊겼고, 이어진 말은 그녀가 시작한 문장과 달랐다."
+        },
+        {
+          "id": "p3.common.possession.line.002",
+          "speaker": "saeyan",
+          "text": "잠깐, 이거부터 보여 주려고 했는데. 나 지금……"
+        },
+        {
+          "id": "p3.common.possession.line.003",
+          "speaker": "intruder",
+          "text": "문이 열려 있었잖아."
+        },
+        {
+          "id": "p3.common.possession.line.004",
+          "speaker": "narrator",
+          "text": "새얀에게서 나온 소리였지만, 지금의 새얀에게 동의를 구하는 말은 아니었다. 나는 가방을 열던 손을 멈췄다."
+        },
+        {
+          "id": "p3.common.possession.line.005",
+          "speaker": "intruder",
+          "text": "나가려던 거라고? 대답은 바꾸지 마."
+        },
+        {
+          "id": "p3.common.possession.line.006",
+          "speaker": "player",
+          "text": "지금은 대답하지 않을 거야. 새얀, 내 말 들려? 사람 있는 쪽으로 갈 수 있겠어?"
+        },
+        {
+          "id": "p3.common.possession.line.007",
+          "speaker": "narrator",
+          "text": "나는 재생 중이던 기기나 소리를 더하지 않고, 들고 있던 휴대전화도 내려 두었다. 낯선 말을 다시 시키거나 붙잡아 추궁하지 않았다."
+        },
+        {
+          "id": "p3.common.possession.line.008",
+          "speaker": "naingi",
+          "text": "문 안쪽에 사람 있어. 그쪽으로. 확인하려고 여기 남지 마."
+        },
+        {
+          "id": "p3.common.possession.line.009",
+          "speaker": "saeyan",
+          "text": "들려. 문 안쪽으로 갈래. 손은…… 지금 잡지는 말아 줘."
+        },
+        {
+          "id": "p3.common.possession.line.010",
+          "speaker": "player",
+          "text": "알았어. 옆에서 갈게. 도움이 더 필요하면 바로 말해 줘."
+        },
+        {
+          "id": "p3.common.possession.line.011",
+          "speaker": "narrator",
+          "text": "사람들이 보이는 실내로 이동해 통로를 막지 않는 자리에 섰다. 나는 가까이 있는 사람에게 잠시 곁에 있어 달라고 부탁했다."
+        },
+        {
+          "id": "p3.common.possession.line.012",
+          "speaker": "player",
+          "text": "지금 어디 있는지 알겠어? 앉을까? 더 불편해지거나 혼자 버티기 어렵다면 바로 도움을 요청하자."
+        },
+        {
+          "id": "p3.common.possession.line.013",
+          "speaker": "saeyan",
+          "text": "여기 알겠어. 앉고 싶어. 방금은 내 입에서 나온 말인데, 내가 하려던 말이 아니었어."
+        },
+        {
+          "id": "p3.common.possession.line.014",
+          "speaker": "player",
+          "text": "다시 말해 보일 필요 없어. 지금 멈추고 쉬는 게 먼저야."
+        },
+        {
+          "id": "p3.common.possession.line.015",
+          "speaker": "narrator",
+          "text": "새얀이 자리를 잡은 뒤, 나는 내가 들은 말과 행동의 순서를 적었다. 새얀의 설명은 본인이 지금 말하고 싶다고 한 부분만 따로 남겼다."
+        },
+        {
+          "id": "p3.common.possession.line.016",
+          "speaker": "player",
+          "text": "나인기, 내 기록은 아직 읽어 주지 않을게. 네가 본 것과 떠오른 기억을 먼저 말해 줘. 내 종이는 접고, 다른 쪽에 네 말 그대로 받아 적을게."
+        },
+        {
+          "id": "p3.common.possession.line.017",
+          "speaker": "naingi",
+          "text": "알았어. 떠오른 기억을 지금 들은 말처럼 쓰지는 않을게. 빈 곳도 그대로 두고."
+        },
+        {
+          "id": "p3.common.possession.line.018",
+          "speaker": "narrator",
+          "text": "나는 내 기록을 접은 채 나인기의 진술을 다른 종이에 받아 적었다. 같은 장면을 보았고 내가 기록을 맡았다는 한계는 남았다. 그래도 적는 도중에 내 답을 알려 주며 맞추지는 않았다."
+        },
+        {
+          "id": "p3.common.possession.line.019",
+          "speaker": "saeyan",
+          "text": "자료에 뭐가 있든, 지금 내가 알고 있는 건 방금 있었던 일이야. 설명할 때 그거랑 따로 말해 줘."
+        },
+        {
+          "id": "p3.common.possession.line.020",
+          "speaker": "player",
+          "text": "그렇게 할게. 네가 괜찮다고 할 때, 우리가 실제로 확인한 것부터. 오늘 다시 그 말을 끌어내지는 않을 거야."
+        }
+      ],
+      "after": []
+    },
+    {
+      "id": "p3.common.evidence_review",
+      "lines": [
+        {
+          "id": "p3.common.evidence_review.line.001",
+          "speaker": "narrator",
+          "text": "12월 20일. 책상 위에 올린 것은 실제로 찾아본 자료뿐이었다. 빈칸의 이름을 읽는다고 그 안에 내용이 생기지는 않았다."
+        },
+        {
+          "id": "p3.common.evidence_review.line.002",
+          "speaker": "player",
+          "text": "과거 사건 기록은 있어. 김집착의 당시 가해와 나인기의 거절을 확인한 자료야. 현재 개입을 혼자 증명하지는 않아.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.ledger",
+            "value": true
+          }
+        },
+        {
+          "id": "p3.common.evidence_review.line.003",
+          "speaker": "player",
+          "text": "과거 사건 기록이 아직 없어. 당시 이름과 사건을 자료로 확인하는 조사 한 번이 필요해.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.ledger",
+            "value": false
+          }
+        },
+        {
+          "id": "p3.common.evidence_review.line.004",
+          "speaker": "player",
+          "text": "과거 녹음도 보존했어. 출처와 앞뒤 순서를 확인했지. 닮은 목소리 하나로 판정하려고 모은 자료는 아니야.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.recording",
+            "value": true
+          }
+        },
+        {
+          "id": "p3.common.evidence_review.line.005",
+          "speaker": "player",
+          "text": "과거 녹음 확인이 아직 남았어. 출처와 전후 맥락을 듣고 보존하는 조사 한 번이 필요해.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.recording",
+            "value": false
+          }
+        },
+        {
+          "id": "p3.common.evidence_review.line.006",
+          "speaker": "player",
+          "text": "현재 기록 대조까지 마쳤고, 그때 이미 김집착의 개입이 유력하다고 판단했어. 결론 때문에 새얀에게 재현을 요구하지 않는다는 대응도 정했지.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.current_comparison",
+            "value": true
+          }
+        },
+        {
+          "id": "p3.common.evidence_review.line.007",
+          "speaker": "naingi",
+          "text": "그 판단을 오늘 처음 하는 것처럼 돌리지 말자. 대신 틀릴 여지가 어디 남았는지는 계속 붙여 두고.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.current_comparison",
+            "value": true
+          }
+        },
+        {
+          "id": "p3.common.evidence_review.line.008",
+          "speaker": "player",
+          "text": "11월에 각자 적은 관찰은 보관하고 있어. 다만 세 자료를 대조하는 조사는 아직 안 했으니, 비교를 끝냈다고 말할 수는 없어.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.current_comparison",
+            "value": false
+          }
+        },
+        {
+          "id": "p3.common.evidence_review.line.009",
+          "speaker": "naingi",
+          "text": "기록이 있다고 펼쳐 본 것까지 되는 건 아니지. 내 기억도 답을 맞추는 칸으로 쓰지는 말고.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.current_comparison",
+            "value": false
+          }
+        },
+        {
+          "id": "p3.common.evidence_review.line.010",
+          "speaker": "narrator",
+          "text": "자료가 모두 있다면 더 얻을 단서는 없다. 남은 일은 판단의 근거와 한계를 정확히 말하는 것이다.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.current_comparison",
+            "value": true
+          }
+        },
+        {
+          "id": "p3.common.evidence_review.line.011",
+          "speaker": "narrator",
+          "text": "현재 대조에는 과거 사건 기록과 과거 녹음이 먼저 필요하다. 셋 다 없다면 세 번, 과거 자료 하나만 있다면 두 번, 과거 자료 둘이 있다면 한 번의 조사가 남아 있다.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.current_comparison",
+            "value": false
+          }
+        },
+        {
+          "id": "p3.common.evidence_review.line.012",
+          "speaker": "narrator",
+          "text": "오늘 두 번과 1월 17일 두 번, 앞으로 자유 활동은 합쳐 네 번 남았다. 이 시간은 조사와 모든 만남이 함께 쓰며, 오늘 자료를 정리한 일로 늘어나지 않는다."
+        },
+        {
+          "id": "p3.common.evidence_review.line.013",
+          "speaker": "player",
+          "text": "자료가 부족하다고 도움을 미룰 이유는 없어. 불편해지면 중단하고, 혼자 떨어지지 않고, 필요하면 주변에 도움을 요청하는 건 계속할 거야."
+        },
+        {
+          "id": "p3.common.evidence_review.line.014",
+          "speaker": "naingi",
+          "text": "응. 이름을 알아야만 멈춰 달라고 말할 수 있는 건 아니니까."
+        },
+        {
+          "id": "p3.common.evidence_review.line.015",
+          "speaker": "narrator",
+          "text": "나는 확인된 자료에는 확인 날짜를, 남은 조사에는 필요한 한 자리를 표시했다. 새 자료를 읽은 것처럼 체크하지 않았다."
+        }
+      ],
+      "after": []
+    },
+    {
+      "id": "p3.common.identity_check",
+      "lines": [
+        {
+          "id": "p3.common.identity_check.line.001",
+          "speaker": "narrator",
+          "text": "1월 17일. 달력의 마지막 자유 활동일을 펼쳤다. 오늘 할 일 아래에는 내일로 넘길 화살표를 그리지 않았다."
+        },
+        {
+          "id": "p3.common.identity_check.line.002",
+          "speaker": "player",
+          "text": "현재 대조까지 마쳤어. 김집착을 현재 개입자로 지목할 근거가 충분하다는 판단은 유지하지만, 모든 모방 가능성을 없앴다는 뜻은 아니야.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.current_comparison",
+            "value": true
+          }
+        },
+        {
+          "id": "p3.common.identity_check.line.003",
+          "speaker": "naingi",
+          "text": "맞아. 내 기억과 네 관찰이 서로 다른 기록이라는 점은 도움이 돼. 그래도 둘 다 앞서 들은 말의 영향을 완전히 벗어났다고 할 수는 없지.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.current_comparison",
+            "value": true
+          }
+        },
+        {
+          "id": "p3.common.identity_check.line.004",
+          "speaker": "narrator",
+          "text": "과거 기록과 녹음은 있으나 현재 대조는 남아 있다. 오늘 한 번을 쓰면 11월의 독립 기록과 두 자료를 대조할 수 있다.",
+          "condition": {
+            "kind": "all",
+            "conditions": [
+              {
+                "kind": "clue",
+                "id": "clue.ledger",
+                "value": true
+              },
+              {
+                "kind": "clue",
+                "id": "clue.recording",
+                "value": true
+              },
+              {
+                "kind": "clue",
+                "id": "clue.current_comparison",
+                "value": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "p3.common.identity_check.line.005",
+          "speaker": "narrator",
+          "text": "과거 기록만 확인한 상태다. 남은 두 자리를 모두 쓰면 녹음 확인 다음에 현재 대조까지 할 수 있다. 그 경우 오늘 다른 활동을 끼울 자리는 없다.",
+          "condition": {
+            "kind": "all",
+            "conditions": [
+              {
+                "kind": "clue",
+                "id": "clue.ledger",
+                "value": true
+              },
+              {
+                "kind": "clue",
+                "id": "clue.recording",
+                "value": false
+              },
+              {
+                "kind": "clue",
+                "id": "clue.current_comparison",
+                "value": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "p3.common.identity_check.line.006",
+          "speaker": "narrator",
+          "text": "과거 녹음만 확인한 상태다. 남은 두 자리를 모두 쓰면 사건 기록 확인 다음에 현재 대조까지 할 수 있다. 그 경우 오늘 다른 활동을 끼울 자리는 없다.",
+          "condition": {
+            "kind": "all",
+            "conditions": [
+              {
+                "kind": "clue",
+                "id": "clue.ledger",
+                "value": false
+              },
+              {
+                "kind": "clue",
+                "id": "clue.recording",
+                "value": true
+              },
+              {
+                "kind": "clue",
+                "id": "clue.current_comparison",
+                "value": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "p3.common.identity_check.line.007",
+          "speaker": "narrator",
+          "text": "사건 기록, 과거 녹음, 현재 대조가 모두 남았다. 필요한 것은 세 번인데 오늘은 두 번뿐이다. 이번 활동 기간 안에 세 조사를 모두 마칠 수는 없다.",
+          "condition": {
+            "kind": "all",
+            "conditions": [
+              {
+                "kind": "clue",
+                "id": "clue.ledger",
+                "value": false
+              },
+              {
+                "kind": "clue",
+                "id": "clue.recording",
+                "value": false
+              },
+              {
+                "kind": "clue",
+                "id": "clue.current_comparison",
+                "value": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "p3.common.identity_check.line.008",
+          "speaker": "player",
+          "text": "빈 부분이 있으면 그 이름을 그대로 남기자. 마지막 날이라고 내가 보지 않은 내용까지 안다고 하지는 않을게.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.current_comparison",
+            "value": false
+          }
+        },
+        {
+          "id": "p3.common.identity_check.line.009",
+          "speaker": "naingi",
+          "text": "내가 빨리 기억해 내면 한 번을 아낄 수 있다고 기대하지도 말고. 여기서 떠올린 말이 확인하지 않은 자료를 대신할 수는 없어.",
+          "condition": {
+            "kind": "clue",
+            "id": "clue.current_comparison",
+            "value": false
+          }
+        },
+        {
+          "id": "p3.common.identity_check.line.010",
+          "speaker": "narrator",
+          "text": "오늘 자유 활동은 두 번이다. 이후 2월 14일의 마지막 대화에서는 새 조사나 관계 활동을 더하지 않는다. 남은 시간을 어디에 쓸지는 이제 고른다."
+        },
+        {
+          "id": "p3.common.identity_check.line.011",
+          "speaker": "naingi",
+          "text": "마감표를 보니까 내 일 말고도 물어보고 싶어지네. 오늘 꼭 하고 싶은 게 있어? 끝내야 하는 것하고는 조금 다른 질문이야."
+        }
+      ],
+      "choice": {
+        "id": "p3.common.identity_check.decision",
+        "options": [
+          {
+            "id": "p3.common.identity_check.choice.practical",
+            "response": [
+              {
+                "id": "p3.common.identity_check.choice.practical.line.001",
+                "speaker": "player",
+                "text": "지금은 자료와 남은 시간부터 맞춰 보자. 마감 안에 되는 것과 안 되는 것을 나눠야 오늘 선택을 할 수 있겠어."
+              },
+              {
+                "id": "p3.common.identity_check.choice.practical.line.002",
+                "speaker": "naingi",
+                "text": "알았어. 이미 끝낸 활동은 지우고, 아직 시작할 수 있는 것만 남겨. 쉴 칸도 없애지 말고."
+              },
+              {
+                "id": "p3.common.identity_check.choice.practical.line.003",
+                "speaker": "narrator",
+                "text": "나는 실제로 가능한 목록을 정리했다. 남은 칸을 늘리지 않고도 무엇부터 할지 고를 수 있게 됐다."
+              }
+            ]
+          },
+          {
+            "id": "p3.common.identity_check.choice.together",
+            "response": [
+              {
+                "id": "p3.common.identity_check.choice.together.line.001",
+                "speaker": "player",
+                "text": "너한테 남은 질문과, 오늘 네가 하고 싶은 일을 나눠 적고 싶어. 조사 결론이 네 작별 방식까지 정하게 두지는 말자."
+              },
+              {
+                "id": "p3.common.identity_check.choice.together.line.002",
+                "speaker": "naingi",
+                "text": "질문은 내가 기억하지 못한 부분. 하고 싶은 건, 작별할 때 내가 먼저 한마디 할 수 있게 해 두는 것. 길이는 아직 비밀이야."
+              },
+              {
+                "id": "p3.common.identity_check.choice.together.line.003",
+                "speaker": "player",
+                "text": "그럼 나는 마지막 날에 그 한마디를 끝까지 들을게. 오늘의 두 자리는 따로 보고 고르고."
+              },
+              {
+                "id": "p3.common.identity_check.choice.together.line.004",
+                "speaker": "narrator",
+                "text": "남은 질문 옆에 나인기의 현재 바람을 적었다. 같은 종이에 있어도 서로의 답을 대신하지는 않았다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.common.identity_check.after.line.001",
+          "speaker": "naingi",
+          "text": "나중에 네가 어떤 결론을 말하든, 그 전에 우리가 오늘 할 수 있는 건 하자. 기다린다고 더 정확해지는 자료만 있는 건 아니니까."
+        }
+      ]
+    },
+    {
+      "id": "p3.common.departure",
+      "lines": [
+        {
+          "id": "p3.common.departure.line.001",
+          "speaker": "narrator",
+          "text": "2월 14일. 입대 전에 정리할 목록에서 필요한 물건을 확인했다. 지난 활동일 뒤에 새 조사에 완료 표시가 붙어 있지는 않았다."
+        },
+        {
+          "id": "p3.common.departure.line.002",
+          "speaker": "player",
+          "text": "내일 이후의 연락이랑 움직일 일정은 따로 적었어. 오늘 이야기하다가 놓치지 않게."
+        },
+        {
+          "id": "p3.common.departure.line.003",
+          "speaker": "naingi",
+          "text": "가방은 닫히겠어? 정리했다는 사람이 보통 마지막에 물건 하나를 더 발견하던데."
+        },
+        {
+          "id": "p3.common.departure.line.004",
+          "speaker": "player",
+          "text": "아직 안 닫았어. 네 예언이 맞을 틈을 줄이고 있어."
+        },
+        {
+          "id": "p3.common.departure.line.005",
+          "speaker": "naingi",
+          "text": "철저하네. 나는 물건처럼 넣어 두고 나중에 꺼낼 수 없으니까, 오늘 말할 건 오늘 해야겠지."
+        },
+        {
+          "id": "p3.common.departure.line.006",
+          "speaker": "narrator",
+          "text": "새얀과 만날 곳은 사람들이 있는 익숙한 자리로 정했다. 어떤 답을 얻으려고 위험한 상황을 다시 만드는 약속은 하지 않았다."
+        },
+        {
+          "id": "p3.common.departure.line.007",
+          "speaker": "player",
+          "text": "새얀이 멈추고 싶으면 거기서 멈출 거야. 우리가 가진 기록으로 내 판단을 말하면 돼. 다시 보여 달라고 시킬 필요는 없어."
+        },
+        {
+          "id": "p3.common.departure.line.008",
+          "speaker": "naingi",
+          "text": "응. 네가 할 말, 그 사람이 할 말, 내가 할 말. 오늘은 셋을 한 사람 말처럼 정리하지 말자."
+        },
+        {
+          "id": "p3.common.departure.line.009",
+          "speaker": "narrator",
+          "text": "기록물이 완성됐는지, 관계를 어떻게 부를지는 아직 결론 내리지 않았다. 가방 옆에 오늘 사용할 자료만 놓고 마지막 만남으로 향했다."
+        }
+      ],
+      "after": []
+    },
+    {
+      "id": "p3.naingi.b01",
+      "lines": [
+        {
+          "id": "p3.naingi.b01.line.001",
+          "speaker": "narrator",
+          "text": "침대 옆에 쌓아 둔 물건을 정리하려는데 나인기가 자꾸 다른 위치를 불렀다. 왼쪽, 조금 오른쪽, 아니 아까 왼쪽."
+        },
+        {
+          "id": "p3.naingi.b01.line.002",
+          "speaker": "player",
+          "text": "내 짐인데 네가 더 오래 살펴보는 것 같아."
+        },
+        {
+          "id": "p3.naingi.b01.line.003",
+          "speaker": "naingi",
+          "text": "방이 넓어 보이는 배치를 연구 중이야. 일단 네 가방을 다른 곳으로……"
+        },
+        {
+          "id": "p3.naingi.b01.line.004",
+          "speaker": "player",
+          "text": "그 안에 지금 필요한 게 있어. 안 물어보고 옮기면 내가 다시 다 뒤져야 해."
+        },
+        {
+          "id": "p3.naingi.b01.line.005",
+          "speaker": "naingi",
+          "text": "그렇네. 나는 보기만 하면 끝이지만 너는 찾아야 하는구나. 그럼 네가 자주 손대는 것부터 알려 줘."
+        }
+      ],
+      "choice": {
+        "id": "p3.naingi.b01.decision",
+        "options": [
+          {
+            "id": "p3.naingi.b01.choice.join",
+            "response": [
+              {
+                "id": "p3.naingi.b01.choice.join.line.001",
+                "speaker": "player",
+                "text": "서로 쓰던 건 물어보고 옮기기. 대신 내가 통로는 비워 둘게. 너는 대화 시작 전에 내가 뭘 하고 있는지 한 번 물어봐 줘."
+              },
+              {
+                "id": "p3.naingi.b01.choice.join.line.002",
+                "speaker": "naingi",
+                "text": "그럼 나는 네가 찾는 물건을 발견하면 추리 퀴즈로 안 만들게. 위치를 바로 말하는 쪽으로."
+              },
+              {
+                "id": "p3.naingi.b01.choice.join.line.003",
+                "speaker": "player",
+                "text": "이미 퀴즈로 만들 생각을 했어?"
+              },
+              {
+                "id": "p3.naingi.b01.choice.join.line.004",
+                "speaker": "naingi",
+                "text": "세 글자, 검고, 네 바로 뒤에 있는 것. 아, 가방이라고 먼저 말했어야 했구나."
+              }
+            ]
+          },
+          {
+            "id": "p3.naingi.b01.choice.practical",
+            "response": [
+              {
+                "id": "p3.naingi.b01.choice.practical.line.001",
+                "speaker": "player",
+                "text": "오늘은 침대 주변만 비우자. 규칙을 한꺼번에 정하면 까먹을 것 같아. 다른 건 내가 쓰면서 알려 줄게."
+              },
+              {
+                "id": "p3.naingi.b01.choice.practical.line.002",
+                "speaker": "naingi",
+                "text": "좋아. 발밑에 있는 종이부터. 분류는 하지 말고 네가 확인한 것만 한쪽에 모을까?"
+              },
+              {
+                "id": "p3.naingi.b01.choice.practical.line.003",
+                "speaker": "narrator",
+                "text": "나는 필요한 종이를 골라 올리고 바닥을 비웠다. 나인기는 물건을 버리라는 말 대신 놓친 위치를 불러 주었다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.naingi.b01.after.line.001",
+          "speaker": "narrator",
+          "text": "침대 옆의 작은 빈자리가 생겼다. 방 전체를 바꾸지는 못했지만 찾던 물건을 찾을 수는 있게 됐다."
+        },
+        {
+          "id": "p3.naingi.b01.after.line.002",
+          "speaker": "naingi",
+          "text": "이제 넓어 보이네. 비결이 네 가방을 숨기는 건 아니었구나."
+        }
+      ]
+    },
+    {
+      "id": "p3.naingi.b02",
+      "lines": [
+        {
+          "id": "p3.naingi.b02.line.001",
+          "speaker": "narrator",
+          "text": "내가 빈 컵을 치우려 하자 나인기가 갑자기 광고 같은 목소리를 냈다. 끝음만 유난히 자신만만했다."
+        },
+        {
+          "id": "p3.naingi.b02.line.002",
+          "speaker": "naingi",
+          "text": "마침내 나왔습니다. 아무것도 마시지 않아도 비어 있는 컵. 비우는 수고가 전혀 없습니다."
+        },
+        {
+          "id": "p3.naingi.b02.line.003",
+          "speaker": "player",
+          "text": "이미 있던 건데. 어제도 빈 컵은 있었고."
+        },
+        {
+          "id": "p3.naingi.b02.line.004",
+          "speaker": "naingi",
+          "text": "어제의 빈 컵은 그냥 비었지. 오늘 건 설명이 붙었잖아. 설명을 팔아야 해."
+        },
+        {
+          "id": "p3.naingi.b02.line.005",
+          "speaker": "player",
+          "text": "구매하면 뭐가 달라져?"
+        },
+        {
+          "id": "p3.naingi.b02.line.006",
+          "speaker": "naingi",
+          "text": "내가 기뻐하지. 소비자 혜택은 방금 질문을 받고 검토 중이고."
+        }
+      ],
+      "choice": {
+        "id": "p3.naingi.b02.decision",
+        "options": [
+          {
+            "id": "p3.naingi.b02.choice.practical",
+            "response": [
+              {
+                "id": "p3.naingi.b02.choice.practical.line.001",
+                "speaker": "player",
+                "text": "그 광고는 웃겼어. 이제 컵은 치우고 내일 챙길 것 좀 같이 봐 줘. 없는 물건을 상품처럼 설명하지 말고."
+              },
+              {
+                "id": "p3.naingi.b02.choice.practical.line.002",
+                "speaker": "naingi",
+                "text": "실물 확인 서비스로 전환합니다. 충전할 기기는 거기 있고, 챙길 종이는 저기 있고. 아, 필요한 건 네가 정해."
+              },
+              {
+                "id": "p3.naingi.b02.choice.practical.line.003",
+                "speaker": "narrator",
+                "text": "나는 쓰려던 물건을 가방 옆에 모았다. 나인기는 빈 컵을 마지막까지 광고 목록에서 빼기 아쉬워했다."
+              }
+            ]
+          },
+          {
+            "id": "p3.naingi.b02.choice.join",
+            "response": [
+              {
+                "id": "p3.naingi.b02.choice.join.line.001",
+                "speaker": "player",
+                "text": "지금 구매하시면 내용물과 사용 설명서를 통째로 상상할 수 있는 기회까지 드립니다. 상상은 별도입니다."
+              },
+              {
+                "id": "p3.naingi.b02.choice.join.line.002",
+                "speaker": "naingi",
+                "text": "별도면 뭘 샀는데! 아, 안 되겠다. 내 상품인데 내가 항의하고 싶어졌어."
+              },
+              {
+                "id": "p3.naingi.b02.choice.join.line.003",
+                "speaker": "narrator",
+                "text": "나는 빈 컵을 들고 잠깐 침묵했다. 나인기가 참지 못하고 모든 문의는 컵에게 해 달라는 마지막 문장을 보탰다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.naingi.b02.after.line.001",
+          "speaker": "naingi",
+          "text": "이 컵을 너무 씻으면 장점이 사라지나? 물이 들어가잖아."
+        },
+        {
+          "id": "p3.naingi.b02.after.line.002",
+          "speaker": "player",
+          "text": "광고 종료. 설거지 시작."
+        }
+      ]
+    },
+    {
+      "id": "p3.naingi.b03",
+      "lines": [
+        {
+          "id": "p3.naingi.b03.line.001",
+          "speaker": "narrator",
+          "text": "달력에서 할 일 하나가 겹쳐 적혔다는 걸 발견했다. 두 일을 마쳐야 하는 줄 알았던 나는 한 줄을 지우며 웃었다."
+        },
+        {
+          "id": "p3.naingi.b03.line.002",
+          "speaker": "naingi",
+          "text": "그 표정이면 누구 답장을 받았네. 아주 괜찮은 답장. 자, 내 분석 어때?"
+        },
+        {
+          "id": "p3.naingi.b03.line.003",
+          "speaker": "player",
+          "text": "똑같은 일을 두 번 적었어. 한 번만 하면 된다는 걸 알아서 웃은 건데."
+        },
+        {
+          "id": "p3.naingi.b03.line.004",
+          "speaker": "naingi",
+          "text": "달력에 대한 호감이 상승했구나. 넓게 보면 내 말이…… 아니, 틀렸네."
+        },
+        {
+          "id": "p3.naingi.b03.line.005",
+          "speaker": "player",
+          "text": "숫자를 볼 수 있다는 사람이 웃는 이유는 못 맞혔네."
+        },
+        {
+          "id": "p3.naingi.b03.line.006",
+          "speaker": "naingi",
+          "text": "숫자는 이유까지 적어 주지 않더라. 아는 척하기 좋게 짧아서 더 위험하군."
+        }
+      ],
+      "choice": {
+        "id": "p3.naingi.b03.decision",
+        "options": [
+          {
+            "id": "p3.naingi.b03.choice.join",
+            "response": [
+              {
+                "id": "p3.naingi.b03.choice.join.line.001",
+                "speaker": "player",
+                "text": "난 두 번 할 일이 없어져서 좋았고, 넌 웃는 얼굴만 봤어. 내가 화면을 가리고 있어서 내용은 못 봤지?"
+              },
+              {
+                "id": "p3.naingi.b03.choice.join.line.002",
+                "speaker": "naingi",
+                "text": "응. 나는 네가 누구를 생각하나부터 추측했어. 내가 연애 얘기를 하고 싶어서 그쪽으로 읽었나 봐."
+              },
+              {
+                "id": "p3.naingi.b03.choice.join.line.003",
+                "speaker": "player",
+                "text": "나도 네가 다 아는 것처럼 말하니까 이유까지 보이는 줄 알았어. 다음엔 왜 웃었는지 물어봐."
+              },
+              {
+                "id": "p3.naingi.b03.choice.join.line.004",
+                "speaker": "naingi",
+                "text": "좋아. 지금은 왜 웃어? 또 틀릴까 봐? 맞지? 질문하고 바로 답을 붙이면 안 되는구나."
+              }
+            ]
+          },
+          {
+            "id": "p3.naingi.b03.choice.practical",
+            "response": [
+              {
+                "id": "p3.naingi.b03.choice.practical.line.001",
+                "speaker": "player",
+                "text": "예측은 여기까지 하고, 다음에 만나면 직접 물어볼 질문 하나를 정하자. 나는 오늘 어떤 시간을 보내고 싶은지 물어볼래."
+              },
+              {
+                "id": "p3.naingi.b03.choice.practical.line.002",
+                "speaker": "naingi",
+                "text": "답을 내가 먼저 정하지 않는 질문이네. 좋아. 상대가 쉬고 싶다고 하면 쉬고 싶다는 뜻부터 듣고."
+              },
+              {
+                "id": "p3.naingi.b03.choice.practical.line.003",
+                "speaker": "narrator",
+                "text": "나는 질문 옆에 정답 예시를 쓰지 않았다. 다음 만남을 실제로 정한 것은 아니니 달력에도 새 약속은 넣지 않았다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.naingi.b03.after.line.001",
+          "speaker": "naingi",
+          "text": "오늘 내 적중률은 낮지만 네 할 일이 하나 줄었어. 그쪽 성과를 보고 마무리하자."
+        }
+      ]
+    },
+    {
+      "id": "p3.naingi.b04",
+      "lines": [
+        {
+          "id": "p3.naingi.b04.line.001",
+          "speaker": "narrator",
+          "text": "나인기는 말을 꺼내려다 몇 번 멈췄다. 나는 다음 질문을 준비하던 펜을 내려놓았다."
+        },
+        {
+          "id": "p3.naingi.b04.line.002",
+          "speaker": "naingi",
+          "text": "예전에 싫다고 한 내 말이 떠올랐어. 문장 전체는 흐릿한데, 그만하고 싶었다는 건 남아 있어."
+        },
+        {
+          "id": "p3.naingi.b04.line.003",
+          "speaker": "player",
+          "text": "지금 더 이야기하고 싶어? 멈추고 싶으면 여기서 멈춰도 돼."
+        },
+        {
+          "id": "p3.naingi.b04.line.004",
+          "speaker": "naingi",
+          "text": "조금은. 그때 더 잘 말했으면 달라졌을까 싶다가, 왜 내가 또 문장을 고치고 있나 싶어."
+        },
+        {
+          "id": "p3.naingi.b04.line.005",
+          "speaker": "player",
+          "text": "네가 다른 문장을 찾아냈어야만 그 사람이 멈춰야 했던 건 아니야."
+        },
+        {
+          "id": "p3.naingi.b04.line.006",
+          "speaker": "naingi",
+          "text": "알아. 아는 거랑 그 생각이 안 나는 건 다른가 봐. 오늘은 둘이 엇갈리네."
+        }
+      ],
+      "choice": {
+        "id": "p3.naingi.b04.decision",
+        "options": [
+          {
+            "id": "p3.naingi.b04.choice.practical",
+            "response": [
+              {
+                "id": "p3.naingi.b04.choice.practical.line.001",
+                "speaker": "player",
+                "text": "오늘은 더 캐지 말자. 나도 질문을 내려놓을게. 그냥 같이 조용히 있자."
+              },
+              {
+                "id": "p3.naingi.b04.choice.practical.line.002",
+                "speaker": "narrator",
+                "text": "나는 메모를 덮었다. 나인기의 침묵을 동의나 새로운 기억으로 적지 않고 그대로 두었다."
+              },
+              {
+                "id": "p3.naingi.b04.choice.practical.line.003",
+                "speaker": "naingi",
+                "text": "고마워. 조용히 있자는 말을 내가 너무 오래 설명할 뻔했어."
+              }
+            ]
+          },
+          {
+            "id": "p3.naingi.b04.choice.join",
+            "response": [
+              {
+                "id": "p3.naingi.b04.choice.join.line.001",
+                "speaker": "player",
+                "text": "기억나는 말은 그 말대로 듣고, 지금 마음은 지금 마음대로 들을게. 빈 부분을 더 말하라고 하지는 않을 거야."
+              },
+              {
+                "id": "p3.naingi.b04.choice.join.line.002",
+                "speaker": "naingi",
+                "text": "그때는 그만하라고 말하고 싶었어. 지금은 화도 나고, 이런 얘기를 하고 나면 네 표정만 보게 되는 것도 싫어."
+              },
+              {
+                "id": "p3.naingi.b04.choice.join.line.003",
+                "speaker": "player",
+                "text": "내 표정까지 챙길 필요는 없어. 나는 듣고 있어. 네가 다음 말을 고를 때까지 기다릴게."
+              },
+              {
+                "id": "p3.naingi.b04.choice.join.line.004",
+                "speaker": "naingi",
+                "text": "그럼 다음 말은 잠깐 쉬자. 예상보다 입 밖으로 꺼내는 데 힘이 드네."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.naingi.b04.after.line.001",
+          "speaker": "narrator",
+          "text": "잠깐의 침묵 뒤 나인기가 먼저 창가의 작은 소리를 이야기했다. 나는 과거로 돌아가는 질문 대신 그 소리를 함께 들었다."
+        }
+      ]
+    },
+    {
+      "id": "p3.naingi.b05",
+      "lines": [
+        {
+          "id": "p3.naingi.b05.line.001",
+          "speaker": "narrator",
+          "text": "나중에 먹을 것을 생각하며 컵을 꺼내자 나인기가 아는 메뉴처럼 이름을 불렀다. 내가 보고 있던 것과는 전혀 다른 음식이었다."
+        },
+        {
+          "id": "p3.naingi.b05.line.002",
+          "speaker": "player",
+          "text": "그 이름이 왜 나와? 지금 보고 말한 거야, 생각난 거야?"
+        },
+        {
+          "id": "p3.naingi.b05.line.003",
+          "speaker": "naingi",
+          "text": "생각난 거. 따뜻하고, 좀 짭짤하고, 끝에 달았던 것 같은데. 실제로 맛을 본 것처럼 말했네."
+        },
+        {
+          "id": "p3.naingi.b05.line.004",
+          "speaker": "player",
+          "text": "기억나는 맛하고 지금 냄새에서 떠오른 게 섞인 거구나."
+        },
+        {
+          "id": "p3.naingi.b05.line.005",
+          "speaker": "naingi",
+          "text": "응. 먹어 보고 정답을 확인할 수는 없으니까, 오늘의 메뉴명을 자신 있게 틀리기로 했어."
+        }
+      ],
+      "choice": {
+        "id": "p3.naingi.b05.decision",
+        "options": [
+          {
+            "id": "p3.naingi.b05.choice.join",
+            "response": [
+              {
+                "id": "p3.naingi.b05.choice.join.line.001",
+                "speaker": "player",
+                "text": "짭짤하고 끝이 달다. 메뉴 이름은 울다가 웃은 감자. 감자가 들어갔는지도 모르지만."
+              },
+              {
+                "id": "p3.naingi.b05.choice.join.line.002",
+                "speaker": "naingi",
+                "text": "감자에게 그런 복잡한 사정을 주지 마. 내 설명만 들으면 따뜻한 소금사탕도 되잖아."
+              },
+              {
+                "id": "p3.naingi.b05.choice.join.line.003",
+                "speaker": "player",
+                "text": "그럼 감자는 무혐의. 따뜻한 소금사탕을 먹으면 표정은 어떨까?"
+              },
+              {
+                "id": "p3.naingi.b05.choice.join.line.004",
+                "speaker": "naingi",
+                "text": "딱 지금 네 표정. 먹지도 않았는데 후회가 선명해. 이름을 바꾸자, 입장만 하고 퇴장한 국물."
+              }
+            ]
+          },
+          {
+            "id": "p3.naingi.b05.choice.practical",
+            "response": [
+              {
+                "id": "p3.naingi.b05.choice.practical.line.001",
+                "speaker": "player",
+                "text": "맛 맞히기는 그만하자. 컵은 여기 놓고, 지금 밖이 어떤지 봐. 바람 때문에 창에 붙은 종이가 계속 움직여."
+              },
+              {
+                "id": "p3.naingi.b05.choice.practical.line.002",
+                "speaker": "naingi",
+                "text": "가만히 있다가 모서리만 들리네. 나는 크게 흔들린다고 말하려고 했는데 자세히 보면 그렇지도 않아."
+              },
+              {
+                "id": "p3.naingi.b05.choice.practical.line.003",
+                "speaker": "narrator",
+                "text": "나는 마실 것을 조금씩 마시며 창밖을 보았다. 나인기는 함께 맛봤다고 하지 않고 자기가 보고 있는 움직임을 이야기했다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.naingi.b05.after.line.001",
+          "speaker": "naingi",
+          "text": "다음 메뉴 평가는 자신감부터 줄여야겠어. 아니, 메뉴명이 아직 틀렸는지도 모르니까 자신감은 보류."
+        },
+        {
+          "id": "p3.naingi.b05.after.line.002",
+          "speaker": "narrator",
+          "text": "나는 컵을 옆으로 옮겼다. 오늘의 대화는 미완성 메뉴 이름만 남기고 끝났다."
+        }
+      ]
+    },
+    {
+      "id": "p3.naingi.b06",
+      "lines": [
+        {
+          "id": "p3.naingi.b06.line.001",
+          "speaker": "narrator",
+          "text": "나인기가 자료를 펼치려는 나를 불렀다. 무슨 단서를 떠올렸느냐고 묻기 전에 그가 먼저 말을 덧붙였다."
+        },
+        {
+          "id": "p3.naingi.b06.line.002",
+          "speaker": "naingi",
+          "text": "사건 말고. 오늘은 별로 도움 안 되는 내 얘기를 하고 싶어."
+        },
+        {
+          "id": "p3.naingi.b06.line.003",
+          "speaker": "player",
+          "text": "도움 되는지부터 검사할 필요는 없지. 뭔데?"
+        },
+        {
+          "id": "p3.naingi.b06.line.004",
+          "speaker": "naingi",
+          "text": "나는 요즘 의자 하나가 비스듬히 놓여 있는 게 좋아. 누가 방금 앉았다가 급하지 않게 일어난 것 같아서."
+        },
+        {
+          "id": "p3.naingi.b06.line.005",
+          "speaker": "player",
+          "text": "그렇게 생각할 수도 있네. 나는 그냥 누가 정리를 덜 했구나 했는데."
+        },
+        {
+          "id": "p3.naingi.b06.line.006",
+          "speaker": "naingi",
+          "text": "그것도 맞을 수 있지. 내가 좋아한다고 그 의자의 사정까지 확정된 건 아니니까."
+        }
+      ],
+      "choice": {
+        "id": "p3.naingi.b06.decision",
+        "options": [
+          {
+            "id": "p3.naingi.b06.choice.practical",
+            "response": [
+              {
+                "id": "p3.naingi.b06.choice.practical.line.001",
+                "speaker": "player",
+                "text": "그 얘기는 들었어. 오늘은 여기서 일찍 마치고 내일 필요한 것만 확인하자. 나는 좀 쉬어야겠어."
+              },
+              {
+                "id": "p3.naingi.b06.choice.practical.line.002",
+                "speaker": "naingi",
+                "text": "좋아. 의자에 대한 내 의견은 전달했고. 내일 확인할 건 종이에 적고, 오늘은 더 설명하지 않을게."
+              },
+              {
+                "id": "p3.naingi.b06.choice.practical.line.003",
+                "speaker": "narrator",
+                "text": "나는 필요한 목록만 남기고 자료를 접었다. 짧게 끝낸 대화에도 나인기가 고른 의자 하나의 모습은 남았다."
+              }
+            ]
+          },
+          {
+            "id": "p3.naingi.b06.choice.join",
+            "response": [
+              {
+                "id": "p3.naingi.b06.choice.join.line.001",
+                "speaker": "player",
+                "text": "나는 다 쓴 종이의 뒷면. 앞은 빽빽한데 뒤는 비어 있으면 뭘 더 해도 될 것 같아. 지금 떠오르는 건 그거야."
+              },
+              {
+                "id": "p3.naingi.b06.choice.join.line.002",
+                "speaker": "naingi",
+                "text": "나는 비스듬한 의자, 너는 종이 뒷면. 소개만 보면 방 청소를 미룬 사람들의 모임 같은데."
+              },
+              {
+                "id": "p3.naingi.b06.choice.join.line.003",
+                "speaker": "player",
+                "text": "오늘 마음에 드는 것 두 개가 하필 그렇네. 내일도 같은 걸 골라야 하는 건 아니고."
+              },
+              {
+                "id": "p3.naingi.b06.choice.join.line.004",
+                "speaker": "naingi",
+                "text": "응. 오늘 건 오늘 걸로 남겨 줘. 사건 기록의 성격 분석 칸 말고."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.naingi.b06.after.line.001",
+          "speaker": "naingi",
+          "text": "그런데 네가 앉을 때는 똑바로 놓아. 보기 좋은 것과 편한 건 다를 수도 있으니까."
+        }
+      ]
+    },
+    {
+      "id": "p3.naingi.b07",
+      "lines": [
+        {
+          "id": "p3.naingi.b07.line.001",
+          "speaker": "narrator",
+          "text": "나인기가 자기를 소개하는 문장을 써 보고 싶다고 했다. 나는 종이 위에 이름만 적고 다음 말을 기다렸다."
+        },
+        {
+          "id": "p3.naingi.b07.line.002",
+          "speaker": "naingi",
+          "text": "사건 이름 밑에 들어가는 소개 말고. 내가 먼저 말할 수 있는 소개. 너무 거창하면 첫 줄도 못 넘길 것 같아."
+        },
+        {
+          "id": "p3.naingi.b07.line.003",
+          "speaker": "player",
+          "text": "그러면 지금 떠오르는 것부터. 남들이 다 고개를 끄덕일 문장일 필요는 없잖아."
+        },
+        {
+          "id": "p3.naingi.b07.line.004",
+          "speaker": "naingi",
+          "text": "광고를 같이 만들었을 때처럼 시작하면 물건을 파는 사람이 되려나. 빈 컵 때문에 신용이 좀 낮은데.",
+          "condition": {
+            "kind": "flag",
+            "scope": "world",
+            "id": "naingi_b02_shared",
+            "value": true
+          }
+        },
+        {
+          "id": "p3.naingi.b07.line.005",
+          "speaker": "naingi",
+          "text": "무슨 말을 해도 내가 나를 광고하는 것 같네. 상품 설명은 아닌데 목소리만 자꾸 자신 있어져.",
+          "condition": {
+            "kind": "flag",
+            "scope": "world",
+            "id": "naingi_b02_shared",
+            "value": false
+          }
+        },
+        {
+          "id": "p3.naingi.b07.line.006",
+          "speaker": "player",
+          "text": "지금 쓰다가 고쳐도 되지. 완성한 소개문이 이미 있는 건 아니니까."
+        }
+      ],
+      "choice": {
+        "id": "p3.naingi.b07.decision",
+        "options": [
+          {
+            "id": "p3.naingi.b07.choice.join",
+            "response": [
+              {
+                "id": "p3.naingi.b07.choice.join.line.001",
+                "speaker": "naingi",
+                "text": "나인기. 오늘도 쓸데없는 의견이 있다. 어때? 다음 말을 물어볼 틈은 생기잖아."
+              },
+              {
+                "id": "p3.naingi.b07.choice.join.line.002",
+                "speaker": "player",
+                "text": "무슨 의견인데, 하고 물을 수 있겠네. 이 문장을 네 첫 문장으로 적을게."
+              },
+              {
+                "id": "p3.naingi.b07.choice.join.line.003",
+                "speaker": "narrator",
+                "text": "나는 나인기의 말을 그대로 썼다. 글자 하나를 빠뜨리자 그가 그 글자는 있어야 쓸데없어진다며 다시 불러 주었다."
+              },
+              {
+                "id": "p3.naingi.b07.choice.join.line.004",
+                "speaker": "naingi",
+                "text": "좋아. 끝에 느낌표는 빼. 종이에서까지 소리 지를 필요는 없으니까."
+              }
+            ]
+          },
+          {
+            "id": "p3.naingi.b07.choice.practical",
+            "response": [
+              {
+                "id": "p3.naingi.b07.choice.practical.line.001",
+                "speaker": "player",
+                "text": "소개문은 오늘 만들지 말자. 대신 지금 기억하고 싶은 건 말할 수 있어. 종이의 첫 줄 앞에서 말을 골라 보는 네 모습."
+              },
+              {
+                "id": "p3.naingi.b07.choice.practical.line.002",
+                "speaker": "naingi",
+                "text": "말문이 막힌 사람으로 기억되는 건 조금 억울한데. 음, 고르는 중이었다는 부분은 남겨 줘."
+              },
+              {
+                "id": "p3.naingi.b07.choice.practical.line.003",
+                "speaker": "player",
+                "text": "응. 고르는 중. 완성된 소개가 있었다고 하지는 않을게."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.naingi.b07.after.line.001",
+          "speaker": "narrator",
+          "text": "나는 오늘 실제로 남긴 말만 챙겼다. 나인기를 설명하는 문장이 그보다 먼저 도착하게 하지는 않았다."
+        }
+      ]
+    },
+    {
+      "id": "p3.investigate.archive",
+      "lines": [
+        {
+          "id": "p3.investigate.archive.line.001",
+          "speaker": "narrator",
+          "text": "사건 자료의 열람 목록에서 보관 번호와 작성 시점을 확인했다. 짧은 기사 요약과 원자료 발췌는 다른 항목이었다. 나는 둘을 섞지 않고 열었다."
+        },
+        {
+          "id": "p3.investigate.archive.line.002",
+          "speaker": "player",
+          "text": "요약의 제목만 보지 말고, 어떤 자료를 근거로 썼는지부터 보자. 여기에는 당시 진술과 확인된 사건 경과가 따로 실려 있어."
+        },
+        {
+          "id": "p3.investigate.archive.line.003",
+          "speaker": "narrator",
+          "text": "기록에는 나인기를 숨지게 한 가해자로 김집착의 이름이 있었다. 나인기가 거리를 두려 했고, 그 뒤에도 상대가 통제를 멈추지 않았다는 경과가 적혀 있었다."
+        },
+        {
+          "id": "p3.investigate.archive.line.004",
+          "speaker": "naingi",
+          "text": "이름을 읽으니까 다 기억나는 것 같다가도, 막상 말하려면 중간이 비어. 빈 부분까지 이 종이를 내 기억처럼 말하고 싶지는 않아."
+        },
+        {
+          "id": "p3.investigate.archive.line.005",
+          "speaker": "player",
+          "text": "기록에서 확인한 일과 네가 떠올린 걸 따로 남길게. 자료는 네가 지금 더 말해 줘야만 유효한 게 아니야."
+        },
+        {
+          "id": "p3.investigate.archive.line.006",
+          "speaker": "naingi",
+          "text": "거절한 표현을 고쳐 쓴다고 그 뒤에 그 사람이 한 일이 내 선택이 되는 것도 아니고."
+        },
+        {
+          "id": "p3.investigate.archive.line.007",
+          "speaker": "narrator",
+          "text": "나는 가해 행동의 기록과 나인기의 현재 말을 다른 줄에 놓았다. 과거 사건의 이름을 찾았지만, 지금의 이상한 일 옆에는 이름을 옮겨 쓰지 않았다.",
+          "condition": {
+            "kind": "any",
+            "conditions": [
+              {
+                "kind": "flag",
+                "scope": "world",
+                "id": "current_echo_observed",
+                "value": true
+              },
+              {
+                "kind": "flag",
+                "scope": "world",
+                "id": "current_interference_observed",
+                "value": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "p3.investigate.archive.line.010",
+          "speaker": "narrator",
+          "text": "나는 가해 행동의 기록과 나인기가 오늘 떠올린 기억을 다른 줄에 놓았다. 기록에 이름이 있다는 이유로 나인기의 비어 있는 기억까지 채워 넣지는 않았다.",
+          "condition": {
+            "kind": "not",
+            "condition": {
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "world",
+                  "id": "current_echo_observed",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "world",
+                  "id": "current_interference_observed",
+                  "value": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "p3.investigate.archive.line.008",
+          "speaker": "player",
+          "text": "이 자료가 직접 확인하는 건 그때의 김집착과 그때 일어난 일이야. 현재의 개입까지 한 문장으로 묶을 근거는 아직 별도로 봐야 해.",
+          "condition": {
+            "kind": "any",
+            "conditions": [
+              {
+                "kind": "flag",
+                "scope": "world",
+                "id": "current_echo_observed",
+                "value": true
+              },
+              {
+                "kind": "flag",
+                "scope": "world",
+                "id": "current_interference_observed",
+                "value": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "p3.investigate.archive.line.011",
+          "speaker": "player",
+          "text": "이 자료가 직접 확인하는 건 그때의 김집착과 그때 일어난 일이야. 기록으로 확인한 내용과 네가 지금 기억하는 내용을 구분해서 남길게.",
+          "condition": {
+            "kind": "not",
+            "condition": {
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "world",
+                  "id": "current_echo_observed",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "world",
+                  "id": "current_interference_observed",
+                  "value": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "p3.investigate.archive.line.009",
+          "speaker": "naingi",
+          "text": "내 기억이 맞는지 시험할 종이로만 두지 말아 줘. 종이에 적힌 사람도 나지만, 지금 읽고 있는 쪽에도 내가 있으니까."
+        }
+      ],
+      "choice": {
+        "id": "p3.investigate.archive.decision",
+        "options": [
+          {
+            "id": "p3.investigate.archive.choice.context",
+            "response": [
+              {
+                "id": "p3.investigate.archive.choice.context.line.001",
+                "speaker": "player",
+                "text": "사실 칸에는 기록에서 확인한 가해자와 경과. 추정 칸에는 지금의 일과 관계가 있을 가능성. 둘 사이의 빈 곳을 표시하자.",
+                "condition": {
+                  "kind": "any",
+                  "conditions": [
+                    {
+                      "kind": "flag",
+                      "scope": "world",
+                      "id": "current_echo_observed",
+                      "value": true
+                    },
+                    {
+                      "kind": "flag",
+                      "scope": "world",
+                      "id": "current_interference_observed",
+                      "value": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "p3.investigate.archive.choice.context.line.004",
+                "speaker": "player",
+                "text": "사실 칸에는 기록에서 확인한 가해자와 경과. 네가 오늘 떠올린 말은 기억 칸에 따로 적고, 둘 사이의 빈 곳은 아직 모른다고 표시하자.",
+                "condition": {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "any",
+                    "conditions": [
+                      {
+                        "kind": "flag",
+                        "scope": "world",
+                        "id": "current_echo_observed",
+                        "value": true
+                      },
+                      {
+                        "kind": "flag",
+                        "scope": "world",
+                        "id": "current_interference_observed",
+                        "value": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "p3.investigate.archive.choice.context.line.002",
+                "speaker": "naingi",
+                "text": "그리고 내 말은 기록의 인용문처럼 붙이지 말고 오늘 내가 한 말이라고 달아 줘. 지금 빠뜨린 부분도 있으니까."
+              },
+              {
+                "id": "p3.investigate.archive.choice.context.line.003",
+                "speaker": "narrator",
+                "text": "나는 각 문장에 출처와 확인 시점을 붙였다. 김집착이라는 이름을 찾았다는 표시 옆에는 현재 정체를 확정하지 않았다는 주석을 남겼다.",
+                "condition": {
+                  "kind": "any",
+                  "conditions": [
+                    {
+                      "kind": "flag",
+                      "scope": "world",
+                      "id": "current_echo_observed",
+                      "value": true
+                    },
+                    {
+                      "kind": "flag",
+                      "scope": "world",
+                      "id": "current_interference_observed",
+                      "value": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "p3.investigate.archive.choice.context.line.005",
+                "speaker": "narrator",
+                "text": "나는 각 문장에 출처와 확인 시점을 붙였다. 김집착이라는 이름을 찾았다는 표시 옆에는 기록만으로 나인기의 기억을 모두 복원한 것은 아니라는 주석을 남겼다.",
+                "condition": {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "any",
+                    "conditions": [
+                      {
+                        "kind": "flag",
+                        "scope": "world",
+                        "id": "current_echo_observed",
+                        "value": true
+                      },
+                      {
+                        "kind": "flag",
+                        "scope": "world",
+                        "id": "current_interference_observed",
+                        "value": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "p3.investigate.archive.choice.question",
+            "response": [
+              {
+                "id": "p3.investigate.archive.choice.question.line.001",
+                "speaker": "player",
+                "text": "자료를 보존하고 질문부터 쓰자. 당시 기록으로 설명되는 건 어디까지인지, 지금 일어나는 것과 연결할 자료가 무엇인지.",
+                "condition": {
+                  "kind": "any",
+                  "conditions": [
+                    {
+                      "kind": "flag",
+                      "scope": "world",
+                      "id": "current_echo_observed",
+                      "value": true
+                    },
+                    {
+                      "kind": "flag",
+                      "scope": "world",
+                      "id": "current_interference_observed",
+                      "value": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "p3.investigate.archive.choice.question.line.004",
+                "speaker": "player",
+                "text": "자료를 보존하고 질문부터 쓰자. 당시 기록이 확인해 주는 건 어디까지인지, 네 기억에서 비어 있는 부분은 무엇인지. 어느 쪽에도 없는 답을 먼저 써 놓지는 말고.",
+                "condition": {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "any",
+                    "conditions": [
+                      {
+                        "kind": "flag",
+                        "scope": "world",
+                        "id": "current_echo_observed",
+                        "value": true
+                      },
+                      {
+                        "kind": "flag",
+                        "scope": "world",
+                        "id": "current_interference_observed",
+                        "value": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "p3.investigate.archive.choice.question.line.002",
+                "speaker": "naingi",
+                "text": "내가 오늘 못 떠올린 부분도 질문으로 남겨. 단, 답이 꼭 내 입에서 나와야 한다고 정하지는 말고."
+              },
+              {
+                "id": "p3.investigate.archive.choice.question.line.003",
+                "speaker": "narrator",
+                "text": "나는 자료의 보관 번호와 인용 위치를 남긴 뒤 미답 질문을 적었다. 질문이 많다고 방금 확인한 기록을 없던 일로 돌리지는 않았다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.investigate.archive.after.line.001",
+          "speaker": "narrator",
+          "text": "열람을 마치고 원자료 발췌와 출처를 함께 보존했다. 과거 사건 기록은 확인한 자료가 되었고, 현재 개입의 지목은 별도의 문제로 남았다.",
+          "condition": {
+            "kind": "any",
+            "conditions": [
+              {
+                "kind": "flag",
+                "scope": "world",
+                "id": "current_echo_observed",
+                "value": true
+              },
+              {
+                "kind": "flag",
+                "scope": "world",
+                "id": "current_interference_observed",
+                "value": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "p3.investigate.archive.after.line.003",
+          "speaker": "narrator",
+          "text": "열람을 마치고 원자료 발췌와 출처를 함께 보존했다. 과거 사건 기록은 확인한 자료가 되었고, 나인기가 아직 떠올리지 못한 부분은 미답 질문으로 남았다.",
+          "condition": {
+            "kind": "not",
+            "condition": {
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "world",
+                  "id": "current_echo_observed",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "world",
+                  "id": "current_interference_observed",
+                  "value": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "p3.investigate.archive.after.line.002",
+          "speaker": "naingi",
+          "text": "이름만 찾으면 좀 후련할 줄 알았는데 딱 그렇지는 않네. 오늘은 그 말까지 남기고 덮자."
+        }
+      ]
+    },
+    {
+      "id": "p3.investigate.recording",
+      "lines": [
+        {
+          "id": "p3.investigate.recording.line.001",
+          "speaker": "narrator",
+          "text": "보관 자료 목록에서 과거 음성 기록의 출처를 확인했다. 파일만 떼어 둔 사본 대신 작성 시점, 보관 경로, 녹취의 화자 표기가 함께 붙은 자료를 골랐다."
+        },
+        {
+          "id": "p3.investigate.recording.line.002",
+          "speaker": "player",
+          "text": "짧게 잘린 부분부터 듣지 말고 앞뒤를 이어서 확인할게. 힘들면 중간에 멈추자. 반복해서 듣지 않아도 돼."
+        },
+        {
+          "id": "p3.investigate.recording.line.003",
+          "speaker": "naingi",
+          "text": "응. 내 목소리처럼 들린다는 말부터 답으로 삼지 말고. 녹취에 누가 언제 적었는지도 같이 보자."
+        },
+        {
+          "id": "p3.investigate.recording.line.004",
+          "speaker": "narrator",
+          "text": "말의 앞뒤와 화자 표기를 대조했다. 상대가 문이 열려 있었다고 말한 뒤, 나인기의 목소리는 열어 둔 것이 아니라 나가려던 것이라고 바로잡았다."
+        },
+        {
+          "id": "p3.investigate.recording.line.005",
+          "speaker": "narrator",
+          "text": "이어 상대는 나인기의 교정을 받아들이는 대신 대답을 바꾸지 말라고 했다. 녹취에는 그 말을 지우지 않은 채, 먼저 한 거절을 번복한 것이 아니라는 당시 기록자의 교정 주석이 붙어 있었다."
+        },
+        {
+          "id": "p3.investigate.recording.line.006",
+          "speaker": "player",
+          "text": "문이 열려 있었다는 주장, 나가려 했다는 정정, 대답을 바꾸지 말라는 압박. 이 순서를 그대로 적어 둘게."
+        },
+        {
+          "id": "p3.investigate.recording.line.007",
+          "speaker": "naingi",
+          "text": "내가 거절을 바꿨다는 식으로 앞뒤를 자르면 전혀 다른 말이 돼. 그 부분은 지금 들어도 알아."
+        },
+        {
+          "id": "p3.investigate.recording.line.008",
+          "speaker": "narrator",
+          "text": "그 교정과 대화의 순서는 공개 기사 요약에는 없었다. 다만 다른 누군가도 원자료에 접근했을 가능성까지 없어진 것은 아니었다."
+        },
+        {
+          "id": "p3.investigate.recording.line.009",
+          "speaker": "player",
+          "text": "요약에 없는 내용이라는 건 연결을 검토할 때 도움이 되겠지. 오직 한 사람만 알 수 있는 말이라고 단정하지는 않을게.",
+          "condition": {
+            "kind": "any",
+            "conditions": [
+              {
+                "kind": "flag",
+                "scope": "world",
+                "id": "current_echo_observed",
+                "value": true
+              },
+              {
+                "kind": "flag",
+                "scope": "world",
+                "id": "current_interference_observed",
+                "value": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "p3.investigate.recording.line.011",
+          "speaker": "player",
+          "text": "요약만 읽어서는 빠뜨렸을 말이네. 이 순서와 교정도 출처와 함께 남기자. 원자료를 읽을 수 있는 사람이 오직 우리뿐이라고 단정하지는 않을게.",
+          "condition": {
+            "kind": "not",
+            "condition": {
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "world",
+                  "id": "current_echo_observed",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "world",
+                  "id": "current_interference_observed",
+                  "value": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "p3.investigate.recording.line.010",
+          "speaker": "naingi",
+          "text": "목소리가 비슷한지보다 어떤 말을 듣고 어떻게 되받았는지가 남네. 그래도 이 녹음은 과거의 것이야."
+        }
+      ],
+      "choice": {
+        "id": "p3.investigate.recording.decision",
+        "options": [
+          {
+            "id": "p3.investigate.recording.choice.context",
+            "response": [
+              {
+                "id": "p3.investigate.recording.choice.context.line.001",
+                "speaker": "player",
+                "text": "자료에서 확인한 순서와 교정은 사실 쪽에 적고, 다른 시기의 발화와 연결하는 판단은 추정 쪽에 둘게.",
+                "condition": {
+                  "kind": "any",
+                  "conditions": [
+                    {
+                      "kind": "flag",
+                      "scope": "world",
+                      "id": "current_echo_observed",
+                      "value": true
+                    },
+                    {
+                      "kind": "flag",
+                      "scope": "world",
+                      "id": "current_interference_observed",
+                      "value": true
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "p3.investigate.recording.choice.context.line.004",
+                "speaker": "player",
+                "text": "자료에서 확인한 순서와 교정은 사실 쪽에 적고, 그 말을 듣고 우리가 짐작한 마음은 해석 쪽에 둘게. 원래 말의 앞뒤는 자르지 말고.",
+                "condition": {
+                  "kind": "not",
+                  "condition": {
+                    "kind": "any",
+                    "conditions": [
+                      {
+                        "kind": "flag",
+                        "scope": "world",
+                        "id": "current_echo_observed",
+                        "value": true
+                      },
+                      {
+                        "kind": "flag",
+                        "scope": "world",
+                        "id": "current_interference_observed",
+                        "value": true
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "p3.investigate.recording.choice.context.line.002",
+                "speaker": "naingi",
+                "text": "원자료를 들은 사람이 그 문장을 기억할 가능성도 적어. 나와 너도 이제 들었으니까 다음 기억이 깨끗할 거라고 장담할 수 없어."
+              },
+              {
+                "id": "p3.investigate.recording.choice.context.line.003",
+                "speaker": "narrator",
+                "text": "나는 보관 경로와 앞뒤 맥락을 적은 뒤, 목소리의 닮음만으로 누구라고 판단할 수 없다는 주석을 붙였다."
+              }
+            ]
+          },
+          {
+            "id": "p3.investigate.recording.choice.question",
+            "response": [
+              {
+                "id": "p3.investigate.recording.choice.question.line.001",
+                "speaker": "player",
+                "text": "누가 이 기록을 접할 수 있었는지, 나중에 우리가 기억하는 말이 지금 들은 것에 영향을 받았는지. 그 질문부터 남길게."
+              },
+              {
+                "id": "p3.investigate.recording.choice.question.line.002",
+                "speaker": "naingi",
+                "text": "좋아. 내 기억하고 맞는 구절만 잘라 두지는 말고. 어긋나는 부분을 확인할 수 있게 앞뒤도 그대로 두자."
+              },
+              {
+                "id": "p3.investigate.recording.choice.question.line.003",
+                "speaker": "narrator",
+                "text": "나는 잘라낸 인용 대신 출처가 붙은 기록을 보존했다. 질문을 먼저 적어도 방금 확인한 자료가 사라지는 것은 아니었다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.investigate.recording.after.line.001",
+          "speaker": "narrator",
+          "text": "재생을 멈췄다. 확보한 것은 출처와 문맥을 확인한 과거 음성 자료다. 지금 개입하는 존재의 이름이 자동으로 붙지는 않았다.",
+          "condition": {
+            "kind": "any",
+            "conditions": [
+              {
+                "kind": "flag",
+                "scope": "world",
+                "id": "current_echo_observed",
+                "value": true
+              },
+              {
+                "kind": "flag",
+                "scope": "world",
+                "id": "current_interference_observed",
+                "value": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "p3.investigate.recording.after.line.003",
+          "speaker": "narrator",
+          "text": "재생을 멈췄다. 확보한 것은 출처와 문맥을 확인한 과거 음성 자료다. 녹음에 담긴 말과 나인기가 오늘 떠올린 말은 구분해 보존했다.",
+          "condition": {
+            "kind": "not",
+            "condition": {
+              "kind": "any",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "world",
+                  "id": "current_echo_observed",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "world",
+                  "id": "current_interference_observed",
+                  "value": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "p3.investigate.recording.after.line.002",
+          "speaker": "naingi",
+          "text": "오늘 들을 만큼은 들었어. 같은 부분을 한 번 더 틀면 더 확실해질 것 같아도, 지금은 멈추자."
+        }
+      ]
+    },
+    {
+      "id": "p3.investigate.current",
+      "lines": [
+        {
+          "id": "p3.investigate.current.line.001",
+          "speaker": "narrator",
+          "text": "11월 15일 사건 뒤 따로 적어 둔 두 기록을 처음 나란히 펼쳤다. 과거 사건 기록과 출처를 확인한 녹음도 옆에 놓았다. 새얀에게 사건을 다시 보여 달라고 하지는 않았다."
+        },
+        {
+          "id": "p3.investigate.current.line.002",
+          "speaker": "player",
+          "text": "먼저 서로의 진술을 비교하기 전에 남긴 내용을 그대로 읽자. 내가 관찰한 건 문이 열려 있었다는 말, 나가려던 거냐는 되물음, 대답을 바꾸지 말라는 말. 이 순서야."
+        },
+        {
+          "id": "p3.investigate.current.line.003",
+          "speaker": "naingi",
+          "text": "내가 불러 준 것도 그 순서야. 나가려던 거라고 하는 부분에서 예전의 거절이 떠올랐다고, 기억 칸에 따로 적어 달라고 했고."
+        },
+        {
+          "id": "p3.investigate.current.line.004",
+          "speaker": "narrator",
+          "text": "두 사람의 관찰은 말의 순서에서 맞았다. 나인기의 진술에는 마지막 말 뒤에도 소리가 남았다고 되어 있었지만, 나는 더 분명한 문장을 듣지 못했다고 적었다. 그 차이는 지우지 않았다."
+        },
+        {
+          "id": "p3.investigate.current.line.005",
+          "speaker": "player",
+          "text": "과거 녹음에서는 나인기의 정정 뒤에 상대가 대답을 바꾸지 말라고 했어. 지금 개입한 목소리는 아무도 그 대화를 들려주거나 따라 하라고 하지 않았는데, 정정을 되받는 부분까지 이어 갔어."
+        },
+        {
+          "id": "p3.investigate.current.line.006",
+          "speaker": "naingi",
+          "text": "과거 사건 기록은 그 상대가 김집착이라는 걸 뒷받침하고, 녹음은 실제 말의 순서와 지워질 뻔한 정정을 보존해. 오늘 대조한 건 11월에 나타난 반응이고."
+        },
+        {
+          "id": "p3.investigate.current.line.007",
+          "speaker": "player",
+          "text": "세 자료를 함께 보면 현재의 개입을 김집착에게 돌릴 근거가 충분해. 지금부터는 김집착의 개입이 유력하다고 판단하고 대응할게."
+        },
+        {
+          "id": "p3.investigate.current.line.008",
+          "speaker": "naingi",
+          "text": "내 이름을 불렀다거나 목소리가 닮았다는 이유 하나로 정한 건 아니네. 그래도 우리가 모르는 가능성은 남지?"
+        },
+        {
+          "id": "p3.investigate.current.line.009",
+          "speaker": "player",
+          "text": "남아. 진술을 따로 받았어도 같은 장면을 봤고, 둘 다 이미 알던 내용에 영향을 받을 수 있어. 내가 기록을 맡기도 했고. 원자료를 다른 존재가 알았거나 완벽하게 흉내 냈을 가능성까지 지운 건 아니야."
+        },
+        {
+          "id": "p3.investigate.current.line.010",
+          "speaker": "narrator",
+          "text": "나는 일치하는 부분, 남아 있는 차이, 다른 설명의 가능성을 같은 페이지에 남겼다. 진술을 따로 받았다는 말은 정보가 완전히 독립했다는 보증으로 쓰지 않았다."
+        },
+        {
+          "id": "p3.investigate.current.line.011",
+          "speaker": "player",
+          "text": "그래도 지금 판단을 미루며 다음 일을 기다릴 이유는 없어. 사람 있는 곳에서 만나고, 이상한 반응이 나타나면 자극을 멈추고 바로 도움을 요청하는 대응을 유지하자."
+        },
+        {
+          "id": "p3.investigate.current.line.012",
+          "speaker": "naingi",
+          "text": "새얀에게는 네가 확인한 범위와 모르는 범위를 나눠 말해 줘. 이 결론을 확인하겠다고 그 말을 다시 꺼내게 하지는 말고."
+        }
+      ],
+      "choice": {
+        "id": "p3.investigate.current.decision",
+        "options": [
+          {
+            "id": "p3.investigate.current.choice.context",
+            "response": [
+              {
+                "id": "p3.investigate.current.choice.context.line.001",
+                "speaker": "player",
+                "text": "기록의 사실, 우리가 비교한 결과, 그 결과로 내린 지목을 나눠 적을게. 충분히 뒷받침된 판단이지 모든 초자연적 가능성을 없앤 증명은 아니라고."
+              },
+              {
+                "id": "p3.investigate.current.choice.context.line.002",
+                "speaker": "naingi",
+                "text": "내 기억하고 다른 부분도 그대로 있어야 해. 나중에 설명이 달라져도 처음부터 딱 맞았던 것처럼 고치지 말고."
+              },
+              {
+                "id": "p3.investigate.current.choice.context.line.003",
+                "speaker": "narrator",
+                "text": "나는 현재 개입자로 김집착을 유력하게 지목하는 이유와 남은 한계를 함께 정리했다. 이 판단에 필요한 대응은 지금 이어 가기로 했다."
+              }
+            ]
+          },
+          {
+            "id": "p3.investigate.current.choice.question",
+            "response": [
+              {
+                "id": "p3.investigate.current.choice.question.line.001",
+                "speaker": "player",
+                "text": "자료를 보존하고 남은 대안을 먼저 적을게. 다른 존재가 그 순서를 알았을 가능성, 우리 기억이 앞서 들은 자료에 영향을 받았을 가능성."
+              },
+              {
+                "id": "p3.investigate.current.choice.question.line.002",
+                "speaker": "naingi",
+                "text": "그 질문이 있다는 이유로 아무 판단도 안 한 것처럼 돌아갈 필요는 없어. 지금은 김집착의 개입을 가장 잘 뒷받침한다는 말도 같이 남겨 줘."
+              },
+              {
+                "id": "p3.investigate.current.choice.question.line.003",
+                "speaker": "narrator",
+                "text": "미답 질문 아래에 현재의 지목과 당장 유지할 안전 대응을 적었다. 질문을 먼저 쓴 선택도 관찰 대조의 완료를 취소하지 않았다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.investigate.current.after.line.001",
+          "speaker": "narrator",
+          "text": "세 자료의 대조를 마친 시점과 두 원래 기록을 함께 보존했다. 여기서 얻은 것은 현재 비교 자료이며, 마지막 대화에서 자기 판단을 직접 밝히는 선택까지 대신한 것은 아니다."
+        },
+        {
+          "id": "p3.investigate.current.after.line.002",
+          "speaker": "player",
+          "text": "다음 만남에서 새얀이 설명을 들을지부터 물을게. 듣겠다고 하면 확인한 사실과 내 판단을 나눠 말하고, 멈추겠다고 하면 멈출 거야."
+        },
+        {
+          "id": "p3.investigate.current.after.line.003",
+          "speaker": "naingi",
+          "text": "응. 새얀의 대답을 증거의 마지막 조각으로 쓰지 말자. 이미 가진 자료로 해야 할 판단은 지금 했으니까."
+        }
+      ]
+    }
+  ]
+}

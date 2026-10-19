@@ -1,0 +1,21 @@
+test_79_80_81_approved_gate_boundary (__main__.AllEventModules.test_79_80_81_approved_gate_boundary) ... ok
+test_all121_condition_callbacks_preserved (__main__.AllEventModules.test_all121_condition_callbacks_preserved) ... ok
+test_all256_player_row_character_col_initializations (__main__.AllEventModules.test_all256_player_row_character_col_initializations) ... ok
+test_all51_bound_and_all97_choices_preserved (__main__.AllEventModules.test_all51_bound_and_all97_choices_preserved) ... ok
+test_approved_B_eight_truth_cells (__main__.AllEventModules.test_approved_B_eight_truth_cells) ... ok
+test_approved_rules_only_not_release (__main__.AllEventModules.test_approved_rules_only_not_release) ... ok
+test_asymmetric_pairs_not_transposed (__main__.AllEventModules.test_asymmetric_pairs_not_transposed) ... ok
+test_every_original_node_runtime_fields_preserved (__main__.AllEventModules.test_every_original_node_runtime_fields_preserved) ... ok
+test_explicit_QA_overrides_remain_labeled (__main__.AllEventModules.test_explicit_QA_overrides_remain_labeled) ... ok
+test_four_full_annual_outcomes_equivalent_on_same_QA_inputs (__main__.AllEventModules.test_four_full_annual_outcomes_equivalent_on_same_QA_inputs) ... ok
+test_global_prerequisite_cycle_rejected (__main__.AllEventModules.test_global_prerequisite_cycle_rejected) ... ok
+test_graph_ending_replay_matches_historical_visible_lines (__main__.AllEventModules.test_graph_ending_replay_matches_historical_visible_lines) ... ok
+test_previous_phase6_save_rejected_without_mutation (__main__.AllEventModules.test_previous_phase6_save_rejected_without_mutation) ... ok
+test_readonly_graph_replay_choice_requires_historical_decision (__main__.AllEventModules.test_readonly_graph_replay_choice_requires_historical_decision) ... ok
+test_replay_rejects_wrong_contract_and_cast (__main__.AllEventModules.test_replay_rejects_wrong_contract_and_cast) ... ok
+test_replay_uses_historical_path_not_terminal_flags (__main__.AllEventModules.test_replay_uses_historical_path_not_terminal_flags) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 10.856s
+
+OK

@@ -1,0 +1,79 @@
+{
+  "profiles": {
+    "profile.ENFP": {
+      "mbti": "ENFP",
+      "parameters": {
+        "approach": "shared_action",
+        "disclosure": "immediate"
+      }
+    },
+    "profile.INFP": {
+      "mbti": "INFP",
+      "parameters": {
+        "approach": "private_reflection",
+        "disclosure": "gradual"
+      }
+    }
+  },
+  "characters": {
+    "saeyan.annual": {
+      "canonicalMemberID": "M01",
+      "profileID": "profile.ENFP",
+      "parameterOverrides": {},
+      "voiceOverrides": {}
+    }
+  },
+  "eventCharacters": {
+    "p3.common.prologue": null,
+    "p3.common.orientation": null,
+    "p3.common.spring_exam": null,
+    "p3.common.echo": null,
+    "p3.common.memory_review": null,
+    "p3.common.archive_context": null,
+    "p3.common.deadline": null,
+    "p3.common.exam": null,
+    "p3.common.possession": null,
+    "p3.common.evidence_review": null,
+    "p3.common.identity_check": null,
+    "p3.common.departure": null,
+    "p3.saeyan.meet": "saeyan.annual",
+    "p3.saeyan.project": "saeyan.annual",
+    "p3.saeyan.overbook": "saeyan.annual",
+    "p3.saeyan.showing": "saeyan.annual",
+    "p3.saeyan.rain": "saeyan.annual",
+    "p3.saeyan.summer": "saeyan.annual",
+    "p3.saeyan.edit": "saeyan.annual",
+    "p3.saeyan.intent": "saeyan.annual",
+    "p3.saeyan.entry": "saeyan.annual",
+    "p3.saeyan.aftermath": "saeyan.annual",
+    "p3.saeyan.repair": "saeyan.annual",
+    "p3.saeyan.future": "saeyan.annual",
+    "p3.saeyan.finale": "saeyan.annual",
+    "p3.saeyan.a01": "saeyan.annual",
+    "p3.saeyan.a02": "saeyan.annual",
+    "p3.saeyan.a03": "saeyan.annual",
+    "p3.saeyan.a04": "saeyan.annual",
+    "p3.saeyan.a05": "saeyan.annual",
+    "p3.saeyan.a06": "saeyan.annual",
+    "p3.saeyan.a07": "saeyan.annual",
+    "p3.saeyan.a08": "saeyan.annual",
+    "p3.saeyan.a09": "saeyan.annual",
+    "p3.saeyan.a10": "saeyan.annual",
+    "p3.saeyan.a11": "saeyan.annual",
+    "p3.saeyan.a12": "saeyan.annual",
+    "p3.naingi.b01": null,
+    "p3.naingi.b02": null,
+    "p3.naingi.b03": null,
+    "p3.naingi.b04": null,
+    "p3.naingi.b05": null,
+    "p3.naingi.b06": null,
+    "p3.naingi.b07": null,
+    "p3.investigate.archive": null,
+    "p3.investigate.recording": null,
+    "p3.investigate.current": null,
+    "p3.saeyan.ending.happy": "saeyan.annual",
+    "p3.saeyan.ending.hidden": "saeyan.annual",
+    "p3.saeyan.ending.bad": "saeyan.annual",
+    "p3.common.ending.early_close": null
+  }
+}

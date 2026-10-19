@@ -1,0 +1,499 @@
+{
+  "status": "PASS",
+  "inputHashes": {
+    "game/p2_core.py": "a83811f4ab4b03aa8f7ccd4fab50b5e141673b1ebd1347337e979d32ca2380ed",
+    "scripts/compile_year.py": "d429cb76cf0ad2bf3fa207dba07abb82a88a0a2bb985723ee6b7db0f08b5a7ed",
+    "game/data/year.json": "388e1b253c32d227174221b7564258b6e9ed64d92fbda6ac72de9985f2a903c4"
+  },
+  "hashesUnchanged": true,
+  "tests": 25,
+  "failures": 0,
+  "errors": 0,
+  "counts": {
+    "assertions": 51982,
+    "legalTransitions": 3924,
+    "authoredFields": 1379,
+    "compiledLines": 988,
+    "compiledOptions": 97
+  },
+  "independentLegalRuns": [
+    {
+      "label": "independent-0-gt-happy",
+      "initial": 0,
+      "comparison": "gt",
+      "outcome": "happy",
+      "commands": 716,
+      "gateAffection": 85,
+      "finalAffection": 100,
+      "finalBond": 100,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a03"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a04"
+        ],
+        [
+          "2024-04-19",
+          "p3.saeyan.a05"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.saeyan.a06"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.saeyan.a07"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-07-19",
+          "p3.saeyan.a08"
+        ],
+        [
+          "2024-07-19",
+          "p3.saeyan.a09"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "freshStart": true,
+      "stateInjection": false,
+      "dates": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ]
+    },
+    {
+      "label": "independent-0-gte-hidden",
+      "initial": 0,
+      "comparison": "gte",
+      "outcome": "hidden",
+      "commands": 697,
+      "gateAffection": 80,
+      "finalAffection": 100,
+      "finalBond": 100,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a03"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a04"
+        ],
+        [
+          "2024-04-19",
+          "p3.saeyan.a05"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.saeyan.a06"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.saeyan.a07"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-07-19",
+          "p3.saeyan.a08"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "freshStart": true,
+      "stateInjection": false,
+      "dates": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ]
+    },
+    {
+      "label": "independent-30-gt-bad",
+      "initial": 30,
+      "comparison": "gt",
+      "outcome": "bad",
+      "commands": 624,
+      "gateAffection": 85,
+      "finalAffection": 100,
+      "finalBond": 0,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a03"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "freshStart": true,
+      "stateInjection": false,
+      "dates": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ]
+    },
+    {
+      "label": "independent-30-gte-early_close",
+      "initial": 30,
+      "comparison": "gte",
+      "outcome": "early_close",
+      "commands": 288,
+      "gateAffection": 30,
+      "finalAffection": 30,
+      "finalBond": 40,
+      "activities": [],
+      "freshStart": true,
+      "stateInjection": false,
+      "dates": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25"
+      ]
+    },
+    {
+      "label": "independent-40-gt-happy",
+      "initial": 40,
+      "comparison": "gt",
+      "outcome": "happy",
+      "commands": 611,
+      "gateAffection": 85,
+      "finalAffection": 100,
+      "finalBond": 100,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "freshStart": true,
+      "stateInjection": false,
+      "dates": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ]
+    },
+    {
+      "label": "independent-40-gte-hidden",
+      "initial": 40,
+      "comparison": "gte",
+      "outcome": "hidden",
+      "commands": 592,
+      "gateAffection": 80,
+      "finalAffection": 100,
+      "finalBond": 100,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "freshStart": true,
+      "stateInjection": false,
+      "dates": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ]
+    },
+    {
+      "label": "independent-40-gte-early_close",
+      "initial": 40,
+      "comparison": "gte",
+      "outcome": "early_close",
+      "commands": 396,
+      "gateAffection": 80,
+      "finalAffection": 80,
+      "finalBond": 90,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ]
+      ],
+      "freshStart": true,
+      "stateInjection": false,
+      "dates": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25"
+      ]
+    }
+  ],
+  "limits": [
+    "Cloud Python reducer/JSON model only, not native UI/save/restart",
+    "Representative legal paths, not exhaustive annual combinations",
+    "Initial0/30/40 and >80/>=80 QA comparisons, not approved MBTI or production ending policy"
+  ]
+}

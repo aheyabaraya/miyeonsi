@@ -1,0 +1,29 @@
+{
+  "scope": "Exact read-only final independent-review snapshot. Original review remains untouched.",
+  "files": [
+    {
+      "source": "reconcile_mvp/phase3-review/NARRATIVE_CONTENT_REVIEW.md",
+      "snapshot": "qa/independent/NARRATIVE_CONTENT_REVIEW.md",
+      "sha256": "46000276855749a0b5777b26456f0f00efc6d47dd905eed61387458cc77d39bc",
+      "bytes": 14021
+    },
+    {
+      "source": "reconcile_mvp/phase3-review/independent_contract_checks.py",
+      "snapshot": "qa/independent/independent_contract_checks.py",
+      "sha256": "5a97e21de1a81c7f5c57c1e1e870df243cf55a48ebb2249bd3e6f60437dd4f39",
+      "bytes": 11798
+    },
+    {
+      "source": "reconcile_mvp/phase3-review/independent_contract_results.json",
+      "snapshot": "qa/independent/independent_contract_results.json",
+      "sha256": "ec4793eaf6deb2474d5259806cab9fa453fa329bdc7d4ccfcdc8a1074887582a",
+      "bytes": 693213
+    },
+    {
+      "source": "reconcile_mvp/phase3-review/pre_reorder_common_buddy_options.json",
+      "snapshot": "qa/independent/pre_reorder_common_buddy_options.json",
+      "sha256": "cc9a22fdfe87e4663726d67bd50f8cc6fa200e0f58fd801433761311c3e6f6b2",
+      "bytes": 30466
+    }
+  ]
+}

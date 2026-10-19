@@ -1,0 +1,12 @@
+{
+  "p4_native_motion_capture": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 15.103177845000005
+  },
+  "p6_native_real_say_reduced": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.688978764000012
+  }
+}

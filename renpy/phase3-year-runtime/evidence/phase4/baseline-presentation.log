@@ -1,0 +1,27 @@
+test_damaged_snapshot_is_rejected_before_load (__main__.AdapterContractTests.test_damaged_snapshot_is_rejected_before_load) ... ok
+test_failed_postload_validation_uses_native_recovery (__main__.AdapterContractTests.test_failed_postload_validation_uses_native_recovery) ... ok
+test_failed_recovery_checkpoint_aborts_load (__main__.AdapterContractTests.test_failed_recovery_checkpoint_aborts_load) ... ok
+test_gallery_cannot_save_current_run (__main__.AdapterContractTests.test_gallery_cannot_save_current_run) ... ok
+test_incompatible_metadata_is_rejected_before_load (__main__.AdapterContractTests.test_incompatible_metadata_is_rejected_before_load) ... ok
+test_load_checkpoint_precedes_native_load (__main__.AdapterContractTests.test_load_checkpoint_precedes_native_load) ... ok
+test_metadata_namespace_and_preflight (__main__.AdapterContractTests.test_metadata_namespace_and_preflight) ... ok
+test_motion_registry_only_loads_enabled_actor (__main__.AdapterContractTests.test_motion_registry_only_loads_enabled_actor) ... ok
+test_replay_filters_against_saved_snapshot (__main__.AdapterContractTests.test_replay_filters_against_saved_snapshot) ... ok
+test_replay_selected_actor_comes_from_snapshot (__main__.AdapterContractTests.test_replay_selected_actor_comes_from_snapshot) ... ok
+test_save_failure_preserves_state_and_prior_slot (__main__.AdapterContractTests.test_save_failure_preserves_state_and_prior_slot) ... ok
+test_static_native_rollback_and_namespace_contract (__main__.AdapterContractTests.test_static_native_rollback_and_namespace_contract) ... ok
+test_all_setup_profiles_and_comparators (__main__.PresentationTests.test_all_setup_profiles_and_comparators) ... ok
+test_default_profile_is_zero_strict (__main__.PresentationTests.test_default_profile_is_zero_strict) ... ok
+test_display_does_not_apply_mbti_lookup (__main__.PresentationTests.test_display_does_not_apply_mbti_lookup) ... ok
+test_ending_titles_are_distinct_drafts (__main__.PresentationTests.test_ending_titles_are_distinct_drafts) ... ok
+test_gap_is_authored_read_only (__main__.PresentationTests.test_gap_is_authored_read_only) ... ok
+test_intruder_name_is_independent (__main__.PresentationTests.test_intruder_name_is_independent) ... ok
+test_only_saeyan_enabled (__main__.PresentationTests.test_only_saeyan_enabled) ... ok
+test_presentation_does_not_mutate_snapshot (__main__.PresentationTests.test_presentation_does_not_mutate_snapshot) ... ok
+test_reduced_motion_is_stable (__main__.PresentationTests.test_reduced_motion_is_stable) ... ok
+test_supporting_speakers_have_no_actor (__main__.PresentationTests.test_supporting_speakers_have_no_actor) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.248s
+
+OK

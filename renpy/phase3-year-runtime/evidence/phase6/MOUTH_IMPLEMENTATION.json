@@ -1,0 +1,42 @@
+{
+  "scope": "Mouth timing, independent blink composition, restrained mouth-only asset config; native real-dialogue evidence separate.",
+  "tests": [
+    {
+      "suite": "tests/phase3/test_presentation.py",
+      "count": 24,
+      "status": "PASS"
+    },
+    {
+      "suite": "tests/phase4/test_situational.py",
+      "count": 6,
+      "status": "PASS"
+    }
+  ],
+  "native": {
+    "reportedBy": "independent native QA worker",
+    "regression": "5/5 PASS",
+    "actualDialogueCaptureAndReducedMotion": "2/2 PASS",
+    "lint": "clean",
+    "limits": "Linux software/SDL dummy only; native worker evidence owns exact measurements",
+    "visualReview": "All46 delivered captured-frame contact sheet inspected independently. Small dark mouth gap, no visible ghost teeth/doubled lips or rectangular mouth seam at displayed scale; no rig/phoneme/continuous naturalness claim.",
+    "contactSheet": "final-artifacts/mouth-review/final-frame-contact-sheet.png",
+    "verification": "evidence/phase6/native/verification.json"
+  },
+  "limits": [
+    "Not audio or phoneme lip sync",
+    "No jaw/cheek rig",
+    "Only Saeyan has the new restrained raster; other actors retain own assets",
+    "Deterministic authored gesture schedule repeats after 12.11 seconds"
+  ],
+  "files": {
+    "game/p2_presentation.py": "e020b3519d023a7c09c5a37d1ef7d870d81d7169b625d642943e65f34a1f0532",
+    "game/motion.rpy": "8051aee20824278af7bd0a34173ca5b1be32f8dcca68ba8b1f101d3cd9694073",
+    "game/data/saeyan_actor.json": "6baa4a882566d80c94b6fc636a6218c1a28e675e15df60a28cf5bbc06b651054",
+    "game/images/saeyan/saeyan_talk_restrained_v1.png": "54aa4b60c357a7f967c6babc93b4999a65a9cbb2df5657153fb7ac4f844604cc",
+    "game/images/saeyan/saeyan_talk_restrained_v1.provenance.txt": "d9c743e6c87e72c91ba144a501fc7147c57132a71f6cfe9175b55d5b87bc279e",
+    "tests/phase3/test_presentation.py": "c528efafb15d8fafc44da26f8d3a0a96cf26ada4ec2ea2a4ed5b8dbdf6f4f90c",
+    "tests/phase4/test_situational.py": "866314da82a6f02d227879fb0a91edd4f28b0868b98554761d9ca0412f870552",
+    "evidence/phase6/phase5-preservation-baseline.json": "9455f97be81aac5627a6a696afc1680e8be5572900b6c9754bb218055704202e",
+    "docs/phase5/CHANGELOG.md": "1be97e60bd77139542ef3aa1c0861784d3922a143288ba60849149d357ce61a7"
+  }
+}

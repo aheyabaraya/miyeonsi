@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "returnCode": 0,
+  "renpyReportedSeconds": 9.535,
+  "testcase": "p3_native_ui_first_unlock_replay",
+  "renpyAssertions": 9,
+  "initialHarnessRegistrationFailure": "Duplicate added harness caused pre-execution failure; extra copy moved outside game and exact existing harness reused"
+}

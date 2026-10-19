@@ -1,0 +1,42 @@
+"""Pure, deterministic situational view model. Never imports the narrative reducer.
+Coordinates target the existing 1600x900 virtual canvas, scaled by Ren'Py.
+Supporting voices remain labelled voices, never substituted character portraits.
+"""
+
+def compose(actor_ids, speaker_id, participants, choosing, scene, name_for, speaker_actor=None):
+    actors = list(dict.fromkeys(actor_ids))
+    if len(actors) > 3:
+        keep = set(actors[:3])
+        if speaker_actor in actors and speaker_actor not in keep:
+            keep.remove(actors[2])
+            keep.add(speaker_actor)
+        actors = [actor for actor in actors if actor in keep]
+    count = len(actors)
+    if choosing:
+        xs = [420] if count == 1 else ([250, 595] if count == 2 else [170 + i * 230 for i in range(min(count, 3))])
+        zoom = 1.12 if count == 1 else .78 if count == 2 else .60
+        bottom = 1150 if count == 1 else 920
+    else:
+        xs = [900] if count == 1 else ([490, 1120] if count == 2 else [310 + i * 490 for i in range(min(count, 3))])
+        zoom = 1.16 if count == 1 and scene != 'dorm_evening' else 1.0 if count < 3 else .78
+        bottom = 1190 if zoom > 1 else 1030
+    shown = actors[:len(xs)]
+    voices = list(dict.fromkeys(participants))
+    if speaker_id not in ('narrator', None) and speaker_id not in voices:
+        voices.append(speaker_id)
+    # Keep the active voice visible without requiring all thirteen members at once.
+    if len(voices) > 4:
+        keep = set(voices[:4])
+        if speaker_id in voices and speaker_id not in keep:
+            keep.remove(voices[3])
+            keep.add(speaker_id)
+        voices = [sid for sid in voices if sid in keep][:4]
+    return {'composition': 'closeup' if count == 1 else 'two_shot' if count == 2 else 'ensemble' if count > 2 else 'environment',
+            'environment': scene, 'choice': bool(choosing),
+            'actors': [{'actorID': actor, 'x': x, 'bottom': bottom, 'zoom': zoom,
+                        # Conservative head/face region for the current 2:3 owned art.
+                        # Includes eyes and mouth; no overlay may intersect this region.
+                        'faceSafe': (x - 333*zoom + .20*666*zoom,
+                                     bottom - 998*zoom + .05*998*zoom,
+                                     .65*666*zoom, .42*998*zoom)} for actor, x in zip(shown, xs)],
+            'participants': [{'speakerID': sid, 'name': name_for(sid), 'active': sid == speaker_id} for sid in voices]}

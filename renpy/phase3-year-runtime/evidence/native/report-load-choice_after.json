@@ -1,0 +1,25 @@
+{
+  "cursor": {
+    "eventID": "p3.saeyan.meet",
+    "gameCastID": "cast.01",
+    "nodeID": "p3.saeyan.meet.choice.lake.line.002",
+    "occurrenceID": "p3.cal.2024-03-08/p3.saeyan.meet/1",
+    "returnPoint": {
+      "index": 1,
+      "mode": "mandatory"
+    }
+  },
+  "point": "choice_after",
+  "profileRecords": [
+    "draft.route.01.happy"
+  ],
+  "receipts": 76,
+  "revision": 76,
+  "route": {
+    "chosenGameCastID": null,
+    "chosenRouteID": null,
+    "lockBoundaryID": null,
+    "lockedAtRevision": null
+  },
+  "status": "PASS"
+}

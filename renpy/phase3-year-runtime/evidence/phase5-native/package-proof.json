@@ -1,0 +1,103 @@
+{
+  "sha256": "86d3f6e7fd8feb648d5d54393048ffa834a2a9beed349f63f23a6cf87d69e601",
+  "sourceMatches": {
+    "game/p2_core.py": true,
+    "game/narrative_config.py": true,
+    "game/motion.rpy": true,
+    "game/p2_presentation.py": true,
+    "game/screens.rpy": true,
+    "game/narrative_loader.py": true,
+    "game/p4_composition.py": true,
+    "game/options.rpy": true,
+    "game/script.rpy": true,
+    "game/situational.rpy": true,
+    "game/module_review.rpy": true,
+    "game/narrative_graph.py": true,
+    "game/data/saeyan_actor.json": true,
+    "game/data/actors.json": true,
+    "game/data/year.json": true,
+    "game/fonts/NotoSerifCJKkr-Regular.otf": true,
+    "game/fonts/NotoSansCJKkr-Regular.otf": true,
+    "game/audio/quiet-pages.ogg": true,
+    "game/images/scenes/campus_day_mvp_v1.png": true,
+    "game/images/scenes/dorm_evening_mvp_v1.png": true,
+    "game/images/scenes/bright-campus-courtyard-v1.png": true,
+    "game/images/scenes/library_day.png": true,
+    "game/images/scenes/lake_evening_mvp_v1.png": true,
+    "game/images/ui/p4-title-pearl.png": true,
+    "game/images/ui/mask-mouth.png": true,
+    "game/images/ui/p4-choice-ink.png": true,
+    "game/images/ui/p4-top-ink.png": true,
+    "game/images/ui/dialogue-shade.png": true,
+    "game/images/ui/mask-eyes.png": true,
+    "game/images/ui/mask-smile.png": true,
+    "game/images/ui/title-shade.png": true,
+    "game/images/ui/p4-dialogue-ink.png": true,
+    "game/images/saeyan/mask-mouth.png": true,
+    "game/images/saeyan/saeyan_base_open.png": true,
+    "game/images/saeyan/saeyan_talk.png": true,
+    "game/images/saeyan/saeyan_blink.png": true,
+    "game/images/saeyan/mask-eyes.png": true,
+    "game/images/saeyan/saeyan_smile.png": true,
+    "game/images/saeyan/mask-smile.png": true,
+    "game/data/narrative/annual-config.json": true,
+    "game/data/narrative/annual-bundle.json": true,
+    "game/data/narrative/review-bundle.json": true
+  },
+  "intentionallyExcludedLegacySources": [
+    "game/guidance.py",
+    "game/presentation.py",
+    "game/mvp_core.py",
+    "game/data/content.json",
+    "game/data/lua_actor.json",
+    "game/data/slice.json",
+    "game/data/route.json",
+    "game/images/lua/lua_talk.png",
+    "game/images/lua/lua_smile.png",
+    "game/images/lua/lua_base_open.png",
+    "game/images/lua/lua_blink.png"
+  ],
+  "windowsExecution": "NOT_RUN",
+  "macOSExecution": "NOT_RUN",
+  "finalPackages": {
+    "MiyeonsiSaeyanYearDevelopment-0.5.0-private-development-mac.zip": {
+      "bytes": 75430179,
+      "sha256": "2ed0074027b7259923f2d0d8040a3188ccc19b62df03fd79e31f2427fd538414",
+      "zipCRC": "PASS"
+    },
+    "MiyeonsiSaeyanYearDevelopment-0.5.0-private-development-pc.zip": {
+      "bytes": 81268663,
+      "sha256": "86d3f6e7fd8feb648d5d54393048ffa834a2a9beed349f63f23a6cf87d69e601",
+      "zipCRC": "PASS"
+    }
+  },
+  "nativeFinalArchiveCases": {
+    "p4_native_title": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 3.874967534999996
+    },
+    "p4_native_choice_agenda_save": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 6.4816968969998925
+    },
+    "p5_native_review_enfp": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 5.380542561999846
+    },
+    "p5_native_review_infp": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 3.874248514000101
+    },
+    "p5_native_review_cancel": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 2.5209952000000158
+    }
+  },
+  "sourceMatchesFinal": true,
+  "archiveUnchangedAfterExecution": true
+}

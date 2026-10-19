@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "method": "Every non-ASCII character in current runtime .rpy files has a cmap entry in both bundled fonts",
+  "fonts": {
+    "NotoSansCJKkr-Regular.otf": [],
+    "NotoSerifCJKkr-Regular.otf": []
+  }
+}

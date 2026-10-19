@@ -1,0 +1,35 @@
+{
+  "changedExistingGameFiles": [
+    "renpy/phase3-year-runtime/game/options.rpy",
+    "renpy/phase3-year-runtime/game/screens.rpy"
+  ],
+  "newGameFiles": [
+    "game/reading_ux.rpy"
+  ],
+  "coreScriptDataMotionAssetsPreserved": true,
+  "hashes": {
+    "game/p4_composition.py": "3843c38d43a406628568ff321da32ff24c4ae17becf8259c6babb42c60c8bc19",
+    "game/lua_loader.py": "c879a1b82c277eeb7d4bf78596723cadffca7e441f20511cf85461515960788a",
+    "game/narrative_graph.py": "7acb8bc2c282bea184de81b38fa6d9076a86642b55a83e4ccadfa043a2ff2a26",
+    "game/screens.rpy": "f1f704beb068d4f98dda22a87427b49073455cb9b89bc75a33a7e0ab7f426546",
+    "game/module_review.rpy": "721d1321b35aafd64653e7db3a71d702bd4cf7c034056845c2e9212979394265",
+    "game/script.rpy": "a2dbb08c0e6c3d5d764d4ea0bcaf58497d6fc4b48b82f86021d41bb0ade17f10",
+    "game/narrative_flow.py": "3c7a839ff7d84c41200af170a12d5225fb2f882582f382cb20f6e5149150ba4e",
+    "game/narrative_replay.py": "9180a4374de4ba15b9e82b6e5cc4821b89449c0641b1023245763060366b5503",
+    "game/p2_core.py": "20782122aa49d7c16879d7ebf80145361328c70fd57b0fa95f516424514cb758",
+    "game/narrative_loader.py": "1171712622b2d2e82361b4757da2df1f3cb1c08decad6c5e69d6a137cad6e37b",
+    "game/route_catalogs.rpy": "fd0d84f4568c3c8e36f75bfc22ccbf4b2f24d4aa41167e3b08f52ac86f91e22f",
+    "game/narrative_normalize.py": "419f5a3377a9acede49a531febd93ad9b702312d60ca010f5a75fa088719c194",
+    "game/reading_ux.rpy": "d32febc75bdb7fb45103893dafda9749beec0a3b17e4f4e6a7234418ce4715e5",
+    "game/motion.rpy": "8051aee20824278af7bd0a34173ca5b1be32f8dcca68ba8b1f101d3cd9694073",
+    "game/narrative_slice.py": "94849dd1c5e5223accafe64d7586964dd9b89c4151fd763f186c2c277d4c945a",
+    "game/narrative_rules.py": "473677edb7c6eec9686b475d490704c36942f9b9d3d33ee82da75438aea7073f",
+    "game/guidance.py": "34a98a463a9a51f4450298fd54addd1f0b9a68cddcaa9cebe424a890cb2d5439",
+    "game/narrative_config.py": "6d4a550331225574401f67519f55bd87929a6855f8ebebc68e1e12fbfc8125d7",
+    "game/p2_presentation.py": "2c2055cef6f996938e470d7ae8b19557afe0d78f55dd93922af0642bda76c363",
+    "game/mvp_core.py": "3cd535a8059ffe1763793a278f2b274d9e895fcfb86258084bf71be94e91871a",
+    "game/options.rpy": "12e273680ca778fbe31bc9ec857ec0d635c03f4d6566f3f43bb124e199bfa009",
+    "game/situational.rpy": "b4028568bb621513afc52954bf7511e495c4ec902daa23d8dd75ff2dc811d76b",
+    "game/presentation.py": "3123b02b631437260f328e0a85b0cabad8cd1161bff9bdddb0c42bdd5b94c3c3"
+  }
+}

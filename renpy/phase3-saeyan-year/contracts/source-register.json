@@ -1,0 +1,111 @@
+{
+  "schema": "miyeonsi.phase3.sources.v1",
+  "scope": "no new external fetch or writes",
+  "sources": [
+    {
+      "sourceID": "source.original.design",
+      "localPath": "production-work/phase2-two-route/docs/design-reference/DESIGN.md",
+      "sha256": "e635cb50fa7aca3729bc9ef4137cffd924e6a433884de873e6f2f03997af9f3b",
+      "use": "Original source facts and explicitly proposed rules",
+      "readOnly": true
+    },
+    {
+      "sourceID": "source.year.graph",
+      "localPath": "production-work/phase2-two-route/data/year-graph.json",
+      "sha256": "99565eaa88aad7da72634517afd1371f00755cc13cbdbf23e9e0e58bf1ef17bf",
+      "use": "161 node design; all original annual contracts unwritten",
+      "readOnly": true
+    },
+    {
+      "sourceID": "source.phase2.core",
+      "localPath": "production-work/phase2-two-route/game/p2_core.py",
+      "sha256": "9cdccaa457eb383ad713b8ca51dd43776b358ac291e0d982f3cc05908f9c6011",
+      "use": "Actual compiler/reducer/interface; structural slice only",
+      "readOnly": true
+    },
+    {
+      "sourceID": "source.phase2.slice",
+      "localPath": "production-work/phase2-two-route/game/data/slice.json",
+      "sha256": "9bf3c2f72d9c3b6c671d6cb80f8b2681691435d489cbeee3ad3ef8f016a2cbd6",
+      "use": "16 authored slice events and temporary initial70; not annual",
+      "readOnly": true
+    },
+    {
+      "sourceID": "source.phase2.qa",
+      "localPath": "production-work/phase2-two-route/docs/PHASE2_QA.md",
+      "sha256": "f89db975a79e95f1c1a359cae3484d9b9d1728ccd17d46e338a8dd77c89c132e",
+      "use": "32 acceptance IDs within stated scope",
+      "readOnly": true
+    },
+    {
+      "sourceID": "source.phase1.audit",
+      "localPath": "reconcile_mvp/phase1-review/NARRATIVE_PLAY_AUDIT.md",
+      "sha256": "f3b5700c70ea5e7c99b9b86bf9cc675d323346ca78b4ecf3ad51c5b075529f94",
+      "use": "N01/02 false callbacks and N08–N11 production lessons",
+      "readOnly": true
+    },
+    {
+      "sourceID": "source.m01.registry",
+      "localPath": "reconcile_mvp/phase1-review/member-sources/canonical-member-manifest.json",
+      "sha256": "4db07cf677cf746aa389c58e6ae43129bd35e1104e4346edc61cce0e5ddfba25",
+      "use": "M01 exact facts/unknowns and canonical portrait metadata",
+      "readOnly": true,
+      "upstream": "https://github.com/aheyabaraya/idol/blob/5e3dedb02647338bd4423e4befe4ae1cd367ff24/assets/member-registry.yaml#L35-L72",
+      "upstreamCommit": "5e3dedb02647338bd4423e4befe4ae1cd367ff24"
+    },
+    {
+      "sourceID": "source.mbti.physical",
+      "localPath": "reconcile_mvp/phase1-review/mbti-source-review/physical-matrix.json",
+      "sha256": "6a1afb45a2fe3f4fdf993eaea592c4590208be5cf62ccef8286603bf85e85392",
+      "use": "Recovered physical256 table; axis meaning unresolved",
+      "readOnly": true
+    },
+    {
+      "sourceID": "source.saeyan.frames",
+      "localPath": "production-work/phase2-two-route/docs/SAEYAN_ASSET_MANIFEST.json",
+      "sha256": "1c382e175be2652a47d461b66e00cd6f5a1e83a96ac394f616efc9584108074d",
+      "use": "Four inspected native frames; no additional assets requested",
+      "readOnly": true
+    },
+    {
+      "sourceID": "source.phase1.decisions",
+      "localPath": "production-work/phase1-fix/docs/MVP_DECISIONS.md",
+      "sha256": "8706ebb209108f47bac9925345261ab46bff827112a4d4b5335d7ba8772e6876",
+      "use": "Historical14date/2slot/ending B implementation, not new approval",
+      "readOnly": true
+    }
+  ],
+  "facts": {
+    "canonical": {
+      "name_ko": "새얀",
+      "name_en": "Saeyan",
+      "mbti": "ENFP",
+      "personality_rhythm": "open, luminous, emotionally quick",
+      "hobby": "rain reflection photos, voice memos, bead collecting",
+      "favorite_item": "transparent bead bracelet"
+    },
+    "unknownDoNotInvent": {
+      "birthday": null,
+      "age_hierarchy": null,
+      "everyday_speech_habits": null,
+      "university_major": null,
+      "game_relationship_history": null,
+      "note": "These facts are not established by the inspected active registry/profile/voice sources. Performance vocal color and choreography are not evidence of everyday speaking style."
+    },
+    "adaptation": "all new university plot, speech, project, decisions, dates and endings are draft game adaptation"
+  },
+  "assets": {
+    "reuseOnly": [
+      "actor.saeyan.neutral",
+      "actor.saeyan.blink",
+      "actor.saeyan.talk",
+      "actor.saeyan.smile",
+      "scene.campus_day",
+      "scene.library_day",
+      "scene.lake_evening",
+      "scene.dorm_evening"
+    ],
+    "copyOrGeneratePerformed": false,
+    "rightsApprovalUnchanged": true
+  }
+}

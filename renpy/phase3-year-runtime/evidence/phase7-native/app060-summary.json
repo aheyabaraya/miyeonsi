@@ -1,0 +1,37 @@
+{
+  "p7_native_route_selector": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 8.241663736000191
+  },
+  "p7_native_approved_defaults": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.7237383739993675
+  },
+  "p7_native_lua_approved": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 23.28272106500026
+  },
+  "p4_native_choice_agenda_save": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.441854428000624
+  },
+  "p4_native_input_gate": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.329852382000354
+  },
+  "p6_native_real_say_reduced": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 10.044542047000505
+  },
+  "p5_native_legacy_save_rejection": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.475071700000626
+  }
+}

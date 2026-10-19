@@ -1,0 +1,7 @@
+{
+  "environment": "RenPy touch emulator, not physical touch hardware",
+  "status": "PASS",
+  "tapProfileAndComparator": true,
+  "tapSettings": true,
+  "tapStart": true
+}

@@ -1,0 +1,17 @@
+{
+  "p3_native_ui_motion": {
+    "status": "PASS",
+    "returnCode": 0,
+    "seconds": 14.514
+  },
+  "p3_native_ui_text_metrics": {
+    "status": "PASS",
+    "returnCode": 0,
+    "seconds": 11.064
+  },
+  "p3_native_ui_keyboard_guidance_cancel": {
+    "status": "PASS",
+    "returnCode": 0,
+    "seconds": 15.264
+  }
+}

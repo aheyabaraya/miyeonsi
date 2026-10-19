@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/workspace/scratch/722857ae7f37/production-work/tooling/renpy-8.5.3-sdk/renpy.sh",
+    "/tmp/p3-native-final2/project",
+    "test",
+    "p3_native_ui_first_unlock_replay",
+    "--overwrite-screenshots",
+    "--hide-execution",
+    "no"
+  ],
+  "engine": "RenPy8.5.3",
+  "home": "/tmp/p3-native-final2/home",
+  "evidenceType": "replay-from-trusted-native-legal-completion",
+  "sourceLane": "p3-native-final2",
+  "sourceScriptSHA256": "2b341653157cb82366d89a6180e2086af774b35d17af603a6262630006234389",
+  "currentScriptSHA256": "2b341653157cb82366d89a6180e2086af774b35d17af603a6262630006234389",
+  "note": "Master source differs only by later setup focus UI fix; replay script unchanged"
+}

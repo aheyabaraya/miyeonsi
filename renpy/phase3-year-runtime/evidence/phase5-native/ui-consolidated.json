@@ -1,0 +1,70 @@
+{
+  "p4_native_title": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.275494864999928
+  },
+  "p4_native_compositions": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.031777907000105
+  },
+  "p4_native_text_scroll": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 6.233227888000329
+  },
+  "p4_native_choice_agenda_save": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 7.83443173600017
+  },
+  "p4_native_input_gate": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.872779039999841
+  },
+  "p3_native_ui_motion": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 11.894544426000266
+  },
+  "p5_native_review_enfp": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 6.234938073999729
+  },
+  "p5_native_review_infp": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.527211900000111
+  },
+  "p5_native_review_cancel": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 2.92110957199975
+  },
+  "p4_native_motion_capture": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.439832755000225,
+    "supersedes": "capture timer corrected to avoid resetting animation clock;82frames and blink/talk measured"
+  },
+  "p4_native_resize": {
+    "status": "BLOCKED",
+    "returnCode": 0,
+    "elapsedSeconds": 6.430033968000316,
+    "reason": "SDL dummy surface remains1600x900; isolated X11 unavailable under current sandbox."
+  },
+  "p5_native_annual_photo_capture": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 21.9716898329998
+  },
+  "p5_native_legacy_save_rejection": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.4750365479999346,
+    "supersedes": "initial fixture import lacked save-location rescan; corrected test and passed"
+  }
+}

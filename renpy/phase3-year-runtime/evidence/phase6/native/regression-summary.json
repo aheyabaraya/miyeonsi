@@ -1,0 +1,27 @@
+{
+  "p4_native_motion_capture": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 15.305445897000027
+  },
+  "p6_native_real_say_reduced": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.737335415000075
+  },
+  "p3_native_ui_motion": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 12.945705610999994
+  },
+  "p4_native_input_gate": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.776064843999961
+  },
+  "p4_native_choice_agenda_save": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 8.78638084499994
+  }
+}

@@ -1,0 +1,26 @@
+COMMAND ["/workspace/scratch/722857ae7f37/production-work/tooling/renpy-8.5.3-sdk/renpy.sh", "/tmp/p3-native-final2/project", "test", "p3_native_ui_first_unlock_replay", "--overwrite-screenshots", "--hide-execution", "no"]
+
+Full traceback:
+  File "renpy/bootstrap.py", line 401, in bootstrap
+    renpy.main.main()
+    ~~~~~~~~~~~~~~~^^
+  File "renpy/main.py", line 412, in main
+    renpy.game.script.load_script()  # sets renpy.game.script.
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^                           
+  File "renpy/script.py", line 470, in load_script
+    self.load_appropriate_file(".rpyc", ["_ren.py", ".rpy"], dir, fn, initcode)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/script.py", line 1098, in load_appropriate_file
+    self.finish_load(stmts, initcode, filename=lastfn)  # type: ignore
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                
+  File "renpy/script.py", line 724, in finish_load
+    renpy.test.testexecution.register_testcase(node.test)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "renpy/test/testexecution.py", line 264, in register_testcase
+    raise KeyError(
+    ...<3 lines>...
+    )
+KeyError: "The testcase 'p3_native_ui_motion' is defined twice, at File game/qa_independent_2.rpy:124 and File game/qa_native_ui.rpy:124."
+
+While parsing /tmp/p3-native-final2/project/game/qa_native_ui.rpy.
+KeyError: "The testcase 'p3_native_ui_motion' is defined twice, at File game/qa_independent_2.rpy:124 and File game/qa_native_ui.rpy:124."

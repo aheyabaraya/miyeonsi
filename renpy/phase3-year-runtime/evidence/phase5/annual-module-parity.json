@@ -1,0 +1,30 @@
+[
+  {
+    "outcome": "happy",
+    "commands": 716,
+    "transcriptRows": 619,
+    "fullStateEquivalentExceptFingerprint": true,
+    "newFingerprint": "17c752f8222898be9b8c3fe01b5f31d2f49ea47105fcd2fba2081d6950f6439b"
+  },
+  {
+    "outcome": "hidden",
+    "commands": 710,
+    "transcriptRows": 613,
+    "fullStateEquivalentExceptFingerprint": true,
+    "newFingerprint": "17c752f8222898be9b8c3fe01b5f31d2f49ea47105fcd2fba2081d6950f6439b"
+  },
+  {
+    "outcome": "bad",
+    "commands": 642,
+    "transcriptRows": 550,
+    "fullStateEquivalentExceptFingerprint": true,
+    "newFingerprint": "17c752f8222898be9b8c3fe01b5f31d2f49ea47105fcd2fba2081d6950f6439b"
+  },
+  {
+    "outcome": "early_close",
+    "commands": 288,
+    "transcriptRows": 233,
+    "fullStateEquivalentExceptFingerprint": true,
+    "newFingerprint": "17c752f8222898be9b8c3fe01b5f31d2f49ea47105fcd2fba2081d6950f6439b"
+  }
+]

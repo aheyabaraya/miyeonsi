@@ -1,0 +1,34 @@
+{
+  "appVersion": "0.6.0-private-development",
+  "engine": "8.5.3.26051504",
+  "platform": "Linux x86_64 SDL dummy software renderer",
+  "annualFinalSourceDifferences": [
+    "game/screens.rpy",
+    "game/options.rpy",
+    "game/narrative_loader.py",
+    "game/script.rpy"
+  ],
+  "differenceExplanation": "Annual core/data and behavior unchanged; final UI route/date slot label, Lua gallery scope, app/build labels and loader docstring differ. Exact final packaged smoke recorded separately.",
+  "packages": {
+    "MiyeonsiPhase7Development-0.6.0-private-development-pc.zip": {
+      "sha256": "93e6bb80798880072db8c1b7ed70f9b6f701df66f2ac701470c6f2515de552c9",
+      "bytes": 85388277,
+      "zipCRC": "PASS",
+      "sourceFilesByteMatched": 57
+    },
+    "MiyeonsiPhase7Development-0.6.0-private-development-mac.zip": {
+      "sha256": "0ea2a02797d048133c46dd70562c8e80526945e6f6400407c2f9f76bce0051fb",
+      "bytes": 79590644,
+      "zipCRC": "PASS",
+      "sourceFilesByteMatched": 57
+    }
+  },
+  "limitations": [
+    "Windows/macOS execution NOT_RUN",
+    "Physical display resizing BLOCKED: SDL dummy remains1600x900 after requests960x540/1280x720",
+    "No GPU/audio/Steam certification or human full-play acceptance",
+    "Lua is4encounters on3dates, not a complete annual route",
+    "Earlier incompatible native saves are preserved and rejected, no automatic migration"
+  ],
+  "fixtureRetry": "First packaged test invocation omitted native_ui.rpy helper; failures retained as incomplete-fixture-attempt. Retried with complete fixture set; no game changes."
+}

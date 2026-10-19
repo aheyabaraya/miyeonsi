@@ -1,0 +1,17 @@
+{
+  "p8_native_phase7_compatible": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.4771525179999117
+  },
+  "p3_native_ui_keyboard_guidance_cancel": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 15.050528273000054
+  },
+  "p8_native_corrupt_preservation": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.888704783999856
+  }
+}

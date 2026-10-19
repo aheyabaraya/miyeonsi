@@ -1,0 +1,14 @@
+{
+  "p3_native_romance100_bad": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 130.262,
+    "runtime": "actual extracted PC Linux binary; test instrumentation only added to disposable extracted copy"
+  },
+  "p3_native_early_close": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 52.245,
+    "runtime": "actual extracted PC Linux binary; test instrumentation only added to disposable extracted copy"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "p3_native_full_happy": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 191.77958922400012
+  },
+  "p3_native_route_rollback": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.646713041000112
+  },
+  "p3_native_save_isolation": {
+    "status": "FAIL",
+    "returnCode": 1,
+    "elapsedSeconds": 4.151063986999816
+  },
+  "p3_native_ui_first_unlock_replay": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 10.659552232000351
+  }
+}

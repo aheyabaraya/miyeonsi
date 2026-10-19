@@ -1,0 +1,252 @@
+{
+  "title": "두근두근 새내기",
+  "locale": "ko-KR",
+  "casts": [
+    {
+      "gameCastID": "cast.01",
+      "canonicalMemberID": "M01",
+      "roleMBTI": "ENFP",
+      "name": "새얀",
+      "assignmentStatus": "mvp_provisional",
+      "temporaryDuplicate": false,
+      "routeID": "route.01",
+      "playable": false
+    },
+    {
+      "gameCastID": "cast.02",
+      "canonicalMemberID": "M02",
+      "roleMBTI": "INFJ",
+      "name": "서린",
+      "assignmentStatus": "mvp_provisional",
+      "temporaryDuplicate": false,
+      "routeID": "route.02",
+      "playable": false
+    },
+    {
+      "gameCastID": "cast.03",
+      "canonicalMemberID": "M03",
+      "roleMBTI": "ISFJ",
+      "name": "여울",
+      "assignmentStatus": "mvp_provisional",
+      "temporaryDuplicate": false,
+      "routeID": "route.03",
+      "playable": false
+    },
+    {
+      "gameCastID": "cast.04",
+      "canonicalMemberID": "M04",
+      "roleMBTI": "INFP",
+      "name": "루아",
+      "assignmentStatus": "mvp_provisional",
+      "temporaryDuplicate": false,
+      "routeID": "route.04",
+      "playable": true
+    },
+    {
+      "gameCastID": "cast.05",
+      "canonicalMemberID": "M05",
+      "roleMBTI": "ISFP",
+      "name": "화이",
+      "assignmentStatus": "mvp_provisional",
+      "temporaryDuplicate": false,
+      "routeID": "route.05",
+      "playable": false
+    },
+    {
+      "gameCastID": "cast.06",
+      "canonicalMemberID": "M06",
+      "roleMBTI": "ISTJ",
+      "name": "이린",
+      "assignmentStatus": "mvp_provisional",
+      "temporaryDuplicate": false,
+      "routeID": "route.06",
+      "playable": false
+    },
+    {
+      "gameCastID": "cast.07",
+      "canonicalMemberID": "M07",
+      "roleMBTI": "ENTJ",
+      "name": "레나",
+      "assignmentStatus": "mvp_provisional",
+      "temporaryDuplicate": false,
+      "routeID": "route.07",
+      "playable": false
+    },
+    {
+      "gameCastID": "cast.08",
+      "canonicalMemberID": "M08",
+      "roleMBTI": "ISTP",
+      "name": "나츠",
+      "assignmentStatus": "mvp_provisional",
+      "temporaryDuplicate": false,
+      "routeID": "route.08",
+      "playable": false
+    },
+    {
+      "gameCastID": "cast.09",
+      "canonicalMemberID": "M09",
+      "roleMBTI": "ESFP",
+      "name": "아리아",
+      "assignmentStatus": "mvp_provisional",
+      "temporaryDuplicate": false,
+      "routeID": "route.09",
+      "playable": false
+    },
+    {
+      "gameCastID": "cast.10",
+      "canonicalMemberID": "M10",
+      "roleMBTI": "ESTP",
+      "name": "카린",
+      "assignmentStatus": "mvp_provisional",
+      "temporaryDuplicate": false,
+      "routeID": "route.10",
+      "playable": false
+    },
+    {
+      "gameCastID": "cast.11",
+      "canonicalMemberID": "M11",
+      "roleMBTI": "ENTP",
+      "name": "유즈",
+      "assignmentStatus": "mvp_provisional",
+      "temporaryDuplicate": false,
+      "routeID": "route.11",
+      "playable": false
+    },
+    {
+      "gameCastID": "cast.12",
+      "canonicalMemberID": "M12",
+      "roleMBTI": "ENFJ",
+      "name": "세이라",
+      "assignmentStatus": "mvp_provisional",
+      "temporaryDuplicate": false,
+      "routeID": "route.12",
+      "playable": false
+    },
+    {
+      "gameCastID": "cast.13",
+      "canonicalMemberID": "M13",
+      "roleMBTI": "INTJ",
+      "name": "시온",
+      "assignmentStatus": "mvp_provisional",
+      "temporaryDuplicate": false,
+      "routeID": "route.13",
+      "playable": false
+    },
+    {
+      "gameCastID": "cast.14",
+      "canonicalMemberID": null,
+      "roleMBTI": "INTP",
+      "name": "미배정",
+      "assignmentStatus": "unassigned_temporary_duplicate",
+      "temporaryDuplicate": true,
+      "routeID": "route.14",
+      "playable": false
+    },
+    {
+      "gameCastID": "cast.15",
+      "canonicalMemberID": null,
+      "roleMBTI": "ESTJ",
+      "name": "미배정",
+      "assignmentStatus": "unassigned_temporary_duplicate",
+      "temporaryDuplicate": true,
+      "routeID": "route.15",
+      "playable": false
+    },
+    {
+      "gameCastID": "cast.16",
+      "canonicalMemberID": null,
+      "roleMBTI": "ESFJ",
+      "name": "미배정",
+      "assignmentStatus": "unassigned_temporary_duplicate",
+      "temporaryDuplicate": true,
+      "routeID": "route.16",
+      "playable": false
+    }
+  ],
+  "members": [
+    {
+      "canonicalMemberID": "M01",
+      "name": "새얀",
+      "canonicalMBTI": "ENFP"
+    },
+    {
+      "canonicalMemberID": "M02",
+      "name": "서린",
+      "canonicalMBTI": "INFJ"
+    },
+    {
+      "canonicalMemberID": "M03",
+      "name": "여울",
+      "canonicalMBTI": "ISFJ"
+    },
+    {
+      "canonicalMemberID": "M04",
+      "name": "루아",
+      "canonicalMBTI": "INFP"
+    },
+    {
+      "canonicalMemberID": "M05",
+      "name": "화이",
+      "canonicalMBTI": "ISFP"
+    },
+    {
+      "canonicalMemberID": "M06",
+      "name": "이린",
+      "canonicalMBTI": "ISTJ"
+    },
+    {
+      "canonicalMemberID": "M07",
+      "name": "레나",
+      "canonicalMBTI": "ENTJ"
+    },
+    {
+      "canonicalMemberID": "M08",
+      "name": "나츠",
+      "canonicalMBTI": "ISTP"
+    },
+    {
+      "canonicalMemberID": "M09",
+      "name": "아리아",
+      "canonicalMBTI": "ESFP"
+    },
+    {
+      "canonicalMemberID": "M10",
+      "name": "카린",
+      "canonicalMBTI": "ESTP"
+    },
+    {
+      "canonicalMemberID": "M11",
+      "name": "유즈",
+      "canonicalMBTI": "ENTP"
+    },
+    {
+      "canonicalMemberID": "M12",
+      "name": "세이라",
+      "canonicalMBTI": "ENFJ"
+    },
+    {
+      "canonicalMemberID": "M13",
+      "name": "시온",
+      "canonicalMBTI": "INTJ"
+    }
+  ],
+  "mbtiTypes": [
+    "ENFP",
+    "INFJ",
+    "ISFJ",
+    "INFP",
+    "ISFP",
+    "ISTJ",
+    "ENTJ",
+    "ISTP",
+    "ESFP",
+    "ESTP",
+    "ENTP",
+    "ENFJ",
+    "INTJ",
+    "INTP",
+    "ESTJ",
+    "ESFJ"
+  ],
+  "catalogVersion": "mvp.cast-catalog.1"
+}

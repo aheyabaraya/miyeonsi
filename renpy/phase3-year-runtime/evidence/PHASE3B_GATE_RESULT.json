@@ -1,0 +1,88 @@
+{
+  "gate": "Phase3B private annual development candidate",
+  "status": "PASS",
+  "versions": {
+    "schemaVersion": 4,
+    "contentVersion": "annual.pilot.1",
+    "rulesetVersion": "annual.qa-comparison.1",
+    "castMappingVersion": "phase3.provisional.1",
+    "buildID": "miyeonsi-annual-0.5.0-private"
+  },
+  "scope": {
+    "annualRoutesAuthoredAndRuntimeEnabled": 1,
+    "annualRoute": "Saeyan / cast.01 / provisional M01",
+    "Lua": "independent older MVP; not a second annual route",
+    "calendarDates": 14,
+    "events": 51,
+    "allBranchDialogueLines": 988,
+    "choiceOptions": 97
+  },
+  "approval": {
+    "productionActivated": false,
+    "officialEndingsComplete": 0,
+    "mbtiAxis": "PENDING_USER_DECISION",
+    "candidateComparison": "PENDING_USER_DECISION",
+    "endingPolicy": "narrow B development comparison only; A/B unresolved",
+    "initialValues": "named QA0/30/40, not approved MBTI lookup"
+  },
+  "sourceHashes": {
+    "authoring": "45a66a1c814b087c5f1601c58da076714fe6c7dd76d64677633c21264de9c0ad",
+    "core": "a83811f4ab4b03aa8f7ccd4fab50b5e141673b1ebd1347337e979d32ca2380ed",
+    "catalog": "388e1b253c32d227174221b7564258b6e9ed64d92fbda6ac72de9985f2a903c4",
+    "compiler": "d429cb76cf0ad2bf3fa207dba07abb82a88a0a2bb985723ee6b7db0f08b5a7ed"
+  },
+  "checks": {
+    "authoredFieldEquality": 1379,
+    "independentCoreMethods": 25,
+    "independentOracleAssertions": 51982,
+    "independentLegalCommands": 3924,
+    "freshStartTerminalPaths": 70,
+    "requiredInitialComparisonEndingCells": 24,
+    "authoredNumericalSchedules": 20,
+    "freshPathCommands": 39007,
+    "pathAssertions": 262347,
+    "legalChoiceSuffixes": 97,
+    "conditionalIDsObserved": 113,
+    "conditionalIDsBothWays": 82,
+    "malformedCatalogsRejected": 19,
+    "atomicRejectionProbes": 27,
+    "pythonPresentationMethods": 22,
+    "nativeExecutedCases": 25,
+    "nativeRpytestAssertions": 4671,
+    "nativeRestartPoints": 10,
+    "nativeRenderMeasurements": 2964,
+    "maximumMeasuredTextHeightPx": 183,
+    "availableTextHeightPx": 188,
+    "missingFontGlyphs": 0,
+    "unchangedPhase2GameFiles": 48,
+    "finalPackageRuntimeSourceFiles": 32
+  },
+  "coverageBound": "Exact representative paths and suffixes; not exhaustive annual permutations. No final-state injection used as reachability evidence.",
+  "nativeEnvironment": {
+    "engine": "RenPy 8.5.3.26051504",
+    "platform": "Linux",
+    "renderer": "SDL dummy/software",
+    "physicalTouch": "NOT_RUN; touch emulator only",
+    "hardwareAudioGPU": "NOT_RUN"
+  },
+  "notRun": [
+    "human end-to-end play and reading time",
+    "Windows executable execution",
+    "macOS application execution",
+    "physical touchscreen and audio/GPU hardware",
+    "public release or Steam"
+  ],
+  "CAP01to10": "Implemented and checked; see docs/CAPABILITIES_AND_SAVES.md and PHASE3B_ENGINE_GATE.md",
+  "evidence": {
+    "independent": "evidence/independent/INDEPENDENT_CORE_RESULTS.json",
+    "legal": "evidence/PHASE3_LEGAL_PATHS.json",
+    "native": "evidence/native/summary.json",
+    "ui": "evidence/presentation/checks.json",
+    "package": "evidence/package-smoke/",
+    "archives": "evidence/archive-verification.json",
+    "readingCounts": "evidence/EXPOSED_READING_COUNTS.json",
+    "nativeCounts": "evidence/native-assertion-counts.json",
+    "sourceParity": "evidence/final-source-parity.json",
+    "baseline": "evidence/baseline-preservation.json"
+  }
+}

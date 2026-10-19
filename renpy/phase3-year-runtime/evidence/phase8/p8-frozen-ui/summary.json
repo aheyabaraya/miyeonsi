@@ -1,0 +1,72 @@
+{
+  "p8_native_setup_help": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 7.582501200000024
+  },
+  "p8_native_preview_purity": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 8.221739737999997
+  },
+  "p8_native_history_latest": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.307843621000302
+  },
+  "p8_native_lua_auto_restore": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 24.846551993999583
+  },
+  "p7_native_route_selector": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 6.735868671999924
+  },
+  "p7_native_approved_defaults": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.682309312000143
+  },
+  "p7_native_route_cancel": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.7509954880001715
+  },
+  "p7_native_lua_try": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 22.08377706300007
+  },
+  "p7_native_lua_wait": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 22.51168187700023
+  },
+  "p4_native_choice_agenda_save": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.454866365999806
+  },
+  "p4_native_input_gate": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.061251992000052
+  },
+  "p4_native_text_scroll": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.853413333999924
+  },
+  "p6_native_real_say_reduced": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 10.446996704000412
+  },
+  "p3_native_ui_keyboard_guidance_cancel": {
+    "status": "FAIL",
+    "returnCode": 1,
+    "elapsedSeconds": 2.9361396409999543
+  }
+}

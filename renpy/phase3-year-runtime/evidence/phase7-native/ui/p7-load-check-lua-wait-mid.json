@@ -1,0 +1,292 @@
+{
+  "actual": {
+    "buddy": {
+      "bond": 0
+    },
+    "buildID": "miyeonsi-annual-0.5.0-private",
+    "calendar": {
+      "activitySpent": 0,
+      "completedOccurrencesToday": [],
+      "entryID": "p3.cal.2024-02-23",
+      "mandatoryIndex": 0
+    },
+    "candidateComparison": "gt",
+    "castIdentity": {
+      "cast.01": "M01",
+      "cast.04": "M04"
+    },
+    "castMappingVersion": "phase3.provisional.1",
+    "completedEvents": [],
+    "completedOccurrences": [],
+    "contentScope": "phase3.one-route.annual-development",
+    "contentVersion": "annual.pilot.1",
+    "contractFingerprint": "7f6ea7b4da38f3847f0c9a7168025015f89919789c30035e120f503891c3c773",
+    "cursor": {
+      "eventID": "p7.lua.arrival",
+      "gameCastID": "cast.04",
+      "nodeID": "p7.lua.arrival.module.close",
+      "occurrenceID": "p3.cal.2024-02-23/p7.lua.arrival/1",
+      "returnPoint": {
+        "index": 0,
+        "mode": "mandatory"
+      }
+    },
+    "ending": null,
+    "endingSeen": false,
+    "flags": {},
+    "historyDigest": "db6dd3970113c1249f25fb4974dc24ddcd353c36aa55afb0941035b55ac6c160",
+    "initialStateProfile": "qa.initial.0",
+    "lastChanges": [],
+    "mode": "story",
+    "mystery": {
+      "clues": []
+    },
+    "occurrences": {
+      "p3.cal.2024-02-23/p7.lua.arrival/1": {
+        "completed": false,
+        "cost": 0,
+        "entryID": "p3.cal.2024-02-23",
+        "eventID": "p7.lua.arrival",
+        "gameCastID": "cast.04"
+      }
+    },
+    "pendingBoundaryID": null,
+    "player": {
+      "mbti": "ENTJ",
+      "name": "새내기"
+    },
+    "processedBoundaryIDs": [],
+    "receipts": {
+      "27ee2c7b-109b-4259-be76-94ba354afbda|0|calendar|-|-|-|-|5d7d3d3c0118f086d4265202583bdb86e50a82d04e48a38a52220db4f32e8af8|qa.initial.0|gt": {
+        "fingerprint": "{\"expectedRevision\":0,\"itemID\":null,\"kind\":\"begin\",\"runID\":\"27ee2c7b-109b-4259-be76-94ba354afbda\"}",
+        "revision": 1
+      },
+      "27ee2c7b-109b-4259-be76-94ba354afbda|1|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.remember_private|-|-|ec96d7b820bd3a53076b9f1fb5c0a1cb5a75fd7cf7bbb86f88bdf0b419e1bd12|qa.initial.0|gt": {
+        "fingerprint": "{\"expectedRevision\":1,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"27ee2c7b-109b-4259-be76-94ba354afbda\"}",
+        "revision": 2
+      },
+      "27ee2c7b-109b-4259-be76-94ba354afbda|2|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.open|-|-|24805fd90a75ac50882b0cb793f227b8e44178d00d89da535c97322bad8e8e90|qa.initial.0|gt": {
+        "fingerprint": "{\"expectedRevision\":2,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"27ee2c7b-109b-4259-be76-94ba354afbda\"}",
+        "revision": 3
+      },
+      "27ee2c7b-109b-4259-be76-94ba354afbda|3|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.invite|-|-|4a2c6509937dd519c2a0d60103abaa8e5184473e50111f3c73eb31dde3bbd20b|qa.initial.0|gt": {
+        "fingerprint": "{\"expectedRevision\":3,\"itemID\":\"p7.lua.arrival.module.wait_first\",\"kind\":\"choose\",\"runID\":\"27ee2c7b-109b-4259-be76-94ba354afbda\"}",
+        "revision": 4
+      },
+      "27ee2c7b-109b-4259-be76-94ba354afbda|4|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.pause|-|-|24f72cc87117f480023ac48b83411b69f3ffd182373b21c92d442b07c8e9b121|qa.initial.0|gt": {
+        "fingerprint": "{\"expectedRevision\":4,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"27ee2c7b-109b-4259-be76-94ba354afbda\"}",
+        "revision": 5
+      },
+      "27ee2c7b-109b-4259-be76-94ba354afbda|5|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.join|-|-|f2b05e50d70fa96546978b59a4348cff52a1fd89866dbcfd92b1a3b8c5dda6f7|qa.initial.0|gt": {
+        "fingerprint": "{\"expectedRevision\":5,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"27ee2c7b-109b-4259-be76-94ba354afbda\"}",
+        "revision": 6
+      },
+      "27ee2c7b-109b-4259-be76-94ba354afbda|6|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.callback_wait|-|-|a60813a1e6ed3e634110ecf67955c675026d605f31307c1f7e05616534574879|qa.initial.0|gt": {
+        "fingerprint": "{\"expectedRevision\":6,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"27ee2c7b-109b-4259-be76-94ba354afbda\"}",
+        "revision": 7
+      }
+    },
+    "relationships": {
+      "cast.01": {
+        "affection": 0,
+        "flags": {}
+      },
+      "cast.04": {
+        "affection": 5,
+        "flags": {
+          "lua_shared_attempt": false
+        }
+      }
+    },
+    "revision": 7,
+    "route": {
+      "chosenGameCastID": null,
+      "chosenRouteID": null,
+      "lockBoundaryID": null,
+      "lockedAtRevision": null
+    },
+    "rulesetVersion": "annual.qa-comparison.1",
+    "runID": "27ee2c7b-109b-4259-be76-94ba354afbda",
+    "schemaVersion": 4,
+    "token": "27ee2c7b-109b-4259-be76-94ba354afbda|7|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.close|-|-|db6dd3970113c1249f25fb4974dc24ddcd353c36aa55afb0941035b55ac6c160|qa.initial.0|gt",
+    "transcript": [
+      {
+        "id": "p7.lua.arrival.module.remember_private",
+        "speaker": "lua",
+        "text": "이 노트? 일기 쪽은 접어 뒀어. 지금 보여 줄 건 영화 보고 적은 한 문장뿐이야."
+      },
+      {
+        "id": "p7.lua.arrival.module.open",
+        "speaker": "narrator",
+        "text": "입주일 저녁, 공용 테이블에 떨어진 책갈피를 주워 건넸다. 루아는 노트의 접힌 면을 손바닥으로 가린 뒤 빈 페이지를 내 쪽으로 돌렸다."
+      },
+      {
+        "id": "p7.lua.arrival.module.wait_first",
+        "speaker": "player",
+        "text": "먼저 혼자 고를 시간을 주고, 나중에 읽어도 되는지 묻는다."
+      },
+      {
+        "id": "p7.lua.arrival.module.pause",
+        "speaker": "lua",
+        "text": "응. 다음에 내가 표시한 페이지를 보여 줄게. 기다린다고 전부 읽을 수 있게 되는 건 아니고."
+      },
+      {
+        "id": "p7.lua.arrival.module.join",
+        "speaker": "narrator",
+        "text": "우리는 읽어도 되는 면에만 작은 책갈피를 꽂기로 했다. 루아는 내 이름 옆에 다음 만남 날짜를 적었다."
+      },
+      {
+        "id": "p7.lua.arrival.module.callback_wait",
+        "speaker": "narrator",
+        "text": "나는 닫힌 노트를 되돌려 주었다. 루아는 빈 책갈피 한 장을 건넸다. 먼저 적어 오라는 뜻이었다."
+      }
+    ]
+  },
+  "catalogHash": "7f6ea7b4da38f3847f0c9a7168025015f89919789c30035e120f503891c3c773",
+  "expected": {
+    "buddy": {
+      "bond": 0
+    },
+    "buildID": "miyeonsi-annual-0.5.0-private",
+    "calendar": {
+      "activitySpent": 0,
+      "completedOccurrencesToday": [],
+      "entryID": "p3.cal.2024-02-23",
+      "mandatoryIndex": 0
+    },
+    "candidateComparison": "gt",
+    "castIdentity": {
+      "cast.01": "M01",
+      "cast.04": "M04"
+    },
+    "castMappingVersion": "phase3.provisional.1",
+    "completedEvents": [],
+    "completedOccurrences": [],
+    "contentScope": "phase3.one-route.annual-development",
+    "contentVersion": "annual.pilot.1",
+    "contractFingerprint": "7f6ea7b4da38f3847f0c9a7168025015f89919789c30035e120f503891c3c773",
+    "cursor": {
+      "eventID": "p7.lua.arrival",
+      "gameCastID": "cast.04",
+      "nodeID": "p7.lua.arrival.module.close",
+      "occurrenceID": "p3.cal.2024-02-23/p7.lua.arrival/1",
+      "returnPoint": {
+        "index": 0,
+        "mode": "mandatory"
+      }
+    },
+    "ending": null,
+    "endingSeen": false,
+    "flags": {},
+    "historyDigest": "db6dd3970113c1249f25fb4974dc24ddcd353c36aa55afb0941035b55ac6c160",
+    "initialStateProfile": "qa.initial.0",
+    "lastChanges": [],
+    "mode": "story",
+    "mystery": {
+      "clues": []
+    },
+    "occurrences": {
+      "p3.cal.2024-02-23/p7.lua.arrival/1": {
+        "completed": false,
+        "cost": 0,
+        "entryID": "p3.cal.2024-02-23",
+        "eventID": "p7.lua.arrival",
+        "gameCastID": "cast.04"
+      }
+    },
+    "pendingBoundaryID": null,
+    "player": {
+      "mbti": "ENTJ",
+      "name": "새내기"
+    },
+    "processedBoundaryIDs": [],
+    "receipts": {
+      "27ee2c7b-109b-4259-be76-94ba354afbda|0|calendar|-|-|-|-|5d7d3d3c0118f086d4265202583bdb86e50a82d04e48a38a52220db4f32e8af8|qa.initial.0|gt": {
+        "fingerprint": "{\"expectedRevision\":0,\"itemID\":null,\"kind\":\"begin\",\"runID\":\"27ee2c7b-109b-4259-be76-94ba354afbda\"}",
+        "revision": 1
+      },
+      "27ee2c7b-109b-4259-be76-94ba354afbda|1|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.remember_private|-|-|ec96d7b820bd3a53076b9f1fb5c0a1cb5a75fd7cf7bbb86f88bdf0b419e1bd12|qa.initial.0|gt": {
+        "fingerprint": "{\"expectedRevision\":1,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"27ee2c7b-109b-4259-be76-94ba354afbda\"}",
+        "revision": 2
+      },
+      "27ee2c7b-109b-4259-be76-94ba354afbda|2|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.open|-|-|24805fd90a75ac50882b0cb793f227b8e44178d00d89da535c97322bad8e8e90|qa.initial.0|gt": {
+        "fingerprint": "{\"expectedRevision\":2,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"27ee2c7b-109b-4259-be76-94ba354afbda\"}",
+        "revision": 3
+      },
+      "27ee2c7b-109b-4259-be76-94ba354afbda|3|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.invite|-|-|4a2c6509937dd519c2a0d60103abaa8e5184473e50111f3c73eb31dde3bbd20b|qa.initial.0|gt": {
+        "fingerprint": "{\"expectedRevision\":3,\"itemID\":\"p7.lua.arrival.module.wait_first\",\"kind\":\"choose\",\"runID\":\"27ee2c7b-109b-4259-be76-94ba354afbda\"}",
+        "revision": 4
+      },
+      "27ee2c7b-109b-4259-be76-94ba354afbda|4|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.pause|-|-|24f72cc87117f480023ac48b83411b69f3ffd182373b21c92d442b07c8e9b121|qa.initial.0|gt": {
+        "fingerprint": "{\"expectedRevision\":4,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"27ee2c7b-109b-4259-be76-94ba354afbda\"}",
+        "revision": 5
+      },
+      "27ee2c7b-109b-4259-be76-94ba354afbda|5|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.join|-|-|f2b05e50d70fa96546978b59a4348cff52a1fd89866dbcfd92b1a3b8c5dda6f7|qa.initial.0|gt": {
+        "fingerprint": "{\"expectedRevision\":5,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"27ee2c7b-109b-4259-be76-94ba354afbda\"}",
+        "revision": 6
+      },
+      "27ee2c7b-109b-4259-be76-94ba354afbda|6|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.callback_wait|-|-|a60813a1e6ed3e634110ecf67955c675026d605f31307c1f7e05616534574879|qa.initial.0|gt": {
+        "fingerprint": "{\"expectedRevision\":6,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"27ee2c7b-109b-4259-be76-94ba354afbda\"}",
+        "revision": 7
+      }
+    },
+    "relationships": {
+      "cast.01": {
+        "affection": 0,
+        "flags": {}
+      },
+      "cast.04": {
+        "affection": 5,
+        "flags": {
+          "lua_shared_attempt": false
+        }
+      }
+    },
+    "revision": 7,
+    "route": {
+      "chosenGameCastID": null,
+      "chosenRouteID": null,
+      "lockBoundaryID": null,
+      "lockedAtRevision": null
+    },
+    "rulesetVersion": "annual.qa-comparison.1",
+    "runID": "27ee2c7b-109b-4259-be76-94ba354afbda",
+    "schemaVersion": 4,
+    "token": "27ee2c7b-109b-4259-be76-94ba354afbda|7|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.close|-|-|db6dd3970113c1249f25fb4974dc24ddcd353c36aa55afb0941035b55ac6c160|qa.initial.0|gt",
+    "transcript": [
+      {
+        "id": "p7.lua.arrival.module.remember_private",
+        "speaker": "lua",
+        "text": "이 노트? 일기 쪽은 접어 뒀어. 지금 보여 줄 건 영화 보고 적은 한 문장뿐이야."
+      },
+      {
+        "id": "p7.lua.arrival.module.open",
+        "speaker": "narrator",
+        "text": "입주일 저녁, 공용 테이블에 떨어진 책갈피를 주워 건넸다. 루아는 노트의 접힌 면을 손바닥으로 가린 뒤 빈 페이지를 내 쪽으로 돌렸다."
+      },
+      {
+        "id": "p7.lua.arrival.module.wait_first",
+        "speaker": "player",
+        "text": "먼저 혼자 고를 시간을 주고, 나중에 읽어도 되는지 묻는다."
+      },
+      {
+        "id": "p7.lua.arrival.module.pause",
+        "speaker": "lua",
+        "text": "응. 다음에 내가 표시한 페이지를 보여 줄게. 기다린다고 전부 읽을 수 있게 되는 건 아니고."
+      },
+      {
+        "id": "p7.lua.arrival.module.join",
+        "speaker": "narrator",
+        "text": "우리는 읽어도 되는 면에만 작은 책갈피를 꽂기로 했다. 루아는 내 이름 옆에 다음 만남 날짜를 적었다."
+      },
+      {
+        "id": "p7.lua.arrival.module.callback_wait",
+        "speaker": "narrator",
+        "text": "나는 닫힌 노트를 되돌려 주었다. 루아는 빈 책갈피 한 장을 건넸다. 먼저 적어 오라는 뜻이었다."
+      }
+    ]
+  },
+  "expectedRoute": "lua",
+  "loadError": "",
+  "route": "lua"
+}

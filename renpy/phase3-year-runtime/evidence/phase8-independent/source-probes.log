@@ -1,0 +1,12 @@
+test_default_setup_and_explicit_advanced (__main__.ReadingReview.test_default_setup_and_explicit_advanced) ... ok
+test_gameplay_sources_unchanged (__main__.ReadingReview.test_gameplay_sources_unchanged) ... ok
+test_help_preview_no_progress_or_profile_commands (__main__.ReadingReview.test_help_preview_no_progress_or_profile_commands) ... ok
+test_history_choice_marker_is_id_based (__main__.ReadingReview.test_history_choice_marker_is_id_based) ... ok
+test_lua_autosave_visible (__main__.ReadingReview.test_lua_autosave_visible) ... ok
+test_reading_helpers_are_pure_and_exact (__main__.ReadingReview.test_reading_helpers_are_pure_and_exact) ... ok
+test_stale_mbti_copy_removed (__main__.ReadingReview.test_stale_mbti_copy_removed) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.038s
+
+OK

@@ -1,0 +1,13 @@
+{
+  "activeRunUnchanged": true,
+  "fixtures": [
+    "future schema",
+    "old castmapping",
+    "missing node",
+    "corrupt bytes",
+    "actual Phase2 native save"
+  ],
+  "legacyOriginalUnchanged": true,
+  "savedFilesUnchanged": true,
+  "status": "PASS"
+}

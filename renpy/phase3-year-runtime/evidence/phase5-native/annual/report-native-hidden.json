@@ -1,0 +1,16 @@
+{
+  "ending": {
+    "contentScope": "annual-development-only",
+    "endingID": "draft.route.01.hidden",
+    "eventID": "p3.saeyan.ending.hidden",
+    "gameCastID": "cast.01",
+    "kind": "hidden",
+    "official": false,
+    "reason": "affection100_bond100_without_identity",
+    "resolvedAtRevision": 686,
+    "routeID": "route.01"
+  },
+  "legalNativeSaveBranch": true,
+  "revision": 710,
+  "status": "PASS"
+}

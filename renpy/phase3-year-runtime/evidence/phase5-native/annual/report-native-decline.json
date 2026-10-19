@@ -1,0 +1,16 @@
+{
+  "ending": {
+    "contentScope": "annual-development-only",
+    "endingID": "draft.common.early_close",
+    "eventID": "p3.common.ending.early_close",
+    "gameCastID": null,
+    "kind": "early_close",
+    "official": false,
+    "reason": "explicit_decline",
+    "resolvedAtRevision": 500,
+    "routeID": null
+  },
+  "legalNativeSaveBranch": true,
+  "revision": 514,
+  "status": "PASS"
+}

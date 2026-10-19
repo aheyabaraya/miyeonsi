@@ -1,0 +1,21 @@
+{
+  "source": "phase3-saeyan-year/data/saeyan-year.draft.json",
+  "sourceSHA256": "45a66a1c814b087c5f1601c58da076714fe6c7dd76d64677633c21264de9c0ad",
+  "catalogSHA256": "388e1b253c32d227174221b7564258b6e9ed64d92fbda6ac72de9985f2a903c4",
+  "events": 51,
+  "choices": 97,
+  "dialogueNodes": 988,
+  "authoredFieldEqualityAssertions": 1379,
+  "transformations": [
+    "Add explicit runtime versions and blocked production manifest",
+    "Add one provisional route registry and selected milestone map",
+    "Replace selected route calendar IDs with explicit milestone placeholders",
+    "Copy availability into activity registry with original activityCost",
+    "Add Naingi/intruder text-only speakers; selected actor stage binding only",
+    "Compile reasonVariantLines under immutable ending.reason; no extra world flag",
+    "Retain all authored event keys including original unapproved status; no line/text/condition/effect edits"
+  ],
+  "productionActivated": false,
+  "officialEndingsComplete": 0,
+  "rules": "QA initial0/30/40 and gt/gte selectable; narrow B comparison only; A/B unresolved"
+}

@@ -1,0 +1,330 @@
+{
+  "sliceID": "lua.three-date.v1",
+  "developmentOnly": true,
+  "events": [
+    {
+      "id": "p7.lua.arrival",
+      "title": "빈 칸을 남기는 사람",
+      "characterConfigID": "lua.infp.scene1"
+    },
+    {
+      "id": "p7.lua.reunion",
+      "title": "책갈피의 범위",
+      "characterConfigID": "lua.infp.scene2"
+    },
+    {
+      "id": "p7.lua.boundary",
+      "title": "보여 주기 전에",
+      "characterConfigID": "lua.infp.scene3"
+    },
+    {
+      "id": "p7.lua.reading",
+      "title": "아직 제목을 고르는 중",
+      "characterConfigID": "lua.infp.scene4"
+    }
+  ],
+  "module": {
+    "moduleVersion": 1,
+    "developmentOnly": true,
+    "profiles": {
+      "profile.ENFP": {
+        "mbti": "ENFP",
+        "parameters": {
+          "approach": "shared_action",
+          "disclosure": "immediate"
+        }
+      },
+      "profile.INFP": {
+        "mbti": "INFP",
+        "parameters": {
+          "approach": "private_reflection",
+          "disclosure": "gradual"
+        }
+      }
+    },
+    "characters": {
+      "lua.infp.scene1": {
+        "canonicalMemberID": "M04",
+        "profileID": "profile.INFP",
+        "parameterOverrides": {},
+        "voiceOverrides": {
+          "remember_shared": "아직 읽어 줄 사람을 정한 건 아니야. 우선 제목 없는 종이부터 펼쳐 놓으려고.",
+          "remember_private": "이 노트? 일기 쪽은 접어 뒀어. 지금 보여 줄 건 영화 보고 적은 한 문장뿐이야.",
+          "open": "입주일 저녁, 공용 테이블에 떨어진 책갈피를 주워 건넸다. 루아는 노트의 접힌 면을 손바닥으로 가린 뒤 빈 페이지를 내 쪽으로 돌렸다.",
+          "prompt": "루아는 작은 장면집의 첫 장을 고르고 있다. 어떻게 함께할까?",
+          "try": "지금 보이는 장면 하나를 같이 적어 보자고 제안한다.",
+          "wait": "먼저 혼자 고를 시간을 주고, 나중에 읽어도 되는지 묻는다.",
+          "active": "그러면 한 문장씩. 네 문장을 듣고 내 쪽도 고를게. 대신 노트 전체를 읽는 건 아직 안 돼.",
+          "reflect": "같이 하는 건 좋아. 다만 네 문장을 듣기 전에 내 장면을 먼저 적고 싶어. 따라 쓴 건지 헷갈리지 않게.",
+          "pause": "응. 다음에 내가 표시한 페이지를 보여 줄게. 기다린다고 전부 읽을 수 있게 되는 건 아니고.",
+          "join": "우리는 읽어도 되는 면에만 작은 책갈피를 꽂기로 했다. 루아는 내 이름 옆에 다음 만남 날짜를 적었다.",
+          "callback_now": "내가 적은 것은 택배 상자 그림자였다. 루아는 그 옆에 “아직 주인을 모르는 방”이라고 적었다. 같은 물건을 보고도 문장은 달랐다.",
+          "callback_wait": "나는 닫힌 노트를 되돌려 주었다. 루아는 빈 책갈피 한 장을 건넸다. 먼저 적어 오라는 뜻이었다.",
+          "close": "3월 8일, 수업을 마친 뒤 같은 테이블에서 만나기로 했다. 공유할 범위까지 정하고 나니 처음의 어색함이 조금 줄었다."
+        }
+      },
+      "lua.infp.scene2": {
+        "canonicalMemberID": "M04",
+        "profileID": "profile.INFP",
+        "parameterOverrides": {},
+        "voiceOverrides": {
+          "remember_shared": "그날 상자 그림자에 네가 붙인 제목, 적어 뒀어. 오늘은 내가 먼저 고른 장면도 보여 줄게.",
+          "remember_private": "노트를 닫아 준 것, 기억해. 오늘은 내가 책갈피 꽂은 두 쪽만 같이 봐도 돼.",
+          "open": "3월 8일. 루아는 새 노트 대신 지난번 노트를 가져왔다. 내게 보여 주기로 한 면에는 작은 종이 탭이 붙어 있었다.",
+          "prompt": "장면집에 붙일 제목을 어떻게 정할까?",
+          "try": "서로 제목을 하나씩 말하고 겹치는 말을 찾아본다.",
+          "wait": "각자 제목을 적은 뒤 동시에 펼친다.",
+          "active": "하나씩 말하자. 내가 네 제목을 따라가 버리면, 그때는 내게 먼저 말하라고 해 줘.",
+          "reflect": "서로 말하기 전에 한 번 적자. 네 제목이 더 멋져도 내 첫 생각을 지우지는 않을래.",
+          "pause": "같은 시간에 펼치는 거, 괜찮네. 내 생각이 늦게 나와도 네 답의 수정본은 아니니까.",
+          "join": "두 제목을 적은 종이를 나란히 놓았다. 하나를 탈락시키는 대신, 다음 장에서 각각 시험해 보기로 했다.",
+          "callback_now": "말로 먼저 꺼낸 제목에는 내가 쓴 단어가 섞여 있었다. 루아는 그 단어에 밑줄을 긋고 누가 말했는지 작게 표시했다.",
+          "callback_wait": "종이를 동시에 펼치자 뜻이 다른 제목 두 개가 나왔다. 루아는 틀린 답이 없는 게 좋다며 페이지를 반으로 나눴다.",
+          "close": "테이블을 떠나기 전, 우리는 장면집을 다른 사람에게 보여 줄지 한 번 더 이야기하기로 했다."
+        }
+      },
+      "lua.infp.scene3": {
+        "canonicalMemberID": "M04",
+        "profileID": "profile.INFP",
+        "parameterOverrides": {},
+        "voiceOverrides": {
+          "remember_shared": "방금 같이 말해서 고른 단어는 같이 쓴 걸로 남겨 두자. 내 이름만 붙이면 이상하잖아.",
+          "remember_private": "방금 따로 적은 두 제목, 둘 다 남겨 두고 싶어. 하나를 고르지 않았다고 미완성은 아닌 것 같아.",
+          "open": "같은 날, 정리를 마치려던 루아가 종이를 다시 펼쳤다. 장면집을 게시판에 놓자는 아이디어 앞에서 손이 멈췄다.",
+          "prompt": "다른 사람에게 보여 줄 초안을 어떻게 준비할까?",
+          "try": "지금 함께 공개용 한 장을 따로 만들어 본다.",
+          "wait": "공개하지 않을 페이지부터 각자 표시한다.",
+          "active": "좋아. 공개용은 따로 만들자. 내 노트 사진을 그대로 올리는 건 말고, 둘이 새로 고른 한 장.",
+          "reflect": "한 장을 만들기 전에 빼고 싶은 문장부터 표시할래. 고치다 보면 처음 정한 선을 잊을 때가 있거든.",
+          "pause": "그게 먼저겠다. 마음에 드는 문장이라고 다 보여 주고 싶은 건 아니니까.",
+          "join": "공개 여부를 오늘 확정하지 않고, 공개용과 개인용 종이를 다른 봉투에 넣었다. 다음 만남에 각자 다시 읽고 결정하기로 했다.",
+          "callback_now": "함께 만든 초안의 제목 옆에 “확인 전 공개 금지”라고 적었다. 시도했다는 사실이 공개 동의를 대신하지는 않았다.",
+          "callback_wait": "개인용 봉투를 닫은 뒤에야 공개 후보 문장이 남았다. 루아는 빠진 부분을 설명하지 않아도 되는지 물었고 나는 고개를 끄덕였다.",
+          "close": "3월 29일에 다시 만나기로 했다. 루아는 문스톤 펜던트를 만지다가, 날짜를 확인하고 노트를 닫았다."
+        }
+      },
+      "lua.infp.scene4": {
+        "canonicalMemberID": "M04",
+        "profileID": "profile.INFP",
+        "parameterOverrides": {},
+        "voiceOverrides": {
+          "remember_shared": "지난번 같이 만든 초안, 집에서 다시 봤어. 지우고 싶은 문장 하나가 생겼는데 지금 바꿔도 되지?",
+          "remember_private": "지난번 봉투에 나눠 둔 게 도움이 됐어. 오늘은 보여 주고 싶은 한 문장만 가져왔어.",
+          "open": "3월 29일. 루아가 가져온 페이지에는 지운 흔적이 남아 있었다. 오늘은 완성 발표가 아니라, 서로에게 읽어 주는 작은 자리다.",
+          "prompt": "루아가 준비한 문장을 어떻게 들어 줄까?",
+          "try": "한 문장씩 번갈아 읽고 떠오른 장면을 이야기한다.",
+          "wait": "루아가 끝까지 읽은 뒤, 원하는 부분만 이야기한다.",
+          "active": "그럼 번갈아 읽자. 네가 떠올린 장면이 내 것과 달라도 고치라고 하지는 않을게.",
+          "reflect": "번갈아 읽기 전에 내 문장을 끝까지 한 번 읽고 싶어. 중간에 네 반응을 보면 마지막 말을 바꿀 것 같아서.",
+          "pause": "끝까지 듣고 물어봐 줘. 답하고 싶지 않은 부분은 표시만 해 둘게. 오늘은 그 정도가 좋아.",
+          "join": "읽기가 끝났다. 우리는 서로의 문장 옆에 감상 하나씩을 남겼다. 루아의 문장은 내 해석에 맞춰 고쳐지지 않았다.",
+          "callback_now": "내가 떠올린 장면을 말하자 루아는 웃으며 다른 결말을 들려줬다. 함께 읽어도 같은 뜻일 필요는 없었다.",
+          "callback_wait": "잠깐의 침묵 뒤에 루아가 먼저 마지막 문장을 다시 읽었다. 기다린 시간이 비어 있던 것은 아니었다.",
+          "close": "“다음 장도 네가 읽어 줬으면 좋겠어. 보여 줄 페이지는 내가 고를게.” 루아는 노트를 챙겼다. 세 날짜에 걸친 짧은 만남은 여기서 끝난다. 정식 연애 엔딩이나 1년 루트는 아니다."
+        }
+      }
+    },
+    "templates": {
+      "shared.invitation.v1": {
+        "version": 1,
+        "start": "memory",
+        "nodes": [
+          {
+            "id": "memory",
+            "kind": "branch",
+            "cases": [
+              {
+                "priority": 10,
+                "when": {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "@cast",
+                  "id": "lua_shared_attempt",
+                  "value": true
+                },
+                "next": "remember_shared"
+              }
+            ],
+            "otherwise": "remember_private"
+          },
+          {
+            "id": "remember_shared",
+            "kind": "dialogue",
+            "speaker": "@character",
+            "textKey": "remember_shared",
+            "next": "open"
+          },
+          {
+            "id": "remember_private",
+            "kind": "dialogue",
+            "speaker": "@character",
+            "textKey": "remember_private",
+            "next": "open"
+          },
+          {
+            "id": "open",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "open",
+            "next": "invite"
+          },
+          {
+            "id": "invite",
+            "kind": "choice",
+            "promptKey": "prompt",
+            "options": [
+              {
+                "id": "try_now",
+                "textKey": "try",
+                "next": "approach",
+                "requires": null,
+                "effects": [
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "@cast",
+                    "id": "lua_shared_attempt",
+                    "value": true
+                  },
+                  {
+                    "kind": "affection",
+                    "gameCastID": "@cast",
+                    "amount": 0
+                  }
+                ]
+              },
+              {
+                "id": "wait_first",
+                "textKey": "wait",
+                "next": "pause",
+                "requires": null,
+                "effects": [
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "@cast",
+                    "id": "lua_shared_attempt",
+                    "value": false
+                  },
+                  {
+                    "kind": "affection",
+                    "gameCastID": "@cast",
+                    "amount": 5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "approach",
+            "kind": "branch",
+            "cases": [
+              {
+                "priority": 10,
+                "when": {
+                  "kind": "personality",
+                  "parameter": "approach",
+                  "value": "shared_action"
+                },
+                "next": "active"
+              }
+            ],
+            "otherwise": "reflect"
+          },
+          {
+            "id": "active",
+            "kind": "dialogue",
+            "speaker": "@character",
+            "textKey": "active",
+            "next": "join"
+          },
+          {
+            "id": "reflect",
+            "kind": "dialogue",
+            "speaker": "@character",
+            "textKey": "reflect",
+            "next": "join"
+          },
+          {
+            "id": "pause",
+            "kind": "dialogue",
+            "speaker": "@character",
+            "textKey": "pause",
+            "next": "join"
+          },
+          {
+            "id": "join",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "join",
+            "next": "callback"
+          },
+          {
+            "id": "callback",
+            "kind": "branch",
+            "cases": [
+              {
+                "priority": 10,
+                "when": {
+                  "kind": "choiceMade",
+                  "id": "@local.try_now",
+                  "value": true
+                },
+                "next": "callback_now"
+              }
+            ],
+            "otherwise": "callback_wait"
+          },
+          {
+            "id": "callback_now",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "callback_now",
+            "next": "close"
+          },
+          {
+            "id": "callback_wait",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "callback_wait",
+            "next": "close"
+          },
+          {
+            "id": "close",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "close",
+            "next": "complete"
+          },
+          {
+            "id": "complete",
+            "kind": "complete"
+          }
+        ],
+        "text": {
+          "open": "[개발용 모듈 검토] 같은 초대 사건을 서로 다른 서사 설정으로 실행합니다.",
+          "prompt": "작은 사진 전시를 함께 준비한다면?",
+          "try": "지금 함께 한 장 찍으며 시작한다.",
+          "wait": "먼저 각자 아이디어를 적고 다시 만난다.",
+          "active": "좋아. 우선 같이 한 장 찍어 볼까? 결과를 보고 다음 이야기를 이어가자.",
+          "reflect": "어떤 순간을 남기고 싶은지 잠깐 생각해 보고 싶어. 먼저 적어도 될까?",
+          "pause": "좋아. 서로 생각할 시간을 가진 다음 다시 이야기하자.",
+          "join": "우리는 다음 만남의 시간을 정했다. 시작 방식은 달라도 약속은 이어졌다.",
+          "callback_now": "아까 함께 찍었던 사진을 펼쳤다. 그 첫 시도가 다음 구도를 고르는 기준이 됐다.",
+          "callback_wait": "각자 적어 온 메모를 펼쳤다. 기다리는 동안 생긴 생각이 다음 구도를 바꾸었다.",
+          "close": "[검토 종료] 선택의 기억은 합류 뒤에도 유지됩니다. 연간 본편으로 이어지지 않습니다.",
+          "remember_shared": "개발용 장면 연결.",
+          "remember_private": "개발용 장면 연결."
+        }
+      }
+    }
+  },
+  "authoring": {
+    "status": "working-adaptation-not-canon",
+    "scope": "four encounters across three dates; not annual route",
+    "identity": "M04 Lua INFP; introspective, authored notebook/film language, moonstone pendant from existing project context",
+    "source": "existing project-owned Lua profile and assets; no external source accessed",
+    "assetID": "actor.lua",
+    "rightsStatus": "retain existing unverified public-release flags"
+  }
+}

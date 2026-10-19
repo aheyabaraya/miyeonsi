@@ -1,0 +1,67 @@
+{
+  "p4_native_title": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.275494864999928
+  },
+  "p4_native_compositions": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.031777907000105
+  },
+  "p4_native_text_scroll": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 6.233227888000329
+  },
+  "p4_native_choice_agenda_save": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 7.83443173600017
+  },
+  "p4_native_input_gate": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 3.872779039999841
+  },
+  "p3_native_ui_motion": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 11.894544426000266
+  },
+  "p5_native_review_enfp": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 6.234938073999729
+  },
+  "p5_native_review_infp": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.527211900000111
+  },
+  "p5_native_review_cancel": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 2.92110957199975
+  },
+  "p4_native_motion_capture": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 8.640122248999887
+  },
+  "p4_native_resize": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 6.430033968000316
+  },
+  "p5_native_annual_photo_capture": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 21.9716898329998
+  },
+  "p5_native_legacy_save_rejection": {
+    "status": "FAIL",
+    "returnCode": 1,
+    "elapsedSeconds": 2.319744122999964
+  }
+}

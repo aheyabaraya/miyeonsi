@@ -1,0 +1,12 @@
+{
+  "p3_native_ui_motion": {
+    "status": "PASS",
+    "returnCode": 0,
+    "seconds": 16.737
+  },
+  "p3_native_ui_text_metrics": {
+    "status": "FAIL",
+    "returnCode": 1,
+    "seconds": 6.176
+  }
+}

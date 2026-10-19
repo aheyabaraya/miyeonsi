@@ -1,0 +1,14 @@
+{
+  "failedSaveReturnedToAgenda": true,
+  "guidanceReadOnlyAndDismissed": true,
+  "loadCancelled": true,
+  "maxKoreanName": 12,
+  "mouseProfileSelectors": true,
+  "nameInput": true,
+  "numericChoice2": true,
+  "overwriteCancelled": true,
+  "quitCancelled": true,
+  "settingsControls": true,
+  "status": "PASS",
+  "viewportScrollReadOnly": true
+}

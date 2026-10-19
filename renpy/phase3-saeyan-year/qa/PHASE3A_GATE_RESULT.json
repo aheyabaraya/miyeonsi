@@ -1,0 +1,71 @@
+{
+  "schema": "miyeonsi.phase3a.content-gate.v1",
+  "dateUTC": "2026-10-11",
+  "result": "PASS_AUTHORED_DRAFT_NARRATIVE_STATIC_CONTRACT_NOT_RUNTIME",
+  "scope": "One annual Saeyan draft:14keydates,51events,3finalendings+sharedEarlyClose; no production rules or runtime activation.",
+  "contentSHA256": "45a66a1c814b087c5f1601c58da076714fe6c7dd76d64677633c21264de9c0ad",
+  "sourcePaths": {
+    "contracts/year-contract.json": "983e943d0f4be552ad5d9fa6ac5f64d5170f5d7f687cc6ab88c282b85614cad9",
+    "data/saeyan-main-prose.json": "b6d328853c6537f8892f46e4841134b98143c7eacc0aa47541ca01bb57b13d2a",
+    "data/saeyan-activities-prose.json": "1d7f93c6a31d7053786bb17959f403319294924bd296e4d69edd1ca9eccd7a4c",
+    "data/shared-prose.json": "1ff7de00ffea7cf577cb871d3d6fff596a14916e3129882963960d65e8cdac21",
+    "data/saeyan-year.draft.json": "45a66a1c814b087c5f1601c58da076714fe6c7dd76d64677633c21264de9c0ad"
+  },
+  "metrics": {
+    "events": 51,
+    "mandatoryEvents": 25,
+    "activities": 22,
+    "endings": 4,
+    "choicePanels": 40,
+    "choiceOptions": 97,
+    "dialogueLinesAllBranches": 988,
+    "dialogueCharactersAllBranches": 47485,
+    "dialogueWhitespaceUnitsAllBranches": 13078,
+    "conditionExpressions": 289,
+    "textKeys": 1085,
+    "readingMinutes": "NOT_MEASURED",
+    "runtimeReachability": "NOT_RUN"
+  },
+  "authorStaticAssertions": {
+    "count": 4017,
+    "result": "PASS",
+    "proof": "qa/CONTRACT_REVIEW.json"
+  },
+  "independentNarrativeStatic": {
+    "result": "PASS",
+    "assertions": 5811,
+    "readCoverage": "51events all prose+97choice responses+conditional variants",
+    "report": "qa/independent/NARRATIVE_CONTENT_REVIEW.md",
+    "results": "qa/independent/independent_contract_results.json"
+  },
+  "inputPreservation": {
+    "files": 529,
+    "result": "PASS",
+    "proof": "qa/immutable-input-hashes.json"
+  },
+  "numericBudget": {
+    "result": "PASS_CONDITIONAL_CAPACITY_SCHEDULE_ONLY",
+    "witnesses": 20,
+    "productionInitialProfile": null,
+    "productionCandidateComparison": null,
+    "proof": "qa/MBTI_BUDGET.json"
+  },
+  "authored": "full_scene_draft",
+  "approval": "working_adaptation_reviewed_not_source_canon_or_production_rule_approval",
+  "runtimeEnabled": false,
+  "notRun": [
+    "annual runtime and legal path reachability",
+    "RenPy UI/save/load/rollback/replay with annual draft",
+    "targetOS execution",
+    "human reading or fun/impact acceptance",
+    "new package build",
+    "commercial rights/release/Steam"
+  ],
+  "productionDecisionsPending": [
+    "originalMBTI axis mapping",
+    "strict >80 vs >=80",
+    "original ending A/B overlap interpretation and priority"
+  ],
+  "externalActions": "none; no uploads,Drive,Mac,GitHubwrites,Steam",
+  "nextStage": "Implement minimal annual adapter in a new sibling after root stage review; preserve Phase1,Phase2 and this content checkpoint."
+}

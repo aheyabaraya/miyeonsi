@@ -1,0 +1,81 @@
+{
+  "method": "Native RunState transcript; Unicode character counts include spaces/punctuation; chosen options separate; twelve-character QA name used; no human reading time inferred",
+  "humanPlaythrough": "NOT_RUN",
+  "paths": [
+    {
+      "choiceCharacters": 1154,
+      "dialogueCharactersDisplayed": 27865,
+      "dialogueCharactersRaw": 27865,
+      "dialogueLinesExposed": 578,
+      "endingID": "draft.route.01.hidden",
+      "humanPlaythrough": "NOT_RUN",
+      "humanReadingDuration": "NOT_MEASURED",
+      "reason": "affection100_bond100_without_identity",
+      "revision": 710,
+      "runID": "cc35f48c-fd33-471f-a789-e21d0f025913",
+      "selectedChoicesExposed": 35,
+      "source": "actual native RunState.transcript",
+      "evidence": "evidence/package-smoke/happy/readstats-draft.route.01.hidden-affection100_bond100_without_identity.json"
+    },
+    {
+      "choiceCharacters": 1151,
+      "dialogueCharactersDisplayed": 28218,
+      "dialogueCharactersRaw": 28218,
+      "dialogueLinesExposed": 584,
+      "endingID": "draft.route.01.happy",
+      "humanPlaythrough": "NOT_RUN",
+      "humanReadingDuration": "NOT_MEASURED",
+      "reason": "affection100_and_identity",
+      "revision": 716,
+      "runID": "cc35f48c-fd33-471f-a789-e21d0f025913",
+      "selectedChoicesExposed": 35,
+      "source": "actual native RunState.transcript",
+      "evidence": "evidence/package-smoke/happy/readstats-draft.route.01.happy-affection100_and_identity.json"
+    },
+    {
+      "choiceCharacters": 352,
+      "dialogueCharactersDisplayed": 9520,
+      "dialogueCharactersRaw": 9520,
+      "dialogueLinesExposed": 221,
+      "endingID": "draft.common.early_close",
+      "humanPlaythrough": "NOT_RUN",
+      "humanReadingDuration": "NOT_MEASURED",
+      "reason": "no_eligible_routes",
+      "revision": 288,
+      "runID": "c22caf0d-d1bc-4cb7-a8ac-b518fbaa0cec",
+      "selectedChoicesExposed": 12,
+      "source": "actual native RunState.transcript",
+      "evidence": "evidence/package-smoke/bad/readstats-draft.common.early_close-no_eligible_routes.json"
+    },
+    {
+      "choiceCharacters": 1117,
+      "dialogueCharactersDisplayed": 27854,
+      "dialogueCharactersRaw": 27854,
+      "dialogueLinesExposed": 571,
+      "endingID": "draft.route.01.bad",
+      "humanPlaythrough": "NOT_RUN",
+      "humanReadingDuration": "NOT_MEASURED",
+      "reason": "comparison_B_other_combination_development_only",
+      "revision": 703,
+      "runID": "f18cdb0e-55b5-4ea2-b04f-380da0c623ff",
+      "selectedChoicesExposed": 35,
+      "source": "actual native RunState.transcript",
+      "evidence": "evidence/package-smoke/bad/readstats-draft.route.01.bad-comparison_B_other_combination_development_only.json"
+    },
+    {
+      "choiceCharacters": 911,
+      "dialogueCharactersDisplayed": 19666,
+      "dialogueCharactersRaw": 19666,
+      "dialogueLinesExposed": 415,
+      "endingID": "draft.common.early_close",
+      "humanPlaythrough": "NOT_RUN",
+      "humanReadingDuration": "NOT_MEASURED",
+      "reason": "explicit_decline",
+      "revision": 514,
+      "runID": "d6ee524d-6955-46f7-abe4-2c65b3d5d327",
+      "selectedChoicesExposed": 28,
+      "source": "actual native RunState.transcript",
+      "evidence": "evidence/native/readstats-draft.common.early_close-explicit_decline.json"
+    }
+  ]
+}

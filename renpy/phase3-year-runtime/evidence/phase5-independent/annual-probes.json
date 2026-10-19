@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "annualTranscriptIdentical": true,
+  "annualEndingIdentical": true,
+  "migratedActivityCompleted": true,
+  "activityChoiceExactlyOnce": true,
+  "activitySaveBeforeAfterValid": true,
+  "normalCalendarReturn": "agenda",
+  "legacyEndingReplayValid": true,
+  "commandCounts": [
+    716,
+    716
+  ],
+  "transcriptLines": 619,
+  "inputHashes": {
+    "game/p2_core.py": "6484137311a1df1f5967f4b761f5a9db3bce0416cd99aefff42a1cfdb03330b7",
+    "game/narrative_graph.py": "26d3f5b97eb0fecb0ab7c5a824d3ac4ccb159011f272934cb32440d212f0d5eb",
+    "game/narrative_loader.py": "ca42fe9aa654b6a073ba7ea5564ebedb744357a769c4631968b9bd63ba6e2d67",
+    "game/data/narrative/annual-bundle.json": "29c6c0dda833bd74df700e3b053ff48ba66bb357c02dc11b1c6adca21dd6ade8"
+  },
+  "reearnedEndingReplayValid": true,
+  "oldEndingRecordArchivedUnchanged": true,
+  "sameContractUnlockIdempotent": true
+}

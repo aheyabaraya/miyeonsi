@@ -1,0 +1,208 @@
+{
+  "app": "0.6.1-private-development",
+  "engine": "8.5.3.26051504",
+  "nativeEnvironment": "cloud Linux x86_64 software renderer/SDL dummy automated input; real desktop separately recorded",
+  "nativeLatestResults": {
+    "p8_native_setup_help": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 4.9550659559999986,
+      "evidenceRun": "p8-packaged"
+    },
+    "p8_native_preview_purity": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 6.764632419000009,
+      "evidenceRun": "p8-packaged"
+    },
+    "p8_native_history_latest": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 7.680236513000182,
+      "evidenceRun": "p8-packaged"
+    },
+    "p8_native_lua_auto_restore": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 22.0794680529998,
+      "evidenceRun": "p8-packaged"
+    },
+    "p7_native_route_selector": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 6.322094623000339,
+      "evidenceRun": "p8-packaged"
+    },
+    "p7_native_approved_defaults": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 3.682309312000143,
+      "evidenceRun": "p8-frozen-ui"
+    },
+    "p7_native_route_cancel": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 3.7509954880001715,
+      "evidenceRun": "p8-frozen-ui"
+    },
+    "p7_native_lua_try": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 22.08377706300007,
+      "evidenceRun": "p8-frozen-ui"
+    },
+    "p7_native_lua_wait": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 22.51168187700023,
+      "evidenceRun": "p8-frozen-ui"
+    },
+    "p4_native_choice_agenda_save": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 8.061253309999756,
+      "evidenceRun": "p8-packaged"
+    },
+    "p4_native_input_gate": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 4.000298270999792,
+      "evidenceRun": "p8-packaged"
+    },
+    "p4_native_text_scroll": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 9.853413333999924,
+      "evidenceRun": "p8-frozen-ui"
+    },
+    "p6_native_real_say_reduced": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 9.6988164039999,
+      "evidenceRun": "p8-packaged"
+    },
+    "p3_native_ui_keyboard_guidance_cancel": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 15.050528273000054,
+      "evidenceRun": "p8-compatible"
+    },
+    "p3_native_full_happy": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 191.77958922400012,
+      "evidenceRun": "p8-frozen-annual"
+    },
+    "p3_native_route_rollback": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 5.646713041000112,
+      "evidenceRun": "p8-frozen-annual"
+    },
+    "p3_native_ui_first_unlock_replay": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 10.659552232000351,
+      "evidenceRun": "p8-frozen-annual"
+    },
+    "p4_native_title": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 4.056066990999625,
+      "evidenceRun": "p8-packaged"
+    },
+    "p8_native_phase7_compatible": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 3.4771525179999117,
+      "evidenceRun": "p8-compatible"
+    },
+    "p8_native_corrupt_preservation": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 3.888704783999856,
+      "evidenceRun": "p8-compatible"
+    }
+  },
+  "nativeDistinctCasesPassed": 20,
+  "sourcePreservation": {
+    "baseSHA": "f996063794917a41c28a4598ccc5a39c1c5d6ad5f9c8aace81bc615adade40aa",
+    "changedExistingGameFiles": [
+      "renpy/phase3-year-runtime/game/options.rpy",
+      "renpy/phase3-year-runtime/game/screens.rpy"
+    ],
+    "newGameFile": "game/reading_ux.rpy",
+    "preservedGameFiles": 72,
+    "coreScriptDataAssetsMotionUnchanged": true
+  },
+  "packages": {
+    "MiyeonsiPhase8Development-0.6.1-private-development-pc.zip": {
+      "sha256": "86b394a12fa7bf67c53759d539b07320868a70f1c592fc4cdd93c51e7a4d9311",
+      "bytes": 85408305,
+      "zipCRC": "PASS",
+      "runtimeFilesMatched": 58
+    },
+    "MiyeonsiPhase8Development-0.6.1-private-development-mac.zip": {
+      "sha256": "f7a72dfbcb6b9ce4cf034cedb3726142329e884801b62a49303c55881b932079",
+      "bytes": 79617354,
+      "zipCRC": "PASS",
+      "runtimeFilesMatched": 58
+    }
+  },
+  "corrections": [
+    "Initial advanced setup fixture needed explicit scrolling to newly hidden QA controls.",
+    "Preview/menu test changed from raw show_screen call to actual menu buttons.",
+    "History latest action now resolves live scrollbar range rather than capturing zero.",
+    "Automatic category used-screen scope bug fixed with SetLocalVariable.",
+    "Real desktop discovered title footer overlap; final menu spacing fixed and title rerun.",
+    "Older keyboard fixture updated for approved defaults, release gate, screen captions and isolated preferences.",
+    "Old rejection-only save fixture lacked archive input; superseded by actual Phase7 compatible upgrade plus separate four-corruption-preservation probes."
+  ],
+  "provenance": "Frozen annual/full UI snapshot precedes only title spacing fix; final packaged and independent native tests match final runtime. See each source hash manifest.",
+  "limitations": [
+    "Windows/macOS execution NOT_RUN",
+    "Steam publication/rights/release approval not implied",
+    "Reference play covered a short opening segment, not full routes/endings",
+    "No new lip-sync, assets or complete Lua annual route"
+  ],
+  "actualDesktop": {
+    "environment": "assistant cloud Linux desktop, native RenPy window",
+    "measuredSizes": [
+      [
+        1180,
+        812
+      ],
+      [
+        958,
+        538
+      ],
+      [
+        1280,
+        720
+      ],
+      [
+        1364,
+        1024
+      ],
+      [
+        1262,
+        710
+      ]
+    ],
+    "verified": [
+      "normal setup",
+      "optional help",
+      "speed preview",
+      "history",
+      "manual choice save/load",
+      "title fix after relaunch",
+      "window resize",
+      "fullscreen roundtrip"
+    ],
+    "notManual": [
+      "Lua completion auto-slot restore",
+      "full annual playthrough"
+    ],
+    "report": "docs/phase8/GUI_ACCEPTANCE.md"
+  }
+}

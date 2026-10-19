@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "syntheticFixtureNotProductionCast": true,
+  "sameMBTIDifferentCanonicalMembers": [
+    "M01",
+    "M04"
+  ],
+  "boundCastChecks": [
+    "cast.01",
+    "cast.02"
+  ],
+  "overrideChangedBranch": true,
+  "separateVoiceRendered": true,
+  "saveRoundTripsValid": true
+}

@@ -1,0 +1,1289 @@
+{
+  "schema": "phase3.prose-draft.v1",
+  "events": [
+    {
+      "id": "p3.saeyan.a01",
+      "lines": [
+        {
+          "id": "p3.saeyan.a01.line.001",
+          "speaker": "narrator",
+          "text": "새얀이 벤치 한쪽을 비우고 휴대전화를 눕혔다. 화면에는 물에 비친 난간과 그 사이에 걸린 작은 잎이 있었다."
+        },
+        {
+          "id": "p3.saeyan.a01.line.002",
+          "speaker": "saeyan",
+          "text": "이거 봐. 사진은 똑바로 찍었는데 보고 있으면 내 목이 먼저 돌아가. 너도 그래?"
+        },
+        {
+          "id": "p3.saeyan.a01.line.003",
+          "speaker": "player",
+          "text": "어디까지가 난간이고 어디부터가 물인지 모르겠는데."
+        },
+        {
+          "id": "p3.saeyan.a01.line.004",
+          "speaker": "saeyan",
+          "text": "맞아. 그래서 오늘은 방향을 정하지 말고 이름부터 붙여 보려고. 손가락 하나면 뒤집히니까."
+        },
+        {
+          "id": "p3.saeyan.a01.line.005",
+          "speaker": "narrator",
+          "text": "새얀이 화면을 돌리려다 사진을 크게 확대했다. 난간은 사라지고 흐릿한 잎 한 장만 남았다."
+        },
+        {
+          "id": "p3.saeyan.a01.line.006",
+          "speaker": "saeyan",
+          "text": "앗, 주연만 남았네. 조금 물러나 주세요, 잎 씨. 넌 이 사진에서 뭐부터 보고 싶어?"
+        }
+      ],
+      "choice": {
+        "id": "p3.saeyan.a01.decision",
+        "options": [
+          {
+            "id": "p3.saeyan.a01.choice.own_way",
+            "response": [
+              {
+                "id": "p3.saeyan.a01.choice.own_way.line.001",
+                "speaker": "player",
+                "text": "나는 이 난간을 실제로 보고 싶어. 다음에 찍을 곳으로 골라 둘래. 그림자가 어느 쪽으로 떨어지는지 궁금해."
+              },
+              {
+                "id": "p3.saeyan.a01.choice.own_way.line.002",
+                "speaker": "saeyan",
+                "text": "그럼 난 물이 모인 모서리. 같은 장소에 가도 너는 위를 보고 나는 아래를 보겠네."
+              },
+              {
+                "id": "p3.saeyan.a01.choice.own_way.line.003",
+                "speaker": "narrator",
+                "text": "새얀이 사진 바깥쪽을 손으로 가려 위치를 설명했다. 나는 난간 끝의 굽은 부분을 표시하고, 새얀은 배수구 옆 돌을 짚었다."
+              },
+              {
+                "id": "p3.saeyan.a01.choice.own_way.line.004",
+                "speaker": "saeyan",
+                "text": "찾는 기준이 생겼다. 나는 이 작은 돌만 보고도 찾을 것 같았는데, 네 표시 없었으면 옆 난간으로 갔을걸."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a01.choice.reverse",
+            "response": [
+              {
+                "id": "p3.saeyan.a01.choice.reverse.line.001",
+                "speaker": "player",
+                "text": "거꾸로 놓으니까 잎이 난간을 받치고 있어. 제목은 「잎 한 장으로 버티는 건축물」."
+              },
+              {
+                "id": "p3.saeyan.a01.choice.reverse.line.002",
+                "speaker": "saeyan",
+                "text": "건축물 쪽이 너무 무거운데! 그럼 이쪽은 「하늘 아래 세입자 구함」. 잎은 벌써 입주했고."
+              },
+              {
+                "id": "p3.saeyan.a01.choice.reverse.line.003",
+                "speaker": "narrator",
+                "text": "우리는 사진을 돌려 가며 두 제목을 번갈아 읽었다. 새얀은 「건축물」을 말할 때마다 잎 쪽을 손끝으로 받치는 흉내를 냈다."
+              },
+              {
+                "id": "p3.saeyan.a01.choice.reverse.line.004",
+                "speaker": "saeyan",
+                "text": "네 제목으로 할래. 이제 평범하게 놓아도 잎이 힘주고 있는 것 같아. 사진 한 장이 갑자기 바빠졌어."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.saeyan.a01.after.line.001",
+          "speaker": "narrator",
+          "text": "새얀은 사진을 원래 방향으로 돌린 뒤 휴대전화를 챙겼다. 화면이 꺼져도 난간의 굽은 모양은 잠깐 눈앞에 남았다."
+        }
+      ]
+    },
+    {
+      "id": "p3.saeyan.a02",
+      "lines": [
+        {
+          "id": "p3.saeyan.a02.line.001",
+          "speaker": "narrator",
+          "text": "정류장 안내판 앞에서 새얀이 종이 시간표와 도로를 번갈아 봤다. 기다리는 버스는 아직 모퉁이 너머에 있었다."
+        },
+        {
+          "id": "p3.saeyan.a02.line.002",
+          "speaker": "saeyan",
+          "text": "여기대로면 금방 오는데. 잠깐, 내가 옆 칸을 봤네. 방금 한 자신 있는 설명은 회수할게."
+        },
+        {
+          "id": "p3.saeyan.a02.line.003",
+          "speaker": "player",
+          "text": "버스보다 네 설명이 먼저 도착했네."
+        },
+        {
+          "id": "p3.saeyan.a02.line.004",
+          "speaker": "saeyan",
+          "text": "너무 일찍 왔지? 그럼 이번에는 예상만 해 보자. 정답처럼 말하지 않고."
+        },
+        {
+          "id": "p3.saeyan.a02.line.005",
+          "speaker": "narrator",
+          "text": "새얀은 내 옆자리에 앉아 가방을 무릎 위로 올렸다. 가리던 노선도가 드러났다."
+        },
+        {
+          "id": "p3.saeyan.a02.line.006",
+          "speaker": "saeyan",
+          "text": "난 지금부터 사 분. 맞히기 게임을 해도 좋고, 이 큰 지도에서 갈 곳부터 찾아도 좋아. 기다릴 시간은 있네."
+        }
+      ],
+      "choice": {
+        "id": "p3.saeyan.a02.decision",
+        "options": [
+          {
+            "id": "p3.saeyan.a02.choice.guess",
+            "response": [
+              {
+                "id": "p3.saeyan.a02.choice.guess.line.001",
+                "speaker": "player",
+                "text": "나는 육 분. 틀린 사람은 버스 안내 방송을 하는 거야. 여기 둘한테만 들리는 크기로."
+              },
+              {
+                "id": "p3.saeyan.a02.choice.guess.line.002",
+                "speaker": "narrator",
+                "text": "버스가 보인 것은 오 분이 지난 뒤였다. 새얀은 자기 손목을, 나는 휴대전화의 숫자를 확인했다. 둘 다 일 분씩 빗나갔다."
+              },
+              {
+                "id": "p3.saeyan.a02.choice.guess.line.003",
+                "speaker": "saeyan",
+                "text": "공동 실패군요. 승객 여러분, 이 버스는 저희의 계산을 피해 도착했습니다. 분실한 자신감은 좌석 밑을 확인해 주세요."
+              },
+              {
+                "id": "p3.saeyan.a02.choice.guess.line.004",
+                "speaker": "player",
+                "text": "다음 정류장은 정확한 예측입니다. 이번 버스는 정차하지 않으니 기대를 접고 탑승해 주세요."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a02.choice.own_way",
+            "response": [
+              {
+                "id": "p3.saeyan.a02.choice.own_way.line.001",
+                "speaker": "player",
+                "text": "게임 대신 동선 좀 보자. 나는 이 정류장에서 내려서 안쪽 길로 가려고 했어."
+              },
+              {
+                "id": "p3.saeyan.a02.choice.own_way.line.002",
+                "speaker": "saeyan",
+                "text": "안쪽은 입구가 반대편이네. 이 횡단보도로 돌아가면 돼. 나도 중간까지 같은 길이야."
+              },
+              {
+                "id": "p3.saeyan.a02.choice.own_way.line.003",
+                "speaker": "narrator",
+                "text": "우리는 노선도에서 내려야 할 곳을 찾고, 걷는 구간을 손끝으로 이어 보았다. 나는 새얀이 짚은 길에서 갈라지는 지점을 기억했다."
+              },
+              {
+                "id": "p3.saeyan.a02.choice.own_way.line.004",
+                "speaker": "saeyan",
+                "text": "됐다. 내릴 곳까지 정했으니 오는 시간은 버스한테 맡기자. 아, 저기 보인다. 지도를 접을 타이밍은 맞혔어."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.saeyan.a02.after.line.001",
+          "speaker": "narrator",
+          "text": "새얀이 가방을 들고 일어섰다. 버스가 멈추는 동안 두 사람은 안내판 앞을 비워 다른 사람이 볼 수 있게 했다."
+        }
+      ]
+    },
+    {
+      "id": "p3.saeyan.a03",
+      "lines": [
+        {
+          "id": "p3.saeyan.a03.line.001",
+          "speaker": "narrator",
+          "text": "새얀이 탁자에 방금 꺼낸 사진 세 장을 놓았다. 가운데 사진에는 빈 의자 하나와 접힌 우산이 찍혀 있었다."
+        },
+        {
+          "id": "p3.saeyan.a03.line.002",
+          "speaker": "saeyan",
+          "text": "이 한 장으로 세 가지 일을 해 볼 거야. 장소를 알려 주기, 웃기기, 내가 기억하게 하기."
+        },
+        {
+          "id": "p3.saeyan.a03.line.003",
+          "speaker": "player",
+          "text": "사진 한 장한테 업무를 많이 맡기네."
+        },
+        {
+          "id": "p3.saeyan.a03.line.004",
+          "speaker": "saeyan",
+          "text": "그래서 제목이 필요하지. 「의자」라고만 써 놓으니까 세 일을 전부 의자가 하고 있더라고."
+        },
+        {
+          "id": "p3.saeyan.a03.line.005",
+          "speaker": "narrator",
+          "text": "새얀은 사진 옆에 놓을 종이 세 조각을 잘랐다. 마지막 조각이 너무 작아지자 직접 「짧게 쓰기」라고 적어 놓았다."
+        },
+        {
+          "id": "p3.saeyan.a03.line.006",
+          "speaker": "saeyan",
+          "text": "이 작은 칸은 두 단어까지만. 같이 제목을 만들어도 되고, 네가 옆 사진들 순서를 잡아 줘도 돼."
+        }
+      ],
+      "choice": {
+        "id": "p3.saeyan.a03.decision",
+        "options": [
+          {
+            "id": "p3.saeyan.a03.choice.own_way",
+            "response": [
+              {
+                "id": "p3.saeyan.a03.choice.own_way.line.001",
+                "speaker": "player",
+                "text": "제목은 네가 맡아. 나는 넓게 찍은 사진, 의자, 우산 끝 순서로 놓아 볼게. 점점 가까이 가는 것처럼."
+              },
+              {
+                "id": "p3.saeyan.a03.choice.own_way.line.002",
+                "speaker": "narrator",
+                "text": "나는 세 사진의 간격을 줄였다. 새얀은 제목을 적다가 손을 멈추고, 맨 끝의 우산 사진을 가운데와 나란히 비교했다."
+              },
+              {
+                "id": "p3.saeyan.a03.choice.own_way.line.003",
+                "speaker": "saeyan",
+                "text": "아, 이 순서면 의자에 우산만 놓인 게 먼저 보이네. 나는 우산 끝 사진을 버릴 뻔했어."
+              },
+              {
+                "id": "p3.saeyan.a03.choice.own_way.line.004",
+                "speaker": "player",
+                "text": "끝에 놓으니까 돌아가는 장면 같아. 네 제목은 사진 아래로 내리자. 이제 셋이 한 줄로 읽혀."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a03.choice.three",
+            "response": [
+              {
+                "id": "p3.saeyan.a03.choice.three.line.001",
+                "speaker": "player",
+                "text": "안내문은 「입구 옆 빈 의자」. 농담은 네 차례. 정말 두 단어로 할 수 있어?"
+              },
+              {
+                "id": "p3.saeyan.a03.choice.three.line.002",
+                "speaker": "saeyan",
+                "text": "「우산 대기실」. 해냈다! 기억용은 「접었는데 안 말랐던 우산」 어때? 저날 계속 물방울이 떨어졌거든."
+              },
+              {
+                "id": "p3.saeyan.a03.choice.three.line.003",
+                "speaker": "narrator",
+                "text": "나는 안내 제목을 큰 조각에, 새얀은 농담을 가장 작은 조각에 적었다. 긴 기억용 제목은 둘이 종이를 이어 붙여 겨우 담았다."
+              },
+              {
+                "id": "p3.saeyan.a03.choice.three.line.004",
+                "speaker": "saeyan",
+                "text": "같은 사진인데 길 찾는 사람, 의자 보고 웃는 사람, 우산 말릴 사람한테 각각 다르게 말하네. 마지막 사람은 나고."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.saeyan.a03.after.line.001",
+          "speaker": "narrator",
+          "text": "새얀은 완성한 배치를 휴대전화로 한 번 찍고 종이 조각을 사진과 함께 챙겼다. 탁자에는 잘라 낸 가장자리만 남았다."
+        }
+      ]
+    },
+    {
+      "id": "p3.saeyan.a04",
+      "lines": [
+        {
+          "id": "p3.saeyan.a04.line.001",
+          "speaker": "narrator",
+          "text": "새얀이 작은 보관통을 닫으려던 순간, 안에 있던 투명 구슬 하나가 벤치 아래로 굴러갔다. 손목의 구슬 팔찌는 그대로였다."
+        },
+        {
+          "id": "p3.saeyan.a04.line.002",
+          "speaker": "saeyan",
+          "text": "멈춰, 거긴 새집이 아니야! 아, 나 진짜로 구슬한테 말했네. 저 틈으로 들어간 것 같아."
+        },
+        {
+          "id": "p3.saeyan.a04.line.003",
+          "speaker": "player",
+          "text": "틈 쪽은 내가 금방 볼게. 마지막으로 튄 데가 벤치 다리 옆이지?"
+        },
+        {
+          "id": "p3.saeyan.a04.line.004",
+          "speaker": "saeyan",
+          "text": "응. 난 반대쪽을 볼게. 투명해서 밝은 데서도 잘 안 보이더라. 번쩍이는 걸 찾으면 과자 봉지일 수도 있고."
+        },
+        {
+          "id": "p3.saeyan.a04.line.005",
+          "speaker": "narrator",
+          "text": "새얀은 보관통 뚜껑부터 단단히 잠그고 몸을 낮췄다. 바닥에는 마른 잎과 작은 종이 조각이 섞여 있었다."
+        },
+        {
+          "id": "p3.saeyan.a04.line.006",
+          "speaker": "saeyan",
+          "text": "손을 억지로 넣지는 말고. 불빛을 옆에서 비추면 바닥에 동그란 그림자가 생길지도 몰라."
+        }
+      ],
+      "choice": {
+        "id": "p3.saeyan.a04.decision",
+        "options": [
+          {
+            "id": "p3.saeyan.a04.choice.search",
+            "response": [
+              {
+                "id": "p3.saeyan.a04.choice.search.line.001",
+                "speaker": "narrator",
+                "text": "나는 벤치 다리 뒤를 살피고 새얀은 반대편의 잎을 한 장씩 옮겼다. 동시에 발견했다고 말했지만 새얀 손에는 둥근 돌이 들려 있었다."
+              },
+              {
+                "id": "p3.saeyan.a04.choice.search.line.002",
+                "speaker": "saeyan",
+                "text": "내 건 무게급이 다르네. 네 쪽은? 오, 맞아. 그 작은 흠집 있는 구슬!"
+              },
+              {
+                "id": "p3.saeyan.a04.choice.search.line.003",
+                "speaker": "player",
+                "text": "이 틈을 지나가기에는 조금 컸나 봐. 입구에 걸려 있었어. 내가 금방 본다는 말은 겨우 지켰네."
+              },
+              {
+                "id": "p3.saeyan.a04.choice.search.line.004",
+                "speaker": "saeyan",
+                "text": "찾았다! 난 돌을 다시 제자리에 둘게. 대타 출연하느라 수고했어. 너는 구슬 넣는 데까지 감시해 줘, 또 굴릴까 봐."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a04.choice.mismatch",
+            "response": [
+              {
+                "id": "p3.saeyan.a04.choice.mismatch.line.001",
+                "speaker": "player",
+                "text": "찾았어. 내 쪽은 끝났으니까 이제 가자. 별것도 아닌데 오래 걸리네."
+              },
+              {
+                "id": "p3.saeyan.a04.choice.mismatch.line.002",
+                "speaker": "saeyan",
+                "text": "어디서? 손이 비어 있는데. 네가 그쪽 본다고 해서 나는 반대편만 보고 있었어."
+              },
+              {
+                "id": "p3.saeyan.a04.choice.mismatch.line.003",
+                "speaker": "narrator",
+                "text": "새얀은 내가 살피지 않은 틈으로 자리를 옮겼다. 나는 벤치에서 일어났고, 두 사람이 나눠 보던 바닥을 새얀이 혼자 다시 확인했다."
+              },
+              {
+                "id": "p3.saeyan.a04.choice.mismatch.line.004",
+                "speaker": "saeyan",
+                "text": "난 여기까지는 보고 갈게. 네 쪽은 끝난 줄 알았는데, 그 틈은 아직 안 봤잖아."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a04.choice.own_way",
+            "response": [
+              {
+                "id": "p3.saeyan.a04.choice.own_way.line.001",
+                "speaker": "player",
+                "text": "내가 불빛을 낮게 비출게. 네가 구슬 모양을 더 잘 아니까 보고 알려 줘."
+              },
+              {
+                "id": "p3.saeyan.a04.choice.own_way.line.002",
+                "speaker": "narrator",
+                "text": "내가 휴대전화를 바닥 가까이 대자 새얀이 빛의 방향을 조정했다. 납작한 그림자들 사이에 작은 원이 나타났다."
+              },
+              {
+                "id": "p3.saeyan.a04.choice.own_way.line.003",
+                "speaker": "saeyan",
+                "text": "저기! 손을 조금만 멈춰 줘. 잡았다. 아까 위에서 볼 때는 바닥에 구멍 난 줄 알았어."
+              },
+              {
+                "id": "p3.saeyan.a04.choice.own_way.line.004",
+                "speaker": "player",
+                "text": "구슬 하나 찾는데 조명 담당까지 생겼네. 다음에는 통부터 내가 잡아 줄게. 일단 뚜껑 닫히는 건 봤어."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.saeyan.a04.after.line.001",
+          "speaker": "narrator",
+          "text": "새얀은 보관통을 지퍼 달린 주머니에 넣었다. 벤치 아래를 살피느라 구겨진 옷자락을 펴고 몸을 일으켰다."
+        }
+      ]
+    },
+    {
+      "id": "p3.saeyan.a05",
+      "lines": [
+        {
+          "id": "p3.saeyan.a05.line.001",
+          "speaker": "narrator",
+          "text": "새얀이 휴대전화에 사진 두 장을 띄웠다. 하나는 흔들린 복도, 다른 하나는 문 앞에서 또렷하게 멈춘 신발 끝이었다."
+        },
+        {
+          "id": "p3.saeyan.a05.line.002",
+          "speaker": "saeyan",
+          "text": "이건 걷다가 눌렀고, 이건 멈춰서 눌렀어. 같은 길인데 첫 번째는 복도가 달려가는 중이야."
+        },
+        {
+          "id": "p3.saeyan.a05.line.003",
+          "speaker": "player",
+          "text": "선들이 한쪽으로 쏠려 있어서 문으로 빨려 들어가는 것 같아."
+        },
+        {
+          "id": "p3.saeyan.a05.line.004",
+          "speaker": "saeyan",
+          "text": "찍을 때는 실패했다고 생각했는데, 지금 보니 좀 아깝네. 그렇다고 모든 흐린 사진을 살릴 자신은 없어."
+        },
+        {
+          "id": "p3.saeyan.a05.line.005",
+          "speaker": "narrator",
+          "text": "새얀은 흔들린 사진을 작게 줄여 선명한 사진 옆에 놓았다가 순서를 바꿨다. 어느 쪽도 삭제하지 않았다."
+        },
+        {
+          "id": "p3.saeyan.a05.line.006",
+          "speaker": "saeyan",
+          "text": "다시 가서 같은 걸 찍지는 말자. 지금 있는 두 장 중에서 오늘 보여 줄 모양을 골라 보고 싶어."
+        }
+      ],
+      "choice": {
+        "id": "p3.saeyan.a05.decision",
+        "options": [
+          {
+            "id": "p3.saeyan.a05.choice.own_way",
+            "response": [
+              {
+                "id": "p3.saeyan.a05.choice.own_way.line.001",
+                "speaker": "player",
+                "text": "흐린 건 기록함에 두고 오늘은 선명한 걸 고르자. 여기 문틈이 조금 열린 게 좋아."
+              },
+              {
+                "id": "p3.saeyan.a05.choice.own_way.line.002",
+                "speaker": "saeyan",
+                "text": "나도 그 틈은 못 봤어. 신발만 제대로 나왔는지 확인했거든. 조금 자르면 문이 더 잘 보이겠다."
+              },
+              {
+                "id": "p3.saeyan.a05.choice.own_way.line.003",
+                "speaker": "narrator",
+                "text": "우리는 원본을 남겨 둔 채 선명한 사진의 잘라 낼 범위를 맞췄다. 문틈과 신발이 함께 보이는 크기에서 새얀이 손을 멈췄다."
+              },
+              {
+                "id": "p3.saeyan.a05.choice.own_way.line.004",
+                "speaker": "saeyan",
+                "text": "여기까지. 더 자르면 누가 들어가는지 안 보이네. 오늘의 한 장은 이걸로 정하자. 흐린 건 그대로 넣어 둘게."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a05.choice.reuse",
+            "response": [
+              {
+                "id": "p3.saeyan.a05.choice.reuse.line.001",
+                "speaker": "player",
+                "text": "흐린 걸 작게 먼저 놓자. 다음 사진에서 멈추면 짧은 예고편 같아. 들어간다, 멈춘다."
+              },
+              {
+                "id": "p3.saeyan.a05.choice.reuse.line.002",
+                "speaker": "saeyan",
+                "text": "좋다. 「엄청난 속도로 이동한 복도, 마침내 도착」. 잠깐, 움직인 건 복도가 아니라 나였지."
+              },
+              {
+                "id": "p3.saeyan.a05.choice.reuse.line.003",
+                "speaker": "narrator",
+                "text": "새얀은 흐린 사진을 화면 한쪽에 작게 놓고 다음에 선명한 사진이 나오도록 넘겼다. 나는 박자를 세었고, 처음보다 한 번 느리게 다시 해 봤다."
+              },
+              {
+                "id": "p3.saeyan.a05.choice.reuse.line.004",
+                "speaker": "saeyan",
+                "text": "지금 속도가 맞아. 사진은 흔들렸는데 넘기는 건 침착해야 재밌네. 이번 실패작은 앞에 세워도 되겠다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.saeyan.a05.after.line.001",
+          "speaker": "narrator",
+          "text": "새얀은 고른 구성을 별도로 저장하고 원본 두 장을 다시 확인했다. 다시 찍으러 나갈 필요는 없었다."
+        }
+      ]
+    },
+    {
+      "id": "p3.saeyan.a06",
+      "lines": [
+        {
+          "id": "p3.saeyan.a06.line.001",
+          "speaker": "narrator",
+          "text": "새얀이 탁자에서 사진 크기를 비교하던 종이 틀을 접었다. 오늘 펼친 세 장과 집게 몇 개가 작은 상자에 들어갔다."
+        },
+        {
+          "id": "p3.saeyan.a06.line.002",
+          "speaker": "saeyan",
+          "text": "철수합니다. 종이 틀은 내 담당, 네가 펼친 받침은 네 담당. 남은 간식은 같이 나누고."
+        },
+        {
+          "id": "p3.saeyan.a06.line.003",
+          "speaker": "player",
+          "text": "받침이 생각보다 안 접히네. 이쪽부터였나?"
+        },
+        {
+          "id": "p3.saeyan.a06.line.004",
+          "speaker": "narrator",
+          "text": "나는 간식 하나를 뜯어 먹고 빈 봉지를 내 옆에 모았다. 새얀은 반대로 접힌 받침을 바로 펴 주다가 자기 상자의 뚜껑을 떨어뜨렸다."
+        },
+        {
+          "id": "p3.saeyan.a06.line.005",
+          "speaker": "saeyan",
+          "text": "멋지게 설명하면서 하나 떨어뜨리기. 오늘 내 마지막 실수가 되면 좋겠는데."
+        },
+        {
+          "id": "p3.saeyan.a06.line.006",
+          "speaker": "saeyan",
+          "text": "남은 거 고르면서 가장 망한 순간 하나씩 바꿔 말할래? 아니면 포장해 두고 지금 탁자부터 비워도 되고."
+        }
+      ],
+      "choice": {
+        "id": "p3.saeyan.a06.decision",
+        "options": [
+          {
+            "id": "p3.saeyan.a06.choice.trade",
+            "response": [
+              {
+                "id": "p3.saeyan.a06.choice.trade.line.001",
+                "speaker": "player",
+                "text": "나는 받침을 반대로 접은 거. 단단할수록 잘 만든 물건인 줄 알고 더 눌렀어. 이 간식은 내가 고를게."
+              },
+              {
+                "id": "p3.saeyan.a06.choice.trade.line.002",
+                "speaker": "saeyan",
+                "text": "나는 상자 크기를 재 놓고 뚜껑 두께를 빼먹은 거. 사진보다 상자가 더 오래 준비했는데 결국 안 닫혔어."
+              },
+              {
+                "id": "p3.saeyan.a06.choice.trade.line.003",
+                "speaker": "narrator",
+                "text": "우리는 간식을 나눠 들고, 부풀어 오른 상자에서 종이 틀을 한 장씩 옆 봉투로 옮겼다. 이번에는 뚜껑이 눌리지 않고 닫혔다."
+              },
+              {
+                "id": "p3.saeyan.a06.choice.trade.line.004",
+                "speaker": "saeyan",
+                "text": "오늘의 실패가 지금 쓸모를 발휘했네. 다음 상자는 좀 커도 되겠다. 네 봉지랑 내 봉지는 여기 한꺼번에 모으자."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a06.choice.mismatch",
+            "response": [
+              {
+                "id": "p3.saeyan.a06.choice.mismatch.line.001",
+                "speaker": "player",
+                "text": "내가 남긴 봉지도 네가 치우면 되잖아. 받침은 접었으니까 나는 먼저 갈게."
+              },
+              {
+                "id": "p3.saeyan.a06.choice.mismatch.line.002",
+                "speaker": "saeyan",
+                "text": "잠깐, 여기 네가 먹은 것까진 가져가 줘. 난 상자 묶는 중이라 손이 모자라."
+              },
+              {
+                "id": "p3.saeyan.a06.choice.mismatch.line.003",
+                "speaker": "narrator",
+                "text": "나는 빈 봉지를 그대로 두고 자리를 떠났다. 새얀은 묶던 끈을 내려놓고 탁자 가장자리의 봉지부터 잡았다."
+              },
+              {
+                "id": "p3.saeyan.a06.choice.mismatch.line.004",
+                "speaker": "saeyan",
+                "text": "오늘은 내가 마저 치울게. 그런데 아까 나눈 일에는 이것까지 없었어. 정리가 끝난 줄 알고 보내려던 건데."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a06.choice.own_way",
+            "response": [
+              {
+                "id": "p3.saeyan.a06.choice.own_way.line.001",
+                "speaker": "player",
+                "text": "간식은 닫힌 봉지째 나누자. 나는 빈 포장지랑 받침을 정리할게. 상자 들고 나가야 하잖아."
+              },
+              {
+                "id": "p3.saeyan.a06.choice.own_way.line.002",
+                "speaker": "narrator",
+                "text": "새얀은 남은 간식을 두 봉투에 넣었고 나는 탁자를 닦았다. 상자 밑에서 빠져나온 집게 하나까지 챙기자 탁자가 완전히 비었다."
+              },
+              {
+                "id": "p3.saeyan.a06.choice.own_way.line.003",
+                "speaker": "saeyan",
+                "text": "끝났다. 지금 먹으면서 했으면 집게까지 간식 봉투에 넣었을 것 같아. 이쪽 봉투가 네 거야."
+              },
+              {
+                "id": "p3.saeyan.a06.choice.own_way.line.004",
+                "speaker": "player",
+                "text": "가볍네. 받침도 이번에는 제대로 접혔어. 상자 끈 묶는 동안 내가 여기 잡고 있을게."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.saeyan.a06.after.line.001",
+          "speaker": "narrator",
+          "text": "짧게 펼쳤던 자리는 다시 빈 탁자로 돌아갔다. 사진과 남은 간식은 모두 상자와 봉투 안에 들어갔다."
+        }
+      ]
+    },
+    {
+      "id": "p3.saeyan.a07",
+      "lines": [
+        {
+          "id": "p3.saeyan.a07.line.001",
+          "speaker": "narrator",
+          "text": "도서관 입구에서 새얀이 먼저 안쪽 자리를 가리켰다. 한 손에는 정리하지 못한 사진 목록이 열린 휴대전화가 있었다."
+        },
+        {
+          "id": "p3.saeyan.a07.line.002",
+          "speaker": "saeyan",
+          "text": "오늘은 여기 들어가자. 비슷한 사진을 골라야 하는데, 밖에서는 뭘 볼 때마다 새로 찍고 싶어져서 계속 밀렸어."
+        },
+        {
+          "id": "p3.saeyan.a07.line.003",
+          "speaker": "saeyan",
+          "text": "처음 네가 여기서 책 읽자고 했을 땐 내가 걷고 싶었지. 오늘은 앉아서 이걸 끝내고 싶어.",
+          "condition": {
+            "kind": "choiceMade",
+            "id": "p3.saeyan.meet.choice.library",
+            "value": true
+          }
+        },
+        {
+          "id": "p3.saeyan.a07.line.004",
+          "speaker": "saeyan",
+          "text": "자리는 내가 찾아볼게. 오늘은 사진을 더 모으는 것보다 이미 찍은 걸 골라 내는 쪽이 끌려.",
+          "condition": {
+            "kind": "choiceMade",
+            "id": "p3.saeyan.meet.choice.library",
+            "value": false
+          }
+        },
+        {
+          "id": "p3.saeyan.a07.line.005",
+          "speaker": "player",
+          "text": "그럼 나는 내 사진을 정리할게. 얼마 동안 할까?"
+        },
+        {
+          "id": "p3.saeyan.a07.line.006",
+          "speaker": "saeyan",
+          "text": "십 분. 소리는 꺼 두고, 끝나면 딱 한 장만 바꿔 보자. 각자 일만 끝내고 같이 나와도 좋고."
+        },
+        {
+          "id": "p3.saeyan.a07.line.007",
+          "speaker": "narrator",
+          "text": "새얀은 휴대전화 소리를 확인하고 맞은편에 앉았다. 비교할 사진 두 장을 띄운 뒤 가방을 의자 안쪽으로 밀어 넣었다."
+        },
+        {
+          "id": "p3.saeyan.a07.line.008",
+          "speaker": "saeyan",
+          "text": "준비됐어. 시작은 내가 제안했으니, 먼저 딴짓하는 것도 내가 되지는 않게 해 볼게."
+        }
+      ],
+      "choice": {
+        "id": "p3.saeyan.a07.decision",
+        "options": [
+          {
+            "id": "p3.saeyan.a07.choice.parallel",
+            "response": [
+              {
+                "id": "p3.saeyan.a07.choice.parallel.line.001",
+                "speaker": "narrator",
+                "text": "십 분 뒤 새얀이 화면을 내 쪽으로 돌렸다. 의자 다리와 그 그림자가 어긋난 사진이었다. 나는 물컵 바닥의 동그란 자국을 골라 보여 줬다."
+              },
+              {
+                "id": "p3.saeyan.a07.choice.parallel.line.002",
+                "speaker": "saeyan",
+                "text": "나는 곧은 걸 골랐다고 생각했는데 다 기울어져 있네. 네 건 동그란데 끝이 안 만나고."
+              },
+              {
+                "id": "p3.saeyan.a07.choice.parallel.line.003",
+                "speaker": "player",
+                "text": "같이 놓으면 어긋난 모양끼리네. 나는 물컵 사진이 너무 평범한가 싶었는데 네 사진 옆에서는 잘 보여."
+              },
+              {
+                "id": "p3.saeyan.a07.choice.parallel.line.004",
+                "speaker": "saeyan",
+                "text": "한 장만 바꾸길 잘했다. 스무 장이었으면 또 고르는 일부터 했을 거야. 이 조합은 기억하고 나가자."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a07.choice.own_way",
+            "response": [
+              {
+                "id": "p3.saeyan.a07.choice.own_way.line.001",
+                "speaker": "player",
+                "text": "오늘은 서로 보여 주는 건 빼자. 나는 사진 목록이 뒤섞여서 날짜별로 넣는 데 시간을 다 쓸 것 같아."
+              },
+              {
+                "id": "p3.saeyan.a07.choice.own_way.line.002",
+                "speaker": "narrator",
+                "text": "새얀은 고개를 끄덕이고 자기 화면으로 돌아갔다. 나는 폴더를 나누고, 새얀은 비슷한 사진 두 장 중 하나를 골랐다. 정한 시간이 지나자 동시에 손을 멈췄다."
+              },
+              {
+                "id": "p3.saeyan.a07.choice.own_way.line.003",
+                "speaker": "saeyan",
+                "text": "내 쪽은 여섯 장에서 두 장. 네 쪽도 끝났어? 좋아, 나머지는 지금 벌이지 말고 나오자."
+              },
+              {
+                "id": "p3.saeyan.a07.choice.own_way.line.004",
+                "speaker": "player",
+                "text": "목록은 정리됐어. 나갈 때 책상 위만 한번 확인하자. 아까 가방 옆으로 펜 하나 굴러갔어."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.saeyan.a07.after.line.001",
+          "speaker": "narrator",
+          "text": "도서관 문을 나와서야 새얀은 의자를 너무 바짝 당겨 앉았다고 웃었다. 두 사람은 소매에 남은 책상 자국을 털었다."
+        }
+      ]
+    },
+    {
+      "id": "p3.saeyan.a08",
+      "lines": [
+        {
+          "id": "p3.saeyan.a08.line.001",
+          "speaker": "narrator",
+          "text": "새얀이 화단 옆에 멈춰 휴대전화를 들었다. 바닥에 비친 잎의 그림자가 바람을 따라 잘게 흔들렸다."
+        },
+        {
+          "id": "p3.saeyan.a08.line.002",
+          "speaker": "saeyan",
+          "text": "저건 분명히 바스락거리는 모양인데, 그림자만 따로 녹음할 수는 없네. 소리는 위에서 나니까."
+        },
+        {
+          "id": "p3.saeyan.a08.line.003",
+          "speaker": "player",
+          "text": "찍으면 되잖아. 왜 굳이 소리를 찾고 있어?"
+        },
+        {
+          "id": "p3.saeyan.a08.line.004",
+          "speaker": "saeyan",
+          "text": "그냥 지금은 소리로 만들고 싶어. 실제 소리가 아니어도 돼. 손으로 하면 이런 느낌일까?"
+        },
+        {
+          "id": "p3.saeyan.a08.line.005",
+          "speaker": "narrator",
+          "text": "새얀이 손가락을 펼쳤다가 연달아 접었다. 잎보다 발이 많은 벌레처럼 보여서, 스스로 보고 먼저 웃었다."
+        },
+        {
+          "id": "p3.saeyan.a08.line.006",
+          "speaker": "saeyan",
+          "text": "내 손은 일단 실패. 네가 본 걸 해 봐. 몸으로 해도 되고, 저 모양을 그려 주면 내가 알아맞혀 볼게."
+        }
+      ],
+      "choice": {
+        "id": "p3.saeyan.a08.decision",
+        "options": [
+          {
+            "id": "p3.saeyan.a08.choice.own_way",
+            "response": [
+              {
+                "id": "p3.saeyan.a08.choice.own_way.line.001",
+                "speaker": "player",
+                "text": "나는 선으로 해 볼래. 움직일 때마다 끝이 여기서 여기로 튀는 것 같아. 이 점들이 잠깐 멈추는 자리야."
+              },
+              {
+                "id": "p3.saeyan.a08.choice.own_way.line.002",
+                "speaker": "narrator",
+                "text": "나는 메모 화면에 짧은 선과 점을 이어 그렸다. 새얀은 그림과 실제 그림자를 번갈아 보며 끝부분을 손가락으로 따라갔다."
+              },
+              {
+                "id": "p3.saeyan.a08.choice.own_way.line.003",
+                "speaker": "saeyan",
+                "text": "어, 얘가 옆으로 움직이는 게 아니라 접히는 거였네. 네 그림에서는 가운데가 계속 같은 곳에 있어."
+              },
+              {
+                "id": "p3.saeyan.a08.choice.own_way.line.004",
+                "speaker": "player",
+                "text": "끝만 쫓다가 가운데를 보니까 그랬어. 제목은 쓰지 말고 이 모양으로 남겨 둘래. 말보다 빨리 그렸네."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a08.choice.mime",
+            "response": [
+              {
+                "id": "p3.saeyan.a08.choice.mime.line.001",
+                "speaker": "narrator",
+                "text": "나는 어깨를 작게 들썩이다가 두 손을 툭 내렸다. 새얀은 맞장구치듯 손가락을 흔들었지만 박자가 두 배로 빨랐다."
+              },
+              {
+                "id": "p3.saeyan.a08.choice.mime.line.002",
+                "speaker": "player",
+                "text": "내 쪽은 마른 종이가 한 장씩 넘어가는 소리. 네 쪽은 누가 전부 쏟은 것 같은데?"
+              },
+              {
+                "id": "p3.saeyan.a08.choice.mime.line.003",
+                "speaker": "saeyan",
+                "text": "들켰다. 난 너무 신났어. 그럼 네가 한 장 넘기면 내가 마지막 모서리만 흔들게. 말 없이 다시."
+              },
+              {
+                "id": "p3.saeyan.a08.choice.mime.line.004",
+                "speaker": "narrator",
+                "text": "우리는 잎이 흔들릴 때까지 기다렸다가 같은 박자로 손을 움직였다. 이번에는 끝나는 순간도 맞았다. 새얀이 소리 없이 박수를 한 번 쳤다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.saeyan.a08.after.line.001",
+          "speaker": "narrator",
+          "text": "바람이 잦아들자 바닥의 모양도 멈췄다. 새얀은 휴대전화를 내리고, 길 한가운데로 나와 있던 내 발을 손짓으로 알려 줬다."
+        }
+      ]
+    },
+    {
+      "id": "p3.saeyan.a09",
+      "lines": [
+        {
+          "id": "p3.saeyan.a09.line.001",
+          "speaker": "narrator",
+          "text": "새얀이 지름길이라며 들어선 길 끝에는 돌아 나가는 화살표가 있었다. 목적지의 지붕은 담장 너머로 가까이 보였다."
+        },
+        {
+          "id": "p3.saeyan.a09.line.002",
+          "speaker": "saeyan",
+          "text": "가까운 건 맞는데 들어갈 수가 없네. 내가 입구를 반대편으로 기억했어. 이쪽으로 자신 있게 걷지만 말았어도."
+        },
+        {
+          "id": "p3.saeyan.a09.line.003",
+          "speaker": "player",
+          "text": "지도는 여기서 한 번 더 돌아가라고 하네. 방금 갈림길에서 꺾었어야 했어."
+        },
+        {
+          "id": "p3.saeyan.a09.line.004",
+          "speaker": "saeyan",
+          "text": "응, 내가 틀렸어. 여기서 다시 찾자. 지도는 네가 보고, 나는 실제 표지판을 볼게. 또 그냥 따라오라고 하지는 않을게."
+        },
+        {
+          "id": "p3.saeyan.a09.line.005",
+          "speaker": "narrator",
+          "text": "새얀은 가방끈을 고쳐 메고 돌아가는 두 길의 표지판을 읽었다. 한쪽은 작은 광장으로, 다른 쪽은 정류장으로 이어졌다."
+        },
+        {
+          "id": "p3.saeyan.a09.line.006",
+          "speaker": "saeyan",
+          "text": "한 바퀴 돌아도 되지만 길을 짧게 끝낼 수도 있어. 이번엔 어느 쪽으로 갈지 같이 정하자."
+        }
+      ],
+      "choice": {
+        "id": "p3.saeyan.a09.decision",
+        "options": [
+          {
+            "id": "p3.saeyan.a09.choice.detour",
+            "response": [
+              {
+                "id": "p3.saeyan.a09.choice.detour.line.001",
+                "speaker": "player",
+                "text": "광장을 지나서 처음 갈림길로 나오면 작은 한 바퀴가 돼. 나는 지도 볼게. 너는 저 표지판 다음 걸 찾아 줘."
+              },
+              {
+                "id": "p3.saeyan.a09.choice.detour.line.002",
+                "speaker": "saeyan",
+                "text": "찾았어. 이번 화살표는 진짜 입구 방향이야. 지붕만 가깝다고 도착한 게 아니었지. 출발!"
+              },
+              {
+                "id": "p3.saeyan.a09.choice.detour.line.003",
+                "speaker": "narrator",
+                "text": "우리는 갈림길마다 지도와 표지판을 맞춰 봤다. 돌아온 자리에서 새얀이 처음 걸었던 길을 손으로 크게 그렸다."
+              },
+              {
+                "id": "p3.saeyan.a09.choice.detour.line.004",
+                "speaker": "saeyan",
+                "text": "지름길은 못 만들었지만 원은 닫혔네. 여기서 저기까지는 네가 지도에 표시해 줘. 난 헷갈린 입구 모양을 적어 둘게."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a09.choice.mismatch",
+            "response": [
+              {
+                "id": "p3.saeyan.a09.choice.mismatch.line.001",
+                "speaker": "player",
+                "text": "길치 안내는 이제 됐어. 잘못된 길 추천해 주는 재능은 알았으니까, 그냥 나만 따라와."
+              },
+              {
+                "id": "p3.saeyan.a09.choice.mismatch.line.002",
+                "speaker": "saeyan",
+                "text": "틀린 건 아까 말했어. 지금은 표지판을 같이 보자는 거였는데. 내가 읽은 방향은 들을 거야?"
+              },
+              {
+                "id": "p3.saeyan.a09.choice.mismatch.line.003",
+                "speaker": "narrator",
+                "text": "나는 다음 갈림길에서도 같은 농담을 꺼냈다. 새얀은 펼쳤던 지도를 접고 내 뒤에서 걸었다. 길은 맞았지만 더는 표지판을 읽어 주지 않았다."
+              },
+              {
+                "id": "p3.saeyan.a09.choice.mismatch.line.004",
+                "speaker": "saeyan",
+                "text": "여기서부터는 알아. 길 찾은 건 고마운데, 잘못 간 얘기를 계속 들으려고 걷는 건 힘드네. 나는 이쪽으로 갈게."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a09.choice.own_way",
+            "response": [
+              {
+                "id": "p3.saeyan.a09.choice.own_way.line.001",
+                "speaker": "player",
+                "text": "오늘은 정류장 쪽으로 짧게 가자. 이 길이면 더 돌아갈 필요도 없고, 내가 가려던 방향하고 이어져."
+              },
+              {
+                "id": "p3.saeyan.a09.choice.own_way.line.002",
+                "speaker": "saeyan",
+                "text": "좋아. 그쪽 표지판은 여기서도 보여. 산책 끝을 처음 정한 곳으로 꼭 맞출 필요는 없지."
+              },
+              {
+                "id": "p3.saeyan.a09.choice.own_way.line.003",
+                "speaker": "narrator",
+                "text": "우리는 정류장까지 남은 길을 확인하고 함께 걸었다. 새얀은 내가 지도를 접자 다음 모퉁이의 표지판을 먼저 가리켰다."
+              },
+              {
+                "id": "p3.saeyan.a09.choice.own_way.line.004",
+                "speaker": "saeyan",
+                "text": "이번에는 맞게 도착. 이 길도 알아 뒀으니 다음에 입구가 헷갈리면 정류장부터 기준으로 잡아야겠다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.saeyan.a09.after.line.001",
+          "speaker": "narrator",
+          "text": "담장 너머의 지붕이 시야에서 사라졌다. 처음 예상했던 길과는 달랐지만, 어느 길로 걸었는지는 분명히 남았다."
+        }
+      ]
+    },
+    {
+      "id": "p3.saeyan.a10",
+      "lines": [
+        {
+          "id": "p3.saeyan.a10.line.001",
+          "speaker": "narrator",
+          "text": "도서관 작업 자리에서 새얀이 새로 고른 사진 여섯 장을 펼쳤다. 발끝, 닫힌 문, 빈 의자처럼 가까이에서 찍은 것들이었다."
+        },
+        {
+          "id": "p3.saeyan.a10.line.002",
+          "speaker": "saeyan",
+          "text": "이걸로 짧은 예고편을 만들어 볼래? 영상 편집까지 말고, 사진 놓는 순서만. 종이 위에서는 고치기도 빠르니까."
+        },
+        {
+          "id": "p3.saeyan.a10.line.003",
+          "speaker": "player",
+          "text": "무슨 이야기의 예고편인데? 사람이 아무도 안 보이네."
+        },
+        {
+          "id": "p3.saeyan.a10.line.004",
+          "speaker": "saeyan",
+          "text": "아직 없는 이야기. 나는 누가 곧 들어올 것 같아. 너는 누가 막 나간 것처럼 놓을 수도 있겠지."
+        },
+        {
+          "id": "p3.saeyan.a10.line.005",
+          "speaker": "narrator",
+          "text": "새얀은 같은 사진을 작게 뽑은 두 묶음을 꺼냈다. 한 묶음의 빈 의자가 거꾸로 들어 있어 바로 돌려 놓았다."
+        },
+        {
+          "id": "p3.saeyan.a10.line.006",
+          "speaker": "saeyan",
+          "text": "준비는 해 왔어. 순서를 두 개 만들어도 되고, 오늘 쓸 세 장부터 같이 골라도 돼. 여섯 장 다 쓰려니 좀 길더라."
+        }
+      ],
+      "choice": {
+        "id": "p3.saeyan.a10.decision",
+        "options": [
+          {
+            "id": "p3.saeyan.a10.choice.own_way",
+            "response": [
+              {
+                "id": "p3.saeyan.a10.choice.own_way.line.001",
+                "speaker": "player",
+                "text": "오늘은 세 장 고르는 데까지만 하자. 발끝, 문, 의자. 비슷한 문 사진 두 개는 하나만 남기고."
+              },
+              {
+                "id": "p3.saeyan.a10.choice.own_way.line.002",
+                "speaker": "saeyan",
+                "text": "그럼 문은 이쪽. 손잡이가 끝에 있어서 의자 사진이랑 나란히 놔도 답답하지 않네. 네가 고른 발끝도 옆에 줘 봐."
+              },
+              {
+                "id": "p3.saeyan.a10.choice.own_way.line.003",
+                "speaker": "narrator",
+                "text": "우리는 고른 사진 세 장을 한 봉투에, 나머지를 다른 봉투에 넣었다. 봉투 앞에는 순서 대신 사진의 이름을 적었다."
+              },
+              {
+                "id": "p3.saeyan.a10.choice.own_way.line.004",
+                "speaker": "player",
+                "text": "선별은 끝났네. 순서는 정하지 않았으니까 꺼내 놓을 때 다시 바꿀 수 있어. 오늘은 이 세 장만 챙기자."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a10.choice.two_versions",
+            "response": [
+              {
+                "id": "p3.saeyan.a10.choice.two_versions.line.001",
+                "speaker": "narrator",
+                "text": "새얀은 빈 의자, 문, 발끝 순서로 사진을 놓았다. 나는 발끝, 문, 빈 의자로 거꾸로 배열했다. 같은 세 장이 서로 다른 쪽을 향했다."
+              },
+              {
+                "id": "p3.saeyan.a10.choice.two_versions.line.002",
+                "speaker": "player",
+                "text": "네 건 누가 도착하는 것 같고, 내 건 이미 나간 뒤 같아. 그런데 발끝이 밖을 향했는지는 안 보이네."
+              },
+              {
+                "id": "p3.saeyan.a10.choice.two_versions.line.003",
+                "speaker": "saeyan",
+                "text": "그래서 둘 다 되나 봐. 나는 문 뒤에 사람이 있다고 상상했어. 넌 의자만 남았다고 봤고."
+              },
+              {
+                "id": "p3.saeyan.a10.choice.two_versions.line.004",
+                "speaker": "narrator",
+                "text": "우리는 각자의 배열을 따로 찍어 두었다. 새얀은 두 사진에 「들어오기」와 「나간 뒤」를 적고, 어느 쪽도 덮어쓰지 않은 것을 확인했다."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.saeyan.a10.after.line.001",
+          "speaker": "narrator",
+          "text": "사진은 다시 작은 봉투들에 들어갔다. 새얀은 탁자에 남은 빈 사각형을 손바닥으로 한번 쓸고 자리를 정리했다."
+        }
+      ]
+    },
+    {
+      "id": "p3.saeyan.a11",
+      "lines": [
+        {
+          "id": "p3.saeyan.a11.line.001",
+          "speaker": "narrator",
+          "text": "새얀이 벤치에 앉아 짧은 음성 메모를 들었다. 「오늘 본 것」이라고 말한 뒤 가방 지퍼 소리가 길게 이어졌다."
+        },
+        {
+          "id": "p3.saeyan.a11.line.002",
+          "speaker": "saeyan",
+          "text": "열 초만 말하려고 했는데 지퍼가 절반을 썼어. 다시 해 보자. 이번엔 너랑 답장을 하나씩 주고받고 싶어."
+        },
+        {
+          "id": "p3.saeyan.a11.line.003",
+          "speaker": "player",
+          "text": "옆에 앉아서 답장을 보내는 거야?"
+        },
+        {
+          "id": "p3.saeyan.a11.line.004",
+          "speaker": "saeyan",
+          "text": "응. 바로 말하면 끼어들 것 같아서. 한 사람이 끝내면 다른 사람이 지금 떠오른 일로 답하는 거지."
+        },
+        {
+          "id": "p3.saeyan.a11.line.005",
+          "speaker": "narrator",
+          "text": "새얀은 녹음 버튼 위에서 손을 멈추고 내 얼굴을 봤다. 휴대전화는 두 사람이 함께 들을 수 있는 사이에 놓여 있었다."
+        },
+        {
+          "id": "p3.saeyan.a11.line.006",
+          "speaker": "saeyan",
+          "text": "오늘 이 자리에서 듣는 답장 한 개씩. 다른 데 쓸 재료를 모으는 건 아니야. 글이 편하면 짧게 적어서 바꿔 읽자."
+        }
+      ],
+      "choice": {
+        "id": "p3.saeyan.a11.decision",
+        "options": [
+          {
+            "id": "p3.saeyan.a11.choice.reply",
+            "response": [
+              {
+                "id": "p3.saeyan.a11.choice.reply.line.001",
+                "speaker": "saeyan",
+                "text": "오늘 본 것. 네가 앉기 전에 벤치 먼지를 털었는데, 나는 그 소리가 박수인 줄 알았다. 이상, 열 초 안에 끝!"
+              },
+              {
+                "id": "p3.saeyan.a11.choice.reply.line.002",
+                "speaker": "player",
+                "text": "답장. 나는 방금 지퍼 소리가 먼저 나올까 봐 가방을 움직이지 않았다. 생각보다 어깨가 무겁다."
+              },
+              {
+                "id": "p3.saeyan.a11.choice.reply.line.003",
+                "speaker": "narrator",
+                "text": "우리는 녹음한 메모를 번갈아 재생해 서로의 답장으로 건넸다. 새얀은 내 마지막 문장이 끝나기 전에 웃음을 참느라 고개를 숙였다. 휴대전화는 두 사람 사이에 그대로 놓여 있었다."
+              },
+              {
+                "id": "p3.saeyan.a11.choice.reply.line.004",
+                "speaker": "saeyan",
+                "text": "네가 말할 때랑 다시 들을 때 웃긴 데가 달라. 처음엔 가방, 두 번째엔 마지막 한숨. 짧아서 다 들을 수 있는 것도 좋네."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a11.choice.mismatch",
+            "response": [
+              {
+                "id": "p3.saeyan.a11.choice.mismatch.line.001",
+                "speaker": "player",
+                "text": "답장은 됐고, 그 녹음은 다른 영상 첫머리에 쓰면 되겠다. 네가 말하는 부분만 잘라 쓸 거야."
+              },
+              {
+                "id": "p3.saeyan.a11.choice.mismatch.line.002",
+                "speaker": "saeyan",
+                "text": "나는 네 답을 듣고 싶어서 켠 거야. 영상에 넣을 말을 준비한 건 아닌데."
+              },
+              {
+                "id": "p3.saeyan.a11.choice.mismatch.line.003",
+                "speaker": "narrator",
+                "text": "새얀은 녹음을 멈추고 휴대전화를 자기 쪽으로 가져왔다. 녹음은 그대로 메모 목록 안에 남았고, 우리는 다른 영상에 손대지 않았다."
+              },
+              {
+                "id": "p3.saeyan.a11.choice.mismatch.line.004",
+                "speaker": "saeyan",
+                "text": "그 영상 얘기는 여기서 멈추자. 지금은 답장을 기다리다가 갑자기 다른 일을 하게 된 기분이야. 나는 이 메모만 닫을게."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a11.choice.own_way",
+            "response": [
+              {
+                "id": "p3.saeyan.a11.choice.own_way.line.001",
+                "speaker": "player",
+                "text": "나는 문자로 적을래. 「벤치 앉기 전, 먼지는 털었는데 가방 속 과자 부스러기는 아직이다.」 지금 생각난 건 이거야."
+              },
+              {
+                "id": "p3.saeyan.a11.choice.own_way.line.002",
+                "speaker": "saeyan",
+                "text": "그럼 내 답장. 「가방을 여기서 털면 우리의 다음 활동은 청소가 됩니다.」 이건 글로 써야 끝까지 진지한 척할 수 있겠다."
+              },
+              {
+                "id": "p3.saeyan.a11.choice.own_way.line.003",
+                "speaker": "narrator",
+                "text": "우리는 짧은 문장을 각자 메모 화면에 적어 바꿔 읽었다. 새얀은 마지막 마침표를 하나 더 찍었다가, 과하다며 지웠다."
+              },
+              {
+                "id": "p3.saeyan.a11.choice.own_way.line.004",
+                "speaker": "player",
+                "text": "한 개가 더 단호해. 나는 가방을 닫아 두겠다는 답장까지 쓰고 끝낼게. 이 정도면 오늘 본 것 하나씩은 남았네."
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.saeyan.a11.after.line.001",
+          "speaker": "narrator",
+          "text": "휴대전화 화면이 꺼지고 주변의 발소리가 다시 또렷해졌다. 새얀은 가방 지퍼를 끝까지 잠그고 벤치에서 일어났다."
+        }
+      ]
+    },
+    {
+      "id": "p3.saeyan.a12",
+      "lines": [
+        {
+          "id": "p3.saeyan.a12.line.001",
+          "speaker": "narrator",
+          "text": "새얀이 오늘 혼자 찍어 온 작은 사진 세 장과 네 칸짜리 종이 틀을 꺼냈다. 사진은 문손잡이, 계단 모서리, 빈 우산꽂이였다."
+        },
+        {
+          "id": "p3.saeyan.a12.line.002",
+          "speaker": "saeyan",
+          "text": "틀을 네 칸으로 만들었는데 고른 건 세 장이야. 숫자부터 정한 사람이 나라는 걸 고려하면 조금 억울하지."
+        },
+        {
+          "id": "p3.saeyan.a12.line.003",
+          "speaker": "player",
+          "text": "한 칸을 잘라 내면 세 칸짜리로 끝낼 수 있겠네."
+        },
+        {
+          "id": "p3.saeyan.a12.line.004",
+          "speaker": "saeyan",
+          "text": "그것도 돼. 아니면 다음에 담고 싶은 장면을 하나만 정해서 자리를 남겨도 되고. 오늘 다른 사진을 억지로 끼우진 않으려고."
+        },
+        {
+          "id": "p3.saeyan.a12.line.005",
+          "speaker": "narrator",
+          "text": "새얀은 네 번째 칸에 손가락으로 작은 네모를 그려 봤다. 아직 붙인 것이 없어 세 장의 자리도 자유롭게 바꿀 수 있었다."
+        },
+        {
+          "id": "p3.saeyan.a12.line.006",
+          "speaker": "saeyan",
+          "text": "지금 끝낼 묶음으로 만들까, 다음 장면 하나를 기다리는 묶음으로 만들까? 어느 쪽이든 나머지 세 장은 오늘 정리하자."
+        }
+      ],
+      "choice": {
+        "id": "p3.saeyan.a12.decision",
+        "options": [
+          {
+            "id": "p3.saeyan.a12.choice.own_way",
+            "response": [
+              {
+                "id": "p3.saeyan.a12.choice.own_way.line.001",
+                "speaker": "player",
+                "text": "오늘 것 세 장으로 마치자. 문손잡이부터 계단, 우산꽂이. 건물 밖으로 나오는 순서처럼 놓으면 되겠다."
+              },
+              {
+                "id": "p3.saeyan.a12.choice.own_way.line.002",
+                "speaker": "narrator",
+                "text": "새얀은 남는 한 칸을 접어 뒤로 넘겼다. 나는 사진 아래쪽을 맞추고 집게를 옮겼다. 접힌 부분이 작은 받침이 되었다."
+              },
+              {
+                "id": "p3.saeyan.a12.choice.own_way.line.003",
+                "speaker": "saeyan",
+                "text": "오, 빈칸을 없앴더니 서 있는 틀이 됐어. 오늘 묶음은 이걸로 완성. 다음 사진 약속까지 붙이지 않아도 딱 맞네."
+              },
+              {
+                "id": "p3.saeyan.a12.choice.own_way.line.004",
+                "speaker": "player",
+                "text": "우산꽂이가 마지막이라 잘 어울려. 다녀왔다는 느낌도 나고. 받침이 접히지 않게 이 집게만 뒤로 돌리자."
+              }
+            ]
+          },
+          {
+            "id": "p3.saeyan.a12.choice.blank",
+            "response": [
+              {
+                "id": "p3.saeyan.a12.choice.blank.line.001",
+                "speaker": "player",
+                "text": "한 칸은 다음에 둘이 같은 자리에서 서로 다른 쪽을 보고 찍은 장면으로 남겨 두자. 지금 세 장은 아래쪽을 맞춰 붙이고."
+              },
+              {
+                "id": "p3.saeyan.a12.choice.blank.line.002",
+                "speaker": "saeyan",
+                "text": "좋아. 똑같은 곳에서 한 명은 왼쪽, 한 명은 오른쪽. 두 장이면 한 칸에 작게 나란히 넣으면 되겠다."
+              },
+              {
+                "id": "p3.saeyan.a12.choice.blank.line.003",
+                "speaker": "narrator",
+                "text": "우리는 세 사진의 순서를 정하고 네 번째 칸 아래에 「같은 자리, 다른 쪽」이라고 적었다. 새얀은 글씨가 사진 자리를 침범하지 않도록 종이를 조금 내려 붙였다."
+              },
+              {
+                "id": "p3.saeyan.a12.choice.blank.line.004",
+                "speaker": "saeyan",
+                "text": "이제 빈칸 볼 때 뭘 못 했는지 세는 대신 어디서 찍을지 생각하겠네. 장소는 다음에 만나서 고르자. 오늘 붙일 건 끝!"
+              }
+            ]
+          }
+        ]
+      },
+      "after": [
+        {
+          "id": "p3.saeyan.a12.after.line.001",
+          "speaker": "narrator",
+          "text": "새얀은 종이 틀을 가방보다 먼저 들었다. 우리는 자리를 뜨기 전에 휘기 쉬운 모서리에 집게를 하나 더 달았다."
+        }
+      ]
+    }
+  ]
+}

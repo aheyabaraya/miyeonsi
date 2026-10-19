@@ -1,0 +1,12 @@
+{
+  "sourceLane": "native/",
+  "finalRuntimeFilesChecked": 32,
+  "gameplayCoreCatalogAdapterUnchanged": true,
+  "changed": {
+    "game/screens.rpy": {
+      "sourceNativeSHA256": "56f7e0b24ab4f488833a87ffde92cdbf8183b6a46295a8ea278d2c1448b33b3d",
+      "finalPackageSHA256": "368a45bd7dba5b0653c27c530ec5d177b12708e28e4b5d0a182cc8a490a51ce7"
+    }
+  },
+  "coverage": "Only setup-focus screen polish changed after source-lane native save/restore. It was retested in four native UI cases and all four actual final extracted-package paths. Core/catalog/script/presentation adapter are identical."
+}

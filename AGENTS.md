@@ -1,3 +1,15 @@
+## 2026-10-20 저장소 반영 대상 정정
+
+사용자가 기존 비공개 `aheyabaraya/miyeonsi` 저장소 사용을 확인했다. 새 저장소를 만들지 않고 기존 이력을 보존한 개발 브랜치에 Phase8 / 앱 0.6.1을 반영한다. 아래 새 전용 저장소 또는 loomhq-miyeonsi-game 대상 설명은 과거 준비 기록이며 현재 업로드 대상으로 해석하지 않는다. main 병합·공개 배포·Steam 출시는 이번 작업에 포함하지 않는다.
+
+# 현재 가져오기 범위와 규칙
+
+이 새 전용 게임 저장소만 수정한다. 최신 범위는 PROJECT_CONTEXT.md와 docs/INDEX.md다. 아래 보존 지침의2026-10-10 데모 상태/옛 문서 경로는 역사적 맥락이며 현재 구현은 renpy/phase3-year-runtime, 원고는 형제 phase3-saeyan-year다. Drive와 사용자 Mac은 접근하지 않는다. 승인된 게임 원본·창작 자산 외 다른 프로젝트의 코드를 반입하지 않는다.
+
+역할별 코드·데이터·화면·저장 책임, 중앙 명령 처리, 안정된 ID, 조건/효과 분리, 결정/검증/이력 구분은 계속 적용한다. 새 저장소 업로드는 사용자 요청 범위지만 공개 배포·Steam·main 병합·새 권한 확대를 자동 승인하지 않는다. 아래 지침과 최신 사용자 지시가 충돌하면 최신 명시 지시와 안전 제약을 따른다.
+
+## 보존한 기존 프로젝트 거버넌스
+
 # miyeonsi Agent Instructions
 
 이 저장소만 만진다. AHEYA, IDOL, Company Bus, Loom, axapp, 다른 창작·레거시
@@ -7,7 +19,7 @@
 읽고 출처를 기록해 이 게임 초안에 사용하는 것은 허용한다. IDOL 원본 저장소는
 수정하지 않는다. 관계없는 제품 코드·스키마·운영 규칙을 가져오는 허가는 아니다.
 현재 구현 범위는 Ren’Py PC 데모이며, 확정 범위는 [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)와
-[결정 기록](docs/DECISIONS.md)을 함께 본다. Drive는 읽거나 수정하지 않는다.
+[결정 기록](docs/history/2026-10-10-remote/docs/DECISIONS.md)을 함께 본다. Drive는 읽거나 수정하지 않는다.
 
 상위 HQ `AGENTS.md`의 워크스페이스 격리, 비밀, 출처 읽기, 주장 경계는
 그대로 따른다. 이 파일은 그 위에 **이 게임 저장소** 규칙을 둔다.
@@ -39,9 +51,9 @@
 - 프롬프트 파일을 옮기거나 넘길 때는 원문을 그대로 복사한다.
 
 현재 첫 원본은
-[docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf](docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf)
+[docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf](docs/history/2026-10-10-remote/docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf)
 다. 작업 인덱스:
-[docs/internal/10-design-proposal-index.md](docs/internal/10-design-proposal-index.md)
+[docs/internal/10-design-proposal-index.md](docs/history/2026-10-10-remote/docs/internal/10-design-proposal-index.md)
 
 ## 권위 순서
 
@@ -93,9 +105,9 @@
 ## 문서 거버넌스
 
 분류·이름·아카이브 규칙은
-[docs/internal/DOC_GOVERNANCE.md](docs/internal/DOC_GOVERNANCE.md)를 따른다.
+[docs/internal/DOC_GOVERNANCE.md](docs/history/2026-10-10-remote/docs/internal/DOC_GOVERNANCE.md)를 따른다.
 내부 마크다운을 추가하면
-[docs/internal/PROJECT_INDEX.md](docs/internal/PROJECT_INDEX.md)에 한 줄을 넣는다.
+[docs/internal/PROJECT_INDEX.md](docs/history/2026-10-10-remote/docs/internal/PROJECT_INDEX.md)에 한 줄을 넣는다.
 
 ## 커밋
 
@@ -154,3 +166,4 @@
 변경 요약, 수정 파일, 실제 확인한 결과, 미실행·차단 항목, 남은 결정을 짧게 보고한다. 검증은 해당 최종 버전에서 수행한다. 실행한 명령·환경·입력·관찰 결과를 남기고, 문서 검토나 스킬 형식 검사만으로 게임 실행 테스트가 통과했다고 말하지 않는다.
 
 새 기능마다 최소한 정상 흐름과 영향을 받는 경계·반복·복원 흐름을 검토한다. 데모, 테스트용 상태, 미완성 대본은 완성판 콘텐츠와 구별한다. 완료 조건을 충족하지 못했으면 빠진 범위를 숨기지 않는다.
+

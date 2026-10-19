@@ -1,0 +1,410 @@
+{
+  "actualState": {
+    "buddy": {
+      "bond": 0
+    },
+    "buildID": "miyeonsi-annual-0.5.0-private",
+    "calendar": {
+      "activitySpent": 0,
+      "completedOccurrencesToday": [
+        "p3.cal.2024-03-29/p7.lua.reading/1"
+      ],
+      "entryID": "p3.cal.2024-03-29",
+      "mandatoryIndex": 1
+    },
+    "candidateComparison": "gte",
+    "castIdentity": {
+      "cast.01": "M01",
+      "cast.04": "M04"
+    },
+    "castMappingVersion": "phase3.provisional.1",
+    "completedEvents": [
+      "p7.lua.arrival",
+      "p7.lua.reunion",
+      "p7.lua.boundary",
+      "p7.lua.reading"
+    ],
+    "completedOccurrences": [
+      "p3.cal.2024-02-23/p7.lua.arrival/1",
+      "p3.cal.2024-03-08/p7.lua.reunion/1",
+      "p3.cal.2024-03-08/p7.lua.boundary/1",
+      "p3.cal.2024-03-29/p7.lua.reading/1"
+    ],
+    "contentScope": "phase3.one-route.annual-development",
+    "contentVersion": "annual.pilot.1",
+    "contractFingerprint": "7f6ea7b4da38f3847f0c9a7168025015f89919789c30035e120f503891c3c773",
+    "cursor": {
+      "eventID": "p7.lua.reading",
+      "gameCastID": "cast.04",
+      "nodeID": "p7.lua.reading.module.complete",
+      "occurrenceID": "p3.cal.2024-03-29/p7.lua.reading/1",
+      "returnPoint": {
+        "index": 0,
+        "mode": "mandatory"
+      }
+    },
+    "ending": null,
+    "endingSeen": false,
+    "flags": {},
+    "historyDigest": "20434c36e2d11398ac390419042aa7a44258da9195d7d2d380d3833e7097b244",
+    "initialStateProfile": "approved.mbti.ENTJ",
+    "lastChanges": [],
+    "mode": "slice_complete",
+    "mystery": {
+      "clues": []
+    },
+    "occurrences": {
+      "p3.cal.2024-02-23/p7.lua.arrival/1": {
+        "completed": true,
+        "cost": 0,
+        "entryID": "p3.cal.2024-02-23",
+        "eventID": "p7.lua.arrival",
+        "gameCastID": "cast.04"
+      },
+      "p3.cal.2024-03-08/p7.lua.boundary/1": {
+        "completed": true,
+        "cost": 0,
+        "entryID": "p3.cal.2024-03-08",
+        "eventID": "p7.lua.boundary",
+        "gameCastID": "cast.04"
+      },
+      "p3.cal.2024-03-08/p7.lua.reunion/1": {
+        "completed": true,
+        "cost": 0,
+        "entryID": "p3.cal.2024-03-08",
+        "eventID": "p7.lua.reunion",
+        "gameCastID": "cast.04"
+      },
+      "p3.cal.2024-03-29/p7.lua.reading/1": {
+        "completed": true,
+        "cost": 0,
+        "entryID": "p3.cal.2024-03-29",
+        "eventID": "p7.lua.reading",
+        "gameCastID": "cast.04"
+      }
+    },
+    "pendingBoundaryID": null,
+    "player": {
+      "mbti": "ENTJ",
+      "name": "새내기"
+    },
+    "processedBoundaryIDs": [],
+    "receipts": {
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|0|calendar|-|-|-|-|fcc33bbd8b0393148f7e5456646ffbc91c35008e9d69db9faad813fe78c0daa0|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":0,\"itemID\":null,\"kind\":\"begin\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 1
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|10|calendar|-|-|-|-|70de0f59f18110e8cc8cbfd7a56527306c641106d23a999f3bc78ccfa9747132|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":10,\"itemID\":null,\"kind\":\"begin\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 11
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|11|story|p3.cal.2024-03-08/p7.lua.reunion/1|p7.lua.reunion.module.remember_shared|-|-|54e8e2cad8ebcf85c36f900b8c4060f390411cb30181e4473f3538c825cd23e0|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":11,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 12
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|12|story|p3.cal.2024-03-08/p7.lua.reunion/1|p7.lua.reunion.module.open|-|-|7ccff8710e04e99bca6e7c5df1eb2a4f59516e3d156e62ae8d6087425fdda845|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":12,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 13
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|13|story|p3.cal.2024-03-08/p7.lua.reunion/1|p7.lua.reunion.module.invite|-|-|80137ceec17b9eb9f78eec5c7f22dbc37f39ac33d11faa4c6980ec99ae412088|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":13,\"itemID\":\"p7.lua.reunion.module.try_now\",\"kind\":\"choose\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 14
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|14|story|p3.cal.2024-03-08/p7.lua.reunion/1|p7.lua.reunion.module.reflect|-|-|ac7309ecec12184b0b3fba7a22853f7e6c07f7a9494a329d9f6c4e8f2c71e4cd|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":14,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 15
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|15|story|p3.cal.2024-03-08/p7.lua.reunion/1|p7.lua.reunion.module.join|-|-|c00fdb850f7b6ea838993adeb03ac0ff9a2617f4021421f6523e078044fb734f|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":15,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 16
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|16|story|p3.cal.2024-03-08/p7.lua.reunion/1|p7.lua.reunion.module.callback_now|-|-|87ab1212af0f00183f02bb6b8cc6261cfc539743ec372997a9570f9d7787cf57|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":16,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 17
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|17|story|p3.cal.2024-03-08/p7.lua.reunion/1|p7.lua.reunion.module.close|-|-|84f7216c9dcc8e5f7c1f1257fbb9ec38e37562b0a6ba896ea493027d9d7ae774|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":17,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 18
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|18|story|p3.cal.2024-03-08/p7.lua.reunion/1|p7.lua.reunion.module.complete|-|-|181ec95a5262eaf468b6ed483b51c70434c8ea2624f1923121a02c5eb9362f41|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":18,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 19
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|19|story|p3.cal.2024-03-08/p7.lua.boundary/1|p7.lua.boundary.module.remember_shared|-|-|4fe56eb57daa74a8fbc1862ae0fde6c6ca4662eb953339a15826b1ec34e466c7|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":19,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 20
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|1|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.remember_private|-|-|db77a48f0203295c4ab68b5807fd94b21f7d6b94ac7dae64159bba888a7d5cff|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":1,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 2
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|20|story|p3.cal.2024-03-08/p7.lua.boundary/1|p7.lua.boundary.module.open|-|-|82112cf308a49612978e42fa35f908b087b704b4e01cb88b841cded96166ecdc|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":20,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 21
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|21|story|p3.cal.2024-03-08/p7.lua.boundary/1|p7.lua.boundary.module.invite|-|-|db82fac95536d3857fe4fde689807c8e004ace0172b5fdcc234192bdf5aff669|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":21,\"itemID\":\"p7.lua.boundary.module.try_now\",\"kind\":\"choose\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 22
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|22|story|p3.cal.2024-03-08/p7.lua.boundary/1|p7.lua.boundary.module.reflect|-|-|5d0081bf95fefc2e3440bb340f8dd03e14f642b570303b7053c4af4f5e725e1f|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":22,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 23
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|23|story|p3.cal.2024-03-08/p7.lua.boundary/1|p7.lua.boundary.module.join|-|-|614258424e5cda6c5f355c09027cb07203e0a25517d3a6d15adbe132c1ac7dd1|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":23,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 24
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|24|story|p3.cal.2024-03-08/p7.lua.boundary/1|p7.lua.boundary.module.callback_now|-|-|490be5df034ce8141baa5fd528439c7ba130b6d5d785d0ade827c4cacaef512b|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":24,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 25
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|25|story|p3.cal.2024-03-08/p7.lua.boundary/1|p7.lua.boundary.module.close|-|-|34ef9994733b1cd0d3a3fd04ea7fd7ec92feaa1f523e91b2a6b13bee4ad9e295|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":25,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 26
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|26|story|p3.cal.2024-03-08/p7.lua.boundary/1|p7.lua.boundary.module.complete|-|-|2a23103a81f0d89963988c0c0dbcad5489277082da65a7a7e261ca61f6baffb5|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":26,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 27
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|27|night|p3.cal.2024-03-08/p7.lua.boundary/1|p7.lua.boundary.module.complete|-|-|6189392d2e732c9190a08bec975b9d963afeb1636429eccc89c36354556cf364|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":27,\"itemID\":null,\"kind\":\"next_day\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 28
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|28|calendar|-|-|-|-|197ff857b07637a13d6e591c9f7045d5962b5e23fe4fd422fbaeddd43e61bd8b|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":28,\"itemID\":null,\"kind\":\"begin\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 29
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|29|story|p3.cal.2024-03-29/p7.lua.reading/1|p7.lua.reading.module.remember_shared|-|-|8bd95b6fd3e7efa828a5521083755e63538934dabacfb2a2d12d5ed0d3276eea|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":29,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 30
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|2|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.open|-|-|e638d37b5e76ca8af6a923176444e63408ced9c78e3f71bfca2976aefbe9b308|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":2,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 3
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|30|story|p3.cal.2024-03-29/p7.lua.reading/1|p7.lua.reading.module.open|-|-|9579f3f0d75d6988516fd0c8fb9bb6f63afbff6ae3632f4be270f7eb76d4596c|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":30,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 31
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|31|story|p3.cal.2024-03-29/p7.lua.reading/1|p7.lua.reading.module.invite|-|-|53ae4dde38b279bc7dd3620111b1fa1cee7034bc2fb798a21934c1f90ab3609d|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":31,\"itemID\":\"p7.lua.reading.module.try_now\",\"kind\":\"choose\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 32
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|32|story|p3.cal.2024-03-29/p7.lua.reading/1|p7.lua.reading.module.reflect|-|-|3d2a47e22be62c40e83125f6487372fccc60eb676228469b7fa94b08082cb503|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":32,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 33
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|33|story|p3.cal.2024-03-29/p7.lua.reading/1|p7.lua.reading.module.join|-|-|7cdd3662cbaf825fbac3bc7febf416cdb1f41bceeddfa7455bb68d30ea26f34b|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":33,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 34
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|34|story|p3.cal.2024-03-29/p7.lua.reading/1|p7.lua.reading.module.callback_now|-|-|1e708a98a8e3771c0bf144b21fcc43181cd9a49e1c05069bb15d2f1d0971342f|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":34,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 35
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|35|story|p3.cal.2024-03-29/p7.lua.reading/1|p7.lua.reading.module.close|-|-|d8525435b882799b22bac12f3fc1944f94f23e9a4390462d7b23f15c36baee1b|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":35,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 36
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|36|story|p3.cal.2024-03-29/p7.lua.reading/1|p7.lua.reading.module.complete|-|-|830a88408d2a0941ff13d5d028fe334a5e4db80472250381a652b020ca79fc17|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":36,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 37
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|3|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.invite|-|-|069b26270e55455c60429620e2ddac32a2d26eb5ea4871e76707f4a21cb077e0|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":3,\"itemID\":\"p7.lua.arrival.module.try_now\",\"kind\":\"choose\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 4
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|4|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.reflect|-|-|34aa7dc5f6fecc824978b5cd1a892bac2e21cd0148126e49f29ddf0e099e1691|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":4,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 5
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|5|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.join|-|-|c82dd16086dece285fbe7ca0cec1eafbb5348f32fce8035beed7172328b72ab3|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":5,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 6
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|6|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.callback_now|-|-|fb8a0ef17b5a7bca163b9489f46a275dd5fc3980259c3ad8a16833bfa3a28cc3|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":6,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 7
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|7|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.close|-|-|da74e129e0588149426f267b4ab39ecc24cfe128e3a25c1104120e43b50db0ca|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":7,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 8
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|8|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.complete|-|-|9f679c092458cc5aacfe1e7b17ba11e007100acd84c7bcd7de3b10c3c2f73a91|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":8,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 9
+      },
+      "b3792684-d0e1-456d-a71f-f1d34cc69202|9|night|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.complete|-|-|7f58b57f96d3dd03ee68e2de1f372e2dd4c2071215c5d24ce663b84c7026b5d3|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":9,\"itemID\":null,\"kind\":\"next_day\",\"runID\":\"b3792684-d0e1-456d-a71f-f1d34cc69202\"}",
+        "revision": 10
+      }
+    },
+    "relationships": {
+      "cast.01": {
+        "affection": 30,
+        "flags": {}
+      },
+      "cast.04": {
+        "affection": 40,
+        "flags": {
+          "lua_shared_attempt": true
+        }
+      }
+    },
+    "revision": 37,
+    "route": {
+      "chosenGameCastID": null,
+      "chosenRouteID": null,
+      "lockBoundaryID": null,
+      "lockedAtRevision": null
+    },
+    "rulesetVersion": "annual.qa-comparison.1",
+    "runID": "b3792684-d0e1-456d-a71f-f1d34cc69202",
+    "schemaVersion": 4,
+    "token": "b3792684-d0e1-456d-a71f-f1d34cc69202|37|slice_complete|p3.cal.2024-03-29/p7.lua.reading/1|p7.lua.reading.module.complete|-|-|20434c36e2d11398ac390419042aa7a44258da9195d7d2d380d3833e7097b244|approved.mbti.ENTJ|gte",
+    "transcript": [
+      {
+        "id": "p7.lua.arrival.module.remember_private",
+        "speaker": "lua",
+        "text": "이 노트? 일기 쪽은 접어 뒀어. 지금 보여 줄 건 영화 보고 적은 한 문장뿐이야."
+      },
+      {
+        "id": "p7.lua.arrival.module.open",
+        "speaker": "narrator",
+        "text": "입주일 저녁, 공용 테이블에 떨어진 책갈피를 주워 건넸다. 루아는 노트의 접힌 면을 손바닥으로 가린 뒤 빈 페이지를 내 쪽으로 돌렸다."
+      },
+      {
+        "id": "p7.lua.arrival.module.try_now",
+        "speaker": "player",
+        "text": "지금 보이는 장면 하나를 같이 적어 보자고 제안한다."
+      },
+      {
+        "id": "p7.lua.arrival.module.reflect",
+        "speaker": "lua",
+        "text": "같이 하는 건 좋아. 다만 네 문장을 듣기 전에 내 장면을 먼저 적고 싶어. 따라 쓴 건지 헷갈리지 않게."
+      },
+      {
+        "id": "p7.lua.arrival.module.join",
+        "speaker": "narrator",
+        "text": "우리는 읽어도 되는 면에만 작은 책갈피를 꽂기로 했다. 루아는 내 이름 옆에 다음 만남 날짜를 적었다."
+      },
+      {
+        "id": "p7.lua.arrival.module.callback_now",
+        "speaker": "narrator",
+        "text": "내가 적은 것은 택배 상자 그림자였다. 루아는 그 옆에 “아직 주인을 모르는 방”이라고 적었다. 같은 물건을 보고도 문장은 달랐다."
+      },
+      {
+        "id": "p7.lua.arrival.module.close",
+        "speaker": "narrator",
+        "text": "3월 8일, 수업을 마친 뒤 같은 테이블에서 만나기로 했다. 공유할 범위까지 정하고 나니 처음의 어색함이 조금 줄었다."
+      },
+      {
+        "id": "p7.lua.reunion.module.remember_shared",
+        "speaker": "lua",
+        "text": "그날 상자 그림자에 네가 붙인 제목, 적어 뒀어. 오늘은 내가 먼저 고른 장면도 보여 줄게."
+      },
+      {
+        "id": "p7.lua.reunion.module.open",
+        "speaker": "narrator",
+        "text": "3월 8일. 루아는 새 노트 대신 지난번 노트를 가져왔다. 내게 보여 주기로 한 면에는 작은 종이 탭이 붙어 있었다."
+      },
+      {
+        "id": "p7.lua.reunion.module.try_now",
+        "speaker": "player",
+        "text": "서로 제목을 하나씩 말하고 겹치는 말을 찾아본다."
+      },
+      {
+        "id": "p7.lua.reunion.module.reflect",
+        "speaker": "lua",
+        "text": "서로 말하기 전에 한 번 적자. 네 제목이 더 멋져도 내 첫 생각을 지우지는 않을래."
+      },
+      {
+        "id": "p7.lua.reunion.module.join",
+        "speaker": "narrator",
+        "text": "두 제목을 적은 종이를 나란히 놓았다. 하나를 탈락시키는 대신, 다음 장에서 각각 시험해 보기로 했다."
+      },
+      {
+        "id": "p7.lua.reunion.module.callback_now",
+        "speaker": "narrator",
+        "text": "말로 먼저 꺼낸 제목에는 내가 쓴 단어가 섞여 있었다. 루아는 그 단어에 밑줄을 긋고 누가 말했는지 작게 표시했다."
+      },
+      {
+        "id": "p7.lua.reunion.module.close",
+        "speaker": "narrator",
+        "text": "테이블을 떠나기 전, 우리는 장면집을 다른 사람에게 보여 줄지 한 번 더 이야기하기로 했다."
+      },
+      {
+        "id": "p7.lua.boundary.module.remember_shared",
+        "speaker": "lua",
+        "text": "방금 같이 말해서 고른 단어는 같이 쓴 걸로 남겨 두자. 내 이름만 붙이면 이상하잖아."
+      },
+      {
+        "id": "p7.lua.boundary.module.open",
+        "speaker": "narrator",
+        "text": "같은 날, 정리를 마치려던 루아가 종이를 다시 펼쳤다. 장면집을 게시판에 놓자는 아이디어 앞에서 손이 멈췄다."
+      },
+      {
+        "id": "p7.lua.boundary.module.try_now",
+        "speaker": "player",
+        "text": "지금 함께 공개용 한 장을 따로 만들어 본다."
+      },
+      {
+        "id": "p7.lua.boundary.module.reflect",
+        "speaker": "lua",
+        "text": "한 장을 만들기 전에 빼고 싶은 문장부터 표시할래. 고치다 보면 처음 정한 선을 잊을 때가 있거든."
+      },
+      {
+        "id": "p7.lua.boundary.module.join",
+        "speaker": "narrator",
+        "text": "공개 여부를 오늘 확정하지 않고, 공개용과 개인용 종이를 다른 봉투에 넣었다. 다음 만남에 각자 다시 읽고 결정하기로 했다."
+      },
+      {
+        "id": "p7.lua.boundary.module.callback_now",
+        "speaker": "narrator",
+        "text": "함께 만든 초안의 제목 옆에 “확인 전 공개 금지”라고 적었다. 시도했다는 사실이 공개 동의를 대신하지는 않았다."
+      },
+      {
+        "id": "p7.lua.boundary.module.close",
+        "speaker": "narrator",
+        "text": "3월 29일에 다시 만나기로 했다. 루아는 문스톤 펜던트를 만지다가, 날짜를 확인하고 노트를 닫았다."
+      },
+      {
+        "id": "p7.lua.reading.module.remember_shared",
+        "speaker": "lua",
+        "text": "지난번 같이 만든 초안, 집에서 다시 봤어. 지우고 싶은 문장 하나가 생겼는데 지금 바꿔도 되지?"
+      },
+      {
+        "id": "p7.lua.reading.module.open",
+        "speaker": "narrator",
+        "text": "3월 29일. 루아가 가져온 페이지에는 지운 흔적이 남아 있었다. 오늘은 완성 발표가 아니라, 서로에게 읽어 주는 작은 자리다."
+      },
+      {
+        "id": "p7.lua.reading.module.try_now",
+        "speaker": "player",
+        "text": "한 문장씩 번갈아 읽고 떠오른 장면을 이야기한다."
+      },
+      {
+        "id": "p7.lua.reading.module.reflect",
+        "speaker": "lua",
+        "text": "번갈아 읽기 전에 내 문장을 끝까지 한 번 읽고 싶어. 중간에 네 반응을 보면 마지막 말을 바꿀 것 같아서."
+      },
+      {
+        "id": "p7.lua.reading.module.join",
+        "speaker": "narrator",
+        "text": "읽기가 끝났다. 우리는 서로의 문장 옆에 감상 하나씩을 남겼다. 루아의 문장은 내 해석에 맞춰 고쳐지지 않았다."
+      },
+      {
+        "id": "p7.lua.reading.module.callback_now",
+        "speaker": "narrator",
+        "text": "내가 떠올린 장면을 말하자 루아는 웃으며 다른 결말을 들려줬다. 함께 읽어도 같은 뜻일 필요는 없었다."
+      },
+      {
+        "id": "p7.lua.reading.module.close",
+        "speaker": "narrator",
+        "text": "“다음 장도 네가 읽어 줬으면 좋겠어. 보여 줄 페이지는 내가 고를게.” 루아는 노트를 챙겼다. 세 날짜에 걸친 짧은 만남은 여기서 끝난다. 정식 연애 엔딩이나 1년 루트는 아니다."
+      }
+    ]
+  },
+  "legalUICommands": 37,
+  "status": "PASS"
+}

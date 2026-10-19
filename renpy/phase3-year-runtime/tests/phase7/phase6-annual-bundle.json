@@ -1,0 +1,263 @@
+{
+  "sourceEventID": "p3.saeyan.a01",
+  "sourceSHA256": "ddea05492ffa049ee74e2109532fc3d5ccaf46024df340218e9cdc0667dd1062",
+  "bindings": {
+    "p3.saeyan.a01": {
+      "templateID": "annual.shared_photo.v1",
+      "characterConfigID": "saeyan.annual",
+      "gameCastID": "cast.01",
+      "nodeIDMap": {
+        "complete": "p3.saeyan.a01.complete",
+        "after1": "p3.saeyan.a01.after.line.001",
+        "decision": "p3.saeyan.a01.decision",
+        "option1line4": "p3.saeyan.a01.choice.own_way.line.004",
+        "option1line3": "p3.saeyan.a01.choice.own_way.line.003",
+        "option1line2": "p3.saeyan.a01.choice.own_way.line.002",
+        "option1line1": "p3.saeyan.a01.choice.own_way.line.001",
+        "option2line4": "p3.saeyan.a01.choice.reverse.line.004",
+        "option2line3": "p3.saeyan.a01.choice.reverse.line.003",
+        "option2line2": "p3.saeyan.a01.choice.reverse.line.002",
+        "option2line1": "p3.saeyan.a01.choice.reverse.line.001",
+        "line6": "p3.saeyan.a01.line.006",
+        "line5": "p3.saeyan.a01.line.005",
+        "line4": "p3.saeyan.a01.line.004",
+        "line3": "p3.saeyan.a01.line.003",
+        "line2": "p3.saeyan.a01.line.002",
+        "line1": "p3.saeyan.a01.line.001"
+      },
+      "choiceIDMap": {
+        "option1": "p3.saeyan.a01.choice.own_way",
+        "option2": "p3.saeyan.a01.choice.reverse"
+      }
+    }
+  },
+  "module": {
+    "moduleVersion": 1,
+    "developmentOnly": true,
+    "profiles": {
+      "profile.ENFP": {
+        "mbti": "ENFP",
+        "parameters": {
+          "approach": "shared_action",
+          "disclosure": "immediate"
+        }
+      },
+      "profile.INFP": {
+        "mbti": "INFP",
+        "parameters": {
+          "approach": "private_reflection",
+          "disclosure": "gradual"
+        }
+      }
+    },
+    "characters": {
+      "saeyan.annual": {
+        "canonicalMemberID": "M01",
+        "profileID": "profile.ENFP",
+        "parameterOverrides": {},
+        "voiceOverrides": {}
+      }
+    },
+    "templates": {
+      "annual.shared_photo.v1": {
+        "version": 1,
+        "start": "entryStyle",
+        "nodes": [
+          {
+            "id": "complete",
+            "kind": "complete"
+          },
+          {
+            "id": "after1",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "after1.text",
+            "next": "complete"
+          },
+          {
+            "id": "option1line4",
+            "kind": "dialogue",
+            "speaker": "@character",
+            "textKey": "option1line4.text",
+            "next": "after1"
+          },
+          {
+            "id": "option1line3",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "option1line3.text",
+            "next": "option1line4"
+          },
+          {
+            "id": "option1line2",
+            "kind": "dialogue",
+            "speaker": "@character",
+            "textKey": "option1line2.text",
+            "next": "option1line3"
+          },
+          {
+            "id": "option1line1",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "option1line1.text",
+            "next": "option1line2"
+          },
+          {
+            "id": "option2line4",
+            "kind": "dialogue",
+            "speaker": "@character",
+            "textKey": "option2line4.text",
+            "next": "after1"
+          },
+          {
+            "id": "option2line3",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "option2line3.text",
+            "next": "option2line4"
+          },
+          {
+            "id": "option2line2",
+            "kind": "dialogue",
+            "speaker": "@character",
+            "textKey": "option2line2.text",
+            "next": "option2line3"
+          },
+          {
+            "id": "option2line1",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "option2line1.text",
+            "next": "option2line2"
+          },
+          {
+            "id": "decision",
+            "kind": "choice",
+            "promptKey": "prompt",
+            "options": [
+              {
+                "id": "option1",
+                "textKey": "option1.label",
+                "next": "option1line1",
+                "requires": null,
+                "effects": [
+                  {
+                    "kind": "affection",
+                    "gameCastID": "@cast",
+                    "amount": 0
+                  }
+                ]
+              },
+              {
+                "id": "option2",
+                "textKey": "option2.label",
+                "next": "option2line1",
+                "requires": null,
+                "effects": [
+                  {
+                    "kind": "affection",
+                    "gameCastID": "@cast",
+                    "amount": 5
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "@cast",
+                    "id": "photo_title",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "line6",
+            "kind": "dialogue",
+            "speaker": "@character",
+            "textKey": "line6.text",
+            "next": "decision"
+          },
+          {
+            "id": "line5",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "line5.text",
+            "next": "line6"
+          },
+          {
+            "id": "line4",
+            "kind": "dialogue",
+            "speaker": "@character",
+            "textKey": "line4.text",
+            "next": "line5"
+          },
+          {
+            "id": "line3",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "line3.text",
+            "next": "line4"
+          },
+          {
+            "id": "line2",
+            "kind": "dialogue",
+            "speaker": "@character",
+            "textKey": "line2.text",
+            "next": "line3"
+          },
+          {
+            "id": "line1",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "line1.text",
+            "next": "line2"
+          },
+          {
+            "id": "reflectivePrelude",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "reflectivePrelude",
+            "next": "line1"
+          },
+          {
+            "id": "entryStyle",
+            "kind": "branch",
+            "cases": [
+              {
+                "priority": 10,
+                "when": {
+                  "kind": "personality",
+                  "parameter": "approach",
+                  "value": "shared_action"
+                },
+                "next": "line1"
+              }
+            ],
+            "otherwise": "reflectivePrelude"
+          }
+        ],
+        "text": {
+          "after1.text": "새얀은 사진을 원래 방향으로 돌린 뒤 휴대전화를 챙겼다. 화면이 꺼져도 난간의 굽은 모양은 잠깐 눈앞에 남았다.",
+          "prompt": "이 시간을 어떻게 써 볼까?",
+          "option1.label": "새얀의 사진을 보며 내가 찍고 싶은 다음 장소를 하나 고른다.",
+          "option1line4.text": "찾는 기준이 생겼다. 나는 이 작은 돌만 보고도 찾을 것 같았는데, 네 표시 없었으면 옆 난간으로 갔을걸.",
+          "option1line3.text": "새얀이 사진 바깥쪽을 손으로 가려 위치를 설명했다. 나는 난간 끝의 굽은 부분을 표시하고, 새얀은 배수구 옆 돌을 짚었다.",
+          "option1line2.text": "그럼 난 물이 모인 모서리. 같은 장소에 가도 너는 위를 보고 나는 아래를 보겠네.",
+          "option1line1.text": "나는 이 난간을 실제로 보고 싶어. 다음에 찍을 곳으로 골라 둘래. 그림자가 어느 쪽으로 떨어지는지 궁금해.",
+          "option2.label": "사진을 거꾸로 보고 완전히 다른 장면의 제목을 붙인다.",
+          "option2line4.text": "네 제목으로 할래. 이제 평범하게 놓아도 잎이 힘주고 있는 것 같아. 사진 한 장이 갑자기 바빠졌어.",
+          "option2line3.text": "우리는 사진을 돌려 가며 두 제목을 번갈아 읽었다. 새얀은 「건축물」을 말할 때마다 잎 쪽을 손끝으로 받치는 흉내를 냈다.",
+          "option2line2.text": "건축물 쪽이 너무 무거운데! 그럼 이쪽은 「하늘 아래 세입자 구함」. 잎은 벌써 입주했고.",
+          "option2line1.text": "거꾸로 놓으니까 잎이 난간을 받치고 있어. 제목은 「잎 한 장으로 버티는 건축물」.",
+          "line6.text": "앗, 주연만 남았네. 조금 물러나 주세요, 잎 씨. 넌 이 사진에서 뭐부터 보고 싶어?",
+          "line5.text": "새얀이 화면을 돌리려다 사진을 크게 확대했다. 난간은 사라지고 흐릿한 잎 한 장만 남았다.",
+          "line4.text": "맞아. 그래서 오늘은 방향을 정하지 말고 이름부터 붙여 보려고. 손가락 하나면 뒤집히니까.",
+          "line3.text": "어디까지가 난간이고 어디부터가 물인지 모르겠는데.",
+          "line2.text": "이거 봐. 사진은 똑바로 찍었는데 보고 있으면 내 목이 먼저 돌아가. 너도 그래?",
+          "line1.text": "새얀이 벤치 한쪽을 비우고 휴대전화를 눕혔다. 화면에는 물에 비친 난간과 그 사이에 걸린 작은 잎이 있었다.",
+          "reflectivePrelude": "[개발용 성향 설정 비교] 사진을 보기 전에, 각자 떠올린 장면을 잠깐 메모하기로 했다."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+COMMAND ["/workspace/scratch/722857ae7f37/production-work/tooling/renpy-8.5.3-sdk/renpy.sh", "/tmp/p3-native-ui-touch/project", "test", "p3_native_ui_touch_controls", "--overwrite-screenshots", "--hide-execution", "no"]
+[rpytest] [log] Running 1 test(s) marked with 'only' flag.
+[rpytest] [log] - global::p3_native_ui_touch_controls
+
+[rpytest] Starting test run
+[rpytest] Platform:      Linux-6.18.44-x86_64-with-glibc2.41
+[rpytest] Python:        3.12.8
+[rpytest] Ren'Py:        Ren'Py 8.5.3.26051504
+[rpytest] Game Version:  0.5.0-private-development
+
+[rpytest] [exc] + global
+[rpytest] [exc]     global::before_testcase
+[rpytest] [exc]     global::before_testcase (0.280 s)
+[rpytest] [exc]   - p3_native_ui_touch_controls
+[rpytest] [exc]   - p3_native_ui_touch_controls (2.185 s)
+[rpytest] [exc]     global::teardown
+[rpytest] [exc]     global::teardown (0.032 s)
+
+[rpytest] Test outcomes (Summary)
+[rpytest] Test suites:     1 |     1 passed |     0 xfailed |     0 failed |     0 xpassed |     0 skipped |     0 not run
+[rpytest] Test cases :     5 |     1 passed |     0 xfailed |     0 failed |     0 xpassed |     4 skipped |     0 not run
+[rpytest] Test hooks :     2 |     2 passed |     0 xfailed |     0 failed |     0 xpassed |     0 skipped |     0 not run
+[rpytest] Assertions :     5 |     5 passed |     0 xfailed |     0 failed |     0 xpassed | 
+
+[rpytest] Time: 3.138 s
+[rpytest] Status: PASSED 
+

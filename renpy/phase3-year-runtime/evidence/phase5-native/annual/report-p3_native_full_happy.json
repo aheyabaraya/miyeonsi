@@ -1,0 +1,52 @@
+{
+  "buddy": {
+    "bond": 100
+  },
+  "commands": 716,
+  "ending": {
+    "contentScope": "annual-development-only",
+    "endingID": "draft.route.01.happy",
+    "eventID": "p3.saeyan.ending.happy",
+    "gameCastID": "cast.01",
+    "kind": "happy",
+    "official": false,
+    "reason": "affection100_and_identity",
+    "resolvedAtRevision": 688,
+    "routeID": "route.01"
+  },
+  "kind": "fresh-native-input-trace",
+  "relationships": {
+    "cast.01": {
+      "affection": 100,
+      "flags": {
+        "account_heard": true,
+        "autumn_intent": true,
+        "bead_found": true,
+        "blur_used": true,
+        "bus_game": true,
+        "date_plan": true,
+        "detour_map": true,
+        "first_lake_walk": true,
+        "future_list": true,
+        "introduced": true,
+        "joint_cut": true,
+        "naingi_explained": true,
+        "one_task_done": true,
+        "photo_title": true,
+        "quiet_edit": true,
+        "rain_titles": true,
+        "scope_agreed": true,
+        "silent_sound": true,
+        "small_show_completed": true,
+        "snack_debrief": true,
+        "sound_role": true,
+        "summer_joke": true,
+        "three_titles": true
+      }
+    }
+  },
+  "revision": 716,
+  "stateInjection": false,
+  "stateSHA256": "4a6b2256ac30d937855ebcc35b7b6586903eb2830804a549b02b9c615e46e5d2",
+  "status": "PASS"
+}

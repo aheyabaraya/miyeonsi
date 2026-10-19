@@ -1,0 +1,22 @@
+{
+  "p8_independent_choice_menu_purity": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.459170867000012
+  },
+  "p8_native_setup_help": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 6.098680631000207
+  },
+  "p8_native_preview_purity": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 7.556428063000112
+  },
+  "p8_native_history_latest": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.162624109000262
+  }
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "file": "MiyeonsiSaeyanYearDevelopment-0.5.0-private-development-pc.zip",
+    "bytes": 70542522,
+    "sha256": "8bb32da08891d516dffe170e7fa00539d09c4cd40f07470cfd6b78508d087580",
+    "zipCRC": "PASS",
+    "frozenGameFilesMatched": 32,
+    "excludedSourcePrivateMaterial": true,
+    "entrypoints": [
+      "MiyeonsiSaeyanYearDevelopment-0.5.0-private-development-pc/MiyeonsiSaeyanYearDevelopment.exe",
+      "MiyeonsiSaeyanYearDevelopment-0.5.0-private-development-pc/MiyeonsiSaeyanYearDevelopment.sh"
+    ],
+    "executionClaims": "Linux separately tested; Windows/macOS build-only"
+  },
+  {
+    "file": "MiyeonsiSaeyanYearDevelopment-0.5.0-private-development-mac.zip",
+    "bytes": 64657610,
+    "sha256": "750afa11085ed6a3e52300fada9a199359483059cb19fdab4319c48e3b48ebb8",
+    "zipCRC": "PASS",
+    "frozenGameFilesMatched": 32,
+    "excludedSourcePrivateMaterial": true,
+    "entrypoints": [
+      "MiyeonsiSaeyanYearDevelopment.app/Contents/MacOS/MiyeonsiSaeyanYearDevelopment",
+      "MiyeonsiSaeyanYearDevelopment.app/Contents/Resources/autorun/MiyeonsiSaeyanYearDevelopment.sh"
+    ],
+    "executionClaims": "Linux separately tested; Windows/macOS build-only"
+  }
+]
