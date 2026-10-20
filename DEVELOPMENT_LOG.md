@@ -76,6 +76,27 @@ GitHub 반영은 요청됐으나 이 기록 시점에는 대상 저장소·브�
 - 핸드북 v0.3 원본 바이트는 보존했고, 이후 결정과의 차이를 handbook/README.md에 명시했다.
 - 구현·런타임 검수·원격 최종 커밋 검증 결과는 수행 뒤 별도 항목으로 추가한다.
 
+## 2026-10-20 — 결정 정본을 0.6.1 런타임과 대조
+
+### 완료한 작업
+
+- 브랜치 `utaha/decisions-sync-0.6.1`. 기준은 `dev/phase8-0.6.1-20261020`의 `38f78b112b9f232d1a0672b81fd05c4e6b54bb1c`.
+- 읽은 정본: 루트 `AGENTS.md`, `docs/DECISIONS.md`, `docs/decisions/DECISION_LOG.md`, `docs/DESIGN.md` 15절, `docs/DEVELOPMENT_PLAN.md`, `docs/INDEX.md`, `PROJECT_CONTEXT.md`, `CHANGELOG.md`, 이 일지, `docs/history/2026-10-10-remote/docs/DECISIONS.md`.
+- 읽은 런타임·원고: `renpy/phase3-year-runtime/docs/phase7/ARCHITECTURE.ko.md`, `docs/phase7/LUA_SLICE.md`, `docs/phase8/CHANGELOG.md`, `game/data/narrative/approved-rules.json`, `game/data/content.json`, 런타임 README, `renpy/phase3-saeyan-year/docs/01_STORY_ARC.md`, `02_CONTENT_BUDGET.md`, `04_REVIEW_GATE.md`.
+- 확인한 승인: 메시지 `Sentinel_31b10954fb1481918b01c46dc8650972`, 범위 `mbtiAxis` · `candidateComparison` · `newSaeyanEndingPolicy`. D01은 80 `gte`. 엔딩은 `approved-narrow-B`. 256칸은 축 승인과 함께 복원된 표이며 불일치 0. `productionActivated=false`.
+- 정본을 고친 뒤 파생 문서를 맞췄다. `docs/plans/2026-10-20-min-decision-queue.md`를 추가하고 `docs/plans/README.md`, `docs/internal/PROJECT_INDEX.md`에 등록했다.
+- 루트 `AGENTS.md`가 history 스냅샷만 결정 정본처럼 가리키던 문장을, 루트 `docs/DECISIONS.md`와 스냅샷을 함께 보이도록 고쳤다. 스냅샷 파일은 수정하지 않았다.
+- 0.5.0 README 절, 런타임 `PROJECT_CONTEXT.md`의 0.5.0 문단, `01_STORY_ARC.md`, `02_CONTENT_BUDGET.md`, `04_REVIEW_GATE.md`에는 상태 표식만 붙였다. 당시 본문은 유지했다.
+- 핸드북 DOCX는 열어서 「80 이상은 권장안이며 미확정」, 「256칸 전사와 대조가 아직 필요」, 「히든과 겹치는 조건을 정리해야 한다」가 남아 있음을 확인했다. 파일을 다시 만들지 않고 `handbook/README.md`에 차이를 적었다.
+
+### 수행한 검사
+
+문서 대조와 인용 확인이다. 게임을 실행하지 않았다. `content.json` 적재 여부는 `game` 아래 `.py`·`.rpy` 검색과 `options.rpy`의 `build.classify(..., None)`, `narrative_loader.py`가 `year.json`과 `annual-bundle.json`의 `approvedRules`를 읽는 코드로 확인했다.
+
+### 수행하지 않은 범위
+
+코드·데이터 JSON·이미지·폰트·`docs/sources/**`·history 스냅샷 본문·핸드북 DOCX 재생성·main 병합. `content.json`의 `playable` 불일치는 고치지 않았다. Adapter 기억 저장소는 이 환경에서 인증이 필요해 읽지 못했다.
+
 ### 원격 반영 중 확인된 제한
 
 DOCX blob 생성은 성공했다(`356ab1bc7e22bdc6e98f28cfadf203f12973ce87`). PDF blob 업로드는 추가 승인 대기로 확정되지 않았고, 예상 SHA의 원격 조회가 404여서 이번 브랜치에서 제외했다. 승인 대기 중인 PDF를 다른 경로로 재시도하지 않았다. 다른 문서·코드·자산의 원격 반영은 별도로 검증한다.
