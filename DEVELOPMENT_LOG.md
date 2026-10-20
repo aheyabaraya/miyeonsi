@@ -80,7 +80,7 @@ GitHub 반영은 요청됐으나 이 기록 시점에는 대상 저장소·브�
 
 ### 완료한 작업
 
-- 브랜치 `utaha/decisions-sync-0.6.1`. 기준은 `dev/phase8-0.6.1-20261020`의 `38f78b112b9f232d1a0672b81fd05c4e6b54bb1c`.
+- 브랜치 `utaha/decisions-sync-0.6.1`. 기준은 `dev/phase8-0.6.1-20261020`의 `38f78b112b9f232d1a0672b81fd05c4e6b54bb1c`. 초안 PR: https://github.com/aheyabaraya/miyeonsi/pull/2 (베이스 `dev/phase8-0.6.1-20261020`). main에는 푸시하지 않았다.
 - 읽은 정본: 루트 `AGENTS.md`, `docs/DECISIONS.md`, `docs/decisions/DECISION_LOG.md`, `docs/DESIGN.md` 15절, `docs/DEVELOPMENT_PLAN.md`, `docs/INDEX.md`, `PROJECT_CONTEXT.md`, `CHANGELOG.md`, 이 일지, `docs/history/2026-10-10-remote/docs/DECISIONS.md`.
 - 읽은 런타임·원고: `renpy/phase3-year-runtime/docs/phase7/ARCHITECTURE.ko.md`, `docs/phase7/LUA_SLICE.md`, `docs/phase8/CHANGELOG.md`, `game/data/narrative/approved-rules.json`, `game/data/content.json`, 런타임 README, `renpy/phase3-saeyan-year/docs/01_STORY_ARC.md`, `02_CONTENT_BUDGET.md`, `04_REVIEW_GATE.md`.
 - 확인한 승인: 메시지 `Sentinel_31b10954fb1481918b01c46dc8650972`, 범위 `mbtiAxis` · `candidateComparison` · `newSaeyanEndingPolicy`. D01은 80 `gte`. 엔딩은 `approved-narrow-B`. 256칸은 축 승인과 함께 복원된 표이며 불일치 0. `productionActivated=false`.
