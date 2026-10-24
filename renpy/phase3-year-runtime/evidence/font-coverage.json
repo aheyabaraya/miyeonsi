@@ -1,0 +1,12 @@
+{
+  "NotoSerifCJKkr-Regular.otf": {
+    "sha256": "7ed633b2ab0d212f2db523bf10793e6aa868aae38ec2e6e69e3f874a6263e2c0",
+    "checkedCodepoints": 867,
+    "missing": []
+  },
+  "NotoSansCJKkr-Regular.otf": {
+    "sha256": "6b0685b1e3ca261a150ccb10d81f01a2a659277e61940816c3cdb3fe984a9086",
+    "checkedCodepoints": 867,
+    "missing": []
+  }
+}

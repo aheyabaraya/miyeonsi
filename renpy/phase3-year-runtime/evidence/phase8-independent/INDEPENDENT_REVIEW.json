@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "scope": "Phase8 reference-driven UX, independent Linux software/SDL-dummy tests; not OS certification",
+  "sourceProbes": 7,
+  "nativeCases": 5,
+  "nativeCaseGroups": {
+    "final": {
+      "p8_independent_choice_menu_purity": {
+        "status": "PASS",
+        "returnCode": 0,
+        "elapsedSeconds": 9.52482632200008
+      },
+      "p8_native_setup_help": {
+        "status": "PASS",
+        "returnCode": 0,
+        "elapsedSeconds": 5.758324297999934
+      },
+      "p8_native_preview_purity": {
+        "status": "PASS",
+        "returnCode": 0,
+        "elapsedSeconds": 8.242863927000144
+      },
+      "p8_native_history_latest": {
+        "status": "PASS",
+        "returnCode": 0,
+        "elapsedSeconds": 9.025186223000219
+      },
+      "p8_native_lua_auto_restore": {
+        "status": "PASS",
+        "returnCode": 0,
+        "elapsedSeconds": 24.42974808300005
+      }
+    }
+  },
+  "freezeHashMismatches": [],
+  "unrun": [
+    "physical controller",
+    "touch",
+    "hardware audio",
+    "Windows execution",
+    "macOS execution"
+  ],
+  "referenceEvidenceInspected": [
+    "01-config.png",
+    "07-choice-history.png"
+  ],
+  "noReferenceAssetsCopied": true,
+  "finalScreensSHA256": "1e868799fed3cebebab551eea64aa20e3992bf9546fa053b05195cd0555d252e",
+  "postFreezeTitleFixRetested": true
+}

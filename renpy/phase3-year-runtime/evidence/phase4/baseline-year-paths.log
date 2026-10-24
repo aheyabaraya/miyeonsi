@@ -1,0 +1,16 @@
+test_000_immutable_authored_contract_and_explicit_B (test_year_paths.AnnualLegalPaths.test_000_immutable_authored_contract_and_explicit_B) ... ok
+test_010_all_24_initial_comparison_terminal_combinations (test_year_paths.AnnualLegalPaths.test_010_all_24_initial_comparison_terminal_combinations) ... ok
+test_020_all_20_authored_numeric_witnesses_are_legal (test_year_paths.AnnualLegalPaths.test_020_all_20_authored_numeric_witnesses_are_legal) ... ok
+test_030_negative_paths_low_affection_bad_and_eligible_decline (test_year_paths.AnnualLegalPaths.test_030_negative_paths_low_affection_bad_and_eligible_decline) ... ok
+test_040_exact_80_is_rejected_only_by_strict_comparison (test_year_paths.AnnualLegalPaths.test_040_exact_80_is_rejected_only_by_strict_comparison) ... ok
+test_050_clue_prerequisites_ghost_timing_and_deadline (test_year_paths.AnnualLegalPaths.test_050_clue_prerequisites_ghost_timing_and_deadline) ... ok
+test_060_conditional_memories_are_not_invented (test_year_paths.AnnualLegalPaths.test_060_conditional_memories_are_not_invented) ... ok
+test_070_all_97_choice_options_from_legal_checkpoints (test_year_paths.AnnualLegalPaths.test_070_all_97_choice_options_from_legal_checkpoints) ... ok
+test_080_idempotence_stale_branch_and_atomic_rejects (test_year_paths.AnnualLegalPaths.test_080_idempotence_stale_branch_and_atomic_rejects) ... ok
+test_090_malformed_catalog_rejections (test_year_paths.AnnualLegalPaths.test_090_malformed_catalog_rejections) ... ok
+test_100_profile_replay_is_pure_and_run_is_unchanged (test_year_paths.AnnualLegalPaths.test_100_profile_replay_is_pure_and_run_is_unchanged) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 59.805s
+
+OK

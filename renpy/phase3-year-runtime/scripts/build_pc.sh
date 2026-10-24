@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Private cloud build only. No upload, signing, publication or store submission.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+: "${RENPY_SDK:?Set RENPY_SDK to the verified scoped RenPy 8.5.3 SDK directory}"
+python3 "$ROOT/scripts/compile_year.py"
+python3 "$ROOT/tests/phase3/test_presentation.py"
+python3 "$ROOT/tests/phase3/test_year_paths.py"
+"$RENPY_SDK/renpy.sh" "$ROOT" lint --error-code
+(cd "$RENPY_SDK" && ./renpy.sh launcher distribute "$ROOT" --destination "$ROOT/dist" --package pc --package mac --no-update)

@@ -1,0 +1,30 @@
+test_ambiguous_priorities (__main__.ModularGraphTests.test_ambiguous_priorities) ... ok
+test_arbitrary_code_not_supported (__main__.ModularGraphTests.test_arbitrary_code_not_supported) ... ok
+test_author_voice_override (__main__.ModularGraphTests.test_author_voice_override) ... ok
+test_choice_memory_survives_reconvergence (__main__.ModularGraphTests.test_choice_memory_survives_reconvergence) ... ok
+test_cycle (__main__.ModularGraphTests.test_cycle) ... ok
+test_dangling (__main__.ModularGraphTests.test_dangling) ... ok
+test_determinism (__main__.ModularGraphTests.test_determinism) ... ok
+test_duplicate_id (__main__.ModularGraphTests.test_duplicate_id) ... ok
+test_every_stable_checkpoint_json_roundtrip (__main__.ModularGraphTests.test_every_stable_checkpoint_json_roundtrip) ... ok
+test_identity_mismatch (__main__.ModularGraphTests.test_identity_mismatch) ... ok
+test_inputs_not_mutated (__main__.ModularGraphTests.test_inputs_not_mutated) ... ok
+test_invalid_parameter (__main__.ModularGraphTests.test_invalid_parameter) ... ok
+test_legacy_compiled_catalog_golden (__main__.ModularGraphTests.test_legacy_compiled_catalog_golden) ... ok
+test_missing_fallback (__main__.ModularGraphTests.test_missing_fallback) ... ok
+test_missing_voice_key (__main__.ModularGraphTests.test_missing_voice_key) ... ok
+test_parameter_override_precedes_profile (__main__.ModularGraphTests.test_parameter_override_precedes_profile) ... ok
+test_production_stays_blocked (__main__.ModularGraphTests.test_production_stays_blocked) ... ok
+test_retry_and_conflicting_choice (__main__.ModularGraphTests.test_retry_and_conflicting_choice) ... ok
+test_rollback_rejoin_rejects_discarded_branch_command (__main__.ModularGraphTests.test_rollback_rejoin_rejects_discarded_branch_command) ... ok
+test_same_mbti_different_identity_and_cast_isolation (__main__.ModularGraphTests.test_same_mbti_different_identity_and_cast_isolation) ... ok
+test_same_template_changes_sequence_not_only_score (__main__.ModularGraphTests.test_same_template_changes_sequence_not_only_score) ... ok
+test_save_rejects_other_config_without_mutation (__main__.ModularGraphTests.test_save_rejects_other_config_without_mutation) ... ok
+test_unknown_mbti (__main__.ModularGraphTests.test_unknown_mbti) ... ok
+test_unknown_parameter (__main__.ModularGraphTests.test_unknown_parameter) ... ok
+test_unreachable (__main__.ModularGraphTests.test_unreachable) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.595s
+
+OK

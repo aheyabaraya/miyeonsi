@@ -1,0 +1,27 @@
+{
+  "p8_independent_choice_menu_purity": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.52482632200008
+  },
+  "p8_native_setup_help": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.758324297999934
+  },
+  "p8_native_preview_purity": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 8.242863927000144
+  },
+  "p8_native_history_latest": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.025186223000219
+  },
+  "p8_native_lua_auto_restore": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 24.42974808300005
+  }
+}

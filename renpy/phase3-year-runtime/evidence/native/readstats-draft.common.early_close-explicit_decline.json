@@ -1,0 +1,14 @@
+{
+  "choiceCharacters": 911,
+  "dialogueCharactersDisplayed": 19666,
+  "dialogueCharactersRaw": 19666,
+  "dialogueLinesExposed": 415,
+  "endingID": "draft.common.early_close",
+  "humanPlaythrough": "NOT_RUN",
+  "humanReadingDuration": "NOT_MEASURED",
+  "reason": "explicit_decline",
+  "revision": 514,
+  "runID": "d6ee524d-6955-46f7-abe4-2c65b3d5d327",
+  "selectedChoicesExposed": 28,
+  "source": "actual native RunState.transcript"
+}

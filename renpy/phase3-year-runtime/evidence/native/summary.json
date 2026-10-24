@@ -1,0 +1,77 @@
+{
+  "p3_native_full_happy": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 192.50592325899925
+  },
+  "p3_load_choice_before": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.02853384700029
+  },
+  "p3_load_choice_after": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.486480499999743
+  },
+  "p3_load_prelock": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.836181371998464
+  },
+  "p3_load_postlock": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.333508797999457
+  },
+  "p3_load_intruder": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.579197828999895
+  },
+  "p3_load_repair_before": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.129919732999042
+  },
+  "p3_load_repair_after": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.879650813001717
+  },
+  "p3_load_last_activity": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.734095503001299
+  },
+  "p3_load_prefinale": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.9823111569985485
+  },
+  "p3_load_result": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.830264457999874
+  },
+  "p3_native_route_rollback": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 6.508763730998908
+  },
+  "p3_native_save_isolation": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.685981403999904
+  },
+  "p3_native_hidden": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 12.077519598000436
+  },
+  "p3_native_decline": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 5.038932117000513
+  }
+}

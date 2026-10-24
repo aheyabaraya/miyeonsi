@@ -1,0 +1,8 @@
+{
+  "bothRoutesExactState": true,
+  "contentFingerprintUnchanged": true,
+  "originalSlotsByteUnchanged": true,
+  "sourceApp": "0.6.0-private-development",
+  "status": "PASS",
+  "targetApp": "0.6.1-private-development"
+}

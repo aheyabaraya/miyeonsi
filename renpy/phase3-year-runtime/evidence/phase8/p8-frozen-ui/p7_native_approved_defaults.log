@@ -1,0 +1,26 @@
+[rpytest] [log] Running 1 test(s) marked with 'only' flag.
+[rpytest] [log] - global::p7_native_approved_defaults
+
+[rpytest] Starting test run
+[rpytest] Platform:      Linux-6.18.55-x86_64-with-glibc2.41
+[rpytest] Python:        3.12.8
+[rpytest] Ren'Py:        Ren'Py 8.5.3.26051504
+[rpytest] Game Version:  0.6.1-private-development
+
+[rpytest] [exc] + global
+[rpytest] [exc]     global::before_testcase
+[rpytest] [exc]     global::before_testcase (0.358 s)
+[rpytest] [exc]   - p7_native_approved_defaults
+[rpytest] [exc]   - p7_native_approved_defaults (0.938 s)
+[rpytest] [exc]     global::teardown
+[rpytest] [exc]     global::teardown (0.071 s)
+
+[rpytest] Test outcomes (Summary)
+[rpytest] Test suites:     1 |     1 passed |     0 xfailed |     0 failed |     0 xpassed |     0 skipped |     0 not run
+[rpytest] Test cases :    23 |     1 passed |     0 xfailed |     0 failed |     0 xpassed |    22 skipped |     0 not run
+[rpytest] Test hooks :     2 |     2 passed |     0 xfailed |     0 failed |     0 xpassed |     0 skipped |     0 not run
+[rpytest] Assertions :     4 |     4 passed |     0 xfailed |     0 failed |     0 xpassed | 
+
+[rpytest] Time: 2.588 s
+[rpytest] Status: PASSED 
+

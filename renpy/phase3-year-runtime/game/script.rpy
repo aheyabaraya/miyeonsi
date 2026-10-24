@@ -1,0 +1,396 @@
+# Native UI adapter for a private annual Saeyan DEVELOPMENT QA candidate.
+init -10 python:
+    import json
+    import uuid
+    import copy
+    import datetime
+    import p2_core as narrative_core
+    import p2_presentation as visual_presentation
+    with renpy.file("data/year.json") as f:
+        year_raw = json.load(f)
+    import narrative_loader
+    with renpy.file("data/narrative/annual-bundle.json") as f:
+        annual_bundle = json.load(f)
+    catalog = narrative_loader.build_annual_catalog(year_raw, annual_bundle)
+    SCENE_PATHS = visual_presentation.SCENE_PATHS
+    MBTI_TYPES = visual_presentation.MBTI_TYPES
+    QA_INITIAL_PROFILES = visual_presentation.QA_INITIAL_PROFILES
+    QA_COMPARISONS = visual_presentation.QA_COMPARISONS
+    SAVE_VERSION_KEYS = ('schemaVersion', 'contentVersion', 'rulesetVersion', 'castMappingVersion', 'buildID')
+
+    def current_node():
+        return narrative_core.current_node(run_state, catalog) if run_state else None
+
+    def current_entry(state=None):
+        source = state if state is not None else run_state
+        return catalog['calendar'][source['calendar']['entryID']]
+
+    def current_date(state=None):
+        source = state if state is not None else run_state
+        day = datetime.date.fromisoformat(narrative_core.date_for(source, catalog))
+        return "%d년 %d월 %d일 · %s요일" % (day.year, day.month, day.day, "월화수목금토일"[day.weekday()])
+
+    def speaker_name(speaker, state=None):
+        source = state if state is not None else (replay_record if gallery_replay else run_state)
+        return visual_presentation.speaker_name(speaker, source, catalog)
+
+    def display_text(text, state=None):
+        source = state if state is not None else (replay_record if gallery_replay else run_state)
+        return visual_presentation.safe_text(text, source)
+
+    def clean_name(value):
+        return visual_presentation.clean_name(value)
+
+    def captured_command(kind='advance', item_id=None, **payload):
+        # Capture state-bound token/revision before entering an interaction.
+        return copy.deepcopy(narrative_core.command_for(run_state, kind, item_id, **payload))
+
+    def commit_captured(command):
+        if command is None:
+            return None
+        try:
+            # Never mutate a nested saved graph. Assignment is a native rollback boundary.
+            next_state, status = narrative_core.execute(copy.deepcopy(run_state), catalog, copy.deepcopy(command))
+            store.run_state = copy.deepcopy(next_state)
+            store.command_result = status
+            return status
+        except Exception as error:
+            store.command_result = 'rejected'
+            renpy.show_screen('operation_error', title="진행을 확정하지 못했어요", message="현재 진행은 유지됩니다. 화면을 다시 확인해 주세요.\n" + str(error))
+            return 'rejected'
+
+    def prepare_choices(node):
+        return [{'option': copy.deepcopy(option),
+                 'enabled': narrative_core.evaluate(option.get('requires'), run_state, catalog),
+                 'command': captured_command('choose', option['id'])}
+                for option in sorted(node['options'], key=lambda item: item.get('displayOrder', 0))]
+
+    def prepare_activities():
+        return [{'event': copy.deepcopy(event), 'command': captured_command('activity', event['id'])}
+                for event in narrative_core.available_events(run_state, catalog)]
+
+    def prepare_candidates():
+        result = copy.deepcopy(narrative_core.query_route_candidates(run_state, catalog))
+        for candidate in result['eligible'] + result['unavailable']:
+            candidate['snapshot'] = copy.deepcopy(run_state)
+        for candidate in result['eligible']:
+            candidate['command'] = captured_command('lock_route', candidate['routeID'], boundaryID=result['boundaryID'], gameCastID=candidate['gameCastID'])
+        result['declineCommand'] = captured_command('decline')
+        return result
+
+    def change_summary():
+        return "  ·  ".join(filter(None, [visual_presentation.effect_text(effect, catalog) for effect in run_state.get('lastChanges', [])]))
+
+    def route_name(state=None):
+        source = state if state is not None else run_state
+        cast_id = source['route'].get('chosenGameCastID')
+        return catalog['casts'][cast_id]['name'] if cast_id else "아직 정하지 않음"
+
+    def ending_definition(state=None):
+        source = state if state is not None else run_state
+        ending = source.get('ending') or {}
+        ending_id = ending.get('endingID', ending.get('id'))
+        return catalog['endings'].get(ending_id, ending)
+
+    def ending_title(ending):
+        return visual_presentation.ending_title(ending, catalog)
+
+    def save_metadata(data):
+        data['saeyan_year_candidate'] = 'private-development-050'
+        data['year_versions'] = {key: run_state.get(key) for key in SAVE_VERSION_KEYS} if run_state else {}
+        data['year_date'] = narrative_core.date_for(run_state, catalog) if run_state else None
+        data['year_mode'] = run_state['mode'] if run_state else None
+        data['year_node'] = copy.deepcopy(run_state['cursor']) if run_state else None
+        data['year_revision'] = run_state['revision'] if run_state else None
+        data['year_contract_fingerprint'] = catalog['contractFingerprint']
+        data['year_cast_identity'] = {cid: cast['canonicalMemberID'] for cid, cast in catalog['casts'].items()}
+        # JSON preflight validates IDs/state before native pickle loading can
+        # replace the current run. Native saves still require trusted provenance.
+        data['year_state_preflight'] = copy.deepcopy(run_state)
+    config.save_json_callbacks.append(save_metadata)
+
+    def slot_status(slot):
+        try:
+            data = renpy.slot_json(slot)
+            if not data:
+                return 'empty' if not renpy.can_load(slot) else 'damaged'
+            expected = narrative_core.VERSIONS
+            compatible = data.get('saeyan_year_candidate') == 'private-development-050' and all(data.get('year_versions', {}).get(key) == expected.get(key) for key in SAVE_VERSION_KEYS)
+            compatible = compatible and data.get('year_contract_fingerprint') == catalog['contractFingerprint'] and data.get('year_cast_identity') == {cid: cast['canonicalMemberID'] for cid, cast in catalog['casts'].items()}
+            if compatible:
+                narrative_core.validate_state(data.get('year_state_preflight'), catalog)
+            return 'ready' if compatible else 'incompatible'
+        except Exception:
+            return 'damaged'
+
+    def save_compatible(slot):
+        return slot_status(slot) == 'ready'
+
+    def safe_slot_info(slot):
+        try:
+            data = renpy.slot_json(slot) or {}
+            if not data:
+                return ''
+            label = ROUTE_LABELS.get(data.get('narrative_route_key', 'saeyan'), '알 수 없는 이야기')
+            return label + ' · ' + (data.get('year_date', '') or '')
+        except Exception:
+            return '읽을 수 없는 기록'
+
+    def save_native(slot, quiet=False, capture=True):
+        if run_state is None or gallery_replay:
+            if not quiet:
+                renpy.show_screen('operation_error', title="지금은 저장할 수 없어요", message="진행 중인 이야기에서 기록해 주세요. 회상은 별도 진행을 만들지 않습니다.")
+            return False
+        try:
+            narrative_core.validate_state(run_state, catalog)
+            if capture:
+                renpy.take_screenshot()
+            renpy.save(slot, extra_info="%s · %s · 연간 DEVELOPMENT QA" % (narrative_core.date_for(run_state, catalog), route_name()))
+            if not quiet:
+                renpy.notify("기록을 저장했어요.")
+            return True
+        except Exception as error:
+            renpy.show_screen('operation_error', title="저장하지 못했어요", message="현재 진행은 유지됩니다. 저장 공간과 권한을 확인한 뒤 다시 시도해 주세요.\n" + str(error))
+            return False
+
+    def load_native(slot):
+        status = slot_status(slot)
+        if status != 'ready':
+            renpy.show_screen('operation_error', title="기록을 불러올 수 없어요", message="이 기록은 비어 있거나 손상되었거나 개발 콘텐츠가 달라진 이전 버전의 기록입니다. 원본 슬롯은 보존됩니다. 타이틀에서 새 회차를 시작하거나 같은 버전의 기록을 선택해 주세요.")
+            return
+        visual_presentation.clear_load_recovery()
+        if run_state is not None and not gallery_replay:
+            try:
+                narrative_core.validate_state(run_state, catalog)
+                # Native interpreter checkpoint, not just a copied state dict.
+                # A failed recovery checkpoint aborts loading without replacing
+                # the active run. This reserved slot is outside the slot menu.
+                renpy.save(visual_presentation.RECOVERY_SLOT, extra_info="불러오기 복구용 임시 기록")
+                visual_presentation.LOAD_RECOVERY['armed'] = True
+            except Exception as error:
+                renpy.show_screen('operation_error', title="현재 진행을 보호할 수 없어 불러오지 않았어요", message="복구 기록을 저장하지 못했습니다. 현재 진행은 유지됩니다.\n" + str(error))
+                return
+        try:
+            renpy.load(slot)
+        except Exception as error:
+            visual_presentation.clear_load_recovery()
+            renpy.show_screen('operation_error', title="불러오지 못했어요", message="원본 슬롯은 바꾸지 않았습니다. 다른 기록을 선택해 주세요.\n" + str(error))
+
+    def recover_failed_load(message):
+        recovery = visual_presentation.LOAD_RECOVERY
+        if recovery['armed'] and not recovery['recovering']:
+            recovery['recovering'] = True
+            recovery['message'] = message
+            try:
+                renpy.load(visual_presentation.RECOVERY_SLOT)
+            except Exception as error:
+                visual_presentation.clear_load_recovery()
+                return message + "\n이전 진행의 네이티브 복구도 실패했습니다: " + str(error)
+        visual_presentation.clear_load_recovery()
+        return message
+
+    def unlock_ending():
+        if run_state and run_state.get('endingSeen'):
+            try:
+                updated = narrative_core.profile_unlock(copy.deepcopy(persistent.year_profile), copy.deepcopy(run_state), catalog)
+                persistent.year_profile = copy.deepcopy(updated)
+                renpy.save_persistent()
+            except Exception as error:
+                renpy.show_screen('operation_error', title="책장 기록을 보관하지 못했어요", message="현재 회차는 남아 있습니다. 저장 공간과 권한을 확인해 주세요.\n" + str(error))
+
+    def replay_payload(ending_id):
+        return copy.deepcopy(narrative_core.get_ending_replay(ending_id, copy.deepcopy(persistent.year_profile), catalog))
+
+    def prepare_replay_lines(event, snapshot):
+        # Rendering uses only the saved ending snapshot. Current-run flags,
+        # setup values, and selected cast must never leak into a memory.
+        result = []
+        for authored in event.get('lines', []):
+            if not narrative_core.evaluate(authored.get('condition'), snapshot, catalog):
+                continue
+            line = copy.deepcopy(authored)
+            binding = line.get('stageBinding', event.get('stageBinding'))
+            if binding == 'selectedGameCastID':
+                selected = snapshot['route']['chosenGameCastID']
+                line['activeCastIDs'] = [selected] if selected else []
+            else:
+                line['activeCastIDs'] = list(line.get('activeCastIDs', event.get('activeCastIDs', [])))
+            result.append(line)
+        return result
+
+    def replay_available(ending_id):
+        try:
+            narrative_core.get_ending_replay(ending_id, persistent.year_profile, catalog)
+            return True
+        except Exception:
+            return False
+
+    def set_node_visuals(node):
+        store.speaking_actor_id = None
+        store.active_scene = node.get('scene', 'campus_day')
+        store.active_cast_ids = list(node.get('activeCastIDs', []))
+        store.active_pose = node.get('pose', 'neutral')
+        store.active_speaker_id = node.get('speaker', 'narrator')
+
+
+default run_state = None
+default active_speaker = ""
+default active_speaker_id = "narrator"
+default active_line = ""
+default active_scene = "campus_day"
+default active_pose = "neutral"
+default active_cast_ids = []
+default setup_name = "새내기"
+default setup_mbti = "ENTJ"
+default setup_profile_id = "approved.mbti"
+default setup_comparison = "gte"
+default command_result = None
+default scene_node = None
+default pending_command = None
+default pending_choices = []
+default pending_activities = []
+default pending_candidates = {}
+default gallery_replay = False
+default replay_ending_id = None
+default replay_record = {}
+default replay_data = {}
+default load_validation_error = ""
+default persistent.year_profile = narrative_core.new_profile()
+default persistent.year_read_line_ids = []
+default persistent.text_size = 31
+default persistent.high_contrast = False
+default persistent.show_numeric_outcomes = False
+
+define story_character = Character("[active_speaker]", who_color="#f6ead8", callback=actor_speech_callback)
+
+label start:
+    $ activate_route(active_route_key)
+    $ gallery_replay = False
+    $ run_state = None
+    $ active_cast_ids = []
+    $ speaking_actor_id = None
+    $ setup_profile_id = "approved.mbti"
+    $ setup_comparison = "gte"
+    call screen player_setup
+    # Preserve fresh run data when saving before the first dialogue checkpoint.
+    $ renpy.retain_after_load()
+    $ run_state = copy.deepcopy(narrative_core.new_run(catalog, clean_name(setup_name), str(uuid.uuid4()), setup_mbti, profile_id=setup_profile_id, comparison=setup_comparison))
+    play music "audio/quiet-pages.ogg" fadein 1.0
+    show screen story_stage
+    jump narrative_loop
+
+label narrative_loop:
+    while run_state['mode'] != 'ending':
+        if route_slice_finished():
+            jump lua_slice_end
+        if run_state['mode'] == 'calendar':
+            $ active_scene = current_entry()['scene']
+            $ active_cast_ids = []
+            $ pending_command = captured_command('begin')
+            call screen calendar_card(pending_command)
+            $ commit_captured(_return)
+        elif run_state['mode'] == 'boundary':
+            $ active_scene = 'campus_day'
+            $ active_cast_ids = []
+            $ pending_candidates = prepare_candidates()
+            call screen route_candidates(pending_candidates)
+            $ commit_captured(_return)
+        elif run_state['mode'] == 'agenda':
+            $ active_cast_ids = []
+            $ pending_activities = prepare_activities()
+            $ pending_command = captured_command('rest')
+            call screen agenda(pending_activities, pending_command)
+            $ commit_captured(_return)
+        elif run_state['mode'] == 'night':
+            $ active_scene = 'dorm_evening'
+            $ active_cast_ids = []
+            $ pending_command = captured_command('next_day')
+            $ save_native('auto-night', quiet=True)
+            call screen night_summary(pending_command)
+            $ commit_captured(_return)
+        elif run_state['mode'] == 'story':
+            $ scene_node = current_node()
+            $ prior_scene = active_scene
+            $ set_node_visuals(scene_node)
+            if prior_scene != active_scene and not persistent.reduced_motion:
+                with Dissolve(.25)
+            if scene_node['kind'] == 'dialogue':
+                $ active_speaker = speaker_name(active_speaker_id)
+                $ active_line = display_text(scene_node['text'])
+                $ pending_command = captured_command('advance')
+                if scene_node['id'] not in persistent.year_read_line_ids:
+                    $ renpy.config.skipping = None
+                story_character "[active_line]"
+                if scene_node['id'] not in persistent.year_read_line_ids:
+                    $ persistent.year_read_line_ids = persistent.year_read_line_ids + [scene_node['id']]
+                $ commit_captured(pending_command)
+            elif scene_node['kind'] == 'choice':
+                $ renpy.config.skipping = None
+                $ speaking_actor_id = None
+                $ active_line = display_text(scene_node['prompt'])
+                $ pending_choices = prepare_choices(scene_node)
+                call screen route_choice(scene_node, pending_choices)
+                $ commit_captured(_return)
+                if change_summary():
+                    $ renpy.notify(change_summary())
+            else:
+                $ pending_command = captured_command('advance')
+                $ commit_captured(pending_command)
+        else:
+            call screen fatal_load_error("지원하지 않는 진행 상태입니다. 원본 기록은 변경하지 않습니다.")
+    $ speaking_actor_id = None
+    $ unlock_ending()
+    $ save_native('auto-ending', quiet=True)
+    call screen ending_result
+    return
+
+label replay_ending:
+    $ gallery_replay = True
+    $ replay_data = replay_payload(replay_ending_id)
+    $ replay_record = copy.deepcopy(replay_data['record'])
+    $ replay_event = copy.deepcopy(replay_data['event'])
+    $ active_scene = replay_event.get('scene', 'campus_day')
+    $ active_cast_ids = list(replay_event.get('activeCastIDs', []))
+    $ active_pose = 'neutral'
+    play music "audio/quiet-pages.ogg" fadein 1.0
+    show screen story_stage
+    $ replay_lines = prepare_replay_lines(replay_event, replay_record)
+    while replay_lines:
+        $ replay_line = replay_lines[0]
+        $ replay_lines = replay_lines[1:]
+        $ speaking_actor_id = None
+        $ active_speaker_id = replay_line.get('speaker', 'narrator')
+        $ active_speaker = speaker_name(active_speaker_id, replay_record)
+        $ active_line = display_text(replay_line['text'], replay_record)
+        $ active_pose = replay_line.get('pose', 'neutral')
+        $ active_scene = replay_line.get('scene', replay_event.get('scene', 'campus_day'))
+        $ active_cast_ids = list(replay_line.get('activeCastIDs', replay_event.get('activeCastIDs', [])))
+        story_character "[active_line]"
+    $ speaking_actor_id = None
+    $ gallery_replay = False
+    $ renpy.end_replay()
+    return
+
+label after_load:
+    $ speaking_actor_id = None
+    $ load_validation_error = ""
+    python:
+        try:
+            restore_route_after_load()
+            narrative_core.validate_state(run_state, catalog)
+            # Loaded data is detached, and no event-entry or reward is executed.
+            run_state = copy.deepcopy(run_state)
+        except Exception as error:
+            load_validation_error = "기록 내용이 이 연간 개발 후보 버전의 계약과 맞지 않습니다. 원본 저장은 보존됩니다.\n" + str(error)
+    if load_validation_error:
+        $ load_validation_error = recover_failed_load(load_validation_error)
+        call screen fatal_load_error(load_validation_error)
+    else:
+        python:
+            if visual_presentation.LOAD_RECOVERY['recovering']:
+                recovery_message = "기록 내용을 검증하지 못해 불러오기 전 진행으로 복구했습니다. 원본 슬롯은 바꾸지 않았습니다.\n" + visual_presentation.LOAD_RECOVERY['message']
+                visual_presentation.clear_load_recovery()
+                renpy.show_screen('operation_error', title="이전 진행을 복구했어요", message=recovery_message)
+            else:
+                visual_presentation.clear_load_recovery()
+    return

@@ -1,0 +1,180 @@
+{
+  "moduleVersion": 1,
+  "developmentOnly": true,
+  "profiles": {
+    "profile.ENFP": {
+      "mbti": "ENFP",
+      "parameters": {
+        "approach": "shared_action",
+        "disclosure": "immediate"
+      }
+    },
+    "profile.INFP": {
+      "mbti": "INFP",
+      "parameters": {
+        "approach": "private_reflection",
+        "disclosure": "gradual"
+      }
+    }
+  },
+  "characters": {
+    "saeyan.enfp.review": {
+      "canonicalMemberID": "M01",
+      "profileID": "profile.ENFP",
+      "parameterOverrides": {},
+      "voiceOverrides": {
+        "active": "일단 한 장 찍어 볼까? 흔들려도 괜찮아. 그걸 보고 다음 걸 정하면 되잖아."
+      }
+    },
+    "saeyan.infp.hypothesis": {
+      "canonicalMemberID": "M01",
+      "profileID": "profile.INFP",
+      "parameterOverrides": {},
+      "voiceOverrides": {
+        "reflect": "[가상 설정 비교] 어떤 빛을 남기고 싶은지 먼저 생각해 보고 싶어. 잠깐 메모해도 될까?"
+      }
+    },
+    "lua.infp.authoring": {
+      "canonicalMemberID": "M04",
+      "profileID": "profile.INFP",
+      "parameterOverrides": {},
+      "voiceOverrides": {
+        "reflect": "장면을 먼저 적어 봐도 될까? 사진 밖에 남을 느낌도 함께 고르고 싶어."
+      }
+    }
+  },
+  "templates": {
+    "shared.invitation.v1": {
+      "version": 1,
+      "start": "open",
+      "nodes": [
+        {
+          "id": "open",
+          "kind": "dialogue",
+          "speaker": "narrator",
+          "textKey": "open",
+          "next": "invite"
+        },
+        {
+          "id": "invite",
+          "kind": "choice",
+          "promptKey": "prompt",
+          "options": [
+            {
+              "id": "try_now",
+              "textKey": "try",
+              "next": "approach",
+              "requires": null,
+              "effects": []
+            },
+            {
+              "id": "wait_first",
+              "textKey": "wait",
+              "next": "pause",
+              "requires": null,
+              "effects": []
+            }
+          ]
+        },
+        {
+          "id": "approach",
+          "kind": "branch",
+          "cases": [
+            {
+              "priority": 10,
+              "when": {
+                "kind": "personality",
+                "parameter": "approach",
+                "value": "shared_action"
+              },
+              "next": "active"
+            }
+          ],
+          "otherwise": "reflect"
+        },
+        {
+          "id": "active",
+          "kind": "dialogue",
+          "speaker": "@character",
+          "textKey": "active",
+          "next": "join"
+        },
+        {
+          "id": "reflect",
+          "kind": "dialogue",
+          "speaker": "@character",
+          "textKey": "reflect",
+          "next": "join"
+        },
+        {
+          "id": "pause",
+          "kind": "dialogue",
+          "speaker": "@character",
+          "textKey": "pause",
+          "next": "join"
+        },
+        {
+          "id": "join",
+          "kind": "dialogue",
+          "speaker": "narrator",
+          "textKey": "join",
+          "next": "callback"
+        },
+        {
+          "id": "callback",
+          "kind": "branch",
+          "cases": [
+            {
+              "priority": 10,
+              "when": {
+                "kind": "choiceMade",
+                "id": "@local.try_now",
+                "value": true
+              },
+              "next": "callback_now"
+            }
+          ],
+          "otherwise": "callback_wait"
+        },
+        {
+          "id": "callback_now",
+          "kind": "dialogue",
+          "speaker": "narrator",
+          "textKey": "callback_now",
+          "next": "close"
+        },
+        {
+          "id": "callback_wait",
+          "kind": "dialogue",
+          "speaker": "narrator",
+          "textKey": "callback_wait",
+          "next": "close"
+        },
+        {
+          "id": "close",
+          "kind": "dialogue",
+          "speaker": "narrator",
+          "textKey": "close",
+          "next": "complete"
+        },
+        {
+          "id": "complete",
+          "kind": "complete"
+        }
+      ],
+      "text": {
+        "open": "[개발용 모듈 검토] 같은 초대 사건을 서로 다른 서사 설정으로 실행합니다.",
+        "prompt": "작은 사진 전시를 함께 준비한다면?",
+        "try": "지금 함께 한 장 찍으며 시작한다.",
+        "wait": "먼저 각자 아이디어를 적고 다시 만난다.",
+        "active": "좋아. 우선 같이 한 장 찍어 볼까? 결과를 보고 다음 이야기를 이어가자.",
+        "reflect": "어떤 순간을 남기고 싶은지 잠깐 생각해 보고 싶어. 먼저 적어도 될까?",
+        "pause": "좋아. 서로 생각할 시간을 가진 다음 다시 이야기하자.",
+        "join": "우리는 다음 만남의 시간을 정했다. 시작 방식은 달라도 약속은 이어졌다.",
+        "callback_now": "아까 함께 찍었던 사진을 펼쳤다. 그 첫 시도가 다음 구도를 고르는 기준이 됐다.",
+        "callback_wait": "각자 적어 온 메모를 펼쳤다. 기다리는 동안 생긴 생각이 다음 구도를 바꾸었다.",
+        "close": "[검토 종료] 선택의 기억은 합류 뒤에도 유지됩니다. 연간 본편으로 이어지지 않습니다."
+      }
+    }
+  }
+}

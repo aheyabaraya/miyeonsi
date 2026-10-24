@@ -1,0 +1,45 @@
+{
+  "native": {
+    "executedCases": 15,
+    "rpytestAssertions": 1391,
+    "logs": [
+      "evidence/native/p3_load_postlock.log",
+      "evidence/native/p3_load_intruder.log",
+      "evidence/native/p3_load_repair_before.log",
+      "evidence/native/p3_load_prelock.log",
+      "evidence/native/p3_native_hidden.log",
+      "evidence/native/p3_native_route_rollback.log",
+      "evidence/native/p3_load_prefinale.log",
+      "evidence/native/p3_native_full_happy.log",
+      "evidence/native/p3_load_choice_after.log",
+      "evidence/native/p3_native_decline.log",
+      "evidence/native/p3_load_result.log",
+      "evidence/native/p3_load_choice_before.log",
+      "evidence/native/p3_native_save_isolation.log",
+      "evidence/native/p3_load_last_activity.log",
+      "evidence/native/p3_load_repair_after.log"
+    ]
+  },
+  "ui": {
+    "executedCases": 5,
+    "rpytestAssertions": 47,
+    "logs": [
+      "evidence/presentation/native/p3_native_ui_motion.log",
+      "evidence/presentation/native/p3_native_ui_text_metrics.log",
+      "evidence/presentation/native/p3_native_ui_keyboard_guidance_cancel.log",
+      "evidence/presentation/native-touch/p3_native_ui_touch_controls.log",
+      "evidence/presentation/native-replay/p3_native_ui_first_unlock_replay.log"
+    ]
+  },
+  "package": {
+    "executedCases": 5,
+    "rpytestAssertions": 3233,
+    "logs": [
+      "evidence/package-smoke/bad/p3_native_romance100_bad.log",
+      "evidence/package-smoke/bad/p3_native_early_close.log",
+      "evidence/package-smoke/happy/p3_native_hidden.log",
+      "evidence/package-smoke/happy/p3_native_full_happy.log",
+      "evidence/package-smoke/happy/p3_load_choice_after.log"
+    ]
+  }
+}

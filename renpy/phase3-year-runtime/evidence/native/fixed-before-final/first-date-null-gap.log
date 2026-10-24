@@ -1,0 +1,237 @@
+[rpytest] [log] Running 1 test(s) marked with 'only' flag.
+[rpytest] [log] - global::p3_native_full_happy
+
+[rpytest] Starting test run
+[rpytest] Platform:      Linux-6.18.44-x86_64-with-glibc2.41
+[rpytest] Python:        3.12.8
+[rpytest] Ren'Py:        Ren'Py 8.5.3.26051504
+[rpytest] Game Version:  0.5.0-private-development
+
+[rpytest] [exc] + global
+[rpytest] [exc]     global::before_testcase
+[rpytest] [exc]     global::before_testcase (0.276 s)
+[rpytest] [exc]   - p3_native_full_happy
+
+Full traceback:
+  File "game/script.rpy", line 279, in script
+    call screen calendar_card(pending_command)
+  File "renpy/ast.py", line 2251, in execute
+    self.call("execute")
+    ~~~~~~~~~^^^^^^^^^^^
+  File "renpy/ast.py", line 2205, in call
+    return renpy.statements.call(method, parsed, *args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/statements.py", line 381, in call
+    return method(parsed, *args, **kwargs)
+           ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/common/000statements.rpy", line 698, in execute_call_screen
+    store._return = renpy.call_screen(name, *args, **kwargs)
+                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/exports/statementexports.py", line 341, in call_screen
+    rv = renpy.ui.interact(mouse="screen", type="screen", roll_forward=roll_forward)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/ui.py", line 306, in interact
+    rv = renpy.game.interface.interact(roll_forward=roll_forward, **kwargs)
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/display/core.py", line 2163, in interact
+    repeat, rv = self.interact_core(
+                 ~~~~~~~~~~~~~~~~~~^
+        preloads=preloads,
+        ^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "renpy/display/core.py", line 2709, in interact_core
+    root_widget.visit_all(lambda d: d.per_interact())
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/display/displayable.py", line 460, in visit_all
+    d.visit_all(callback, seen)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "renpy/display/displayable.py", line 460, in visit_all
+    d.visit_all(callback, seen)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "renpy/display/displayable.py", line 460, in visit_all
+    d.visit_all(callback, seen)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "renpy/display/screen.py", line 503, in visit_all
+    callback(self)
+    ~~~~~~~~^^^^^^
+  File "renpy/display/core.py", line 2709, in <lambda>
+    root_widget.visit_all(lambda d: d.per_interact())
+                                    ~~~~~~~~~~~~~~^^ 
+  File "renpy/display/screen.py", line 514, in per_interact
+    self.update()
+    ~~~~~~~~~~~^^
+  File "renpy/display/screen.py", line 715, in update
+    self.screen.function(**self.scope)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "game/screens.rpy", line 185, in execute
+    screen calendar_card(command):
+  File "game/screens.rpy", line 185, in execute
+    screen calendar_card(command):
+  File "game/screens.rpy", line 189, in execute
+    frame:
+  File "game/screens.rpy", line 191, in execute
+    vbox:
+  File "game/screens.rpy", line 198, in execute
+    if visual_presentation.calendar_gap_text(current_entry()):
+  File "renpy/python.py", line 1308, in py_eval
+    return py_eval_bytecode(code, globals, locals)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/python.py", line 1301, in py_eval_bytecode
+    return eval(bytecode, globals, locals)
+           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "game/screens.rpy", line 198, in <module>
+    if visual_presentation.calendar_gap_text(current_entry()):
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^ 
+  File "p2_presentation.py", line 126, in calendar_gap_text
+    return entry.get('gapFromPrevious', {}).get('textDraft', '')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                 
+AttributeError: 'NoneType' object has no attribute 'get'
+
+While running game code:
+  File "game/script.rpy", line 279, in script
+    call screen calendar_card(pending_command)
+  File "game/screens.rpy", line 185, in execute
+    screen calendar_card(command):
+  File "game/screens.rpy", line 185, in execute
+    screen calendar_card(command):
+  File "game/screens.rpy", line 189, in execute
+    frame:
+  File "game/screens.rpy", line 191, in execute
+    vbox:
+  File "game/screens.rpy", line 198, in execute
+    if visual_presentation.calendar_gap_text(current_entry()):
+  File "game/screens.rpy", line 198, in <module>
+    if visual_presentation.calendar_gap_text(current_entry()):
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^ 
+AttributeError: 'NoneType' object has no attribute 'get'
+File "/tmp/p3-native-final/project/game/script.rpy", line 279, in script
+  call screen calendar_card(pending_command)
+
+During testcase execution:
+  File "/tmp/p3-native-final/project/game/qa_independent_0.rpy", line 51, in None
+    testsuite global:
+  File "/tmp/p3-native-final/project/game/qa_independent_1.rpy", line 3, in testsuite global
+    testcase p3_native_full_happy:
+  File "/tmp/p3-native-final/project/game/qa_independent_1.rpy", line 11, in testcase p3_native_full_happy
+    assert eval run_state["revision"] == 0
+
+====================
+[rpytest] [exc]   - p3_native_full_happy (1.038 s)
+
+Full traceback:
+  File "game/script.rpy", line 279, in script
+    call screen calendar_card(pending_command)
+  File "renpy/ast.py", line 2251, in execute
+    self.call("execute")
+    ~~~~~~~~~^^^^^^^^^^^
+  File "renpy/ast.py", line 2205, in call
+    return renpy.statements.call(method, parsed, *args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/statements.py", line 381, in call
+    return method(parsed, *args, **kwargs)
+           ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/common/000statements.rpy", line 698, in execute_call_screen
+    store._return = renpy.call_screen(name, *args, **kwargs)
+                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/exports/statementexports.py", line 341, in call_screen
+    rv = renpy.ui.interact(mouse="screen", type="screen", roll_forward=roll_forward)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/ui.py", line 297, in interact
+    raise Exception(
+    ...<2 lines>...
+    )
+Exception: ui.interact called with non-empty widget/layer stack. Did you forget a ui.close() somewhere?
+Stack was <Layer: 'transient'>
+<Many: <renpy.display.layout.Fixed object at 0x7f142a698260>>
+
+While running game code:
+  File "game/script.rpy", line 279, in script
+    call screen calendar_card(pending_command)
+Exception: ui.interact called with non-empty widget/layer stack. Did you forget a ui.close() somewhere?
+Stack was <Layer: 'transient'>
+<Many: <renpy.display.layout.Fixed object at 0x7f142a698260>>
+  File "/tmp/p3-native-final/project/game/script.rpy", line 279, in script
+    call screen calendar_card(pending_command)
+
+During testcase execution:
+  File "/tmp/p3-native-final/project/game/qa_independent_0.rpy", line 51, in None
+    testsuite global:
+  File "<during last test>", line 0, in testsuite global
+    
+
+====================
+
+Full traceback:
+  File "game/script.rpy", line 279, in script
+    call screen calendar_card(pending_command)
+  File "renpy/ast.py", line 2251, in execute
+    self.call("execute")
+    ~~~~~~~~~^^^^^^^^^^^
+  File "renpy/ast.py", line 2205, in call
+    return renpy.statements.call(method, parsed, *args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/statements.py", line 381, in call
+    return method(parsed, *args, **kwargs)
+           ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/common/000statements.rpy", line 698, in execute_call_screen
+    store._return = renpy.call_screen(name, *args, **kwargs)
+                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/exports/statementexports.py", line 341, in call_screen
+    rv = renpy.ui.interact(mouse="screen", type="screen", roll_forward=roll_forward)
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/ui.py", line 297, in interact
+    raise Exception(
+    ...<2 lines>...
+    )
+Exception: ui.interact called with non-empty widget/layer stack. Did you forget a ui.close() somewhere?
+Stack was <Layer: 'transient'>
+<Many: <renpy.display.layout.Fixed object at 0x7f142a698260>>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "renpy/bootstrap.py", line 401, in bootstrap
+    renpy.main.main()
+    ~~~~~~~~~~~~~~~^^
+  File "renpy/main.py", line 596, in main
+    run(restart)
+    ~~~^^^^^^^^^
+  File "renpy/main.py", line 137, in run
+    renpy.execution.run_context(True)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "renpy/execution.py", line 1050, in run_context
+    context.run()
+    ~~~~~~~~~~~^^
+  File "game/script.rpy", line 279, in script
+    call screen calendar_card(pending_command)
+  File "game/script.rpy", line 279, in script
+    call screen calendar_card(pending_command)
+  File "renpy/test/testexecution.py", line 58, in exception_handler
+    phase_controller.handle_exception(exc)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "renpy/test/testexecution.py", line 584, in handle_exception
+    new_state = self.active_phase.error(status)
+                ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "renpy/test/testexecution.py", line 658, in error
+    raise RuntimeError("Block is not a TestHook.")
+RuntimeError: Block is not a TestHook.
+
+While running game code:
+  File "game/script.rpy", line 279, in script
+    call screen calendar_card(pending_command)
+Exception: ui.interact called with non-empty widget/layer stack. Did you forget a ui.close() somewhere?
+Stack was <Layer: 'transient'>
+<Many: <renpy.display.layout.Fixed object at 0x7f142a698260>>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "game/script.rpy", line 279, in script
+    call screen calendar_card(pending_command)
+  File "game/script.rpy", line 279, in script
+    call screen calendar_card(pending_command)
+RuntimeError: Block is not a TestHook.

@@ -1,0 +1,785 @@
+"""Phase 3: generic immutable annual candidate reducer, private development only.
+Authored data never executes code. Phase1/2 saves and rules are not migrated.
+"""
+import copy
+import datetime
+import hashlib
+import json
+
+VERSIONS = {'schemaVersion': 4, 'contentVersion': 'annual.pilot.1',
+            'rulesetVersion': 'annual.qa-comparison.1', 'castMappingVersion': 'phase3.provisional.1',
+            'buildID': 'miyeonsi-annual-0.5.0-private'}
+PROFILE_VERSION = 2
+
+class RuleError(ValueError):
+    pass
+
+def require(condition, message):
+    if not condition:
+        raise RuleError(message)
+
+def _index(rows, key):
+    require(isinstance(rows, list), 'Registry must be a list')
+    result = {}
+    for row in rows:
+        require(isinstance(row, dict) and isinstance(row.get(key), str) and row[key], 'Missing registry ID')
+        require(row[key] not in result, 'Duplicate registry ID: ' + row[key])
+        result[row[key]] = row
+    return result
+
+def _target(effect, catalog, event=None):
+    target = effect.get('gameCastID')
+    require(target in catalog['casts'], 'Explicit known gameCastID required')
+    if event is not None:
+        require(target in event['effectTargets'], 'Target outside authored binding')
+        require(event.get('gameCastID') in (None, target), 'Target differs from event cast')
+    return target
+
+def _effect_valid(effect, catalog, event=None):
+    require(isinstance(effect, dict), 'Effect must be an object')
+    kind = effect.get('kind')
+    if kind == 'affection':
+        _target(effect, catalog, event)
+        require(type(effect.get('amount')) is int and effect['amount'] in catalog['rules']['affectionDeltas'], 'Invalid affection amount')
+    elif kind == 'bond':
+        require(type(effect.get('amount')) is int and effect['amount'] in catalog['rules']['bondDeltas'], 'Invalid bond amount')
+    elif kind == 'flag':
+        require(type(effect.get('value')) is bool, 'Invalid flag value')
+        if effect.get('scope') == 'relationship':
+            _target(effect, catalog, event)
+            require(effect.get('id') in catalog['raw']['relationshipFlags'], 'Unknown relationship flag')
+        else:
+            require(effect.get('scope') == 'world' and effect.get('id') in catalog['raw']['worldFlags'], 'Unknown world flag scope')
+            require('gameCastID' not in effect, 'World flag cannot target a cast')
+    elif kind == 'clue':
+        require(effect.get('id') in catalog['raw']['clues'], 'Unknown clue')
+    else:
+        raise RuleError('Unknown effect: ' + str(kind))
+
+def _condition_valid(condition, catalog, event=None):
+    if condition is None:
+        return
+    require(isinstance(condition, dict), 'Condition must be an object')
+    kind = condition.get('kind')
+    if kind in ('all', 'any'):
+        require(isinstance(condition.get('conditions'), list) and condition['conditions'], 'Empty condition group')
+        for child in condition['conditions']: _condition_valid(child, catalog, event)
+    elif kind == 'not':
+        require('condition' in condition, 'Missing not condition')
+        _condition_valid(condition['condition'], catalog, event)
+    elif kind == 'flag':
+        _effect_valid(dict(condition, value=condition.get('value', True)), catalog, event)
+    elif kind == 'affectionAtLeast':
+        _target(condition, catalog, event)
+        require(type(condition.get('value')) is int and 0 <= condition['value'] <= 100, 'Invalid affection condition')
+    elif kind == 'bondAtLeast':
+        require(type(condition.get('value')) is int and 0 <= condition['value'] <= 100, 'Invalid bond condition')
+    elif kind == 'clue':
+        require(condition.get('id') in catalog['raw']['clues'], 'Unknown clue condition')
+    elif kind == 'completedEvent':
+        require(condition.get('id') in catalog['events'], 'Unknown completed-event condition')
+    elif kind == 'choiceMade':
+        require(condition.get('id') in catalog['choiceIDs'], 'Unknown choice condition')
+    elif kind == 'endingReason':
+        require(condition.get('value') in ('no_eligible_routes','explicit_decline'), 'Unknown ending reason')
+    elif kind == 'personality':
+        from narrative_config import PARAMETERS
+        require(set(condition) == {'kind','characterConfigID','parameter','value'}, 'Invalid personality condition fields')
+        require(condition['characterConfigID'] in catalog.get('narrativeProfiles',{}), 'Unknown personality binding')
+        require(condition['parameter'] in PARAMETERS and condition['value'] in PARAMETERS[condition['parameter']], 'Invalid personality parameter')
+    elif kind == 'routeLocked':
+        require(type(condition.get('value', True)) is bool, 'Invalid route condition')
+    else:
+        raise RuleError('Unknown condition: ' + str(kind))
+    if kind in ('clue', 'completedEvent', 'choiceMade'):
+        require(type(condition.get('value', True)) is bool, 'Invalid condition value')
+
+def compile_catalog(raw):
+    raw = copy.deepcopy(raw)
+    require(raw.get('versions') == VERSIONS, 'Unsupported catalog versions')
+    catalog = {'raw': raw, 'rules': raw['rules']}
+    for name, key, source in [('casts','gameCastID','casts'),('routes','routeID','routes'),('events','id','events'),
+        ('endings','endingID','endings'),('calendar','id','calendarEntries'),('boundaries','id','boundaries')]:
+        catalog[name] = _index(raw[source], key)
+    catalog['contractFingerprint'] = hashlib.sha256(json.dumps(raw, sort_keys=True).encode('utf-8')).hexdigest()
+    catalog['calendarOrder'] = [row['id'] for row in sorted(raw['calendarEntries'], key=lambda x: x['date'])]
+    members = _index(raw['members'], 'canonicalMemberID')
+    require(bool(catalog['casts']) and bool(catalog['calendar']), 'Empty runtime catalog')
+    rules = catalog['rules']
+    require(type(rules.get('candidateThreshold')) is int and 0 <= rules['candidateThreshold'] <= 100, 'Invalid threshold')
+    require(rules.get('candidateComparison') in ('gte','gt'), 'Invalid comparison')
+    require(type(rules.get('activityBudget')) is int and rules['activityBudget'] > 0, 'Invalid budget')
+    require(rules.get('affectionDeltas') == [-5,0,5], 'Unsupported affection policy')
+    require(rules.get('bondDeltas') == [-10,-5,0,5,10], 'Unsupported bond policy')
+    for cast in catalog['casts'].values():
+        require(cast['canonicalMemberID'] in members, 'Unknown canonical member')
+        require(cast.get('assignmentStatus') == 'pilot_provisional', 'Annual casting must remain provisional')
+        require(cast['speakerID'] in raw['speakers'] and raw['speakers'][cast['speakerID']]['actorID'] == cast['actorID'], 'Cast speaker mapping mismatch')
+    require(len({x['actorID'] for x in catalog['casts'].values()}) == len(catalog['casts']), 'Actor IDs must be cast-owned')
+    manifest = raw['manifest']
+    require(set(manifest['enabledRoutes']) == set(catalog['routes']), 'Enabled route registry mismatch')
+    require(set(manifest['enabledEvents']) == set(catalog['events']), 'Enabled event registry mismatch')
+    require(len(manifest['enabledEvents']) == len(set(manifest['enabledEvents'])), 'Duplicate enabled event')
+    require(manifest['officialEndingsComplete'] == 0 and raw['scope'] == 'phase3.one-route.annual-development', 'False completion scope')
+    require(manifest.get('productionActivated') is False and manifest.get('developmentRuntimeEnabled') is True, 'Production activation is blocked')
+    require(rules.get('endingPolicy') in ('comparison-B-development-only','approved-narrow-B'), 'Unsupported ending policy')
+    decisions={manifest.get('productionRuleApproval',{}).get(key) for key in ('mbtiAxis','candidateComparison','newSaeyanEndingPolicy')}
+    require(decisions in ({'pending'},{'approved'}), 'Rule decisions must be explicitly pending or scoped approved')
+    if decisions=={'approved'}:
+        from narrative_rules import validate_approved_rules
+        validate_approved_rules(raw.get('approvedRules'),require)
+        require(rules['candidateThreshold']==80 and rules['candidateComparison']=='gte' and rules['endingPolicy']=='approved-narrow-B','Approved runtime rules differ from decision')
+    require(set(rules.get('identityRequiredClues',[])) <= set(raw['clues']) and rules.get('identityRequiredClues'), 'Missing identity clue contract')
+    require(set(rules.get('identityPrerequisiteFlags',[])) <= set(raw['worldFlags']), 'Invalid identity prerequisite')
+    require(manifest['initialStateProfile'] in raw['initialProfiles'], 'InitialAffectionUnresolved')
+    for profile in raw['initialProfiles'].values():
+        require(profile.get('developmentOnly') is True, 'Only named development initial profiles are available')
+        require(set(profile['affection']) == set(catalog['casts']), 'InitialAffectionUnresolved')
+        require(all(type(x) is int and 0 <= x <= 100 for x in profile['affection'].values()), 'Invalid initial affection')
+        require(type(profile['bond']) is int and 0 <= profile['bond'] <= 100, 'Invalid initial bond')
+    dates = [datetime.date.fromisoformat(catalog['calendar'][i]['date']) for i in catalog['calendarOrder']]
+    require(len(dates) == len(set(dates)), 'Duplicate calendar date')
+    route_casts = []
+    for rid, route in catalog['routes'].items():
+        require(route['gameCastID'] in catalog['casts'], 'Unknown route cast')
+        route_casts.append(route['gameCastID'])
+        require(route.get('entryEventID') != route.get('finaleEventID'), 'Route entry and finale must be distinct')
+        require(route.get('runtimeEnabled') is True and route.get('contentStatus') == 'authored-annual-development', 'Unready route')
+        milestones=route.get('milestones',{}); order=route.get('milestoneOrder',[])
+        require(isinstance(milestones,dict) and set(milestones)==set(order) and len(order)==len(set(order)) and len(order)>=2, 'Invalid milestone map')
+        require(order[0]=='entry' and order[-1]=='finale' and milestones.get('entry')==route['entryEventID'] and milestones.get('finale')==route['finaleEventID'], 'Milestone endpoints mismatch')
+        require(len(set(milestones.values()))==len(milestones), 'Duplicate milestone event')
+        for event_id in milestones.values():
+            event = catalog['events'].get(event_id)
+            require(event is not None and event.get('gameCastID') == route['gameCastID'] and event.get('type') == 'mandatory', 'Missing or mismatched mandatory route entry')
+        require(set(route['endings']) == {'happy','hidden','bad'}, 'Missing test endings')
+        for kind, ending_id in route['endings'].items():
+            ending = catalog['endings'].get(ending_id)
+            require(ending is not None and ending['routeID'] == rid and ending['gameCastID'] == route['gameCastID'] and ending['kind'] == kind, 'Ending mapping mismatch')
+    require(len(route_casts) == len(set(route_casts)), 'Each active route owns one game cast')
+    for ending in catalog['endings'].values():
+        require(ending.get('official') is False and ending.get('contentScope') == 'annual-development-only', 'Unready official ending')
+        event = catalog['events'].get(ending['eventID'])
+        require(event is not None and event['type'] == 'ending' and event['gameCastID'] == ending['gameCastID'], 'Ending event mismatch')
+        require(ending['routeID'] is None or ending['routeID'] in catalog['routes'], 'Unknown ending route')
+        require(event.get('availability') == {'resolvedEndingID':ending['endingID']}, 'Ending availability mapping mismatch')
+        if event.get('reasonVariants'):
+            require(set(event.get('reasonVariantLines',{}))==set(event['reasonVariants']), 'Ending reason variant mapping mismatch')
+    require(rules.get('commonCloseEndingID') in catalog['endings'] and catalog['endings'][rules['commonCloseEndingID']]['routeID'] is None, 'Missing common annual close')
+    milestone_keys=set(next(iter(catalog['routes'].values()))['milestones'])
+    require(all(set(r['milestones'])==milestone_keys for r in catalog['routes'].values()), 'Routes must supply identical milestone slots')
+    for entry in catalog['calendar'].values():
+        require(type(entry.get('activityBudget')) is int and 0<=entry['activityBudget']<=rules['activityBudget'] and entry['allowActivities']==(entry['activityBudget']>0), 'Invalid daily activity budget')
+        require(entry['scene'] in raw['scenes'] and type(entry['allowActivities']) is bool, 'Invalid calendar presentation')
+        require(isinstance(entry['mandatoryEvents'],list) and entry['mandatoryEvents'], 'Empty mandatory calendar entry')
+        for event_id in entry['mandatoryEvents']:
+            require(event_id in {'@selected.'+k for k in milestone_keys} or event_id in catalog['events'], 'Unknown mandatory event')
+    require(catalog['calendar'][catalog['calendarOrder'][-1]]['activityBudget']==0, 'Final date must have zero activity budget')
+    for boundary in catalog['boundaries'].values():
+        require(boundary['afterEventID'] in catalog['events'], 'Unknown boundary event')
+        require(boundary['kind'] in ('route','ending'), 'Unknown boundary kind')
+        if boundary['kind'] == 'route':
+            require(set(boundary['eligibleRouteIDs']) == set(catalog['routes']), 'Candidate route set mismatch')
+        else:
+            require(boundary['routeID'] in catalog['routes'] and catalog['routes'][boundary['routeID']]['finaleEventID'] == boundary['afterEventID'], 'Finale boundary mismatch')
+    require(len({b['afterEventID'] for b in catalog['boundaries'].values()}) == len(catalog['boundaries']), 'Ambiguous post-event boundary')
+    scheduled = [eid for entry_id in catalog['calendarOrder'] for eid in catalog['calendar'][entry_id]['mandatoryEvents']]
+    require(len(scheduled) == len(set(scheduled)), 'Duplicate mandatory event placement')
+    require(scheduled.count('@selected.entry') == 1 and scheduled.count('@selected.finale') == 1, 'Selected-route schedule missing')
+    require(scheduled[-1] == '@selected.finale' and scheduled.index('@selected.entry') < scheduled.index('@selected.finale'), 'Final calendar must finish selected route')
+    for route in catalog['routes'].values():
+        placeholders=['@selected.'+k for k in route['milestoneOrder']]
+        require(all(scheduled.count(p)==1 for p in placeholders), 'Missing or duplicate selected milestone')
+        require([scheduled.index(p) for p in placeholders]==sorted(scheduled.index(p) for p in placeholders), 'Milestone schedule reversed')
+    route_owned = {eid for r in catalog['routes'].values() for eid in r['milestones'].values()}
+    require(not (route_owned & set(scheduled)), 'Route-owned mandatory events require selected placeholders')
+    for eid in scheduled:
+        if not eid.startswith('@selected.'):
+            require(catalog['events'][eid]['type'] == 'mandatory', 'Non-mandatory event scheduled as mandatory')
+    route_boundaries = [b for b in catalog['boundaries'].values() if b['kind'] == 'route']
+    require(len(route_boundaries) == 1, 'Exactly one route boundary required')
+    gate_event = route_boundaries[0]['afterEventID']
+    require(gate_event in scheduled and scheduled.index(gate_event) < scheduled.index('@selected.entry'), 'Route boundary must precede selected events')
+    require(catalog['events'][gate_event]['gameCastID'] is None, 'Route boundary requires a common event')
+    for rid, route in catalog['routes'].items():
+        matches = [b for b in catalog['boundaries'].values() if b['kind'] == 'ending' and b['routeID'] == rid]
+        require(len(matches) == 1, 'Missing route finale boundary')
+    scheduled_events = {e for e in scheduled if not e.startswith('@selected.')}
+    scheduled_events.update(route_owned)
+    for entry in catalog['calendar'].values():
+        for key in entry['mandatoryEvents']:
+            ids=[r['milestones'][key.split('.',1)[1]] for r in catalog['routes'].values()] if key.startswith('@selected.') else [key]
+            for eid in ids:
+                av=catalog['events'][eid].get('availability',{})
+                require(av.get('notBefore')<=entry['date']<=av.get('notAfter'), 'Mandatory event outside date window')
+    require(scheduled_events == {e['id'] for e in catalog['events'].values() if e['type'] == 'mandatory'}, 'Orphan or incorrectly scheduled mandatory event')
+    nodes, choice_ids = {}, set()
+    def add(node):
+        require(node['id'] not in nodes, 'Duplicate node ID')
+        nodes[node['id']] = node
+    for event_id, event in catalog['events'].items():
+        require(event.get('scene') in raw['scenes'], 'Unknown scene')
+        require(event.get('gameCastID') is None or event['gameCastID'] in catalog['casts'], 'Unknown event cast')
+        require(event.get('type') in ('mandatory','activity','ending'), 'Unready event')
+        require(event.get('repeatPolicy') in ('once-per-run','mandatory-once'), 'Unsupported repeat policy')
+        require(set(event.get('effectTargets',[])) <= set(catalog['casts']), 'Unknown binding')
+        require(event.get('gameCastID') is None or set(event['effectTargets']) <= {event['gameCastID']}, 'Cross-cast authored binding')
+        require(set(event.get('activeCastIDs',[])) <= set(catalog['casts']), 'Unknown stage actor')
+        require(isinstance(event.get('lines'),list) and event['lines'], 'Unwritten event')
+        if event['type'] == 'activity':
+            require(type(event['activity']['cost']) is int and 0 < event['activity']['cost'] <= rules['activityBudget'], 'Unsupported activity cost')
+            require(type(event['activity'].get('requiresIntroduction')) is bool, 'Invalid introduction prerequisite')
+            require(not event['activity']['requiresIntroduction'] or event['gameCastID'] in catalog['casts'], 'Introduced activity must bind a cast')
+        if event['type']!='ending':
+            av=event.get('availability',{})
+            require(set(av)<= {'notBefore','notAfter','requiresIntroduction','prerequisiteEventIDs','requiresSelectedRouteID','requiresWorldFlag'}, 'Unsupported availability field')
+            for k in ('notBefore','notAfter'):
+                require(av.get(k) in {e['date'] for e in catalog['calendar'].values()}, 'Unknown availability date')
+            require(av['notBefore']<=av['notAfter'], 'Reversed availability window')
+            require(type(av.get('requiresIntroduction')) is bool and (not av['requiresIntroduction'] or event['gameCastID'] in catalog['casts']), 'Invalid introduced availability')
+            require(isinstance(av.get('prerequisiteEventIDs'),list) and len(av['prerequisiteEventIDs'])==len(set(av['prerequisiteEventIDs'])) and set(av['prerequisiteEventIDs'])<=set(catalog['events']) and event_id not in av['prerequisiteEventIDs'], 'Invalid prerequisites')
+            require(av.get('requiresSelectedRouteID') is None or av['requiresSelectedRouteID'] in catalog['routes'], 'Unknown prerequisite route')
+            require(av.get('requiresWorldFlag') is None or av['requiresWorldFlag'] in raw['worldFlags'], 'Unknown prerequisite flag')
+            if event['type']=='activity':
+                require(event['activity']==dict(av,cost=event['activityCost']), 'Activity adapter differs from authored availability')
+        require(event.get('stageBinding') in (None,'selectedGameCastID'), 'Unsupported actor binding')
+        if event.get('stageBinding'):
+            require(event['gameCastID'] is None and not event['effectTargets'] and not event['activeCastIDs'], 'Selected stage binding cannot mutate relationships')
+        base = {'eventID':event_id, 'scene':event['scene'], 'activeCastIDs':event.get('activeCastIDs',[]), 'pose':'neutral','stageBinding':event.get('stageBinding')}
+        end_id = event_id + '.complete'
+        add(dict(base, id=end_id, kind='complete'))
+        def chain(lines, tail):
+            for line in reversed(lines):
+                require(not ({'kind','eventID','next'} & set(line)), 'Dialogue cannot override compiler-owned structure')
+                require(line.get('speaker') in raw['speakers'] and isinstance(line.get('text'),str) and line['text'], 'Invalid dialogue')
+                node = dict(base, **line); node.update(kind='dialogue', next=tail)
+                require(node['scene'] in raw['scenes'] and set(node['activeCastIDs']) <= set(catalog['casts']), 'Invalid line presentation')
+                require(node['pose'] in ('neutral','smile'), 'Unknown pose')
+                add(node); tail = node['id']
+            return tail
+        tail = chain(event.get('after',[]), end_id)
+        if event.get('choice'):
+            choice = copy.deepcopy(event['choice'])
+            require(isinstance(choice.get('prompt'),str) and choice['prompt'] and len(choice.get('options',[])) >= 2, 'Choice missing alternatives')
+            for option in choice['options']:
+                require(option['id'] not in choice_ids and option['id'] not in nodes, 'Duplicate choice ID')
+                choice_ids.add(option['id'])
+                require(isinstance(option.get('text'),str) and bool(option['text']), 'Empty choice text')
+                option['next'] = chain(option.get('response',[]), tail)
+                for effect in option.get('effects',[]): _effect_valid(effect,catalog,event)
+            choice.update(dict(base,kind='choice'))
+            choice['options'].sort(key=lambda x:(x.get('displayOrder',0),x['id']))
+            add(choice); tail = choice['id']
+        event['start'] = chain(event['lines'],tail)
+        for reason,lines in reversed(list(event.get('reasonVariantLines',{}).items())):
+            require(event['type']=='ending' and reason in ('no_eligible_routes','explicit_decline'), 'Invalid ending variant')
+            guarded=[]
+            for line in lines:
+                require('condition' not in line, 'Reason variant already has condition')
+                guarded.append(dict(line,condition={'kind':'endingReason','value':reason}))
+            event['start']=chain(guarded,event['start'])
+        for effect in event.get('onComplete',[]): _effect_valid(effect,catalog,event)
+    catalog.update(nodes=nodes, choiceIDs=choice_ids)
+    from narrative_graph import install as install_event_graphs
+    install_event_graphs(catalog, require, _effect_valid)
+    require(not (catalog['choiceIDs'] & set(nodes)), 'Choice and node identity collision')
+    for node in nodes.values():
+        event = catalog['events'][node['eventID']]
+        _condition_valid(node.get('condition'),catalog,event)
+        if node['kind'] == 'choice':
+            for option in node['options']: _condition_valid(option.get('requires'),catalog,event)
+        elif node['kind'] == 'branch':
+            for case in node['cases']: _condition_valid(case['when'],catalog,event)
+    from narrative_slice import validate_definition
+    validate_definition(catalog,require)
+    from narrative_flow import validate_catalog as validate_flow
+    validate_flow(catalog,require)
+    return catalog
+
+def affection(state, game_cast_id):
+    require(game_cast_id in state['relationships'], 'Unknown relationship')
+    return state['relationships'][game_cast_id]['affection']
+
+def evaluate(condition, state, catalog):
+    if condition is None: return True
+    kind = condition['kind']
+    if kind == 'all': return all(evaluate(c,state,catalog) for c in condition['conditions'])
+    if kind == 'any': return any(evaluate(c,state,catalog) for c in condition['conditions'])
+    if kind == 'not': return not evaluate(condition['condition'],state,catalog)
+    if kind == 'flag':
+        flags = state['relationships'][condition['gameCastID']]['flags'] if condition['scope'] == 'relationship' else state['flags']
+        return flags.get(condition['id'],False) == condition.get('value',True)
+    if kind == 'clue': return (condition['id'] in state['mystery']['clues']) == condition.get('value',True)
+    if kind == 'completedEvent': return (condition['id'] in state['completedEvents']) == condition.get('value',True)
+    if kind == 'choiceMade': return (condition['id'] in [x['id'] for x in state['transcript']]) == condition.get('value',True)
+    if kind == 'affectionAtLeast': return affection(state,condition['gameCastID']) >= condition['value']
+    if kind == 'bondAtLeast': return state['buddy']['bond'] >= condition['value']
+    if kind == 'endingReason': return (state.get('ending') or {}).get('reason')==condition['value']
+    if kind == 'personality':
+        return catalog['narrativeProfiles'][condition['characterConfigID']]['parameters'][condition['parameter']] == condition['value']
+    if kind == 'routeLocked': return bool(state['route']['chosenRouteID']) == condition.get('value',True)
+    raise RuleError('Unknown condition')
+
+def token(state):
+    c = state['cursor']
+    return '|'.join((state['runID'],str(state['revision']),state['mode'],c.get('occurrenceID') or '-',c.get('nodeID') or '-',state.get('pendingBoundaryID') or '-',state['route']['chosenRouteID'] or '-',state['historyDigest'],state['initialStateProfile'],state['candidateComparison']))
+
+def new_run(catalog, name, run_id, mbti='ENTJ', profile_id=None, comparison=None):
+    require(isinstance(name,str) and 1 <= len(name.strip()) <= 12 and not any(c in name for c in '{}[]\n\r'), 'Invalid player name')
+    require(isinstance(run_id,str) and bool(run_id) and '|' not in run_id, 'Invalid run ID')
+    require(mbti in catalog['raw']['mbtiTypes'], 'Unknown MBTI')
+    if catalog['raw'].get('approvedRules') and profile_id in (None,'approved.mbti'):
+        profile_id='approved.mbti.'+mbti
+    profile_id = profile_id or catalog['raw']['manifest']['initialStateProfile']
+    comparison = comparison or catalog['rules']['candidateComparison']
+    require(profile_id in catalog['raw']['initialProfiles'] and comparison in ('gt','gte'), 'Unknown QA profile')
+    profile = catalog['raw']['initialProfiles'][profile_id]
+    state = dict(VERSIONS, runID=run_id, revision=0, player={'name':name.strip(),'mbti':mbti},
+        candidateComparison=comparison, initialStateProfile=profile_id, contentScope=catalog['raw']['scope'], contractFingerprint=catalog['contractFingerprint'],
+        castIdentity={cid:cast['canonicalMemberID'] for cid,cast in catalog['casts'].items()},
+        relationships={cid:{'affection':profile['affection'][cid],'flags':{}} for cid in catalog['casts']},
+        buddy={'bond':profile['bond']}, mystery={'clues':[]}, flags={},
+        calendar={'entryID':catalog['calendarOrder'][0],'activitySpent':0,'completedOccurrencesToday':[], 'mandatoryIndex':0},
+        route={'chosenRouteID':None,'chosenGameCastID':None,'lockBoundaryID':None,'lockedAtRevision':None},
+        cursor={'eventID':None,'nodeID':None,'occurrenceID':None,'gameCastID':None,'returnPoint':None},
+        completedEvents=[], completedOccurrences=[], occurrences={}, pendingBoundaryID=None, processedBoundaryIDs=[],
+        ending=None, endingSeen=False, mode='calendar', receipts={}, transcript=[], lastChanges=[],
+        historyDigest=hashlib.sha256(run_id.encode('utf-8')).hexdigest())
+    state['token']=token(state); validate_state(state,catalog); return state
+
+def current_node(state, catalog):
+    node=catalog['nodes'].get(state['cursor']['nodeID'])
+    if node and node.get('stageBinding')=='selectedGameCastID':
+        cid=state['route']['chosenGameCastID']; require(cid in catalog['casts'], 'Selected stage actor required')
+        return dict(node, activeCastIDs=[cid])
+    return node
+
+def activity_budget(state,catalog):
+    return catalog['calendar'][state['calendar']['entryID']]['activityBudget']
+
+def event_available(event,state,catalog):
+    spec=catalog['raw'].get('developmentSlice')
+    if spec is not None and event['id'] not in spec['eventIDs']: return False
+    av=event.get('availability',{})
+    if event['type']=='ending': return (state.get('ending') or {}).get('endingID')==av.get('resolvedEndingID')
+    date=date_for(state,catalog)
+    if not av['notBefore']<=date<=av['notAfter']: return False
+    if not set(av['prerequisiteEventIDs'])<=set(state['completedEvents']): return False
+    if av.get('requiresWorldFlag') and not state['flags'].get(av['requiresWorldFlag']): return False
+    if av.get('requiresSelectedRouteID') and state['route']['chosenRouteID']!=av['requiresSelectedRouteID']: return False
+    if av.get('requiresIntroduction') and not state['relationships'][event['gameCastID']]['flags'].get('introduced'): return False
+    return True
+
+def date_for(state,catalog):
+    return catalog['calendar'][state['calendar']['entryID']]['date']
+
+def command_for(state,kind='advance',item_id=None,**payload):
+    result={'runID':state['runID'],'expectedRevision':state['revision'],'token':state['token'],'kind':kind,'itemID':item_id}
+    result.update(payload); return result
+
+def apply_effect(state,effect,catalog,event):
+    _effect_valid(effect,catalog,event)
+    kind=effect['kind']; change=copy.deepcopy(effect)
+    if kind=='affection':
+        rel=state['relationships'][effect['gameCastID']]; old=rel['affection']; rel['affection']=max(0,min(100,old+effect['amount'])); change['amount']=rel['affection']-old
+    elif kind=='bond':
+        old=state['buddy']['bond']; state['buddy']['bond']=max(0,min(100,old+effect['amount'])); change['amount']=state['buddy']['bond']-old
+    elif kind=='flag':
+        if effect['scope']=='world':
+            if effect['id']=='identity_revealed' and effect['value']:
+                require(set(catalog['rules']['identityRequiredClues']) <= set(state['mystery']['clues']) and all(state['flags'].get(f) for f in catalog['rules']['identityPrerequisiteFlags']), 'Identity requires clues and observed current interference')
+            state['flags'][effect['id']]=effect['value']
+        else: state['relationships'][effect['gameCastID']]['flags'][effect['id']]=effect['value']
+    elif kind=='clue':
+        if effect['id'] not in state['mystery']['clues']: state['mystery']['clues'].append(effect['id'])
+    state['lastChanges'].append(change)
+
+def _settle(state,catalog):
+    for _ in range(len(catalog['nodes'])+1):
+        node=current_node(state,catalog); require(node is not None,'Missing narrative cursor')
+        if node['kind']=='dialogue' and not evaluate(node.get('condition'),state,catalog): state['cursor']['nodeID']=node['next']
+        elif node['kind']=='branch':
+            state['cursor']['nodeID']=next((case['next'] for case in node['cases'] if evaluate(case['when'],state,catalog)),node['otherwise'])
+        else: return
+    raise RuleError('Conditional cycle')
+
+def _enter(state,catalog,event_id,return_point,cost=0):
+    require(event_id in catalog['events'],'Unknown event')
+    event=catalog['events'][event_id]
+    require(event_available(event,state,catalog), 'EventUnavailable')
+    require(event_id not in state['completedEvents'] and all(o['eventID']!=event_id for o in state['occurrences'].values()),'Event already occurred')
+    occurrence_id=state['calendar']['entryID']+'/'+event_id+'/1'
+    state['occurrences'][occurrence_id]={'eventID':event_id,'entryID':state['calendar']['entryID'],'gameCastID':event['gameCastID'],'cost':cost,'completed':False}
+    state['cursor']={'eventID':event_id,'nodeID':event['start'],'occurrenceID':occurrence_id,'gameCastID':event['gameCastID'],'returnPoint':copy.deepcopy(return_point)}
+    state['mode']='story'; _settle(state,catalog)
+
+def _mandatory_id(state,catalog,index):
+    key=catalog['calendar'][state['calendar']['entryID']]['mandatoryEvents'][index]
+    if key.startswith('@selected.'):
+        rid=state['route']['chosenRouteID']; require(rid in catalog['routes'],'Selected route required')
+        return catalog['routes'][rid]['milestones'][key.split('.',1)[1]]
+    return key
+
+def _resume(state,catalog,return_point):
+    require(isinstance(return_point,dict),'Missing event return point')
+    if return_point['mode']=='agenda':
+        state['mode']='agenda' if state['calendar']['activitySpent'] < activity_budget(state,catalog) else 'night'; return
+    require(return_point['mode']=='mandatory','Invalid return point')
+    entry=catalog['calendar'][state['calendar']['entryID']]; index=return_point['index']+1
+    state['calendar']['mandatoryIndex']=index
+    if index<len(entry['mandatoryEvents']): _enter(state,catalog,_mandatory_id(state,catalog,index),{'mode':'mandatory','index':index})
+    else: state['mode']='agenda' if entry['allowActivities'] and state['calendar']['activitySpent']<activity_budget(state,catalog) else 'night'
+
+def available_events(state,catalog):
+    if state['mode']!='agenda': return []
+    result=[]
+    for event in catalog['events'].values():
+        if event['type']!='activity' or event['id'] in state['completedEvents']: continue
+        cid=event['gameCastID']; activity=event['activity']
+        if not event_available(event,state,catalog): continue
+        if state['calendar']['activitySpent']+activity['cost']>activity_budget(state,catalog): continue
+        if cid is not None and state['route']['chosenGameCastID'] not in (None,cid): continue
+        if any(o['eventID']==event['id'] for o in state['occurrences'].values()): continue
+        result.append(event)
+    return sorted(result,key=lambda x:(x.get('displayOrder',0),x['id']))
+
+def query_route_candidates(state,catalog,boundary_id=None):
+    bid=boundary_id or state['pendingBoundaryID']
+    require(state['mode']=='boundary' and bid==state['pendingBoundaryID'] and bid in catalog['boundaries'],'BoundaryNotPending')
+    boundary=catalog['boundaries'][bid]; require(boundary['kind']=='route','Not a route boundary')
+    result={'boundaryID':bid,'sourceRevision':state['revision'],'eligible':[],'unavailable':[]}
+    for rid in sorted(boundary['eligibleRouteIDs'],key=lambda r:(catalog['routes'][r].get('displayOrder',0),r)):
+        route=catalog['routes'][rid]; cid=route['gameCastID']; value=affection(state,cid); threshold=catalog['rules']['candidateThreshold']
+        row={'routeID':rid,'gameCastID':cid,'name':catalog['casts'][cid]['name'],'affection':value,'displayOrder':route.get('displayOrder',0)}
+        eligible=value>=threshold if state['candidateComparison']=='gte' else value>threshold
+        reason=None if eligible else 'BelowThreshold'
+        if not state['relationships'][cid]['flags'].get('introduced'): reason='NotIntroduced'
+        if not route['runtimeEnabled']: reason='RouteUnavailable'
+        if reason: row['reasonCode']=reason; result['unavailable'].append(row)
+        else: result['eligible'].append(row)
+    return result
+
+def resolve_ending(state,catalog):
+    rid=state['route']['chosenRouteID']; require(rid in catalog['routes'],'Route required for ending')
+    route=catalog['routes'][rid]; cid=route['gameCastID']
+    require(state['route']['chosenGameCastID']==cid,'Ending cast mismatch')
+    require(route['finaleEventID'] in state['completedEvents'],'Finale must complete before ending')
+    value=affection(state,cid); identity=state['flags'].get('identity_revealed',False)
+    if value==100 and identity: kind,reason='happy','affection100_and_identity'
+    elif value==100 and state['buddy']['bond']==100 and not identity: kind,reason='hidden','affection100_bond100_without_identity'
+    else: kind,reason='bad','comparison_B_other_combination_development_only'
+    ending=copy.deepcopy(catalog['endings'][route['endings'][kind]])
+    ending.update(reason=reason,resolvedAtRevision=state['revision']+1)
+    if state['ending'] is not None:
+        require(state['ending']['endingID']==ending['endingID'],'Ending already resolved differently')
+        return copy.deepcopy(state['ending'])
+    return ending
+
+def _begin_ending(state,catalog,ending):
+    require(state['ending'] is None,'Ending already resolved')
+    state['ending']=ending
+    _enter(state,catalog,ending['eventID'],{'mode':'ending'})
+
+def _complete_event(state,catalog):
+    cursor=state['cursor']; event=catalog['events'][cursor['eventID']]
+    require(current_node(state,catalog)['kind']=='complete','Completion node required')
+    occurrence=state['occurrences'][cursor['occurrenceID']]
+    require(not occurrence['completed'],'Occurrence already completed')
+    for effect in event.get('onComplete',[]): apply_effect(state,effect,catalog,event)
+    occurrence['completed']=True; state['completedOccurrences'].append(cursor['occurrenceID']); state['completedEvents'].append(event['id'])
+    state['calendar']['completedOccurrencesToday'].append(cursor['occurrenceID'])
+    spec=catalog['raw'].get('developmentSlice')
+    if spec is not None and event['id']==spec['terminalEventID']:
+        state['calendar']['mandatoryIndex']=cursor['returnPoint']['index']+1
+        state['mode']='slice_complete'
+        return
+    if event['type']=='ending':
+        require(state['ending'] is not None and state['ending']['eventID']==event['id'],'Ending cursor mismatch')
+        state['mode']='ending'; state['endingSeen']=True; return
+    boundaries=[b for b in catalog['boundaries'].values() if b['afterEventID']==event['id']]
+    if boundaries:
+        boundary=boundaries[0]; bid=boundary['id']; require(bid not in state['processedBoundaryIDs'],'Boundary already processed')
+        if boundary['kind']=='route':
+            require(state['route']['chosenRouteID'] is None,'Route already locked')
+            state['pendingBoundaryID']=bid; state['mode']='boundary'; return
+        require(state['route']['chosenRouteID']==boundary['routeID'],'Wrong finale route')
+        ending=resolve_ending(state,catalog); state['processedBoundaryIDs'].append(bid); _begin_ending(state,catalog,ending); return
+    _resume(state,catalog,cursor['returnPoint'])
+
+def execute(state,catalog,command):
+    validate_state(state,catalog)
+    require(isinstance(command,dict),'Command must be an object')
+    require(set(command)<={'runID','expectedRevision','token','kind','itemID','boundaryID','gameCastID'},'Unknown command field')
+    require(command.get('runID')==state['runID'],'Wrong run')
+    fingerprint=json.dumps({k:v for k,v in command.items() if k!='token'},sort_keys=True,separators=(',',':'))
+    if command.get('token') in state['receipts']:
+        require(state['receipts'][command['token']]['fingerprint']==fingerprint,'DecisionPayloadConflict')
+        return state,'AlreadyApplied'
+    require(command.get('expectedRevision')==state['revision'],'StaleRevision')
+    require(command.get('token')==state['token'],'StaleDecisionToken')
+    require(state['mode'] not in ('ending','slice_complete'),'Slice is complete')
+    result=copy.deepcopy(state); result['lastChanges']=[]; kind=command.get('kind'); item=command.get('itemID')
+    require(kind=='lock_route' or not ({'boundaryID','gameCastID'} & set(command)),'Unexpected target payload')
+    if state['mode']=='calendar':
+        require(kind=='begin' and item is None,'Calendar requires begin')
+        _enter(result,catalog,_mandatory_id(result,catalog,0),{'mode':'mandatory','index':0})
+    elif state['mode']=='story':
+        node=current_node(state,catalog)
+        if node['kind']=='dialogue':
+            require(kind=='advance' and item is None,'Dialogue requires advance')
+            result['transcript'].append({'id':node['id'],'speaker':node['speaker'],'text':node['text']})
+            result['cursor']['nodeID']=node['next']; _settle(result,catalog)
+        elif node['kind']=='choice':
+            require(kind=='choose','Choice requires choose')
+            option=next((o for o in node['options'] if o['id']==item),None)
+            require(option is not None,'Unknown choice'); require(evaluate(option.get('requires'),state,catalog),'ChoiceUnavailable')
+            event=catalog['events'][node['eventID']]
+            for effect in option.get('effects',[]): apply_effect(result,effect,catalog,event)
+            result['transcript'].append({'id':item,'speaker':'player','text':option['text']})
+            result['cursor']['nodeID']=option['next']; _settle(result,catalog)
+        else:
+            require(kind=='advance' and item is None,'Completion requires advance'); _complete_event(result,catalog)
+    elif state['mode']=='agenda':
+        if kind=='rest':
+            require(item is None,'Rest has no event target')
+            require(result['calendar']['activitySpent']<activity_budget(state,catalog),'No activity budget')
+            occurrence_id=result['calendar']['entryID']+'/rest/'+str(result['calendar']['activitySpent']+1)
+            result['occurrences'][occurrence_id]={'eventID':None,'entryID':result['calendar']['entryID'],'gameCastID':None,'cost':1,'completed':True}
+            result['completedOccurrences'].append(occurrence_id); result['calendar']['completedOccurrencesToday'].append(occurrence_id)
+            result['calendar']['activitySpent']+=1
+            result['mode']='agenda' if result['calendar']['activitySpent']<activity_budget(state,catalog) else 'night'
+        else:
+            require(kind=='activity','Agenda requires activity or rest')
+            event=next((e for e in available_events(state,catalog) if e['id']==item),None); require(event is not None,'ActivityUnavailable')
+            result['calendar']['activitySpent']+=event['activity']['cost']; _enter(result,catalog,item,{'mode':'agenda'},event['activity']['cost'])
+    elif state['mode']=='night':
+        require(kind=='next_day' and item is None,'Night requires next_day')
+        index=catalog['calendarOrder'].index(state['calendar']['entryID'])+1; require(index<len(catalog['calendarOrder']),'No further calendar entry')
+        result['calendar']={'entryID':catalog['calendarOrder'][index],'activitySpent':0,'completedOccurrencesToday':[],'mandatoryIndex':0}
+        result['cursor']={'eventID':None,'nodeID':None,'occurrenceID':None,'gameCastID':None,'returnPoint':None}; result['mode']='calendar'
+    elif state['mode']=='boundary':
+        candidates=query_route_candidates(state,catalog); bid=candidates['boundaryID']
+        require(kind in ('lock_route','decline'),'Boundary requires explicit decision')
+        if kind=='lock_route':
+            require(command.get('boundaryID')==bid,'Boundary mismatch')
+            candidate=next((c for c in candidates['eligible'] if c['routeID']==item),None); require(candidate is not None,'IneligibleCandidate')
+            cid=candidate['gameCastID']; require(command.get('gameCastID',cid)==cid,'Forged cast target')
+            require(state['route']['chosenRouteID'] is None,'RouteAlreadyLocked')
+            result['route']={'chosenRouteID':item,'chosenGameCastID':cid,'lockBoundaryID':bid,'lockedAtRevision':state['revision']+1}
+            result['processedBoundaryIDs'].append(bid); result['pendingBoundaryID']=None; _resume(result,catalog,state['cursor']['returnPoint'])
+        else:
+            require(item is None,'Decline has no route target')
+            ending=copy.deepcopy(catalog['endings'][catalog['rules']['commonCloseEndingID']])
+            ending.update(reason='no_eligible_routes' if not candidates['eligible'] else 'explicit_decline',resolvedAtRevision=state['revision']+1)
+            result['processedBoundaryIDs'].append(bid); result['pendingBoundaryID']=None; _begin_ending(result,catalog,ending)
+    else:
+        raise RuleError('Unknown mode')
+    result['revision']+=1; result['receipts'][command['token']]={'fingerprint':fingerprint,'revision':result['revision']}
+    result['historyDigest']=hashlib.sha256((state['historyDigest']+'|'+fingerprint).encode('utf-8')).hexdigest()
+    result['token']=token(result); validate_state(result,catalog); return result,'Committed'
+
+def validate_state(state,catalog):
+    require(isinstance(state,dict),'State must be object')
+    for key,value in VERSIONS.items(): require(state.get(key)==value,'Unsupported '+key+'; original save retained')
+    require(isinstance(state.get('runID'),str) and bool(state['runID']) and '|' not in state['runID'],'Invalid run ID')
+    require(type(state.get('revision')) is int and state['revision']>=0,'Invalid revision')
+    require(state.get('candidateComparison') in ('gt','gte'), 'Unknown QA comparison')
+    require(state.get('initialStateProfile') in catalog['raw']['initialProfiles'],'Unknown initial profile')
+    require(state.get('contentScope')==catalog['raw']['scope'],'Content scope mismatch')
+    require(state.get('contractFingerprint')==catalog['contractFingerprint'],'Rules or initial-profile contract mismatch')
+    require(state.get('castIdentity')=={cid:cast['canonicalMemberID'] for cid,cast in catalog['casts'].items()},'Cast identity mapping mismatch')
+    player=state['player']; require(isinstance(player['name'],str) and 1<=len(player['name'])<=12 and not any(c in player['name'] for c in '{}[]\n\r'),'Invalid name')
+    require(player['mbti'] in catalog['raw']['mbtiTypes'],'Invalid MBTI')
+    require(set(state['relationships'])==set(catalog['casts']),'Cast mapping mismatch')
+    for rel in state['relationships'].values():
+        require(type(rel['affection']) is int and 0<=rel['affection']<=100,'Invalid affection')
+        require(set(rel['flags'])<=set(catalog['raw']['relationshipFlags']) and all(type(v) is bool for v in rel['flags'].values()),'Invalid relationship flags')
+    require(set(state['flags'])<=set(catalog['raw']['worldFlags']) and all(type(v) is bool for v in state['flags'].values()),'Invalid world flags')
+    require(type(state['buddy']['bond']) is int and 0<=state['buddy']['bond']<=100,'Invalid bond')
+    require(len(state['mystery']['clues'])==len(set(state['mystery']['clues'])) and set(state['mystery']['clues'])<=set(catalog['raw']['clues']),'Invalid clues')
+    require(not state['flags'].get('identity_revealed') or (set(catalog['rules']['identityRequiredClues'])<=set(state['mystery']['clues']) and all(state['flags'].get(f) for f in catalog['rules']['identityPrerequisiteFlags'])),'Identity without clues/current observation')
+    calendar=state['calendar']; require(calendar['entryID'] in catalog['calendar'],'Missing calendar entry')
+    require(type(calendar['activitySpent']) is int and 0<=calendar['activitySpent']<=activity_budget(state,catalog),'Invalid activity budget')
+    require(type(calendar['mandatoryIndex']) is int and 0<=calendar['mandatoryIndex']<=len(catalog['calendar'][calendar['entryID']]['mandatoryEvents']),'Invalid mandatory index')
+    require(state['mode'] in ('calendar','story','agenda','night','boundary','ending','slice_complete'),'Unknown mode')
+    require(len(state['completedEvents'])==len(set(state['completedEvents'])) and set(state['completedEvents'])<=set(catalog['events']),'Invalid completed events')
+    require(len(state['completedOccurrences'])==len(set(state['completedOccurrences'])) and set(state['completedOccurrences'])<=set(state['occurrences']),'Invalid completed occurrences')
+    completed=[]; completed_events=[]; today=[]; spent=0; unfinished=[]; daily_spent={}
+    seen_events=set()
+    for oid,occ in state['occurrences'].items():
+        require(isinstance(oid,str) and occ['entryID'] in catalog['calendar'],'Invalid occurrence entry')
+        require(type(occ['cost']) is int and occ['cost']>=0 and type(occ['completed']) is bool,'Invalid occurrence receipt')
+        require(catalog['calendar'][occ['entryID']]['date']<=date_for(state,catalog), 'Occurrence from future date')
+        daily_spent[occ['entryID']]=daily_spent.get(occ['entryID'],0)+occ['cost']
+        require(daily_spent[occ['entryID']]<=catalog['calendar'][occ['entryID']]['activityBudget'], 'Historical activity budget exceeded')
+        if occ['eventID'] is not None:
+            require(occ['eventID'] in catalog['events'] and catalog['events'][occ['eventID']]['gameCastID']==occ['gameCastID'],'Occurrence cast mismatch')
+            event=catalog['events'][occ['eventID']]
+            require(oid==occ['entryID']+'/'+event['id']+'/1' and event['id'] not in seen_events, 'Occurrence identity or repetition mismatch')
+            seen_events.add(event['id'])
+            if event['type']!='ending':
+                require(event['availability']['notBefore']<=catalog['calendar'][occ['entryID']]['date']<=event['availability']['notAfter'], 'Occurrence outside date window')
+            require(occ['cost']==(event['activity']['cost'] if event['type']=='activity' else 0),'Occurrence cost mismatch')
+        else:
+            require(occ['cost']==1 and occ['gameCastID'] is None and occ['completed'],'Invalid rest receipt')
+            prefix=occ['entryID']+'/rest/'
+            require(oid.startswith(prefix) and oid[len(prefix):].isdigit() and 1<=int(oid[len(prefix):])<=catalog['calendar'][occ['entryID']]['activityBudget'], 'Invalid rest occurrence identity')
+        if not occ['completed']: unfinished.append(oid)
+        if occ['completed']:
+            completed.append(oid)
+            if occ['eventID'] is not None: completed_events.append(occ['eventID'])
+            if occ['entryID']==calendar['entryID']: today.append(oid)
+        if occ['entryID']==calendar['entryID']: spent+=occ['cost']
+    require(set(completed)==set(state['completedOccurrences']) and set(completed_events)==set(state['completedEvents']),'Completion receipt mismatch')
+    require(len(completed_events)==len(set(completed_events)),'Duplicate event completion')
+    require(set(today)==set(calendar['completedOccurrencesToday']) and len(today)==len(calendar['completedOccurrencesToday']),'Daily occurrence mismatch')
+    require(spent==calendar['activitySpent'],'Activity cost receipt mismatch')
+    require(unfinished == ([state['cursor']['occurrenceID']] if state['mode']=='story' else []),'Orphan or missing active occurrence')
+    route=state['route']; rid=route['chosenRouteID']
+    if rid is None: require(all(v is None for v in route.values()),'Partial route lock')
+    else:
+        require(rid in catalog['routes'] and route['chosenGameCastID']==catalog['routes'][rid]['gameCastID'],'Route mapping mismatch')
+        require(route['lockBoundaryID'] in catalog['boundaries'] and catalog['boundaries'][route['lockBoundaryID']]['kind']=='route' and rid in catalog['boundaries'][route['lockBoundaryID']]['eligibleRouteIDs'],'Invalid route lock boundary')
+        require(route['lockBoundaryID'] in state['processedBoundaryIDs'] and type(route['lockedAtRevision']) is int and 0<route['lockedAtRevision']<=state['revision'],'Invalid lock receipt')
+    require(len(state['processedBoundaryIDs'])==len(set(state['processedBoundaryIDs'])) and set(state['processedBoundaryIDs'])<=set(catalog['boundaries']),'Invalid processed boundaries')
+    for bid in state['processedBoundaryIDs']:
+        require(catalog['boundaries'][bid]['afterEventID'] in state['completedEvents'],'Boundary before completed event')
+    pending=state['pendingBoundaryID']
+    require((pending is not None)==(state['mode']=='boundary'),'Boundary cursor mismatch')
+    if pending:
+        require(pending in catalog['boundaries'] and pending not in state['processedBoundaryIDs'] and rid is None,'Invalid pending boundary')
+        require(catalog['boundaries'][pending]['afterEventID'] in state['completedEvents'],'Gate before exam completion')
+    cursor=state['cursor']; node_id=cursor['nodeID']
+    if node_id is None: require(all(v is None for v in cursor.values()) and state['mode']=='calendar','Missing active cursor')
+    else:
+        require(node_id in catalog['nodes'] and catalog['nodes'][node_id]['eventID']==cursor['eventID'],'Missing or mismatched node')
+        require(cursor['occurrenceID'] in state['occurrences'],'Missing occurrence')
+        occurrence=state['occurrences'][cursor['occurrenceID']]
+        require(occurrence['eventID']==cursor['eventID'] and occurrence['gameCastID']==cursor['gameCastID'],'Cursor binding mismatch')
+        require(occurrence['entryID']==calendar['entryID'],'Cursor calendar entry mismatch')
+        ret=cursor['returnPoint']; require(isinstance(ret,dict) and ret.get('mode') in ('agenda','mandatory','ending'),'Missing return point')
+        event=catalog['events'][cursor['eventID']]
+        expected_return={'mandatory':'mandatory','activity':'agenda','ending':'ending'}[event['type']]
+        require(ret['mode']==expected_return and set(ret)==({'mode','index'} if ret['mode']=='mandatory' else {'mode'}),'Return point differs from authored event type')
+        if ret['mode']=='mandatory':
+            require(type(ret.get('index')) is int and 0<=ret['index']<len(catalog['calendar'][occurrence['entryID']]['mandatoryEvents']),'Invalid caller index')
+            require(_mandatory_id(state,catalog,ret['index'])==cursor['eventID'],'Caller does not own this mandatory event')
+            expected_index=ret['index'] if state['mode'] in ('story','boundary') else ret['index']+1
+            require(calendar['mandatoryIndex']==expected_index,'Mandatory index differs from caller')
+        elif ret['mode']=='agenda':
+            require(calendar['mandatoryIndex']==len(catalog['calendar'][calendar['entryID']]['mandatoryEvents']),'Activity before mandatory schedule completion')
+        require(state['mode']!='story' or not occurrence['completed'],'Completed occurrence still in story')
+    if state['mode']=='agenda': require(calendar['activitySpent']<activity_budget(state,catalog) and catalog['calendar'][calendar['entryID']]['allowActivities'],'Invalid agenda')
+    ending=state['ending']; require(state['endingSeen']==(state['mode']=='ending'),'Ending seen cursor mismatch')
+    if ending is not None:
+        require(ending['endingID'] in catalog['endings'],'Unknown ending ID')
+        definition=catalog['endings'][ending['endingID']]
+        require(all(ending.get(k)==v for k,v in definition.items()),'Ending mapping mismatch')
+        reasons={'happy':{'affection100_and_identity'}, 'hidden':{'affection100_bond100_without_identity'}, 'bad':{'comparison_B_other_combination_development_only'}, 'early_close':{'no_eligible_routes','explicit_decline'}}
+        require(ending.get('reason') in reasons.get(definition['kind'],set()), 'Ending reason mismatch')
+        require(ending['routeID']==rid and ending['gameCastID']==route['chosenGameCastID'],'Ending route mismatch')
+        require(type(ending['resolvedAtRevision']) is int and 0<ending['resolvedAtRevision']<=state['revision'],'Invalid ending revision')
+        require(cursor['eventID']==ending['eventID'] and state['mode'] in ('story','ending'),'Ending progression mismatch')
+    else: require(not state['endingSeen'],'Missing ending result')
+    require(isinstance(state['receipts'],dict) and len(state['receipts'])==state['revision'],'Receipt count mismatch')
+    require({r['revision'] for r in state['receipts'].values()}==set(range(1,state['revision']+1)),'Receipt revision mismatch')
+    require(all(isinstance(k,str) and isinstance(v.get('fingerprint'),str) for k,v in state['receipts'].items()),'Invalid receipt')
+    digest=hashlib.sha256(state['runID'].encode('utf-8')).hexdigest()
+    for receipt in sorted(state['receipts'].values(),key=lambda r:r['revision']):
+        digest=hashlib.sha256((digest+'|'+receipt['fingerprint']).encode('utf-8')).hexdigest()
+    require(state.get('historyDigest')==digest,'Decision history digest mismatch')
+    require(state['token']==token(state),'Token mismatch')
+    from narrative_slice import validate_state as validate_slice_state
+    validate_slice_state(state,catalog,require)
+    return True
+
+def new_profile():
+    return {'profileSchemaVersion':PROFILE_VERSION,'records':{}}
+
+def profile_unlock(profile,state,catalog):
+    validate_state(state,catalog)
+    require(profile.get('profileSchemaVersion')==PROFILE_VERSION and isinstance(profile.get('records'),dict),'Unsupported profile version')
+    require(state['endingSeen'],'Ending not complete')
+    result=copy.deepcopy(profile); ending=state['ending']; ending_id=ending['endingID']
+    compatible = False
+    if ending_id in result['records']:
+        try:
+            get_ending_replay(ending_id, result, catalog)
+            compatible = True
+        except (RuleError, KeyError, TypeError, AttributeError):
+            # Preserve the old development record. Re-earning an ending in a new
+            # content contract must not leave the gallery permanently unusable.
+            archives = result.setdefault('archivedRecords', {})
+            require(isinstance(archives, dict), 'Invalid archived profile records')
+            previous = result['records'][ending_id]
+            archive_id = hashlib.sha256(json.dumps(previous, sort_keys=True).encode('utf-8')).hexdigest()
+            archives.setdefault(archive_id, copy.deepcopy(previous))
+    if not compatible:
+        result['records'][ending_id]={'versions':copy.deepcopy(VERSIONS),'endingID':ending_id,'routeID':ending['routeID'],
+            'gameCastID':ending['gameCastID'],'contentScope':'annual-development-only','snapshot':copy.deepcopy(state)}
+    return result
+
+def get_ending_replay(ending_id,profile,catalog):
+    require(profile.get('profileSchemaVersion')==PROFILE_VERSION,'Unsupported profile version')
+    record=profile.get('records',{}).get(ending_id); require(record is not None,'Ending not unlocked')
+    require(record.get('versions')==VERSIONS,'Replay version mismatch')
+    ending=catalog['endings'].get(ending_id); require(ending is not None,'Unknown replay ending')
+    require(record.get('endingID')==ending_id and record.get('routeID')==ending['routeID'] and record.get('gameCastID')==ending['gameCastID'],'Replay mapping mismatch')
+    snapshot=record['snapshot']; validate_state(snapshot,catalog)
+    require(snapshot['endingSeen'] and snapshot['ending']['endingID']==ending_id,'Replay snapshot mismatch')
+    event=copy.deepcopy(catalog['events'][ending['eventID']])
+    if 'graphBinding' in event:
+        from narrative_replay import event_lines
+        event['lines']=event_lines(event,snapshot,catalog,evaluate,require)
+    else:
+        event['lines']=copy.deepcopy(event.get('reasonVariantLines',{}).get(snapshot['ending']['reason'],[]))+event['lines']
+    return {'record':copy.deepcopy(snapshot),'event':event}
+
+def guidance_data(state,catalog):
+    """Read-only public schedule and already released opportunities, never future rewards."""
+    date=date_for(state,catalog)
+    current=catalog['calendar'][state['calendar']['entryID']]
+    active=[e for e in catalog['calendar'].values() if e['activityBudget']>0]
+    deadline=max(e['date'] for e in active)
+    remaining=max(0,current['activityBudget']-state['calendar']['activitySpent'])
+    remaining+=sum(e['activityBudget'] for e in active if e['date']>date)
+    if state.get('ending') is not None: remaining=0
+    released=[]
+    for event in catalog['events'].values():
+        if event['type']!='activity' or not event_available(event,state,catalog): continue
+        if any(o['eventID']==event['id'] for o in state['occurrences'].values()): continue
+        cid=event['gameCastID']
+        if cid is not None and state['route']['chosenGameCastID'] not in (None,cid): continue
+        released.append(event)
+    potential={}
+    for cid in catalog['casts']:
+        rewards=[]
+        for e in released:
+            choices = ([n for n in catalog['nodes'].values() if n['eventID']==e['id'] and n['kind']=='choice']
+                       if 'graphBinding' in e else [e.get('choice',{})])
+            rewards.append(sum(max([sum(f.get('amount',0) for f in o.get('effects',[]) if f['kind']=='affection' and f.get('gameCastID')==cid) for o in choice.get('options',[])]+[0]) for choice in choices))
+        potential[cid]=min(100,affection(state,cid)+sum(sorted(rewards,reverse=True)[:remaining]))
+    return {'activityDeadline':deadline,'remainingActivitySlots':remaining,
+            'releasedActivityIDs':[e['id'] for e in released], 'maxPotentialReleasedActivitiesOnly':potential,
+            'potentialMeaning':'optimistic upper bound from currently released unused activity choices only; shared slots and prerequisites still apply; excludes future mandatory rewards',
+            'investigationComplete':set(catalog['rules']['identityRequiredClues'])<=set(state['mystery']['clues'])}
+
+def guidance(state,catalog):
+    if catalog['raw'].get('developmentSlice'):
+        return ['독립 개발 슬라이스 · 정해진 사건과 날짜만 진행합니다. 연간 본편이나 정식 출시판이 아닙니다.']
+    data=guidance_data(state,catalog)
+    result=[('확정 규칙: 플레이어 행/상대 열 · 80 이상 진입 · 좁은 B 엔딩. 콘텐츠는 개발 검증용입니다.' if catalog['raw'].get('approvedRules') else '개발 QA: 초기 호감과 후보 비교는 검증용입니다. 정식 MBTI·엔딩 규칙은 미승인입니다.'),
+            '현재 일정 활동 %d/%d · 남은 연간 활동 자리 %d' % (state['calendar']['activitySpent'],activity_budget(state,catalog),data['remainingActivitySlots']),
+            '마지막 활동·조사 가능일: '+data['activityDeadline']+' · 종장 당일 활동 0회',
+            '조사와 나인기·관계 활동은 같은 활동 자리를 씁니다. 쉬기도 1회를 사용합니다.']
+    if not state['route']['chosenRouteID'] and state.get('ending') is None:
+        result.append('가을 시험 완료 직후 후보를 확인합니다. 그날의 활동은 후보 확인 뒤에 열립니다.')
+    if state['mode']=='agenda':
+        for cid,value in data['maxPotentialReleasedActivitiesOnly'].items():
+            if state['relationships'][cid]['flags'].get('introduced'):
+                result.append('%s: 지금 열린 미사용 활동만 모두 좋게 선택했을 때 호감 상한 %d (미래 필수 보상 제외, 공유 자리 필요)' % (catalog['casts'][cid]['name'],value))
+    if date_for(state,catalog)==data['activityDeadline']:
+        result.append('오늘이 마지막 조사 기회입니다. 날짜를 넘기면 추가 단서를 얻을 수 없습니다.')
+    if data['investigationComplete'] and not state['flags'].get('identity_revealed'):
+        result.append('자료 대조를 마쳤습니다. 정체를 밝힐지는 종장의 별도 선택입니다.')
+    return result

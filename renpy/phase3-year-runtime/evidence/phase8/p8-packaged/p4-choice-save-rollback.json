@@ -1,0 +1,9 @@
+{
+  "freshNativeStart": true,
+  "guidanceReadOnly": true,
+  "keyboardChoice": true,
+  "pauseCancelled": true,
+  "rollbackExact": true,
+  "saveLoadExact": true,
+  "status": "PASS"
+}

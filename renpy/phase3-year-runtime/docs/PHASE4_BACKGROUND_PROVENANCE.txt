@@ -1,0 +1,11 @@
+Original asset generated with the built-in image_gen tool on 2026-10-17 UTC.
+No reference images or existing portraits were supplied or altered. One candidate generated.
+Intended use: optional Miyeonsi UI redesign background candidate; does not establish story location or canon.
+Final generation prompt:
+Use case: photorealistic-natural
+Asset type: one original polished landscape visual-novel game environment background, 16:9 aspect ratio, ideally 1920x1080.
+Primary request: contemporary South Korean university courtyard connected to a calm open lobby terrace. Beautiful bright ordinary campus atmosphere, sophisticated cinematic AAA environment art with convincing photographic materials. A welcoming believable place, not a fantasy setting.
+Scene: low-rise modern university architecture in ivory plaster and glass, pale natural timber accents beneath a sheltered terrace, soft sage-green planting and a subtle small warm-pink spring flowering tree well in the background. Clear comfortable pedestrian courtyard. Restrained real-world details and calm medium depth.
+Composition: eye-level camera, natural 35mm perspective, horizontal wide framing. Designed to place a semi-realistic female actor in the foreground center-left later; leave the near foreground empty and the center-left uncluttered, no close objects or branches. Right third has a broad calm ivory architectural plane and low-contrast soft daylight suitable for overlaid choices later, but DO NOT render any UI. Believable ground plane, straight structural lines, no exaggerated expansive plaza.
+Lighting and palette: bright soft late-morning daylight, luminous neutral ivory whites, fresh muted green, pale wood, tiny warm-pink accents, gentle neutral shadows. Natural balanced exposure, subtle atmospheric depth, clean warmhearted contemporary lifestyle mood, highly polished.
+Constraints: NO people, NO silhouettes, NO faces, NO text, NO logos, NO signs, NO lettering, NO UI, NO watermarks, NO gothic architecture, NO castle, NO historic Oxford campus, NO yellow or golden color cast, NO orange sunset, NO saturated teal, NO dense clutter, NO conspicuous foreground objects, NO fisheye. Entire output is the background scene, not a mockup or framed presentation.

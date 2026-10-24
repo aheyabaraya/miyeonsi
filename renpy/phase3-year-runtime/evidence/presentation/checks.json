@@ -1,0 +1,95 @@
+{
+  "pythonPresentationTests": {
+    "command": "python -m unittest discover -s tests/phase3 -p test_presentation.py -q",
+    "status": "PASS",
+    "testCount": 22,
+    "scope": "Pure Python and fake-host adapter checks, not native runtime evidence"
+  },
+  "lint": {
+    "command": [
+      "/workspace/scratch/722857ae7f37/production-work/tooling/renpy-8.5.3-sdk/renpy.sh",
+      "/tmp/phase3-ui-lint",
+      "lint"
+    ],
+    "returnCode": 0,
+    "status": "PASS"
+  },
+  "glyphCoverage": [
+    {
+      "font": "NotoSerifCJKkr-Regular.otf",
+      "missingCodepoints": []
+    },
+    {
+      "font": "NotoSansCJKkr-Regular.otf",
+      "missingCodepoints": []
+    }
+  ],
+  "nativeExecution": {
+    "normal": {
+      "p3_native_ui_motion": {
+        "status": "PASS",
+        "returnCode": 0,
+        "seconds": 16.818
+      },
+      "p3_native_ui_text_metrics": {
+        "status": "PASS",
+        "returnCode": 0,
+        "seconds": 14.536
+      },
+      "p3_native_ui_keyboard_guidance_cancel": {
+        "status": "PASS",
+        "returnCode": 0,
+        "seconds": 15.656
+      }
+    },
+    "touchEmulator": {
+      "p3_native_ui_touch_controls": {
+        "status": "PASS",
+        "returnCode": 0,
+        "seconds": 5.345
+      }
+    },
+    "firstUnlockReplay": {
+      "status": "PASS",
+      "returnCode": 0,
+      "renpyReportedSeconds": 9.535,
+      "testcase": "p3_native_ui_first_unlock_replay",
+      "renpyAssertions": 9,
+      "initialHarnessRegistrationFailure": "Duplicate added harness caused pre-execution failure; extra copy moved outside game and exact existing harness reused"
+    }
+  },
+  "visualReview": {
+    "status": "PASS",
+    "screens": [
+      "native/screenshots/p3-maximum-korean-dialogue-normal.png",
+      "native/screenshots/p3-setup-maximum-korean-name.png",
+      "native/screenshots/p3-guidance-readonly.png",
+      "native-touch/screenshots/p3-touch-emulator-setup.png",
+      "native-replay/screenshots/p3-replay-saved-saeyan-actor.png"
+    ],
+    "notes": [
+      "Maximum 36pt Korean dialogue fits above bottom controls",
+      "12-character Korean name and QA selectors fit",
+      "Touch-emulator keyboard is dismissed before configuration",
+      "Guidance is read-only and dismissible"
+    ]
+  },
+  "knownFixes": [
+    "First-calendar null gap was handled and regression tested",
+    "36pt text budget enlarged from162 to188 pixels after actual183px native measurement",
+    "Name input made click-to-edit with explicit Done control to avoid automatic touch keyboard overlay"
+  ],
+  "platformLimits": [
+    "Windows NOT_RUN",
+    "macOS NOT_RUN",
+    "Physical touchscreen NOT_RUN",
+    "GPU/audio hardware NOT_RUN"
+  ],
+  "sourceHashes": {
+    "game/script.rpy": "2b341653157cb82366d89a6180e2086af774b35d17af603a6262630006234389",
+    "game/screens.rpy": "368a45bd7dba5b0653c27c530ec5d177b12708e28e4b5d0a182cc8a490a51ce7",
+    "game/motion.rpy": "73949470c195b6874754914daacc9d3d14f5a131b96f36acca14c1983d19a5d8",
+    "game/options.rpy": "6daaa4818f8db9466c58475d89a6a74a56fcbcb331b9c1dec76593ae0573bfed",
+    "game/p2_presentation.py": "7014dc42cc57580193409f474e708cd178b65f81be3d3c0ef2d2467b1bf9ed1e"
+  }
+}

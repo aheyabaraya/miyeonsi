@@ -1,0 +1,44 @@
+{
+  "engine": "RenPy 8.5.3.26051504",
+  "sdkURL": "https://www.renpy.org/dl/8.5.3/renpy-8.5.3-sdk.tar.bz2",
+  "sdkSHA256": "eb0a9be7f0fb13632fe25ceade9a8bed5a1b4d6b6e83bd19eeeb29e1a1bb4a45",
+  "OS": "Linux",
+  "renderer": "software SDL dummy",
+  "snapshotsMatchShippingSource": true,
+  "snapshotSourceManifests": [
+    "ui/source-hashes.json",
+    "motion/source-hashes.json",
+    "packaged-linux/source-hashes.json"
+  ],
+  "physicalResize": "BLOCKED",
+  "physicalController": "NOT_RUN",
+  "physicalTouch": "NOT_RUN",
+  "hardwareAudioGPU": "NOT_RUN",
+  "WindowsExecution": "NOT_RUN",
+  "macOSExecution": "NOT_RUN",
+  "nativeMotion": {
+    "file": "native-motion-verified.mp4",
+    "sha256": "decaaebfd574ce37d87ee204129391a98f11b501cb2b132e3bfc887168603f89",
+    "nativeCapturedFrames": 82,
+    "nativeRenderSamples": 144,
+    "blinkSamples": 3,
+    "talkStates": [
+      false,
+      true
+    ],
+    "interpolatedFrames": false,
+    "recorderScreenRefresh": false
+  },
+  "restrictionsObserved": [
+    "No Drive",
+    "No user Mac",
+    "No Steam publication",
+    "No third-party reference assets in runtime"
+  ],
+  "nativeAnnualCases": 18,
+  "nativeAnnualAssertions": 3270,
+  "uiPassed": 12,
+  "uiBlocked": 1,
+  "packagedLinuxCases": 5,
+  "cleanDeliveryCases": 2
+}

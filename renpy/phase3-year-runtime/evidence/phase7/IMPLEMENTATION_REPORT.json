@@ -1,0 +1,38 @@
+{
+  "status": "PASS-core-scope",
+  "generatedUTC": "2026-10-18T08:40:32.439211+00:00",
+  "acceptedPhase6ArchiveSHA256": "100069cef4a06dda7b9d7e79cf8b3a36f81b4a82f3e4584129e24159aadf9aeb",
+  "immutableYearSHA256": "388e1b253c32d227174221b7564258b6e9ed64d92fbda6ac72de9985f2a903c4",
+  "annualEvents": 51,
+  "annualChoiceOptions": 97,
+  "generatorIdempotent": true,
+  "annualBundleSHA256": "ed79b3c812eeaf6ac296146440e71c0edef6a9a30f2cf954737f59e0eb5bd9a2",
+  "approvedRulesMessageID": "Sentinel_31b10954fb1481918b01c46dc8650972",
+  "tests": {
+    "allEventUnitMethods": 16,
+    "annualWitnessMethods": 11,
+    "annualTerminalPaths": 70,
+    "annualCommands": 39007,
+    "annualDistinctChoices": 97,
+    "normalApprovedPlayerProfiles": 16,
+    "luaTestGroups": 9,
+    "independentChecks": 128
+  },
+  "nativeQA": "Separate native owner; consult final native evidence, not inferred from Python tests.",
+  "scopeLimits": [
+    "51 migrated events preserve authored content; MBTI variations not newly authored for every event",
+    "Lua slice is three dates and four encounters, not annual route",
+    "Production, asset rights and Steam release remain separate gates"
+  ],
+  "coreSHA256": {
+    "narrative_config.py": "6d4a550331225574401f67519f55bd87929a6855f8ebebc68e1e12fbfc8125d7",
+    "narrative_flow.py": "3c7a839ff7d84c41200af170a12d5225fb2f882582f382cb20f6e5149150ba4e",
+    "narrative_graph.py": "7acb8bc2c282bea184de81b38fa6d9076a86642b55a83e4ccadfa043a2ff2a26",
+    "narrative_loader.py": "1171712622b2d2e82361b4757da2df1f3cb1c08decad6c5e69d6a137cad6e37b",
+    "narrative_normalize.py": "419f5a3377a9acede49a531febd93ad9b702312d60ca010f5a75fa088719c194",
+    "narrative_replay.py": "9180a4374de4ba15b9e82b6e5cc4821b89449c0641b1023245763060366b5503",
+    "narrative_rules.py": "473677edb7c6eec9686b475d490704c36942f9b9d3d33ee82da75438aea7073f",
+    "narrative_slice.py": "94849dd1c5e5223accafe64d7586964dd9b89c4151fd763f186c2c277d4c945a",
+    "p2_core.py": "20782122aa49d7c16879d7ebf80145361328c70fd57b0fa95f516424514cb758"
+  }
+}

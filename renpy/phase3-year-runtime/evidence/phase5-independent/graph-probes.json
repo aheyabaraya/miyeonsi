@@ -1,0 +1,102 @@
+[
+  {
+    "case": "saeyan.enfp.review:try_now",
+    "pass": true,
+    "trace": [
+      "p3.common.prologue.module.open",
+      "p3.common.prologue.module.invite",
+      "p3.common.prologue.module.active",
+      "p3.common.prologue.module.join",
+      "p3.common.prologue.module.callback_now",
+      "p3.common.prologue.module.close",
+      "p3.common.prologue.module.complete"
+    ]
+  },
+  {
+    "case": "saeyan.enfp.review:wait_first",
+    "pass": true,
+    "trace": [
+      "p3.common.prologue.module.open",
+      "p3.common.prologue.module.invite",
+      "p3.common.prologue.module.pause",
+      "p3.common.prologue.module.join",
+      "p3.common.prologue.module.callback_wait",
+      "p3.common.prologue.module.close",
+      "p3.common.prologue.module.complete"
+    ]
+  },
+  {
+    "case": "saeyan.infp.hypothesis:try_now",
+    "pass": true,
+    "trace": [
+      "p3.common.prologue.module.open",
+      "p3.common.prologue.module.invite",
+      "p3.common.prologue.module.reflect",
+      "p3.common.prologue.module.join",
+      "p3.common.prologue.module.callback_now",
+      "p3.common.prologue.module.close",
+      "p3.common.prologue.module.complete"
+    ]
+  },
+  {
+    "case": "saeyan.infp.hypothesis:wait_first",
+    "pass": true,
+    "trace": [
+      "p3.common.prologue.module.open",
+      "p3.common.prologue.module.invite",
+      "p3.common.prologue.module.pause",
+      "p3.common.prologue.module.join",
+      "p3.common.prologue.module.callback_wait",
+      "p3.common.prologue.module.close",
+      "p3.common.prologue.module.complete"
+    ]
+  },
+  {
+    "case": "cross-config-save-rejected",
+    "pass": true
+  },
+  {
+    "case": "dangling",
+    "pass": true,
+    "rejection": "Dangling graph target: missing"
+  },
+  {
+    "case": "cycle",
+    "pass": true,
+    "rejection": "Event graph cycles are not supported"
+  },
+  {
+    "case": "orphan",
+    "pass": true,
+    "rejection": "Unreachable graph node"
+  },
+  {
+    "case": "no-fallback",
+    "pass": true,
+    "rejection": "Choice requires an unconditional fallback"
+  },
+  {
+    "case": "duplicate-priority",
+    "pass": true,
+    "rejection": "Ambiguous branch priority"
+  },
+  {
+    "case": "unknown-effect",
+    "pass": true,
+    "rejection": "Unknown effect: eval"
+  },
+  {
+    "case": "unknown-parameter",
+    "pass": true,
+    "rejection": "Invalid personality condition"
+  },
+  {
+    "case": "bad-local-choice",
+    "pass": true,
+    "rejection": "Unknown choice condition"
+  },
+  {
+    "case": "rollback-rejoin-stale-command-rejected",
+    "pass": true
+  }
+]

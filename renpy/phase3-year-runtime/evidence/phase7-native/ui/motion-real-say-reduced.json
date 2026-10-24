@@ -1,0 +1,77 @@
+{
+  "evidenceType": "native-presentation-fixture-not-reachability",
+  "frames": [
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": 0.0,
+      "displayName": "새얀",
+      "frame": "neutral",
+      "reduced": true,
+      "seconds": 0.634056568145752,
+      "speakerID": "saeyan",
+      "speakingActor": "actor.saeyan",
+      "sway": 0.0,
+      "talk": false,
+      "wallSeconds": 7805.405267352
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": 0.0,
+      "displayName": "새얀",
+      "frame": "neutral",
+      "reduced": true,
+      "seconds": 0.0,
+      "speakerID": "saeyan",
+      "speakingActor": "actor.saeyan",
+      "sway": 0.0,
+      "talk": false,
+      "wallSeconds": 7805.405564255
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": 0.0,
+      "displayName": "새얀",
+      "frame": "neutral",
+      "reduced": true,
+      "seconds": 6.832077503204346,
+      "speakerID": "saeyan",
+      "speakingActor": null,
+      "sway": 0.0,
+      "talk": false,
+      "wallSeconds": 7811.603327991
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": 0.0,
+      "displayName": "새얀",
+      "frame": "neutral",
+      "reduced": true,
+      "seconds": 6.0552709102630615,
+      "speakerID": "saeyan",
+      "speakingActor": null,
+      "sway": 0.0,
+      "talk": false,
+      "wallSeconds": 7811.603558921
+    }
+  ],
+  "reducedMotion": true,
+  "sampleCount": 4,
+  "status": "PASS",
+  "talkingActor": null
+}

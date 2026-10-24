@@ -1,0 +1,20 @@
+{
+  "p3_native_early_close": 546,
+  "p3_native_romance100_bad": 1324,
+  "p3_native_decline": 2,
+  "p3_native_hidden": 2,
+  "p3_native_save_isolation": 6,
+  "p3_native_route_rollback": 7,
+  "p3_native_ui_first_unlock_replay": 9,
+  "p3_load_result": 5,
+  "p3_load_prefinale": 1,
+  "p3_load_last_activity": 1,
+  "p3_load_repair_after": 1,
+  "p3_load_repair_before": 1,
+  "p3_load_intruder": 1,
+  "p3_load_postlock": 1,
+  "p3_load_prelock": 1,
+  "p3_load_choice_after": 1,
+  "p3_load_choice_before": 1,
+  "p3_native_full_happy": 1360
+}

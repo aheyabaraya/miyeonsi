@@ -1,0 +1,14 @@
+{
+  "scope": "only generated files in the new Phase3 source root",
+  "removed": [
+    "game/saves",
+    "game/cache",
+    "game/__pycache__",
+    "game/options.rpyc",
+    "game/script.rpyc",
+    "game/screens.rpyc",
+    "game/motion.rpyc"
+  ],
+  "phase1Phase2RootsModified": false,
+  "sourceArchiveExcludesKeysSavesCache": true
+}

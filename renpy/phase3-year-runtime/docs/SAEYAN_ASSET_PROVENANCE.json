@@ -1,0 +1,84 @@
+{
+  "schema": "miyeonsi.saeyan_asset_provenance.v1",
+  "createdAtUTC": "2026-10-11T09:10:58.372730+00:00",
+  "purpose": "Private cloud-only Miyeonsi Phase2 two-route adaptation, authorized original-member identity requirement and accepted AAA-between-photoreal style. No publication.",
+  "source": {
+    "canonicalMemberID": "M01",
+    "nameKo": "새얀",
+    "mbti": "ENFP",
+    "commit": "5e3dedb02647338bd4423e4befe4ae1cd367ff24",
+    "sourceRepository": "aheyabaraya/idol",
+    "sourcePath": "assets/members/M01/face-only-reference-no-mic-pretty-teaser-1.jpg",
+    "sourceURL": "https://github.com/aheyabaraya/idol/blob/5e3dedb02647338bd4423e4befe4ae1cd367ff24/assets/members/M01/face-only-reference-no-mic-pretty-teaser-1.jpg",
+    "gitBlobSHA1": "2015f1eb6fc688b34c6511f30e4ea508f3b7f89a",
+    "sha256": "85768b8d0e5aa6ac5e835c882971ce74b13fa70a66dea603e51a165f5378b4c9",
+    "originalUnchangedVerified": true,
+    "factualSource": "Verified canonical-member-manifest.json and member-registry.yaml at the same commit"
+  },
+  "supportingStyleReference": {
+    "path": "game/images/lua/lua_base_open.png",
+    "sha256": "0ba5e8a2f271db00f2c5e36ba78c1913882bf4071907d464b03726f711784d49",
+    "role": "Approved Lua render style, scale and lighting only; Lua facial identity/outfit/earrings/book deliberately excluded"
+  },
+  "generator": {
+    "mode": "built-in image_gen.imagegen",
+    "modelDescription": "OpenAI built-in image-generation/editing tool, exact underlying model identifier not returned by tool",
+    "apiKeyUsed": false,
+    "transparentBackground": true,
+    "baseInputs": [
+      "Verified original M01 portrait",
+      "Approved Lua base as style/scale only"
+    ],
+    "expressionInput": "Generated Saeyan base only",
+    "promptsFile": "docs/SAEYAN_GENERATION_PROMPTS.json"
+  },
+  "generatedFiles": {
+    "base": "exec-cf578540-6ca8-4aff-8762-f8b3796bab01.png",
+    "blink": "exec-2ff1e0bb-d067-4150-b569-770b4c7c1172.png",
+    "talk": "exec-40ba58ce-7523-410c-a4f2-9e7a46a64dd0.png",
+    "smile": "exec-9ff8f97e-f290-4857-88cf-287fce7a3b44.png"
+  },
+  "masks": {
+    "source": "Authored code-native SVG gradients/geometry, separately measured for Saeyan; root authorized this technical mask approach",
+    "conversion": "Installed librsvg-2.so.2 and libcairo.so.2 rasterized the SVG to RGB PNG; generated character pixels never read or edited by rasterization script",
+    "history": "Eye and smile use elliptical radial gradients. Mouth changed from ellipse to rounded rectangle with 3.5px Gaussian feather after native close-up showed a slight corner ghost. Final mask rerendered and inspected."
+  },
+  "canonicalBoundary": {
+    "supported": [
+      "M01 identity and name",
+      "ENFP; open, luminous, emotionally quick personality rhythm",
+      "transparent bead bracelet; rain reflections; voice memos"
+    ],
+    "gameAdaptation": [
+      "Pale powder-blue cardigan over plain white top",
+      "Campus-student waist-up pose and natural joined hands",
+      "Facial reaction animations"
+    ],
+    "notInvented": [
+      "Canonical age",
+      "University major",
+      "Everyday speech habits"
+    ]
+  },
+  "rights": {
+    "authorizedContext": "User-authorized private adaptation using original member reference photographs",
+    "sourceOwnershipClaim": "Source AGENTS.md labels assets/** as IDOL-owned assets",
+    "publicReleaseCleared": false,
+    "note": "Repository presence and private adaptation authorization do not independently verify all rights or authorize public redistribution."
+  },
+  "assetsManifest": "docs/SAEYAN_ASSET_MANIFEST.json",
+  "runtimeManifest": "game/data/saeyan_actor.json",
+  "inspection": "docs/SAEYAN_ASSET_INSPECTION.json",
+  "outputHashes": {
+    "game/images/saeyan/mask-eyes.png": "9d069bac1500df1e18e3a2ecfbf7cfae12e38f611a03868b65ec96cf27b34e02",
+    "game/images/saeyan/mask-eyes.svg": "7c4e9d530ac195a91a0d0d3818838cff69585ed44a27ac9a39531927cb1dbb7f",
+    "game/images/saeyan/mask-mouth.png": "912aacd821a642d8916e8eca9f8ad4b2bac72f5a13c1d1d8b1ab27aac4b00c23",
+    "game/images/saeyan/mask-mouth.svg": "013dc9d5a69ccdcf47ef60171c2ae598c49beb12c36dfb5b5f3fff432f26efb2",
+    "game/images/saeyan/mask-smile.png": "88a47269510c088c4875b5a8d73f7bb3d95662f43fa6044293755940248d8091",
+    "game/images/saeyan/mask-smile.svg": "28cc3b6f8467278cbd85cef70e7bc77d8a332755a905dc65119abb111e2e6d52",
+    "game/images/saeyan/saeyan_base_open.png": "73c3edb1429c21ca079a724e52dee0e47c62abee6da27a9955010740dbc64347",
+    "game/images/saeyan/saeyan_blink.png": "4e338d9a30a021ffdefcbd9192262658994f9586e26c78e263be896a5a0df0ea",
+    "game/images/saeyan/saeyan_smile.png": "45e4d559363099b54398a464eec1481e9e865f3947c3f4b4672aeaed4cc829a0",
+    "game/images/saeyan/saeyan_talk.png": "225f9e9952593818c95dfd1d837b1f6bf676397d3a6c39e92da0e494f1e7d9a7"
+  }
+}

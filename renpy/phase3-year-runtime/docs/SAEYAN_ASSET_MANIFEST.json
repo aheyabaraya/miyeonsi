@@ -1,0 +1,85 @@
+{
+  "schema": "miyeonsi.actor_asset.v1",
+  "version": 1,
+  "actorID": "actor.saeyan",
+  "canonicalMemberID": "M01",
+  "speakerID": "saeyan",
+  "gameCastID": "cast.01",
+  "displayNameKo": "새얀",
+  "canvas": [
+    1024,
+    1536
+  ],
+  "displaySize": [
+    666,
+    998
+  ],
+  "anchor": [
+    0.5,
+    1
+  ],
+  "frames": {
+    "neutral": "images/saeyan/saeyan_base_open.png",
+    "blink": "images/saeyan/saeyan_blink.png",
+    "talk": "images/saeyan/saeyan_talk.png",
+    "smile": "images/saeyan/saeyan_smile.png"
+  },
+  "patches": {
+    "blink": {
+      "crop": [
+        432,
+        302,
+        282,
+        96
+      ],
+      "position": [
+        432,
+        302
+      ],
+      "mask": "images/saeyan/mask-eyes.png",
+      "sourceVector": "images/saeyan/mask-eyes.svg"
+    },
+    "talk": {
+      "crop": [
+        477,
+        440,
+        170,
+        90
+      ],
+      "position": [
+        477,
+        440
+      ],
+      "mask": "images/saeyan/mask-mouth.png",
+      "sourceVector": "images/saeyan/mask-mouth.svg"
+    },
+    "smile": {
+      "crop": [
+        453,
+        414,
+        215,
+        147
+      ],
+      "position": [
+        453,
+        414
+      ],
+      "mask": "images/saeyan/mask-smile.png",
+      "sourceVector": "images/saeyan/mask-smile.svg"
+    }
+  },
+  "geometryNotes": "Pixel coordinates measured on Saeyan base; no Lua face, mask, or crop coordinates reused. Each facial patch is overlaid onto identical Saeyan base body. Masks use red-channel values 0–255 with opaque RGB black outer boundary; SVG source was authored as runtime geometry and rasterized with librsvg/cairo.",
+  "animation": {
+    "kind": "2D facial raster patches with native timing and subtle body transform",
+    "blinkClosedSeconds": [
+      0.08,
+      0.14
+    ],
+    "speech": "Only active Saeyan text reveal; small open/closed mouth alternation, not audio lipsync",
+    "breathing": "Reuse shared small bottom-anchored breathing transform",
+    "reducedMotion": "Use stable base/selected emotion; no timed blink/talk/breath loop"
+  },
+  "adaptation": "Pale blue campus cardigan, white top, joined hands and university framing are a fictional game adaptation. The transparent bead bracelet is grounded in M01 canonical favorite_item. No canonical age, major, or everyday speech rules were invented.",
+  "sourceCommit": "5e3dedb02647338bd4423e4befe4ae1cd367ff24",
+  "sourcePortraitSHA256": "85768b8d0e5aa6ac5e835c882971ce74b13fa70a66dea603e51a165f5378b4c9"
+}

@@ -1,0 +1,11 @@
+{
+  "fixtureKind": "artificial corruption, separate from actual Phase7 compatible saves",
+  "fixtures": [
+    "future schema",
+    "invalid cast mapping",
+    "missing node",
+    "invalid bytes"
+  ],
+  "stateProfileAndSlotsUnchanged": true,
+  "status": "PASS"
+}

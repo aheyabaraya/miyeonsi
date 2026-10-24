@@ -1,0 +1,136 @@
+{
+  "actual": {
+    "buddy": {
+      "bond": 0
+    },
+    "buildID": "miyeonsi-annual-0.5.0-private",
+    "calendar": {
+      "activitySpent": 0,
+      "completedOccurrencesToday": [],
+      "entryID": "p3.cal.2024-02-23",
+      "mandatoryIndex": 0
+    },
+    "candidateComparison": "gte",
+    "castIdentity": {
+      "cast.01": "M01"
+    },
+    "castMappingVersion": "phase3.provisional.1",
+    "completedEvents": [],
+    "completedOccurrences": [],
+    "contentScope": "phase3.one-route.annual-development",
+    "contentVersion": "annual.pilot.1",
+    "contractFingerprint": "f0aeeb73fcc18a8e683b01b875584ed65247cbd4b5ea50f655bb69abade209fc",
+    "cursor": {
+      "eventID": null,
+      "gameCastID": null,
+      "nodeID": null,
+      "occurrenceID": null,
+      "returnPoint": null
+    },
+    "ending": null,
+    "endingSeen": false,
+    "flags": {},
+    "historyDigest": "ce2b3e0a8e8e045a3cd017b39524fe6b560095bb7305ec29ea3a7b6732b85fb4",
+    "initialStateProfile": "approved.mbti.ENTJ",
+    "lastChanges": [],
+    "mode": "calendar",
+    "mystery": {
+      "clues": []
+    },
+    "occurrences": {},
+    "pendingBoundaryID": null,
+    "player": {
+      "mbti": "ENTJ",
+      "name": "새내기"
+    },
+    "processedBoundaryIDs": [],
+    "receipts": {},
+    "relationships": {
+      "cast.01": {
+        "affection": 30,
+        "flags": {}
+      }
+    },
+    "revision": 0,
+    "route": {
+      "chosenGameCastID": null,
+      "chosenRouteID": null,
+      "lockBoundaryID": null,
+      "lockedAtRevision": null
+    },
+    "rulesetVersion": "annual.qa-comparison.1",
+    "runID": "0b462264-3948-443e-a668-b4e19aaefa14",
+    "schemaVersion": 4,
+    "token": "0b462264-3948-443e-a668-b4e19aaefa14|0|calendar|-|-|-|-|ce2b3e0a8e8e045a3cd017b39524fe6b560095bb7305ec29ea3a7b6732b85fb4|approved.mbti.ENTJ|gte",
+    "transcript": []
+  },
+  "catalogHash": "f0aeeb73fcc18a8e683b01b875584ed65247cbd4b5ea50f655bb69abade209fc",
+  "expected": {
+    "buddy": {
+      "bond": 0
+    },
+    "buildID": "miyeonsi-annual-0.5.0-private",
+    "calendar": {
+      "activitySpent": 0,
+      "completedOccurrencesToday": [],
+      "entryID": "p3.cal.2024-02-23",
+      "mandatoryIndex": 0
+    },
+    "candidateComparison": "gte",
+    "castIdentity": {
+      "cast.01": "M01"
+    },
+    "castMappingVersion": "phase3.provisional.1",
+    "completedEvents": [],
+    "completedOccurrences": [],
+    "contentScope": "phase3.one-route.annual-development",
+    "contentVersion": "annual.pilot.1",
+    "contractFingerprint": "f0aeeb73fcc18a8e683b01b875584ed65247cbd4b5ea50f655bb69abade209fc",
+    "cursor": {
+      "eventID": null,
+      "gameCastID": null,
+      "nodeID": null,
+      "occurrenceID": null,
+      "returnPoint": null
+    },
+    "ending": null,
+    "endingSeen": false,
+    "flags": {},
+    "historyDigest": "ce2b3e0a8e8e045a3cd017b39524fe6b560095bb7305ec29ea3a7b6732b85fb4",
+    "initialStateProfile": "approved.mbti.ENTJ",
+    "lastChanges": [],
+    "mode": "calendar",
+    "mystery": {
+      "clues": []
+    },
+    "occurrences": {},
+    "pendingBoundaryID": null,
+    "player": {
+      "mbti": "ENTJ",
+      "name": "새내기"
+    },
+    "processedBoundaryIDs": [],
+    "receipts": {},
+    "relationships": {
+      "cast.01": {
+        "affection": 30,
+        "flags": {}
+      }
+    },
+    "revision": 0,
+    "route": {
+      "chosenGameCastID": null,
+      "chosenRouteID": null,
+      "lockBoundaryID": null,
+      "lockedAtRevision": null
+    },
+    "rulesetVersion": "annual.qa-comparison.1",
+    "runID": "0b462264-3948-443e-a668-b4e19aaefa14",
+    "schemaVersion": 4,
+    "token": "0b462264-3948-443e-a668-b4e19aaefa14|0|calendar|-|-|-|-|ce2b3e0a8e8e045a3cd017b39524fe6b560095bb7305ec29ea3a7b6732b85fb4|approved.mbti.ENTJ|gte",
+    "transcript": []
+  },
+  "expectedRoute": "saeyan",
+  "loadError": "",
+  "route": "saeyan"
+}

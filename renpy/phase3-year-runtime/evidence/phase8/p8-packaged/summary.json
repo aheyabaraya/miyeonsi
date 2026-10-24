@@ -1,0 +1,52 @@
+{
+  "p4_native_title": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.056066990999625
+  },
+  "p8_native_setup_help": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.9550659559999986
+  },
+  "p8_native_preview_purity": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 6.764632419000009
+  },
+  "p8_native_history_latest": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 7.680236513000182
+  },
+  "p8_native_lua_auto_restore": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 22.0794680529998
+  },
+  "p7_native_route_selector": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 6.322094623000339
+  },
+  "p4_native_choice_agenda_save": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 8.061253309999756
+  },
+  "p4_native_input_gate": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 4.000298270999792
+  },
+  "p6_native_real_say_reduced": {
+    "status": "PASS",
+    "returnCode": 0,
+    "elapsedSeconds": 9.6988164039999
+  },
+  "p3_native_ui_keyboard_guidance_cancel": {
+    "status": "FAIL",
+    "returnCode": 1,
+    "elapsedSeconds": 13.694953062999957
+  }
+}

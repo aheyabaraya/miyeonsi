@@ -1,0 +1,8 @@
+{
+  "actual": [
+    1600,
+    900
+  ],
+  "limit": "SDL dummy backend may retain fixed surface size; screenshot alone does not prove physical resize",
+  "status": "BLOCKED"
+}

@@ -1,0 +1,150 @@
+{
+  "newGeneratedAssets": 0,
+  "assets": [
+    {
+      "path": "audio/quiet-pages.ogg",
+      "sha256": "1bb3b5eeba99f42597725180cca3271eb2f4546c0089e5873a86132444243b46",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "fonts/NotoSansCJKkr-Regular.otf",
+      "sha256": "6b0685b1e3ca261a150ccb10d81f01a2a659277e61940816c3cdb3fe984a9086",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "fonts/NotoSerifCJKkr-Regular.otf",
+      "sha256": "7ed633b2ab0d212f2db523bf10793e6aa868aae38ec2e6e69e3f874a6263e2c0",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/M01-saeyan.jpg",
+      "sha256": "85768b8d0e5aa6ac5e835c882971ce74b13fa70a66dea603e51a165f5378b4c9",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/M04-lua.jpg",
+      "sha256": "9175b564f4d383e354107b0f8421ab5d20f758c3b829804c46675e0d0c9cfc47",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/M08-natsu.jpg",
+      "sha256": "9ce060ec07babc0e3b8e7db4d6cf7d85051e5adddc4bfa5a20688caa07198424",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/bg-campus.jpg",
+      "sha256": "90d210cda34bf597b2ff363b9d8f9493f865aa1dd1a803b6aa91dc937dd13ed1",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/bg-dorm.jpg",
+      "sha256": "a169707cc6f7003a8a0cce8e56caec198e90b1b1ac81efd5e89f2086406c9820",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/bg-library.jpg",
+      "sha256": "0373474e30d27feee269268c909895f326cba37f64c368984a598672585344a0",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/lua/lua_base_open.png",
+      "sha256": "0ba5e8a2f271db00f2c5e36ba78c1913882bf4071907d464b03726f711784d49",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/lua/lua_blink.png",
+      "sha256": "9e79a7eb123099ab9419622cc437195813a9c77b52af9e81854dadcb6a5ecdf7",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/lua/lua_smile.png",
+      "sha256": "b29cc726d4817c95abe1549f4d657c379f4f61a3757cff65b933486d81bbc011",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/lua/lua_talk.png",
+      "sha256": "fe867aa1df7f05c4721d8edcad0de0ffd96245231e515fd8db8150ad23db955c",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/saeyan/mask-eyes.png",
+      "sha256": "9d069bac1500df1e18e3a2ecfbf7cfae12e38f611a03868b65ec96cf27b34e02",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/saeyan/mask-mouth.png",
+      "sha256": "912aacd821a642d8916e8eca9f8ad4b2bac72f5a13c1d1d8b1ab27aac4b00c23",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/saeyan/mask-smile.png",
+      "sha256": "88a47269510c088c4875b5a8d73f7bb3d95662f43fa6044293755940248d8091",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/saeyan/saeyan_base_open.png",
+      "sha256": "73c3edb1429c21ca079a724e52dee0e47c62abee6da27a9955010740dbc64347",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/saeyan/saeyan_blink.png",
+      "sha256": "4e338d9a30a021ffdefcbd9192262658994f9586e26c78e263be896a5a0df0ea",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/saeyan/saeyan_smile.png",
+      "sha256": "45e4d559363099b54398a464eec1481e9e865f3947c3f4b4672aeaed4cc829a0",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/saeyan/saeyan_talk.png",
+      "sha256": "225f9e9952593818c95dfd1d837b1f6bf676397d3a6c39e92da0e494f1e7d9a7",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/scenes/campus_day_mvp_v1.png",
+      "sha256": "f3428b61ff9133525c69f415fe31eefcf9f71171ee473a126f7b16f518249a30",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/scenes/dorm_evening_mvp_v1.png",
+      "sha256": "916fcfb168b62afffbd6eeaaee7598f3c67e60cbf0c7c5c77c967c44d363d35b",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/scenes/lake_evening_mvp_v1.png",
+      "sha256": "98b0c3d326adf0448e845bdf6725bebdb9af7d53f3124dfcdf32f82a87eccf59",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/scenes/library_day.png",
+      "sha256": "ca8ce2360563ac5510149ec2e765c8d8b1fe8c0a804ca874e7e705b0f24e4f42",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/ui/dialogue-shade.png",
+      "sha256": "3b9c62afc4038493e5c3c1908dea886d5f31b05a111bc9800ea4dcc74418c0b2",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/ui/mask-eyes.png",
+      "sha256": "38bcdfd28d286712463d56a8cff383541b87b8fb0497e13fc30eb60ecd3db616",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/ui/mask-mouth.png",
+      "sha256": "642a7882bc0c2c054d3c0b80e05efc5ccdb39a9a48020c99dc3ccf73b197caf6",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/ui/mask-smile.png",
+      "sha256": "ea76cc56aa65b13ade4c0ed70fc4043627b7be8ddc5829f63635e06f054a72cc",
+      "unchangedFromPhase2": true
+    },
+    {
+      "path": "images/ui/title-shade.png",
+      "sha256": "445b69ca257b93ac120646786a552665887d71c587e389fd81cc14d5cd03274b",
+      "unchangedFromPhase2": true
+    }
+  ]
+}

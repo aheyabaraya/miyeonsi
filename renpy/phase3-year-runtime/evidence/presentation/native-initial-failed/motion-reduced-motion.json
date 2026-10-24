@@ -1,0 +1,24 @@
+{
+  "evidenceType": "native-presentation-fixture-not-reachability",
+  "frames": [
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": 0.0,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": true,
+      "seconds": 7.626858949661255,
+      "speakerID": "saeyan",
+      "sway": 0.0,
+      "talk": false
+    }
+  ],
+  "reducedMotion": true,
+  "sampleCount": 1,
+  "status": "PASS",
+  "talkingActor": null
+}

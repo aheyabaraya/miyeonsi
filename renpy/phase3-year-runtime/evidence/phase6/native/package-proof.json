@@ -1,0 +1,109 @@
+{
+  "status": "PASS",
+  "packageLabel": "0.5.0-motionfix",
+  "supersedes": "Previously delivered0.5.0 phase5 PC/Mac ZIPs lack the mouth fix",
+  "runtimeVersion": "0.5.0-private-development unchanged",
+  "tested": "Actual extracted PC ZIP native Linux engine and game, with QA-only fixture scripts added to disposable extraction",
+  "nativeTests": {
+    "p4_native_motion_capture": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 14.557789105999973
+    },
+    "p6_native_real_say_reduced": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 9.540615763999995
+    },
+    "p4_native_input_gate": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 3.975444394999954
+    },
+    "p4_native_choice_agenda_save": {
+      "status": "PASS",
+      "returnCode": 0,
+      "elapsedSeconds": 7.838862102999997
+    }
+  },
+  "sourceAndAssetMatches": [
+    "game/audio/quiet-pages.ogg",
+    "game/data/actors.json",
+    "game/data/narrative/annual-bundle.json",
+    "game/data/narrative/annual-config.json",
+    "game/data/narrative/review-bundle.json",
+    "game/data/saeyan_actor.json",
+    "game/data/year.json",
+    "game/fonts/NotoSansCJKkr-Regular.otf",
+    "game/fonts/NotoSerifCJKkr-Regular.otf",
+    "game/images/saeyan/mask-eyes.png",
+    "game/images/saeyan/mask-mouth.png",
+    "game/images/saeyan/mask-smile.png",
+    "game/images/saeyan/saeyan_base_open.png",
+    "game/images/saeyan/saeyan_blink.png",
+    "game/images/saeyan/saeyan_smile.png",
+    "game/images/saeyan/saeyan_talk.png",
+    "game/images/saeyan/saeyan_talk_restrained_v1.png",
+    "game/images/scenes/bright-campus-courtyard-v1.png",
+    "game/images/scenes/campus_day_mvp_v1.png",
+    "game/images/scenes/dorm_evening_mvp_v1.png",
+    "game/images/scenes/lake_evening_mvp_v1.png",
+    "game/images/scenes/library_day.png",
+    "game/images/ui/dialogue-shade.png",
+    "game/images/ui/mask-eyes.png",
+    "game/images/ui/mask-mouth.png",
+    "game/images/ui/mask-smile.png",
+    "game/images/ui/p4-choice-ink.png",
+    "game/images/ui/p4-dialogue-ink.png",
+    "game/images/ui/p4-title-pearl.png",
+    "game/images/ui/p4-top-ink.png",
+    "game/images/ui/title-shade.png",
+    "game/module_review.rpy",
+    "game/motion.rpy",
+    "game/narrative_config.py",
+    "game/narrative_graph.py",
+    "game/narrative_loader.py",
+    "game/options.rpy",
+    "game/p2_core.py",
+    "game/p2_presentation.py",
+    "game/p4_composition.py",
+    "game/screens.rpy",
+    "game/script.rpy",
+    "game/situational.rpy"
+  ],
+  "excludedByExistingBuildRules": [
+    "game/data/content.json",
+    "game/data/lua_actor.json",
+    "game/data/route.json",
+    "game/data/slice.json",
+    "game/guidance.py",
+    "game/images/M01-saeyan.jpg",
+    "game/images/M04-lua.jpg",
+    "game/images/M08-natsu.jpg",
+    "game/images/bg-campus.jpg",
+    "game/images/bg-dorm.jpg",
+    "game/images/bg-library.jpg",
+    "game/images/lua/lua_base_open.png",
+    "game/images/lua/lua_blink.png",
+    "game/images/lua/lua_smile.png",
+    "game/images/lua/lua_talk.png",
+    "game/mvp_core.py",
+    "game/presentation.py"
+  ],
+  "WindowsExecution": "NOT_RUN",
+  "macOSExecution": "NOT_RUN",
+  "archives": [
+    {
+      "path": "/workspace/scratch/722857ae7f37/final-artifacts/mouth-review/Miyeonsi-0.5.0-motionfix-pc.zip",
+      "name": "Miyeonsi-0.5.0-motionfix-pc.zip",
+      "bytes": 83701947,
+      "sha256": "c9cff1fe6ffbb53f1ba5733616edf98aeeb18669140b47166e2cb80fe50a4716"
+    },
+    {
+      "path": "/workspace/scratch/722857ae7f37/final-artifacts/mouth-review/Miyeonsi-0.5.0-motionfix-mac.zip",
+      "name": "Miyeonsi-0.5.0-motionfix-mac.zip",
+      "bytes": 77864085,
+      "sha256": "22b2c8c62207e35acc5bf062d065f2f89a5f6423378d3fc2cc6f1eeb49ae498e"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+[rpytest] [log] Running 1 test(s) marked with 'only' flag.
+[rpytest] [log] - global::p3_native_ui_keyboard_guidance_cancel
+
+[rpytest] Starting test run
+[rpytest] Platform:      Linux-6.18.55-x86_64-with-glibc2.41
+[rpytest] Python:        3.12.8
+[rpytest] Ren'Py:        Ren'Py 8.5.3.26051504
+[rpytest] Game Version:  0.6.1-private-development
+
+[rpytest] [exc] + global
+[rpytest] [exc]     global::before_testcase
+[rpytest] [exc]     global::before_testcase (0.094 s)
+[rpytest] [exc]   - p3_native_ui_keyboard_guidance_cancel
+File "/workspace/scratch/722857ae7f37/tooling/p8-frozen-ui/project/game/qa_independent_1.rpy", line 185, in global::p3_native_ui_keyboard_guidance_cancel
+AssertionError: assert eval setup_profile_id == 'qa.initial.0' and setup_comparison == 'gt'
+
+Full traceback:
+  File "renpy/test/testexecution.py", line 549, in update
+    node_executor.execute()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "renpy/test/testexecution.py", line 471, in execute
+    self.node_state = self.node.execute(self.node_state, elapsed)
+                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "renpy/test/testast.py", line 1458, in execute
+    renpy.test.testreporter.reporter.log_assert(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "renpy/test/testreporter.py", line 888, in log_assert
+    raise RenpyTestAssertionError(f"{status.value}: {assert_node}")
+renpy.test.types.RenpyTestAssertionError: failed: <Assert (game/qa_independent_1.rpy:185)>
+
+While running game code:
+renpy.test.types.RenpyTestAssertionError: failed: <Assert (game/qa_independent_1.rpy:185)>
+File "/workspace/scratch/722857ae7f37/tooling/p8-frozen-ui/project/game/script.rpy", line 274, in script
+  call screen player_setup
+
+During testcase execution:
+  File "/workspace/scratch/722857ae7f37/tooling/p8-frozen-ui/project/game/qa_independent_0.rpy", line 51, in None
+    testsuite global:
+  File "/workspace/scratch/722857ae7f37/tooling/p8-frozen-ui/project/game/qa_independent_1.rpy", line 183, in testsuite global
+    testcase p3_native_ui_keyboard_guidance_cancel:
+  File "/workspace/scratch/722857ae7f37/tooling/p8-frozen-ui/project/game/qa_independent_1.rpy", line 185, in testcase p3_native_ui_keyboard_guidance_cancel
+    assert eval setup_profile_id == 'qa.initial.0' and setup_comparison == 'gt'
+
+====================
+[rpytest] [exc]   - p3_native_ui_keyboard_guidance_cancel (0.190 s)
+[rpytest] [exc]   - p3_native_ui_keyboard_guidance_cancel (0.190 s)
+[rpytest] [exc]     global::teardown
+[rpytest] [exc]     global::teardown (0.157 s)
+
+[rpytest] Test outcomes (Summary)
+[rpytest] Test suites:     1 |     0 passed |     0 xfailed |     1 failed |     0 xpassed |     0 skipped |     0 not run
+[rpytest] Test cases :    23 |     0 passed |     0 xfailed |     1 failed |     0 xpassed |    22 skipped |     0 not run
+[rpytest] Test hooks :     2 |     2 passed |     0 xfailed |     0 failed |     0 xpassed |     0 skipped |     0 not run
+[rpytest] Assertions :     1 |     0 passed |     0 xfailed |     1 failed |     0 xpassed | 
+
+[rpytest] Time: 1.867 s
+[rpytest] Status: FAILED 
+

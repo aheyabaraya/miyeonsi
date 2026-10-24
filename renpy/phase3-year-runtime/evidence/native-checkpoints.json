@@ -1,0 +1,62 @@
+{
+  "choice_before": {
+    "revision": 74,
+    "mode": "story",
+    "nodeID": "p3.saeyan.meet.decision",
+    "kind": "fresh-native-play-checkpoint"
+  },
+  "choice_after": {
+    "revision": 75,
+    "mode": "story",
+    "nodeID": "p3.saeyan.meet.choice.lake.line.001",
+    "kind": "fresh-native-play-checkpoint"
+  },
+  "prelock": {
+    "revision": 499,
+    "mode": "boundary",
+    "nodeID": "p3.common.exam.complete",
+    "kind": "fresh-native-play-checkpoint"
+  },
+  "postlock": {
+    "revision": 500,
+    "mode": "story",
+    "nodeID": "p3.saeyan.entry.line.001",
+    "kind": "fresh-native-play-checkpoint"
+  },
+  "intruder": {
+    "revision": 522,
+    "mode": "story",
+    "nodeID": "p3.common.possession.line.003",
+    "kind": "fresh-native-play-checkpoint"
+  },
+  "repair_before": {
+    "revision": 603,
+    "mode": "story",
+    "nodeID": "p3.saeyan.repair.decision",
+    "kind": "fresh-native-play-checkpoint"
+  },
+  "repair_after": {
+    "revision": 618,
+    "mode": "agenda",
+    "nodeID": "p3.saeyan.repair.complete",
+    "kind": "fresh-native-play-checkpoint"
+  },
+  "last_activity": {
+    "revision": 652,
+    "mode": "agenda",
+    "nodeID": "p3.saeyan.future.complete",
+    "kind": "fresh-native-play-checkpoint"
+  },
+  "prefinale": {
+    "revision": 677,
+    "mode": "story",
+    "nodeID": "p3.saeyan.finale.decision",
+    "kind": "fresh-native-play-checkpoint"
+  },
+  "result": {
+    "revision": 716,
+    "mode": "ending",
+    "nodeID": "p3.saeyan.ending.happy.complete",
+    "kind": "fresh-native-play-checkpoint"
+  }
+}

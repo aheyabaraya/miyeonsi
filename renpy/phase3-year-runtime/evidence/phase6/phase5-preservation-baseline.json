@@ -1,0 +1,20 @@
+{
+  "archiveSHA256": "286ce3bcc53bcd55607b3a1db594647c8842600ee57b7387c1805562f5afa981",
+  "libraryFileID": "libfile_b7f2cf3ee0e08191b23a15036d91ddb7",
+  "source": "Verified phase5 full-source archive; IMPLEMENTATION_REPORT source hashes independently matched. Historical phase4 baseline retained unchanged.",
+  "scope": "Progression core, native save adapter/script, graph compiler/config/loader and narrative data. Actor manifest/presentation excluded from this mouth-change boundary.",
+  "hashes": {
+    "game/data/content.json": "ffc53badc2b036566b35bb3cf206bd57a64856150376243cbe5bc2dda22a377b",
+    "game/data/narrative/annual-bundle.json": "29c6c0dda833bd74df700e3b053ff48ba66bb357c02dc11b1c6adca21dd6ade8",
+    "game/data/narrative/annual-config.json": "158e75ab00dc09a57170e4e173ee8c01bb522969766011ae0b7bad3ff51f7103",
+    "game/data/narrative/review-bundle.json": "635cfcea5fdbd2e8882f3553ceac1c1b8a7d5e1ad1859ff926e503f3030dff26",
+    "game/data/route.json": "dc75939a554f02a8d7bc0da6859027992dcbf03aa3f85bf181a58848c051980c",
+    "game/data/slice.json": "9bf3c2f72d9c3b6c671d6cb80f8b2681691435d489cbeee3ad3ef8f016a2cbd6",
+    "game/data/year.json": "388e1b253c32d227174221b7564258b6e9ed64d92fbda6ac72de9985f2a903c4",
+    "game/narrative_config.py": "6d4a550331225574401f67519f55bd87929a6855f8ebebc68e1e12fbfc8125d7",
+    "game/narrative_graph.py": "26d3f5b97eb0fecb0ab7c5a824d3ac4ccb159011f272934cb32440d212f0d5eb",
+    "game/narrative_loader.py": "ca42fe9aa654b6a073ba7ea5564ebedb744357a769c4631968b9bd63ba6e2d67",
+    "game/p2_core.py": "6484137311a1df1f5967f4b761f5a9db3bce0416cd99aefff42a1cfdb03330b7",
+    "game/script.rpy": "fa056403fc75a497ba7ace0e610c413d7be4656add278eaf5c2567020434f660"
+  }
+}

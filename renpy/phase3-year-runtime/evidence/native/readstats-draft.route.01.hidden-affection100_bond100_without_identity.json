@@ -1,0 +1,14 @@
+{
+  "choiceCharacters": 1154,
+  "dialogueCharactersDisplayed": 27865,
+  "dialogueCharactersRaw": 27865,
+  "dialogueLinesExposed": 578,
+  "endingID": "draft.route.01.hidden",
+  "humanPlaythrough": "NOT_RUN",
+  "humanReadingDuration": "NOT_MEASURED",
+  "reason": "affection100_bond100_without_identity",
+  "revision": 710,
+  "runID": "d6ee524d-6955-46f7-abe4-2c65b3d5d327",
+  "selectedChoicesExposed": 35,
+  "source": "actual native RunState.transcript"
+}

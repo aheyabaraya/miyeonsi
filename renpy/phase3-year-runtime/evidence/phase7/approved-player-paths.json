@@ -1,0 +1,1446 @@
+{
+  "status": "PASS",
+  "profiles": 16,
+  "runs": [
+    {
+      "label": "approved-player-INFP",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 30,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 624,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 16,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 36,
+      "stateDigest": "52ae58b5825dfc2efe2b6db868b072511bebacafdbf40e2e04f11771f78bde41",
+      "playerMBTI": "INFP",
+      "initialProfile": "approved.mbti.INFP"
+    },
+    {
+      "label": "approved-player-ENFP",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 30,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 624,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 16,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 36,
+      "stateDigest": "3ddd8f47b6f6d12764f08d4cc8698dd3f1adfe8c3579de85d14049d19411ca9b",
+      "playerMBTI": "ENFP",
+      "initialProfile": "approved.mbti.ENFP"
+    },
+    {
+      "label": "approved-player-INFJ",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 40,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 598,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 18,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 34,
+      "stateDigest": "626df272b4aea67274d92ee1a00dd7a9ee5e58c9b9f78d7549e579d4f1ab2330",
+      "playerMBTI": "INFJ",
+      "initialProfile": "approved.mbti.INFJ"
+    },
+    {
+      "label": "approved-player-ENFJ",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 30,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 624,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 16,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 36,
+      "stateDigest": "6b78a2649d181928d3a302fb1c9af9d4b198c5a35c07e81b7d9e43843500cd93",
+      "playerMBTI": "ENFJ",
+      "initialProfile": "approved.mbti.ENFJ"
+    },
+    {
+      "label": "approved-player-INTJ",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 40,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 598,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 18,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 34,
+      "stateDigest": "cd4d3f741f0459f0935a3dc81ab9dd067bc195f3c27b8198a1a163f92068610b",
+      "playerMBTI": "INTJ",
+      "initialProfile": "approved.mbti.INTJ"
+    },
+    {
+      "label": "approved-player-ENTJ",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 30,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 624,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 16,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 36,
+      "stateDigest": "55b0c02b66beb5499e056a31830777cf442f0645e3e991f090d3c8f15768aa23",
+      "playerMBTI": "ENTJ",
+      "initialProfile": "approved.mbti.ENTJ"
+    },
+    {
+      "label": "approved-player-INTP",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 30,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 624,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 16,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 36,
+      "stateDigest": "663c568a214f2fbad822a5dc75dc169fa5d56bfa6648b5d4bc437119128ba956",
+      "playerMBTI": "INTP",
+      "initialProfile": "approved.mbti.INTP"
+    },
+    {
+      "label": "approved-player-ENTP",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 30,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 624,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 16,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 36,
+      "stateDigest": "9e981b6adff7cd73913cb3c7d38be84042cd508f2e06c9e367f930829dd2846c",
+      "playerMBTI": "ENTP",
+      "initialProfile": "approved.mbti.ENTP"
+    },
+    {
+      "label": "approved-player-ISFP",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 0,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 703,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a03"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a04"
+        ],
+        [
+          "2024-04-19",
+          "p3.saeyan.a05"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.saeyan.a06"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.saeyan.a07"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-07-19",
+          "p3.saeyan.a08"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 10,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 42,
+      "stateDigest": "cb985a064f2e72d1d1ba7f7f147acc1da921b60173f477fe1acde1471aa2c90e",
+      "playerMBTI": "ISFP",
+      "initialProfile": "approved.mbti.ISFP"
+    },
+    {
+      "label": "approved-player-ESFP",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 0,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 703,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a03"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a04"
+        ],
+        [
+          "2024-04-19",
+          "p3.saeyan.a05"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.saeyan.a06"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.saeyan.a07"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-07-19",
+          "p3.saeyan.a08"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 10,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 42,
+      "stateDigest": "684b4a053d10df827a5c156e1f39a31aaaa8e5f66e727614057244179ea60b57",
+      "playerMBTI": "ESFP",
+      "initialProfile": "approved.mbti.ESFP"
+    },
+    {
+      "label": "approved-player-ISTP",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 0,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 703,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a03"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a04"
+        ],
+        [
+          "2024-04-19",
+          "p3.saeyan.a05"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.saeyan.a06"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.saeyan.a07"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-07-19",
+          "p3.saeyan.a08"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 10,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 42,
+      "stateDigest": "625e4931d294d43d337c39855b28fe1a35b121a5cd14a48e8eb22bf4d2f2114d",
+      "playerMBTI": "ISTP",
+      "initialProfile": "approved.mbti.ISTP"
+    },
+    {
+      "label": "approved-player-ESTP",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 0,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 703,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a03"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a04"
+        ],
+        [
+          "2024-04-19",
+          "p3.saeyan.a05"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.saeyan.a06"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.saeyan.a07"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-07-19",
+          "p3.saeyan.a08"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 10,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 42,
+      "stateDigest": "cee67474a649330603d5b9f0ed7ed48bcec4a0a78f329a30ae1d01f970785f4a",
+      "playerMBTI": "ESTP",
+      "initialProfile": "approved.mbti.ESTP"
+    },
+    {
+      "label": "approved-player-ISFJ",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 0,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 703,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a03"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a04"
+        ],
+        [
+          "2024-04-19",
+          "p3.saeyan.a05"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.saeyan.a06"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.saeyan.a07"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-07-19",
+          "p3.saeyan.a08"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 10,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 42,
+      "stateDigest": "1a4b302033057b7d6aa147e3d691b3aa7aef5b0f216fab12bb6c5504604686a9",
+      "playerMBTI": "ISFJ",
+      "initialProfile": "approved.mbti.ISFJ"
+    },
+    {
+      "label": "approved-player-ESFJ",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 0,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 703,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a03"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a04"
+        ],
+        [
+          "2024-04-19",
+          "p3.saeyan.a05"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.saeyan.a06"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.saeyan.a07"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-07-19",
+          "p3.saeyan.a08"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 10,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 42,
+      "stateDigest": "024feb97540cdaba6b64af5634aba7a70e5f51c18207214fdefe0ae49af990dd",
+      "playerMBTI": "ESFJ",
+      "initialProfile": "approved.mbti.ESFJ"
+    },
+    {
+      "label": "approved-player-ISTJ",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 0,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 703,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a03"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a04"
+        ],
+        [
+          "2024-04-19",
+          "p3.saeyan.a05"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.saeyan.a06"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.saeyan.a07"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-07-19",
+          "p3.saeyan.a08"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 10,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 42,
+      "stateDigest": "9ec3ea866364b6e577ce205fdafd5ffcb7caf56cc3b5e61ed52d6b9938dcb98a",
+      "playerMBTI": "ISTJ",
+      "initialProfile": "approved.mbti.ISTJ"
+    },
+    {
+      "label": "approved-player-ESTJ",
+      "freshStart": true,
+      "stateInjection": false,
+      "initial": 0,
+      "comparison": "gte",
+      "requestedOutcome": "happy",
+      "endingEvent": "p3.saeyan.ending.happy",
+      "mainPolicy": "positive",
+      "bondPolicy": "positive",
+      "affection": 100,
+      "bond": 100,
+      "identity": true,
+      "gateAffection": 80,
+      "commands": 703,
+      "activities": [
+        [
+          "2024-02-23",
+          "p3.investigate.archive"
+        ],
+        [
+          "2024-02-23",
+          "p3.naingi.b01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a01"
+        ],
+        [
+          "2024-03-08",
+          "p3.saeyan.a02"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a03"
+        ],
+        [
+          "2024-03-29",
+          "p3.saeyan.a04"
+        ],
+        [
+          "2024-04-19",
+          "p3.saeyan.a05"
+        ],
+        [
+          "2024-04-19",
+          "p3.naingi.b02"
+        ],
+        [
+          "2024-05-24",
+          "p3.saeyan.a06"
+        ],
+        [
+          "2024-05-24",
+          "p3.investigate.recording"
+        ],
+        [
+          "2024-06-21",
+          "p3.saeyan.a07"
+        ],
+        [
+          "2024-06-21",
+          "p3.naingi.b03"
+        ],
+        [
+          "2024-07-19",
+          "p3.saeyan.a08"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b04"
+        ],
+        [
+          "2024-08-23",
+          "p3.naingi.b05"
+        ],
+        [
+          "2024-11-15",
+          "p3.investigate.current"
+        ]
+      ],
+      "restSlots": 10,
+      "datesVisited": [
+        "2024-02-23",
+        "2024-03-08",
+        "2024-03-29",
+        "2024-04-19",
+        "2024-05-24",
+        "2024-06-21",
+        "2024-07-19",
+        "2024-08-23",
+        "2024-09-20",
+        "2024-10-25",
+        "2024-11-15",
+        "2024-12-20",
+        "2025-01-17",
+        "2025-02-14"
+      ],
+      "completedEvents": 42,
+      "stateDigest": "fa779869afc2529a7f564bec45582c2dfdd2456d120a9e6bbc713ad51b2ad1a4",
+      "playerMBTI": "ESTJ",
+      "initialProfile": "approved.mbti.ESTJ"
+    }
+  ]
+}

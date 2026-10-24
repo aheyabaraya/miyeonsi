@@ -4,3 +4,11 @@
 
 열린 입력은 [handoff/2026-09-15-repo-foundation.md](../handoff/2026-09-15-repo-foundation.md)와
 [internal/10-design-proposal-index.md](../internal/10-design-proposal-index.md)의 Open gaps를 본다.
+
+## 2026-10-10 확장
+
+개발 설계가 추가되었다: [개발 계획](../DEVELOPMENT_PLAN.md), [현재 결정](../DECISIONS.md)를 먼저 본다. 이 문서의 이전 빈 상태 설명은 저장소 기반 작업 시점의 이력이다.
+
+## 2026-10-20
+
+min에게 올릴 미결만 모은 한 장: [2026-10-20 결정 대기열](2026-10-20-min-decision-queue.md). 이미 결정된 D01·궁합표 축·D02·D03은 [현재 결정](../DECISIONS.md)에 있다.

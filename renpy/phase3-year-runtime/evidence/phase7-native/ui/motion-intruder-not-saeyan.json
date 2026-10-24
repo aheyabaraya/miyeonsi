@@ -1,0 +1,536 @@
+{
+  "evidenceType": "native-presentation-fixture-not-reachability",
+  "frames": [
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": 0.08176667329299762,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.3374650478363037,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.8920086442492298,
+      "talk": false,
+      "wallSeconds": 7764.353503843
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.012124804866445796,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.4092628955841064,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.861955453652036,
+      "talk": false,
+      "wallSeconds": 7764.425157162
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.0681493619655034,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.4521026611328125,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.842404125831114,
+      "talk": false,
+      "wallSeconds": 7764.46808163
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.12390888173157888,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.494903326034546,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.8216950221964894,
+      "talk": false,
+      "wallSeconds": 7764.510805304
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.1805919700633495,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.5387232303619385,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.7993055514892446,
+      "talk": false,
+      "wallSeconds": 7764.554632072
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.2345554969342888,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.5808722972869873,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.7766666831935379,
+      "talk": false,
+      "wallSeconds": 7764.596787467
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.2882848772266981,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.623404026031494,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.7527573818919302,
+      "talk": false,
+      "wallSeconds": 7764.63933766
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.34118722601711043,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.665989637374878,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.727778959548915,
+      "talk": false,
+      "wallSeconds": 7764.68189329
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.39281955453390893,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.7084007263183594,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.7019040147847513,
+      "talk": false,
+      "wallSeconds": 7764.72439488
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.4447384367929766,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.7520880699157715,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.674245631237794,
+      "talk": false,
+      "wallSeconds": 7764.767993073
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.4943595468869356,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.7950336933135986,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.6461015380676683,
+      "talk": false,
+      "wallSeconds": 7764.810943369
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.5458512741283721,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.841104745864868,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.6149014897291742,
+      "talk": false,
+      "wallSeconds": 7764.857029562
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.5985664939088539,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.890230655670166,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.5805390746702151,
+      "talk": false,
+      "wallSeconds": 7764.906144783
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.6416142619426791,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.932163953781128,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.550361287202844,
+      "talk": false,
+      "wallSeconds": 7764.948119451
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.6831814104758859,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 2.9745700359344482,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.5190939969056686,
+      "talk": false,
+      "wallSeconds": 7764.990514753
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.7211687737901445,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 3.015347480773926,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.48835664842548604,
+      "talk": false,
+      "wallSeconds": 7765.031235455
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": true,
+      "breath": -0.7572533651908292,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "blink",
+      "reduced": false,
+      "seconds": 3.056302070617676,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.45686345538271933,
+      "talk": false,
+      "wallSeconds": 7765.072345782
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": true,
+      "breath": -0.7923143982809435,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "blink",
+      "reduced": false,
+      "seconds": 3.0986976623535156,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.42364801100422567,
+      "talk": false,
+      "wallSeconds": 7765.114585385
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": true,
+      "breath": -0.823188971307038,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "blink",
+      "reduced": false,
+      "seconds": 3.138737440109253,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.39174509541084734,
+      "talk": false,
+      "wallSeconds": 7765.154622754
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": true,
+      "breath": -0.8525831317803558,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "blink",
+      "reduced": false,
+      "seconds": 3.1799166202545166,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.3584358782931477,
+      "talk": false,
+      "wallSeconds": 7765.195811197
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.8794101784649131,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 3.2209506034851074,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.3247836799931277,
+      "talk": false,
+      "wallSeconds": 7765.236841696
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.9054193215570097,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 3.265064239501953,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.2881425866703544,
+      "talk": false,
+      "wallSeconds": 7765.281118216
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.9301943235901481,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 3.312868356704712,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.24795583883615402,
+      "talk": false,
+      "wallSeconds": 7765.328769801
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.9494010524002788,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 3.355940580368042,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.2113754785192495,
+      "talk": false,
+      "wallSeconds": 7765.371836222
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.9664383232846958,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 3.4015183448791504,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.17234314956715718,
+      "talk": false,
+      "wallSeconds": 7765.417475127
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.9796594812500199,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 3.4456536769866943,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.13428567804548208,
+      "talk": false,
+      "wallSeconds": 7765.461574223
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.9895136775301787,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 3.489269256591797,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.0964804910958919,
+      "talk": false,
+      "wallSeconds": 7765.505168809
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.9961868567321546,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 3.533264636993408,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.0582046762477532,
+      "talk": false,
+      "wallSeconds": 7765.549171065
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.9995328060635268,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 3.5766470432281494,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": 0.0203778886755625,
+      "talk": false,
+      "wallSeconds": 7765.592544429
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.999621857949011,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 3.621009588241577,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": -0.018333297309706877,
+      "talk": false,
+      "wallSeconds": 7765.636904772
+    },
+    {
+      "activeActors": [
+        "actor.saeyan"
+      ],
+      "actor": "actor.saeyan",
+      "blink": false,
+      "breath": -0.45028731899018515,
+      "displayName": "새얀이라는 표시명을 붙인 검수",
+      "frame": "neutral",
+      "reduced": false,
+      "seconds": 4.443171739578247,
+      "speakerID": "intruder",
+      "speakingActor": null,
+      "sway": -0.6711849651062481,
+      "talk": false,
+      "wallSeconds": 7766.459075008
+    }
+  ],
+  "reducedMotion": false,
+  "sampleCount": 31,
+  "status": "PASS",
+  "talkingActor": null
+}

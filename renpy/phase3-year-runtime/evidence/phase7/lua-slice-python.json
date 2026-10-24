@@ -1,0 +1,31 @@
+{
+  "scope": "Lua development slice, not annual route",
+  "events": [
+    "p7.lua.arrival",
+    "p7.lua.reunion",
+    "p7.lua.boundary",
+    "p7.lua.reading"
+  ],
+  "dates": [
+    "2024-02-23",
+    "2024-03-08",
+    "2024-03-29"
+  ],
+  "authoredTextEntries": 52,
+  "authoredKoreanCharacters": 2598,
+  "choicePanels": 4,
+  "choiceOptions": 8,
+  "choicePathsTested": 16,
+  "testGroupsPassed": 9,
+  "representativeCheckpointsRestored": 38,
+  "representativeTranscriptRows": 28,
+  "nativeStatus": "delegated; this report is Python-only",
+  "productionActivated": false,
+  "officialEndingsComplete": 0,
+  "sourceHashes": {
+    "game/lua_loader.py": "c879a1b82c277eeb7d4bf78596723cadffca7e441f20511cf85461515960788a",
+    "game/data/narrative/lua-slice.json": "0ca4a14afd7d2bb5d7468063cee26795de8585df26b5633b6816dfe9555a7b9a",
+    "tests/phase7/test_lua_slice.py": "1e3d33ded4a05e6700db268a0758a2ab3e1e189a5be2b83df63f7298e9c8e677"
+  },
+  "approvedPlayerMBTIRowsTested": 16
+}

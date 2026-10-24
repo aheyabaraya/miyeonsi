@@ -1,0 +1,50 @@
+{
+  "scope": "Evidence copies only; no runtime behavior changes",
+  "files": [
+    {
+      "source": "next-step-planning/INDEPENDENT_PHASE7_REVIEW.ko.md",
+      "copy": "renpy/phase3-year-runtime/evidence/phase7-independent/INDEPENDENT_PHASE7_REVIEW.ko.md",
+      "sha256": "516fff6b2e4ab593e6fdc7bd91fb9a431c3dc61d06cbfcbb965a6622ff0f932b"
+    },
+    {
+      "source": "next-step-planning/INDEPENDENT_PHASE7_REVIEW.json",
+      "copy": "renpy/phase3-year-runtime/evidence/phase7-independent/INDEPENDENT_PHASE7_REVIEW.json",
+      "sha256": "a3e0d5e2dffb7b0bfb79b39b8bc17f83ec47011bda06c0af535859834b3da125"
+    },
+    {
+      "source": "next-step-planning/independent_phase7_review.py",
+      "copy": "renpy/phase3-year-runtime/evidence/phase7-independent/independent_phase7_review.py",
+      "sha256": "efa0cac43361597317acb85f1912d1c8f02fd5ab877a01a1c057a38272283ad0"
+    },
+    {
+      "source": "next-step-planning/RULE_DECISIONS_FOR_REVIEW.ko.md",
+      "copy": "renpy/phase3-year-runtime/evidence/phase7-independent/RULE_DECISIONS_FOR_REVIEW.ko.md",
+      "sha256": "3b14312c908c4fa61e2a3ecaafe8af69ffd32ed5ed4514e86985fa1762063f96"
+    },
+    {
+      "source": "next-step-planning/recover_mbti_matrix.py",
+      "copy": "renpy/phase3-year-runtime/evidence/phase7-independent/recover_mbti_matrix.py",
+      "sha256": "c1fafcf7e47a78753bf3ce34d2fdcc93fec85f44c1d593b3fc50eb2627a3d450"
+    },
+    {
+      "source": "next-step-planning/mbti-affinity-approved.json",
+      "copy": "renpy/phase3-year-runtime/evidence/phase7-independent/mbti-affinity-approved.json",
+      "sha256": "ed725a441d3fd60f8d8de35740b066ab858c33e0774d567145cb31b4f5d198a0"
+    },
+    {
+      "source": "next-step-planning/mbti-affinity-pixel-evidence.json",
+      "copy": "renpy/phase3-year-runtime/evidence/phase7-independent/mbti-affinity-pixel-evidence.json",
+      "sha256": "33e760779e0a6e5be74ce84820f7db90906baaeb54f95e83b6b1a1eeba688e86"
+    },
+    {
+      "source": "next-step-planning/mbti-legend-direct-page14.txt",
+      "copy": "renpy/phase3-year-runtime/evidence/phase7-independent/mbti-legend-direct-page14.txt",
+      "sha256": "e941d233dc3e38c307d76a5a4db608ae44adb89d72338f0c66bb11e2b0af2d5a"
+    },
+    {
+      "source": "production-work/phase7-all-event-modules/loomhq-miyeonsi-game/docs/history/2026-10-10-remote/docs/sources/derived/page-14-mbti-affinity-chart.png",
+      "copy": "renpy/phase3-year-runtime/evidence/phase7-independent/page-14-mbti-affinity-chart.png",
+      "sha256": "a94541aec4df5d09e8f1b2712502a8dc5c31fffe9411a85c1bace1a8ef3da279"
+    }
+  ]
+}

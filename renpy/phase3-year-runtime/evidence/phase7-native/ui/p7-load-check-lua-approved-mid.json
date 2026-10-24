@@ -1,0 +1,292 @@
+{
+  "actual": {
+    "buddy": {
+      "bond": 0
+    },
+    "buildID": "miyeonsi-annual-0.5.0-private",
+    "calendar": {
+      "activitySpent": 0,
+      "completedOccurrencesToday": [],
+      "entryID": "p3.cal.2024-02-23",
+      "mandatoryIndex": 0
+    },
+    "candidateComparison": "gte",
+    "castIdentity": {
+      "cast.01": "M01",
+      "cast.04": "M04"
+    },
+    "castMappingVersion": "phase3.provisional.1",
+    "completedEvents": [],
+    "completedOccurrences": [],
+    "contentScope": "phase3.one-route.annual-development",
+    "contentVersion": "annual.pilot.1",
+    "contractFingerprint": "7f6ea7b4da38f3847f0c9a7168025015f89919789c30035e120f503891c3c773",
+    "cursor": {
+      "eventID": "p7.lua.arrival",
+      "gameCastID": "cast.04",
+      "nodeID": "p7.lua.arrival.module.close",
+      "occurrenceID": "p3.cal.2024-02-23/p7.lua.arrival/1",
+      "returnPoint": {
+        "index": 0,
+        "mode": "mandatory"
+      }
+    },
+    "ending": null,
+    "endingSeen": false,
+    "flags": {},
+    "historyDigest": "2956aa5866a11e3ecc831c12f81fcfb21e0f3f89d900da9549e0c24800da2878",
+    "initialStateProfile": "approved.mbti.ENTJ",
+    "lastChanges": [],
+    "mode": "story",
+    "mystery": {
+      "clues": []
+    },
+    "occurrences": {
+      "p3.cal.2024-02-23/p7.lua.arrival/1": {
+        "completed": false,
+        "cost": 0,
+        "entryID": "p3.cal.2024-02-23",
+        "eventID": "p7.lua.arrival",
+        "gameCastID": "cast.04"
+      }
+    },
+    "pendingBoundaryID": null,
+    "player": {
+      "mbti": "ENTJ",
+      "name": "새내기"
+    },
+    "processedBoundaryIDs": [],
+    "receipts": {
+      "0b626c25-42d9-485d-8e19-2b13a137d5e3|0|calendar|-|-|-|-|40c78cbb1d8fe84c3ce358204d4492c8e6e61961472ebd4296b0b779fd36fc4f|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":0,\"itemID\":null,\"kind\":\"begin\",\"runID\":\"0b626c25-42d9-485d-8e19-2b13a137d5e3\"}",
+        "revision": 1
+      },
+      "0b626c25-42d9-485d-8e19-2b13a137d5e3|1|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.remember_private|-|-|82f51c8e4ae68deab3c9eb527a0e5852e38fc02425cf48730199a3b3c23b3433|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":1,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"0b626c25-42d9-485d-8e19-2b13a137d5e3\"}",
+        "revision": 2
+      },
+      "0b626c25-42d9-485d-8e19-2b13a137d5e3|2|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.open|-|-|692298ef4b4518ebcea37b7737d04e6ce9f047e46137c7cde6a1fbdf1319e603|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":2,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"0b626c25-42d9-485d-8e19-2b13a137d5e3\"}",
+        "revision": 3
+      },
+      "0b626c25-42d9-485d-8e19-2b13a137d5e3|3|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.invite|-|-|ad471a7873c368b2eda99667db73cef69a2b12946490dcca4d123af43ab3a3d4|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":3,\"itemID\":\"p7.lua.arrival.module.try_now\",\"kind\":\"choose\",\"runID\":\"0b626c25-42d9-485d-8e19-2b13a137d5e3\"}",
+        "revision": 4
+      },
+      "0b626c25-42d9-485d-8e19-2b13a137d5e3|4|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.reflect|-|-|221b66f2c3f32b3496b36f8cb89f213eb3cbe7691a53d4df4e5aab4e0baa62b6|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":4,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"0b626c25-42d9-485d-8e19-2b13a137d5e3\"}",
+        "revision": 5
+      },
+      "0b626c25-42d9-485d-8e19-2b13a137d5e3|5|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.join|-|-|6704e6c555754d067a35cb7ad502501cf2135d9753d3156ba5822409ed1f3d7c|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":5,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"0b626c25-42d9-485d-8e19-2b13a137d5e3\"}",
+        "revision": 6
+      },
+      "0b626c25-42d9-485d-8e19-2b13a137d5e3|6|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.callback_now|-|-|b90ad01b02b1b18f35d8489052c0651bd0865e174e565cdd60eb309f9c0a51a5|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":6,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"0b626c25-42d9-485d-8e19-2b13a137d5e3\"}",
+        "revision": 7
+      }
+    },
+    "relationships": {
+      "cast.01": {
+        "affection": 30,
+        "flags": {}
+      },
+      "cast.04": {
+        "affection": 40,
+        "flags": {
+          "lua_shared_attempt": true
+        }
+      }
+    },
+    "revision": 7,
+    "route": {
+      "chosenGameCastID": null,
+      "chosenRouteID": null,
+      "lockBoundaryID": null,
+      "lockedAtRevision": null
+    },
+    "rulesetVersion": "annual.qa-comparison.1",
+    "runID": "0b626c25-42d9-485d-8e19-2b13a137d5e3",
+    "schemaVersion": 4,
+    "token": "0b626c25-42d9-485d-8e19-2b13a137d5e3|7|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.close|-|-|2956aa5866a11e3ecc831c12f81fcfb21e0f3f89d900da9549e0c24800da2878|approved.mbti.ENTJ|gte",
+    "transcript": [
+      {
+        "id": "p7.lua.arrival.module.remember_private",
+        "speaker": "lua",
+        "text": "이 노트? 일기 쪽은 접어 뒀어. 지금 보여 줄 건 영화 보고 적은 한 문장뿐이야."
+      },
+      {
+        "id": "p7.lua.arrival.module.open",
+        "speaker": "narrator",
+        "text": "입주일 저녁, 공용 테이블에 떨어진 책갈피를 주워 건넸다. 루아는 노트의 접힌 면을 손바닥으로 가린 뒤 빈 페이지를 내 쪽으로 돌렸다."
+      },
+      {
+        "id": "p7.lua.arrival.module.try_now",
+        "speaker": "player",
+        "text": "지금 보이는 장면 하나를 같이 적어 보자고 제안한다."
+      },
+      {
+        "id": "p7.lua.arrival.module.reflect",
+        "speaker": "lua",
+        "text": "같이 하는 건 좋아. 다만 네 문장을 듣기 전에 내 장면을 먼저 적고 싶어. 따라 쓴 건지 헷갈리지 않게."
+      },
+      {
+        "id": "p7.lua.arrival.module.join",
+        "speaker": "narrator",
+        "text": "우리는 읽어도 되는 면에만 작은 책갈피를 꽂기로 했다. 루아는 내 이름 옆에 다음 만남 날짜를 적었다."
+      },
+      {
+        "id": "p7.lua.arrival.module.callback_now",
+        "speaker": "narrator",
+        "text": "내가 적은 것은 택배 상자 그림자였다. 루아는 그 옆에 “아직 주인을 모르는 방”이라고 적었다. 같은 물건을 보고도 문장은 달랐다."
+      }
+    ]
+  },
+  "catalogHash": "7f6ea7b4da38f3847f0c9a7168025015f89919789c30035e120f503891c3c773",
+  "expected": {
+    "buddy": {
+      "bond": 0
+    },
+    "buildID": "miyeonsi-annual-0.5.0-private",
+    "calendar": {
+      "activitySpent": 0,
+      "completedOccurrencesToday": [],
+      "entryID": "p3.cal.2024-02-23",
+      "mandatoryIndex": 0
+    },
+    "candidateComparison": "gte",
+    "castIdentity": {
+      "cast.01": "M01",
+      "cast.04": "M04"
+    },
+    "castMappingVersion": "phase3.provisional.1",
+    "completedEvents": [],
+    "completedOccurrences": [],
+    "contentScope": "phase3.one-route.annual-development",
+    "contentVersion": "annual.pilot.1",
+    "contractFingerprint": "7f6ea7b4da38f3847f0c9a7168025015f89919789c30035e120f503891c3c773",
+    "cursor": {
+      "eventID": "p7.lua.arrival",
+      "gameCastID": "cast.04",
+      "nodeID": "p7.lua.arrival.module.close",
+      "occurrenceID": "p3.cal.2024-02-23/p7.lua.arrival/1",
+      "returnPoint": {
+        "index": 0,
+        "mode": "mandatory"
+      }
+    },
+    "ending": null,
+    "endingSeen": false,
+    "flags": {},
+    "historyDigest": "2956aa5866a11e3ecc831c12f81fcfb21e0f3f89d900da9549e0c24800da2878",
+    "initialStateProfile": "approved.mbti.ENTJ",
+    "lastChanges": [],
+    "mode": "story",
+    "mystery": {
+      "clues": []
+    },
+    "occurrences": {
+      "p3.cal.2024-02-23/p7.lua.arrival/1": {
+        "completed": false,
+        "cost": 0,
+        "entryID": "p3.cal.2024-02-23",
+        "eventID": "p7.lua.arrival",
+        "gameCastID": "cast.04"
+      }
+    },
+    "pendingBoundaryID": null,
+    "player": {
+      "mbti": "ENTJ",
+      "name": "새내기"
+    },
+    "processedBoundaryIDs": [],
+    "receipts": {
+      "0b626c25-42d9-485d-8e19-2b13a137d5e3|0|calendar|-|-|-|-|40c78cbb1d8fe84c3ce358204d4492c8e6e61961472ebd4296b0b779fd36fc4f|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":0,\"itemID\":null,\"kind\":\"begin\",\"runID\":\"0b626c25-42d9-485d-8e19-2b13a137d5e3\"}",
+        "revision": 1
+      },
+      "0b626c25-42d9-485d-8e19-2b13a137d5e3|1|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.remember_private|-|-|82f51c8e4ae68deab3c9eb527a0e5852e38fc02425cf48730199a3b3c23b3433|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":1,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"0b626c25-42d9-485d-8e19-2b13a137d5e3\"}",
+        "revision": 2
+      },
+      "0b626c25-42d9-485d-8e19-2b13a137d5e3|2|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.open|-|-|692298ef4b4518ebcea37b7737d04e6ce9f047e46137c7cde6a1fbdf1319e603|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":2,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"0b626c25-42d9-485d-8e19-2b13a137d5e3\"}",
+        "revision": 3
+      },
+      "0b626c25-42d9-485d-8e19-2b13a137d5e3|3|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.invite|-|-|ad471a7873c368b2eda99667db73cef69a2b12946490dcca4d123af43ab3a3d4|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":3,\"itemID\":\"p7.lua.arrival.module.try_now\",\"kind\":\"choose\",\"runID\":\"0b626c25-42d9-485d-8e19-2b13a137d5e3\"}",
+        "revision": 4
+      },
+      "0b626c25-42d9-485d-8e19-2b13a137d5e3|4|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.reflect|-|-|221b66f2c3f32b3496b36f8cb89f213eb3cbe7691a53d4df4e5aab4e0baa62b6|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":4,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"0b626c25-42d9-485d-8e19-2b13a137d5e3\"}",
+        "revision": 5
+      },
+      "0b626c25-42d9-485d-8e19-2b13a137d5e3|5|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.join|-|-|6704e6c555754d067a35cb7ad502501cf2135d9753d3156ba5822409ed1f3d7c|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":5,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"0b626c25-42d9-485d-8e19-2b13a137d5e3\"}",
+        "revision": 6
+      },
+      "0b626c25-42d9-485d-8e19-2b13a137d5e3|6|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.callback_now|-|-|b90ad01b02b1b18f35d8489052c0651bd0865e174e565cdd60eb309f9c0a51a5|approved.mbti.ENTJ|gte": {
+        "fingerprint": "{\"expectedRevision\":6,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"0b626c25-42d9-485d-8e19-2b13a137d5e3\"}",
+        "revision": 7
+      }
+    },
+    "relationships": {
+      "cast.01": {
+        "affection": 30,
+        "flags": {}
+      },
+      "cast.04": {
+        "affection": 40,
+        "flags": {
+          "lua_shared_attempt": true
+        }
+      }
+    },
+    "revision": 7,
+    "route": {
+      "chosenGameCastID": null,
+      "chosenRouteID": null,
+      "lockBoundaryID": null,
+      "lockedAtRevision": null
+    },
+    "rulesetVersion": "annual.qa-comparison.1",
+    "runID": "0b626c25-42d9-485d-8e19-2b13a137d5e3",
+    "schemaVersion": 4,
+    "token": "0b626c25-42d9-485d-8e19-2b13a137d5e3|7|story|p3.cal.2024-02-23/p7.lua.arrival/1|p7.lua.arrival.module.close|-|-|2956aa5866a11e3ecc831c12f81fcfb21e0f3f89d900da9549e0c24800da2878|approved.mbti.ENTJ|gte",
+    "transcript": [
+      {
+        "id": "p7.lua.arrival.module.remember_private",
+        "speaker": "lua",
+        "text": "이 노트? 일기 쪽은 접어 뒀어. 지금 보여 줄 건 영화 보고 적은 한 문장뿐이야."
+      },
+      {
+        "id": "p7.lua.arrival.module.open",
+        "speaker": "narrator",
+        "text": "입주일 저녁, 공용 테이블에 떨어진 책갈피를 주워 건넸다. 루아는 노트의 접힌 면을 손바닥으로 가린 뒤 빈 페이지를 내 쪽으로 돌렸다."
+      },
+      {
+        "id": "p7.lua.arrival.module.try_now",
+        "speaker": "player",
+        "text": "지금 보이는 장면 하나를 같이 적어 보자고 제안한다."
+      },
+      {
+        "id": "p7.lua.arrival.module.reflect",
+        "speaker": "lua",
+        "text": "같이 하는 건 좋아. 다만 네 문장을 듣기 전에 내 장면을 먼저 적고 싶어. 따라 쓴 건지 헷갈리지 않게."
+      },
+      {
+        "id": "p7.lua.arrival.module.join",
+        "speaker": "narrator",
+        "text": "우리는 읽어도 되는 면에만 작은 책갈피를 꽂기로 했다. 루아는 내 이름 옆에 다음 만남 날짜를 적었다."
+      },
+      {
+        "id": "p7.lua.arrival.module.callback_now",
+        "speaker": "narrator",
+        "text": "내가 적은 것은 택배 상자 그림자였다. 루아는 그 옆에 “아직 주인을 모르는 방”이라고 적었다. 같은 물건을 보고도 문장은 달랐다."
+      }
+    ]
+  },
+  "expectedRoute": "lua",
+  "loadError": "",
+  "route": "lua"
+}

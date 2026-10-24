@@ -1,0 +1,146 @@
+{
+  "actual": {
+    "buddy": {
+      "bond": 0
+    },
+    "buildID": "miyeonsi-annual-0.5.0-private",
+    "calendar": {
+      "activitySpent": 0,
+      "completedOccurrencesToday": [],
+      "entryID": "p3.cal.2024-02-23",
+      "mandatoryIndex": 0
+    },
+    "candidateComparison": "gte",
+    "castIdentity": {
+      "cast.01": "M01",
+      "cast.04": "M04"
+    },
+    "castMappingVersion": "phase3.provisional.1",
+    "completedEvents": [],
+    "completedOccurrences": [],
+    "contentScope": "phase3.one-route.annual-development",
+    "contentVersion": "annual.pilot.1",
+    "contractFingerprint": "7f6ea7b4da38f3847f0c9a7168025015f89919789c30035e120f503891c3c773",
+    "cursor": {
+      "eventID": null,
+      "gameCastID": null,
+      "nodeID": null,
+      "occurrenceID": null,
+      "returnPoint": null
+    },
+    "ending": null,
+    "endingSeen": false,
+    "flags": {},
+    "historyDigest": "f74a821859e5ed23939916dddb64d5cf622e8738e120520889f5edf6f56a677b",
+    "initialStateProfile": "approved.mbti.ENTJ",
+    "lastChanges": [],
+    "mode": "calendar",
+    "mystery": {
+      "clues": []
+    },
+    "occurrences": {},
+    "pendingBoundaryID": null,
+    "player": {
+      "mbti": "ENTJ",
+      "name": "새내기"
+    },
+    "processedBoundaryIDs": [],
+    "receipts": {},
+    "relationships": {
+      "cast.01": {
+        "affection": 30,
+        "flags": {}
+      },
+      "cast.04": {
+        "affection": 40,
+        "flags": {}
+      }
+    },
+    "revision": 0,
+    "route": {
+      "chosenGameCastID": null,
+      "chosenRouteID": null,
+      "lockBoundaryID": null,
+      "lockedAtRevision": null
+    },
+    "rulesetVersion": "annual.qa-comparison.1",
+    "runID": "0efa1f41-4118-452f-998b-79af26e183c8",
+    "schemaVersion": 4,
+    "token": "0efa1f41-4118-452f-998b-79af26e183c8|0|calendar|-|-|-|-|f74a821859e5ed23939916dddb64d5cf622e8738e120520889f5edf6f56a677b|approved.mbti.ENTJ|gte",
+    "transcript": []
+  },
+  "catalogHash": "7f6ea7b4da38f3847f0c9a7168025015f89919789c30035e120f503891c3c773",
+  "expected": {
+    "buddy": {
+      "bond": 0
+    },
+    "buildID": "miyeonsi-annual-0.5.0-private",
+    "calendar": {
+      "activitySpent": 0,
+      "completedOccurrencesToday": [],
+      "entryID": "p3.cal.2024-02-23",
+      "mandatoryIndex": 0
+    },
+    "candidateComparison": "gte",
+    "castIdentity": {
+      "cast.01": "M01",
+      "cast.04": "M04"
+    },
+    "castMappingVersion": "phase3.provisional.1",
+    "completedEvents": [],
+    "completedOccurrences": [],
+    "contentScope": "phase3.one-route.annual-development",
+    "contentVersion": "annual.pilot.1",
+    "contractFingerprint": "7f6ea7b4da38f3847f0c9a7168025015f89919789c30035e120f503891c3c773",
+    "cursor": {
+      "eventID": null,
+      "gameCastID": null,
+      "nodeID": null,
+      "occurrenceID": null,
+      "returnPoint": null
+    },
+    "ending": null,
+    "endingSeen": false,
+    "flags": {},
+    "historyDigest": "f74a821859e5ed23939916dddb64d5cf622e8738e120520889f5edf6f56a677b",
+    "initialStateProfile": "approved.mbti.ENTJ",
+    "lastChanges": [],
+    "mode": "calendar",
+    "mystery": {
+      "clues": []
+    },
+    "occurrences": {},
+    "pendingBoundaryID": null,
+    "player": {
+      "mbti": "ENTJ",
+      "name": "새내기"
+    },
+    "processedBoundaryIDs": [],
+    "receipts": {},
+    "relationships": {
+      "cast.01": {
+        "affection": 30,
+        "flags": {}
+      },
+      "cast.04": {
+        "affection": 40,
+        "flags": {}
+      }
+    },
+    "revision": 0,
+    "route": {
+      "chosenGameCastID": null,
+      "chosenRouteID": null,
+      "lockBoundaryID": null,
+      "lockedAtRevision": null
+    },
+    "rulesetVersion": "annual.qa-comparison.1",
+    "runID": "0efa1f41-4118-452f-998b-79af26e183c8",
+    "schemaVersion": 4,
+    "token": "0efa1f41-4118-452f-998b-79af26e183c8|0|calendar|-|-|-|-|f74a821859e5ed23939916dddb64d5cf622e8738e120520889f5edf6f56a677b|approved.mbti.ENTJ|gte",
+    "transcript": []
+  },
+  "expectedRoute": "lua",
+  "loadError": "",
+  "route": "lua"
+}

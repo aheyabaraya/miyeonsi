@@ -1,0 +1,109 @@
+{
+  "p3_native_full_happy": {
+    "freshNativeStart": true,
+    "stateInjection": false,
+    "initial": 0,
+    "comparison": "gt",
+    "commands": 716,
+    "outcome": "draft.route.01.happy",
+    "gateAffection": 85
+  },
+  "p3_native_romance100_bad": {
+    "freshNativeStart": true,
+    "stateInjection": false,
+    "initial": 0,
+    "comparison": "gt",
+    "commands": 703,
+    "outcome": "draft.route.01.bad",
+    "gateAffection": 85
+  },
+  "p3_native_early_close": {
+    "freshNativeStart": true,
+    "stateInjection": false,
+    "initial": 0,
+    "comparison": "gt",
+    "commands": 288,
+    "outcome": "draft.common.early_close",
+    "gateAffection": 0
+  },
+  "p3_load_choice_before": {
+    "kind": "fresh-native-play-checkpoint",
+    "checkpoint": "choice_before",
+    "revision": 74,
+    "mode": "story",
+    "nodeID": "p3.saeyan.meet.decision"
+  },
+  "p3_load_choice_after": {
+    "kind": "fresh-native-play-checkpoint",
+    "checkpoint": "choice_after",
+    "revision": 75,
+    "mode": "story",
+    "nodeID": "p3.saeyan.meet.choice.lake.line.001"
+  },
+  "p3_load_prelock": {
+    "kind": "fresh-native-play-checkpoint",
+    "checkpoint": "prelock",
+    "revision": 499,
+    "mode": "boundary",
+    "nodeID": "p3.common.exam.complete"
+  },
+  "p3_load_postlock": {
+    "kind": "fresh-native-play-checkpoint",
+    "checkpoint": "postlock",
+    "revision": 500,
+    "mode": "story",
+    "nodeID": "p3.saeyan.entry.line.001"
+  },
+  "p3_load_intruder": {
+    "kind": "fresh-native-play-checkpoint",
+    "checkpoint": "intruder",
+    "revision": 522,
+    "mode": "story",
+    "nodeID": "p3.common.possession.line.003"
+  },
+  "p3_load_repair_before": {
+    "kind": "fresh-native-play-checkpoint",
+    "checkpoint": "repair_before",
+    "revision": 603,
+    "mode": "story",
+    "nodeID": "p3.saeyan.repair.decision"
+  },
+  "p3_load_repair_after": {
+    "kind": "fresh-native-play-checkpoint",
+    "checkpoint": "repair_after",
+    "revision": 618,
+    "mode": "agenda",
+    "nodeID": "p3.saeyan.repair.complete"
+  },
+  "p3_load_last_activity": {
+    "kind": "fresh-native-play-checkpoint",
+    "checkpoint": "last_activity",
+    "revision": 652,
+    "mode": "agenda",
+    "nodeID": "p3.saeyan.future.complete"
+  },
+  "p3_load_prefinale": {
+    "kind": "fresh-native-play-checkpoint",
+    "checkpoint": "prefinale",
+    "revision": 677,
+    "mode": "story",
+    "nodeID": "p3.saeyan.finale.decision"
+  },
+  "p3_load_result": {
+    "kind": "fresh-native-play-checkpoint",
+    "checkpoint": "result",
+    "revision": 716,
+    "mode": "ending",
+    "nodeID": "p3.saeyan.ending.happy.complete"
+  },
+  "p3_native_hidden": {
+    "kind": "legal-native-save-alternate",
+    "slot": "qa-prefinale",
+    "expectedEnding": "draft.route.01.hidden"
+  },
+  "p3_native_decline": {
+    "kind": "legal-native-save-alternate",
+    "slot": "qa-prelock",
+    "expectedEnding": "draft.common.early_close"
+  }
+}
