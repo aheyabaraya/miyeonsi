@@ -1,0 +1,4 @@
+interface:
+  display_name: "게임 문서와 개발 이력 관리"
+  short_description: "설계 정본과 결정 및 실제 개발 이력을 변경 영향에 맞게 관리"
+  default_prompt: "$game-project-maintenance로 이번 변경의 문서와 저장 호환 영향 및 실제 개발 이력을 정리해줘."

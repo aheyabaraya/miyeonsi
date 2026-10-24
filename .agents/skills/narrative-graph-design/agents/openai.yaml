@@ -1,0 +1,4 @@
+interface:
+  display_name: "서사 진행 그래프 설계"
+  short_description: "전체 진행과 사건 분기를 엔진과 분리해 설계하고 검토"
+  default_prompt: "$narrative-graph-design으로 현재 프로젝트의 전체 진행과 사건 계약을 검토해줘."

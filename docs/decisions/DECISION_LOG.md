@@ -24,3 +24,21 @@
 - **이유:** 제작자 공동기획자 기획서 20쪽이 들어온 유일한 게임 문서다.
 - **근거:** 해시 `1345726471fd2dfc49a78f34400eedc95307e993958ec60ad6259e79327aa548`, [sources/MANIFEST.md](../sources/MANIFEST.md)
 - **열림:** `캠퍼스로망` vs `두근두근 새내기` 스토어 제목. 나인기 눈 색. 16명 히로인 시트. 14쪽 색표 전 칸 이관
+
+## 2026-10-10 — 설계·스킬 통합과 Ren’Py PC 데모
+
+- **결정:** 사용자 확인에 따라 `aheyabaraya/miyeonsi` 새 개발 브랜치에서 개발 설계·스킬을 통합하고 Ren’Py PC 데모를 만든다.
+- **이유:** 전체 구조에 맞춘 실제 플레이 초안 요청과 Steam 목표에 맞춘 PC 데모 승인.
+- **근거:** [현재 결정 U08–U10](../DECISIONS.md), [ADR-0001](../adr/0001-renpy-pc-demo.md).
+- **좁은 예외:** 기존 창작 멤버 이미지·프로필을 출처와 함께 이 게임에 참조·사용한다. IDOL 원본 수정이나 관계없는 코드·스키마 반입은 제외한다.
+- **보존:** 2026-09-15 원본·결정·내부 인덱스와 `docs/sources/**`를 변경하지 않는다.
+- **열림:** 최종 배역 배치, 미정 수치, 전체 루트 대본, 목표 OS 지원과 Steam 검증. 병합·공개 배포는 이번 범위가 아니다.
+
+## 2026-10-20 — 0.6.1에 이미 있는 규칙과 루트 결정 문서를 맞춘다
+
+- **결정:** D01(호감 80 이상), 궁합표 축(플레이어 행·상대 열)과 복원된 256칸, D02·D03(`approved-narrow-B`)을 결정됨으로 옮긴다. 기록일은 2026-10-18, 승인 참조는 `Sentinel_31b10954fb1481918b01c46dc8650972`다. ADAPT-D07·ADAPT-TIME·ADAPT-BOND와 D08의 새얀 우선 플레이는 작업용 각색으로 두고 min 승인을 기다린다. D06·D10·cast.14–16·cast.01–13 확인·제목·나인기 눈 색·연령 등급·자산 상업 권리는 열린 상태로 둔다. `productionActivated=false`와 공식 엔딩 0은 유지한다.
+- **이유:** 루트 `docs/DECISIONS.md`와 `docs/DESIGN.md` 15절이 2026-10-10의 미결 표를 그대로 두고, 런타임은 세 규칙을 이미 적용하고 있었다. 문서가 승인된 규칙을 다시 제안처럼 보이게 했다.
+- **근거:** `renpy/phase3-year-runtime/docs/phase7/ARCHITECTURE.ko.md`, `game/data/narrative/approved-rules.json`, `game/narrative_rules.py`, `game/narrative_loader.py`. 각색의 이름은 `renpy/phase3-saeyan-year/docs/04_REVIEW_GATE.md`에 이미 있었다. 대기열은 `docs/plans/2026-10-20-min-decision-queue.md`.
+- **정본 위치:** 현재 결정은 루트 `docs/DECISIONS.md`다. `docs/history/2026-10-10-remote/docs/DECISIONS.md`는 같은 날짜의 스냅샷이라 수정하지 않는다. 루트 `AGENTS.md`는 스냅샷만 가리키고 있었고, 이번 기록에서 정본과 스냅샷을 문장으로 나눈다. 활성 내부 인덱스는 루트 `docs/internal/PROJECT_INDEX.md`다. `AGENTS.md`가 가리키는 `docs/history/.../docs/internal/PROJECT_INDEX.md`는 스냅샷이다.
+- **같이 하지 않은 일:** 게임 코드·JSON·이미지·폰트·`docs/sources/**`는 바꾸지 않았다. 핸드북 DOCX는 재생성하지 않았다. `content.json`의 `playable` 불일치는 고치지 않고 결정 문서에만 적었다. 그 파일은 런타임 로더가 읽지 않고 빌드 분류에서 제외된다.
+- **열림:** 대기열의 각색·배역·제목·눈 색·등급·권리·D06·D08·D10. 저장 호환은 이 문서 작업으로 바뀌지 않는다.

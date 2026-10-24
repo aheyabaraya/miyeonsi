@@ -1,0 +1,444 @@
+{
+  "fixtureNotice": {
+    "purpose": "논리 데이터 계약을 설명하는 문서용 예제",
+    "isExecutable": false,
+    "isNativeRenPySave": false,
+    "isApprovedCasting": false,
+    "reviewedAt": "2026-10-10",
+    "limitations": [
+      "엔진이 읽는 실제 저장 파일이나 배포 콘텐츠가 아니다.",
+      "16배역의 실제 캐스팅과 추가 중복 3명의 대상은 모두 미정이다.",
+      "illustrativeScenario의 두 배역은 중복 참조의 독립성 설명만을 위한 가정이다.",
+      "호감·일차·규칙 숫자는 합성 값이며 실제 초기 MBTI 궁합표나 승인된 달력을 뜻하지 않는다."
+    ]
+  },
+  "catalogSchemaVersion": 1,
+  "productionPlanning": {
+    "status": "planning_only",
+    "requiredCastCount": 16,
+    "requiredCanonicalMemberCount": 13,
+    "requiredAdditionalTemporaryDuplicateSlots": 3,
+    "requiredRoleMBTIValues": [
+      "ISTJ",
+      "ISFJ",
+      "INFJ",
+      "INTJ",
+      "ISTP",
+      "ISFP",
+      "INFP",
+      "INTP",
+      "ESTP",
+      "ESFP",
+      "ENFP",
+      "ENTP",
+      "ESTJ",
+      "ESFJ",
+      "ENFJ",
+      "ENTJ"
+    ],
+    "memberReferences": [
+      {
+        "canonicalMemberID": "M01",
+        "displayName": "새얀",
+        "canonicalMBTI": "ENFP",
+        "sourceVersion": "9f35dc3154b6ebbf1afc377129712334500442d8"
+      },
+      {
+        "canonicalMemberID": "M02",
+        "displayName": "서린",
+        "canonicalMBTI": "INFJ",
+        "sourceVersion": "9f35dc3154b6ebbf1afc377129712334500442d8"
+      },
+      {
+        "canonicalMemberID": "M03",
+        "displayName": "여울",
+        "canonicalMBTI": "ISFJ",
+        "sourceVersion": "9f35dc3154b6ebbf1afc377129712334500442d8"
+      },
+      {
+        "canonicalMemberID": "M04",
+        "displayName": "루아",
+        "canonicalMBTI": "INFP",
+        "sourceVersion": "9f35dc3154b6ebbf1afc377129712334500442d8"
+      },
+      {
+        "canonicalMemberID": "M05",
+        "displayName": "화이",
+        "canonicalMBTI": "ISFP",
+        "sourceVersion": "9f35dc3154b6ebbf1afc377129712334500442d8"
+      },
+      {
+        "canonicalMemberID": "M06",
+        "displayName": "이린",
+        "canonicalMBTI": "ISTJ",
+        "sourceVersion": "9f35dc3154b6ebbf1afc377129712334500442d8"
+      },
+      {
+        "canonicalMemberID": "M07",
+        "displayName": "레나",
+        "canonicalMBTI": "ENTJ",
+        "sourceVersion": "9f35dc3154b6ebbf1afc377129712334500442d8"
+      },
+      {
+        "canonicalMemberID": "M08",
+        "displayName": "나츠",
+        "canonicalMBTI": "ISTP",
+        "sourceVersion": "9f35dc3154b6ebbf1afc377129712334500442d8"
+      },
+      {
+        "canonicalMemberID": "M09",
+        "displayName": "아리아",
+        "canonicalMBTI": "ESFP",
+        "sourceVersion": "9f35dc3154b6ebbf1afc377129712334500442d8"
+      },
+      {
+        "canonicalMemberID": "M10",
+        "displayName": "카린",
+        "canonicalMBTI": "ESTP",
+        "sourceVersion": "9f35dc3154b6ebbf1afc377129712334500442d8"
+      },
+      {
+        "canonicalMemberID": "M11",
+        "displayName": "유즈",
+        "canonicalMBTI": "ENTP",
+        "sourceVersion": "9f35dc3154b6ebbf1afc377129712334500442d8"
+      },
+      {
+        "canonicalMemberID": "M12",
+        "displayName": "세이라",
+        "canonicalMBTI": "ENFJ",
+        "sourceVersion": "9f35dc3154b6ebbf1afc377129712334500442d8"
+      },
+      {
+        "canonicalMemberID": "M13",
+        "displayName": "시온",
+        "canonicalMBTI": "INTJ",
+        "sourceVersion": "9f35dc3154b6ebbf1afc377129712334500442d8"
+      }
+    ],
+    "castSlots": [
+      {
+        "gameCastID": "cast.01",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.02",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.03",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.04",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.05",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.06",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.07",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.08",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.09",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.10",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.11",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.12",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.13",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.14",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.15",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      },
+      {
+        "gameCastID": "cast.16",
+        "canonicalMemberID": null,
+        "roleMBTI": null,
+        "routeID": null,
+        "assignment": {
+          "kind": "unassigned",
+          "status": "unassigned"
+        }
+      }
+    ],
+    "runtimeReadiness": "blocked_by_unassigned_cast_and_unfinished_content"
+  },
+  "illustrativeScenario": {
+    "scope": "isolated_contract_example_only",
+    "contentVersion": "example.content.v1",
+    "rulesetVersion": "example.rules.v1",
+    "castMappingVersion": "example.mapping.v1",
+    "castDefinitions": [
+      {
+        "gameCastID": "example.cast_a",
+        "canonicalMemberID": "M04",
+        "roleMBTI": "INFP",
+        "assignment": {
+          "kind": "base",
+          "status": "proposed"
+        },
+        "displayNameKey": "example.cast_a.name",
+        "routeID": null
+      },
+      {
+        "gameCastID": "example.cast_b",
+        "canonicalMemberID": "M04",
+        "roleMBTI": "INTP",
+        "assignment": {
+          "kind": "temporary_duplicate",
+          "status": "proposed"
+        },
+        "displayNameKey": "example.cast_b.name",
+        "routeID": null
+      }
+    ],
+    "eventDefinitions": [
+      {
+        "eventID": "example.afterclass",
+        "entryNodeID": "example.afterclass.offer",
+        "bindings": {
+          "targetCastID": "example.cast_a"
+        },
+        "repeatPolicy": "once_per_occurrence",
+        "activityCost": 1,
+        "activityCostStatus": "synthetic_fixture_value",
+        "entryCondition": {
+          "kind": "macro_state_equals",
+          "value": "CommonCalendar"
+        },
+        "completionEffects": []
+      }
+    ],
+    "dialogueNodes": [
+      {
+        "nodeID": "example.afterclass.offer",
+        "eventID": "example.afterclass",
+        "kind": "choice",
+        "textKey": "example.offer",
+        "choiceIDs": [
+          "example.choice.walk",
+          "example.choice.library",
+          "example.choice.bye"
+        ]
+      },
+      {
+        "nodeID": "example.afterclass.walk_reply",
+        "eventID": "example.afterclass",
+        "kind": "say",
+        "textKey": "example.walk_reply",
+        "nextNodeID": "example.afterclass.end"
+      },
+      {
+        "nodeID": "example.afterclass.library_reply",
+        "eventID": "example.afterclass",
+        "kind": "say",
+        "textKey": "example.library_reply",
+        "nextNodeID": "example.afterclass.end"
+      },
+      {
+        "nodeID": "example.afterclass.bye_reply",
+        "eventID": "example.afterclass",
+        "kind": "say",
+        "textKey": "example.bye_reply",
+        "nextNodeID": "example.afterclass.end"
+      },
+      {
+        "nodeID": "example.afterclass.end",
+        "eventID": "example.afterclass",
+        "kind": "end",
+        "completionPolicy": "return_to_saved_return_point"
+      }
+    ],
+    "choiceDefinitions": [
+      {
+        "choiceID": "example.choice.walk",
+        "nodeID": "example.afterclass.offer",
+        "textKey": "example.walk",
+        "effects": [
+          {
+            "effectID": "example.walk.affection",
+            "kind": "affection_delta_by_role_ei",
+            "targetBinding": "targetCastID",
+            "deltaByRoleEI": {
+              "E": 5,
+              "I": -5
+            },
+            "clamp": [
+              0,
+              100
+            ]
+          }
+        ],
+        "nextNodeID": "example.afterclass.walk_reply"
+      },
+      {
+        "choiceID": "example.choice.library",
+        "nodeID": "example.afterclass.offer",
+        "textKey": "example.library",
+        "effects": [
+          {
+            "effectID": "example.library.affection",
+            "kind": "affection_delta_by_role_ei",
+            "targetBinding": "targetCastID",
+            "deltaByRoleEI": {
+              "E": -5,
+              "I": 5
+            },
+            "clamp": [
+              0,
+              100
+            ]
+          }
+        ],
+        "nextNodeID": "example.afterclass.library_reply"
+      },
+      {
+        "choiceID": "example.choice.bye",
+        "nodeID": "example.afterclass.offer",
+        "textKey": "example.bye",
+        "effects": [
+          {
+            "effectID": "example.bye.affection",
+            "kind": "affection_delta",
+            "targetBinding": "targetCastID",
+            "delta": 0,
+            "clamp": [
+              0,
+              100
+            ]
+          }
+        ],
+        "nextNodeID": "example.afterclass.bye_reply"
+      }
+    ],
+    "text": {
+      "example.cast_a.name": "[설명용 배역 A]",
+      "example.cast_b.name": "[설명용 배역 B]",
+      "example.offer": "[선택 질문 위치]",
+      "example.walk": "호수 산책",
+      "example.library": "도서관",
+      "example.bye": "인사하고 헤어지기",
+      "example.walk_reply": "[배역별 산책 반응 집필 예정]",
+      "example.library_reply": "[배역별 도서관 반응 집필 예정]",
+      "example.bye_reply": "[배역별 인사 반응 집필 예정]"
+    },
+    "implementationWarning": "연산 kind, 활동 차감 시점, 수락·거절 분기의 실제 포맷은 미구현이다. 제한된 효과 처리기가 필요하며 eval로 실행하지 않는다."
+  }
+}

@@ -1,0 +1,77 @@
+# 문법 확인: 2026-10-10, GitHub 공식 문서
+# https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms
+# https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-githubs-form-schema
+name: 기능·설계 제안
+description: 목표, 근거, 영향 범위와 완료 조건을 남깁니다.
+title: "[제안] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        제안 등록은 채택·구현·출시 승인을 뜻하지 않습니다. 확정된 방향과 새 제안을 구분하고, 해당 없는 항목은 짧게 표시해 주세요.
+  - type: textarea
+    id: goal
+    attributes:
+      label: 해결할 문제와 목표
+      description: 누구의 어떤 플레이·제작 문제를 해결하며, 무엇이 나아져야 하나요?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 이번 범위와 제외할 범위
+      placeholder: |
+        이번에 바꿀 것:
+        이번에는 하지 않을 것:
+    validations:
+      required: true
+  - type: dropdown
+    id: authority_status
+    attributes:
+      label: 근거의 상태
+      options:
+        - 확인된 원본·확정 결정의 구현 요청
+        - 검토가 필요한 새 제안
+        - 원본·결정의 충돌 해결 요청
+        - 확정 부분과 제안이 섞여 있음
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: 근거와 제안 내용
+      description: 원본 경로·페이지·커밋 또는 결정 ID와 내용을 적어 주세요. 새 제안은 이유·대안과 함께 표시하며, 근거가 없으면 없다고 적습니다.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: 영향받는 문서·데이터·자산
+      description: 해당 항목만 구체화하고 나머지는 해당 없음·미확인으로 표시해 주세요. 외부 원본 IP를 수정하는 요청으로 확대하지 않습니다.
+      placeholder: |
+        문서·계약·데이터 사전:
+        규칙·결정:
+        기존 저장·버전 호환:
+        콘텐츠·노드·배역 ID:
+        자산·출처·이용 조건:
+        추가·수정할 테스트:
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_tests
+    attributes:
+      label: 완료 조건과 검증 계획
+      description: 관찰 가능한 완료 조건과 정상·경계·반복·복원 중 관련 검증을 적어 주세요. 계획한 테스트는 실행 결과와 구분합니다.
+      placeholder: |
+        완료 조건:
+        필요한 입력·절차·기대 결과:
+        확인 방법(문서 검토/정적 검사/실제 플레이):
+    validations:
+      required: true
+  - type: textarea
+    id: pending_decisions
+    attributes:
+      label: 먼저 정할 사항
+      description: 미정 규칙, 선행 작업, 결정이 필요한 사람·질문을 적어 주세요. 중요한 구조·호환 결정은 결정 기록 또는 ADR이 필요한지도 표시합니다.
+    validations:
+      required: false

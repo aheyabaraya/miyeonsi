@@ -1,54 +1,42 @@
-# Docs Index
+# Phase8 최신 문서
 
-Status: canonical
-Last reviewed: 2026-09-15
+- [참고 플레이와 UX 변경 연결](../renpy/phase3-year-runtime/docs/phase8/UX_CHANGE_MAP.md)
+- [공식 게임 실제 플레이 기록](../renpy/phase3-year-runtime/docs/phase8/REFERENCE_PLAYLOG.md)
+- 최종 검증: renpy/phase3-year-runtime/evidence/phase8 및 phase8-independent. 자동 엔진검수와 실제 클라우드 데스크톱 조작을 구분합니다.
 
-어떤 문서가 정본이고 어떤 문서가 참고인지 적는다.
+# Phase7 최신 문서
 
-## Authority order
+- [모듈 구조·승인 규칙·세이브/회상](../renpy/phase3-year-runtime/docs/phase7/ARCHITECTURE.ko.md)
+- [루아 독립 슬라이스](../renpy/phase3-year-runtime/docs/phase7/LUA_SLICE.md)
+- [실제 런타임 그래프](../renpy/phase3-year-runtime/docs/phase7/runtime-graph.json)
+- [변경 이력](../renpy/phase3-year-runtime/docs/phase7/CHANGELOG.md)
+- Native 검수는 runtime/evidence/phase7의 실제 보고서를 따릅니다. Python검수는 실기기 검수가 아닙니다.
 
-1. 코드와 실행 결과 (구현이 생긴 뒤)
-2. [../AGENTS.md](../AGENTS.md)
-3. `docs/sources/**` 원본
-4. 아래 정규 문서
-5. 결정 로그, 핸드오프, 내부 문서, 파생 추출문
+# 현재 문서 인덱스
 
-## Canonical docs
+- [프로젝트 범위와 실행](../README.md)
+- [모듈 서사 책임·연결·유지관리](../renpy/phase3-year-runtime/docs/phase5/MODULAR_NARRATIVE_ARCHITECTURE.ko.md)
+- [설정 기반 그래프 결정](../renpy/phase3-year-runtime/docs/phase5/ADR-005-configurable-event-graphs.md)
+- [전체 실행 그래프](../renpy/phase3-year-runtime/docs/phase5/runtime-graph.json)
+- [상황별 UI](../renpy/phase3-year-runtime/docs/PHASE4_SITUATIONAL_UI.md)
+- [Phase5 엔진 검수](../renpy/phase3-year-runtime/docs/PHASE5_NATIVE_QA.md)
+- [Phase6 최신 입 모션·패키지 검수](../renpy/phase3-year-runtime/evidence/phase6/native/README.md)
+- [저장·기능 한계](../renpy/phase3-year-runtime/docs/CAPABILITIES_AND_SAVES.md)
+- [자산 권리·라이선스](../renpy/phase3-year-runtime/docs/LICENSES.md)
+- [원고와 집필 기준](../renpy/phase3-saeyan-year/README.md)
+- [과거 문서의 위치와 한계](history/README.md)
 
-- 루트 진입: [../README.md](../README.md)
-- 에이전트 규칙: [../AGENTS.md](../AGENTS.md)
-- 문서 진입: [README.md](README.md)
-- 최소 읽기: [CORE.md](CORE.md)
-- 작업 방법: [WORKING-METHOD.md](WORKING-METHOD.md)
-- 원본 목록: [sources/MANIFEST.md](sources/MANIFEST.md)
-- 첫 기획 원본: [sources/공동기획자_창작게임_기획서_두근두근새내기.pdf](sources/공동기획자_창작게임_기획서_두근두근새내기.pdf)
-- 내부 분류 규칙: [internal/DOC_GOVERNANCE.md](internal/DOC_GOVERNANCE.md)
-- 내부 파일 지도: [internal/PROJECT_INDEX.md](internal/PROJECT_INDEX.md)
+현재 구현은 실행 코드와 해당 버전 검증이 기준입니다. 원본 기획, 사용자 결정, 제안 및 개발 가설을 구분합니다. 문서를 변경하면 관련 계약·설정·테스트·이력을 함께 검토합니다.
 
-## Active reference docs
+## 결정 정본과 알려진 어긋남
 
-- 기획서 작업 인덱스: [internal/10-design-proposal-index.md](internal/10-design-proposal-index.md)
-- 결정: [decisions/DECISION_LOG.md](decisions/DECISION_LOG.md)
-- 핸드오프: [handoff/](handoff/)
-- 파생 추출: [sources/derived/README.md](sources/derived/README.md)
+- 현재 결정: [DECISIONS.md](DECISIONS.md), [결정 로그](decisions/DECISION_LOG.md), [DESIGN.md](DESIGN.md) 15절, [min 결정 대기열](plans/2026-10-20-min-decision-queue.md).
+- `docs/history/2026-10-10-remote/docs/DECISIONS.md`는 2026-10-10 스냅샷이다. 루트 `AGENTS.md`가 이 스냅샷만 가리키던 모호함은 2026-10-20에 정본과 스냅샷을 문장으로 나눴다. 스냅샷은 삭제하지 않는다.
+- 활성 내부 인덱스는 [internal/PROJECT_INDEX.md](internal/PROJECT_INDEX.md)다. 같은 이름의 history 경로 파일은 스냅샷이다.
+- 핸드북 DOCX `handbook/Miyeonsi_Development_Handbook_v0.3.docx`는 재생성하지 않았다. 80 이상 미확정, 256칸 전사 필요, 히든 범위 미결이 그대로다. 차이는 [handbook/README.md](../handbook/README.md)에 적었다.
+- 런타임 README의 0.5.0 절, 런타임 `PROJECT_CONTEXT.md`의 0.5.0 문단, 원고 `01_STORY_ARC.md` 5절, `02_CONTENT_BUDGET.md`, `04_REVIEW_GATE.md`의 PROD-* 행은 당시 문장이다. 2026-10-20 표식만 붙였고 본문은 고치지 않았다.
+- `game/data/content.json`은 `cast.01` 새얀 `playable: false`, `cast.04` 루아 `playable: true`다. 게임 스크립트는 이 파일을 읽지 않고, 빌드 분류에서도 제외한다. 코드는 고치지 않았다.
 
-## Planned, not yet filled
-
-- 시스템·코드 스펙: [specs/README.md](specs/README.md)
-- 플레이어 흐름: [flows/README.md](flows/README.md)
-- 이후 작업: [plans/README.md](plans/README.md)
-
-## Known conflicts
-
-- 기획서 표지·본문 제목은 `<두근두근 새내기>`다. 3쪽 게임명 칸에는 `캠퍼스로망, 두근두근새내기`가 같이 있다. 어느 쪽을 스토어 제목으로 쓸지는 미결정.
-- 나인기 눈 색은 7쪽에 `호박빛`과 `검정색`이 한 칸에 같이 있다.
-- 14쪽 히든 엔딩은 일반 규칙과 예시가 한 경우만 겹친다. 인덱스의 빈칸을 본다.
-- 파생 추출문은 띄어쓰기가 깨져 있다. 검색용이며 정본이 아니다.
-
-## Whole-flow reading path
-
-1. [README.md](README.md)
-2. [WORKING-METHOD.md](WORKING-METHOD.md)
-3. 기획서 PDF 1–20쪽
-4. [internal/10-design-proposal-index.md](internal/10-design-proposal-index.md)
-5. [decisions/DECISION_LOG.md](decisions/DECISION_LOG.md)
+## Phase8 검증 연결
+- [검증 범위·결과·한계](../renpy/phase3-year-runtime/docs/phase8/VERIFICATION.md)
+- [독립 검토 결과](../renpy/phase3-year-runtime/evidence/phase8-independent/INDEPENDENT_REVIEW.ko.md)
