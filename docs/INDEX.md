@@ -28,6 +28,15 @@
 
 현재 구현은 실행 코드와 해당 버전 검증이 기준입니다. 원본 기획, 사용자 결정, 제안 및 개발 가설을 구분합니다. 문서를 변경하면 관련 계약·설정·테스트·이력을 함께 검토합니다.
 
+## 결정 정본과 알려진 어긋남
+
+- 현재 결정: [DECISIONS.md](DECISIONS.md), [결정 로그](decisions/DECISION_LOG.md), [DESIGN.md](DESIGN.md) 15절, [min 결정 대기열](plans/2026-10-20-min-decision-queue.md).
+- `docs/history/2026-10-10-remote/docs/DECISIONS.md`는 2026-10-10 스냅샷이다. 루트 `AGENTS.md`가 이 스냅샷만 가리키던 모호함은 2026-10-20에 정본과 스냅샷을 문장으로 나눴다. 스냅샷은 삭제하지 않는다.
+- 활성 내부 인덱스는 [internal/PROJECT_INDEX.md](internal/PROJECT_INDEX.md)다. 같은 이름의 history 경로 파일은 스냅샷이다.
+- 핸드북 DOCX `handbook/Miyeonsi_Development_Handbook_v0.3.docx`는 재생성하지 않았다. 80 이상 미확정, 256칸 전사 필요, 히든 범위 미결이 그대로다. 차이는 [handbook/README.md](../handbook/README.md)에 적었다.
+- 런타임 README의 0.5.0 절, 런타임 `PROJECT_CONTEXT.md`의 0.5.0 문단, 원고 `01_STORY_ARC.md` 5절, `02_CONTENT_BUDGET.md`, `04_REVIEW_GATE.md`의 PROD-* 행은 당시 문장이다. 2026-10-20 표식만 붙였고 본문은 고치지 않았다.
+- `game/data/content.json`은 `cast.01` 새얀 `playable: false`, `cast.04` 루아 `playable: true`다. 게임 스크립트는 이 파일을 읽지 않고, 빌드 분류에서도 제외한다. 코드는 고치지 않았다.
+
 ## Phase8 검증 연결
 - [검증 범위·결과·한계](../renpy/phase3-year-runtime/docs/phase8/VERIFICATION.md)
 - [독립 검토 결과](../renpy/phase3-year-runtime/evidence/phase8-independent/INDEPENDENT_REVIEW.ko.md)

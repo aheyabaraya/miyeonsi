@@ -19,7 +19,8 @@
 읽고 출처를 기록해 이 게임 초안에 사용하는 것은 허용한다. IDOL 원본 저장소는
 수정하지 않는다. 관계없는 제품 코드·스키마·운영 규칙을 가져오는 허가는 아니다.
 현재 구현 범위는 Ren’Py PC 데모이며, 확정 범위는 [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)와
-[결정 기록](docs/history/2026-10-10-remote/docs/DECISIONS.md)을 함께 본다. Drive는 읽거나 수정하지 않는다.
+현재 결정 정본 [docs/DECISIONS.md](docs/DECISIONS.md)를 함께 본다.
+[2026-10-10 결정 스냅샷](docs/history/2026-10-10-remote/docs/DECISIONS.md)은 당시 문서다. 지우거나 현재 상태처럼 고치지 않는다. Drive는 읽거나 수정하지 않는다.
 
 상위 HQ `AGENTS.md`의 워크스페이스 격리, 비밀, 출처 읽기, 주장 경계는
 그대로 따른다. 이 파일은 그 위에 **이 게임 저장소** 규칙을 둔다.
@@ -104,10 +105,11 @@
 
 ## 문서 거버넌스
 
-분류·이름·아카이브 규칙은
-[docs/internal/DOC_GOVERNANCE.md](docs/history/2026-10-10-remote/docs/internal/DOC_GOVERNANCE.md)를 따른다.
-내부 마크다운을 추가하면
-[docs/internal/PROJECT_INDEX.md](docs/history/2026-10-10-remote/docs/internal/PROJECT_INDEX.md)에 한 줄을 넣는다.
+분류·이름·아카이브 규칙은 루트 [docs/internal/DOC_GOVERNANCE.md](docs/internal/DOC_GOVERNANCE.md)를 따른다.
+내부 마크다운을 추가하면 루트 [docs/internal/PROJECT_INDEX.md](docs/internal/PROJECT_INDEX.md)에 한 줄을 넣는다.
+아래 이력 링크는 2026-10-10 스냅샷이다. 현재 목록을 스냅샷 쪽에 쓰지 않는다.
+[스냅샷 거버넌스](docs/history/2026-10-10-remote/docs/internal/DOC_GOVERNANCE.md),
+[스냅샷 인덱스](docs/history/2026-10-10-remote/docs/internal/PROJECT_INDEX.md).
 
 ## 커밋
 
