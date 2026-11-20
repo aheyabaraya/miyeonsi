@@ -14,6 +14,7 @@
 
 # 현재 문서 인덱스
 
+- [한 명 껍데기 진행](FRAME_STATUS.md)
 - [프로젝트 범위와 실행](../README.md)
 - [모듈 서사 책임·연결·유지관리](../renpy/phase3-year-runtime/docs/phase5/MODULAR_NARRATIVE_ARCHITECTURE.ko.md)
 - [설정 기반 그래프 결정](../renpy/phase3-year-runtime/docs/phase5/ADR-005-configurable-event-graphs.md)
