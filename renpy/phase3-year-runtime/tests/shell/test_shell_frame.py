@@ -1,0 +1,265 @@
+"""Shell score, main-room loop, and year-save compatibility.
+
+Run from renpy/phase3-year-runtime:
+  python tests/shell/test_shell_frame.py ScoreTests
+  python tests/shell/test_shell_frame.py LoopTests
+  python tests/shell/test_shell_frame.py SaveTests
+"""
+import copy
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "game"))
+import narrative_loader
+import p2_core as core
+import shell_frame
+
+YEAR_PATH = ROOT / "game/data/year.json"
+BUNDLE_PATH = ROOT / "game/data/narrative/annual-bundle.json"
+VERSION_KEYS = tuple(core.VERSIONS)
+
+
+def year_catalog():
+    raw = json.loads(YEAR_PATH.read_text(encoding="utf-8"))
+    bundle = json.loads(BUNDLE_PATH.read_text(encoding="utf-8"))
+    return narrative_loader.build_annual_catalog(raw, bundle)
+
+
+def affection_of(state):
+    return state["relationships"]["cast.01"]["affection"]
+
+
+class ScoreTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.table = shell_frame.load_score_table(shell_frame.TABLE_PATH)
+
+    def test_questions_have_three_choices_and_separate_fields(self):
+        self.assertEqual(len(self.table["questions"]), 3)
+        for question in self.table["questions"]:
+            self.assertNotIn("score", question)
+            self.assertIsInstance(question["wording"], str)
+            self.assertEqual(len(question["choices"]), 3)
+            for choice in question["choices"]:
+                self.assertIsInstance(choice["wording"], str)
+                self.assertIsInstance(choice["score"], int)
+                self.assertIn(choice["score"], (-5, 0, 5))
+                self.assertNotEqual(choice["wording"], choice["score"])
+                self.assertNotIn("effects", choice)
+        episode = shell_frame.begin_episode(shell_frame.new_shell_state(), self.table)
+        view = shell_frame.current_question_view(episode, self.table)
+        self.assertEqual(len(view["choices"]), 3)
+        self.assertNotIn("score", view)
+        self.assertNotIn("score", view["choices"][0])
+        self.assertEqual(view["wording"], self.table["questions"][0]["wording"])
+
+    def test_floor_and_ceiling_use_the_shipped_transition(self):
+        minus = shell_frame.shipped_choice_ids(self.table, -5)[0]
+        plus = shell_frame.shipped_choice_ids(self.table, 5)[0]
+        floor_state = shell_frame.begin_episode(shell_frame.new_shell_state(affection=0), self.table)
+        floor_state = shell_frame.apply_choice(floor_state, self.table, minus)
+        ceiling_state = shell_frame.begin_episode(shell_frame.new_shell_state(affection=100), self.table)
+        ceiling_state = shell_frame.apply_choice(ceiling_state, self.table, plus)
+        print("SCORE_FLOOR", affection_of(floor_state))
+        print("SCORE_CEILING", affection_of(ceiling_state))
+        self.assertEqual(affection_of(floor_state), 0)
+        self.assertEqual(affection_of(ceiling_state), 100)
+        self.assertEqual(floor_state["lastChanges"][-1]["amount"], 0)
+        self.assertEqual(ceiling_state["lastChanges"][-1]["amount"], 0)
+
+    def test_illegal_score_is_rejected_without_changing_state(self):
+        start = shell_frame.new_shell_state(affection=40)
+        episode = shell_frame.begin_episode(start, self.table)
+        before_start = copy.deepcopy(start)
+        before_episode = copy.deepcopy(episode)
+        bad = copy.deepcopy(self.table)
+        bad["questions"][0]["choices"][0]["score"] = 10
+        choice_id = bad["questions"][0]["choices"][0]["id"]
+        with self.assertRaises(core.RuleError):
+            shell_frame.apply_choice(episode, bad, choice_id)
+        self.assertEqual(start, before_start)
+        self.assertEqual(episode, before_episode)
+        print("SCORE_REJECTED", affection_of(episode))
+
+    def test_reloaded_table_changes_the_applied_delta(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "table.json"
+            path.write_text(shell_frame.TABLE_PATH.read_text(encoding="utf-8"), encoding="utf-8")
+            first = shell_frame.load_score_table(path)
+            choice = next(item for item in first["questions"][0]["choices"] if item["score"] == 5)
+            start = shell_frame.begin_episode(shell_frame.new_shell_state(affection=40), first)
+            applied = shell_frame.apply_choice(start, first, choice["id"])
+            self.assertEqual(applied["lastChanges"][-1]["amount"], choice["score"])
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            raw["questions"][0]["choices"][0]["score"] = 0
+            self.assertEqual(raw["questions"][0]["choices"][0]["id"], choice["id"])
+            path.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            second = shell_frame.load_score_table(path)
+            applied_again = shell_frame.apply_choice(start, second, choice["id"])
+            print("SCORE_RELOAD", affection_of(applied), affection_of(applied_again))
+            self.assertNotEqual(affection_of(applied), affection_of(applied_again))
+            self.assertEqual(applied_again["lastChanges"][-1]["amount"], 0)
+
+    def test_screen_source_does_not_add_affection(self):
+        source = (ROOT / "game/shell_screens.rpy").read_text(encoding="utf-8")
+        for banned in ("+=", "min(", "max(", "apply_effect", "affection +", "+ 5", "- 5", "퀘스트", "가방", "inventory"):
+            self.assertNotIn(banned, source)
+        self.assertIsNone(__import__("re").search(r"(?<![A-Za-z])quest(?![A-Za-z])", source))
+        self.assertIn("shell_frame.apply_choice", source)
+        self.assertIn("shell_frame.main_room_view", source)
+        self.assertIn("screen shell_main_room", source)
+        self.assertEqual(source.count("screen shell_episode_question(question):"), 1)
+
+
+class LoopTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.table = shell_frame.load_score_table(shell_frame.TABLE_PATH)
+
+    def test_three_choices_return_to_the_main_room(self):
+        plus = shell_frame.shipped_choice_ids(self.table, 5)
+        minus = shell_frame.shipped_choice_ids(self.table, -5)
+        fresh = shell_frame.play_episode(shell_frame.new_shell_state(), self.table, plus)
+        view = shell_frame.main_room_view(fresh, self.table)
+        high = shell_frame.play_episode(shell_frame.new_shell_state(affection=100), self.table, plus)
+        high_view = shell_frame.main_room_view(high, self.table)
+        low = shell_frame.play_episode(shell_frame.new_shell_state(affection=0), self.table, minus)
+        low_view = shell_frame.main_room_view(low, self.table)
+        print("SHELL_LOOP", view["mode"], view["affection"])
+        print("SHELL_LOOP_CEILING", high_view["affection"])
+        print("SHELL_LOOP_FLOOR", low_view["affection"])
+        self.assertEqual(view["mode"], "main_room")
+        self.assertEqual(view["affection"], affection_of(fresh))
+        self.assertEqual(view["heroines"], ["새얀"])
+        self.assertEqual(view["name"], "새얀")
+        self.assertEqual(view["actions"], ["save", "episode"])
+        self.assertIsNone(fresh["ending"])
+        self.assertEqual(high_view["mode"], "main_room")
+        self.assertEqual(high_view["affection"], 100)
+        self.assertEqual(low_view["affection"], 0)
+        self.assertEqual(len(fresh["choices"]), 3)
+
+    def test_title_keeps_the_year_entry_and_the_shell_adds_no_list(self):
+        title = (ROOT / "game/screens.rpy").read_text(encoding="utf-8")
+        routes = (ROOT / "game/route_catalogs.rpy").read_text(encoding="utf-8")
+        self.assertIn('id "start_game"', title)
+        self.assertIn('id "shell_main_room" action Start("shell_entry")', title)
+        self.assertIn("새얀 · 한 해의 이야기", routes)
+        self.assertIn("route_select_saeyan", routes)
+        screen = (ROOT / "game/shell_screens.rpy").read_text(encoding="utf-8")
+        for banned in ("서린", "여울", "화이", "이린", "레나", "나츠", "아리아", "카린", "유즈", "세이라", "시온", "루아", "퀘스트", "가방"):
+            self.assertNotIn(banned, screen)
+        self.assertNotIn("cast.02", (ROOT / "game/data/shell/saeyan-shell-table.json").read_text(encoding="utf-8"))
+
+
+class SaveTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.table = shell_frame.load_score_table(shell_frame.TABLE_PATH)
+        cls.catalog = year_catalog()
+        cls.affection_event = next(
+            event for event in cls.catalog["events"].values()
+            if event.get("gameCastID") == "cast.01" and "cast.01" in event.get("effectTargets", [])
+        )
+
+    def _year_save(self):
+        state = core.new_run(self.catalog, "검수", "year-compat-shell", profile_id="qa.initial.0")
+        return {
+            "saeyan_year_candidate": "private-development-050",
+            "year_versions": dict(core.VERSIONS),
+            "year_contract_fingerprint": self.catalog["contractFingerprint"],
+            "year_cast_identity": {cid: cast["canonicalMemberID"] for cid, cast in self.catalog["casts"].items()},
+            "year_state_preflight": state,
+            "narrative_route_key": "saeyan",
+        }
+
+    def test_year_save_resumes_the_year_and_shell_slot_is_separate(self):
+        year_data = self._year_save()
+        self.assertTrue(shell_frame.year_save_resumes_year(year_data, self.catalog, core.VERSIONS, VERSION_KEYS))
+        print("YEAR_RESUME", "year")
+        played = shell_frame.play_episode(
+            shell_frame.new_shell_state(affection=20),
+            self.table,
+            shell_frame.shipped_choice_ids(self.table, 5),
+        )
+        slots = {name: {"kept": name} for name in list(shell_frame.YEAR_SAVE_SLOTS) + [shell_frame.YEAR_RECOVERY_SLOT]}
+        before = copy.deepcopy(slots)
+        record = shell_frame.save_shell(slots, played)
+        for name, payload in before.items():
+            self.assertEqual(slots[name], payload)
+        self.assertNotIn(shell_frame.SHELL_SLOT, shell_frame.YEAR_SAVE_SLOTS)
+        self.assertNotEqual(shell_frame.SHELL_SLOT, shell_frame.YEAR_RECOVERY_SLOT)
+        self.assertFalse(shell_frame.year_save_resumes_year(record, self.catalog, core.VERSIONS, VERSION_KEYS))
+        restored = shell_frame.restore_shell(record)
+        view = shell_frame.main_room_view(restored, self.table)
+        print("SHELL_SAVE_AFFECTION", view["affection"], affection_of(played))
+        self.assertEqual(view["mode"], "main_room")
+        self.assertEqual(view["affection"], affection_of(played))
+        self.assertEqual(affection_of(restored), affection_of(played))
+        options = (ROOT / "game/options.rpy").read_text(encoding="utf-8")
+        self.assertIn('define config.save_directory = "MiyeonsiSaeyanYear-050-private-development"', options)
+        reading = (ROOT / "game/reading_ux.rpy").read_text(encoding="utf-8")
+        for slot in shell_frame.YEAR_SAVE_SLOTS:
+            self.assertIn("'" + slot + "'", reading)
+        self.assertNotIn(shell_frame.SHELL_SLOT, reading)
+        routes = (ROOT / "game/route_catalogs.rpy").read_text(encoding="utf-8")
+        self.assertIn("year_save_resumes_year", routes)
+
+    def test_locked_endings_and_year_effects_stay(self):
+        route_id, route = next(iter(self.catalog["routes"].items()))
+
+        def kind(aff, bond, identity):
+            state = {
+                "route": {"chosenRouteID": route_id, "chosenGameCastID": route["gameCastID"]},
+                "completedEvents": [route["finaleEventID"]],
+                "relationships": {route["gameCastID"]: {"affection": aff}},
+                "flags": {"identity_revealed": identity},
+                "buddy": {"bond": bond},
+                "revision": 1,
+                "ending": None,
+            }
+            return core.resolve_ending(state, self.catalog)["kind"]
+
+        self.assertEqual(kind(100, 0, True), "happy")
+        self.assertEqual(kind(100, 100, False), "hidden")
+        self.assertEqual(kind(100, 0, False), "bad")
+        self.assertEqual(kind(80, 100, False), "bad")
+        gate = core.new_run(self.catalog, "검수", "shell-gate-80", profile_id="qa.initial.0")
+        self.assertEqual(core.affection(gate, "cast.01"), 0)
+        for _ in range(16):
+            core.apply_effect(gate, {"kind": "affection", "gameCastID": "cast.01", "amount": 5}, self.catalog, self.affection_event)
+        self.assertEqual(core.affection(gate, "cast.01"), 80)
+        self.assertIsNone(gate["ending"])
+        self.assertEqual(gate["mode"], "calendar")
+        for _ in range(4):
+            core.apply_effect(gate, {"kind": "affection", "gameCastID": "cast.01", "amount": 5}, self.catalog, self.affection_event)
+        self.assertEqual(core.affection(gate, "cast.01"), 100)
+        self.assertIsNone(gate["ending"])
+        self.assertNotEqual(gate["mode"], "ending")
+        print("YEAR_AT_100_MODE", gate["mode"], "ENDING", gate["ending"])
+        raw = json.loads(YEAR_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(len(self.catalog["events"]), 51)
+        self.assertEqual(len(raw["events"]), 51)
+        effect_count = 0
+        library_amount = None
+        for event in raw["events"]:
+            for option in (event.get("choice") or {}).get("options") or []:
+                for effect in option.get("effects") or []:
+                    if effect.get("kind") == "affection":
+                        effect_count += 1
+                    if option.get("id") == "p3.saeyan.meet.choice.library" and effect.get("kind") == "affection":
+                        library_amount = effect.get("amount")
+        self.assertGreater(effect_count, 0)
+        self.assertEqual(library_amount, -5)
+        shell_text = shell_frame.TABLE_PATH.read_text(encoding="utf-8")
+        self.assertNotIn("p3.saeyan", shell_text)
+        self.assertNotIn('"effects"', shell_text)
+        print("YEAR_AFFECTION_EFFECTS", effect_count)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2, buffer=False)

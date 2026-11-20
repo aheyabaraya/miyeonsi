@@ -1,5 +1,6 @@
 # Native catalog selection. Story progress remains in the shared reducer.
 init 20 python:
+    import shell_frame
     ROUTE_LABELS = {'saeyan': '새얀 · 연간 초안', 'lua': '루아 · 세 날짜의 만남 · 개발 슬라이스'}
     ROUTE_CATALOGS = {'saeyan': annual_catalog}
     with renpy.file('data/narrative/lua-slice.json') as stream:
@@ -39,11 +40,9 @@ init 20 python:
             if not data:
                 return 'empty' if not renpy.can_load(slot) else 'damaged'
             saved_catalog = route_catalog_for_metadata(data)
-            compatible = data.get('saeyan_year_candidate') == 'private-development-050' and all(data.get('year_versions', {}).get(key) == narrative_core.VERSIONS.get(key) for key in SAVE_VERSION_KEYS)
-            compatible = compatible and data.get('year_contract_fingerprint') == saved_catalog['contractFingerprint'] and data.get('year_cast_identity') == {cid: cast['canonicalMemberID'] for cid, cast in saved_catalog['casts'].items()}
-            if compatible:
-                narrative_core.validate_state(data.get('year_state_preflight'), saved_catalog)
-            return 'ready' if compatible else 'incompatible'
+            if shell_frame.year_save_resumes_year(data, saved_catalog, narrative_core.VERSIONS, SAVE_VERSION_KEYS):
+                return 'ready'
+            return 'incompatible'
         except Exception:
             return 'damaged'
 

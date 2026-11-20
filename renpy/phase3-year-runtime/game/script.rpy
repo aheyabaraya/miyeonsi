@@ -5,6 +5,7 @@ init -10 python:
     import copy
     import datetime
     import p2_core as narrative_core
+    import shell_frame
     import p2_presentation as visual_presentation
     with renpy.file("data/year.json") as f:
         year_raw = json.load(f)
@@ -114,12 +115,9 @@ init -10 python:
             data = renpy.slot_json(slot)
             if not data:
                 return 'empty' if not renpy.can_load(slot) else 'damaged'
-            expected = narrative_core.VERSIONS
-            compatible = data.get('saeyan_year_candidate') == 'private-development-050' and all(data.get('year_versions', {}).get(key) == expected.get(key) for key in SAVE_VERSION_KEYS)
-            compatible = compatible and data.get('year_contract_fingerprint') == catalog['contractFingerprint'] and data.get('year_cast_identity') == {cid: cast['canonicalMemberID'] for cid, cast in catalog['casts'].items()}
-            if compatible:
-                narrative_core.validate_state(data.get('year_state_preflight'), catalog)
-            return 'ready' if compatible else 'incompatible'
+            if shell_frame.year_save_resumes_year(data, catalog, narrative_core.VERSIONS, SAVE_VERSION_KEYS):
+                return 'ready'
+            return 'incompatible'
         except Exception:
             return 'damaged'
 
@@ -264,6 +262,8 @@ default persistent.show_numeric_outcomes = False
 define story_character = Character("[active_speaker]", who_color="#f6ead8", callback=actor_speech_callback)
 
 label start:
+    $ active_flow = "year"
+    $ shell_state = None
     $ activate_route(active_route_key)
     $ gallery_replay = False
     $ run_state = None
@@ -372,6 +372,8 @@ label replay_ending:
     return
 
 label after_load:
+    if active_flow == "shell":
+        jump shell_after_load
     $ speaking_actor_id = None
     $ load_validation_error = ""
     python:

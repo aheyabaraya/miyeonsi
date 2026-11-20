@@ -7,4 +7,4 @@ python3 "$ROOT/scripts/compile_year.py"
 python3 "$ROOT/tests/phase3/test_presentation.py"
 python3 "$ROOT/tests/phase3/test_year_paths.py"
 "$RENPY_SDK/renpy.sh" "$ROOT" lint --error-code
-(cd "$RENPY_SDK" && ./renpy.sh launcher distribute "$ROOT" --destination "$ROOT/dist" --package pc --package mac --no-update)
+(cd "$RENPY_SDK" && ./renpy.sh launcher distribute "$ROOT" --destination "$ROOT/dist" --package win --package mac --package linux --no-update)
