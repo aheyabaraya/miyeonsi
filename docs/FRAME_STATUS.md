@@ -2,7 +2,7 @@
 
 Status: reading note for the next session. It does not replace `docs/DECISIONS.md`. A chat line below is not an approved rule until it is written into the decision log.
 
-Date: 2026-11-20. App remains `0.6.1-private-development`. `main` remains `5198d112afa0bf87b8d882844c63a8b981aac701`. This note is on `docs/shell-frame-plan-20261120`.
+Date: 2026-11-21. App remains `0.6.1-private-development`. `main` remains `5198d112afa0bf87b8d882844c63a8b981aac701`. This note is on `docs/shell-frame-plan-20261120`.
 
 Next build order after this shell: copy the same table to a second person. The first candidate named by the plan is Lua. That copy is not done here.
 
@@ -12,12 +12,13 @@ Build the system shell before more heroine writing. The loop is main room, episo
 
 ## What this branch has
 
-- Obsidian notes in [docs/frame-map](frame-map/메인%20룸.md). They are markdown files with wikilinks. There is no map server and no database.
+- Markdown notes in [docs/frame-map](frame-map/메인%20룸.md), linked with wikilinks. Obsidian was an example of a reader for that kind of folder. The notes are not an Obsidian plugin, and there is no map server and no database.
 - A Saeyan-only main room: name, affection, save, and episode start. The title still has the Saeyan one-year entry beside it. The shell does not list sixteen people, quests, or an inventory.
 - One episode component of three questions. Wording and score are different fields in `game/data/shell/saeyan-shell-table.json`. Allowed scores are +5, 0, and -5. Editing that file and starting again is how a score changes. The screen does not add affection.
 - Affection changes go through `shell_frame.apply_choice`, which calls `p2_core.apply_effect`. That is the same 0–100 clamp as the year. The shell does not rewrite the 51 Saeyan events or move their effect fields.
 - Shell saves use the slot `shell-saeyan-1`. The year fingerprint, `config.save_directory` (`MiyeonsiSaeyanYear-050-private-development`), and the year manual, auto, and quick slots are unchanged. A previously compatible year save still resumes the year. The title button `새얀 메인 룸` loads `shell-saeyan-1` when that slot's sidecar passes `shell_slot_resumes_shell`, and the main room then shows the saved affection. `load_native` still accepts only a year save. An empty shell slot starts at affection 0.
 - Contract: [SHELL_FRAME.md](../renpy/phase3-year-runtime/docs/SHELL_FRAME.md).
+- On 2026-11-21, Ren'Py 8.5.3.26051504 ran `game/shell_playtest.rpy` through the test command on this Mac. It clicked the year setup button, then the Saeyan main room. Three misses from 0 stayed 0. Three hits reached 15. Save wrote slot `shell-saeyan-1`. Leaving and entering the main room again showed 15. The run reported 27 assertions passed. It used a throwaway save directory, so it did not open or overwrite an existing year save. Windows and Linux were not part of this play.
 
 ## What already matched before this shell
 
