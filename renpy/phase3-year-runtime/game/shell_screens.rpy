@@ -1,7 +1,6 @@
 # Saeyan shell screens. They read RunState and return a choice id.
 # Scores are applied by shell_frame.apply_choice, never by this file.
 init python:
-    import copy
     import os
     import shell_frame
 
@@ -9,15 +8,12 @@ init python:
         # Year saves do not receive a shell stamp. The year fingerprint stays on its own callback.
         if active_flow != "shell" or shell_state is None:
             return
-        data["shell_frame_candidate"] = shell_frame.SHELL_CANDIDATE
-        data["kind"] = "shell-frame-save"
-        data["shell_slot"] = shell_frame.SHELL_SLOT
-        data["active_flow"] = "shell"
-        data["shell_state_preflight"] = copy.deepcopy(shell_state)
+        data.update(shell_frame.shell_slot_sidecar(shell_state))
 
     config.save_json_callbacks.append(shell_save_metadata)
 
     def shell_save_current():
+        shell_frame.shell_slot_sidecar(shell_state)
         shell_frame.save_shell({}, shell_state)
         renpy.save(shell_frame.SHELL_SLOT, extra_info="새얀 메인 룸")
         renpy.notify("메인 룸 기록을 저장했어요.")
@@ -37,6 +33,17 @@ label shell_entry:
     $ gallery_replay = False
     $ run_state = None
     $ shell_table = shell_frame.load_score_table(shell_frame.TABLE_PATH)
+    python:
+        shell_slot_present = renpy.can_load(shell_frame.SHELL_SLOT)
+        shell_slot_data = renpy.slot_json(shell_frame.SHELL_SLOT) if shell_slot_present else None
+        shell_should_resume = shell_frame.shell_slot_resumes_shell(shell_slot_data)
+    if shell_should_resume:
+        $ renpy.load(shell_frame.SHELL_SLOT)
+    if shell_slot_present and not shell_should_resume:
+        call screen fatal_load_error("메인 룸 기록을 열지 못했습니다. 저장 칸은 그대로 둡니다.")
+        $ active_flow = "year"
+        $ shell_state = None
+        return
     $ shell_state = shell_frame.new_shell_state()
     jump shell_main
 
@@ -67,12 +74,9 @@ label shell_after_load:
     python:
         try:
             shell_table = shell_frame.load_score_table(shell_frame.TABLE_PATH)
-            shell_state = shell_frame.restore_shell({
-                "kind": "shell-frame-save",
-                "shell_frame_candidate": shell_frame.SHELL_CANDIDATE,
-                "slot": shell_frame.SHELL_SLOT,
-                "state": shell_state,
-            })
+            shell_state = shell_frame.resume_shell_from_slot(renpy.slot_json(shell_frame.SHELL_SLOT))
+            active_flow = "shell"
+            run_state = None
             load_validation_error = ""
         except Exception as error:
             load_validation_error = "메인 룸 기록을 열지 못했습니다. 저장 칸은 그대로 둡니다.\n" + str(error)

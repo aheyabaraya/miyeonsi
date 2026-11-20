@@ -16,7 +16,9 @@ Year events keep their own `effects` arrays. This table does not copy them and d
 
 The year fingerprint and `config.save_directory` (`MiyeonsiSaeyanYear-050-private-development`) stay. Year manual, auto, and quick slots stay `manual-1` through `manual-6`, `auto-night`, `auto-ending`, `auto-lua-complete`, and `quick-1` through `quick-4`. The load-recovery slot stays `_year-development-load-recovery`.
 
-A shell save uses `shell-saeyan-1` only, and only from the main room. `year_save_resumes_year` still accepts a previously compatible Saeyan-year save and does not treat it as the shell. A shell record does not resume the year.
+A shell save uses `shell-saeyan-1` only, and only from the main room. The save callback writes `shell_slot_sidecar`. The title action `새얀 메인 룸` starts `shell_entry`. When that slot's sidecar passes `shell_slot_resumes_shell`, `shell_entry` calls `renpy.load` on `shell-saeyan-1`. `shell_after_load` then calls `resume_shell_from_slot`, and the main room shows that RunState affection. An empty slot starts a new shell at affection 0. A slot that exists but fails the shell gate is left unchanged.
+
+`load_native` still loads only a slot `year_save_resumes_year` accepts. The shell slot is not in the year manual, auto, or quick lists. `year_save_resumes_year` still accepts a previously compatible Saeyan-year save and does not treat it as the shell. A shell sidecar does not resume the year, even when the year save callback also stamped year keys onto it.
 
 ## Not in this shell
 

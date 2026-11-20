@@ -209,6 +209,57 @@ class SaveTests(unittest.TestCase):
         routes = (ROOT / "game/route_catalogs.rpy").read_text(encoding="utf-8")
         self.assertIn("year_save_resumes_year", routes)
 
+    def test_title_entry_loads_the_shell_slot_gate(self):
+        played = shell_frame.play_episode(
+            shell_frame.new_shell_state(affection=20),
+            self.table,
+            shell_frame.shipped_choice_ids(self.table, 5),
+        )
+        before = shell_frame.main_room_view(played, self.table)
+        sidecar = shell_frame.shell_slot_sidecar(played)
+        sidecar.update({
+            "saeyan_year_candidate": "private-development-050",
+            "year_versions": {},
+            "year_date": None,
+            "year_mode": None,
+            "year_node": None,
+            "year_revision": None,
+            "year_contract_fingerprint": self.catalog["contractFingerprint"],
+            "year_cast_identity": {
+                cid: cast["canonicalMemberID"] for cid, cast in self.catalog["casts"].items()
+            },
+            "year_state_preflight": None,
+            "narrative_route_key": "saeyan",
+        })
+        self.assertTrue(shell_frame.shell_slot_resumes_shell(sidecar))
+        self.assertFalse(shell_frame.year_save_resumes_year(sidecar, self.catalog, core.VERSIONS, VERSION_KEYS))
+        self.assertFalse(shell_frame.shell_slot_resumes_shell(self._year_save()))
+        self.assertFalse(shell_frame.shell_slot_resumes_shell(None))
+        restored = shell_frame.resume_shell_from_slot(sidecar)
+        view = shell_frame.main_room_view(restored, self.table)
+        print("SHELL_SLOT_LOAD", view["affection"], before["affection"])
+        self.assertEqual(view["mode"], "main_room")
+        self.assertEqual(view["affection"], before["affection"])
+        self.assertEqual(affection_of(restored), before["affection"])
+        self.assertEqual(view["heroines"], ["새얀"])
+        screens = (ROOT / "game/shell_screens.rpy").read_text(encoding="utf-8")
+        meta = screens.split("def shell_save_metadata", 1)[1].split("def shell_save_current", 1)[0]
+        self.assertIn("data.update(shell_frame.shell_slot_sidecar(shell_state))", meta)
+        entry = screens.split("label shell_entry:", 1)[1].split("label shell_main:", 1)[0]
+        self.assertIn("shell_frame.shell_slot_resumes_shell(shell_slot_data)", entry)
+        self.assertIn("renpy.load(shell_frame.SHELL_SLOT)", entry)
+        self.assertLess(entry.index("shell_slot_resumes_shell"), entry.index("new_shell_state"))
+        self.assertLess(entry.index("renpy.load(shell_frame.SHELL_SLOT)"), entry.index("new_shell_state"))
+        self.assertNotIn("load_native", entry)
+        after = screens.split("label shell_after_load:", 1)[1].split("label shell_probe:", 1)[0]
+        self.assertIn("shell_frame.resume_shell_from_slot(renpy.slot_json(shell_frame.SHELL_SLOT))", after)
+        script = (ROOT / "game/script.rpy").read_text(encoding="utf-8")
+        load_native = script.split("def load_native", 1)[1].split("def recover_failed_load", 1)[0]
+        self.assertIn("status != 'ready'", load_native)
+        self.assertNotIn("shell_slot_resumes_shell", load_native)
+        title = (ROOT / "game/screens.rpy").read_text(encoding="utf-8")
+        self.assertIn('id "shell_main_room" action Start("shell_entry")', title)
+
     def test_locked_endings_and_year_effects_stay(self):
         route_id, route = next(iter(self.catalog["routes"].items()))
 

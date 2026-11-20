@@ -225,6 +225,53 @@ def save_shell(slot_map, state):
     return copy.deepcopy(record)
 
 
+def shell_slot_sidecar(state):
+    """JSON fields the shell save callback writes onto SHELL_SLOT.
+
+    Year save callbacks may add their own keys to the same object. Those keys
+    do not make this slot a year resume. The load gate reads shell_state_preflight.
+    """
+    _require_shell(state)
+    core.require(state["mode"] == "main_room", "Shell save is only valid in the main room")
+    return {
+        "shell_frame_candidate": SHELL_CANDIDATE,
+        "kind": "shell-frame-save",
+        "shell_slot": SHELL_SLOT,
+        "active_flow": "shell",
+        "shell_state_preflight": copy.deepcopy(state),
+    }
+
+
+def shell_slot_resumes_shell(data):
+    """True when the shell slot sidecar can reopen the main room.
+
+    A year save returns False. load_native stays on year_save_resumes_year and
+    does not accept this slot.
+    """
+    if not isinstance(data, dict) or not data:
+        return False
+    if data.get("shell_slot") != SHELL_SLOT:
+        return False
+    if data.get("kind") != "shell-frame-save" or data.get("active_flow") != "shell":
+        return False
+    if data.get("shell_frame_candidate") != SHELL_CANDIDATE:
+        return False
+    state = data.get("shell_state_preflight")
+    if not isinstance(state, dict):
+        return False
+    if state.get("kind") != "shell-frame" or state.get("mode") != "main_room":
+        return False
+    if state.get("heroineID") != HEROINE_ID:
+        return False
+    return set(state.get("relationships", {})) == {HEROINE_ID}
+
+
+def resume_shell_from_slot(data):
+    """Main-room RunState from the shell slot sidecar, including mixed year stamps."""
+    core.require(shell_slot_resumes_shell(data), "Shell slot cannot be resumed")
+    return _resume_main_room(data.get("shell_state_preflight"))
+
+
 def restore_shell(record):
     core.require(isinstance(record, dict), "Shell save must be an object")
     core.require(record.get("kind") == "shell-frame-save", "Not a shell save")
