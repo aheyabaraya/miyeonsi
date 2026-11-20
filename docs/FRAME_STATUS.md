@@ -39,13 +39,11 @@ Do not code these until `docs/DECISIONS.md` changes. They are still not implemen
 
 Ren'Py SDK stays outside this repository. On 2026-11-20 the external SDK `Ren'Py 8.5.3.26051504` linted this project twice, both times with exit 0, and distributed three archives into `renpy/phase3-year-runtime/dist/`. No `.dmg` was produced. The older `MiyeonsiPhase9Development-0.6.2-private-development-mac.zip` was already there and was not rebuilt.
 
-Built, not started on this Mac:
+Windows and Linux are built only. Their binaries were not launched.
 
-- `MiyeonsiPhase8Development-0.6.1-private-development-win.zip`. The Windows executable was not started.
-- `MiyeonsiPhase8Development-0.6.1-private-development-linux.tar.bz2`. The Linux binaries were not started.
+- `MiyeonsiPhase8Development-0.6.1-private-development-win.zip` is built. The Windows executable was not launched.
+- `MiyeonsiPhase8Development-0.6.1-private-development-linux.tar.bz2` is built. The Linux binaries were not launched.
 
-Built and started on this Mac:
-
-- `MiyeonsiPhase8Development-0.6.1-private-development-mac.zip`. Its `MiyeonsiPhase8Development.app/Contents/MacOS/MiyeonsiPhase8Development` binary was started twice. Both runs printed `SHELL_PROBE_AFFECTION 15` and wrote `15`. That is the distributed Mac binary, not a claim about Windows or Linux.
+Mac is launched. `MiyeonsiPhase8Development-0.6.1-private-development-mac.zip` is built, and its `MiyeonsiPhase8Development.app/Contents/MacOS/MiyeonsiPhase8Development` binary was started twice on this Mac. Both runs printed `SHELL_PROBE_AFFECTION 15` and wrote `15`.
 
 The SDK interpreter `renpy.sh` also started the project source twice on this Mac, with the same affection `15` both times. That interpreter start is separate from the three archives. A bundle existing in `dist/` is not, by itself, a launch.
