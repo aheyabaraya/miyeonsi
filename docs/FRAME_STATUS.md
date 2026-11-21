@@ -4,7 +4,7 @@ Status: reading note for the next session. It does not replace `docs/DECISIONS.m
 
 Date: 2026-11-21. App remains `0.6.1-private-development`. `main` remains `5198d112afa0bf87b8d882844c63a8b981aac701`. This note is on `docs/shell-frame-plan-20261120`.
 
-Next build order after this shell: copy the same table to a second person. The first candidate named by the plan is Lua. That copy is not done here.
+The 2026-11-20 plan named the next build as a copy of this table onto a second person, first candidate Lua. That copy is not done. On 2026-11-21 the founder set a different next step, and it is not started: finish Saeyan's system from the first start through the ending before any second person. The main room, the three questions, the save, and the return to the main room are built. A playable path through October and an ending is not.
 
 ## Producer frame from the 2026-11-20 chat
 
