@@ -87,6 +87,7 @@ screen main_menu():
     vbox:
         xpos 96 ypos 450 spacing 3
         textbutton "선택한 이야기 시작  →" id "start_game" action Start() style "p4_title" text_size 30
+        textbutton "새얀 메인 룸" id "shell_main_room" action Start("shell_entry") style "p4_title" text_size 22
         textbutton "이야기 선택 · 새얀 / 루아" id "route_selector" action Start("route_selection") style "p4_title" text_size 22
         textbutton "기록 불러오기" id "title_load" action ShowMenu("load") style "p4_title"
         textbutton "서사 모듈 검토 · 개발용" id "module_review_start" action Start("module_review") style "p4_title" text_size 22

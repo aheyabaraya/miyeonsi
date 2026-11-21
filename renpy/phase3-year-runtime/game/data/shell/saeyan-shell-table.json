@@ -1,0 +1,79 @@
+{
+  "tableID": "shell.saeyan.episode.01",
+  "heroineID": "cast.01",
+  "heroineName": "새얀",
+  "questions": [
+    {
+      "id": "shell.q1",
+      "wording": "새얀이 먼저 인사를 건넨다. 어떻게 답할까?",
+      "choices": [
+        {
+          "id": "shell.q1.warm",
+          "wording": "따뜻하게 인사를 돌려준다.",
+          "score": 5,
+          "affectionTarget": "cast.01"
+        },
+        {
+          "id": "shell.q1.nod",
+          "wording": "고개만 끄덕인다.",
+          "score": 0,
+          "affectionTarget": "cast.01"
+        },
+        {
+          "id": "shell.q1.pass",
+          "wording": "대답 없이 지나간다.",
+          "score": -5,
+          "affectionTarget": "cast.01"
+        }
+      ]
+    },
+    {
+      "id": "shell.q2",
+      "wording": "새얀이 같이 걷자고 한다. 어떻게 할까?",
+      "choices": [
+        {
+          "id": "shell.q2.beside",
+          "wording": "나란히 걷는다.",
+          "score": 5,
+          "affectionTarget": "cast.01"
+        },
+        {
+          "id": "shell.q2.apart",
+          "wording": "한 걸음 떨어져 걷는다.",
+          "score": 0,
+          "affectionTarget": "cast.01"
+        },
+        {
+          "id": "shell.q2.other",
+          "wording": "다른 길로 간다.",
+          "score": -5,
+          "affectionTarget": "cast.01"
+        }
+      ]
+    },
+    {
+      "id": "shell.q3",
+      "wording": "헤어지기 전에 새얀이 내일을 묻는다. 뭐라고 할까?",
+      "choices": [
+        {
+          "id": "shell.q3.again",
+          "wording": "내일도 보자고 한다.",
+          "score": 5,
+          "affectionTarget": "cast.01"
+        },
+        {
+          "id": "shell.q3.later",
+          "wording": "그때 보자고만 한다.",
+          "score": 0,
+          "affectionTarget": "cast.01"
+        },
+        {
+          "id": "shell.q3.busy",
+          "wording": "바쁘다고 거절한다.",
+          "score": -5,
+          "affectionTarget": "cast.01"
+        }
+      ]
+    }
+  ]
+}
