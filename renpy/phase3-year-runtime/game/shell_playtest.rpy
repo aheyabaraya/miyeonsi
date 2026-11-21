@@ -11,46 +11,55 @@ testsuite shell_play:
         # The year door still opens the year setup, not the shell room.
         click id "start_game"
         assert screen "player_setup" timeout 8.0
+        python:
+            import sys
+            sys.stdout.write("SHELL_PLAY_YEAR_DOOR\n")
+            sys.stdout.flush()
         run MainMenu(confirm=False)
         assert screen "main_menu" timeout 8.0
 
-        # A miss from 0 stays 0, and leaving without a save starts again at 0.
+        # One question, then the main room, then save, leave, and the same affection.
         click id "shell_main_room"
         assert screen "shell_main_room" timeout 8.0
         assert eval shell_room["name"] == "새얀" timeout 8.0
         assert eval shell_room["heroines"] == ["새얀"] timeout 8.0
         assert eval shell_room["affection"] == 0 timeout 8.0
+        python:
+            import sys
+            sys.stdout.write("SHELL_PLAY_MAIN_ROOM affection=%s\n" % shell_room["affection"])
+            sys.stdout.flush()
         click id "shell_episode_start"
         assert screen "shell_episode_question" timeout 8.0
-        click id "shell_choice_shell_q1_pass"
-        assert id "shell_choice_shell_q2_other" timeout 8.0
-        click id "shell_choice_shell_q2_other"
-        assert id "shell_choice_shell_q3_busy" timeout 8.0
-        click id "shell_choice_shell_q3_busy"
+        assert id "shell_choice_shell_ep_01_warm" timeout 8.0
+        python:
+            import sys
+            sys.stdout.write("SHELL_PLAY_QUESTION id=%s\n" % shell_question["questionID"])
+            sys.stdout.flush()
+        click id "shell_choice_shell_ep_01_warm"
         assert screen "shell_main_room" timeout 8.0
-        assert eval shell_room["affection"] == 0 timeout 8.0
-        click id "shell_title"
-        assert screen "main_menu" timeout 8.0
-        click id "shell_main_room"
-        assert screen "shell_main_room" timeout 8.0
-        assert eval shell_room["affection"] == 0 timeout 8.0
-
-        # Three hits, save, leave, and the title entry opens that same affection.
-        click id "shell_episode_start"
-        assert id "shell_choice_shell_q1_warm" timeout 8.0
-        click id "shell_choice_shell_q1_warm"
-        assert id "shell_choice_shell_q2_beside" timeout 8.0
-        click id "shell_choice_shell_q2_beside"
-        assert id "shell_choice_shell_q3_again" timeout 8.0
-        click id "shell_choice_shell_q3_again"
-        assert screen "shell_main_room" timeout 8.0
-        assert eval shell_room["affection"] == 15 timeout 8.0
+        assert eval shell_room["affection"] == 5 timeout 8.0
+        python:
+            import sys
+            sys.stdout.write("SHELL_PLAY_RETURN affection=%s\n" % shell_room["affection"])
+            sys.stdout.flush()
         click id "shell_save"
         assert screen "shell_main_room" timeout 8.0
-        assert eval shell_room["affection"] == 15 timeout 8.0
+        assert eval shell_room["affection"] == 5 timeout 8.0
+        python:
+            import sys
+            sys.stdout.write("SHELL_PLAY_SAVE slot=%s affection=%s\n" % (shell_frame.SHELL_SLOT, shell_room["affection"]))
+            sys.stdout.flush()
         click id "shell_title"
         assert screen "main_menu" timeout 8.0
+        python:
+            import sys
+            sys.stdout.write("SHELL_PLAY_LEAVE\n")
+            sys.stdout.flush()
         click id "shell_main_room"
         assert screen "shell_main_room" timeout 8.0
-        assert eval shell_room["affection"] == 15 timeout 8.0
+        assert eval shell_room["affection"] == 5 timeout 8.0
+        python:
+            import sys
+            sys.stdout.write("SHELL_PLAY_REENTRY affection=%s\n" % shell_room["affection"])
+            sys.stdout.flush()
         exit

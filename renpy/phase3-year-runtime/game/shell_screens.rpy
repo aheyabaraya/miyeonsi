@@ -61,6 +61,7 @@ label shell_main:
     return
 
 label shell_episode:
+    # One chosen answer ends the episode. apply_choice returns the main room.
     while shell_state["mode"] == "episode":
         $ shell_question = shell_frame.current_question_view(shell_state, shell_table)
         call screen shell_episode_question(shell_question)
@@ -88,7 +89,7 @@ label shell_probe:
     python:
         table = shell_frame.load_score_table(shell_frame.TABLE_PATH)
         state = shell_frame.new_shell_state()
-        state = shell_frame.play_episode(state, table, shell_frame.shipped_choice_ids(table, 5))
+        state = shell_frame.play_episode(state, table, shell_frame.shipped_choice_ids(table, 5)[0])
         view = shell_frame.main_room_view(state, table)
         line = str(view["affection"])
         print("SHELL_PROBE_AFFECTION " + line)
@@ -109,7 +110,8 @@ screen shell_main_room(room):
             text room["name"] id "shell_heroine_name" style "serif" size 64
             text ("호감 %d" % room["affection"]) id "shell_affection" size 36
             textbutton "저장" id "shell_save" action Return("save") style "primary_button" xsize 460
-            textbutton "에피소드 시작" id "shell_episode_start" action Return("episode") xsize 460
+            if "episode" in room["actions"]:
+                textbutton "에피소드 시작" id "shell_episode_start" action Return("episode") xsize 460
             textbutton "타이틀로" id "shell_title" action Return("title") style "quiet_button" xsize 460
 
 screen shell_episode_question(question):
