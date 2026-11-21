@@ -67,7 +67,7 @@ Recorded 2026-11-21, after the merge. This is the next work, not a change to `do
 
 ## Next action
 
-Start from `origin/main` `59bf69c38843795b9b3fa770bcfaefa85d5b270c`. Open a new branch. The first pull request is the episode list only. The paste prompt for that session is below. It is an instruction, not a new decision.
+Start from current `origin/main`. The PR #4 merge is `59bf69c38843795b9b3fa770bcfaefa85d5b270c`, and this handoff is the newer tip. Open a new branch from that tip. The first pull request is the episode list only. The paste prompt for that session is below. It is an instruction, not a new decision.
 
 ```text
 /goal Open one new pull request that changes Saeyan's shell episode into a data list of one question per episode, initial length 51, verified by a shorter-list test and a longer-list test. Do not merge it.
