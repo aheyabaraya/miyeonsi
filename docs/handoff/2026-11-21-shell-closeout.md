@@ -14,7 +14,8 @@ The playable shell on `main` is the Saeyan main room, one episode of three quest
 - Title: 껍데기: 새얀 메인 룸과 질문 세 개
 - State: MERGED
 - Merged at: 2026-11-21T07:28:03Z
-- Merge commit on `main`: `59bf69c38843795b9b3fa770bcfaefa85d5b270c`
+- Merge commit: `59bf69c38843795b9b3fa770bcfaefa85d5b270c`
+- This handoff sits on the child of that merge. The next session starts from current `origin/main`, not from `59bf69c` and not from the deleted feature branch.
 - PR head: `df7995cb23c50b46932a3434ed072c78fe209b52`
 - Previous `main`: `5198d112afa0bf87b8d882844c63a8b981aac701`
 - Merge method: `gh pr merge --merge`
@@ -75,7 +76,7 @@ Continue the miyeonsi game. PR #4 is already merged.
 
 Repository: /Users/yuminseog/loom_hq/miyeonsi
 Remote: https://github.com/aheyabaraya/miyeonsi
-Start from origin/main 59bf69c38843795b9b3fa770bcfaefa85d5b270c.
+Start from current origin/main. The PR #4 merge is 59bf69c38843795b9b3fa770bcfaefa85d5b270c, and this handoff is the newer tip. Do not start from 59bf69c itself.
 Read docs/handoff/2026-11-21-shell-closeout.md first.
 The remote branch docs/shell-frame-plan-20261120 was deleted. Do not revive it.
 App version stays 0.6.1-private-development.
