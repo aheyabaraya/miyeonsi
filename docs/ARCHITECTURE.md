@@ -428,14 +428,21 @@ sequenceDiagram
 
 ### 빌드와 테스트
 
+`scripts/build_pc.sh`가 묶음 전에 실행하는 Python 검사는 두 파일이다. `tests/phase3/test_presentation.py`, `tests/phase3/test_year_paths.py`. 그 앞에 `scripts/compile_year.py`가 있고, 그 뒤에 SDK lint와 win/mac/linux distribute가 있다. phase4, phase5, phase7, phase8, shell 스위트는 이 스크립트에 없다.
+
 ```mermaid
 flowchart TD
-  tests["python3 tests/phase3 phase5 phase7 shell"]
-  lint["renpy.sh lint"]
-  dist["renpy.sh launcher distribute win mac linux"]
-  sdk["RENPY_SDK 8.5.3 outside the repo"]
-  sdk --> lint
-  tests --> lint --> dist
+  subgraph buildScript ["build_pc.sh"]
+    compile["scripts/compile_year.py"]
+    presentation["tests/phase3/test_presentation.py"]
+    paths["tests/phase3/test_year_paths.py"]
+    lint["renpy.sh lint"]
+    dist["distribute win mac linux"]
+    sdk["RENPY_SDK 8.5.3 outside the repo"]
+    compile --> presentation --> paths --> lint --> dist
+    sdk --> lint
+  end
+  review["별도 검수 phase4 phase5 phase7 phase8 shell"]
 ```
 
-`scripts/build_pc.sh`의 순서다. 이 문서 작업에서는 Python 테스트만 실행했다. lint와 distribute는 실행하지 않았다. 결과는 [기능 상태](specs/FUNCTIONAL_SPEC.md)의 테스트 표다.
+`review`는 묶음 스크립트와 연결되어 있지 않다. 이 문서 작업에서는 그 별도 검수와 스크립트 안의 두 phase3 파일을 실행했다. lint, distribute, `compile_year.py`는 실행하지 않았다. 결과는 [기능 상태](specs/FUNCTIONAL_SPEC.md)의 테스트 표다.
