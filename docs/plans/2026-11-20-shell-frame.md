@@ -1,5 +1,17 @@
 # 미연시 다음 계획: 껍데기, 점수표, 실행 파일, 연결 지도
 
+## 2026-11-21 episode list
+
+This section is the episode-list pull request. It does not change `docs/DECISIONS.md`. The Korean sections below are the 2026-11-20 plan. Where they say one episode is three questions, this section replaces that shape.
+
+Play length stays inside the existing 51 Saeyan year events. One episode is one question with three answers. The list length lives in data. The initial list has 51 rows. A later edit can remove or insert rows without an engine change.
+
+October stays the locked candidate gate, and the ending stays approved-narrow-B. Those two are the next two pull requests, in this order: October, then the ending judgment. They are not this pull request.
+
+For the later ending pull request, a Ninegi bond change will be a score on the chosen answer, limited to the bond amounts `p2_core` already allows: -10, -5, 0, 5, and 10. That field is not implemented in this pull request.
+
+The shell door stays `새얀 메인 룸`. The title's Saeyan one-year door stays. Shell saves stay on `shell-saeyan-1`. The 51 rows may be short Korean placeholders. They do not paste the year-event prose, and `year.json` stays 51 events.
+
 기획자 대화의 큰 틀을 다음 작업으로 잡는다. 시스템을 먼저 닫고, 점수는 나중에 내용과 따로 조절하고, PC에서 더블클릭으로 켜지게 묶고, 그 연결을 로컬 노트 지도로 본다. 새얀 51개 사건 원고는 지우지 않는다. 잠긴 엔딩 규칙 세 줄은 이 계획에서 코드로 바꾸지 않는다.
 
 ## 지금 위치
@@ -42,7 +54,7 @@ MBTI 행동 사례를 먼저 조사하지 않는다. 80점 초과를 3명 미만
 
 ### 3. 메인 룸과 에피소드 하나
 
-한 명, 새얀만 보인다. 메인 룸에 이름, 호감, 저장, 에피소드 시작이 있다. 에피소드는 질문 세 개 컴포넌트 하나다. 고르면 점수표대로 반영하고 메인 룸으로 돌아온다. 기존 타이틀의 새얀 1년 입구는 남겨 둔다. 껍데기는 그 옆의 새 입구다. 16명 목록, 퀘스트, 가방은 넣지 않는다.
+한 명, 새얀만 보인다. 메인 룸에 이름, 호감, 저장, 에피소드 시작이 있다. 에피소드 모양은 위 2026-11-21 episode list를 따른다. 한 칸은 질문 하나이고, 답 하나를 고르면 점수표대로 반영하고 메인 룸으로 돌아온다. 기존 타이틀의 새얀 1년 입구는 남겨 둔다. 껍데기는 그 옆의 새 입구다. 16명 목록, 퀘스트, 가방은 넣지 않는다.
 
 ### 4. 실행 파일
 
@@ -54,4 +66,4 @@ Ren'Py 8.5.3 distribute로 Windows, Mac, Linux 묶음을 만든다. 저장소 �
 
 ## 검수
 
-껍데기 테스트는 질문 세 개의 점수가 0과 100에서 잘리는지, 저장 뒤 메인 룸 호감이 같은지, 새얀 1년 기존 저장이 그대로 열리는지다. 패키지는 기존 Linux 패키지 절차를 따르고, Mac과 Windows는 실행 여부를 따로 적는다.
+껍데기 테스트는 질문 하나의 점수가 0과 100에서 잘리는지, 더 짧은 목록과 더 긴 목록이 엔진 수정 없이 열리는지, 저장 뒤 메인 룸 호감이 같은지, 새얀 1년 기존 저장이 그대로 열리는지다. 패키지는 기존 Linux 패키지 절차를 따르고, Mac과 Windows는 실행 여부를 따로 적는다.

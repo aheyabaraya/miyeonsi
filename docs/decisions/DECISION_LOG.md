@@ -50,3 +50,11 @@
 - **근거:** 루트 `AGENTS.md`, `docs/INDEX.md`, `docs/PROJECT_GOVERNANCE.md` 3절, `.github/pull_request_template.md`, `.agents/skills/game-project-maintenance/SKILL.md`.
 - **같이 하지 않은 일:** 위 경로의 명세·요구사항·흐름 문서는 이 결정이 만들지 않는다. 게임 코드·데이터는 바꾸지 않았다.
 - **열림:** 기능명세·요구사항 파일은 별도 PR이 둔다. `docs/ARCHITECTURE_FLOW.md`는 이 시점의 `main`에 없다.
+
+## 2026-11-22 — PR #5·#6·#7·#8만 main에 반영한다
+
+- **결정:** 소유자 min이 2026-11-22 15:08 KST에 열린 PR #5, #6, #7, #8만 main에 병합하라고 지시했다. 공개 배포와 Steam은 그 지시에 없다. 다른 브랜치(`dev/phase8-0.6.1-20261020`, `dev/playable-member-draft-20261010`, `utaha/decisions-sync-0.6.1`)는 지우지 않는다.
+- **이유:** 그 전까지 데모 PR 본문과 프로젝트 맥락은 main 병합을 하지 않는다고 적혀 있었다. 이번 지시는 그 네 PR에 한정해 그 금지를 걷는다.
+- **근거:** 같은 날 지시. PR #7은 `140ce52`로 먼저 main에 들어갔다. PR #8의 명세는 `424f592`로 `shell/saeyan-playable-demo`에 들어갔다. main을 그 브랜치에 병합할 때 충돌은 `docs/INDEX.md`와 `docs/plans/2026-11-22-saeyan-playable-demo.md`뿐이었다.
+- **같이 하지 않은 일:** 게임 코드, `year.json`, 세이브, 글꼴 바이트는 충돌 해결에서 고르지 않았다. 데모 계획의 검증 기록은 데모 브랜치 쪽을 남겼다. 위 2026-11-22 규칙 절의 「명세 파일은 이 결정이 만들지 않는다」는 그 결정 시점의 사실로 둔다. 파일은 PR #8이 만들었고, 이 병합이 규칙 문장과 같은 트리에 둔다.
+- **열림:** 공개 배포, Steam, `docs/ARCHITECTURE_FLOW.md`. 위 세 개발 브랜치를 main에 넣을지는 이 결정이 닫지 않는다.

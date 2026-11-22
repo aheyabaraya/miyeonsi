@@ -153,3 +153,69 @@ Supersedes: none
 - 자리표시 51문항을 연간 원고인 것처럼 포장.
 - 토키메키, Love Plus, 아마가미, CLANNAD 비교문을 화면 설계의 근거로 재사용.
 - 참고 게임의 그림, 대사, 음악을 저장소에 복사.
+
+## 2026-11-22 검증 기록
+
+이 절은 검증이 끝난 뒤에 적는다. 아래는 이 Mac에서 본 것과 못 한 것이다. 이 문장만으로 완료라고 쓰지 않는다.
+
+### 명령
+
+1. `python3 tests/shell/test_shell_frame.py -v`  
+   작업 디렉터리: `/Users/yuminseog/loom_hq/miyeonsi/renpy/phase3-year-runtime`  
+   로그: 세션 scratch `year-play-tests.log`
+2. `python3 tests/phase3/test_year_paths.py`  
+   로그: scratch `year-rules-paths.log` (51사건, 80 경계, 해피/히든/배드 경로)
+3. `python3 tests/phase7/test_all_event_modules.py`  
+   로그: scratch `year-rules.log` (79/80/81, 해피/히든/배드 진리표)
+4. Ren'Py 8.5.3 SDK 러너로 프로젝트를 두 번 켰다. 설치 앱을 런처에서 클릭한 것이 아니다.
+
+```
+/Users/yuminseog/tooling/renpy-8.5.3-sdkarm/renpy.sh \
+  /Users/yuminseog/loom_hq/miyeonsi/renpy/phase3-year-runtime \
+  --savedir <scratch>/play-saves-C \
+  test year_play --overwrite-screenshots --hide-execution no
+```
+
+두 번째도 같은 러너, `--savedir <scratch>/play-saves-D`.  
+테스트 파일: `game/year_playtest.rpy` (`testsuite year_play`).  
+전체 로그: scratch `mac-launch.log`.  
+화면 파일: scratch `mac-*.png`, `ui-*.png`.  
+기존 `game/saves/shell-saeyan-1-LT1.save`는 `ls -l` 기준 105728바이트, 2026-11-21 01:19. 지우지 않았다.
+
+### 환경
+
+- Darwin arm64, macOS 15.5, `uname -a`는 `mac-launch.log`에 있다.
+- Ren'Py 8.5.3.26051504, Python 3.12.8, 게임 버전 문자열 `0.6.1-private-development`.
+- `HOME=/Users/yuminseog`. `SDL_VIDEODRIVER`는 비어 있다. 더미 드라이버로 돌리지 않았다.
+- `config.save_directory`는 `MiyeonsiSaeyanYear-050-private-development` 그대로다. 이번 실행의 칸만 `--savedir`로 격리했다.
+- 이 작업과 따로 살아 있던 Ren'Py PID 69783 (`test shell_play`)은 종료하지 않았다. 그 번호는 검증 끝까지 남아 있었다.
+
+### 본 화면
+
+타이틀(`mac-title.png`, `ui-title.png`): `새얀 1년`, `이어하기`, `기록 불러오기`, `이야기 선택`, `설정`, `범위 · 제작`, `종료`, `개발 검수`. `새얀 메인 룸`, `서사 모듈 검토`, `QA 책장`, `PRIVATE DEVELOPMENT`, `DEVELOPMENT QA`는 타이틀에 없었다.
+
+대사(`ui-say.png`): 2024년 2월 23일, 기숙사 배경, 아래 글창에 이름과 연도 문장, 아래 메뉴 수첩·대화 기록·저장·불러오기·자동·건너뛰기·메뉴.
+
+선택(`ui-choice.png`): 2024년 3월 8일, 말하는 사람이 글창 위에서 크다, 오른쪽 `당신의 선택`에 01·02·03 큰 줄. 질문은 연도 사건 `p3.saeyan.meet`의 `어떻게 함께할까?`. 자리표시 질문 문장은 없었다.
+
+호감 선택 뒤(`mac-after-choice.png`): 호수 권유 대사가 글창에 있고, 수첩 밖 알림으로 `새얀 호감 +5`가 잠깐 보였다. 실행 로그는 호감 30→35, 커서 `p3.saeyan.meet.choice.lake.line.001`.
+
+수첩(`ui-journal.png`): 새얀 호감 35 / 100, 나인기 유대 0, 기억의 단서 0개. 대화창에 호감 숫자를 붙이지 않았다.
+
+대화 기록(`ui-history.png`): 최근 문장이 아래, 고른 답만 `나의 선택` 박스가 다르다. 닫은 뒤 이야기가 나가지 않았다.
+
+저장(`mac-save.png`): `기록 저장`, 앱 `0.6.1-private-development`, 직접 남긴 기록 6칸.
+
+이어하기 두 번(`mac-continue.png`와 로그):  
+launch C와 launch D 모두 `YEAR_PLAY_CONTINUE aff=35 cursor=p3.saeyan.meet.choice.lake.line.001 rev=46`. 저장 직후와 같은 자리, 같은 호감. 호감이 40으로 올라가지 않았다.
+
+단위 검사: `test_shell_frame.py` 8건, `test_year_paths.py` 11건, `test_all_event_modules.py` 16건이 이 작업본에서 끝났다. 51사건, 79 밖·80·81 안, 해피/히든/배드 순서는 그 로그에 있다. `year.json`에 자리표시 문장과 새 엔딩 문장은 없었다.
+
+### 못 한 것
+
+- 이 Mac에서 51사건을 사람이 클릭으로 끝까지 걷지는 않았다. 끝까지 걸을 수 있는지는 실린 `execute` 경로의 `test_year_paths.py` / `test_all_event_modules.py`가 보았다. SDK 러너는 타이틀 → 첫 선택 → 새얀 만남 +5 → 저장 → 종료 → 이어하기를 두 번 보았다.
+- 이어하기 직후 화면에도 `새얀 호감 +5` 알림이 다시 보였다. 호감 숫자는 35로 남았고 40이 되지 않았다. 같은 선택 재시도가 점수를 다시 주지는 않았다.
+- 처음 SDK 실행 두 번은 이 기록의 C/D가 아니다. 90초 제한으로 저장 화면에서 멈춘 실행, 이전 `--savedir`의 `auto-night`를 이어하기로 본 실행이 있었다. 그 뒤 빈 저장 칸 C와 D에서 같은 결과가 나왔다.
+- 공개 업로드, Steam, 커밋, 원격 반영, `main` 병합, PR #5 병합은 하지 않았다.
+- PID 69783은 끄지 않았다. 그 프로세스가 아직 자리표시 `shell_play`를 들고 있으면, 그 창의 입구는 이번 타이틀과 다를 수 있다.
+
