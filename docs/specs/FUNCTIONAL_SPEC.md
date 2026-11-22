@@ -1,0 +1,146 @@
+# 기능 상태
+
+Domain: runtime
+Type: spec
+Status: runtime-derived
+Audience: internal
+Last reviewed: 2026-11-22
+Code baseline: `shell/saeyan-playable-demo` `000d25f1957ae335edec49a3d6f30973381cba17`
+
+이 파일은 2026-11-22에 그 커밋의 트리를 읽고 적었다. 규칙의 정본은 [DECISIONS.md](../DECISIONS.md)다. 연간 계약 문장은 [CAPABILITIES_AND_SAVES.md](../../renpy/phase3-year-runtime/docs/CAPABILITIES_AND_SAVES.md), 연간 모듈 설명은 [phase7 ARCHITECTURE.ko.md](../../renpy/phase3-year-runtime/docs/phase7/ARCHITECTURE.ko.md), 껍데기 계약은 [SHELL_FRAME.md](../../renpy/phase3-year-runtime/docs/SHELL_FRAME.md)다. 아래 표는 그 문서를 다시 쓰지 않고, 코드가 지금 어느 상태인지만 표시한다.
+
+## 기준 커밋과 main
+
+`000d25f`는 열린 PR #6의 head다. PR #6은 2026-11-22 확인 시 `state=OPEN`, `mergedAt=null`, base는 GitHub상 `main`, head는 `shell/saeyan-playable-demo`다. 본문은 main 병합을 하지 않는다고 적는다. `mergeable=CONFLICTING`, `mergeStateStatus=DIRTY`다. 이 트리는 출시본이 아니고 `main`도 아니다.
+
+| 위치 | 커밋 | 들어 있는 것 |
+|---|---|---|
+| `main` | `03c84c044ef27263f7351b72698655a47262267a` | 병합된 PR #1–#4와, 그 뒤 문서 커밋 4개(`60af4f2`, `ec8d256`, `ee4304e`, `03c84c0`). 연간 51사건 런타임은 PR #3으로 여기 있다 |
+| 공통 조상 | `59bf69c38843795b9b3fa770bcfaefa85d5b270c` | PR #4 병합. `main`과 PR #6 head가 여기서 갈라진다 |
+| PR #5 head | `e9dff1323af4a84ff43ca1d930f7687531e10531` `shell/saeyan-episode-list-51` | 열린 PR. 자리표시 에피소드 51칸. `main`에 없다 |
+| PR #6 head | `000d25f` 위 브랜치 | `e9dff13` 위에 데모 입구 커밋 하나. `main`에 없다 |
+
+`git diff origin/main HEAD`로 본 브랜치 전용 차이는 껍데기·타이틀·글꼴·플레이테스트와 그에 붙은 문서다. `game/p2_core.py`, `game/data/year.json`, `game/narrative_loader.py`는 그 목록에 없다. 연간 reducer는 `main`과 이 브랜치가 같은 파일이다.
+
+`main`에만 있고 이 브랜치 트리에는 없는 파일: `docs/handoff/2026-11-21-shell-closeout.md`, `docs/handoff/2026-11-21-shell-frame-session.md`, `docs/handoff/2026-11-22-playable-demo-session.md`. `docs/plans/2026-11-22-saeyan-playable-demo.md`는 양쪽에 있고, 이 브랜치 쪽이 검증 기록만큼 길다.
+
+PR #6의 GitHub diff는 base가 `main`이라 커밋 `e9dff13`과 `000d25f`가 함께 보인다. 커밋 하나만의 파일 목록은 `git diff e9dff13 000d25f`다. 거기에는 `screens.rpy`, `script.rpy`, `shell_frame.py`, `shell_screens.rpy`, `p4_composition.py`, `year_playtest.rpy`, 고운 글꼴, `SHELL_FRAME.md`, 데모 계획 문서가 있다.
+
+## 상태 단어
+
+- **구현됨:** 이 커밋에서 그 동작의 코드가 닫혀 있다.
+- **부분:** 코드가 있으나 한 명·개발 후보·미승인 각색이거나, 받은 사람 입구와 개발 검수 문이 나뉘어 있다.
+- **미구현:** 그 동작을 수행하는 코드가 이 커밋에 없다.
+
+`main`에 이미 있는 동작과, 이 브랜치에만 있는 동작을 표의 「있는 곳」에 적는다.
+
+## PR #7이 적은 경로
+
+열린 PR #7(`cursor/same-pr-spec-docs-6f0e`, base `main` `03c84c0`)은 같은 PR에서 명세를 갱신하라는 규칙을 이미 적었다. 이 문서는 그 규칙 문장을 `AGENTS.md`, `docs/PROJECT_GOVERNANCE.md`, `docs/decisions/DECISION_LOG.md`, `.github/pull_request_template.md`, `.agents/skills/game-project-maintenance/SKILL.md`에 다시 넣지 않는다.
+
+| PR #7 경로 | 이 브랜치 |
+|---|---|
+| `docs/specs/FUNCTIONAL_SPEC.md` | 이 파일. 경로를 바꾸지 않았다 |
+| `docs/specs/REQUIREMENTS.md` | 같은 폴더에 둔 추적표 |
+| `docs/ARCHITECTURE.md` | 2026-10-10 설계 초안은 유지하고, 맨 아래 「2026-11-22 코드 기준 구현 흐름」에 그림을 붙였다 |
+| `docs/ARCHITECTURE_FLOW.md` | 만들지 않았다. 흐름도는 `docs/ARCHITECTURE.md` 한 곳이다. PR #7의 「있으면 포함한다」는 이 파일이 없으므로 경로가 늘지 않는다 |
+
+PR #7은 `main`에 있고 이 파일들은 PR #6 head 위에 있다. `main`에서 이 경로를 열면 파일이 없다. 그것은 브랜치가 다르기 때문이고, 경로 이름을 바꿀 이유는 아니다.
+
+## 기능
+
+### 입구와 루트
+
+| 기능 | 상태 | 있는 곳 | 코드 |
+|---|---|---|---|
+| 타이틀 `새얀 1년`이 새얀 카탈로그로 `start` | 구현됨 | 브랜치 전용. `000d25f`의 `screens.rpy`에 있다. `main`의 같은 파일은 그 버튼 구성과 다르다 | `game/screens.rpy` `main_menu`의 `start_game`, `route_catalogs.rpy` `activate_route` |
+| 이어하기, 기록 불러오기, 설정, 범위·제작, 종료 | 구현됨 | 연간 UI는 `main`에 있고, 타이틀 구성은 `000d25f` diff에 포함 | `script.rpy` `continue_year`, `load_native` |
+| 이야기 선택: 새얀 연간 / 루아 3날짜 4사건 | 부분 | 선택 화면은 연간 쪽. 루아 본편 승격은 없다 | `route_catalogs.rpy`. 사건 `p7.lua.arrival`, `p7.lua.reunion`, `p7.lua.boundary`, `p7.lua.reading` |
+| 개발 검수 문 뒤의 모듈 검토, QA 책장, 자리표시 껍데기 | 구현됨 | 브랜치 전용 배치. 받은 사람 타이틀 화면 블록에는 그 버튼이 없다 | `screens.rpy` `developer_access` |
+| 히로인 16명의 방, 퀘스트, 인벤토리 | 미구현 | 기획 16–17쪽. 데모 계획이 이번 범위에서 빼 두었다 | 해당 화면 없음 |
+
+받은 사람 경로는 `label start` → `player_setup` → `narrative_loop`다 (`script.rpy`). 자리표시 메인 룸은 `label shell_entry`이고 `개발 검수`에서만 연다 (`shell_screens.rpy`).
+
+### 달력과 사건
+
+| 기능 | 상태 | 있는 곳 | 코드 |
+|---|---|---|---|
+| 14날짜, 2024-02-23부터 2025-02-14, 사건 51, 선택 97 | 구현됨 | `main` (PR #3). 이 브랜치와 파일이 같다 | `game/data/year.json`. 첫 사건 `p3.common.prologue`, 끝 사건 `p3.common.ending.early_close` |
+| 하루 루프: 달력 → 필수 사건 → 활동/휴식 → 밤 → 다음 날짜 | 구현됨 | `main` | `p2_core.execute`의 `calendar`, `story`, `agenda`, `night` |
+| 활동 예산 2, 마지막 날 0 | 부분 | `main`. 동작은 있고 날짜·예산 승인은 없다 | `year.json` `rules.activityBudget`. 결정 ID는 ADAPT-TIME, D04, D05 |
+| 루트 하나 `route.01` / `cast.01` 새얀 | 부분 | `main`. 16루트는 없다 | `year.json` `routes`, `casts` |
+| 자리표시 질문 51칸 | 부분 | 브랜치 전용 (PR #5 `e9dff13`, PR #6이 그 위에 있음). 개발 검수 껍데기. 연간 원고가 아니다 | `game/data/shell/saeyan-shell-table.json` `shell.ep.01` |
+
+디스크의 `year.json`은 `candidateComparison`이 `gt`이고 `productionRuleApproval` 세 키가 `pending`이다. 플레이가 읽는 값은 `narrative_loader.build_annual_catalog`가 번들의 `approvedRules`를 적용한 뒤의 80 `gte`와 `approved-narrow-B`다. 이 구분은 [DECISIONS.md](../DECISIONS.md) 첫머리와 같다.
+
+### 선택과 효과
+
+| 기능 | 상태 | 있는 곳 | 코드 |
+|---|---|---|---|
+| 화면은 선택 ID만 반환하고 `execute`가 한 묶음으로 확정 | 구현됨 | `main`. 브랜치의 `screens.rpy`도 `apply_effect`를 호출하지 않는다 | `script.rpy` `prepare_choices`, `commit_captured` |
+| 같은 토큰 재시도는 `AlreadyApplied`, 다른 payload는 `DecisionPayloadConflict` | 구현됨 | `main` | `p2_core.execute` |
+| 효과 종류 `affection`, `bond`, `flag`, `clue` | 구현됨 | `main` | `p2_core._effect_valid` |
+| 조건 종류 `all`, `any`, `not`, `flag`, `affectionAtLeast`, `bondAtLeast`, `clue`, `completedEvent`, `choiceMade`, `endingReason`, `personality`, `routeLocked` | 구현됨 | `main` | `p2_core.evaluate`, `_condition_valid` |
+| 임의 Python 효과 | 미구현 | 컴파일러가 `Unknown effect`로 거절 | `p2_core._effect_valid` |
+
+### 호감, 유대, 10월
+
+| 기능 | 상태 | 있는 곳 | 코드 |
+|---|---|---|---|
+| 호감 변화는 -5, 0, 5만. 0 아래와 100 위는 잘림 | 구현됨 | `main`. 껍데기 점수도 같은 `apply_effect` | `p2_core.apply_effect`. 껍데기는 `shell_frame.apply_choice` |
+| 궁합표 256칸, 행은 플레이어, 열은 상대 | 구현됨 | `main`의 로더 적용 후 | `narrative_rules.affinity`, `approved-rules.json` |
+| 10월 후보 80 이상. 79 밖, 80과 81 안 | 구현됨 | `main` | `p2_core.query_route_candidates`. 경계 `p3.boundary.exam.completed`는 `p3.common.exam` 다음 |
+| 유대 변화는 -10, -5, 0, 5, 10만 | 부분 | `main`. 증가 규칙 승인은 없다 | `bondDeltas`. 결정 ID ADAPT-BOND, D09 |
+| 껍데기 답에 나인기 유대 칸 | 미구현 | `shell_frame._reject_bond_fields`가 그 칸을 거절 | [SHELL_FRAME.md](../../renpy/phase3-year-runtime/docs/SHELL_FRAME.md) |
+| 80을 넘는 순간 엔딩, 호감 100만으로 히든, 80 이상 세 명 상한 | 미구현 | 결정 문서가 바뀌기 전에는 넣지 않은 문장 | [FRAME_STATUS.md](../FRAME_STATUS.md) 「Chat lines」 |
+
+### 엔딩
+
+| 기능 | 상태 | 있는 곳 | 코드 |
+|---|---|---|---|
+| 해피 = 호감 100이고 정체 공개. 히든 = 호감 100, 유대 100, 정체 미공개. 그 밖은 배드 | 구현됨 | `main` | `p2_core.resolve_ending` |
+| 후보가 없거나 거절하면 공통 조기 종료 | 구현됨 | `main` | `execute`의 `decline`, `commonCloseEndingID` |
+| 엔딩 사건과 결과 화면, 회상은 저장된 snapshot만 읽음 | 구현됨 | `main` | `ending_result`, `narrative_replay.py`, `get_ending_replay` |
+| 정식 엔딩 완료 | 미구현 | `officialEndingsComplete`는 0, `official`은 false, `productionActivated`는 false | `year.json` `manifest`. 로더가 생산 활성화를 막는다 |
+
+### 저장과 호환
+
+| 기능 | 상태 | 있는 곳 | 코드 |
+|---|---|---|---|
+| schema 4, 콘텐츠·규칙·배역·buildID, `contractFingerprint`가 다르면 거절. 슬롯 원본은 유지. schema3와 루아 옛 schema는 옮기지 않음 | 구현됨 | `main` | `p2_core.VERSIONS`, `validate_state`, `script.rpy` `load_native` |
+| 수동 6, 자동 3(`auto-night`, `auto-ending`, `auto-lua-complete`), 퀵 4. 자동 칸은 저장 버튼 대상이 아님 | 부분 | `main`. 칸은 있고 저장 정책 승인은 없다 | `reading_ux.rpy` `reading_save_slots`. 결정 ID D06 |
+| 불러오기 실패 시 복구 슬롯 | 구현됨 | `main` | `script.rpy` `recover_failed_load` |
+| 껍데기 칸 `shell-saeyan-1`은 연간 칸과 분리 | 구현됨 | 칸 이름은 PR #4부터. 51칸 목록과 재개 조건의 현재 코드는 브랜치 전용 | `shell_frame.SHELL_SLOT`, `year_save_resumes_year` |
+| 데모 저장을 완성판이 이어 받음 | 미구현 | 결정이 열려 있다 | [DECISIONS.md](../DECISIONS.md) 「아직 정하지 않은 사항」 |
+
+버전 문자열은 `0.6.1-private-development`, 저장 폴더는 `MiyeonsiSaeyanYear-050-private-development`다 (`options.rpy`). `buildID`는 `miyeonsi-annual-0.5.0-private`다 (`p2_core.VERSIONS`). 앱 버전 문자열과 카탈로그 buildID는 다른 축이다.
+
+### 빌드와 테스트
+
+| 기능 | 상태 | 코드 |
+|---|---|---|
+| PC 묶음 스크립트. SDK 경로가 있어야 하고, 업로드·서명은 하지 않음. 선행 검사는 `compile_year.py`, `test_presentation.py`, `test_year_paths.py`뿐 | 부분 | `scripts/build_pc.sh` 6–10행. 이 문서 작업에서 그 스크립트는 실행하지 않음. 아래 표의 나머지 스위트는 스크립트 밖 |
+| 배포 분류에서 테스트, 세이브, `content.json`, `mvp_core.py` 제외 | 구현됨 | `options.rpy` `build.classify` |
+| Python 단위 테스트 | 부분 | 아래 재실행. 해시 고정 두 건이 이 트리에서 실패 |
+| Ren'Py 실기 클릭, Windows/macOS 서명, Steam | 미구현 | 이 환경에 SDK 실행을 넣지 않음. `productionActivated`는 false |
+
+`content.json`의 `playable`은 로더가 읽지 않는다. `cast.01`은 그 파일에서 false, `cast.04`는 true이고, 실행 카탈로그는 새얀 연간과 루아 슬라이스다.
+
+## 이 환경에서 다시 돌린 Python 테스트
+
+2026-11-22. Linux, Python 3.12.3. 작업 디렉터리 `renpy/phase3-year-runtime`. 각 파일을 `python3 tests/...`로 실행했다. Ren'Py SDK는 켜지 않았다. `tests/phase3/test_year_paths.py`가 갱신한 `evidence/PHASE3_LEGAL_PATHS.json`은 테스트 산출물이라 문서 커밋에 넣지 않고 되돌렸다.
+
+| 파일 | 결과 |
+|---|---|
+| `tests/shell/test_shell_frame.py` | 8건 OK. 호감 30→35 한 번, 재시도 `AlreadyApplied`, 저장 커서 `p3.saeyan.meet.choice.lake.line.001`, 80 관문, 엔딩 순서 happy hidden bad |
+| `tests/phase4/test_situational.py` | 6건 중 1건 실패. `test_reducer_and_story_unchanged`가 `game/data/narrative/annual-bundle.json` 해시를 `evidence/phase6/phase5-preservation-baseline.json`과 비교한다. 그 JSON은 `main`과 이 브랜치 diff에 없다 |
+| `tests/phase5/test_modular_graph.py` | 25건 OK |
+| `tests/phase5/test_annual_module.py` | 11건 OK |
+| `tests/phase8/independent_reading_review.py` | 7건 중 1건 실패. `test_gameplay_sources_unchanged`가 `game/p4_composition.py` 해시를 `evidence/phase8-independent/baseline-hashes.json`과 비교한다. 그 파일은 `000d25f`가 고친 파일이다. `main`에서 같은 검사를 다시 돌리지는 않았다 |
+| `tests/phase3/test_presentation.py` | 24건 OK |
+| `tests/phase7/test_lua_slice.py` | 9건 OK |
+| `tests/phase7/test_all_event_modules.py` | 16건 OK. 51사건, 97선택, 79/80/81, 엔딩 8칸 |
+| `tests/phase7/test_approved_player_paths.py` | 1건 OK. 승인 프로필 16행이 해피까지 |
+| `tests/phase3/test_year_paths.py` | 11건 OK. 보고 `freshStartCompletedTerminalPaths` 70, `legalChoiceSuffixesCompleted` 97, `status` PASS |
+
+이 결과는 Python 검사다. 창을 눌러 51사건을 끝까지 걷는 플레이는 이 환경에서 하지 않았다. Mac에서의 SDK 클릭 기록은 [데모 계획](../plans/2026-11-22-saeyan-playable-demo.md) 맨 아래이고, 그 기록은 이 클라우드 실행이 아니다.
