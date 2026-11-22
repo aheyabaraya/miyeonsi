@@ -42,3 +42,19 @@
 - **정본 위치:** 현재 결정은 루트 `docs/DECISIONS.md`다. `docs/history/2026-10-10-remote/docs/DECISIONS.md`는 같은 날짜의 스냅샷이라 수정하지 않는다. 루트 `AGENTS.md`는 스냅샷만 가리키고 있었고, 이번 기록에서 정본과 스냅샷을 문장으로 나눈다. 활성 내부 인덱스는 루트 `docs/internal/PROJECT_INDEX.md`다. `AGENTS.md`가 가리키는 `docs/history/.../docs/internal/PROJECT_INDEX.md`는 스냅샷이다.
 - **같이 하지 않은 일:** 게임 코드·JSON·이미지·폰트·`docs/sources/**`는 바꾸지 않았다. 핸드북 DOCX는 재생성하지 않았다. `content.json`의 `playable` 불일치는 고치지 않고 결정 문서에만 적었다. 그 파일은 런타임 로더가 읽지 않고 빌드 분류에서 제외된다.
 - **열림:** 대기열의 각색·배역·제목·눈 색·등급·권리·D06·D08·D10. 저장 호환은 이 문서 작업으로 바뀌지 않는다.
+
+## 2026-11-22 — 개발 변경은 명세·요구·아키텍처를 같은 PR에서 갱신한다
+
+- **결정:** 개발·엔지니어링 변경이 있으면 기능명세/요구사항/아키텍처 문서도 항상 같은 PR에서 함께 갱신한다. 저장소 경로는 `docs/specs/FUNCTIONAL_SPEC.md`, `docs/specs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`이고, `docs/ARCHITECTURE_FLOW.md`가 있으면 아키텍처 문서에 포함한다.
+- **이유:** min이 2026-11-22에 저장소 규칙으로 정했다. 기존 문장은 관련 문서를 같은 작업 묶음에서 갱신하라고만 했고, 기능명세·요구사항·아키텍처와 같은 PR을 지목하지 않았다.
+- **근거:** 루트 `AGENTS.md`, `docs/INDEX.md`, `docs/PROJECT_GOVERNANCE.md` 3절, `.github/pull_request_template.md`, `.agents/skills/game-project-maintenance/SKILL.md`.
+- **같이 하지 않은 일:** 위 경로의 명세·요구사항·흐름 문서는 이 결정이 만들지 않는다. 게임 코드·데이터는 바꾸지 않았다.
+- **열림:** 기능명세·요구사항 파일은 별도 PR이 둔다. `docs/ARCHITECTURE_FLOW.md`는 이 시점의 `main`에 없다.
+
+## 2026-11-22 — PR #5·#6·#7·#8만 main에 반영한다
+
+- **결정:** 소유자 min이 2026-11-22 15:08 KST에 열린 PR #5, #6, #7, #8만 main에 병합하라고 지시했다. 공개 배포와 Steam은 그 지시에 없다. 다른 브랜치(`dev/phase8-0.6.1-20261020`, `dev/playable-member-draft-20261010`, `utaha/decisions-sync-0.6.1`)는 지우지 않는다.
+- **이유:** 그 전까지 데모 PR 본문과 프로젝트 맥락은 main 병합을 하지 않는다고 적혀 있었다. 이번 지시는 그 네 PR에 한정해 그 금지를 걷는다.
+- **근거:** 같은 날 지시. PR #7은 `140ce52`로 먼저 main에 들어갔다. PR #8의 명세는 `424f592`로 `shell/saeyan-playable-demo`에 들어갔다. main을 그 브랜치에 병합할 때 충돌은 `docs/INDEX.md`와 `docs/plans/2026-11-22-saeyan-playable-demo.md`뿐이었다.
+- **같이 하지 않은 일:** 게임 코드, `year.json`, 세이브, 글꼴 바이트는 충돌 해결에서 고르지 않았다. 데모 계획의 검증 기록은 데모 브랜치 쪽을 남겼다. 위 2026-11-22 규칙 절의 「명세 파일은 이 결정이 만들지 않는다」는 그 결정 시점의 사실로 둔다. 파일은 PR #8이 만들었고, 이 병합이 규칙 문장과 같은 트리에 둔다.
+- **열림:** 공개 배포, Steam, `docs/ARCHITECTURE_FLOW.md`. 위 세 개발 브랜치를 main에 넣을지는 이 결정이 닫지 않는다.

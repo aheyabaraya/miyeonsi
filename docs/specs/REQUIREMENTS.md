@@ -9,9 +9,9 @@ Code baseline: `shell/saeyan-playable-demo` `000d25f1957ae335edec49a3d6f30973381
 
 이 표의 FR, NFR 번호는 이 파일 안의 추적 번호다. 규칙 정본 ID는 [DECISIONS.md](../DECISIONS.md)의 D01, ADAPT-TIME 같은 기존 ID다. 새 규칙을 여기서 승인하지 않는다. 기능이 코드에 있는지는 [FUNCTIONAL_SPEC.md](FUNCTIONAL_SPEC.md)와 같고, 만족은 그 코드를 요구에 대응시킨 결과다.
 
-상태 단어는 **충족**, **부분**, **미충족**이다. 브랜치 전용 코드는 `main` `03c84c0`에 없다. PR #6은 열려 있고 본문이 main 병합을 하지 않는다고 적는다.
+상태 단어는 **충족**, **부분**, **미충족**이다. 타이틀 입구·껍데기·글꼴의 출처 커밋은 `000d25f`다. 연간 reducer는 그 이전 `main` `03c84c0`과 같다. 2026-11-22에 그 main(PR #7 포함)을 이 트리에 병합했다. 게임 파일을 그 병합에서 고르지 않았다.
 
-PR #7이 이 경로를 규칙에 적었다. 규칙 문장 자체는 그 PR의 다섯 파일이 가진다. 이 파일은 그 문장을 복사하지 않는다.
+PR #7이 이 경로를 규칙에 적었고 `140ce52`로 main에 들어왔다. 규칙 문장 자체는 그 PR의 다섯 파일이 가진다. 이 파일은 그 문장을 복사하지 않는다.
 
 ## 기능 요구
 
@@ -25,8 +25,8 @@ PR #7이 이 경로를 규칙에 적었다. 규칙 문장 자체는 그 PR의 �
 | FR-06 | 정체 공개는 필수 단서와 현재 관찰이 있을 때만 | ADAPT-D07. D07은 열려 있다 | `apply_effect`의 `identity_revealed` 검사. 단서 `clue.ledger`, `clue.recording`, `clue.current_comparison` | 부분. 코드는 `main`에 있고 뜻풀이 승인은 없다 |
 | FR-07 | 나인기 유대는 허용 변화량만 적용한다 | ADAPT-BOND. D09는 열려 있다 | `bondDeltas` `-10,-5,0,5,10` | 부분. `main` |
 | FR-08 | 선택은 화면이 ID를 보내고 중앙 명령이 효과·커서·영수증을 함께 확정한다. 같은 입력의 재전송은 보상을 더하지 않는다 | [DESIGN.md](../DESIGN.md) 11절은 설계 제안. 구현 계약은 [CAPABILITIES_AND_SAVES.md](../../renpy/phase3-year-runtime/docs/CAPABILITIES_AND_SAVES.md) | `commit_captured`, `execute`의 `AlreadyApplied` | 충족. `main` |
-| FR-09 | 받은 사람은 타이틀의 새얀 1년으로 연간 51사건을 연다. 자리표시 51문항은 그 이야기가 아니다 | [2026-11-22 데모 계획](../plans/2026-11-22-saeyan-playable-demo.md). PR #6 본문 | `screens.rpy` `start_game`. 껍데기는 `developer_access` → `shell_entry` | 충족은 브랜치 전용 `000d25f`. `main`에는 이 타이틀 diff가 없다 |
-| FR-10 | 자리표시 목록은 질문 하나, 답 세 개, 점수는 데이터 칸. 길이는 파일의 행 수 | [SHELL_FRAME.md](../../renpy/phase3-year-runtime/docs/SHELL_FRAME.md). PR #5 | `saeyan-shell-table.json`, `shell_frame.load_score_table` | 부분. 브랜치 전용. 개발 검수 문 뒤에 있다 |
+| FR-09 | 받은 사람은 타이틀의 새얀 1년으로 연간 51사건을 연다. 자리표시 51문항은 그 이야기가 아니다 | [2026-11-22 데모 계획](../plans/2026-11-22-saeyan-playable-demo.md). PR #6 본문 | `screens.rpy` `start_game`. 껍데기는 `developer_access` → `shell_entry` | 충족. 타이틀 입구는 `000d25f`. 연간 런타임은 그 이전 main과 같다 |
+| FR-10 | 자리표시 목록은 질문 하나, 답 세 개, 점수는 데이터 칸. 길이는 파일의 행 수 | [SHELL_FRAME.md](../../renpy/phase3-year-runtime/docs/SHELL_FRAME.md). PR #5 | `saeyan-shell-table.json`, `shell_frame.load_score_table` | 부분. 출처 `e9dff13`. 개발 검수 문 뒤에 있다 |
 | FR-11 | 껍데기 저장 칸은 `shell-saeyan-1`이고 연간 칸과 섞지 않는다 | SHELL_FRAME, D06은 정책이 열려 있다 | `shell_frame.year_save_resumes_year` | 부분. 분리 코드는 이 브랜치. 승인된 저장 정책은 아니다 |
 | FR-12 | 루아 4사건은 개발 슬라이스이고 연간 본편으로 새지 않는다 | [LUA_SLICE.md](../../renpy/phase3-year-runtime/docs/phase7/LUA_SLICE.md). D08은 첫 히로인 승인이 없다 | `lua_loader.py`, `narrative_slice.py` `slice_complete` | 부분. `main`. 기본 경로는 새얀 |
 | FR-13 | 회상은 당시 기록을 읽고 현재 회차의 호감·단서·날짜를 바꾸지 않는다 | phase7 구조의 회상 절. CAPABILITIES 저장 경계 | `get_ending_replay`, `label replay_ending` | 충족. `main` |
@@ -43,7 +43,7 @@ PR #7이 이 경로를 규칙에 적었다. 규칙 문장 자체는 그 PR의 �
 | NFR-03 | 화면 파일은 호감 숫자를 더하지 않는다 | 데모 계획 3번. `tests/shell/test_shell_frame.py`의 수신 화면 검사 | `screens.rpy`에 `apply_effect` 호출이 없게 테스트가 확인 | 충족. 이 브랜치 테스트 8건 OK |
 | NFR-04 | 다른 fingerprint, 다른 배역, 손상 snapshot은 거절하고 슬롯을 지우지 않는다 | CAPABILITIES 저장 경계. phase7 저장 호환 | `validate_state`, `load_native` | 충족. `main`. 자동 마이그레이션은 없다 |
 | NFR-05 | 앱에 비밀·실계정·실결제를 넣지 않는다 | `AGENTS.md` | 이 트리의 게임 설정은 버전 문자열과 로컬 저장 폴더 | 충족으로 볼 코드 경로는 `options.rpy`. 키 파일 검색을 출시 검수로 세지는 않는다 |
-| NFR-06 | 한글 대사와 조작 글꼴 | 데모 계획. SIL OFL 1.1 | `game/fonts/GowunBatang-Regular.ttf`, `GowunDodum-Regular.ttf` | 충족은 브랜치 전용 `000d25f`. `main` diff에 그 파일이 없다 |
+| NFR-06 | 한글 대사와 조작 글꼴 | 데모 계획. SIL OFL 1.1 | `game/fonts/GowunBatang-Regular.ttf`, `GowunDodum-Regular.ttf` | 충족. 글꼴 파일의 출처는 `000d25f` |
 | NFR-07 | 빌드는 테스트·세이브·`content.json`을 패키지에서 뺀다 | `options.rpy` `build.classify` | 같은 파일 | 충족. 묶음 실행은 이 문서 작업에서 하지 않음 |
 | NFR-08 | Ren'Py 8.5.3 PC. SDK는 저장소 밖. 묶음 스크립트의 Python 선행 검사는 phase3 두 파일 | [ADR-0001](../adr/0001-renpy-pc-demo.md). README 실행 절. `scripts/build_pc.sh` | `compile_year.py` 다음 `test_presentation.py`, `test_year_paths.py`, 그다음 lint와 distribute. phase5·phase7·shell은 이 스크립트에 없음 | 부분. 스크립트는 `main`에 있다. 이 환경에서 SDK를 실행하지 않음 |
 | NFR-09 | Steam 출시와 공개 배포 | U01. `approved-rules.json` `notApproved`에 `publicRelease`, `SteamRelease` | 출시 파이프라인 없음 | 미충족. 목표로 남아 있고 이 브랜치의 일이 아니다 |
@@ -62,7 +62,7 @@ PR #7이 이 경로를 규칙에 적었다. 규칙 문장 자체는 그 PR의 �
 - 제목 `캠퍼스로망`과 `두근두근 새내기`를 하나로 정한 기록은 없다. 창 이름은 `options.rpy`의 `두근두근 새내기 · Phase8 개발 후보`다.
 - 나인기 눈 색, 연령 등급, 자산 상업 권리.
 - 껍데기 답의 나인기 유대 칸. `shell_frame.py`가 거절한다.
-- PR #5와 PR #6을 `main`에 넣을지. PR #6 본문은 넣지 않는다고 적혀 있고, 2026-11-22 확인 시 둘 다 열려 있다.
+- 공개 배포와 Steam. 2026-11-22 병합 지시는 PR #5·#6·#7·#8에 한정된다. 기록은 [결정 로그](../decisions/DECISION_LOG.md)의 같은 날짜 병합 절이다.
 
 ## 대응해서 읽기
 
