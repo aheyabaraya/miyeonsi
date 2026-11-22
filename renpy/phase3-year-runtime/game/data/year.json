@@ -3042,10 +3042,14 @@
         "prompt": "어떻게 함께할까?",
         "options": [
           {
-            "id": "p3.saeyan.project.choice.sound",
-            "text": "사진 옆에 놓을 캠퍼스 소리를 내가 모아 보겠다고 한다.",
+            "id": "p3.saeyan.project.choice.sound.lake",
+            "text": "호숫가에서 걷던 것처럼, 사진 옆에 놓을 캠퍼스 소리를 내가 모아 보겠다고 한다.",
             "displayOrder": 0,
-            "requires": null,
+            "requires": {
+              "kind": "choiceMade",
+              "id": "p3.saeyan.meet.choice.lake",
+              "value": true
+            },
             "effects": [
               {
                 "kind": "affection",
@@ -3060,31 +3064,31 @@
                 "value": true
               }
             ],
-            "responseContract": "소리 담당을 실제로 맡는다. 새얀은 자신이 사진을 맡고 첫 마감은 작게 잡는다.",
+            "responseContract": "호수 산책 기억 위에서 소리 담당을 맡는다. 새얀은 사진을 맡고 첫 마감은 작게 잡는다.",
             "response": [
               {
-                "id": "p3.saeyan.project.choice.sound.line.001",
+                "id": "p3.saeyan.project.choice.sound.lake.line.001",
                 "speaker": "player",
-                "text": "사진 옆 소리는 내가 모아 볼게. 첫 묶음은 아주 짧게 해 보자.",
-                "textKey": "p3.saeyan.project.choice.sound.line.001"
+                "text": "호숫가에서 걷던 그 리듬으로, 사진 옆 소리는 내가 모아 볼게. 첫 묶음은 아주 짧게 해 보자.",
+                "textKey": "p3.saeyan.project.choice.sound.lake.line.001"
               },
               {
-                "id": "p3.saeyan.project.choice.sound.line.002",
+                "id": "p3.saeyan.project.choice.sound.lake.line.002",
                 "speaker": "saeyan",
-                "text": "그럼 나는 사진. 소리 들으면서 사진 고르면 지금 생각이랑 달라질 수도 있겠다.",
-                "textKey": "p3.saeyan.project.choice.sound.line.002"
+                "text": "그럼 나는 사진. 호숫가 발 사진이랑 소리가 붙으면 지금 생각이랑 달라질 수도 있겠다.",
+                "textKey": "p3.saeyan.project.choice.sound.lake.line.002"
               },
               {
-                "id": "p3.saeyan.project.choice.sound.line.003",
+                "id": "p3.saeyan.project.choice.sound.lake.line.003",
                 "speaker": "narrator",
                 "text": "우리는 첫 마감을 가까운 빈 시간 하나로 적었다. 열두 칸을 당장 채운다는 말은 지웠다.",
-                "textKey": "p3.saeyan.project.choice.sound.line.003"
+                "textKey": "p3.saeyan.project.choice.sound.lake.line.003"
               },
               {
-                "id": "p3.saeyan.project.choice.sound.line.004",
+                "id": "p3.saeyan.project.choice.sound.lake.line.004",
                 "speaker": "saeyan",
                 "text": "좋아. 계획은 작아졌는데 하고 싶은 건 더 선명해졌어.",
-                "textKey": "p3.saeyan.project.choice.sound.line.004"
+                "textKey": "p3.saeyan.project.choice.sound.lake.line.004"
               }
             ],
             "nextContract": "event.after then event.complete",
@@ -3092,13 +3096,17 @@
             "enabledWhen": null,
             "effectApplication": "choose transaction exactly once; re-render/load/replay do not apply",
             "authoredDialogueStatus": "full_scene_draft",
-            "textKey": "p3.saeyan.project.choice.sound.label"
+            "textKey": "p3.saeyan.project.choice.sound.lake.label"
           },
           {
-            "id": "p3.saeyan.project.choice.one",
-            "text": "오늘 한 장의 제목만 같이 짓고 장기 참여는 보류한다.",
+            "id": "p3.saeyan.project.choice.one.lake",
+            "text": "호수에서 남긴 한 장의 제목만 같이 짓고 장기 참여는 보류한다.",
             "displayOrder": 1,
-            "requires": null,
+            "requires": {
+              "kind": "choiceMade",
+              "id": "p3.saeyan.meet.choice.lake",
+              "value": true
+            },
             "effects": [
               {
                 "kind": "affection",
@@ -3113,37 +3121,37 @@
                 "value": true
               }
             ],
-            "responseContract": "짧은 제목놀이가 완결되고 장기 약속은 생기지 않는다.",
+            "responseContract": "호수 사진의 짧은 제목놀이가 완결되고 장기 약속은 생기지 않는다.",
             "response": [
               {
-                "id": "p3.saeyan.project.choice.one.line.001",
+                "id": "p3.saeyan.project.choice.one.lake.line.001",
                 "speaker": "player",
-                "text": "오늘 한 장 제목은 같이 지을 수 있어. 오래 맡는 건 아직 모르겠어.",
-                "textKey": "p3.saeyan.project.choice.one.line.001"
+                "text": "호수에서 찍은 그 한 장 제목은 같이 지을 수 있어. 오래 맡는 건 아직 모르겠어.",
+                "textKey": "p3.saeyan.project.choice.one.lake.line.001"
               },
               {
-                "id": "p3.saeyan.project.choice.one.line.002",
+                "id": "p3.saeyan.project.choice.one.lake.line.002",
                 "speaker": "saeyan",
                 "text": "그럼 오늘 한 칸만. 제목 후보 세 개까지 내고 가장 이상한 걸 버리자.",
-                "textKey": "p3.saeyan.project.choice.one.line.002"
+                "textKey": "p3.saeyan.project.choice.one.lake.line.002"
               },
               {
-                "id": "p3.saeyan.project.choice.one.line.003",
+                "id": "p3.saeyan.project.choice.one.lake.line.003",
                 "speaker": "narrator",
-                "text": "우리는 세 후보를 적고, 서로 다른 제목을 가장 이상하다고 골랐다.",
-                "textKey": "p3.saeyan.project.choice.one.line.003"
+                "text": "우리는 세 후보를 적고, 물에 걸린 손가락 사진에 서로 다른 제목을 붙였다.",
+                "textKey": "p3.saeyan.project.choice.one.lake.line.003"
               },
               {
-                "id": "p3.saeyan.project.choice.one.line.004",
+                "id": "p3.saeyan.project.choice.one.lake.line.004",
                 "speaker": "player",
                 "text": "이대로면 평생 첫 칸인데.",
-                "textKey": "p3.saeyan.project.choice.one.line.004"
+                "textKey": "p3.saeyan.project.choice.one.lake.line.004"
               },
               {
-                "id": "p3.saeyan.project.choice.one.line.005",
+                "id": "p3.saeyan.project.choice.one.lake.line.005",
                 "speaker": "saeyan",
                 "text": "오늘의 작업량에 딱 맞네. 둘 다 일단 남겨 두자.",
-                "textKey": "p3.saeyan.project.choice.one.line.005"
+                "textKey": "p3.saeyan.project.choice.one.lake.line.005"
               }
             ],
             "nextContract": "event.after then event.complete",
@@ -3151,12 +3159,252 @@
             "enabledWhen": null,
             "effectApplication": "choose transaction exactly once; re-render/load/replay do not apply",
             "authoredDialogueStatus": "full_scene_draft",
-            "textKey": "p3.saeyan.project.choice.one.label"
+            "textKey": "p3.saeyan.project.choice.one.lake.label"
+          },
+          {
+            "id": "p3.saeyan.project.choice.sound.library",
+            "text": "도서관은 다음에 두기로 했으니, 오늘은 앉아서 캠퍼스 소리를 모아 보겠다고 한다.",
+            "displayOrder": 2,
+            "requires": {
+              "kind": "choiceMade",
+              "id": "p3.saeyan.meet.choice.library",
+              "value": true
+            },
+            "effects": [
+              {
+                "kind": "affection",
+                "gameCastID": "cast.01",
+                "amount": 5
+              },
+              {
+                "kind": "flag",
+                "scope": "relationship",
+                "gameCastID": "cast.01",
+                "id": "sound_role",
+                "value": true
+              }
+            ],
+            "responseContract": "도서관 거절을 기억한 채 앉아서 소리 담당을 맡는다. 새얀은 사진을 맡고 첫 마감은 작게 잡는다.",
+            "response": [
+              {
+                "id": "p3.saeyan.project.choice.sound.library.line.001",
+                "speaker": "player",
+                "text": "책 읽는 자리는 다음에 하자. 오늘은 앉아서 소리만 짧게 모아 볼게.",
+                "textKey": "p3.saeyan.project.choice.sound.library.line.001"
+              },
+              {
+                "id": "p3.saeyan.project.choice.sound.library.line.002",
+                "speaker": "saeyan",
+                "text": "거절했던 그 말 기억나지. 오늘은 내가 사진, 너는 창가 소리. 작으면 작을수록 좋겠어.",
+                "textKey": "p3.saeyan.project.choice.sound.library.line.002"
+              },
+              {
+                "id": "p3.saeyan.project.choice.sound.library.line.003",
+                "speaker": "narrator",
+                "text": "우리는 창가 벤치에 앉아 첫 마감을 가까운 빈 시간 하나로 적었다.",
+                "textKey": "p3.saeyan.project.choice.sound.library.line.003"
+              },
+              {
+                "id": "p3.saeyan.project.choice.sound.library.line.004",
+                "speaker": "saeyan",
+                "text": "앉아 있으니 손이 덜 바빠. 하고 싶은 건 더 선명해졌어.",
+                "textKey": "p3.saeyan.project.choice.sound.library.line.004"
+              }
+            ],
+            "nextContract": "event.after then event.complete",
+            "visibleWhen": null,
+            "enabledWhen": null,
+            "effectApplication": "choose transaction exactly once; re-render/load/replay do not apply",
+            "authoredDialogueStatus": "full_scene_draft",
+            "textKey": "p3.saeyan.project.choice.sound.library.label"
+          },
+          {
+            "id": "p3.saeyan.project.choice.one.library",
+            "text": "책 읽기는 거절했던 오늘이니, 제목 한 칸만 같이 짓고 장기 참여는 보류한다.",
+            "displayOrder": 3,
+            "requires": {
+              "kind": "choiceMade",
+              "id": "p3.saeyan.meet.choice.library",
+              "value": true
+            },
+            "effects": [
+              {
+                "kind": "affection",
+                "gameCastID": "cast.01",
+                "amount": 0
+              },
+              {
+                "kind": "flag",
+                "scope": "relationship",
+                "gameCastID": "cast.01",
+                "id": "one_caption",
+                "value": true
+              }
+            ],
+            "responseContract": "도서관 거절 기억 위에서 짧은 제목놀이가 완결되고 장기 약속은 생기지 않는다.",
+            "response": [
+              {
+                "id": "p3.saeyan.project.choice.one.library.line.001",
+                "speaker": "player",
+                "text": "도서관은 다음에 두고, 오늘 한 장 제목만 같이 짓자. 오래 맡는 건 아직 모르겠어.",
+                "textKey": "p3.saeyan.project.choice.one.library.line.001"
+              },
+              {
+                "id": "p3.saeyan.project.choice.one.library.line.002",
+                "speaker": "saeyan",
+                "text": "그럼 오늘 한 칸만. 앉아서 제목 후보 세 개까지 내고 가장 이상한 걸 버리자.",
+                "textKey": "p3.saeyan.project.choice.one.library.line.002"
+              },
+              {
+                "id": "p3.saeyan.project.choice.one.library.line.003",
+                "speaker": "narrator",
+                "text": "우리는 세 후보를 적고, 창밖을 가리키며 서로 다른 제목을 골랐다.",
+                "textKey": "p3.saeyan.project.choice.one.library.line.003"
+              },
+              {
+                "id": "p3.saeyan.project.choice.one.library.line.004",
+                "speaker": "player",
+                "text": "이대로면 평생 첫 칸인데.",
+                "textKey": "p3.saeyan.project.choice.one.library.line.004"
+              },
+              {
+                "id": "p3.saeyan.project.choice.one.library.line.005",
+                "speaker": "saeyan",
+                "text": "앉아서 하는 작업량에 딱 맞네. 둘 다 일단 남겨 두자.",
+                "textKey": "p3.saeyan.project.choice.one.library.line.005"
+              }
+            ],
+            "nextContract": "event.after then event.complete",
+            "visibleWhen": null,
+            "enabledWhen": null,
+            "effectApplication": "choose transaction exactly once; re-render/load/replay do not apply",
+            "authoredDialogueStatus": "full_scene_draft",
+            "textKey": "p3.saeyan.project.choice.one.library.label"
+          },
+          {
+            "id": "p3.saeyan.project.choice.sound.later",
+            "text": "바로 헤어졌던 만큼, 소리만 짧게 보태고 큰 일정은 열지 않겠다고 한다.",
+            "displayOrder": 4,
+            "requires": {
+              "kind": "choiceMade",
+              "id": "p3.saeyan.meet.choice.later",
+              "value": true
+            },
+            "effects": [
+              {
+                "kind": "affection",
+                "gameCastID": "cast.01",
+                "amount": 5
+              },
+              {
+                "kind": "flag",
+                "scope": "relationship",
+                "gameCastID": "cast.01",
+                "id": "sound_role",
+                "value": true
+              }
+            ],
+            "responseContract": "짧은 인사 뒤에 소리만 짧게 보탠다. 큰 공동 일정은 열지 않는다.",
+            "response": [
+              {
+                "id": "p3.saeyan.project.choice.sound.later.line.001",
+                "speaker": "player",
+                "text": "아까 바로 헤어진 셈이니까, 소리만 짧게 보탤게. 큰 일정은 지금은 열지 말자.",
+                "textKey": "p3.saeyan.project.choice.sound.later.line.001"
+              },
+              {
+                "id": "p3.saeyan.project.choice.sound.later.line.002",
+                "speaker": "saeyan",
+                "text": "그럼 나는 사진. 짧게만 하자. 빈 칸을 지금 다 채울 필요는 없어.",
+                "textKey": "p3.saeyan.project.choice.sound.later.line.002"
+              },
+              {
+                "id": "p3.saeyan.project.choice.sound.later.line.003",
+                "speaker": "narrator",
+                "text": "우리는 첫 마감을 가까운 빈 시간 하나로만 적고, 열두 칸 이야기는 접었다.",
+                "textKey": "p3.saeyan.project.choice.sound.later.line.003"
+              },
+              {
+                "id": "p3.saeyan.project.choice.sound.later.line.004",
+                "speaker": "saeyan",
+                "text": "짧게 정하니까 손이 놓인다. 다음에 이어서 해도 돼.",
+                "textKey": "p3.saeyan.project.choice.sound.later.line.004"
+              }
+            ],
+            "nextContract": "event.after then event.complete",
+            "visibleWhen": null,
+            "enabledWhen": null,
+            "effectApplication": "choose transaction exactly once; re-render/load/replay do not apply",
+            "authoredDialogueStatus": "full_scene_draft",
+            "textKey": "p3.saeyan.project.choice.sound.later.label"
+          },
+          {
+            "id": "p3.saeyan.project.choice.one.later",
+            "text": "다음에 보자고 한 뒤니, 오늘 한 장의 제목만 짓고 더 맡지는 않겠다고 한다.",
+            "displayOrder": 5,
+            "requires": {
+              "kind": "choiceMade",
+              "id": "p3.saeyan.meet.choice.later",
+              "value": true
+            },
+            "effects": [
+              {
+                "kind": "affection",
+                "gameCastID": "cast.01",
+                "amount": 0
+              },
+              {
+                "kind": "flag",
+                "scope": "relationship",
+                "gameCastID": "cast.01",
+                "id": "one_caption",
+                "value": true
+              }
+            ],
+            "responseContract": "짧은 인사 뒤에서 제목놀이만 완결되고 장기 약속은 생기지 않는다.",
+            "response": [
+              {
+                "id": "p3.saeyan.project.choice.one.later.line.001",
+                "speaker": "player",
+                "text": "아까 다음에 보자고 했으니까, 오늘 한 장 제목만 짓고 더 맡지는 않을게.",
+                "textKey": "p3.saeyan.project.choice.one.later.line.001"
+              },
+              {
+                "id": "p3.saeyan.project.choice.one.later.line.002",
+                "speaker": "saeyan",
+                "text": "그럼 오늘 한 칸만. 제목 후보 세 개까지 내고 가장 이상한 걸 버리자.",
+                "textKey": "p3.saeyan.project.choice.one.later.line.002"
+              },
+              {
+                "id": "p3.saeyan.project.choice.one.later.line.003",
+                "speaker": "narrator",
+                "text": "우리는 세 후보를 적고, 짧게 인사했던 자리를 떠올리며 제목을 골랐다.",
+                "textKey": "p3.saeyan.project.choice.one.later.line.003"
+              },
+              {
+                "id": "p3.saeyan.project.choice.one.later.line.004",
+                "speaker": "player",
+                "text": "이대로면 평생 첫 칸인데.",
+                "textKey": "p3.saeyan.project.choice.one.later.line.004"
+              },
+              {
+                "id": "p3.saeyan.project.choice.one.later.line.005",
+                "speaker": "saeyan",
+                "text": "오늘의 작업량에 딱 맞네. 둘 다 일단 남겨 두자.",
+                "textKey": "p3.saeyan.project.choice.one.later.line.005"
+              }
+            ],
+            "nextContract": "event.after then event.complete",
+            "visibleWhen": null,
+            "enabledWhen": null,
+            "effectApplication": "choose transaction exactly once; re-render/load/replay do not apply",
+            "authoredDialogueStatus": "full_scene_draft",
+            "textKey": "p3.saeyan.project.choice.one.later.label"
           },
           {
             "id": "p3.saeyan.project.choice.all",
             "text": "모두 하겠다고 말한 뒤 일정은 나중에 정하자고 한다.",
-            "displayOrder": 2,
+            "displayOrder": 6,
             "requires": null,
             "effects": [
               {
@@ -3578,6 +3826,54 @@
           "speaker": "narrator",
           "text": "붙여 놓기, 기록하기, 접어 두기. 오늘의 작은 공개가 생각보다 빠르게 다른 일이 됐다.",
           "textKey": "p3.saeyan.showing.line.008"
+        },
+        {
+          "id": "p3.saeyan.showing.line.009",
+          "speaker": "saeyan",
+          "text": "호숫가에서 걷던 그 사진이 바람 때문에 더 크게 흔들린다.",
+          "condition": {
+            "kind": "choiceMade",
+            "id": "p3.saeyan.meet.choice.lake",
+            "value": true
+          },
+          "textKey": "p3.saeyan.showing.line.009"
+        },
+        {
+          "id": "p3.saeyan.showing.line.010",
+          "speaker": "saeyan",
+          "text": "도서관은 그때 거절했는데, 오늘은 제목이 먼저 달아난다.",
+          "condition": {
+            "kind": "flag",
+            "scope": "relationship",
+            "gameCastID": "cast.01",
+            "id": "first_invite_library",
+            "value": true
+          },
+          "textKey": "p3.saeyan.showing.line.010"
+        },
+        {
+          "id": "p3.saeyan.showing.line.011",
+          "speaker": "saeyan",
+          "text": "지난번에 바로 헤어진 뒤라, 오늘은 종이부터 잡고 보자.",
+          "condition": {
+            "kind": "choiceMade",
+            "id": "p3.saeyan.meet.choice.later",
+            "value": true
+          },
+          "textKey": "p3.saeyan.showing.line.011"
+        },
+        {
+          "id": "p3.saeyan.showing.line.012",
+          "speaker": "saeyan",
+          "text": "네가 소리 칸을 맡았던 그 리듬이, 지금 제목 종이 흔들림이랑 겹치네.",
+          "condition": {
+            "kind": "flag",
+            "scope": "relationship",
+            "gameCastID": "cast.01",
+            "id": "sound_role",
+            "value": true
+          },
+          "textKey": "p3.saeyan.showing.line.012"
         }
       ],
       "after": [

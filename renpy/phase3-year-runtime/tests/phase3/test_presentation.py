@@ -36,11 +36,12 @@ class FakeRenpy:
     Displayable = object
 
     def __init__(self):
-        self.config = types.SimpleNamespace(save_json_callbacks=[])
+        self.config = types.SimpleNamespace(save_json_callbacks=[], after_load_callbacks=[])
         self.slots = {}
         self.calls = []
         self.save_error = None
         self.load_error = None
+        self.store = None
 
     def file(self, name):
         return (ROOT / 'game' / name).open('rb')
@@ -71,6 +72,9 @@ class FakeRenpy:
     def notify(self, message):
         self.calls.append(('notify', message))
 
+    def hide_screen(self, name, **kwargs):
+        self.calls.append(('hide', name))
+
     def take_screenshot(self):
         self.calls.append(('screenshot',))
 
@@ -82,6 +86,7 @@ def adapter():
     host = FakeRenpy()
     namespace = {'renpy': host, 'config': host.config}
     namespace['store'] = Store(namespace)
+    host.store = namespace['store']
     source = (ROOT / 'game/script.rpy').read_text()
     block = source.split('init -10 python:\n', 1)[1].split('\ndefault run_state', 1)[0]
     exec(compile(textwrap.dedent(block), 'script-init-contract', 'exec'), namespace)
@@ -177,6 +182,18 @@ class AdapterContractTests(unittest.TestCase):
 
     def tearDown(self):
         presentation.clear_load_recovery()
+
+    def test_dismiss_load_toast_clears_last_changes_and_hides_notify(self):
+        self.ns['run_state']['lastChanges'] = [
+            {'kind': 'affection', 'gameCastID': 'cast.01', 'amount': 5},
+            {'kind': 'flag', 'scope': 'relationship', 'gameCastID': 'cast.01', 'id': 'first_lake_walk', 'value': True},
+        ]
+        before_aff = core.affection(self.ns['run_state'], 'cast.01')
+        self.ns['dismiss_load_toast']()
+        self.assertEqual(self.ns['run_state']['lastChanges'], [])
+        self.assertEqual(core.affection(self.ns['run_state'], 'cast.01'), before_aff)
+        self.assertIn(('hide', 'notify'), self.host.calls)
+        self.assertIn(self.ns['dismiss_load_toast'], self.host.config.after_load_callbacks)
 
     def test_metadata_namespace_and_preflight(self):
         metadata = {}
@@ -323,6 +340,12 @@ class AdapterContractTests(unittest.TestCase):
         self.assertIn('store.run_state = copy.deepcopy(next_state)', script)
         self.assertIn('label after_load:', script)
         self.assertIn("narrative_core.validate_state(run_state, catalog)", script)
+        after_load = script.split("label after_load:", 1)[1].split("label ", 1)[0]
+        self.assertIn('Hide("notify")', after_load)
+        self.assertIn("hide screen notify", after_load)
+        self.assertIn("dismiss_load_toast()", after_load)
+        self.assertIn('run_state["lastChanges"] = []', after_load)
+        self.assertIn("config.after_load_callbacks.append(dismiss_load_toast)", script)
         self.assertIn('setup_profile_id = "approved.mbti"', script)
         self.assertIn('setup_comparison = "gte"', script)
         self.assertIn('candidate[\'snapshot\']', screens)

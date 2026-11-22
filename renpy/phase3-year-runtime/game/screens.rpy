@@ -166,6 +166,8 @@ screen player_setup():
     key "game_menu" action MainMenu(confirm=False)
 
 screen story_stage():
+    if suppress_load_notify:
+        timer 0.01 action Function(clear_suppress_load_notify)
     $ view = situational_view()
     add stage_background() xysize (1600, 900)
     for item in view['actors']:
@@ -411,7 +413,7 @@ screen ending_result():
     vbox:
         xpos 120 ypos 160 spacing 29
         text "이번 회차의 결과" size 24 color "#c6c9ed"
-        text ending_title(ending) style "serif" size 53 xsize 1350
+        text ending_title(ending, qa_mark=False) style "serif" size 53 xsize 1350
         text "이번 회차의 선택과 관계에 따른 결과입니다." size 30 xsize 1320
         text "해피는 호감 100이고 정체가 밝혀진 때, 히든은 호감 100이고 나인기 유대 100이며 정체가 밝혀지지 않은 때, 그 밖은 배드입니다." size 26 xsize 1310 line_spacing 11 color "#c2c4d1"
         for row in visual_presentation.relationship_rows(run_state, catalog):

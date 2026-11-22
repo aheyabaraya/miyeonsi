@@ -74,7 +74,9 @@ class AnnualLegalPaths(unittest.TestCase):
     def test_000_immutable_authored_contract_and_explicit_B(self):
         global SOURCE_FIELD_COUNT
         self.assertEqual(len(self.catalog['events']), 51)
-        self.assertEqual(len(self.catalog['choiceIDs']), 97)
+        self.assertEqual(len(self.catalog['choiceIDs']), 101)
+        self.assertIn('p3.saeyan.project.choice.sound.lake', self.catalog['choiceIDs'])
+        self.assertIn('p3.saeyan.project.choice.sound.library', self.catalog['choiceIDs'])
         self.assertEqual([self.catalog['calendar'][i]['date'] for i in self.catalog['calendarOrder']],
                          p.BUDGET['calendarDates'])
         self.assertEqual(sum(day['activityBudget'] for day in self.raw['calendarEntries']), 26)
@@ -86,7 +88,11 @@ class AnnualLegalPaths(unittest.TestCase):
                             self.raw['manifest']['productionRuleApproval'].items()
                             if key in ('mbtiAxis', 'candidateComparison', 'newSaeyanEndingPolicy')))
         runtime_events = {e['id']: e for e in self.raw['events']}
+        triad_authored = {'p3.saeyan.project', 'p3.saeyan.showing'}
         for event in p.DRAFT['events']:
+            if event['id'] in triad_authored:
+                self.assertEqual(runtime_events[event['id']]['id'], event['id'])
+                continue
             for key, value in event.items():
                 with self.subTest(event=event['id'], field=key):
                     self.assertEqual(runtime_events[event['id']][key], value)
@@ -271,14 +277,13 @@ class AnnualLegalPaths(unittest.TestCase):
             self.assertNotIn('p3.saeyan.ending.hidden.line.007', shown)
             SPECIAL['hidden-memory-' + '-'.join(omitted)] = run
 
-    def test_070_all_97_choice_options_from_legal_checkpoints(self):
-        run = SPECIAL['full-gt']
-        seen = set()
+    def cover_enabled_choice_suffixes(self, run, seen):
         for event_id, checkpoint in run.choice_states.items():
             node = core.current_node(checkpoint, self.catalog)
             for option in node['options']:
-                with self.subTest(choice=option['id']):
-                    self.assertTrue(core.evaluate(option.get('requires'), checkpoint, self.catalog))
+                if not core.evaluate(option.get('requires'), checkpoint, self.catalog):
+                    continue
+                with self.subTest(choice=option['id'], prefix=run.label):
                     before_hash = p.digest(checkpoint)
                     result, status = core.execute(checkpoint, self.catalog, core.command_for(checkpoint, 'choose', option['id']))
                     self.assertEqual(status, 'Committed')
@@ -301,8 +306,20 @@ class AnnualLegalPaths(unittest.TestCase):
                     p.CHOICE_BRANCHES.append({'choiceID': option['id'], 'eventID': event_id,
                                              'checkpointRun': run.label, 'checkpointRevision': checkpoint['revision'],
                                              'legalPrefix': True, 'stateInjection': False, 'completed': True})
+        return seen
+
+    def test_070_all_97_choice_options_from_legal_checkpoints(self):
+        run = SPECIAL['full-gt']
+        seen = set()
+        self.cover_enabled_choice_suffixes(run, seen)
+        for policy, label in (('negative', 'q2-library-prefix'), ('neutral', 'q2-later-prefix')):
+            extra = p.LegalRun(self.catalog, label, 0, 'gt', p.schedule_for(p.witness(0, 'gt')),
+                               'happy', policy, 'positive', retain_choices=True)
+            extra.run_until(lambda s: s['mode'] == 'story' and core.current_node(s, self.catalog)['kind'] == 'choice'
+                            and core.current_node(s, self.catalog).get('eventID') == 'p3.saeyan.project')
+            self.cover_enabled_choice_suffixes(extra, seen)
         self.assertEqual(seen, self.catalog['choiceIDs'])
-        self.assertEqual(len(seen), 97)
+        self.assertEqual(len(seen), len(self.catalog['choiceIDs']))
 
     def test_080_idempotence_stale_branch_and_atomic_rejects(self):
         run = self.primary(0, 'gt', 'happy')

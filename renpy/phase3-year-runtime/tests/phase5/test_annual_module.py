@@ -97,7 +97,7 @@ class AnnualModuleTests(unittest.TestCase):
         with self.assertRaises(core.RuleError):loader.build_annual_catalog(RAW,b)
     def test_other_events_still_legacy(self):
         cat=catalog();self.assertEqual([e['id'] for e in cat['events'].values() if 'graphBinding' in e],[EVENT])
-        self.assertEqual(len(cat['events']),51);self.assertEqual(len(cat['choiceIDs']),97)
+        self.assertEqual(len(cat['events']),51);self.assertEqual(len(cat['choiceIDs']),101)
     def test_guidance_equal_for_migrated_activity(self):
         cat,start,_=self.at_choice();legacy=core.compile_catalog(RAW)
         old=copy.deepcopy(start);old['contractFingerprint']=legacy['contractFingerprint']

@@ -1,30 +1,30 @@
 [
   {
     "outcome": "happy",
-    "commands": 716,
-    "transcriptRows": 619,
+    "commands": 718,
+    "transcriptRows": 621,
     "fullStateEquivalentExceptFingerprint": true,
-    "newFingerprint": "17c752f8222898be9b8c3fe01b5f31d2f49ea47105fcd2fba2081d6950f6439b"
+    "newFingerprint": "90cf30794cc154b5be4d3538d33b441149821963be48f2c9ad9cc6440253daa8"
   },
   {
     "outcome": "hidden",
-    "commands": 710,
-    "transcriptRows": 613,
+    "commands": 712,
+    "transcriptRows": 615,
     "fullStateEquivalentExceptFingerprint": true,
-    "newFingerprint": "17c752f8222898be9b8c3fe01b5f31d2f49ea47105fcd2fba2081d6950f6439b"
+    "newFingerprint": "90cf30794cc154b5be4d3538d33b441149821963be48f2c9ad9cc6440253daa8"
   },
   {
     "outcome": "bad",
-    "commands": 642,
-    "transcriptRows": 550,
+    "commands": 644,
+    "transcriptRows": 552,
     "fullStateEquivalentExceptFingerprint": true,
-    "newFingerprint": "17c752f8222898be9b8c3fe01b5f31d2f49ea47105fcd2fba2081d6950f6439b"
+    "newFingerprint": "90cf30794cc154b5be4d3538d33b441149821963be48f2c9ad9cc6440253daa8"
   },
   {
     "outcome": "early_close",
-    "commands": 288,
-    "transcriptRows": 233,
+    "commands": 289,
+    "transcriptRows": 234,
     "fullStateEquivalentExceptFingerprint": true,
-    "newFingerprint": "17c752f8222898be9b8c3fe01b5f31d2f49ea47105fcd2fba2081d6950f6439b"
+    "newFingerprint": "90cf30794cc154b5be4d3538d33b441149821963be48f2c9ad9cc6440253daa8"
   }
 ]

@@ -1,4 +1,4 @@
-# Native UI adapter for a private annual Saeyan DEVELOPMENT QA candidate.
+# Native UI adapter for the private annual Saeyan year candidate.
 init -10 python:
     import json
     import uuid
@@ -18,6 +18,18 @@ init -10 python:
     QA_INITIAL_PROFILES = visual_presentation.QA_INITIAL_PROFILES
     QA_COMPARISONS = visual_presentation.QA_COMPARISONS
     SAVE_VERSION_KEYS = ('schemaVersion', 'contentVersion', 'rulesetVersion', 'castMappingVersion', 'buildID')
+
+    def dismiss_load_toast():
+        if isinstance(run_state, dict):
+            run_state["lastChanges"] = []
+        renpy.hide_screen("notify", immediately=True)
+
+    def clear_suppress_load_notify():
+        dismiss_load_toast()
+        store.suppress_load_notify = False
+
+    if hasattr(config, "after_load_callbacks"):
+        config.after_load_callbacks.append(dismiss_load_toast)
 
     def current_node():
         return narrative_core.current_node(run_state, catalog) if run_state else None
@@ -93,8 +105,8 @@ init -10 python:
         ending_id = ending.get('endingID', ending.get('id'))
         return catalog['endings'].get(ending_id, ending)
 
-    def ending_title(ending):
-        return visual_presentation.ending_title(ending, catalog)
+    def ending_title(ending, qa_mark=True):
+        return visual_presentation.ending_title(ending, catalog, qa_mark=qa_mark)
 
     def save_metadata(data):
         data['saeyan_year_candidate'] = 'private-development-050'
@@ -141,6 +153,7 @@ init -10 python:
             return False
         try:
             narrative_core.validate_state(run_state, catalog)
+            dismiss_load_toast()
             if capture:
                 renpy.take_screenshot()
             renpy.save(slot, extra_info="%s · %s" % (narrative_core.date_for(run_state, catalog), route_name()))
@@ -287,6 +300,7 @@ default persistent.year_read_line_ids = []
 default persistent.text_size = 31
 default persistent.high_contrast = False
 default persistent.show_numeric_outcomes = False
+default suppress_load_notify = False
 
 define story_character = Character("[active_speaker]", who_color="#f6ead8", callback=actor_speech_callback)
 
@@ -359,9 +373,10 @@ label narrative_loop:
                 $ active_line = display_text(scene_node['prompt'])
                 $ pending_choices = prepare_choices(scene_node)
                 call screen route_choice(scene_node, pending_choices)
-                $ commit_captured(_return)
-                if change_summary():
+                $ choice_commit_status = commit_captured(_return)
+                if choice_commit_status == 'Committed' and change_summary():
                     $ renpy.notify(change_summary())
+                    $ run_state['lastChanges'] = []
             else:
                 $ pending_command = captured_command('advance')
                 $ commit_captured(pending_command)
@@ -410,9 +425,17 @@ label after_load:
             restore_route_after_load()
             narrative_core.validate_state(run_state, catalog)
             # Loaded data is detached, and no event-entry or reward is executed.
-            run_state = copy.deepcopy(run_state)
+            detached = copy.deepcopy(run_state)
+            store.run_state = detached
         except Exception as error:
             load_validation_error = "기록 내용이 이 연간 개발 후보 버전의 계약과 맞지 않습니다. 원본 저장은 보존됩니다.\n" + str(error)
+    python:
+        if isinstance(run_state, dict):
+            run_state["lastChanges"] = []
+    hide screen notify
+    $ Hide("notify")()
+    $ dismiss_load_toast()
+    $ suppress_load_notify = True
     if load_validation_error:
         $ load_validation_error = recover_failed_load(load_validation_error)
         call screen fatal_load_error(load_validation_error)

@@ -4,9 +4,9 @@ Status: PASS. Reproduction: `python tests/phase3/test_year_paths.py`.
 
 - 11 unittest methods; 0 failures; 0 errors.
 - 70 completed fresh-start terminal paths, including all 24 cells of initial 0/30/40 × gt/gte × happy/hidden/bad/early-close.
-- 39007 committed commands in completed terminal paths; 262347 counted path-audit assertions. Additional unittest assertions are not included in that assertion count.
-- 97 locally completed legal choice suffixes covering 97 distinct authored choice options. These are not 97 independent whole-year runs.
-- 1379 source event fields preserved exactly, 19 malformed catalogs rejected, and 27 atomic rejection probes.
+- 39135 committed commands in completed terminal paths; 264903 counted path-audit assertions. Additional unittest assertions are not included in that assertion count.
+- 129 locally completed legal choice suffixes covering 101 distinct authored choice options. These are not 97 independent whole-year runs.
+- 1325 source event fields preserved exactly, 19 malformed catalogs rejected, and 27 atomic rejection probes.
 - 113 conditional line IDs encountered; 82 exercised on both true and false paths. Remaining conditional combinations are not claimed exhaustive.
 - Input hashes unchanged during execution: True.
 

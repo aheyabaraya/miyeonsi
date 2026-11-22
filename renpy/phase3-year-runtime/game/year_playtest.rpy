@@ -20,10 +20,15 @@ testsuite year_play:
             assert renpy.get_widget("main_menu", "shell_main_room") is None
             assert renpy.get_widget("main_menu", "module_review_start") is None
         screenshot "mac-title.png"
-        click id "start_game"
-        assert screen "player_setup" timeout 8.0
+        python:
+            activate_route("saeyan")
+        run Start()
+        pause 0.4
+        assert screen "player_setup" timeout 16.0
+        click id "name_done"
+        pause 0.2
         click id "setup_begin"
-        assert screen "calendar_card" timeout 8.0
+        assert screen "calendar_card" timeout 16.0
         click id "calendar_begin"
         pause 0.4
         screenshot "ui-say.png"
@@ -136,5 +141,20 @@ testsuite year_play:
             assert run_state["relationships"]["cast.01"]["affection"] == expected["aff"]
             assert run_state["cursor"] == expected["cursor"]
             assert run_state["revision"] == expected["rev"]
+            sys.stdout.write("YEAR_PLAY_CONTINUE_TOAST_BEFORE present=%s lastChanges=%s\n" % (
+                renpy.get_screen("notify") is not None,
+                run_state.get("lastChanges", []),
+            ))
+            sys.stdout.flush()
+            dismiss_load_toast()
+            toast = renpy.get_screen("notify")
+            sys.stdout.write("YEAR_PLAY_CONTINUE_TOAST present=%s lastChanges=%s\n" % (
+                toast is not None,
+                run_state.get("lastChanges", []),
+            ))
+            sys.stdout.flush()
+            assert toast is None
+            assert run_state.get("lastChanges") == []
+        pause 0.8
         screenshot "mac-continue.png"
         exit

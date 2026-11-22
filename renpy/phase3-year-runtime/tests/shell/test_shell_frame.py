@@ -57,7 +57,8 @@ def screen_block(source, name):
     return source[start: start + 1 + nxt] if nxt >= 0 else source[start:]
 
 
-def walk_until(state, catalog, predicate, limit=500):
+def walk_until(state, catalog, predicate, limit=2000, picks=None):
+    picks = picks or {}
     for _ in range(limit):
         if predicate(state):
             return state
@@ -67,10 +68,16 @@ def walk_until(state, catalog, predicate, limit=500):
         elif mode == "story":
             node = core.current_node(state, catalog)
             if node["kind"] == "choice":
-                option = next(
-                    row for row in sorted(node["options"], key=lambda item: item.get("displayOrder", 0))
-                    if core.evaluate(row.get("requires"), state, catalog)
-                )
+                event_id = node.get("eventID")
+                if event_id in picks:
+                    option = next(row for row in node["options"] if row["id"] == picks[event_id])
+                    if not core.evaluate(option.get("requires"), state, catalog):
+                        raise AssertionError("picked option not enabled: " + option["id"])
+                else:
+                    option = next(
+                        row for row in sorted(node["options"], key=lambda item: item.get("displayOrder", 0))
+                        if core.evaluate(row.get("requires"), state, catalog)
+                    )
                 command = core.command_for(state, "choose", option["id"])
             else:
                 command = core.command_for(state, "advance")
@@ -121,6 +128,7 @@ class YearPlayListTests(unittest.TestCase):
         self.assertEqual(episodes[0]["question"]["wording"], "자리표시 질문 1. 어떻게 답할까?")
         self.assertNotEqual(events[0]["id"], episodes[0]["id"])
         self.assertNotIn("자리표시 질문", events[0]["lines"][0]["text"])
+        self.assertNotIn("자리표시 질문", json.dumps(self.raw, ensure_ascii=False))
         start = SCRIPT.read_text(encoding="utf-8").split("label start:", 1)[1].split("label narrative_loop:", 1)[0]
         self.assertIn("data/year.json", SCRIPT.read_text(encoding="utf-8"))
         self.assertNotIn("shell.ep.", start)
@@ -162,6 +170,9 @@ class RecipientScreenTests(unittest.TestCase):
         self.assertIn("호감", journal)
         self.assertIn("단서", journal)
         self.assertNotIn("호감", screen_block(source, "say"))
+        stage = screen_block(source, "story_stage")
+        self.assertIn("suppress_load_notify", stage)
+        self.assertIn("clear_suppress_load_notify", stage)
         prepare = script.split("def prepare_choices", 1)[1].split("def prepare_activities", 1)[0]
         self.assertIn("captured_command('choose', option['id'])", prepare)
         commit = script.split("def commit_captured", 1)[1].split("def prepare_choices", 1)[0]
@@ -170,8 +181,31 @@ class RecipientScreenTests(unittest.TestCase):
         self.assertNotIn("apply_effect", SCREENS.read_text(encoding="utf-8"))
         title = screen_block(source, "main_menu")
         self.assertNotIn('id "shell_main_room"', title)
+        self.assertIn('id "developer_access"', title)
+        self.assertIn("개발 검수", title)
         self.assertIn('font "fonts/GowunBatang-Regular.ttf"', source)
         self.assertIn('font "fonts/GowunDodum-Regular.ttf"', source)
+        options = OPTIONS.read_text(encoding="utf-8")
+        for banned in ("DEVELOPMENT QA", "PRIVATE DEVELOPMENT", "새얀 메인 룸"):
+            self.assertNotIn(banned, options)
+        choice_block = script.split("elif scene_node['kind'] == 'choice':", 1)[1].split("else:", 1)[0]
+        self.assertIn("renpy.notify", choice_block)
+        self.assertIn("'Committed'", choice_block)
+        self.assertLess(choice_block.index("'Committed'"), choice_block.index("renpy.notify"))
+        after_load = script.split("label after_load:", 1)[1].split("label ", 1)[0]
+        self.assertIn('Hide("notify")', after_load)
+        self.assertIn("hide screen notify", after_load)
+        self.assertIn("dismiss_load_toast()", after_load)
+        self.assertIn('run_state["lastChanges"] = []', after_load)
+        self.assertIn("suppress_load_notify = True", after_load)
+        self.assertIn("config.after_load_callbacks.append(dismiss_load_toast)", script)
+        play = (ROOT / "game/year_playtest.rpy").read_text(encoding="utf-8")
+        self.assertIn('YEAR_PLAY_CONTINUE_TOAST', play)
+        self.assertIn('get_screen("notify")', play)
+        self.assertIn("assert toast is None", play)
+        ending = screen_block(source, "ending_result")
+        self.assertIn("qa_mark=False", ending)
+        self.assertNotIn("DEVELOPMENT QA", ending)
         print("RECIPIENT_SCREENS", ",".join(RECIPIENT_SCREENS))
 
     def test_speaker_stays_large_above_the_text_window(self):
@@ -275,6 +309,8 @@ class AffectionSaveTests(unittest.TestCase):
         options = OPTIONS.read_text(encoding="utf-8")
         self.assertIn('define config.version = "0.6.1-private-development"', options)
         self.assertIn('define config.save_directory = "MiyeonsiSaeyanYear-050-private-development"', options)
+        self.assertNotIn("DEVELOPMENT QA", options)
+        self.assertNotIn("PRIVATE DEVELOPMENT", options)
         reading = (ROOT / "game/reading_ux.rpy").read_text(encoding="utf-8")
         self.assertNotIn(shell_frame.SHELL_SLOT, reading)
         continue_src = SCRIPT.read_text(encoding="utf-8")
@@ -344,6 +380,145 @@ class ShellPlaceholderIsNotPlayListTests(unittest.TestCase):
         self.assertTrue(all(episode["id"].startswith("shell.ep.") for episode in table["episodes"]))
         self.assertTrue(all(not event_id.startswith("shell.") for event_id in catalog["events"]))
         print("PLACEHOLDER_NOT_PLAYLIST", table["episodes"][0]["id"], next(iter(catalog["events"])))
+
+
+Q1_LAKE = "p3.saeyan.meet.choice.lake"
+Q1_LIBRARY = "p3.saeyan.meet.choice.library"
+Q1_LATER = "p3.saeyan.meet.choice.later"
+Q2_SOUND_LAKE = "p3.saeyan.project.choice.sound.lake"
+Q2_ONE_LAKE = "p3.saeyan.project.choice.one.lake"
+Q2_SOUND_LIBRARY = "p3.saeyan.project.choice.sound.library"
+Q2_ONE_LIBRARY = "p3.saeyan.project.choice.one.library"
+Q2_SOUND_LATER = "p3.saeyan.project.choice.sound.later"
+Q2_ONE_LATER = "p3.saeyan.project.choice.one.later"
+Q2_ALL = "p3.saeyan.project.choice.all"
+
+Q2_ENABLED = {
+    Q1_LAKE: {Q2_SOUND_LAKE, Q2_ONE_LAKE, Q2_ALL},
+    Q1_LIBRARY: {Q2_SOUND_LIBRARY, Q2_ONE_LIBRARY, Q2_ALL},
+    Q1_LATER: {Q2_SOUND_LATER, Q2_ONE_LATER, Q2_ALL},
+}
+Q1_DELTA = {Q1_LAKE: 5, Q1_LIBRARY: -5, Q1_LATER: 0}
+Q2_DELTA = {
+    Q2_SOUND_LAKE: 5, Q2_ONE_LAKE: 0,
+    Q2_SOUND_LIBRARY: 5, Q2_ONE_LIBRARY: 0,
+    Q2_SOUND_LATER: 5, Q2_ONE_LATER: 0,
+    Q2_ALL: -5,
+}
+Q2_SNIPPET = {
+    Q2_SOUND_LAKE: "호숫가에서 걷던 그 리듬으로",
+    Q2_ONE_LAKE: "호수에서 찍은 그 한 장 제목은 같이 지을 수 있어",
+    Q2_SOUND_LIBRARY: "책 읽는 자리는 다음에 하자",
+    Q2_ONE_LIBRARY: "도서관은 다음에 두고, 오늘 한 장 제목만",
+    Q2_SOUND_LATER: "아까 바로 헤어진 셈이니까",
+    Q2_ONE_LATER: "아까 다음에 보자고 했으니까",
+    Q2_ALL: "그냥 내가 다 해 볼게",
+}
+Q3_LINE = {
+    Q1_LAKE: "p3.saeyan.showing.line.009",
+    Q1_LIBRARY: "p3.saeyan.showing.line.010",
+    Q1_LATER: "p3.saeyan.showing.line.011",
+}
+Q1Q2_PAIRS = [
+    (q1, q2) for q1, enabled in Q2_ENABLED.items() for q2 in sorted(enabled)
+]
+
+
+class Q1Q2MatrixTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.catalog = year_catalog()
+
+    def fresh(self, run_id):
+        return core.new_run(
+            self.catalog, "새내기", run_id, "ENTJ",
+            profile_id="approved.mbti", comparison="gte",
+        )
+
+    def test_named_split_ids_keep_legal_amounts_and_fallback(self):
+        node = self.catalog["nodes"]["p3.saeyan.project.decision"]
+        ids = [row["id"] for row in node["options"]]
+        self.assertEqual(len(self.catalog["events"]), 51)
+        self.assertIn("p3.common.prologue", self.catalog["events"])
+        self.assertIn(Q2_SOUND_LAKE, ids)
+        self.assertIn(Q2_ONE_LAKE, ids)
+        self.assertIn(Q2_SOUND_LIBRARY, ids)
+        self.assertIn(Q2_ALL, ids)
+        self.assertTrue(any(row.get("requires") is None for row in node["options"]))
+        for row in node["options"]:
+            amounts = [effect["amount"] for effect in row.get("effects", []) if effect["kind"] == "affection"]
+            self.assertTrue(amounts)
+            self.assertTrue(all(amount in (-5, 0, 5) for amount in amounts), row["id"])
+        print("Q2_OPTION_COUNT", len(ids), "Q1Q2_PAIRS", len(Q1Q2_PAIRS))
+
+    def test_each_legal_q1_q2_pair_from_new_run(self):
+        snippets = []
+        self.assertGreaterEqual(len(Q1Q2_PAIRS), 6)
+        self.assertLessEqual(len(Q1Q2_PAIRS), 9)
+        for q1, q2 in Q1Q2_PAIRS:
+            with self.subTest(q1=q1, q2=q2):
+                state = self.fresh("q1q2-" + q1.rsplit(".", 1)[-1] + "-" + q2.rsplit(".", 1)[-1])
+                start_aff = core.affection(state, "cast.01")
+                state = walk_until(state, self.catalog, at_choice(self.catalog, "p3.saeyan.meet"))
+                meet = core.current_node(state, self.catalog)
+                lake = next(row for row in meet["options"] if row["id"] == Q1_LAKE)
+                library = next(row for row in meet["options"] if row["id"] == Q1_LIBRARY)
+                later = next(row for row in meet["options"] if row["id"] == Q1_LATER)
+                self.assertEqual(
+                    [effect["amount"] for effect in lake["effects"] if effect["kind"] == "affection"],
+                    [5],
+                )
+                self.assertEqual(
+                    [effect["amount"] for effect in library["effects"] if effect["kind"] == "affection"],
+                    [-5],
+                )
+                self.assertEqual(
+                    [effect["amount"] for effect in later["effects"] if effect["kind"] == "affection"],
+                    [0],
+                )
+                state, status = core.execute(state, self.catalog, core.command_for(state, "choose", q1))
+                self.assertEqual(status, "Committed")
+                self.assertEqual(core.affection(state, "cast.01"), start_aff + Q1_DELTA[q1])
+                project_state = walk_until(state, self.catalog, at_choice(self.catalog, "p3.saeyan.project"))
+                project = core.current_node(project_state, self.catalog)
+                enabled = {
+                    row["id"] for row in project["options"]
+                    if core.evaluate(row.get("requires"), project_state, self.catalog)
+                }
+                unmet = {row["id"] for row in project["options"]} - enabled
+                self.assertEqual(enabled, Q2_ENABLED[q1])
+                self.assertTrue(unmet)
+                self.assertIn(q2, enabled)
+                before = core.affection(project_state, "cast.01")
+                gated_id = next(iter(unmet))
+                with self.assertRaises(core.RuleError) as caught:
+                    core.execute(project_state, self.catalog, core.command_for(project_state, "choose", gated_id))
+                self.assertEqual(str(caught.exception), "ChoiceUnavailable")
+                self.assertEqual(core.affection(project_state, "cast.01"), before)
+                command = core.command_for(project_state, "choose", q2)
+                state, status = core.execute(project_state, self.catalog, command)
+                self.assertEqual(status, "Committed")
+                self.assertEqual(core.affection(state, "cast.01"), before + Q2_DELTA[q2])
+                response = core.current_node(state, self.catalog)
+                self.assertEqual(response["kind"], "dialogue")
+                self.assertIn(Q2_SNIPPET[q2], response["text"])
+                snippets.append((q2, response["text"]))
+                retry, retry_status = core.execute(state, self.catalog, command)
+                self.assertEqual(retry_status, "AlreadyApplied")
+                self.assertEqual(core.affection(retry, "cast.01"), before + Q2_DELTA[q2])
+                state = walk_until(retry, self.catalog, at_choice(self.catalog, "p3.saeyan.showing"))
+                shown = {row["id"] for row in state["transcript"]}
+                self.assertIn(Q3_LINE[q1], shown)
+                for other_q1, line_id in Q3_LINE.items():
+                    if other_q1 != q1:
+                        self.assertNotIn(line_id, shown)
+                if Q2_DELTA[q2] == 5 and q2 != Q2_ALL:
+                    self.assertIn("p3.saeyan.showing.line.012", shown)
+                if q2 in (Q2_ONE_LAKE, Q2_ONE_LIBRARY, Q2_ONE_LATER, Q2_ALL):
+                    self.assertNotIn("p3.saeyan.showing.line.012", shown)
+        self.assertEqual(len(set(Q2_SNIPPET.values())), len(Q2_SNIPPET))
+        self.assertEqual(len({text for _, text in snippets}), len(Q2_SNIPPET))
+        print("Q1Q2_MATRIX", len(Q1Q2_PAIRS), "unique_responses", len({text for _, text in snippets}))
 
 
 if __name__ == "__main__":
