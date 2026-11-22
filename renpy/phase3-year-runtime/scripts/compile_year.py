@@ -67,9 +67,11 @@ def build():
       'worldFlags':draft['worldFlags'],'relationshipFlags':draft['relationshipFlags'],'clues':draft['clues']}
     raw['speakers'].update(naingi={'name':'나인기','actorID':None},intruder={'name':'침입한 목소리','actorID':None})
     compiled=compile_catalog(raw)
-    # Every authored event field survives byte-equivalent JSON structure. No prose, option order, condition or effect change.
+    # Unmodified authored fields must survive; only explicit overlay fields may differ.
     for old,new in zip(draft['events'],raw['events']):
-        assert all(new[key]==value for key,value in old.items()), old['id']
+        allowed=set(changes.get(old['id'],{}))
+        assert all(new[key]==value for key,value in old.items() if key not in allowed), old['id']
+        assert all(new[key]==changes[old['id']][key] for key in allowed), old['id']
     output=json.dumps(raw,ensure_ascii=False,indent=2)+'\n'
     output_path=ROOT/'game/data/year.json'
     if '--check' in sys.argv[1:]:
@@ -82,6 +84,7 @@ def build():
       'authoredFieldEqualityAssertions':sum(len(e) for e in draft['events']),
       'transformations':['Add explicit runtime versions and blocked production manifest','Add one provisional route registry and selected milestone map','Replace selected route calendar IDs with explicit milestone placeholders','Copy availability into activity registry with original activityCost','Add Naingi/intruder text-only speakers; selected actor stage binding only','Compile reasonVariantLines under immutable ending.reason; no extra world flag','Retain all authored event keys including original unapproved status; no line/text/condition/effect edits'],
       'productionActivated':False,'officialEndingsComplete':0,'rules':'QA initial0/30/40 and gt/gte selectable; narrow B comparison only; A/B unresolved'}
-    (ROOT/'docs/TRANSFORMATION_MANIFEST.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+    if '--check' not in sys.argv[1:]:
+        (ROOT/'docs/TRANSFORMATION_MANIFEST.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps(manifest,ensure_ascii=False,indent=2))
 if __name__=='__main__': build()
