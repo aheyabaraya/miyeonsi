@@ -153,3 +153,7 @@ main을 이 브랜치에 병합하기 전에 같은 디렉터리에서 다시 �
 The frozen Phase3 draft is preserved unchanged. The reviewed Q2 choice matrix and Q3 memory lines live in `renpy/phase3-saeyan-year/data/saeyan-year-v2-overlay.json`. `scripts/compile_year.py` applies this exact, versioned overlay to produce `game/data/year.json`; `scripts/build_annual_module.py` then produces `game/data/narrative/annual-bundle.json`. Both generators support `--check` to fail on stale output without modifying game data. `scripts/build_pc.sh` regenerates both in order before tests and packaging.
 
 No game rules, save schema, or approved ending policy change. The historical draft SHA remains locked. The overlay only changes `p3.saeyan.project.choice` and `p3.saeyan.showing.lines`. A full engine click-to-ending is not established by this authoring repair.
+
+## PR #11 planned build-time regression coverage
+
+`scripts/build_pc.sh` now invokes the 51-event continuity suite plus the phase7 all-event and approved-MBTI-path suites after compilation and before Ren'Py lint/distribution. The new suite is Python reducer-based and checks Q1/Q2 histories, Q3 memory lines, 14-day endings, and source/reference integrity. It was authored and inspected through the GitHub connector; no command execution of the new suite or native GUI completion was available in this tool session. Current PR is draft pending execution evidence.
