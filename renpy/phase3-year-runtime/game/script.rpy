@@ -143,13 +143,42 @@ init -10 python:
             narrative_core.validate_state(run_state, catalog)
             if capture:
                 renpy.take_screenshot()
-            renpy.save(slot, extra_info="%s · %s · 연간 DEVELOPMENT QA" % (narrative_core.date_for(run_state, catalog), route_name()))
+            renpy.save(slot, extra_info="%s · %s" % (narrative_core.date_for(run_state, catalog), route_name()))
             if not quiet:
                 renpy.notify("기록을 저장했어요.")
             return True
         except Exception as error:
             renpy.show_screen('operation_error', title="저장하지 못했어요", message="현재 진행은 유지됩니다. 저장 공간과 권한을 확인한 뒤 다시 시도해 주세요.\n" + str(error))
             return False
+
+    def year_continue_slot():
+        newest = None
+        newest_mtime = None
+        newest_rank = -1
+        rank = {'manual': 2, 'quick': 1, 'auto': 0}
+        for group in ('manual', 'auto', 'quick'):
+            for slot in reading_save_slots(group):
+                if slot == shell_frame.SHELL_SLOT:
+                    continue
+                if slot_status(slot) != 'ready':
+                    continue
+                try:
+                    stamp = renpy.slot_mtime(slot)
+                except Exception:
+                    continue
+                if stamp is None:
+                    continue
+                slot_rank = rank[group]
+                if newest_mtime is None or stamp > newest_mtime or (stamp == newest_mtime and slot_rank > newest_rank):
+                    newest, newest_mtime, newest_rank = slot, stamp, slot_rank
+        return newest
+
+    def continue_year():
+        slot = year_continue_slot()
+        if not slot:
+            renpy.show_screen('operation_error', title="이어갈 기록이 없어요", message="새얀 1년을 시작한 뒤 저장하면 이어서 열 수 있어요.")
+            return
+        load_native(slot)
 
     def load_native(slot):
         status = slot_status(slot)

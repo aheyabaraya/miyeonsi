@@ -65,9 +65,11 @@ Locked rules, from `docs/DECISIONS.md` and `docs/frame-map/10월 경계와 엔�
 
 ## What this branch has built
 
-`game/data/shell/saeyan-shell-table.json` is one heroine and one episode of three questions. Each answer carries its own score. The three scores are added one by one onto `cast.01`. There is no second grading step after the episode. The room shows the sum when the player returns. The title entry can reopen that saved room.
+`game/data/shell/saeyan-shell-table.json` is one heroine and a data list of episodes. Each episode is one question and three answers. The chosen answer's score is applied once onto `cast.01`, then the room shows that affection. The title entry can reopen that saved room. The initial list has 51 short placeholder rows. That length is the file's list, not an engine constant.
 
-On 2026-11-21, Ren'Py 8.5.3.26051504 ran `game/shell_playtest.rpy` on this Mac. Three misses from 0 stayed 0. Three hits reached 15. Save, leave, and enter again still showed 15. That test is the main room, the three questions, the save, and the return. It is not a path from the first scene to an ending.
+On 2026-11-21, before this list, Ren'Py 8.5.3.26051504 ran the three-question shell on this Mac. Three misses from 0 stayed 0. Three hits reached 15. Save, leave, and enter again still showed 15. That earlier test is not the episode list, and it is not a path from the first scene to an ending.
+
+October stays the locked candidate gate, and the ending stays approved-narrow-B. Those two are the next two pull requests, October then the ending judgment, and they are not the episode-list change. A Ninegi bond score is not on these rows. The later ending pull request may use only the bond amounts `p2_core` already allows: -10, -5, 0, 5, and 10.
 
 The shell does not play the opening of the year, the October choice, or a happy, hidden, or bad ending. Those rules already exist on the year side. Reaching them in play is still open work. Her 51 events stay her year script.
 

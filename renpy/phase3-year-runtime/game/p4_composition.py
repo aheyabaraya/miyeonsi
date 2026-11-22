@@ -13,13 +13,13 @@ def compose(actor_ids, speaker_id, participants, choosing, scene, name_for, spea
         actors = [actor for actor in actors if actor in keep]
     count = len(actors)
     if choosing:
-        xs = [420] if count == 1 else ([250, 595] if count == 2 else [170 + i * 230 for i in range(min(count, 3))])
-        zoom = 1.12 if count == 1 else .78 if count == 2 else .60
-        bottom = 1150 if count == 1 else 920
+        xs = [340] if count == 1 else ([250, 595] if count == 2 else [170 + i * 230 for i in range(min(count, 3))])
+        zoom = 1.48 if count == 1 else .78 if count == 2 else .60
+        bottom = 1260 if count == 1 else 920
     else:
         xs = [900] if count == 1 else ([490, 1120] if count == 2 else [310 + i * 490 for i in range(min(count, 3))])
-        zoom = 1.16 if count == 1 and scene != 'dorm_evening' else 1.0 if count < 3 else .78
-        bottom = 1190 if zoom > 1 else 1030
+        zoom = 1.48 if count == 1 and scene != 'dorm_evening' else 1.22 if count == 1 else 1.0 if count < 3 else .78
+        bottom = 1320 if zoom >= 1.4 else 1190 if zoom > 1 else 1030
     shown = actors[:len(xs)]
     voices = list(dict.fromkeys(participants))
     if speaker_id not in ('narrator', None) and speaker_id not in voices:

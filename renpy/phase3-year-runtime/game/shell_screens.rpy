@@ -61,6 +61,7 @@ label shell_main:
     return
 
 label shell_episode:
+    # One chosen answer ends the episode. apply_choice returns the main room.
     while shell_state["mode"] == "episode":
         $ shell_question = shell_frame.current_question_view(shell_state, shell_table)
         call screen shell_episode_question(shell_question)
@@ -88,7 +89,7 @@ label shell_probe:
     python:
         table = shell_frame.load_score_table(shell_frame.TABLE_PATH)
         state = shell_frame.new_shell_state()
-        state = shell_frame.play_episode(state, table, shell_frame.shipped_choice_ids(table, 5))
+        state = shell_frame.play_episode(state, table, shell_frame.shipped_choice_ids(table, 5)[0])
         view = shell_frame.main_room_view(state, table)
         line = str(view["affection"])
         print("SHELL_PROBE_AFFECTION " + line)
@@ -98,30 +99,109 @@ label shell_probe:
                 handle.write(line + "\n")
         renpy.quit(relaunch=False)
 
+# Reference reading layout, shared with the year scenes.
+# Saeyan stands above the bottom text window. A choice is one of three answers
+# on the side panel, the same place the year uses. History lists chosen wording
+# and does not apply a score. Gowun Batang is the spoken face. Gowun Dodum is
+# the control face. Those are also the year reading faces.
+
+style shell_ui is default:
+    font "fonts/GowunDodum-Regular.ttf"
+style shell_serif is default:
+    font "fonts/GowunBatang-Regular.ttf"
+style shell_primary is primary_button
+style shell_primary_text is primary_button_text:
+    font "fonts/GowunDodum-Regular.ttf"
+    size 26
+style shell_quiet is quiet_button
+style shell_quiet_text is quiet_button_text:
+    font "fonts/GowunDodum-Regular.ttf"
+    size 22
+style shell_choice is p4_choice
+style shell_choice_text is p4_choice_text:
+    font "fonts/GowunDodum-Regular.ttf"
+    size 26
+
+screen shell_portrait(place):
+    if "actor.saeyan" in ACTOR_MANIFESTS:
+        add AnimatedActor("actor.saeyan", idle_only=True) xpos place ypos 640 xanchor .5 yanchor 1.0 zoom .62
+
+screen shell_history(rows):
+    modal True
+    zorder 200
+    add Solid("#242635ee")
+    frame:
+        xalign .5 yalign .5 xsize 1080 padding (36, 28)
+        background Solid("#2a2e42f4")
+        vbox:
+            spacing 14
+            text "고른 답" style "shell_serif" size 40
+            text "다시 읽어도 호감과 이야기는 그대로예요." style "shell_ui" size 20 color "#c2c4d1"
+            viewport:
+                mousewheel True draggable True scrollbars "vertical" ysize 180 viewport_yfill False
+                vbox:
+                    spacing 16
+                    if not rows:
+                        text "아직 고른 답이 없어요." style "shell_ui" size 26
+                    for row in rows:
+                        frame:
+                            xsize 980 padding (18, 14)
+                            background Solid("#3c4158ee")
+                            vbox:
+                                spacing 6
+                                text ("이야기 %d" % row["episodeNumber"]) style "shell_ui" size 18 color "#c6c9ed"
+                                text row["question"] style "shell_serif" size 24 xsize 930
+                                text row["answer"] style "shell_ui" size 24 xsize 930
+            textbutton "닫기" id "shell_history_close" action Hide("shell_history") style "shell_primary" xsize 200
+
 screen shell_main_room(room):
     modal True
     add "images/scenes/bright-campus-courtyard-v1.png" xysize (1600, 900)
-    add Solid("#242635c0")
-    frame:
-        xalign .5 yalign .5 xsize 860 padding (48, 40)
-        vbox:
+    use shell_portrait(1280)
+    add "images/ui/p4-dialogue-ink.png" xpos 0 ypos 556 xysize (1600, 344)
+    vbox:
+        xpos 110 ypos 640 spacing 12 xsize 900
+        hbox:
             spacing 22
-            text room["name"] id "shell_heroine_name" style "serif" size 64
-            text ("호감 %d" % room["affection"]) id "shell_affection" size 36
-            textbutton "저장" id "shell_save" action Return("save") style "primary_button" xsize 460
-            textbutton "에피소드 시작" id "shell_episode_start" action Return("episode") xsize 460
-            textbutton "타이틀로" id "shell_title" action Return("title") style "quiet_button" xsize 460
+            text room["name"] id "shell_heroine_name" style "shell_serif" size 36 color "#fffdf8" yalign .5
+            text ("이야기 %d / %d" % (room["playedCount"], room["episodeCount"])) style "shell_ui" size 20 color "#e7e2d6" yalign .5
+        hbox:
+            spacing 16 yalign .5
+            text "호감" style "shell_ui" size 20 color "#e7e2d6" yalign .5
+            bar value room["affection"] range 100 xsize 460 ysize 10 yalign .5
+            text ("%d / 100" % room["affection"]) id "shell_affection" style "shell_serif" size 28 color "#fffdf8" yalign .5
+        if "episode" in room["actions"]:
+            text ("다음은 %d번째 이야기예요." % room["nextEpisodeNumber"]) style "shell_serif" size 28 color "#ffffff"
+        else:
+            text "이 목록의 이야기는 여기까지예요." style "shell_serif" size 28 color "#ffffff"
+    hbox:
+        xpos 110 ypos 812 spacing 16
+        if "episode" in room["actions"]:
+            textbutton "이야기 이어 가기" id "shell_episode_start" action Return("episode") style "shell_primary" xsize 360
+        textbutton "저장" id "shell_save" action Return("save") style "shell_quiet" xsize 140
+        textbutton "고른 답" id "shell_history" action Show("shell_history", rows=shell_frame.history_view(shell_state, shell_table)) style "shell_quiet" xsize 160
+        textbutton "타이틀로" id "shell_title" action Return("title") style "shell_quiet" xsize 180
 
 screen shell_episode_question(question):
     modal True
     add "images/scenes/library_day.png" xysize (1600, 900)
-    add Solid("#242635d0")
-    frame:
-        xalign .5 yalign .5 xsize 1080 padding (42, 36)
-        vbox:
-            spacing 16
-            text "새얀" id "shell_episode_name" style "serif" size 42
-            text question["wording"] id "shell_question_wording" size 30 xsize 980
-            for choice in question["choices"]:
-                textbutton choice["wording"] id ("shell_choice_" + choice["id"].replace(".", "_")) action Return(choice["id"]) xsize 980 text_size 26
-            textbutton "메인 룸으로" id "shell_episode_leave" action Return("leave") style "quiet_button" xsize 320
+    use shell_portrait(280)
+    add "images/ui/p4-dialogue-ink.png" xpos 0 ypos 620 xysize (1600, 280)
+    vbox:
+        xpos 72 ypos 680 spacing 8 xsize 520
+        text "새얀" id "shell_episode_name" style "shell_serif" size 28 color "#e5e7ff"
+        text "답을 고르면 이 이야기의 호감이 반영되고 메인 룸으로 돌아와요." style "shell_ui" size 20 color "#f4f1ea" xsize 500
+    add "images/ui/p4-choice-ink.png" xpos 768 ypos 0 xysize (832, 900)
+    vbox:
+        xpos 860 ypos 120 spacing 14
+        text "당신의 선택" style "shell_ui" size 18 color "#d1d5f0"
+        text ("이야기 %d / %d" % (question["episodeNumber"], question["episodeCount"])) style "shell_ui" size 18 color "#d1d5f0"
+        text question["wording"] id "shell_question_wording" style "shell_serif" size 30 color "#ffffff" xsize 600 line_spacing 6
+        for i, choice in enumerate(question["choices"]):
+            textbutton ("%02d    %s" % (i + 1, choice["wording"])) id ("shell_choice_" + choice["id"].replace(".", "_")) action Return(choice["id"]) style "shell_choice" xsize 620
+            key str(i + 1) action Return(choice["id"])
+        text "1–3 키로도 고를 수 있어요." style "shell_ui" size 16 color "#bfc4df"
+    hbox:
+        xpos 72 ypos 830 spacing 12
+        textbutton "메인 룸으로" id "shell_episode_leave" action Return("leave") style "shell_quiet" xsize 220
+        textbutton "고른 답" id "shell_history_episode" action Show("shell_history", rows=shell_frame.history_view(shell_state, shell_table)) style "shell_quiet" xsize 160

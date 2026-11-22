@@ -1,10 +1,20 @@
 # Frame status for the one-heroine shell
 
-Status: reading note for the next session. It does not replace `docs/DECISIONS.md`. A chat line below is not an approved rule until it is written into the decision log.
+2026-11-22. 아래 2026-11-21 본문은 에피소드 목록 커밋을 적은 노트다. 그 커밋 `e9dff13`과 그 위의 `000d25f`가 받은 사람 입구의 코드다. 타이틀은 `새얀 1년`이다. 상태 표는 [기능 상태](specs/FUNCTIONAL_SPEC.md)다. 이 노트는 [DECISIONS.md](DECISIONS.md)를 대신하지 않는다. 채팅 문장은 결정 로그에 적히기 전에는 승인 규칙이 아니다.
 
-Date: 2026-11-21. App remains `0.6.1-private-development`. `main` remains `5198d112afa0bf87b8d882844c63a8b981aac701`. This note is on `docs/shell-frame-plan-20261120`.
+Date: 2026-11-21. App remains `0.6.1-private-development`. This episode-list change starts from `59bf69c38843795b9b3fa770bcfaefa85d5b270c` and is not merged.
 
-The 2026-11-20 plan named the next build as a copy of this table onto a second person, first candidate Lua. That copy is not done. On 2026-11-21 the founder set a different next step, and it is not started: finish Saeyan's system from the first start through the ending before any second person. The main room, the three questions, the save, and the return to the main room are built. A playable path through October and an ending is not.
+The 2026-11-20 plan named the next build as a copy of this table onto a second person, first candidate Lua. That copy is not done. On 2026-11-21 the founder set a different next step: finish Saeyan's system from the first start through the ending before any second person. This pull request is the episode list only. The main room, a data list of episodes, the save, and the return to the main room are built. A playable path through October and an ending is not.
+
+## Founder decisions for this pull request
+
+These notes do not change `docs/DECISIONS.md`.
+
+Play length stays inside the existing 51 Saeyan year events. One episode is one question with three answers. The list length lives in data. The initial list has 51 rows. A later edit can remove or insert rows without an engine change.
+
+October stays the locked candidate gate, and the ending stays approved-narrow-B. Those two are the next two pull requests, in this order: October, then the ending judgment. They are not this pull request.
+
+For the later ending pull request, a Ninegi bond change will be a score on the chosen answer, limited to the bond amounts `p2_core` already allows: -10, -5, 0, 5, and 10. That field is not implemented in this pull request.
 
 ## Producer frame from the 2026-11-20 chat
 
@@ -14,11 +24,12 @@ Build the system shell before more heroine writing. The loop is main room, episo
 
 - Markdown notes in [docs/frame-map](frame-map/메인%20룸.md), linked with wikilinks. Obsidian was an example of a reader for that kind of folder. The notes are not an Obsidian plugin, and there is no map server and no database.
 - A Saeyan-only main room: name, affection, save, and episode start. The title still has the Saeyan one-year entry beside it. The shell does not list sixteen people, quests, or an inventory.
-- One episode component of three questions. Wording and score are different fields in `game/data/shell/saeyan-shell-table.json`. Allowed scores are +5, 0, and -5. Editing that file and starting again is how a score changes. The screen does not add affection.
+- A data list of episodes in `game/data/shell/saeyan-shell-table.json`. The shipped list has 51 rows. Each row is one question and three answers. Wording and score are different fields. Allowed affection scores are +5, 0, and -5. The rows are short Korean placeholders, not the year-event prose. Editing that file and starting again is how a row or a score changes. The screen returns a choice id and does not add affection. One chosen answer returns to the main room.
 - Affection changes go through `shell_frame.apply_choice`, which calls `p2_core.apply_effect`. That is the same 0–100 clamp as the year. The shell does not rewrite the 51 Saeyan events or move their effect fields.
 - Shell saves use the slot `shell-saeyan-1`. The year fingerprint, `config.save_directory` (`MiyeonsiSaeyanYear-050-private-development`), and the year manual, auto, and quick slots are unchanged. A previously compatible year save still resumes the year. The title button `새얀 메인 룸` loads `shell-saeyan-1` when that slot's sidecar passes `shell_slot_resumes_shell`, and the main room then shows the saved affection. `load_native` still accepts only a year save. An empty shell slot starts at affection 0.
 - Contract: [SHELL_FRAME.md](../renpy/phase3-year-runtime/docs/SHELL_FRAME.md).
-- On 2026-11-21, Ren'Py 8.5.3.26051504 ran `game/shell_playtest.rpy` through the test command on this Mac. It clicked the year setup button, then the Saeyan main room. Three misses from 0 stayed 0. Three hits reached 15. Save wrote slot `shell-saeyan-1`. Leaving and entering the main room again showed 15. The run reported 27 assertions passed. It used a throwaway save directory, so it did not open or overwrite an existing year save. Windows and Linux were not part of this play.
+- Before this list, on 2026-11-21, Ren'Py 8.5.3.26051504 ran the three-question shell through `game/shell_playtest.rpy` on this Mac. Three misses from 0 stayed 0. Three hits reached 15. Save, leave, and re-entry showed 15. That run is not the episode list.
+- On 2026-11-21, the same Ren'Py SDK ran `game/shell_playtest.rpy` twice on this Mac against this episode list. Each run clicked the year door, then the main room at affection 0, answered one question, returned to the room at affection 5, saved slot `shell-saeyan-1`, left, and entered again at affection 5. Both runs reported 18 assertions passed. They used throwaway save directories and did not open or overwrite an existing year save. Windows and Linux were not part of this play.
 
 ## What already matched before this shell
 

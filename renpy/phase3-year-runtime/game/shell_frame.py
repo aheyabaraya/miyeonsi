@@ -1,9 +1,16 @@
 """One-heroine shell beside the Saeyan year.
 
-Question wording and scores live in the shell table. Screens send a choice id.
+Episode rows live in the shell table. Each row is one question and three
+answers. Question wording and choice score are different fields. The number
+of episodes is the length of the loaded list, not a constant in this module.
+Screens send a choice id. One chosen answer ends that episode and returns
+to the main room.
+
 Affection changes only when this module calls p2_core.apply_effect, which owns
 the 0–100 clamp and the +5/0/-5 check. The year event effects are not read or
 rewritten here. A shell save uses SHELL_SLOT and does not write year slots.
+
+October, the ending, and a Ninegi bond score are not fields on this list.
 """
 import copy
 import json
@@ -13,9 +20,10 @@ import p2_core as core
 import p2_presentation
 
 TABLE_PATH = Path(__file__).resolve().parent / "data" / "shell" / "saeyan-shell-table.json"
+TABLE_ID = "shell.saeyan.episodes"
 HEROINE_ID = "cast.01"
 ALLOWED_SCORES = (-5, 0, 5)
-QUESTION_COUNT = 3
+# Answers on one question. The episode list length is not this number.
 CHOICE_COUNT = 3
 SHELL_SLOT = "shell-saeyan-1"
 YEAR_RECOVERY_SLOT = p2_presentation.RECOVERY_SLOT
@@ -26,6 +34,7 @@ YEAR_SAVE_SLOTS = (
 )
 YEAR_CANDIDATE = "private-development-050"
 SHELL_CANDIDATE = "shell-frame-1"
+_BOND_KEYS = ("bond", "bondScore", "ninegiBond")
 
 
 class ShellError(core.RuleError):
@@ -33,38 +42,64 @@ class ShellError(core.RuleError):
 
 
 def load_score_table(path=None):
-    """Load the score table from disk. A restarted game calls this again."""
+    """Load the episode list from disk. A restarted game calls this again."""
     source = Path(path) if path is not None else TABLE_PATH
     raw = json.loads(source.read_text(encoding="utf-8"))
     _validate_table(raw)
     return raw
 
 
+def episode_count(table):
+    """How many episodes the loaded list contains. This is not a fixed total."""
+    _validate_table(table)
+    return len(table["episodes"])
+
+
 def _validate_table(raw):
     core.require(isinstance(raw, dict), "Score table must be an object")
     core.require(raw.get("heroineID") == HEROINE_ID, "Shell table is Saeyan only")
     core.require(isinstance(raw.get("heroineName"), str) and raw["heroineName"].strip(), "Missing heroine name")
-    core.require(raw.get("tableID") == "shell.saeyan.episode.01", "Unknown shell table")
-    questions = raw.get("questions")
-    core.require(isinstance(questions, list) and len(questions) == QUESTION_COUNT, "Episode needs three questions")
+    core.require(raw.get("tableID") == TABLE_ID, "Unknown shell table")
+    core.require("questions" not in raw, "The shell list is episodes, not a fixed question block")
+    _reject_bond_fields(raw)
+    episodes = raw.get("episodes")
+    core.require(isinstance(episodes, list) and episodes, "Episode list is empty")
     seen = set()
-    for question in questions:
-        core.require(isinstance(question, dict), "Question must be an object")
+    for episode in episodes:
+        core.require(isinstance(episode, dict), "Episode must be an object")
+        core.require(isinstance(episode.get("id"), str) and episode["id"].startswith("shell."), "Unknown shell episode")
+        core.require(episode["id"] not in seen, "Duplicate episode id")
+        seen.add(episode["id"])
+        core.require("questions" not in episode, "An episode has one question")
+        core.require("score" not in episode, "Question wording and score are different fields")
+        _reject_bond_fields(episode)
+        question = episode.get("question")
+        core.require(isinstance(question, dict), "Episode needs one question")
         core.require(isinstance(question.get("id"), str) and question["id"].startswith("shell."), "Unknown shell question")
+        core.require(question["id"] not in seen, "Duplicate question id")
+        seen.add(question["id"])
         core.require(isinstance(question.get("wording"), str) and question["wording"].strip(), "Question wording missing")
         core.require("score" not in question, "Question wording and score are different fields")
+        _reject_bond_fields(question)
         choices = question.get("choices")
         core.require(isinstance(choices, list) and len(choices) == CHOICE_COUNT, "Question needs three choices")
         for choice in choices:
             core.require(isinstance(choice, dict), "Choice must be an object")
             core.require({"id", "wording", "score", "affectionTarget"} <= set(choice), "Choice fields missing")
             core.require("effects" not in choice, "Shell scores are not year effect fields")
+            _reject_bond_fields(choice)
             core.require(isinstance(choice["wording"], str) and choice["wording"].strip(), "Choice wording missing")
             core.require(isinstance(choice["id"], str) and choice["id"].startswith("shell."), "Unknown shell choice")
             core.require(choice["id"] not in seen, "Duplicate choice id")
             core.require(choice["affectionTarget"] == HEROINE_ID, "Choice target must be Saeyan")
             seen.add(choice["id"])
             _reject_illegal_score(choice["score"])
+
+
+def _reject_bond_fields(row):
+    """This list does not store a Ninegi bond score."""
+    for key in _BOND_KEYS:
+        core.require(key not in row, "Ninegi bond is not a field on this list")
 
 
 def _reject_illegal_score(score):
@@ -90,7 +125,7 @@ def new_shell_state(affection=0, run_id="shell-saeyan"):
         "date": None,
         "ending": None,
         "choices": [],
-        "questionIndex": None,
+        "episodeIndex": None,
         "revision": 0,
         "runID": run_id,
         "relationships": {HEROINE_ID: {"affection": affection}},
@@ -106,6 +141,17 @@ def _require_shell(state):
     core.require(type(affection) is int and 0 <= affection <= 100, "Shell affection left the 0..100 range")
     core.require(state.get("mode") in ("main_room", "episode"), "Unknown shell mode")
     core.require(state.get("ending") is None, "The shell does not resolve an ending")
+    core.require("episodeIndex" in state, "Shell RunState has no episode index")
+    core.require(isinstance(state.get("choices"), list), "Shell choices must be a list")
+    if state["mode"] == "episode":
+        core.require(type(state.get("episodeIndex")) is int, "Episode index missing")
+        core.require(state["episodeIndex"] == len(state["choices"]), "Open episode does not match recorded choices")
+    else:
+        core.require(state.get("episodeIndex") is None, "Main room has no open episode")
+
+
+def _next_episode_index(state):
+    return len(state["choices"])
 
 
 def main_room_view(state, table):
@@ -113,13 +159,21 @@ def main_room_view(state, table):
     _validate_table(table)
     core.require(state["mode"] == "main_room", "Main room is not open")
     name = table["heroineName"]
+    played = _next_episode_index(state)
+    total = episode_count(table)
+    actions = ["save"]
+    if played < total:
+        actions.append("episode")
     return {
         "mode": "main_room",
         "heroineID": HEROINE_ID,
         "name": name,
         "heroines": [name],
         "affection": state["relationships"][HEROINE_ID]["affection"],
-        "actions": ["save", "episode"],
+        "actions": actions,
+        "episodeCount": total,
+        "playedCount": played,
+        "nextEpisodeNumber": played + 1,
     }
 
 
@@ -128,21 +182,47 @@ def current_question_view(state, table):
     _require_shell(state)
     _validate_table(table)
     core.require(state["mode"] == "episode", "Episode question is not open")
-    question = table["questions"][state["questionIndex"]]
+    index = state["episodeIndex"]
+    core.require(0 <= index < episode_count(table), "Episode index is outside the loaded list")
+    episode = table["episodes"][index]
+    question = episode["question"]
     return {
+        "episodeID": episode["id"],
         "questionID": question["id"],
+        "episodeNumber": index + 1,
+        "episodeCount": episode_count(table),
         "wording": question["wording"],
         "choices": [{"id": choice["id"], "wording": choice["wording"]} for choice in question["choices"]],
     }
+
+
+def history_view(state, table):
+    """Wording of answers already chosen. Scores are not copied here."""
+    _require_shell(state)
+    _validate_table(table)
+    rows = []
+    for index, choice_id in enumerate(state["choices"]):
+        core.require(index < episode_count(table), "History passed the loaded list")
+        question = table["episodes"][index]["question"]
+        choice = next((item for item in question["choices"] if item["id"] == choice_id), None)
+        core.require(choice is not None, "History names an unknown choice")
+        rows.append({
+            "episodeNumber": index + 1,
+            "question": question["wording"],
+            "answer": choice["wording"],
+        })
+    return rows
 
 
 def begin_episode(state, table):
     _require_shell(state)
     _validate_table(table)
     core.require(state["mode"] == "main_room", "Episode starts from the main room")
+    index = _next_episode_index(state)
+    core.require(index < episode_count(table), "No episode left in the loaded list")
     nxt = copy.deepcopy(state)
     nxt["mode"] = "episode"
-    nxt["questionIndex"] = 0
+    nxt["episodeIndex"] = index
     nxt["revision"] = state["revision"] + 1
     _require_shell(nxt)
     return nxt
@@ -154,7 +234,7 @@ def leave_episode(state):
     core.require(state["mode"] == "episode", "Not in an episode")
     nxt = copy.deepcopy(state)
     nxt["mode"] = "main_room"
-    nxt["questionIndex"] = None
+    nxt["episodeIndex"] = None
     nxt["revision"] = state["revision"] + 1
     _require_shell(nxt)
     return nxt
@@ -165,7 +245,9 @@ def apply_choice(state, table, choice_id):
     _require_shell(state)
     _validate_table(table)
     core.require(state["mode"] == "episode", "Choice is only accepted during the episode")
-    question = table["questions"][state["questionIndex"]]
+    index = state["episodeIndex"]
+    core.require(0 <= index < episode_count(table), "Episode index is outside the loaded list")
+    question = table["episodes"][index]["question"]
     choice = next((item for item in question["choices"] if item["id"] == choice_id), None)
     core.require(choice is not None, "Unknown shell choice")
     core.require(choice["affectionTarget"] == state["heroineID"], "Choice target must be the shell heroine")
@@ -179,21 +261,18 @@ def apply_choice(state, table, choice_id):
         event,
     )
     nxt["choices"] = list(state["choices"]) + [choice_id]
-    nxt["questionIndex"] = state["questionIndex"] + 1
+    nxt["mode"] = "main_room"
+    nxt["episodeIndex"] = None
     nxt["revision"] = state["revision"] + 1
-    if nxt["questionIndex"] >= len(table["questions"]):
-        nxt["mode"] = "main_room"
-        nxt["questionIndex"] = None
     _require_shell(nxt)
     return nxt
 
 
-def play_episode(state, table, choice_ids):
-    """Apply one full three-question visit and land back in the main room."""
-    core.require(isinstance(choice_ids, (list, tuple)) and len(choice_ids) == QUESTION_COUNT, "Episode needs three choices")
+def play_episode(state, table, choice_id):
+    """Apply one episode's single answer and land back in the main room."""
+    core.require(isinstance(choice_id, str) and choice_id, "Episode needs one choice id")
     nxt = begin_episode(state, table)
-    for choice_id in choice_ids:
-        nxt = apply_choice(nxt, table, choice_id)
+    nxt = apply_choice(nxt, table, choice_id)
     core.require(nxt["mode"] == "main_room", "Episode must return to the main room")
     return nxt
 
@@ -202,9 +281,9 @@ def shipped_choice_ids(table, score):
     _validate_table(table)
     core.require(score in ALLOWED_SCORES, "Unknown shipped score")
     found = []
-    for question in table["questions"]:
-        matches = [choice["id"] for choice in question["choices"] if choice["score"] == score]
-        core.require(len(matches) == 1, "Each question ships one choice for this score")
+    for episode in table["episodes"]:
+        matches = [choice["id"] for choice in episode["question"]["choices"] if choice["score"] == score]
+        core.require(len(matches) == 1, "Each episode ships one choice for this score")
         found.append(matches[0])
     return found
 
@@ -262,6 +341,8 @@ def shell_slot_resumes_shell(data):
     if state.get("kind") != "shell-frame" or state.get("mode") != "main_room":
         return False
     if state.get("heroineID") != HEROINE_ID:
+        return False
+    if "episodeIndex" not in state or state.get("episodeIndex") is not None:
         return False
     return set(state.get("relationships", {})) == {HEROINE_ID}
 

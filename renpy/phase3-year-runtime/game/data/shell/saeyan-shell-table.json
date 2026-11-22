@@ -1,79 +1,1384 @@
 {
-  "tableID": "shell.saeyan.episode.01",
+  "tableID": "shell.saeyan.episodes",
   "heroineID": "cast.01",
   "heroineName": "새얀",
-  "questions": [
+  "episodes": [
     {
-      "id": "shell.q1",
-      "wording": "새얀이 먼저 인사를 건넨다. 어떻게 답할까?",
-      "choices": [
-        {
-          "id": "shell.q1.warm",
-          "wording": "따뜻하게 인사를 돌려준다.",
-          "score": 5,
-          "affectionTarget": "cast.01"
-        },
-        {
-          "id": "shell.q1.nod",
-          "wording": "고개만 끄덕인다.",
-          "score": 0,
-          "affectionTarget": "cast.01"
-        },
-        {
-          "id": "shell.q1.pass",
-          "wording": "대답 없이 지나간다.",
-          "score": -5,
-          "affectionTarget": "cast.01"
-        }
-      ]
+      "id": "shell.ep.01",
+      "question": {
+        "id": "shell.ep.01.q",
+        "wording": "자리표시 질문 1. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.01.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.01.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.01.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
     },
     {
-      "id": "shell.q2",
-      "wording": "새얀이 같이 걷자고 한다. 어떻게 할까?",
-      "choices": [
-        {
-          "id": "shell.q2.beside",
-          "wording": "나란히 걷는다.",
-          "score": 5,
-          "affectionTarget": "cast.01"
-        },
-        {
-          "id": "shell.q2.apart",
-          "wording": "한 걸음 떨어져 걷는다.",
-          "score": 0,
-          "affectionTarget": "cast.01"
-        },
-        {
-          "id": "shell.q2.other",
-          "wording": "다른 길로 간다.",
-          "score": -5,
-          "affectionTarget": "cast.01"
-        }
-      ]
+      "id": "shell.ep.02",
+      "question": {
+        "id": "shell.ep.02.q",
+        "wording": "자리표시 질문 2. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.02.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.02.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.02.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
     },
     {
-      "id": "shell.q3",
-      "wording": "헤어지기 전에 새얀이 내일을 묻는다. 뭐라고 할까?",
-      "choices": [
-        {
-          "id": "shell.q3.again",
-          "wording": "내일도 보자고 한다.",
-          "score": 5,
-          "affectionTarget": "cast.01"
-        },
-        {
-          "id": "shell.q3.later",
-          "wording": "그때 보자고만 한다.",
-          "score": 0,
-          "affectionTarget": "cast.01"
-        },
-        {
-          "id": "shell.q3.busy",
-          "wording": "바쁘다고 거절한다.",
-          "score": -5,
-          "affectionTarget": "cast.01"
-        }
-      ]
+      "id": "shell.ep.03",
+      "question": {
+        "id": "shell.ep.03.q",
+        "wording": "자리표시 질문 3. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.03.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.03.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.03.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.04",
+      "question": {
+        "id": "shell.ep.04.q",
+        "wording": "자리표시 질문 4. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.04.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.04.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.04.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.05",
+      "question": {
+        "id": "shell.ep.05.q",
+        "wording": "자리표시 질문 5. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.05.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.05.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.05.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.06",
+      "question": {
+        "id": "shell.ep.06.q",
+        "wording": "자리표시 질문 6. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.06.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.06.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.06.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.07",
+      "question": {
+        "id": "shell.ep.07.q",
+        "wording": "자리표시 질문 7. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.07.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.07.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.07.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.08",
+      "question": {
+        "id": "shell.ep.08.q",
+        "wording": "자리표시 질문 8. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.08.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.08.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.08.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.09",
+      "question": {
+        "id": "shell.ep.09.q",
+        "wording": "자리표시 질문 9. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.09.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.09.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.09.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.10",
+      "question": {
+        "id": "shell.ep.10.q",
+        "wording": "자리표시 질문 10. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.10.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.10.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.10.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.11",
+      "question": {
+        "id": "shell.ep.11.q",
+        "wording": "자리표시 질문 11. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.11.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.11.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.11.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.12",
+      "question": {
+        "id": "shell.ep.12.q",
+        "wording": "자리표시 질문 12. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.12.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.12.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.12.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.13",
+      "question": {
+        "id": "shell.ep.13.q",
+        "wording": "자리표시 질문 13. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.13.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.13.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.13.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.14",
+      "question": {
+        "id": "shell.ep.14.q",
+        "wording": "자리표시 질문 14. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.14.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.14.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.14.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.15",
+      "question": {
+        "id": "shell.ep.15.q",
+        "wording": "자리표시 질문 15. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.15.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.15.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.15.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.16",
+      "question": {
+        "id": "shell.ep.16.q",
+        "wording": "자리표시 질문 16. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.16.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.16.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.16.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.17",
+      "question": {
+        "id": "shell.ep.17.q",
+        "wording": "자리표시 질문 17. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.17.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.17.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.17.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.18",
+      "question": {
+        "id": "shell.ep.18.q",
+        "wording": "자리표시 질문 18. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.18.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.18.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.18.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.19",
+      "question": {
+        "id": "shell.ep.19.q",
+        "wording": "자리표시 질문 19. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.19.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.19.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.19.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.20",
+      "question": {
+        "id": "shell.ep.20.q",
+        "wording": "자리표시 질문 20. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.20.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.20.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.20.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.21",
+      "question": {
+        "id": "shell.ep.21.q",
+        "wording": "자리표시 질문 21. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.21.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.21.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.21.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.22",
+      "question": {
+        "id": "shell.ep.22.q",
+        "wording": "자리표시 질문 22. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.22.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.22.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.22.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.23",
+      "question": {
+        "id": "shell.ep.23.q",
+        "wording": "자리표시 질문 23. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.23.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.23.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.23.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.24",
+      "question": {
+        "id": "shell.ep.24.q",
+        "wording": "자리표시 질문 24. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.24.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.24.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.24.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.25",
+      "question": {
+        "id": "shell.ep.25.q",
+        "wording": "자리표시 질문 25. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.25.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.25.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.25.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.26",
+      "question": {
+        "id": "shell.ep.26.q",
+        "wording": "자리표시 질문 26. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.26.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.26.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.26.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.27",
+      "question": {
+        "id": "shell.ep.27.q",
+        "wording": "자리표시 질문 27. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.27.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.27.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.27.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.28",
+      "question": {
+        "id": "shell.ep.28.q",
+        "wording": "자리표시 질문 28. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.28.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.28.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.28.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.29",
+      "question": {
+        "id": "shell.ep.29.q",
+        "wording": "자리표시 질문 29. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.29.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.29.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.29.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.30",
+      "question": {
+        "id": "shell.ep.30.q",
+        "wording": "자리표시 질문 30. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.30.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.30.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.30.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.31",
+      "question": {
+        "id": "shell.ep.31.q",
+        "wording": "자리표시 질문 31. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.31.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.31.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.31.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.32",
+      "question": {
+        "id": "shell.ep.32.q",
+        "wording": "자리표시 질문 32. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.32.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.32.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.32.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.33",
+      "question": {
+        "id": "shell.ep.33.q",
+        "wording": "자리표시 질문 33. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.33.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.33.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.33.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.34",
+      "question": {
+        "id": "shell.ep.34.q",
+        "wording": "자리표시 질문 34. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.34.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.34.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.34.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.35",
+      "question": {
+        "id": "shell.ep.35.q",
+        "wording": "자리표시 질문 35. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.35.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.35.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.35.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.36",
+      "question": {
+        "id": "shell.ep.36.q",
+        "wording": "자리표시 질문 36. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.36.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.36.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.36.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.37",
+      "question": {
+        "id": "shell.ep.37.q",
+        "wording": "자리표시 질문 37. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.37.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.37.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.37.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.38",
+      "question": {
+        "id": "shell.ep.38.q",
+        "wording": "자리표시 질문 38. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.38.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.38.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.38.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.39",
+      "question": {
+        "id": "shell.ep.39.q",
+        "wording": "자리표시 질문 39. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.39.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.39.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.39.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.40",
+      "question": {
+        "id": "shell.ep.40.q",
+        "wording": "자리표시 질문 40. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.40.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.40.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.40.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.41",
+      "question": {
+        "id": "shell.ep.41.q",
+        "wording": "자리표시 질문 41. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.41.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.41.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.41.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.42",
+      "question": {
+        "id": "shell.ep.42.q",
+        "wording": "자리표시 질문 42. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.42.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.42.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.42.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.43",
+      "question": {
+        "id": "shell.ep.43.q",
+        "wording": "자리표시 질문 43. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.43.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.43.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.43.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.44",
+      "question": {
+        "id": "shell.ep.44.q",
+        "wording": "자리표시 질문 44. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.44.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.44.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.44.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.45",
+      "question": {
+        "id": "shell.ep.45.q",
+        "wording": "자리표시 질문 45. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.45.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.45.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.45.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.46",
+      "question": {
+        "id": "shell.ep.46.q",
+        "wording": "자리표시 질문 46. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.46.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.46.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.46.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.47",
+      "question": {
+        "id": "shell.ep.47.q",
+        "wording": "자리표시 질문 47. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.47.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.47.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.47.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.48",
+      "question": {
+        "id": "shell.ep.48.q",
+        "wording": "자리표시 질문 48. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.48.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.48.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.48.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.49",
+      "question": {
+        "id": "shell.ep.49.q",
+        "wording": "자리표시 질문 49. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.49.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.49.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.49.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.50",
+      "question": {
+        "id": "shell.ep.50.q",
+        "wording": "자리표시 질문 50. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.50.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.50.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.50.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell.ep.51",
+      "question": {
+        "id": "shell.ep.51.q",
+        "wording": "자리표시 질문 51. 어떻게 답할까?",
+        "choices": [
+          {
+            "id": "shell.ep.51.warm",
+            "wording": "따뜻하게 답한다.",
+            "score": 5,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.51.nod",
+            "wording": "고개만 끄덕인다.",
+            "score": 0,
+            "affectionTarget": "cast.01"
+          },
+          {
+            "id": "shell.ep.51.pass",
+            "wording": "대답 없이 지나간다.",
+            "score": -5,
+            "affectionTarget": "cast.01"
+          }
+        ]
+      }
     }
   ]
 }
