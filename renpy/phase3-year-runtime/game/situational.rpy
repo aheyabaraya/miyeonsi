@@ -46,7 +46,7 @@ style p4_choice is button:
     background Solid("#35394bd9")
     hover_background Solid("#747ca2ed")
     insensitive_background Solid("#303342b8")
-    padding (20, 17)
+    padding (26, 24)
 style p4_choice_text is button_text:
     color "#ffffff"
     hover_color "#ffffff"

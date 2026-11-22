@@ -1,12 +1,12 @@
 init offset = -1
 
 style default:
-    font "fonts/NotoSansCJKkr-Regular.otf"
+    font "fonts/GowunDodum-Regular.ttf"
     size 26
     color "#f5f4f7"
     language "korean-with-spaces"
 style serif:
-    font "fonts/NotoSerifCJKkr-Regular.otf"
+    font "fonts/GowunBatang-Regular.ttf"
 style button:
     padding (22, 15)
     background Solid("#252735d9")
@@ -76,29 +76,26 @@ screen main_menu():
     add "images/scenes/bright-campus-courtyard-v1.png" xysize (1600, 900)
     add Solid("#f0f0f4aa")
     add "images/ui/p4-title-pearl.png" xysize (1600, 900)
-    $ title_actors = [actor_id for actor_id in [('actor.lua' if active_route_key == 'lua' else 'actor.saeyan')] if actor_id in ACTOR_MANIFESTS]
+    $ title_actors = [actor_id for actor_id in ['actor.saeyan'] if actor_id in ACTOR_MANIFESTS]
     if title_actors:
         add AnimatedActor(title_actors[0], idle_only=True) xpos 1115 ypos 1350 xanchor .5 yanchor 1.0 zoom 1.38
     text "D U G E U N   D U G E U N" xpos 104 ypos 81 size 17 color "#61667e"
     add Solid("#7a81a6") xpos 106 ypos 127 xysize (43, 3)
     text "두근두근" xpos 101 ypos 164 style "serif" size 67 color "#303445"
     text "새내기" xpos 99 ypos 249 style "serif" size 108 color "#303445"
-    text selected_route_label() xpos 108 ypos 395 size 25 color "#62687d"
+    text "새얀 · 한 해의 이야기" xpos 108 ypos 395 size 25 color "#62687d"
     vbox:
-        xpos 96 ypos 450 spacing 3
-        textbutton "선택한 이야기 시작  →" id "start_game" action Start() style "p4_title" text_size 30
-        textbutton "새얀 메인 룸" id "shell_main_room" action Start("shell_entry") style "p4_title" text_size 22
-        textbutton "이야기 선택 · 새얀 / 루아" id "route_selector" action Start("route_selection") style "p4_title" text_size 22
-        textbutton "기록 불러오기" id "title_load" action ShowMenu("load") style "p4_title"
-        textbutton "서사 모듈 검토 · 개발용" id "module_review_start" action Start("module_review") style "p4_title" text_size 22
-        textbutton "개발 QA 기록의 책장" action ShowMenu("gallery") style "p4_title"
+        xpos 96 ypos 430 spacing 1
+        textbutton "새얀 1년" id "start_game" action [Function(activate_route, "saeyan"), Start()] style "p4_title" text_size 30 padding (14, 4)
+        textbutton "이어하기" id "continue_game" action Function(continue_year) sensitive year_continue_slot() is not None style "p4_title" text_size 22 padding (14, 3)
+        textbutton "기록 불러오기" id "title_load" action ShowMenu("load") style "p4_title" padding (14, 3)
+        textbutton "이야기 선택" id "route_selector" action Start("route_selection") style "p4_title" text_size 22 padding (14, 3)
         hbox:
             spacing 14
-            textbutton "설정" action ShowMenu("preferences") style "p4_title" text_size 22
-            textbutton "범위 · 제작" action ShowMenu("about") style "p4_title" text_size 22
-            textbutton "종료" action Quit(confirm=True) style "p4_title" text_size 22
-    text ("PRIVATE DEVELOPMENT  /  " + config.version + " · PHASE 8") xpos 110 ypos 788 size 16 color "#62687d" kerning 1
-    text "개발 초안 · 핵심 판정 규칙 승인 · 콘텐츠·출시 검증 진행 중" xpos 110 ypos 822 size 18 color "#62687d"
+            textbutton "설정" action ShowMenu("preferences") style "p4_title" text_size 22 padding (14, 3)
+            textbutton "범위 · 제작" action ShowMenu("about") style "p4_title" text_size 22 padding (14, 3)
+            textbutton "종료" action Quit(confirm=True) style "p4_title" text_size 22 padding (14, 3)
+        textbutton "개발 검수" id "developer_access" action ShowMenu("developer_access") style "p4_title" text_size 18 padding (14, 3)
 
 
 screen menu_backdrop(title, subtitle="", show_back=True):
@@ -193,7 +190,6 @@ screen story_stage():
 
 
 screen scene_controls():
-    text ("DEVELOPMENT QA · " + selected_route_label()) xpos 88 ypos 870 size 12 color "#ececff" outlines [(1, "#242635cc", 0, 1)]
     if gallery_replay:
         textbutton "회상 마치기" id "replay_exit" action EndReplay(confirm=True) style "quiet_button" xpos 1310 ypos 844
     elif run_state and not module_review_mode:
@@ -219,11 +215,11 @@ screen say(who, what):
             hbox:
                 spacing 15
                 add Solid("#c7cbed") xysize (3, 28) yalign .5
-                text (who or "이야기") id "who" size 25 color "#e5e7ff" xsize 1320
+                text (who or "이야기") id "who" style "serif" size 25 color "#e5e7ff" xsize 1320
             viewport:
                 id "dialogue_text_scroll"
                 xsize 1350 ysize 141 mousewheel True draggable True scrollbars "vertical" arrowkeys True
-                text what id "what" size persistent.text_size xsize 1330 line_spacing 9 color "#ffffff"
+                text what id "what" style "serif" size persistent.text_size xsize 1330 line_spacing 9 color "#ffffff"
     text "↓" xpos 1484 ypos 790 size 25 color "#d8dcf2"
     use scene_controls
 
@@ -236,7 +232,7 @@ screen calendar_card(command):
         xpos 130 ypos 120 xsize 1340 ysize 660 padding (48, 30)
         vbox:
             spacing 25
-            text (selected_route_label() + " · DEVELOPMENT QA") size 22 color "#c6c9ed"
+            text selected_route_label() size 22 color "#c6c9ed"
             text current_date() size 28 color "#ececff"
             text current_entry()['title'] style "serif" size 45 xsize 1230
             text ("오늘의 주요 이야기를 읽고, 남은 시간에 함께할 활동을 골라 보세요." if current_entry()['allowActivities'] else "오늘은 주요 이야기를 따라갑니다. 자유 활동은 없는 날입니다.") size 27 xsize 1210 line_spacing 10
@@ -244,7 +240,6 @@ screen calendar_card(command):
             if visual_presentation.calendar_gap_text(current_entry()):
                 text visual_presentation.calendar_gap_text(current_entry()) size 23 xsize 1210 line_spacing 8 color "#c6c9ed"
             text "달력은 주요 날짜를 따라갑니다. 생략 구간의 만남·호감·단서는 자동으로 추가되지 않습니다." size 21 xsize 1210 color "#c2c4d1"
-            text visual_presentation.qa_run_text(catalog, run_state) size 19 color "#c6c9ed"
             textbutton "오늘의 이야기" id "calendar_begin" action Return(command) style "primary_button" xsize 340
     use scene_controls
 
@@ -265,7 +260,7 @@ screen route_choice(node, choices):
             xsize 630 ysize 568 mousewheel True draggable True scrollbars "vertical" arrowkeys True
             vbox:
                 spacing 18
-                text display_text(node['prompt']) size persistent.text_size xsize 600 line_spacing 8 color "#ffffff"
+                text display_text(node['prompt']) style "serif" size persistent.text_size xsize 600 line_spacing 8 color "#ffffff"
                 null height 7
                 for i, row in enumerate(choices):
                     if row['enabled'] and i < 9 and choice_ready:
@@ -415,11 +410,10 @@ screen ending_result():
     $ ending = ending_definition()
     vbox:
         xpos 120 ypos 160 spacing 29
-        text "연간 개발 후보의 결과 · DEVELOPMENT QA" size 24 color "#c6c9ed"
+        text "이번 회차의 결과" size 24 color "#c6c9ed"
         text ending_title(ending) style "serif" size 53 xsize 1350
-        text "이번 QA 회차의 선택과 관계에 따른 초안 결과입니다." size 30 xsize 1320
-        text "B 판정은 승인되었습니다. 히든 조건은 호감 100·유대 100·정체 미발각입니다. 이 개발 대본의 결과가 전체 엔딩 콘텐츠 완성을 뜻하지는 않습니다." size 26 xsize 1310 line_spacing 11 color "#c2c4d1"
-        text visual_presentation.qa_run_text(catalog, run_state) size 22 color "#c6c9ed"
+        text "이번 회차의 선택과 관계에 따른 결과입니다." size 30 xsize 1320
+        text "해피는 호감 100이고 정체가 밝혀진 때, 히든은 호감 100이고 나인기 유대 100이며 정체가 밝혀지지 않은 때, 그 밖은 배드입니다." size 26 xsize 1310 line_spacing 11 color "#c2c4d1"
         for row in visual_presentation.relationship_rows(run_state, catalog):
             text ("%s 호감 %d / 100" % (row['name'], row['affection'])) size 25 color "#c6c9ed"
         hbox:
@@ -427,8 +421,6 @@ screen ending_result():
             textbutton "타이틀로 돌아가기" action MainMenu(confirm=False) style "primary_button"
             textbutton "새로운 이야기" action Start()
             textbutton "기록 저장" action ShowMenu("save")
-            textbutton "서사 모듈 검토 · 개발용" id "module_review_start" action Start("module_review") style "p4_title" text_size 22
-        textbutton "개발 QA 기록의 책장" action ShowMenu("gallery")
     key "game_menu" action ShowMenu("pause_menu")
 
 screen pause_menu():
@@ -508,8 +500,8 @@ screen history():
                         background Solid('#41445bee' if history_is_choice else '#252735d9')
                         vbox:
                             spacing 9
-                            text ('나의 선택' if history_is_choice else speaker_name(entry.get('speaker', 'narrator'))) size 24 color "#c6c9ed"
-                            text display_text(entry.get('text', '')) size persistent.text_size xsize 1280 line_spacing 9
+                            text ('나의 선택' if history_is_choice else speaker_name(entry.get('speaker', 'narrator'))) style "serif" size 24 color "#c6c9ed"
+                            text display_text(entry.get('text', '')) style "serif" size persistent.text_size xsize 1280 line_spacing 9
             else:
                 text "아직 남긴 문장이 없습니다." size 28
 
@@ -551,7 +543,7 @@ screen journal():
                                 text ("기억의 조각 · " + str(clue)) size 23 xsize 660
                         else:
                             text "아직 기록된 단서가 없습니다." size 23
-                        text "현재 회차와 별개로, 개발 QA 결과를 책장에 보관합니다. 과거 저장을 불러와도 책장 기록은 지워지지 않습니다." size 22 xsize 660 line_spacing 8 color "#c2c4d1"
+                        text "수첩은 지금 회차의 호감과 단서를 보여 줍니다. 대화창에는 그 숫자를 붙이지 않습니다." size 22 xsize 660 line_spacing 8 color "#c2c4d1"
     else:
         text "새로운 이야기를 시작하면 수첩이 채워집니다." xpos 104 ypos 230 size 29
 
@@ -634,7 +626,7 @@ screen development_guidance(snapshot):
 
 screen about():
     tag menu
-    use menu_backdrop("범위 · 제작", "두근두근 새내기 · 새얀 연간 + 루아 슬라이스 · PRIVATE DEVELOPMENT QA")
+    use menu_backdrop("범위 · 제작", "두근두근 새내기 · 새얀 한 해의 이야기")
     viewport:
         xpos 105 ypos 192 xsize 1390 ysize 588 draggable True mousewheel True scrollbars "vertical"
         vbox:
@@ -648,8 +640,17 @@ screen about():
             text "기록과 취소" style "serif" size 35 color "#c6c9ed"
             text "수동·자동 저장, 네이티브 되돌리기와 불러오기 검증 경로를 유지합니다. 메뉴와 인물 확인은 진행을 바꾸지 않습니다. 회상은 저장된 별도 스냅샷의 조건과 선택 인물을 사용합니다. 이 후보의 저장 폴더·QA 프로필은 Phase1·2와 분리되어 있으며 이전 기록을 변환하지 않습니다." size 26 xsize 1325 line_spacing 10
             text "완료를 뜻하지 않는 것" style "serif" size 35 color "#c6c9ed"
-            text "이것은 비공개 DEVELOPMENT QA 후보입니다. 정식 여섯 엔딩 완성, 모든 배역의 플레이 루트, 신규 자산·음성, 목표 기기 최종 검증이나 Steam 출시·제출·외부 공개 완료를 뜻하지 않습니다. 원본 연간 초안의 제작 상태와 미확정 결정은 별도로 유지합니다." size 26 xsize 1325 line_spacing 10
-            text "기획·원본 창작 캐릭터: 사용자 제공 프로젝트\n연간 대사: 비공개 개발용 각색 초안\n인물·배경: 기존 승인 방향의 AI 생성 원본 및 파생 스프라이트\n음악: 프로젝트용 절차적 창작 연주\n엔진: Ren’Py 8.5.3\n글꼴: Noto Sans CJK KR / Noto Serif CJK KR (SIL OFL)" size 24 xsize 1325 line_spacing 9 color "#c2c4d1"
+            text "이것은 비공개 개발 후보입니다. 정식 여섯 엔딩 완성, 모든 배역의 플레이 루트, 신규 자산·음성, 목표 기기 최종 검증이나 Steam 출시·제출·외부 공개 완료를 뜻하지 않습니다. 원본 연간 초안의 제작 상태와 미확정 결정은 별도로 유지합니다." size 26 xsize 1325 line_spacing 10
+            text "기획·원본 창작 캐릭터: 사용자 제공 프로젝트\n연간 대사: 비공개 개발용 각색 초안\n인물·배경: 기존 승인 방향의 AI 생성 원본 및 파생 스프라이트\n음악: 프로젝트용 절차적 창작 연주\n엔진: Ren’Py 8.5.3\n글꼴: 고운바탕(대사) / 고운돋움(조작), SIL OFL 1.1" size 24 xsize 1325 line_spacing 9 color "#c2c4d1"
+
+screen developer_access():
+    tag menu
+    use menu_backdrop("개발 검수", "받은 사람 입구가 아닙니다. 본편은 타이틀의 새얀 1년입니다.")
+    vbox:
+        xpos 110 ypos 210 spacing 14
+        textbutton "서사 모듈 검토 · 개발용" id "module_review_start" action Start("module_review") xsize 980
+        textbutton "개발 QA 기록의 책장" id "developer_gallery" action ShowMenu("gallery") xsize 980
+        textbutton "자리표시 껍데기 입구" id "developer_shell_entry" action Start("shell_entry") xsize 980
 
 screen confirm(message, yes_action, no_action):
     modal True

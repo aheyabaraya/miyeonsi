@@ -159,8 +159,10 @@ def main_room_view(state, table):
     _validate_table(table)
     core.require(state["mode"] == "main_room", "Main room is not open")
     name = table["heroineName"]
+    played = _next_episode_index(state)
+    total = episode_count(table)
     actions = ["save"]
-    if _next_episode_index(state) < episode_count(table):
+    if played < total:
         actions.append("episode")
     return {
         "mode": "main_room",
@@ -169,7 +171,9 @@ def main_room_view(state, table):
         "heroines": [name],
         "affection": state["relationships"][HEROINE_ID]["affection"],
         "actions": actions,
-        "episodeCount": episode_count(table),
+        "episodeCount": total,
+        "playedCount": played,
+        "nextEpisodeNumber": played + 1,
     }
 
 
@@ -185,9 +189,29 @@ def current_question_view(state, table):
     return {
         "episodeID": episode["id"],
         "questionID": question["id"],
+        "episodeNumber": index + 1,
+        "episodeCount": episode_count(table),
         "wording": question["wording"],
         "choices": [{"id": choice["id"], "wording": choice["wording"]} for choice in question["choices"]],
     }
+
+
+def history_view(state, table):
+    """Wording of answers already chosen. Scores are not copied here."""
+    _require_shell(state)
+    _validate_table(table)
+    rows = []
+    for index, choice_id in enumerate(state["choices"]):
+        core.require(index < episode_count(table), "History passed the loaded list")
+        question = table["episodes"][index]["question"]
+        choice = next((item for item in question["choices"] if item["id"] == choice_id), None)
+        core.require(choice is not None, "History names an unknown choice")
+        rows.append({
+            "episodeNumber": index + 1,
+            "question": question["wording"],
+            "answer": choice["wording"],
+        })
+    return rows
 
 
 def begin_episode(state, table):

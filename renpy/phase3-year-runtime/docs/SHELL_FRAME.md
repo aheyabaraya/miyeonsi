@@ -2,6 +2,8 @@
 
 This is the contract for the one-heroine shell next to the Saeyan year. It does not replace `docs/DECISIONS.md` or the year catalog.
 
+2026-11-22: the recipient title opens the Saeyan year catalog (`year.json` 51 events) through `새얀 1년`. The placeholder main room is not a recipient door. It stays behind the marked developer screen. Playable affection, October, and endings stay on the year reducer.
+
 ## Founder decisions for this pull request
 
 These notes do not change `docs/DECISIONS.md`.
@@ -19,6 +21,18 @@ For the later ending pull request, a Ninegi bond change will be a score on the c
 Choosing one answer applies that score and returns to the main room. The next visit opens the next row. When the loaded list is exhausted, the main room no longer offers another episode.
 
 Year events keep their own `effects` arrays. This table does not copy them and does not rewrite the 51 Saeyan events.
+
+## Room and question screens
+
+The shell uses the same reading layout as the year, which follows the 2026-10-18 Our Life play log: the person stands above the bottom text window, three answers are on the screen, and history can show the answer that was picked without moving the story.
+
+In the main room the courtyard stays visible and Saeyan's portrait stands on the right, above the text window. The window carries her name, how many episodes have been answered, the affection meter and number from RunState, and which episode would open next. Those counts are `playedCount`, `nextEpisodeNumber`, and `episodeCount` on the view. One primary action continues. Save, history, and the return to the title sit beside it. When the loaded list is finished, the continue action is absent.
+
+In a question, the library stays visible and the portrait stands on the left. The text window keeps her name. The question wording and the three answers are on the right choice panel, in the same place the year puts a choice. Keys 1–3 return the same choice id as the buttons. Leaving is outside that panel, so it is not a fourth answer. The question view adds `episodeNumber` and `episodeCount`. It still does not include scores.
+
+History reads `history_view`. Each row is an episode number, the question wording, and the chosen answer wording. Opening or closing it does not apply a score.
+
+Names and question wording use Gowun Batang. Controls use Gowun Dodum. Both are SIL Open Font License 1.1, full Hangul, and live in `game/fonts/` with their license files. The year title, dialogue, choices, and menus use the same two faces.
 
 ## RunState
 
