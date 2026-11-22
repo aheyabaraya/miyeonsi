@@ -450,3 +450,7 @@ flowchart TD
 ### PR #10 versioned authoring overlay
 
 `phase3-saeyan-year/data/saeyan-year.draft.json` (SHA-locked baseline) + `phase3-saeyan-year/data/saeyan-year-v2-overlay.json` (Q2 choice / Q3 lines) → `scripts/compile_year.py` → `game/data/year.json` → `scripts/build_annual_module.py` → `game/data/narrative/annual-bundle.json` → runtime loader. Keep these generated files synchronized. The base original manuscript remains immutable. This is a narrow fix for branch-sensitive authored data, not a new engine or live AI authoring pipeline.
+
+### PR #11 executable regression gate
+
+`build_pc.sh` now runs `tests/phase3/test_annual_continuity.py`, `tests/phase7/test_all_event_modules.py`, and `tests/phase7/test_approved_player_paths.py` as well as the existing phase3 checks, after `compile_year.py` and `build_annual_module.py`, before Ren'Py lint and distribution. These checks exercise the centralized reducer; they cannot certify actual UI clicks, motion, audio, or native installation. The connected GitHub session has not executed this new gate.
