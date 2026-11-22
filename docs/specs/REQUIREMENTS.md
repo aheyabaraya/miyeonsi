@@ -45,7 +45,7 @@ PR #7이 이 경로를 규칙에 적었다. 규칙 문장 자체는 그 PR의 �
 | NFR-05 | 앱에 비밀·실계정·실결제를 넣지 않는다 | `AGENTS.md` | 이 트리의 게임 설정은 버전 문자열과 로컬 저장 폴더 | 충족으로 볼 코드 경로는 `options.rpy`. 키 파일 검색을 출시 검수로 세지는 않는다 |
 | NFR-06 | 한글 대사와 조작 글꼴 | 데모 계획. SIL OFL 1.1 | `game/fonts/GowunBatang-Regular.ttf`, `GowunDodum-Regular.ttf` | 충족은 브랜치 전용 `000d25f`. `main` diff에 그 파일이 없다 |
 | NFR-07 | 빌드는 테스트·세이브·`content.json`을 패키지에서 뺀다 | `options.rpy` `build.classify` | 같은 파일 | 충족. 묶음 실행은 이 문서 작업에서 하지 않음 |
-| NFR-08 | Ren'Py 8.5.3 PC. SDK는 저장소 밖 | [ADR-0001](../adr/0001-renpy-pc-demo.md). README 실행 절 | `scripts/build_pc.sh`가 `RENPY_SDK`를 요구 | 부분. 스크립트는 `main`에 있다. 이 환경에서 SDK를 실행하지 않음 |
+| NFR-08 | Ren'Py 8.5.3 PC. SDK는 저장소 밖. 묶음 스크립트의 Python 선행 검사는 phase3 두 파일 | [ADR-0001](../adr/0001-renpy-pc-demo.md). README 실행 절. `scripts/build_pc.sh` | `compile_year.py` 다음 `test_presentation.py`, `test_year_paths.py`, 그다음 lint와 distribute. phase5·phase7·shell은 이 스크립트에 없음 | 부분. 스크립트는 `main`에 있다. 이 환경에서 SDK를 실행하지 않음 |
 | NFR-09 | Steam 출시와 공개 배포 | U01. `approved-rules.json` `notApproved`에 `publicRelease`, `SteamRelease` | 출시 파이프라인 없음 | 미충족. 목표로 남아 있고 이 브랜치의 일이 아니다 |
 | NFR-10 | 저장 정책, 데모 저장의 완성판 승계, 첫 배포 OS | D06과 「아직 정하지 않은 사항」 | 칸 구성만 있다 | 미충족 |
 | NFR-11 | Python 검사로 회귀를 본다. 그 검사를 실기 플레이와 같은 증거로 세지 않는다 | phase7 문서의 검증 한계. 기능 상태의 재실행 표 | `renpy/phase3-year-runtime/tests/` | 부분. 2026-11-22 재실행은 기능 상태에 있다. 해시 고정 2건 실패 |

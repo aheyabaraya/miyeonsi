@@ -119,7 +119,7 @@ PR #7은 `main`에 있고 이 파일들은 PR #6 head 위에 있다. `main`에�
 
 | 기능 | 상태 | 코드 |
 |---|---|---|
-| PC 묶음 스크립트. SDK 경로가 있어야 하고, 업로드·서명은 하지 않음 | 부분 | `scripts/build_pc.sh`. 이 문서 작업에서 실행하지 않음 |
+| PC 묶음 스크립트. SDK 경로가 있어야 하고, 업로드·서명은 하지 않음. 선행 검사는 `compile_year.py`, `test_presentation.py`, `test_year_paths.py`뿐 | 부분 | `scripts/build_pc.sh` 6–10행. 이 문서 작업에서 그 스크립트는 실행하지 않음. 아래 표의 나머지 스위트는 스크립트 밖 |
 | 배포 분류에서 테스트, 세이브, `content.json`, `mvp_core.py` 제외 | 구현됨 | `options.rpy` `build.classify` |
 | Python 단위 테스트 | 부분 | 아래 재실행. 해시 고정 두 건이 이 트리에서 실패 |
 | Ren'Py 실기 클릭, Windows/macOS 서명, Steam | 미구현 | 이 환경에 SDK 실행을 넣지 않음. `productionActivated`는 false |
