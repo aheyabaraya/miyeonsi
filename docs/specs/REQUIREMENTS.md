@@ -72,3 +72,7 @@ PR #7이 이 경로를 규칙에 적었고 `140ce52`로 main에 들어왔다. �
 ## PR #10 authoring-source reconciliation
 
 FR-17's Q2/Q3 implementation is now backed by a versioned authored overlay under `phase3-saeyan-year/data/saeyan-year-v2-overlay.json`. The old source is intentionally immutable. Build order: compile year → compile annual bundle → tests → Ren'Py lint → package. A successful source-level generator check does not count as a manual full playthrough.
+
+## PR #11 regression trace
+
+FR-01, FR-04, FR-05 and FR-17 gain `tests/phase3/test_annual_continuity.py` coverage: 51 registered annual events, 14 days, 101 option IDs, Q1/Q2 9 conditional combinations with actual reducer commands, Q3 memory lines, and 4 legal ending categories. NFR-08 includes this new suite and phase7 all-event/player-profile tests in the packaging preflight. Execution is PENDING; code presence is not proof of a passing test.
