@@ -30,8 +30,11 @@
 - [자산 권리·라이선스](../renpy/phase3-year-runtime/docs/LICENSES.md)
 - [원고와 집필 기준](../renpy/phase3-saeyan-year/README.md)
 - [과거 문서의 위치와 한계](history/README.md)
+- [전체 구조](ARCHITECTURE.md) — 있는 아키텍처 정본. `docs/ARCHITECTURE_FLOW.md`는 아직 없다.
 
 현재 구현은 실행 코드와 해당 버전 검증이 기준입니다. 원본 기획, 사용자 결정, 제안 및 개발 가설을 구분합니다. 문서를 변경하면 관련 계약·설정·테스트·이력을 함께 검토합니다.
+
+개발·엔지니어링 변경이 있으면 기능명세/요구사항/아키텍처 문서도 항상 같은 PR에서 함께 갱신한다. 문장은 [AGENTS.md](../AGENTS.md)에 있다. 경로는 `docs/specs/FUNCTIONAL_SPEC.md`, `docs/specs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`이고, `docs/ARCHITECTURE_FLOW.md`가 있으면 아키텍처 문서에 포함한다. 기능명세·요구사항 파일과 흐름 문서는 이 색인 시점에 없다. 별도 PR이 명세·요구사항을 두며, 이 색인은 없는 파일을 정본으로 만들지 않는다.
 
 ## 결정 정본과 알려진 어긋남
 

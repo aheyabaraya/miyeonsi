@@ -37,6 +37,7 @@ https://docs.github.com/en/communities/using-templates-to-encourage-useful-issue
 ## 제출 전 확인
 
 - [ ] 원본·확정 결정·제안을 구분했고, 필요한 문서와 변경 이력을 함께 갱신했다.
+- [ ] 개발·엔지니어링 변경이면 기능명세·요구사항·아키텍처를 같은 PR에서 갱신했다. 경로: `docs/specs/FUNCTIONAL_SPEC.md`, `docs/specs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`(있으면 `docs/ARCHITECTURE_FLOW.md`). 해당 없으면 이유를 적었다.
 - [ ] 기존 저장·공개 ID·배역별 상태에 미치는 영향을 확인하거나 미확인 범위를 적었다.
 - [ ] 실행한 검사와 미실행·차단 항목을 구분했고, 첨부에서 비밀값과 개인정보를 제거했다.
 
