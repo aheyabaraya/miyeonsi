@@ -446,3 +446,7 @@ flowchart TD
 ```
 
 `review`는 묶음 스크립트와 연결되어 있지 않다. 이 문서 작업에서는 그 별도 검수와 스크립트 안의 두 phase3 파일을 실행했다. lint, distribute, `compile_year.py`는 실행하지 않았다. 결과는 [기능 상태](specs/FUNCTIONAL_SPEC.md)의 테스트 표다.
+
+### PR #10 versioned authoring overlay
+
+`phase3-saeyan-year/data/saeyan-year.draft.json` (SHA-locked baseline) + `phase3-saeyan-year/data/saeyan-year-v2-overlay.json` (Q2 choice / Q3 lines) → `scripts/compile_year.py` → `game/data/year.json` → `scripts/build_annual_module.py` → `game/data/narrative/annual-bundle.json` → runtime loader. Keep these generated files synchronized. The base original manuscript remains immutable. This is a narrow fix for branch-sensitive authored data, not a new engine or live AI authoring pipeline.

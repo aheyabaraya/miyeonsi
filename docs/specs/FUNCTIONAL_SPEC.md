@@ -147,3 +147,9 @@ PR #7은 `140ce52`로 main에 병합됐다. 이 문서는 그 규칙 문장을 `
 2026-11-22 Darwin arm64에서 세 질문 조각을 `year.json`에 넣은 뒤 같은 디렉터리에서 다시 돌렸다. `test_shell_frame.py` 10건, `test_year_paths.py` 11건(선택 101, 접미사 129), `test_all_event_modules.py` 16건, `test_annual_module.py` 11건, `test_presentation.py` 24건. `compile_year.py`는 실행하지 않았다. SDK `test year_play`는 아래 [세 질문 계획](../plans/2026-11-22-year-three-question-playable.md) 부록에 있다.
 
 main을 이 브랜치에 병합하기 전에 같은 디렉터리에서 다시 돌렸다. `main` `03c84c0`의 shell은 10건 OK, phase4는 위와 같은 `annual-bundle.json` 해시 실패, phase8은 `game/script.rpy` 해시 실패, phase5 모듈·연간·독립 프로브, phase3 presentation·year paths, `compile_year.py`는 통과했다. 게임 파일이 `000d25f`인 `b493b9c`에서는 shell 8건 OK, phase4는 같은 해시 실패, phase8은 첫 불일치가 `game/p4_composition.py`였다. 새로 실패한 테스트 메서드는 없었다. `test_year_paths.py`와 연간 프로브가 쓴 evidence JSON은 되돌렸다.
+
+## 2026-11-22 PR #10 data regeneration fix
+
+The frozen Phase3 draft is preserved unchanged. The reviewed Q2 choice matrix and Q3 memory lines live in `renpy/phase3-saeyan-year/data/saeyan-year-v2-overlay.json`. `scripts/compile_year.py` applies this exact, versioned overlay to produce `game/data/year.json`; `scripts/build_annual_module.py` then produces `game/data/narrative/annual-bundle.json`. Both generators support `--check` to fail on stale output without modifying game data. `scripts/build_pc.sh` regenerates both in order before tests and packaging.
+
+No game rules, save schema, or approved ending policy change. The historical draft SHA remains locked. The overlay only changes `p3.saeyan.project.choice` and `p3.saeyan.showing.lines`. A full engine click-to-ending is not established by this authoring repair.
