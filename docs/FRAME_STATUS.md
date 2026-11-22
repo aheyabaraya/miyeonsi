@@ -1,6 +1,6 @@
 # Frame status for the one-heroine shell
 
-2026-11-22. 아래 2026-11-21 본문은 에피소드 목록 커밋을 적은 노트다. 그 커밋 `e9dff13`과 그 위의 `000d25f`는 열린 PR #5·#6의 head에 있고 `main` `03c84c0`에는 없다. 받은 사람 입구의 현재 코드는 타이틀 `새얀 1년`이다. 상태 표는 [기능 상태](specs/FUNCTIONAL_SPEC.md)다. 이 노트는 [DECISIONS.md](DECISIONS.md)를 대신하지 않는다. 채팅 문장은 결정 로그에 적히기 전에는 승인 규칙이 아니다.
+2026-11-22. 아래 2026-11-21 본문은 에피소드 목록 커밋을 적은 노트다. 그 커밋 `e9dff13`과 그 위의 `000d25f`가 받은 사람 입구의 코드다. 타이틀은 `새얀 1년`이다. 상태 표는 [기능 상태](specs/FUNCTIONAL_SPEC.md)다. 이 노트는 [DECISIONS.md](DECISIONS.md)를 대신하지 않는다. 채팅 문장은 결정 로그에 적히기 전에는 승인 규칙이 아니다.
 
 Date: 2026-11-21. App remains `0.6.1-private-development`. This episode-list change starts from `59bf69c38843795b9b3fa770bcfaefa85d5b270c` and is not merged.
 

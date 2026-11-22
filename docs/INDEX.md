@@ -14,7 +14,7 @@
 
 # 현재 문서 인덱스
 
-- [2026-11-22 기능 상태](specs/FUNCTIONAL_SPEC.md)는 `shell/saeyan-playable-demo` `000d25f` 기준이다. 이 커밋은 열린 PR #6의 head이고 `main`에 없다.
+- [2026-11-22 기능 상태](specs/FUNCTIONAL_SPEC.md). 게임 코드 기준 커밋은 `000d25f`다.
 - [요구 추적](specs/REQUIREMENTS.md)
 - [코드 기준 구현 흐름](ARCHITECTURE.md#impl-flow-2026-11-22). 1–10절은 2026-10-10 설계 초안이다.
 - [2026-11-22 플레이 가능 데모 목표](plans/2026-11-22-saeyan-playable-demo.md)
@@ -33,8 +33,11 @@
 - [자산 권리·라이선스](../renpy/phase3-year-runtime/docs/LICENSES.md)
 - [원고와 집필 기준](../renpy/phase3-saeyan-year/README.md)
 - [과거 문서의 위치와 한계](history/README.md)
+- [전체 구조](ARCHITECTURE.md) — 있는 아키텍처 정본. `docs/ARCHITECTURE_FLOW.md`는 아직 없다.
 
 현재 구현은 실행 코드와 해당 버전 검증이 기준입니다. 원본 기획, 사용자 결정, 제안 및 개발 가설을 구분합니다. 문서를 변경하면 관련 계약·설정·테스트·이력을 함께 검토합니다.
+
+개발·엔지니어링 변경이 있으면 기능명세/요구사항/아키텍처 문서도 항상 같은 PR에서 함께 갱신한다. 문장은 [AGENTS.md](../AGENTS.md)에 있다. 경로는 `docs/specs/FUNCTIONAL_SPEC.md`, `docs/specs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`이고, `docs/ARCHITECTURE_FLOW.md`가 있으면 아키텍처 문서에 포함한다. 기능명세와 요구사항은 이 색인에 있다. 흐름 전용 파일 `docs/ARCHITECTURE_FLOW.md`는 없고, 구현 흐름은 `docs/ARCHITECTURE.md`의 2026-11-22 절이다.
 
 ## 결정 정본과 알려진 어긋남
 
