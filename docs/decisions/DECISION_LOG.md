@@ -47,6 +47,6 @@
 
 - **결정:** 개발·엔지니어링 변경이 있으면 기능명세/요구사항/아키텍처 문서도 항상 같은 PR에서 함께 갱신한다. 저장소 경로는 `docs/specs/FUNCTIONAL_SPEC.md`, `docs/specs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`이고, `docs/ARCHITECTURE_FLOW.md`가 있으면 아키텍처 문서에 포함한다.
 - **이유:** min이 2026-11-22에 저장소 규칙으로 정했다. 기존 문장은 관련 문서를 같은 작업 묶음에서 갱신하라고만 했고, 기능명세·요구사항·아키텍처와 같은 PR을 지목하지 않았다.
-- **근거:** 루트 `AGENTS.md`, `docs/PROJECT_GOVERNANCE.md` 3절, `.github/pull_request_template.md`, `.agents/skills/game-project-maintenance/SKILL.md`.
+- **근거:** 루트 `AGENTS.md`, `docs/INDEX.md`, `docs/PROJECT_GOVERNANCE.md` 3절, `.github/pull_request_template.md`, `.agents/skills/game-project-maintenance/SKILL.md`.
 - **같이 하지 않은 일:** 위 경로의 명세·요구사항·흐름 문서는 이 결정이 만들지 않는다. 게임 코드·데이터는 바꾸지 않았다.
 - **열림:** 기능명세·요구사항 파일은 별도 PR이 둔다. `docs/ARCHITECTURE_FLOW.md`는 이 시점의 `main`에 없다.
