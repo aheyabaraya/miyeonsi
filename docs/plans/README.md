@@ -19,3 +19,4 @@ min에게 올릴 미결만 모은 한 장: [2026-10-20 결정 대기열](2026-10
 
 - [목표](2026-11-22-saeyan-playable-demo.md)
 - [프롬프트 원문](2026-11-22-saeyan-playable-demo-prompt.md)
+- [연도 세 질문 슬라이스 · 분기 점수 · 엔딩까지 플레이](2026-11-22-year-three-question-playable.md)

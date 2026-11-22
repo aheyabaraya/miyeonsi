@@ -25,6 +25,7 @@ PR #7이 이 경로를 규칙에 적었고 `140ce52`로 main에 들어왔다. �
 | FR-06 | 정체 공개는 필수 단서와 현재 관찰이 있을 때만 | ADAPT-D07. D07은 열려 있다 | `apply_effect`의 `identity_revealed` 검사. 단서 `clue.ledger`, `clue.recording`, `clue.current_comparison` | 부분. 코드는 `main`에 있고 뜻풀이 승인은 없다 |
 | FR-07 | 나인기 유대는 허용 변화량만 적용한다 | ADAPT-BOND. D09는 열려 있다 | `bondDeltas` `-10,-5,0,5,10` | 부분. `main` |
 | FR-08 | 선택은 화면이 ID를 보내고 중앙 명령이 효과·커서·영수증을 함께 확정한다. 같은 입력의 재전송은 보상을 더하지 않는다 | [DESIGN.md](../DESIGN.md) 11절은 설계 제안. 구현 계약은 [CAPABILITIES_AND_SAVES.md](../../renpy/phase3-year-runtime/docs/CAPABILITIES_AND_SAVES.md) | `commit_captured`, `execute`의 `AlreadyApplied` | 충족. `main` |
+| FR-17 | 연간 Q2 선택과 점수는 Q1 선택에 따라 갈린다. 호감은 -5, 0, +5만 | [세 질문 플레이 계획](../plans/2026-11-22-year-three-question-playable.md) §6 | `year.json` `p3.saeyan.project` `requires.choiceMade`. `tests/shell/test_shell_frame.py` `Q1Q2MatrixTests` | 충족. 합법 쌍 9. 자리표시 질문은 연간에 없다 |
 | FR-09 | 받은 사람은 타이틀의 새얀 1년으로 연간 51사건을 연다. 자리표시 51문항은 그 이야기가 아니다 | [2026-11-22 데모 계획](../plans/2026-11-22-saeyan-playable-demo.md). PR #6 본문 | `screens.rpy` `start_game`. 껍데기는 `developer_access` → `shell_entry` | 충족. 타이틀 입구는 `000d25f`. 연간 런타임은 그 이전 main과 같다 |
 | FR-10 | 자리표시 목록은 질문 하나, 답 세 개, 점수는 데이터 칸. 길이는 파일의 행 수 | [SHELL_FRAME.md](../../renpy/phase3-year-runtime/docs/SHELL_FRAME.md). PR #5 | `saeyan-shell-table.json`, `shell_frame.load_score_table` | 부분. 출처 `e9dff13`. 개발 검수 문 뒤에 있다 |
 | FR-11 | 껍데기 저장 칸은 `shell-saeyan-1`이고 연간 칸과 섞지 않는다 | SHELL_FRAME, D06은 정책이 열려 있다 | `shell_frame.year_save_resumes_year` | 부분. 분리 코드는 이 브랜치. 승인된 저장 정책은 아니다 |

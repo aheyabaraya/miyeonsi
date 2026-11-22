@@ -63,7 +63,7 @@ PR #7은 `140ce52`로 main에 병합됐다. 이 문서는 그 규칙 문장을 `
 
 | 기능 | 상태 | 있는 곳 | 코드 |
 |---|---|---|---|
-| 14날짜, 2024-02-23부터 2025-02-14, 사건 51, 선택 97 | 구현됨 | `main` (PR #3). 이 브랜치와 파일이 같다 | `game/data/year.json`. 첫 사건 `p3.common.prologue`, 끝 사건 `p3.common.ending.early_close` |
+| 14날짜, 2024-02-23부터 2025-02-14, 사건 51, 선택 101 | 구현됨 | `main` (PR #3) 사건 51. 2026-11-22 세 질문 조각이 Q2 분기를 나눠 선택이 101 | `game/data/year.json`. 첫 사건 `p3.common.prologue`, 끝 사건 `p3.common.ending.early_close` |
 | 하루 루프: 달력 → 필수 사건 → 활동/휴식 → 밤 → 다음 날짜 | 구현됨 | `main` | `p2_core.execute`의 `calendar`, `story`, `agenda`, `night` |
 | 활동 예산 2, 마지막 날 0 | 부분 | `main`. 동작은 있고 날짜·예산 승인은 없다 | `year.json` `rules.activityBudget`. 결정 ID는 ADAPT-TIME, D04, D05 |
 | 루트 하나 `route.01` / `cast.01` 새얀 | 부분 | `main`. 16루트는 없다 | `year.json` `routes`, `casts` |
@@ -77,6 +77,7 @@ PR #7은 `140ce52`로 main에 병합됐다. 이 문서는 그 규칙 문장을 `
 |---|---|---|---|
 | 화면은 선택 ID만 반환하고 `execute`가 한 묶음으로 확정 | 구현됨 | `main`. 브랜치의 `screens.rpy`도 `apply_effect`를 호출하지 않는다 | `script.rpy` `prepare_choices`, `commit_captured` |
 | 같은 토큰 재시도는 `AlreadyApplied`, 다른 payload는 `DecisionPayloadConflict` | 구현됨 | `main` | `p2_core.execute` |
+| Q2 `p3.saeyan.project` 선택·점수는 Q1 `p3.saeyan.meet`에 따라 갈린다. 호감은 -5/0/+5만 | 구현됨 | 2026-11-22 세 질문 조각. 9쌍. 자리표시 질문은 연간에 없음 | `year.json` `requires.choiceMade`. 검사 `tests/shell/test_shell_frame.py` `Q1Q2MatrixTests` |
 | 효과 종류 `affection`, `bond`, `flag`, `clue` | 구현됨 | `main` | `p2_core._effect_valid` |
 | 조건 종류 `all`, `any`, `not`, `flag`, `affectionAtLeast`, `bondAtLeast`, `clue`, `completedEvent`, `choiceMade`, `endingReason`, `personality`, `routeLocked` | 구현됨 | `main` | `p2_core.evaluate`, `_condition_valid` |
 | 임의 Python 효과 | 미구현 | 컴파일러가 `Unknown effect`로 거절 | `p2_core._effect_valid` |
@@ -130,17 +131,19 @@ PR #7은 `140ce52`로 main에 병합됐다. 이 문서는 그 규칙 문장을 `
 
 | 파일 | 결과 |
 |---|---|
-| `tests/shell/test_shell_frame.py` | 8건 OK. 호감 30→35 한 번, 재시도 `AlreadyApplied`, 저장 커서 `p3.saeyan.meet.choice.lake.line.001`, 80 관문, 엔딩 순서 happy hidden bad |
+| `tests/shell/test_shell_frame.py` | 10건 OK. 호감 30→35 한 번, 재시도 `AlreadyApplied`, 저장 커서 `p3.saeyan.meet.choice.lake.line.001`, 80 관문, 엔딩 순서 happy hidden bad, Q1→Q2 합법 쌍 9 |
 | `tests/phase4/test_situational.py` | 6건 중 1건 실패. `test_reducer_and_story_unchanged`가 `game/data/narrative/annual-bundle.json` 해시를 `evidence/phase6/phase5-preservation-baseline.json`과 비교한다. 그 JSON은 `main`과 이 브랜치 diff에 없다 |
 | `tests/phase5/test_modular_graph.py` | 25건 OK |
 | `tests/phase5/test_annual_module.py` | 11건 OK |
 | `tests/phase8/independent_reading_review.py` | 7건 중 1건 실패. `test_gameplay_sources_unchanged`가 `game/p4_composition.py` 해시를 `evidence/phase8-independent/baseline-hashes.json`과 비교한다. 그 파일은 `000d25f`가 고친 파일이다. 같은 날 `main` `03c84c0`에서 다시 돌리면 첫 불일치는 `game/script.rpy`다. 메서드는 양쪽 모두 실패한다 |
 | `tests/phase3/test_presentation.py` | 24건 OK |
 | `tests/phase7/test_lua_slice.py` | 9건 OK |
-| `tests/phase7/test_all_event_modules.py` | 16건 OK. 51사건, 97선택, 79/80/81, 엔딩 8칸 |
+| `tests/phase7/test_all_event_modules.py` | 16건 OK. 51사건, 101선택, 79/80/81, 엔딩 8칸 |
 | `tests/phase7/test_approved_player_paths.py` | 1건 OK. 승인 프로필 16행이 해피까지 |
-| `tests/phase3/test_year_paths.py` | 11건 OK. 보고 `freshStartCompletedTerminalPaths` 70, `legalChoiceSuffixesCompleted` 97, `status` PASS |
+| `tests/phase3/test_year_paths.py` | 11건 OK. 보고 `freshStartCompletedTerminalPaths` 70, `legalChoiceSuffixesCompleted` 129, 서로 다른 선택 101, `status` PASS |
 
 이 결과는 Python 검사다. 창을 눌러 51사건을 끝까지 걷는 플레이는 이 환경에서 하지 않았다. Mac에서의 SDK 클릭 기록은 [데모 계획](../plans/2026-11-22-saeyan-playable-demo.md) 맨 아래이고, 그 기록은 이 클라우드 실행이 아니다.
+
+2026-11-22 Darwin arm64에서 세 질문 조각을 `year.json`에 넣은 뒤 같은 디렉터리에서 다시 돌렸다. `test_shell_frame.py` 10건, `test_year_paths.py` 11건(선택 101, 접미사 129), `test_all_event_modules.py` 16건, `test_annual_module.py` 11건, `test_presentation.py` 24건. `compile_year.py`는 실행하지 않았다. SDK `test year_play`는 아래 [세 질문 계획](../plans/2026-11-22-year-three-question-playable.md) 부록에 있다.
 
 main을 이 브랜치에 병합하기 전에 같은 디렉터리에서 다시 돌렸다. `main` `03c84c0`의 shell은 10건 OK, phase4는 위와 같은 `annual-bundle.json` 해시 실패, phase8은 `game/script.rpy` 해시 실패, phase5 모듈·연간·독립 프로브, phase3 presentation·year paths, `compile_year.py`는 통과했다. 게임 파일이 `000d25f`인 `b493b9c`에서는 shell 8건 OK, phase4는 같은 해시 실패, phase8은 첫 불일치가 `game/p4_composition.py`였다. 새로 실패한 테스트 메서드는 없었다. `test_year_paths.py`와 연간 프로브가 쓴 evidence JSON은 되돌렸다.
