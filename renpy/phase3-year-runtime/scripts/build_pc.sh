@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 : "${RENPY_SDK:?Set RENPY_SDK to the verified scoped RenPy 8.5.3 SDK directory}"
 python3 "$ROOT/scripts/compile_year.py"
+python3 "$ROOT/scripts/build_annual_module.py"
 python3 "$ROOT/tests/phase3/test_presentation.py"
 python3 "$ROOT/tests/phase3/test_year_paths.py"
 "$RENPY_SDK/renpy.sh" "$ROOT" lint --error-code

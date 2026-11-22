@@ -68,3 +68,7 @@ PR #7이 이 경로를 규칙에 적었고 `140ce52`로 main에 들어왔다. �
 ## 대응해서 읽기
 
 기능 상태의 「구현됨」이 요구의 「충족」과 항상 같지는 않다. 10월 80 이상은 코드가 구현돼 있고 D01도 충족이다. 14날짜 달력은 코드가 구현돼 있고 요구 FR-01은 부분이다. 정식 엔딩은 개발 판정이 구현돼 있고 FR-15는 미충족이다.
+
+## PR #10 authoring-source reconciliation
+
+FR-17's Q2/Q3 implementation is now backed by a versioned authored overlay under `phase3-saeyan-year/data/saeyan-year-v2-overlay.json`. The old source is intentionally immutable. Build order: compile year → compile annual bundle → tests → Ren'Py lint → package. A successful source-level generator check does not count as a manual full playthrough.

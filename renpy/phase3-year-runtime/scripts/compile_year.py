@@ -15,6 +15,18 @@ def build():
     cast=copy.deepcopy(next(c for c in base['casts'] if c['gameCastID']==draft['cast']['gameCastID']))
     cast['assignmentStatus']='pilot_provisional'
     events=copy.deepcopy(draft['events'])
+    # Versioned authoring delta for PR #10. The SHA-locked Phase3 draft is immutable.
+    overlay_path=ROOT.parent / 'phase3-saeyan-year/data/saeyan-year-v2-overlay.json'
+    overlay=json.loads(overlay_path.read_text())
+    assert overlay.get('schemaVersion')==1 and overlay.get('baseSourceSHA256')==SOURCE_SHA, 'Invalid authoring overlay version/source'
+    changes=overlay.get('eventChanges')
+    assert isinstance(changes,dict) and set(changes)=={'p3.saeyan.project','p3.saeyan.showing'}, 'Unknown authoring changes'
+    assert set(changes['p3.saeyan.project'])=={'choice'} and set(changes['p3.saeyan.showing'])=={'lines'}, 'Overlay may only change reviewed content fields'
+    event_by_id={e['id']:e for e in events}
+    for event_id,fields in changes.items():
+        assert event_id in event_by_id, 'Unknown event in overlay: '+event_id
+        for field,value in fields.items():
+            event_by_id[event_id][field]=copy.deepcopy(value)
     milestones={slot:'p3.saeyan.'+slot for slot in ('entry','aftermath','repair','future','finale')}
     for i,e in enumerate(events):
         e['displayOrder']=i
@@ -59,7 +71,11 @@ def build():
     for old,new in zip(draft['events'],raw['events']):
         assert all(new[key]==value for key,value in old.items()), old['id']
     output=json.dumps(raw,ensure_ascii=False,indent=2)+'\n'
-    (ROOT/'game/data/year.json').write_text(output)
+    output_path=ROOT/'game/data/year.json'
+    if '--check' in sys.argv[1:]:
+        assert output_path.read_text()==output, 'Stale year.json: regenerate with compile_year.py'
+    else:
+        output_path.write_text(output)
     manifest={'source':str(SOURCE.relative_to(ROOT.parent)), 'sourceSHA256':SOURCE_SHA,
       'catalogSHA256':hashlib.sha256(output.encode()).hexdigest(),'events':len(events),'choices':len(compiled['choiceIDs']),
       'dialogueNodes':sum(n['kind']=='dialogue' for n in compiled['nodes'].values()),

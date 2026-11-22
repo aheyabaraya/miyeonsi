@@ -32,5 +32,10 @@ for eid,event in legacy['events'].items():
 bundle={'sourceEventIDs':list(bindings),'sourceSHA256':hashlib.sha256(json.dumps(raw,sort_keys=True,ensure_ascii=False).encode('utf-8')).hexdigest(),
  'bindings':bindings,'module':{'moduleVersion':1,'developmentOnly':True,'profiles':config['profiles'],'characters':config['characters'],'templates':templates}}
 bundle['approvedRules']=json.loads((ROOT/'game/data/narrative/approved-rules.json').read_text())
-(ROOT/'game/data/narrative/annual-bundle.json').write_text(json.dumps(bundle,ensure_ascii=False,indent=2)+'\n')
+output=json.dumps(bundle,ensure_ascii=False,indent=2)+'\n'
+output_path=ROOT/'game/data/narrative/annual-bundle.json'
+if '--check' in sys.argv[1:]:
+    assert output_path.read_text()==output, 'Stale annual-bundle.json: regenerate with build_annual_module.py'
+else:
+    output_path.write_text(output)
 print('Generated %d explicit annual event templates; no new prose variants claimed'%len(bindings))
