@@ -59,4 +59,4 @@ python tests/phase3/test_year_paths.py
 - MBTI 궁합표 축·80점 경계·엔딩A/B 및 상업 권리는 미확정. 개발 가설과 최종 게임 규칙을 구별합니다.
 - SDK, 설치 패키지, 사용자 저장, 캐시, 외부 참고 게임 스크린샷은 가져오지 않습니다. 사용 자산의 [라이선스·권리 범위](renpy/phase3-year-runtime/docs/LICENSES.md)를 확인하세요.
 
-개발 진입은 [문서 인덱스](docs/INDEX.md), 작업 규칙은 [AGENTS.md](AGENTS.md)입니다.
+개발 진입은 [문서 인덱스](docs/INDEX.md), 작업 규칙은 [AGENTS.md](AGENTS.md)입니다. 2026-11-22 코드 기준 기능 상태는 [docs/specs/FUNCTIONAL_SPEC.md](docs/specs/FUNCTIONAL_SPEC.md)입니다. 그 파일의 기준 커밋은 열린 PR #6의 head이고 `main`에 없습니다. 아래 Phase6 절의 미확정 문장은 당시 기록입니다.

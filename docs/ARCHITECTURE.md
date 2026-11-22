@@ -4,6 +4,8 @@
 
 > 2026-10-10 구현 단계 추가: [ADR-0001](adr/0001-renpy-pc-demo.md)에 따라 Ren’Py PC 데모를 선택했다. 아래 계약·검수안은 설계 기준이며 실제 실행 결과는 [개발 일지](../DEVELOPMENT_LOG.md)에서 확인한다. 문서의 조건부 엔진 설명은 후보 비교 당시의 참고이며 선택 상태를 뒤집지 않는다.
 
+1–10절은 2026-10-10 설계 초안이다. 구현 여부는 적지 않는다. 2026-11-22에 코드에서 그린 흐름은 맨 아래 [코드 기준 구현 흐름](#impl-flow-2026-11-22)이다. 기능이 구현됐는지는 [기능 상태](specs/FUNCTIONAL_SPEC.md), 요구와 코드의 대응은 [요구 추적](specs/REQUIREMENTS.md)이다. 별도 `docs/ARCHITECTURE_FLOW.md`는 두지 않았다.
+
 ## 1 이번 설계의 기준
 
 **완성판의 시작부터 16개 공략 역할과 모든 결말까지 연결되는 큰 구조를 먼저 정한다. 데모는 이 구조가 맞는지 확인하기 위해 나중에 잘라낸다.** 이전 초안의 데모 우선 제작 순서를 변경한다.
@@ -312,3 +314,128 @@ Steam은 현재 출시 목표다. 이를 위해 빌드 식별자, 저장 위치�
 [commit]: https://github.com/aheyabaraya/miyeonsi/commit/80d0d44767caeee2a5c9f41bfab521e898869519
 
 [members]: https://github.com/aheyabaraya/idol/blob/9f35dc3154b6ebbf1afc377129712334500442d8/assets/member-registry.yaml
+
+<a id="impl-flow-2026-11-22"></a>
+
+## 2026-11-22 코드 기준 구현 흐름
+
+기준 트리는 `shell/saeyan-playable-demo`의 `000d25f`다. 이 커밋은 열린 PR #6의 head이고 `main` `03c84c0`에 없다. 연간 reducer 파일은 `main`과 같고, 타이틀이 그 reducer를 여는 화면은 이 브랜치에만 있다. 비교는 [기능 상태](specs/FUNCTIONAL_SPEC.md)의 기준 커밋 절이다.
+
+위 1–10절의 「현재 설치·구현 없음」은 2026-10-10 초안의 문장이다. 그 줄을 이 절로 덮어쓰지 않는다.
+
+### 모듈
+
+화면은 명령을 만들고, `p2_core.execute`만 회차 상태를 바꾼다. 껍데기도 `shell_frame.apply_choice`를 거쳐 같은 `apply_effect`를 쓴다.
+
+```mermaid
+flowchart LR
+  title[main_menu]
+  setup[player_setup]
+  loop[narrative_loop]
+  dev[developer_access]
+  shell[shell_entry]
+  commit[commit_captured]
+  apply[shell_frame.apply_choice]
+  core[p2_core.execute]
+  effect[p2_core.apply_effect]
+  title --> setup --> loop --> commit --> core --> effect
+  title --> dev --> shell --> apply --> effect
+```
+
+받은 사람 화살표는 `새얀 1년`이다. `shell_entry`는 `개발 검수` 안에 있다. 파일은 `game/screens.rpy`, `game/script.rpy`, `game/shell_screens.rpy`, `game/shell_frame.py`, `game/p2_core.py`다.
+
+### 데이터 적재
+
+플레이를 켤 때 `compile_year.py`와 `build_annual_module.py`는 돌지 않는다. 그 둘은 이미 있는 JSON을 다시 만드는 도구다. 실행은 디스크의 JSON을 읽어 컴파일한다.
+
+```mermaid
+flowchart TD
+  draft["saeyan-year.draft.json"]
+  compileYear["scripts/compile_year.py"]
+  year["game/data/year.json"]
+  config["annual-config.json"]
+  rules["approved-rules.json"]
+  buildMod["scripts/build_annual_module.py"]
+  bundle["annual-bundle.json"]
+  load["narrative_loader.build_annual_catalog"]
+  approved["narrative_rules.apply_approved_rules"]
+  catalog["p2_core.compile_catalog"]
+  graph["narrative_graph.install"]
+  flow["narrative_flow.validate_catalog"]
+  draft --> compileYear --> year
+  year --> buildMod
+  config --> buildMod
+  rules --> buildMod
+  buildMod --> bundle
+  year --> load
+  bundle --> load
+  load --> approved --> catalog --> graph --> flow
+```
+
+`year.json` 바이트의 후보 비교는 `gt`이고 승인 세 키는 `pending`이다. `apply_approved_rules`가 메모리 카탈로그에서 80 `gte`와 `approved-narrow-B`로 바꾼다. 루아 경로는 `lua_loader.build_lua_catalog`가 `lua-slice.json`과 같은 승인 규칙 파일을 읽는다 (`route_catalogs.rpy`).
+
+### 진행 루프
+
+`narrative_loop`는 `mode`가 `ending`이 될 때까지 돈다. 루아 슬라이스는 `slice_complete`에서 `lua_slice_end`로 빠진다 (`script.rpy`, `route_catalogs.rpy`).
+
+```mermaid
+flowchart TD
+  cal[calendar begin]
+  story[story dialogue or choice]
+  agenda[agenda activity or rest]
+  night[night next_day]
+  gate[boundary lock_route or decline]
+  endScreen[ending_result]
+  luaEnd[lua_slice_complete]
+  cal --> story
+  story --> story
+  story --> agenda
+  agenda --> story
+  agenda --> night --> cal
+  story --> gate
+  gate --> cal
+  gate --> endScreen
+  story --> luaEnd
+```
+
+밤 진입 때 `auto-night`, 엔딩 화면 전에 `auto-ending`, 루아 종료 때 `auto-lua-complete`를 쓴다.
+
+### 저장과 불러오기
+
+```mermaid
+sequenceDiagram
+  participant UI as screen
+  participant Save as save_native
+  participant Core as validate_state
+  participant Slot as renpy slot
+  participant Load as after_load
+  UI->>Save: slot id
+  Save->>Core: validate_state
+  Core-->>Save: ok
+  Save->>Slot: renpy.save plus JSON callback
+  UI->>Load: load_native
+  Load->>Slot: slot_json fingerprint and versions
+  alt ready
+    Load->>Slot: recovery slot then renpy.load
+    Slot->>Load: after_load
+    Load->>Core: validate_state again
+  else incompatible or damaged
+    Load-->>UI: operation_error and slot kept
+  end
+```
+
+껍데기 칸 `shell-saeyan-1`은 `year_save_resumes_year`가 연간 이어하기로 받지 않는다. 연간 수동·자동·퀵 목록에도 그 칸을 넣지 않는다 (`shell_frame.py`, `reading_ux.rpy`).
+
+### 빌드와 테스트
+
+```mermaid
+flowchart TD
+  tests["python3 tests/phase3 phase5 phase7 shell"]
+  lint["renpy.sh lint"]
+  dist["renpy.sh launcher distribute win mac linux"]
+  sdk["RENPY_SDK 8.5.3 outside the repo"]
+  sdk --> lint
+  tests --> lint --> dist
+```
+
+`scripts/build_pc.sh`의 순서다. 이 문서 작업에서는 Python 테스트만 실행했다. lint와 distribute는 실행하지 않았다. 결과는 [기능 상태](specs/FUNCTIONAL_SPEC.md)의 테스트 표다.

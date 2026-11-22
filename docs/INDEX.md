@@ -14,6 +14,9 @@
 
 # 현재 문서 인덱스
 
+- [2026-11-22 기능 상태](specs/FUNCTIONAL_SPEC.md)는 `shell/saeyan-playable-demo` `000d25f` 기준이다. 이 커밋은 열린 PR #6의 head이고 `main`에 없다.
+- [요구 추적](specs/REQUIREMENTS.md)
+- [코드 기준 구현 흐름](ARCHITECTURE.md#impl-flow-2026-11-22). 1–10절은 2026-10-10 설계 초안이다.
 - [2026-11-22 플레이 가능 데모 목표](plans/2026-11-22-saeyan-playable-demo.md)
 - [그 목표의 프롬프트 원문](plans/2026-11-22-saeyan-playable-demo-prompt.md)
 - [한 명 껍데기 진행](FRAME_STATUS.md)
