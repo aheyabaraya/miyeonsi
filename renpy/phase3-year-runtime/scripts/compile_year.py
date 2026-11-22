@@ -68,10 +68,11 @@ def build():
     raw['speakers'].update(naingi={'name':'나인기','actorID':None},intruder={'name':'침입한 목소리','actorID':None})
     compiled=compile_catalog(raw)
     # Unmodified authored fields must survive; only explicit overlay fields may differ.
-    for old,new in zip(draft['events'],raw['events']):
-        allowed=set(changes.get(old['id'],{}))
+    for index,(old,new) in enumerate(zip(draft['events'],raw['events'])):
+        allowed=set(changes.get(old['id'],{})) | {'displayOrder'}
+        assert new['displayOrder']==index, old['id'] + ': bad generated order'
         assert all(new[key]==value for key,value in old.items() if key not in allowed), old['id']
-        assert all(new[key]==changes[old['id']][key] for key in allowed), old['id']
+        assert all(new[key]==changes[old['id']][key] for key in changes.get(old['id'],{})), old['id']
     output=json.dumps(raw,ensure_ascii=False,indent=2)+'\n'
     output_path=ROOT/'game/data/year.json'
     if '--check' in sys.argv[1:]:
