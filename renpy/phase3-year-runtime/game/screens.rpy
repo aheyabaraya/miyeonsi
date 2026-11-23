@@ -122,16 +122,16 @@ screen main_menu():
     add Solid("#14263c45")
     add Solid("#faf5e9ef") xpos 0 ypos 0 xysize (730, 900)
     add Solid("#d6a59b") xpos 101 ypos 89 xysize (6, 49)
-    add Solid("#fdfaf3") xpos 79 ypos 374 xysize (590, 2)
+    add Solid("#fdfaf3") xpos 79 ypos 429 xysize (590, 2)
     $ title_actors = [actor_id for actor_id in ['actor.saeyan'] if actor_id in ACTOR_MANIFESTS]
     if title_actors:
         add AnimatedActor(title_actors[0], idle_only=True) xpos 1155 ypos 1330 xanchor .5 yanchor 1.0 zoom 1.34
     text "CAMPUS ROMANCE  /  CHAPTER 01" xpos 121 ypos 104 size 21 color "#586a7c" kerning 2
     text "두근두근" xpos 97 ypos 164 style "serif" size 67 color "#26384b"
     text "새내기" xpos 94 ypos 245 style "serif" size 111 color "#26384b"
-    text "새얀과 함께 보내는 첫 번째 계절" xpos 105 ypos 337 size 23 color "#5f7183"
+    text "새얀과 함께 보내는 첫 번째 계절" xpos 105 ypos 384 size 23 color "#5f7183"
     vbox:
-        xpos 104 ypos 422 spacing 11
+        xpos 104 ypos 475 spacing 11
         textbutton "이야기 시작" id "start_game" action [Function(activate_route, "saeyan"), Start()] style "p12_title_primary" xsize 510
         textbutton "이어하기" id "continue_game" action Function(continue_year) sensitive year_continue_slot() is not None style "p12_title_link" xsize 510
         textbutton "저장된 이야기" id "title_load" action ShowMenu("load") style "p12_title_link" xsize 510
