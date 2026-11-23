@@ -2,7 +2,7 @@
 
 Status: canonical
 Scope: markdown files under `docs/internal/**`
-Last reviewed: 2026-11-22
+Last reviewed: 2026-11-23
 
 | file | domain | type | status | audience | owner | depends_on | supersedes | notes |
 |---|---|---|---|---|---|---|---|---|
@@ -13,3 +13,4 @@ Last reviewed: 2026-11-22
 | `docs/plans/2026-10-20-min-decision-queue.md` | design | plan | supporting | internal | design | `docs/DECISIONS.md` | — | 2026-10-20 min 승인 대기열. 결정 정본은 DECISIONS.md |
 | `docs/plans/2026-11-22-year-three-question-playable.md` | flow | plan | supporting | internal | design | `docs/DECISIONS.md`, `docs/plans/2026-11-22-saeyan-playable-demo.md`, `year.json`, `p2_core.py` | — | Year playlist, no shell placeholders, three chained Saeyan questions, path-dependent scores, play to ending |
 | `docs/internal/70-research-dating-sim-play-flow.md` | research | reference | supporting | internal | design | `docs/DECISIONS.md`, `docs/plans/2026-11-20-shell-frame.md`, Our Life play log | — | 2026-11-21 comparison of released play loops. Records that the shell stops before October and the ending, and that the next step is Saeyan's full path, not a second heroine. Does not change locked rules |
+| `docs/internal/enfp-saeyan-notes.md` | design | reference | supporting | internal | design | https://namu.wiki/w/ENFP, `profile.ENFP` | — | 새얀 ENFP 말투 메모. 나무위키 원문은 옮기지 않음 |
