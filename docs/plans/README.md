@@ -20,3 +20,9 @@ min에게 올릴 미결만 모은 한 장: [2026-10-20 결정 대기열](2026-10
 - [목표](2026-11-22-saeyan-playable-demo.md)
 - [프롬프트 원문](2026-11-22-saeyan-playable-demo-prompt.md)
 - [연도 세 질문 슬라이스 · 분기 점수 · 엔딩까지 플레이](2026-11-22-year-three-question-playable.md)
+
+## 2026-11-23 · PC-first current plan
+
+- **Active PR10–15 roadmap:** [PC / Ren'Py / Steam prototype roadmap](2026-11-23-pc-vn-roadmap.md). Supersedes the old *next-work sequencing* only, not historical approved rules or original design plan.
+- [Local PR12 verification handoff](../handoff/2026-11-23-pr12-local-handoff.md) and [PR12 visual reference](../design/PR12_UI_SPEC.md).
+- PR12 is stacked on PR11→PR10 and remains **Draft pending actual SDK execution**. Planned #13–15 are not implemented.

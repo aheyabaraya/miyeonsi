@@ -80,3 +80,7 @@ FR-01, FR-04, FR-05 and FR-17 gain `tests/phase3/test_annual_continuity.py` cove
 ## PR #12 PC-first visual-novel UI requirements
 
 UI-12A: Visual theme consistent across title, setup, dialogue, choice, pause, and ending while keeping existing 1600×900 PC layout. UI-12B: preserve `say` window/what/who IDs, past-choice enabled/disabled logic, keyboard debounce, save/load behavior and approved MBTI setup. UI-12C: developer diagnostic entry hidden when `config.developer` is off, and end-policy numerical formulas not exposed in normal result screen. UI-12D: retain full gameplay reducer IDs, rules, story data, and persisted save structures. Acceptance requires static contract tests, Ren'Py lint and manual on-screen review; the latter two are pending and may require adjustments before merge. This is a PC/Steam direction, not an HTML5 deployment.
+
+## PR12 QA handoff trace · 2026-11-23
+
+NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entrypoint. It checks compiler and annual bundle without rewriting artifacts; then phase3/7 annual, presentation, MBTI and PR12 UI contracts. A separate `--lint` and `--launch` path covers native QA after the user supplies an external SDK. Actual native screenshot/keyboard/save evidence is still **NOT_RUN** from this connector session. Detailed test IDs UI-01–UI-10 are in `docs/handoff/2026-11-23-pr12-local-handoff.md`.

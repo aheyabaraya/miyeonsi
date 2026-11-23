@@ -458,3 +458,7 @@ flowchart TD
 ### PR #12 · Render-only UI layer
 
 `game/screens.rpy` now defines the PR12 visual styles and replaces the presentation of the main menu, menu backdrop, setup, story stage, say screen, choice screen, ending result and pause menu. No runtime reducer, story authored catalog, or native save/undo/skip system is changed. Existing `AnimatedActor`, `stage_background`, `situational_view`, choice `row['command']`, and `Function(save_native, slot)` remain the same integrations. Design reference sources (Cupid, Freak Circus, Dating Killmulator) inform the visual hierarchy only; their creative assets are not imported. Added source-level contract checks at `tests/phase8/test_pr12_ui_contract.py` and packaging preflight. Native UI rendering is still unverified until SDK lint and click-through run.
+
+### PR12 local development and handoff · 2026-11-23
+
+The local reproducibility wrapper `renpy/phase3-year-runtime/scripts/local_verify.sh` does not write game state: verify frozen source + versioned Q2/Q3 overlay → `year.json` → `annual-bundle.json` via `--check`, run phase3/7 reducer and PR12 UI source checks, optionally invoke the external Ren'Py SDK for lint/GUI. This does not alter the central reducer, scene screens, content/saves schema, or Steam deployment. Current implementation gate is [2026-11-23 handoff](handoff/2026-11-23-pr12-local-handoff.md), and current delivery order is [PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md).

@@ -60,3 +60,7 @@ python tests/phase3/test_year_paths.py
 - SDK, 설치 패키지, 사용자 저장, 캐시, 외부 참고 게임 스크린샷은 가져오지 않습니다. 사용 자산의 [라이선스·권리 범위](renpy/phase3-year-runtime/docs/LICENSES.md)를 확인하세요.
 
 개발 진입은 [문서 인덱스](docs/INDEX.md), 작업 규칙은 [AGENTS.md](AGENTS.md)입니다. 2026-11-22 코드 기준 기능 상태는 [docs/specs/FUNCTIONAL_SPEC.md](docs/specs/FUNCTIONAL_SPEC.md)입니다. 그 파일의 게임 코드 기준 커밋은 `000d25f`입니다. 아래 Phase6 절의 미확정 문장은 당시 기록입니다.
+
+## 2026-11-23 · PR12 로컬 개발 진입 (현재 브랜치 작업)
+
+PC 우선 / Ren'Py 유지 / 향후 Steam 목표. 가장 최신 리디자인 작업은 **미병합 PR12** `ui/pr12-campus-vn-redesign`; `main`에서는 보이지 않는다. 의존성: [PR10](https://github.com/aheyabaraya/miyeonsi/pull/10) → [PR11](https://github.com/aheyabaraya/miyeonsi/pull/11) → [PR12](https://github.com/aheyabaraya/miyeonsi/pull/12). **전체 로컬 개발 절차와 실제 테스트·스크린샷 체크리스트**는 [2026-11-23 핸드오프](docs/handoff/2026-11-23-pr12-local-handoff.md), [다음 PR 계획](docs/plans/2026-11-23-pc-vn-roadmap.md), [UI 참조 스펙](docs/design/PR12_UI_SPEC.md)에서 확인한다. 예제 레이아웃 캡처는 실제 엔진 실행 증거가 아니다. 새로 설치한 SDK는 커밋하지 않는다.

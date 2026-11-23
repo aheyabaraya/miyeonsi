@@ -134,3 +134,7 @@ Setup, Prologue, CommonCalendar, RouteSelection, RouteCalendar, FinalSequence, E
 - [원본 창작 멤버 레지스트리](https://github.com/aheyabaraya/idol/blob/9f35dc3154b6ebbf1afc377129712334500442d8/assets/member-registry.yaml)
 
 GitHub 게임 기획은 2026-09-14 UTC 커밋과 2026-09-15 문서 표기를 기준으로 한다. 현재 사용자의 전체 구조 우선·Steam 목표·13명과 임시 중복 3자리 방향을 반영했다. Drive 최신본은 이번에 독립적으로 확인하지 못했다.
+
+## 2026-11-23 implementation sequence update (supersedes the next-PR order, not the prior methodology)
+
+The current approved target is PC-first Ren'Py, eventual Steam. The next *implementation* sequence is recorded in [PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md): #10 branch-safe authored choices, #11 annual reducer QA, #12 campus VN UI redesign, #13 one representative Saeyan vertical slice with art/audio, #14 actual PC build and compatibility, #15 outside playtesting/Steam demo planning. The full 16-character architecture remains long-term, while mass content expansion and live AI/free-text evaluation are deferred. For local checkouts, see [handoff](handoff/2026-11-23-pr12-local-handoff.md). No claim of native SDK execution or public release is implied.
