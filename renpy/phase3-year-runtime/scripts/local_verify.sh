@@ -37,7 +37,7 @@ python3 tests/phase7/test_approved_player_paths.py
 echo "[3] Python: PR12 UI source contract"
 python3 tests/phase8/test_pr12_ui_contract.py
 if [[ "$LINT" == 1 ]]; then
-  : "${RENPY_SDK:?Set RENPY_SDK to an extracted Ren'Py 8.5.3 SDK directory}"
+  : "${RENPY_SDK:?Set RENPY_SDK to an extracted RenPy 8.5.3 SDK directory}"
   if [[ ! -x "$RENPY_SDK/renpy.sh" ]]; then
     echo "Ren'Py launcher not executable: $RENPY_SDK/renpy.sh" >&2
     exit 3

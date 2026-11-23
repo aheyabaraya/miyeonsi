@@ -302,7 +302,7 @@ default persistent.high_contrast = False
 default persistent.show_numeric_outcomes = False
 default suppress_load_notify = False
 
-define story_character = Character("[active_speaker]", who_color="#f6ead8", callback=actor_speech_callback)
+define story_character = Character("[active_speaker]", who_color="#25364a", callback=actor_speech_callback)
 
 label start:
     $ active_flow = "year"
