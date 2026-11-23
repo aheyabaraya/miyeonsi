@@ -2,7 +2,7 @@
 
 Status: canonical
 Scope: markdown files under `docs/internal/**`
-Last reviewed: 2026-11-21
+Last reviewed: 2026-11-22
 
 | file | domain | type | status | audience | owner | depends_on | supersedes | notes |
 |---|---|---|---|---|---|---|---|---|
@@ -11,4 +11,5 @@ Last reviewed: 2026-11-21
 | `docs/internal/PROJECT_INDEX.md` | governance | index | canonical | internal | governance | `DOC_GOVERNANCE.md` | — | 파일 목록 |
 | `docs/internal/10-design-proposal-index.md` | design | index | supporting | internal | design | `docs/sources/공동기획자_창작게임_기획서_두근두근새내기.pdf` | — | 첫 기획서 페이지 인덱스. 원본을 대체하지 않음 |
 | `docs/plans/2026-10-20-min-decision-queue.md` | design | plan | supporting | internal | design | `docs/DECISIONS.md` | — | 2026-10-20 min 승인 대기열. 결정 정본은 DECISIONS.md |
+| `docs/plans/2026-11-22-year-three-question-playable.md` | flow | plan | supporting | internal | design | `docs/DECISIONS.md`, `docs/plans/2026-11-22-saeyan-playable-demo.md`, `year.json`, `p2_core.py` | — | Year playlist, no shell placeholders, three chained Saeyan questions, path-dependent scores, play to ending |
 | `docs/internal/70-research-dating-sim-play-flow.md` | research | reference | supporting | internal | design | `docs/DECISIONS.md`, `docs/plans/2026-11-20-shell-frame.md`, Our Life play log | — | 2026-11-21 comparison of released play loops. Records that the shell stops before October and the ending, and that the next step is Saeyan's full path, not a second heroine. Does not change locked rules |
