@@ -268,21 +268,24 @@ screen scene_controls():
             textbutton "메뉴" id "scene_menu" action ShowMenu("pause_menu") style "quiet_button"
 
 screen say(who, what):
-    add Solid("#0c192ac9") xpos 43 ypos 597 xysize (1514, 288)
-    add Solid("#e1b8a7") xpos 44 ypos 597 xysize (1512, 3)
+    add Solid("#1c2c3c99") xpos 36 ypos 748 xysize (1528, 132)
+    add Solid("#e48aab") xpos 36 ypos 748 xysize (1528, 2)
     if persistent.high_contrast:
-        add Solid("#101c2af7") xpos 43 ypos 597 xysize (1514, 288)
-    add Solid("#f5e9dd") xpos 88 ypos 615 xysize (254, 48)
-    text (who or "이야기") id "who" style "serif" xpos 105 ypos 621 size 28 color "#25364a" xmaximum 225
+        add Solid("#101c2af2") xpos 36 ypos 748 xysize (1528, 132)
+    frame:
+        background Solid("#f7efe4")
+        xpos 52 ypos 716
+        padding (14, 5)
+        text (who or "이야기") id "who" style "serif" size 22 color "#25364a" xmaximum 240
     window:
         id "window"
         background None
-        xpos 101 ypos 672 xsize 1390 ysize 144 padding (0, 0)
+        xpos 56 ypos 764 xsize 1460 ysize 96 padding (0, 0)
         viewport:
             id "dialogue_text_scroll"
-            xsize 1380 ysize 126 mousewheel True draggable True scrollbars "vertical" arrowkeys True
-            text what id "what" style "serif" size persistent.text_size xsize 1350 line_spacing 10 color "#fff9f0"
-    text "▼" xpos 1473 ypos 790 size 23 color "#e1b8a7"
+            xsize 1448 ysize 88 mousewheel True draggable True scrollbars "vertical" arrowkeys True
+            text what id "what" style "serif" size persistent.text_size xsize 1410 line_spacing 8 color "#fff9f0"
+    text "▼" xpos 1504 ypos 842 size 20 color "#e48aab"
     use scene_controls
 
 screen calendar_card(command):
@@ -313,18 +316,17 @@ screen route_choice(node, choices):
     key "repeat_K_RETURN" action NullAction()
     key "repeat_K_KP_ENTER" action NullAction()
     key "repeat_K_SPACE" action NullAction()
-    add Solid("#08172791")
-    add Solid("#e1b8a7") xpos 843 ypos 116 xysize (4, 661)
+    add Solid("#08172722")
     frame:
-        background Solid("#1a2a3df1")
-        xpos 854 ypos 116 xsize 670 ysize 662 padding (23, 26)
+        background Solid("#fffdf8c4")
+        xpos 980 ypos 168 xsize 560 ysize 520 padding (22, 22)
         vbox:
-            spacing 18
-            text "CHOICE  /  당신의 선택" size 21 color "#e9c0af" kerning 1
-            text display_text(node['prompt']) style "serif" size 30 xsize 616 line_spacing 9 color "#fff9f0"
-            add Solid("#e1b8a780") xysize (616, 1)
+            spacing 14
+            text "당신의 선택" size 18 color "#9a5d73"
+            text display_text(node['prompt']) style "serif" size 28 xsize 508 line_spacing 8 color "#25364a"
+            add Solid("#e48aab80") xysize (508, 1)
             viewport:
-                xsize 620 ysize 465 mousewheel True draggable True scrollbars "vertical" arrowkeys True
+                xsize 516 ysize 360 mousewheel True draggable True scrollbars "vertical" arrowkeys True
                 vbox:
                     spacing 13
                     for i, row in enumerate(choices):
@@ -337,20 +339,20 @@ screen route_choice(node, choices):
                             style "p12_choice_card"
                             hovered SetScreenVariable("focused_choice", row['option']['id'])
                             unhovered SetScreenVariable("focused_choice", None)
-                            xsize 605
+                            xsize 500
                             hbox:
-                                spacing 17
-                                text (">" if focused_choice == row['option']['id'] else "%02d" % (i + 1)) size 21 color "#91695d" yoffset 5 xsize 37
+                                spacing 14
+                                text (">" if focused_choice == row['option']['id'] else "%02d" % (i + 1)) size 20 color "#9a5d73" yoffset 5 xsize 34
                                 vbox:
-                                    spacing 9
-                                    text display_text(row['option']['text']) size 24 xsize 506 line_spacing 7 color ("#25364a" if row['enabled'] else "#6e7781")
+                                    spacing 8
+                                    text display_text(row['option']['text']) size 22 xsize 420 line_spacing 6 color ("#25364a" if row['enabled'] else "#6e7781")
                                     if not row['enabled']:
                                         text "이전 선택에 따라 지금은 고를 수 없습니다." size 18 color "#586579"
                                     if persistent.show_numeric_outcomes:
                                         for effect in row['option'].get('effects', []):
                                             if visual_presentation.effect_text(effect, catalog):
                                                 text visual_presentation.effect_text(effect, catalog) size 18 color "#586579"
-            text "방향키 / Tab 이동  ·  Enter 선택  ·  숫자 1–9" size 18 color "#c4d0dc"
+            text "방향키로 이동  ·  Enter로 선택  ·  숫자 1–9" size 16 color "#5e7184"
     use scene_controls
 
 screen agenda(activities, rest_command):
