@@ -34,13 +34,18 @@
 
 ## 읽을 순서
 
-1. [README.md](README.md)
-2. [docs/CORE.md](docs/CORE.md)
-3. [docs/INDEX.md](docs/INDEX.md)
-4. 과제에 해당하는 원본과 내부 인덱스
+작업을 시작하기 전에 아래를 이 순서로 읽는다. 색인이나 세션 요약부터 읽지 않는다.
+
+1. 기획서. [docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf](docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf). 쪽을 찾을 때는 [docs/internal/10-design-proposal-index.md](docs/internal/10-design-proposal-index.md)를 쓴다. 이 인덱스는 기획서를 대신하지 않는다.
+2. 설계서. [docs/DESIGN.md](docs/DESIGN.md). 기획서를 플레이 순서로 풀어 쓴 초안이다. 적힌 문장 중 제안은 승인된 규칙이 아니다.
+3. 승인된 규칙. [docs/DECISIONS.md](docs/DECISIONS.md).
+4. 지금 게임. `renpy/phase3-year-runtime`에서 플레이어가 보는 화면과 `game/data/year.json`의 해당 장면. 문서에만 있고 화면에 없는 것과, 이미 화면에 있는 것을 가른다.
+5. 그 다음 [README.md](README.md), [docs/CORE.md](docs/CORE.md), [docs/INDEX.md](docs/INDEX.md)에서 경로를 찾는다.
 
 허브 문서(`docs/README.md`, `docs/CORE.md`, `docs/INDEX.md`)나 권위 규칙을
 바꾸면 같은 변경에서 허브를 같이 고친다.
+
+이미 화면에 있는 이야기를 아직 없는 일처럼 다시 열지 않는다. 사용자가 이번 작업의 목표를 말하면 그 목표 안에서만 고친다. 16명을 복사하는 일, Steam 출시, 새 요약 문서는 그 목표에 적혀 있을 때만 한다. 사용자에게 말할 때는 플레이어가 하는 일과 게임이 하는 일을 그대로 말한다. 줄여 만든 구호로 목표를 다시 쓰지 않는다.
 
 ## 원본과 요약
 
@@ -52,9 +57,10 @@
 - 프롬프트 파일을 옮기거나 넘길 때는 원문을 그대로 복사한다.
 
 현재 첫 원본은
-[docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf](docs/history/2026-10-10-remote/docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf)
+[docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf](docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf)
 다. 작업 인덱스:
-[docs/internal/10-design-proposal-index.md](docs/history/2026-10-10-remote/docs/internal/10-design-proposal-index.md)
+[docs/internal/10-design-proposal-index.md](docs/internal/10-design-proposal-index.md)
+다. `docs/history/` 쪽 사본은 2026-10-10 스냅샷이다. 지금 기획서로 읽지 않는다.
 
 ## 권위 순서
 
@@ -69,7 +75,7 @@
 
 ## 작업 방법
 
-1. **Orient** — 목표, 플레이어 흐름, 해당 원본 페이지를 연다.
+1. **Orient** — 위의 읽을 순서대로 기획서, 설계서, 승인된 규칙, 지금 화면을 연다. 그 다음 이번 목표와 플레이어가 하는 일을 한 줄로 적는다.
 2. **Bound** — 한 덩어리만 바꾼다. 공개 동작, 내부 도구, 비밀을 섞지 않는다.
 3. **Verify** — 좁은 검증을 먼저 하고, 계약·저장·엔딩 분기를 건드리면 넓힌다.
 4. **Explain** — 동작이나 계약이 바뀌면 같은 작업에서 문서를 맞춘다.
@@ -123,8 +129,8 @@
 
 ## 시작할 때
 
-1. 요청의 산출물·수정 범위·자료 접근 제한과 해당 경로의 기존 지침을 확인한다. 프로젝트 맥락을 읽은 뒤 허용된 원본 자료와 구현·테스트를 조사한다.
-2. 프로젝트 맥락에서 현재 제작 단계, 확정 규칙, 미정 결정, 엔진·플랫폼 상태를 확인한다. 원본·현재 결정·새 제안을 구분한다.
+1. 위 **읽을 순서**를 따른다. 기획서와 설계서를 읽기 전에 구현이나 새 계획 문서를 쓰지 않는다.
+2. 요청의 산출물·수정 범위·자료 접근 제한을 확인한다. 원본, 설계서의 제안, 승인된 결정, 지금 화면을 서로 구분한다.
 3. 작업에 필요한 스킬만 읽는다. 자동으로 발견되지 않으면 아래 SKILL.md를 직접 연다.
 
 | 작업 | 스킬 |
