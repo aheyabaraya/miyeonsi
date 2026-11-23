@@ -70,42 +70,92 @@ style slider_thumb:
     xsize 18
     ysize 25
 
+
+# PR12: Campus Romance UI. Pure presentation styles; the reducer and saves stay untouched.
+style p12_title_primary is button:
+    background Solid("#293b51")
+    hover_background Solid("#3a5672")
+    selected_background Solid("#3a5672")
+    insensitive_background Solid("#6e7988")
+    padding (25, 15)
+style p12_title_primary_text is button_text:
+    size 29
+    color "#fff9f0"
+    hover_color "#ffffff"
+style p12_title_link is button:
+    background Solid("#ffffff00")
+    hover_background Solid("#25394b18")
+    insensitive_background Solid("#ffffff00")
+    padding (16, 10)
+style p12_title_link_text is button_text:
+    size 23
+    color "#293b51"
+    hover_color "#172a3f"
+    insensitive_color "#8b929a"
+style p12_choice_card is button:
+    background Solid("#f7f3eaf4")
+    hover_background Solid("#fff8ec")
+    selected_background Solid("#fff8ec")
+    insensitive_background Solid("#bbbcc7cc")
+    padding (22, 19)
+style p12_choice_card_text is button_text:
+    size 25
+    color "#1b2a3d"
+    hover_color "#142235"
+    insensitive_color "#646a78"
+style p12_soft_button is button:
+    background Solid("#f7f3e8e8")
+    hover_background Solid("#ffffff")
+    padding (18, 11)
+style p12_soft_button_text is button_text:
+    size 23
+    color "#233548"
+    hover_color "#172333"
+style p12_round_tag is frame:
+    background Solid("#f6e4d5ee")
+    padding (13, 6)
+
 screen main_menu():
     tag menu
     on "show" action Function(module_review_restore)
     add "images/scenes/bright-campus-courtyard-v1.png" xysize (1600, 900)
-    add Solid("#f0f0f4aa")
-    add "images/ui/p4-title-pearl.png" xysize (1600, 900)
+    add Solid("#14263c45")
+    add Solid("#faf5e9ef") xpos 0 ypos 0 xysize (730, 900)
+    add Solid("#d6a59b") xpos 101 ypos 89 xysize (6, 49)
+    add Solid("#fdfaf3") xpos 79 ypos 429 xysize (590, 2)
     $ title_actors = [actor_id for actor_id in ['actor.saeyan'] if actor_id in ACTOR_MANIFESTS]
     if title_actors:
-        add AnimatedActor(title_actors[0], idle_only=True) xpos 1115 ypos 1350 xanchor .5 yanchor 1.0 zoom 1.38
-    text "D U G E U N   D U G E U N" xpos 104 ypos 81 size 17 color "#61667e"
-    add Solid("#7a81a6") xpos 106 ypos 127 xysize (43, 3)
-    text "두근두근" xpos 101 ypos 164 style "serif" size 67 color "#303445"
-    text "새내기" xpos 99 ypos 249 style "serif" size 108 color "#303445"
-    text "새얀 · 한 해의 이야기" xpos 108 ypos 395 size 25 color "#62687d"
+        add AnimatedActor(title_actors[0], idle_only=True) xpos 1155 ypos 1330 xanchor .5 yanchor 1.0 zoom 1.34
+    text "CAMPUS ROMANCE  /  CHAPTER 01" xpos 121 ypos 104 size 21 color "#586a7c" kerning 2
+    text "두근두근" xpos 97 ypos 164 style "serif" size 67 color "#26384b"
+    text "새내기" xpos 94 ypos 245 style "serif" size 111 color "#26384b"
+    text "새얀과 함께 보내는 첫 번째 계절" xpos 105 ypos 384 size 23 color "#5f7183"
     vbox:
-        xpos 96 ypos 430 spacing 1
-        textbutton "새얀 1년" id "start_game" action [Function(activate_route, "saeyan"), Start()] style "p4_title" text_size 30 padding (14, 4)
-        textbutton "이어하기" id "continue_game" action Function(continue_year) sensitive year_continue_slot() is not None style "p4_title" text_size 22 padding (14, 3)
-        textbutton "기록 불러오기" id "title_load" action ShowMenu("load") style "p4_title" padding (14, 3)
-        textbutton "이야기 선택" id "route_selector" action Start("route_selection") style "p4_title" text_size 22 padding (14, 3)
+        xpos 104 ypos 475 spacing 11
+        textbutton "이야기 시작" id "start_game" action [Function(activate_route, "saeyan"), Start()] style "p12_title_primary" xsize 510
+        textbutton "이어하기" id "continue_game" action Function(continue_year) sensitive year_continue_slot() is not None style "p12_title_link" xsize 510
+        textbutton "저장된 이야기" id "title_load" action ShowMenu("load") style "p12_title_link" xsize 510
+        textbutton "이야기 선택" id "route_selector" action Start("route_selection") style "p12_title_link" xsize 510
         hbox:
-            spacing 14
-            textbutton "설정" action ShowMenu("preferences") style "p4_title" text_size 22 padding (14, 3)
-            textbutton "범위 · 제작" action ShowMenu("about") style "p4_title" text_size 22 padding (14, 3)
-            textbutton "종료" action Quit(confirm=True) style "p4_title" text_size 22 padding (14, 3)
-        textbutton "개발 검수" id "developer_access" action ShowMenu("developer_access") style "p4_title" text_size 18 padding (14, 3)
-
+            spacing 19
+            textbutton "설정" action ShowMenu("preferences") style "p12_title_link"
+            textbutton "크레딧" action ShowMenu("about") style "p12_title_link"
+            textbutton "종료" action Quit(confirm=True) style "p12_title_link"
+    text "ESC · 마우스 · 키보드 지원" xpos 106 ypos 829 size 18 color "#718092"
+    if config.developer:
+        textbutton "개발 도구" id "developer_access" action ShowMenu("developer_access") style "p12_title_link" xpos 1353 ypos 18 text_size 16
 
 screen menu_backdrop(title, subtitle="", show_back=True):
     add "images/scenes/library_day.png" xysize (1600, 900)
-    add Solid("#242635ee")
-    text title xpos 100 ypos 50 style "serif" size 49
+    add Solid("#101e30e7")
+    add Solid("#d6a59b") xpos 91 ypos 61 xysize (6, 54)
+    add Solid("#d6a59b65") xpos 102 ypos 160 xysize (1385, 1)
+    text "DUGEUN DUGEUN · CAMPUS NOTES" xpos 105 ypos 35 size 15 color "#d9bcb2" kerning 2
+    text title xpos 108 ypos 70 style "serif" size 48 color "#fff9ef"
     if subtitle:
-        text subtitle xpos 104 ypos 124 xsize 1390 size 21 color "#c2c4d1"
+        text subtitle xpos 110 ypos 177 xsize 1380 size 21 color "#cbd5e0"
     if show_back:
-        textbutton "돌아가기" id "menu_return" action Return() style "primary_button" xpos 102 ypos 810 xsize 200
+        textbutton "돌아가기" id "menu_return" action Return() style "p12_soft_button" xpos 103 ypos 816 xsize 225
     key "game_menu" action Return()
 
 screen player_setup():
@@ -113,56 +163,69 @@ screen player_setup():
     default name_value = VariableInputValue("setup_name", default=False)
     modal True
     add "images/scenes/bright-campus-courtyard-v1.png" xysize (1600, 900)
-    add Solid("#242635d8")
+    add Solid("#13253bcf")
     frame:
-        xalign .5 yalign .5 xsize 1360 ysize 850 padding (42, 25)
+        background Solid("#192b40f5")
+        xpos 74 ypos 48 xsize 1452 ysize 808 padding (43, 31)
         vbox:
-            spacing 13
+            spacing 17
+            text "첫 번째 이야기의 시작" style "serif" size 46 color "#fff8ed"
+            text "당신의 이름과 성향을 선택해 주세요. 이 설정은 이야기의 첫인상에 반영됩니다." size 22 color "#cad6e3" xsize 1365
+            add Solid("#d6a59b") xysize (1365, 2)
             viewport:
                 id "setup_options_scroll"
-                xsize 1276 ysize 680 mousewheel True draggable True scrollbars ("vertical" if show_developer_options else None)
+                xsize 1368 ysize 532 mousewheel True draggable True scrollbars "vertical"
                 vbox:
-                    spacing 10
-                    text (selected_route_label() + " · 개발 중인 이야기") size 22 color "#ececff"
-                    text "어떤 이름으로 만날까요?" style "serif" size 40
+                    spacing 20
                     hbox:
-                        spacing 25
-                        text "이름 · 최대 12자" size 23 yalign .5
-                        button:
-                            id "name_edit"
-                            action name_value.Enable()
-                            xsize 800 padding (18, 8) background Solid("#51556988")
-                            input id "player_name" value name_value length 12 exclude "{}[]\n\r" pixel_width 750 size 32 action DisableAllInputValues()
-                        textbutton "입력 완료" id "name_done" action DisableAllInputValues() xsize 180 text_size 22 yalign .5
-                    text "나의 MBTI" size 22 color "#c2c4d1"
-                    grid 8 2:
-                        spacing 7
-                        for personality in MBTI_TYPES:
-                            textbutton personality id ("setup_mbti_" + personality) action SetVariable("setup_mbti", personality) selected setup_mbti == personality text_size 21 xsize 145 padding (10, 8)
-                    text "선택한 MBTI로 첫인상이 정해지고, 이후의 관계는 함께 만들어 가요." size 23 color "#c2c4d1"
-                    textbutton ("개발 검수 옵션 닫기" if show_developer_options else "개발 검수 옵션 · 고급") id "setup_advanced" action [DisableAllInputValues(), ToggleScreenVariable("show_developer_options")] text_size 21
+                        spacing 37
+                        vbox:
+                            spacing 20 xsize 510
+                            text "01  이름" size 22 color "#e6b9aa"
+                            text "어떤 이름으로 만날까요?" style "serif" size 32 color "#ffffff"
+                            button:
+                                id "name_edit"
+                                action name_value.Enable()
+                                xsize 495 padding (17, 13) background Solid("#ffffff19")
+                                input id "player_name" value name_value length 12 exclude "{}[]\n\r" pixel_width 465 size 29 action DisableAllInputValues()
+                            textbutton "입력 완료" id "name_done" action DisableAllInputValues() style "p12_soft_button" xsize 185 text_size 20
+                            text "이름은 최대 12자까지 입력할 수 있습니다." size 18 color "#bccbdb" xsize 470
+                            text "새얀 · 2024년 2월부터 시작되는 캠퍼스 이야기" size 19 color "#d6bcb5" xsize 495
+                        vbox:
+                            spacing 13 xsize 818
+                            text "02  MBTI" size 22 color "#e6b9aa"
+                            text "당신과 가까운 성향을 골라 주세요." style "serif" size 30 color "#ffffff"
+                            grid 4 4:
+                                spacing 10
+                                for personality in MBTI_TYPES:
+                                    textbutton personality id ("setup_mbti_" + personality) action SetVariable("setup_mbti", personality) selected setup_mbti == personality text_size 23 xsize 176 padding (18, 10)
+                            text "선택한 MBTI로 첫인상이 정해지고, 이후의 관계는 함께 만들어 가요." size 19 color "#cad6e3" xsize 795
+                    textbutton ("개발 검수 옵션 접기" if show_developer_options else "개발 검수 옵션 열기") id "setup_advanced" action [DisableAllInputValues(), ToggleScreenVariable("show_developer_options")] style "quiet_button" text_size 19
                     if show_developer_options:
-                        textbutton "승인 MBTI 표로 시작 · 기본값" id "setup_approved_mbti" action SetVariable("setup_profile_id", "approved.mbti") selected setup_profile_id == "approved.mbti" text_size 24
-                        text "아래 0·30·40은 개발 검수용 대체값입니다" size 20 color "#c2c4d1"
-                        hbox:
-                            spacing 14
-                            for profile_id, amount in QA_INITIAL_PROFILES:
-                                textbutton ("검수 초기값 %d · %s" % (amount, profile_id)) id ("setup_" + profile_id) action [DisableAllInputValues(), SetVariable("setup_profile_id", profile_id)] selected setup_profile_id == profile_id text_size 21 xsize 390
-                        text "승인 규칙: 10월 호감 80 이상 · 아래 대체값은 개발 검수용" size 24 color "#ececff"
-                        hbox:
-                            spacing 14
-                            for comparison, caption in QA_COMPARISONS:
-                                textbutton caption id ("setup_comparison_" + comparison) action [DisableAllInputValues(), SetVariable("setup_comparison", comparison)] selected setup_comparison == comparison text_size 24 xsize 390
-                        text ("검수 설정: " + visual_presentation.initial_profile_text(catalog, profile_id=setup_profile_id, player_mbti=setup_mbti) + " · " + visual_presentation.candidate_rule_text(catalog, comparison=setup_comparison)) size 21 color "#ececff" xsize 1230
+                        frame:
+                            background Solid("#0f1c2e")
+                            padding (22, 17) xsize 1290
+                            vbox:
+                                spacing 13
+                                text "개발 전용 · 일반 플레이 설정이 아닙니다" color "#e3b6a8" size 21
+                                textbutton "승인 MBTI 표로 시작" id "setup_approved_mbti" action SetVariable("setup_profile_id", "approved.mbti") selected setup_profile_id == "approved.mbti" text_size 22
+                                hbox:
+                                    spacing 9
+                                    for profile_id, amount in QA_INITIAL_PROFILES:
+                                        textbutton ("검수 초기값 %d" % amount) id ("setup_" + profile_id) action [DisableAllInputValues(), SetVariable("setup_profile_id", profile_id)] selected setup_profile_id == profile_id text_size 20 xsize 370
+                                hbox:
+                                    spacing 15
+                                    for comparison, caption in QA_COMPARISONS:
+                                        textbutton caption id ("setup_comparison_" + comparison) action [DisableAllInputValues(), SetVariable("setup_comparison", comparison)] selected setup_comparison == comparison text_size 21 xsize 370
+                                text (visual_presentation.initial_profile_text(catalog, profile_id=setup_profile_id, player_mbti=setup_mbti) + " · " + visual_presentation.candidate_rule_text(catalog, comparison=setup_comparison)) size 19 color "#cad6e3" xsize 1200
                     elif setup_profile_id != "approved.mbti" or setup_comparison != "gte":
-                        text "개발 검수용 대체값이 선택되어 있어요." size 22 color "#ececff"
-                        textbutton "기본 규칙으로 되돌리기" id "setup_restore_defaults" action [SetVariable("setup_profile_id", "approved.mbti"), SetVariable("setup_comparison", "gte")] text_size 23
-                    text ("2024년 2월–2025년 2월 새얀 연간 초안입니다. 생략 기간은 추가 보상을 만들지 않습니다." if active_route_key == "saeyan" else "루아: 2월 23일·3월 8일·3월 29일, 네 만남의 개발 슬라이스입니다. 정식 연간 루트가 아닙니다.") size 21 xsize 1230 line_spacing 6 color "#c2c4d1"
+                        text "개발 검수용 대체값이 선택되어 있습니다." size 20 color "#e3b6a8"
+                        textbutton "기본 규칙으로 되돌리기" id "setup_restore_defaults" action [SetVariable("setup_profile_id", "approved.mbti"), SetVariable("setup_comparison", "gte")] text_size 20
             hbox:
-                spacing 20
-                textbutton "이야기 시작" id "setup_begin" action Return() style "primary_button" xsize 340
-                textbutton "읽기 도움말" id "setup_help" action Show("reading_help") xsize 230
-                textbutton "타이틀로" action MainMenu(confirm=False) xsize 230
+                spacing 18
+                textbutton "이야기 시작하기" id "setup_begin" action Return() style "p12_soft_button" xsize 344
+                textbutton "읽기 도움말" id "setup_help" action Show("reading_help") xsize 222
+                textbutton "타이틀로" action MainMenu(confirm=False) xsize 222
     key "game_menu" action MainMenu(confirm=False)
 
 screen story_stage():
@@ -172,24 +235,23 @@ screen story_stage():
     add stage_background() xysize (1600, 900)
     for item in view['actors']:
         add AnimatedActor(item['actorID'], active_pose) xpos item['x'] ypos item['bottom'] xanchor .5 yanchor 1.0 zoom item['zoom']
-    add "images/ui/p4-top-ink.png" xysize (1600, 180)
+    add Solid("#1424378c") xpos 0 ypos 0 xysize (1600, 112)
+    add Solid("#d6a59b") xpos 79 ypos 34 xysize (4, 44)
     if view['participants']:
         hbox:
-            xpos 88 ypos 79 spacing 12
+            xpos 317 ypos 43 spacing 13
             for participant in view['participants']:
                 frame:
-                    background Solid("#f1f1f7ed" if participant['active'] else "#272a3bbf")
-                    padding (16, 8)
-                    xmaximum 340
+                    background Solid("#fff9eeed" if participant['active'] else "#27394dca")
+                    padding (16, 7)
+                    xmaximum 310
                     hbox:
                         spacing 9
-                        text (">" if participant['active'] else "·") size 18 color ("#5e648e" if participant['active'] else "#d6d8e5")
-                        text participant['name'] xmaximum 195 size 19 color ("#303445" if participant['active'] else "#e7e8ef")
+                        text participant['name'] xmaximum 195 size 19 color ("#25394e" if participant['active'] else "#eff4f8")
                         if participant['active']:
-                            text "말하는 중" size 16 color "#62687d" yalign .5
+                            text "대화 중" size 15 color "#5e7184" yalign .5
     if run_state and not gallery_replay:
-        text current_date() xpos 88 ypos 40 size 17 color "#f4f4fa"
-
+        text current_date() xpos 96 ypos 48 size 21 color "#fff6eb"
 
 screen scene_controls():
     if gallery_replay:
@@ -206,25 +268,22 @@ screen scene_controls():
             textbutton "메뉴" id "scene_menu" action ShowMenu("pause_menu") style "quiet_button"
 
 screen say(who, what):
-    add "images/ui/p4-dialogue-ink.png" xpos 0 ypos 556 xysize (1600, 344)
+    add Solid("#0c192ac9") xpos 43 ypos 597 xysize (1514, 288)
+    add Solid("#e1b8a7") xpos 44 ypos 597 xysize (1512, 3)
     if persistent.high_contrast:
-        add Solid("#202230f7") ypos 628 ysize 272
+        add Solid("#101c2af7") xpos 43 ypos 597 xysize (1514, 288)
+    add Solid("#f5e9dd") xpos 88 ypos 615 xysize (254, 48)
+    text (who or "이야기") id "who" style "serif" xpos 105 ypos 621 size 28 color "#25364a" xmaximum 225
     window:
         id "window"
-        xpos 110 ypos 636 xsize 1370 ysize 194 padding (0, 0)
-        vbox:
-            spacing 13
-            hbox:
-                spacing 15
-                add Solid("#c7cbed") xysize (3, 28) yalign .5
-                text (who or "이야기") id "who" style "serif" size 25 color "#e5e7ff" xsize 1320
-            viewport:
-                id "dialogue_text_scroll"
-                xsize 1350 ysize 141 mousewheel True draggable True scrollbars "vertical" arrowkeys True
-                text what id "what" style "serif" size persistent.text_size xsize 1330 line_spacing 9 color "#ffffff"
-    text "↓" xpos 1484 ypos 790 size 25 color "#d8dcf2"
+        background None
+        xpos 101 ypos 672 xsize 1390 ysize 144 padding (0, 0)
+        viewport:
+            id "dialogue_text_scroll"
+            xsize 1380 ysize 126 mousewheel True draggable True scrollbars "vertical" arrowkeys True
+            text what id "what" style "serif" size persistent.text_size xsize 1350 line_spacing 10 color "#fff9f0"
+    text "▼" xpos 1473 ypos 790 size 23 color "#e1b8a7"
     use scene_controls
-
 
 screen calendar_card(command):
     modal True
@@ -247,49 +306,52 @@ screen calendar_card(command):
 
 screen route_choice(node, choices):
     modal True
-    # Settle first, then arm only after keyboard/pointer advance is released.
     default choice_ready = False
     default focused_choice = None
+    # Prevent the preceding advance key from accidentally selecting a new response.
     timer .22 repeat True action If(choice_ready, NullAction(), Function(p4_arm_choice))
     key "repeat_K_RETURN" action NullAction()
     key "repeat_K_KP_ENTER" action NullAction()
     key "repeat_K_SPACE" action NullAction()
-    add "images/ui/p4-choice-ink.png" xpos 768 ypos 0 xysize (832, 900)
-    vbox:
-        xpos 875 ypos 170 spacing 18
-        text "당신의 선택" size 19 color "#d1d5f0" kerning 2
-        viewport:
-            xsize 630 ysize 568 mousewheel True draggable True scrollbars "vertical" arrowkeys True
-            vbox:
-                spacing 18
-                text display_text(node['prompt']) style "serif" size persistent.text_size xsize 600 line_spacing 8 color "#ffffff"
-                null height 7
-                for i, row in enumerate(choices):
-                    if row['enabled'] and i < 9 and choice_ready:
-                        key str(i + 1) action Return(row['command'])
-                    button:
-                        id row['option']['id']
-                        action Return(row['command'])
-                        sensitive row['enabled'] and choice_ready
-                        style "p4_choice"
-                        hovered SetScreenVariable("focused_choice", row['option']['id'])
-                        unhovered SetScreenVariable("focused_choice", None)
-                        xsize 600
-                        hbox:
-                            spacing 18
-                            text (">" if focused_choice == row['option']['id'] else "%02d" % (i + 1)) size 19 color "#c7cbed" yoffset 5 xsize 31
-                            vbox:
-                                spacing 8 xsize 493
-                                text display_text(row['option']['text']) size persistent.text_size xsize 493 line_spacing 7 color "#ffffff"
-                                if not row['enabled']:
-                                    text "필요한 조건을 아직 채우지 못했어요." size 18 color "#c7cad8"
-                                if persistent.show_numeric_outcomes:
-                                    for effect in row['option'].get('effects', []):
-                                        if visual_presentation.effect_text(effect, catalog):
-                                            text visual_presentation.effect_text(effect, catalog) size 18 color "#d2d6f3"
-        text "↑ ↓ 이동   ·   Enter 선택   ·   1–9 바로 선택" size 17 color "#bfc4df"
+    add Solid("#08172791")
+    add Solid("#e1b8a7") xpos 843 ypos 116 xysize (4, 661)
+    frame:
+        background Solid("#1a2a3df1")
+        xpos 854 ypos 116 xsize 670 ysize 662 padding (23, 26)
+        vbox:
+            spacing 18
+            text "CHOICE  /  당신의 선택" size 21 color "#e9c0af" kerning 1
+            text display_text(node['prompt']) style "serif" size 30 xsize 616 line_spacing 9 color "#fff9f0"
+            add Solid("#e1b8a780") xysize (616, 1)
+            viewport:
+                xsize 620 ysize 465 mousewheel True draggable True scrollbars "vertical" arrowkeys True
+                vbox:
+                    spacing 13
+                    for i, row in enumerate(choices):
+                        if row['enabled'] and i < 9 and choice_ready:
+                            key str(i + 1) action Return(row['command'])
+                        button:
+                            id row['option']['id']
+                            action Return(row['command'])
+                            sensitive row['enabled'] and choice_ready
+                            style "p12_choice_card"
+                            hovered SetScreenVariable("focused_choice", row['option']['id'])
+                            unhovered SetScreenVariable("focused_choice", None)
+                            xsize 605
+                            hbox:
+                                spacing 17
+                                text (">" if focused_choice == row['option']['id'] else "%02d" % (i + 1)) size 21 color "#91695d" yoffset 5 xsize 37
+                                vbox:
+                                    spacing 9
+                                    text display_text(row['option']['text']) size 24 xsize 506 line_spacing 7 color ("#25364a" if row['enabled'] else "#6e7781")
+                                    if not row['enabled']:
+                                        text "이전 선택에 따라 지금은 고를 수 없습니다." size 18 color "#586579"
+                                    if persistent.show_numeric_outcomes:
+                                        for effect in row['option'].get('effects', []):
+                                            if visual_presentation.effect_text(effect, catalog):
+                                                text visual_presentation.effect_text(effect, catalog) size 18 color "#586579"
+            text "방향키 / Tab 이동  ·  Enter 선택  ·  숫자 1–9" size 18 color "#c4d0dc"
     use scene_controls
-
 
 screen agenda(activities, rest_command):
     modal True
@@ -408,42 +470,43 @@ screen candidate_details(candidate):
 screen ending_result():
     modal True
     add stage_background() xysize (1600, 900)
-    add Solid("#242635df")
+    add Solid("#102036e9")
+    add Solid("#d9ac9c") xpos 105 ypos 138 xysize (5, 83)
     $ ending = ending_definition()
     vbox:
-        xpos 120 ypos 160 spacing 29
-        text "이번 회차의 결과" size 24 color "#c6c9ed"
-        text ending_title(ending, qa_mark=False) style "serif" size 53 xsize 1350
-        text "이번 회차의 선택과 관계에 따른 결과입니다." size 30 xsize 1320
-        text "해피는 호감 100이고 정체가 밝혀진 때, 히든은 호감 100이고 나인기 유대 100이며 정체가 밝혀지지 않은 때, 그 밖은 배드입니다." size 26 xsize 1310 line_spacing 11 color "#c2c4d1"
-        for row in visual_presentation.relationship_rows(run_state, catalog):
-            text ("%s 호감 %d / 100" % (row['name'], row['affection'])) size 25 color "#c6c9ed"
+        xpos 142 ypos 151 spacing 28
+        text "OUR STORY  /  한 해의 끝" size 20 color "#e0b5a7" kerning 2
+        text ending_title(ending, qa_mark=False) style "serif" size 61 xsize 1260 color "#fff9ee"
+        text "우리가 나누었던 말과 선택이 이 결말에 닿았습니다." size 28 xsize 1260 color "#d8e0e9" line_spacing 10
+        add Solid("#e0b5a778") xysize (1250, 1)
+        text "이야기를 다시 시작하면 다른 만남과 선택이 기다리고 있습니다." size 25 color "#c7d2df" xsize 1240
         hbox:
-            spacing 18
-            textbutton "타이틀로 돌아가기" action MainMenu(confirm=False) style "primary_button"
-            textbutton "새로운 이야기" action Start()
-            textbutton "기록 저장" action ShowMenu("save")
+            spacing 21
+            textbutton "타이틀로 돌아가기" action MainMenu(confirm=False) style "p12_soft_button" xsize 340
+            textbutton "다시 시작" action Start() xsize 250
+            textbutton "기록 저장" action ShowMenu("save") xsize 250
     key "game_menu" action ShowMenu("pause_menu")
 
 screen pause_menu():
     tag menu
-    use menu_backdrop("잠시 쉬어 가기", "다시 펼칠 때까지, 이야기는 이 자리에.")
+    use menu_backdrop("잠시 쉬어 가기", "언제든 지금까지의 이야기로 돌아올 수 있습니다.", show_back=False)
     vbox:
-        xpos 435 ypos 190 spacing 10
-        textbutton "이야기로 돌아가기" action Return() style "primary_button" xsize 730
+        xpos 427 ypos 229 spacing 13
+        textbutton "이야기로 돌아가기" action Return() style "p12_soft_button" xsize 747
         hbox:
-            spacing 20
-            textbutton "기록 저장" action ShowMenu("save") xsize 355
-            textbutton "기록 불러오기" action ShowMenu("load") xsize 355
+            spacing 18
+            textbutton "기록 저장" action ShowMenu("save") xsize 364
+            textbutton "기록 불러오기" action ShowMenu("load") xsize 364
         hbox:
-            spacing 20
-            textbutton "나의 수첩" action ShowMenu("journal") xsize 355
-            textbutton "대화 기록" action ShowMenu("history") xsize 355
-        textbutton "설정 · 읽기 속도" id "pause_preferences" action ShowMenu("preferences") xsize 730
-        textbutton "읽기 도움말" id "pause_help" action Show("reading_help") xsize 730
-        textbutton "범위 · 제작" action ShowMenu("about") xsize 730
-        textbutton "타이틀로 돌아가기" action MainMenu(confirm=True) xsize 730
-        textbutton "종료" action Quit(confirm=True) xsize 730
+            spacing 18
+            textbutton "나의 수첩" action ShowMenu("journal") xsize 364
+            textbutton "대화 기록" action ShowMenu("history") xsize 364
+        textbutton "환경 설정" id "pause_preferences" action ShowMenu("preferences") xsize 747
+        textbutton "읽기 도움말" id "pause_help" action Show("reading_help") xsize 747
+        hbox:
+            spacing 18
+            textbutton "타이틀로" action MainMenu(confirm=True) xsize 364
+            textbutton "게임 종료" action Quit(confirm=True) xsize 364
 
 screen save():
     tag menu
