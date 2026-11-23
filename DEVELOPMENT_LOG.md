@@ -100,3 +100,11 @@ GitHub 반영은 요청됐으나 이 기록 시점에는 대상 저장소·브�
 ### 원격 반영 중 확인된 제한
 
 DOCX blob 생성은 성공했다(`356ab1bc7e22bdc6e98f28cfadf203f12973ce87`). PDF blob 업로드는 추가 승인 대기로 확정되지 않았고, 예상 SHA의 원격 조회가 404여서 이번 브랜치에서 제외했다. 승인 대기 중인 PDF를 다른 경로로 재시도하지 않았다. 다른 문서·코드·자산의 원격 반영은 별도로 검증한다.
+
+## 2026-11-23 — PR12 remote state audit and local development handoff
+
+- Through the authorized GitHub connector, inspected PR10/#11/#12 metadata and refs. All three were **open/unmerged**; #11 and #12 draft; PR12 head at start of audit was `cf0b028c7422b7505a472898ad6680c720e7e0e2` with base `test/annual-51-continuity` (head SHA changes with this documentation commit).
+- Confirmed `screens.rpy` code/test/build script and existing authored assets; no workflows or Actions runs found. The four chat-produced visual mock screenshots/HTML were not in the repository and are **not native game captures**.
+- Added PR12 local verification wrapper, delivery roadmap, screen-style reference and detailed worktree/SDK manual QA handoff; linked from README, documents index, plans index, functional specification, requirements and architecture.
+- Actual GitHub connector source inspection only. **NOT_RUN:** Python tests in a complete local repo, Ren'Py lint and live GUI, Windows build/install, full 51-event human click-through, Steam upload. User will record local evidence through the handoff.
+- No main merge, third-party artwork imports, official rules change, public publishing or user save modifications.

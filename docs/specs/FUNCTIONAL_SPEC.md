@@ -153,3 +153,17 @@ main을 이 브랜치에 병합하기 전에 같은 디렉터리에서 다시 �
 The frozen Phase3 draft is preserved unchanged. The reviewed Q2 choice matrix and Q3 memory lines live in `renpy/phase3-saeyan-year/data/saeyan-year-v2-overlay.json`. `scripts/compile_year.py` applies this exact, versioned overlay to produce `game/data/year.json`; `scripts/build_annual_module.py` then produces `game/data/narrative/annual-bundle.json`. Both generators support `--check` to fail on stale output without modifying game data. `scripts/build_pc.sh` regenerates both in order before tests and packaging.
 
 No game rules, save schema, or approved ending policy change. The historical draft SHA remains locked. The overlay only changes `p3.saeyan.project.choice` and `p3.saeyan.showing.lines`. A full engine click-to-ending is not established by this authoring repair.
+
+## PR #11 planned build-time regression coverage
+
+`scripts/build_pc.sh` now invokes the 51-event continuity suite plus the phase7 all-event and approved-MBTI-path suites after compilation and before Ren'Py lint/distribution. The new suite is Python reducer-based and checks Q1/Q2 histories, Q3 memory lines, 14-day endings, and source/reference integrity. It was authored and inspected through the GitHub connector; no command execution of the new suite or native GUI completion was available in this tool session. Current PR is draft pending execution evidence.
+
+## PR #12 · Campus VN UI (2026-11-23)
+
+The PC Ren'Py `game/screens.rpy` presentation has been redesigned with a campus-romance, navy/ivory UI. The main menu foregrounds start/continue/load, with the developer entry only under `config.developer`. The setup screen maintains player name/16 MBTI and a guarded QA-advanced fold. The narrative say window retains Ren'Py `window/who/what` IDs and the scroll viewport, while the choice panel preserves disabled choices, key debounce, numbered keys, and actor safe area. The pause and ending result screens use the same visual language; the ending-result HUD no longer explains numeric end conditions. Existing save/load/gallery, reading preferences, content and reducer remain unmodified. No new sprites, reference-game artwork, translations, AI conversation, or web build is introduced.
+
+Source contract test: `tests/phase8/test_pr12_ui_contract.py` is in `build_pc.sh`. **Status:** code added via GitHub; test and Ren'Py lint are not executed in this connector session. The UI screenshot and actual keyboard/mouse click-through remain a separate acceptance gate.
+
+## PR12 local verification entrypoint · 2026-11-23
+
+The existing source-driven UI changes remain in `game/screens.rpy`. The new `scripts/local_verify.sh` runs **non-mutating generator checks**, phase3/7 reducer tests, and the PR12 UI source-contract test; optional `--lint`/`--launch` requests native Ren'Py. This script is present but has **not** been executed in this connected GitHub session. See `docs/handoff/2026-11-23-pr12-local-handoff.md` for actual GUI and save/restore acceptance steps.
