@@ -314,17 +314,17 @@ screen route_choice(node, choices):
     key "repeat_K_KP_ENTER" action NullAction()
     key "repeat_K_SPACE" action NullAction()
     add Solid("#08172791")
-    add Solid("#e1b8a7") xpos 631 ypos 116 xysize (4, 661)
+    add Solid("#e1b8a7") xpos 843 ypos 116 xysize (4, 661)
     frame:
         background Solid("#1a2a3df1")
-        xpos 642 ypos 116 xsize 865 ysize 662 padding (36, 30)
+        xpos 854 ypos 116 xsize 670 ysize 662 padding (23, 26)
         vbox:
             spacing 18
             text "CHOICE  /  당신의 선택" size 21 color "#e9c0af" kerning 1
-            text display_text(node['prompt']) style "serif" size 30 xsize 784 line_spacing 9 color "#fff9f0"
-            add Solid("#e1b8a780") xysize (790, 1)
+            text display_text(node['prompt']) style "serif" size 30 xsize 616 line_spacing 9 color "#fff9f0"
+            add Solid("#e1b8a780") xysize (616, 1)
             viewport:
-                xsize 789 ysize 465 mousewheel True draggable True scrollbars "vertical" arrowkeys True
+                xsize 620 ysize 465 mousewheel True draggable True scrollbars "vertical" arrowkeys True
                 vbox:
                     spacing 13
                     for i, row in enumerate(choices):
@@ -337,13 +337,13 @@ screen route_choice(node, choices):
                             style "p12_choice_card"
                             hovered SetScreenVariable("focused_choice", row['option']['id'])
                             unhovered SetScreenVariable("focused_choice", None)
-                            xsize 772
+                            xsize 605
                             hbox:
                                 spacing 17
                                 text (">" if focused_choice == row['option']['id'] else "%02d" % (i + 1)) size 21 color "#91695d" yoffset 5 xsize 37
                                 vbox:
                                     spacing 9
-                                    text display_text(row['option']['text']) size 24 xsize 666 line_spacing 7 color ("#25364a" if row['enabled'] else "#6e7781")
+                                    text display_text(row['option']['text']) size 24 xsize 506 line_spacing 7 color ("#25364a" if row['enabled'] else "#6e7781")
                                     if not row['enabled']:
                                         text "이전 선택에 따라 지금은 고를 수 없습니다." size 18 color "#586579"
                                     if persistent.show_numeric_outcomes:
