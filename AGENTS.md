@@ -32,20 +32,19 @@
 `<두근두근 새내기>`다. `캠퍼스로망`은 같은 기획서 게임명 칸에 함께 적혀
 있으며, 제목을 하나로 고정하려면 결정 로그에 남긴다.
 
-## 읽을 순서
+## Read this first
 
-작업을 시작하기 전에 아래를 이 순서로 읽는다. 색인이나 세션 요약부터 읽지 않는다.
+Read these before any task. Do not start from an index, a session note, or a chat summary.
 
-1. 기획서. [docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf](docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf). 쪽을 찾을 때는 [docs/internal/10-design-proposal-index.md](docs/internal/10-design-proposal-index.md)를 쓴다. 이 인덱스는 기획서를 대신하지 않는다.
-2. 설계서. [docs/DESIGN.md](docs/DESIGN.md). 기획서를 플레이 순서로 풀어 쓴 초안이다. 적힌 문장 중 제안은 승인된 규칙이 아니다.
-3. 승인된 규칙. [docs/DECISIONS.md](docs/DECISIONS.md).
-4. 지금 게임. `renpy/phase3-year-runtime`에서 플레이어가 보는 화면과 `game/data/year.json`의 해당 장면. 문서에만 있고 화면에 없는 것과, 이미 화면에 있는 것을 가른다.
-5. 그 다음 [README.md](README.md), [docs/CORE.md](docs/CORE.md), [docs/INDEX.md](docs/INDEX.md)에서 경로를 찾는다.
+1. Planning document: [docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf](docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf). Use [docs/internal/10-design-proposal-index.md](docs/internal/10-design-proposal-index.md) only to find a page. The index does not replace the PDF.
+2. Design document: [docs/DESIGN.md](docs/DESIGN.md). It turns the planning document into a play order. Sentences marked as proposals are not approved rules.
+3. Approved rules: [docs/DECISIONS.md](docs/DECISIONS.md).
+4. The game the player sees now: screens in `renpy/phase3-year-runtime` and the matching scene in `game/data/year.json`. Separate what is only in a document from what is already on screen.
+5. Then use [README.md](README.md), [docs/CORE.md](docs/CORE.md), and [docs/INDEX.md](docs/INDEX.md) to find paths.
 
-허브 문서(`docs/README.md`, `docs/CORE.md`, `docs/INDEX.md`)나 권위 규칙을
-바꾸면 같은 변경에서 허브를 같이 고친다.
+If you change a hub (`docs/README.md`, `docs/CORE.md`, `docs/INDEX.md`) or an authority rule, update the hub in the same change.
 
-이미 화면에 있는 이야기를 아직 없는 일처럼 다시 열지 않는다. 사용자가 이번 작업의 목표를 말하면 그 목표 안에서만 고친다. 16명을 복사하는 일, Steam 출시, 새 요약 문서는 그 목표에 적혀 있을 때만 한다. 사용자에게 말할 때는 플레이어가 하는 일과 게임이 하는 일을 그대로 말한다. 줄여 만든 구호로 목표를 다시 쓰지 않는다.
+Do not reopen a scene that is already on screen as if it still needs to be written. Stay inside the goal the user stated for this task. Copying the story to 16 heroines, a Steam release, and a new summary document happen only when that goal includes them. When you talk to the user, say what the player does and what the game does. Do not rename the goal with a slogan.
 
 ## 원본과 요약
 
@@ -56,11 +55,11 @@
 - 원본과 작업 노트가 충돌하면 원본을 다시 연다. 추측으로 메우지 않는다.
 - 프롬프트 파일을 옮기거나 넘길 때는 원문을 그대로 복사한다.
 
-현재 첫 원본은
-[docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf](docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf)
-다. 작업 인덱스:
-[docs/internal/10-design-proposal-index.md](docs/internal/10-design-proposal-index.md)
-다. `docs/history/` 쪽 사본은 2026-10-10 스냅샷이다. 지금 기획서로 읽지 않는다.
+The current planning original is
+[docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf](docs/sources/임유진_창작게임_기획서_두근두근새내기.pdf).
+The page finder is
+[docs/internal/10-design-proposal-index.md](docs/internal/10-design-proposal-index.md).
+Copies under `docs/history/` are the 2026-10-10 snapshot. Do not read them as the current planning document.
 
 ## 권위 순서
 
@@ -75,7 +74,7 @@
 
 ## 작업 방법
 
-1. **Orient** — 위의 읽을 순서대로 기획서, 설계서, 승인된 규칙, 지금 화면을 연다. 그 다음 이번 목표와 플레이어가 하는 일을 한 줄로 적는다.
+1. **Orient** — Follow **Read this first**: planning document, design document, approved rules, then the screen the player sees. Write this task's goal and what the player does, in one sentence each.
 2. **Bound** — 한 덩어리만 바꾼다. 공개 동작, 내부 도구, 비밀을 섞지 않는다.
 3. **Verify** — 좁은 검증을 먼저 하고, 계약·저장·엔딩 분기를 건드리면 넓힌다.
 4. **Explain** — 동작이나 계약이 바뀌면 같은 작업에서 문서를 맞춘다.
@@ -129,8 +128,8 @@
 
 ## 시작할 때
 
-1. 위 **읽을 순서**를 따른다. 기획서와 설계서를 읽기 전에 구현이나 새 계획 문서를 쓰지 않는다.
-2. 요청의 산출물·수정 범위·자료 접근 제한을 확인한다. 원본, 설계서의 제안, 승인된 결정, 지금 화면을 서로 구분한다.
+1. Follow **Read this first**. Do not implement or write a new plan before you have read the planning document and the design document.
+2. Check the requested output, the edit scope, and which sources you may open. Keep the planning original, design proposals, approved decisions, and the current screen separate.
 3. 작업에 필요한 스킬만 읽는다. 자동으로 발견되지 않으면 아래 SKILL.md를 직접 연다.
 
 | 작업 | 스킬 |
