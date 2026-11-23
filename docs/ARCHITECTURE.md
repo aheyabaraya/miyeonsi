@@ -446,3 +446,19 @@ flowchart TD
 ```
 
 `review`는 묶음 스크립트와 연결되어 있지 않다. 이 문서 작업에서는 그 별도 검수와 스크립트 안의 두 phase3 파일을 실행했다. lint, distribute, `compile_year.py`는 실행하지 않았다. 결과는 [기능 상태](specs/FUNCTIONAL_SPEC.md)의 테스트 표다.
+
+### PR #10 versioned authoring overlay
+
+`phase3-saeyan-year/data/saeyan-year.draft.json` (SHA-locked baseline) + `phase3-saeyan-year/data/saeyan-year-v2-overlay.json` (Q2 choice / Q3 lines) → `scripts/compile_year.py` → `game/data/year.json` → `scripts/build_annual_module.py` → `game/data/narrative/annual-bundle.json` → runtime loader. Keep these generated files synchronized. The base original manuscript remains immutable. This is a narrow fix for branch-sensitive authored data, not a new engine or live AI authoring pipeline.
+
+### PR #11 executable regression gate
+
+`build_pc.sh` now runs `tests/phase3/test_annual_continuity.py`, `tests/phase7/test_all_event_modules.py`, and `tests/phase7/test_approved_player_paths.py` as well as the existing phase3 checks, after `compile_year.py` and `build_annual_module.py`, before Ren'Py lint and distribution. These checks exercise the centralized reducer; they cannot certify actual UI clicks, motion, audio, or native installation. The connected GitHub session has not executed this new gate.
+
+### PR #12 · Render-only UI layer
+
+`game/screens.rpy` now defines the PR12 visual styles and replaces the presentation of the main menu, menu backdrop, setup, story stage, say screen, choice screen, ending result and pause menu. No runtime reducer, story authored catalog, or native save/undo/skip system is changed. Existing `AnimatedActor`, `stage_background`, `situational_view`, choice `row['command']`, and `Function(save_native, slot)` remain the same integrations. Design reference sources (Cupid, Freak Circus, Dating Killmulator) inform the visual hierarchy only; their creative assets are not imported. Added source-level contract checks at `tests/phase8/test_pr12_ui_contract.py` and packaging preflight. Native UI rendering is still unverified until SDK lint and click-through run.
+
+### PR12 local development and handoff · 2026-11-23
+
+The local reproducibility wrapper `renpy/phase3-year-runtime/scripts/local_verify.sh` does not write game state: verify frozen source + versioned Q2/Q3 overlay → `year.json` → `annual-bundle.json` via `--check`, run phase3/7 reducer and PR12 UI source checks, optionally invoke the external Ren'Py SDK for lint/GUI. This does not alter the central reducer, scene screens, content/saves schema, or Steam deployment. Current implementation gate is [2026-11-23 handoff](handoff/2026-11-23-pr12-local-handoff.md), and current delivery order is [PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md).

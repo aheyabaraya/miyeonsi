@@ -31,7 +31,7 @@ class AllEventModules(unittest.TestCase):
         return self.runs[outcome]
     def test_all51_bound_and_all97_choices_preserved(self):
         self.assertEqual(set(CAT['narrativeBindings']),set(CAT['events']));self.assertEqual(len(CAT['events']),51)
-        self.assertEqual(CAT['choiceIDs'],LEGACY['choiceIDs']);self.assertEqual(len(CAT['choiceIDs']),97)
+        self.assertEqual(CAT['choiceIDs'],LEGACY['choiceIDs']);self.assertEqual(len(CAT['choiceIDs']),101)
         self.assertEqual(CAT['calendarOrder'],LEGACY['calendarOrder']);self.assertEqual(CAT['boundaries'],LEGACY['boundaries'])
     def test_every_original_node_runtime_fields_preserved(self):
         for nid,old in LEGACY['nodes'].items():
@@ -45,7 +45,7 @@ class AllEventModules(unittest.TestCase):
     def test_all121_condition_callbacks_preserved(self):
         old={nid:n['condition'] for nid,n in LEGACY['nodes'].items() if 'condition'in n}
         new={nid:n['condition'] for nid,n in CAT['nodes'].items() if 'condition'in n}
-        self.assertEqual(old,new);self.assertEqual(len(new),121)
+        self.assertEqual(old,new);self.assertEqual(len(new),125)
     def test_four_full_annual_outcomes_equivalent_on_same_QA_inputs(self):
         for outcome in ('happy','hidden','bad','early_close'):
             old=annual(LEGACY,outcome);new=self.getrun(outcome)

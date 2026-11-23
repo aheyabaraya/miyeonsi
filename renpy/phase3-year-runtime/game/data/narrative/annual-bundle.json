@@ -52,7 +52,7 @@
     "p3.saeyan.ending.bad",
     "p3.common.ending.early_close"
   ],
-  "sourceSHA256": "ddea05492ffa049ee74e2109532fc3d5ccaf46024df340218e9cdc0667dd1062",
+  "sourceSHA256": "5bd3f8d659401f495795330e3570aa443055e0217f2d5a18474d366292d67e65",
   "bindings": {
     "p3.common.prologue": {
       "templateID": "normalized.p3.common.prologue.v1",
@@ -401,30 +401,52 @@
         "node0004": "p3.saeyan.project.choice.all.line.003",
         "node0005": "p3.saeyan.project.choice.all.line.004",
         "node0006": "p3.saeyan.project.choice.all.line.005",
-        "node0007": "p3.saeyan.project.choice.one.line.001",
-        "node0008": "p3.saeyan.project.choice.one.line.002",
-        "node0009": "p3.saeyan.project.choice.one.line.003",
-        "node0010": "p3.saeyan.project.choice.one.line.004",
-        "node0011": "p3.saeyan.project.choice.one.line.005",
-        "node0012": "p3.saeyan.project.choice.sound.line.001",
-        "node0013": "p3.saeyan.project.choice.sound.line.002",
-        "node0014": "p3.saeyan.project.choice.sound.line.003",
-        "node0015": "p3.saeyan.project.choice.sound.line.004",
-        "node0016": "p3.saeyan.project.complete",
-        "node0017": "p3.saeyan.project.decision",
-        "node0018": "p3.saeyan.project.line.001",
-        "node0019": "p3.saeyan.project.line.002",
-        "node0020": "p3.saeyan.project.line.003",
-        "node0021": "p3.saeyan.project.line.004",
-        "node0022": "p3.saeyan.project.line.005",
-        "node0023": "p3.saeyan.project.line.006",
-        "node0024": "p3.saeyan.project.line.007",
-        "node0025": "p3.saeyan.project.line.008"
+        "node0007": "p3.saeyan.project.choice.one.lake.line.001",
+        "node0008": "p3.saeyan.project.choice.one.lake.line.002",
+        "node0009": "p3.saeyan.project.choice.one.lake.line.003",
+        "node0010": "p3.saeyan.project.choice.one.lake.line.004",
+        "node0011": "p3.saeyan.project.choice.one.lake.line.005",
+        "node0012": "p3.saeyan.project.choice.one.later.line.001",
+        "node0013": "p3.saeyan.project.choice.one.later.line.002",
+        "node0014": "p3.saeyan.project.choice.one.later.line.003",
+        "node0015": "p3.saeyan.project.choice.one.later.line.004",
+        "node0016": "p3.saeyan.project.choice.one.later.line.005",
+        "node0017": "p3.saeyan.project.choice.one.library.line.001",
+        "node0018": "p3.saeyan.project.choice.one.library.line.002",
+        "node0019": "p3.saeyan.project.choice.one.library.line.003",
+        "node0020": "p3.saeyan.project.choice.one.library.line.004",
+        "node0021": "p3.saeyan.project.choice.one.library.line.005",
+        "node0022": "p3.saeyan.project.choice.sound.lake.line.001",
+        "node0023": "p3.saeyan.project.choice.sound.lake.line.002",
+        "node0024": "p3.saeyan.project.choice.sound.lake.line.003",
+        "node0025": "p3.saeyan.project.choice.sound.lake.line.004",
+        "node0026": "p3.saeyan.project.choice.sound.later.line.001",
+        "node0027": "p3.saeyan.project.choice.sound.later.line.002",
+        "node0028": "p3.saeyan.project.choice.sound.later.line.003",
+        "node0029": "p3.saeyan.project.choice.sound.later.line.004",
+        "node0030": "p3.saeyan.project.choice.sound.library.line.001",
+        "node0031": "p3.saeyan.project.choice.sound.library.line.002",
+        "node0032": "p3.saeyan.project.choice.sound.library.line.003",
+        "node0033": "p3.saeyan.project.choice.sound.library.line.004",
+        "node0034": "p3.saeyan.project.complete",
+        "node0035": "p3.saeyan.project.decision",
+        "node0036": "p3.saeyan.project.line.001",
+        "node0037": "p3.saeyan.project.line.002",
+        "node0038": "p3.saeyan.project.line.003",
+        "node0039": "p3.saeyan.project.line.004",
+        "node0040": "p3.saeyan.project.line.005",
+        "node0041": "p3.saeyan.project.line.006",
+        "node0042": "p3.saeyan.project.line.007",
+        "node0043": "p3.saeyan.project.line.008"
       },
       "choiceIDMap": {
-        "node0017choice00": "p3.saeyan.project.choice.sound",
-        "node0017choice01": "p3.saeyan.project.choice.one",
-        "node0017choice02": "p3.saeyan.project.choice.all"
+        "node0035choice00": "p3.saeyan.project.choice.sound.lake",
+        "node0035choice01": "p3.saeyan.project.choice.one.lake",
+        "node0035choice02": "p3.saeyan.project.choice.sound.library",
+        "node0035choice03": "p3.saeyan.project.choice.one.library",
+        "node0035choice04": "p3.saeyan.project.choice.sound.later",
+        "node0035choice05": "p3.saeyan.project.choice.one.later",
+        "node0035choice06": "p3.saeyan.project.choice.all"
       }
     },
     "p3.saeyan.overbook": {
@@ -495,7 +517,11 @@
         "node0022": "p3.saeyan.showing.line.005",
         "node0023": "p3.saeyan.showing.line.006",
         "node0024": "p3.saeyan.showing.line.007",
-        "node0025": "p3.saeyan.showing.line.008"
+        "node0025": "p3.saeyan.showing.line.008",
+        "node0026": "p3.saeyan.showing.line.009",
+        "node0027": "p3.saeyan.showing.line.010",
+        "node0028": "p3.saeyan.showing.line.011",
+        "node0029": "p3.saeyan.showing.line.012"
       },
       "choiceIDMap": {
         "node0017choice00": "p3.saeyan.showing.choice.rescue",
@@ -3991,7 +4017,7 @@
       },
       "normalized.p3.saeyan.project.v1": {
         "version": 2,
-        "start": "node0018",
+        "start": "node0036",
         "nodes": [
           {
             "id": "node0000",
@@ -4007,7 +4033,7 @@
             "speaker": "saeyan",
             "textKey": "node0001.text",
             "originalTextKey": "p3.saeyan.project.after.002",
-            "next": "node0016"
+            "next": "node0034"
           },
           {
             "id": "node0002",
@@ -4054,7 +4080,7 @@
             "kind": "dialogue",
             "speaker": "player",
             "textKey": "node0007.text",
-            "originalTextKey": "p3.saeyan.project.choice.one.line.001",
+            "originalTextKey": "p3.saeyan.project.choice.one.lake.line.001",
             "next": "node0008"
           },
           {
@@ -4062,7 +4088,7 @@
             "kind": "dialogue",
             "speaker": "saeyan",
             "textKey": "node0008.text",
-            "originalTextKey": "p3.saeyan.project.choice.one.line.002",
+            "originalTextKey": "p3.saeyan.project.choice.one.lake.line.002",
             "next": "node0009"
           },
           {
@@ -4070,7 +4096,7 @@
             "kind": "dialogue",
             "speaker": "narrator",
             "textKey": "node0009.text",
-            "originalTextKey": "p3.saeyan.project.choice.one.line.003",
+            "originalTextKey": "p3.saeyan.project.choice.one.lake.line.003",
             "next": "node0010"
           },
           {
@@ -4078,7 +4104,7 @@
             "kind": "dialogue",
             "speaker": "player",
             "textKey": "node0010.text",
-            "originalTextKey": "p3.saeyan.project.choice.one.line.004",
+            "originalTextKey": "p3.saeyan.project.choice.one.lake.line.004",
             "next": "node0011"
           },
           {
@@ -4086,7 +4112,7 @@
             "kind": "dialogue",
             "speaker": "saeyan",
             "textKey": "node0011.text",
-            "originalTextKey": "p3.saeyan.project.choice.one.line.005",
+            "originalTextKey": "p3.saeyan.project.choice.one.lake.line.005",
             "next": "node0000"
           },
           {
@@ -4094,7 +4120,7 @@
             "kind": "dialogue",
             "speaker": "player",
             "textKey": "node0012.text",
-            "originalTextKey": "p3.saeyan.project.choice.sound.line.001",
+            "originalTextKey": "p3.saeyan.project.choice.one.later.line.001",
             "next": "node0013"
           },
           {
@@ -4102,7 +4128,7 @@
             "kind": "dialogue",
             "speaker": "saeyan",
             "textKey": "node0013.text",
-            "originalTextKey": "p3.saeyan.project.choice.sound.line.002",
+            "originalTextKey": "p3.saeyan.project.choice.one.later.line.002",
             "next": "node0014"
           },
           {
@@ -4110,31 +4136,179 @@
             "kind": "dialogue",
             "speaker": "narrator",
             "textKey": "node0014.text",
-            "originalTextKey": "p3.saeyan.project.choice.sound.line.003",
+            "originalTextKey": "p3.saeyan.project.choice.one.later.line.003",
             "next": "node0015"
           },
           {
             "id": "node0015",
             "kind": "dialogue",
-            "speaker": "saeyan",
+            "speaker": "player",
             "textKey": "node0015.text",
-            "originalTextKey": "p3.saeyan.project.choice.sound.line.004",
-            "next": "node0000"
+            "originalTextKey": "p3.saeyan.project.choice.one.later.line.004",
+            "next": "node0016"
           },
           {
             "id": "node0016",
-            "kind": "complete"
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0016.text",
+            "originalTextKey": "p3.saeyan.project.choice.one.later.line.005",
+            "next": "node0000"
           },
           {
             "id": "node0017",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "node0017.text",
+            "originalTextKey": "p3.saeyan.project.choice.one.library.line.001",
+            "next": "node0018"
+          },
+          {
+            "id": "node0018",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0018.text",
+            "originalTextKey": "p3.saeyan.project.choice.one.library.line.002",
+            "next": "node0019"
+          },
+          {
+            "id": "node0019",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0019.text",
+            "originalTextKey": "p3.saeyan.project.choice.one.library.line.003",
+            "next": "node0020"
+          },
+          {
+            "id": "node0020",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "node0020.text",
+            "originalTextKey": "p3.saeyan.project.choice.one.library.line.004",
+            "next": "node0021"
+          },
+          {
+            "id": "node0021",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0021.text",
+            "originalTextKey": "p3.saeyan.project.choice.one.library.line.005",
+            "next": "node0000"
+          },
+          {
+            "id": "node0022",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "node0022.text",
+            "originalTextKey": "p3.saeyan.project.choice.sound.lake.line.001",
+            "next": "node0023"
+          },
+          {
+            "id": "node0023",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0023.text",
+            "originalTextKey": "p3.saeyan.project.choice.sound.lake.line.002",
+            "next": "node0024"
+          },
+          {
+            "id": "node0024",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0024.text",
+            "originalTextKey": "p3.saeyan.project.choice.sound.lake.line.003",
+            "next": "node0025"
+          },
+          {
+            "id": "node0025",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0025.text",
+            "originalTextKey": "p3.saeyan.project.choice.sound.lake.line.004",
+            "next": "node0000"
+          },
+          {
+            "id": "node0026",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "node0026.text",
+            "originalTextKey": "p3.saeyan.project.choice.sound.later.line.001",
+            "next": "node0027"
+          },
+          {
+            "id": "node0027",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0027.text",
+            "originalTextKey": "p3.saeyan.project.choice.sound.later.line.002",
+            "next": "node0028"
+          },
+          {
+            "id": "node0028",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0028.text",
+            "originalTextKey": "p3.saeyan.project.choice.sound.later.line.003",
+            "next": "node0029"
+          },
+          {
+            "id": "node0029",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0029.text",
+            "originalTextKey": "p3.saeyan.project.choice.sound.later.line.004",
+            "next": "node0000"
+          },
+          {
+            "id": "node0030",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "node0030.text",
+            "originalTextKey": "p3.saeyan.project.choice.sound.library.line.001",
+            "next": "node0031"
+          },
+          {
+            "id": "node0031",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0031.text",
+            "originalTextKey": "p3.saeyan.project.choice.sound.library.line.002",
+            "next": "node0032"
+          },
+          {
+            "id": "node0032",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0032.text",
+            "originalTextKey": "p3.saeyan.project.choice.sound.library.line.003",
+            "next": "node0033"
+          },
+          {
+            "id": "node0033",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0033.text",
+            "originalTextKey": "p3.saeyan.project.choice.sound.library.line.004",
+            "next": "node0000"
+          },
+          {
+            "id": "node0034",
+            "kind": "complete"
+          },
+          {
+            "id": "node0035",
             "kind": "choice",
-            "promptKey": "node0017.prompt",
+            "promptKey": "node0035.prompt",
             "options": [
               {
-                "id": "node0017choice00",
-                "textKey": "node0017choice00.label",
-                "next": "node0012",
-                "requires": null,
+                "id": "node0035choice00",
+                "textKey": "node0035choice00.label",
+                "next": "node0022",
+                "requires": {
+                  "kind": "choiceMade",
+                  "id": "p3.saeyan.meet.choice.lake",
+                  "value": true
+                },
                 "effects": [
                   {
                     "kind": "affection",
@@ -4151,10 +4325,14 @@
                 ]
               },
               {
-                "id": "node0017choice01",
-                "textKey": "node0017choice01.label",
+                "id": "node0035choice01",
+                "textKey": "node0035choice01.label",
                 "next": "node0007",
-                "requires": null,
+                "requires": {
+                  "kind": "choiceMade",
+                  "id": "p3.saeyan.meet.choice.lake",
+                  "value": true
+                },
                 "effects": [
                   {
                     "kind": "affection",
@@ -4171,8 +4349,104 @@
                 ]
               },
               {
-                "id": "node0017choice02",
-                "textKey": "node0017choice02.label",
+                "id": "node0035choice02",
+                "textKey": "node0035choice02.label",
+                "next": "node0030",
+                "requires": {
+                  "kind": "choiceMade",
+                  "id": "p3.saeyan.meet.choice.library",
+                  "value": true
+                },
+                "effects": [
+                  {
+                    "kind": "affection",
+                    "gameCastID": "cast.01",
+                    "amount": 5
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.01",
+                    "id": "sound_role",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "id": "node0035choice03",
+                "textKey": "node0035choice03.label",
+                "next": "node0017",
+                "requires": {
+                  "kind": "choiceMade",
+                  "id": "p3.saeyan.meet.choice.library",
+                  "value": true
+                },
+                "effects": [
+                  {
+                    "kind": "affection",
+                    "gameCastID": "cast.01",
+                    "amount": 0
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.01",
+                    "id": "one_caption",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "id": "node0035choice04",
+                "textKey": "node0035choice04.label",
+                "next": "node0026",
+                "requires": {
+                  "kind": "choiceMade",
+                  "id": "p3.saeyan.meet.choice.later",
+                  "value": true
+                },
+                "effects": [
+                  {
+                    "kind": "affection",
+                    "gameCastID": "cast.01",
+                    "amount": 5
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.01",
+                    "id": "sound_role",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "id": "node0035choice05",
+                "textKey": "node0035choice05.label",
+                "next": "node0012",
+                "requires": {
+                  "kind": "choiceMade",
+                  "id": "p3.saeyan.meet.choice.later",
+                  "value": true
+                },
+                "effects": [
+                  {
+                    "kind": "affection",
+                    "gameCastID": "cast.01",
+                    "amount": 0
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.01",
+                    "id": "one_caption",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "id": "node0035choice06",
+                "textKey": "node0035choice06.label",
                 "next": "node0002",
                 "requires": null,
                 "effects": [
@@ -4193,68 +4467,68 @@
             ]
           },
           {
-            "id": "node0018",
+            "id": "node0036",
             "kind": "dialogue",
             "speaker": "narrator",
-            "textKey": "node0018.text",
+            "textKey": "node0036.text",
             "originalTextKey": "p3.saeyan.project.line.001",
-            "next": "node0019"
+            "next": "node0037"
           },
           {
-            "id": "node0019",
+            "id": "node0037",
             "kind": "dialogue",
             "speaker": "saeyan",
-            "textKey": "node0019.text",
+            "textKey": "node0037.text",
             "originalTextKey": "p3.saeyan.project.line.002",
-            "next": "node0020"
+            "next": "node0038"
           },
           {
-            "id": "node0020",
+            "id": "node0038",
             "kind": "dialogue",
             "speaker": "player",
-            "textKey": "node0020.text",
+            "textKey": "node0038.text",
             "originalTextKey": "p3.saeyan.project.line.003",
-            "next": "node0021"
+            "next": "node0039"
           },
           {
-            "id": "node0021",
+            "id": "node0039",
             "kind": "dialogue",
             "speaker": "saeyan",
-            "textKey": "node0021.text",
+            "textKey": "node0039.text",
             "originalTextKey": "p3.saeyan.project.line.004",
-            "next": "node0022"
+            "next": "node0040"
           },
           {
-            "id": "node0022",
+            "id": "node0040",
             "kind": "dialogue",
             "speaker": "narrator",
-            "textKey": "node0022.text",
+            "textKey": "node0040.text",
             "originalTextKey": "p3.saeyan.project.line.005",
-            "next": "node0023"
+            "next": "node0041"
           },
           {
-            "id": "node0023",
+            "id": "node0041",
             "kind": "dialogue",
             "speaker": "saeyan",
-            "textKey": "node0023.text",
+            "textKey": "node0041.text",
             "originalTextKey": "p3.saeyan.project.line.006",
-            "next": "node0024"
+            "next": "node0042"
           },
           {
-            "id": "node0024",
+            "id": "node0042",
             "kind": "dialogue",
             "speaker": "player",
-            "textKey": "node0024.text",
+            "textKey": "node0042.text",
             "originalTextKey": "p3.saeyan.project.line.007",
-            "next": "node0025"
+            "next": "node0043"
           },
           {
-            "id": "node0025",
+            "id": "node0043",
             "kind": "dialogue",
             "speaker": "saeyan",
-            "textKey": "node0025.text",
+            "textKey": "node0043.text",
             "originalTextKey": "p3.saeyan.project.line.008",
-            "next": "node0017"
+            "next": "node0035"
           }
         ],
         "text": {
@@ -4265,27 +4539,49 @@
           "node0004.text": "쉽게 도와주려던 말이 일이 없는 약속으로 부풀었다.",
           "node0005.text": "일단 시작하면 되지 않을까.",
           "node0006.text": "그러면 서로 기다리다 끝날 것 같아. 오늘은 내가 가진 사진만 정리할게. 맡을 일은 다시 정하자.",
-          "node0007.text": "오늘 한 장 제목은 같이 지을 수 있어. 오래 맡는 건 아직 모르겠어.",
+          "node0007.text": "호수에서 찍은 그 한 장 제목은 같이 지을 수 있어. 오래 맡는 건 아직 모르겠어.",
           "node0008.text": "그럼 오늘 한 칸만. 제목 후보 세 개까지 내고 가장 이상한 걸 버리자.",
-          "node0009.text": "우리는 세 후보를 적고, 서로 다른 제목을 가장 이상하다고 골랐다.",
+          "node0009.text": "우리는 세 후보를 적고, 물에 걸린 손가락 사진에 서로 다른 제목을 붙였다.",
           "node0010.text": "이대로면 평생 첫 칸인데.",
           "node0011.text": "오늘의 작업량에 딱 맞네. 둘 다 일단 남겨 두자.",
-          "node0012.text": "사진 옆 소리는 내가 모아 볼게. 첫 묶음은 아주 짧게 해 보자.",
-          "node0013.text": "그럼 나는 사진. 소리 들으면서 사진 고르면 지금 생각이랑 달라질 수도 있겠다.",
-          "node0014.text": "우리는 첫 마감을 가까운 빈 시간 하나로 적었다. 열두 칸을 당장 채운다는 말은 지웠다.",
-          "node0015.text": "좋아. 계획은 작아졌는데 하고 싶은 건 더 선명해졌어.",
-          "node0017.prompt": "어떻게 함께할까?",
-          "node0017choice00.label": "사진 옆에 놓을 캠퍼스 소리를 내가 모아 보겠다고 한다.",
-          "node0017choice01.label": "오늘 한 장의 제목만 같이 짓고 장기 참여는 보류한다.",
-          "node0017choice02.label": "모두 하겠다고 말한 뒤 일정은 나중에 정하자고 한다.",
-          "node0018.text": "새얀이 접힌 종이를 펼쳤다. 열두 칸 가운데 첫 칸에만 사진이 놓여 있었다.",
-          "node0019.text": "캠퍼스 소개를 하려는데, 안내 책자에 있는 건 하나도 안 넣는 거야.",
-          "node0020.text": "소개를 못 하게 생겼는데.",
-          "node0021.text": "그러니까 재미있지. 건물 이름 말고, 비 오면 창문이 길어지는 자리 같은 거.",
-          "node0022.text": "그녀는 두 번째 칸에 작은 스피커를 그렸다가 지웠다.",
-          "node0023.text": "사진 옆에 소리가 있으면 좋겠다는 생각도 했어. 그런데 찍고, 고르고, 제목 붙이고… 손이 세 쌍쯤 필요하네.",
-          "node0024.text": "발까지 쓰면 조금 모자라겠는데.",
-          "node0025.text": "발 사진은 자신 있어. 진지하게는, 같이 해 보고 싶어. 크게 약속하기 전에 한 번 어떻게 나눌지 정해 보자."
+          "node0012.text": "아까 다음에 보자고 했으니까, 오늘 한 장 제목만 짓고 더 맡지는 않을게.",
+          "node0013.text": "그럼 오늘 한 칸만. 제목 후보 세 개까지 내고 가장 이상한 걸 버리자.",
+          "node0014.text": "우리는 세 후보를 적고, 짧게 인사했던 자리를 떠올리며 제목을 골랐다.",
+          "node0015.text": "이대로면 평생 첫 칸인데.",
+          "node0016.text": "오늘의 작업량에 딱 맞네. 둘 다 일단 남겨 두자.",
+          "node0017.text": "도서관은 다음에 두고, 오늘 한 장 제목만 같이 짓자. 오래 맡는 건 아직 모르겠어.",
+          "node0018.text": "그럼 오늘 한 칸만. 앉아서 제목 후보 세 개까지 내고 가장 이상한 걸 버리자.",
+          "node0019.text": "우리는 세 후보를 적고, 창밖을 가리키며 서로 다른 제목을 골랐다.",
+          "node0020.text": "이대로면 평생 첫 칸인데.",
+          "node0021.text": "앉아서 하는 작업량에 딱 맞네. 둘 다 일단 남겨 두자.",
+          "node0022.text": "호숫가에서 걷던 그 리듬으로, 사진 옆 소리는 내가 모아 볼게. 첫 묶음은 아주 짧게 해 보자.",
+          "node0023.text": "그럼 나는 사진. 호숫가 발 사진이랑 소리가 붙으면 지금 생각이랑 달라질 수도 있겠다.",
+          "node0024.text": "우리는 첫 마감을 가까운 빈 시간 하나로 적었다. 열두 칸을 당장 채운다는 말은 지웠다.",
+          "node0025.text": "좋아. 계획은 작아졌는데 하고 싶은 건 더 선명해졌어.",
+          "node0026.text": "아까 바로 헤어진 셈이니까, 소리만 짧게 보탤게. 큰 일정은 지금은 열지 말자.",
+          "node0027.text": "그럼 나는 사진. 짧게만 하자. 빈 칸을 지금 다 채울 필요는 없어.",
+          "node0028.text": "우리는 첫 마감을 가까운 빈 시간 하나로만 적고, 열두 칸 이야기는 접었다.",
+          "node0029.text": "짧게 정하니까 손이 놓인다. 다음에 이어서 해도 돼.",
+          "node0030.text": "책 읽는 자리는 다음에 하자. 오늘은 앉아서 소리만 짧게 모아 볼게.",
+          "node0031.text": "거절했던 그 말 기억나지. 오늘은 내가 사진, 너는 창가 소리. 작으면 작을수록 좋겠어.",
+          "node0032.text": "우리는 창가 벤치에 앉아 첫 마감을 가까운 빈 시간 하나로 적었다.",
+          "node0033.text": "앉아 있으니 손이 덜 바빠. 하고 싶은 건 더 선명해졌어.",
+          "node0035.prompt": "어떻게 함께할까?",
+          "node0035choice00.label": "호숫가에서 걷던 것처럼, 사진 옆에 놓을 캠퍼스 소리를 내가 모아 보겠다고 한다.",
+          "node0035choice01.label": "호수에서 남긴 한 장의 제목만 같이 짓고 장기 참여는 보류한다.",
+          "node0035choice02.label": "도서관은 다음에 두기로 했으니, 오늘은 앉아서 캠퍼스 소리를 모아 보겠다고 한다.",
+          "node0035choice03.label": "책 읽기는 거절했던 오늘이니, 제목 한 칸만 같이 짓고 장기 참여는 보류한다.",
+          "node0035choice04.label": "바로 헤어졌던 만큼, 소리만 짧게 보태고 큰 일정은 열지 않겠다고 한다.",
+          "node0035choice05.label": "다음에 보자고 한 뒤니, 오늘 한 장의 제목만 짓고 더 맡지는 않겠다고 한다.",
+          "node0035choice06.label": "모두 하겠다고 말한 뒤 일정은 나중에 정하자고 한다.",
+          "node0036.text": "새얀이 접힌 종이를 펼쳤다. 열두 칸 가운데 첫 칸에만 사진이 놓여 있었다.",
+          "node0037.text": "캠퍼스 소개를 하려는데, 안내 책자에 있는 건 하나도 안 넣는 거야.",
+          "node0038.text": "소개를 못 하게 생겼는데.",
+          "node0039.text": "그러니까 재미있지. 건물 이름 말고, 비 오면 창문이 길어지는 자리 같은 거.",
+          "node0040.text": "그녀는 두 번째 칸에 작은 스피커를 그렸다가 지웠다.",
+          "node0041.text": "사진 옆에 소리가 있으면 좋겠다는 생각도 했어. 그런데 찍고, 고르고, 제목 붙이고… 손이 세 쌍쯤 필요하네.",
+          "node0042.text": "발까지 쓰면 조금 모자라겠는데.",
+          "node0043.text": "발 사진은 자신 있어. 진지하게는, 같이 해 보고 싶어. 크게 약속하기 전에 한 번 어떻게 나눌지 정해 보자."
         }
       },
       "normalized.p3.saeyan.overbook.v1": {
@@ -4845,7 +5141,63 @@
             "speaker": "narrator",
             "textKey": "node0025.text",
             "originalTextKey": "p3.saeyan.showing.line.008",
-            "next": "node0017"
+            "next": "node0026"
+          },
+          {
+            "id": "node0026",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0026.text",
+            "originalTextKey": "p3.saeyan.showing.line.009",
+            "next": "node0027",
+            "condition": {
+              "kind": "choiceMade",
+              "id": "p3.saeyan.meet.choice.lake",
+              "value": true
+            }
+          },
+          {
+            "id": "node0027",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0027.text",
+            "originalTextKey": "p3.saeyan.showing.line.010",
+            "next": "node0028",
+            "condition": {
+              "kind": "flag",
+              "scope": "relationship",
+              "gameCastID": "cast.01",
+              "id": "first_invite_library",
+              "value": true
+            }
+          },
+          {
+            "id": "node0028",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0028.text",
+            "originalTextKey": "p3.saeyan.showing.line.011",
+            "next": "node0029",
+            "condition": {
+              "kind": "choiceMade",
+              "id": "p3.saeyan.meet.choice.later",
+              "value": true
+            }
+          },
+          {
+            "id": "node0029",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0029.text",
+            "originalTextKey": "p3.saeyan.showing.line.012",
+            "next": "node0017",
+            "condition": {
+              "kind": "flag",
+              "scope": "relationship",
+              "gameCastID": "cast.01",
+              "id": "sound_role",
+              "value": true
+            }
           }
         ],
         "text": {
@@ -4876,7 +5228,11 @@
           "node0022.text": "아, 관객보다 제목이 먼저 떠나네.",
           "node0023.text": "나는 발 앞에 내려앉은 종이를 주웠다. 새얀은 새 사람을 부르려던 손을 내리고 판을 붙잡았다.",
           "node0024.text": "지금 부르면 다 같이 종이만 쫓아다닐 것 같아. 이쪽 제목은 네가 챙겨 줄래?",
-          "node0025.text": "붙여 놓기, 기록하기, 접어 두기. 오늘의 작은 공개가 생각보다 빠르게 다른 일이 됐다."
+          "node0025.text": "붙여 놓기, 기록하기, 접어 두기. 오늘의 작은 공개가 생각보다 빠르게 다른 일이 됐다.",
+          "node0026.text": "호숫가에서 걷던 그 사진이 바람 때문에 더 크게 흔들린다.",
+          "node0027.text": "도서관은 그때 거절했는데, 오늘은 제목이 먼저 달아난다.",
+          "node0028.text": "지난번에 바로 헤어진 뒤라, 오늘은 종이부터 잡고 보자.",
+          "node0029.text": "네가 소리 칸을 맡았던 그 리듬이, 지금 제목 종이 흔들림이랑 겹치네."
         }
       },
       "normalized.p3.saeyan.rain.v1": {

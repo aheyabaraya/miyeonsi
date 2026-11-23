@@ -19,6 +19,7 @@
 - [코드 기준 구현 흐름](ARCHITECTURE.md#impl-flow-2026-11-22). 1–10절은 2026-10-10 설계 초안이다.
 - [2026-11-22 플레이 가능 데모 목표](plans/2026-11-22-saeyan-playable-demo.md)
 - [그 목표의 프롬프트 원문](plans/2026-11-22-saeyan-playable-demo-prompt.md)
+- [2026-11-22 연도 세 질문 플레이 가능 계획](plans/2026-11-22-year-three-question-playable.md)
 - [한 명 껍데기 진행](FRAME_STATUS.md)
 - [껍데기 연결 지도](frame-map/메인 룸.md)
 - [미연시 플레이 흐름 비교](internal/70-research-dating-sim-play-flow.md)
@@ -51,3 +52,12 @@
 ## Phase8 검증 연결
 - [검증 범위·결과·한계](../renpy/phase3-year-runtime/docs/phase8/VERIFICATION.md)
 - [독립 검토 결과](../renpy/phase3-year-runtime/evidence/phase8-independent/INDEPENDENT_REVIEW.ko.md)
+
+## 2026-11-23 · Current PC prototype workflow
+
+- [Current PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md) — **PC first, Ren'Py maintained, Steam goal**; PR10/11/12 remain open/unmerged.
+- [PR12 local verification/handoff](handoff/2026-11-23-pr12-local-handoff.md) — fetch the stacked branch, run checks, launch Ren'Py, collect evidence.
+- [PR12 visual implementation reference](design/PR12_UI_SPEC.md) — code-grounded styles and screen scope, not native screenshots.
+- [Local script](../renpy/phase3-year-runtime/scripts/local_verify.sh) — safe source checks/Python regression, optional native lint/launch.
+
+The 2026-10-10 development plan and earlier phase logs are **historical/strategic**, not current completed PR acceptance.

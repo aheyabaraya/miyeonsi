@@ -219,3 +219,7 @@ launch C와 launch D 모두 `YEAR_PLAY_CONTINUE aff=35 cursor=p3.saeyan.meet.cho
 - 공개 업로드, Steam, 커밋, 원격 반영, `main` 병합, PR #5 병합은 하지 않았다.
 - PID 69783은 끄지 않았다. 그 프로세스가 아직 자리표시 `shell_play`를 들고 있으면, 그 창의 입구는 이번 타이틀과 다를 수 있다.
 
+## 2026-11-22 세 질문 조각
+
+자세한 검증은 [세 질문 계획](2026-11-22-year-three-question-playable.md) 부록이다. 연간 Q2는 Q1에 따라 갈린다. 알림은 새로 `Committed`된 선택에만 뜬다. `test_shell_frame.py`는 10건. 선택 ID는 101개. 위 C/D SDK 기록은 그때의 기록으로 둔다.
+
