@@ -76,3 +76,7 @@ FR-17's Q2/Q3 implementation is now backed by a versioned authored overlay under
 ## PR #11 regression trace
 
 FR-01, FR-04, FR-05 and FR-17 gain `tests/phase3/test_annual_continuity.py` coverage: 51 registered annual events, 14 days, 101 option IDs, Q1/Q2 9 conditional combinations with actual reducer commands, Q3 memory lines, and 4 legal ending categories. NFR-08 includes this new suite and phase7 all-event/player-profile tests in the packaging preflight. Execution is PENDING; code presence is not proof of a passing test.
+
+## PR #12 PC-first visual-novel UI requirements
+
+UI-12A: Visual theme consistent across title, setup, dialogue, choice, pause, and ending while keeping existing 1600×900 PC layout. UI-12B: preserve `say` window/what/who IDs, past-choice enabled/disabled logic, keyboard debounce, save/load behavior and approved MBTI setup. UI-12C: developer diagnostic entry hidden when `config.developer` is off, and end-policy numerical formulas not exposed in normal result screen. UI-12D: retain full gameplay reducer IDs, rules, story data, and persisted save structures. Acceptance requires static contract tests, Ren'Py lint and manual on-screen review; the latter two are pending and may require adjustments before merge. This is a PC/Steam direction, not an HTML5 deployment.
