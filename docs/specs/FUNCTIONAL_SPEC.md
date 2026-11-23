@@ -78,6 +78,7 @@ PR #7은 `140ce52`로 main에 병합됐다. 이 문서는 그 규칙 문장을 `
 | 화면은 선택 ID만 반환하고 `execute`가 한 묶음으로 확정 | 구현됨 | `main`. 브랜치의 `screens.rpy`도 `apply_effect`를 호출하지 않는다 | `script.rpy` `prepare_choices`, `commit_captured` |
 | 같은 토큰 재시도는 `AlreadyApplied`, 다른 payload는 `DecisionPayloadConflict` | 구현됨 | `main` | `p2_core.execute` |
 | Q2 `p3.saeyan.project` 선택·점수는 Q1 `p3.saeyan.meet`에 따라 갈린다. 호감은 -5/0/+5만 | 구현됨 | 2026-11-22 세 질문 조각. 9쌍. 자리표시 질문은 연간에 없음 | `year.json` `requires.choiceMade`. 검사 `tests/shell/test_shell_frame.py` `Q1Q2MatrixTests` |
+| 3월 8일 호수를 고르면 호숫가 배경으로 넘어가고, 도서관은 거절 뒤 기숙사로, 다음에 보자는 인사만 하고 기숙사로 간다 | 구현됨 | 2026-11-23. 호감 숫자는 그대로다 | 선택 대사의 `scene`. `lake_evening`, `dorm_evening` |
 | 효과 종류 `affection`, `bond`, `flag`, `clue` | 구현됨 | `main` | `p2_core._effect_valid` |
 | 조건 종류 `all`, `any`, `not`, `flag`, `affectionAtLeast`, `bondAtLeast`, `clue`, `completedEvent`, `choiceMade`, `endingReason`, `personality`, `routeLocked` | 구현됨 | `main` | `p2_core.evaluate`, `_condition_valid` |
 | 임의 Python 효과 | 미구현 | 컴파일러가 `Unknown effect`로 거절 | `p2_core._effect_valid` |

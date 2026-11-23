@@ -233,6 +233,10 @@ class AffectionSaveTests(unittest.TestCase):
         )
         state = walk_until(state, self.catalog, at_choice(self.catalog, "p3.saeyan.meet"))
         node = core.current_node(state, self.catalog)
+        lake_scene = self.catalog["nodes"]["p3.saeyan.meet.choice.lake.line.003"]["scene"]
+        library_scene = self.catalog["nodes"]["p3.saeyan.meet.choice.library.line.003"]["scene"]
+        self.assertEqual(lake_scene, "lake_evening")
+        self.assertNotEqual(library_scene, "lake_evening")
         option = next(row for row in node["options"] if row["id"] == "p3.saeyan.meet.choice.lake")
         before = core.affection(state, "cast.01")
         cursor_before = copy.deepcopy(state["cursor"])

@@ -20,8 +20,8 @@ def build():
     overlay=json.loads(overlay_path.read_text())
     assert overlay.get('schemaVersion')==1 and overlay.get('baseSourceSHA256')==SOURCE_SHA, 'Invalid authoring overlay version/source'
     changes=overlay.get('eventChanges')
-    assert isinstance(changes,dict) and set(changes)=={'p3.saeyan.project','p3.saeyan.showing'}, 'Unknown authoring changes'
-    assert set(changes['p3.saeyan.project'])=={'choice'} and set(changes['p3.saeyan.showing'])=={'lines'}, 'Overlay may only change reviewed content fields'
+    assert isinstance(changes,dict) and set(changes)=={'p3.saeyan.meet','p3.saeyan.project','p3.saeyan.showing'}, 'Unknown authoring changes'
+    assert set(changes['p3.saeyan.meet'])=={'choice'} and set(changes['p3.saeyan.project'])=={'choice'} and set(changes['p3.saeyan.showing'])=={'lines'}, 'Overlay may only change reviewed content fields'
     event_by_id={e['id']:e for e in events}
     for event_id,fields in changes.items():
         assert event_id in event_by_id, 'Unknown event in overlay: '+event_id

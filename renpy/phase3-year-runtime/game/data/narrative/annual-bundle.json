@@ -52,7 +52,7 @@
     "p3.saeyan.ending.bad",
     "p3.common.ending.early_close"
   ],
-  "sourceSHA256": "5bd3f8d659401f495795330e3570aa443055e0217f2d5a18474d366292d67e65",
+  "sourceSHA256": "15af0fe25d81a6e35a0ef3af2fc06569a3d02be16b1de1abebd8bf25972532a3",
   "bindings": {
     "p3.common.prologue": {
       "templateID": "normalized.p3.common.prologue.v1",
@@ -366,27 +366,33 @@
         "node0005": "p3.saeyan.meet.choice.lake.line.004",
         "node0006": "p3.saeyan.meet.choice.lake.line.005",
         "node0007": "p3.saeyan.meet.choice.lake.line.006",
-        "node0008": "p3.saeyan.meet.choice.later.line.001",
-        "node0009": "p3.saeyan.meet.choice.later.line.002",
-        "node0010": "p3.saeyan.meet.choice.later.line.003",
-        "node0011": "p3.saeyan.meet.choice.library.line.001",
-        "node0012": "p3.saeyan.meet.choice.library.line.002",
-        "node0013": "p3.saeyan.meet.choice.library.line.003",
-        "node0014": "p3.saeyan.meet.complete",
-        "node0015": "p3.saeyan.meet.decision",
-        "node0016": "p3.saeyan.meet.line.001",
-        "node0017": "p3.saeyan.meet.line.002",
-        "node0018": "p3.saeyan.meet.line.003",
-        "node0019": "p3.saeyan.meet.line.004",
-        "node0020": "p3.saeyan.meet.line.005",
-        "node0021": "p3.saeyan.meet.line.006",
-        "node0022": "p3.saeyan.meet.line.007",
-        "node0023": "p3.saeyan.meet.line.008"
+        "node0008": "p3.saeyan.meet.choice.lake.line.007",
+        "node0009": "p3.saeyan.meet.choice.lake.line.008",
+        "node0010": "p3.saeyan.meet.choice.later.line.001",
+        "node0011": "p3.saeyan.meet.choice.later.line.002",
+        "node0012": "p3.saeyan.meet.choice.later.line.003",
+        "node0013": "p3.saeyan.meet.choice.later.line.004",
+        "node0014": "p3.saeyan.meet.choice.later.line.005",
+        "node0015": "p3.saeyan.meet.choice.library.line.001",
+        "node0016": "p3.saeyan.meet.choice.library.line.002",
+        "node0017": "p3.saeyan.meet.choice.library.line.003",
+        "node0018": "p3.saeyan.meet.choice.library.line.004",
+        "node0019": "p3.saeyan.meet.choice.library.line.005",
+        "node0020": "p3.saeyan.meet.complete",
+        "node0021": "p3.saeyan.meet.decision",
+        "node0022": "p3.saeyan.meet.line.001",
+        "node0023": "p3.saeyan.meet.line.002",
+        "node0024": "p3.saeyan.meet.line.003",
+        "node0025": "p3.saeyan.meet.line.004",
+        "node0026": "p3.saeyan.meet.line.005",
+        "node0027": "p3.saeyan.meet.line.006",
+        "node0028": "p3.saeyan.meet.line.007",
+        "node0029": "p3.saeyan.meet.line.008"
       },
       "choiceIDMap": {
-        "node0015choice00": "p3.saeyan.meet.choice.library",
-        "node0015choice01": "p3.saeyan.meet.choice.lake",
-        "node0015choice02": "p3.saeyan.meet.choice.later"
+        "node0021choice00": "p3.saeyan.meet.choice.library",
+        "node0021choice01": "p3.saeyan.meet.choice.lake",
+        "node0021choice02": "p3.saeyan.meet.choice.later"
       }
     },
     "p3.saeyan.project": {
@@ -3743,7 +3749,7 @@
       },
       "normalized.p3.saeyan.meet.v1": {
         "version": 2,
-        "start": "node0016",
+        "start": "node0022",
         "nodes": [
           {
             "id": "node0000",
@@ -3759,7 +3765,7 @@
             "speaker": "narrator",
             "textKey": "node0001.text",
             "originalTextKey": "p3.saeyan.meet.after.002",
-            "next": "node0014"
+            "next": "node0020"
           },
           {
             "id": "node0002",
@@ -3783,7 +3789,8 @@
             "speaker": "narrator",
             "textKey": "node0004.text",
             "originalTextKey": "p3.saeyan.meet.choice.lake.line.003",
-            "next": "node0005"
+            "next": "node0005",
+            "scene": "lake_evening"
           },
           {
             "id": "node0005",
@@ -3791,7 +3798,8 @@
             "speaker": "saeyan",
             "textKey": "node0005.text",
             "originalTextKey": "p3.saeyan.meet.choice.lake.line.004",
-            "next": "node0006"
+            "next": "node0006",
+            "scene": "lake_evening"
           },
           {
             "id": "node0006",
@@ -3799,7 +3807,8 @@
             "speaker": "player",
             "textKey": "node0006.text",
             "originalTextKey": "p3.saeyan.meet.choice.lake.line.005",
-            "next": "node0007"
+            "next": "node0007",
+            "scene": "lake_evening"
           },
           {
             "id": "node0007",
@@ -3807,46 +3816,49 @@
             "speaker": "saeyan",
             "textKey": "node0007.text",
             "originalTextKey": "p3.saeyan.meet.choice.lake.line.006",
-            "next": "node0000"
+            "next": "node0008",
+            "scene": "lake_evening"
           },
           {
             "id": "node0008",
             "kind": "dialogue",
-            "speaker": "player",
+            "speaker": "narrator",
             "textKey": "node0008.text",
-            "originalTextKey": "p3.saeyan.meet.choice.later.line.001",
-            "next": "node0009"
+            "originalTextKey": "p3.saeyan.meet.choice.lake.line.007",
+            "next": "node0009",
+            "scene": "dorm_evening"
           },
           {
             "id": "node0009",
             "kind": "dialogue",
-            "speaker": "saeyan",
+            "speaker": "naingi",
             "textKey": "node0009.text",
-            "originalTextKey": "p3.saeyan.meet.choice.later.line.002",
-            "next": "node0010"
+            "originalTextKey": "p3.saeyan.meet.choice.lake.line.008",
+            "next": "node0000",
+            "scene": "dorm_evening"
           },
           {
             "id": "node0010",
             "kind": "dialogue",
-            "speaker": "narrator",
+            "speaker": "player",
             "textKey": "node0010.text",
-            "originalTextKey": "p3.saeyan.meet.choice.later.line.003",
-            "next": "node0000"
+            "originalTextKey": "p3.saeyan.meet.choice.later.line.001",
+            "next": "node0011"
           },
           {
             "id": "node0011",
             "kind": "dialogue",
-            "speaker": "player",
+            "speaker": "saeyan",
             "textKey": "node0011.text",
-            "originalTextKey": "p3.saeyan.meet.choice.library.line.001",
+            "originalTextKey": "p3.saeyan.meet.choice.later.line.002",
             "next": "node0012"
           },
           {
             "id": "node0012",
             "kind": "dialogue",
-            "speaker": "saeyan",
+            "speaker": "narrator",
             "textKey": "node0012.text",
-            "originalTextKey": "p3.saeyan.meet.choice.library.line.002",
+            "originalTextKey": "p3.saeyan.meet.choice.later.line.003",
             "next": "node0013"
           },
           {
@@ -3854,22 +3866,74 @@
             "kind": "dialogue",
             "speaker": "narrator",
             "textKey": "node0013.text",
-            "originalTextKey": "p3.saeyan.meet.choice.library.line.003",
-            "next": "node0000"
+            "originalTextKey": "p3.saeyan.meet.choice.later.line.004",
+            "next": "node0014",
+            "scene": "dorm_evening"
           },
           {
             "id": "node0014",
-            "kind": "complete"
+            "kind": "dialogue",
+            "speaker": "naingi",
+            "textKey": "node0014.text",
+            "originalTextKey": "p3.saeyan.meet.choice.later.line.005",
+            "next": "node0000",
+            "scene": "dorm_evening"
           },
           {
             "id": "node0015",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "node0015.text",
+            "originalTextKey": "p3.saeyan.meet.choice.library.line.001",
+            "next": "node0016"
+          },
+          {
+            "id": "node0016",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0016.text",
+            "originalTextKey": "p3.saeyan.meet.choice.library.line.002",
+            "next": "node0017"
+          },
+          {
+            "id": "node0017",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0017.text",
+            "originalTextKey": "p3.saeyan.meet.choice.library.line.003",
+            "next": "node0018"
+          },
+          {
+            "id": "node0018",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0018.text",
+            "originalTextKey": "p3.saeyan.meet.choice.library.line.004",
+            "next": "node0019",
+            "scene": "dorm_evening"
+          },
+          {
+            "id": "node0019",
+            "kind": "dialogue",
+            "speaker": "naingi",
+            "textKey": "node0019.text",
+            "originalTextKey": "p3.saeyan.meet.choice.library.line.005",
+            "next": "node0000",
+            "scene": "dorm_evening"
+          },
+          {
+            "id": "node0020",
+            "kind": "complete"
+          },
+          {
+            "id": "node0021",
             "kind": "choice",
-            "promptKey": "node0015.prompt",
+            "promptKey": "node0021.prompt",
             "options": [
               {
-                "id": "node0015choice00",
-                "textKey": "node0015choice00.label",
-                "next": "node0011",
+                "id": "node0021choice00",
+                "textKey": "node0021choice00.label",
+                "next": "node0015",
                 "requires": null,
                 "effects": [
                   {
@@ -3887,8 +3951,8 @@
                 ]
               },
               {
-                "id": "node0015choice01",
-                "textKey": "node0015choice01.label",
+                "id": "node0021choice01",
+                "textKey": "node0021choice01.label",
                 "next": "node0002",
                 "requires": null,
                 "effects": [
@@ -3907,9 +3971,9 @@
                 ]
               },
               {
-                "id": "node0015choice02",
-                "textKey": "node0015choice02.label",
-                "next": "node0008",
+                "id": "node0021choice02",
+                "textKey": "node0021choice02.label",
+                "next": "node0010",
                 "requires": null,
                 "effects": [
                   {
@@ -3922,59 +3986,11 @@
             ]
           },
           {
-            "id": "node0016",
-            "kind": "dialogue",
-            "speaker": "narrator",
-            "textKey": "node0016.text",
-            "originalTextKey": "p3.saeyan.meet.line.001",
-            "next": "node0017"
-          },
-          {
-            "id": "node0017",
-            "kind": "dialogue",
-            "speaker": "saeyan",
-            "textKey": "node0017.text",
-            "originalTextKey": "p3.saeyan.meet.line.002",
-            "next": "node0018"
-          },
-          {
-            "id": "node0018",
-            "kind": "dialogue",
-            "speaker": "player",
-            "textKey": "node0018.text",
-            "originalTextKey": "p3.saeyan.meet.line.003",
-            "next": "node0019"
-          },
-          {
-            "id": "node0019",
-            "kind": "dialogue",
-            "speaker": "saeyan",
-            "textKey": "node0019.text",
-            "originalTextKey": "p3.saeyan.meet.line.004",
-            "next": "node0020"
-          },
-          {
-            "id": "node0020",
-            "kind": "dialogue",
-            "speaker": "narrator",
-            "textKey": "node0020.text",
-            "originalTextKey": "p3.saeyan.meet.line.005",
-            "next": "node0021"
-          },
-          {
-            "id": "node0021",
-            "kind": "dialogue",
-            "speaker": "saeyan",
-            "textKey": "node0021.text",
-            "originalTextKey": "p3.saeyan.meet.line.006",
-            "next": "node0022"
-          },
-          {
             "id": "node0022",
             "kind": "dialogue",
             "speaker": "narrator",
             "textKey": "node0022.text",
-            "originalTextKey": "p3.saeyan.meet.line.007",
+            "originalTextKey": "p3.saeyan.meet.line.001",
             "next": "node0023"
           },
           {
@@ -3982,8 +3998,56 @@
             "kind": "dialogue",
             "speaker": "saeyan",
             "textKey": "node0023.text",
+            "originalTextKey": "p3.saeyan.meet.line.002",
+            "next": "node0024"
+          },
+          {
+            "id": "node0024",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "node0024.text",
+            "originalTextKey": "p3.saeyan.meet.line.003",
+            "next": "node0025"
+          },
+          {
+            "id": "node0025",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0025.text",
+            "originalTextKey": "p3.saeyan.meet.line.004",
+            "next": "node0026"
+          },
+          {
+            "id": "node0026",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0026.text",
+            "originalTextKey": "p3.saeyan.meet.line.005",
+            "next": "node0027"
+          },
+          {
+            "id": "node0027",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0027.text",
+            "originalTextKey": "p3.saeyan.meet.line.006",
+            "next": "node0028"
+          },
+          {
+            "id": "node0028",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0028.text",
+            "originalTextKey": "p3.saeyan.meet.line.007",
+            "next": "node0029"
+          },
+          {
+            "id": "node0029",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0029.text",
             "originalTextKey": "p3.saeyan.meet.line.008",
-            "next": "node0015"
+            "next": "node0021"
           }
         ],
         "text": {
@@ -3995,24 +4059,30 @@
           "node0005.text": "새로운 도전자다. 신발보다 크네.",
           "node0006.text": "구름이라고 우길 수는 없겠지.",
           "node0007.text": "구름치고 지문이 선명해. 오늘은 무승부로 해 줄게.",
-          "node0008.text": "나는 먼저 볼일을 봐야 해서. 다음에 보자.",
-          "node0009.text": "응. 아, 이 사진 제목만 하나 가져가. 신발을 신은 하늘.",
-          "node0010.text": "화면을 한 번 더 보고 우리는 갈림길에서 서로 다른 방향으로 갔다.",
-          "node0011.text": "도서관에서 같이 책 읽을래?",
-          "node0012.text": "오늘은 밖에서 좀 움직이고 싶어. 책 읽는 건 다음에 하자.",
-          "node0013.text": "새얀은 바깥쪽 길을 가리켰다. 나는 내 목적지를 다시 확인하고 인사했다.",
-          "node0015.prompt": "어떻게 함께할까?",
-          "node0015choice00.label": "도서관에서 같이 책을 읽자고 권한다.",
-          "node0015choice01.label": "호수까지 한 바퀴 걷자고 권한다.",
-          "node0015choice02.label": "다음에 보자고 인사하고 내 일정을 계속한다.",
-          "node0016.text": "비가 그친 길목에서 한 사람이 휴대전화를 들었다 내렸다 하고 있었다. 투명한 구슬 팔찌가 손목에서 또르르 미끄러졌다.",
-          "node0017.text": "와, 하늘이 두 개다. 하나는 내 신발을 신고 있지만.",
-          "node0018.text": "신발 없는 하늘은 못 찍어?",
-          "node0019.text": "세 번 실패했어. 이제 신발이 주인공인 척하려고.",
-          "node0020.text": "그녀가 화면을 기울였다. 웅덩이 속 구름 한가운데 운동화 앞코가 떠 있었다.",
-          "node0021.text": "나는 새얀이야. 이름까지 말했으니까 실패작 보여 준 사람으로만 기억하면 곤란한데.",
-          "node0022.text": "나도 내 이름을 말하고 그녀가 찍은 사진을 다시 바라보았다.",
-          "node0023.text": "길은 익숙해졌어? 나는 호수 쪽을 조금 더 걸어 보려고. 계속 앉아 있었더니 다리가 종이처럼 접힐 것 같아."
+          "node0008.text": "기숙사로 돌아오자 창밖에 호수 쪽이 어두워져 있었다.",
+          "node0009.text": "밖에 다녀온 얼굴이네. 물은 차가웠어, 아니면 네 마음이 먼저 식었어?",
+          "node0010.text": "나는 먼저 볼일을 봐야 해서. 다음에 보자.",
+          "node0011.text": "응. 아, 이 사진 제목만 하나 가져가. 신발을 신은 하늘.",
+          "node0012.text": "화면을 한 번 더 보고 우리는 갈림길에서 서로 다른 방향으로 갔다.",
+          "node0013.text": "사진 제목만 남고, 같이 걸은 길은 없었다.",
+          "node0014.text": "제목만 들고 왔구나. 산책 이야기는 없네.",
+          "node0015.text": "도서관에서 같이 책 읽을래?",
+          "node0016.text": "오늘은 밖에서 좀 움직이고 싶어. 책 읽는 건 다음에 하자.",
+          "node0017.text": "새얀은 바깥쪽 길을 가리켰다. 나는 내 목적지를 다시 확인하고 인사했다.",
+          "node0018.text": "도서관 문까지는 가지 않았다.",
+          "node0019.text": "오늘은 문간에서 끝났네. 앉아 있는 약속은 다음에 두자.",
+          "node0021.prompt": "어떻게 함께할까?",
+          "node0021choice00.label": "도서관에서 같이 책을 읽자고 권한다.",
+          "node0021choice01.label": "호수까지 한 바퀴 걷자고 권한다.",
+          "node0021choice02.label": "다음에 보자고 인사하고 내 일정을 계속한다.",
+          "node0022.text": "비가 그친 길목에서 한 사람이 휴대전화를 들었다 내렸다 하고 있었다. 투명한 구슬 팔찌가 손목에서 또르르 미끄러졌다.",
+          "node0023.text": "와, 하늘이 두 개다. 하나는 내 신발을 신고 있지만.",
+          "node0024.text": "신발 없는 하늘은 못 찍어?",
+          "node0025.text": "세 번 실패했어. 이제 신발이 주인공인 척하려고.",
+          "node0026.text": "그녀가 화면을 기울였다. 웅덩이 속 구름 한가운데 운동화 앞코가 떠 있었다.",
+          "node0027.text": "나는 새얀이야. 이름까지 말했으니까 실패작 보여 준 사람으로만 기억하면 곤란한데.",
+          "node0028.text": "나도 내 이름을 말하고 그녀가 찍은 사진을 다시 바라보았다.",
+          "node0029.text": "길은 익숙해졌어? 나는 호수 쪽을 조금 더 걸어 보려고. 계속 앉아 있었더니 다리가 종이처럼 접힐 것 같아."
         }
       },
       "normalized.p3.saeyan.project.v1": {

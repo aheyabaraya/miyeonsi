@@ -16,6 +16,8 @@ def normalize_event(catalog, event_id, character_config_id=None):
         if kind=='dialogue':
             key=lid+'.text';texts[key]=node['text']
             out.update(speaker=node['speaker'],textKey=key,originalTextKey=node['textKey'],next=local[node['next']])
+            if node.get('scene') and node['scene']!=event['scene']:
+                out['scene']=node['scene']
             if 'condition' in node:out['condition']=copy.deepcopy(node['condition'])
         elif kind=='choice':
             key=lid+'.prompt';texts[key]=node['prompt'];options=[]

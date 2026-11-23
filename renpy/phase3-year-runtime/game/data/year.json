@@ -2799,6 +2799,20 @@
                 "speaker": "narrator",
                 "text": "새얀은 바깥쪽 길을 가리켰다. 나는 내 목적지를 다시 확인하고 인사했다.",
                 "textKey": "p3.saeyan.meet.choice.library.line.003"
+              },
+              {
+                "id": "p3.saeyan.meet.choice.library.line.004",
+                "speaker": "narrator",
+                "scene": "dorm_evening",
+                "text": "도서관 문까지는 가지 않았다.",
+                "textKey": "p3.saeyan.meet.choice.library.line.004"
+              },
+              {
+                "id": "p3.saeyan.meet.choice.library.line.005",
+                "speaker": "naingi",
+                "scene": "dorm_evening",
+                "text": "오늘은 문간에서 끝났네. 앉아 있는 약속은 다음에 두자.",
+                "textKey": "p3.saeyan.meet.choice.library.line.005"
               }
             ],
             "nextContract": "event.after then event.complete",
@@ -2845,25 +2859,43 @@
                 "id": "p3.saeyan.meet.choice.lake.line.003",
                 "speaker": "narrator",
                 "text": "호숫가에 닿자 나는 자신 있게 화면을 들이밀었다. 물속 나무 뒤로 내 손가락이 커다랗게 걸려 있었다.",
-                "textKey": "p3.saeyan.meet.choice.lake.line.003"
+                "textKey": "p3.saeyan.meet.choice.lake.line.003",
+                "scene": "lake_evening"
               },
               {
                 "id": "p3.saeyan.meet.choice.lake.line.004",
                 "speaker": "saeyan",
                 "text": "새로운 도전자다. 신발보다 크네.",
-                "textKey": "p3.saeyan.meet.choice.lake.line.004"
+                "textKey": "p3.saeyan.meet.choice.lake.line.004",
+                "scene": "lake_evening"
               },
               {
                 "id": "p3.saeyan.meet.choice.lake.line.005",
                 "speaker": "player",
                 "text": "구름이라고 우길 수는 없겠지.",
-                "textKey": "p3.saeyan.meet.choice.lake.line.005"
+                "textKey": "p3.saeyan.meet.choice.lake.line.005",
+                "scene": "lake_evening"
               },
               {
                 "id": "p3.saeyan.meet.choice.lake.line.006",
                 "speaker": "saeyan",
                 "text": "구름치고 지문이 선명해. 오늘은 무승부로 해 줄게.",
-                "textKey": "p3.saeyan.meet.choice.lake.line.006"
+                "textKey": "p3.saeyan.meet.choice.lake.line.006",
+                "scene": "lake_evening"
+              },
+              {
+                "id": "p3.saeyan.meet.choice.lake.line.007",
+                "speaker": "narrator",
+                "scene": "dorm_evening",
+                "text": "기숙사로 돌아오자 창밖에 호수 쪽이 어두워져 있었다.",
+                "textKey": "p3.saeyan.meet.choice.lake.line.007"
+              },
+              {
+                "id": "p3.saeyan.meet.choice.lake.line.008",
+                "speaker": "naingi",
+                "scene": "dorm_evening",
+                "text": "밖에 다녀온 얼굴이네. 물은 차가웠어, 아니면 네 마음이 먼저 식었어?",
+                "textKey": "p3.saeyan.meet.choice.lake.line.008"
               }
             ],
             "nextContract": "event.after then event.complete",
@@ -2904,6 +2936,20 @@
                 "speaker": "narrator",
                 "text": "화면을 한 번 더 보고 우리는 갈림길에서 서로 다른 방향으로 갔다.",
                 "textKey": "p3.saeyan.meet.choice.later.line.003"
+              },
+              {
+                "id": "p3.saeyan.meet.choice.later.line.004",
+                "speaker": "narrator",
+                "scene": "dorm_evening",
+                "text": "사진 제목만 남고, 같이 걸은 길은 없었다.",
+                "textKey": "p3.saeyan.meet.choice.later.line.004"
+              },
+              {
+                "id": "p3.saeyan.meet.choice.later.line.005",
+                "speaker": "naingi",
+                "scene": "dorm_evening",
+                "text": "제목만 들고 왔구나. 산책 이야기는 없네.",
+                "textKey": "p3.saeyan.meet.choice.later.line.005"
               }
             ],
             "nextContract": "event.after then event.complete",

@@ -1,10 +1,10 @@
 {
   "source": "phase3-saeyan-year/data/saeyan-year.draft.json",
   "sourceSHA256": "45a66a1c814b087c5f1601c58da076714fe6c7dd76d64677633c21264de9c0ad",
-  "catalogSHA256": "388e1b253c32d227174221b7564258b6e9ed64d92fbda6ac72de9985f2a903c4",
+  "catalogSHA256": "d1e3e13a954711d07bfffc09b00541a0246268209b097ecaed64fa58b286f1eb",
   "events": 51,
-  "choices": 97,
-  "dialogueNodes": 988,
+  "choices": 101,
+  "dialogueNodes": 1016,
   "authoredFieldEqualityAssertions": 1379,
   "transformations": [
     "Add explicit runtime versions and blocked production manifest",

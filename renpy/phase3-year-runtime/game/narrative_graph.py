@@ -103,11 +103,14 @@ def install(catalog, require, effect_valid):
             kind=source.get('kind'); node=dict(base,id=node_id(lid),kind=kind)
             require(node['id'] not in catalog['nodes'], 'Graph node ID collision')
             if kind=='dialogue':
-                require({'id','kind','speaker','textKey','next'} <= set(source) <= {'id','kind','speaker','textKey','next','condition','originalTextKey'}, 'Invalid dialogue node fields')
+                require({'id','kind','speaker','textKey','next'} <= set(source) <= {'id','kind','speaker','textKey','next','condition','originalTextKey','scene'}, 'Invalid dialogue node fields')
                 require(source['speaker']!='@character' or cast_id is not None, 'Neutral graph cannot use character speaker')
                 speaker=catalog['casts'][cast_id]['speakerID'] if source['speaker']=='@character' else source['speaker']
                 require(speaker in raw['speakers'], 'Unknown graph speaker')
                 node.update(speaker=speaker,text=text(source['textKey']),textKey=source['textKey'],next=target(source['next']))
+                if 'scene' in source:
+                    require(source['scene'] in raw['scenes'], 'Unknown dialogue scene')
+                    node['scene']=source['scene']
                 if 'condition' in source: node['condition']=condition(source['condition'])
                 if 'originalTextKey' in source:
                     require(isinstance(source['originalTextKey'],str) and bool(source['originalTextKey']), 'Invalid original text key')
