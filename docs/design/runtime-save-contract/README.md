@@ -1,0 +1,370 @@
+# 런타임·세이브 계약 설계: 패치해도 세이브가 살아남게
+
+Status: 설계안 · **Founder 승인 대기** · 2026-11-25
+Owner: runtime-contract 세션. 구현은 승인 뒤 같은 브랜치(`claude/runtime-contract-ee66ec`)에서 한다.
+기준 코드: main `ddde144`, 게임 코드 `renpy/phase3-year-runtime/game/`.
+근거: [변경 관리 권장안](../../plans/2026-11-25-change-management.md) 3절(R5, M2, C2 런타임, C9, C10), [유지보수성 검토](../../plans/2026-11-25-maintainability-review.md) M2·R5, 사건 설계(`claude/event-system-design-b31e13` `c3c760d`)의 `docs/design/event-system/README.md` 3.3절·4.3절, `.agents/skills/game-save-migration/SKILL.md`.
+
+이 문서는 기획서의 게임 규칙을 바꾸지 않는다. 세이브와 화면 표시를 다루는 **엔지니어링 확장**이다.
+
+---
+
+## 0. 플레이어 입장에서 무엇이 달라지나
+
+| 업데이트로 바뀐 것 | 지금 | 바뀐 뒤 |
+|---|---|---|
+| 대사 오타 한 글자 | **모든 세이브가 「불러올 수 없음」** | 세이브 그대로 열린다. 고친 문장이 바로 보인다 |
+| 히로인 이름(예: 새얀 → 다른 이름) | 모든 세이브 거절. 대사 179곳을 손으로 고쳐야 함 | 세이브 그대로. 대사·이름표·선택지·대화 기록·회상이 모두 새 이름이고 「은/는」 같은 조사도 맞춰 바뀐다 |
+| 배역에 앉힌 멤버(그림) 교체, MBTI는 그대로 | 모든 세이브 거절 | 세이브 그대로. 새 그림으로 보인다 |
+| 앱 버전 숫자, 「개발용」 표시를 「정식」으로 | 모든 세이브 거절, 회상도 잠김 | 세이브·회상 그대로 |
+| 사건에 대사 줄·비트·선택지 추가 | 모든 세이브 거절 | 자동으로 새 판에 옮겨 이어 간다. 원본 세이브는 숨은 칸에 따로 남는다 |
+| 사건 도중 세이브인데 그 자리가 없어짐 | 거절 | 그 사건에서 아직 고른 게 없으면 그 사건 첫 줄부터. 이미 골랐으면 같은 회차의 가장 최근 「밤」 기록에서 이어 가기를 권한다. 원본은 지우지 않는다 |
+| 히로인 MBTI 변경, 점수 규칙 변경 같은 큰 변경 | 거절 | 출시 전에 「옛 세이브를 어떻게 할지」를 적지 않으면 **빌드가 나가지 않는다**. 적은 방침대로 옮기거나, 원본을 보존하고 이유를 알린다 |
+| 엔딩 대사 오타 | 그 엔딩 회상이 잠김 | 회상 그대로, 고친 문장으로 |
+
+플레이어가 겪지 않는 것: 이미 받은 호감·유대·단서가 다시 들어오거나 사라지는 일. 불러오기·화면 다시 그리기·회상은 효과를 다시 실행하지 않는다(지금 규칙 유지).
+
+---
+
+## 1. 지금 세이브를 깨는 곳 (코드로 확인, main `ddde144`)
+
+| # | 무엇 | 어디 | 결과 |
+|---|---|---|---|
+| K1 | `contractFingerprint` = 콘텐츠 전체(대사 포함)의 sha256 | `p2_core.py:104` 계산, `:589` 비교. `script.rpy:118`, `shell_frame.py:386` 슬롯 미리 검사 | 무엇이든 한 글자 바뀌면 전부 거절 |
+| K2 | `castIdentity` = 배역 → **멤버 ID** | `p2_core.py:339`, `:590`. `script.rpy:119`, `shell_frame.py:382-387` | 멤버 교체만으로 거절 |
+| K3 | 버전 라벨 다섯 개(schema, content, ruleset, castMapping, **buildID**)가 모두 같아야 함 | `p2_core.py:99`(콘텐츠), `:583`(세이브). `shell_frame.py:381` | 빌드 번호만 올려도 거절 |
+| K4 | 개발 표시 값까지 비교: `contentScope`, 엔딩 정의의 `official`·`contentScope` | `p2_core.py:588`, `:677` | 정식 출시로 표시를 바꾸면 거절 |
+| K5 | 저장 폴더 이름에 버전이 들어 있음: `MiyeonsiSaeyanYear-050-private-development` | `options.rpy:6` | 이름을 바꾸면 이전 세이브가 아예 안 보인다 |
+| K6 | Ren'Py는 세이브에 「스크립트 몇째 줄」을 적는다. `script.rpy`가 바뀌어 그 줄이 없어지면 불러오기 실패. 복구용 `config.load_failed_label`이 없다 | Ren'Py 8.5.3 `renpy/rollback.py:853`(SDK에서 확인) | 화면 코드 수정만으로 세이브가 못 열릴 수 있다 |
+| K7 | 세이브 안에 화면용 복사본이 들어감: `active_line`, `active_speaker`, `pending_choices`(선택지 글), `scene_node`. `catalog`도 실행 중에 다시 대입되어(`route_catalogs.rpy:16`) 세이브에 들어가는 것으로 보인다(추론, 구현 때 확인) | `script.rpy` 322–392행 루프 | 불러온 첫 화면 한 번은 옛 문장·옛 이름이 보일 수 있다 |
+| K8 | 회상(책장): 기록의 버전 다섯 개 비교, 대화 기록 **글자**를 현재 대사와 비교 | `p2_core.py:725`, `narrative_replay.py:21-24` | 엔딩 대사 오타 하나로 회상이 잠김 |
+| K9 | 이름이 글자로 박힌 곳: `year.json` 문자열 179곳(대사 89, 반응 49, 사건 뒤 대사 24, 선택지 17) + 거기서 만든 `annual-bundle.json` 템플릿 문장 179곳 + 화면 코드 17곳(`screens.rpy` 8, `module_review.rpy` 3, `route_catalogs.rpy` 2, `shell_screens.rpy` 2, `script.rpy` 1, `options.rpy` 1) + `speakers.saeyan.name` + `saeyan_actor.json` `displayNameKo` | — | 이름 하나 바꾸는 데 200곳 이상 |
+
+문제가 아닌 것: `narrative_loader.py:43`의 `sourceSHA256`(묶음 파일이 `year.json`에서 다시 만들어졌는지 보는 **빌드 검사**). 세이브와 상관없으니 그대로 둔다.
+
+---
+
+## 2. 버전 축을 다시 나눈다 (R5)
+
+| 값 | 뜻 | 세이브를 불러올 때 |
+|---|---|---|
+| `schemaVersion` 4 → **5** | 세이브 칸의 모양. 이제 게임 코드(`p2_core`)가 갖는다. 콘텐츠 파일이 정하지 않는다 | 낮으면 단계 변환(4.4절). 높으면(미래 세이브) 거절, 원본 보존 |
+| `structureFingerprint` (구조 지문) | 진행에 영향을 주는 것만 모은 해시. 3절 표의 **S** 필드 | **이것만 비교한다.** 같으면 그대로, 다르면 이전 경로(4절) |
+| `textFingerprint` (문장 지문) | 화면에만 보이는 것의 해시. 3절 표의 **T** 필드 | 세이브에 적기만 한다. 비교하지 않는다. 문제 추적과 음성 낡음 표시에 쓴다 |
+| `castIdentity` | `{배역 ID: 배역 MBTI}` (예: `{"cast.01": "ENFP"}`). 멤버 ID는 빠진다 | 사람이 읽는 사본. 값은 구조 지문에 이미 들어 있으므로 따로 거절 사유가 되지 않는다. MBTI가 바뀌면 구조 변경 → 이전 경로 |
+| `contentVersion`, `rulesetVersion`, `castMappingVersion`, `buildID`, 앱 버전 | 사람이 읽는 라벨 | 적기만 한다 |
+| `contentScope`, `official`, `productionActivated` 같은 개발 표시 | 개발/출시 상태 | 비교하지 않는다 |
+
+---
+
+## 3. 지문 필드 표 (R5 정본, C5가 그대로 쓰는 표)
+
+세 가지로 나눈다.
+
+- **S 구조:** 진행·점수·조건·연결·규칙이 읽는 것. 바뀌면 세이브는 이전 경로를 탄다.
+- **T 표시:** 화면에만 보이는 것(문장, 이름, 그림, 배경, 말한 사람, 보이는 순서). 바뀌어도 세이브는 그대로.
+- **D 설명:** 게임이 읽지 않는 기록(목적, 계약 메모, 출처, 상태 라벨). 어느 지문에도 들어가지 않는다.
+
+**정본은 코드다.** `game/save_contract.py`의 `FIELD_CLASSES`(표준 라이브러리만, Ren'Py 없이 import 가능)가 정본이고, 아래 표는 사람이 읽는 사본이다. `year.json`, `annual-bundle.json`, `lua-slice.json`, `approved-rules.json`의 **모든 값의 경로가 표의 한 줄에 걸려야** 한다. 걸리지 않는 새 필드가 생기면 게임 컴파일(`compile_catalog`)과 `yeardb.py check`가 실패한다(「분류 안 된 필드」). 새 필드를 넣는 사람이 S/T/D를 반드시 고르게 하는 장치다. db-schema의 `yeardb.py impact`(C5)는 이 모듈을 import해 「세이브 영향: 없음(T·D) / 구조(S)」를 낸다.
+
+`*`는 아무 키, `[]`는 목록의 모든 항목이다.
+
+### 3.1 `year.json`
+
+| 경로 | 분류 | 이유 |
+|---|---|---|
+| `versions.schemaVersion` | D | 세이브 모양은 코드가 정한다(2절). 콘텐츠의 값은 라벨 |
+| `versions.*` (나머지 넷) | D | 라벨 |
+| `scope` | D | 개발 표시(K4) |
+| `manifest.initialStateProfile`, `manifest.enabledRoutes`, `manifest.enabledEvents` | S | 새 회차 시작값, 켜진 루트·사건 |
+| `manifest.*` (나머지: `contentStatus`, `officialEndingsComplete`, `productionActivated`, `developmentRuntimeEnabled`, `productionRuleApproval.*`, `sourceSHA256`, `independentNarrativeQA`) | D | 개발·승인 표시. 규칙 값 자체는 `rules`·`approvedRules`에서 S로 잡힌다 |
+| `rules.*` | S | 문턱, 비교, 활동 예산, 호감·유대 폭, 정체 조건, 엔딩 방침 |
+| `rules.approvalStatus`, `rules.candidateComparisonsUnderReview` | D | 라벨 |
+| `initialProfiles.*.affection.*`, `initialProfiles.*.bond` | S | 시작 호감·유대 |
+| `initialProfiles.*.developmentOnly`, `initialProfiles.*.sourceMeaning` | D | 라벨 |
+| `mbtiTypes` | S | 플레이어 MBTI 목록 |
+| `members[].canonicalMemberID` | T | 그림·이름 출처. **멤버 교체는 세이브와 무관** |
+| `casts[].gameCastID`, `casts[].roleMBTI` | S | 배역 ID와 배역 MBTI(시작 호감 열, 반응 규칙) |
+| `casts[].name`, `canonicalMemberID`, `speakerID`, `actorID`, `displayOrder` | T | 이름·그림·이름표·보이는 순서 |
+| `casts[].assignmentStatus` | D | 라벨 |
+| `routes[].routeID`, `gameCastID`, `entryEventID`, `finaleEventID`, `milestones.*`, `milestoneOrder`, `endings.*`, `runtimeEnabled` | S | 루트 구조 |
+| `routes[].displayOrder` | T | 후보 화면 순서 |
+| `routes[].contentStatus` | D | 라벨 |
+| `calendarEntries[].id`, `date`, `mandatoryEvents`, `allowActivities`, `activityBudget` | S | 달력 |
+| `calendarEntries[].scene`, `title`, `gapFromPrevious.textDraft` | T | 배경, 제목, 날짜 사이 문장 |
+| `calendarEntries[].timeMeaning`, `gapFromPrevious.*` (나머지) | D | 설명 |
+| `boundaries[].id`, `kind`, `afterEventID`, `eligibleRouteIDs`, `routeID` | S | 10월 경계, 종장 경계 |
+| `boundaries[].*` (나머지: `priority`, `zeroCandidateEndingID`, `oneCandidate`, `declineReason`, `resolution`) | D | 코드가 읽지 않는 설명(코드는 `rules.commonCloseEndingID`를 읽는다) |
+| `events[].id`, `type`, `gameCastID`, `effectTargets`, `repeatPolicy`, `availability.*`, `activity.*`, `activityCost`, `reasonVariants` | S | 사건 구조, 가용 조건, 비용 |
+| `events[].onComplete[]`, `events[].onEnter[]` (P2), 그 안의 모든 효과 필드와 `when` | S | 효과 |
+| `events[].lines[].id`, `after[].id`, `choice.options[].response[].id`, `reasonVariantLines.*[].id` | S | 대사 노드 ID와 순서(줄을 넣거나 빼면 그래프가 바뀐다) |
+| 위 대사들의 `condition` | S | 조건 |
+| `events[].choice.options[].id`, `requires`, `effects[]`(+`when`) | S | 선택 |
+| 위 대사들의 `text`, `speaker`, `textKey`, `pose` | T | 문장, 말한 사람 |
+| `events[].choice.prompt`, `choice.options[].text`, `textKey`, `displayOrder` | T | 선택지 글과 순서 |
+| `events[].title`, `scene`, `activeCastIDs`, `stageBinding`, `displayOrder` | T | 연출 |
+| `events[].graphBinding.*` | S | 템플릿·ID 대응(실제 값은 묶음 파일에서 들어온다) |
+| `events[].*` (나머지: `purpose`, `beatContract`, `reads`, `returnPoint`, `saveBoundary`, `completionContract`, `status.*`, `sourceIDs`, `knowledgeDisclosure`, `callbacks`, `presentationContract.*`, `entryNodeID`, `completionNodeID`, `bindingContract`, `minimumDialogueLines`, `requiredReasonVariants`, `entryVariantContract`, `endingID`) | D | 설명 |
+| `events[].choice.options[].*` (나머지: `responseContract`, `nextContract`, `visibleWhen`, `enabledWhen`, `effectApplication`, `authoredDialogueStatus`) | D | 설명 |
+| `endings[].endingID`, `routeID`, `gameCastID`, `kind`, `eventID` | S | 엔딩 연결 |
+| `endings[].official`, `contentScope` | D | 개발 표시(K4) |
+| `speakers.*.name`, `speakers.*.actorID` | T | 이름표 |
+| `scenes.*` | T | 배경 그림 |
+| `worldFlags`, `relationshipFlags`, `clues` | S | 상태 ID 목록 |
+
+### 3.2 `annual-bundle.json`, `lua-slice.json` (템플릿 묶음)
+
+| 경로 | 분류 | 이유 |
+|---|---|---|
+| `bindings.*.templateID`, `characterConfigID`, `gameCastID`, `nodeIDMap.*`, `choiceIDMap.*` | S | 사건 ↔ 템플릿, 안정 ID |
+| `module.templates.*.version`, `start` | S | 그래프 |
+| `module.templates.*.nodes[].id`, `kind`, `next`, `condition`, `cases[]`, `otherwise`, `options[].id`, `options[].next`, `options[].requires`, `options[].effects[]` | S | 그래프, 조건, 효과 |
+| `module.templates.*.nodes[].speaker`, `textKey`, `originalTextKey`, `promptKey`, `options[].textKey` | T | 어느 문장을 누가 말하나 |
+| `module.templates.*.text.*` | T | 문장 |
+| `module.profiles.*.mbti`, `module.profiles.*.parameters.*`, `module.characters.*.profileID`, `module.characters.*.parameterOverrides.*` | S | `personality` 조건이 읽는 값 |
+| `module.characters.*.canonicalMemberID` | T | 그림 출처 |
+| `module.characters.*.voiceOverrides.*` | T | 문장 |
+| `module.moduleVersion`, `module.developmentOnly`, `sourceEventIDs`, `sourceSHA256` | D | 빌드 검사·라벨 |
+| `approvedRules.affinity.*`, `approvedRules.*`의 규칙 값 | S | 시작 호감(14쪽 궁합표), 승인 규칙 |
+| `approvedRules.approval.*`, `approvedRules.schemaVersion` | D | 승인 근거 라벨 |
+| `lua-slice.json`: `events[].title` T, `events[].characterConfigID` S, `module.*`는 위와 같음, `sliceID` S, `developmentOnly` D | | |
+
+### 3.3 표를 믿어도 되는 이유 (자동 확인)
+
+- **문장 변이 시험(7.3절):** 모든 T 값을 바꾼 카탈로그(문장 끝에 글자 추가, 이름 교체, 멤버·그림 교체, 보이는 순서 뒤집기)를 만들어 구조 지문이 같은지, 같은 선택 경로가 같은 상태(문장 기록만 다름)를 내는지 매번 본다. T로 잘못 분류된 구조 필드가 있으면 여기서 깨진다.
+- **D 제거 시험:** D 값을 모두 지우거나 바꿔도 컴파일과 경로 결과가 같아야 한다.
+
+---
+
+## 4. 이전 처리 (C9)
+
+### 4.1 불러오기 순서
+
+불러오기는 언제나 **사본 위에서** 한다. 원본 슬롯 파일은 이 과정에서 쓰지 않는다. 순수 함수 `save_contract.prepare_load(state, catalog, migrations)`가 결과 하나를 낸다.
+
+1. `schemaVersion`이 코드보다 높다 → **거절**(미래 세이브). 원본 보존.
+2. schema 4 → 5 변환(4.4절). 실패하면 거절.
+3. 구조 지문이 같다 → **그대로(READY)**.
+4. 다르면 이전 기록(4.2절)을 따라 단계마다 적용 → 새 카탈로그로 `validate_state` 통과 → **옮김(READY_MIGRATED)**. 처음 열 때 원본 파일을 숨은 칸 `_migrated-<슬롯>-<지문 앞 8자리>`로 복사해 둔다(`renpy.copy_save`).
+5. 커서가 가리키던 대사·선택 자리가 새 판에 없다:
+   - 그 사건에서 아직 **선택을 하지 않았다**(이번 발생의 기록에 선택 ID가 없다) → 커서를 새 판 그 사건의 첫 줄로 → **사건 처음부터(READY_REWOUND)**. 효과는 다시 주지 않는다(들어올 때의 효과는 이미 적용되어 있고, 사건에 다시 들어가지 않는다).
+   - 이미 선택했다 → 6으로.
+6. 같은 회차(`runID`)의 다른 슬롯 중 **안전 지점**(달력·일정·밤 화면)에서 저장됐고 1~4를 통과하는 가장 최근 기록을 찾는다 → 「이 기록은 옮길 수 없어 ○월 ○일 밤 기록에서 이어 갈 수 있어요」 제안(**SAFE_POINT**). 없으면 **거절(INCOMPATIBLE)**: 원본 보존, 이유와 「새 회차 시작」 안내. 새 회차로 몰래 바꾸지 않는다.
+
+### 4.2 이전 기록 (`game/data/save_migrations.json`)
+
+구조 지문이 바뀔 때마다 한 줄이 생긴다.
+
+```json
+{"from": "<옛 구조 지문>", "to": "<새 구조 지문>",
+ "kind": "auto-additive | mapped",
+ "idMap": {"event": {}, "node": {}, "choice": {}, "route": {}, "boundary": {},
+           "calendar": {}, "flag": {}, "clue": {}},
+ "castChanges": {"cast.04": {"policy": "add"}},
+ "rulesPolicy": "applyForward | none",
+ "approvedBy": "<Founder 승인 근거, mapped와 큰 변경에만>",
+ "note": "무엇이 바뀌었나"}
+```
+
+- **auto-additive:** 옛 판의 S ID가 새 판에 모두 남아 있고 노드 종류가 바뀌지 않았으면 도구가 자동으로 만든다(대사 줄·비트·선택지·사건·플래그 **추가**). 사람 손이 필요 없다.
+- **mapped:** 무엇인가 지워지거나 이름이 바뀌었다. event-system의 C8 대응표(옛 ID → 새 ID, 지운 것은 `null`)를 이 모양으로 받는다.
+- **출시 관문:** `game/data/released_structures.json`에 출시한 빌드의 구조 지문을 모두 적는다. 출시 검사는 **출시한 모든 지문에서 지금 지문까지 길이 있는지** 확인한다. 길이 없으면 빌드 실패. 일부러 끊으려면 그 지문에 `unsupported`와 Founder 승인 근거를 적어야 한다.
+
+### 4.3 ID 종류별 규칙
+
+| 바뀐 것 | 세이브 처리 |
+|---|---|
+| 대사·선택 노드 ID 변경 | 커서, 대화 기록 ID, 처리한 선택을 새 ID로 바꾼다. 처리 기록(`receipts`)과 이력 해시는 과거 기록이라 그대로 두고, 결정 토큰만 새로 계산한다 |
+| 대사·선택 노드 삭제 | 커서가 거기 있으면 4.1절 5번. 지난 기록에만 있으면 그대로 둔다(기록일 뿐) |
+| 사건 ID 변경 | 완료 목록, 발생 기록(키 `날짜/사건/1` 포함), 커서, 복귀 지점을 바꾼다 |
+| **이미 일어난 사건 삭제** | 하지 않는다. 런타임 카탈로그에 「은퇴한 사건」으로 남긴다(일정에 안 나옴, 기록 검증용). db-schema C4 묘비와 같은 원칙 |
+| 플래그·단서 삭제 | 세이브에서 뺀다. `note`에 적는다 |
+| 히로인 추가 | 관계 칸을 그 세이브의 시작 프로필 값(MBTI 궁합 열)으로 채운다. `castChanges` `add` |
+| 히로인 제거 | 그 히로인 루트를 확정한 세이브는 옮기지 않는다(거절 + 안내). 아니면 관계 칸을 뺀다 |
+| 배역 MBTI 변경 | `castChanges`에 방침이 있어야 한다(`keepAffection`: 지금 호감을 유지하고 앞으로 새 MBTI 규칙). 없으면 거절 |
+| 점수·문턱 규칙 변경 | `rulesPolicy: applyForward`: 이미 받은 점수와 지난 판정은 그대로, 앞으로만 새 규칙. 결정 RC3 |
+| 멤버 교체, 이름, 문장, 그림 | 구조 변경이 아니다. 이전 기록이 필요 없다 |
+
+### 4.4 지금의 schema 4 세이브
+
+옛 세이브는 옛 방식 지문(콘텐츠 전체 해시)만 갖고 있어서, 그 세이브의 구조를 직접 알 수 없다. 그래서:
+
+- `save_contract.KNOWN_V4`에 「옛 방식 지문 → 구조 지문」 표를 둔다. 도구가 git 기록의 콘텐츠로 계산해 채운다. 최소한 지금 main(`ddde144`)의 새얀 연간·루아 슬라이스 두 카탈로그.
+- 표에 있는 세이브 → schema 5로 변환(`castIdentity`를 `{배역: MBTI}`로, 구조·문장 지문 추가, `contractFingerprint` 제거, 라벨 갱신). 나머지 상태는 그대로이고 결정 토큰도 그대로다.
+- 표에 없는 더 옛 개발 세이브 → 지금처럼 원본 보존 + 거절. 결정 RC5.
+
+### 4.5 Ren'Py 쪽
+
+- **불러온 직후 화면 다시 만들기:** `after_load`에서 현재 카탈로그로 대사·이름표·선택지·활동·후보 화면 값을 다시 만들고 명령을 새로 잡는다(K7). 이전·되감기를 했으면 되돌리기 기록을 막고(`renpy.block_rollback`) 진행 루프 처음(`year_resume` 라벨)으로 들어간다. 루프는 `run_state`만 보고 지금 화면을 그리므로 효과를 다시 주지 않는다.
+- **스크립트가 바뀐 경우(K6):** `config.load_failed_label = "year_resume"`. 저장된 줄이 없으면 Ren'Py가 저장 변수를 복원한 뒤 이 라벨로 보낸다. 같은 확인을 거쳐 루프로 들어간다.
+- **세이브에 넣는 값은 dict·list·문자열·숫자만.** 클래스 객체를 저장 변수에 두지 않는다(다음 판에서 피클이 깨지지 않게).
+- **카탈로그를 세이브 밖으로:** 실행 중 고르는 카탈로그를 저장 변수가 아닌 모듈 값에 둔다(세이브 크기와 낡은 사본 문제, K7).
+- **저장 폴더 이름(K5):** 결정 RC4.
+- **회상(책장) 기록:** 프로필 판 2 → 3. 기록에 구조 지문을 적고 세이브와 같은 이전 경로를 쓴다. 회상 재생은 대화 기록의 **ID 경로**만 현재 그래프와 맞춰 보고 문장은 현재 것을 보인다(K8). 경로가 맞지 않으면 지금처럼 기록을 보관하고 「새 판에서 다시 얻으면 볼 수 있다」고 알린다.
+
+---
+
+## 5. 조건 붙은 효과 (M2)
+
+event-system 4.3절의 펼친 묶음을 그대로 받는 최소 변경이다(P1). event-system EV7이 승인되면 P2(`onEnter`)도 같은 PR에 넣는다(결정 RC7).
+
+### 5.1 모양
+
+효과마다 선택으로 `when`(조건)을 붙인다. 쓰는 곳: 선택지 `effects`, 사건 `onComplete`, 사건 `onEnter`(P2).
+
+```json
+{"kind": "affection", "gameCastID": "cast.01", "amount": 5,
+ "when": {"kind": "flag", "scope": "relationship", "gameCastID": "cast.01", "id": "last.pos"}}
+```
+
+`when`에는 지금 있는 조건 종류만 쓴다. 새 조건 종류는 없다.
+
+### 5.2 언제 평가하나: 목록마다 사진 한 장
+
+- 선택지 효과: **선택 명령이 시작되기 직전 상태** 하나로 모든 `when`을 평가한다(지금 `execute`의 `state`, 바뀌기 전 원본).
+- `onComplete`: 완료 효과를 적용하기 직전 상태 하나.
+- `onEnter`: 사건에 들어가는 순간의 상태 하나(같은 명령에서 앞 사건이 끝났다면 그 완료 효과까지 반영된 상태).
+- 한 목록 안에서는 효과 순서가 결과를 바꾸지 않는다.
+
+### 5.3 지키는 규칙
+
+- `when`은 읽기만 한다(「조건은 읽기, 효과는 변경」).
+- **한 선택 한 묶음:** 효과·커서·대화 기록·처리 기록이 한 결과로 확정되거나 모두 거절된다. 같은 토큰 재전송은 지금처럼 `AlreadyApplied`이고 추가 보상이 없다.
+- **겹침 막기:** 한 목록에서 실제로 적용되는 효과 중 같은 히로인 호감이 둘 이상, 유대가 둘 이상, 같은 플래그에 서로 다른 값을 쓰는 것이 둘 이상이면 처리기가 명령을 거절한다(아무것도 확정하지 않음). event-system 펼치기가 「묶음은 서로 겹치지 않고 빠짐없이 덮는다」를 내보낼 때 검사하고, 처리기는 마지막 안전장치다.
+- 적용된 효과만 `lastChanges`에 남는다. 건너뛴 효과는 남지 않는다.
+
+### 5.4 함께 고칠 곳
+
+- `narrative_graph.py` 템플릿 효과: `when`을 통과시키고 그 안의 `@cast`도 바꾼다.
+- `guidance_data`의 「열린 활동 호감 상한」: 선택지마다 효과 **합**이 아니라 히로인별 **최댓값**을 쓴다(묶음이 여럿이어도 하나만 적용되므로).
+- 「선택 수치 미리보기」 설정: 지금 상태로 `when`을 평가해 실제로 적용될 효과만 보인다.
+- 세이브 모양은 바뀌지 않는다. 감정은 관계 플래그다(event-system 3.3절).
+
+---
+
+## 6. 이름 토큰 (C2 런타임)
+
+### 6.1 문법
+
+| 토큰 | 뜻 | 예 (새얀 / 루아) |
+|---|---|---|
+| `{cast:cast.01}` | 배역 이름 | 새얀 / 루아 |
+| `{cast:cast.01:은}` | 이름 + 받침에 맞는 조사 | 새얀은 / 루아는 |
+| `{player}`, `{player:은}` | 플레이어 이름(이미 있는 `{player}` 치환을 넓힘) | |
+
+참고: 지금 코드의 플레이어 치환은 `[player]`가 아니라 `{player}`다(`p2_presentation.safe_text`). 현재 콘텐츠에서 쓰는 곳은 0곳이다.
+
+### 6.2 조사
+
+조사 키는 「받침 있을 때 꼴」로 쓴다. 이름 마지막 글자의 받침으로 고른다.
+
+| 키 | 받침 있음 / 없음 | 비고 |
+|---|---|---|
+| `은` | 은 / 는 | |
+| `이` | 이 / 가 | 주어 |
+| `을` | 을 / 를 | |
+| `과` | 과 / 와 | |
+| `아` | 아 / 야 | 부를 때 |
+| `이야` | 이야 / 야 | |
+| `이에요` | 이에요 / 예요 | |
+| `이랑` | 이랑 / 랑 | |
+| `이나` | 이나 / 나 | |
+| `으로` | 으로 / 로 | ㄹ 받침이면 「로」 |
+| `애칭` | 이 / (없음) | 「새얀이는」의 「이」. 뒤 조사는 작가가 쓴다: `{cast:cast.01:애칭}는` → 새얀이는 / 루아는 |
+
+지금 대사에서 「새얀」 뒤에 오는 것: 은 86, 이 85, 에게 16, 의 13, 과 3, 을 2, 이야 2. 「에게」「의」는 받침과 상관없어 조사 키가 필요 없다. **「새얀이」 85곳은 주어(→ 루아가)인지 애칭(→ 루아)인지 사람이 정해야 한다.** db-schema C2 변환이 목록을 만들고 검토한다.
+
+배역 이름은 한글 음절로 끝나야 하고 `{}[]`를 담을 수 없다(컴파일 검사). 플레이어 이름이 한글로 끝나지 않으면 「은(는)」처럼 두 꼴을 함께 쓴다.
+
+### 6.3 어디서 바꾸나: 한 함수
+
+`p2_presentation.render_text(text, state, catalog)` 하나가 토큰을 푼다(`safe_text`를 대신함). 쓰는 곳: 대사, 이름표, 선택지 질문, 선택지 글, 대화 기록, 회상, 효과 알림, 수첩·밤 요약, 후보 화면, 슬롯 표시. 화면 코드에 글자로 박힌 「새얀」 17곳은 배역 표에서 이름을 읽게 바꾼다.
+
+- **세이브에는 토큰 그대로** 둔다. 대화 기록(`transcript`)은 지금처럼 글을 갖지만, 화면에 보일 때는 **현재 카탈로그에서 그 ID의 문장**을 꺼내 토큰을 푼다. 그 ID가 사라졌으면 저장된 글을 푼다. 그래서 이름을 바꾸면 지난 대화 기록도 새 이름이다(결정 RC6).
+- **Ren'Py 텍스트 태그 막기:** 토큰을 푼 뒤 남은 `{`는 `{{`로 바꿔 Ren'Py가 명령으로 읽지 않게 한다. 이야기 글을 그리는 화면 `text`는 `substitute False`로 `[ ]` 치환을 끈다. 대사 줄(`story_character "[active_line]"`)은 한 번만 치환되므로 같은 함수 결과를 그대로 쓴다. `{`, `[`, `%`가 든 시험 문장으로 네 곳(대사, 선택지, 대화 기록, 회상)을 확인한다.
+- **컴파일 검사:** T 문장 안의 `{…}`는 모두 알려진 토큰이어야 하고, 배역이 있어야 하고, 조사 키가 표에 있어야 한다. 아니면 빌드 실패(db-schema C6 「풀리지 않은 토큰」과 같은 규칙).
+- 이름의 정본은 배역 표 하나(`casts[].name`). `speakers.*.name`과 actor JSON `displayNameKo`는 db-schema가 내보낼 때 만든다. 게임의 이름표는 이미 배역 표를 먼저 읽는다(`p2_presentation.speaker_name`).
+
+---
+
+## 7. 옛 세이브 시험 (C10)
+
+### 7.1 시험 자료 보관
+
+`renpy/phase3-year-runtime/tests/save-fixtures/<앱 버전>/`에 **실제 엔진이 만든 세이브 파일**을 둔다. 한 번 넣은 자료는 고치지 않는다. 새 빌드는 새 폴더를 더한다.
+
+| 자리 | 왜 |
+|---|---|
+| 첫날 달력 | 안전 지점 |
+| 사건 중 대사 | 커서 이전 |
+| 선택 화면 | 선택 전, 명령 다시 잡기 |
+| 선택 직후 반응 대사 | 선택 뒤 효과가 두 번 들어가지 않는지 |
+| 일정(활동 고르기) | 비용 기록 |
+| 밤(`auto-night`) | 안전 지점, 4.1절 6번의 대상 |
+| 10월 후보 화면 | 경계 |
+| 엔딩 결과 + 책장 기록(persistent) | 회상 |
+| 루아 슬라이스 중간 | 두 번째 카탈로그 |
+
+`manifest.json`: 만든 앱 버전과 커밋, schema, 구조·문장 지문, 파일마다 sha256, 기대 재개 지점(mode, nodeID, revision).
+
+### 7.2 매번 도는 Python 시험 (`local_verify.sh`)
+
+세이브 파일 안의 JSON 미리 검사 값(`year_state_preflight`)을 꺼내 `prepare_load`에 넣고 기대 결과(READY, schema 4 변환 등)와 상태가 맞는지 본다. Ren'Py 없이 돈다.
+
+### 7.3 문장 변이 시험 (「문장만 바꾼 빌드」)
+
+모든 T 값을 바꾼 카탈로그를 만든다: 문장 끝에 글자 추가, 새얀 이름을 다른 이름으로, 멤버 ID·그림 교체, 이름표·배경 교체, 보이는 순서 뒤집기. 그리고:
+
+- 구조 지문이 같고 문장 지문은 다르다.
+- 7.1의 모든 세이브가 READY다.
+- 기존 경로 시험(`test_approved_player_paths.py` 등)이 같은 상태를 낸다(대화 기록 글만 다름).
+
+반대 시험: 효과 값 하나를 바꾸면 구조 지문이 바뀌고, 이전 기록이 없으면 INCOMPATIBLE, auto-additive 변경이면 READY_MIGRATED.
+
+### 7.4 실제 엔진 시험 (SDK)
+
+`tests/phase8/native_previous_build.rpy`와 같은 방식으로: 보관한 세이브를 임시 저장 폴더에 복사 → 현재 빌드에서 불러오기 → 화면과 `run_state` 확인 → **첫 입력이 한 번만 확정**되는지 → 원본 파일 바이트가 그대로인지. 환경 변수 `MIYEONSI_QA_TEXT_MUTATION=1`이면 게임이 7.3의 변이 카탈로그로 뜨고 같은 확인을 한다. 이것이 「문장만 바뀐 빌드가 옛 세이브를 불러온다」의 엔진 증거다.
+
+---
+
+## 8. 구현 범위와 순서 (승인 뒤)
+
+| 단계 | 내용 | 파일 |
+|---|---|---|
+| 1 | 지문 분리, schema 5, schema 4 변환, 불러오기 순서, Ren'Py 재개, 회상 ID 비교, 시험 자료와 시험 (R5·C9·C10) | 새 `game/save_contract.py`, `p2_core.py`, `narrative_replay.py`, `script.rpy`, `route_catalogs.rpy`, `shell_frame.py`, `options.rpy`(RC4에 따라), `game/data/save_migrations.json`, `released_structures.json`, 새 시험 폴더 |
+| 2 | 조건 붙은 효과(M2), RC7이면 `onEnter` | `p2_core.py`, `narrative_graph.py`, 화면의 수치 미리보기 |
+| 3 | 이름 토큰(C2 런타임), 화면 코드의 이름 17곳 | `p2_presentation.py`, `screens.rpy` 외 rpy |
+| 문서 | 기능명세, 요구사항, 아키텍처, 저장 방침 | `docs/specs/FUNCTIONAL_SPEC.md`, `docs/specs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`, `renpy/phase3-year-runtime/docs/CAPABILITIES_AND_SAVES.md` |
+
+- `year.json`은 손으로 고치지 않는다. 1~3단계는 콘텐츠 변경 없이 된다(새 규칙은 기존 콘텐츠에서 아무것도 안 바꾼다). 토큰으로 바꾸는 일은 db-schema C2가 한다.
+- 검증: `scripts/local_verify.sh`, 새 Python 시험, SDK lint, 실제 저장·불러오기(7.4). 결과는 사실대로 적는다.
+- `docs/DECISIONS.md`는 고치지 않는다. 2026-10의 「새 카탈로그 전체 지문으로 격리, 이전 세이브는 옮기지 않음」(`CAPABILITIES_AND_SAVES.md` 저장 경계, `narrative_loader.py` 주석, REQUIREMENTS NFR-04)을 대체하는 결정 후보를 커맨더에게 보고한다.
+
+---
+
+## 9. Founder가 정할 것
+
+| ID | 질문 | 추천 |
+|---|---|---|
+| RC1 | 이 방향 전체: 문장·이름·그림·버전 숫자만 바뀐 업데이트는 세이브를 그대로 연다. 구조가 바뀌면 옮기고, 못 옮기면 원본을 지키고 알린다 | 승인 |
+| RC2 | 사건 도중 세이브를 옮길 수 없을 때 | 아직 안 골랐으면 그 사건 첫 줄부터. 이미 골랐으면 같은 회차의 최근 밤 기록을 권한다. 원본은 남긴다 |
+| RC3 | 패치로 점수·문턱 규칙이 바뀌면 진행 중 회차는 | 받은 점수는 그대로, 앞으로의 선택만 새 규칙. (옛 규칙 유지는 옛 규칙 코드를 계속 싣고 다녀야 해서 비추천) |
+| RC4 | 저장 폴더 이름(지금 `MiyeonsiSaeyanYear-050-private-development`) | 지금은 그대로. 첫 공개 빌드 전에 한 번만 바꾸고 그 뒤로는 절대 안 바꾼다. 바꿀 때 개발 세이브를 한 번 옮겨 준다 |
+| RC5 | 지금 schema 4 세이브(지금까지의 플레이 기록) | 지금 main 내용으로 만든 세이브는 자동 변환. 그보다 옛 개발 세이브는 원본만 보존 |
+| RC6 | 대화 기록과 회상에서 고친 문장을 보여 줄까, 그때 본 문장을 보여 줄까 | 고친 문장(이름 바꿈도 함께 반영) |
+| RC7 | 사건 입장 효과(`onEnter`, event-system EV7)를 이 런타임 PR에 함께 넣을까 | 예(EV7 승인 시) |
+
+## 10. 다른 세션에 넘길 것
+
+- **db-schema:** C5가 `save_contract.FIELD_CLASSES`를 import해 영향 분류를 낸다. C2 시드 변환(179곳, 「새얀이」 85곳 주어/애칭 검토 목록, 왕복 검사). 효과 `when` 내보내기(`effect.when_condition_id`). 출시한 판에 있던 사건은 세이브 기록에 남아 있을 수 있으므로 지우지 않고 「은퇴한 사건」으로 내보내기(C4). `versions`는 라벨로만.
+- **event-system:** C8 대응표를 4.2절 `idMap` 모양으로. 펼친 묶음의 「겹침 없음·빠짐없음」 검사.
+- **voice-rules:** 검사기가 `{cast:id}`, `{cast:id:조사}`, `{player}`를 이름 자리로 이해.
+- **ref-cast:** 루아 대사도 토큰으로(규칙이 들어간 뒤).
+
+## 11. 모르는 것과 위험
+
+- `after_load`에서 진행 루프로 다시 들어가는 방식과 `load_failed_label`이 이 게임의 호출 스택(화면 호출 중 저장)에서 어떻게 동작하는지는 **엔진에서 아직 확인하지 않았다.** 1단계에서 7.4 시험으로 먼저 확인한다.
+- 세이브에 `catalog` 전체가 들어간다는 점(K7)은 코드에서 추론했다. 실제 세이브 파일로 확인한다.
+- 조사 고르기는 이름 마지막 글자의 받침만 본다. 외래어 이름의 예외는 없다고 가정한다.
+- `KNOWN_V4`는 git 기록으로 다시 만들 수 있는 빌드만 덮는다.
+- 이 저장소에는 아직 실제 `.save` 시험 자료가 없다(`evidence/`에는 JSON 기록만 있다). 7.1의 첫 자료는 이번 구현 전 빌드(main)로 만들어야 「옛 세이브」가 된다.
