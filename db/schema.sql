@@ -472,6 +472,17 @@ CREATE TABLE ending (
   UNIQUE (route_id, kind)
 );
 
+-- Seed row → approved agent candidate. Not exported to year.json (agent ingest).
+CREATE TABLE content_provenance (
+  seed_table    TEXT NOT NULL,
+  seed_row_key  TEXT NOT NULL,          -- canonical JSON of the PK values
+  candidate_id  INTEGER NOT NULL,        -- agent.db candidate (no cross-DB FK)
+  run_id        TEXT NOT NULL,
+  input_hash    TEXT NOT NULL,
+  approved_at   TEXT NOT NULL,
+  PRIMARY KEY (seed_table, seed_row_key)
+);
+
 -- ------------------------------------------------ room hub (placeholders)
 
 -- Places to go from the room hub · 기획서 p.16–17 item 8 (도서관, 운동장). Not exported yet.
