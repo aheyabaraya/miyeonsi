@@ -32,7 +32,7 @@ db-schema가 물은 다섯 가지에 답한다. 기준은 `db/schema.sql`·`db/I
 | 플래그 | 뜻 |
 |---|---|
 | `concl.<event_key>.good` / `.bad` | 그 사건 결론. 둘 다 거짓이면 그대로(또는 미등장) |
-| `emo.<emotion_id>` | 사건 **안에서** 켜진 감정(04 1.4). 사건 끝 `onComplete`에서 모두 끔 |
+| `emo.<emotion_id>` | 사건 **안에서** 켜진 감정(04 1.4). 사건 끝 `onComplete`에서 모두 끔. `hurt`는 다음 선택 한 번에 쓰이면 그 묶음에서 끔(EV28) |
 | `endemo.<emotion_id>` | 끝 감정(04 1.6). 사건 끝에 켜져 있던 감정 하나를 옮겨 적음. 점수를 옮기지 않고 열림 조건으로만 읽음 |
 | `mem.<memory_id>` | 기억 |
 | `trend.down1` | 직전 등장 사건의 결론이 실망 |
@@ -81,6 +81,14 @@ db-schema가 물은 다섯 가지에 답한다. 기준은 `db/schema.sql`·`db/I
 **무엇을 막나:** 공통 사건 등장 후보(`event_slot_candidate` 기본 조건에 `not dropped`), 사다리 칸 열림, 화해 사건, 10월 경계 후보(`query_route_candidates`, P7), 일정 메뉴. 내보내기 검사: 어떤 효과도 `dropped = false`를 쓰지 못한다(되돌리지 않음).
 
 **회차 상태:** 관계 플래그 `dropped`, `trend.down1`, `reached20`. 저장 모양은 그대로다. Part B 표(설명용)에는 기록 행 `run_dropout`(`run_id`, `cast_id`, `occurrence_id`, `reason` ∈ (`consecutive_bad`,`fell_to_zero`))을 두어 수첩·회상에 쓴다. 이 행은 플래그와 `transcript`에서 다시 만들 수 있는 파생 기록이라 세이브의 정본이 아니다.
+
+### 4.1 월별 점검 (EV29)
+
+| 표 | 열 | 비고 |
+|---|---|---|
+| `relationship_checkpoint` | `event_id` PK(그 공통 사건이 끝날 때 점검), `keep_min` NULL, `contender_min` NULL | 프로토타입: 5월 (20, NULL), 7월 (40, 60), 10월 경계는 기존 경계 규칙 80 |
+
+회차 상태: 관계 플래그 `cut`(탈락, 되돌리지 않음), `contender`(메인 후보군). 사건 `onComplete`에서 등장 여부와 상관없이 **만난 히로인 모두**에게 적용한다(점검은 시간이 지났다는 뜻이라 그 사건에 안 나온 히로인도 본다). `cut`은 `dropped`와 같은 곳을 막는다. 경계 후보는 `not cut ∧ not dropped ∧ 호감 ≥ 80`. 내보내기 검사: `cut = false`를 쓰는 효과 금지.
 
 ## 5. 비트·선택지·등장
 
