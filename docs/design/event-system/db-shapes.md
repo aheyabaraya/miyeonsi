@@ -86,7 +86,7 @@ db-schema가 물은 다섯 가지에 답한다. 기준은 `db/schema.sql`·`db/I
 
 | 표 | 열 | 비고 |
 |---|---|---|
-| `relationship_checkpoint` | `event_id` PK(그 공통 사건이 끝날 때 점검), `keep_min` NULL, `contender_min` NULL | 프로토타입: 5월 (20, NULL), 7월 (40, 60), 10월 경계는 기존 경계 규칙 80 |
+| `relationship_checkpoint` | `event_id` PK(그 공통 사건이 끝날 때 점검), `keep_min` NULL, `contender_min` NULL | 프로토타입: 5월 (20, NULL), 7월 (40, 60), 10월 경계는 기존 경계 규칙 80. 값은 Founder 결정(EV29) |
 
 회차 상태: 관계 플래그 `cut`(탈락, 되돌리지 않음), `contender`(메인 후보군). 사건 `onComplete`에서 등장 여부와 상관없이 **만난 히로인 모두**에게 적용한다(점검은 시간이 지났다는 뜻이라 그 사건에 안 나온 히로인도 본다). `cut`은 `dropped`와 같은 곳을 막는다. 경계 후보는 `not cut ∧ not dropped ∧ 호감 ≥ 80`. 내보내기 검사: `cut = false`를 쓰는 효과 금지.
 
