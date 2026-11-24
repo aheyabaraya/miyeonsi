@@ -9,11 +9,14 @@ python3 db/tools/yeardb.py check    # 시드 → SQLite(메모리) → year.json
 python3 db/tools/yeardb.py export   # 시드에서 year.json을 다시 씀 (시드를 고친 뒤)
 python3 db/tools/yeardb.py build    # db/content.db를 만들어 SQL로 조회 (커밋 금지)
 python3 db/tools/yeardb.py import   # year.json → 시드 (최초 1회. 다시 돌리면 시드를 덮어씀)
+python3 db/tools/agentq.py packet --event E --beat B --cast C --out DIR
+python3 db/tools/agentq.py ingest --run-id R --packet DIR/packet.json
+python3 db/tools/agentq.py review list|show|approve|reject|edit|propose-trap|export-trap-proposals|verify
 ```
 
 > **결정 후보 (기존 결정 뒤집기):** 2026-10-10 [DEMO_DATA_AND_SERVICES.md](../docs/DEMO_DATA_AND_SERVICES.md) 1·13절은 "데모는 DB 없이, SQLite도 측정된 병목이 생기면 검토"였다. 2026-11-24 Founder가 "데모라도 얇게나마 DB를 두고 부모-자식 관계를 제대로 잡는다"로 방향을 바꿨다. 이 README의 구조가 승인되면 `docs/DECISIONS.md`에 새 결정으로 남기고 2026-10-10 결정을 superseded로 연결해야 한다. 이번 작업은 `DECISIONS.md`를 고치지 않았다.
 
-> 에이전트 결과를 대기열(`agent.db`)에 넣고 승인분만 시드로 옮기는 설계는 [INGEST_DESIGN.md](INGEST_DESIGN.md)다 (2026-11-25 설계안).
+> 에이전트 결과를 대기열(`agent.db`)에 넣고 승인분만 시드로 옮기는 설계는 [INGEST_DESIGN.md](INGEST_DESIGN.md)다. 구현 명세는 [INGEST_SPEC.md](INGEST_SPEC.md), 도구는 `python3 db/tools/agentq.py`다.
 
 ## 1 무엇을 어디에 두나
 

@@ -74,7 +74,8 @@ CREATE TABLE candidate (
   CHECK (review_status IS NOT 'approved' OR (rule_delta IS NOT NULL AND approved_delta IS rule_delta)),
   CHECK (review_status IS NOT 'approved' OR
          coalesce(CASE WHEN edited_text IS NULL THEN voice_status ELSE edited_voice_status END, 'fail') <> 'fail'),
-  CHECK (edited_text IS NULL OR edited_voice_status IS NOT NULL OR review_status IS NOT 'approved')
+  -- An edited line must carry its re-validation result; SQLite CHECK would otherwise accept NULL.
+  CHECK (edited_text IS NULL OR edited_voice_status IS NOT NULL)
 );
 -- At most one approved reaction per slot.
 CREATE UNIQUE INDEX candidate_one_approved_per_slot
