@@ -397,3 +397,41 @@ event-system 4.3절의 펼친 묶음을 그대로 받는 최소 변경이다(P1)
 | 이전 빌드에서 세이브 만들기(시험 자료) | `generate_fixture_capture.py` → `native_fixture_capture.rpy`를 main `ddde144` 사본에서 실행 | 통과(연간 60초, 루아 7초) |
 
 실행하지 않은 것: Windows 실기, 패키지(`build_pc.sh`) 빌드, 사람이 직접 하는 클릭 플레이, `tests/phase3/native_paths.rpy` 같은 옛 생성 UI 경로(PR12 시작 화면과 맞지 않아 main에서도 시작 화면에서 멈춤). `tests/shell/test_shell_frame.py`의 실패 2건과 `tests/phase5/test_modular_graph.py`의 골든 해시 실패 1건은 main에서도 같다. 시험이 다시 쓴 `evidence/` 파일 세 개는 main에서도 같은 값으로 바뀌는 낡은 기록이라 되돌렸다.
+
+---
+
+## 14. F16 사건 흐름에 필요한 런타임 점검 (설계만, 구현 전)
+
+요청: 커맨더 2026-11-25. 근거: 마스터 플랜 1절 F16(사건 안은 한 갈래, 점수·감정·기억은 사건 끝 결론으로만 다음 길을 정함), event-system `fa0e61c`의 `docs/design/event-system/grouping.md` 3절(달 결과·이탈). 코드 기준: 이 브랜치 `p2_core.py`(조건 붙은 효과, `onEnter` 포함). **구현은 event-system·db-schema가 표 모양을 확정하고 Founder가 승인한 뒤에 한다.**
+
+### 14.1 이미 되는 것
+
+| F16에 필요한 것 | 지금 방법 | 근거 |
+|---|---|---|
+| 활동(일정 화면) 사건을 날짜·선행 사건·소개 여부로 열기 | `availability`의 `notBefore`/`notAfter`/`prerequisiteEventIDs`/`requiresIntroduction` | `p2_core.event_available` |
+| 등장을 사건 도입에서 한 번 정하기 | `onEnter` 효과 + `when`(호감 문턱 `affectionAtLeast`, 기억·감정 `flag`, `completedEvent`)으로 관계 플래그 `present` 켜기 | 5절, `p2_core._enter` |
+| 감정 결론·기억 플래그 남기기 | 선택 효과나 `onComplete` 효과로 관계 플래그 쓰기. 다음 사건은 `flag` 조건으로 읽음 | `apply_effects` |
+| 「호감 20 이상이었다」 기록 | `onComplete`에서 `when: affectionAtLeast 20`이면 플래그 `reached20` 켜기 | 기존 조건 |
+| 80 특별 이벤트·엔딩 자격 | 10월 경계 후보(호감 80 이상), 종장 경계 엔딩 판정 | `query_route_candidates`, `resolve_ending` |
+| 결론 플래그의 세이브 | 관계 플래그라 세이브 모양 그대로. 새 플래그 ID 추가는 자동 이전(4.3절) | `relationships[c].flags` |
+
+### 14.2 모자라는 것
+
+| # | 모자라는 것 | 지금 코드 | 제안 | 세이브 영향 |
+|---|---|---|---|---|
+| G1 | **사건 열림에 일반 조건을 못 쓴다.** 호감 문턱 사다리, 「기억 플래그가 켜져 있으면」, 「실망 결론이면」으로 사건을 열 수 없다 | `availability` 키는 날짜·소개·선행 사건·선택 루트·월드 플래그 1개뿐(`p2_core.py` 265행 검사, `event_available`) | `availability.requires`에 기존 조건 트리(`affectionAtLeast`, `flag`, `completedEvent`, `all/any/not`)를 받는다. `event_available`이 `evaluate`로 읽는다. 새 조건 종류는 필요 없다 | 없음(콘텐츠 구조 필드, 분류 S) |
+| G2 | **조건으로 막힌 필수 사건이 달력을 멈춘다.** 필수 사건은 `_enter`에서 `event_available`이 거짓이면 `EventUnavailable`로 명령이 거절된다. 컴파일도 「모든 필수 사건이 달력에 있음」을 요구한다 | `_mandatory_id`, `_enter`, `compile_catalog`의 `scheduled_events` 검사 | 달력 칸에 「후보 목록 중 처음으로 열린 사건 하나, 없으면 건너뜀」을 허용한다(예: `{"firstOpen": [eid, …]}`). 건너뛴 칸은 발생 기록 없이 `mandatoryIndex`만 넘긴다. 사다리 사건을 활동으로 두면 G2 없이 G1만으로 된다 → event-system이 고를 것 | 없음. 기존 세이브의 `mandatoryIndex` 뜻은 그대로 |
+| G3 | **사건 결론(그 사건에서 받은 Δ의 합: 좋음·그대로·실망)을 읽는 조건이 없다.** 점수는 저장하지 않으므로(R4) 사건 끝에 합을 알 방법이 없다 | `affectionAtLeast`는 절대값만 읽는다 | 처리기가 사건 발생 기록에 히로인별 Δ 합을 더한다: `occurrences[oid].affectionDelta = {cast: 정수}`(clamp 전 값, 적용된 효과만). 조건 종류 하나 추가: `eventAffectionDelta {gameCastID, sign: "pos"|"zero"|"neg"}`, `onComplete`의 `when`에서만 허용. 결론은 `onComplete` 효과로 관계 플래그(`trend.up`, `trend.down1`, `trend.down2` 등)에 남긴다 | **세이브 schema 5 → 6.** 이전: 끝난 발생은 `{}`, 진행 중 사건은 `{}`로 시작(그 사건 결론이 「그대로」 쪽으로 기울 수 있음 — 방침 결정 필요). 대안: 펼치기 단계에서 선택마다 「순 개수」 플래그를 갱신하는 묶음을 만들기(런타임 변경 없음, 묶음 수가 사건당 최대 15배) — 비추천 |
+| G4 | **이탈한 히로인이 10월 후보에서 빠지지 않는다** | `query_route_candidates`는 호감·소개·루트 켜짐만 본다 | 규칙 한 곳에 후보 제외 플래그를 둔다(`rules.routeCandidateExcludeFlag: "left"`, 이유 코드 `Departed`). 등장 후보 제외는 데이터 조건(`not flag left`)으로 이미 된다 | 없음 |
+| G5 | **모두 이탈하면 그 시점에 공통 조기 종료로 가는 길이 없다.** 엔딩은 10월 경계와 종장 경계에서만 시작된다. 엔딩 이유 값도 `no_eligible_routes`, `explicit_decline` 둘뿐이다 | `_complete_event`의 경계 처리, `validate_state`의 이유 표 | 사건이 끝날 때 「켜진 루트의 히로인이 모두 `left`」이면 `commonCloseEndingID`로 들어가는 규칙과 이유 값 `all_departed`(엔딩 사건 `reasonVariantLines`에 대응 대사) | 없음(새 이유 값은 앞으로의 세이브에만 생김) |
+| G6 | **이탈 장면(그 히로인 배드 「이른 판」)을 사건 끝에 바로 붙일 수 없다.** `onComplete`는 다른 사건으로 들어가지 못한다 | `_complete_event` → `_resume` | 둘 중 하나: (a) G1+G2로 「`left` 켜짐 ∧ 아직 안 봄」인 이별 사건을 다음 달력 칸 후보 맨 앞에 둔다(런타임 추가 없음), (b) 사건에 `followUp` 후보 목록을 두고 완료 직후 처음 열린 것으로 들어간다. **(a) 추천** | 없음 |
+| G7 | 화면이 등장한 히로인만 그리지 않는다(`activeCastIDs`는 노드에 고정) | `current_node`, `set_node_visuals` | 사건에 등장 플래그 이름을 적으면 `current_node`가 그 플래그가 켜진 배역만 남긴다(읽기 전용, 이전 설계 P4) | 없음 |
+
+이탈의 「되돌리지 않음」은 `left`를 끄는 효과를 내보내기 검사에서 막는 것으로 지킨다(런타임 추가 불필요).
+
+### 14.3 정할 것 (구현 전)
+
+- **G3 방식:** 처리기 필드(추천, schema 6) 또는 펼치기 묶음. 처리기 필드면 「진행 중 사건 세이브의 결론을 어떻게 볼지」(0부터 다시 셈 / 그 사건만 결론 없음으로 처리).
+- **G2:** 단계 사다리 사건을 필수 달력 칸으로 둘지 활동으로 둘지(event-system).
+- **G6:** (a) 다음 칸 맨 앞 / (b) 사건 직후 붙이기.
+- 표 모양(G1의 `availability.requires`, G2의 칸 모양, G3의 결론 플래그 이름)은 event-system·db-schema가 확정한다. 확정되면 이 절을 구현 명세로 바꾼다.
