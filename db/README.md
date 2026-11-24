@@ -1,18 +1,24 @@
-# 두근두근 새내기 제작용 DB 스키마 (설계 초안)
+# 두근두근 새내기 제작용 DB 스키마
 
-작성 2026-11-25 · 상태 **스키마 승인(Founder, 2026-11-25), 도구 구현됨, 결정 기록 대기** · 정본 스키마 [schema.sql](schema.sql)
+작성 2026-11-25 · 상태 **스키마 승인(Founder, 2026-11-25), 변경 관리 도구 구현됨, 시드 형식 5는 migrate 후, 결정 기록 대기** · 정본 스키마 [schema.sql](schema.sql)
 
-이 폴더는 2주 프로토타입에서 쓸 얇은 DB의 테이블 구조와 부모-자식 관계, 시드, 도구를 둔다. 게임 런타임 코드, `year.json`, 세이브 구조는 바꾸지 않았다.
+이 폴더는 2주 프로토타입에서 쓸 얇은 DB의 테이블 구조와 부모-자식 관계, 시드, 도구를 둔다. 게임 런타임 코드, `year.json`, 세이브 구조는 바꾸지 않았다. 시드 형식은 `seed_meta.seed_format_version`과 `schema.sql` 첫 줄 `-- seed_format_version: 5`가 같아야 한다. 지금 저장소 시드가 1이면 `db/tools/migrate.py`가 1→5로 옮긴다.
+
+도구 최소 판(C7): **Python 3.12 이상**, **SQLite 3.45 이상**. `yeardb.py build`와 `migrate.py`가 이보다 낮으면 각각 `V001`/`V002`로 멈춘다.
 
 ```bash
-python3 db/tools/yeardb.py check    # 시드 → SQLite(메모리) → year.json 바이트 일치 확인
-python3 db/tools/yeardb.py export   # 시드에서 year.json을 다시 씀 (시드를 고친 뒤)
-python3 db/tools/yeardb.py build    # db/content.db를 만들어 SQL로 조회 (커밋 금지)
-python3 db/tools/yeardb.py import   # year.json → 시드 (최초 1회. 다시 돌리면 시드를 덮어씀)
+python3 db/tools/migrate.py --check   # 남은 시드 이동이 있으면 실패, 없으면 OK
+python3 db/tools/migrate.py           # 시드 형식 1→5. 시드 JSONL만 다시 씀
+python3 db/tools/yeardb.py check      # 시드 → year.json·actor JSON 바이트 일치
+python3 db/tools/yeardb.py export     # 시드에서 year.json과 actor JSON을 다시 씀
+python3 db/tools/yeardb.py build      # db/content.db를 만들어 SQL로 조회 (커밋 금지)
+python3 db/tools/yeardb.py impact ID  # 이 ID를 가리키는 시드 행
 python3 db/tools/agentq.py packet --event E --beat B --cast C --out DIR
 python3 db/tools/agentq.py ingest --run-id R --packet DIR/packet.json
-python3 db/tools/agentq.py review list|show|approve|reject|edit|propose-trap|export-trap-proposals|verify
+python3 db/tools/agentq.py review list|show|approve|reject|edit|propose-trap|export-trap-proposals|verify|stale|revert
 ```
+
+`yeardb.py import`는 시드 형식 5 이후 쓰지 않는다. 처음 시드는 이미 들어와 있고, 형식 변경은 `migrate.py`만 한다.
 
 > **결정 후보 (기존 결정 뒤집기):** 2026-10-10 [DEMO_DATA_AND_SERVICES.md](../docs/DEMO_DATA_AND_SERVICES.md) 1·13절은 "데모는 DB 없이, SQLite도 측정된 병목이 생기면 검토"였다. 2026-11-24 Founder가 "데모라도 얇게나마 DB를 두고 부모-자식 관계를 제대로 잡는다"로 방향을 바꿨다. 이 README의 구조가 승인되면 `docs/DECISIONS.md`에 새 결정으로 남기고 2026-10-10 결정을 superseded로 연결해야 한다. 이번 작업은 `DECISIONS.md`를 고치지 않았다.
 
@@ -43,7 +49,10 @@ python3 db/tools/agentq.py review list|show|approve|reject|edit|propose-trap|exp
 
 ```mermaid
 erDiagram
-  member ||--o{ cast : "원본 1명 → 배역 여럿"
+  member ||--|{ member_name : "본명·짧은이름·애칭"
+  member ||--o{ cast_member_assignment : "맡은 배역"
+  cast ||--|{ cast_member_assignment : "현재 멤버"
+  cast ||--o{ cast_name_override : "배역만 다른 이름"
   mbti_type ||--o{ cast : "role_mbti (히로인 MBTI 정본)"
   cast ||--o| route : "공략 경로"
   route ||--|{ route_milestone : "entry~finale"
@@ -107,7 +116,7 @@ erDiagram
 |---|---|---|
 | `mbti_type` | 16유형 코드 | 기획서 5–6쪽, year.json `mbtiTypes` |
 | `personality_pole` | E/I/S/N/T/F/J/P 8극과 반대극 | mbti-criteria 인계 |
-| `scene` | 배경 그림 | year.json `scenes` |
+| `scene` | 배경 그림. `asset_id`로 경로를 찾는다 | year.json `scenes` |
 | `speaker` | 화자(내레이션, 나, 히로인, 나인기…) | year.json `speakers` |
 | `world_flag` / `relationship_flag` / `clue` | 효과·조건이 쓸 수 있는 ID 목록 | year.json 레지스트리, 기획서 8–9쪽 미스터리 |
 | `catalog_meta` | 버전·범위·manifest 스위치 (1행) | year.json `versions`, `manifest` |
@@ -116,9 +125,13 @@ erDiagram
 | `rule_pole_affection` | 성격 반응 +5 / −5 / 0 (1행) | mbti-criteria 인계 |
 | `mbti_affinity` | 플레이어 MBTI × 히로인 MBTI 초기 호감 (256행, 0·10·20·30·40) | 기획서 14쪽 색표. **아직 옮겨 적지 않음** |
 | `initial_profile` / `_affection` | QA용 이름 붙은 시작값 (색표 승인 전 임시) | year.json `initialProfiles` |
-| `member` | 원본 멤버 M01~M13 | 기획서 5쪽, DEMO 문서 MemberReference |
-| `cast` | 게임 배역. `role_mbti` UNIQUE라 16명이면 유형마다 1명 | 기획서 5–6쪽, year.json `casts` |
-| `expression_stage` | 호감 20점 단위 표정 (0·20·40·60·80, 100은 80 표정) | 기획서 14쪽 |
+| `member` | 원본 멤버 M01~M16. `identity_ref`는 초상 가져오기 뒤 | 기획서 5쪽, DEMO 문서 MemberReference, H5 |
+| `member_name` / `cast_name_override` / `cast_member_assignment` | 이름과 현재 멤버. 배역 이름 열은 없음 | H1, 시드 형식 5 |
+| `asset` / `asset_revision` / `cast_asset` / `actor_layout` | 그림·소리와 actor JSON | C1, H4, H5 |
+| `retired_id` | 지운 ID 묘비 | C4 |
+| `seed_meta` | 시드 형식 번호 한 줄 | M3 |
+| `cast` | 게임 배역. `role_mbti` UNIQUE라 16명이면 유형마다 1명. 이름·멤버는 위 표에서 계산 | 기획서 5–6쪽, year.json `casts` |
+| `expression_stage` | 호감 20점 단위 표정 (0·20·40·60·80, 100은 80 표정). 그림은 `asset_id` | 기획서 14쪽, H8 |
 | `cast_info_reveal` | 호감이 오를수록 허브에서 더 보이는 정보 | 기획서 16–17쪽 5번. 자리만 |
 | `route` / `route_milestone` | 히로인별 경로와 순서 있는 핵심 사건 | 기획서 14쪽, year.json `routes` |
 | `calendar_entry` / `calendar_slot` | 플레이하는 날짜와 그날 필수 사건 순서 | 기획서 8쪽(1년), year.json `calendarEntries` |
@@ -134,6 +147,7 @@ erDiagram
 | `condition` | 읽기 전용 조건 나무 (all/any/not + 잎) | AGENTS.md "조건은 읽기" |
 | `boundary` / `boundary_route` | 시험 뒤 경로 선택, 경로 피날레 | 기획서 14쪽, year.json `boundaries` |
 | `ending` | 경로별 happy·hidden·bad + 공통 조기 종료 | 기획서 14쪽, year.json `endings` |
+| `content_provenance` | 에이전트 승인이 쓴 시드 행의 출처. year.json으로 나가지 않음 | ingest |
 | `location` / `quest` / `item` / `memory_fragment` | 방 허브: 장소, 퀘스트, 인벤토리, 나인기 기억 | 기획서 16–17쪽. 자리만, 아직 내보내지 않음 |
 
 ### 플레이 쪽 (Part B)
@@ -172,10 +186,13 @@ erDiagram
 
 ## 5 시드 형식 (승인: 표마다 JSONL)
 
-`db/seed/<table>.jsonl` 파일에 한 줄당 한 행을 둔다. 열 이름은 schema.sql과 같다. 행 순서는 PK 순서로 고정해서 git diff에 바뀐 행만 보이게 한다. 예:
+`db/seed/<table>.jsonl` 파일에 한 줄당 한 행을 둔다. 열 이름은 schema.sql과 같다. 행 순서는 PK 순서로 고정해서 git diff에 바뀐 행만 보이게 한다. 시드 형식 5에서는 배역 이름과 현재 멤버가 `cast` 열이 아니라 `member_name`과 `cast_member_assignment`에 있다. 예:
 
 ```jsonl
-{"cast_id":"cast.01","member_id":"M01","role_mbti":"ENFP","name":"새얀","speaker_id":"saeyan","actor_id":"actor.saeyan","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":1}
+{"id":1,"seed_format_version":5}
+{"cast_id":"cast.01","role_mbti":"ENFP","speaker_id":"saeyan","actor_id":"actor.saeyan","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":1}
+{"cast_id":"cast.01","seq":0,"member_id":"M01","status":"approved","reason":"initial import","decided_on":"2026-11-25"}
+{"member_id":"M01","kind":"full","locale":"ko","text":"새얀"}
 ```
 
 ```jsonl
@@ -184,16 +201,19 @@ erDiagram
 
 `condition`과 `effect`의 정수 ID는 시드 안에서만 안정적이면 된다. 게임에는 나가지 않는다.
 
-## 6 가져오기 · 내보내기 · 왕복 검증 (구현: [tools/yeardb.py](tools/yeardb.py))
+## 6 가져오기 · 내보내기 · 왕복 검증 (구현: [tools/yeardb.py](tools/yeardb.py), [tools/migrate.py](tools/migrate.py))
 
-1. **최초 1회 가져오기 (`import`, 2026-11-25 실행):** 지금 게임이 쓰는 `game/data/year.json`에서 시드 32개 파일, 1,905행을 만들었다. 원고 `phase3-saeyan-year/data/saeyan-year.draft.json`과 overlay는 SHA로 잠긴 출처로 남기고 지우지 않는다.
-2. **적재 (`build`):** schema.sql을 실행하고 시드를 한 트랜잭션으로 넣는다. `PRAGMA defer_foreign_keys`로 순환 참조(사건↔경로, 조건↔선택지)를 커밋 직전에 한꺼번에 검사하고, 실패하면 어느 표의 몇 번째 행인지 알려 준다.
-3. **내보내기 (`export`):** 레코드 종류마다 키 순서표를 두고 `extra_json` 키를 원래 자리에 끼워 넣는다. `compile_year.py`와 같은 형식(`json.dumps(ensure_ascii=False, indent=2)+'\n'`)으로 쓴다. 쓰기 전에 세 가지를 검사한다.
+1. **최초 1회 가져오기 (2026-11-25 실행, `import`는 은퇴):** 지금 게임이 쓰는 `game/data/year.json`에서 시드 파일을 만들었다. 원고 `phase3-saeyan-year/data/saeyan-year.draft.json`과 overlay는 SHA로 잠긴 출처로 남기고 지우지 않는다.
+2. **시드 형식 이동 (`migrate.py`):** `db/migrations/001`–`004`가 시드 형식 1을 5로 옮긴다. 이름 토큰, 배역↔멤버, 자산·초상, 묘비를 넣는다. 이동 뒤 `year.json`과 actor JSON 바이트가 지금 파일과 같아야 한다. 실패하면 시드 파일을 원래 바이트로 되돌린다.
+3. **적재 (`build`):** schema.sql을 실행하고 시드를 한 트랜잭션으로 넣는다. 시드 형식이 스키마와 다르면 `S001`로 멈추고 migrate를 안내한다. `PRAGMA defer_foreign_keys`로 순환 참조(사건↔경로, 조건↔선택지)를 커밋 직전에 한꺼번에 검사하고, 실패하면 어느 표의 몇 번째 행인지 알려 준다.
+4. **내보내기 (`export`):** 레코드 종류마다 키 순서표를 두고 `extra_json` 키를 원래 자리에 끼워 넣는다. 이름 토큰은 이 단계에서 글자로 풀어 쓴다. `compile_year.py`와 같은 형식(`json.dumps(ensure_ascii=False, indent=2)+'\n'`)으로 `year.json`과 actor JSON을 쓴다. 쓰기 전에 다음을 검사한다.
    - `foreign_key_check` 결과가 비어 있어야 한다.
    - 규칙 뷰가 [pending_rule_exceptions.json](pending_rule_exceptions.json) 목록과 정확히 같아야 한다. 새 위반이 생기면 실패하고, 고쳤는데 목록에 남아 있어도 실패한다.
-   - `p2_core.compile_catalog`를 통과해야 한다.
-4. **왕복 검사 (`check`):** 내보낸 텍스트가 `year.json`과 바이트까지 같아야 통과한다. 다르면 "바이트만 다름"인지 "내용이 다름"인지 알려 준다. `scripts/local_verify.sh`가 `compile_year.py --check` 바로 뒤에 이 검사를 돌린다.
-5. `build_annual_module.py`와 그 뒤 단계는 바뀌지 않는다.
+   - 연간 범위 카탈로그는 `p2_core.compile_catalog`를 통과해야 한다.
+   - 자산 파일이 있고 해시가 맞아야 한다. 출시 채널(`--channel release`)은 사용 중인 자산 권리가 `cleared_for_release`여야 한다.
+5. **왕복 검사 (`check`):** 내보낸 텍스트가 `year.json`과 모든 actor JSON(`saeyan_actor.json`, `lua_actor.json`, `actors.json`)과 바이트까지 같아야 통과한다. 연간 `year.json`이 다르면 예전처럼 `FAIL:` 줄을 남긴다. `scripts/local_verify.sh`가 `compile_year.py --check` 바로 뒤에 이 검사를 돌린다.
+6. **영향 (`impact ID`):** 그 ID를 가리키는 시드 행을 문장·메모·자산·규칙 등으로 묶어 보여 준다. 구조 지문 목록이 오기 전에는 경로·달력 같은 행은 `unclassified`로 둔다.
+7. `build_annual_module.py`와 그 뒤 단계는 바뀌지 않는다.
 
 **실행 결과 (2026-11-25, 이 Mac, 시스템 Python 3.14.8, SQLite 3.53.4)**
 
@@ -261,11 +281,27 @@ erDiagram
 5. 방 허브 자리 테이블(`location`, `quest`, `item`, `memory_fragment`, `cast_info_reveal`)을 2주 프로토타입에 넣을지.
 6. 유대 변화 단위: 기획서에 없음. 지금은 year.json 값 ±5·±10.
 
-## 10 구현 상태와 다음 단계
+## 10 규칙을 어디에 고치나
+
+한 규칙을 여러 화면에 복사하지 않는다. 고칠 곳은 아래 하나다.
+
+- 호감 점수가 한 번에 얼마나 바뀌는지는 `effect` 표와 스키마 CHECK다. 에이전트가 제안한 숫자는 최종 점수가 아니다.
+- 후보가 되려면 호감이 얼마여야 하는지는 `ruleset` 한 줄의 `candidate_threshold`다.
+- 호감이 바뀌는 선택에 선택지가 몇 개인지는 내보내기 검사 뷰다. 아직 고치지 못한 9건만 [pending_rule_exceptions.json](pending_rule_exceptions.json)에 있다.
+- 배역이 화면에 쓰는 이름은 `member_name`이다. 그 배역만 다른 이름을 쓰려면 `cast_name_override`다. 대사 안의 `{cast:cast.01|은}`은 내보낼 때 이 이름으로 풀린다.
+- 누가 그 배역을 맡는지는 `cast_member_assignment`에서 승인된 가장 큰 순번이다.
+- 서 있는 그림과 배경·소리는 `asset` / `asset_revision`이다. 지금 배역이 쓰는 칸은 `cast_asset`이다. 초상 파일은 `MIYEONSI_HIGHLIGHT_STORAGE` 아래이고, 게임 화면 교체는 이 단계의 시드에 연결하지 않는다.
+- 지운 ID를 다시 쓰지 못하게 막는 것은 `retired_id`다. 엔딩 장면 ID는 지우지 못한다.
+- 에이전트 반응을 시드에 넣는 것은 `agentq.py review approve --write-seed`다. 점수는 항상 규칙 표가 계산한 값이다. 오래된 승인은 `review stale`로 보고, 직전 승인으로 돌리려면 `review revert`다.
+
+## 11 구현 상태와 다음 단계
 
 끝남 (2026-11-25):
 
-- `yeardb.py`의 import / build / export / check.
+- `yeardb.py`의 build / export / check / impact. `import`는 시드 형식 5에서 은퇴.
+- `migrate.py`와 `db/migrations/001`–`004` (시드 형식 1→5). 저장소 시드 JSONL은 검토자가 migrate를 돌린 뒤에 커밋한다.
+- 이름 토큰, 배역↔멤버, 자산·초상, 묘비, 영향 목록, 내보내기 검사 A001–A004·A101–A104.
+- `agentq.py review stale` / `review revert`. 템플릿 사건 점수는 아직 시드에 쓰지 않는 계약만 둔다.
 - 시드 최초 가져오기.
 - `local_verify.sh` 연결.
 - 기능명세·요구·아키텍처·인덱스 문서 갱신.
@@ -277,3 +313,4 @@ erDiagram
 3. mbti-criteria가 승인되면 `choice_option_appeal` 시드와 `choice_family='personality'`를 채운다. 그 값을 `year.json`으로 내보내는 방식은 그 세션의 D1 결정을 따른다.
 4. 색표 256칸을 `mbti_affinity` 시드로 옮긴다. `year.json`으로 내보내는 방식은 그때 정한다.
 5. RunState 맞추기(제안 A)의 QA 변환기는 열린 결정 2번이 정해진 뒤에 만든다.
+6. `003_review.jsonl`의 「새얀이」 73건과 「새얀이야」 2건은 사람이 분류한다.

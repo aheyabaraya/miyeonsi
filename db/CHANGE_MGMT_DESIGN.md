@@ -1,6 +1,6 @@
 # 변경 관리 설계 (db-schema 몫)
 
-작성 2026-11-25 · 상태 **설계안, Founder 선택 4건 반영 (C1·C2·C3 표 모양 확인)** · 근거 [변경 관리 권장안](../docs/plans/2026-11-25-change-management.md) 3절 db-schema, [유지보수성 검토](../docs/plans/2026-11-25-maintainability-review.md) M3
+작성 2026-11-25 · 상태 **구현됨 (판 5 시드), Founder 결정 H1–H8 반영** · 근거 [변경 관리 권장안](../docs/plans/2026-11-25-change-management.md) 3절 db-schema, [유지보수성 검토](../docs/plans/2026-11-25-maintainability-review.md) M3
 
 구현 명세 뼈대는 [CHANGE_MGMT_SPEC.md](CHANGE_MGMT_SPEC.md)다. 진행 순서는 ingest와 같다: 뼈대(이 세션) → 구체화(Codex Sol medium) → 검토 → 구현(Grok 4.6 xhigh) → 검토.
 

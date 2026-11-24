@@ -87,7 +87,7 @@ CREATE UNIQUE INDEX candidate_one_approved_per_slot
 CREATE TABLE review_log (
   log_id        INTEGER PRIMARY KEY,
   candidate_id  INTEGER NOT NULL REFERENCES candidate(candidate_id),
-  action        TEXT NOT NULL CHECK (action IN ('approve','reject','edit','supersede','reopen','propose_trap')),
+  action        TEXT NOT NULL CHECK (action IN ('approve','reject','edit','supersede','reopen','propose_trap','revert')),
   actor         TEXT NOT NULL,
   at            TEXT NOT NULL,
   note          TEXT

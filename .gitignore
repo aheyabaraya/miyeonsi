@@ -21,3 +21,6 @@ errors.txt
 
 # Authoring DB is rebuilt from db/seed; never commit it
 db/*.db
+db/.migrate.lock
+db/seed.migrate-new/
+db/.migrate-backup/
