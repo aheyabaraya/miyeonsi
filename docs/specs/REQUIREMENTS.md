@@ -84,3 +84,11 @@ UI-12A: Visual theme consistent across title, setup, dialogue, choice, pause, an
 ## PR12 QA handoff trace · 2026-11-23
 
 NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entrypoint. It checks compiler and annual bundle without rewriting artifacts; then phase3/7 annual, presentation, MBTI and PR12 UI contracts. A separate `--lint` and `--launch` path covers native QA after the user supplies an external SDK. Actual native screenshot/keyboard/save evidence is still **NOT_RUN** from this connector session. Detailed test IDs UI-01–UI-10 are in `docs/handoff/2026-11-23-pr12-local-handoff.md`.
+
+## 카사노바의 눈 요구 · 2026-11-24
+
+FR-EYE-1: 히로인의 호감과 MBTI는 나인기를 만난 뒤(`naingi_introduced`), 그 히로인과 인사한 뒤(`introduced`)에만 보인다. 근거: 기획서 6쪽. 히로인별 조건은 각색이다.
+FR-EYE-2: 보이는 정보는 호감 숫자·막대, 20점 단계, MBTI 네 글자 전부다. 단계 이름은 기획서 15쪽에 있는 0·20·40·80만 쓰고, 60·100은 빈칸으로 둔다.
+FR-EYE-3: 표시 위치는 밤 요약과 수첩. 인물 상세는 같은 공개 조건을 따른다. 대화창에는 숫자를 붙이지 않는다.
+NFR-EYE-1: 공개 여부는 저장하지 않고 RunState에서 계산한다. 화면은 읽기만 하고, 상태 변경은 `p2_core.execute`만 한다. 저장 schema는 바뀌지 않는다.
+검사: `tests/phase8/test_casanova_eye.py`가 `local_verify.sh`와 `build_pc.sh`에 들어 있다.

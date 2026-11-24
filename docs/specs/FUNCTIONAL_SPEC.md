@@ -169,3 +169,18 @@ Source contract test: `tests/phase8/test_pr12_ui_contract.py` is in `build_pc.sh
 ## PR12 local verification entrypoint · 2026-11-23
 
 The existing source-driven UI changes remain in `game/screens.rpy`. The new `scripts/local_verify.sh` runs **non-mutating generator checks**, phase3/7 reducer tests, and the PR12 UI source-contract test; optional `--lint`/`--launch` requests native Ren'Py. This script is present but has **not** been executed in this connected GitHub session. See `docs/handoff/2026-11-23-pr12-local-handoff.md` for actual GUI and save/restore acceptance steps.
+
+## 카사노바의 눈 · 2026-11-24
+
+설계: [docs/design/CASANOVA_EYE.md](../design/CASANOVA_EYE.md). 근거는 기획서 5쪽(호감 일부), 6쪽(호감과 MBTI), 15쪽(20점 표정 단계).
+
+| 기능 | 상태 | 있는 곳 | 코드 |
+|---|---|---|---|
+| 눈 공개 조건: 월드 플래그 `naingi_introduced`와 히로인 관계 플래그 `introduced`가 모두 참 | 구현됨 | 이 브랜치 | `p2_core.casanova_eye` (읽기 전용) |
+| 밤 요약·수첩: 눈이 열리면 호감 숫자·막대, 20점 단계, MBTI. 열리기 전에는 숫자·막대 대신 「카사노바의 눈: 아직 보이지 않음」과 이유 | 구현됨 | 이 브랜치. 이전에는 조건 없이 숫자·막대가 보였다 | `screens.rpy` `night_summary`, `journal`. `p2_presentation.eye_rows` |
+| 인물 상세: 호감과 MBTI는 눈이 열린 히로인에게만 | 구현됨. 실제 화면 캡처는 하지 않음 | 이 브랜치 | `screens.rpy` `candidate_details` |
+| 20점 단계 이름: 0 눈과 고개를 돌림, 20 무표정, 40 살짝 웃음, 80 홍조. 60·100은 이름 없음 | 구현됨 (글만) | 이 브랜치. 표정 그림 자산 없음 | `p2_presentation.eye_stage_text` |
+| 방 허브의 「호감이 높으면 더 많은 정보」(17쪽) | 미구현 | 방 허브 없음 | — |
+
+저장: 새 필드 없음. `schemaVersion` 4 유지. 기존 저장 그대로 열림.
+검증(2026-11-24, 로컬 Mac, Ren'Py 8.5.3): `tests/phase8/test_casanova_eye.py` 12건 OK. Ren'Py lint 오류 없음. 실제 엔진 캡처 `eye_capture` PASS, 증거 `renpy/phase3-year-runtime/evidence/casanova-eye/`. `tests/shell/test_shell_frame.py`의 타이틀 문구 실패 2건은 변경 전 `ddde144`에서도 같다.
