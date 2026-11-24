@@ -33,6 +33,7 @@
 - [한 명 껍데기 진행](FRAME_STATUS.md)
 - [껍데기 연결 지도](frame-map/메인 룸.md)
 - [미연시 플레이 흐름 비교](internal/70-research-dating-sim-play-flow.md)
+- [MBTI 성격 반응 기준·규칙 설계안 (승인 전)](research/mbti/README.md)
 - [프로젝트 범위와 실행](../README.md)
 - [모듈 서사 책임·연결·유지관리](../renpy/phase3-year-runtime/docs/phase5/MODULAR_NARRATIVE_ARCHITECTURE.ko.md)
 - [설정 기반 그래프 결정](../renpy/phase3-year-runtime/docs/phase5/ADR-005-configurable-event-graphs.md)
