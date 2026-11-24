@@ -92,6 +92,13 @@ def _build_parser():
     sx.add_argument('--out', required=True)
 
     sv = rsub.add_parser('verify')
+
+    sst = rsub.add_parser('stale')
+    sst.add_argument('--packets')
+
+    srvt = rsub.add_parser('revert')
+    srvt.add_argument('id', type=int)
+    srvt.add_argument('--write-seed', action='store_true')
     return p
 
 
@@ -139,6 +146,10 @@ def dispatch(args, ctx):
         return reviewmod.cmd_export_trap_proposals(ctx, args.out)
     if cmd == 'verify':
         return reviewmod.cmd_verify(ctx)
+    if cmd == 'stale':
+        return reviewmod.cmd_stale(ctx, args.packets)
+    if cmd == 'revert':
+        return reviewmod.cmd_revert(ctx, args.id, args.write_seed)
     raise AgentqError('A001', f'unknown review command: {cmd}')
 
 
