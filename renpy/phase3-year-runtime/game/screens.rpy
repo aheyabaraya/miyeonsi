@@ -389,11 +389,21 @@ screen night_summary(command):
             spacing 22
             text "하루를 접으며" style "serif" size 49
             text current_date() size 26 color "#c6c9ed"
-            for row in visual_presentation.relationship_rows(run_state, catalog):
-                hbox:
-                    spacing 30
-                    text ("%s 호감  %d / 100" % (row['name'], row['affection'])) size 28 xsize 420
-                    bar value row['affection'] range 100 xsize 700 yalign .5
+            for row in visual_presentation.eye_rows(run_state, catalog):
+                if row['visible']:
+                    vbox:
+                        spacing 4
+                        hbox:
+                            spacing 30
+                            text ("%s 호감  %d / 100" % (row['name'], row['affection'])) size 28 xsize 420
+                            bar value row['affection'] range 100 xsize 700 yalign .5
+                        text visual_presentation.eye_stage_text(row['stageFloor']) size 20 color "#c6c9ed"
+                        text ("MBTI " + (row['mbti'] or "미정")) size 20 color "#c6c9ed"
+                else:
+                    vbox:
+                        spacing 4
+                        text row['name'] size 28
+                        text visual_presentation.eye_lock_text(row['lockReason']) size 20 color "#c6c9ed"
             text ("나인기 유대 %d  ·  기억의 단서 %d" % (run_state['buddy']['bond'], len(run_state['mystery']['clues']))) size 26
             text "오늘의 기록은 자동 저장됩니다. 수첩에서 달력과 선택한 관계를 확인할 수 있어요." size 23 xsize 1250 line_spacing 9 color "#c2c4d1"
             hbox:
@@ -451,6 +461,7 @@ screen candidate_details(candidate):
     $ cast = catalog['casts'][candidate['gameCastID']]
     $ snapshot = candidate['snapshot']
     $ actor_id = cast.get('actorID')
+    $ eye = narrative_core.casanova_eye(snapshot, catalog, candidate['gameCastID'])
     if actor_id:
         add AnimatedActor(actor_id, idle_only=True) xpos 360 ypos 1030 xanchor .5 yanchor 1.0
     frame:
@@ -459,8 +470,11 @@ screen candidate_details(candidate):
             spacing 25
             text cast['name'] style "serif" size 52
             text ("배역 %s · 원본 %s" % (cast['gameCastID'], cast['canonicalMemberID'])) size 22 color "#c6c9ed"
-            text ("호감 %d / 100" % snapshot['relationships'][candidate['gameCastID']]['affection']) size 30
-            text ("자기소개 표시용 MBTI: " + cast.get('roleMBTI', '미정')) size 25
+            if eye['visible']:
+                text ("호감 %d / 100" % eye['affection']) size 30
+                text ("MBTI (카사노바의 눈): " + (eye['mbti'] or "미정")) size 25
+            else:
+                text visual_presentation.eye_lock_text(eye['lockReason']) size 25
             text "인물 확인 화면입니다. 돌아가도 호감, 날짜, 후보 자격이나 선택은 바뀌지 않습니다." size 26 xsize 705 line_spacing 10
             if actor_id and actor_status(actor_id):
                 text actor_status(actor_id) size 20 xsize 705 color "#c6c9ed"
@@ -582,10 +596,15 @@ screen journal():
                     ysize 525 mousewheel True draggable True scrollbars "vertical"
                     vbox:
                         spacing 20
-                        for row in visual_presentation.relationship_rows(run_state, catalog):
+                        for row in visual_presentation.eye_rows(run_state, catalog):
                             text row['name'] style "serif" size 35
-                            text ("호감 %d / 100" % row['affection']) size 27 color "#c6c9ed"
-                            bar value row['affection'] range 100 xsize 530
+                            if row['visible']:
+                                text ("호감 %d / 100" % row['affection']) size 27 color "#c6c9ed"
+                                bar value row['affection'] range 100 xsize 530
+                                text visual_presentation.eye_stage_text(row['stageFloor']) size 20 color "#c6c9ed"
+                                text ("MBTI " + (row['mbti'] or "미정")) size 20 color "#c6c9ed"
+                            else:
+                                text visual_presentation.eye_lock_text(row['lockReason']) size 20 color "#c6c9ed"
                         text ("함께할 사람: " + route_name()) size 25 xsize 540 color "#c6c9ed"
                         text ("나인기 유대 %d / 100" % run_state['buddy']['bond']) size 26
                         text ("기억의 단서 %d개" % len(run_state['mystery']['clues'])) size 25

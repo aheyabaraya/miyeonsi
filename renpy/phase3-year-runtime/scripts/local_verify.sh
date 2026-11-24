@@ -36,6 +36,7 @@ python3 tests/phase7/test_all_event_modules.py
 python3 tests/phase7/test_approved_player_paths.py
 echo "[3] Python: PR12 UI source contract"
 python3 tests/phase8/test_pr12_ui_contract.py
+python3 tests/phase8/test_casanova_eye.py
 if [[ "$LINT" == 1 ]]; then
   : "${RENPY_SDK:?Set RENPY_SDK to an extracted RenPy 8.5.3 SDK directory}"
   if [[ ! -x "$RENPY_SDK/renpy.sh" ]]; then

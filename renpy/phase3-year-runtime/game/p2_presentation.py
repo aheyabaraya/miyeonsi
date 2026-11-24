@@ -6,6 +6,8 @@ cast registry; translated display names never select an actor or animation.
 import copy
 import math
 
+from p2_core import casanova_eye
+
 # Transient native-load controller. This module is not part of the Ren'Py store,
 # so loading a save cannot roll back the recovery arm. It is neither RunState nor
 # ProfileState and never awards progress. Save I/O remains in the native adapter.
@@ -163,6 +165,39 @@ def relationship_rows(state, catalog):
              "affection": state.get("relationships", {}).get(cast_id, {}).get("affection", 0),
              "actorID": cast.get("actorID"), "roleMBTI": cast.get("roleMBTI", "")}
             for cast_id, cast in catalog["casts"].items() if cast_id in state.get("relationships", {})]
+
+
+def eye_stage_text(stage_floor):
+    if stage_floor == 0:
+        return "0–19점 · 눈과 고개를 돌림"
+    if stage_floor == 20:
+        return "20–39점 · 무표정"
+    if stage_floor == 40:
+        return "40–59점 · 살짝 웃음"
+    if stage_floor == 60:
+        return "60–79점"
+    if stage_floor == 80:
+        return "80–99점 · 홍조"
+    if stage_floor == 100:
+        return "100점"
+    return "%d–%d점" % (stage_floor, stage_floor + 19)
+
+
+def eye_lock_text(lock_reason):
+    if lock_reason == "eye_not_granted":
+        return "카사노바의 눈: 아직 보이지 않음 · 나인기를 만나기 전"
+    return "카사노바의 눈: 아직 보이지 않음 · 아직 인사하지 않음"
+
+
+def eye_rows(state, catalog):
+    rows = []
+    for cast_id, cast in catalog["casts"].items():
+        if cast_id not in state.get("relationships", {}):
+            continue
+        row = dict(casanova_eye(state, catalog, cast_id))
+        row["name"] = cast["name"]
+        rows.append(row)
+    return rows
 
 
 def effect_text(effect, catalog):

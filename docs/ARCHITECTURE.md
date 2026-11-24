@@ -462,3 +462,7 @@ flowchart TD
 ### PR12 local development and handoff · 2026-11-23
 
 The local reproducibility wrapper `renpy/phase3-year-runtime/scripts/local_verify.sh` does not write game state: verify frozen source + versioned Q2/Q3 overlay → `year.json` → `annual-bundle.json` via `--check`, run phase3/7 reducer and PR12 UI source checks, optionally invoke the external Ren'Py SDK for lint/GUI. This does not alter the central reducer, scene screens, content/saves schema, or Steam deployment. Current implementation gate is [2026-11-23 handoff](handoff/2026-11-23-pr12-local-handoff.md), and current delivery order is [PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md).
+
+### 카사노바의 눈 · 읽기 전용 공개 계층 · 2026-11-24
+
+`p2_core.casanova_eye(state, catalog, gameCastID)`는 조건 쪽 함수다. 입력은 `flags.naingi_introduced`, `relationships[id].flags.introduced`, `relationships[id].affection`, 카탈로그 `casts[id].roleMBTI`다. 반환은 `{gameCastID, visible, lockReason, affection, stageFloor, mbti}`이고, 잠겨 있으면 값 칸은 `None`이다. 효과·명령·저장 필드를 더하지 않는다. `p2_presentation.eye_rows`, `eye_stage_text`, `eye_lock_text`가 글을 만들고, `night_summary`, `journal`, `candidate_details` 화면이 그것을 그린다. DB 스키마에는 공개 상태 전용 필드가 필요 없다. 설계는 [design/CASANOVA_EYE.md](design/CASANOVA_EYE.md).
