@@ -2,28 +2,36 @@
 
 Status: **설계 초안 · Founder 승인 대기** (2026-11-25, voice-rules 세션)
 Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확정 뒤 결정은 커맨더가 `docs/DECISIONS.md`에 옮긴다.
-관련: [새얀 프로필 초안](saeyan.voice.md) · [플레이어 문체 초안](player.md) · [사건 시스템 마스터 플랜](../../plans/2026-11-25-event-system-master-plan.md)(커맨더 체크아웃, 미커밋) F3·F7·F11·F13
+관련: [유형 말투 문서 틀](types/TEMPLATE.md) · [플레이어 문체 초안](player.md) · [사건 시스템 마스터 플랜](../../plans/2026-11-25-event-system-master-plan.md)(커맨더 체크아웃, 미커밋) F3·F7·F11·F13·**F14**, 6-1절
 
 이 문서는 세 가지를 정한다.
 
-1. **voice 프로필**: 히로인 한 명의 말투를 기계가 읽는 JSON으로 적는 형식.
-2. **검사기**: 대사 한 줄이 그 히로인의 말인지 규칙으로 판정하는 단계, 통과·경고·실패 기준, 사유 코드.
+1. **voice 프로필**: MBTI 유형 하나의 말투를 기계가 읽는 JSON으로 적는 형식. 히로인은 자기 배역 MBTI의 프로필을 그대로 쓴다.
+2. **검사기**: 대사 한 줄이 그 유형의 말투에 맞는지 규칙으로 판정하는 단계, 통과·경고·실패 기준, 사유 코드.
 3. **`ingest.py`와의 계약**: db-schema 세션의 `ingest.py`가 검사기를 부르는 함수와 결과 JSON.
 
-검사기 코드는 **아직 없다.** 승인 뒤에 만든다. 아래 시험 결과는 설계를 보정하려고 저장소 밖(세션 scratchpad)에서 돌린 일회용 시제품으로 냈다.
+검사기 코드는 **아직 없다.** 승인 뒤에 만든다.
+
+> **2026-11-25 정정 (F14).** 첫 초안은 원본 멤버 설정과 기존 새얀 대사에서 말투 수치를 뽑았다. Founder 결정 F14로 그 방향은 버렸다. 말투의 근거는 MBTI 유형 문서뿐이다. 멤버 자산은 그림과 이름만 쓰고, 기존 새얀 대사는 근거가 아니라 **검사 대상**이다. 스키마·검사 순서·사유 코드·계약(2~4절, 6절)은 근거와 상관없는 틀이라 그대로 둔다.
 
 ---
 
-## 1. 근거와 우선순위
+## 1. 근거와 흐름
 
-말투 규칙은 아래 순서로 정한다. 위가 아래를 이긴다.
+```
+MBTI 웹 조사 원자료(git 밖) → 02 기준표
+  → 유형 문서 docs/research/mbti/types/<MBTI>.md        (mbti-criteria 세션)
+  → 유형 말투 문서 docs/design/voice/types/<MBTI>.voice.md (이 세션)
+  → 기계용 프로필 voice/profiles/type.<MBTI>.voice.json + 검사기
+  → 히로인 = 배역 자리 + roleMBTI → 그 유형 프로필 (새얀 = ENFP)
+```
 
-| 순위 | 근거 | 이 문서에서 쓰는 방식 |
-|---|---|---|
-| 1 | **원본 멤버 설정** — IDOL 저장소 `assets/member-registry.yaml` @ `9f35dc3`(읽기 전용) | 성격 리듬, 취미, 애착 물건. 말투 규칙 필드는 원본에 없다 |
-| 2 | **Founder가 플레이해 확인한 기존 대본** — `year.json`(sha256 `44e5af48…`, main `ddde144`) | 실제 어미 분포, 문장 길이, 문장부호를 재서 수치의 기본값으로 쓴다 |
-| 3 | **기획서** — 쪽수는 추출문의 `===== PAGE n =====` | 아래 표 |
-| 4 | **MBTI 조사** — `9f6f77d:docs/research/mbti/02-type-criteria.md` | 대본이 없는 히로인의 출발값(5절 경향표) |
+| 근거 | 쓰는 방식 |
+|---|---|
+| **유형 문서의 조사된 말투 정보**(출처 있음) | 있으면 1순위. 말투 문서에 「조사 근거」로 표시하고 출처를 단다 |
+| **유형 문서의 성격 특징 + 기획서 배경** | 조사된 말투 정보가 없는 항목을 채운다. 말투 문서에 「초안」으로 표시한다 |
+| **기획서** — 쪽수는 추출문의 `===== PAGE n =====` | 배경(미녀대 캠퍼스, 2024년 새내기 1년, 선배·동기·조교)과 아래 표 |
+| 쓰지 않음 | Loom 멤버 설정(프로필 필드), 기존 대사의 어미·길이 분포 |
 
 기획서에서 말투에 닿는 내용은 이것뿐이다.
 
@@ -33,9 +41,9 @@ Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확�
 | 12쪽 | 플레이어는 대사를 **고르지만 음성은 없다**. 다른 인물은 성우 더빙 | 플레이어 문체는 따로 정한다([player.md](player.md)) |
 | 15쪽 | 호감 이벤트 예시: 히로인 대답 「좋아!」, 「나 일이 있어서, 다음에 시간 나면 하자!」, 「잘 가 다음에 봐!」 | 히로인이 플레이어에게 **반말**을 쓰는 예시 |
 
-어미 목록, 비율, 문장부호 상한, 이모티콘 규칙, 감정별 변화, 금지 표현은 **모두 「확장」**이다. 기획서에는 없다.
+어미 목록, 비율, 문장부호 상한, 이모티콘 규칙, 감정별 변화, 금지 표현은 기획서에 없다. 유형 문서의 조사 근거가 없으면 모두 「초안」이다.
 
-**MBTI 고정관념과 대본이 부딪힌 사례:** ENFP는 흔히 「느낌표·물결·애교」로 그려진다. 새얀의 실제 대본 258줄에는 물결 0, 이모티콘 0, 느낌표가 있는 줄 9줄(3.5%)뿐이다. 원본 멤버 설정의 성격 리듬(「open, luminous, emotionally quick」)과도 맞는 쪽은 대본이다. 그래서 새얀 프로필은 대본을 따른다. 다른 히로인도 같은 원칙을 쓴다.
+**같은 유형 히로인이 둘이면?** 지금 배역 초안은 16자리에 유형이 겹치지 않는다. 겹치는 경우가 생기면 결정 후보 V10.
 
 ---
 
@@ -58,13 +66,13 @@ Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확�
 
 검사기는 문장의 마지막 어절에서 어미를 찾는다. 위에서부터 처음 맞는 것을 쓴다(긴 것 먼저).
 
-| endingID | level | 형태 | 예(새얀 대본) |
+| endingID | level | 형태 | 예 |
 |---|---|---|---|
 | `hapsho.decl` | hapsho | -습니다, ㅂ받침+니다 | 제한하겠습니다 |
 | `hapsho.q` | hapsho | -습니까, ㅂ받침+니까 | |
 | `hapsho.imp` | hapsho | -(으)십시오 | |
 | `haeyo.yo` | haeyo | -요 (「필요·중요」 같은 명사 제외) | 확인해 주세요 |
-| `haera.imp` | banmal | -어라/-아라/-거라 | (새얀 0회) |
+| `haera.imp` | banmal | -어라/-아라/-거라 | 빨리 해라 |
 | `hae.jana` | banmal | -잖아 | 하나만 하기로 했잖아 |
 | `hae.geodeun` | banmal | -거든 | 생각했거든 |
 | `hae.neunde` | banmal | -는데/-은데/-ㄴ데/-던데/-텐데 | 좋겠는데 |
@@ -78,7 +86,7 @@ Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확�
 | `hae.ya` | banmal | -야/-이야 | 나는 새얀이야 |
 | `haera.ja` | banmal | -자 | 같이 정하자 |
 | `haera.da` | banmal | -다/-ㄴ다/-었다/-겠다 (두 음절 이상) | 찾았다! |
-| `haera.nya` | banmal | -냐/-니 | (새얀 0회) |
+| `haera.nya` | banmal | -냐/-니 | 그게 되냐? |
 | `hae.conn` | banmal | 연결어미로 끝맺음: -고/-서/-면/-니까/-지만/-려고/-더라고 | 걸어 보려고 |
 | `hae.eo` | banmal | 그 밖의 -아/-어/-여/-해/-워/-돼 (마지막 음절 받침 없음 + ㅏㅓㅕㅘㅝㅐㅙ) | 좋아 / 알았어 |
 | `interj` | neutral | 감탄사·응답어 한 단어 | 응. / 잠깐. / 아니. |
@@ -89,31 +97,30 @@ Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확�
 ### 2.3 문장 분리와 인용
 
 - 문장 끝: `.` `!` `?` `…` 묶음, 그 뒤의 닫는 괄호·따옴표까지. 쉼표는 문장을 끊지 않는다.
-- 「 」·『 』 안은 **인용·제목**이다. 높임 판정과 자기 지칭 판정에서 뺀다. 새얀은 사진 제목을 「 」로 붙이는 습관이 있다(「우산 대기실」).
+- 「 」·『 』 안은 **인용·제목**이다. 높임 판정과 자기 지칭 판정에서 뺀다. 제목이나 인용한 말을 「 」로 감싼다.
 - 텍스트는 유니코드 NFC여야 한다. 검사기는 글자를 고치지 않고 판정만 한다.
 
 ---
 
 ## 3. voice 프로필 스키마 `miyeonsi.voice_profile.v1`
 
-히로인마다 JSON 파일 하나. 위치 제안: `voice/profiles/<speakerID>.voice.json`(결정 후보 V3). 키 이름은 기존 데이터처럼 camelCase.
+MBTI 유형마다 JSON 파일 하나. 위치 제안: `voice/profiles/type.<MBTI>.voice.json`(결정 후보 V3). 히로인은 `cast.roleMBTI`로 프로필을 찾는다. 아래 예시 값은 **틀을 보이려는 자리표시값**이며 ENFP 말투 초안이 아니다(ENFP 초안은 유형 문서를 받은 뒤 쓴다). 키 이름은 기존 데이터처럼 camelCase.
 
 ```jsonc
 {
   "schema": "miyeonsi.voice_profile.v1",
-  "profileID": "voice.saeyan",          // 안정 ID. 다른 의미로 재사용 금지
+  "profileID": "voice.type.ENFP",       // 안정 ID. 다른 의미로 재사용 금지
   "version": "0.1.0",                   // 규칙이 바뀌면 올린다. 결과 캐시 키에 들어간다
   "status": "draft",                    // draft | approved
-  "speakerID": "saeyan",                // year.json speakers 키
-  "gameCastID": "cast.01",
-  "canonicalMemberID": "M01",
-  "roleMBTI": "ENFP",
+  "mbti": "ENFP",                       // 이 프로필을 쓰는 배역은 cast.roleMBTI로 찾는다
   "extends": "voice.global",            // 공통 금지 표현을 상속 (3.2)
   "sources": [                          // 근거와 해시. 사람이 읽는 출처 기록
-    {"kind": "member_registry", "ref": "idol@9f35dc3:assets/member-registry.yaml#M01", "fields": ["personality_rhythm", "hobby", "favorite_item"]},
-    {"kind": "approved_script", "ref": "year.json", "sha256": "44e5af48…", "lines": 258},
-    {"kind": "mbti_research", "ref": "9f6f77d:docs/research/mbti/02-type-criteria.md#ENFP"}
+    {"kind": "mbti_type_doc", "ref": "docs/research/mbti/types/ENFP.md", "sha256": "…"},
+    {"kind": "voice_type_doc", "ref": "docs/design/voice/types/ENFP.voice.md", "sha256": "…"}
   ],
+  "basis": {                            // 항목별 근거 표시: research(조사 근거) | draft(초안)
+    "speechLevel": "draft", "endings": "draft", "punctuation": "draft"
+  },
 
   "speechLevel": {
     "default": "banmal",
@@ -134,7 +141,7 @@ Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확�
   },
 
   "endings": {
-    "reference": {"hae.eo": 0.354, "frag.noun": 0.101, "hae.ne": 0.092},   // 대본에서 잰 비율(전체는 프로필 파일)
+    "reference": {"hae.eo": 0.30, "hae.ne": 0.10},   // 말투 문서가 정한 목표 비율(배치 검사용)
     "forbidden": ["haera.imp", "haera.nya", "hao", "hage"],
     "driftFactor": 2.0,                 // 배치 비율이 기준의 2배 + 10%p를 넘으면 경고
     "minBatchSentences": 30             // 이보다 작은 배치는 분포 검사 생략
@@ -171,8 +178,7 @@ Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확�
   "interjections": ["응", "아", "앗", "와", "오", "어", "잠깐", "좋아", "저기", "알았어"],
 
   "habits": [                               // 작가·에이전트용 설명. 검사기는 보지 않는다
-    "사진·물건에 제목을 붙여 「」로 말한다",
-    "작은 실패를 장난스러운 중계나 대회처럼 말한다"
+    "(유형 말투 문서의 입버릇·말버릇 항목)"
   ],
 
   "emotions": {                             // 감정별 덮어쓰기. 없는 키는 기본값을 쓴다
@@ -192,14 +198,15 @@ Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확�
 
 | 키 | 값 | 기본값 |
 |---|---|---|
-| `speakerID` | 프로필의 speakerID와 같아야 함 | 필수 |
+| `speakerID` | 말하는 배역. 검사기 호출 쪽이 `cast.roleMBTI`로 프로필을 골라 넘긴다 | 필수 |
+| `roleMBTI` | 넘긴 프로필의 `mbti`와 같아야 함 | 필수 |
 | `addressee` | `player` `naingi` `peer` `senior` `elder` `stranger` `otherHeroine:<castID>` `group` `self` `object` | `player` |
 | `channel` | `spoken`(말) `message`(문자) `thought`(속마음) `memo`(손글씨) | `spoken` |
-| `register` | `normal` `play`(장난 흉내) | 없음 = 옛 대본(레거시) |
+| `register` | `normal` `play`(장난 흉내) | 없음 = 표시 없는 기존 대사(레거시) |
 | `emotion` | 감정 키(3.3) | `neutral` |
 | `lineID` | 결과에 그대로 돌려줌 | 없음 |
 
-`addressee: object`(잎·구슬에게 말 걸기)와 `group`(안내방송 흉내)은 `register: play`일 때 해요체·하십시오체를 허용한다. 새얀 대본의 「조금 물러나 주세요, 잎 씨」가 이 경우다.
+`addressee: object`(사물에게 말 걸기)와 `group`(안내방송 흉내)은 `register: play`일 때 해요체·하십시오체를 허용한다. 장난 흉내를 허용할지는 유형 말투 문서가 정한다.
 
 ### 3.2 공통 프로필 `voice.global`
 
@@ -211,7 +218,7 @@ Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확�
 | `FORBID_SEXUAL` | 노골적 성적 표현 (Steam 등급 기준과 함께 정한다) |
 | `FORBID_SLANG` | 인터넷 줄임말·신조어(ㄹㅇ, ㅇㅈ, 킹받, 레전드 등). 캐릭터가 쓰도록 허용하려면 히로인 프로필에서 명시 |
 | `FORBID_META` | 게임 시스템 말: 호감도, 선택지, 세이브, 엔딩, 플레이어, MBTI, AI, 언어 모델 |
-| `FORBID_REAL_PERSON` | 실존 인물·실제 아이돌 이름 (원본 멤버 설정의 실명 좌표 금지와 같은 선) |
+| `FORBID_REAL_PERSON` | 실존 인물·실제 아이돌 이름 |
 
 ### 3.3 감정 키 (잠정)
 
@@ -243,7 +250,7 @@ Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확�
 | 판정 | 뜻 | `ingest.py`에서 |
 |---|---|---|
 | `pass` | 규칙 위반 없음. **그 히로인다운 말이라는 보증은 아니다**(7절) | 대기 테이블 → 사람 검토 |
-| `warn` | 대본에서도 드물게 나오는 모양. 사람이 볼 이유가 있다 | 대기 테이블 + 경고 표시 → 사람 검토 |
+| `warn` | 프로필이 드물게만 허용하는 모양. 사람이 볼 이유가 있다 | 대기 테이블 + 경고 표시 → 사람 검토 |
 | `fail` | 프로필이 막은 모양 | 대기 테이블에 `rejected`로 기록, 콘텐츠로 못 올림. 재생성 대상 |
 
 ### 4.3 사유 코드
@@ -252,7 +259,7 @@ Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확�
 |---|---|---|
 | `TEXT_EMPTY` | fail | 빈 대사 |
 | `TEXT_NOT_NFC` | fail | 정규화 안 된 한글 |
-| `CTX_SPEAKER_MISMATCH` | fail | ctx.speakerID ≠ 프로필 |
+| `CTX_PROFILE_MISMATCH` | fail | ctx.roleMBTI ≠ 프로필 mbti |
 | `EMOTION_UNKNOWN` | warn | 프로필에 없는 감정 키 |
 | `HON_LEVEL_MISMATCH` | fail | 상대·상황에 허용되지 않은 높임 단계 (`register: normal`) |
 | `HON_PLAY_UNTAGGED` | warn | 레거시 대사(register 없음)에 장난 흉내로 보이는 높임 문장 |
@@ -289,7 +296,7 @@ Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확�
 
 ### 4.5 형태소 분석기
 
-**지금은 규칙 기반으로 충분하다.** 새얀 대본에서 무작위 50문장의 어미 분류를 손으로 대조해 50개 모두 맞았다(어미 종류는 맞고, 「-더라고」를 연결어미 끝맺음으로 묶는 정도의 거친 분류는 있다).
+**지금은 규칙 기반으로 충분하다.** 기존 새얀 대사(검사 대상)에서 무작위 50문장을 뽑아 어미 분류를 손으로 대조해 50개 모두 맞았다(어미 종류는 맞고, 「-더라고」를 연결어미 끝맺음으로 묶는 정도의 거친 분류는 있다).
 
 분석기가 필요해지는 때: 어미 앞 용언의 활용을 봐야 하는 규칙(예: 「-시-」 주체 높임 검사), 명사 끝맺음과 「-아/-어」 오분류가 실제 문제로 쌓일 때. 후보(설치는 Founder 승인 뒤):
 
@@ -305,11 +312,11 @@ Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확�
 
 ## 5. 16유형 말투 경향표 (출발값)
 
-대본이 아직 없는 히로인 프로필의 **출발값**이다. 규칙이 아니라 경향이며, 위 우선순위대로 **원본 멤버 설정과 그 히로인의 대본이 생기면 그쪽을 따른다.** 근거는 02 기준표의 「대화」 항목과 주기능 설명(우리 말로 다시 쓴 것)이고, 숫자는 새얀 실측(문장 중앙값 18자)을 기준선으로 둔 제안이다.
+**임시표다.** 02 기준표의 「대화」 항목과 주기능 설명(우리 말로 다시 쓴 것)에서 뽑은 경향이며 전부 「초안」이다. 유형 문서 16개(`docs/research/mbti/types/`)가 나오면 각 유형 말투 문서가 이 표를 대체한다.
 
 | 유형 | 문장 길이 | 느낌표 | 물음표 | 어미 경향 | 피할 것 |
 |---|---|---|---|---|---|
-| ENFP | 보통, 이야기로 길어짐 | 낮음(대본 기준) | 보통 | -네·-자·-다 감탄, 비유 | 애교 과장, 논쟁조 |
+| ENFP | 보통, 이야기로 길어짐 | 유형 문서 대기 | 보통 | -네·-자·-다 감탄, 비유 | 애교 과장, 논쟁조 |
 | INFP | 보통 | 낮음 | 낮음 | 은유, -는데·-ㄹ까 망설임 | 명령, 단정적 비판 |
 | ENFJ | 보통~김 | 보통 | 보통(상대 확인) | -지?·-자, 돌려 말하기 | 냉정한 단답 |
 | INFJ | 보통 | 낮음 | 낮음 | 신중한 -는 것 같아, -거든 | 과시, 직설 공격 |
@@ -358,7 +365,7 @@ def check_batch(results: list[dict], profile: VoiceProfile) -> dict:
     """check_line 결과 묶음의 배치 검사(4.4). 줄 결과는 바꾸지 않는다."""
 ```
 
-CLI(사람과 CI용): `python3 tools/voice/voice_check.py --profile voice/profiles/saeyan.voice.json --input lines.jsonl --out results.jsonl`. 입력 한 줄 = `{"text": ..., "ctx": {...}}`. 종료 코드: 0 = fail 없음, 1 = fail 있음, 2 = 사용법·프로필 오류.
+CLI(사람과 CI용): `python3 tools/voice/voice_check.py --profile voice/profiles/type.ENFP.voice.json --input lines.jsonl --out results.jsonl`. 입력 한 줄 = `{"text": ..., "ctx": {...}}`. 종료 코드: 0 = fail 없음, 1 = fail 있음, 2 = 사용법·프로필 오류.
 
 ### 6.3 결과 JSON `miyeonsi.voice_check_result.v1`
 
@@ -367,7 +374,8 @@ CLI(사람과 CI용): `python3 tools/voice/voice_check.py --profile voice/profil
   "schema": "miyeonsi.voice_check_result.v1",
   "lineID": "ev.m03.b2.saeyan.opt1",
   "speakerID": "saeyan",
-  "profileID": "voice.saeyan",
+  "roleMBTI": "ENFP",
+  "profileID": "voice.type.ENFP",
   "profileVersion": "0.1.0",
   "profileSHA256": "…",
   "checkerVersion": "0.1.0",
@@ -394,10 +402,10 @@ CLI(사람과 CI용): `python3 tools/voice/voice_check.py --profile voice/profil
 
 ## 7. 한계
 
-- **규칙 통과 ≠ 그 히로인다움.** 높임·어미·문장부호·길이가 맞는 다른 성격의 말(예: ISTP식 단답 「응. 됐어.」)은 새얀 프로필을 통과한다. 이 차이는 배치 분포 검사(4.4)가 일부 잡고, 나머지는 사람 검토가 맡는다. LLM 판정을 붙일지는 나중 결정이다.
+- **규칙 통과 ≠ 그 히로인다움.** 높임·어미·문장부호·길이가 맞는 다른 성격의 말(예: ISTP식 단답 「응. 됐어.」)은 ENFP 프로필을 통과할 수 있다. 이 차이는 배치 분포 검사(4.4)가 일부 잡고, 나머지는 사람 검토가 맡는다. LLM 판정을 붙일지는 나중 결정이다.
 - 「-아/-어」와 명사 끝맺음은 마지막 음절 모양으로 가른다. 「거·나·너·하나」 같은 예외 단어 목록이 필요하다.
 - 상대·상황(ctx)이 틀리게 들어오면 판정도 틀린다. ctx는 장면 패킷이 정한다.
-- 기존 대본에는 `register`가 없어 장난 흉내 줄이 경고로 나온다. 의도된 동작이다.
+- 기존 대사에는 `register`가 없어 장난 흉내 줄은 경고로 나온다. 의도된 동작이다.
 
 ---
 
@@ -406,11 +414,13 @@ CLI(사람과 CI용): `python3 tools/voice/voice_check.py --profile voice/profil
 | ID | 질문 | 제안 |
 |---|---|---|
 | V1 | 이 스키마·검증 규칙·판정 기준으로 검사기를 구현해도 되나 | 승인 시 `tools/voice/voice_check.py` + 테스트 + `scripts/local_verify.sh` 연결을 한 PR로 |
-| V2 | 말투 근거 순서: 원본 멤버 설정 > 기존 대본 > 기획서 > MBTI 경향 | 그대로 |
-| V3 | 프로필과 검사기 위치 | `voice/profiles/*.voice.json`, `tools/voice/`. DB에는 프로필 ID·해시만 |
-| V4 | 히로인과 플레이어의 관계(선배·동기·조교, 기획서 3쪽)별 높임 | 동기: 서로 반말. 선배: 히로인 반말, 플레이어 해요체+「선배」. 조교: 서로 해요체. 히로인마다 관계 배정 필요(새얀은 대본상 서로 반말) |
+| V2 | (F14로 확정) 말투 근거 = MBTI 유형 문서(조사 근거 > 성격 특징·기획서 배경으로 쓴 초안) | — |
+| V3 | 프로필과 검사기 위치 | `voice/profiles/type.<MBTI>.voice.json`, `tools/voice/`. DB에는 프로필 ID·해시만 |
+| V4 | 히로인과 플레이어의 관계(선배·동기·조교, 기획서 3쪽)별 높임 | 동기: 서로 반말. 선배: 히로인 반말, 플레이어 해요체+「선배」. 조교: 서로 해요체. 히로인마다 관계 배정 필요(기존 새얀 대사는 서로 반말) |
 | V5 | 문자(메신저) 화면이 생기면 이모티콘·물결 허용 | 말(spoken)은 0. 문자는 히로인별로 0~2개, 허용 목록 지정 |
-| V6 | 히로인이 플레이어 이름(OOO)을 부르나 | 지금 대본은 이름을 안 부르고 「너」만 쓴다. 고백·엔딩 등 큰 장면에서만 허용 제안 |
+| V6 | 히로인이 플레이어 이름(OOO)을 부르나 | 기존 대사는 이름을 안 부르고 「너」만 쓴다. 고백·엔딩 등 큰 장면에서만 허용 제안 |
 | V7 | 감정 키 목록 | event-system과 함께 확정. 말투 쪽 잠정 8개(3.3) |
 | V8 | 형태소 분석기 | 지금은 넣지 않음. 필요해지면 Kiwi부터 검토 |
 | V9 | 경고(warn) 줄의 처리 | 사람 검토 큐로. 자동 탈락은 fail만 |
+| V10 | 같은 MBTI 히로인이 둘 이상이면 말투를 어떻게 가르나 | 지금은 겹침 없음. 생기면 유형 프로필 위에 배역별 덮어쓰기 파일을 허용 |
+| V11 | [유형 말투 문서 틀](types/TEMPLATE.md)의 목차 | 그대로. ENFP 유형 문서를 받으면 ENFP 초안부터 쓰고, 기존 새얀 대사의 어긋난 줄 목록을 낸다 |
