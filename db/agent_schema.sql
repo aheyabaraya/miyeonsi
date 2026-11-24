@@ -1,0 +1,94 @@
+-- Agent result queue (agent.db) · DRAFT 2026-11-25 for Founder review
+--
+-- Lives OUTSIDE git and is never rebuilt (Founder decision 2026-11-25):
+--   /Users/yuminseog/loom_hq/.work/miyeonsi-agent/agent.db
+-- content.db is rebuilt from db/seed on every build, so the queue cannot live there.
+-- Only approved candidates leave this DB: review.py writes them to db/seed/*.jsonl
+-- together with a provenance row. See db/INGEST_DESIGN.md.
+
+PRAGMA foreign_keys = ON;
+
+-- One agent execution (or one cache hit is NOT a new row; it reuses the row).
+-- run_id is the bin/loom-agent run ID; receipt fields are copied from
+-- .work/agent-runs/<run_id>/receipt.json so the queue survives log cleanup.
+CREATE TABLE agent_run (
+  run_id                  TEXT PRIMARY KEY,
+  input_hash              TEXT NOT NULL,              -- sha256 of the canonical input bundle (see design §3)
+  sample_index            INTEGER NOT NULL DEFAULT 0 CHECK (sample_index >= 0),
+  packet_json             TEXT NOT NULL CHECK (json_valid(packet_json)),
+  packet_schema_version   INTEGER NOT NULL,
+  prompt_template_id      TEXT NOT NULL,
+  prompt_template_sha256  TEXT NOT NULL,
+  persona_id              TEXT NOT NULL,
+  persona_version         TEXT NOT NULL,
+  persona_sha256          TEXT NOT NULL,
+  voice_profile_id        TEXT NOT NULL,
+  voice_profile_version   TEXT NOT NULL,
+  voice_profile_sha256    TEXT NOT NULL,
+  host                    TEXT NOT NULL,              -- e.g. native-grok
+  provider                TEXT NOT NULL,
+  model                   TEXT NOT NULL,
+  effort                  TEXT NOT NULL,
+  exact_model_match       INTEGER CHECK (exact_model_match IN (0,1)),
+  native_session_id       TEXT,
+  started_at              TEXT,
+  ended_at                TEXT,
+  exit_code               INTEGER,
+  raw_output_json         TEXT,                       -- verbatim agent output; NULL if none was produced
+  raw_output_sha256       TEXT,
+  output_schema_version   INTEGER,
+  format_status           TEXT NOT NULL CHECK (format_status IN ('ok','failed')),
+  format_errors_json      TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(format_errors_json)),
+  ingested_at             TEXT NOT NULL,
+  UNIQUE (input_hash, sample_index)                   -- cache key: same input + sample reuses this row
+);
+
+-- One heroine's reaction to one option in one beat. Unit of review (Founder decision 2026-11-25).
+CREATE TABLE candidate (
+  candidate_id          INTEGER PRIMARY KEY,
+  run_id                TEXT NOT NULL REFERENCES agent_run(run_id),
+  event_id              TEXT NOT NULL,
+  beat_id               TEXT NOT NULL,
+  option_id             TEXT NOT NULL,
+  cast_id               TEXT NOT NULL,
+  reaction_class        TEXT NOT NULL CHECK (reaction_class IN ('match','opposite','neutral','sulk','unexpected')),
+  agent_delta           INTEGER NOT NULL CHECK (agent_delta IN (-5,0,5)),
+  rule_delta            INTEGER CHECK (rule_delta IN (-5,0,5)),       -- NULL = no rule row yet
+  score_status          TEXT NOT NULL CHECK (score_status IN ('match','mismatch','no_rule')),
+  other_heroine_json    TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(other_heroine_json)),  -- candidates only; shape from event-system
+  emotion_json          TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(emotion_json)),        -- candidates only; shape from event-system/mbti-criteria
+  line_draft            TEXT NOT NULL,
+  rationale_json        TEXT NOT NULL CHECK (json_valid(rationale_json)),                   -- persona section IDs cited
+  voice_status          TEXT NOT NULL CHECK (voice_status IN ('pass','warn','fail')),
+  voice_findings_json   TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(voice_findings_json)),
+  review_status         TEXT NOT NULL DEFAULT 'pending'
+                        CHECK (review_status IN ('pending','approved','rejected','superseded')),
+  approved_delta        INTEGER CHECK (approved_delta IN (-5,0,5)),
+  approved_as_trap      INTEGER NOT NULL DEFAULT 0 CHECK (approved_as_trap IN (0,1)),
+  edited_text           TEXT,                                          -- reviewer edit; must re-pass voice check
+  edited_voice_status   TEXT CHECK (edited_voice_status IN ('pass','warn','fail')),
+  UNIQUE (run_id, beat_id, option_id, cast_id),
+  -- approval rules (design §5)
+  CHECK (review_status <> 'approved' OR approved_delta IS NOT NULL),
+  CHECK (review_status <> 'approved' OR approved_as_trap = 1 OR approved_delta = rule_delta),
+  CHECK (approved_as_trap = 0 OR (score_status = 'mismatch' AND approved_delta = agent_delta)),
+  CHECK (review_status <> 'approved' OR
+         (CASE WHEN edited_text IS NULL THEN voice_status ELSE edited_voice_status END) <> 'fail')
+);
+-- At most one approved reaction per slot.
+CREATE UNIQUE INDEX candidate_one_approved_per_slot
+  ON candidate(event_id, beat_id, option_id, cast_id) WHERE review_status = 'approved';
+
+-- Append-only review history.
+CREATE TABLE review_log (
+  log_id        INTEGER PRIMARY KEY,
+  candidate_id  INTEGER NOT NULL REFERENCES candidate(candidate_id),
+  action        TEXT NOT NULL CHECK (action IN ('approve','approve_trap','reject','edit','supersede','reopen')),
+  actor         TEXT NOT NULL,
+  at            TEXT NOT NULL,
+  note          TEXT
+);
+CREATE TRIGGER review_log_no_update BEFORE UPDATE ON review_log
+BEGIN SELECT RAISE(ABORT, 'review_log is append-only'); END;
+CREATE TRIGGER review_log_no_delete BEFORE DELETE ON review_log
+BEGIN SELECT RAISE(ABORT, 'review_log is append-only'); END;
