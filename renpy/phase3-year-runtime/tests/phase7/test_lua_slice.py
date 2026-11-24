@@ -67,8 +67,9 @@ class LuaSliceTests(unittest.TestCase):
  def test_old_and_other_config_save_rejected(self):
   cat=catalog();s,_,_=play(cat)
   with self.assertRaises(core.RuleError):core.validate_state(s,core.compile_catalog(RAW))
+  # Runtime/save contract (R5): a text-only patch keeps the save valid.
   changed=copy.deepcopy(BUNDLE);changed['module']['characters']['lua.infp.scene1']['voiceOverrides']['open']+=' 수정'
-  with self.assertRaises(core.RuleError):core.validate_state(s,catalog(changed))
+  self.assertTrue(core.validate_state(s,catalog(changed)))
  def test_completion_cannot_leak_into_annual(self):
   cat=catalog();s,_,_=play(cat)
   for kind in ('begin','advance','next_day','activity','rest'):

@@ -2,7 +2,8 @@
 
 Final flags are not reused to guess earlier branch outcomes: a choice may have
 changed them after a line was shown. The historical transcript is checked against
-this contract's DAG and exact authored text. No effect or completion is executed.
+this contract's DAG by stable IDs only; the current authored text is shown, so a
+text-only patch never locks a memory. No effect or completion is executed.
 """
 import copy
 
@@ -15,10 +16,9 @@ def event_lines(event, snapshot, catalog, evaluate, require):
     require(len({r['id'] for r in record})==len(record),'Replay path repeats a DAG decision/line')
     for row in record:
         if row['id'] in options:
-            require(row.get('speaker')=='player' and row.get('text')==options[row['id']]['text'],'Historical choice text mismatch')
+            require(row.get('speaker')=='player','Historical choice record mismatch')
         else:
-            node=owned[row['id']]
-            require(node['kind']=='dialogue' and row.get('speaker')==node['speaker'] and row.get('text')==node['text'],'Historical dialogue mismatch')
+            require(owned[row['id']]['kind']=='dialogue','Historical dialogue mismatch')
     memo={};visiting=set()
     def matches(nid,index):
         key=(nid,index)
@@ -40,7 +40,7 @@ def event_lines(event, snapshot, catalog, evaluate, require):
     require(matches(event['start'],0),'Historical transcript is not a complete graph path; never guess missing choices')
     result=[]
     for row in record:
-        if row['id'] in options:result.append(dict(copy.deepcopy(row),textKey=row['id']))
+        if row['id'] in options:result.append(dict(copy.deepcopy(row),text=options[row['id']]['text'],textKey=row['id']))
         else:
             line=copy.deepcopy(owned[row['id']])
             # Already selected from historical traversal. Do not let the gallery

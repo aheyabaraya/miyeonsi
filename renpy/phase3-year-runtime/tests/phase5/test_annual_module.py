@@ -16,7 +16,9 @@ EVENT='p3.saeyan.a01'
 
 def catalog():return loader.build_annual_catalog(RAW,BUNDLE)
 def normalized(state):
-    result=copy.deepcopy(state);result.pop('contractFingerprint');return result
+    result=copy.deepcopy(state)
+    for key in ('structureFingerprint','textFingerprint'):result.pop(key)
+    return result
 
 def annual(cat,outcome):
     schedule=p.schedule_for(p.witness(0,'gt'));mp=bp='positive'
@@ -31,7 +33,7 @@ class AnnualModuleTests(unittest.TestCase):
             a=annual(legacy,outcome);b=annual(new,outcome);a.finish();b.finish()
             self.assertEqual(normalized(a.state),normalized(b.state),outcome)
             self.assertEqual(a.commands,b.commands,outcome)
-            records.append({'outcome':outcome,'commands':len(b.commands),'transcriptRows':len(b.state['transcript']), 'fullStateEquivalentExceptFingerprint':True,'newFingerprint':new['contractFingerprint']})
+            records.append({'outcome':outcome,'commands':len(b.commands),'transcriptRows':len(b.state['transcript']), 'fullStateEquivalentExceptFingerprint':True,'newFingerprint':new['structureFingerprint']})
         (ROOT/'evidence/phase5/annual-module-parity.json').write_text(json.dumps(records,indent=2)+'\n')
     def at_choice(self):
         cat=catalog();run=annual(cat,'happy')
@@ -100,7 +102,7 @@ class AnnualModuleTests(unittest.TestCase):
         self.assertEqual(len(cat['events']),51);self.assertEqual(len(cat['choiceIDs']),101)
     def test_guidance_equal_for_migrated_activity(self):
         cat,start,_=self.at_choice();legacy=core.compile_catalog(RAW)
-        old=copy.deepcopy(start);old['contractFingerprint']=legacy['contractFingerprint']
+        old=copy.deepcopy(start);old['structureFingerprint']=legacy['structureFingerprint'];old['textFingerprint']=legacy['textFingerprint']
         self.assertEqual(core.guidance_data(start,cat),core.guidance_data(old,legacy))
 
 if __name__=='__main__':unittest.main(verbosity=2)

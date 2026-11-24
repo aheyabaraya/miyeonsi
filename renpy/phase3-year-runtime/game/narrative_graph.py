@@ -90,6 +90,7 @@ def install(catalog, require, effect_valid):
             rows=copy.deepcopy(rows)
             for effect in rows:
                 if effect.get('gameCastID')=='@cast': effect['gameCastID']=cast_id
+                if 'when' in effect: effect['when']=condition(effect['when'])
                 effect_valid(effect,catalog,event)
             return rows
         old_ids={nid for nid,n in catalog['nodes'].items() if n['eventID']==eid}

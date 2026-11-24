@@ -1,14 +1,14 @@
 # Native catalog selection. Story progress remains in the shared reducer.
 init 20 python:
     import shell_frame
-    ROUTE_LABELS = {'saeyan': '새얀 · 연간 초안', 'lua': '루아 · 세 날짜의 만남 · 개발 슬라이스'}
+    ROUTE_LABELS = {'saeyan': render_name('{cast:cast.01} · 연간 초안'), 'lua': '루아 · 세 날짜의 만남 · 개발 슬라이스'}
     ROUTE_CATALOGS = {'saeyan': annual_catalog}
     with renpy.file('data/narrative/lua-slice.json') as stream:
         lua_bundle = json.load(stream)
     import lua_loader
     with renpy.file('data/narrative/approved-rules.json') as stream:
         approved_rules = json.load(stream)
-    ROUTE_CATALOGS['lua'] = lua_loader.build_lua_catalog(year_raw, lua_bundle, approved_rules)
+    ROUTE_CATALOGS['lua'] = narrative_core.attach_save_compat(lua_loader.build_lua_catalog(year_raw, lua_bundle, approved_rules), save_compat_raw, save_inventories_raw)
 
     def activate_route(key):
         if key not in ROUTE_CATALOGS:
@@ -34,17 +34,20 @@ init 20 python:
         data['narrative_route_key'] = active_route_key
     config.save_json_callbacks.append(route_save_metadata)
 
-    def slot_status(slot):
+    def slot_load_status(slot):
         try:
             data = renpy.slot_json(slot)
             if not data:
                 return 'empty' if not renpy.can_load(slot) else 'damaged'
-            saved_catalog = route_catalog_for_metadata(data)
-            if shell_frame.year_save_resumes_year(data, saved_catalog, narrative_core.VERSIONS, SAVE_VERSION_KEYS):
-                return 'ready'
-            return 'incompatible'
+            return shell_frame.year_save_status(data, route_catalog_for_metadata(data))
         except Exception:
             return 'damaged'
+
+    def slot_status(slot):
+        status = slot_load_status(slot)
+        if status in save_contract.LOADABLE:
+            return 'ready'
+        return status if status in ('empty', 'damaged') else 'incompatible'
 
     def route_slice_finished():
         return active_route_key == 'lua' and run_state is not None and lua_loader.lua_finished(run_state)
@@ -69,7 +72,7 @@ screen narrative_route_selector():
     use menu_backdrop('이야기 선택', '이야기마다 진행 상황과 저장 기록이 구분됩니다.', show_back=False)
     vbox:
         xpos 110 ypos 220 spacing 30
-        textbutton '새얀 · 한 해의 이야기' id 'route_select_saeyan' action Return('saeyan') xsize 1250 text_size 38
+        textbutton render_name('{cast:cast.01} · 한 해의 이야기') id 'route_select_saeyan' action Return('saeyan') xsize 1250 text_size 38
         text '기존 연간 초안 · 51개 사건 · 핵심 판정 승인 · 콘텐츠·출시 검증 중' size 25 color '#c2c4d1'
         textbutton '루아 · 세 날짜의 만남' id 'route_select_lua' action Return('lua') xsize 1250 text_size 38
         text '세 날짜를 잇는 개발 슬라이스 · 앞선 선택의 기억 · 정식 연간 루트 아님' size 25 color '#c2c4d1'

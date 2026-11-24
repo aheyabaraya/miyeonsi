@@ -21,7 +21,9 @@ def annual(cat,outcome,initial=0,comparison='gt'):
     run=p.LegalRun(cat,'phase7-parity-'+outcome,initial,comparison,schedule,outcome,mp,bp,retain_choices=True);run.finish();return run
 
 def norm(state):
-    result=copy.deepcopy(state);result.pop('contractFingerprint');return result
+    result=copy.deepcopy(state)
+    for key in ('structureFingerprint','textFingerprint'):result.pop(key)
+    return result
 
 class AllEventModules(unittest.TestCase):
     @classmethod
@@ -63,7 +65,7 @@ class AllEventModules(unittest.TestCase):
             replay['event']['lines'][0]['text']='edit copy';self.assertEqual(profile,profile_before)
     def test_replay_rejects_wrong_contract_and_cast(self):
         state=self.getrun('happy').state;profile=core.profile_unlock(core.new_profile(),state,CAT);eid=state['ending']['endingID']
-        for mutate in (lambda p:p['records'][eid]['snapshot'].__setitem__('contractFingerprint','other'),lambda p:p['records'][eid].__setitem__('gameCastID','cast.04')):
+        for mutate in (lambda p:p['records'][eid]['snapshot'].__setitem__('structureFingerprint','other'),lambda p:p['records'][eid].__setitem__('gameCastID','cast.04')):
             broken=copy.deepcopy(profile);mutate(broken)
             with self.assertRaises(core.RuleError):core.get_ending_replay(eid,broken,CAT)
     def test_readonly_graph_replay_choice_requires_historical_decision(self):

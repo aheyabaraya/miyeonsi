@@ -1,0 +1,25 @@
+{
+ "inventoryFiles": [
+  "75b1555de9c6eae84a60d1f09f7e1f43407b54937dc20acd0bb65182e48b488d",
+  "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3"
+ ],
+ "legacySchema4": {
+  "28f2920fcfa976a0d2d19e10c1c4854948c57355b9ff1ac0b784db6ec1e85563": "75b1555de9c6eae84a60d1f09f7e1f43407b54937dc20acd0bb65182e48b488d",
+  "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e": "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3"
+ },
+ "migrations": [],
+ "note": "Save compatibility data. Edit through scripts/save_compat.py and reviewed migration entries.",
+ "releasedStructures": [
+  {
+   "build": "0.6.1-private-development",
+   "route": "lua",
+   "structureFingerprint": "75b1555de9c6eae84a60d1f09f7e1f43407b54937dc20acd0bb65182e48b488d"
+  },
+  {
+   "build": "0.6.1-private-development",
+   "route": "saeyan",
+   "structureFingerprint": "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3"
+  }
+ ],
+ "schema": 1
+}

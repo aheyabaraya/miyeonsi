@@ -42,13 +42,15 @@ PR #7이 이 경로를 규칙에 적었고 `140ce52`로 main에 들어왔다. �
 | NFR-01 | 로컬 싱글플레이와 로컬 저장. 운영 서버를 두지 않는다 | [DECISIONS.md](../DECISIONS.md) P01은 권장안 | Ren'Py 로컬 슬롯. 서버 코드 없음 | 충족. 권장안이며 별도 승인 문장은 P01 상태 칸을 본다 |
 | NFR-02 | 조건은 상태를 쓰지 않고, 효과만 중앙에서 쓴다 | 저장소 `AGENTS.md` 공통 설계. 구현은 `evaluate`와 `apply_effect`의 분리 | `p2_core.py` | 충족. `main` |
 | NFR-03 | 화면 파일은 호감 숫자를 더하지 않는다 | 데모 계획 3번. `tests/shell/test_shell_frame.py`의 수신 화면 검사 | `screens.rpy`에 `apply_effect` 호출이 없게 테스트가 확인 | 충족. 이 브랜치 테스트 8건 OK |
-| NFR-04 | 다른 fingerprint, 다른 배역, 손상 snapshot은 거절하고 슬롯을 지우지 않는다 | CAPABILITIES 저장 경계. phase7 저장 호환 | `validate_state`, `load_native` | 충족. `main`. 자동 마이그레이션은 없다 |
+| NFR-04 | 구조가 다르고 옮길 길이 없는 세이브, 다른 배역 MBTI, 손상 snapshot은 거절하고 슬롯을 지우지 않는다 | [런타임·세이브 계약](../design/runtime-save-contract/README.md) 4절 | `save_contract.prepare_load`, `validate_state`, `load_native` | 충족. `claude/runtime-contract-ee66ec`. 옮긴 세이브는 원본을 숨은 칸에 복사 |
+| NFR-12 | 문장·이름·멤버·그림·버전 라벨만 바뀐 업데이트는 기존 세이브와 회상을 그대로 연다 | Founder 2026-11-25 (Steam 패치마다 세이브 유지). 설계 RC1 | 구조 지문(`FIELD_CLASSES`), `tests/phase9/test_save_contract.py` 문장 변이 시험, `native_old_saves.rpy` | 충족. 같은 브랜치. 이전 빌드(main `ddde144`)의 실제 세이브 10개로 Python·Ren'Py 실기 확인 |
+| NFR-13 | 출시한 구조의 세이브는 다음 빌드에서 옮길 길이 있어야 빌드가 나간다 | 설계 4.2절 | `scripts/save_compat.py check` | 충족. 같은 브랜치. 출시 구조로 개발 0.6.1 두 카탈로그를 기록 |
 | NFR-05 | 앱에 비밀·실계정·실결제를 넣지 않는다 | `AGENTS.md` | 이 트리의 게임 설정은 버전 문자열과 로컬 저장 폴더 | 충족으로 볼 코드 경로는 `options.rpy`. 키 파일 검색을 출시 검수로 세지는 않는다 |
 | NFR-06 | 한글 대사와 조작 글꼴 | 데모 계획. SIL OFL 1.1 | `game/fonts/GowunBatang-Regular.ttf`, `GowunDodum-Regular.ttf` | 충족. 글꼴 파일의 출처는 `000d25f` |
 | NFR-07 | 빌드는 테스트·세이브·`content.json`을 패키지에서 뺀다 | `options.rpy` `build.classify` | 같은 파일 | 충족. 묶음 실행은 이 문서 작업에서 하지 않음 |
 | NFR-08 | Ren'Py 8.5.3 PC. SDK는 저장소 밖. 묶음 스크립트의 Python 선행 검사는 phase3 두 파일 | [ADR-0001](../adr/0001-renpy-pc-demo.md). README 실행 절. `scripts/build_pc.sh` | `compile_year.py` 다음 `test_presentation.py`, `test_year_paths.py`, 그다음 lint와 distribute. phase5·phase7·shell은 이 스크립트에 없음 | 부분. 스크립트는 `main`에 있다. 이 환경에서 SDK를 실행하지 않음 |
 | NFR-09 | Steam 출시와 공개 배포 | U01. `approved-rules.json` `notApproved`에 `publicRelease`, `SteamRelease` | 출시 파이프라인 없음 | 미충족. 목표로 남아 있고 이 브랜치의 일이 아니다 |
-| NFR-10 | 저장 정책, 데모 저장의 완성판 승계, 첫 배포 OS | D06과 「아직 정하지 않은 사항」 | 칸 구성만 있다 | 미충족 |
+| NFR-10 | 저장 정책, 데모 저장의 완성판 승계, 첫 배포 OS | D06과 「아직 정하지 않은 사항」 | 칸 구성과 세이브 호환 계약(NFR-12, 13)이 있다 | 부분. 칸 개수 정책(D06)과 첫 배포 OS는 열려 있다 |
 | NFR-11 | Python 검사로 회귀를 본다. 그 검사를 실기 플레이와 같은 증거로 세지 않는다 | phase7 문서의 검증 한계. 기능 상태의 재실행 표 | `renpy/phase3-year-runtime/tests/` | 부분. 2026-11-22 재실행은 기능 상태에 있다. 해시 고정 2건 실패 |
 
 ## 빈칸

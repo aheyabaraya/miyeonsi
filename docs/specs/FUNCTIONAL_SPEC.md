@@ -108,13 +108,19 @@ PR #7은 `140ce52`로 main에 병합됐다. 이 문서는 그 규칙 문장을 `
 
 | 기능 | 상태 | 있는 곳 | 코드 |
 |---|---|---|---|
-| schema 4, 콘텐츠·규칙·배역·buildID, `contractFingerprint`가 다르면 거절. 슬롯 원본은 유지. schema3와 루아 옛 schema는 옮기지 않음 | 구현됨 | `main` | `p2_core.VERSIONS`, `validate_state`, `script.rpy` `load_native` |
+| 세이브 schema 5. 구조 지문만 비교하고 문장·이름·멤버·그림·버전 라벨이 바뀐 업데이트는 그대로 연다. 배역 정체는 `{배역: MBTI}` | 구현됨 | `claude/runtime-contract-ee66ec` | `save_contract.py` `FIELD_CLASSES`·`prepare_load`, `p2_core.validate_state` |
+| schema 4 세이브는 현재 콘텐츠(새얀 연간·루아 슬라이스)로 만든 것만 schema 5로 변환. 더 옛 개발 세이브는 원본 보존 후 거절 | 구현됨 | 같은 브랜치 | `save_migrations.json` `legacySchema4` |
+| 구조 변경: 추가형은 자동, 이름 바꿈·삭제는 검토된 대응표, 사라진 커서는 선택 전이면 사건 첫 줄로, 선택 뒤면 같은 회차 안전 지점 기록 권유. 옮긴 세이브의 원본은 숨은 칸에 복사 | 구현됨 | 같은 브랜치 | `save_contract.prepare_load`, `script.rpy` `load_native`·`safe_point_slot`·`backup_before_migration` |
+| 불러온 뒤 진행 정본은 세이브 JSON의 RunState. 언제나 `year_resume`에서 루프를 다시 시작하고, 스크립트 위치를 잃으면 `load_failed_label`이 같은 길로 보냄 | 구현됨 | 같은 브랜치 | `p2_presentation.PENDING_LOAD`, `year_prepare_loaded_state`, `label year_resume`, `label year_load_failed` |
+| 출시 구조마다 지금 구조로 가는 길이 있는지 검사(출시 관문) | 구현됨 | 같은 브랜치 | `scripts/save_compat.py check`, `local_verify.sh` [3b] |
+| 효과의 `when` 조건(한 목록은 사진 한 장으로 평가, 겹치는 효과는 명령 전체 거절)과 사건 `onEnter` 효과 | 구현됨. 쓰는 콘텐츠는 아직 없음 | 같은 브랜치 | `p2_core.apply_effects`, `_enter`, `_complete_event` |
+| 이름 토큰 `{cast:배역}`, `{cast:배역:조사}`, `{player}`. 대사·선택지·대화 기록·회상·타이틀 문구에서 그릴 때 푼다. 대화 기록과 회상은 현재 문장을 보인다 | 구현됨. 대사의 「새얀」 글자는 아직 토큰이 아님(db-schema C2) | 같은 브랜치 | `name_tokens.py`, `p2_presentation.render_text`·`safe_text`·`current_text` |
 | 수동 6, 자동 3(`auto-night`, `auto-ending`, `auto-lua-complete`), 퀵 4. 자동 칸은 저장 버튼 대상이 아님 | 부분 | `main`. 칸은 있고 저장 정책 승인은 없다 | `reading_ux.rpy` `reading_save_slots`. 결정 ID D06 |
 | 불러오기 실패 시 복구 슬롯 | 구현됨 | `main` | `script.rpy` `recover_failed_load` |
 | 껍데기 칸 `shell-saeyan-1`은 연간 칸과 분리 | 구현됨 | 칸 이름은 PR #4부터. 51칸 목록과 재개 조건의 현재 코드는 `e9dff13`과 `000d25f` | `shell_frame.SHELL_SLOT`, `year_save_resumes_year` |
 | 데모 저장을 완성판이 이어 받음 | 미구현 | 결정이 열려 있다 | [DECISIONS.md](../DECISIONS.md) 「아직 정하지 않은 사항」 |
 
-버전 문자열은 `0.6.1-private-development`, 저장 폴더는 `MiyeonsiSaeyanYear-050-private-development`다 (`options.rpy`). `buildID`는 `miyeonsi-annual-0.5.0-private`다 (`p2_core.VERSIONS`). 앱 버전 문자열과 카탈로그 buildID는 다른 축이다.
+버전 문자열은 `0.6.1-private-development`, 저장 폴더는 `MiyeonsiSaeyanYear-050-private-development`다 (`options.rpy`). 폴더 이름은 첫 공개 빌드 전에 한 번만 정하고 그 뒤 바꾸지 않는다(Founder RC4). `buildID`는 `miyeonsi-annual-0.5.0-private`다 (`p2_core.VERSIONS`, `year.json` 라벨). 앱 버전 문자열과 카탈로그 buildID는 다른 축이며 둘 다 세이브를 거절하지 않는다.
 
 ### 빌드와 테스트
 

@@ -200,7 +200,7 @@ class AdapterContractTests(unittest.TestCase):
         self.ns['save_metadata'](metadata)
         self.assertEqual(metadata['saeyan_year_candidate'], 'private-development-050')
         self.assertNotIn('two_route_slice', metadata)
-        self.assertEqual(metadata['year_versions'], core.VERSIONS)
+        self.assertEqual(metadata['year_versions'], dict(core.VERSIONS, schemaVersion=core.SAVE_SCHEMA_VERSION))
         self.assertEqual(metadata['year_state_preflight'], self.ns['run_state'])
         self.assertIsNot(metadata['year_state_preflight'], self.ns['run_state'])
         self.host.slots['valid'] = metadata

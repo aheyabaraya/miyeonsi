@@ -1,15 +1,24 @@
 """Phase 3: generic immutable annual candidate reducer, private development only.
-Authored data never executes code. Phase1/2 saves and rules are not migrated.
+Authored data never executes code. Save compatibility follows save_contract:
+only the structure fingerprint is compared; text/name/art changes keep saves.
 """
 import copy
 import datetime
 import hashlib
 import json
+import save_contract
 
+SAVE_SCHEMA_VERSION = save_contract.SAVE_SCHEMA_VERSION
+LABEL_KEYS = save_contract.LABEL_KEYS
+# Content label set that compile_year.py writes into year.json `versions` (class D:
+# never compared). Its schemaVersion 4 is the historical content label; the save
+# schema is SAVE_SCHEMA_VERSION. A catalog's own labels are copied into new runs.
 VERSIONS = {'schemaVersion': 4, 'contentVersion': 'annual.pilot.1',
             'rulesetVersion': 'annual.qa-comparison.1', 'castMappingVersion': 'phase3.provisional.1',
             'buildID': 'miyeonsi-annual-0.5.0-private'}
-PROFILE_VERSION = 2
+PROFILE_VERSION = 3
+LEGACY_PROFILE_VERSIONS = (2,)
+ENDING_STRUCTURE_KEYS = ('endingID', 'routeID', 'gameCastID', 'kind', 'eventID')
 
 class RuleError(ValueError):
     pass
@@ -37,6 +46,10 @@ def _target(effect, catalog, event=None):
 
 def _effect_valid(effect, catalog, event=None):
     require(isinstance(effect, dict), 'Effect must be an object')
+    if 'when' in effect:
+        require(effect['when'] is not None, 'Effect when must be a condition')
+        _condition_valid(effect['when'], catalog, event)
+        effect = {k: v for k, v in effect.items() if k != 'when'}
     kind = effect.get('kind')
     if kind == 'affection':
         _target(effect, catalog, event)
@@ -96,12 +109,29 @@ def _condition_valid(condition, catalog, event=None):
 
 def compile_catalog(raw):
     raw = copy.deepcopy(raw)
-    require(raw.get('versions') == VERSIONS, 'Unsupported catalog versions')
+    versions = raw.get('versions')
+    require(isinstance(versions, dict) and all(isinstance(versions.get(k), str) and versions[k] for k in LABEL_KEYS), 'Missing catalog version labels')
     catalog = {'raw': raw, 'rules': raw['rules']}
     for name, key, source in [('casts','gameCastID','casts'),('routes','routeID','routes'),('events','id','events'),
         ('endings','endingID','endings'),('calendar','id','calendarEntries'),('boundaries','id','boundaries')]:
         catalog[name] = _index(raw[source], key)
-    catalog['contractFingerprint'] = hashlib.sha256(json.dumps(raw, sort_keys=True).encode('utf-8')).hexdigest()
+    try:
+        prints = save_contract.fingerprints(raw)
+    except save_contract.ContractError as error:
+        raise RuleError(str(error))
+    catalog['structureFingerprint'] = prints['structure']
+    catalog['textFingerprint'] = prints['text']
+    # Schema-4 saves stored this whole-input hash; kept only to recognise them.
+    catalog['legacyContractFingerprint'] = save_contract.legacy_fingerprint(raw)
+    catalog['labels'] = {k: versions[k] for k in LABEL_KEYS}
+    import name_tokens
+    cast_ids = {row.get('gameCastID') for row in raw['casts']}
+    for row in raw['casts']:
+        for problem in name_tokens.name_problems(row.get('name')): raise RuleError(problem)
+    def _check_text(path, value):
+        if isinstance(value, str) and ('{' in value or '}' in value) and save_contract.classify(path) == save_contract.TEXT:
+            for problem in name_tokens.problems(value, cast_ids): raise RuleError(problem)
+    save_contract._walk(raw, '', False, _check_text)
     catalog['calendarOrder'] = [row['id'] for row in sorted(raw['calendarEntries'], key=lambda x: x['date'])]
     members = _index(raw['members'], 'canonicalMemberID')
     require(bool(catalog['casts']) and bool(catalog['calendar']), 'Empty runtime catalog')
@@ -279,6 +309,7 @@ def compile_catalog(raw):
                 guarded.append(dict(line,condition={'kind':'endingReason','value':reason}))
             event['start']=chain(guarded,event['start'])
         for effect in event.get('onComplete',[]): _effect_valid(effect,catalog,event)
+        for effect in event.get('onEnter',[]): _effect_valid(effect,catalog,event)
     catalog.update(nodes=nodes, choiceIDs=choice_ids)
     from narrative_graph import install as install_event_graphs
     install_event_graphs(catalog, require, _effect_valid)
@@ -294,6 +325,9 @@ def compile_catalog(raw):
     validate_definition(catalog,require)
     from narrative_flow import validate_catalog as validate_flow
     validate_flow(catalog,require)
+    catalog['inventory'] = save_contract.inventory(catalog)
+    # Display index: current option rows by ID (history and replay show current text).
+    catalog['optionsByID'] = {o['id']: o for n in catalog['nodes'].values() for o in n.get('options', [])}
     return catalog
 
 def affection(state, game_cast_id):
@@ -334,9 +368,10 @@ def new_run(catalog, name, run_id, mbti='ENTJ', profile_id=None, comparison=None
     comparison = comparison or catalog['rules']['candidateComparison']
     require(profile_id in catalog['raw']['initialProfiles'] and comparison in ('gt','gte'), 'Unknown QA profile')
     profile = catalog['raw']['initialProfiles'][profile_id]
-    state = dict(VERSIONS, runID=run_id, revision=0, player={'name':name.strip(),'mbti':mbti},
-        candidateComparison=comparison, initialStateProfile=profile_id, contentScope=catalog['raw']['scope'], contractFingerprint=catalog['contractFingerprint'],
-        castIdentity={cid:cast['canonicalMemberID'] for cid,cast in catalog['casts'].items()},
+    state = dict(catalog['labels'], schemaVersion=SAVE_SCHEMA_VERSION, runID=run_id, revision=0, player={'name':name.strip(),'mbti':mbti},
+        candidateComparison=comparison, initialStateProfile=profile_id, contentScope=catalog['raw']['scope'],
+        structureFingerprint=catalog['structureFingerprint'], textFingerprint=catalog['textFingerprint'],
+        castIdentity=save_contract.cast_identity(catalog),
         relationships={cid:{'affection':profile['affection'][cid],'flags':{}} for cid in catalog['casts']},
         buddy={'bond':profile['bond']}, mystery={'clues':[]}, flags={},
         calendar={'entryID':catalog['calendarOrder'][0],'activitySpent':0,'completedOccurrencesToday':[], 'mandatoryIndex':0},
@@ -377,8 +412,25 @@ def command_for(state,kind='advance',item_id=None,**payload):
     result={'runID':state['runID'],'expectedRevision':state['revision'],'token':state['token'],'kind':kind,'itemID':item_id}
     result.update(payload); return result
 
+def apply_effects(state,effects,catalog,event,snapshot):
+    """Apply one effect list. Every `when` reads the same pre-list snapshot, so
+    order inside the list never changes the result. Conflicting applied effects
+    reject the whole command (nothing is committed)."""
+    applied=[e for e in effects if evaluate(e.get('when'),snapshot,catalog)]
+    affection_targets=[e['gameCastID'] for e in applied if e['kind']=='affection']
+    require(len(affection_targets)==len(set(affection_targets)),'Conflicting affection effects in one list')
+    require(sum(1 for e in applied if e['kind']=='bond')<=1,'Conflicting bond effects in one list')
+    writes={}
+    for e in applied:
+        if e['kind']=='flag':
+            key=(e['scope'],e.get('gameCastID'),e['id'])
+            require(writes.get(key,e['value'])==e['value'],'Conflicting flag effects in one list')
+            writes[key]=e['value']
+    for effect in applied: apply_effect(state,effect,catalog,event)
+
 def apply_effect(state,effect,catalog,event):
     _effect_valid(effect,catalog,event)
+    effect={k:v for k,v in effect.items() if k!='when'}
     kind=effect['kind']; change=copy.deepcopy(effect)
     if kind=='affection':
         rel=state['relationships'][effect['gameCastID']]; old=rel['affection']; rel['affection']=max(0,min(100,old+effect['amount'])); change['amount']=rel['affection']-old
@@ -394,6 +446,9 @@ def apply_effect(state,effect,catalog,event):
         if effect['id'] not in state['mystery']['clues']: state['mystery']['clues'].append(effect['id'])
     state['lastChanges'].append(change)
 
+def settle(state,catalog):
+    _settle(state,catalog)
+
 def _settle(state,catalog):
     for _ in range(len(catalog['nodes'])+1):
         node=current_node(state,catalog); require(node is not None,'Missing narrative cursor')
@@ -408,9 +463,12 @@ def _enter(state,catalog,event_id,return_point,cost=0):
     event=catalog['events'][event_id]
     require(event_available(event,state,catalog), 'EventUnavailable')
     require(event_id not in state['completedEvents'] and all(o['eventID']!=event_id for o in state['occurrences'].values()),'Event already occurred')
+    snapshot=copy.deepcopy(state)
     occurrence_id=state['calendar']['entryID']+'/'+event_id+'/1'
     state['occurrences'][occurrence_id]={'eventID':event_id,'entryID':state['calendar']['entryID'],'gameCastID':event['gameCastID'],'cost':cost,'completed':False}
     state['cursor']={'eventID':event_id,'nodeID':event['start'],'occurrenceID':occurrence_id,'gameCastID':event['gameCastID'],'returnPoint':copy.deepcopy(return_point)}
+    # onEnter conditions read the state at the moment of entry (P2).
+    apply_effects(state,event.get('onEnter',[]),catalog,event,snapshot)
     state['mode']='story'; _settle(state,catalog)
 
 def _mandatory_id(state,catalog,index):
@@ -485,7 +543,7 @@ def _complete_event(state,catalog):
     require(current_node(state,catalog)['kind']=='complete','Completion node required')
     occurrence=state['occurrences'][cursor['occurrenceID']]
     require(not occurrence['completed'],'Occurrence already completed')
-    for effect in event.get('onComplete',[]): apply_effect(state,effect,catalog,event)
+    apply_effects(state,event.get('onComplete',[]),catalog,event,copy.deepcopy(state))
     occurrence['completed']=True; state['completedOccurrences'].append(cursor['occurrenceID']); state['completedEvents'].append(event['id'])
     state['calendar']['completedOccurrencesToday'].append(cursor['occurrenceID'])
     spec=catalog['raw'].get('developmentSlice')
@@ -534,7 +592,8 @@ def execute(state,catalog,command):
             option=next((o for o in node['options'] if o['id']==item),None)
             require(option is not None,'Unknown choice'); require(evaluate(option.get('requires'),state,catalog),'ChoiceUnavailable')
             event=catalog['events'][node['eventID']]
-            for effect in option.get('effects',[]): apply_effect(result,effect,catalog,event)
+            # Every `when` reads the untouched pre-command state (M2).
+            apply_effects(result,option.get('effects',[]),catalog,event,state)
             result['transcript'].append({'id':item,'speaker':'player','text':option['text']})
             result['cursor']['nodeID']=option['next']; _settle(result,catalog)
         else:
@@ -580,14 +639,14 @@ def execute(state,catalog,command):
 
 def validate_state(state,catalog):
     require(isinstance(state,dict),'State must be object')
-    for key,value in VERSIONS.items(): require(state.get(key)==value,'Unsupported '+key+'; original save retained')
+    require(state.get('schemaVersion')==SAVE_SCHEMA_VERSION,'Unsupported schemaVersion; original save retained')
+    require(all(isinstance(state.get(k),str) for k in LABEL_KEYS),'Missing version labels')
     require(isinstance(state.get('runID'),str) and bool(state['runID']) and '|' not in state['runID'],'Invalid run ID')
     require(type(state.get('revision')) is int and state['revision']>=0,'Invalid revision')
     require(state.get('candidateComparison') in ('gt','gte'), 'Unknown QA comparison')
     require(state.get('initialStateProfile') in catalog['raw']['initialProfiles'],'Unknown initial profile')
-    require(state.get('contentScope')==catalog['raw']['scope'],'Content scope mismatch')
-    require(state.get('contractFingerprint')==catalog['contractFingerprint'],'Rules or initial-profile contract mismatch')
-    require(state.get('castIdentity')=={cid:cast['canonicalMemberID'] for cid,cast in catalog['casts'].items()},'Cast identity mapping mismatch')
+    require(state.get('structureFingerprint')==catalog['structureFingerprint'],'Save structure differs from this build; original save retained')
+    require(state.get('castIdentity')==save_contract.cast_identity(catalog),'Cast identity mapping mismatch')
     player=state['player']; require(isinstance(player['name'],str) and 1<=len(player['name'])<=12 and not any(c in player['name'] for c in '{}[]\n\r'),'Invalid name')
     require(player['mbti'] in catalog['raw']['mbtiTypes'],'Invalid MBTI')
     require(set(state['relationships'])==set(catalog['casts']),'Cast mapping mismatch')
@@ -674,7 +733,7 @@ def validate_state(state,catalog):
     if ending is not None:
         require(ending['endingID'] in catalog['endings'],'Unknown ending ID')
         definition=catalog['endings'][ending['endingID']]
-        require(all(ending.get(k)==v for k,v in definition.items()),'Ending mapping mismatch')
+        require(all(ending.get(k)==definition[k] for k in ENDING_STRUCTURE_KEYS),'Ending mapping mismatch')
         reasons={'happy':{'affection100_and_identity'}, 'hidden':{'affection100_bond100_without_identity'}, 'bad':{'comparison_B_other_combination_development_only'}, 'early_close':{'no_eligible_routes','explicit_decline'}}
         require(ending.get('reason') in reasons.get(definition['kind'],set()), 'Ending reason mismatch')
         require(ending['routeID']==rid and ending['gameCastID']==route['chosenGameCastID'],'Ending route mismatch')
@@ -696,9 +755,31 @@ def validate_state(state,catalog):
 def new_profile():
     return {'profileSchemaVersion':PROFILE_VERSION,'records':{}}
 
+def upgrade_profile(profile):
+    """Profile 2 -> 3 only relabels; record snapshots are converted when read."""
+    require(isinstance(profile,dict) and isinstance(profile.get('records'),dict),'Unsupported profile version')
+    version=profile.get('profileSchemaVersion')
+    require(version==PROFILE_VERSION or version in LEGACY_PROFILE_VERSIONS,'Unsupported profile version')
+    result=copy.deepcopy(profile); result['profileSchemaVersion']=PROFILE_VERSION
+    return result
+
+EMPTY_COMPAT=({'schema':1,'releasedStructures':[],'legacySchema4':{},'migrations':[]},{})
+
+def attach_save_compat(catalog,compat,inventories):
+    """Loader hook: bind the shipped compatibility data (save_migrations.json and
+    per-structure inventories) to a compiled catalog."""
+    compat,inventories=save_contract.load_compat(compat,inventories)
+    catalog['saveCompat']=(copy.deepcopy(compat),copy.deepcopy(inventories))
+    return catalog
+
+def prepare_load(state,catalog):
+    import sys
+    compat,inventories=catalog.get('saveCompat',EMPTY_COMPAT)
+    return save_contract.prepare_load(state,catalog,compat,inventories,sys.modules[__name__])
+
 def profile_unlock(profile,state,catalog):
     validate_state(state,catalog)
-    require(profile.get('profileSchemaVersion')==PROFILE_VERSION and isinstance(profile.get('records'),dict),'Unsupported profile version')
+    profile=upgrade_profile(profile)
     require(state['endingSeen'],'Ending not complete')
     result=copy.deepcopy(profile); ending=state['ending']; ending_id=ending['endingID']
     compatible = False
@@ -715,17 +796,20 @@ def profile_unlock(profile,state,catalog):
             archive_id = hashlib.sha256(json.dumps(previous, sort_keys=True).encode('utf-8')).hexdigest()
             archives.setdefault(archive_id, copy.deepcopy(previous))
     if not compatible:
-        result['records'][ending_id]={'versions':copy.deepcopy(VERSIONS),'endingID':ending_id,'routeID':ending['routeID'],
+        result['records'][ending_id]={'versions':{'schemaVersion':SAVE_SCHEMA_VERSION,'structureFingerprint':catalog['structureFingerprint']},
+            'endingID':ending_id,'routeID':ending['routeID'],
             'gameCastID':ending['gameCastID'],'contentScope':'annual-development-only','snapshot':copy.deepcopy(state)}
     return result
 
 def get_ending_replay(ending_id,profile,catalog):
-    require(profile.get('profileSchemaVersion')==PROFILE_VERSION,'Unsupported profile version')
+    profile=upgrade_profile(profile)
     record=profile.get('records',{}).get(ending_id); require(record is not None,'Ending not unlocked')
-    require(record.get('versions')==VERSIONS,'Replay version mismatch')
     ending=catalog['endings'].get(ending_id); require(ending is not None,'Unknown replay ending')
     require(record.get('endingID')==ending_id and record.get('routeID')==ending['routeID'] and record.get('gameCastID')==ending['gameCastID'],'Replay mapping mismatch')
-    snapshot=record['snapshot']; validate_state(snapshot,catalog)
+    # The stored snapshot goes through the same load preparation as a save:
+    # text-only changes keep it; structure changes migrate or archive it.
+    status,snapshot,reason=prepare_load(record['snapshot'],catalog)
+    require(status in save_contract.LOADABLE,'Replay snapshot incompatible: '+reason)
     require(snapshot['endingSeen'] and snapshot['ending']['endingID']==ending_id,'Replay snapshot mismatch')
     event=copy.deepcopy(catalog['events'][ending['eventID']])
     if 'graphBinding' in event:
@@ -757,7 +841,8 @@ def guidance_data(state,catalog):
         for e in released:
             choices = ([n for n in catalog['nodes'].values() if n['eventID']==e['id'] and n['kind']=='choice']
                        if 'graphBinding' in e else [e.get('choice',{})])
-            rewards.append(sum(max([sum(f.get('amount',0) for f in o.get('effects',[]) if f['kind']=='affection' and f.get('gameCastID')==cid) for o in choice.get('options',[])]+[0]) for choice in choices))
+            # Guarded effect groups are exclusive, so an option's upper bound is its best group.
+            rewards.append(sum(max([max([f.get('amount',0) for f in o.get('effects',[]) if f['kind']=='affection' and f.get('gameCastID')==cid] or [0]) for o in choice.get('options',[])]+[0]) for choice in choices))
         potential[cid]=min(100,affection(state,cid)+sum(sorted(rewards,reverse=True)[:remaining]))
     return {'activityDeadline':deadline,'remainingActivitySlots':remaining,
             'releasedActivityIDs':[e['id'] for e in released], 'maxPotentialReleasedActivitiesOnly':potential,

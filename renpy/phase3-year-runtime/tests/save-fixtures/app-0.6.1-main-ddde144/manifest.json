@@ -1,0 +1,152 @@
+{
+ "appVersion": "0.6.1-private-development",
+ "engine": "Ren'Py 8.5.3 macOS arm64, SDL dummy, isolated HOME",
+ "generator": "tests/phase9/generate_fixture_capture.py -> tests/phase9/native_fixture_capture.rpy",
+ "profile": "profile.json = persistent.year_profile after the happy ending (JSON copy written by the QA hook)",
+ "purpose": "C10 old-save fixtures: real Ren'Py 8.5.3 saves written by the pre-contract build. Never rewrite; add a new folder per build.",
+ "saves": [
+  {
+   "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
+   "expectLoad": [
+    "converted"
+   ],
+   "file": "fx-agenda-LT1.save",
+   "mode": "agenda",
+   "nodeID": "p3.common.prologue.complete",
+   "revision": 22,
+   "route": "saeyan",
+   "schemaVersion": 4,
+   "sha256": "3cf41568a55c1bfee87ce93832c02b313cbeaa6ff89a7a7821a5877b727f160c",
+   "slot": "fx-agenda"
+  },
+  {
+   "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
+   "expectLoad": [
+    "converted"
+   ],
+   "file": "fx-boundary-LT1.save",
+   "mode": "boundary",
+   "nodeID": "p3.common.exam.complete",
+   "revision": 501,
+   "route": "saeyan",
+   "schemaVersion": 4,
+   "sha256": "cda85030c398d9f28cd6aea774dda3448e2750e2c426b49101902c5db7ab0865",
+   "slot": "fx-boundary"
+  },
+  {
+   "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
+   "expectLoad": [
+    "converted"
+   ],
+   "file": "fx-calendar-LT1.save",
+   "mode": "calendar",
+   "nodeID": null,
+   "revision": 0,
+   "route": "saeyan",
+   "schemaVersion": 4,
+   "sha256": "4c1557cb804f176640b80f6ad49cf5c2fe5270951063ed0b65040b2035f52a51",
+   "slot": "fx-calendar"
+  },
+  {
+   "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
+   "expectLoad": [
+    "converted"
+   ],
+   "file": "fx-choice-LT1.save",
+   "mode": "story",
+   "nodeID": "p3.common.prologue.decision",
+   "revision": 14,
+   "route": "saeyan",
+   "schemaVersion": 4,
+   "sha256": "aeee11a38d41961bdcb6d3fabf2fe8449c6fa6a51e889005b1e956bb46e1a33c",
+   "slot": "fx-choice"
+  },
+  {
+   "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
+   "expectLoad": [
+    "converted"
+   ],
+   "file": "fx-dialogue-LT1.save",
+   "mode": "story",
+   "nodeID": "p3.common.prologue.line.003",
+   "revision": 3,
+   "route": "saeyan",
+   "schemaVersion": 4,
+   "sha256": "b162a28c4a81c0fadea5b5a99fe4e86984da22f8a63223c4677a45546ed5ff71",
+   "slot": "fx-dialogue"
+  },
+  {
+   "contractFingerprint": "28f2920fcfa976a0d2d19e10c1c4854948c57355b9ff1ac0b784db6ec1e85563",
+   "expectLoad": [
+    "converted"
+   ],
+   "file": "fx-lua-choice-LT1.save",
+   "mode": "story",
+   "nodeID": "p7.lua.arrival.module.invite",
+   "revision": 3,
+   "route": "lua",
+   "schemaVersion": 4,
+   "sha256": "2938f9f8e92ab999d647ef30f3af728ecc95b176783ed6fe78f59ae646bb3a98",
+   "slot": "fx-lua-choice"
+  },
+  {
+   "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
+   "expectLoad": [
+    "converted"
+   ],
+   "file": "fx-night-LT1.save",
+   "mode": "night",
+   "nodeID": "p3.naingi.b01.complete",
+   "revision": 53,
+   "route": "saeyan",
+   "schemaVersion": 4,
+   "sha256": "0e23c45a39b13a768de112237bc979fec225cc52b5c519af0fc4b3fae614534d",
+   "slot": "fx-night"
+  },
+  {
+   "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
+   "expectLoad": [
+    "converted"
+   ],
+   "file": "fx-prefinale-LT1.save",
+   "mode": "story",
+   "nodeID": "p3.saeyan.finale.decision",
+   "revision": 679,
+   "route": "saeyan",
+   "schemaVersion": 4,
+   "sha256": "4fb93fa4f389c9271270b518ade0b86e9333eaf255bce5814891877f3f087b4d",
+   "slot": "fx-prefinale"
+  },
+  {
+   "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
+   "expectLoad": [
+    "converted"
+   ],
+   "file": "fx-response-LT1.save",
+   "mode": "story",
+   "nodeID": "p3.common.prologue.choice.together.line.001",
+   "revision": 15,
+   "route": "saeyan",
+   "schemaVersion": 4,
+   "sha256": "f959af43fc2348048e1a697f0af345215b2d5b70c8508ab474ad652af3eee588",
+   "slot": "fx-response"
+  },
+  {
+   "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
+   "expectLoad": [
+    "converted"
+   ],
+   "file": "fx-result-LT1.save",
+   "mode": "ending",
+   "nodeID": "p3.saeyan.ending.happy.complete",
+   "revision": 718,
+   "route": "saeyan",
+   "schemaVersion": 4,
+   "sha256": "db208ab25e50a2dd2aede9b12a7a5ac5f8c8fa4b5efcc033720a0043577a687b",
+   "slot": "fx-result"
+  }
+ ],
+ "schema": 1,
+ "setup": "player 기록자, ENTJ, qa.initial.0, gt (setup variables set directly; RunState only through real UI commands)",
+ "sourceCommit": "ddde144 (main; worktree HEAD 765cd03 differs only in docs)"
+}

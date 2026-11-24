@@ -244,14 +244,20 @@ RunState
 
 자체 파일 저장 어댑터를 채택할 때에는 임시 기록 → 재읽기·무결성 확인 → 이전 정상 사본 보존 → 새 저장 교체 → 성공 표시의 순서를 후보로 검토한다. Ren’Py처럼 실행 위치까지 저장하는 엔진을 채택하면 엔진의 기본 저장 API를 우선 사용하며, 이를 별도의 JSON 세이브로 대체하지 않는다. 엔진이 제공하는 원자성·복구 동작은 실제 실행 환경에서 검증한다. 실제 파일 교체와 복구 동작은 채택한 실행 환경에서 검증한다. 저장 실패 때 이전 정상본을 지우거나 성공한 것처럼 표시하지 않는다.
 
-### 서로 다른 버전
+### 서로 다른 버전 (런타임·세이브 계약, 2026-11-25 구현)
 
-- `schemaVersion`: 저장 필드의 형태. 단계별 마이그레이션과 원본 백업이 필요하다.
-- `contentVersion`: 사건·노드·대사의 버전. 삭제된 노드에는 명시적 ID 매핑 또는 안전 재개 지점이 필요하다.
-- `rulesetVersion`: 호감 경계·활동 비용·엔딩 규칙. 이전 회차에 새 판정을 몰래 적용하지 않는다.
-- `castMappingVersion`: 멤버와 게임 배역의 연결. 임시 중복을 바꿀 때 기존 저장의 인물이 조용히 다른 인물로 변하지 않도록 호환 정책을 둔다.
+정본 설계는 [런타임·세이브 계약](design/runtime-save-contract/README.md)이다. 세이브는 **구조 지문**만 비교한다.
 
-저장 검증과 필요한 변환을 모두 끝낸 뒤 현재 상태를 한 번에 교체한다. 미래 버전·손상·참조 누락이면 원본을 보존하고 이유를 설명한다. 불러올 수 없다고 새 게임으로 자동 초기화하지 않는다.
+- `schemaVersion`(세이브 5): 저장 필드의 형태. 게임 코드(`p2_core.SAVE_SCHEMA_VERSION`)가 정한다. schema 4 세이브는 알려진 콘텐츠로 만든 것만 변환한다(`save_migrations.json` `legacySchema4`).
+- `structureFingerprint`: 진행·조건·효과·연결·규칙·배역 ID와 배역 MBTI만 모은 해시. 어느 필드가 들어가는지는 `game/save_contract.py` `FIELD_CLASSES`(S/T/D)가 정본이다. 분류 안 된 새 필드는 컴파일이 실패한다.
+- `textFingerprint`: 대사·이름·그림·연출의 해시. 적기만 하고 비교하지 않는다. 문장·이름·멤버·그림만 바뀐 업데이트는 세이브를 그대로 연다.
+- `castIdentity`: `{배역 ID: 배역 MBTI}`. 멤버 교체는 세이브와 무관하다. 배역 MBTI 변경은 구조 변경이다.
+- `contentVersion`, `rulesetVersion`, `castMappingVersion`, `buildID`, 개발 표시(`scope`, `official`)는 라벨이고 비교하지 않는다.
+- 구조가 바뀌면 `save_contract.prepare_load`가 사본 위에서 옮긴다: 옛 구조의 ID가 모두 남은 추가형 변경은 자동(이미 있는 ID의 효과·조건 변경은 앞으로의 선택에만 적용), 이름 바꿈·삭제는 검토된 `migrations` 대응표, 점수·문턱 규칙 변경은 검토된 항목이 있어야 한다. 사건 안 커서가 사라지면 그 사건에서 아직 선택하지 않았을 때만 사건 첫 줄로 되감고, 아니면 같은 회차의 안전 지점(달력·일정·밤) 기록을 권한다. 출시한 구조(`releasedStructures`)마다 지금 구조로 가는 길이 없으면 `scripts/save_compat.py check`가 실패한다.
+
+저장 검증과 필요한 변환을 모두 끝낸 뒤 현재 상태를 한 번에 교체한다. 미래 버전·손상·참조 누락이면 원본을 보존하고 이유를 설명한다. 불러올 수 없다고 새 게임으로 자동 초기화하지 않는다. 옮긴 세이브는 처음 열 때 원본 파일을 숨은 칸(`_migrated-<칸>-<지문 8자리>`)에 복사해 둔다.
+
+Ren’Py 네이티브 세이브는 「스크립트 몇째 문장」을 기준으로 재개한다. 패치로 그 문장 이름이 바뀌면 Ren’Py는 오류 없이 더 이른 체크포인트로 되돌아가 저장된 변수까지 옛 값으로 돌린다(2026-11-25 실측: 다른 프로세스에서 연 세이브가 첫날 상태로 열림). 그래서 불러오기의 진행 정본은 세이브 JSON의 `year_state_preflight`(저장 순간의 RunState)이고, 불러온 뒤에는 언제나 진행 루프를 RunState에서 다시 시작한다(`label year_resume`). 저장된 문장을 아예 찾지 못하면 `config.load_failed_label`이 같은 길로 보낸다. 루프는 화면을 다시 그리고 새 명령을 잡을 뿐 효과를 다시 주지 않는다.
 
 회상은 별도의 읽기 전용 재생 상태를 사용한다. 분기가 필요한 회상은 기록된 당시 선택 또는 승인된 회상용 분기를 사용하고, 진행 중 회차를 임시로 조작해 장면을 재현하지 않는다. 회상에서 보지 못했던 엔딩을 새로 해금하는 기능은 기본값으로 넣지 않는다.
 
@@ -414,12 +420,16 @@ sequenceDiagram
   Core-->>Save: ok
   Save->>Slot: renpy.save plus JSON callback
   UI->>Load: load_native
-  Load->>Slot: slot_json fingerprint and versions
-  alt ready
-    Load->>Slot: recovery slot then renpy.load
+  Load->>Slot: slot_json year_state_preflight
+  Load->>Core: prepare_load (same, converted, migrated, rewound)
+  alt loadable
+    Load->>Slot: hidden backup if migrated, recovery slot, renpy.load
     Slot->>Load: after_load
-    Load->>Core: validate_state again
-  else incompatible or damaged
+    Load->>Core: prepare_load on the JSON copy, validate_state
+    Load->>UI: jump year_resume (loop redraws from RunState)
+  else incompatible
+    Load-->>UI: offer newest same-run safe-point slot, original kept
+  else damaged or future
     Load-->>UI: operation_error and slot kept
   end
 ```
