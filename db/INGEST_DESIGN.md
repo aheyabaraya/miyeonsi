@@ -135,6 +135,17 @@ db/seed/*.jsonl  (+ content_provenance 행) → yeardb.py check/export → year.
 - mbti 02·04 문서
 - 지시서는 영어로 `/Users/yuminseog/loom_hq/.work/miyeonsi-command-chat/db-ingest/`에 둔다.
 
+## 8-1 F15 반영 (2026-11-25)
+
+Founder 결정 F15에 따라 반응 행은 (사건, 비트, 선택지, 히로인) 한 줄이고, 감정은 그 줄의 꼬리표 하나(7개 중 하나 또는 없음)다.
+- 에이전트 출력의 `emotion` 목록을 `emotionTag` 하나로 바꾼다.
+- 대기열에는 꼬리표와 「꼬리표가 규칙 점수와 맞는가」(`tag_status`)를 둔다. 맞지 않으면 승인할 수 없다.
+- 기억·감정·호감 단계를 읽도록 지정된 비트에서만 갈래 행이 생긴다. 칸 키에 `branch_key`를 더하고, 비트가 읽는 것은 최대 2개다.
+- 점수는 저장하지 않고 규칙으로 계산한다(R4).
+- 계절·날씨·시간대·장소는 비트의 속성 열, 등장은 사건 도입의 등장 이벤트 하나다. 둘 다 event-system의 비트 표가 들어올 때 스키마에 넣는다.
+
+명세는 [INGEST_SPEC.md](INGEST_SPEC.md) 12절이고, 변경 관리 구현이 끝난 뒤 같은 순서(Codex 구체화 → 검토 → Grok 구현 → 검토)로 구현한다.
+
 ## 9 열린 것
 
 - 감정 종류, 다른 히로인 영향, 등장 규칙, 비트의 구체 모양: 형제 세션 결과 대기.
