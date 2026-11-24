@@ -29,6 +29,7 @@ CONTENT_TABLES = [
     'cast_info_reveal', 'route', 'route_milestone', 'calendar_entry', 'calendar_slot', 'event',
     'event_prerequisite', 'event_cast_binding', 'choice', 'choice_option', 'choice_option_appeal',
     'condition', 'event_line', 'event_callback', 'effect', 'boundary', 'boundary_route', 'ending',
+    'content_provenance',
     'location', 'quest', 'item', 'memory_fragment',
 ]
 
@@ -282,6 +283,13 @@ def new_db(path=':memory:'):
 
 def write_seed(rows, seed_dir=SEED):
     conn = new_db()
+    try:
+        _write_seed(conn, rows, seed_dir)
+    finally:
+        conn.close()
+
+
+def _write_seed(conn, rows, seed_dir):
     seed_dir.mkdir(exist_ok=True)
     for old in seed_dir.glob('*.jsonl'): old.unlink()
     for table in CONTENT_TABLES:
@@ -326,7 +334,12 @@ def load_seed(conn, seed_dir=SEED):
 def build(path=':memory:', seed_dir=SEED):
     if path != ':memory:':
         pathlib.Path(path).unlink(missing_ok=True)
-    return load_seed(new_db(path), seed_dir)
+    conn = new_db(path)
+    try:
+        return load_seed(conn, seed_dir)
+    except BaseException:
+        conn.close()
+        raise
 
 
 # ----------------------------------------------------------------- export
@@ -554,8 +567,11 @@ def validate_runtime(year):
 
 def export_text(seed_dir=SEED):
     conn = build(':memory:', seed_dir)
-    check_rules(conn)
-    year = db_to_year(conn)
+    try:
+        check_rules(conn)
+        year = db_to_year(conn)
+    finally:
+        conn.close()
     validate_runtime(year)
     return render(year)
 

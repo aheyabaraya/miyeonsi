@@ -1,0 +1,237 @@
+"""Extract and format-check agent output (outputSchemaVersion 1)."""
+import json, math, pathlib, re
+from collections import Counter
+from .hashing import AgentqError, FormatError, canonical
+
+ROOT_KEYS = ('outputSchemaVersion', 'packetHash', 'castID', 'beatID', 'reactions')
+REACTION_KEYS = ('optionID', 'reactionClass', 'affectionDelta', 'line', 'otherHeroines', 'emotion', 'rationale')
+REACTION_CLASSES = {'match', 'opposite', 'neutral', 'sulk', 'unexpected'}
+DELTAS = {-5, 0, 5}
+RATIONALE_RE = re.compile(r'^persona:(.+)#([a-z0-9][a-z0-9._-]*)$')
+SECTION_ANCHOR = re.compile(r'\{#([a-z0-9][a-z0-9._-]*)\}\s*$')
+HEADING = re.compile(r'^#{1,6}\s')
+
+
+class DuplicateKey(ValueError):
+    def __init__(self, key):
+        super().__init__(key)
+        self.key = key
+
+
+def _pairs(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise DuplicateKey(k)
+        out[k] = v
+    return out
+
+
+def _parse_float(s):
+    v = float(s)
+    if math.isnan(v) or math.isinf(v):
+        raise ValueError('non-finite')
+    return v
+
+
+def _parse_constant(s):
+    raise ValueError('non-finite')
+
+
+def _decode(text):
+    decoder = json.JSONDecoder(object_pairs_hook=_pairs, parse_float=_parse_float, parse_constant=_parse_constant)
+    try:
+        obj, end = decoder.raw_decode(text)
+    except DuplicateKey as e:
+        raise FormatError('F004', f'duplicate JSON key: {e.key}') from e
+    except ValueError as e:
+        raise FormatError('F003', 'invalid JSON') from e
+    except json.JSONDecodeError as e:
+        raise FormatError('F003', 'invalid JSON') from e
+    if text[end:].strip():
+        raise FormatError('F002', 'expected exactly one JSON object')
+    return obj
+
+
+def extract_json_object(text):
+    s = text.strip()
+    if not s:
+        raise FormatError('F001', 'no agent text')
+    if s.startswith('{'):
+        obj = _decode(s)
+        if not isinstance(obj, dict):
+            raise FormatError('F002', 'expected exactly one JSON object')
+        return obj
+    head = '```json\n'
+    if s.startswith(head) and s.endswith('```'):
+        inner = s[len(head):-3]
+        if '```' in inner:
+            raise FormatError('F002', 'expected exactly one JSON object')
+        inner = inner.strip()
+        obj = _decode(inner)
+        if not isinstance(obj, dict):
+            raise FormatError('F002', 'expected exactly one JSON object')
+        return obj
+    raise FormatError('F002', 'expected exactly one JSON object')
+
+
+def extract_agent_text(provider, events_path):
+    events_path = pathlib.Path(events_path)
+    try:
+        raw = events_path.read_text(encoding='utf-8')
+    except OSError as e:
+        raise AgentqError('I003', f'cannot read events.jsonl: {e}') from e
+    grok_parts, last_codex = [], None
+    for n, line in enumerate(raw.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError as e:
+            raise AgentqError('I003', f'invalid events.jsonl line {n}') from e
+        if not isinstance(ev, dict):
+            continue
+        if provider == 'grok' and ev.get('type') == 'text' and isinstance(ev.get('data'), str):
+            grok_parts.append(ev['data'])
+        elif provider == 'codex' and ev.get('type') == 'item.completed':
+            item = ev.get('item')
+            if isinstance(item, dict) and item.get('type') == 'agent_message' and isinstance(item.get('text'), str):
+                last_codex = item['text']
+    if provider == 'grok':
+        return ''.join(grok_parts)
+    if provider == 'codex':
+        return last_codex or ''
+    raise AgentqError('I004', f'unsupported provider: {provider}')
+
+
+def persona_inventory(text, label):
+    ids = []
+    for line in text.splitlines():
+        if not HEADING.match(line):
+            continue
+        m = SECTION_ANCHOR.search(line)
+        if m:
+            ids.append(m.group(1))
+    if not ids:
+        raise AgentqError('I005', f'persona has no section anchors: {label}')
+    if len(ids) != len(set(ids)):
+        raise AgentqError('I005', f'duplicate persona section anchors: {label}')
+    return set(ids)
+
+
+def _is_int(v):
+    return type(v) is int
+
+
+def _is_str(v):
+    return isinstance(v, str)
+
+
+def _check_root_shape(obj):
+    if not isinstance(obj, dict):
+        raise FormatError('F005', 'output shape mismatch: $')
+    extra = set(obj) - set(ROOT_KEYS)
+    missing = set(ROOT_KEYS) - set(obj)
+    if missing:
+        raise FormatError('F005', f'output shape mismatch: $.{sorted(missing)[0]}')
+    if extra:
+        raise FormatError('F005', f'output shape mismatch: $.{sorted(extra)[0]}')
+    if not _is_int(obj['outputSchemaVersion']):
+        raise FormatError('F005', 'output shape mismatch: $.outputSchemaVersion')
+    if not _is_str(obj['packetHash']):
+        raise FormatError('F005', 'output shape mismatch: $.packetHash')
+    if not _is_str(obj['castID']):
+        raise FormatError('F005', 'output shape mismatch: $.castID')
+    if not _is_str(obj['beatID']):
+        raise FormatError('F005', 'output shape mismatch: $.beatID')
+    if not isinstance(obj['reactions'], list) or len(obj['reactions']) != 3:
+        raise FormatError('F005', 'output shape mismatch: $.reactions')
+    for i, r in enumerate(obj['reactions']):
+        path = f'$.reactions[{i}]'
+        if not isinstance(r, dict):
+            raise FormatError('F005', f'output shape mismatch: {path}')
+        extra = set(r) - set(REACTION_KEYS)
+        missing = set(REACTION_KEYS) - set(r)
+        if missing:
+            raise FormatError('F005', f'output shape mismatch: {path}.{sorted(missing)[0]}')
+        if extra:
+            raise FormatError('F005', f'output shape mismatch: {path}.{sorted(extra)[0]}')
+        if not _is_str(r['optionID']):
+            raise FormatError('F005', f'output shape mismatch: {path}.optionID')
+        if not _is_str(r['reactionClass']):
+            raise FormatError('F005', f'output shape mismatch: {path}.reactionClass')
+        if not _is_int(r['affectionDelta']):
+            raise FormatError('F005', f'output shape mismatch: {path}.affectionDelta')
+        if not _is_str(r['line']):
+            raise FormatError('F005', f'output shape mismatch: {path}.line')
+
+
+def _receipt_ok(receipt, run_id):
+    return (
+        receipt.get('run_id') == run_id
+        and type(receipt.get('exit_code')) is int and receipt.get('exit_code') == 0
+        and receipt.get('status') == 'provider_completed'
+        and receipt.get('provider_completion') is True
+    )
+
+
+def validate_parsed(text, packet, input_hash, persona_id, inventory, receipt, run_id, execution):
+    if text.strip() == '':
+        raise FormatError('F001', 'no agent text')
+    obj = extract_json_object(text)
+    _check_root_shape(obj)
+    if obj['outputSchemaVersion'] != 1:
+        raise FormatError('F006', 'unsupported outputSchemaVersion')
+    if obj['packetHash'] != input_hash:
+        raise FormatError('F007', 'packetHash mismatch')
+    if obj['castID'] != packet['castID']:
+        raise FormatError('F008', 'castID mismatch')
+    if obj['beatID'] != packet['beatID']:
+        raise FormatError('F009', 'beatID mismatch')
+    packet_ids = [o['optionID'] for o in packet['options']]
+    agent_ids = [r['optionID'] for r in obj['reactions']]
+    if Counter(packet_ids) != Counter(agent_ids):
+        raise FormatError('F010', 'optionID set mismatch')
+    for i, r in enumerate(obj['reactions']):
+        if r['affectionDelta'] not in DELTAS:
+            raise FormatError('F011', 'invalid affectionDelta')
+        if r['reactionClass'] not in REACTION_CLASSES:
+            raise FormatError('F012', 'invalid reactionClass')
+        if r['line'].strip() == '':
+            raise FormatError('F013', 'empty line')
+        rationale = r['rationale']
+        if not isinstance(rationale, list) or not rationale:
+            raise FormatError('F014', 'unknown persona section: ')
+        for ref in rationale:
+            if not isinstance(ref, str):
+                raise FormatError('F014', f'unknown persona section: {ref}')
+            m = RATIONALE_RE.match(ref)
+            if not m or m.group(1) != persona_id or m.group(2) not in inventory:
+                raise FormatError('F014', f'unknown persona section: {ref}')
+        if not isinstance(r['otherHeroines'], list):
+            raise FormatError('F015', 'otherHeroines must be a list')
+        if not isinstance(r['emotion'], list):
+            raise FormatError('F016', 'emotion must be a list')
+    if not _receipt_ok(receipt, run_id):
+        raise FormatError('F017', 'receipt run or completion mismatch')
+    if (
+        receipt.get('model') != execution['model']
+        or receipt.get('effort') != execution['effort']
+        or receipt.get('provider') != execution['provider']
+    ):
+        raise FormatError('F018', 'execution binding mismatch')
+    by_id = {r['optionID']: r for r in obj['reactions']}
+    return [by_id[oid] for oid in packet_ids]
+
+
+def exact_model_match_value(receipt):
+    v = receipt.get('exact_model_match')
+    if v is True:
+        return 1
+    if v is False:
+        return 0
+    return None
+
+
+def format_errors_json(err):
+    return canonical([{'code': err.code, 'message': err.message}])
