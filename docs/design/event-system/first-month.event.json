@@ -15,9 +15,10 @@
   "contexts": {
     "alone_time": {"axis": "EI", "sourceRef": "docs/research/mbti/02-type-criteria.md ENFP cross-axis (branch claude/mbti-trait-criteria-7e168f @9f6f77d)"}
   },
-  "crossAxis": {
-    "cast.01": {"alone_time": "I"}
+  "typeCrossAxis": {
+    "ENFP": {"alone_time": "I"}
   },
+  "personaSource": "F14: heroine reaction rules come only from the role MBTI type docs (docs/research/mbti/types/<MBTI>.md) and 02-type-criteria.md; member profiles are not used",
   "template": {
     "templateID": "tpl.monthly.v1",
     "version": 1,
