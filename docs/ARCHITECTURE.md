@@ -470,3 +470,14 @@ db/seed/*.jsonl ─load→ SQLite (schema.sql, FK·CHECK, rule views) ─export�
 ```
 
 The DB is a production-time tool only. Content authority moves from the frozen draft + overlay (`compile_year.py`) to `db/seed/` once the Founder records the decision; until then both `compile_year.py --check` and `yeardb.py check` must pass on the unchanged `year.json`. The first seed-authored content change will make `compile_year.py --check` fail, so that change must retire the compile step in the same PR (the frozen draft and overlay stay as provenance). RunState/ProfileState keep their current dict shapes in the Ren'Py save; the schema's Part B mirrors them for QA. Details and ERD: [db/README.md](../db/README.md).
+
+## 2026-11-25 · Authoring DB change management
+
+```text
+db/seed/*.jsonl (format 1)
+  ─migrate.py 001–004→ db/seed/*.jsonl (format 5: tokens, assignment, assets, portraits, tombstones)
+  ─yeardb.py export/check→ game/data/year.json + *_actor.json + actors.json
+agent.db ─agentq.py review stale|revert→ queue; --write-seed replaces only provenance-named rows
+```
+
+`yeardb.py` is a package under `db/tools/yeardb/` (CLI wrapper `db/tools/yeardb.py`). Seed format is `seed_meta` / schema header 5, independent of `catalog_meta.schema_version` (save schema 4). Phase-1 export resolves name tokens to text so existing runtime files stay byte-identical. Actor JSON is generated from `actor_layout` + current asset paths. Highlight portraits are stored, not wired into in-game `cast_asset`. Impact classification keeps structure-fingerprint tables unclassified until runtime-contract delivers the list. R4 template events stay a documented contract with no seedwrite branch. Tools: Python 3.12+, SQLite 3.45+, stdlib only.

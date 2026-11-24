@@ -220,3 +220,21 @@ designs, applied later); RunState round trip (M5); voice staleness (voice-rules)
   line kept; Python 3.12+ / SQLite 3.45+.
 - Still open: runtime-contract structure-fingerprint list (C5 `structure`), event-system M1 and template marker (R4),
   ingest implementation (R1/R2 depend on it), human review of the 73 `이` + 2 `이야` token cases.
+
+## 12 Implementation review (db-schema session, 2026-11-25)
+
+Implemented by Grok 4.6 xhigh (loom-agent run f846cb32, 52 min). The HQ grok profile has no shell, so nothing was run
+by the implementer. The reviewer ran everything and fixed:
+- `yeardb/assets.check_tombstones` selected `col AS id` but read `r[col]` → KeyError `'event_id'`; every migration
+  rolled back (M003). One-line fix.
+- `impact` classified ID/FK matches on mixed tables (event, choice, choice_option, event_line, event_callback, speaker)
+  as `text`; now `unclassified` per §7 "classify by matched column"; token hits stay `text`. Test 8 adjusted to that rule.
+- `review revert --write-seed` printed the seed-authority warning before R201–R203 checks; now only after validation.
+- Particle rule clarified: a lone `야` means the vocative pair 아/야; the copula must be written `이야` (it is ambiguous
+  otherwise after a name swap). The current seed's two copula cases are already `이야`. Test 3 adjusted.
+- Migration tests now start from a frozen version-1 seed `db/tests/fixtures/seed_v1/` (copied from 82eab82), because the
+  live seed is migrated in this change.
+Results: 59 tests pass; real-seed `migrate.py` 1→5 then NOOP; `yeardb.py check` byte-identical for year.json and the three
+actor JSON files; `local_verify.sh` passes. Expected warnings: 16 unused identity portraits (in-game wiring is ref-cast's),
+1 unused audio asset, 5 A102 expression fallbacks for cast.01. `db/migrations/003_review.jsonl` lists 76 `이`/`이야`
+replacements for human review (one with `boundaryReview=true`).

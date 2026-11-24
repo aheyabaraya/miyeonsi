@@ -1,6 +1,7 @@
+-- seed_format_version: 5
 -- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
 --
--- Status: design candidate, 2026-11-25. Not wired into the build or the game.
+-- Status: design candidate, 2026-11-25. Seed format 5 (change-management C1–C4, M3).
 -- Authority (proposed, see db/README.md):
 --   git text seed (db/seed/*.jsonl)  --load-->  content.db (this schema, rebuilt)
 --   content.db  --export-->  renpy/phase3-year-runtime/game/data/year.json
@@ -15,6 +16,13 @@
 -- Each table comment says: what it is · where it comes from.
 
 PRAGMA foreign_keys = ON;
+
+-- Seed JSONL format version. One row, id=1. Independent of catalog_meta.schema_version
+-- (game save schema 4). Missing seed_meta.jsonl means version 1.
+CREATE TABLE seed_meta (
+  id                   INTEGER PRIMARY KEY CHECK (id = 1),
+  seed_format_version  INTEGER NOT NULL CHECK (seed_format_version >= 1)
+);
 
 -- ===========================================================================
 -- PART A · CONTENT (authored; changed only by the production process)
@@ -39,10 +47,10 @@ CREATE TABLE personality_pole (
   CHECK (pole <> opposite_pole)
 );
 
--- Background images · year.json scenes
+-- Background images · year.json scenes. image_path is derived from asset_revision.path.
 CREATE TABLE scene (
   scene_id    TEXT PRIMARY KEY,
-  image_path  TEXT NOT NULL,
+  asset_id    TEXT NOT NULL REFERENCES asset(asset_id),
   sort_order  INTEGER NOT NULL UNIQUE
 );
 
@@ -149,39 +157,129 @@ CREATE TABLE initial_profile_affection (
 
 -- ------------------------------------------------------- people & casting
 
--- Original creative members (13 existing AI idols) · 기획서 p.5 + docs/DEMO_DATA_AND_SERVICES.md §4 MemberReference
+-- Original creative members (M01–M16) · 기획서 p.5 + identity portraits H5. Tombstones N01–N03 live in retired_id.
 CREATE TABLE member (
-  member_id       TEXT PRIMARY KEY CHECK (member_id GLOB 'M[0-9][0-9]'),
-  source_version  TEXT,
-  canonical_mbti  TEXT REFERENCES mbti_type(code),   -- original setting; NOT the game role MBTI
-  sort_order      INTEGER NOT NULL UNIQUE
+  member_id         TEXT PRIMARY KEY CHECK (member_id GLOB '[A-Z][0-9][0-9]'),
+  source_version    TEXT,
+  canonical_mbti    TEXT REFERENCES mbti_type(code),   -- original setting; NOT the game role MBTI
+  sort_order        INTEGER NOT NULL UNIQUE,
+  identity_ref      TEXT UNIQUE,                       -- identity.Mxx; NULL until portraits land
+  idol_member_ref   TEXT                               -- M01–M13; NULL for M14–M16
 );
 
--- Game heroine roles. role_mbti is the single heroine-MBTI source (mbti-criteria, casanova-eye) · 기획서 p.5–6, year.json casts
--- 16 roles × UNIQUE role_mbti ⇒ each MBTI exactly once in the full game.
+-- Member display names (H1). kind full is required for an exported cast's current member.
+CREATE TABLE member_name (
+  member_id  TEXT NOT NULL REFERENCES member(member_id),
+  kind       TEXT NOT NULL CHECK (kind IN ('full','short','nick')),
+  locale     TEXT NOT NULL,
+  text       TEXT NOT NULL CHECK (length(text) > 0),
+  PRIMARY KEY (member_id, kind, locale)
+);
+
+-- Game heroine roles. Name and current member are derived (C2, C3). role_mbti is the single heroine-MBTI source.
 CREATE TABLE cast (
   cast_id            TEXT PRIMARY KEY,
-  member_id          TEXT REFERENCES member(member_id),           -- NULL allowed while unassigned
   role_mbti          TEXT UNIQUE REFERENCES mbti_type(code),      -- NULL allowed while undecided
-  name               TEXT NOT NULL,
   speaker_id         TEXT NOT NULL UNIQUE,
   actor_id           TEXT NOT NULL UNIQUE,
   assignment_kind    TEXT CHECK (assignment_kind IN ('base','temporary_duplicate','unassigned')),
   assignment_status  TEXT NOT NULL CHECK (assignment_status IN ('pilot_provisional','proposed','approved','unassigned')),
   display_order      INTEGER NOT NULL UNIQUE,
-  -- cast actor must be the speaker's actor (p2_core 'Cast speaker mapping mismatch')
   FOREIGN KEY (speaker_id, actor_id) REFERENCES speaker(speaker_id, actor_id)
 );
 
--- Face per 20-point affection band · 기획서 p.14 (0 고개 돌림, 20 무표정, 40 살짝 웃음, 80 홍조+클릭 음성)
--- Founder decision 2026-11-25: 5 stages 0/20/40/60/80; 100 uses the 80 face.
+-- Current member = approved row with unique max seq (C3).
+CREATE TABLE cast_member_assignment (
+  cast_id     TEXT NOT NULL REFERENCES cast(cast_id),
+  seq         INTEGER NOT NULL CHECK (seq >= 0),
+  member_id   TEXT NOT NULL REFERENCES member(member_id),
+  status      TEXT NOT NULL CHECK (status IN ('proposed','approved','retired')),
+  reason      TEXT NOT NULL,
+  decided_on  TEXT NOT NULL,                 -- ISO date
+  PRIMARY KEY (cast_id, seq)
+);
+
+-- Optional per-cast name override; beats the current member's name (H1).
+CREATE TABLE cast_name_override (
+  cast_id  TEXT NOT NULL REFERENCES cast(cast_id),
+  kind     TEXT NOT NULL CHECK (kind IN ('full','short','nick')),
+  locale   TEXT NOT NULL,
+  text     TEXT NOT NULL CHECK (length(text) > 0),
+  PRIMARY KEY (cast_id, kind, locale)
+);
+
+-- Face per 20-point affection band · 기획서 p.14. image_key is derived from asset_id (H8 fallback if missing).
 CREATE TABLE expression_stage (
   cast_id         TEXT NOT NULL REFERENCES cast(cast_id) ON DELETE CASCADE,
   min_affection   INTEGER NOT NULL CHECK (min_affection IN (0,20,40,60,80)),
-  label           TEXT,                     -- 60 label still open (casanova-eye)
-  image_key       TEXT,
+  label           TEXT,
+  asset_id        TEXT REFERENCES asset(asset_id),
   voice_on_click  INTEGER NOT NULL DEFAULT 0 CHECK (voice_on_click IN (0,1)),
   PRIMARY KEY (cast_id, min_affection)
+);
+
+-- C1 assets. member_id required for member art, NULL for shared scene/audio/UI.
+CREATE TABLE asset (
+  asset_id          TEXT PRIMARY KEY,
+  kind              TEXT NOT NULL CHECK (kind IN ('standing','expression','background','voice','audio','ui')),
+  member_id         TEXT REFERENCES member(member_id),
+  current_revision  INTEGER NOT NULL CHECK (current_revision >= 1),
+  contains_text     INTEGER NOT NULL CHECK (contains_text IN (0,1))
+);
+
+CREATE TABLE asset_revision (
+  asset_id         TEXT NOT NULL REFERENCES asset(asset_id),
+  revision         INTEGER NOT NULL CHECK (revision >= 1),
+  path             TEXT NOT NULL,
+  path_root        TEXT NOT NULL CHECK (path_root IN ('game','highlight_storage')),
+  sha256           TEXT NOT NULL,
+  bytes            INTEGER NOT NULL CHECK (bytes >= 0),
+  width            INTEGER,
+  height           INTEGER,
+  source_kind      TEXT NOT NULL CHECK (source_kind IN ('generated','member_reference','commissioned','procedural','third_party')),
+  source_ref       TEXT,
+  creator          TEXT,
+  generator_json   TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(generator_json)),
+  license_terms    TEXT,
+  rights_status    TEXT NOT NULL CHECK (rights_status IN ('private_only','cleared_for_release','blocked','unknown')),
+  derived_from     TEXT REFERENCES asset(asset_id),
+  replaced_reason  TEXT,
+  created_at       TEXT,
+  PRIMARY KEY (asset_id, revision),
+  CHECK (path NOT GLOB '/*' AND instr(path, '..') = 0),
+  CHECK (width IS NULL OR width > 0),
+  CHECK (height IS NULL OR height > 0)
+);
+
+-- affection_stage -1 and emotion_id '' are sentinels for NULL so the PK can reject duplicate slots.
+CREATE TABLE cast_asset (
+  cast_id          TEXT NOT NULL REFERENCES cast(cast_id),
+  use              TEXT NOT NULL CHECK (use IN ('base','blink','talk','smile','expression_stage','emotion')),
+  affection_stage  INTEGER NOT NULL DEFAULT -1 CHECK (affection_stage IN (-1, 0, 20, 40, 60, 80)),
+  emotion_id       TEXT NOT NULL DEFAULT '',
+  asset_id         TEXT NOT NULL REFERENCES asset(asset_id),
+  PRIMARY KEY (cast_id, use, affection_stage, emotion_id)
+);
+
+-- Actor JSON is generated from this table (K1). Unbound actors keep legacy_cast_id and stored identities.
+CREATE TABLE actor_layout (
+  actor_id            TEXT PRIMARY KEY,
+  cast_id             TEXT UNIQUE REFERENCES cast(cast_id),
+  legacy_cast_id      TEXT NOT NULL,
+  member_id           TEXT NOT NULL REFERENCES member(member_id),
+  speaker_id          TEXT NOT NULL,
+  base_asset_id       TEXT NOT NULL REFERENCES asset(asset_id),
+  base_revision       INTEGER NOT NULL,
+  canvas_json         TEXT NOT NULL CHECK (json_valid(canvas_json)),
+  display_size_json   TEXT NOT NULL CHECK (json_valid(display_size_json)),
+  anchor_json         TEXT NOT NULL CHECK (json_valid(anchor_json)),
+  patches_json        TEXT NOT NULL CHECK (json_valid(patches_json)),
+  animation_json      TEXT CHECK (animation_json IS NULL OR json_valid(animation_json)),
+  geometry_notes      TEXT,
+  frame_order_json    TEXT NOT NULL CHECK (json_valid(frame_order_json)),
+  frame_assets_json   TEXT NOT NULL CHECK (json_valid(frame_assets_json)),
+  key_order_json      TEXT NOT NULL CHECK (json_valid(key_order_json)),
+  optional_json       TEXT NOT NULL CHECK (json_valid(optional_json))
 );
 
 -- More heroine info unlocks as affection rises (room hub) · 기획서 p.16–17 item 5. Placeholder, not exported yet.
@@ -481,6 +579,16 @@ CREATE TABLE content_provenance (
   input_hash    TEXT NOT NULL,
   approved_at   TEXT NOT NULL,
   PRIMARY KEY (seed_table, seed_row_key)
+);
+
+-- C4 tombstones. Live PKs of these kinds must not reuse a retired id. Ending event IDs may not be retired.
+CREATE TABLE retired_id (
+  id           TEXT NOT NULL,
+  id_kind      TEXT NOT NULL CHECK (id_kind IN ('event','beat','option','line','cast','member','asset')),
+  retired_on   TEXT NOT NULL,
+  reason       TEXT NOT NULL CHECK (length(trim(reason)) > 0),
+  replaced_by  TEXT,
+  PRIMARY KEY (id_kind, id)
 );
 
 -- ------------------------------------------------ room hub (placeholders)

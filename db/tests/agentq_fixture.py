@@ -82,13 +82,28 @@ def base_receipt(run_id, **over):
     return rec
 
 
+SYNTHETIC_PNG_SHA = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+
+
 def _seed_rows():
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
+    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 5}]
     rows['personality_pole'] = [
         {'pole': 'E', 'axis': 'EI', 'opposite_pole': 'I'},
         {'pole': 'I', 'axis': 'EI', 'opposite_pole': 'E'},
     ]
-    rows['scene'] = [{'scene_id': 'scene.synthetic', 'image_path': 'images/synthetic.png', 'sort_order': 0}]
+    rows['asset'] = [{
+        'asset_id': 'asset.scene.synthetic', 'kind': 'background', 'member_id': None,
+        'current_revision': 1, 'contains_text': 0,
+    }]
+    rows['asset_revision'] = [{
+        'asset_id': 'asset.scene.synthetic', 'revision': 1, 'path': 'images/synthetic.png',
+        'path_root': 'game', 'sha256': SYNTHETIC_PNG_SHA, 'bytes': 0, 'width': None, 'height': None,
+        'source_kind': 'generated', 'source_ref': None, 'creator': None, 'generator_json': {},
+        'license_terms': None, 'rights_status': 'unknown', 'derived_from': None,
+        'replaced_reason': None, 'created_at': None,
+    }]
+    rows['scene'] = [{'scene_id': 'scene.synthetic', 'asset_id': 'asset.scene.synthetic', 'sort_order': 0}]
     rows['speaker'] = [
         {'speaker_id': SPEAKER, 'name': 'Synthetic', 'actor_id': 'actor.synthetic', 'sort_order': 0},
     ]
@@ -98,7 +113,7 @@ def _seed_rows():
         'time_meaning': None, 'gap_text_draft': None, 'gap_must_not_imply': None,
     }]
     rows['cast'] = [{
-        'cast_id': CAST, 'member_id': None, 'role_mbti': None, 'name': 'Synthetic Cast',
+        'cast_id': CAST, 'role_mbti': None,
         'speaker_id': SPEAKER, 'actor_id': 'actor.synthetic', 'assignment_kind': None,
         'assignment_status': 'unassigned', 'display_order': 0,
     }]

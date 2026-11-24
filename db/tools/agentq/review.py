@@ -1,12 +1,15 @@
-"""Review commands: list/show/approve/reject/edit/propose-trap/export/verify."""
-import fcntl, json, pathlib, sys
+"""Review commands: list/show/approve/reject/edit/propose-trap/export/verify/stale/revert."""
+import fcntl, json, os, pathlib, sys
 from contextlib import contextmanager
 from .hashing import AgentqError, canonical, utc_now
-from . import contracts, store
+from . import contracts, packet as packetmod, store
 from .seedwrite import (
     SEED_WARNING, effective_line, is_repo_seed, refuse_repo_authority, verify as verify_seed,
     would_write_rows, write_seed,
 )
+
+STALE_HEADER = 'ID\tEVENT\tBEAT\tOPTION\tCAST\tREASONS'
+STALE_REASON_ORDER = ('persona', 'voice', 'prompt', 'host', 'provider', 'model', 'effort')
 
 LIST_HEADER = 'ID\tSTATUS\tEVENT\tBEAT\tOPTION\tCAST\tVOICE\tSCORE\tAGENT\tRULE\tTRAP'
 STATUSES = {'pending', 'approved', 'rejected', 'superseded'}
@@ -343,3 +346,191 @@ def cmd_verify(ctx):
         return 0
     finally:
         conn.close()
+
+
+def _current_receipt(ctx, cast_id):
+    try:
+        assets = packetmod.load_cast_assets(ctx, cast_id)
+        prompt = packetmod.load_prompt(ctx)
+    except AgentqError as e:
+        raise AgentqError('R101', f'current registry unresolved for {cast_id}') from e
+    exe = assets['execution']
+    return {
+        'persona_id': assets['persona']['id'],
+        'persona_version': assets['persona']['version'],
+        'persona_sha256': assets['persona']['sha256'],
+        'voice_profile_id': assets['voice']['id'],
+        'voice_profile_version': assets['voice']['version'],
+        'voice_profile_sha256': assets['voice']['sha256'],
+        'prompt_template_id': prompt['templateID'],
+        'prompt_template_sha256': prompt['sha256'],
+        'host': exe['host'], 'provider': exe['provider'], 'model': exe['model'], 'effort': exe['effort'],
+    }, assets, prompt
+
+
+def _stale_reasons(run, current):
+    reasons = []
+    if (run['persona_id'] != current['persona_id'] or run['persona_version'] != current['persona_version']
+            or run['persona_sha256'] != current['persona_sha256']):
+        reasons.append('persona')
+    if (run['voice_profile_id'] != current['voice_profile_id']
+            or run['voice_profile_version'] != current['voice_profile_version']
+            or run['voice_profile_sha256'] != current['voice_profile_sha256']):
+        reasons.append('voice')
+    if (run['prompt_template_id'] != current['prompt_template_id']
+            or run['prompt_template_sha256'] != current['prompt_template_sha256']):
+        reasons.append('prompt')
+    for key in ('host', 'provider', 'model', 'effort'):
+        if run[key] != current[key]:
+            reasons.append(key)
+    return [r for r in STALE_REASON_ORDER if r in reasons]
+
+
+def _next_sample(agent_conn, input_hash):
+    sample = 0
+    while store.cached_ok_run(agent_conn, input_hash, sample) is not None:
+        sample += 1
+    return sample
+
+
+def _stage_packet(ctx, event_id, beat_id, cast_id, candidate_id):
+    try:
+        conn = packetmod.open_content(ctx.content_db)
+        try:
+            packet_obj, _speaker = packetmod.build_packet_object(conn, event_id, beat_id, cast_id)
+        finally:
+            conn.close()
+        assets = packetmod.load_cast_assets(ctx, cast_id)
+        prompt = packetmod.load_prompt(ctx)
+    except AgentqError as e:
+        if e.code in ('P001', 'P002', 'P003', 'P004', 'P005', 'P006', 'P007', 'P008'):
+            raise AgentqError('R102', f'cannot rebuild packet for candidate {candidate_id}') from e
+        raise
+    bundle, h = packetmod.build_bundle(packet_obj, assets, prompt)
+    agent = store.open_agent_db(ctx.agent_db)
+    try:
+        sample = _next_sample(agent, h)
+    finally:
+        agent.close()
+    rendered = packetmod.render_prompt(prompt['text'], packet_obj, assets, h)
+    doc = {'inputHash': h, 'sampleIndex': sample, 'bundle': bundle}
+    pkt_text = canonical(doc) + '\n'
+    prompt_text = rendered if rendered.endswith('\n') else rendered + '\n'
+    return pkt_text, prompt_text
+
+
+def cmd_stale(ctx, packets_dir=None):
+    conn = store.open_agent_db(ctx.agent_db)
+    try:
+        rows = list(conn.execute("SELECT * FROM candidate WHERE review_status='approved' ORDER BY candidate_id"))
+        stale = []
+        current_by_cast = {}
+        for row in rows:
+            cid = row['cast_id']
+            if cid not in current_by_cast:
+                current_by_cast[cid] = _current_receipt(ctx, cid)[0]
+            run = conn.execute('SELECT * FROM agent_run WHERE run_id=?', (row['run_id'],)).fetchone()
+            if run is None:
+                raise AgentqError('R101', f'current registry unresolved for {cid}')
+            reasons = _stale_reasons(run, current_by_cast[cid])
+            if reasons:
+                stale.append((row, reasons))
+        staged = []
+        if packets_dir is not None:
+            for row, _reasons in stale:
+                pkt_text, prompt_text = _stage_packet(
+                    ctx, row['event_id'], row['beat_id'], row['cast_id'], row['candidate_id'],
+                )
+                staged.append((row['candidate_id'], pkt_text, prompt_text))
+        print(STALE_HEADER)
+        for row, reasons in stale:
+            print('\t'.join([
+                str(row['candidate_id']), row['event_id'], row['beat_id'], row['option_id'],
+                row['cast_id'], ','.join(reasons),
+            ]))
+        if packets_dir is not None:
+            root = pathlib.Path(packets_dir)
+            for cid, pkt_text, prompt_text in staged:
+                dest = root / str(cid)
+                dest.mkdir(parents=True, exist_ok=True)
+                (dest / 'packet.json').write_text(pkt_text, encoding='utf-8')
+                (dest / 'prompt.md').write_text(prompt_text, encoding='utf-8')
+        return 0
+    finally:
+        conn.close()
+
+
+def _predecessor(conn, row):
+    logs = list(conn.execute(
+        "SELECT l.candidate_id FROM review_log l JOIN candidate c ON c.candidate_id=l.candidate_id "
+        "WHERE l.action='supersede' AND c.event_id=? AND c.beat_id=? AND c.option_id=? AND c.cast_id=? "
+        "ORDER BY l.log_id DESC",
+        (row['event_id'], row['beat_id'], row['option_id'], row['cast_id']),
+    ))
+    if not logs:
+        return None
+    return store.get_candidate(conn, logs[0]['candidate_id'])
+
+
+def cmd_revert(ctx, candidate_id, write_seed_flag=False):
+    with process_lock(ctx.agent_db):
+        conn = store.open_agent_db(ctx.agent_db)
+        try:
+            row = store.require_candidate(conn, candidate_id)
+            if row['review_status'] != 'approved':
+                raise AgentqError('R203', f'candidate is not the current approval: {candidate_id}')
+            prev = _predecessor(conn, row)
+            if prev is None:
+                raise AgentqError('R201', f'no previous approved candidate for {candidate_id}')
+            run = conn.execute('SELECT * FROM agent_run WHERE run_id=?', (prev['run_id'],)).fetchone()
+            if run is None:
+                raise AgentqError('R202', f'previous candidate rule or voice is no longer valid: {candidate_id}')
+            voice_fn = contracts.resolve_voice(ctx.voice_fn, ctx.voice_stub)
+            status, _findings = contracts.call_voice(
+                voice_fn, effective_line(prev), run['voice_profile_id'], run['voice_profile_version'],
+            )
+            if status == 'fail':
+                raise AgentqError('R202', f'previous candidate rule or voice is no longer valid: {candidate_id}')
+            packet = json.loads(run['packet_json']) if run['packet_json'] else {}
+            state = packet.get('state') or {}
+            rule_fn = contracts.resolve_rule(ctx.rule_fn)
+            delta, _trap = contracts.call_rule(rule_fn, prev['option_id'], prev['cast_id'], prev['beat_id'], state)
+            if delta is None or delta != prev['approved_delta']:
+                raise AgentqError('R202', f'previous candidate rule or voice is no longer valid: {candidate_id}')
+            # Warn and gate only once the revert itself is valid (R201-R203 print no warning).
+            if write_seed_flag:
+                print(SEED_WARNING, end='', file=sys.stderr)
+                refuse_repo_authority(ctx.seed_dir)
+            planned = dict(prev)
+            planned['approved_delta'] = delta
+            run_by_id = {planned['run_id']: dict(run)}
+            at = utc_now()
+            seed_rows = would_write_rows(ctx.seed_dir, [planned], run_by_id, at)
+            if write_seed_flag:
+                mismatches = verify_seed(conn, ctx.seed_dir)
+                if mismatches:
+                    raise AgentqError('R003', 'provenance and queue disagree; run review verify')
+                write_seed(ctx.seed_dir, [planned], run_by_id, at, inject_fail=ctx.inject_fail)
+                with store.transaction(conn):
+                    fresh = store.require_candidate(conn, candidate_id)
+                    if fresh['review_status'] != 'approved':
+                        raise AgentqError('R203', f'candidate is not the current approval: {candidate_id}')
+                    conn.execute(
+                        "UPDATE candidate SET review_status='superseded' WHERE candidate_id=?",
+                        (candidate_id,),
+                    )
+                    conn.execute(
+                        "UPDATE candidate SET review_status='approved', approved_delta=? WHERE candidate_id=?",
+                        (delta, prev['candidate_id']),
+                    )
+                    store.append_log(
+                        conn, candidate_id, 'revert', ctx.actor, at, f'restore {prev["candidate_id"]}',
+                    )
+                print(f'REVERTED {candidate_id} -> {prev["candidate_id"]}')
+                return 0
+            print(f'REVERT_PREVIEW {candidate_id} -> {prev["candidate_id"]}')
+            _print_seed_preview(seed_rows)
+            return 0
+        finally:
+            conn.close()
+
