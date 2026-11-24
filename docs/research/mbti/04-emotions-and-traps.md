@@ -3,7 +3,7 @@
 Status: supporting · 핵심 방식은 Founder가 2026-11-25에 골랐다(4절). `docs/DECISIONS.md` 기록은 커맨더가 한다.
 Domain: research · Type: spec 후보
 
-이 문서는 마스터 플랜 F6("감정은 삐짐 외에도 검토한다. 예측 어려운 점수는 함정으로 쓰되 10월 80점 계획 안에 둔다")을 설계로 옮긴다. 규칙 바탕은 [03-reaction-rule-design.md](03-reaction-rule-design.md)이고, 유형별 근거는 [02-type-criteria.md](02-type-criteria.md)와 [05-persona-canon.md](05-persona-canon.md)다. 히로인별 함정 목록은 05의 4절, 감정 조정은 05의 5절에 있다.
+이 문서는 마스터 플랜 F6("감정은 삐짐 외에도 검토한다. 예측 어려운 점수는 함정으로 쓰되 10월 80점 계획 안에 둔다")을 설계로 옮긴다. 규칙 바탕은 [03-reaction-rule-design.md](03-reaction-rule-design.md)이고, 유형별 근거는 [02-type-criteria.md](02-type-criteria.md)와 유형 문서 [types/](types/)다. 유형별 함정 목록과 감정 조정은 각 유형 문서에 둔다(F14: 히로인의 성격은 배역 MBTI의 유형 문서에서만 나온다).
 
 ## 0. 기획서 근거와 확장 표시
 
@@ -56,7 +56,7 @@ Domain: research · Type: spec 후보
 | 설렘 | 맞음 +5를 두 번 연속 받았을 때, 호감이 새 20점 단계에 오른 직후 | `negativeToNeutral` | `beat` | 다음 선택 한 번 뒤 | 6 |
 | 감동 | 달래기 성공, 위기 장면에서 그 히로인을 택했을 때 | `negativeToNeutral` | `event` | 사건이 끝나면 풀림 | 7 |
 
-- 유형별 차이는 정해진 종류 안에서만 둔다. 예를 들어 페르소나가 "오래 삐진다"고 하면 삐짐 지속을 `nextMeeting`으로 바꾼다. 새 점수 이동 종류는 만들지 않는다.
+- 유형별 차이는 정해진 종류 안에서만 둔다. 예를 들어 유형 문서가 "오래 삐진다"고 하면 삐짐 지속을 `nextMeeting`으로 바꾼다. 새 점수 이동 종류는 만들지 않는다.
 - 숫자 판단(두 번 연속 등)은 상태에 남은 기록만 읽는다. 지난 경로 전체를 다시 계산하지 않는다(마스터 플랜 3절 압축 상태).
 
 ### 1.5 80점 예산 영향
@@ -69,7 +69,7 @@ Domain: research · Type: spec 후보
 
 ### 2.1 정의
 
-함정은 **특정 히로인이 특정 상황에서 자기 MBTI 글자와 반대로 반응하는 장면**이다. 근거는 02 문서와 페르소나의 교차 주의다. 예를 들어 새얀(ENFP)은 E지만, 몰입해서 작업한 뒤에는 조용히 결과를 나누는 것을 좋아한다.
+함정은 **특정 히로인이 특정 상황에서 자기 MBTI 글자와 반대로 반응하는 장면**이다. 근거는 02 문서와 유형 문서의 교차 주의다. 예를 들어 새얀(ENFP)은 E지만, 몰입해서 작업한 뒤에는 조용히 결과를 나누는 것을 좋아한다.
 
 ### 2.2 작동 방식 (추천: 두 극 결과 맞바꿈)
 
@@ -82,8 +82,8 @@ Domain: research · Type: spec 후보
 ### 2.3 값은 미리 정한다
 
 - 함정은 히로인별 목록으로 미리 정한다. 무작위로 정하지 않는다.
-- 함정 한 줄은 이렇게 생겼다: 히로인 + 축 + 상황 태그 + 근거(페르소나 교차 주의 ID) + 힌트.
-- 상황 태그는 작은 고정 목록에서 고른다. 예: `after_focus_work`(몰입 작업 뒤), `after_confession`(고백 직후), `crowd_fatigue`(사람에 지친 날), `value_threatened`(가치관이 걸린 일). 목록은 페르소나 정본이 끝나면 확정한다.
+- 함정 한 줄은 이렇게 생겼다: 히로인 + 축 + 상황 태그 + 근거(유형 문서 교차 주의 ID) + 힌트.
+- 상황 태그는 작은 고정 목록에서 고른다. 예: `after_focus_work`(몰입 작업 뒤), `after_confession`(고백 직후), `crowd_fatigue`(사람에 지친 날), `value_threatened`(가치관이 걸린 일). 목록은 유형 문서 16개가 끝나면 확정한다.
 - 비트는 상황 태그를 가진다. 그 비트에 있는 히로인의 함정 목록에 같은 축과 같은 태그가 있으면 함정이 걸린다.
 
 ### 2.4 개수 상한 (후보)
@@ -113,10 +113,10 @@ Domain: research · Type: spec 후보
 |---|---|---|
 | `emotion` (고정 7행) | `emotion_id`, `score_shift`(4종 중 하나), `default_duration`(4종 중 하나), `priority` | 확장 |
 | `emotion_trigger` | `emotion_id`, `trigger_kind`(quality_negative, broken_promise, other_heroine_chosen, double_mismatch, neutral_on_high_stakes, first_meet_zero, double_match, stage_up, soothe_success, chosen_in_crisis) | 고정 목록 |
-| `heroine_emotion_profile` | `game_cast_id`, `emotion_id`, `enabled`, `duration_override` | 페르소나 정본에서 채운다 |
+| `type_emotion_profile` | `mbti`, `emotion_id`, `enabled`, `duration_override` | 유형 문서에서 채운다. 히로인은 배역 MBTI로 찾는다(F14) |
 | `situation_tag` | `tag_id`, `label_ko`, `description` | 고정 목록 |
 | `beat_situation` | `beat_id`, `tag_id` | 비트당 0~1개 |
-| `heroine_trap` | `trap_id`, `game_cast_id`, `axis`, `tag_id`, `persona_ref`, `hint_text_key`, `journal_text_key` | 히로인별 2~4행 |
+| `type_trap` | `trap_id`, `mbti`, `axis`, `tag_id`, `type_doc_ref`, `hint_text_key`, `journal_text_key` | 유형별 2~4행. 히로인은 배역 MBTI로 찾는다(F14) |
 | `option` 추가 열 | `soothe_for_emotion` (nullable) | 달래기 선택 표시 |
 
 실행 상태에 필요한 것: 히로인별 `emotion`(하나, 없으면 null), `emotion_until`(지속 종료 조건), 연속 판단용 최근 결과 1개, 수첩의 `learned_traps` 목록. 저장 구조에 새 필드가 생긴다. 그래서 실제 구현은 기존 저장 호환 처리(`game-save-migration` 스킬)를 거쳐야 한다.
@@ -138,6 +138,6 @@ Founder가 2026-11-25 이 세션에서 고른 것:
 |---|---|---|
 | E2 | 감정 후보 7개를 다 쓸지 | 모두 정의한다. 프로토타입은 삐짐·질투·설렘 셋부터 |
 | E3 | 한 히로인에게 감정 동시 1개 | 1개 |
-| E4 | 1.4절 생기는 때·지속의 세부 값 | 페르소나 정본으로 히로인별 조정 후 확정 |
+| E4 | 1.4절 생기는 때·지속의 세부 값 | 유형 문서로 유형별 조정 후 확정 |
 | T4 | 글자만 따르는 플레이어도 함정을 다 밟고 80에 닿아야 하는지 | event-system 검사 결과를 보고 정한다 |
-| T5 | 상황 태그 목록 | 페르소나 정본의 교차 주의에서 뽑아 확정 |
+| T5 | 상황 태그 목록 | 유형 문서의 교차 주의에서 뽑아 확정 |

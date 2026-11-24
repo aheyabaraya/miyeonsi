@@ -11,9 +11,7 @@ Status: supporting · Domain: research · Type: index
 | [02-type-criteria.md](02-type-criteria.md) | 16유형 기준표 (극별 맞음/반대 신호, 데이트·대화, 교차 주의) |
 | [03-reaction-rule-design.md](03-reaction-rule-design.md) | 규칙, 선택 세트 두 종류, 불변식, 처리기 연결 비교(A/B/C), 새얀 대조, 80점 예산 영향, DB 모양, 열린 결정 |
 | [04-emotions-and-traps.md](04-emotions-and-traps.md) | 감정 7개(확장)와 함정(확장) 설계. Founder 결정 E1·T1·T2·T3 |
-| [05-persona-canon.md](05-persona-canon.md) | 히로인 페르소나 정본(후보) 구조, 검증, 함정 목록, 감정 조정, 새얀과의 관계 |
-| [personas/](personas/) | 히로인별 페르소나 JSON 16개 (멤버 13 + 빈 배역 유형 3) |
-| [voice-evidence.json](voice-evidence.json) | 말투 근거 원재료 (voice-rules 세션용, 규칙 아님) |
+| [types/](types/) | 유형 문서 16개 (페르소나 정본, F14). 작성 중 |
 
 ## 정한 것 (Founder, 2026-11-24)
 
@@ -28,7 +26,7 @@ Status: supporting · Domain: research · Type: index
 
 ## 열린 결정
 
-[03-reaction-rule-design.md 9절](03-reaction-rule-design.md)의 D1–D7이다. 처리기 연결 방법, 새얀 장면 전환 범위, 맞음/반대 흐름 차이, 히로인 MBTI 노출, 2지선다 활동 처리, 축 파라미터 이름, 기존 approach/disclosure와의 관계를 정해야 한다. 그 밖에 04의 E2–E4·T4–T5와 05 8절이 남아 있다.
+[03-reaction-rule-design.md 9절](03-reaction-rule-design.md)의 D1–D7이다. 처리기 연결 방법, 새얀 장면 전환 범위, 맞음/반대 흐름 차이, 히로인 MBTI 노출, 2지선다 활동 처리, 축 파라미터 이름, 기존 approach/disclosure와의 관계를 정해야 한다. 그 밖에 04의 E2–E4·T4–T5가 남아 있다.
 
 ## 출처와 라이선스
 
