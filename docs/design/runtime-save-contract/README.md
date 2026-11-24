@@ -1,7 +1,7 @@
 # 런타임·세이브 계약 설계: 패치해도 세이브가 살아남게
 
-Status: 설계안 · **Founder 승인 대기** · 2026-11-25
-Owner: runtime-contract 세션. 구현은 승인 뒤 같은 브랜치(`claude/runtime-contract-ee66ec`)에서 한다.
+Status: **Founder 승인 2026-11-25 (RC1~RC7 추천안 전체, 「ㄱㄱㄱㄱ」) · 구현됨** (`claude/runtime-contract-ee66ec`). 구현하며 바뀐 점은 12절.
+Owner: runtime-contract 세션.
 기준 코드: main `ddde144`, 게임 코드 `renpy/phase3-year-runtime/game/`.
 근거: [변경 관리 권장안](../../plans/2026-11-25-change-management.md) 3절(R5, M2, C2 런타임, C9, C10), [유지보수성 검토](../../plans/2026-11-25-maintainability-review.md) M2·R5, 사건 설계(`claude/event-system-design-b31e13` `c3c760d`)의 `docs/design/event-system/README.md` 3.3절·4.3절, `.agents/skills/game-save-migration/SKILL.md`.
 
@@ -368,3 +368,32 @@ event-system 4.3절의 펼친 묶음을 그대로 받는 최소 변경이다(P1)
 - 조사 고르기는 이름 마지막 글자의 받침만 본다. 외래어 이름의 예외는 없다고 가정한다.
 - `KNOWN_V4`는 git 기록으로 다시 만들 수 있는 빌드만 덮는다.
 - 이 저장소에는 아직 실제 `.save` 시험 자료가 없다(`evidence/`에는 JSON 기록만 있다). 7.1의 첫 자료는 이번 구현 전 빌드(main)로 만들어야 「옛 세이브」가 된다.
+
+---
+
+## 12. 구현하며 확인·변경한 것 (2026-11-25)
+
+- **K7 정정:** 세이브에 카탈로그 전체가 들어간다는 추론은 틀렸다. 실제 세이브의 상태 기록(`log`)은 첫날 약 24KB다. 카탈로그를 세이브 밖으로 빼는 작업은 하지 않았다.
+- **K10 (새로 찾음, 가장 위험):** Ren’Py는 세이브를 「저장 순간의 스크립트 문장」에서 다시 연다. 문장 이름이 바뀌면(스크립트 수정·재컴파일) 오류 없이 **더 이른 체크포인트로 되돌아가 저장 변수까지 옛 값으로** 돌린다. 실측: 이전 빌드의 10월·밤 세이브를 다른 프로세스에서 열자 이전 빌드 자신에서도 첫날 상태로 열렸다. 대응: 불러오기의 진행 정본을 세이브 JSON의 `year_state_preflight`로 바꾸고(`p2_presentation.PENDING_LOAD`), 불러온 뒤 언제나 `year_resume`에서 루프를 다시 시작한다. 실기 시험이 이 경우를 덮는다.
+- **호환 데이터 파일 하나:** `released_structures.json`을 따로 두지 않고 `game/data/save_migrations.json` 한 파일(`releasedStructures`, `legacySchema4`, `migrations`, `inventoryFiles`)과 구조별 ID 목록 `game/data/save_structures/<지문>.json`으로 했다. 도구는 `scripts/save_compat.py`.
+- **자동 이전의 범위:** 옛 구조의 ID(노드 종류·소속 사건, 선택, 사건, 루트, 경계, 날짜, 플래그, 단서, 배역과 MBTI)가 모두 남아 있고 규칙 해시가 같으면 자동으로 옮긴다. 이미 있는 선택의 효과·조건 값이 바뀐 것도 여기 들어가며 앞으로의 선택에만 적용된다. 규칙 해시(`rules`, 시작 프로필, 승인 규칙, MBTI 목록)가 바뀌면 검토된 항목이 필요하다.
+- **schema 4 인식:** `legacySchema4`에 새얀 연간 `94eae3ec…` → `bd270f7d…`, 루아 `28f2920f…` → `75b1555d…`를 넣었다. 출시 구조로 개발 0.6.1의 두 구조를 기록했다.
+- **손상 판정:** 구조가 같은데 검증에 실패하면 `damaged`다. 옮기지 않은 세이브의 결정 토큰은 다시 계산하지 않는다(위조 토큰을 고쳐 주지 않기 위해).
+- **화면 문구:** 플레이어가 보는 연간 화면의 이름(타이틀 부제, 시작 화면, 자동 칸 이름, 책장 안내, 범위 화면, 이야기 선택, 이어하기 안내)은 토큰으로 바꿨다. 개발 도구 화면(`module_review.rpy`, 개발 검수 설명, 껍데기 메인 룸)과 창 제목(`config.window_title`, 카탈로그보다 먼저 정해짐)은 그대로 두었다.
+- **`onEnter`:** RC7대로 처리기에 넣었다. 지금 콘텐츠는 쓰지 않는다. 쓰는 콘텐츠는 event-system EV7 승인 뒤 db-schema 내보내기로 들어온다.
+- **멤버 교체 시 actor JSON:** 게임 시작 때 `motion.rpy`가 배역과 actor JSON의 멤버 ID 일치를 검사한다. 멤버를 바꾸면 actor JSON도 같이 바뀌어야 한다(db-schema C1이 생성). 세이브와는 무관하다.
+- **시험 자료:** `tests/save-fixtures/app-0.6.1-main-ddde144/`에 main `ddde144` 빌드가 실제 UI 진행으로 쓴 세이브 10개(첫날 달력, 사건 중 대사, 선택 화면, 선택 직후 반응, 일정, 밤, 10월 후보, 종장 선택 전, 엔딩, 루아 선택)와 책장 기록을 넣었다. 시작 화면의 개발 옵션 두 개는 헤드리스 macOS에서 스크롤 영역 클릭이 멈춰 변수로 골랐다(진행 상태는 주입하지 않음).
+
+
+## 13. 검증 기록 (2026-11-25, macOS arm64, Python 3.14, Ren'Py 8.5.3 SDK)
+
+| 무엇 | 명령 | 결과 |
+|---|---|---|
+| 기존 검사 + 세이브 계약 + lint | `RENPY_SDK=… bash scripts/local_verify.sh --lint` | 통과(exit 0). `save_compat.py check` OK, `tests/phase9/test_save_contract.py` 33건 OK, lint 오류 없음 |
+| 이전 빌드 세이브 10개, 현재 빌드 실기 | `run_native.py … --tests p9_native_old_saves` (`MIYEONSI_SAVE_FIXTURES`, `MIYEONSI_TEST_LIB`) | 통과. 10개 모두 저장 지점 그대로(mode·커서·revision), 첫 선택 한 번만 확정, 원본 바이트 그대로, 숨은 사본 생성 |
+| 같은 세이브, 문장만 바꾼 빌드(대사·이름 「루미」·멤버 M09·순서) 실기 | `--tests p9_native_old_saves_text_patch` | 통과. 화면 대사가 바뀐 문장으로 보임 |
+| 손상·미래·배역 MBTI 불일치 세이브 거절과 원본 보존 | `--tests p8_native_corrupt_preservation` | 통과 |
+| 새 schema 5 세이브 저장→다시 시작→불러오기→다음 입력 | `--tests p9_native_new_save_roundtrip` | 통과 |
+| 이전 빌드에서 세이브 만들기(시험 자료) | `generate_fixture_capture.py` → `native_fixture_capture.rpy`를 main `ddde144` 사본에서 실행 | 통과(연간 60초, 루아 7초) |
+
+실행하지 않은 것: Windows 실기, 패키지(`build_pc.sh`) 빌드, 사람이 직접 하는 클릭 플레이, `tests/phase3/native_paths.rpy` 같은 옛 생성 UI 경로(PR12 시작 화면과 맞지 않아 main에서도 시작 화면에서 멈춤). `tests/shell/test_shell_frame.py`의 실패 2건과 `tests/phase5/test_modular_graph.py`의 골든 해시 실패 1건은 main에서도 같다. 시험이 다시 쓴 `evidence/` 파일 세 개는 main에서도 같은 값으로 바뀌는 낡은 기록이라 되돌렸다.
