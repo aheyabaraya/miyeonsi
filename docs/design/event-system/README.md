@@ -4,6 +4,8 @@ Status: supporting (설계 후보, **Founder 승인 전**. 게임 코드·`year.
 Domain: design · Type: spec · Audience: internal
 작성: 2026-11-25, event-system 세션 (브랜치 `claude/event-system-design-b31e13`)
 
+**2026-11-25 개정(3판):** Founder가 승인한 변경 관리 권장안의 event-system 몫을 넣었다. 8.1 옛 51사건 옮기는 법(M1), 10절 비트 본문 교체 단위(R3, EV14는 Founder 질문 중), 점수는 언제나 규칙 계산 결과(R4), 비트 구조 변경 때 ID 대응표와 세이브 커서 규칙(C8, EV15).
+
 **2026-11-25 개정(2판):** 감정 모델을 mbti-criteria `04-emotions-and-traps.md`(커밋 `4ec4aec`)에 맞췄다. 바뀐 곳: 4.1 계산 순서(질투·삐짐 전용 단계 → 04 감정 일반 순서), 4.3 감정을 조건 붙은 효과 묶음으로 펼치는 법, 5절 상태 크기, 8절 DB 표(04 모양, `rule_jealousy` 삭제), 3.3·8.1 유지보수 검토 M1·M2 반영, 9절 결정 번호 E→EV. 함정은 04 T1(두 극 맞바꿈)과 같은 결과라 숫자 변화 없음. 3월 숫자는 다시 셌다([formulas.md](formulas.md)).
 
 같이 보는 문서:
@@ -379,6 +381,19 @@ DB 템플릿 표(사건·자리·비트·선택지 태그·등장 규칙) + 04 �
 - 만드는 방식은 템플릿 하나로 통일한다. 옛 사건은 「비트 1개 템플릿」으로 가져오고, 두 방식을 따로 살려 두지 않는다. 그래야 내보내기 코드와 검사가 한 벌이다.
 - 펼친 노드 ID는 지금처럼 사건 ID 아래에 붙고(`<event>.module.<beat>.<local>`), 비트의 안정 ID가 선택 ID에 들어간다. 저장의 `transcript`·`receipts`는 선택 ID만 보므로 영향이 없다.
 
+옛 51사건을 「비트 1개 템플릿」으로 옮기는 법 (Founder 승인 변경 관리 권장안 M1, 스키마 반영은 db-schema):
+
+| 옛 사건 모양 (`year.json`) | 옮긴 뒤 |
+|---|---|
+| 선택 1개짜리 40개: `lines` → `choice`(선택지·응답) → `after` | 사건마다 템플릿 `tpl.legacy.<event_id>` 하나, 비트 1개. `lines` = 비트 본문, 선택지 = `beat_option`(`family` = `authored`, 고정값은 `beat_option_authored`), 응답 = 반응 칸, `after` = 결말 |
+| 선택 없는 11개(공통 진행·엔딩) | 비트 0개 템플릿(도입 + 결말만). 템플릿 검사에서 「월별 사건은 5~7비트」는 `kind = monthly`에만 적용한다 |
+| 선택지의 `requires` 조건(예: `project` 7지선다) | `beat_option.requires_condition_id` NULL 열 |
+| 3지선다 위반 9개 | 기존 `pending_rule_exceptions.json` 그대로. 새 위반·고쳐졌는데 남은 예외는 실패 |
+| 기존 노드·선택 ID | 템플릿의 안정 ID 대응(`nodeIDMap`, `choiceIDMap`, 이미 `narrative_graph.py`에 있음)으로 **그대로 유지**. 그래서 옮겨도 세이브의 커서·`transcript`가 깨지지 않는다 |
+| 검사 | 옮긴 시드에서 내보낸 `year.json`이 지금 파일과 바이트로 같아야 한다(`yeardb.py check`) |
+
+옛 사건은 효과가 고정값이라 감정·질투 펼치기를 받지 않는다(`family = authored`, 등장 자리 `@main` 하나, 감정 계기 없음). 03 문서 D2대로 기존 새얀 장면은 성격 반응 세트로 바꾸지 않는다.
+
 ### 8.2 표 목록
 
 감정·함정 표는 **04 문서 3절의 모양을 그대로 쓴다**(정본은 04, 값은 mbti-criteria). 이 설계의 이전 안에 있던 `emotion`(2값 열거)·`rule_jealousy`(1행)·`beat_context`·`type_cross_axis`는 지운다.
@@ -390,7 +405,7 @@ DB 템플릿 표(사건·자리·비트·선택지 태그·등장 규칙) + 04 �
 | 비트 | `template_beat` | 신규 | `beat_id` PK(안정), `template_id` FK, `order_key` INT(템플릿 안 UNIQUE, 100 간격), `place_id` FK→`location`, `focus_from_beat_id` NULL, `high_stakes` BOOL, `crisis` BOOL |
 | 비트 상황 태그 | `beat_situation` (04) | 신규 | (`beat_id`, `tag_id`) PK, 비트당 0~1개, `tag_id` FK→`situation_tag` |
 | 비트에 올 수 있는 자리 | `beat_slot` | 신규 | (`beat_id`, `slot`) PK, `slot`은 같은 템플릿의 자리여야 함 |
-| 비트 선택지 | `beat_option` | 신규 | (`beat_id`, `option_key`) PK. 비트당 정확히 3행. `family` ∈ (`personality`,`authored`), `appeal` FK→`personality_pole` NULL, `favors_slot` NULL, `soothe_for_emotion` FK→`emotion` NULL (04의 `option` 추가 열), `next_skip_to_ending` BOOL |
+| 비트 선택지 | `beat_option` | 신규 | (`beat_id`, `option_key`) PK. 비트당 정확히 3행. `family` ∈ (`personality`,`authored`), `appeal` FK→`personality_pole` NULL, `favors_slot` NULL, `soothe_for_emotion` FK→`emotion` NULL (04의 `option` 추가 열), `requires_condition_id` FK→`condition` NULL(옛 사건용, 8.1), `next_skip_to_ending` BOOL |
 | 관계 품질 고정값 | `beat_option_authored` | 신규 | (`beat_id`, `option_key`, `slot`) PK, `amount` ∈ (−5,0,5) |
 | 선택지가 켜는 기억 | `beat_option_memory` | 신규 | (`beat_id`, `option_key`, `memory_id`) PK |
 | 펼친 선택 | `choice` | 기존 키 변경 | (`event_id`, `beat_id`) PK (8.1). `choice_option`, `effect`, `condition`은 **내보내기 결과로만** 생긴다. `effect`에 `when_condition_id` FK→`condition` NULL (P1) |
@@ -405,6 +420,9 @@ DB 템플릿 표(사건·자리·비트·선택지 태그·등장 규칙) + 04 �
 | 극 점수 | `rule_pole_affection` | 기존 | 그대로(+5/−5/0) |
 | 장소 | `location` | 기존 | 기획서 5쪽 장소부터. 확장 장소는 `source` 열에 `extension` |
 | 상태 플래그 | `relationship_flag` | 기존 행 추가 | `present`, `emo.<id>` 7개, `emo.fresh`, `last.pos`, `last.neg`, `mem.*` |
+| 비트 본문·반응 칸 | (db-schema 대기 표) | — | 칸 열쇠는 10.1. 패킷 종류 `beat_body`, `beat_reaction` |
+| 구조 변경 대응표 | `event_id_map` | 신규 | (`event_id`, `from_version`, `to_version`, `old_node_id`) PK, `new_node_id` NULL, `reason` ∈ (`same`, `deleted_beat`, `deleted_line`, `unmovable`). 10.3 |
+| 묘비 | `retired_id` (변경 관리 C4) | 신규 | 비트·노드·선택·기억 플래그 ID 재사용 금지 |
 | 에이전트 실행 | (db-schema 대기 표) | — | 입력 해시 키 = (`beat_id`, `game_cast_id`, 감정 갈래 집합, 배역 MBTI, 유형 문서 판, 유형 말투 판, 04 판, 모델, 프롬프트 판). [formulas.md](formulas.md) 3.3절 |
 
 검사 뷰 후보: 비트당 선택지 3개, 성격 반응 세트 불변식(03 문서 3절: 같은 축 반대 극 2개 + 중립 1개), 사건당 기억 ≤3, 함정 상한(04 T2), `beat_slot`의 자리가 템플릿 자리 안, 조건이 압축 상태만 읽는지, `soothe_for_emotion`이 `untilSoothed` 감정만 가리키는지, 펼친 묶음이 서로 겹치지 않고 빠짐없이 덮는지.
@@ -431,8 +449,67 @@ DB 템플릿 표(사건·자리·비트·선택지 태그·등장 규칙) + 04 �
 | EV10 | 「너무 이른 80」 경고 기준 달(15쪽 10번) | 미정. 예: 최적 플레이로도 8월 전에는 80이 안 되게 | — |
 | EV11 | 주 히로인 +5 기회 배분 | 사건당 2~3개 + 선택 활동 | — |
 | EV12 | 펼친 묶음이 너무 커지면 런타임 「반응 계산」 효과 종류로 바꿀지 | 아니오. 3월 267묶음은 감당 가능. 1년 전체 계산 뒤 다시 본다 | 신규 |
-| EV13 | `choice`를 (사건, 비트) 단위로 바꾸고 옛 51사건을 비트 1개 템플릿으로 가져오기 | 예 (M1) | 신규 |
+| EV13 | `choice`를 (사건, 비트) 단위로 바꾸고 옛 51사건을 비트 1개 템플릿으로 가져오기 | **Founder 승인(변경 관리 M1)**. 방법은 8.1 | 승인됨 |
+| EV14 | 비트 본문(상황 설명·내레이션·히로인 첫마디·선택지 문구)도 에이전트가 초안을 쓰나 (R3) | 예: 에이전트 초안 + 사람 승인. 패킷 `beat_body`(10.1) | **Founder 질문 중** |
+| EV15 | 사건 안에서 저장한 세이브를 옮길 수 없을 때 | 그 사건을 남은 비트 없이 끝낸 지점으로 옮기고 원본 슬롯은 보존(10.3) | 신규 |
 
 **다른 세션 몫:** 감정 값·계기·유형 조정(mbti-criteria, 04 E2~E4), 상황 태그와 유형 함정 목록(mbti-criteria, 04 T5), `emotion_trigger.min_affection` 열 제안 수락 여부(mbti-criteria·db-schema), 레퍼런스에 맞춘 사건 소재·등장 방식(`ref-cast`), 대기 표·`ingest.py`·`choice` 키 변경(db-schema), 말투 검사(voice-rules).
 
 `docs/DECISIONS.md`는 고치지 않았다. 위 EV 항목이 정해지면 커맨더가 결정으로 옮긴다.
+
+## 10. 변경 관리 (Founder 승인 권장안의 event-system 몫)
+
+근거: 커맨더 `docs/plans/2026-11-25-change-management.md` 3절(Founder 승인 2026-11-25). 세이브 쪽 구현은 `runtime-contract` 세션, 표는 db-schema 세션이 한다. 이 절은 사건 구조 쪽 규칙만 정한다.
+
+### 10.1 비트 본문 교체 단위 (R3)
+
+비트의 글은 네 부분이다. 지금까지 설계는 ③만 에이전트 패킷(`beat_reaction`)으로 정했다.
+
+| 부분 | 누가 말하나 | 패킷 | 교체 단위(칸 열쇠) |
+|---|---|---|---|
+| ① 상황 설명·내레이션 | 서술자 | `beat_body` | (`beat_id`, `narration`) |
+| ② 선택지 문구 3개 | 플레이어 | `beat_body` | (`beat_id`, `options`) — 3개를 한 칸으로. 태그(극·챙기기·달래기)와 맞는지 검사 |
+| ③ 히로인 반응 | 그 배역 | `beat_reaction` | (`beat_id`, `game_cast_id`, `option_key`, 감정 갈래) |
+| ④ 히로인 첫마디(등장 줄) | 그 배역 | `beat_reaction`에 합침 | (`beat_id`, `game_cast_id`, `entrance`) |
+
+- **EV14 (Founder 질문 중):** ①②도 에이전트가 초안을 쓸지. 추천은 「에이전트 초안 + 사람 승인」. 반응만 에이전트로 쓰면 비트 본문과 반응의 말결이 따로 놀기 쉽고, 본문을 고칠 때마다 반응의 「오래됨」을 사람이 챙겨야 한다.
+- 만든다면: `beat_body` 패킷 하나 = 비트 하나(서술자 에이전트, 고정 모델). 입력은 비트 상황·장소·자리·상황 태그·선택지 태그·기획서 근거 쪽수, 출력은 ①과 ②. 인물 이름은 `{cast:…}` 토큰(변경 관리 C2)으로 쓴다. ④는 그 배역의 `beat_reaction` 실행이 함께 낸다(실행 수 증가 없음).
+- 실행 수: 3월 사건 `beat_body` 6회 추가(비트당 1). 합계 히로인 15 + 서술 2 + 본문 6 = 23회.
+- 「오래됨」 연결(R1): `beat_body`의 입력 해시가 바뀌면 그 비트의 ③④ 칸도 오래됨으로 표시한다(반응이 본문을 읽고 쓰였으므로). 반대로 ③만 다시 뽑아도 ①②는 그대로다.
+- ①②를 사람이 직접 쓰기로 하면: 같은 칸 열쇠를 쓰되 출처가 `human`이다. 오래됨 연결은 같다.
+
+### 10.2 점수는 언제나 규칙 계산 결과다 (R4)
+
+- 시드에 **계산된 점수(Δ)나 펼친 효과를 쓰지 않는다.** 시드에 있는 것은 규칙 입력뿐이다: 극 태그(`appeal`), 관계 품질 고정값(`beat_option_authored`), 챙기기·달래기 표시, 함정·감정 표(04), 등장 규칙.
+- 펼친 `effect`·`condition` 행과 `year.json`의 효과는 내보낼 때 컴파일러가 만든다(4.3). 규칙이나 배역 MBTI가 바뀌면 다시 내보내기만 하면 모든 점수가 새 규칙을 따른다.
+- 에이전트가 낸 점수 후보와 사람이 승인할 때 본 점수는 **검토 기록**(db-schema 대기 표의 기록 열)에만 남는다. 승인은 대사만 시드에 쓴다.
+- 옛 51사건의 고정값도 같은 원칙이다. 그 값은 「계산 결과」가 아니라 작가가 정한 규칙 입력(`beat_option_authored`)이다.
+- 내보내기 검사: 템플릿 사건에서 온 효과 행이 시드에 직접 있으면 실패.
+
+### 10.3 비트 추가·삭제·순서 변경과 세이브 (C8)
+
+**ID 규칙**
+
+| 변경 | ID에 일어나는 일 |
+|---|---|
+| 비트 추가 | 새 `beat_id`. 순서 키는 사이 값(150 등). 기존 ID 변화 없음 |
+| 비트 삭제 | `beat_id`와 그 비트의 노드·선택 ID를 묘비(`retired_id`, C4)로 남긴다. 다시 쓰지 않는다 |
+| 순서 변경 | `order_key`만 바뀐다. 모든 ID 그대로. 비트 사이 연결(`next`)만 다시 펼쳐진다 |
+| 비트 안 대사 줄 수정 | 노드 ID는 로컬 ID에서 오므로 그대로(문장 지문만 바뀜, 세이브 영향 없음) |
+| 비트 안 대사 줄 추가·삭제 | 추가는 새 로컬 ID, 삭제는 묘비 |
+
+**대응표 만들기:** 컴파일러가 직전 내보내기(템플릿 판 N)의 펼친 그래프와 새 그래프(판 N+1)를 비교해 사건마다 `event_id_map`을 만든다. 행: (`event_id`, `from_version`, `to_version`, `old_node_id`, `new_node_id`, `reason`). `reason`은 `same`(같은 ID가 남음), `deleted_beat`(삭제된 비트 → 아래 규칙의 이동 지점), `deleted_line`(삭제된 줄 → 같은 비트의 다음 남은 노드). 대응표는 시드에 들어가고 사람이 검토한다. `runtime-contract`의 세이브 이전(C9)이 이 표를 읽는다.
+
+**사건 안 세이브의 커서 규칙**
+
+1. 커서가 남은 노드에 있으면 그대로 둔다.
+2. 커서가 삭제된 비트 안에 있으면, 새 순서에서 그 비트 **다음**에 오는 첫 남은 비트의 시작으로 옮긴다. 없으면 사건 결말의 시작으로 옮긴다.
+3. 이미 적용된 효과는 되돌리지 않고, 다시 주지도 않는다. 삭제된 비트에서 이미 선택했으면(반응 줄을 보던 중) 그 효과는 남고 반응 줄만 건너뛴다.
+4. 커서보다 앞에 새로 끼운 비트는 그 회차에서 건너뛴다(소급 없음). 뒤에 끼운 비트는 평소대로 나온다.
+5. 순서 변경으로 이미 지난 비트가 뒤로 오는 경우에 대비해, 컴파일러는 비트마다 시작에 가드를 둔다: 그 비트의 선택 ID가 이미 `transcript`에 있으면 건너뛴다(기존 `branch` + `choiceMade`). 그래서 같은 선택이 두 번 나오지 않는다.
+6. 등장(`present`)은 사건 도입에서 정한 그대로다. 새 판에서 비트가 요구하는 자리가 이번 사건에 없으면 그 비트의 그 사람 칸은 나오지 않는다(평소 규칙).
+7. 묘비가 된 기억·감정 플래그는 세이브에서 지운다(등록 목록 밖 플래그는 `validate_state`가 거절하므로).
+8. **옮길 수 없을 때(EV15):** 대응표에 없는 노드거나 검토자가 「이동 불가」로 표시한 경우, 그 사건을 남은 비트 없이 끝낸 지점(결말 시작)으로 옮긴다. 이미 받은 효과는 유지하고 원본 세이브 슬롯은 보존한다. 사건을 처음부터 다시 하게 하지 않는다(효과가 두 번 들어가기 때문).
+9. 사건 밖(달력·활동·밤·경계)에서 저장한 세이브는 비트 구조 변경의 영향을 받지 않는다. 구조 지문만 새로 맞추면 된다(R5, runtime-contract).
+
+**검사(계산기·컴파일러):** 대응표가 옛 그래프의 모든 노드를 덮는지, 새 ID가 새 그래프에 있는지, 묘비 ID가 다시 쓰이지 않았는지, 5번 가드가 모든 비트 시작에 있는지. 구조 변경이 있으면 80점 예산 검사와 대사 칸 계산을 다시 돌린다(2.2절 6번).
