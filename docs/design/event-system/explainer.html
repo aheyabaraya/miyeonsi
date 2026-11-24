@@ -134,6 +134,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
     <div class="step"><span class="n">③ 감정 이동</span><span>켜진 감정이 결과를 한 칸만 옮긴다: +5→0, 0→−5, −5→0, 또는 그대로 <span class="tag ext">확장</span></span></div>
     <div class="step"><span class="n">④ 새 감정</span><span>이번 선택이 계기면 감정이 켜진다(다른 사람을 챙김 → 질투, −5 두 번 → 서운함, +5 두 번 → 설렘 …). 다음 선택부터 효과 <span class="tag ext">확장</span></span></div>
   </div>
+  <p class="note"><b>F15:</b> 감정은 반응 대사 한 줄의 꼬리표다(표정·말투). ③ 감정 이동은 그 감정을 읽도록 <b>지정한 비트</b>에서만 일어난다. 아래 3월 사건에는 지정 비트가 없어서 감정은 꼬리표로만 보이고 점수는 바뀌지 않는다.</p>
   <p class="note">감정 7개(삐짐·질투·서운함·실망·경계·설렘·감동)의 뜻과 값은 MBTI 연구 쪽 04 문서가 정본이다. 히로인 한 명에게 감정은 한 번에 하나다. 모든 단계가 −5·0·+5를 −5·0·+5로만 보내니 더해서 ±10이 나오는 일이 없다. 제작 도구가 이 규칙을 「조건 붙은 효과 묶음」으로 미리 펼쳐 두고, 게임은 선택 직전 상태에 맞는 묶음 하나만 적용한다.</p>
 </section>
 
@@ -203,7 +204,24 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 </section>
 
 <section>
-  <span class="eyebrow">6 · Founder에게 묻는 것</span>
+  <span class="eyebrow">6 · 프로토타입</span>
+  <h2>히로인 3명, 핵심 사건 4개, 14비트</h2>
+  <p>갈래를 곱하는 축은 셋뿐이다: 플레이어 선택, 등장(사건 도입에서 한 번), 지정 비트에서 읽는 것(기억·감정·호감 단계, 비트당 최대 2개). 감정·계절·날씨·장소는 꼬리표나 비트 속성이라 곱하지 않는다(F15).</p>
+  <div class="scroll"><table>
+    <thead><tr><th>사건</th><th class="num">비트</th><th class="num">비트×히로인</th><th class="num">반응 칸</th><th>지정 비트(읽는 것)</th></tr></thead>
+    <tbody>
+      <tr><td>3월 개강총회</td><td class="num">4</td><td class="num">8</td><td class="num">24</td><td>없음</td></tr>
+      <tr><td>5월 축제(확장)</td><td class="num">3</td><td class="num">9</td><td class="num">54</td><td>지난 이야기(3월 걷기, 함께 보낸 활동)</td></tr>
+      <tr><td>7월 방학 전</td><td class="num">3</td><td class="num">9</td><td class="num">63</td><td>지난 이야기(5월 공연, 활동) · 귀갓길(삐짐)</td></tr>
+      <tr><td>10월 시험 전</td><td class="num">4</td><td class="num">12</td><td class="num">72</td><td>지난 이야기(걷기, 공연) · 누구와 공부(호감 80 미만/이상)</td></tr>
+      <tr><td><b>합</b></td><td class="num">14</td><td class="num">38</td><td class="num"><b>213</b></td><td>대사 칸 전체 297, 에이전트 실행 46(본문까지 60)</td></tr>
+    </tbody></table></div>
+  <p class="note">완성판(16명, 8사건, 32비트): 비트마다 후보 6명이면 반응 1,224칸·실행 192회, 16명 모두 후보로 잡는 상한이면 3,264칸·512회. 히로인 수에만 비례한다.</p>
+  <p class="note">기존 새얀 51사건 안의 선택 18개는 모두 「새얀과 어떻게 지낼까」다. 누구와 시간을 보낼지 고르는 자리는 날짜마다 활동 2칸(10월 전 14칸에 A·B 활동을 더함)과 10월 루트 잠금뿐이다. 그때까지 A·B와 보낸 활동 수로 5·7·10월 사건의 등장과 「지난 이야기」 비트의 +5가 정해진다.</p>
+</section>
+
+<section>
+  <span class="eyebrow">7 · Founder에게 묻는 것</span>
   <h2>승인 항목</h2>
   <p class="note">04 감정 문서의 결정 번호(E1~E4)와 겹치지 않게 EV로 바꿨다. 이전 판 E1~E11 = EV1~EV11.</p>
   <dl class="dec">
@@ -221,6 +239,9 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
     <dt>EV12</dt><dd><b>새로.</b> 펼친 묶음이 너무 크면 런타임 「반응 계산」 효과로 바꿀지. 지금은 아니오(3월 267묶음)</dd>
     <dt>EV13</dt><dd><b>승인됨(변경 관리 M1).</b> 선택 표를 (사건, 비트) 단위로 바꾸고 옛 51사건을 비트 1개 템플릿으로 가져온다. 기존 노드·선택 ID는 그대로라 세이브가 안 깨진다</dd>
     <dt>EV14</dt><dd><b>질문.</b> 상황 설명·내레이션·선택지 문구도 에이전트가 초안을 쓰고 사람이 승인할까? (추천: 예. 비트당 1회, 3월 +6회)</dd>
+    <dt>EV16</dt><dd><b>새로.</b> 핵심 사건에서 새얀이 +5를 받을 수 있는 비트는 사건당 1~2개로. 이미 검증된 새얀 1년 점수 계획을 흔들지 않는다 (추천)</dd>
+    <dt>EV17</dt><dd><b>새로.</b> 프로토타입의 다른 두 히로인은 끼어드는 역할만, 루트는 새얀만 (추천)</dd>
+    <dt>EV18</dt><dd><b>새로.</b> 호감 단계가 대사 문장을 가르는 것은 지정 비트에서만. 표정·호칭·말투는 항상 단계를 따른다 (추천)</dd>
     <dt>EV15</dt><dd><b>새로.</b> 비트를 지우거나 순서를 바꿔 사건 안 세이브를 옮길 수 없으면, 그 사건을 남은 비트 없이 끝낸 지점으로 옮기고 원본 슬롯은 남긴다. 받은 점수를 다시 주지 않는다</dd>
   </dl>
 </section>
@@ -295,7 +316,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
         var h=map[s],b0=o.auth?o.auth[s]:base(h,o,b.ctx),notes=[];
         var tr=b.ctx&&TRAPS_BY_TYPE[CAST[h].mbti]&&TRAPS_BY_TYPE[CAST[h].mbti][b.ctx];
         if(tr&&o.a&&tr.indexOf(o.a)>=0) notes.push("함정");
-        var e=pre.emo[h],v=shift(e,b0);
+        var e=pre.emo[h],v=(b.reads&&b.reads.indexOf('emotion')>=0)?shift(e,b0):b0; // F15: emotions shift score only at designated beats
         if(v!==b0) notes.push(EMO[e][3]+" 때문에 "+(b0>0?"+":"")+b0+"→"+v);
         if(e&&EMO[e][1]==="beat") S.emo[h]=null;
         var c=[];
