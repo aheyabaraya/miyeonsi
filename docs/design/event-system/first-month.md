@@ -4,7 +4,7 @@ Status: supporting (설계 후보, **Founder 확인 전**. 대사 본문 없음.
 Domain: design · Type: spec · Audience: internal
 작성: 2026-11-25, event-system 세션
 
-[README.md](README.md)의 F16 원칙으로 짠 3월 공통 사건이다. 선택지는 「요지」이고 실제 문구가 아니다. 계산기용 데이터는 [first-month.event.json](first-month.event.json). 이전 판(비트 6개, `@chair` 레나, 감정·말결 갈래)은 git 이력에 있다.
+[README.md](README.md)의 F16 원칙으로 짠 3월 공통 사건이다. 선택지는 「요지」이고 실제 문구가 아니다. 시드로 넣을 때 인물 이름은 이름 토큰(`{slot:@main|에게}` → `{cast:cast.01|에게}`)으로 쓴다(README 11.4, db 시드 판 5). 계산기용 데이터는 [first-month.event.json](first-month.event.json). 이전 판(비트 6개, `@chair` 레나, 감정·말결 갈래)은 git 이력에 있다.
 
 ## 1. 근거
 
