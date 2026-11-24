@@ -1,10 +1,29 @@
 # 유형 문서 16개 (페르소나 정본)
 
-Status: supporting · 틀과 ENFP 견본은 Founder 확인 대기 (2026-11-25)
+Status: supporting · 틀과 ENFP 견본 Founder 승인 (2026-11-25). 나머지 15개 작성 중
 
 Founder 결정 F14에 따라 히로인의 성격은 **배역 MBTI의 유형 문서 하나**에서만 나온다. 히로인 = 배역 자리 + 배역 MBTI → 이 폴더의 `<MBTI>.md`. Loom 멤버 자산은 그림과 이름만 쓰고 프로필은 쓰지 않는다. 기존 새얀 대사는 근거가 아니라 검사 대상이다.
 
 원자료는 git 밖 `/Users/yuminseog/loom_hq/.work/miyeonsi-mbti/`의 웹 조사(나무위키 17개 문서, 2026-11-24 수집, CC BY-NC-SA 2.0 KR)와 그 검증된 분석이다. 문서에 원문을 옮기지 않고 우리 말로 쓴다. 말투 문서는 voice-rules 세션이 `docs/design/voice/types/<MBTI>.voice.md`로 따로 쓴다.
+
+## 판과 바뀐 이유 (변경 관리)
+
+각 유형 문서 맨 위에 YAML 머리말을 둔다. 커맨더의 변경 관리 권장안(`docs/plans/2026-11-25-change-management.md` 3절)을 따른다.
+
+```yaml
+---
+type: ENFP
+version: 1
+changes:
+  - version: 1
+    date: 2026-11-25
+    reason: "바뀐 이유 한 줄"
+---
+```
+
+- 내용이 바뀌면 `version`을 1 올리고 `changes`에 이유를 한 줄 더한다. 오타만 고친 경우도 올린다. 반응이 바뀌는지는 사람이 판단하지 않고 도구가 본다.
+- 해시는 쓰지 않는다. 도구가 파일 내용으로 계산한다.
+- 판이 바뀌면, 그 MBTI 배역의 승인된 반응이 「오래됨」으로 잡힌다(db-schema R1). 그 칸만 다시 돌린다.
 
 ## 근거 표시
 
