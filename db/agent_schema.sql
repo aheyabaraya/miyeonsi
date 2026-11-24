@@ -70,9 +70,11 @@ CREATE TABLE candidate (
   edited_voice_status   TEXT CHECK (edited_voice_status IN ('pass','warn','fail')),
   UNIQUE (run_id, beat_id, option_id, cast_id),
   -- approval rules (design §5): the score is always the rule score (traps are part of the rule)
-  CHECK (review_status <> 'approved' OR (rule_delta IS NOT NULL AND approved_delta = rule_delta)),
-  CHECK (review_status <> 'approved' OR
-         (CASE WHEN edited_text IS NULL THEN voice_status ELSE edited_voice_status END) <> 'fail')
+  -- IS / IS NOT and coalesce so that NULLs cannot slip through a CHECK (SQLite accepts NULL results).
+  CHECK (review_status IS NOT 'approved' OR (rule_delta IS NOT NULL AND approved_delta IS rule_delta)),
+  CHECK (review_status IS NOT 'approved' OR
+         coalesce(CASE WHEN edited_text IS NULL THEN voice_status ELSE edited_voice_status END, 'fail') <> 'fail'),
+  CHECK (edited_text IS NULL OR edited_voice_status IS NOT NULL OR review_status IS NOT 'approved')
 );
 -- At most one approved reaction per slot.
 CREATE UNIQUE INDEX candidate_one_approved_per_slot
