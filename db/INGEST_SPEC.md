@@ -246,3 +246,41 @@ no change under `renpy/phase3-year-runtime/game/`; the diff touches only files l
 - §8: tests 15–18.
 - Still open (not blocking v1): non-empty `stateKinds` producer (event-system), real persona/voice files (mbti-criteria,
   voice-rules), host is pinned by the registry/operator because receipts carry no host (NOTES items 5 and 7).
+
+## 12 F15 amendment — emotion is a tag, branches only on designated beats (2026-11-25, skeleton)
+
+Source: master plan F15 (Founder, 2026-11-25) and `docs/research/mbti/04-emotions-and-traps.md` §1 (mbti-criteria
+commit 63a120e). Implement after the change-management implementation lands (same files). `TODO(codex)` marks the
+parts Codex fills before review.
+
+- E-1 Output: replace the reaction key `emotion` (list) with `emotionTag`: `null` or exactly one of
+  `sulk|jealousy|hurt|disappointment|wariness|flutter|moved`. `outputSchemaVersion` becomes 2; version 1 outputs are
+  rejected with F006 (no v1 compatibility path is needed: no real runs exist yet). F016 becomes
+  `F016: invalid emotionTag`.
+- E-2 Queue: `candidate.emotion_json` → `candidate.emotion_tag TEXT NULL CHECK(emotion_tag IN (…7…))`, plus
+  `candidate.tag_status TEXT NOT NULL CHECK(tag_status IN ('ok','conflict','no_rule'))`. Allowed rule scores per tag
+  (04 §1.2): sulk −5; jealousy 0; hurt −5; disappointment 0; wariness any; flutter +5; moved +5; NULL any.
+  `tag_status` compares the tag with **rule_delta** (never agent_delta): no rule → `no_rule`, compatible → `ok`, else
+  `conflict`. Approval CHECK: an approved candidate must have `tag_status='ok'`. The reviewer's fix for a conflict is
+  `review edit-tag ID --tag T|none` (re-evaluates `tag_status`, logs action `edit_tag`).
+  Context-only conditions (jealousy needs the favoured heroine at affection ≥ 40; wariness needs start affection 0 and a
+  first meeting) are NOT checked here; the rule adapter owns them.
+- E-3 Branch rows: a packet carries `branchKey`: canonical JSON object of the values the beat reads (empty `{}` for
+  ordinary beats). Keys ⊆ `memory|emotion|stage`, at most 2 keys (else `P010: beat reads more than two states`);
+  `emotion` value is one tag or `none`; `stage` ∈ 0|20|40|60|80; `memory` is a declared memory flag ID with true/false.
+  `branchKey` is part of the packet and therefore of the input hash. `candidate.branch_key TEXT NOT NULL DEFAULT '{}'`
+  joins the slot: UNIQUE/approved-slot index and provenance slot become (event, beat, option, cast, branch_key).
+  One packet per branch value; no packets per emotion for non-designated beats (F15 (1)).
+- E-4 Appearance: no per-combination rows. `presentCastIDs` comes from the event's entry appearance (event-system);
+  until that table exists, from `event_cast_binding(role='active')` as today.
+- E-5 Score: unchanged rule — the approved delta is the rule delta. For template events no effect row is written (R4).
+- E-6 Seed: the approved tag is written with the response line. Column `event_line.emotion_tag` (nullable, same CHECK)
+  is added to `db/schema.sql` via a seed migration in the change-management chain (next free number); export to
+  year.json ignores it until runtime-contract defines rendering (K1 byte identity holds because existing rows are NULL).
+- E-7 Tests: tag enum (F016), each tag × each rule score → ok/conflict, approval refused on conflict, edit-tag fixes it,
+  branchKey with 3 keys → P010, two packets differing only in branchKey have different hashes and both ingest into
+  distinct slots, legacy `{}` slots unchanged.
+
+TODO(codex): exact column order and migration number; `edit-tag` CLI output and error codes; how `stage`/`memory`
+branch values are declared on a beat before event-system's beat table exists (proposal: refuse non-empty branchKey
+with P011 until then, keeping the code path tested via fixtures only); review list/show columns for tag and branch.
