@@ -111,6 +111,26 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
 </header>
 
 <section>
+  <span class="eyebrow">5판 제안 · Founder 방향 반영 · 확인 전</span>
+  <h2>점수는 정확하게, 대사는 묶어서</h2>
+  <p>이전 판들은 감정 8 × 호감 단계 6 × 기억을 따로따로 곱했다. 5판은 감정을 온도 3묶음(차가움·보통·따뜻함), 호감을 거리 3묶음(멀다·가깝다·연인 직전)으로 묶어 <b>말결 열쇠 최대 9칸</b>으로 반응을 쓴다. 점수는 여전히 감정 7개의 정확한 규칙으로 계산한다.</p>
+  <div class="pipe">
+    <div class="step"><span class="n">말결 열쇠</span><span>「가깝다 × 차가움」= 친한데 서운한 말투. 감정과 친밀도가 한 열쇠로 연결된다</span></div>
+    <div class="step"><span class="n">꽂는 한마디</span><span>질투·삐짐 같은 감정, 3월 호수 산책 같은 기억은 켜져 있을 때만 끼워 넣는 한 줄. 비트마다 새로 쓰지 않는다</span></div>
+    <div class="step"><span class="n">이어지는 흐름</span><span>실망한 달이 다음 달로 이어진다. 연속 2번이면 그 히로인은 떠난다(되돌리지 않음) <span class="tag ext">확장</span></span></div>
+    <div class="step"><span class="n">16명 엔딩</span><span>루트 틀 하나를 16명이 쓰고, 히로인마다 해피·배드·히든 <span class="tag src">3쪽</span>. 한 사건 최대 5명</span></div>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th class="num">프로토타입 (3명)</th><th class="num">완성판 (16명)</th></tr></thead>
+    <tbody>
+      <tr><td>대사 칸 (보통 / 상한)</td><td class="num">647 / 1,217</td><td class="num">약 6,900 / 14,600</td></tr>
+      <tr><td>그중 가장 큰 덩어리</td><td class="num">핵심 사건 반응 456</td><td class="num">16명 루트 3,840</td></tr>
+      <tr><td>묶지 않고 곱했다면 (완성판)</td><td class="num">—</td><td class="num">약 74,000</td></tr>
+    </tbody></table></div>
+  <p class="note">자세한 내용과 DB·런타임 변경 목록: <code>docs/design/event-system/grouping.md</code>. 아래 1~7절은 이전 판(4판)이다.</p>
+</section>
+
+<section>
   <span class="eyebrow">1 · 사건 하나의 모양</span>
   <h2>도입 → 전개 → 결말, 전개는 늘릴 수 있다</h2>
   <div class="shape">
