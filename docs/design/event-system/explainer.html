@@ -115,7 +115,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
   <h2>점수는 갈림길에서만 쓰인다</h2>
   <div class="shape">
     <div class="blk"><b>사건 안</b><span>상황 → 선택지 3개 <span class="tag src">14쪽</span> → 선택마다 반응 한 줄 + 점수(±5/0)</span><span>감정·호감은 표정(0/20/40/60/80)과 한마디로만 보인다</span></div>
-    <div class="blk"><b>사건 끝: 결론</b><span>히로인마다 좋음·그대로·실망(받은 점수 합)</span><span>남은 감정, 기억(사건당 ≤3)</span></div>
+    <div class="blk"><b>사건 끝: 결론</b><span>히로인마다 좋음·그대로·실망(받은 점수 합)</span><span>끝 감정, 기억(사건당 ≤3)</span></div>
     <div class="blk"><b>다음 길</b><span>어떤 사건이 열리나, 누가 등장하나, 누가 떠나나, 80 특별 이벤트·엔딩 자격 <span class="tag src">14쪽 6번</span></span></div>
   </div>
   <div class="compress">1~6판은 호감·감정·기억이 비트마다 대사를 갈라서 경우의 수가 곱해졌다. F16판은 그 갈래를 모두 없앴다. 상태는 「무엇이 열리나」만 정한다.</div>
@@ -130,7 +130,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
       <tr><td>공통 사건</td><td>달마다 하나. 여러 히로인이 함께, 등장한 사람만 반응. 최대 5명 <span class="tag ext">확장</span></td><td>날짜(필수)</td></tr>
       <tr><td>단계 사다리</td><td>히로인마다 개인 사건. 일정 칸에서 고름 <span class="tag src">16~17쪽</span></td><td>호감 20·40·60 문턱 + 앞 칸 끝 + 이탈 아님</td></tr>
       <tr><td>기억 열쇠</td><td>함께한 일이 사다리를 일찍 엶</td><td>예: 3월에 같이 걸음 → 사다리 1이 호감 0에서도</td></tr>
-      <tr><td>화해 사건</td><td>삐짐이 남은 채 끝나면 「달래기」 활동</td><td>결론에 삐짐</td></tr>
+      <tr><td>화해 사건</td><td>삐진 채 사건이 끝나면 「달래기」 활동</td><td>끝 감정이 삐짐</td></tr>
       <tr><td>특별 이벤트·루트</td><td>80 넘은 히로인 중 한 명 <span class="tag src">14쪽 6~8번</span></td><td>10월 경계, 80 이상, 이탈 아님</td></tr>
       <tr><td>이탈 <span class="tag ext">확장</span></td><td>짧은 이별 장면(배드 엔딩 이른 판), 되돌리지 않음</td><td>실망 결론 연속 2번, 또는 20 이상이었다가 0</td></tr>
     </tbody></table></div>
@@ -143,8 +143,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
   <div class="pipe">
     <div class="step"><span class="n">① 기본값</span><span>글자가 맞으면 +5, 반대면 −5, 없으면 0 <span class="tag src">15쪽</span>. 함정 상황이면 그 히로인만 두 극 결과를 맞바꿈</span></div>
     <div class="step"><span class="n">② 달래기</span><span>감정을 달래는 선택이면 감정을 끄고 기본값 그대로</span></div>
-    <div class="step"><span class="n">③ 감정 이동</span><span>켜진 감정이 결과를 한 칸 옮김(+5→0, 0→−5, −5→0). 감정이 꺼질 때까지 모든 뒤 선택에</span></div>
-    <div class="step"><span class="n">④ 새 감정</span><span>무례 → 삐짐, 다른 사람 챙김 → 질투, −5 두 번 → 서운함, +5 두 번 → 설렘 …</span></div>
+    <div class="step"><span class="n">③ 감정 이동</span><span>켜진 감정이 결과를 한 칸 옮김(+5→0, 0→−5, −5→0). <b>같은 사건 안 뒤 선택에만</b></span></div>
+    <div class="step"><span class="n">④ 꼬리표</span><span>반응 한 줄에 감정 꼬리표 하나. 유형 문서 표가 정한다(예: ENFP는 F +5 → 감동, T −5 → 서운함). 붙으면 그 감정이 켜지고, 사건이 끝나면 꺼져 「끝 감정」으로만 남는다</span></div>
   </div>
   <p class="note">모든 단계가 −5·0·+5 안에서만 움직인다. 점수는 시드에 적지 않고 내보낼 때 규칙으로 계산한다.</p>
 </section>
@@ -207,8 +207,12 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
   var AX={E:0,I:0,S:1,N:1,T:2,F:2,J:3,P:3};
   var TRAPS_BY_TYPE={ENFP:{after_crowd_peak:"EI"}};
   // 04 emotions: shift, duration, priority (1 strongest), label. 04 is canonical.
-  var EMO={sulk:["cap","untilSoothed",1,"삐짐"],jealousy:["n2neg","event",2,"질투"],hurt:["cap","beat",3,"서운함"],
-    disappointment:["cap","event",4,"실망"],wariness:["none","until20",5,"경계"],flutter:["neg2n","beat",6,"설렘"],moved:["neg2n","event",7,"감동"]};
+  var EMO={sulk:["cap",0,0,"삐짐"],jealousy:["n2neg",0,0,"질투"],hurt:["cap",0,0,"서운함"],
+    disappointment:["cap",0,0,"실망"],wariness:["none",0,0,"경계"],flutter:["neg2n",0,0,"설렘"],moved:["neg2n",0,0,"감동"]};
+  // Emotion tag per (type, pole) from the type docs section 7.1 (mbti-criteria @c3c3442). null = no tag.
+  var TAG={ENFP:{E:"flutter",I:"hurt",N:"flutter",S:null,F:"moved",T:"hurt",P:"flutter",J:null},
+           INFP:{I:null,E:null,N:"flutter",S:null,F:"moved",T:"hurt",P:null,J:null},
+           ISTP:{I:null,E:null,S:"flutter",N:null,T:"flutter",F:null,P:null,J:"hurt"}};
   var JEALOUSY_MIN=40, ALL=["saeyan","rua","natsu"];
   var BEATS=[
     {id:"b1",place:"경영학관 강의실",slots:"S",ctx:"after_crowd_peak",trap:true,title:"개강총회 전, 새얀이 창가에서 혼자 숨을 고른다",
@@ -258,16 +262,12 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
         if(tr&&o.a&&tr.indexOf(o.a)>=0) notes.push("함정");
         var e=pre.emo[h],v=shift(e,b0);
         if(v!==b0) notes.push(EMO[e][3]+" 때문에 "+(b0>0?"+":"")+b0+"→"+v);
-        if(e&&EMO[e][1]==="beat") S.emo[h]=null;
-        var c=[];
-        if(o.fav&&o.fav!==h&&pre.aff[h]>=JEALOUSY_MIN) c.push("jealousy");
-        if(v===-5&&pre.last[h]==="neg") c.push("hurt");
-        var nv=Math.max(0,Math.min(100,pre.aff[h]+v));
-        if(v===5&&(pre.last[h]==="pos"||Math.floor(nv/20)>Math.floor(pre.aff[h]/20))) c.push("flutter");
-        c.sort(function(x,y){return EMO[x][2]-EMO[y][2]});
-        c.forEach(function(x){var before=S.emo[h];setEmo(S,h,x);if(S.emo[h]===x&&before!==x) notes.push("→ "+EMO[x][3]+" (표정·한마디)");});
-        S.aff[h]=nv; S.last[h]=v>0?"pos":(v<0?"neg":"zero"); sum[h]+=nv-pre.aff[h];
-        if(S.emo[h]==="wariness"&&nv>=20){S.emo[h]=null;notes.push("경계 풀림");}
+        var nv=Math.max(0,Math.min(100,pre.aff[h]+v)),tag=null;
+        if(o.fav){ if(o.fav!==h&&pre.aff[h]>=JEALOUSY_MIN) tag="jealousy"; }
+        else if(o.a&&!tr) tag=TAG[CAST[h].mbti][o.a]||null;
+        if(o.a&&!tr&&v!==b0) tag=null; // shifted result: tag only when the type-doc score matches (04 1.2 allowed score)
+        if(tag){ S.emo[h]=tag; notes.push("꼬리표 "+EMO[tag][3]+" → 켜짐(표정·한마디)"); }
+        S.aff[h]=nv; sum[h]+=nv-pre.aff[h];
         ds.push({h:h,v:v,real:nv-pre.aff[h],note:notes.join(" · ")});
       });
       if(b.id==="b3"){ focus=o.fav; mem.push(josa(CAST[focus].nm,"과","와")+" 걷기"); }
@@ -278,7 +278,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
     var concl={},opens=[],carried={};
     ALL.forEach(function(h){
       concl[h]=sum[h]>0?"좋음":(sum[h]<0?"실망":"그대로");
-      var e=S.emo[h]; carried[h]=(e&&["event","beat"].indexOf(EMO[e][1])<0)?e:null;
+      carried[h]=S.emo[h]||null;
       if(h!=="saeyan"){
         if(focus===h) opens.push(CAST[h].nm+" 사다리 1 (같이 걸은 기억으로)");
         else if(S.aff[h]>=20) opens.push(CAST[h].nm+" 사다리 1 (호감 20 이상)");
@@ -328,7 +328,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
       (r.done?'':'<p class="note">비트를 끝까지 고르면 결론이 확정된다. 지금은 진행 중 값이다.</p>')+
       '<p>히로인별 결론: '+c+'</p>'+
       '<p>기억: '+(r.mem.length?r.mem.join(" · "):"없음")+'</p>'+
-      '<p>다음 달로 넘어가는 감정: '+(keep.length?keep.join(", "):"없음")+' <span class="note">(질투·실망·감동은 사건 끝에, 서운함·설렘은 다음 선택 뒤에 풀린다)</span></p>'+
+      '<p>끝 감정(점수 이월 없음, 열림 조건으로만): '+(keep.length?keep.join(", "):"없음")+'</p>'+
       '<p><b>다음에 열리는 것:</b> '+(r.opens.length?r.opens.join(" / "):"새얀 기존 일정 그대로")+'</p>';
   }
   sel.addEventListener("change",render);
