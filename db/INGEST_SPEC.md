@@ -361,12 +361,13 @@ wins over §12 where they differ; §12 stays as the record of what F15 decided.
 (event, beat, option, cast). The emotion tag shows only as the face and a one-line remark; it never selects lines.
 
 **Added — flow mark:**
-- Each packet option carries `flow`: `next_beat` | `end_event` (planning doc p.15: after a choice the scene either
-  continues or ends). It is authored structure from event-system's beat data, not an agent decision; the agent writes a
+- Each packet option carries `flow`: `next_beat` | `end_event` | `next_if_positive` (planning doc p.15: after a choice the
+  scene either continues or ends; `next_if_positive` = continue only if the focused heroine's rule delta is +5, the p.15
+  date-invitation shape, added from event-system db-shapes.md §5.1). It is authored structure from event-system's beat data, not an agent decision; the agent writes a
   reaction consistent with it. Legacy one-choice events (today's seed, `nextContract = "event.after then
   event.complete"`) map every option to `end_event`.
 - The output does not repeat `flow`; `candidate.flow` stores the packet value for review display (`review list` column
-  FLOW after CAST, `review show` line `Flow: <flow>` after `Slot:`). CHECK `flow IN ('next_beat','end_event')`.
+  FLOW after CAST, `review show` line `Flow: <flow>` after `Slot:`). CHECK `flow IN ('next_beat','end_event','next_if_positive')`.
 - Where `flow` lives in the content seed is event-system's beat/option shape; ingest never writes it.
 
 **Not in ingest (new content tables, pending event-system's F16 shapes and Founder review):** end-of-event outcome per
