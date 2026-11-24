@@ -32,11 +32,14 @@ db-schema가 물은 다섯 가지에 답한다. 기준은 `db/schema.sql`·`db/I
 | 플래그 | 뜻 |
 |---|---|
 | `concl.<event_key>.good` / `.bad` | 그 사건 결론. 둘 다 거짓이면 그대로(또는 미등장) |
-| `emo.<emotion_id>` | 사건을 넘어 남은 감정(04 지속상 `sulk`, `wariness`만) |
+| `emo.<emotion_id>` | 사건 **안에서** 켜진 감정(04 1.4). 사건 끝 `onComplete`에서 모두 끔 |
+| `endemo.<emotion_id>` | 끝 감정(04 1.6). 사건 끝에 켜져 있던 감정 하나를 옮겨 적음. 점수를 옮기지 않고 열림 조건으로만 읽음 |
 | `mem.<memory_id>` | 기억 |
 | `trend.down1` | 직전 등장 사건의 결론이 실망 |
 
-플래그는 `relationship_flag` 행으로 등록한다. 수: 프로토타입 공통 사건 4 × 2 + 감정 7 + 기억 4 + 흐름·이탈 3 = 22.
+플래그는 `relationship_flag` 행으로 등록한다. 수: 프로토타입 공통 사건 4 × 2 + 사건 안 감정 7 + 끝 감정 7 + 기억 4 + 흐름·이탈 3 = 29.
+
+감정 꼬리표는 반응 칸의 `emotion_tag`(INGEST 13절)와 같은 값이다. 어느 반응에 어떤 꼬리표가 붙는지는 유형 문서 7절 표(mbti-criteria)가 정하고, 컴파일러가 그 표로 묶음마다 켤 `emo.*`를 정한다. 에이전트 출력 꼬리표가 표와 다르면 `tag_status`로 걸린다.
 
 ## 2. 사건 열림 조건
 
@@ -53,7 +56,7 @@ db-schema가 물은 다섯 가지에 답한다. 기준은 `db/schema.sql`·`db/I
                         completedEvent ladder.cast.04.1,
                         affectionAtLeast cast.04 40 )
 기억 열쇠(사다리 1): flag rel cast.04 mem.m03_walk          (event_open_alt)
-화해 사건:          flag rel cast.04 emo.sulk
+화해 사건:          flag rel cast.04 endemo.sulk
 흔들림 경고 한마디:   flag rel cast.04 trend.down1             (대사 노드 조건)
 ```
 
