@@ -98,3 +98,10 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 - DB-09: Retired IDs in `retired_id` cannot be reused as live PKs. Ending event IDs cannot be retired.
 - DB-10: `yeardb.py impact ID` lists referencing seed rows. `agentq.py review stale` / `review revert` operate on the ingest queue. The approved affection score is always the rule-table delta; there is no template-event approval branch until event-system supplies a marker.
 - DB-11: Authoring tools require Python ≥ 3.12 and SQLite ≥ 3.45.
+
+## 2026-11-25 · Guest heroine requirements
+
+- CAST-01: An event owned by one heroine may change another heroine's affection or relationship flags only when that heroine is declared on stage (`effectTargets ⊆ {gameCastID} ∪ activeCastIDs`). Off-stage targets are rejected by `p2_core.compile_catalog`.
+- CAST-02: A cast without a route never becomes an October candidate; candidate and ending rules stay route-owned.
+- CAST-03: Adding a cast changes `castMappingVersion` and the contract fingerprint. Earlier saves must be reported as incompatible without mutating the current run or the original slot.
+- CAST-04: Guest-heroine score rules applied beyond the design doc (co-present heroine scoring, pole tags) are labelled as extensions in the plan and seed provenance.

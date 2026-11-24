@@ -20,6 +20,7 @@
 - [2026-11-22 플레이 가능 데모 목표](plans/2026-11-22-saeyan-playable-demo.md)
 - [그 목표의 프롬프트 원문](plans/2026-11-22-saeyan-playable-demo-prompt.md)
 - [2026-11-22 연도 세 질문 플레이 가능 계획](plans/2026-11-22-year-three-question-playable.md)
+- [2026-11-25 루아 손님 등장(새얀 사건 두 곳)](plans/2026-11-25-ref-cast-lua-guest.md) — 등장 근거, 점수표, 이전 세이브 처리 방침
 - [한 명 껍데기 진행](FRAME_STATUS.md)
 - [껍데기 연결 지도](frame-map/메인 룸.md)
 - [미연시 플레이 흐름 비교](internal/70-research-dating-sim-play-flow.md)

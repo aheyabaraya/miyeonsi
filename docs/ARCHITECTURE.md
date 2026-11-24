@@ -481,3 +481,13 @@ agent.db ─agentq.py review stale|revert→ queue; --write-seed replaces only p
 ```
 
 `yeardb.py` is a package under `db/tools/yeardb/` (CLI wrapper `db/tools/yeardb.py`). Seed format is `seed_meta` / schema header 5, independent of `catalog_meta.schema_version` (save schema 4). Phase-1 export resolves name tokens to text so existing runtime files stay byte-identical. Actor JSON is generated from `actor_layout` + current asset paths. Highlight portraits are stored, not wired into in-game `cast_asset`. Impact classification keeps structure-fingerprint tables unclassified until runtime-contract delivers the list. R4 template events stay a documented contract with no seedwrite branch. Tools: Python 3.12+, SQLite 3.45+, stdlib only.
+
+## 2026-11-25 · Guest heroine binding and seed authority
+
+```text
+db/seed (cast.04 + event_cast_binding active/effect_target) ─yeardb export→ year.json ─build_annual_module→ annual-bundle.json
+  → p2_core.compile_catalog: effectTargets ⊆ owner ∪ activeCastIDs  → execute(choose) applies one transaction to every listed heroine
+  → p4_composition: two actors → two_shot
+```
+
+The reducer is unchanged apart from the binding check in `_target` and the event validator. Routes, boundaries and endings still iterate route owners only, so a guest cast cannot enter the October gate. `castMappingVersion` is `phase3.provisional.2` and `contentVersion` is `annual.pilot.2`; saves from earlier versions fail `year_save_resumes_year` and are shown as incompatible. Content authority moved to `db/seed/` with this first seed-authored change; `compile_year.py` and the frozen draft/overlay remain as provenance only. Per-line stage presence is not modelled (stage cast is event-level). Plan: [Lua guest](plans/2026-11-25-ref-cast-lua-guest.md).
