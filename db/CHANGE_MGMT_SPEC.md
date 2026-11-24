@@ -95,6 +95,10 @@ TODO(codex): exact regex, word-boundary rules (name inside another word), counts
 - `cast_asset.use` CHECK base|blink|talk|smile|expression_stage|emotion; `affection_stage` CHECK 0,20,40,60,80 or NULL.
 - `actor_layout` holds canvas/displaySize/anchor/patches/animation/geometryNotes and `base_asset_id`+`base_revision`.
 - Export generates `game/data/<actor>.json` and `game/data/actors.json` from these tables (byte-identical, K1).
+- Migration 004 also imports `db/imports/identity-portraits-2026-11-25.json` (16 verified portraits; design H5–H8):
+  member rows M01–M16 with identity_ref/idol_member_ref, member_name full for all 16 (미루/단아/모아 for M14–M16),
+  retired_id N01–N03 → M14–M16, one standing asset per member (rights cleared_for_release), expression-stage fallback
+  to the portrait with an export warning. Re-hash every file at import and fail on mismatch.
 - Migration 004 imports: frames from both actor JSONs, scene images, background/audio/Saeyan provenance docs
   (rights_status from `publicReleaseCleared`: false → private_only); sha256/bytes/width/height computed from files.
 TODO(codex): asset_id naming scheme; `member_asset` table yes/no (design §7) with reasoning; PNG/JPEG size reading
