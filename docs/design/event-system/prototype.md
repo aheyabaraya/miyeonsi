@@ -102,6 +102,10 @@ Domain: design · Type: spec · Audience: internal
 
 같은 프로토타입 범위의 이전 판: F15판 297칸, 5판 647칸.
 
+## 5½. 점수 구간을 다 보여 주는 검증 시나리오
+
+[stage-matching.md](stage-matching.md) 5절의 Q1~Q9. 모든 표정 단계(0·20·40·60·80), 5월·7월 탈락, 메인 후보군, 실망 이탈, 함정, 서운함 한 번, 10월 경계 성공·실패, 모두 탈락을 각각 한 번 이상 보게 짠다.
+
 ## 6. 결정
 
 README 10절의 EV2·EV8·EV14·EV16·EV17·EV21·EV25~EV27. A·B가 누구인지는 Founder가 `ref-cast` 추천에서 고른다. 바뀌면 MBTI 칸만 바뀌고 숫자는 같다.
