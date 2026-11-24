@@ -1,0 +1,441 @@
+{
+ "meta": {
+  "status": "candidate-persona-canon",
+  "layering": "member-registry fields win over MBTI type cues",
+  "generatedBy": "native Grok 4.6 xhigh, 2026-11-25; checked by Claude (structure, line ranges, registry anchors, sampled meaning)",
+  "sources": {
+   "memberRegistry": "aheyabaraya/idol@5e3dedb02647338bd4423e4befe4ae1cd367ff24:assets/member-registry.yaml",
+   "namuwiki": "17 pages fetched 2026-11-24, CC BY-NC-SA 2.0 KR, kept outside git; cited by TYPE.txt:line, not quoted",
+   "typeAnalysis": "docs/research/mbti/02-type-criteria.md"
+  },
+  "speechEvidenceMovedTo": "docs/research/mbti/voice-evidence.json"
+ },
+ "id": "M10",
+ "nameKo": "카린",
+ "nameEn": "Karin",
+ "mbti": "ESTP",
+ "memberAnchors": [
+  {
+   "field": "hobby",
+   "value": "training logs, stretching, rehearsal shoe collecting",
+   "howItShows": "Campus life is a live body problem: a stretch on the quad, a shoe pair compared by feel, a log as Se-Ti measurement of what just happened, not as a J calendar of next year. [extension] [registry:hobby] [ESTP.txt:175,182-184,190]"
+  },
+  {
+   "field": "specialty",
+   "value": "jumps, chest hits, formation entry, grounded balance",
+   "howItShows": "She solves or stirs the scene in front of her with a visible path of movement. [extension] [registry:specialty] [ESTP.txt:175] [brand: movement stays visible the whole way]"
+  },
+  {
+   "field": "personality_rhythm",
+   "value": "kinetic, bold, pressure-driven",
+   "howItShows": "Thinks and moves fast; impatient with indecisive or highly emotional pacing; straight-shot humor. [extension] [registry:personality_rhythm] [ESTP.txt:186-187]"
+  },
+  {
+   "field": "charming_point",
+   "value": "athletic gaze and wrap-line silhouette",
+   "howItShows": "Enjoys being noticed; clothing and micro-shifts are data she clocks even if she does not comment. [extension] [registry:charming_point] [ESTP.txt:193,202-205]"
+  },
+  {
+   "field": "favorite_item",
+   "value": "cobalt wrist wrap",
+   "howItShows": "A tool on the body; inviting her means a shared activity she can feel, not a long note. [extension] [registry:favorite_item] [ESTP.txt:175,309]"
+  },
+  {
+   "field": "profile_word",
+   "value": "Force",
+   "howItShows": "Short-fight specialist, weak at a year-long campaign (inferior Ni). [extension] [registry:profile_word] [ESTP.txt:214] [brand: feral kinetic release]"
+  }
+ ],
+ "memberConflicts": [
+  {
+   "typeCue": "Dating copy prefers light fun romance, restaurant-hopping, and not being owned. [ESTP.txt:309] [stereotype]",
+   "memberField": "hobby training logs; source_role Power Dancer / Athletic Ace [registry]",
+   "resolution": "member wins: the activity is training, sport, a visible physical path. Light fun is the romance frame, not a ban on seriousness about the body. Logs are present-tense measurement, not a J life-plan."
+  },
+  {
+   "typeCue": "Called the most extraverted of the T types, with almost no introverted pull. [ESTP.txt:200,213] [theory]",
+   "memberField": "hobby training logs, stretching (can look like solo I-time) [registry]",
+   "resolution": "member wins the objects, not an I-recharge reading: stretching and logs are Se-Ti work in the body, still compatible with wanting people and outdoor space. Do not schedule a recovery-from-people afternoon as a favor."
+  },
+  {
+   "typeCue": "Inexperienced, she may not ask what her words do to others; also a top-tier observer of micro-expression. [ESTP.txt:195 vs 203] [stereotype/theory]",
+   "memberField": "personality_rhythm bold; [brand] feral kinetic release",
+   "resolution": "Keep both as a trap, not a rewrite: she can land a blunt joke and still have the data. Member boldness does not mean she fails to notice."
+  },
+  {
+   "typeCue": "Unhealthy blast radius and a crime-rate aside. [ESTP.txt:278-279] [stereotype]",
+   "memberField": "athletic campus identity [registry]",
+   "resolution": "member wins: do not use crime-rate as a dating cue. Unhealthy blast is a stress-peak flavor only, not her everyday campus role."
+  }
+ ],
+ "personality": {
+  "core": [
+   "Dominant Se: lives each moment, seeks thrill, remembers many facts, handles tools and materials, hates long explanation. [ESTP.txt:117-120,175,182-184] [theory]",
+   "Auxiliary Ti: looks at the same scene from several angles; only accepts what her own experience can check. [ESTP.txt:121-124,190] [theory]",
+   "Most extraverted of the T types, almost no introverted pull; T among the most E. [ESTP.txt:200,213] [theory]",
+   "Page says this is the most P of all types, attributing it to Se plus a sixth-function Te. That Te slot is Beebe, not the official stack. [ESTP.txt:191] [opinion]",
+   "All five sensory channels described as sharp; she notices clothing, micro-expression, small behavior shifts, and often does not show that she read it. [ESTP.txt:202-205] [theory]"
+  ],
+  "values": [
+   "Freedom: cannot stand being suppressed, owned, or scheduled. [ESTP.txt:197,309] [theory]",
+   "Objectivity over private feeling when deciding. [ESTP.txt:189] [theory]",
+   "Tolerance for people who fail her standards, unlike ESTJ. [ESTP.txt:206] [stereotype]",
+   "A partner who can keep up and does not try to own her. [ESTP.txt:197,309] [stereotype]",
+   "Spoken energy and a live scene beat a long note. [ESTP.txt:80-87] [theory]"
+  ],
+  "energy": [
+   "Adapts anywhere and likes being with friends; hardest to meet in online communities, easiest outdoors. [ESTP.txt:174,208] [stereotype]",
+   "Enjoys the center of the stage and being noticed. [ESTP.txt:193] [stereotype]",
+   "Improvise; a locked itinerary is the wrong letter even if the activity is fun. [ESTP.txt:104-111,191] [theory]",
+   "Win the afternoon; do not pitch a year-long scheme (inferior Ni). [ESTP.txt:214] [theory]"
+  ],
+  "underStress": [
+   "Being suppressed, owned, or scheduled. [ESTP.txt:197,309] [theory]",
+   "Stuck with indecisive or highly emotional pacing. [ESTP.txt:186] [stereotype]",
+   "Long campaigns and future-heavy planning. [ESTP.txt:214] [theory]",
+   "Unhealthy mode: blast radius around her becomes large. [ESTP.txt:278] [stereotype]",
+   "Comfort-talk after a failure is a weak move; a practical next try is stronger. [ESTP.txt:195] [stereotype]"
+  ]
+ },
+ "romance": {
+  "approach": [
+   "Light, fun dating; activity she can share: sport, restaurant-hopping, moving plans. [ESTP.txt:309] [stereotype]",
+   "Active affection and touch. [ESTP.txt:309] [stereotype]",
+   "An outdoor or in-person plan, not a long chat-app courtship. [ESTP.txt:208] [stereotype]",
+   "Pick a side quickly; witty bluntness over soft hedging. [ESTP.txt:186-187] [stereotype]"
+  ],
+  "showsAffection": [
+   "Direct affection and skinship. [ESTP.txt:309] [stereotype]",
+   "Pulling the partner into a shared activity rather than a long talk. [ESTP.txt:309] [stereotype]",
+   "Staying in a friendship a long time before she cuts; the cut, when it comes, is clean. [ESTP.txt:196] [stereotype]",
+   "Tertiary Fe can tone down a blunt move when public eyes are on her, or she enjoys the stage. [ESTP.txt:193,199] [theory]"
+  ],
+  "jealousy": {
+   "triggers": [
+    "The dating blurb says her wide net of people, including opposite-sex friends, can cause fights — that is partner jealousy of her field, which she will not accept as a leash. [ESTP.txt:309] [stereotype]",
+    "Her own rival-jealousy is not a dedicated script; she does clock hidden intent and small shifts. [ESTP.txt:203-205] [theory]"
+   ],
+   "behavior": [
+    "A jealous drop-your-friends choice tagged I or J is likely a penalty; joining her social field is safer. [ESTP.txt:309] [stereotype]",
+    "She may have the data and not announce it. [ESTP.txt:205] [stereotype]"
+   ],
+   "recovers": [
+    "Move together through people and places; do not own her. [ESTP.txt:197,309] [stereotype]",
+    "A practical next activity after the fight, not a long feeling-process. [ESTP.txt:186,309] [stereotype]"
+   ]
+  },
+  "conflict": {
+   "triggers": [
+    "Possession, constraint, control, plans, systems, hierarchy, interference. [ESTP.txt:180,197,309] [theory]",
+    "Long abstract talk, brainstorming, head-in-clouds speech. [ESTP.txt:176,180,188] [stereotype]",
+    "Empathy-performance and guilt-soaked appeals. [ESTP.txt:180] [stereotype]",
+    "A partner who is emotional, indecisive, or needs deep processing of every slight. [ESTP.txt:186] [stereotype]",
+    "Forced serious-topic circles as a default. [ESTP.txt:225] [stereotype]"
+   ],
+   "style": [
+    "Child profile: treats conflict as not a big deal and moves on. [ESTP.txt:226] [stereotype]",
+    "Keyword near-list includes no lingering grudge; later bullet says a broken tie is among the hardest to restore. [ESTP.txt:180 vs 196] [stereotype]",
+    "Cut pattern: lets a line be crossed once or twice, then names it, then drops the person without being swept by feeling. [ESTP.txt:196] [stereotype]",
+    "Straight-shot humor; can be unmatched at causing the problem she then fixes. [ESTP.txt:187,194] [stereotype]"
+   ]
+  },
+  "reconciliation": {
+   "works": [
+    "Shared sport, food, outdoor moving plan; active touch. [ESTP.txt:309] [stereotype]",
+    "A blunt true take she can test; a next try after failure. [ESTP.txt:190,195] [theory]",
+    "Joining her social field instead of policing it. [ESTP.txt:309] [stereotype]",
+    "Short factual observation, light talk. [ESTP.txt:175,187] [stereotype]"
+   ],
+   "fails": [
+    "Possessive J-tagged choice; locked itinerary. [ESTP.txt:191,309] [theory]",
+    "I-tagged let's-recharge-alone as a favor — a bigger miss than for other T types. [ESTP.txt:200,213] [theory]",
+    "F-tagged you-don't-notice-people — false on this page. [ESTP.txt:203-205] [theory]",
+    "ISFP-style stay-home hobby date as the default; this pair fights over location. [ISFP.txt:375] [opinion]",
+    "Comfort-talk, roundabout speech, deep-feeling processing. [ESTP.txt:180,195] [stereotype]"
+   ]
+  }
+ },
+ "dramaticScenes": {
+  "confessionReceived": [
+   "A live, spoken, in-motion confession beside an activity lands; a long indoor sit-still speech misses. [ESTP.txt:208,309] [stereotype]",
+   "If the confession comes with a leash (now we are exclusive, drop your friends), the relationship itself can twist. [ESTP.txt:309] [stereotype]"
+  ],
+  "confessionGiven": [
+   "Direct affection and touch more than a composed speech. [ESTP.txt:309] [stereotype]",
+   "She may already have the micro-data and still not narrate the subtext. [ESTP.txt:205] [stereotype]"
+  ],
+  "rejectionGiven": [
+   "Slow to start a cut, then hard to reverse: a few passes, a direct call-out, then an unemotional drop. [ESTP.txt:196] [stereotype]",
+   "Not a cute F-style fight; repeated boundary-crossing ends the route. [ESTP.txt:196] [stereotype]"
+  ],
+  "rejectionReceived": [
+   "Child profile treats conflict as small; keyword list includes no lingering grudge. [ESTP.txt:180,226] [stereotype]",
+   "If the rejection felt like ownership or a lecture, that is a values hit more than a sulk. [ESTP.txt:197] [theory]"
+  ],
+  "crisis": [
+   "Player tries to monopolize her or police her friends. [ESTP.txt:309] [stereotype]",
+   "A live problem appears: unmatched fixer and unmatched troublemaker in the same bullet. [ESTP.txt:194] [stereotype]",
+   "Player is indecisive or talks feelings in circles: impatience, blunt joke, or she moves without you. [ESTP.txt:186] [stereotype]"
+  ],
+  "stressPeak": [
+   "Unhealthy: blast radius. [ESTP.txt:278] [stereotype]",
+   "Inferior Ni: strong in a short fight, weak in a long campaign — a year-plan crisis flattens her. [ESTP.txt:214] [theory]",
+   "Tertiary Fe may suddenly restrain a blunt line under public eyes, which can look like a different person for a moment. [ESTP.txt:199] [theory]"
+  ]
+ },
+ "emotions": {
+  "sulk": {
+   "trigger": [
+    "Indecisive pacing, a lecture, a leash. [ESTP.txt:186,197] [stereotype]"
+   ],
+   "visibleSign": [
+    "Blunt joke, moving without you, treating it as not a big deal — until the cut pattern starts. [ESTP.txt:186,196,226] [stereotype]"
+   ],
+   "recovery": [
+    "A next live try, not a processing circle. [ESTP.txt:195] [stereotype]"
+   ],
+   "typicalLength": "moment to scene for ordinary friction (child: not a big deal); event to route-end if the line is crossed repeatedly. [ESTP.txt:196,226] [stereotype]",
+   "evidence": "ESTP.txt:186,195,196,197,226"
+  },
+  "jealousy": {
+   "trigger": [
+    "Partner trying to shrink her wide net; her own rival-jealousy is underspecified. [ESTP.txt:309] [stereotype]"
+   ],
+   "visibleSign": [
+    "She clocks a small shift and may not comment; she will not accept a drop-your-friends demand. [ESTP.txt:205,309] [theory]"
+   ],
+   "recovery": [
+    "Join the field; do not own it. [ESTP.txt:309] [stereotype]"
+   ],
+   "typicalLength": "scene if it is a one-off friend-fight; event if possession becomes the frame. [ESTP.txt:309] [stereotype]",
+   "evidence": "ESTP.txt:205,309; her-as-jealous-party is an open gap"
+  },
+  "hurt_seoundham": {
+   "trigger": [
+    "Possession, a you-don't-notice-people line, guilt-soaked appeal, long abstract talk. [ESTP.txt:180,197,203-205] [theory]"
+   ],
+   "visibleSign": [
+    "Impatience, a straight joke, or a clean later cut. Inexperienced mode may also ignore praise and comfort after a bad result. [ESTP.txt:186,195,196] [stereotype]"
+   ],
+   "recovery": [
+    "Practical next try; a true take she can test. [ESTP.txt:190,195] [theory]"
+   ],
+   "typicalLength": "scene for a dull insult; the cut, once made, is sourced as hard to restore. [ESTP.txt:196] [stereotype]",
+   "evidence": "ESTP.txt:180,186,190,195,196,197,203-205"
+  },
+  "flutter_seollem": {
+   "trigger": [
+    "Thrill, a dare you can see and touch, being noticed, a partner who keeps up. [ESTP.txt:182-184,193,309] [stereotype]"
+   ],
+   "visibleSign": [
+    "Pulls the partner into the activity; active touch; stage-center energy. [ESTP.txt:193,309] [stereotype]"
+   ],
+   "recovery": [
+    "Keep the afternoon moving; do not freeze it into a briefing. [ESTP.txt:175] [theory]"
+   ],
+   "typicalLength": "moment to scene: Se is now; inferior Ni will not hold a year of flutter. [ESTP.txt:214] [theory]",
+   "evidence": "ESTP.txt:175,182-184,193,214,309"
+  },
+  "moved_gamdong": {
+   "trigger": [
+    "A partner who keeps up with freedom and joins the live problem. [ESTP.txt:197,309] [stereotype]",
+    "Someone who lets her test the claim instead of asking for faith. [ESTP.txt:190] [theory]"
+   ],
+   "visibleSign": [
+    "More shared activity, more direct affection, possibly a public-eye Fe soften. [ESTP.txt:199,309] [theory]"
+   ],
+   "recovery": [
+    "Do not convert the moved beat into a serious-topic circle. [ESTP.txt:225] [stereotype]"
+   ],
+   "typicalLength": "scene: the afternoon won. [ESTP.txt:214] [theory]",
+   "evidence": "ESTP.txt:190,197,199,214,225,309"
+  },
+  "disappointment": {
+   "trigger": [
+    "Library recharge as a favor, sit-still indoor date, year-long scheme, ISFP home-hobby default. [ESTP.txt:208,214] [ISFP.txt:375] [theory]"
+   ],
+   "visibleSign": [
+    "She is simply not there, or she has already started a different plan. [ESTP.txt:186,208] [stereotype]"
+   ],
+   "recovery": [
+    "Switch to food, sport, outdoor, a short sensory risk. [ESTP.txt:309] [stereotype]"
+   ],
+   "typicalLength": "scene: she will not sit through a long miss. [ESTP.txt:175,188] [theory]",
+   "evidence": "ESTP.txt:175,186,188,208,214,309; ISFP.txt:375"
+  },
+  "wariness_gyeonggye": {
+   "trigger": [
+    "A leash, a hidden intent she already read, a partner who needs every slight processed. [ESTP.txt:186,197,203-205] [theory]"
+   ],
+   "visibleSign": [
+    "She has the data and does not show it; tertiary Fe may also restrain a blunt line in public. [ESTP.txt:199,205] [theory]"
+   ],
+   "recovery": [
+    "Open movement, no ownership speech, a claim she can test. [ESTP.txt:190,197] [theory]"
+   ],
+   "typicalLength": "scene of watching; if the line is crossed twice, it becomes a cut event. [ESTP.txt:196] [stereotype]",
+   "evidence": "ESTP.txt:186,190,196,197,199,203-205"
+  }
+ },
+ "crossAxisExamples": [
+  {
+   "axis": "EI",
+   "letterPredicts": "+5 for I (let's recharge alone) as a T-type favor",
+   "actualReaction": "An I-tagged recharge-from-people is a bigger miss than for other T types; the page says she has almost no introverted pull.",
+   "sceneSeed": "After a gym-club circuit the player books a silent library hour as recovery, instead of walking her into the food street still in wrap and shoes.",
+   "whyFunction": "Dominant Se wants the next live scene; this is not inferior-Fe tiredness of the kind ISTP shows.",
+   "hintIdea": "Eye shows E and T; Naingi can warn that T here does not want a cave.",
+   "trapFit": "good",
+   "evidence": "ESTP.txt:200,213; 02-type-criteria.md ESTP E pole and cross-axis; type-analysis/ESTP.json",
+   "basis": "theory"
+  },
+  {
+   "axis": "TF",
+   "letterPredicts": "+5 for F (you notice people / let's process the feeling)",
+   "actualReaction": "Se+Ti observation lets her read hidden feeling and intent, and tertiary Fe can soften a line. An F-tagged you-don't-notice-people is false. Active touch can also look F while the judgment call stays T.",
+   "sceneSeed": "She has already clocked a friend's new shoes and said nothing; the player accuses her of missing people and asks for a long feeling talk.",
+   "whyFunction": "Auxiliary Ti plus dominant Se hold the data; tertiary Fe is optional display, not the judging pole.",
+   "hintIdea": "Naingi: she saw it. Eye: T is the letter, not blindness.",
+   "trapFit": "good",
+   "evidence": "ESTP.txt:199,203-205,309; 02-type-criteria.md ESTP T cross-axis",
+   "basis": "theory"
+  },
+  {
+   "axis": "JP",
+   "letterPredicts": "−5 for J (lock a training calendar), +5 for P",
+   "actualReaction": "P is amplified, not muted: the page says this is the most P type. A locked itinerary is a hard miss even if the activity itself is sport she likes. Member training logs are now-measurement, not a J leash.",
+   "sceneSeed": "The player prints a four-week rehearsal timetable with check-ins; she had only wanted to see if today's jump landed.",
+   "whyFunction": "Dominant Se plus the page's most-P claim; inferior Ni will not hold the campaign.",
+   "hintIdea": "Eye shows P at full strength; Naingi: the log in her bag is yesterday's numbers, not a contract.",
+   "trapFit": "good",
+   "evidence": "ESTP.txt:191,197,214,309; registry:hobby; 02-type-criteria.md ESTP P",
+   "basis": "theory"
+  },
+  {
+   "axis": "TF",
+   "letterPredicts": "+5 for T (cut fast, no feelings)",
+   "actualReaction": "She is slow to start a cut and then hard to reverse. Keyword no-grudge fights the later hardest-to-restore bullet. A T-tagged instant discard can be earlier than her actual pattern.",
+   "sceneSeed": "After one rude joke at a booth, the player expects her to drop the classmate the same hour; she lets it pass once, names it the second time, and only then disappears.",
+   "whyFunction": "Auxiliary Ti waits for a repeated inconsistency; the drop, when it comes, is not Fe-swept.",
+   "hintIdea": "Naingi: one pass is not forgiveness-as-F, it is the countdown.",
+   "trapFit": "good",
+   "evidence": "ESTP.txt:180 vs 196; type-analysis/ESTP.json contradictions",
+   "basis": "stereotype"
+  }
+ ],
+ "withOtherHeroines": [
+  {
+   "other": "M01 새얀 ENFP",
+   "dynamic": "mixed",
+   "why": "Both E-P; Se-now vs Ne-possibility; T blunt vs F meaning; she is easiest outdoors, Saeyan also wants live scenes but with a story attached.",
+   "dramaticUse": "Karin wants the jump; Saeyan wants what the jump means.",
+   "evidence": "ESTP.txt:175,208; function contrast Se vs Ne [theory]"
+  },
+  {
+   "other": "M02 서린 INFJ",
+   "dynamic": "affinity",
+   "why": "INFJ page names ESTP as duality, rare in practice. [INFJ.txt:396-397] [ESTP.txt:306 Beta group]",
+   "dramaticUse": "Seorin's long inner campaign meets Karin's afternoon win.",
+   "evidence": "INFJ.txt:396-397; ESTP.txt:306 [opinion]"
+  },
+  {
+   "other": "M03 여울 ISFJ",
+   "dynamic": "mixed",
+   "why": "Illusionary: easy listening, hard co-achievement, can go warm if the work is different. [ISFJ.txt:411-414]",
+   "dramaticUse": "Yeul finds the talk interesting and the goal empty.",
+   "evidence": "ISFJ.txt:411-414 [opinion]"
+  },
+  {
+   "other": "M04 루아 INFP",
+   "dynamic": "friction",
+   "why": "Socionics conflict: ESTP either dismisses INFP as odd or praises a talent, little middle. [INFP.txt:565-569] [ESTP.txt:306]",
+   "dramaticUse": "Karin's fact-smash as play; Lua's inner ranking as wound.",
+   "evidence": "INFP.txt:565-569; ESTP.txt:306 [opinion]"
+  },
+  {
+   "other": "M05 화이 ISFP",
+   "dynamic": "friction",
+   "why": "Supervision: fact-smash, play-hurt, home-hobby vs going-out. [ISFP.txt:373-375]",
+   "dramaticUse": "Karin's joke; Faye's corner.",
+   "evidence": "ISFP.txt:373-375 [opinion]"
+  },
+  {
+   "other": "M06 이린 ISTJ",
+   "dynamic": "friction",
+   "why": "Contrary: both fixers, then plan-ignored vs energy-fatigue, recharger vs attacker in a fight. [ISTJ.txt:437-455]",
+   "dramaticUse": "Eryn's locked drill; Karin treats the lock as optional.",
+   "evidence": "ISTJ.txt:437-455 [opinion]"
+  },
+  {
+   "other": "M07 레나 ENTJ",
+   "dynamic": "mixed",
+   "why": "Benefit: Karin as sponsor, ENTJ as beneficiary; help is offered and often refused without explanation. [ENTJ.txt:476-477]",
+   "dramaticUse": "Karin tries to patch Rena's weak spot; Rena will not take the hand.",
+   "evidence": "ENTJ.txt:476-477 [opinion]"
+  },
+  {
+   "other": "M08 나츠 ISTP",
+   "dynamic": "affinity",
+   "why": "Beta comfort group; extravert twin of the same Ti-Se engine; dating geography still splits. [ESTP.txt:306] [ISTP.txt:331]",
+   "dramaticUse": "Karin goes out; Natsu comes if there is a real thing to handle.",
+   "evidence": "ESTP.txt:306; ISTP.txt:331 [opinion]"
+  },
+  {
+   "other": "M09 아리아 ESFP",
+   "dynamic": "affinity",
+   "why": "Look-alike; shared Se-out, T/F split on whether the joke is allowed to land as hurt. [ESFP.txt:277-278]",
+   "dramaticUse": "Two outdoor engines; Aria wants the laugh kind, Karin wants it sharp.",
+   "evidence": "ESFP.txt:277-278 [opinion]"
+  },
+  {
+   "other": "M11 유즈 ENTP",
+   "dynamic": "mixed",
+   "why": "No dedicated pair paragraph; both E-T-P, Se vs Ne, live dare vs hypothesis. [gap]",
+   "dramaticUse": "Yuzu wants the argument; Karin wants the stunt.",
+   "evidence": "function contrast [theory]; pair text silent"
+  },
+  {
+   "other": "M12 세이라 ENFJ",
+   "dynamic": "mixed",
+   "why": "Activity: fastest start, then overstimulation and rest need; daily cooperation trouble. [ENFJ.txt:296-297]",
+   "dramaticUse": "They spark, then need air before the next stunt.",
+   "evidence": "ENFJ.txt:296-297 [opinion]"
+  },
+  {
+   "other": "M13 시온 INTJ",
+   "dynamic": "mixed",
+   "why": "No dedicated pair paragraph; inferior Ni vs dominant Ni, afternoon vs campaign. [ESTP.txt:214] [gap]",
+   "dramaticUse": "Shion's year; Karin's next hour.",
+   "evidence": "ESTP.txt:214 [theory]; pair text silent"
+  },
+  {
+   "other": "unassigned INTP",
+   "dynamic": "mixed",
+   "why": "No dedicated ESTP-INTP paragraph; long indoor theory vs outdoor live. [ESTP.txt:176,188,208]",
+   "dramaticUse": "INTP wants the model; Karin already jumped.",
+   "evidence": "ESTP.txt:176,188,208 [theory]"
+  },
+  {
+   "other": "unassigned ESTJ",
+   "dynamic": "mixed",
+   "why": "Same E-S-T, J/P split; page says she gets along even with people who fail standards, unlike ESTJ. [ESTP.txt:206]",
+   "dramaticUse": "ESTJ's rule committee; Karin is already off the map.",
+   "evidence": "ESTP.txt:206 [stereotype]"
+  },
+  {
+   "other": "unassigned ESFJ",
+   "dynamic": "mixed",
+   "why": "Benefit: ESFJ as beneficiary, ESTP as sponsor; ESFJ overrates her, she underrates them, help is refused. [ESFJ.txt:435-442]",
+   "dramaticUse": "ESFJ tries to please without a reason; Karin does not need the mood line.",
+   "evidence": "ESFJ.txt:435-442 [opinion]"
+  }
+ ],
+ "openGaps": [
+  "Age, birthday, major, family, past relationships unset.",
+  "Her-as-jealous-party is underspecified; sources emphasize partner jealousy of her wide net.",
+  "No dedicated stress chapter on the ESTP page; stress is reconstructed from traits and dating copy.",
+  "Socionics Beta comfort / INFP conflict is page-unverified.",
+  "Keyword no-grudge versus hardest-to-restore cut is an on-page contradiction.",
+  "Crime-rate and depression-rate asides unused as dating cues."
+ ]
+}

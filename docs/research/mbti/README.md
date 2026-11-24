@@ -10,6 +10,10 @@ Status: supporting · Domain: research · Type: index
 | [01-framework.md](01-framework.md) | 판단 틀 비교, Founder 선택, MBTI 과학적 한계, 극별 Big Five 의미, SJT 집필 양식 |
 | [02-type-criteria.md](02-type-criteria.md) | 16유형 기준표 (극별 맞음/반대 신호, 데이트·대화, 교차 주의) |
 | [03-reaction-rule-design.md](03-reaction-rule-design.md) | 규칙, 선택 세트 두 종류, 불변식, 처리기 연결 비교(A/B/C), 새얀 대조, 80점 예산 영향, DB 모양, 열린 결정 |
+| [04-emotions-and-traps.md](04-emotions-and-traps.md) | 감정 7개(확장)와 함정(확장) 설계. Founder 결정 E1·T1·T2·T3 |
+| [05-persona-canon.md](05-persona-canon.md) | 히로인 페르소나 정본(후보) 구조, 검증, 함정 목록, 감정 조정, 새얀과의 관계 |
+| [personas/](personas/) | 히로인별 페르소나 JSON 16개 (멤버 13 + 빈 배역 유형 3) |
+| [voice-evidence.json](voice-evidence.json) | 말투 근거 원재료 (voice-rules 세션용, 규칙 아님) |
 
 ## 정한 것 (Founder, 2026-11-24)
 
@@ -18,9 +22,13 @@ Status: supporting · Domain: research · Type: index
 - 나무위키 원문은 Claude가 수집하고 Grok이 분석했다. 원문은 저장소 밖에만 둔다.
 - 기획서 수치(+5/0/−5, 선택지 3개, 20점 표정 단위)와 승인된 규칙(궁합표, 80 이상, approved-narrow-B)은 바꾸지 않는다.
 
+## 정한 것 (Founder, 2026-11-25)
+
+- 감정은 점수를 한 칸만 옮긴다. 함정은 그 히로인에게만 두 극 선택지의 결과를 맞바꾼다. 힌트는 나인기 조언과 수첩으로 준다. 함정 수는 적게 둔다. 자세한 내용은 [04](04-emotions-and-traps.md) 4절에 있다.
+
 ## 열린 결정
 
-[03-reaction-rule-design.md 9절](03-reaction-rule-design.md)의 D1–D7이다. 처리기 연결 방법, 새얀 장면 전환 범위, 맞음/반대 흐름 차이, 히로인 MBTI 노출, 2지선다 활동 처리, 축 파라미터 이름, 기존 approach/disclosure와의 관계를 정해야 한다.
+[03-reaction-rule-design.md 9절](03-reaction-rule-design.md)의 D1–D7이다. 처리기 연결 방법, 새얀 장면 전환 범위, 맞음/반대 흐름 차이, 히로인 MBTI 노출, 2지선다 활동 처리, 축 파라미터 이름, 기존 approach/disclosure와의 관계를 정해야 한다. 그 밖에 04의 E2–E4·T4–T5와 05 8절이 남아 있다.
 
 ## 출처와 라이선스
 

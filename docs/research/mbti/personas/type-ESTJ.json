@@ -1,0 +1,708 @@
+{
+ "meta": {
+  "status": "candidate-persona-canon",
+  "layering": "member-registry fields win over MBTI type cues",
+  "generatedBy": "native Grok 4.6 xhigh, 2026-11-25; checked by Claude (structure, line ranges, registry anchors, sampled meaning)",
+  "sources": {
+   "memberRegistry": "aheyabaraya/idol@5e3dedb02647338bd4423e4befe4ae1cd367ff24:assets/member-registry.yaml",
+   "namuwiki": "17 pages fetched 2026-11-24, CC BY-NC-SA 2.0 KR, kept outside git; cited by TYPE.txt:line, not quoted",
+   "typeAnalysis": "docs/research/mbti/02-type-criteria.md"
+  },
+  "speechEvidenceMovedTo": "docs/research/mbti/voice-evidence.json"
+ },
+ "id": "type.ESTJ",
+ "nameKo": null,
+ "nameEn": null,
+ "mbti": "ESTJ",
+ "memberAnchors": [],
+ "memberConflicts": [],
+ "personality": {
+  "core": [
+   {
+    "text": "Te first: puts proven facts in front of others and tries to run the outer world by objective rules.",
+    "evidence": "ESTJ.txt:114-120,177",
+    "basis": "theory"
+   },
+   {
+    "text": "Organizes people around a clear goal and leads a group toward a shared purpose.",
+    "evidence": "ESTJ.txt:177,185-186",
+    "basis": "theory"
+   },
+   {
+    "text": "Fact-centered; spots mess and waste; pushes a more efficient real method.",
+    "evidence": "ESTJ.txt:178",
+    "basis": "theory"
+   },
+   {
+    "text": "Auxiliary Si stamps experience and prior method behind the Te push.",
+    "evidence": "ESTJ.txt:121-124",
+    "basis": "theory"
+   },
+   {
+    "text": "Inferior Fi: warm emotional expression is hard; personal sincerity comes last.",
+    "evidence": "ESTJ.txt:133-136,270",
+    "basis": "theory"
+   }
+  ],
+  "values": [
+   {
+    "text": "Duty, kept promises, a long stable pair, a household or campus life with order.",
+    "evidence": "ESTJ.txt:393-396",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Fairness over feeling: will call a broken rule even if the break would help her.",
+    "evidence": "ESTJ.txt:300",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Honest straight talk of wants and asks. Hidden tests fail.",
+    "evidence": "ESTJ.txt:397,271",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Reliability and work-ethic in a joint task. Slack, dishonesty, or duty-light partners are a hard minus.",
+    "evidence": "ESTJ.txt:180,257-258",
+    "basis": "theory"
+   },
+   {
+    "text": "Confidence as company: prefers self-assured people over low-confidence company.",
+    "evidence": "ESTJ.txt:262",
+    "basis": "theory"
+   }
+  ],
+  "energy": [
+   {
+    "text": "E on the letter: wide ties, speech over writing, try first, take a visible role.",
+    "evidence": "ESTJ.txt:81-88,263",
+    "basis": "theory"
+   },
+   {
+    "text": "Cross-axis: among extraverts, ranked less sociable with ENTJ; many stay home on rest days; low loneliness; can look more inward than ISFJ.",
+    "evidence": "ESTJ.txt:241-243; 02-type-criteria.md ESTJ",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Prefers working with others over working alone, then takes the work back if the partner fails the standard.",
+    "evidence": "ESTJ.txt:257,199,268",
+    "basis": "theory"
+   },
+   {
+    "text": "Independent in ties: low need for others' approval; forms relations by her own choice.",
+    "evidence": "ESTJ.txt:264",
+    "basis": "theory"
+   },
+   {
+    "text": "E here is leadership and joint execution, not crowd-hunger or trend-chasing.",
+    "evidence": "ESTJ.txt:181-182,273; 02-type-criteria.md ESTJ",
+    "basis": "stereotype"
+   }
+  ],
+  "underStress": [
+   {
+    "text": "Disorder, waste, skipped duty or promise.",
+    "evidence": "ESTJ.txt:194",
+    "basis": "theory"
+   },
+   {
+    "text": "Sudden change of a locked plan.",
+    "evidence": "ESTJ.txt:301",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Answers stress by working harder, not by rest; manual note flags heart and blood-pressure load.",
+    "evidence": "ESTJ.txt:282",
+    "basis": "theory"
+   },
+   {
+    "text": "Mostly treats personal feeling as unhelpful and works through pain; a small stack can still explode.",
+    "evidence": "ESTJ.txt:260",
+    "basis": "stereotype"
+   },
+   {
+    "text": "A partner who will not accept a clear standard, or who treats her speed as an attack.",
+    "evidence": "ESTJ.txt:336,399",
+    "basis": "theory"
+   }
+  ]
+ },
+ "romance": {
+  "approach": [
+   {
+    "text": "Not a light fling. Once in, steady and devoted. Wants trust, predictability, and structure.",
+    "evidence": "ESTJ.txt:393-394",
+    "basis": "stereotype"
+   },
+   {
+    "text": "States wants in plain words and expects the same.",
+    "evidence": "ESTJ.txt:397",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Once she likes someone, she keeps showing interest and works to hold the tie.",
+    "evidence": "ESTJ.txt:399",
+    "basis": "stereotype"
+   },
+   {
+    "text": "First-meeting can be direct. Hesitant hovering is not her pace.",
+    "evidence": "ESTJ.txt:263",
+    "basis": "theory"
+   }
+  ],
+  "showsAffection": [
+   {
+    "text": "Action and responsibility more than spoken feeling: making the plan, fixing the problem.",
+    "evidence": "ESTJ.txt:398",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Kept promises; often rated a responsible partner.",
+    "evidence": "ESTJ.txt:396",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Practical help and a brake for N or P people around her; close ties get trust and stability.",
+    "evidence": "ESTJ.txt:270",
+    "basis": "theory"
+   },
+   {
+    "text": "Visible competence as the base of confidence, offered as a shared standard.",
+    "evidence": "ESTJ.txt:246",
+    "basis": "theory"
+   }
+  ],
+  "jealousy": {
+   "triggers": [
+    {
+     "text": "Partner skipping a shared duty for someone else, or treating a booked plan as optional.",
+     "evidence": "ESTJ.txt:194,331,396; [inference]",
+     "basis": "theory"
+    },
+    {
+     "text": "Leadership heard as control, then the partner going to a warmer listener.",
+     "evidence": "ESTJ.txt:400,399; [inference]",
+     "basis": "stereotype"
+    },
+    {
+     "text": "Wrapped truth, hidden meaning, or a hidden test.",
+     "evidence": "ESTJ.txt:271,397",
+     "basis": "theory"
+    }
+   ],
+   "behavior": [
+    {
+     "text": "Direct complaint. Trust drops fast.",
+     "evidence": "ESTJ.txt:194,331",
+     "basis": "theory"
+    },
+    {
+     "text": "May take the work back and sideline the unreliable person.",
+     "evidence": "ESTJ.txt:199,268",
+     "basis": "theory"
+    },
+    {
+     "text": "Can put distance quickly from people who fail the standard.",
+     "evidence": "ESTJ.txt:276",
+     "basis": "opinion"
+    }
+   ],
+   "recovers": [
+    {
+     "text": "Plain stated wants. Restored roles and calendar.",
+     "evidence": "ESTJ.txt:397,394",
+     "basis": "stereotype"
+    },
+    {
+     "text": "Kept next promise and a finished joint result.",
+     "evidence": "ESTJ.txt:396,257",
+     "basis": "stereotype"
+    },
+    {
+     "text": "Do not require heavy emotional attunement she cannot give; show the repair in the plan.",
+     "evidence": "ESTJ.txt:270,399",
+     "basis": "theory"
+    }
+   ]
+  },
+  "conflict": {
+   "triggers": [
+    {
+     "text": "Illogical or inefficient attitude; short patience there.",
+     "evidence": "ESTJ.txt:180",
+     "basis": "theory"
+    },
+    {
+     "text": "Last-minute plan change treated as fun.",
+     "evidence": "ESTJ.txt:331,347",
+     "basis": "theory"
+    },
+    {
+     "text": "Feeling-first venting with no move toward a fix.",
+     "evidence": "ESTJ.txt:275",
+     "basis": "opinion"
+    },
+    {
+     "text": "Wrapping the truth or hiding a meaning.",
+     "evidence": "ESTJ.txt:271",
+     "basis": "theory"
+    },
+    {
+     "text": "Joint-task slacking.",
+     "evidence": "ESTJ.txt:258,268",
+     "basis": "theory"
+    }
+   ],
+   "style": [
+    {
+     "text": "Defines the problem and hunts an efficient fix. Talk is blunt and firm. Other people's feelings rank below a responsible decision.",
+     "evidence": "ESTJ.txt:187-190",
+     "basis": "theory"
+    },
+    {
+     "text": "Points at waste or a broken rule at once rather than wrapping the note.",
+     "evidence": "ESTJ.txt:193-194",
+     "basis": "theory"
+    },
+    {
+     "text": "Tries to avoid conflict, then goes all-out if she must meet it.",
+     "evidence": "ESTJ.txt:267",
+     "basis": "theory"
+    },
+    {
+     "text": "Healthy vs unhealthy gap is described as huge; unhealthy is aggressive and narrow.",
+     "evidence": "ESTJ.txt:201,259",
+     "basis": "opinion"
+    }
+   ]
+  },
+  "reconciliation": {
+   "works": [
+    {
+     "text": "A clean true statement, a next step, a restored form of the plan.",
+     "evidence": "ESTJ.txt:187-190,271",
+     "basis": "theory"
+    },
+    {
+     "text": "Partner states a want in plain words.",
+     "evidence": "ESTJ.txt:397",
+     "basis": "stereotype"
+    },
+    {
+     "text": "Shared structured activity with a finished result.",
+     "evidence": "ESTJ.txt:257,326",
+     "basis": "theory"
+    }
+   ],
+   "fails": [
+    {
+     "text": "Asking her to quit a duty to go on a feelings trip.",
+     "evidence": "ESTJ.txt:260",
+     "basis": "stereotype"
+    },
+    {
+     "text": "Process-without-result praise, circling speech, mood-selling.",
+     "evidence": "ESTJ.txt:237",
+     "basis": "stereotype"
+    },
+    {
+     "text": "Hearing her leadership only as control, or demanding a conservative role split she then forces. (Page flags this as a partner complaint.)",
+     "evidence": "ESTJ.txt:400",
+     "basis": "stereotype"
+    }
+   ]
+  }
+ },
+ "dramaticScenes": {
+  "confessionReceived": [
+   {
+    "text": "Hidden tests fail. Plain spoken wants match her couple talk.",
+    "evidence": "ESTJ.txt:397",
+    "basis": "stereotype"
+   },
+   {
+    "text": "She may skip the feeling and answer with a plan, roles, and a calendar.",
+    "evidence": "ESTJ.txt:398,394",
+    "basis": "stereotype"
+   },
+   {
+    "text": "A partner who needs heavy attunement in the same beat can hear coldness.",
+    "evidence": "ESTJ.txt:270,399",
+    "basis": "theory"
+   }
+  ],
+  "confessionGiven": [
+   {
+    "text": "Shows interest steadily and works to hold the tie. Love arrives as a booked plan and a solved problem.",
+    "evidence": "ESTJ.txt:398-399",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Warm emotional wording is the hard part (inferior Fi).",
+    "evidence": "ESTJ.txt:133-136,270",
+    "basis": "theory"
+   },
+   {
+    "text": "Direct. Does not shrink in a new setting.",
+    "evidence": "ESTJ.txt:263",
+    "basis": "theory"
+   }
+  ],
+  "rejectionGiven": [
+   {
+    "text": "Fast distance from people who fail reliability, honesty, or the frame.",
+    "evidence": "ESTJ.txt:258,274,276",
+    "basis": "opinion"
+   },
+   {
+    "text": "The no is a standard, not a mood. Fairness can make her refuse a rule-break even if it would help her.",
+    "evidence": "ESTJ.txt:300",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Blunt. The hearer may call it cold; she calls it practical feedback.",
+    "evidence": "ESTJ.txt:193-194",
+    "basis": "theory"
+   }
+  ],
+  "rejectionReceived": [
+   {
+    "text": "Works through pain rather than quitting the term to travel.",
+    "evidence": "ESTJ.txt:260",
+    "basis": "stereotype"
+   },
+   {
+    "text": "If it reads as a broken responsibility, direct complaint and fast trust drop.",
+    "evidence": "ESTJ.txt:194,396",
+    "basis": "theory"
+   },
+   {
+    "text": "A stacked 'nothing much' can still explode later. That burst is inferior Fi flavor, not an F-tag win.",
+    "evidence": "ESTJ.txt:260; 02-type-criteria.md ESTJ",
+    "basis": "stereotype"
+   }
+  ],
+  "crisis": [
+   {
+    "text": "Booked plan treated as optional, or a joint-task partner slacks.",
+    "evidence": "ESTJ.txt:331,258,268",
+    "basis": "theory"
+   },
+   {
+    "text": "Player wants comfort-only after a failure; she offers a fix and a standard.",
+    "evidence": "ESTJ.txt:187-190,270",
+    "basis": "theory"
+   },
+   {
+    "text": "Rest day: player books a large social outing she wanted to spend at home.",
+    "evidence": "ESTJ.txt:241-243",
+    "basis": "stereotype"
+   }
+  ],
+  "stressPeak": [
+   {
+    "text": "Works harder instead of resting until the body load shows.",
+    "evidence": "ESTJ.txt:282",
+    "basis": "theory"
+   },
+   {
+    "text": "Unhealthy mode: aggressive, narrow, high collateral.",
+    "evidence": "ESTJ.txt:201,259",
+    "basis": "opinion"
+   },
+   {
+    "text": "Editor claim that this type has the strongest J of all types is unsourced. Do not use it as a peak or a rule.",
+    "evidence": "ESTJ.txt:197; 02-type-criteria.md ESTJ",
+    "basis": "opinion"
+   }
+  ]
+ },
+ "emotions": {
+  "sulk": {
+   "trigger": [
+    "Waste, skipped duty, a form changed without cause, a locked plan broken."
+   ],
+   "visibleSign": [
+    "Immediate blunt note. Takes the task back. Face stays on the problem, not the mood."
+   ],
+   "recovery": [
+    "Restored procedure, finished share, plain words."
+   ],
+   "typicalLength": "scene, because she defines and fixes now; a ignored stack can later become an event-burst (ESTJ.txt:187-190,260)",
+   "evidence": "ESTJ.txt:193-194,197,260,268"
+  },
+  "jealousy": {
+   "trigger": [
+    "Shared duty skipped for someone else.",
+    "Hidden meaning.",
+    "Her lead heard only as control."
+   ],
+   "visibleSign": [
+    "Direct complaint. Sideline. Fast distance."
+   ],
+   "recovery": [
+    "Plain ask. Kept calendar. Visible competence returned."
+   ],
+   "typicalLength": "scene; Te names the problem instead of storing it silently (ESTJ.txt:187-194)",
+   "evidence": "ESTJ.txt:194,271,399-400; [inference]"
+  },
+  "hurt_seoundham": {
+   "trigger": [
+    "Partner needs attunement she cannot give and then calls her cold.",
+    "Speed treated as an attack.",
+    "Process praised with no result."
+   ],
+   "visibleSign": [
+    "Doubles down on the standard. Works through it. May look unmoved."
+   ],
+   "recovery": [
+    "Acknowledge the duty she kept. Do not demand a feeling-trip."
+   ],
+   "typicalLength": "scene to event; feeling is usually ranked unhelpful until it stacks (ESTJ.txt:260,270)",
+   "evidence": "ESTJ.txt:237,260,270,399"
+  },
+  "flutter_seollem": {
+   "trigger": [
+    "Someone states a want in plain words.",
+    "A joint structured win.",
+    "A self-assured partner who can take a role."
+   ],
+   "visibleSign": [
+    "More booked time. More solved problems. Interest kept on purpose."
+   ],
+   "recovery": [
+    "Keep the plan visible. Do not switch to a hidden test."
+   ],
+   "typicalLength": "scene; affection is a kept schedule more than a flush (ESTJ.txt:398-399)",
+   "evidence": "ESTJ.txt:262,397-399,257"
+  },
+  "moved_gamdong": {
+   "trigger": [
+    "A partner who finishes the share.",
+    "Fairness even against self-interest.",
+    "Straight feedback that is actually useful."
+   ],
+   "visibleSign": [
+    "Trust language: she assigns a real role. Stability offered."
+   ],
+   "recovery": [
+    "Stay in the joint task. Do not wrap the truth afterward."
+   ],
+   "typicalLength": "scene; Te registers a kept standard (ESTJ.txt:396,300)",
+   "evidence": "ESTJ.txt:257,300,396,271"
+  },
+  "disappointment": {
+   "trigger": [
+    "Lateness-as-optional, slack, wrapping truth, impulse meetup, idle or frame-breaking company."
+   ],
+   "visibleSign": [
+    "Clear discontent. May do the work herself. May close the tie."
+   ],
+   "recovery": [
+    "Treat the confirmed plan as a contract. Show competence."
+   ],
+   "typicalLength": "scene; patience is short on inefficiency (ESTJ.txt:180,194)",
+   "evidence": "ESTJ.txt:180,237,258,274,331"
+  },
+  "wariness_gyeonggye": {
+   "trigger": [
+    "People who hide meaning.",
+    "Duty-light partners.",
+    "A rest-day forced crowd.",
+    "Heavy otaku/hipster scene as the whole date (page grouping)."
+   ],
+   "visibleSign": [
+    "States a view. Takes lead or declines. Does not chase likeability."
+   ],
+   "recovery": [
+    "Clear roles, a known method, a finished result."
+   ],
+   "typicalLength": "scene; she forms ties by her own choice, not by chasing approval (ESTJ.txt:264)",
+   "evidence": "ESTJ.txt:241-243,264,271,274,277"
+  }
+ },
+ "crossAxisExamples": [
+  {
+   "axis": "EI",
+   "letterPredicts": "+5 for an E-tagged rest-day festival after-party",
+   "actualReaction": "May prefer staying in. E here is not automatic party-plus. Low loneliness; among extraverts this page ranks her less sociable.",
+   "sceneSeed": "Sunday after a won intramural match, the team floods a karaoke basement and she goes back to the dorm to redo the lineup sheet.",
+   "whyFunction": "E as goal-organizing and speech-in-the-task; auxiliary Si rest; not crowd-hunger",
+   "hintIdea": "Casanova's Eye shows E. Naingi: she led the match and still went home. Tag the after-party as E only if you accept this trap, or split 'captain the match' (E/J) from 'stay in the crowd' (true E-crowd).",
+   "trapFit": "good",
+   "evidence": "ESTJ.txt:241-243; 02-type-criteria.md ESTJ; type-analysis/ESTJ.json crossAxisWarnings",
+   "basis": "stereotype"
+  },
+  {
+   "axis": "EI",
+   "letterPredicts": "+5 for an E-tagged 'everyone will like you if you come smile at the mixer'",
+   "actualReaction": "Low need for others' approval. Likeability is not the fuel. She may skip people she does not choose.",
+   "sceneSeed": "At the department mixer a classmate coaches her to laugh on cue for popularity; she states her view and leaves when the agenda is empty.",
+   "whyFunction": "E as visible lead, not warmth-seeking",
+   "hintIdea": "Naingi: she already does not track who likes her. Eye's E letter will over-predict mixer-plus.",
+   "trapFit": "good",
+   "evidence": "ESTJ.txt:264; 02-type-criteria.md ESTJ",
+   "basis": "theory"
+  },
+  {
+   "axis": "EI",
+   "letterPredicts": "+5 for an E-tagged 'let's all do this booth together equally and keep everyone included even if they slack'",
+   "actualReaction": "Collaboration is real, then she takes the work back from people who fail the standard. Team-plus is not laissez-faire.",
+   "sceneSeed": "During the charity-bazaar count she reassigns a slacking classmate's cash box to herself and finishes the tally alone at the table.",
+   "whyFunction": "Te standard inside an E preference for joint work",
+   "hintIdea": "Split the tag: joint task with a visible duty split can plus. Covering slack as 'togetherness' will not.",
+   "trapFit": "good",
+   "evidence": "ESTJ.txt:257,199,268; type-analysis/ESTJ.json crossAxisWarnings",
+   "basis": "theory"
+  },
+  {
+   "axis": "TF",
+   "letterPredicts": "-5 for an F-tagged comfort-first talk, which is fair, and +5 if a later explosion is misread as F-matching",
+   "actualReaction": "She usually ignores feeling as unhelpful, then a small stack can explode. The burst is inferior Fi, not an F-pole win. Do not score the explosion as F-plus.",
+   "sceneSeed": "After a week of 'it's fine' while a group-project partner misses every deadline, she blows up in the print room over a stapler.",
+   "whyFunction": "Inferior Fi leak after Te suppression",
+   "hintIdea": "Naingi: the quiet work-through was the tell. Do not retag the burst as F.",
+   "trapFit": "avoid",
+   "evidence": "ESTJ.txt:260; 02-type-criteria.md ESTJ; type-analysis/ESTJ.json crossAxisWarnings",
+   "basis": "stereotype"
+  },
+  {
+   "axis": "JP",
+   "letterPredicts": "Writer temptation to treat this type as the strongest J of all 16",
+   "actualReaction": "Unsourced editor claim. Do not use. J-plus is still plan, deadline, and objection to a form change, without a 'strongest' rank.",
+   "sceneSeed": "A designer swaps the poster template without changing the event outcome; she objects to the form itself.",
+   "whyFunction": "J preference for known procedure; Si backing",
+   "hintIdea": "You may tag a form-change objection as J. You may not narrate her as scientifically the most J.",
+   "trapFit": "avoid",
+   "evidence": "ESTJ.txt:197; 02-type-criteria.md ESTJ",
+   "basis": "opinion"
+  },
+  {
+   "axis": "SN",
+   "letterPredicts": "+5 for an S-tagged trendy peer hangout because she is E+S",
+   "actualReaction": "Page says she can be an outsider to mainstream youth culture despite the E letter (source-needed). Treat as weak. Safer S-plus is a match, a drill, a clearly run event, a seasonal rite.",
+   "sceneSeed": "Player picks a hyped limited-drop photo-booth line; she would rather run the intramural signup table.",
+   "whyFunction": "S as fact and efficiency, not trend",
+   "hintIdea": "If used at all, mark opinion. Prefer sports/rites/joint-task S cues.",
+   "trapFit": "weak",
+   "evidence": "ESTJ.txt:273,277,289,299",
+   "basis": "opinion"
+  }
+ ],
+ "withOtherHeroines": [
+  {
+   "other": "M01 새얀 ENFP",
+   "dynamic": "mixed",
+   "why": "Socionics comfort group vs TRUITY large-value clash. E energy can meet; S/N, T/F, J/P fight. She may first find ENFP interesting, then call the plan optional.",
+   "dramaticUse": "Playable heroine's vitality against a locked standard.",
+   "evidence": "ESTJ.txt:196,374-391"
+  },
+  {
+   "other": "M02 서린 INFJ",
+   "dynamic": "friction",
+   "why": "Socionics Conflict (worst on this page). Fact-steps vs meaning-picture. ESTJ.txt also writes a difficult complement.",
+   "dramaticUse": "Precision oracle vs efficient organizer: two plans, two languages.",
+   "evidence": "ESTJ.txt:196,363-366"
+  },
+  {
+   "other": "M03 여울 ISFJ",
+   "dynamic": "mixed",
+   "why": "Shared SJ duty. Blunt Te can bruise Fe. Page: practical complement if tone is watched.",
+   "dramaticUse": "A kept booth schedule with a too-straight note beside cool care.",
+   "evidence": "ESTJ.txt:359-362"
+  },
+  {
+   "other": "M04 루아 INFP",
+   "dynamic": "mixed",
+   "why": "Largest clash and growth pair on the ESTJ page. Direct critique wounds Fi. Stability vs ideal.",
+   "dramaticUse": "Moon-mood against a calendar. Growth if both stay; easy rupture if not.",
+   "evidence": "ESTJ.txt:375-378"
+  },
+  {
+   "other": "M05 화이 ISFP",
+   "dynamic": "friction",
+   "why": "Control vs freedom. Her plan feels like a cage; ISFP flexibility looks slack. T-notes land cold.",
+   "dramaticUse": "Pearl space vs assigned roles.",
+   "evidence": "ESTJ.txt:380-383"
+  },
+  {
+   "other": "M06 이린 ISTJ",
+   "dynamic": "affinity",
+   "why": "Mirror. Shared duty, procedure, tradition. Speed clash: ESTJ now, ISTJ think-time.",
+   "dramaticUse": "Inspector and executive on one standard.",
+   "evidence": "ESTJ.txt:333-336; ISTJ.txt:387-410"
+  },
+  {
+   "other": "M07 레나 ENTJ",
+   "dynamic": "mixed",
+   "why": "Both lead. S procedure vs N vision. Dual certainty means a lead fight.",
+   "dramaticUse": "Ivory command vs efficient organizer: two captains, one hallway.",
+   "evidence": "ESTJ.txt:337-340"
+  },
+  {
+   "other": "M08 나츠 ISTP",
+   "dynamic": "mixed",
+   "why": "Shared practical competence. Structure vs freedom. She must not treat ISTP as someone to fix.",
+   "dramaticUse": "A locked rehearsal vs a body that will not be managed.",
+   "evidence": "ESTJ.txt:350-353"
+  },
+  {
+   "other": "M09 아리아 ESFP",
+   "dynamic": "mixed",
+   "why": "Shared E+S activity. J/P: booked event vs the day's fun. Balance of pleasure and duty.",
+   "dramaticUse": "Hook energy that treats her confirmed plan as optional.",
+   "evidence": "ESTJ.txt:346-349"
+  },
+  {
+   "other": "M10 카린 ESTP",
+   "dynamic": "mixed",
+   "why": "Real-world match, plan vs impulse. Confirmed plan changed lightly reads as no responsibility.",
+   "dramaticUse": "Force-line teammate who reroutes the drill on the way.",
+   "evidence": "ESTJ.txt:329-332"
+  },
+  {
+   "other": "M11 유즈 ENTP",
+   "dynamic": "mixed",
+   "why": "Execution plus ideas. Rule-light vs procedure. Can turn to productive debate if it does not become a feeling fight.",
+   "dramaticUse": "Crowd-driver hypothesis against a verified method.",
+   "evidence": "ESTJ.txt:367-370"
+  },
+  {
+   "other": "M12 세이라 ENFJ",
+   "dynamic": "mixed",
+   "why": "Two extraverted leaders, different why: people-and-value vs tradition-and-duty.",
+   "dramaticUse": "Cool cue vs role-chart: both move the group, not for the same reason.",
+   "evidence": "ESTJ.txt:371-374"
+  },
+  {
+   "other": "M13 시온 INTJ",
+   "dynamic": "mixed",
+   "why": "Shared love of structure. Tradition vs redesign. Clash on which method is correct, not on mood.",
+   "dramaticUse": "Noir redesign of a system she still runs.",
+   "evidence": "ESTJ.txt:354-357"
+  },
+  {
+   "other": "unassigned INTP",
+   "dynamic": "mixed",
+   "why": "Logic can meet; lifestyle (procedure vs independent inquiry) does not. She may call INTP rule-light.",
+   "dramaticUse": "A concept that will not become a checklist.",
+   "evidence": "ESTJ.txt:384-387"
+  },
+  {
+   "other": "unassigned ESFJ",
+   "dynamic": "mixed",
+   "why": "Cooperation: shared SJ world, T vs F. Active talk, possible compete-to-speak. Directness lands cold on ESFJ.",
+   "dramaticUse": "Same event, two temperatures: role-chart vs host-care.",
+   "evidence": "ESTJ.txt:342-345; ESFJ.txt:429-434"
+  }
+ ],
+ "openGaps": [
+  "No member layer. Campus face, hobby, and brand are unassigned.",
+  "Dating block is short (ESTJ.txt:392-400) with mixed sourced and unsourced lines.",
+  "Jealousy is not a named heading; inferred from duty, hidden meaning, and control complaints.",
+  "Several interpersonal bullets are marked source-needed (ESTJ.txt:197-201,273-276). Those are opinion.",
+  "Do not use 'strongest J of all types' (ESTJ.txt:197; 02-type-criteria.md).",
+  "Socionics comfort with ENFP/INFP fights TRUITY clash writeups on the same page.",
+  "IQ, income, prison, and political-stat asides were ignored as non-dating evidence.",
+  "Speech rules are out of scope; voiceEvidence is raw only."
+ ]
+}

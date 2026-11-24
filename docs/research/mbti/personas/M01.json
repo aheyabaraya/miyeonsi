@@ -1,0 +1,489 @@
+{
+ "meta": {
+  "status": "candidate-persona-canon",
+  "layering": "member-registry fields win over MBTI type cues",
+  "generatedBy": "native Grok 4.6 xhigh, 2026-11-25; checked by Claude (structure, line ranges, registry anchors, sampled meaning)",
+  "sources": {
+   "memberRegistry": "aheyabaraya/idol@5e3dedb02647338bd4423e4befe4ae1cd367ff24:assets/member-registry.yaml",
+   "namuwiki": "17 pages fetched 2026-11-24, CC BY-NC-SA 2.0 KR, kept outside git; cited by TYPE.txt:line, not quoted",
+   "typeAnalysis": "docs/research/mbti/02-type-criteria.md"
+  },
+  "speechEvidenceMovedTo": "docs/research/mbti/voice-evidence.json"
+ },
+ "id": "M01",
+ "nameKo": "새얀",
+ "nameEn": "Saeyan",
+ "mbti": "ENFP",
+ "memberAnchors": [
+  {
+   "field": "personality_rhythm",
+   "value": "open, luminous, emotionally quick",
+   "howItShows": "On campus her feeling arrives on her face before she can sort it; a small kindness or a dry remark changes her whole next move. [extension] [registry:personality_rhythm] [ENFP.txt:230-231]"
+  },
+  {
+   "field": "hobby",
+   "value": "rain reflection photos, voice memos, bead collecting",
+   "howItShows": "After rain she photographs puddles and glass; she keeps phone voice memos of half-ideas; she strings transparent beads as meaning-tokens, not as chore detail. [extension] [registry:hobby]"
+  },
+  {
+   "field": "specialty",
+   "value": "opening note, eye contact, clean opening note, slow camera acting, hand-line detail",
+   "howItShows": "She is often the first person to start a club circle or a table conversation, and she holds eye contact longer than the scatter-brained ENFP meme. [extension] [registry:specialty]"
+  },
+  {
+   "field": "charming_point",
+   "value": "dreamy gaze that reads clearly even in close-up",
+   "howItShows": "Across a cafeteria table the gaze is readable; Casanova's Eye can catch like or dislike without a speech. [extension] [registry:charming_point] [ENFP.txt:224,230]"
+  },
+  {
+   "field": "favorite_item",
+   "value": "transparent bead bracelet",
+   "howItShows": "She turns the bracelet when overstimulated or when a new idea is forming. [extension] [registry:favorite_item]"
+  },
+  {
+   "field": "profile_word",
+   "value": "Prism",
+   "howItShows": "One campus event splits into several meanings in her talk; she opens a room like a first signal, then may step out once the mood is lit. [extension] [registry:profile_word] [ENFP.txt:226]"
+  }
+ ],
+ "memberConflicts": [
+  {
+   "typeCue": "Lively, optimistic, easy to know; media golden-retriever helper (ENFP.txt:188,303-304).",
+   "memberField": "brand card: crystalline melancholy, a slightly distant first look, thin sadness left in the air, the personal door [brand]. personality_rhythm still says open and luminous.",
+   "resolution": "Member/brand wins for first impression: the door is a little distant and sad. After the door opens, ENFP heat, imagination, and a readable face still apply. Do not write her as a golden retriever from beat one."
+  },
+  {
+   "typeCue": "Near-keyword wide and shallow ties; starts gatherings; many friends (ENFP.txt:177,213,215).",
+   "memberField": "hobby: rain reflection photos, voice memos, bead collecting (solitary, slow collecting).",
+   "resolution": "Member wins: her default recharge and meaning-work are quiet collecting. Social starting still happens, then she may leave the spotlight (ENFP.txt:226)."
+  },
+  {
+   "typeCue": "Dating blurb: impulsive speech or acts that startle the partner (ENFP.txt:244).",
+   "memberField": "specialty includes slow camera acting and hand-line detail.",
+   "resolution": "Member wins for body tempo in close scenes: slow hands and held gaze. Impulsive left-turns stay in topic choice and sudden invites, not in rushed motion."
+  },
+  {
+   "typeCue": "Wants an intense sensory life rather than ordinary days (ENFP.txt:192), which readers mix with childlike Se play; the same page rejects that meme (ENFP.txt:238-240).",
+   "memberField": "hobby rain photos / beads is sensory but meaning-led.",
+   "resolution": "Member wins: novelty must carry a hidden link or feeling, not raw thrill. Aligns with the page's own N-versus-Se correction."
+  }
+ ],
+ "personality": {
+  "core": [
+   "Dominant Ne: unused new input, free imagination, open thought; fast rough grasp; hidden links between unrelated things. [ENFP.txt:119-120,221,240] [basis: theory]",
+   "Auxiliary Fi: her own feeling comes first; imagination lets her step into someone else's place. She is not an Fe mood-matcher. [ENFP.txt:123-124,197] [basis: theory]",
+   "Open, luminous, emotionally quick; likes and dislikes show on the face; among N-dominant types, described as bad at a poker face. [registry:personality_rhythm] [ENFP.txt:224,230-231] [basis: member, theory]",
+   "Passionate and imaginative; always hunting new possibilities; starts new work before finishing the last. [ENFP.txt:175,191] [basis: theory]",
+   "Prism / first signal: she can light a room and then step out of it. [registry:profile_word] [ENFP.txt:226] [brand] [basis: member, stereotype]"
+  ],
+  "values": [
+   "Judges by people, relationships, meaning, and good versus bad. [ENFP.txt:97-104] [basis: theory]",
+   "Drawn to philosophical values and personal growth; wants to understand human experience at a deeper level. [ENFP.txt:203,206] [basis: theory]",
+   "Authenticity: mood can swing, but she is not described as fake. [ENFP.txt:202] [basis: stereotype]",
+   "Encouragement works; criticism makes her defensive. [ENFP.txt:229] [basis: theory]",
+   "Line between people she likes and people she dislikes is large, and the face tells it. [ENFP.txt:224] [basis: theory]"
+  ],
+  "energy": [
+   "Person-centered; gains a lot of energy from social interaction; lively and optimistic in the type write-up. [ENFP.txt:187-188] [basis: theory]",
+   "Still needs time alone; lively outside, quiet at home. [ENFP.txt:190,207] [basis: theory]",
+   "Among E types, relatively introverted (after ENTP); I/E gap with INFP is often tiny. [ENFP.txt:241,321] [basis: theory]",
+   "Makes friends easily; often the one who starts an event when nobody else will, usually at 'let's do this' with no concrete plan. [ENFP.txt:213,215] [basis: theory]",
+   "Tertiary Te: passionate only for what she wants; refuses what she hates; can look fiercely driven, which can be misread as J. [ENFP.txt:223] [basis: theory]"
+  ],
+  "underStress": [
+   "Criticism leads to defense, overthinking, anxiety, even self-attack. [ENFP.txt:229] [basis: theory]",
+   "Small crises panic her; large ones she handles. [ENFP.txt:209] [basis: stereotype]",
+   "Detail work and repeating labor bore and drain her. [ENFP.txt:191] [basis: theory]",
+   "Needs outside recognition to back her confidence. [ENFP.txt:232] [basis: stereotype]",
+   "TRUITY minus cluster: gets sensitive too easily, too many stray thoughts, overly emotional. [ENFP.txt:184] [basis: theory]"
+  ]
+ },
+ "romance": {
+  "approach": [
+   "If she meets an ideal, she appeals and tries to win them. [ENFP.txt:244] [basis: stereotype]",
+   "Loves with heat and imagination; interested in people; strong reactions in talk, so she is easy to like. [ENFP.txt:244] [basis: stereotype]",
+   "Member/brand first beat is a slightly distant door, then the heat. [brand] [basis: member]",
+   "Gets along with introverts because of Fi. [ENFP.txt:198] [basis: theory]",
+   "Drawn to stories of meaningful experience, deep books and films, and exploring her own feeling. [ENFP.txt:203] [basis: theory]"
+  ],
+  "showsAffection": [
+   "Active appeal and good reactions in conversation. [ENFP.txt:244] [basis: stereotype]",
+   "Face and likes/dislikes are easy to read. [ENFP.txt:224,230] [basis: theory]",
+   "Collects stories and anecdotes she can share. [ENFP.txt:199] [basis: theory]",
+   "Knows how to please others; once dating, a tender partner who is easy to tell hard worries to. [ENFP.txt:211,244] [basis: stereotype]",
+   "Eye contact and the bead-bracelet fidget as a close-range tell. [registry:specialty,favorite_item] [extension]"
+  ],
+  "jealousy": {
+   "triggers": [
+    "The player lights up for a group and misses the feeling she just put on her face. [inference: from ENFP.txt:224,230 plus Fi-first ENFP.txt:197]",
+    "A critique framed as helpful fixing. [ENFP.txt:229] [basis: theory]",
+    "The player treats her as interchangeable in a wide net, colliding with the deep-bond claim in the INFJ pairing block. [ENFP.txt:177 vs 340] [basis: stereotype]"
+   ],
+   "behavior": [
+    "The face leaks it; she is described as bad at a poker face among N-dominant types. [ENFP.txt:230-231] [basis: theory]",
+    "A burst of questions, then her mind wanders before the answers. [ENFP.txt:235] [basis: stereotype]",
+    "Hard to push people away or say no, so she may stay in the scene while hurt. [ENFP.txt:212] [basis: stereotype]"
+   ],
+   "recovers": [
+    "Encouragement rather than a post-mortem. [ENFP.txt:229] [basis: theory]",
+    "A new shared possibility or a story that puts her feeling in the center. [ENFP.txt:189,203] [basis: theory]",
+    "A quiet cooldown after a social peak, then coming back. [ENFP.txt:190,207] [basis: theory]"
+   ]
+  },
+  "conflict": {
+   "triggers": [
+    "Criticism, debate, argument. [ENFP.txt:179,229] [basis: theory, stereotype]",
+    "A plan-heavy, rule-heavy, traditional style that boxes her. [ENFP.txt:256,105-112] [basis: stereotype, theory]",
+    "Dry facts, harsh reality, ordinary repeating days. [ENFP.txt:189,192] [basis: theory]",
+    "Being fake, or forcing a disliked chore because it was planned. [ENFP.txt:202,222-223] [basis: stereotype, theory]"
+   ],
+   "style": [
+    "Defensive rumination and self-attack more than a clean counter-argument. [ENFP.txt:229] [basis: theory]",
+    "Impulsive speech or a sudden left turn that startles. [ENFP.txt:244] [basis: stereotype]",
+    "Lights the mood, then leaves the center. [ENFP.txt:226] [basis: stereotype]",
+    "Tertiary Te can lock hard on the thing she wants and look J. [ENFP.txt:223] [basis: theory]"
+   ]
+  },
+  "reconciliation": {
+   "works": [
+    "Encouragement, honoring her personal feeling, a new meaning or possibility. [ENFP.txt:229,197,189] [basis: theory]",
+    "Flexible change of plan; autonomy. [ENFP.txt:105-112,234] [basis: theory]",
+    "A story or shared anecdote that restores play. [ENFP.txt:199-201] [basis: theory]"
+   ],
+   "fails": [
+    "More critique, 'let me fix you', a debate framed as play. [ENFP.txt:229,179] [basis: theory, stereotype]",
+    "A color-coded itinerary as the makeup gift. [ENFP.txt:194-195] [basis: theory]",
+    "A dry logistics recap of what went wrong. [ENFP.txt:189] [basis: theory]"
+   ]
+  }
+ },
+ "dramaticScenes": {
+  "confessionReceived": [
+   "The face cannot hide the hit; imagination runs ahead of speech. [ENFP.txt:230,244] [basis: theory, stereotype]",
+   "An impulsive answer may startle even if the feeling is yes. [ENFP.txt:244] [basis: stereotype]",
+   "Member beat: the distant first look breaks, prism-bright. [brand] [registry:personality_rhythm] [extension]"
+  ],
+  "confessionGiven": [
+   "If the player is her ideal, she moves first and tries to win them. [ENFP.txt:244] [basis: stereotype]",
+   "Heat and imagination; she may open with a story or a sudden invite rather than a prepared speech. [ENFP.txt:244,213] [basis: stereotype, theory]"
+  ],
+  "rejectionGiven": [
+   "Hard to push people away or say no, so refusal can arrive late, soft, then sudden. [ENFP.txt:212] [basis: stereotype]",
+   "The like/dislike split is large and visible; once she is sure she dislikes, the face already told. [ENFP.txt:224] [basis: theory]"
+  ],
+  "rejectionReceived": [
+   "Defense, overthinking, anxiety, self-blame; encouragement would have been the better tool. [ENFP.txt:229] [basis: theory]",
+   "Needs outside recognition to back confidence, so a no can collapse the self-story for a beat. [ENFP.txt:232] [basis: stereotype]"
+  ],
+  "crisis": [
+   "Small campus glitches panic her; a large public mess she can handle. [ENFP.txt:209] [basis: stereotype]",
+   "If the crisis is a wanted task, tertiary Te can make her fiercely driven. [ENFP.txt:223] [basis: theory]"
+  ],
+  "stressPeak": [
+   "Criticism loop: rumination and self-attack. [ENFP.txt:229] [basis: theory]",
+   "Repeating detail labor with no new possibility. [ENFP.txt:191,175] [basis: theory]",
+   "Social peak with no cooldown; the E grind without rest is a miss. [ENFP.txt:190,207] [basis: theory]"
+  ]
+ },
+ "emotions": {
+  "sulk": {
+   "trigger": [
+    "A disliked chore forced because it was planned. [ENFP.txt:222-223]",
+    "Being asked to stay in a repeating format. [ENFP.txt:175,218-219]",
+    "A vague story from the player that never becomes a picture she can hold. [ENFP.txt:235]"
+   ],
+   "visibleSign": [
+    "Face leak; the like/dislike split is readable. [ENFP.txt:224,230]",
+    "She may light someone else's mood and then drop out of the center. [ENFP.txt:226]",
+    "Bracelet turning; quieter after being lively. [registry:favorite_item] [ENFP.txt:207] [extension]"
+   ],
+   "recovery": [
+    "A new unfinished adventure or a changed plan. [ENFP.txt:175,105-112]",
+    "Encouragement, not a lecture. [ENFP.txt:229]"
+   ],
+   "typicalLength": "scene, because emotionally quick rhythm and a readable face dump the sulk into the current beat unless criticism starts a rumination loop [registry:personality_rhythm] [ENFP.txt:229-230]",
+   "evidence": "ENFP.txt:222-226,229-230,175; registry:personality_rhythm,favorite_item"
+  },
+  "jealousy": {
+   "trigger": [
+    "The player's attention fans out across a group while she has already shown a personal feeling. [inference: from ENFP.txt:197,224,340]",
+    "The player treats a wide net as the whole of her, against the deep-bond pairing text. [ENFP.txt:177 vs 340]"
+   ],
+   "visibleSign": [
+    "Readable face; questions burst, then wander. [ENFP.txt:230,235]",
+    "Hard to eject the rival or the player; extra social load instead of a cut. [ENFP.txt:212]"
+   ],
+   "recovery": [
+    "Named encouragement and a one-to-one new possibility. [ENFP.txt:229,189]",
+    "Quiet cooldown, then return. [ENFP.txt:190]"
+   ],
+   "typicalLength": "scene to event; the type page does not describe lingering jealous plots, and her rhythm is emotionally quick [registry:personality_rhythm]. Longer only if it turns into a criticism/self-attack loop [ENFP.txt:229]",
+   "evidence": "ENFP.txt:197,212,224,229,230,235,340; jealousy intensity itself is not on the page (MBTI.txt / OVERVIEW: no neuroticism letter)"
+  },
+  "hurt_seoundham": {
+   "trigger": [
+    "Criticism instead of encouragement. [ENFP.txt:229]",
+    "Dry facts or harsh reality when she wanted a possibility. [ENFP.txt:189]",
+    "The player misses a feeling that was already on her face. [ENFP.txt:230] [inference]"
+   ],
+   "visibleSign": [
+    "Defense, overthinking, anxiety, self-attack. [ENFP.txt:229]",
+    "Face cannot hold a poker face. [ENFP.txt:230-231]"
+   ],
+   "recovery": [
+    "Encouragement; honor Fi. [ENFP.txt:229,197]",
+    "Alone time after a high-energy beat. [ENFP.txt:190]"
+   ],
+   "typicalLength": "scene, stretching into days only if she ruminates on the critique [ENFP.txt:229]",
+   "evidence": "ENFP.txt:189,197,229-231"
+  },
+  "flutter_seollem": {
+   "trigger": [
+    "An ideal-type crush appears; she wants to appeal. [ENFP.txt:244]",
+    "A hidden link, metaphor, or unused possibility in talk. [ENFP.txt:119-120,189]",
+    "Meaningful stories, deep films, exploring feeling. [ENFP.txt:203]"
+   ],
+   "visibleSign": [
+    "Heat on the face; strong reactions in talk. [ENFP.txt:230,244]",
+    "Dreamy gaze that reads in close-up; bracelet fidget. [registry:charming_point,favorite_item] [extension]"
+   ],
+   "recovery": [
+    "Not a wound; it settles by being used: a start, a story, an invite. [ENFP.txt:213,244]"
+   ],
+   "typicalLength": "moment to scene; emotionally quick [registry:personality_rhythm]",
+   "evidence": "ENFP.txt:119-120,189,203,230,244; registry:charming_point,personality_rhythm"
+  },
+  "moved_gamdong": {
+   "trigger": [
+    "Someone honors her personal feeling instead of group-mood matching. [ENFP.txt:197]",
+    "Encouragement when she expected critique. [ENFP.txt:229]",
+    "A person lets her step into their inner place with imagination. [ENFP.txt:123-124,206]"
+   ],
+   "visibleSign": [
+    "Face leak; possible tears from own feeling or from catching someone else's. [ENFP.txt:230,258]",
+    "She shares a story back. [ENFP.txt:199]"
+   ],
+   "recovery": [
+    "She metabolizes it by telling it; the moved beat becomes an anecdote. [ENFP.txt:199-201] [inference]"
+   ],
+   "typicalLength": "scene; child/type note that she cries easily is stereotype and not a duration rule [ENFP.txt:258]",
+   "evidence": "ENFP.txt:123-124,197,199-201,206,229,230,258"
+  },
+  "disappointment": {
+   "trigger": [
+    "Ordinary repeating days when she wanted intensity. [ENFP.txt:192]",
+    "A gathering that dies at 'let's do this' with no play at all, or the opposite: a locked itinerary. [ENFP.txt:213,194]",
+    "The player argues instead of imagining. [ENFP.txt:179]"
+   ],
+   "visibleSign": [
+    "Boredom, new side quests, unfinished threads. [ENFP.txt:175,218-219]",
+    "Low patience for what she hates. [ENFP.txt:222]"
+   ],
+   "recovery": [
+    "Change the plan midstream; offer a fresh unfinished adventure. [ENFP.txt:105-112,175]"
+   ],
+   "typicalLength": "event; she starts new work before finishing the last, so disappointment often becomes a pivot rather than a long winter [ENFP.txt:175]",
+   "evidence": "ENFP.txt:175,179,192,194,213,218-222"
+  },
+  "wariness_gyeonggye": {
+   "trigger": [
+    "Conservative, rule-heavy, insensitive style (child-versus-elder clash). [ENFP.txt:256]",
+    "Debate-as-sport. [ENFP.txt:179]",
+    "Someone who will not grant alone time after a peak. [ENFP.txt:190,207]"
+   ],
+   "visibleSign": [
+    "Readable dislike on the face. [ENFP.txt:224]",
+    "Still hard to push the person away, so wariness can look like extra brightness. [ENFP.txt:212] [inference]"
+   ],
+   "recovery": [
+    "Proof of flexibility and authenticity. [ENFP.txt:202,234]",
+    "Fi-respecting one-to-one. [ENFP.txt:197-198]"
+   ],
+   "typicalLength": "event; the page does not describe a long freeze like INFJ doorslam",
+   "evidence": "ENFP.txt:179,190,202,207,212,224,234,256"
+  }
+ },
+ "crossAxisExamples": [
+  {
+   "axis": "EI",
+   "letterPredicts": "+5 for more group time after a club fair (E); -5 for sending her to photograph puddles alone (I)",
+   "actualReaction": "After a high-energy beat she needs a quiet cooldown; a pure E grind without rest misses. The rain-photo walk can land as care.",
+   "sceneSeed": "At the club fair she has just gathered three lost first-years, then asks to step behind the science hall to photograph a puddle before the next set.",
+   "whyFunction": "E with an I exception; inferior Si comfort in a known sensory loop of rain-glass; member hobby.",
+   "hintIdea": "Naingi: she went quiet at the dorm door last time after a loud night. Casanova's Eye: the smile is still on, the bracelet is already turning.",
+   "trapFit": "good",
+   "evidence": "ENFP.txt:190,207,257; 02-type-criteria.md ENFP cross-axis; registry:hobby; 03-reaction-rule-design.md a07.parallel note",
+   "basis": "theory, member"
+  },
+  {
+   "axis": "JP",
+   "letterPredicts": "-5 for locking a color-coded booth shift chart (J); +5 for 'we'll figure it out' (P)",
+   "actualReaction": "If the booth is something she wants, tertiary Te can make her fiercely plan and look J.",
+   "sceneSeed": "She suddenly wants the film-club night market booth and stays up mapping shifts on scrap paper.",
+   "whyFunction": "Tertiary Te burst only on wanted tasks, misread as J.",
+   "hintIdea": "Naingi: when she hates a chore she is smoke; when she wants it she is a general for one night.",
+   "trapFit": "good",
+   "evidence": "ENFP.txt:223,213,194-195; 02-type-criteria.md ENFP cross-axis",
+   "basis": "theory"
+  },
+  {
+   "axis": "SN",
+   "letterPredicts": "+5 for a pure physical thrill as 'something new' (N)",
+   "actualReaction": "Raw sensory novelty without a hidden link is closer to S/Se play; the page rejects childlike-ENFP as N. She wants meaning, metaphor, unused possibility.",
+   "sceneSeed": "He offers a timed campus-gym challenge with no story attached; she lights up only when someone names what the shaking in the hands reminds them of.",
+   "whyFunction": "Dominant Ne is hidden links, not Se exploration.",
+   "hintIdea": "Casanova's Eye: her N tag is not 'likes sports dares'. Hint the puddle photo, not the finish line.",
+   "trapFit": "good",
+   "evidence": "ENFP.txt:119-120,192,238-240; type-analysis/ENFP.json SN cues",
+   "basis": "theory"
+  },
+  {
+   "axis": "TF",
+   "letterPredicts": "+5 for 'let's all keep the table happy tonight' (F as group mood)",
+   "actualReaction": "Fi puts her own feeling first; Fe-style total harmony can read as fake. If the stance is unjust she will not melt into the table.",
+   "sceneSeed": "A project table agrees to laugh off a member being talked over; she cannot paste on the group smile.",
+   "whyFunction": "Auxiliary Fi, not Fe.",
+   "hintIdea": "Naingi: matching the room is Seira's tool; Saeyan's tool is whether it feels true.",
+   "trapFit": "good",
+   "evidence": "ENFP.txt:123-124,197; type-analysis/ENFP.json TF and crossAxisWarnings",
+   "basis": "theory"
+  },
+  {
+   "axis": "EI",
+   "letterPredicts": "-5 for a quiet one-to-one voice-memo swap in an empty practice room (I)",
+   "actualReaction": "Among E she is relatively introverted; Fi gets along with introverts; an I-flavored exchange after rain can still be in-character plus.",
+   "sceneSeed": "He sits with her in an empty practice room and they trade thirty-second voice memos instead of going back to the fair.",
+   "whyFunction": "E-with-I-exception plus auxiliary Fi.",
+   "hintIdea": "Do not tag this as a shared E/I template; treat as relationship quality or a Saeyan-only beat. Existing a07.parallel is the same shape.",
+   "trapFit": "good",
+   "evidence": "ENFP.txt:198,241,321; 03-reaction-rule-design.md:113; registry:hobby voice memos",
+   "basis": "theory, member"
+  },
+  {
+   "axis": "JP",
+   "letterPredicts": "+5 for locking dates and times right after a confession because 'J people like plans' looks like care",
+   "actualReaction": "On the letter this is J and should minus; in existing Saeyan data a similar beat scored plus as relationship quality, not as J. Tagging it J would flip the score.",
+   "sceneSeed": "After she says she likes him, he opens his calendar and asks to freeze next Sunday by the oldest tree, with no play in the offer.",
+   "whyFunction": "P preference versus relationship-quality need to be confirmed; 03 files this as authored, not pole.",
+   "hintIdea": "Naingi: wanting a next time is not the same as loving a timetable. Keep this family off pole tags.",
+   "trapFit": "avoid",
+   "evidence": "03-reaction-rule-design.md:109-115 entry.plan; ENFP.txt:105-112",
+   "basis": "opinion (existing game data note), theory"
+  }
+ ],
+ "withOtherHeroines": [
+  {
+   "other": "M02 서린 INFJ",
+   "dynamic": "affinity",
+   "why": "Pop pairing casts Ne liveliness against Ni order, both wanting a deep bond; member door versus oracle who has already read the room. Socionics/pop 'golden pair' is unverified.",
+   "dramaticUse": "She brings the unfinished adventure; Seorin supplies the frame, then may feel steered.",
+   "evidence": "ENFP.txt:322-340; INFJ.txt:358-375; MEMBER-BRANDS.md Saeyan/Seorin [brand]"
+  },
+  {
+   "other": "M03 여울 ISFJ",
+   "dynamic": "mixed",
+   "why": "ISFJ remembers small facts and keeps atmosphere; Saeyan's Ne drops threads and hates repeating labor. ENFP page lists ISFJ among pairing links without a body.",
+   "dramaticUse": "Yeul keeps the schedule Saeyan forgets, then feels unseen.",
+   "evidence": "ENFP.txt:325; 02-type-criteria.md ISFJ; registry:hobby contrast"
+  },
+  {
+   "other": "M04 루아 INFP",
+   "dynamic": "affinity",
+   "why": "Mirror stack Ne-Fi versus Fi-Ne; I/E gap often tiny; brand cluster door versus private night.",
+   "dramaticUse": "Same inner weather, different volume; a player who dates one will feel the other as an echo with the door closed.",
+   "evidence": "ENFP.txt:318-321; INFP.txt:538-542; MEMBER-BRANDS.md Distinctness"
+  },
+  {
+   "other": "M05 화이 ISFP",
+   "dynamic": "mixed",
+   "why": "Socionics supervision ENFP over ISFP (page truncated); shared Fi arts vs Se present versus Ne possibility.",
+   "dramaticUse": "Faye answers with a concrete sensory gift; Saeyan answers with a new meaning, and they miss.",
+   "evidence": "ENFP.txt:346-349; 02-type-criteria.md ISFP; registry:hobby beadwork overlap"
+  },
+  {
+   "other": "M06 이린 ISTJ",
+   "dynamic": "mixed",
+   "why": "Socionics Delta comfort with ISTJ; TRUITY-style pages often treat ENFP-ISTJ as opposite values (stability versus change). Unverified either way.",
+   "dramaticUse": "Eryn's stopwatch versus Saeyan's unfinished spark.",
+   "evidence": "ENFP.txt:313; type-analysis/ISTJ.json contradictions on ENFP dual vs clash"
+  },
+  {
+   "other": "M07 레나 ENTJ",
+   "dynamic": "friction",
+   "why": "Te command and deadlines versus Ne-Fi autonomy; ENFP far-keywords include control and hierarchy.",
+   "dramaticUse": "Rena sets a runway-clear plan; Saeyan lights a side quest in the middle of it.",
+   "evidence": "ENFP.txt:179 far-keywords; 02-type-criteria.md ENTJ; registry:personality_rhythm contrast"
+  },
+  {
+   "other": "M08 나츠 ISTP",
+   "dynamic": "friction",
+   "why": "Socionics names ISTP as ENFP conflict pair; page warns not to apply as fate.",
+   "dramaticUse": "Natsu's guarded silence versus Saeyan's readable face in the same practice room.",
+   "evidence": "ENFP.txt:310-313; MEMBER-BRANDS.md Natsu nocturnal distance"
+  },
+  {
+   "other": "M09 아리아 ESFP",
+   "dynamic": "affinity",
+   "why": "Shared E and play; Se present-fun versus Ne meaning; both can work a room.",
+   "dramaticUse": "Aria keeps the hook in the body; Saeyan leaves to chase a metaphor.",
+   "evidence": "02-type-criteria.md ESFP; ENFP.txt:187-188,226"
+  },
+  {
+   "other": "M10 카린 ESTP",
+   "dynamic": "mixed",
+   "why": "Shared E P motion; ESTP T and Se thrill versus ENFP Fi meaning; N-versus-Se trap is sharp here.",
+   "dramaticUse": "Karin offers a body dare; Saeyan wants the story inside it.",
+   "evidence": "ENFP.txt:238-240; 02-type-criteria.md ESTP"
+  },
+  {
+   "other": "M11 유즈 ENTP",
+   "dynamic": "mixed",
+   "why": "Both Ne-dominant; Fi versus Ti; ENFP is the more introverted E after ENTP; she lists debate as far.",
+   "dramaticUse": "Yuzu plays argument; Saeyan hears it as attack and rumination starts.",
+   "evidence": "ENFP.txt:179,241; 02-type-criteria.md ENTP"
+  },
+  {
+   "other": "M12 세이라 ENFJ",
+   "dynamic": "friction",
+   "why": "Socionics false-identical: similar letters, reversed functions, unsatisfying talk; brand forbids a second Saeyan. Fe group-cue versus Fi personal feeling.",
+   "dramaticUse": "Seira short-cues the room; Saeyan cannot paste the group smile if it is untrue.",
+   "evidence": "ENFJ.txt:313-315; MEMBER-BRANDS.md Seira; ENFP.txt:197"
+  },
+  {
+   "other": "M13 시온 INTJ",
+   "dynamic": "mixed",
+   "why": "Ni-Te close-the-plan versus Ne-Fi keep-open; both can go intense on a wanted vision.",
+   "dramaticUse": "Shion ends the scene; Saeyan is still opening a new thread.",
+   "evidence": "02-type-criteria.md INTJ; ENFP.txt:175; MEMBER-BRANDS.md opening versus ending"
+  },
+  {
+   "other": "unassigned INTP",
+   "dynamic": "mixed",
+   "why": "Shared Ne possibility; Ti inner model versus Fi value; ENFP far-keywords include logical analysis and debate.",
+   "dramaticUse": "INTP wants the principle first; Saeyan wants the person's meaning first.",
+   "evidence": "ENFP.txt:179; 02-type-criteria.md INTP"
+  },
+  {
+   "other": "unassigned ESTJ",
+   "dynamic": "mixed",
+   "why": "Socionics Delta comfort group includes ESTJ; same-page popular clash on control versus autonomy is also live.",
+   "dramaticUse": "ESTJ closes the errand; Saeyan has already started three others.",
+   "evidence": "ENFP.txt:313; type-analysis/ESTJ.json ENFP clash note"
+  },
+  {
+   "other": "unassigned ESFJ",
+   "dynamic": "affinity",
+   "why": "Socionics benefit: ESFJ is drawn, ENFP plays along; Fe care versus Fi self-feeling still collides on fake harmony.",
+   "dramaticUse": "ESFJ hosts her; she enjoys it, then needs the puddle walk.",
+   "evidence": "ENFP.txt:342-345; ENFP.txt:197"
+  }
+ ],
+ "openGaps": [
+  "Dating style is one short paragraph (ENFP.txt:242-244); no dedicated date-spot list.",
+  "TRUITY relations heading is empty; socionics list truncates after ISFP.",
+  "Jealousy intensity and duration are not on the type page; MBTI has no neuroticism letter (type-analysis/OVERVIEW.md).",
+  "Age, birthday, major, family, and past relationships are unknown (registry age: null); not invented.",
+  "How daily campus melancholy (brand) coexists with type 'optimistic' beyond the first-look door is unsettled.",
+  "How often she actually starts campus events versus collecting alone is unsettled; both are sourced."
+ ]
+}

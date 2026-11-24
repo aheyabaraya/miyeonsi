@@ -1,0 +1,487 @@
+{
+ "meta": {
+  "status": "candidate-persona-canon",
+  "layering": "member-registry fields win over MBTI type cues",
+  "generatedBy": "native Grok 4.6 xhigh, 2026-11-25; checked by Claude (structure, line ranges, registry anchors, sampled meaning)",
+  "sources": {
+   "memberRegistry": "aheyabaraya/idol@5e3dedb02647338bd4423e4befe4ae1cd367ff24:assets/member-registry.yaml",
+   "namuwiki": "17 pages fetched 2026-11-24, CC BY-NC-SA 2.0 KR, kept outside git; cited by TYPE.txt:line, not quoted",
+   "typeAnalysis": "docs/research/mbti/02-type-criteria.md"
+  },
+  "speechEvidenceMovedTo": "docs/research/mbti/voice-evidence.json"
+ },
+ "id": "M04",
+ "nameKo": "루아",
+ "nameEn": "Lua",
+ "mbti": "INFP",
+ "memberAnchors": [
+  {
+   "field": "personality_rhythm",
+   "value": "inward, poetic, mood-led",
+   "howItShows": "Campus weather for her is inner weather; a fragrance, a still, or a one-line diary entry can reroute the afternoon. [extension] [registry:personality_rhythm]"
+  },
+  {
+   "field": "hobby",
+   "value": "midnight film stills, fragrance notes, one-line diary entries",
+   "howItShows": "She collects stills from late screenings, writes scent names in a pocket book, and leaves one line rather than a speech. [extension] [registry:hobby] [INFP.txt:207,253]"
+  },
+  {
+   "field": "specialty",
+   "value": "mood acting, bridge vocal, quiet facial acting",
+   "howItShows": "Feeling shows more in a held face than in a declared sentence; affection may not be said out loud. [extension] [registry:specialty] [INFP.txt:222]"
+  },
+  {
+   "field": "charming_point",
+   "value": "searching gaze and collarbone-hand pose",
+   "howItShows": "She looks as if she is still finding the person in front of her; availability is not automatic. [extension] [registry:charming_point] [brand]"
+  },
+  {
+   "field": "favorite_item",
+   "value": "moonstone pendant",
+   "howItShows": "A private token she can touch instead of dumping feeling on the table. [extension] [registry:favorite_item] [INFP.txt:468]"
+  },
+  {
+   "field": "profile_word",
+   "value": "Moon",
+   "howItShows": "Brand: private night, close, a little dangerous, not fully available. Distinct from Natsu's controlled distance. [registry:profile_word] [brand]"
+  }
+ ],
+ "memberConflicts": [
+  {
+   "typeCue": "Warm inside, easy to live with if healthy; devotion and adapting to keep a bond (INFP.txt:221,230).",
+   "memberField": "brand: a little dangerous, not fully available; charming_point searching gaze.",
+   "resolution": "Member/brand wins for availability: she withholds. Warmth is inward (type) and is not the same as being on tap. 'Dangerous' is night-gravity mood, not aggression."
+  },
+  {
+   "typeCue": "Meme INFP dumps emotion, hysterical moral superiority; the page rejects this as mostly enneagram-2 mis-ID (INFP.txt:468).",
+   "memberField": "personality_rhythm mood-led; specialty mood acting.",
+   "resolution": "Member 'mood-led' is Fi inner weather and quiet facial acting, not Fe dumping. Keep private feeling inside unless a close person is trusted."
+  },
+  {
+   "typeCue": "P yields on small things, including letting others pick the time (INFP.txt:213).",
+   "memberField": "None directly; brand 'not fully available' can look like a schedule no.",
+   "resolution": "If she refuses a time, check whether a value or availability-gate was hit (Fi), not J. Member gate wins over 'P always yes'."
+  }
+ ],
+ "personality": {
+  "core": [
+   "Dominant Fi: explores the inner self, keeps authenticity, respects each person's values; would rather stay true than dissolve into the group. [INFP.txt:120-122,193-196] [basis: theory]",
+   "Auxiliary Ne: one thing calls up another; unique ideas; mostly subjective, feeling-toned fantasy. [INFP.txt:125-126,352-357] [basis: theory]",
+   "Inward, poetic, mood-led; of all types most likely to fall into daydream and a private imagined world. [registry:personality_rhythm] [INFP.txt:180] [basis: member, stereotype]",
+   "Empathy is understanding the other's inner world, not matching their mood; if the stance is unjust she can go emotionally cold. [INFP.txt:203] [basis: theory]",
+   "Mediator who hates conflict, and Joan-of-Arc resistance when unfairness is in front of her. [INFP.txt:176-179] [basis: theory]"
+  ],
+  "values": [
+   "Authenticity first; fake, shallow, or canned social technique is a strong no. [INFP.txt:205-206,334] [basis: theory]",
+   "Shared values as the base of a deep, meaningful bond. [INFP.txt:223] [basis: theory]",
+   "Sensitive to cruelty and unfairness; if she decides the other is selfish or malicious she cuts the bond. [INFP.txt:235-236] [basis: theory]",
+   "Pluralist mutual respect, not selfish individualism; still not Fe total harmony. [INFP.txt:325-326] [basis: theory]",
+   "Meaning and interesting ideas over practical outer goals. [INFP.txt:210,233] [basis: theory]"
+  ],
+  "energy": [
+   "Few deep ties; large groups drain her. [INFP.txt:83-90,177] [basis: theory]",
+   "Needs a lot of lonely free time to daydream; tight schedules, rank, and loud group play push her to the edge. [INFP.txt:182] [basis: theory]",
+   "Long solitude still makes her lonely. [INFP.txt:232] [basis: theory]",
+   "Warm inside but quiet until close; with people who understand her she becomes very talkative. [INFP.txt:221-222,300] [basis: theory, stereotype]",
+   "Among F types, with INFJ, almost no extraverted tilt, though she can look extraverted in some moments. [INFP.txt:257] [basis: theory]"
+  ],
+  "underStress": [
+   "Inner values threatened: she will not compromise and may look selfish. [INFP.txt:214] [basis: theory]",
+   "Takes in others' negative states if she has no boundary. [INFP.txt:203] [basis: theory]",
+   "Family or relationship shocks: she shrinks and needs recharge time. [INFP.txt:256] [basis: theory]",
+   "Criticism, even as a joke, cuts deep. [INFP.txt:245,303] [basis: stereotype]",
+   "Negative Si loop: old events replayed as trauma or anxiety. [INFP.txt:381] [basis: theory]",
+   "Competitive setting; grind aimed only at an outer goal (inferior Te). [INFP.txt:258,400] [basis: stereotype, theory]"
+  ]
+ },
+ "romance": {
+  "approach": [
+   "Romantic, inner-world first, wants intense emotional communion. [INFP.txt:303] [basis: stereotype]",
+   "Often bad at initiating; a careful lead from the other side fits. [INFP.txt:465,652] [basis: opinion]",
+   "Once she rarely trusts someone, she may go all in; advice warns not to pour everything into one person. [INFP.txt:231,662-664] [basis: theory, opinion]",
+   "Member: not fully available; searching gaze before the gate opens. [brand] [registry:charming_point]"
+  ],
+  "showsAffection": [
+   "May not say affection directly. [INFP.txt:222] [basis: theory]",
+   "Creative outlets: drawing, diary, music as a way to process feeling. [INFP.txt:253] [basis: theory]",
+   "Devotion and adapting to keep a bond once it exists. [INFP.txt:230] [basis: theory]",
+   "One-line diary, fragrance note, a film still shared instead of a speech. [registry:hobby] [extension]",
+   "Quiet facial acting. [registry:specialty] [extension]"
+  ],
+  "jealousy": {
+   "triggers": [
+    "A cruel joke, selfish play, or inauthentic line. [INFP.txt:236,303,205]",
+    "The rare trusted person splitting that trust. Betrayal is described as very hard to recover from. [INFP.txt:664] [basis: opinion]",
+    "Being treated with canned technique while she offered a real self. [INFP.txt:334]"
+   ],
+   "behavior": [
+    "Usually will not say a harsh thing to a face; she quietly steps back. [INFP.txt:327] [basis: theory]",
+    "Goes cold if she judges the stance unjust. [INFP.txt:203] [basis: theory]",
+    "May look yielding, then vanish if a value is hit. [INFP.txt:218,255] [basis: theory]"
+   ],
+   "recovers": [
+    "Earnest treatment both ways; start carefully, no 'just joking' cuts. [INFP.txt:205-206,303]",
+    "Alone time, nature, or a professional talk rather than exploding outward. [INFP.txt:207]",
+    "If it was betrayal by a rare trusted person, the page says recovery is hard. [INFP.txt:664]"
+   ]
+  },
+  "conflict": {
+   "triggers": [
+    "Orders, debate, canned social technique. [INFP.txt:188,327,334] [basis: theory]",
+    "A personal value touched; then she will not give an inch. [INFP.txt:202,213-214] [basis: theory]",
+    "Shouting, unkindness, being ignored. [INFP.txt:293] [basis: theory]",
+    "Competitive environments. [INFP.txt:258] [basis: stereotype]"
+   ],
+   "style": [
+    "Thorough about avoiding a fight; dislike of being steered. [INFP.txt:209,218] [basis: theory]",
+    "Quiet distance rather than a scene. [INFP.txt:327] [basis: theory]",
+    "When unfairness is in front of her, active resistance (Joan-of-Arc alias). [INFP.txt:179] [basis: theory]",
+    "Fi can sound blunt and dislike decorating feeling; not always roundabout. [INFP.txt:247,472] [basis: theory]",
+    "Unhealthy: too sensitive, only her view is right. [INFP.txt:226] [basis: stereotype]"
+   ]
+  },
+  "reconciliation": {
+   "works": [
+    "Plain honest line; ask to understand her side. [INFP.txt:205-206,203] [basis: theory]",
+    "Art date, nature, metaphor through writing or music. [INFP.txt:303,207] [basis: stereotype, theory]",
+    "Respect a personal value even if it is odd. [INFP.txt:193-196] [basis: theory]"
+   ],
+   "fails": [
+    "Joke-critique, command, or 'everyone does it'. [INFP.txt:245,209,195] [basis: stereotype, theory]",
+    "Fake agreement after a wrong act. [INFP.txt:203] [basis: theory]",
+    "Forcing her to dump private feeling in public. [INFP.txt:468] [basis: theory]"
+   ]
+  }
+ },
+ "dramaticScenes": {
+  "confessionReceived": [
+   "May not answer in a direct affection sentence; a still, a line, a scent note may be the yes. [INFP.txt:222] [registry:hobby] [extension]",
+   "If the player used a smooth pickup, dissonance: she reads why a lie exists via tone, pattern, logic jumps, metaphor. [INFP.txt:471] [basis: theory]",
+   "Intense communion is what she wants; starting still needs care. [INFP.txt:303] [basis: stereotype]"
+  ],
+  "confessionGiven": [
+   "Often does not take the lead well; if she gives, it is after rare trust. [INFP.txt:465,664] [basis: opinion]",
+   "May go all in once the gate opens. [INFP.txt:231,664] [basis: theory, opinion]"
+  ],
+  "rejectionGiven": [
+   "Quiet cut after deciding selfishness or malice; not a loud fight. [INFP.txt:236,327] [basis: theory]",
+   "Brand: not fully available can be the first no, before a value no. [brand] [extension]"
+  ],
+  "rejectionReceived": [
+   "Criticism and harsh words cut deep; she shrinks and needs recharge. [INFP.txt:245,256,303] [basis: stereotype, theory]",
+   "May not dump the hurt on the player; private feeling stays inside. [INFP.txt:468] [basis: theory]"
+  ],
+  "crisis": [
+   "If a value is hit, freeze: not an inch. Looks J, is Fi. [INFP.txt:214] [basis: theory]",
+   "If the trusted person betrays, recovery is described as very hard. [INFP.txt:664] [basis: opinion]",
+   "Inferior Te: hard driving toward a single outer goal stresses her. [INFP.txt:400] [basis: theory]"
+  ],
+  "stressPeak": [
+   "Si-Fi loop: old scenes replay. [INFP.txt:381] [basis: theory]",
+   "Unhealthy: grim, pessimistic, hide in the inner world. [INFP.txt:252,631] [basis: stereotype]",
+   "Quiet disappearance from the group. [INFP.txt:176,327] [basis: theory]"
+  ]
+ },
+ "emotions": {
+  "sulk": {
+   "trigger": [
+    "A small steering or a joke-critique. [INFP.txt:245,209]",
+    "Being asked to match the room's mood. [INFP.txt:195,205]"
+   ],
+   "visibleSign": [
+    "Quiet; mouth shut with people who do not understand. [INFP.txt:300]",
+    "One-line diary instead of a scene. [registry:hobby] [extension]",
+    "May still yield on the restaurant while the face cools. [INFP.txt:213,203]"
+   ],
+   "recovery": [
+    "Alone time, nature, creative processing. [INFP.txt:207,253]",
+    "Earnest private understanding, not a group apology show. [INFP.txt:203]"
+   ],
+   "typicalLength": "scene to days; she does not explode outward, so a sulk can sit in Si replay [INFP.txt:207,381]",
+   "evidence": "INFP.txt:195,203,207,209,213,245,253,300,381; registry:hobby"
+  },
+  "jealousy": {
+   "trigger": [
+    "The rare trusted person treated as interchangeable, or a canned line to someone else. [INFP.txt:664,334]",
+    "Cruel humor aimed at a third person she has already sided with. [INFP.txt:236]"
+   ],
+   "visibleSign": [
+    "Coldness, quiet step-back, not a public claim. [INFP.txt:203,327]",
+    "Searching gaze that no longer finds the player. [registry:charming_point] [extension]"
+   ],
+   "recovery": [
+    "Proof of earnestness; no joke-minimizing. [INFP.txt:303,205]",
+    "If it was true betrayal, the page does not offer a short recovery. [INFP.txt:664]"
+   ],
+   "typicalLength": "event to days; betrayal recovery may be longer than the game's scene budget [INFP.txt:664]",
+   "evidence": "INFP.txt:203,236,327,334,664; registry:charming_point"
+  },
+  "hurt_seoundham": {
+   "trigger": [
+    "Joke criticism. [INFP.txt:245,303]",
+    "Ignored, shouted at, treated unkindly. [INFP.txt:293]",
+    "Inauthentic treatment after she showed a real self. [INFP.txt:206]"
+   ],
+   "visibleSign": [
+    "Shrink, recharge need; creative outlet. [INFP.txt:256,253]",
+    "Quiet facial acting rather than a speech. [registry:specialty]"
+   ],
+   "recovery": [
+    "Emotional support and compassion rather than a logic verdict (child advice, still a cue). [INFP.txt:294]",
+    "Metaphor, writing, music. [INFP.txt:207]"
+   ],
+   "typicalLength": "scene to days; sensitive, does not dump, so hurt can be invisible while it lasts [INFP.txt:250,468]",
+   "evidence": "INFP.txt:206-207,245,250,253,256,293-294,303,468; registry:specialty"
+  },
+  "flutter_seollem": {
+   "trigger": [
+    "Art date: film, exhibition. [INFP.txt:303]",
+    "Someone meets her inner world; talk of values, people, growth. [INFP.txt:234,300]",
+    "A fragrance, a still, a one-line that fits. [registry:hobby] [extension]"
+   ],
+   "visibleSign": [
+    "Talkativeness with the person who understands. [INFP.txt:300]",
+    "Searching gaze that stays. [registry:charming_point]",
+    "May still not say the affection word. [INFP.txt:222]"
+   ],
+   "recovery": [
+    "Not a wound; protected by going slow. [INFP.txt:303]"
+   ],
+   "typicalLength": "scene; inward and slow to start [INFP.txt:303,465]",
+   "evidence": "INFP.txt:222,234,300,303,465; registry:hobby,charming_point"
+  },
+  "moved_gamdong": {
+   "trigger": [
+    "Someone treats her in earnest and shows a real self back. [INFP.txt:206]",
+    "A person or cause she believes in is protected. [INFP.txt:231]",
+    "Inner world understood without mood-matching theater. [INFP.txt:203]"
+   ],
+   "visibleSign": [
+    "Devotion disproportionate to how rarely she trusts. [INFP.txt:664]",
+    "A creative object offered. [INFP.txt:253; registry:hobby]"
+   ],
+   "recovery": [
+    "Advice: do not pour everything into one person; for writing, the moved beat is the risk of all-in. [INFP.txt:662-664]"
+   ],
+   "typicalLength": "event to days; once trust exists, intensity is high [INFP.txt:303,664]",
+   "evidence": "INFP.txt:203,206,231,253,303,662-664"
+  },
+  "disappointment": {
+   "trigger": [
+    "Reality grinding only toward an outer goal. [INFP.txt:400]",
+    "A community that belittles her personal value. [INFP.txt:214]",
+    "Marriage/long-bond complaint on the page: loss of solitary freedom and romance (stereotype, not a campus fact). [INFP.txt:452]"
+   ],
+   "visibleSign": [
+    "Withdrawal; looks as if she is yielding while insides refuse. [INFP.txt:402,214]",
+    "Unhealthy grim color. [INFP.txt:252]"
+   ],
+   "recovery": [
+    "Return of autonomy, art, unscheduled daydream time. [INFP.txt:182,303]",
+    "Ne reminder that she might be missing something (page's own medicine). [INFP.txt:227]"
+   ],
+   "typicalLength": "days if it hits a value; otherwise a scene of quiet freeze [INFP.txt:214,256]",
+   "evidence": "INFP.txt:182,214,227,252,256,400,402,452,303"
+  },
+  "wariness_gyeonggye": {
+   "trigger": [
+    "New people; she is reserved until close. [INFP.txt:221]",
+    "Rank, loud group play, no discretion. [INFP.txt:182,454]",
+    "Dissonance that suggests a lie. [INFP.txt:471]"
+   ],
+   "visibleSign": [
+    "Mouth closed; psychological distance even when relations look smooth. [INFP.txt:300,219]",
+    "Brand: not fully available. [brand]"
+   ],
+   "recovery": [
+    "Proof of authenticity over time; shared values. [INFP.txt:205,223]",
+    "Let her leave a mixer without guilt. [INFP.txt:177]"
+   ],
+   "typicalLength": "days to the acquaintance; a value-cut can be permanent [INFP.txt:236]",
+   "evidence": "INFP.txt:177,182,205,219,221,223,236,300,454,471; [brand]"
+  }
+ },
+ "crossAxisExamples": [
+  {
+   "axis": "JP",
+   "letterPredicts": "+5 for yielding on the time and place (P); -5 if she suddenly will not move (looks J)",
+   "actualReaction": "On a personal value she is the least yielding person in the room. The freeze is Fi, not J. Tag the moral line as F, or as authored quality, not as J.",
+   "sceneSeed": "She had agreed to any screening time, then will not enter a short that treats a classmate as a joke.",
+   "whyFunction": "Dominant Fi immovable; P still true on small logistics.",
+   "hintIdea": "Naingi: she is easy until she is not. Casanova's Eye: the P tag is still correct for 'you pick the cafe'.",
+   "trapFit": "good",
+   "evidence": "INFP.txt:202,213-214; 02-type-criteria.md INFP cross-axis",
+   "basis": "theory"
+  },
+  {
+   "axis": "TF",
+   "letterPredicts": "+5 for 'let's keep the table feeling good' (F as Fe harmony)",
+   "actualReaction": "Fi empathy is inner-world understanding, not mood-matching. Fake harmony after a wrong act goes cold. ExFJ is the more mood-driven F on this page.",
+   "sceneSeed": "A study group wants her to smile through a stolen-credit moment so the night stays nice.",
+   "whyFunction": "Fi versus Fe.",
+   "hintIdea": "Do not write her as the campus emotion-dump or as the automatic peacemaker smile.",
+   "trapFit": "good",
+   "evidence": "INFP.txt:195,203,205,247,468,472; type-analysis/INFP.json TF and contradictions",
+   "basis": "theory"
+  },
+  {
+   "axis": "EI",
+   "letterPredicts": "+5 for days of 'I'll leave you to your diary' (I)",
+   "actualReaction": "She needs lonely time and also becomes lonely if it lasts too long. An I-tagged isolation gift can hurt.",
+   "sceneSeed": "He cancels three evenings in a row to 'protect her introversion' after she shared one film still.",
+   "whyFunction": "I plus the loneliness caveat.",
+   "hintIdea": "Naingi: she asked for air, not a wall. Offer a later one-to-one.",
+   "trapFit": "good",
+   "evidence": "INFP.txt:182,232; 02-type-criteria.md INFP I cross-axis",
+   "basis": "theory"
+  },
+  {
+   "axis": "EI",
+   "letterPredicts": "-5 for her talking for an hour once someone hits her inner world (looks E)",
+   "actualReaction": "With people who understand she is very talkative; that flood is still I-deep, not E-broad.",
+   "sceneSeed": "In an empty screening room she narrates three stills in a row after being silent all day at the fair.",
+   "whyFunction": "I with a matching-inner-world exception.",
+   "hintIdea": "Do not tag 'she talked a lot' as E. Tag the crowd, not the depth.",
+   "trapFit": "good",
+   "evidence": "INFP.txt:300,257; type-analysis/INFP.json EI cues",
+   "basis": "stereotype, theory"
+  },
+  {
+   "axis": "TF",
+   "letterPredicts": "-5 for a blunt value sentence (T-sounding)",
+   "actualReaction": "Fi users can sound blunt and dislike decorating feeling. A clean authentic no can plus even if it is not soft.",
+   "sceneSeed": "She tells him, without wrapping, that a copied confession speech feels fake.",
+   "whyFunction": "Fi authenticity over Fe wrapping.",
+   "hintIdea": "Softness is not the F test for her. Earnestness is.",
+   "trapFit": "good",
+   "evidence": "INFP.txt:247,472,334; type-analysis/INFP.json crossAxisWarnings",
+   "basis": "theory"
+  },
+  {
+   "axis": "SN",
+   "letterPredicts": "+5 for a gadget-efficiency date as 'creative N'",
+   "actualReaction": "Artistic and story ideas land; practical invention ideas can be almost unused because Fi comes first.",
+   "sceneSeed": "He demonstrates a new campus-map app's features for an hour.",
+   "whyFunction": "Ne auxiliary serving Fi; unused in non-feeling fields.",
+   "hintIdea": "Take her to the midnight screening, not the productivity fair.",
+   "trapFit": "weak",
+   "evidence": "INFP.txt:360,303,180",
+   "basis": "theory, stereotype"
+  }
+ ],
+ "withOtherHeroines": [
+  {
+   "other": "M01 새얀 ENFP",
+   "dynamic": "affinity",
+   "why": "Mirror Fi-Ne; tiny I/E gap; brand door versus private night.",
+   "dramaticUse": "Same weather, Saeyan opens it, Lua keeps the night closed.",
+   "evidence": "INFP.txt:474-480,538-542; MEMBER-BRANDS.md Distinctness"
+  },
+  {
+   "other": "M02 서린 INFJ",
+   "dynamic": "mixed",
+   "why": "False-identical / quasi-identical: look alike, all functions reversed; early warmth, later conflict. Fi self versus Fe community; Ne chain versus Ni frame.",
+   "dramaticUse": "Two quiet poets until one will not yield and the other will not reopen.",
+   "evidence": "INFP.txt:493-502,560-564; INFJ.txt:392-395"
+  },
+  {
+   "other": "M03 여울 ISFJ",
+   "dynamic": "mixed",
+   "why": "Benefit: ISFJ Si helps her tertiary Si; her Ne helps ISFJ inferior Ne. Still Fe/Si duty versus Fi autonomy.",
+   "dramaticUse": "Yeul remembers the anniversary Lua never scheduled.",
+   "evidence": "INFP.txt:603-607"
+  },
+  {
+   "other": "M05 화이 ISFP",
+   "dynamic": "affinity",
+   "why": "Comparative: shared Fi-Te; Se present versus Ne possibility; both arts, both slow to open.",
+   "dramaticUse": "A fragrance note and a bead pass between them without a speech.",
+   "evidence": "INFP.txt:481-486,578-582; registry hobbies"
+  },
+  {
+   "other": "M06 이린 ISTJ",
+   "dynamic": "mixed",
+   "why": "Socionics activity: complementary if ISTJ does not over-control and INFP stays measured. Same-page ST clash warning also exists.",
+   "dramaticUse": "Stopwatch versus diary; respect is the only bridge.",
+   "evidence": "INFP.txt:543-547,456"
+  },
+  {
+   "other": "M07 레나 ENTJ",
+   "dynamic": "mixed",
+   "why": "Semi-duality: inferior/dominant Te-Fi swap; frustrating and, if close, fated complement. Shared individualist flavor versus ESTJ.",
+   "dramaticUse": "Rena's aim versus Lua's inner law on the same stage axis.",
+   "evidence": "INFP.txt:598-602"
+  },
+  {
+   "other": "M08 나츠 ISTP",
+   "dynamic": "mixed",
+   "why": "Super-ego: hard to see each other's view; page says this pair still shares some ground. Brand: Lua's night versus Natsu's controlled distance, to be kept distinct.",
+   "dramaticUse": "Two silences that mean different gates.",
+   "evidence": "INFP.txt:571-575; MEMBER-BRANDS.md"
+  },
+  {
+   "other": "M09 아리아 ESFP",
+   "dynamic": "mixed",
+   "why": "Supervision ESFP over INFP: early interest, then interference Lua does not decode (Se blind). Both avoid conflict so the problem grows.",
+   "dramaticUse": "Aria pulls her to the hook; Lua steps back without a line.",
+   "evidence": "INFP.txt:613-617"
+  },
+  {
+   "other": "M10 카린 ESTP",
+   "dynamic": "friction",
+   "why": "Socionics conflict; page says P-P conflict can be milder if there is respect. Value gap still large.",
+   "dramaticUse": "Karin's dare as cruelty-test for Fi.",
+   "evidence": "INFP.txt:565-570"
+  },
+  {
+   "other": "M11 유즈 ENTP",
+   "dynamic": "mixed",
+   "why": "Supervision INFP over ENTP: she finds him interesting (his Ne is her aux), then nags; he cannot see what Fi wants.",
+   "dramaticUse": "She watches his debate as a value wound; he thinks they were playing.",
+   "evidence": "INFP.txt:583-587,618-622"
+  },
+  {
+   "other": "M12 세이라 ENFJ",
+   "dynamic": "friction",
+   "why": "Contrary pair: unstable distance; pop articles call it a heavenly match, this page and ENFJ page disagree; ENFJ is the one more hurt.",
+   "dramaticUse": "Seira checks the relationship's speed; Lua hears control. Fe wrapping versus Fi blunt true.",
+   "evidence": "INFP.txt:553-559; ENFJ.txt:315-320"
+  },
+  {
+   "other": "M13 시온 INTJ",
+   "dynamic": "mixed",
+   "why": "Benefit: her Fi helps his tertiary Fi; his Te helps her inferior Te.",
+   "dramaticUse": "A lyric grid and a one-line diary in the same quiet archive.",
+   "evidence": "INFP.txt:608-612"
+  },
+  {
+   "other": "unassigned INTP",
+   "dynamic": "mixed",
+   "why": "Lookalike: shared Ne-Si, Fi versus Ti; similar tastes, larger gap than one letter suggests.",
+   "dramaticUse": "Two inner worlds, one moral and one logical, talking past midnight.",
+   "evidence": "INFP.txt:487-492,588-592"
+  },
+  {
+   "other": "unassigned ESTJ",
+   "dynamic": "mixed",
+   "why": "Socionics duality and, on the same page, extreme ST clash plus a note that real pairs often go badly. Do not treat as fate.",
+   "dramaticUse": "Cute shock or incompetent judgment; nothing in between.",
+   "evidence": "INFP.txt:548-551,456"
+  },
+  {
+   "other": "unassigned ESFJ",
+   "dynamic": "mixed",
+   "why": "Illusionary: some common ground, Fe-Fi gap can still break it, same as ENFJ.",
+   "dramaticUse": "ESFJ hosts; Lua goes formally polite and leaves.",
+   "evidence": "INFP.txt:593-597"
+  }
+ ],
+ "openGaps": [
+  "Dating spots are mostly 'art date' plus avoid-crowds (INFP.txt:303).",
+  "Socionics pairings are long and self-warned as not fate; pop ENFJ match contradicts the same pages.",
+  "Jealousy is not named; cut-after-cruelty and betrayal are proxies.",
+  "Age, major, family, past relationships unknown (registry age: null).",
+  "How 'a little dangerous' (brand) shows in campus behavior beyond unavailability is unsettled; do not invent past lovers.",
+  "How often blunt Fi versus roundabout near-keyword appears in her mouth is unsettled (INFP.txt:186 vs 247)."
+ ]
+}
