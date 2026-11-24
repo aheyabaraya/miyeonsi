@@ -4,12 +4,14 @@ Status: supporting (설계 후보, **Founder 승인 전**. 게임 코드·`year.
 Domain: design · Type: spec · Audience: internal
 작성: 2026-11-25, event-system 세션 (브랜치 `claude/event-system-design-b31e13`)
 
+**2026-11-25 개정(2판):** 감정 모델을 mbti-criteria `04-emotions-and-traps.md`(커밋 `4ec4aec`)에 맞췄다. 바뀐 곳: 4.1 계산 순서(질투·삐짐 전용 단계 → 04 감정 일반 순서), 4.3 감정을 조건 붙은 효과 묶음으로 펼치는 법, 5절 상태 크기, 8절 DB 표(04 모양, `rule_jealousy` 삭제), 3.3·8.1 유지보수 검토 M1·M2 반영, 9절 결정 번호 E→EV. 함정은 04 T1(두 극 맞바꿈)과 같은 결과라 숫자 변화 없음. 3월 숫자는 다시 셌다([formulas.md](formulas.md)).
+
 같이 보는 문서:
 - [first-month.md](first-month.md) — 이 틀로 짠 3월 사건 하나(줄거리·비트·등장·선택지 태그)
 - [formulas.md](formulas.md) — 경우의 수, 대사 칸, 에이전트 실행 수, 80점 예산 계산식과 계산기 설계
 - [first-month.event.json](first-month.event.json) — 3월 사건의 계산기용 데이터(게임 데이터 아님)와 기대 숫자
 - [explainer.html](explainer.html) — Founder 검토용 그림 요약과 눌러 보는 3월 사건(같은 규칙의 브라우저 구현, 비공개 Artifact로도 게시)
-- 근거: [마스터 플랜](../../plans/2026-11-25-event-system-master-plan.md)(Founder 결정 F1~F13, 커맨더 체크아웃에만 있음), MBTI 극 태그 규칙 `03-reaction-rule-design.md`(브랜치 `claude/mbti-trait-criteria-7e168f` 커밋 `9f6f77d`), DB 스키마(브랜치 `claude/db-schema-design-43edee` 커밋 `76b2b48`), 처리기 `renpy/phase3-year-runtime/game/p2_core.py`, 그래프 지원 `game/narrative_graph.py`
+- 근거: [마스터 플랜](../../plans/2026-11-25-event-system-master-plan.md)(Founder 결정 F1~F14, 커맨더 체크아웃에만 있음), MBTI 극 태그 규칙 `03-reaction-rule-design.md`(브랜치 `claude/mbti-trait-criteria-7e168f` 커밋 `9f6f77d`), DB 스키마(브랜치 `claude/db-schema-design-43edee` 커밋 `76b2b48`), 처리기 `renpy/phase3-year-runtime/game/p2_core.py`, 그래프 지원 `game/narrative_graph.py`
 
 ## 0. 한 장 요약
 
@@ -20,15 +22,15 @@ Domain: design · Type: spec · Audience: internal
  │          비트마다  상황 → 선택지 3개 → 같이 있는 히로인마다 Δ호감 ∈ {−5, 0, +5}
  │          ↳ 비트는 끼워 넣을 수 있다(확장 칸). 도입과 결말은 그대로다
  └ 결말   : 남기는 것은 「압축 상태」뿐
-            ① 히로인별 호감 단계(20점 단위)  ② 감정(삐짐 등)  ③ 기억 플래그 몇 개
+            ① 히로인별 호감 단계(20점 단위)  ② 감정(04의 7개 중 하나)·직전 결과  ③ 기억 플래그 몇 개
                      │
-                     ▼ 다음 달 사건은 이 셋만 읽는다
+                     ▼ 다음 달 사건은 이것만 읽는다
 ```
 
 핵심 생각 세 가지:
 
 1. **틀은 하나, 자리는 여럿.** 사건 틀에는 히로인 이름 대신 자리(`@main`, `@drift` 같은)가 있다. 자리에 누가 들어갈지는 데이터(등장 규칙)가 정한다. 그래서 16명이 같은 틀을 다시 쓴다.
-2. **점수는 표가 정하고, 처리기는 적용만 한다.** MBTI 극 태그, 함정, 삐짐, 질투를 모두 제작 도구가 미리 「조건 붙은 평범한 호감 효과」로 펼쳐 둔다. 게임 처리기(`p2_core.execute`)는 지금처럼 한 선택을 한 묶음으로 적용한다.
+2. **점수는 표가 정하고, 처리기는 적용만 한다.** MBTI 극 태그, 함정, 감정(04 문서)을 모두 제작 도구가 미리 「조건 붙은 평범한 효과」로 펼쳐 둔다. 게임 처리기(`p2_core.execute`)는 조건 붙은 효과를 읽는 작은 변경 하나(런타임 PR) 뒤, 지금처럼 한 선택을 한 묶음으로 적용한다.
 3. **뒤 사건은 지나온 길이 아니라 압축 상태만 본다.** 그래서 써야 할 대사 수가 「경로 수」(3의 거듭제곱)가 아니라 「비트 × 그 자리에 올 수 있는 히로인 × 3」에 비례한다. 3월 사건 기준 실제 숫자는 [formulas.md](formulas.md) 3절.
 
 ## 1. 기획서 근거와 확장 구분
@@ -47,7 +49,7 @@ Domain: design · Type: spec · Audience: internal
 | **한 달에 사건 하나, 비트 5~7개** | 없음 | **확장** (Founder F4) |
 | **등장 규칙(누가 어느 사건·비트에 오나)** | 없음. 15쪽은 플레이어가 데이트 상대를 고름 | **확장** |
 | **한 선택이 같이 있는 여러 히로인에게 동시에 점수** | 없음. 14~15쪽은 선택한 히로인 한 명만 다룸 | **확장** |
-| **감정(삐짐 등)과 질투** | 없음 | **확장** (Founder F6) |
+| **감정 7개(삐짐·질투·서운함·실망·경계·설렘·감동)** | 없음 | **확장** (Founder F6, 정본은 mbti-criteria 04 문서) |
 | **함정(교차 주의로 글자와 반대 반응)** | 없음 | **확장** (Founder F6, 근거는 MBTI 02 문서·유형 문서의 교차 주의) |
 
 **성격 근거 (Founder F14):** 히로인의 반응·함정·말투는 배역 MBTI의 유형 문서(`docs/research/mbti/types/<MBTI>.md`, mbti-criteria 작성 중)와 지금의 `02-type-criteria.md`에서만 나온다. 히로인 = 배역 자리 + 배역 MBTI. Loom 멤버 자산은 그림과 이름만 쓰고 프로필은 쓰지 않는다. 이 설계의 점수 규칙은 MBTI 글자와 유형 교차 주의만 읽으며, 멤버 설정에서 온 성격은 들어 있지 않다.
@@ -78,7 +80,7 @@ flowchart LR
 | `templateID`, `version` | 틀 이름과 판 | `tpl.monthly.v1` |
 | `slots` | 자리 목록. 자리마다 후보 배역 목록과 등장 규칙 | `@main`=[새얀], `@chair`=[레나], `@drift`=[루아, 나츠] |
 | `entry` | 장소, 시간, 도입 대사 칸, 자리 채우기 | 경영학관, 3월 개강총회 날 |
-| `beats` | 비트 목록(순서 키, 장소, 들어오는 자리, 맥락 태그, 선택지 3개) | B1~B6 |
+| `beats` | 비트 목록(순서 키, 장소, 들어오는 자리, 상황 태그, 선택지 3개) | B1~B6 |
 | `ending` | 결말 대사 칸, 남기는 기억 플래그 목록(최대 3), 감정 정리 | 기숙사 나인기 대화 |
 
 비트 하나:
@@ -89,7 +91,8 @@ flowchart LR
 | `order` | 순서 키(100, 200, 300…). 사이에 끼울 때 150을 쓴다 |
 | `place` | 장소 ID(기획서 5쪽 장소 우선) |
 | `slots` | 이 비트에 올 수 있는 자리. 그 자리가 이번 사건에 등장했을 때만 실제로 나온다 |
-| `context` | 맥락 태그(작은 고정 목록, 예: `alone_time`). 함정 판정에만 쓴다 |
+| `situation` | 상황 태그(04 `situation_tag`, 비트당 0~1개, 예: `after_crowd_peak`). 함정 판정에만 쓴다 |
+| `highStakes`, `crisis` | 04 계기 `neutral_on_high_stakes`, `chosen_in_crisis`를 켜는 비트 표시 |
 | `focusFrom` | (선택) 앞 비트의 선택으로 「이 비트의 상대」가 정해질 때. 예: B5에서 같이 걷기로 한 사람 |
 | `options` | 정확히 3개. 각 선택지는 아래 태그만 가진다 |
 
@@ -100,8 +103,9 @@ flowchart LR
 | `family` | `personality` / `authored` | 성격 반응 세트(극 태그로 계산)인지 관계 품질 세트(작가 고정값)인지. 03 문서 2절 |
 | `appeal` | E·I·S·N·T·F·J·P 중 하나 또는 없음 | 성격 반응 세트에서 이 선택지가 호소하는 극 |
 | `authored` | 자리 → −5/0/+5 | 관계 품질 세트의 자리별 고정값(무례는 누구에게나 −5) |
-| `favors` | 자리 하나 또는 없음 | 이 선택이 특정 히로인을 챙기는가. 질투·달래기 판정에 쓴다 |
+| `favors` | 자리 하나 또는 없음 | 이 선택이 특정 히로인을 챙기는가. 04 계기 `other_heroine_chosen`(질투) 판정에 쓴다 |
 | `writes` | 기억 플래그 목록 | 결말이 남길 기억 중 이 선택이 켜는 것 |
+| `sootheFor` | 04 감정 ID 하나 또는 없음 | 이 선택이 그 감정을 달래는가(04 `soothe_for_emotion`) |
 
 ### 2.2 비트를 늘려도 도입·결말이 깨지지 않는 규칙 (확장 칸)
 
@@ -159,7 +163,7 @@ flowchart LR
 | A. `narrative_graph.install` 확장 | 게임이 시작될 때 런타임 코드가 여러 자리·등장·극 태그를 펼친다 | 03 문서 방법 C와 같은 자리 | 게임 코드(Ren'Py 안 Python)가 커진다. 계산기·예산 검사가 같은 펼치기를 따로 다시 짜야 한다 |
 | **B. 제작 도구(`db/tools`)에서 펼치기 (추천)** | DB의 템플릿 표 → 「사건 컴파일러」가 평범한 사건·노드·조건 붙은 효과로 펼쳐 `year.json`에 내보낸다 | 펼치기가 한 곳(파이썬, Ren'Py 없이 시험 가능). 계산기·예산 검사·`yeardb check`가 같은 펼친 결과를 본다. 게임은 평범한 사건만 읽는다 | 펼친 `year.json`이 커진다(3월 사건 기준 노드 수백 개, 문제 되는 크기 아님) |
 
-B안에서도 `narrative_graph.py`의 검사 규칙(안정 ID, 순환 금지, 도달 가능성)은 같은 기준으로 컴파일러가 다시 확인한다. 03 문서의 방법 C(극 태그를 바인딩 시점에 ±5로 바꾸기)와 생각은 같고, 바꾸는 위치만 「게임 시작」에서 「내보내기」로 옮긴다. → 열린 결정 **E1**.
+B안에서도 `narrative_graph.py`의 검사 규칙(안정 ID, 순환 금지, 도달 가능성)은 같은 기준으로 컴파일러가 다시 확인한다. 03 문서의 방법 C(극 태그를 바인딩 시점에 ±5로 바꾸기)와 생각은 같고, 바꾸는 위치만 「게임 시작」에서 「내보내기」로 옮긴다. → 열린 결정 **EV1**.
 
 ## 3. 등장 규칙
 
@@ -185,174 +189,250 @@ B안에서도 `narrative_graph.py`의 검사 규칙(안정 ID, 순환 금지, �
 
 **무작위는 없다.** 같은 세이브에서는 언제나 같은 사람이 온다. 그런데도 플레이어 쪽에서는 예측하기 어렵다. 등장이 플레이어 MBTI(시작 호감, 14쪽 궁합표), 지난달 선택(기억 플래그), 다른 히로인의 감정에 함께 걸려 있기 때문이다. 3월 예시에서는 플레이어 MBTI 16개 중 9개는 루아, 7개는 나츠를 만난다([first-month.md](first-month.md) 3절).
 
-### 3.3 처리기에 필요한 작은 변경 (구현 전 승인 필요)
+### 3.3 처리기에 필요한 변경 (런타임 변경, 구현 전 승인 필요)
 
-| ID | 바꿀 곳 | 내용 | 세이브 영향 |
-|---|---|---|---|
-| P1 | `p2_core.apply_effect` / `execute` | 효과에 읽기 전용 조건 `when`을 붙일 수 있다. `when`은 **그 명령이 시작되기 직전 상태**로 평가한다. 거짓이면 그 효과는 건너뛴다 | 없음 |
-| P2 | `p2_core._enter` | 사건에 `onEnter` 효과 목록을 둔다(등장 `present` 켜기). 들어가는 순간의 상태로 `when`을 평가하고, 들어가는 명령과 한 묶음으로 확정한다 | 없음 |
-| P3 | 데이터 | 관계 플래그 `present`, `emo.sulky`, 기억 플래그를 플래그 목록에 등록. 사건 `gameCastID`는 없음(여러 명), `effectTargets`는 모든 후보 | 없음(새 플래그는 옛 세이브에서 거짓으로 읽힌다. `validate_state`는 플래그가 목록 안에 있는지만 본다) |
-| P4 | 화면 | 비트 화면에 `present`인 히로인만 그린다 | 없음 |
+| ID | 바꿀 곳 | 내용 |
+|---|---|---|
+| P1 | `p2_core._effect_valid` / `apply_effect` / `execute` | 효과에 읽기 전용 조건 `when`을 붙일 수 있다. `when`은 **그 명령이 시작되기 직전 상태**로 평가한다. 거짓이면 그 효과는 건너뛴다 |
+| P2 | `p2_core._enter`, `_complete_event` | 사건에 `onEnter` 효과 목록을 둔다(등장 `present` 켜기, 첫 만남 감정). 들어가는 순간의 상태로 `when`을 평가하고 들어가는 명령과 한 묶음으로 확정한다. `onComplete` 효과도 `when`을 쓸 수 있다(감정 지속 정리) |
+| P3 | 데이터 | 관계 플래그 등록: `present`, 감정 `emo.<id>` 7개, `emo.fresh`, 최근 결과 `last.pos`·`last.neg`, 기억 `mem.*`. 사건 `gameCastID`는 없음(여러 명), `effectTargets`는 모든 후보 |
+| P4 | 화면 | 비트 화면에 `present`인 히로인만 그린다 |
 
-주의: 히로인을 `casts`에 새로 넣는 일은 이 설계와 별개로 옛 세이브의 `relationships`에 새 배역이 없다는 호환 문제를 만든다. 레퍼런스·등장 세션(`ref-cast`)과 커맨더가 함께 정할 저장 이전 문제다.
+**이것은 런타임 변경이다(유지보수 검토 M2).** 효과 모양이 바뀌므로 효과 검증·적용과 `contractFingerprint`가 바뀌고, 지금처럼 지문이 다른 옛 세이브는 거절된다. 깨지지는 않지만 저장 방침이 필요하다. 방향:
+
+- 「조건 붙은 효과 + `onEnter`」 하나만 다루는 **작은 런타임 PR**을 DB 통합 PR과 따로 먼저 넣는다. 기능명세·요구사항·아키텍처 문서와 저장 방침(`game-save-migration` 스킬)을 같은 PR에서 고친다.
+- 감정 상태는 04 문서 3절이 말한 「새 저장 필드」 대신 **이미 있는 관계 플래그**로 둔다. 세이브의 모양(`relationships[h].flags`)은 그대로이고 플래그 ID 목록만 늘어난다. `validate_state`는 플래그가 등록 목록 안에 있는지만 보므로 옛 세이브의 빠진 플래그는 거짓으로 읽힌다.
+- 히로인을 `casts`에 새로 넣으면 옛 세이브의 `relationships`에 새 배역이 없다. 이것은 이 설계와 별개로 `ref-cast`와 커맨더가 정할 저장 이전 문제다.
 
 ## 4. 점수 규칙: 한 처리기 안에서 합치기
 
+감정의 정본은 mbti-criteria의 [04-emotions-and-traps.md](https://github.com/aheyabaraya/miyeonsi/blob/claude/mbti-trait-criteria-7e168f/docs/research/mbti/04-emotions-and-traps.md)(브랜치 `claude/mbti-trait-criteria-7e168f`, 커밋 `4ec4aec`)다. 감정 7개(`sulk`, `jealousy`, `hurt`, `disappointment`, `wariness`, `flutter`, `moved`)의 뜻, 점수 이동, 지속, 계기, 우선순위, 유형별 조정 값은 04와 유형 문서가 쓴다. 이 문서는 **계산 순서와 펼치기**만 정한다. 04에서 Founder가 고른 것: 감정은 한 칸 이동(04 E1), 함정은 두 극 결과 맞바꿈(T1), 함정 수 적게(T2), 힌트는 나인기 조언 + 수첩(T3).
+
 ### 4.1 한 선택, 한 히로인의 Δ를 정하는 순서
 
-비트 b에서 선택지 o를 골랐을 때, b에 실제로 있는 히로인 h마다:
+비트 b에서 선택지 o를 골랐을 때, b에 실제로 있는 히로인 h마다. 모든 판단은 **선택 직전 상태**를 읽는다.
 
 ```
 ① 기본값 base(h, o)
-   - o가 관계 품질(authored)이면    → 그 자리 고정값 (−5/0/+5)
-   - o가 성격 반응(appeal = 극 p)이면:
-        L = h의 MBTI에서 p와 같은 축의 글자
-        함정: 비트 맥락 c가 h의 MBTI 유형 교차 주의 목록에 있고 같은 축이면 L = 그 목록의 극   (확장)
-        → L == p 이면 +5, 아니면 −5
-   - 둘 다 아니면                    → 0
+   - 관계 품질(authored)        → 그 자리 고정값 (−5/0/+5)
+   - 성격 반응(appeal = 극 p)   → h의 MBTI 글자가 p면 +5, 반대면 −5
+       함정(04 T1): 비트 상황 태그가 h 유형의 함정 목록에 있고 같은 축이면
+                    두 극 결과를 맞바꾼다 (+5 ↔ −5, 유지 0은 그대로)
+   - 그 밖                      → 0
 
-② 질투 (확장)
-   o가 다른 자리 히로인을 챙기고(favors ≠ h의 자리)
-   그 사람도 이 비트에 있고
-   h의 선택 직전 호감 ≥ 40          → Δ = min(base, 0),  h에게 삐짐 켜기
+② 달래기
+   o가 h의 활성 감정 e를 달래는 선택(soothe_for_emotion = e)이면
+       → e를 끄고, 이번 Δ는 기본값 그대로 (점수 이동 없음, 04 1.4 「달래기 선택 +5」)
 
-③ 삐짐 중 (확장)
-   h가 선택 직전에 이미 삐짐이면     → +5는 0이 된다 (−5는 그대로)
-   o가 h를 챙기면(favors = h의 자리) → 삐짐을 끈다 (이번 점수는 ③에 따라 0)
+③ 활성 감정의 점수 이동 (②가 아니면)
+   활성 감정들을 우선순위 순(04 priority, 작은 수가 먼저)으로 하나씩 적용:
+       capPositive        +5 → 0
+       neutralToNegative   0 → −5
+       negativeToNeutral  −5 → 0
+       none               그대로
+   (04 E3대로 동시에 하나뿐이면 한 번만 적용된다)
 
-④ 결과 Δ ∈ {−5, 0, +5}. 0~100으로 자른다(기존 apply_effect 그대로)
+④ 계기 → 새 감정 (Δ를 바꾸지 않는다. 다음 선택부터 효과)
+   이번 선택과 직전 상태로 04 emotion_trigger를 판정:
+       quality_negative    o가 h에게 관계 품질 −5
+       other_heroine_chosen o가 다른 자리를 챙기고 그 사람이 이 비트에 있음, h 직전 호감 ≥ 계기 값(후보 40)
+       double_mismatch     Δ = −5 이고 h의 직전 결과도 −5
+       double_match        Δ = +5 이고 h의 직전 결과도 +5
+       stage_up            Δ = +5 로 새 20점 단계에 올라감
+       neutral_on_high_stakes / chosen_in_crisis / soothe_success  비트·선택 태그로 정해짐
+   켜질 후보가 여럿이면 우선순위가 가장 높은 것 하나. 이미 켜진 감정보다 낮으면 켜지 않는다.
+   유형 감정 프로필(type_emotion_profile)에서 꺼진 감정은 후보에서 빠진다.
+
+⑤ 지속 정리
+   이번 선택에서 쓰인 `beat` 지속 감정은 끈다. 최근 결과(+5/0/−5)를 기록한다.
+   `wariness`는 호감 20에 닿으면 끈다.
+
+⑥ 0~100으로 자른다(기존 apply_effect 그대로)
 ```
 
-①~③의 각 단계는 {−5, 0, +5}를 {−5, 0, +5}로만 보낸다(바꾸기 또는 `min(·, 0)`). 그래서 **합산으로 ±10이 나오는 일이 없다.** 기획서 14쪽 3번의 ±5를 넘지 않는다.
+**불변식:** ①은 {−5, 0, +5} 안의 값을 낸다. ②는 ①을 그대로 둔다. ③의 네 가지 이동은 모두 {−5, 0, +5}를 {−5, 0, +5}로 보내는 함수이므로, 몇 번을 어떤 순서로 적용해도 결과는 그 안에 있다. ④⑤는 Δ를 바꾸지 않는다. 그래서 **어느 단계에서도 ±10이나 합산 점수가 나오지 않는다.** 기획서 14쪽 3번의 ±5를 넘지 않는다. 계산기 시험이 모든 (감정, 기본값) 조합으로 이 불변식을 확인한다.
 
 ### 4.2 작은 예시
 
-3월 B5 「정문 앞에서 누구와 걸을까」. 플레이어 INFJ, 새얀 호감 선택 직전 45, 루아 30.
+3월 B5 「정문 앞에서 누구와 걸을까」. 플레이어 ENTJ, 선택 직전 새얀 40, 루아 50, 두 사람 감정 없음.
 
-| 고른 것 | 새얀 Δ | 루아 Δ | 감정 변화 |
+| 고른 것 | 새얀 Δ | 루아 Δ | 이 선택으로 켜지는 감정 |
 |---|---|---|---|
-| a. 새얀에게 같이 가자 (`favors @main`, 새얀 +5) | +5 | 0 (루아 30 < 40이라 질투 없음) | 없음 |
-| b. 루아에게 같이 가자 (`favors @drift`, 루아 +5) | 0 (질투: 45 ≥ 40) | +5 | **새얀 삐짐** |
+| a. 새얀과 걷기 (`favors @main`) | +5 | 0 | 루아 `jealousy`(50 ≥ 40) |
+| b. 루아와 걷기 (`favors @drift`) | 0 | +5 | 새얀 `jealousy`(40 ≥ 40) |
 | c. 바로 기숙사로 | 0 | 0 | 없음 |
 
-b를 고르면 다음 달까지 새얀의 +5가 0으로 깎인다. 새얀을 챙기는 선택(`favors @main`)을 한 번 하면 풀린다. 그 선택 자체도 삐짐 중이라 0이다. 「달래기는 점수 대신 감정을 되돌린다」.
+질투는 `neutralToNegative`, 지속은 `event`다(04 1.4). 그래서 **질투는 그 사건 안에서 뒤에 오는 비트에만** 점수로 닿는다. 루아가 질투 중인데 같은 사건의 다음 비트에 루아가 있고 플레이어가 유지(0)를 고르면 루아는 −5를 받는다. 루아를 따로 챙기는 선택을 하면 풀린다. 3월에는 B5 뒤에 루아가 나오는 비트가 없어서 질투가 대사에만 남고 사건 끝에 풀린다. 질투를 점수로 느끼게 하려면 「챙기기」 비트 뒤에 두 사람이 다 있는 비트를 하나 둔다([first-month.md](first-month.md) 9절).
 
-### 4.3 왜 처리기를 거의 안 바꾸나
+### 4.3 펼치기: 감정을 조건 붙은 효과로
 
-①의 기본값은 **제작 때 이미 정해진다.** 배역별 MBTI와 함정 목록이 데이터이기 때문이다. ②③만 실행 중 상태(호감 40 이상인가, 삐짐인가, 등장했나)에 달려 있다. 그래서 컴파일러가 선택지 하나를 이렇게 펼친다.
+①의 기본값은 **제작 때 정해진다**(배역 MBTI와 함정 목록이 데이터). 실행 중에 달라지는 입력은 몇 개뿐이다.
+
+| 실행 중 입력 | 상태에서 읽는 법 (모두 지금 있는 조건 종류) |
+|---|---|
+| 등장했나 | 관계 플래그 `present` |
+| 활성 감정 | 관계 플래그 `emo.<id>` (켤 때 다른 `emo.*`를 끈다) |
+| 직전 결과 | 관계 플래그 `last.pos`, `last.neg` (둘 다 거짓이면 0) |
+| 새 단계에 오르나 | `any`(k=1..5: `affectionAtLeast 20k−5` ∧ `not affectionAtLeast 20k`) — Δ가 +5인 경우에만 |
+| 질투 계기 호감 | `affectionAtLeast` 계기 값 |
+
+컴파일러는 선택지 하나, 히로인 하나마다 **결과 묶음 표**를 만든다. 입력 조합을 모두 돌려 ①~⑤를 계산하고, 결과(Δ, 켤 감정, 끌 감정, 최근 결과)가 같은 칸끼리 합친다. 묶음 하나가 효과 여러 개가 되고, 모두 같은 `when`(그 묶음의 조건)을 가진다. 묶음들은 서로 겹치지 않고 빠짐없이 덮으므로 **정확히 하나**만 적용된다.
 
 ```json
-"effects": [
-  {"kind":"affection","gameCastID":"cast.01","amount":5,
-   "when":{"kind":"all","conditions":[
-     {"kind":"flag","scope":"relationship","gameCastID":"cast.01","id":"present"},
-     {"kind":"not","condition":{"kind":"flag","scope":"relationship","gameCastID":"cast.01","id":"emo.sulky"}}]}},
-  {"kind":"affection","gameCastID":"cast.04","amount":-5,
-   "when":{"kind":"flag","scope":"relationship","gameCastID":"cast.04","id":"present"}}
-]
+// 3월 B4 b(N), 새얀, 「설렘 없음 ∧ 직전 +5」 묶음 (요지)
+{"when": {"kind":"all","conditions":[
+   {"kind":"flag","scope":"relationship","gameCastID":"cast.01","id":"present"},
+   {"kind":"not","condition":{"kind":"flag","scope":"relationship","gameCastID":"cast.01","id":"emo.sulk"}},
+   {"kind":"not","condition":{"kind":"flag","scope":"relationship","gameCastID":"cast.01","id":"emo.hurt"}},
+   {"kind":"not","condition":{"kind":"flag","scope":"relationship","gameCastID":"cast.01","id":"emo.disappointment"}},
+   {"kind":"flag","scope":"relationship","gameCastID":"cast.01","id":"last.pos"}]},
+ "effects": [
+   {"kind":"affection","gameCastID":"cast.01","amount":5},
+   {"kind":"flag","scope":"relationship","gameCastID":"cast.01","id":"emo.flutter","value":true},
+   {"kind":"flag","scope":"relationship","gameCastID":"cast.01","id":"emo.fresh","value":true},
+   {"kind":"flag","scope":"relationship","gameCastID":"cast.01","id":"last.pos","value":true}]}
 ```
 
-- 조건 종류는 모두 지금 있는 것(`flag`, `affectionAtLeast`, `all`, `not`)이다. 새 조건 종류가 필요 없다.
+(실제 데이터에서는 묶음의 `when`이 묶음 안 효과마다 복사된다. P1은 효과 단위 조건이다.)
+
+감정이 켜지고 꺼지는 때를 효과로 나타내는 법:
+
+| 04 개념 | 펼친 효과 |
+|---|---|
+| 계기(trigger) | 그 계기가 참인 묶음에 `emo.<새 감정> = true`, 다른 `emo.* = false`, `emo.fresh = true` |
+| 우선순위 | 묶음 조건에 「더 높은 감정이 켜져 있지 않음」을 넣는다. 켜져 있으면 그 묶음에는 새 감정 효과가 없다 |
+| 지속 `beat` | 그 감정이 점수 이동에 쓰인 묶음에서 바로 `emo.<id> = false` |
+| 지속 `event` | 사건 `onComplete`에 등장 후보마다 `emo.<id> = false` (`when`: 그 감정이 켜져 있음) |
+| 지속 `nextMeeting` / `untilSoothed` 상한 | 사건 `onComplete`에서 등장한 히로인마다: `emo.fresh`가 참이면 `emo.fresh = false`(이번 사건에서 생김), 거짓이면 `emo.<id> = false`(한 번 더 만난 뒤 끝남) |
+| 달래기 `untilSoothed` | `soothe_for_emotion = e`인 선택의 「e가 켜짐」 묶음에서 `emo.e = false`, 점수 이동 없이 기본값, 계기 `soothe_success` 판정 |
+| `wariness` (호감 20까지) | 켜기: `onEnter`에서 시작 호감 0이고 처음 만남(`mem.met` 거짓)일 때. 끄기: Δ 뒤 호감이 20 이상이 되는 묶음(`affectionAtLeast 20−Δ`)에서 `emo.wariness = false` |
+| 연속 판단 | 모든 묶음이 `last.pos`·`last.neg`를 이번 결과로 다시 쓴다 |
+
+크기: 3월 사건에서 (선택지 × 히로인) 45쌍을 모든 입력 조합(감정 8 × 직전 결과 3 × 단계 오름 2 × 질투 계기 2 = 쌍마다 96칸)으로 돌리면 4,320칸, 같은 결과끼리 합치면 **267묶음**이다. 프로토타입 감정 3개(04 E2: 삐짐·질투·설렘)만 쓰면 162묶음. `year.json`이 커지지만(사건 하나에 효과 천 개 남짓) 게임이 다룰 수 있는 크기다. 너무 커지면 대안은 「반응 계산」 효과 종류 하나를 런타임에 두는 것이다(결정 EV12).
+
+- 새 조건 종류는 필요 없다(`flag`, `affectionAtLeast`, `all`, `any`, `not`).
 - 「조건은 읽기, 효과는 변경」을 지킨다. `when`은 상태를 바꾸지 않는다.
-- **한 선택 한 묶음:** 모든 `when`은 선택 직전 상태 하나로 평가한다. 효과 순서가 결과를 바꾸지 않는다. 처리 기록(`lastChanges`, `transcript`, `receipts`)은 지금처럼 남고, 같은 토큰 재전송은 `AlreadyApplied`로 추가 보상이 없다.
-- 반응 대사 갈래는 **선택 직후 상태**를 읽는다(예: 방금 삐졌으면 삐진 반응). 표시는 점수를 다시 주지 않는다.
+- **한 선택 한 묶음:** 모든 `when`은 선택 직전 상태 하나로 평가하므로 효과 순서가 결과를 바꾸지 않는다. 기록(`lastChanges`, `transcript`, `receipts`)은 지금처럼 남고, 같은 토큰 재전송은 `AlreadyApplied`로 추가 보상이 없다.
+- 반응 대사 갈래는 **선택 직후 상태**를 읽는다(방금 질투가 켜졌으면 질투 반응). 표시는 점수를 다시 주지 않는다.
+- 계산기(`rules.py`)와 컴파일러(`expand.py`)는 같은 ①~⑤ 함수를 쓴다. 규칙 구현은 한 곳이다.
 
 ### 4.4 에이전트 점수와의 관계
 
-마스터 플랜 4절대로, 히로인 에이전트가 내는 점수는 후보다. 최종 점수는 위 규칙표가 정한다. 에이전트 반응 분류(맞음/반대/유지/삐짐/의외)가 규칙 결과와 다르면 사람이 본다. 「의외」가 자주 나오는 히로인·맥락은 함정 후보로 올린다(유형별 교차 주의 목록 갱신은 mbti-criteria 담당).
+마스터 플랜 4절대로, 히로인 에이전트가 내는 점수는 후보다. 최종 점수는 위 규칙이 정한다. 에이전트 반응 분류가 규칙 결과와 다르면 사람이 본다. 「의외」가 자주 나오는 유형·상황은 함정 후보로 mbti-criteria에 올린다.
 
 ## 5. 상태 압축
 
-뒤 사건이 읽을 수 있는 것은 셋뿐이다.
+뒤 사건이 읽을 수 있는 것은 넷뿐이다.
 
 | 종류 | 값 | 저장 위치(이미 있는 칸) |
 |---|---|---|
 | 호감 단계 | `floor(호감/20)` → 0~5 (6칸). 100은 80 얼굴(Founder 결정) | `relationships[h].affection`을 20의 배수 조건으로만 읽는다 |
-| 감정 | 히로인마다 한 번에 하나: 없음 / 삐짐(v1). 설렘 등은 mbti-criteria 감정 목록 확정 뒤 | 관계 플래그 `emo.*` (켤 때 다른 `emo.*`를 끈다) |
+| 감정 | 히로인마다 없음 또는 04의 7개 중 하나(8칸) + 「이번 사건에서 생김」 표시(2칸) | 관계 플래그 `emo.*`, `emo.fresh` |
+| 직전 결과 | +5 / 0 / −5 (3칸). 04의 「연속 판단용 최근 결과 1개」 | 관계 플래그 `last.pos`, `last.neg` |
 | 기억 플래그 | 사건마다 최대 3개를 선언 | 관계 플래그 `mem.*` 또는 세계 플래그 |
 
-제작 도구가 검사한다: 사건의 조건(등장 규칙, 반응 갈래, 결말 갈래)이 이 세 종류 밖을 읽으면 내보내기 실패. 특히 `choiceMade`는 **같은 사건 안**에서만 쓴다(지금 `@local.` 선택 참조와 같은 범위).
+제작 도구가 검사한다: 사건의 조건(등장 규칙, 반응 갈래, 결말 갈래)이 이 네 종류 밖을 읽으면 내보내기 실패. 특히 `choiceMade`는 **같은 사건 안**에서만 쓴다(지금 `@local.` 선택 참조와 같은 범위).
 
 왜 폭발을 막는가 (자세한 식은 [formulas.md](formulas.md) 2절):
 
 ```
 막지 않으면:   대사 갈래 ∝ 지나온 경로 수 ≈ 3^(비트 수 합)  → 8달 × 6비트 = 3^48 ≈ 8×10^22
-압축하면:      대사 칸   ∝ Σ(비트) Σ(그 비트에 올 수 있는 배역) × 3 × V
-               V = 그 비트가 읽는 상태 갈래 수 (기본 1, 삐짐을 읽으면 2, 최대 4로 제한)
+압축하면:      히로인 하나의 상태 = 6 × 8 × 2 × 3 × 2^K   (K = 받은 기억 수, K=4면 4,608)
+               대사 칸 ∝ Σ(비트) Σ(그 비트에 올 수 있는 배역) × 3 × V
+               V = 그 자리에서 실제로 걸릴 수 있는 감정 갈래 수 (없음 포함 최대 8)
 ```
 
-3월 사건을 실제로 펼쳐 세어 보면 선택 경로는 567개인데, 끝난 뒤 압축 상태는 플레이어 MBTI별로 19~42가지다. 다음 달이 대응해야 하는 것은 567이 아니라 이 숫자이고, 대사는 그마저도 다 쓰지 않고 비트가 읽기로 선언한 갈래만 쓴다.
+3월 사건을 실제로 펼쳐 세어 보면 선택 경로는 567개인데, 끝난 뒤 압축 상태는 플레이어 MBTI별로 64~88가지다(감정이 7개로 늘어 이전 안의 19~42보다 커졌다). 대사는 이 상태를 다 쓰지 않고 비트에서 실제로 걸릴 수 있는 감정 갈래만 쓴다.
 
 ## 6. 80점 예산 검사 (요약)
 
 [formulas.md](formulas.md) 4절이 정본이다. 요점:
 
-- 플레이어 MBTI 16 × 히로인마다 10월 경계에서 닿을 수 있는 **최대(모든 것을 아는 플레이어)**, **글자 플레이어(카사노바의 눈으로 MBTI만 보고 고르는 플레이어)**, **최소**를 계산한다.
-- 통과 조건: **글자 플레이어가 그 히로인에게 집중하면 80 이상에 닿는다.** 함정에 모두 걸려도 닿아야 한다.
-- 함정 상한: 히로인마다 10월 전 함정 수 `T_h ≤ floor((여유)/10)`, 그리고 사건 하나에 함정 1개(v1).
+- 플레이어 MBTI 16 × 히로인마다 10월 경계에서 닿을 수 있는 **최대(모든 것을 아는 플레이어)**, **글자 플레이어(카사노바의 눈으로 MBTI만 보고 고르는 플레이어)**, **최소**, **실수 한 번 뒤 회복**(04 1.5)을 계산한다.
+- 통과 조건: **글자 플레이어가 그 히로인에게 집중하면 80 이상에 닿는다.** 함정에 모두 걸려도 닿아야 한다(04 T4가 이 검사 결과를 보고 정한다).
+- 함정 상한은 04 T2: 비트당 1, 사건·히로인당 1, 히로인당 10월 전 2.
 
-3월 사건만 보면: 새얀 시작 0인 S 유형 8개는 3월 끝에 최대 30, 글자 플레이어 25. 시작 40인 INFJ·INTJ는 최대 70, 글자 플레이어 60. 10월까지 남은 7개월과 활동으로 80을 채우는지 확인하는 것이 예산 검사의 일이다.
+3월 사건만 보면(04 감정 반영): 새얀 시작 0인 S 유형 8개는 3월 끝에 최대 30, 글자 플레이어 25. 시작 40인 INFJ·INTJ는 최대 70, 글자 플레이어 60. 최대·글자는 이전 안과 같고, 최소는 `hurt`(−5 두 번 뒤 +5 막힘) 때문에 5 낮아졌다.
 
-반대 방향 검사도 있다. 기획서 15쪽 10번은 「너무 이른 시점에 80이 되지 않게 조절」을 요구한다. 3월 예시처럼 주 히로인 기회가 한 사건에 6개면 시작 40 플레이어는 4월에 80을 넘는다. 그래서 1년 배치에서 사건당 주 히로인 기회 수를 정해야 한다(결정 E10·E11).
+반대 방향 검사도 있다. 기획서 15쪽 10번은 「너무 이른 시점에 80이 되지 않게 조절」을 요구한다. 3월 예시처럼 주 히로인 기회가 한 사건에 6개면 시작 40 플레이어는 4월에 80을 넘는다. 그래서 1년 배치에서 사건당 주 히로인 기회 수를 정해야 한다(결정 EV10·EV11).
 
 ## 7. 제작 파이프라인 안에서의 위치
 
 ```
-DB 템플릿 표(사건·자리·비트·선택지 태그·등장 규칙·함정·감정 규칙)
+DB 템플릿 표(사건·자리·비트·선택지 태그·등장 규칙) + 04 표(감정·계기·유형 감정 프로필·상황 태그·유형 함정)
         │
-        ├─▶ 계산기: 대사 칸·에이전트 실행 수·경로 수          (formulas.md 3절)
-        ├─▶ 예산 검사: 16 × 히로인 × 10월 최소/글자/최대      (formulas.md 4절)
+        ├─▶ 계산기: 대사 칸·에이전트 실행 수·경로 수·펼친 묶음 수   (formulas.md 3절)
+        ├─▶ 예산 검사: 16 × 히로인 × 10월 최소/글자/최대/회복      (formulas.md 4절)
         │
-        ├─▶ 장면 패킷(비트 × 배역 × 갈래) ─▶ 히로인 에이전트 ─▶ ingest.py 검사 ─▶ 대기 표 ─▶ 사람 검토
+        ├─▶ 장면 패킷(비트 × 배역 × 감정 갈래) ─▶ 히로인 에이전트 ─▶ ingest.py 검사 ─▶ 대기 표 ─▶ 사람 검토
         │
-        └─▶ 사건 컴파일러(펼치기 B안) ─▶ year.json ─▶ p2_core (P1·P2만 추가)
+        └─▶ 사건 컴파일러(펼치기 B안) ─▶ year.json ─▶ p2_core (P1·P2 런타임 PR 뒤)
 ```
 
 ## 8. DB 연결 (db-schema 세션 전달용)
+
+### 8.1 사건이 선택을 여러 개 갖게 하기 (유지보수 검토 M1)
+
+지금 스키마의 `choice`는 기본 키가 `event_id`라 사건당 선택이 하나다. 월별 사건은 비트마다 선택이 있어 5~7개다. 방향(검토 권장안과 같다):
+
+- `choice`의 키를 `(event_id, beat_id)`로 바꾼다. 기존 새얀 51사건은 「비트 1개짜리 사건」으로 보고 같은 표에 둔다(`beat_id` = 기본 비트 하나).
+- 만드는 방식은 템플릿 하나로 통일한다. 옛 사건은 「비트 1개 템플릿」으로 가져오고, 두 방식을 따로 살려 두지 않는다. 그래야 내보내기 코드와 검사가 한 벌이다.
+- 펼친 노드 ID는 지금처럼 사건 ID 아래에 붙고(`<event>.module.<beat>.<local>`), 비트의 안정 ID가 선택 ID에 들어간다. 저장의 `transcript`·`receipts`는 선택 ID만 보므로 영향이 없다.
+
+### 8.2 표 목록
+
+감정·함정 표는 **04 문서 3절의 모양을 그대로 쓴다**(정본은 04, 값은 mbti-criteria). 이 설계의 이전 안에 있던 `emotion`(2값 열거)·`rule_jealousy`(1행)·`beat_context`·`type_cross_axis`는 지운다.
 
 | 개념 | 표 | 기존/신규 | 핵심 열과 제약 |
 |---|---|---|---|
 | 사건 템플릿 | `event_template` | 신규 | `template_id` PK, `version`, `title`, `max_memory_flags`(기본 3) |
 | 자리 | `template_slot` | 신규 | (`template_id`, `slot`) PK. `slot`은 `@`로 시작하는 식별자 |
-| 비트 | `template_beat` | 신규 | `beat_id` PK(안정), `template_id` FK, `order_key` INT(템플릿 안 UNIQUE, 100 간격), `place_id` FK→`location`, `context` FK→`beat_context` NULL, `focus_from_beat_id` NULL |
+| 비트 | `template_beat` | 신규 | `beat_id` PK(안정), `template_id` FK, `order_key` INT(템플릿 안 UNIQUE, 100 간격), `place_id` FK→`location`, `focus_from_beat_id` NULL, `high_stakes` BOOL, `crisis` BOOL |
+| 비트 상황 태그 | `beat_situation` (04) | 신규 | (`beat_id`, `tag_id`) PK, 비트당 0~1개, `tag_id` FK→`situation_tag` |
 | 비트에 올 수 있는 자리 | `beat_slot` | 신규 | (`beat_id`, `slot`) PK, `slot`은 같은 템플릿의 자리여야 함 |
-| 비트 선택지 | `beat_option` | 신규 | (`beat_id`, `option_key`) PK. 비트당 정확히 3행(검사 뷰). `family` ∈ (`personality`,`authored`), `appeal` FK→`personality_pole` NULL, `favors_slot` NULL, `next_skip_to_ending` BOOL |
+| 비트 선택지 | `beat_option` | 신규 | (`beat_id`, `option_key`) PK. 비트당 정확히 3행. `family` ∈ (`personality`,`authored`), `appeal` FK→`personality_pole` NULL, `favors_slot` NULL, `soothe_for_emotion` FK→`emotion` NULL (04의 `option` 추가 열), `next_skip_to_ending` BOOL |
 | 관계 품질 고정값 | `beat_option_authored` | 신규 | (`beat_id`, `option_key`, `slot`) PK, `amount` ∈ (−5,0,5) |
 | 선택지가 켜는 기억 | `beat_option_memory` | 신규 | (`beat_id`, `option_key`, `memory_id`) PK |
-| 사건 인스턴스(월) | `event` | 기존 열 추가 | `template_id` FK NULL, `month_key`. 펼친 노드·선택·효과는 기존 `choice`, `choice_option`, `effect`, `condition`에 **내보내기 결과로만** 생긴다(시드 정본은 템플릿 표) |
+| 펼친 선택 | `choice` | 기존 키 변경 | (`event_id`, `beat_id`) PK (8.1). `choice_option`, `effect`, `condition`은 **내보내기 결과로만** 생긴다. `effect`에 `when_condition_id` FK→`condition` NULL (P1) |
+| 사건 인스턴스(월) | `event` | 기존 열 추가 | `template_id` FK NULL, `month_key`, `on_enter` 효과 연결 |
 | 자리 후보와 등장 순서 | `event_slot_candidate` | 신규 | (`event_id`, `slot`, `priority`) PK, `game_cast_id` FK→`cast`, `condition_id` FK→`condition` NULL(NULL = default) |
 | 기억 플래그 선언 | `event_memory_flag` | 신규 | (`event_id`, `memory_id`) PK, `scope` (`relationship`/`world`), 사건당 ≤3 검사 |
-| 맥락 태그 | `beat_context` | 신규(정적) | `context` PK, `axis` (EI/SN/TF/JP), 설명 |
-| 교차 주의(함정) | `type_cross_axis` | 신규 | (`mbti`, `context`) PK, `mbti` FK→`mbti_type`, `pole` FK→`personality_pole`(축이 맥락 축과 같아야 함), `source_ref`(유형 문서 근거). **배역이 아니라 MBTI 유형에 붙는다(F14).** 배역은 `cast.role_mbti`로 찾아간다 |
-| 감정 | `emotion` | 신규(정적) | `emotion_id` PK(`sulky` …), `score_gate` ∈ (`dampen_positive`, `none`), `set_rule`, `clear_rule` 열거값 |
-| 질투 규칙 수치 | `rule_jealousy` | 신규(1행) | `min_affection` 40, `emotion_id` `sulky` |
+| 감정 | `emotion` (04) | 신규(고정 7행) | `emotion_id`, `score_shift`(4종), `default_duration`(4종 + `until_stage_20`), `priority` |
+| 감정 계기 | `emotion_trigger` (04) | 신규 | `emotion_id`, `trigger_kind`(04 목록). **제안:** 수치가 필요한 계기를 위해 `min_affection` INT NULL 열 추가(`other_heroine_chosen` = 40 후보). 이전 안의 「질투 문턱 40」이 여기로 옮긴다. 값은 mbti-criteria가 정한다 |
+| 유형 감정 프로필 | `type_emotion_profile` (04) | 신규 | (`mbti`, `emotion_id`) PK, `enabled`, `duration_override`. 히로인은 `cast.role_mbti`로 찾는다(F14) |
+| 상황 태그 | `situation_tag` (04) | 신규(고정) | `tag_id`, `label_ko`, `description`. 04 T5로 확정 |
+| 유형 함정 | `type_trap` (04) | 신규 | `trap_id`, `mbti`, `axis`, `tag_id`, `type_doc_ref`, `hint_text_key`, `journal_text_key`. 유형별 2~4행 |
 | 극 점수 | `rule_pole_affection` | 기존 | 그대로(+5/−5/0) |
 | 장소 | `location` | 기존 | 기획서 5쪽 장소부터. 확장 장소는 `source` 열에 `extension` |
-| 등장 플래그 | `relationship_flag` | 기존 행 추가 | `present`, `emo.sulky`, `mem.*` |
-| 에이전트 실행 | (db-schema 설계 중인 대기 표) | — | 입력 해시 키 = (`beat_id`, `game_cast_id`, 갈래 집합, 배역 MBTI, 유형 문서 판, 유형 말투 판, 모델, 프롬프트 판). [formulas.md](formulas.md) 3.3절 |
+| 상태 플래그 | `relationship_flag` | 기존 행 추가 | `present`, `emo.<id>` 7개, `emo.fresh`, `last.pos`, `last.neg`, `mem.*` |
+| 에이전트 실행 | (db-schema 대기 표) | — | 입력 해시 키 = (`beat_id`, `game_cast_id`, 감정 갈래 집합, 배역 MBTI, 유형 문서 판, 유형 말투 판, 04 판, 모델, 프롬프트 판). [formulas.md](formulas.md) 3.3절 |
 
-검사 뷰 후보: 비트당 선택지 3개, 성격 반응 세트 불변식(03 문서 3절: 같은 축 반대 극 2개 + 중립 1개), 사건당 기억 ≤3, 사건당 함정 ≤1, `beat_slot`의 자리가 템플릿 자리 안, 조건이 압축 상태만 읽는지.
+검사 뷰 후보: 비트당 선택지 3개, 성격 반응 세트 불변식(03 문서 3절: 같은 축 반대 극 2개 + 중립 1개), 사건당 기억 ≤3, 함정 상한(04 T2), `beat_slot`의 자리가 템플릿 자리 안, 조건이 압축 상태만 읽는지, `soothe_for_emotion`이 `untilSoothed` 감정만 가리키는지, 펼친 묶음이 서로 겹치지 않고 빠짐없이 덮는지.
 
 ## 9. 승인 상태와 열린 결정
 
-이미 승인된 것(이 설계가 따르는 것): F1~F13(마스터 플랜), 선택지 3개, ±5, 20점 단계, 80 이상(D01), 극 태그 1개 규칙(mbti-criteria, Founder 2026-11-24), SQLite·JSONL 정본(F2), 제작 때만 에이전트(F3).
+이미 승인된 것(이 설계가 따르는 것): F1~F14(마스터 플랜), 선택지 3개, ±5, 20점 단계, 80 이상(D01), 극 태그 1개 규칙(mbti-criteria, Founder 2026-11-24), SQLite·JSONL 정본(F2), 제작 때만 에이전트(F3), 04의 감정 한 칸 이동·함정 맞바꿈·함정 수·힌트(04 E1, T1~T3, Founder 2026-11-25).
+
+결정 ID는 04 문서의 E1~E4와 겹치지 않게 **EV**로 바꿨다. 이전 판의 E1~E11이 EV1~EV11이다.
 
 **Founder에게 묻는 것 (이 설계의 승인 항목):**
 
-| ID | 질문 | 추천 |
-|---|---|---|
-| E1 | 템플릿 펼치기를 어디서 하나 | B안: 제작 도구(`db/tools`)에서 펼치고 게임은 평범한 사건만 읽는다 |
-| E2 | 등장은 사건 도입에서 한 번 정하고 사건 끝까지 고정하나 | 예 |
-| E3 | 점수 합치기 순서(기본값 → 질투 → 삐짐, 합산 없음)와 질투 기준 호감 40 | 예. 40은 「살짝 웃는」 단계(14쪽 4번)부터 질투한다는 뜻 |
-| E4 | 삐짐 효과: +5를 0으로 깎고, 챙기는 선택 한 번으로 풀림(그 선택도 0) | 예 |
-| E5 | 함정: 사건 하나에 최대 1개, 배역 MBTI 유형의 교차 주의 목록(02·유형 문서 근거)으로만 | 예 |
-| E6 | 뒤 사건이 읽는 것은 호감 단계·감정·기억 플래그(사건당 ≤3)뿐 | 예 |
-| E7 | 처리기 변경 P1(조건 붙은 효과)·P2(`onEnter`) 허용 | 예. 세이브 구조 무변경 |
-| E8 | 월별 사건 8개를 3월~10월에 하나씩 두고 10월 사건 뒤가 중간고사 경계 | 예(2월은 입학·나인기 프롤로그) |
-| E9 | 함정 직전에 나인기 힌트(카사노바의 눈 연결)를 줄지 | 미정. casanova-eye와 같이 정한다 |
-| E10 | 「너무 이른 80」 경고 기준 달(15쪽 10번) | 미정. 예: 최적 플레이로도 8월 전에는 80이 안 되게 |
-| E11 | 주 히로인 +5 기회를 달마다 어떻게 나눌지(고르게 / 뒤로 몰기 / 사건 2~3개 + 선택 활동으로 채우기) | 사건 2~3개 + 선택 활동. 시작 0과 시작 40을 같은 고른 배분으로는 함께 맞출 수 없다([formulas.md](formulas.md) 4.3) |
+| ID | 질문 | 추천 | 이전 판에서 바뀐 점 |
+|---|---|---|---|
+| EV1 | 템플릿 펼치기를 어디서 하나 | B안: 제작 도구(`db/tools`)에서 펼치고 게임은 평범한 사건만 읽는다 | — |
+| EV2 | 등장은 사건 도입에서 한 번 정하고 사건 끝까지 고정하나 | 예 | — |
+| EV3 | 점수 계산 순서: 기본값(함정 맞바꿈 포함) → 달래기 → 활성 감정 이동 → 계기 → 지속 정리. 합산 없음 | 예 | 질투·삐짐 전용 단계 대신 04 감정 일반 순서 |
+| EV4 | (삐짐 전용 규칙) | **04로 대체.** 삐짐은 04의 `sulk`(관계 품질 −5에서 생김, `capPositive`, 달래기로 풀림, 달래기 선택은 +5) | 이전 안 「질투하면 삐짐, 달래기도 0」을 버림 |
+| EV5 | 함정 상한 | 04 T2 그대로 | 「사건당 1개」에서 04 상한으로 |
+| EV6 | 뒤 사건이 읽는 것은 호감 단계·감정·직전 결과·기억 플래그(사건당 ≤3)뿐 | 예 | 직전 결과 추가(04 연속 판단) |
+| EV7 | 처리기 변경 P1(조건 붙은 효과)·P2(`onEnter`, 조건 붙은 `onComplete`)를 작은 런타임 PR로 먼저 | 예. 감정은 관계 플래그로 두어 세이브 모양 유지, 지문 변경에 대한 저장 방침은 그 PR에서 | M2 반영 |
+| EV8 | 월별 사건 8개를 3월~10월에 하나씩 두고 10월 사건 뒤가 중간고사 경계 | 예(2월은 입학·나인기 프롤로그) | — |
+| EV9 | 함정 힌트 | **04 T3으로 정해짐**(전날 밤 나인기 조언 + 수첩) | 열린 결정에서 닫힘 |
+| EV10 | 「너무 이른 80」 경고 기준 달(15쪽 10번) | 미정. 예: 최적 플레이로도 8월 전에는 80이 안 되게 | — |
+| EV11 | 주 히로인 +5 기회 배분 | 사건당 2~3개 + 선택 활동 | — |
+| EV12 | 펼친 묶음이 너무 커지면 런타임 「반응 계산」 효과 종류로 바꿀지 | 아니오. 3월 267묶음은 감당 가능. 1년 전체 계산 뒤 다시 본다 | 신규 |
+| EV13 | `choice`를 (사건, 비트) 단위로 바꾸고 옛 51사건을 비트 1개 템플릿으로 가져오기 | 예 (M1) | 신규 |
 
-**다른 세션 몫:** 감정 목록 확정(mbti-criteria), 유형별 교차 주의 목록 확정(mbti-criteria, 유형 문서 16개), 레퍼런스에 맞춘 사건 소재·등장 방식(`ref-cast`), 대기 표와 `ingest.py`(db-schema), 말투 검사(voice-rules).
+**다른 세션 몫:** 감정 값·계기·유형 조정(mbti-criteria, 04 E2~E4), 상황 태그와 유형 함정 목록(mbti-criteria, 04 T5), `emotion_trigger.min_affection` 열 제안 수락 여부(mbti-criteria·db-schema), 레퍼런스에 맞춘 사건 소재·등장 방식(`ref-cast`), 대기 표·`ingest.py`·`choice` 키 변경(db-schema), 말투 검사(voice-rules).
 
-`docs/DECISIONS.md`는 고치지 않았다. 위 E1~E11이 정해지면 커맨더가 결정으로 옮긴다.
+`docs/DECISIONS.md`는 고치지 않았다. 위 EV 항목이 정해지면 커맨더가 결정으로 옮긴다.
