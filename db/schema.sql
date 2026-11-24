@@ -42,7 +42,8 @@ CREATE TABLE personality_pole (
 -- Background images · year.json scenes
 CREATE TABLE scene (
   scene_id    TEXT PRIMARY KEY,
-  image_path  TEXT NOT NULL
+  image_path  TEXT NOT NULL,
+  sort_order  INTEGER NOT NULL UNIQUE
 );
 
 -- Dialogue speakers (narrator, player, heroines, 나인기, …) · year.json speakers
