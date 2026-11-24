@@ -118,7 +118,7 @@ Domain: design · Type: spec · Audience: internal
 ```
 input_hash = sha256( beat_packet_hash(b)        # 상황, 장소, 같이 있는 자리, 선택지 3개 문구와 태그, 읽는 갈래 목록
                    ⊕ game_cast_id(c)
-                   ⊕ persona_version(c) ⊕ voice_version(c)
+                   ⊕ role_mbti(c) ⊕ type_doc_version(mbti) ⊕ type_voice_version(mbti)   # F14: 성격·말투 근거는 유형 문서뿐
                    ⊕ model_id ⊕ effort ⊕ prompt_template_version )
 ```
 

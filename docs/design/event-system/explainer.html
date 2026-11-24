@@ -231,7 +231,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
   };
   var CAST={saeyan:{nm:"새얀",mbti:"ENFP"},rena:{nm:"레나",mbti:"ENTJ"},rua:{nm:"루아",mbti:"INFP"},natsu:{nm:"나츠",mbti:"ISTP"}};
   var AX={E:0,I:0,S:1,N:1,T:2,F:2,J:3,P:3};
-  var TRAPS={saeyan:{alone_time:"I"}};
+  var TRAPS_BY_TYPE={ENFP:{alone_time:"I"}};var TRAPS={};Object.keys(CAST).forEach(function(h){TRAPS[h]=TRAPS_BY_TYPE[CAST[h].mbti]||{}});
   var BEATS=[
     {id:"B1",place:"경영학관 강의실",slots:["@main"],ctx:"alone_time",title:"개강총회 전, 새얀이 창가에서 혼자 숨을 고른다",trap:true,
      opts:[{t:"새얀을 앞줄 무리로 데려가 같이 앉는다",a:"E"},{t:"옆자리에 조용히 앉아 자리를 지켜 준다",a:"I"},{t:"뒤쪽에 따로 앉는다",a:null}]},
