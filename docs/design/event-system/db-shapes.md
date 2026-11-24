@@ -112,6 +112,8 @@ db-schema가 물은 다섯 가지에 답한다. 기준은 `db/schema.sql`·`db/I
 | `emotion_line` | (`cast_id`, `emotion_id`) PK | 감정 한마디. 조건 붙은 대사 노드로 펼침 |
 | `memory_line` | (`cast_id`, `relationship_flag_id`) PK | 기억 한마디 |
 
+**EV30 추가(검토 뒤 반영):** 반응 칸 열쇠에 `stage`(0~4 또는 NULL = 모든 단계 공통) 추가, 새 표 `stage_tail_line`(히로인, 단계, 결과), `template_beat.stage_split` BOOL, `emotion_line`에 `stage`. [stage-matching.md](stage-matching.md) 6절.
+
 ### 5.3 등장
 
 | 표 | 열 | 비고 |

@@ -9,6 +9,7 @@ Domain: design · Type: spec · Audience: internal
 같이 보는 문서:
 - [prototype.md](prototype.md) — 프로토타입(히로인 3명, 핵심 사건 4개) 범위, 기존 51사건 안의 「누구와 시간을 보내나」 자리, 숫자
 - [first-month.md](first-month.md) / [first-month.event.json](first-month.event.json) — 3월 사건 예시와 계산기용 데이터
+- [stage-matching.md](stage-matching.md) — 감정·대사·표정을 호감 단계(0·20·40·60·80)로 맞추는 법, 최종 경우의 수, 프로토타입 검증 시나리오(EV30~EV33)
 - [formulas.md](formulas.md) — 대사 칸·에이전트 실행 수 계산식, 80점 예산·이탈 검사, 계산기 설계
 - [explainer.html](explainer.html) — Founder 검토용 그림 요약과 눌러 보는 3월 사건
 - 근거: 마스터 플랜(F1~F16, 커맨더 체크아웃 `docs/plans/2026-11-25-event-system-master-plan.md`), MBTI 규칙 03·04 문서(브랜치 `claude/mbti-trait-criteria-7e168f`), DB 스키마(브랜치 `claude/db-schema-design-43edee`), 처리기 `renpy/phase3-year-runtime/game/p2_core.py`
@@ -82,7 +83,7 @@ Domain: design · Type: spec · Audience: internal
 
 | 상태 | 보이는 곳 | 대사 갈래 |
 |---|---|---|
-| 호감 | 표정 5단계(14쪽, 0/20/40/60/80, 100은 80 얼굴), 호칭·말투 꼬리표(voice 프로필) | 없음 |
+| 호감 | 표정 5단계(14쪽, 0/20/40/60/80, 100은 80 얼굴), 호칭·말투 꼬리표(voice 프로필) | **EV30:** 대사도 단계에 맞춘다. 사건마다 핵심 비트 하나는 단계별로, 나머지는 단계 중립 본문 + 단계 꼬리 한마디([stage-matching.md](stage-matching.md)) |
 | 감정 7개 | 표정, **감정 한마디**(히로인 × 감정 한 줄, 그 감정이 켜졌을 때 반응 앞에 꽂힘) | 없음 |
 | 기억 | **기억 한마디**(히로인 × 기억 한 줄, 그 기억이 켜졌을 때 도입이나 `recall` 선택 뒤에 꽂힘) | 없음 |
 
@@ -305,6 +306,7 @@ Domain: design · Type: spec · Audience: internal
 | EV25 | 사건 결론 = Δ 합의 부호(좋음/그대로/실망), 결론 대사는 히로인 × 결론 3종 한 줄씩 | 예 |
 | EV26 | 단계 사다리 문턱 20·40·60, 80은 특별 이벤트(루트 진입) | 예 |
 | EV27 | 감정은 표정 + 감정 한마디, 기억은 기억 한마디 + 열림 조건. 반응 본문은 한 갈래 | 예(F16) |
+| EV30~EV33 | 감정·대사·표정을 단계로 맞춤, 핵심 비트만 나누기, 등장 하한, 검증 시나리오 | [stage-matching.md](stage-matching.md) 7절. EV30 방향은 Founder 확인 |
 | EV28 | 사건 안 감정 규칙은 04 1.4·1.5를 따르되, 서운함은 다음 선택 한 번만 | **Founder 결정 2026-11-25** |
 | EV29 | 월별 점검: 5월 끝 20 미만 탈락, 7월 끝 40 미만 탈락·60 이상 메인 후보군, 10월 경계 80(기획서) | **Founder 결정 2026-11-25** (추천 문턱 그대로) |
 
