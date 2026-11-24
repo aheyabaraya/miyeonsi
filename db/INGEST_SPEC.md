@@ -7,7 +7,10 @@ review changes). Grok 4.6 (effort xhigh) implements it; the db-schema session re
 runs the tests. Design rationale and Founder decisions: [INGEST_DESIGN.md](INGEST_DESIGN.md) (Korean).
 
 Read first: `docs/plans/2026-11-25-commander-context.md`, `docs/plans/2026-11-25-event-system-master-plan.md`,
-`db/INGEST_DESIGN.md`, `db/agent_schema.sql`, `db/schema.sql`, `db/README.md`, `db/tools/yeardb.py`.
+`db/INGEST_DESIGN.md`, `db/agent_schema.sql`, `db/schema.sql`, `db/README.md`, `db/tools/yeardb.py`,
+`/Users/yuminseog/loom_hq/miyeonsi/docs/plans/2026-11-25-maintainability-review.md` (context only: its M1, M3 and M5
+are NOT applied in v1 pending Founder confirmation; M4 means the voice registry path points at the machine voice
+profile file, not a prose .md).
 
 ## 0 Rules that must not be broken
 
@@ -95,7 +98,7 @@ Bundle (all required):
 `sample_index` is NOT in the hash. Persona/voice file paths are resolved via `persona_version` /
 `voice_profile_ref` rows when they exist; until then via a JSON registry file
 `db/agent_registry.json` (shape: `{"persona":[{"castID":"cast.synthetic","id":"persona.synthetic","version":"v1","path":"db/personas/synthetic.md"}],"voice":[{"castID":"cast.synthetic","id":"voice.synthetic","version":"v1","path":"db/voices/synthetic.md"}],"execution":{"host":"native-grok","provider":"grok","model":"grok-4.6","effort":"high"}}`; arrays have exactly one selected record per cast and paths are repository-relative regular files; reject absent, ambiguous, escaping, or unreadable paths; sha256 is computed from file bytes,
-never trusted from the registry).
+never trusted from the registry). The `voice` path names the machine-readable voice profile that the voice-rules validator reads (maintainability review M4); the persona path names the persona file that carries the `{#section-id}` anchors.
 
 ## 4 Packet (packetSchemaVersion 1)
 
