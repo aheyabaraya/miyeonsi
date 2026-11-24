@@ -11,7 +11,7 @@ Status: supporting · Domain: research · Type: index
 | [02-type-criteria.md](02-type-criteria.md) | 16유형 기준표 (극별 맞음/반대 신호, 데이트·대화, 교차 주의) |
 | [03-reaction-rule-design.md](03-reaction-rule-design.md) | 규칙, 선택 세트 두 종류, 불변식, 처리기 연결 비교(A/B/C), 새얀 대조, 80점 예산 영향, DB 모양, 열린 결정 |
 | [04-emotions-and-traps.md](04-emotions-and-traps.md) | 감정 7개(확장)와 함정(확장) 설계. Founder 결정 E1·T1·T2·T3 |
-| [types/](types/) | 유형 문서 16개 (페르소나 정본, F14). 틀과 ENFP 견본 확인 대기 |
+| [types/](types/) | 유형 문서 16개 (페르소나 정본 v1, F14) |
 
 ## 정한 것 (Founder, 2026-11-24)
 
