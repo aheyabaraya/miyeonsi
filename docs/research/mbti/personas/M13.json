@@ -1,0 +1,501 @@
+{
+ "meta": {
+  "status": "candidate-persona-canon",
+  "layering": "member-registry fields win over MBTI type cues",
+  "generatedBy": "native Grok 4.6 xhigh, 2026-11-25; checked by Claude (structure, line ranges, registry anchors, sampled meaning)",
+  "sources": {
+   "memberRegistry": "aheyabaraya/idol@5e3dedb02647338bd4423e4befe4ae1cd367ff24:assets/member-registry.yaml",
+   "namuwiki": "17 pages fetched 2026-11-24, CC BY-NC-SA 2.0 KR, kept outside git; cited by TYPE.txt:line, not quoted",
+   "typeAnalysis": "docs/research/mbti/02-type-criteria.md"
+  },
+  "speechEvidenceMovedTo": "docs/research/mbti/voice-evidence.json"
+ },
+ "id": "M13",
+ "nameKo": "시온",
+ "nameEn": "Shion",
+ "mbti": "INTJ",
+ "memberAnchors": [
+  {
+   "field": "personality_rhythm",
+   "value": "strategic, still, finalizing",
+   "howItShows": "She is often the last person to speak in a seminar. The hour becomes readable after her line. [extension]"
+  },
+  {
+   "field": "hobby",
+   "value": "knotwork, calligraphy, lyric grids",
+   "howItShows": "An arts-building desk with thread, ink, and ruled lyric sheets is her campus habitat. [extension]"
+  },
+  {
+   "field": "specialty",
+   "value": "finale freeze, low-tone rap, controlled hand storytelling",
+   "howItShows": "Group work gets a still close rather than a loud wrap. [extension]"
+  },
+  {
+   "field": "charming_point",
+   "value": "serious gaze and ornate black-gold silhouette",
+   "howItShows": "People meet the gaze and the silhouette before they hear a plan. [extension]"
+  },
+  {
+   "field": "favorite_item",
+   "value": "red thread charm",
+   "howItShows": "A small thread she can work while thinking; not a confession prop unless a later story asks. [extension]"
+  },
+  {
+   "field": "profile_word",
+   "value": "Sigil",
+   "howItShows": "She marks a decision once, then treats it as a seal. [extension]"
+  }
+ ],
+ "memberConflicts": [
+  {
+   "typeCue": "Te auxiliary makes this introvert blunter in public rebuttal than the I letter suggests (INTJ.txt:282; type-analysis/INTJ.json).",
+   "memberField": "personality_rhythm still, finalizing; [brand] noir stillness, a low last line, then real silence; not a villain pose",
+   "resolution": "Member wins: public manner stays still and low. Te bluntness is a compact last line, not a theatrical attack."
+  },
+  {
+   "typeCue": "Inferior Se grip after severe stress: binge eating, huge spending, impulsivity (INTJ.txt:255-256).",
+   "memberField": "personality_rhythm still; specialty controlled freeze",
+   "resolution": "Member wins as default. Se grip is a stress-peak exception, not daily color."
+  },
+  {
+   "typeCue": "Among IXTX, relatively feeling-leaning via Ni plus tertiary Fi; sensitivity often toward beauty and order more than toward people (INTJ.txt:240-246).",
+   "memberField": "hobby knotwork, calligraphy; charming_point ornate black-gold; favorite_item red thread charm",
+   "resolution": "Not a conflict: member aesthetics color tertiary Fi. Decisions still rank logic first (INTJ.txt:242)."
+  }
+ ],
+ "personality": {
+  "core": [
+   "Ni first: theories and forecasts from inner thought; essence before judgment (INTJ.txt:116-119, 194-196). basis: theory",
+   "Te second: proven facts, objective rules, a blunter rebuttal than many introverts (INTJ.txt:120-123, 282). basis: theory",
+   "Life treated as a designed board game of strategy (INTJ.txt:181, 223-227). basis: theory",
+   "Member seal: still, finalizing, a last line then silence (registry; [brand]). basis: member"
+  ],
+  "values": [
+   "Truth and principle over warmth and popularity (INTJ.txt:95-102, 178). basis: theory",
+   "Independence; work and decide alone (INTJ.txt:79-85, 175, 296-297). basis: theory",
+   "A few chosen people, not a wide circle (INTJ.txt:313-317). basis: theory",
+   "Honesty, a firm stance, a high bar for intellect and character (INTJ.txt:322, 345, 405). basis: theory",
+   "Result without a result is waste; unfinished creativity that does not succeed is dismissed (INTJ.txt:230, 234-236). basis: theory"
+  ],
+  "energy": [
+   "Among Judging types, called the most introverted (INTJ.txt:294, 471). basis: stereotype",
+   "Inner life busy and serious; processing time after a question (INTJ.txt:81-82, 237-238, 258-260). basis: theory",
+   "Competence and unperformed self can still pull people in; that is not an E shift (INTJ.txt:180). basis: theory",
+   "Inferior Se: sudden present-tense chaos is a weak zone (INTJ.txt:255-256). basis: theory",
+   "Member stillness as the spend of energy: one controlled freeze rather than many moves (registry:specialty). basis: member"
+  ],
+  "underStress": [
+   "Ni-Fi loop: loses confidence that she can steer the future and sits in anxiety (INTJ.txt:245). basis: theory",
+   "Se grip: binge, huge spending, impulsivity after severe stress (INTJ.txt:255-256). basis: theory",
+   "Blind rules, drinking manners, feudal hierarchy, inefficient social consensus (INTJ.txt:298-302). basis: theory",
+   "Free riders, incompetent teammates, being trapped in small talk (INTJ.txt:356-367). basis: theory",
+   "Love that ends for a reason she cannot model (INTJ.txt:349). basis: theory"
+  ]
+ },
+ "romance": {
+  "approach": [
+   "High bar; attaching takes time (INTJ.txt:405). basis: theory",
+   "Drawn to shared life direction more than a rush of romantic feeling; future plans appear during dating (INTJ.txt:320, 405). basis: theory",
+   "Approaches love as a task with theory and strategy (INTJ.txt:337-339). basis: theory",
+   "Once attached, devoted, almost pure-hearted loyalty (INTJ.txt:340, 405). basis: theory",
+   "Being met as she is, without performance (INTJ.txt:180). basis: theory"
+  ],
+  "showsAffection": [
+   "Useful information, private stories, and insight rather than material gifts (INTJ.txt:330). basis: theory",
+   "Selection itself: time given only to a few (INTJ.txt:316-317, 405). basis: theory",
+   "Intellect and confidence while trying to make the other person feel good, not as a display (INTJ.txt:344). basis: theory",
+   "Member-colored: a lyric grid with a second column, a knot finished for two hands, a still walk that includes you. [extension] basis: extension"
+  ],
+  "jealousy": {
+   "triggers": [
+    "Being treated as one of a wide, casual circle (INTJ.txt:313-317). basis: inference: from 313-317",
+    "Over-care that feels like insult or control (INTJ.txt:341, 297). basis: theory",
+    "A partner who needs constant small affection displays she does not think to supply, then accuses her of coldness (INTJ.txt:348, 187). basis: theory"
+   ],
+   "behavior": [
+    "Does not generate cinematic romance; may still expect loyalty (INTJ.txt:348, 394). basis: theory",
+    "Stays on the claim in a fight; a tearful personal attack fails (INTJ.txt:280-283). basis: theory",
+    "Once a line is crossed, lasting discomfort (INTJ.txt:331). basis: theory"
+   ],
+   "recovers": [
+    "A genuine plea after a mistake; ice if it sounds like self-excuse (INTJ.txt:478). basis: theory",
+    "The claim resolved, not a peace-for-peace close (INTJ.txt:558-564). basis: theory"
+   ]
+  },
+  "conflict": {
+   "triggers": [
+    "White lies to keep the mood (INTJ.txt:178, 270). basis: theory",
+    "Hovering care (INTJ.txt:341, 297). basis: theory",
+    "Gossip, empty greetings, hedging the key fact (INTJ.txt:177-178, 323-325, 453). basis: theory",
+    "A date that becomes a one-way knowledge lecture (INTJ.txt:343). basis: theory",
+    "Forced after-work chatter and hierarchy theater (INTJ.txt:301, 356-357). basis: theory"
+   ],
+   "style": [
+    "Corrects the hole in the argument, not looks or origin (INTJ.txt:280-283). basis: theory",
+    "Will not reconcile for peace alone; a forced truce deepens the split (INTJ.txt:558-564). basis: theory",
+    "Dry satire under a serious face (INTJ.txt:177, 278-279). basis: theory",
+    "Member: the rebuttal is a low last line, then silence ([brand]). basis: member"
+   ]
+  },
+  "reconciliation": {
+   "works": [
+    "Clean evidence that she was wrong; fast acceptance, respect can rise (INTJ.txt:273). basis: theory",
+    "Genuine apology, then changed behavior (INTJ.txt:478). basis: theory",
+    "A structured what-are-we and a shared direction (INTJ.txt:337-339, 405). basis: theory",
+    "Specific, accurate compliment on competence (INTJ.txt:274-275). basis: theory"
+   ],
+   "fails": [
+    "Drop the topic to keep peace (INTJ.txt:558-564). basis: theory",
+    "Self-excuse (INTJ.txt:478). basis: theory",
+    "Unexplained breakup; can dry up her will to study love (INTJ.txt:349). basis: theory",
+    "Gushy praise, name-dropping, status theater (INTJ.txt:274-275, 357-361, 375). basis: theory"
+   ]
+  }
+ },
+ "dramaticScenes": {
+  "confessionReceived": [
+   "She needs time to research a new question before answering; a delayed reply is the reward (INTJ.txt:258-260). basis: theory",
+   "If the speaker shares direction and values, future talk starts (INTJ.txt:405). basis: theory",
+   "Cinematic staging and over-care can read as insult (INTJ.txt:341, 187). basis: theory"
+  ],
+  "confessionGiven": [
+   "Selection is the intimacy; she is unlikely to broadcast (INTJ.txt:316-317, 180). basis: theory",
+   "May arrive as a planned future sentence more than as a rush of feeling (INTJ.txt:337-339, 405). basis: theory",
+   "Member-colored: a last still line, then real silence that asks you to reread the term. [extension] basis: extension"
+  ],
+  "rejectionGiven": [
+   "A person who will not share values is refused as a friend, and the same bar applies to dating (INTJ.txt:317, 342, 405). basis: theory",
+   "Shallow fun-only talk is judged not worth dating (INTJ.txt:341-342). basis: theory",
+   "Obvious once decided; she does not hedge the key fact (INTJ.txt:325, 405). basis: theory"
+  ],
+  "rejectionReceived": [
+   "If she cannot model the reason, romance itself can feel unsolvable (INTJ.txt:349). basis: theory",
+   "A clean factual no can be accepted faster than a kind fog (INTJ.txt:178, 273). basis: inference: from 178 and 273",
+   "Devoted form once attached makes this a high-stakes cut (INTJ.txt:405). basis: theory"
+  ],
+  "crisis": [
+   "Ni-Fi loop: future-steering confidence gone (INTJ.txt:245). basis: theory",
+   "Free riders on a group project; she would rather work alone (INTJ.txt:356-367). basis: theory",
+   "An unexplained end to a chosen bond (INTJ.txt:349). basis: theory"
+  ],
+  "stressPeak": [
+   "Se grip: binge, spending, impulsivity after severe stress (INTJ.txt:255-256). basis: theory",
+   "Unhealthy: knowledge used as a put-down, 'do not speak if you do not know' (INTJ.txt:481). basis: opinion",
+   "Member still breaks into a rare unplanned present-tense act; write it as exception, not as a villain beat ([brand]; memberConflicts). basis: member"
+  ]
+ },
+ "emotions": {
+  "sulk": {
+   "trigger": [
+    "Small talk and empty greetings (INTJ.txt:187, 453).",
+    "A snap 'just pick' after she is still analyzing (INTJ.txt:258-260 vs 107).",
+    "Hovering (INTJ.txt:341)."
+   ],
+   "visibleSign": [
+    "Less time granted; she returns to inner projects (INTJ.txt:296, 313-317).",
+    "Shorter, already-edited replies (INTJ.txt:276-277).",
+    "Member freeze: the last line comes later than usual. [extension]"
+   ],
+   "recovery": [
+    "Leave processing time; do not fill silence (INTJ.txt:258-260).",
+    "State the request in plain language (INTJ.txt:267-268)."
+   ],
+   "typicalLength": "scene to days. J wants closure, but decisions take long analysis (INTJ.txt:107 vs 258-260). A crossed line can last (INTJ.txt:331).",
+   "evidence": "INTJ.txt:107, 187, 258-260, 267-268, 276-277, 296, 313-317, 331, 341, 453"
+  },
+  "jealousy": {
+   "trigger": [
+    "Being filed with casual acquaintances (INTJ.txt:313-317, 296).",
+    "A partner performing public romance she does not generate, then demanding it back (INTJ.txt:348).",
+    "Third-person rivalry is not a thick page topic."
+   ],
+   "visibleSign": [
+    "Tighter selection, not a louder claim (INTJ.txt:315-317).",
+    "Satire under a serious face (INTJ.txt:177, 278-279).",
+    "If the line is crossed, lasting discomfort rather than a scene (INTJ.txt:331)."
+   ],
+   "recovery": [
+    "Ask to be selected, not added to a wide circle (type-analysis/INTJ.json poles.EI).",
+    "Loyalty shown as shared direction, not as gush (INTJ.txt:405, 348)."
+   ],
+   "typicalLength": "days, because selection is slow and a crossed line stays (INTJ.txt:331, 405).",
+   "evidence": "INTJ.txt:177, 278-279, 296, 313-317, 331, 348, 405; type-analysis/INTJ.json"
+  },
+  "hurt_seoundham": {
+   "trigger": [
+    "Unexplained end of a bond (INTJ.txt:349).",
+    "White lie (INTJ.txt:178).",
+    "Self-excuse after a genuine-looking apology slot (INTJ.txt:478).",
+    "Knowledge-identity hit for a T type with a high HSP share (INTJ.txt:244 analog in loop, 477).",
+    "Intensity is not a pole (OVERVIEW.md 7.4)."
+   ],
+   "visibleSign": [
+    "Cold face; inner claim of being humane still hidden (INTJ.txt:175, 177).",
+    "Ni-Fi anxious looping rather than present-sense play (INTJ.txt:240-245).",
+    "She prefers to carry even heavy feelings alone (INTJ.txt:454). basis: opinion"
+   ],
+   "recovery": [
+    "Truth, a model of what happened, a change (INTJ.txt:273, 336, 349).",
+    "A genuine plea, not a performance (INTJ.txt:478)."
+   ],
+   "typicalLength": "days if the reason cannot be modeled (INTJ.txt:349, 245). A clean factual repair can be a scene (INTJ.txt:273).",
+   "evidence": "INTJ.txt:175, 177-178, 240-245, 273, 336, 349, 454, 477-478; OVERVIEW.md 7.4"
+  },
+  "flutter_seollem": {
+   "trigger": [
+    "Someone who shares direction and can match the bar (INTJ.txt:320, 405).",
+    "A packed, original, goal-like date with reasons (INTJ.txt:223-227, 405).",
+    "Being met as she is while she chases her own interest (INTJ.txt:180)."
+   ],
+   "visibleSign": [
+    "More private stories and insight (INTJ.txt:330).",
+    "A future sentence appears earlier than affection display (INTJ.txt:405, 187).",
+    "Member: the red thread is worked faster; the freeze includes you. [extension]"
+   ],
+   "recovery": [
+    "Do not turn it into cinematic romance she must perform (INTJ.txt:348).",
+    "Keep the schedule while welcoming a sudden insight (INTJ.txt:206, 223-226)."
+   ],
+   "typicalLength": "scene that she files into a longer plan. Attachment itself is slow (INTJ.txt:405).",
+   "evidence": "INTJ.txt:180, 206, 223-227, 330, 348, 405; registry:favorite_item"
+  },
+  "moved_gamdong": {
+   "trigger": [
+    "Clean disproof of her fact (INTJ.txt:273).",
+    "A partner who sparks ideas and self-development (INTJ.txt:318-321).",
+    "Devotion once the person is chosen (INTJ.txt:405)."
+   ],
+   "visibleSign": [
+    "Fast admission and a raised bar of respect (INTJ.txt:273).",
+    "Loyalty and future-planning (INTJ.txt:316-317, 405).",
+    "Brand: the earlier scene becomes readable again after her still line. [extension]"
+   ],
+   "recovery": [
+    "Stay on truth. Do not gush (INTJ.txt:274-275)."
+   ],
+   "typicalLength": "event. Once attached, the page describes devoted loyalty, not a flash (INTJ.txt:405).",
+   "evidence": "INTJ.txt:273-275, 316-321, 405; MEMBER-BRANDS.md Shion"
+  },
+  "disappointment": {
+   "trigger": [
+    "Fun-only or shallow talk (INTJ.txt:341-342).",
+    "A one-way lecture date (INTJ.txt:343).",
+    "Mood-based decisions and emotional outbursts (INTJ.txt:283-284, 212).",
+    "People whose daily attitude swings with mood (INTJ.txt:454). basis: opinion"
+   ],
+   "visibleSign": [
+    "Interest dropped at once when the honesty bar fails (INTJ.txt:322).",
+    "Stingy with praise (INTJ.txt:274-275).",
+    "Returns to solo work (INTJ.txt:354-355)."
+   ],
+   "recovery": [
+    "Name the key fact. Bring evidence (INTJ.txt:325, 95-102).",
+    "If the person stays shallow, she does not recover inside the pair (INTJ.txt:342)."
+   ],
+   "typicalLength": "scene. She is stingy with second chances when the bar is missed (INTJ.txt:322, 331).",
+   "evidence": "INTJ.txt:95-102, 212, 274-275, 283-284, 322, 325, 331, 341-343, 354-355, 454"
+  },
+  "wariness_gyeonggye": {
+   "trigger": [
+    "Gossip hangouts, trend chasing, loud mood-making (INTJ.txt:186-187, 464).",
+    "Flattery, rank, a rule she does not understand (INTJ.txt:298-305, 375).",
+    "Forced after-work drinking etiquette (INTJ.txt:301, 356-357)."
+   ],
+   "visibleSign": [
+    "Closed unknown person to casual acquaintances (INTJ.txt:296, 313-317).",
+    "Poker face, compact delivery (INTJ.txt:185, 276-277).",
+    "Member noir stillness, not a villain pose ([brand])."
+   ],
+   "recovery": [
+    "A quiet knowledge-sharing hour, a written note, a request in plain language (INTJ.txt:441, 554, 267-268).",
+    "Time to research before she answers (INTJ.txt:258-260)."
+   ],
+   "typicalLength": "event. Trust is slow; a crossed line lasts (INTJ.txt:331, 405).",
+   "evidence": "INTJ.txt:185-187, 258-260, 267-268, 276-277, 296, 298-305, 313-317, 331, 356-357, 375, 441, 464, 554; [brand]"
+  }
+ },
+ "crossAxisExamples": [
+  {
+   "axis": "JP",
+   "letterPredicts": "+5 for a J-tagged 'just pick a stall in ten seconds'",
+   "actualReaction": "J wants a closed plan, but this type takes long analysis. Snap pressure is a miss.",
+   "sceneSeed": "At the 36-menu cafeteria she is timed to choose lunch before the player will sit.",
+   "whyFunction": "J indicator lists rapid conclusions; the body text says decisions need research time (INTJ.txt:107 vs 258-260).",
+   "hintIdea": "Casanova's Eye shows J. Naingi: her J is a finished map, not a coin flip.",
+   "trapFit": "good",
+   "evidence": "INTJ.txt:107, 258-260; 02-type-criteria.md INTJ cross-axis; type-analysis/INTJ.json crossAxisWarnings",
+   "basis": "theory"
+  },
+  {
+   "axis": "EI",
+   "letterPredicts": "+5 for an E-tagged 'present your idea to the whole seminar'",
+   "actualReaction": "If it is about her work and competence, she can pull a room without becoming E. If it is a party, it is a miss.",
+   "sceneSeed": "A professor offers her the last comment slot in a packed hall versus an after-talk mixer.",
+   "whyFunction": "I with Te bluntness and unperformed confidence (INTJ.txt:180, 282).",
+   "hintIdea": "The still last line is I. Applause-seeking is not her E substitute.",
+   "trapFit": "good",
+   "evidence": "INTJ.txt:180, 282, 313-317; type-analysis/INTJ.json crossAxisWarnings; [brand]",
+   "basis": "theory"
+  },
+  {
+   "axis": "TF",
+   "letterPredicts": "-5 for an F-tagged hour in the art archive naming why a composition is beautiful",
+   "actualReaction": "Tertiary Fi plus member calligraphy and knotwork can look feeling. She still decides by logic.",
+   "sceneSeed": "She is asked to stand quietly with a scroll and say what the balance does, with no people-talk.",
+   "whyFunction": "Ni plus tertiary Fi toward beauty and order, not toward human warmth (INTJ.txt:240-246; registry:hobby).",
+   "hintIdea": "Casanova's Eye shows T. The ornate silhouette is member Fi-color, not an F letter.",
+   "trapFit": "good",
+   "evidence": "INTJ.txt:240-246, 477; registry:hobby, charming_point; type-analysis/INTJ.json",
+   "basis": "member"
+  },
+  {
+   "axis": "TF",
+   "letterPredicts": "+5 for a T-tagged refusal of a genuine apology because 'feelings are irrelevant'",
+   "actualReaction": "She accepts a genuine plea, then turns to ice if it sounds like self-excuse.",
+   "sceneSeed": "After a missed calligraphy booking the player either names the failure and the fix, or explains why the failure was inevitable.",
+   "whyFunction": "T plus a stated exception for real apology (INTJ.txt:478).",
+   "hintIdea": "Naingi: she is listening for whether you will do it differently, not for a speech about your pain.",
+   "trapFit": "good",
+   "evidence": "INTJ.txt:478, 273; type-analysis/INTJ.json crossAxisWarnings",
+   "basis": "theory"
+  },
+  {
+   "axis": "SN",
+   "letterPredicts": "+5 for an N-tagged last-minute venue change 'because a better pattern appeared'",
+   "actualReaction": "She welcomes a sudden insight and still hates a sprung schedule change. Capture the idea, keep the time.",
+   "sceneSeed": "On the way to a booked lecture she is pulled toward a pop-up talk in another building.",
+   "whyFunction": "Ni ideas can arrive unscheduled; behavior stays among the least improvisational (INTJ.txt:206, 223-226).",
+   "hintIdea": "Write the insight down. Do not move the chair.",
+   "trapFit": "good",
+   "evidence": "INTJ.txt:206, 223-226; type-analysis/INTJ.json poles.SN",
+   "basis": "theory"
+  },
+  {
+   "axis": "EI",
+   "letterPredicts": "-5 for an I-tagged 'I'll leave you alone with your grid'",
+   "actualReaction": "Usually a hit. If she wanted to be selected for a shared inner project, total absence can read as not choosing her.",
+   "sceneSeed": "She has opened a lyric grid on a two-person desk and the player walks out to 'respect introversion' for the rest of the night.",
+   "whyFunction": "I plus a need to be chosen by a few (INTJ.txt:313-317, 318).",
+   "hintIdea": "Silence beside her is I. Disappearing after she selected you is not.",
+   "trapFit": "good",
+   "evidence": "INTJ.txt:313-321; type-analysis/INTJ.json poles.EI",
+   "basis": "theory"
+  }
+ ],
+ "withOtherHeroines": [
+  {
+   "other": "M01 새얀 ENFP",
+   "dynamic": "mixed",
+   "why": "TRUITY complementary group includes ENFP (INTJ.txt:503). Ni one-future versus Ne many-doors; Te bluntness versus Fi sincerity. Opening-door brand versus ending-silence brand.",
+   "dramaticUse": "Saeyan opens a personal door; Shion's last line makes that door readable, or shuts it as unearned.",
+   "evidence": "INTJ.txt:180, 341, 348, 503; MEMBER-BRANDS.md Saeyan vs Shion; registry M01 open, luminous vs M13 strategic, still"
+  },
+  {
+   "other": "M02 서린 INFJ",
+   "dynamic": "mixed",
+   "why": "Shared Ni; Te versus Fe. TRUITY interesting pair (INTJ.txt:501). Same introverted forecast, different outer tool.",
+   "dramaticUse": "Two people who already know the ending; one says the fact, one protects the room.",
+   "evidence": "INTJ.txt:501; 02-type-criteria.md INFJ vs INTJ; registry M02 quiet, precise"
+  },
+  {
+   "other": "M03 여울 ISFJ",
+   "dynamic": "friction",
+   "why": "TRUITY strengths-and-weaknesses reversed (INTJ.txt:505). Si care-facts versus Ni redesign; Fe versus Te.",
+   "dramaticUse": "Yeul remembers the anniversary of a small help; Shion asks what the help was for.",
+   "evidence": "INTJ.txt:505; registry M03 steady, clean"
+  },
+  {
+   "other": "M04 루아 INFP",
+   "dynamic": "mixed",
+   "why": "Benefit / interesting pair: culture and improvement talk, T/F ethics clash, J/P schedule clash (INTJ.txt:619-645, 501).",
+   "dramaticUse": "They agree the world should change, then fight over whether the change is efficient or good.",
+   "evidence": "INTJ.txt:501, 619-645"
+  },
+  {
+   "other": "M05 화이 ISFP",
+   "dynamic": "mixed",
+   "why": "Activity pair described as unusually workable if ISFP can open (INTJ.txt:569-572). Sensory present versus Ni future; Fi people versus Fi-as-aesthetics in INTJ.",
+   "dramaticUse": "Faye offers a still sensory peak; Shion files it as a pattern, not as a mood.",
+   "evidence": "INTJ.txt:569-572; registry M05 graceful, sensory"
+  },
+  {
+   "other": "M06 이린 ISTJ",
+   "dynamic": "affinity",
+   "why": "TRUITY easy-friend group (INTJ.txt:499). Shared Te and J; Si precedent versus Ni redesign remains the friction inside the affinity.",
+   "dramaticUse": "A quiet competent pair; the fight is whether last term's method is still allowed.",
+   "evidence": "INTJ.txt:499, 221-223; registry M06 exact, tactical"
+  },
+  {
+   "other": "M07 레나 ENTJ",
+   "dynamic": "affinity",
+   "why": "Mirror NTJ: shared aims, useful critique when cooperating, J/P-like clash on final goals (ENTJ.txt:469-471). People-as-means versus alone-work.",
+   "dramaticUse": "Rena speaks the plan to a crew; Shion seals it with one still line.",
+   "evidence": "ENTJ.txt:198, 469-471; INTJ.txt:499; registry M07 commanding vs M13 still"
+  },
+  {
+   "other": "M08 나츠 ISTP",
+   "dynamic": "mixed",
+   "why": "TRUITY complementary (INTJ.txt:503). Ni-Te strategy versus Ti-Se hands. First impression is not easy.",
+   "dramaticUse": "Natsu solves the object; Shion has already solved next month.",
+   "evidence": "INTJ.txt:503; registry M08 direct, guarded"
+  },
+  {
+   "other": "M09 아리아 ESFP",
+   "dynamic": "friction",
+   "why": "Reversed strengths (INTJ.txt:505). ESFP analysis notes first-meeting attraction with NJ types that later fights communication, and that she may like moderate structure (type-analysis/ESFP.json).",
+   "dramaticUse": "Aria wants the hour loud; Shion wants the hour to mean something after the noise.",
+   "evidence": "INTJ.txt:505; type-analysis/ESFP.json INTJ notes; registry M09 warm, immediate"
+  },
+  {
+   "other": "M10 카린 ESTP",
+   "dynamic": "mixed",
+   "why": "TRUITY complementary (INTJ.txt:503). Se now versus Ni later; shared T bluntness.",
+   "dramaticUse": "Karin hits the problem in the body; Shion will not start until the pattern is named.",
+   "evidence": "INTJ.txt:503, 255-256; registry M10 kinetic, bold"
+  },
+  {
+   "other": "M11 유즈 ENTP",
+   "dynamic": "mixed",
+   "why": "Interesting / extinguishment: same NT language, unstable distance, debate that can forget the relationship (INTJ.txt:501, 574-617; ENTP.txt:360-366).",
+   "dramaticUse": "A night that sounds like agreement, then a calendar war in the morning.",
+   "evidence": "INTJ.txt:501, 574-617; ENTP.txt:360-366"
+  },
+  {
+   "other": "M12 세이라 ENFJ",
+   "dynamic": "mixed",
+   "why": "TRUITY interesting (INTJ.txt:501). Ni shared with ENFJ's auxiliary; Te versus Fe cueing.",
+   "dramaticUse": "Seira turns the group with a hand cue; Shion has already decided the group is inefficient.",
+   "evidence": "INTJ.txt:501; registry M12 cool, directive, cue-aware"
+  },
+  {
+   "other": "unassigned INTP",
+   "dynamic": "mixed",
+   "why": "TRUITY easy-friend plus a long quasi-identical clash: same NT talk, J/P life-rhythm war, no peace-for-peace truce (INTJ.txt:499; INTP.txt:344-376).",
+   "dramaticUse": "They build a better world on paper, then Shion files a timetable the INTP will not keep.",
+   "evidence": "INTJ.txt:247, 499, 602-607 analog vs INTP; INTP.txt:344-376"
+  },
+  {
+   "other": "unassigned ESTJ",
+   "dynamic": "mixed",
+   "why": "TRUITY complementary (INTJ.txt:503). Shared Te+J; Si facts versus Ni forecast.",
+   "dramaticUse": "Both want a closed plan; they disagree which facts are allowed in.",
+   "evidence": "INTJ.txt:503; 02-type-criteria.md ESTJ vs INTJ"
+  },
+  {
+   "other": "unassigned ESFJ",
+   "dynamic": "friction",
+   "why": "Reversed strengths (INTJ.txt:505). Fe group harmony and Si ritual versus Te truth and Ni redesign.",
+   "dramaticUse": "A care-check Shion files as noise; a ranking the ESFJ files as a wound to the group.",
+   "evidence": "INTJ.txt:186-187, 505; 02-type-criteria.md ESFJ"
+  }
+ ],
+ "openGaps": [
+  "Age, birthday, major, family, and past relationships are unset (registry age: null).",
+  "Concrete dating venues are mostly a hobby statistic (INTJ.txt:465), not a dating itinerary.",
+  "Jealousy toward a named rival is thin; selection-versus-crowd is the closest cue.",
+  "Socionics and TRUITY maps are mixed; the page says not to apply socionics (INTJ.txt:508-511).",
+  "Do not write her as a villain because of noir brand (MEMBER-BRANDS.md).",
+  "Speech rules and sample lines are out of scope.",
+  "Neuroticism has no MBTI letter (OVERVIEW.md 7.4). HSP share is a page statistic, not a diagnosis (INTJ.txt:477)."
+ ]
+}

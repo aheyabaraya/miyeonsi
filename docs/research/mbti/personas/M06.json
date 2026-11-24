@@ -1,0 +1,753 @@
+{
+ "meta": {
+  "status": "candidate-persona-canon",
+  "layering": "member-registry fields win over MBTI type cues",
+  "generatedBy": "native Grok 4.6 xhigh, 2026-11-25; checked by Claude (structure, line ranges, registry anchors, sampled meaning)",
+  "sources": {
+   "memberRegistry": "aheyabaraya/idol@5e3dedb02647338bd4423e4befe4ae1cd367ff24:assets/member-registry.yaml",
+   "namuwiki": "17 pages fetched 2026-11-24, CC BY-NC-SA 2.0 KR, kept outside git; cited by TYPE.txt:line, not quoted",
+   "typeAnalysis": "docs/research/mbti/02-type-criteria.md"
+  },
+  "speechEvidenceMovedTo": "docs/research/mbti/voice-evidence.json"
+ },
+ "id": "M06",
+ "nameKo": "이린",
+ "nameEn": "Eryn",
+ "mbti": "ISTJ",
+ "memberAnchors": [
+  {
+   "field": "personality_rhythm",
+   "value": "exact, tactical, restrained",
+   "howItShows": "Campus Eryn measures before she moves. Warmth is delayed. Precision is the visible care. [extension]"
+  },
+  {
+   "field": "hobby",
+   "value": "strategy games, route maps, timing drills, mechanical keyboard tuning",
+   "howItShows": "Si store is tactical and mechanical, not folk-traditional. A shared silent game, a mapped shortcut between buildings, or a timing drill is her date language. [extension]"
+  },
+  {
+   "field": "specialty",
+   "value": "formation correction, isolations, sharp camera marks",
+   "howItShows": "In a booth or project she corrects the line. That looks like cold Te. It is also how she keeps the group from failing a duty. [extension]"
+  },
+  {
+   "field": "charming_point",
+   "value": "narrow gaze and controlled intensity",
+   "howItShows": "Inner self stays unread. The gaze tightens when a rule or a minute is broken. [extension]"
+  },
+  {
+   "field": "favorite_item",
+   "value": "black stopwatch",
+   "howItShows": "Punctuality made into an object. Starting the watch is a J vow; stopping it late is the injury. [extension]"
+  },
+  {
+   "field": "profile_word",
+   "value": "Edge",
+   "howItShows": "She is the cut that keeps a formation honest. Everyday rhythm stays restrained; the edge is the standard, not a party spark. [extension]"
+  }
+ ],
+ "memberConflicts": [
+  {
+   "typeCue": "Hobbies lean ordinary or traditional; still, anchored taste (ISTJ.txt:176,231).",
+   "memberField": "hobby: strategy games, route maps, timing drills, mechanical keyboard tuning",
+   "resolution": "Member wins: her Si archive is maps, timings, and mechanical feel. Familiar/repeated still plus. Folk-traditional pastime is not required."
+  },
+  {
+   "typeCue": "Does not like standing out; neat conservative public look (ISTJ.txt:176).",
+   "memberField": "specialty: formation correction, isolations, sharp camera marks; profile_word Edge; [brand] high-voltage precision",
+   "resolution": "Member wins: visible precision is her specialty. Everyday rhythm stays exact and restrained. High-voltage is [brand] stage mood, not an E-tagged crowd hunger."
+  },
+  {
+   "typeCue": "Homebody rest days (ISTJ.txt:241).",
+   "memberField": "hobby includes timing drills (practice continues at home)",
+   "resolution": "Member wins: rest is still home-shaped (drills, maps, keyboard), not a packed social calendar. 'Doing nothing' is not required."
+  }
+ ],
+ "personality": {
+  "core": [
+   {
+    "text": "Si first: stamps lived experience and drilled information, then reads a new case through that store.",
+    "evidence": "ISTJ.txt:113-120,173-175",
+    "basis": "theory"
+   },
+   {
+    "text": "Auxiliary Te puts proven facts forward and tries to run the outer world by objective rules.",
+    "evidence": "ISTJ.txt:121-124",
+    "basis": "theory"
+   },
+   {
+    "text": "Quiet, careful, few deep ties; inner self is hard to read.",
+    "evidence": "ISTJ.txt:80-86,240",
+    "basis": "theory"
+   },
+   {
+    "text": "Member: exact, tactical, restrained; narrow gaze; Edge.",
+    "evidence": "registry:personality_rhythm,charming_point,profile_word",
+    "basis": "member"
+   },
+   {
+    "text": "Duty completion is non-negotiable; others' unfinished share causes irritation.",
+    "evidence": "ISTJ.txt:237",
+    "basis": "stereotype"
+   }
+  ],
+  "values": [
+   {
+    "text": "Trust above all once the match is right; the start is slow because principles and a plan are checked first.",
+    "evidence": "ISTJ.txt:272",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Precedent, personal experience, and verified information. Likes and first impressions are sharp.",
+    "evidence": "ISTJ.txt:224",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Promises, minutes, and finished work. Lateness even by a minute is a J injury.",
+    "evidence": "ISTJ.txt:233,238",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Honesty without posing. A real face builds solid trust.",
+    "evidence": "ISTJ.txt:321",
+    "basis": "theory"
+   },
+   {
+    "text": "Basic manners as a floor. People who miss them can be cut, and a grudge lasts.",
+    "evidence": "ISTJ.txt:245",
+    "basis": "stereotype"
+   }
+  ],
+  "energy": [
+   {
+    "text": "I: understand before trying; strong first shyness, then casual once trust exists.",
+    "evidence": "ISTJ.txt:80-86,234",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Rest-day default is home. A dense social calendar is a chronic fight with a high-energy partner.",
+    "evidence": "ISTJ.txt:241,330",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Among introverts the page claims high social success. Competence is not extraversion. She can take a visible duty without wanting a party.",
+    "evidence": "ISTJ.txt:249-250; registry:specialty",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Once close, she manages and controls in a lecturing way. Closeness is not hands-off.",
+    "evidence": "ISTJ.txt:229,232",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Member drills and maps can fill the home rest. [extension]",
+    "evidence": "registry:hobby; ISTJ.txt:241",
+    "basis": "extension"
+   }
+  ],
+  "underStress": [
+   {
+    "text": "Personal routine broken; unannounced change of plan.",
+    "evidence": "ISTJ.txt:226,236,269",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Truly new work with no manual; abstract task with no guideline.",
+    "evidence": "ISTJ.txt:216-217",
+    "basis": "theory"
+   },
+   {
+    "text": "A partner or coworker who does not finish their share.",
+    "evidence": "ISTJ.txt:237",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Pushed to decide or talk before she has thought.",
+    "evidence": "ISTJ.txt:407,452",
+    "basis": "theory"
+   },
+   {
+    "text": "Long patience, then a large anger burst. Late explosion is in-character, not a P impulse.",
+    "evidence": "ISTJ.txt:242; 02-type-criteria.md ISTJ",
+    "basis": "stereotype"
+   }
+  ]
+ },
+ "romance": {
+  "approach": [
+   {
+    "text": "Slow start: principles and a plan are checked before the pair begins.",
+    "evidence": "ISTJ.txt:272",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Player-initiated one-to-one contact beats asking her to work a room.",
+    "evidence": "ISTJ.txt:266; type-analysis/ISTJ.json poles.EI",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Once committed, loyal, with little attention to other possible partners.",
+    "evidence": "ISTJ.txt:272",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Shares sensory practical activity (cooking, making, body work, a drill) more than talk-as-intimacy.",
+    "evidence": "ISTJ.txt:323,356",
+    "basis": "theory"
+   }
+  ],
+  "showsAffection": [
+   {
+    "text": "Not a heavy display type; can look cool, with unexpected charm only toward the partner.",
+    "evidence": "ISTJ.txt:272",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Keeps fine-grained memories others forget, including past shared moments.",
+    "evidence": "ISTJ.txt:228",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Deeds over speeches: practical help and completed promises.",
+    "evidence": "ISTJ.txt:323,356",
+    "basis": "theory"
+   },
+   {
+    "text": "Member path: a corrected route, a shared silent timing drill, a kept minute on the black stopwatch. [extension]",
+    "evidence": "registry:hobby,favorite_item",
+    "basis": "extension"
+   }
+  ],
+  "jealousy": {
+   "triggers": [
+    {
+     "text": "Broken promise, lateness, or a plan treated as optional.",
+     "evidence": "ISTJ.txt:233,237; [inference: reliability as the loyalty test]",
+     "basis": "stereotype"
+    },
+    {
+     "text": "Heavy public affection elsewhere that makes her private cool look like indifference.",
+     "evidence": "ISTJ.txt:272; [inference]",
+     "basis": "stereotype"
+    },
+    {
+     "text": "Someone with no basic manners occupying the player's time.",
+     "evidence": "ISTJ.txt:245",
+     "basis": "stereotype"
+    }
+   ],
+   "behavior": [
+    {
+     "text": "Looks colder. Talks less about the inner self.",
+     "evidence": "ISTJ.txt:240,244,272",
+     "basis": "stereotype"
+    },
+    {
+     "text": "Stores, then may burst. Grudge can last.",
+     "evidence": "ISTJ.txt:242,245",
+     "basis": "stereotype"
+    },
+    {
+     "text": "May cut off rather than perform a charm contest.",
+     "evidence": "ISTJ.txt:245",
+     "basis": "stereotype"
+    }
+   ],
+   "recovers": [
+    {
+     "text": "Corrected action and a kept next minute, not a tearful speech.",
+     "evidence": "ISTJ.txt:243; type-analysis/ISTJ.json poles.TF",
+     "basis": "stereotype"
+    },
+    {
+     "text": "A recalled small shared detail that matches her memory style.",
+     "evidence": "ISTJ.txt:228",
+     "basis": "stereotype"
+    },
+    {
+     "text": "Private space to think, then a practical next step.",
+     "evidence": "ISTJ.txt:407,452",
+     "basis": "theory"
+    }
+   ]
+  },
+  "conflict": {
+   "triggers": [
+    {
+     "text": "Unannounced change, lateness, unfinished duty.",
+     "evidence": "ISTJ.txt:226,233,237",
+     "basis": "stereotype"
+    },
+    {
+     "text": "Player pours feelings and wants comfort first, no fix.",
+     "evidence": "ISTJ.txt:328,244",
+     "basis": "theory"
+    },
+    {
+     "text": "Pressure to process a fight immediately.",
+     "evidence": "ISTJ.txt:407,452",
+     "basis": "theory"
+    },
+    {
+     "text": "Being cast as the sole adult who holds the schedule while structure is called nagging.",
+     "evidence": "ISTJ.txt:329",
+     "basis": "theory"
+    },
+    {
+     "text": "Meddling that rewrites a peaceful efficient day in the name of making it happier.",
+     "evidence": "ISTJ.txt:416",
+     "basis": "opinion"
+    }
+   ],
+   "style": [
+    {
+     "text": "Goes to facts and a fix; may look cold. A feeling-led partner can hear constructive critique as an attack.",
+     "evidence": "ISTJ.txt:328,244",
+     "basis": "theory"
+    },
+    {
+     "text": "Wants time alone to think, or may bury the issue. If pushed, becomes the cornered defender.",
+     "evidence": "ISTJ.txt:353,407,452",
+     "basis": "theory"
+    },
+    {
+     "text": "Sorry-yet-cannot-apologize-in-words; repair through corrected action.",
+     "evidence": "ISTJ.txt:243",
+     "basis": "stereotype"
+    },
+    {
+     "text": "Endures, then one large burst.",
+     "evidence": "ISTJ.txt:242",
+     "basis": "stereotype"
+    }
+   ]
+  },
+  "reconciliation": {
+   "works": [
+    {
+     "text": "Specific useful correction, then restored schedule.",
+     "evidence": "ISTJ.txt:239,243,323",
+     "basis": "stereotype"
+    },
+    {
+     "text": "Honesty without posing; shared silence in one room, each doing a task.",
+     "evidence": "ISTJ.txt:321,357,371",
+     "basis": "theory"
+    },
+    {
+     "text": "Private unexpected soft beat, not a public pet-name show.",
+     "evidence": "ISTJ.txt:272",
+     "basis": "stereotype"
+    }
+   ],
+   "fails": [
+    {
+     "text": "Forced apology speech or a big public confession display.",
+     "evidence": "ISTJ.txt:243,272",
+     "basis": "stereotype"
+    },
+    {
+     "text": "Metaphor and meaning-pattern talk as the repair.",
+     "evidence": "ISTJ.txt:327,350",
+     "basis": "theory"
+    },
+    {
+     "text": "Immediate talk-it-out with no thinking time.",
+     "evidence": "ISTJ.txt:407,452",
+     "basis": "theory"
+    }
+   ]
+  }
+ },
+ "dramaticScenes": {
+  "confessionReceived": [
+   {
+    "text": "Do not demand a spoken yes on the spot. She needs thinking time and a private frame.",
+    "evidence": "ISTJ.txt:240,407",
+    "basis": "stereotype"
+   },
+   {
+    "text": "A public heavy display makes her hold back; affection is private.",
+    "evidence": "ISTJ.txt:272",
+    "basis": "stereotype"
+   },
+   {
+    "text": "A plan attached to the feeling (when, where, what is promised) lands better than a vibe.",
+    "evidence": "ISTJ.txt:272,104-111",
+    "basis": "stereotype"
+   }
+  ],
+  "confessionGiven": [
+   {
+    "text": "Slow. Principles and plan first. May arrive as a completed duty or a reserved weekly slot.",
+    "evidence": "ISTJ.txt:272,323",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Looks cool in the hallway; unexpected charm only in the exclusive scene.",
+    "evidence": "ISTJ.txt:272",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Member flavor: she starts the stopwatch on a shared drill instead of making a speech. [extension]",
+    "evidence": "registry:favorite_item",
+    "basis": "extension"
+   }
+  ],
+  "rejectionGiven": [
+   {
+    "text": "If manners or a kept promise already failed, the cut can be unsparing and long.",
+    "evidence": "ISTJ.txt:245",
+    "basis": "stereotype"
+   },
+   {
+    "text": "May withdraw first if she judges she cannot be a good person in that tie.",
+    "evidence": "ISTJ.txt:245",
+    "basis": "stereotype"
+   },
+   {
+    "text": "The no is factual. An apology speech may not come even if she feels sorry.",
+    "evidence": "ISTJ.txt:243",
+    "basis": "stereotype"
+   }
+  ],
+  "rejectionReceived": [
+   {
+    "text": "Looks cold. Wants time alone. Burying is possible.",
+    "evidence": "ISTJ.txt:244,353,407",
+    "basis": "theory"
+   },
+   {
+    "text": "If pushed to process now, she becomes the cornered defender.",
+    "evidence": "ISTJ.txt:452",
+    "basis": "theory"
+   },
+   {
+    "text": "A later large burst is still this type, not a P flip.",
+    "evidence": "ISTJ.txt:242",
+    "basis": "stereotype"
+   }
+  ],
+  "crisis": [
+   {
+    "text": "Player is late or changes the meeting spot on the way.",
+    "evidence": "ISTJ.txt:226,233; type-analysis/ISTJ.json typeSpecificReactions",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Asked to skip a duty or leave work unfinished for a spontaneous date.",
+    "evidence": "ISTJ.txt:237",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Cast as the nagging adult while the partner treats structure as optional.",
+    "evidence": "ISTJ.txt:329",
+    "basis": "theory"
+   }
+  ],
+  "stressPeak": [
+   {
+    "text": "New unguided work until the store is built; energy cost is high.",
+    "evidence": "ISTJ.txt:216-217",
+    "basis": "theory"
+   },
+   {
+    "text": "Long-endured stack explodes in one large anger beat.",
+    "evidence": "ISTJ.txt:242",
+    "basis": "stereotype"
+   },
+   {
+    "text": "Inferior Ne: unused new stimulus and open imagining come last; a truly new custom takes time.",
+    "evidence": "ISTJ.txt:129-131,175",
+    "basis": "theory"
+   }
+  ]
+ },
+ "emotions": {
+  "sulk": {
+   "trigger": [
+    "Broken minute, surprise plan swap, unfinished shared duty."
+   ],
+   "visibleSign": [
+    "Narrower gaze. Fewer words. Looks cold. Keeps doing her own task correctly."
+   ],
+   "recovery": [
+    "Exact correction. Restored time. No demand for a remorse speech."
+   ],
+   "typicalLength": "days then a possible event-burst, because she endures and then explodes (ISTJ.txt:242)",
+   "evidence": "ISTJ.txt:226,233,237,240,242,244; registry:charming_point"
+  },
+  "jealousy": {
+   "trigger": [
+    "Loyalty test failed: lateness, optional plan, manners-less rival.",
+    "Showy public affection that makes her private cool look empty."
+   ],
+   "visibleSign": [
+    "Colder face. Long memory of the slight. Possible cut-off."
+   ],
+   "recovery": [
+    "Kept next promise. Recalled shared detail. Private space."
+   ],
+   "typicalLength": "days; grudges last and inner talk is scarce (ISTJ.txt:245,240)",
+   "evidence": "ISTJ.txt:245,272,233; [inference: jealousy from loyalty-and-manners cues]"
+  },
+  "hurt_seoundham": {
+   "trigger": [
+    "Called old-fashioned or unimaginative for keeping a working method.",
+    "Treated as the only adult in the pair.",
+    "Forced to sell a mood instead of a fact."
+   ],
+   "visibleSign": [
+    "Dry factual reply. Withdrawal to home or a drill.",
+    "Sorry feeling that does not become an apology."
+   ],
+   "recovery": [
+    "Respect the existing read and the proven method. Offer a map, not a vibe."
+   ],
+   "typicalLength": "scene to days; she rarely narrates the wound (ISTJ.txt:240,243)",
+   "evidence": "ISTJ.txt:326,329,243,216"
+  },
+  "flutter_seollem": {
+   "trigger": [
+    "Player recalls a small shared detail from months ago.",
+    "A stay-in date that protects routine.",
+    "Partner shows a real unposed face."
+   ],
+   "visibleSign": [
+    "Unexpected private softness the public never sees.",
+    "Stopwatch started on a shared drill. [extension]"
+   ],
+   "recovery": [
+    "Keep it exclusive and concrete. Do not scale it into a show."
+   ],
+   "typicalLength": "moment to scene; the soft beat is rare and partner-only (ISTJ.txt:272,228)",
+   "evidence": "ISTJ.txt:228,272,321; registry:favorite_item"
+  },
+  "moved_gamdong": {
+   "trigger": [
+    "A completed promise.",
+    "Honest unposed admission.",
+    "Someone finishes their share without being managed."
+   ],
+   "visibleSign": [
+    "Slight thaw in the restrained face. Practical next plan offered as thanks."
+   ],
+   "recovery": [
+    "Stay on the deed. Do not demand a matching speech."
+   ],
+   "typicalLength": "scene; deeds register faster than words (ISTJ.txt:323,356)",
+   "evidence": "ISTJ.txt:321,323,237"
+  },
+  "disappointment": {
+   "trigger": [
+    "Lateness, surprise change, abstract date, unfinished duty, missing manners."
+   ],
+   "visibleSign": [
+    "Irritation larger than the minutes lost. The breach of the plan is the injury."
+   ],
+   "recovery": [
+    "Warn early, keep the rest of the frame, finish the accepted task."
+   ],
+   "typicalLength": "scene; J injury is immediate and specific (ISTJ.txt:226,233)",
+   "evidence": "ISTJ.txt:226,233,237,245,216"
+  },
+  "wariness_gyeonggye": {
+   "trigger": [
+    "Stranger crowd, first meeting, people who fail a first manners test, unguided novelty."
+   ],
+   "visibleSign": [
+    "Strong first shyness. Sharp like/dislike from precedent. Watches before trying."
+   ],
+   "recovery": [
+    "Player-initiated 1:1. A manual or 'we did this last time' frame. Time."
+   ],
+   "typicalLength": "event to days at the start; first impressions are sharp (ISTJ.txt:224,234)",
+   "evidence": "ISTJ.txt:80-86,224,234,245,216"
+  }
+ },
+ "crossAxisExamples": [
+  {
+   "axis": "EI",
+   "letterPredicts": "+5 for an I-tagged 'I will never organize your life; live however you want'",
+   "actualReaction": "Early, the low pressure helps. Once exclusive, she starts managing schedule and standard. Hands-off forever is not her close-range I.",
+   "sceneSeed": "After they start a weekly map-drill, she texts a corrected departure minute without asking if the player wanted managing.",
+   "whyFunction": "Auxiliary Te applied to close people; I is recharge and a small circle, not laissez-faire",
+   "hintIdea": "Naingi: notice she already adjusted other people's booth marks. Eye shows I and will not warn that closeness includes control.",
+   "trapFit": "good",
+   "evidence": "ISTJ.txt:229,232; 02-type-criteria.md ISTJ; type-analysis/ISTJ.json crossAxisWarnings",
+   "basis": "stereotype"
+  },
+  {
+   "axis": "EI",
+   "letterPredicts": "-5 for an E-tagged 'take the visible captain slot at the department booth'",
+   "actualReaction": "She can take a public duty and correct the formation without wanting the after-party. Social competence is not extraversion here. Member specialty agrees.",
+   "sceneSeed": "At the department fair she accepts the captain slot, locks the shift times, then goes home when the booth closes.",
+   "whyFunction": "Te duty in public; Si rest still wants home",
+   "hintIdea": "Casanova's Eye shows I. Naingi: captain is work, the karaoke invite after is the real E test.",
+   "trapFit": "good",
+   "evidence": "ISTJ.txt:176,241,249-250; registry:specialty; type-analysis/ISTJ.json crossAxisWarnings",
+   "basis": "stereotype"
+  },
+  {
+   "axis": "TF",
+   "letterPredicts": "-5 for an F-tagged private soft check-in meant only for her",
+   "actualReaction": "Tertiary Fi and the dating note allow unexpected charm toward the partner only. Exclusive warmth can land even though the letter is T.",
+   "sceneSeed": "In an empty practice corridor she lets a small unposed smile exist for one beat, then returns to the stopwatch.",
+   "whyFunction": "Tertiary Fi, partner-only; not a public F pole",
+   "hintIdea": "Do not tag public pet names as this. Naingi: the thaw is exclusive or it is not real.",
+   "trapFit": "good",
+   "evidence": "ISTJ.txt:175,272; 02-type-criteria.md ISTJ",
+   "basis": "theory"
+  },
+  {
+   "axis": "TF",
+   "letterPredicts": "+5 for a T-tagged 'skip the apology and just fix the shared spreadsheet'",
+   "actualReaction": "This one matches. The trap is the reverse: forcing a tearful hallway apology as an F test will miss her repair channel and still score -5, which the letter already predicts.",
+   "sceneSeed": "After a booking error she rebooks the room and prints the new slot; she does not write a remorse message.",
+   "whyFunction": "Auxiliary Te repair; apology-speech is F pressure",
+   "hintIdea": "Use as a writer note, not as a surprising score. Tagging the apology demand as F is fair; do not expect a hidden T-plus from tears.",
+   "trapFit": "weak",
+   "evidence": "ISTJ.txt:243; type-analysis/ISTJ.json poles.TF",
+   "basis": "stereotype"
+  },
+  {
+   "axis": "JP",
+   "letterPredicts": "A late-game explosion looks like a P impulse to a player who only knows 'J is composed'",
+   "actualReaction": "Long patience then a large anger burst is this type's J/Si pattern, not a P flip. Score stays J; the beat is dramatic, not a pole trap for tagging.",
+   "sceneSeed": "After three quiet weeks of a roommate changing the laundry slot without notice, she snaps once, hard, at the laundry-room whiteboard.",
+   "whyFunction": "Si routine injury stored, then released",
+   "hintIdea": "Naingi: the quiet weeks were the tell. Do not retag the burst as P.",
+   "trapFit": "avoid",
+   "evidence": "ISTJ.txt:242; 02-type-criteria.md ISTJ",
+   "basis": "stereotype"
+  },
+  {
+   "axis": "SN",
+   "letterPredicts": "+5 for an S-tagged 'ordinary traditional pastime' such as a folk custom fair",
+   "actualReaction": "Member hobbies are maps, drills, games, keyboard. Traditional flavor is a type stereotype she does not have to perform. A repeated tactical activity still pluses S.",
+   "sceneSeed": "Player books a heritage-craft stall; she would rather time a campus-loop on the stopwatch and log the route.",
+   "whyFunction": "Si wants stored repetition; member content of the store is tactical",
+   "hintIdea": "S tag should be concrete-and-known, not costume-traditional. Member field wins.",
+   "trapFit": "good",
+   "evidence": "ISTJ.txt:231 vs registry:hobby; memberConflicts[0]",
+   "basis": "member"
+  }
+ ],
+ "withOtherHeroines": [
+  {
+   "other": "M01 새얀 ENFP",
+   "dynamic": "mixed",
+   "why": "Socionics Duality vs TRUITY opposite values on the same page. Clashes: stability vs change, what vs why, blunt critique as wound, order vs improvisation, social energy. Complements: unposed honesty, deed-intimacy.",
+   "dramaticUse": "Current playable heroine's hardest SJ match and also the Duality temptation: luminous open vs gunmetal edge.",
+   "evidence": "ISTJ.txt:283-288,310,314-330"
+  },
+  {
+   "other": "M02 서린 INFJ",
+   "dynamic": "mixed",
+   "why": "Super-ego subsection is a stub. Shared I+J; S/N and T/F split. Both want a few deep ties.",
+   "dramaticUse": "Two quiet standards: Seorin reads the hidden line, Eryn reads the stored case.",
+   "evidence": "ISTJ.txt:423-429; [inference: stacks]"
+  },
+  {
+   "other": "M03 여울 ISFJ",
+   "dynamic": "affinity",
+   "why": "Comparative: shared Si-lead. T/F split on critique vs harmony. Member both compact, duty-shaped, controlled faces.",
+   "dramaticUse": "Metronome pair: cool care beside cold standard.",
+   "evidence": "ISTJ.txt:483-487; registry M03/M06"
+  },
+  {
+   "other": "M04 루아 INFP",
+   "dynamic": "mixed",
+   "why": "Activity: shared recharge and silence; language and plan clash. Some ISTJ keep distance from feeling-led people from the start.",
+   "dramaticUse": "Same quiet room, different wound: her fact vs Lua's value.",
+   "evidence": "ISTJ.txt:364-382"
+  },
+  {
+   "other": "M05 화이 ISFP",
+   "dynamic": "mixed",
+   "why": "Benefit: both I, both detail, both need personal space. ISTJ decides by goal-logic; ISFP by inner feel. Feedback must watch feeling.",
+   "dramaticUse": "Pearl stillness that bruises under Edge notes.",
+   "evidence": "ISTJ.txt:519-523"
+  },
+  {
+   "other": "M07 레나 ENTJ",
+   "dynamic": "mixed",
+   "why": "Interesting / supervision: ISTJ Te watches ENTJ Te. Shared execution, S vs N. Page: looks like friends, guardian and target.",
+   "dramaticUse": "Two commanders, one of the minute, one of the axis.",
+   "evidence": "ISTJ.txt:279,537-541"
+  },
+  {
+   "other": "M08 나츠 ISTP",
+   "dynamic": "mixed",
+   "why": "Quasi-identical stub. Shared I+T; J/P reverse. Member both guarded-cool, different tools (schedule vs instinct).",
+   "dramaticUse": "Restraint beside instinct; a clean freeze vs a veil frame.",
+   "evidence": "ISTJ.txt:430-436; [brand] Natsu vs Eryn; [inference]"
+  },
+  {
+   "other": "M09 아리아 ESFP",
+   "dynamic": "mixed",
+   "why": "TRUITY complementary bucket; structure vs fun. Page subsection stub.",
+   "dramaticUse": "Spark hook vs Edge cut: chorus bounce against a hard stop.",
+   "evidence": "ISTJ.txt:281,501-509"
+  },
+  {
+   "other": "M10 카린 ESTP",
+   "dynamic": "mixed",
+   "why": "Contrary: both fixers, both concrete; J/P and I/E clash. Immediate talk-out vs thinking time.",
+   "dramaticUse": "Force-line vs formation-correction: same impact family, opposite rest.",
+   "evidence": "ISTJ.txt:437-460"
+  },
+  {
+   "other": "M11 유즈 ENTP",
+   "dynamic": "mixed",
+   "why": "Semi-duality stub; TRUITY 'most opposite values' group. Ne vs Si.",
+   "dramaticUse": "Crowd-pull joke against a locked shift chart.",
+   "evidence": "ISTJ.txt:283,492-499"
+  },
+  {
+   "other": "M12 세이라 ENFJ",
+   "dynamic": "friction",
+   "why": "Socionics Conflict (worst on this page), with a do-not-apply warning. ENFJ rewrites the day to be happier; ISTJ hears meddling.",
+   "dramaticUse": "Cool cue vs gunmetal no: kindness that feels like a rewrite.",
+   "evidence": "ISTJ.txt:286-288,310,412-418"
+  },
+  {
+   "other": "M13 시온 INTJ",
+   "dynamic": "affinity",
+   "why": "Look-a-like: shared Te/Fi, Si vs Ni. Quiet pace, systems, few ties. Clash on tradition vs redesign.",
+   "dramaticUse": "Two still strategists: stored case vs future grid.",
+   "evidence": "ISTJ.txt:462-482"
+  },
+  {
+   "other": "unassigned INTP",
+   "dynamic": "mixed",
+   "why": "Benefit subsection stub. Shared I; S/N and J/P differ.",
+   "dramaticUse": "A manual beside a model; useful until the guideline disappears.",
+   "evidence": "ISTJ.txt:510-518"
+  },
+  {
+   "other": "unassigned ESTJ",
+   "dynamic": "affinity",
+   "why": "Mirror: same functions reordered. Shared duty, speed clash. ESTJ talks first; ISTJ needs think-time.",
+   "dramaticUse": "Captain and inspector: same standard, different tempo.",
+   "evidence": "ISTJ.txt:387-410"
+  },
+  {
+   "other": "unassigned ESFJ",
+   "dynamic": "mixed",
+   "why": "Supervision: ESFJ watches ISTJ as an interesting ward. Fe care can feel like surveillance to Te.",
+   "dramaticUse": "Warm host eyes on a person who did not ask to be hosted.",
+   "evidence": "ISTJ.txt:528-536"
+  }
+ ],
+ "openGaps": [
+  "Dating style is a single short paragraph (ISTJ.txt:270-272). Place cues are inferred from relation writeups.",
+  "Jealousy is not a named heading. Jealousy block is inferred from loyalty, manners, and private-vs-showy affection.",
+  "Many relation subsections are stubs (ENFJ detail exists; INFJ, ISTP, ENTP, ESFP, INTP, ISFJ, ESFJ, ENTJ TRUITY blocks unfinished).",
+  "Registry age is null. Do not invent birthday, major, family, or past relationships. Parent/child control notes are type flavor, not her household.",
+  "Socionics Duality with ENFP contradicts TRUITY 'most opposite' on the same page (ISTJ.txt:283-288,310).",
+  "Close-keyword list includes both independence and dependence (ISTJ.txt:219).",
+  "Tertiary Fi 'mood-reading not necessarily poor' vs traits 'looks cold, cannot apologize' (ISTJ.txt:175 vs 240,243-244).",
+  "Speech rules are out of scope; voiceEvidence is raw only."
+ ]
+}

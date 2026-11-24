@@ -1,0 +1,495 @@
+{
+ "meta": {
+  "status": "candidate-persona-canon",
+  "layering": "member-registry fields win over MBTI type cues",
+  "generatedBy": "native Grok 4.6 xhigh, 2026-11-25; checked by Claude (structure, line ranges, registry anchors, sampled meaning)",
+  "sources": {
+   "memberRegistry": "aheyabaraya/idol@5e3dedb02647338bd4423e4befe4ae1cd367ff24:assets/member-registry.yaml",
+   "namuwiki": "17 pages fetched 2026-11-24, CC BY-NC-SA 2.0 KR, kept outside git; cited by TYPE.txt:line, not quoted",
+   "typeAnalysis": "docs/research/mbti/02-type-criteria.md"
+  },
+  "speechEvidenceMovedTo": "docs/research/mbti/voice-evidence.json"
+ },
+ "id": "M12",
+ "nameKo": "세이라",
+ "nameEn": "Seira",
+ "mbti": "ENFJ",
+ "memberAnchors": [
+  {
+   "field": "personality_rhythm",
+   "value": "cool, directive, cue-aware",
+   "howItShows": "She notices who is off-timing in a group project and resets the room with a short cue, not a pep talk. [extension] [registry:personality_rhythm]"
+  },
+  {
+   "field": "hobby",
+   "value": "light testing, compass sketches, cue cards",
+   "howItShows": "She checks classroom lighting, doodles compass roses, and keeps index cards for who speaks next. [extension] [registry:hobby]"
+  },
+  {
+   "field": "specialty",
+   "value": "hand geometry, transition cueing, cool second-chorus lift",
+   "howItShows": "In a club rehearsal she turns a wrist and the formation faces front; on campus that reads as 'now we go'. [extension] [registry:specialty]"
+  },
+  {
+   "field": "charming_point",
+   "value": "ash-gray contrast and cue-like gaze",
+   "howItShows": "The gaze assigns a next beat more than it melts. [extension] [registry:charming_point] [brand]"
+  },
+  {
+   "field": "favorite_item",
+   "value": "compass charm",
+   "howItShows": "A pocket direction token; profile word Compass. [registry:favorite_item,profile_word]"
+  },
+  {
+   "field": "profile_word",
+   "value": "Compass",
+   "howItShows": "Brand: cyber mischief, one short line flips the edit. Not a second Saeyan, not a hacker costume. [brand] [registry:profile_word]"
+  }
+ ],
+ "memberConflicts": [
+  {
+   "typeCue": "Warm, compassionate, feelings show on the face; typical student-council president; golden-retriever media cluster with ENFP (ENFJ.txt:210,228,241; ENFP.txt:303).",
+   "memberField": "personality_rhythm cool, directive, cue-aware; charming_point ash-gray cue-like gaze.",
+   "resolution": "Member wins for default campus temperature: cool. Fe still steers group harmony, as timing and direction rather than as cheer. Do not cast her as student-council warmth; the planning doc's student-president example is ENTJ (design-proposal.extracted.txt:36)."
+  },
+  {
+   "typeCue": "Dislikes blunt lines; prefers kind surface wrapping; talks around things to spare the other (ENFJ.txt:218-219).",
+   "memberField": "brand: one short line flips the edit; specialty transition cueing.",
+   "resolution": "Member wins for public delivery: short cue, not a long wraparound speech. Warm wrapping can still appear when Fe is protecting a face; it is not her default length."
+  },
+  {
+   "typeCue": "Among N types, almost no introverted tilt; when sad she looks for someone to talk to rather than sitting alone (ENFJ.txt:213,246).",
+   "memberField": "cool rhythm can be misread as I.",
+   "resolution": "Cool is not introversion. Keep the type cue: she still seeks a person when sad. 'I'll leave you alone' is the wrong E move here (unlike Saeyan)."
+  },
+  {
+   "typeCue": "Pours feeling at full strength; face shows feeling as it is (ENFJ.txt:329,241).",
+   "memberField": "cool surface; cue-like gaze.",
+   "resolution": "Member wins for everyday face. Under intimacy or stress, type leak (check-ins, full-strength feeling, hard breakup) still applies. Record both; do not write a constantly melting ENFJ."
+  }
+ ],
+ "personality": {
+  "core": [
+   "Dominant Fe: act to match others' mood and steer the outer world for group harmony. [ENFJ.txt:118-120] [basis: theory]",
+   "Auxiliary Ni: theory and forecasts from inner thought to see the essence; Compass. [ENFJ.txt:122-124] [registry:profile_word] [basis: theory, member]",
+   "Cool, directive, cue-aware; one short line can flip the room. [registry:personality_rhythm] [brand] [basis: member]",
+   "Among N types, almost no introverted tilt; highest social extraversion in the N group. [ENFJ.txt:213,216] [basis: theory]",
+   "With ESFJ, strongest F and least T; Fe locks onto feelings that show on the surface. [ENFJ.txt:217,243] [basis: theory]"
+  ],
+  "values": [
+   "Will not be persuaded by a claim, even a proven one, if it ignores the person's feeling and situation. [ENFJ.txt:224] [basis: theory]",
+   "Human ties carry large meaning; she idealizes people and relationships. [ENFJ.txt:236-237] [basis: stereotype]",
+   "Gives a lot, even self-sacrificing help, to someone she likes; cuts people she dislikes cleanly. [ENFJ.txt:239] [basis: stereotype]",
+   "Clear-ish line of good and evil; strong emotional certainty about her beliefs. [ENFJ.txt:221-222] [basis: stereotype]",
+   "Shared goals, brighter future, leading people toward them. [ENFJ.txt:257] [basis: stereotype]"
+  ],
+  "energy": [
+   "Wide net, social, passionate, active; talks more than writes. [ENFJ.txt:81-87] [basis: theory]",
+   "Takes the lead in talk; likes people. [ENFJ.txt:223,232] [basis: stereotype]",
+   "When sad, looks for someone to talk to rather than sitting alone. [ENFJ.txt:246] [basis: theory]",
+   "Unlike ENTJ, ENFP, ENTP, she often feels little need to tone extraversion down. [ENFJ.txt:213] [basis: theory]",
+   "Ni auxiliary: she also gets along with introverts, so a quiet friend is not an automatic miss. [ENFJ.txt:233] [basis: theory]",
+   "Tertiary Se: among N types the strongest S tilt; present-tense in-body dates penalize less. [ENFJ.txt:260-261] [basis: theory]"
+  ],
+  "underStress": [
+   "Empathy burnout; cannot split her feeling from others'; FJ types may carry pain until collapse. [ENFJ.txt:235,242] [basis: theory]",
+   "Competitive or tense work; others' gaze. [ENFJ.txt:250-251] [basis: stereotype]",
+   "Over-involving herself in other people's problems. [ENFJ.txt:245] [basis: stereotype]",
+   "Conflict: she dislikes it so much that even an unhealthy ENFJ may not clash directly. [ENFJ.txt:240] [basis: stereotype]",
+   "Unhealthy: picking sides, hard stereotypes, criticizing different values, still avoiding a direct clash. [ENFJ.txt:240] [basis: stereotype]"
+  ]
+ },
+ "romance": {
+  "approach": [
+   "Pours feeling at full strength (type dating blurb); member cool means the pour may look like increased cueing and future-checks rather than melt. [ENFJ.txt:329] [registry:personality_rhythm] [basis: stereotype, member]",
+   "Thinks often about a future together; worries about pace and direction; may ask the partner. [ENFJ.txt:329] [basis: stereotype]",
+   "Wants a partner who talks well with her; keeps checking the partner's feeling. [ENFJ.txt:329] [basis: stereotype]",
+   "Starting and ending a romance is hard. [ENFJ.txt:329] [basis: stereotype]"
+  ],
+  "showsAffection": [
+   "Future talk, check-ins, reading the partner's feeling. [ENFJ.txt:329] [basis: stereotype]",
+   "Help, coaching, backing someone's growth. [ENFJ.txt:226-227] [basis: stereotype]",
+   "Giving without a price. [ENFJ.txt:239] [basis: stereotype]",
+   "A short cue that makes the player's next step easier; compass as direction. [registry:specialty,favorite_item] [extension]",
+   "Brand mischief: one line that flips the edit in their favor. [brand] [extension]"
+  ],
+  "jealousy": {
+   "triggers": [
+    "Vague speed or future; she worries and may ask where this is going. [ENFJ.txt:329]",
+    "The player uses her as an emotion sponge for someone else. [ENFJ.txt:242]",
+    "Being watched and judged while the player plays to a crowd. [ENFJ.txt:251]"
+   ],
+   "behavior": [
+    "More check-ins, more steering of the room. [ENFJ.txt:329,164] [inference]",
+    "If she decides she dislikes, a clean cut, not a long public fight. [ENFJ.txt:239]",
+    "Unhealthy: side-picking without a direct clash. [ENFJ.txt:240]"
+   ],
+   "recovers": [
+    "A clear next-step plan and a real talk. [ENFJ.txt:329,164]",
+    "Stay and talk; do not leave her alone with the feeling. [ENFJ.txt:246]"
+   ]
+  },
+  "conflict": {
+   "triggers": [
+    "Blunt or critical people. [ENFJ.txt:218] [basis: theory]",
+    "A logic case that skips the person's feeling. [ENFJ.txt:224] [basis: theory]",
+    "Competitive, high-tension rooms. [ENFJ.txt:250] [basis: stereotype]",
+    "Silence as the default. [ENFJ.txt:204] [basis: stereotype]",
+    "Feeling used until collapse. [ENFJ.txt:242] [basis: theory]"
+   ],
+   "style": [
+    "Avoids direct clash even when unhealthy. [ENFJ.txt:240] [basis: stereotype]",
+    "Clean cut of people she dislikes. [ENFJ.txt:239] [basis: stereotype]",
+    "Member: short directive cue rather than a long scold. [registry:personality_rhythm] [brand]",
+    "Impatient; sometimes acts on impulse anyway. [ENFJ.txt:253] [basis: stereotype]",
+    "Good at self-reflection, not skilled at criticizing others — until unhealthy value-policing. [ENFJ.txt:255,240] [basis: stereotype]"
+   ]
+  },
+  "reconciliation": {
+   "works": [
+    "Talk, named feeling, a plan for where this is going. [ENFJ.txt:246,329]",
+    "Warm wrapping that still tells the truth. [ENFJ.txt:219]",
+    "Shared goal, help offered both ways so she is not the only sponge. [ENFJ.txt:257,242]"
+   ],
+   "fails": [
+    "Silence, 'I'll leave you alone', a proven argument that ignores the human. [ENFJ.txt:204,246,224]",
+    "Blunt critique as the makeup. [ENFJ.txt:218]",
+    "Competitive makeup (a match, a ranking). [ENFJ.txt:250]"
+   ]
+  }
+ },
+ "dramaticScenes": {
+  "confessionReceived": [
+   "She will want to know pace and direction almost immediately. [ENFJ.txt:329] [basis: stereotype]",
+   "Member: the yes may be a short cue that re-orients the scene, not a melt. [brand] [registry:personality_rhythm] [extension]",
+   "Type leak: feeling may still hit the face once intimacy is real. [ENFJ.txt:241] [memberConflicts]"
+  ],
+  "confessionGiven": [
+   "Full-strength feeling in the dating blurb; for Seira, likely a directed future-ask more than a long wrapped speech. [ENFJ.txt:329] [memberConflicts]",
+   "She prefers a partner who talks with her; she may confess by opening a real talk rather than a spectacle. [ENFJ.txt:329]"
+  ],
+  "rejectionGiven": [
+   "People she dislikes she cuts cleanly. [ENFJ.txt:239] [basis: stereotype]",
+   "Starting and ending are both hard, so the cut can be late, then absolute. [ENFJ.txt:329,239] [basis: stereotype]"
+  ],
+  "rejectionReceived": [
+   "Breakup hits her unusually hard. [ENFJ.txt:329] [basis: stereotype]",
+   "Seeks a person to talk to rather than sitting alone. [ENFJ.txt:246] [basis: theory]"
+  ],
+  "crisis": [
+   "Steps in to help, sometimes too far; takes the feeling into her own body. [ENFJ.txt:226,242,245] [basis: stereotype, theory]",
+   "J but impatient: may act on impulse to fix it now. [ENFJ.txt:253] [basis: stereotype]",
+   "Tertiary Se can put her in the present body of the crisis better than other N types. [ENFJ.txt:260-261] [basis: theory]"
+  ],
+  "stressPeak": [
+   "Empathy collapse; cannot tell her feeling from theirs. [ENFJ.txt:242] [basis: theory]",
+   "Others' gaze; competitive tension. [ENFJ.txt:250-251] [basis: stereotype]",
+   "Unhealthy faction without a direct fight. [ENFJ.txt:240] [basis: stereotype]"
+  ]
+ },
+ "emotions": {
+  "sulk": {
+   "trigger": [
+    "Silence after a hard beat. [ENFJ.txt:204,246]",
+    "A logic win that ignored a face in the room. [ENFJ.txt:224]",
+    "Someone refusing to answer where this is going. [ENFJ.txt:329]"
+   ],
+   "visibleSign": [
+    "Member cool: shorter cues, tighter gaze, cue cards reordered. [registry:personality_rhythm,hobby] [extension]",
+    "Type: feeling may still leak on the face if intimacy is high. [ENFJ.txt:241]",
+    "Seeks talk rather than a solo sulk. [ENFJ.txt:246]"
+   ],
+   "recovery": [
+    "Stay and talk; a next-step plan. [ENFJ.txt:246,329]",
+    "Kind surface that still names the wound. [ENFJ.txt:219]"
+   ],
+   "typicalLength": "scene; she does not sit alone with it (ENFJ.txt:246). If ignored, it can become a clean cut (ENFJ.txt:239)",
+   "evidence": "ENFJ.txt:204,219,224,239,241,246,329; registry:personality_rhythm"
+  },
+  "jealousy": {
+   "trigger": [
+    "Vague relationship direction while the player is warm with a group. [ENFJ.txt:329]",
+    "Her help being used as a sponge for someone else's drama. [ENFJ.txt:242,245]"
+   ],
+   "visibleSign": [
+    "Check-ins; steering the seating. [ENFJ.txt:329] [inference]",
+    "Awareness of others' eyes. [ENFJ.txt:251]",
+    "If it tips to dislike, a clean cut. [ENFJ.txt:239]"
+   ],
+   "recovery": [
+    "Named future, exclusive talk, shared goal. [ENFJ.txt:329,257]",
+    "Do not isolate her as the cure. [ENFJ.txt:246]"
+   ],
+   "typicalLength": "scene to event; breakup-hard suggests a jealous wound can last longer than a sulk [ENFJ.txt:329]",
+   "evidence": "ENFJ.txt:239,242,245,251,257,329"
+  },
+  "hurt_seoundham": {
+   "trigger": [
+    "Blunt critique. [ENFJ.txt:218]",
+    "Being left alone when sad. [ENFJ.txt:246]",
+    "A proven argument that skipped her situation. [ENFJ.txt:224]"
+   ],
+   "visibleSign": [
+    "Self-reflection and self-blame used as fuel. [ENFJ.txt:247]",
+    "Cooler cues; possible tears in the child portrait (own feeling or absorbed). [ENFJ.txt:281]",
+    "Still may not clash directly. [ENFJ.txt:240]"
+   ],
+   "recovery": [
+    "Talk, kindness on the surface, acknowledgment of the human. [ENFJ.txt:219,224,246]"
+   ],
+   "typicalLength": "scene, stretching if she carries it until collapse [ENFJ.txt:242]",
+   "evidence": "ENFJ.txt:218-219,224,240,242,246-247,281"
+  },
+  "flutter_seollem": {
+   "trigger": [
+    "A partner who really talks with her; a shared future sketch. [ENFJ.txt:329]",
+    "A chance to back someone's growth. [ENFJ.txt:227]",
+    "A present-tense outing that still has a why (Se plus N). [ENFJ.txt:260-261,88-95]"
+   ],
+   "visibleSign": [
+    "More check-ins; a short line that flips the plan in the player's favor. [ENFJ.txt:329] [brand]",
+    "Cue-like gaze that stays on the player. [registry:charming_point]"
+   ],
+   "recovery": [
+    "Not a wound; she will want to lock pace soon (J). [ENFJ.txt:329]"
+   ],
+   "typicalLength": "scene; J wants a next step before the flutter cools [ENFJ.txt:104-111,329]",
+   "evidence": "ENFJ.txt:88-95,104-111,227,260-261,329; registry:charming_point; [brand]"
+  },
+  "moved_gamdong": {
+   "trigger": [
+    "Someone notices she is carrying too much. [ENFJ.txt:242]",
+    "A person talks with her for real, not small talk only. [ENFJ.txt:329 vs 201]",
+    "Help given without making her the host. [ENFJ.txt:239]"
+   ],
+   "visibleSign": [
+    "Full-strength return of care; or, for Seira, a precise cue that protects the player. [ENFJ.txt:329] [registry:specialty] [extension]",
+    "Type: face leak if the member cool breaks. [ENFJ.txt:241]"
+   ],
+   "recovery": [
+    "She metabolizes by planning a shared future. [ENFJ.txt:329] [inference]"
+   ],
+   "typicalLength": "scene to event; ties carry large meaning [ENFJ.txt:237]",
+   "evidence": "ENFJ.txt:237,239,241-242,329; registry:specialty"
+  },
+  "disappointment": {
+   "trigger": [
+    "No answer on pace or direction. [ENFJ.txt:329]",
+    "Disorderly improvisation as the whole date. [ENFJ.txt:254]",
+    "The player treats people as interchangeable. [ENFJ.txt:236-237]"
+   ],
+   "visibleSign": [
+    "Worry-questions; smoother plans offered harder. [ENFJ.txt:164,329]",
+    "If it becomes dislike, the cut. [ENFJ.txt:239]"
+   ],
+   "recovery": [
+    "A dated plan and a talk. [ENFJ.txt:329]",
+    "Orderly, well-run next outing. [ENFJ.txt:254]"
+   ],
+   "typicalLength": "event; J plus relationship-meaning [ENFJ.txt:104-111,237]",
+   "evidence": "ENFJ.txt:104-111,164,236-239,254,329"
+  },
+  "wariness_gyeonggye": {
+   "trigger": [
+    "Blunt critical people. [ENFJ.txt:218]",
+    "Competitive tension. [ENFJ.txt:250]",
+    "False-identical ENFP energy that talks without satisfying (type-type, not automatic for Saeyan as a person). [ENFJ.txt:313-315]"
+   ],
+   "visibleSign": [
+    "Cooler, more cue, less give. [registry:personality_rhythm] [extension]",
+    "Indirect rather than a fight. [ENFJ.txt:240]",
+    "Clean cut if it hardens. [ENFJ.txt:239]"
+   ],
+   "recovery": [
+    "Considerate speech and a human-first argument. [ENFJ.txt:219,224]",
+    "Ni-friendly quiet competence from an introvert can still pass. [ENFJ.txt:233]"
+   ],
+   "typicalLength": "event; once dislike is decided, the cut is described as sharp [ENFJ.txt:239]",
+   "evidence": "ENFJ.txt:218-219,224,233,239-240,250,313-315; registry:personality_rhythm"
+  }
+ },
+ "crossAxisExamples": [
+  {
+   "axis": "EI",
+   "letterPredicts": "+5 for 'I'll leave you alone to process' after a bad grade (I), because it worked on Saeyan",
+   "actualReaction": "When sad she looks for someone to talk to. Alone is a far-keyword. This I gift is a miss, and it is a trap if the player reused the ENFP recharge cue.",
+   "sceneSeed": "After a posted grade she stands under the lecture-hall lights she was testing; he walks off to give her space.",
+   "whyFunction": "Dominant Fe plus E; among N, least introverted.",
+   "hintIdea": "Naingi: do not copy Saeyan's puddle walk. Casanova's Eye: Seira's E is not Saeyan's E. Stay and talk.",
+   "trapFit": "good",
+   "evidence": "ENFJ.txt:204,213,216,246; type-analysis/ENFJ.json EI crossAxisWarnings; contrast ENFP.txt:190",
+   "basis": "theory"
+  },
+  {
+   "axis": "JP",
+   "letterPredicts": "-5 for a sudden mid-date change of street (P)",
+   "actualReaction": "J but impatient; sometimes she acts on impulse anyway. A short mischief flip she authors can plus; a chaotic no-aim wander still minus.",
+   "sceneSeed": "She pulls him through a different gate because the light on the compass charm just changed, then still wants a time for the next meeting.",
+   "whyFunction": "J preference plus stated impulse; brand cyber mischief.",
+   "hintIdea": "If she cues the left turn, it is her Se/mischief, not a P-tagged player takeover.",
+   "trapFit": "good",
+   "evidence": "ENFJ.txt:253,204; MEMBER-BRANDS.md Seira; 02-type-criteria.md ENFJ J cross-axis",
+   "basis": "stereotype, member"
+  },
+  {
+   "axis": "SN",
+   "letterPredicts": "-5 for a present-tense bowling-street date (S)",
+   "actualReaction": "Tertiary Se: among N she is the most S-like and may have decent athletic skill. S-penalty should be written weaker than for Seorin or Lua. Meaning still helps.",
+   "sceneSeed": "He takes her bowling on the front street after she has been checking gym lights; she can stay in the body of the game if he also names a shared why.",
+   "whyFunction": "Tertiary Se.",
+   "hintIdea": "Do not copy INFJ 'no sports' onto her. Keep a why so N is not empty.",
+   "trapFit": "good",
+   "evidence": "ENFJ.txt:260-261; 02-type-criteria.md ENFJ S/N note",
+   "basis": "theory"
+  },
+  {
+   "axis": "TF",
+   "letterPredicts": "+5 for 'be warm to everyone at the table' (F)",
+   "actualReaction": "F of harmony, yet she cuts people she dislikes without mercy. Forcing universal niceness can miss once she has judged.",
+   "sceneSeed": "A classmate she has already cut tries to rejoin the project; he asks her to host them for the group's sake.",
+   "whyFunction": "Fe plus the clean-cut stereotype.",
+   "hintIdea": "Naingi: her compass also points away. F is not 'unlimited welcome'.",
+   "trapFit": "good",
+   "evidence": "ENFJ.txt:239; 02-type-criteria.md ENFJ F cross-axis",
+   "basis": "stereotype, theory"
+  },
+  {
+   "axis": "EI",
+   "letterPredicts": "-5 for a quiet one-to-one with an introvert in the light booth (I)",
+   "actualReaction": "Ni auxiliary: she gets along with introverts. A cue-aware quiet seat is not an automatic E minus, especially if talk still happens.",
+   "sceneSeed": "She lets a quiet classmate sit in the lighting booth and actually talks with them between cues.",
+   "whyFunction": "Auxiliary Ni; E still wants talk, not silence.",
+   "hintIdea": "Silence is the miss; a talking introvert is not.",
+   "trapFit": "good",
+   "evidence": "ENFJ.txt:233,204,246",
+   "basis": "theory"
+  },
+  {
+   "axis": "TF",
+   "letterPredicts": "+5 for grilling her inner feeling as 'F intimacy'",
+   "actualReaction": "Fe reads surface feeling well and inner feeling, including her own, poorly. She may not know her feeling until she talks it out with someone.",
+   "sceneSeed": "He asks her to name her private feeling in one word before the cue meeting starts.",
+   "whyFunction": "Dominant Fe surface; weak inner F/Ti.",
+   "hintIdea": "Stay and help her find it in talk. Do not treat a blank as cold T.",
+   "trapFit": "weak",
+   "evidence": "ENFJ.txt:243,246; type-analysis/ENFJ.json TF cues",
+   "basis": "theory"
+  }
+ ],
+ "withOtherHeroines": [
+  {
+   "other": "M01 새얀 ENFP",
+   "dynamic": "friction",
+   "why": "False-identical: similar letters, reversed functions, unsatisfying talk; brand forbids a second Saeyan. Fe cue versus Fi personal feeling; her E recharge is the opposite of Saeyan's.",
+   "dramaticUse": "Saeyan cannot paste the group smile; Seira cannot use the puddle-walk as care.",
+   "evidence": "ENFJ.txt:313-315; MEMBER-BRANDS.md Seira; ENFP.txt:197,190"
+  },
+  {
+   "other": "M02 서린 INFJ",
+   "dynamic": "mixed",
+   "why": "Mirror Fe/Ni: easy friends, same cause, can call each other selfish (broad cause versus cautious good/evil).",
+   "dramaticUse": "Seira cues the campaign; Seorin questions whether the good is clean.",
+   "evidence": "ENFJ.txt:325; INFJ.txt:406-409"
+  },
+  {
+   "other": "M03 여울 ISFJ",
+   "dynamic": "friction",
+   "why": "Supervision: ISFJ as supervisor tries to change ENFJ in details; ENFJ slides into argument/command to escape. Break likely.",
+   "dramaticUse": "Yeul nags the cue cards; Seira turns the room to get out from under it.",
+   "evidence": "ENFJ.txt:321-322"
+  },
+  {
+   "other": "M04 루아 INFP",
+   "dynamic": "friction",
+   "why": "Contrary: unstable distance; pop heavenly match is contradicted on both pages; ENFJ is the one more hurt, may feel betrayed.",
+   "dramaticUse": "Seira asks where this friendship is going; Lua hears a net.",
+   "evidence": "ENFJ.txt:315-320; INFP.txt:553-559"
+  },
+  {
+   "other": "M05 화이 ISFP",
+   "dynamic": "mixed",
+   "why": "Illusionary: easy talk that takes work to understand; different expectations, still can grow warm.",
+   "dramaticUse": "A sensory gift Seira reads as a social cue it was not.",
+   "evidence": "ENFJ.txt:323-324"
+  },
+  {
+   "other": "M06 이린 ISTJ",
+   "dynamic": "friction",
+   "why": "Socionics conflict: effort makes the fight worse; release only after the break. Page's most-opposite type.",
+   "dramaticUse": "Stopwatch versus compass; both sure, both harmed.",
+   "evidence": "ENFJ.txt:166,303-304"
+  },
+  {
+   "other": "M07 레나 ENTJ",
+   "dynamic": "affinity",
+   "why": "Lookalike: easy progress, one leads any talk, shared problems, no wounding critique, large synergy on a cause.",
+   "dramaticUse": "Formation axis and stage cue locking on the same downbeat.",
+   "evidence": "ENFJ.txt:308-309; MEMBER-BRANDS.md Rena/Seira"
+  },
+  {
+   "other": "M08 나츠 ISTP",
+   "dynamic": "affinity",
+   "why": "Socionics duality: most comfortable if shared interests exist; unverified. Member: cool cue versus nocturnal restraint, both low-warmth surfaces.",
+   "dramaticUse": "She cues; Natsu hits the point without a speech.",
+   "evidence": "ENFJ.txt:166,293; MEMBER-BRANDS.md"
+  },
+  {
+   "other": "M09 아리아 ESFP",
+   "dynamic": "mixed",
+   "why": "Benefit: ENFJ as patron, ESFP as beneficiary who tries to please.",
+   "dramaticUse": "Aria chases Seira's approval; Seira may look down without meaning to.",
+   "evidence": "ENFJ.txt:311-312"
+  },
+  {
+   "other": "M10 카린 ESTP",
+   "dynamic": "mixed",
+   "why": "Activity: easy, stimulating, then overstimulation and everyday cooperation trouble. Also Beta comfort group (unverified).",
+   "dramaticUse": "A kinetic rehearsal that is fun until Seira wants a future plan.",
+   "evidence": "ENFJ.txt:166,297"
+  },
+  {
+   "other": "M11 유즈 ENTP",
+   "dynamic": "mixed",
+   "why": "Benefit: ENFJ as beneficiary impressed by ENTP, tries to please without a clear reason; ENTP may see her as younger.",
+   "dramaticUse": "She flips an edit to delight Yuzu and cannot say why.",
+   "evidence": "ENFJ.txt:300-301"
+  },
+  {
+   "other": "M13 시온 INTJ",
+   "dynamic": "affinity",
+   "why": "Teacher relation: INTJ supplies analysis and direction; ENFJ supplies compassion; can last.",
+   "dramaticUse": "Shion's last line; Seira's cue that made the line land.",
+   "evidence": "ENFJ.txt:306-307; MEMBER-BRANDS.md ending versus cue"
+  },
+  {
+   "other": "unassigned INTP",
+   "dynamic": "mixed",
+   "why": "Semi-duality: easy understanding, moth-and-lamp passion if it becomes romance, frequent conflict without work on stability.",
+   "dramaticUse": "A talk that feels like magic until the relationship needs a closed plan.",
+   "evidence": "ENFJ.txt:295-296"
+  },
+  {
+   "other": "unassigned ESTJ",
+   "dynamic": "mixed",
+   "why": "Super-ego: warm inside, looks cold to third parties; formal if no common interest; each talks their view.",
+   "dramaticUse": "Two organizers, neither listening.",
+   "evidence": "ENFJ.txt:305"
+  },
+  {
+   "other": "unassigned ESFJ",
+   "dynamic": "mixed",
+   "why": "Comparative: similar topics, polite, never touch each other's real problems; bores over time; rank gap turns into a fight.",
+   "dramaticUse": "Two hosts, no inner news.",
+   "evidence": "ENFJ.txt:310"
+  }
+ ],
+ "openGaps": [
+  "Dating style is one short paragraph (ENFJ.txt:327-329); no dedicated date-spot list.",
+  "How cool member surface and 'face shows feeling' share a body is unsettled beyond the conflict rule (member default, type leak under intimacy).",
+  "Jealousy is not named; check-ins, sponge, and clean-cut are proxies.",
+  "Age, major, family, past relationships unknown (registry age: null). Do not make her student-council president.",
+  "Socionics block is long, self-cautious, and contradicts pop INFP match.",
+  "How often impulse (ENFJ.txt:253) appears versus orderly J is unsettled.",
+  "Cyber-mischief brand is stage mood only; no campus-hacker life in sources."
+ ]
+}
