@@ -1,0 +1,728 @@
+-- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
+--
+-- Status: design candidate, 2026-11-25. Not wired into the build or the game.
+-- Authority (proposed, see db/README.md):
+--   git text seed (db/seed/*.jsonl)  --load-->  content.db (this schema, rebuilt)
+--   content.db  --export-->  renpy/phase3-year-runtime/game/data/year.json
+-- The game never opens SQLite at runtime (Ren'Py 8.5.3 Python has no sqlite3).
+-- Part B (play side) mirrors the RunState dict kept in the Ren'Py save. It is
+-- used only for QA dumps and as the shape contract; it is not a runtime DB.
+--
+-- Column rule: anything the runtime evaluates gets a typed column with
+-- constraints. Authoring contract notes the runtime never evaluates are kept
+-- verbatim in an `extra_json` column so year.json round-trips.
+-- Booleans are INTEGER 0/1. Dates are ISO 'YYYY-MM-DD' game dates, not PC time.
+-- Each table comment says: what it is · where it comes from.
+
+PRAGMA foreign_keys = ON;
+
+-- ===========================================================================
+-- PART A · CONTENT (authored; changed only by the production process)
+-- ===========================================================================
+
+-- ---------------------------------------------------------------- vocabulary
+
+-- 16 MBTI codes · 기획서 p.5–6 (16 heroines = 16 types), year.json mbtiTypes
+CREATE TABLE mbti_type (
+  code        TEXT PRIMARY KEY CHECK (
+                length(code) = 4
+                AND substr(code,1,1) IN ('E','I') AND substr(code,2,1) IN ('S','N')
+                AND substr(code,3,1) IN ('T','F') AND substr(code,4,1) IN ('J','P')),
+  sort_order  INTEGER NOT NULL UNIQUE
+);
+
+-- 8 MBTI poles, the personality reaction rule vocabulary · mbti-criteria hand-over (2026-11-25)
+CREATE TABLE personality_pole (
+  pole          TEXT PRIMARY KEY CHECK (pole IN ('E','I','S','N','T','F','J','P')),
+  axis          TEXT NOT NULL CHECK (axis IN ('EI','SN','TF','JP')),
+  opposite_pole TEXT NOT NULL REFERENCES personality_pole(pole) DEFERRABLE INITIALLY DEFERRED,
+  CHECK (pole <> opposite_pole)
+);
+
+-- Background images · year.json scenes
+CREATE TABLE scene (
+  scene_id    TEXT PRIMARY KEY,
+  image_path  TEXT NOT NULL
+);
+
+-- Dialogue speakers (narrator, player, heroines, 나인기, …) · year.json speakers
+CREATE TABLE speaker (
+  speaker_id  TEXT PRIMARY KEY,
+  name        TEXT NOT NULL,              -- '' allowed for narrator
+  actor_id    TEXT UNIQUE,                -- NULL = no portrait actor
+  sort_order  INTEGER NOT NULL UNIQUE,
+  UNIQUE (speaker_id, actor_id)           -- target for cast composite FK
+);
+
+-- Registries: the only flag/clue IDs effects and conditions may name · year.json worldFlags / relationshipFlags / clues
+CREATE TABLE world_flag (
+  flag_id     TEXT PRIMARY KEY,
+  sort_order  INTEGER NOT NULL UNIQUE
+);
+CREATE TABLE relationship_flag (
+  flag_id     TEXT PRIMARY KEY,
+  sort_order  INTEGER NOT NULL UNIQUE
+);
+-- Mystery clues toward 김집착's identity · 기획서 p.8–9 (mystery), year.json clues
+CREATE TABLE clue (
+  clue_id     TEXT PRIMARY KEY,
+  sort_order  INTEGER NOT NULL UNIQUE
+);
+
+-- ------------------------------------------------------ catalog meta & rules
+
+-- One row: versions, scope and manifest switches · year.json versions + manifest
+CREATE TABLE catalog_meta (
+  id                          INTEGER PRIMARY KEY CHECK (id = 1),
+  scope                       TEXT NOT NULL,
+  schema_version              INTEGER NOT NULL,
+  content_version             TEXT NOT NULL,
+  ruleset_version             TEXT NOT NULL,
+  cast_mapping_version        TEXT NOT NULL,
+  build_id                    TEXT NOT NULL,
+  initial_state_profile_id    TEXT NOT NULL REFERENCES initial_profile(profile_id) DEFERRABLE INITIALLY DEFERRED,
+  content_status              TEXT NOT NULL,
+  official_endings_complete   INTEGER NOT NULL CHECK (official_endings_complete >= 0),
+  production_activated        INTEGER NOT NULL CHECK (production_activated IN (0,1)),
+  development_runtime_enabled INTEGER NOT NULL CHECK (development_runtime_enabled IN (0,1)),
+  source_sha256               TEXT,
+  extra_json                  TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json))
+                              -- productionRuleApproval, independentNarrativeQA, …
+);
+
+-- One row: progression rules · 기획서 p.14 (후보 80, 하루 활동) + year.json rules
+-- Delta sets are NOT stored here: they are fixed by CHECKs on `effect`
+-- (Founder decision 2026-11-25: 스키마 CHECK로 고정). Export emits them as constants.
+CREATE TABLE ruleset (
+  id                      INTEGER PRIMARY KEY CHECK (id = 1),
+  candidate_threshold     INTEGER NOT NULL CHECK (candidate_threshold BETWEEN 0 AND 100),
+  candidate_comparison    TEXT NOT NULL CHECK (candidate_comparison IN ('gt','gte')),
+  activity_budget         INTEGER NOT NULL CHECK (activity_budget > 0),
+  approval_status         TEXT NOT NULL,
+  ending_policy           TEXT NOT NULL,
+  common_close_ending_id  TEXT NOT NULL REFERENCES ending(ending_id) DEFERRABLE INITIALLY DEFERRED,
+  extra_json              TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json))
+                          -- candidateComparisonsUnderReview, …
+);
+-- Clues and world flags required before 김집착's identity can be revealed · 기획서 p.14 해피 조건, year.json rules
+CREATE TABLE ruleset_identity_clue (
+  clue_id     TEXT PRIMARY KEY REFERENCES clue(clue_id),
+  seq         INTEGER NOT NULL UNIQUE
+);
+CREATE TABLE ruleset_identity_flag (
+  flag_id     TEXT PRIMARY KEY REFERENCES world_flag(flag_id),
+  seq         INTEGER NOT NULL UNIQUE
+);
+
+-- One row: personality reaction amounts · mbti-criteria hand-over; must stay inside affection deltas
+CREATE TABLE rule_pole_affection (
+  id               INTEGER PRIMARY KEY CHECK (id = 1),
+  match_amount     INTEGER NOT NULL CHECK (match_amount    IN (-5,0,5)),
+  mismatch_amount  INTEGER NOT NULL CHECK (mismatch_amount IN (-5,0,5)),
+  neutral_amount   INTEGER NOT NULL CHECK (neutral_amount  IN (-5,0,5))
+);
+
+-- Starting affection by player MBTI × heroine MBTI (16×16 = 256 rows) · 기획서 p.14 colour chart
+-- blue 40 / dark green 30 / light green 20 / yellow 10 / red 0. Not yet transcribed.
+CREATE TABLE mbti_affinity (
+  player_mbti       TEXT NOT NULL REFERENCES mbti_type(code),
+  heroine_mbti      TEXT NOT NULL REFERENCES mbti_type(code),
+  initial_affection INTEGER NOT NULL CHECK (initial_affection IN (0,10,20,30,40)),
+  PRIMARY KEY (player_mbti, heroine_mbti)
+);
+
+-- Named QA starting profiles (development only, until mbti_affinity is approved) · year.json initialProfiles
+CREATE TABLE initial_profile (
+  profile_id       TEXT PRIMARY KEY,
+  bond             INTEGER NOT NULL CHECK (bond BETWEEN 0 AND 100),
+  development_only INTEGER NOT NULL CHECK (development_only IN (0,1)),
+  source_meaning   TEXT,
+  sort_order       INTEGER NOT NULL UNIQUE
+);
+CREATE TABLE initial_profile_affection (
+  profile_id  TEXT NOT NULL REFERENCES initial_profile(profile_id) ON DELETE CASCADE,
+  cast_id     TEXT NOT NULL REFERENCES cast(cast_id),
+  affection   INTEGER NOT NULL CHECK (affection BETWEEN 0 AND 100),
+  PRIMARY KEY (profile_id, cast_id)
+);
+
+-- ------------------------------------------------------- people & casting
+
+-- Original creative members (13 existing AI idols) · 기획서 p.5 + docs/DEMO_DATA_AND_SERVICES.md §4 MemberReference
+CREATE TABLE member (
+  member_id       TEXT PRIMARY KEY CHECK (member_id GLOB 'M[0-9][0-9]'),
+  source_version  TEXT,
+  canonical_mbti  TEXT REFERENCES mbti_type(code),   -- original setting; NOT the game role MBTI
+  sort_order      INTEGER NOT NULL UNIQUE
+);
+
+-- Game heroine roles. role_mbti is the single heroine-MBTI source (mbti-criteria, casanova-eye) · 기획서 p.5–6, year.json casts
+-- 16 roles × UNIQUE role_mbti ⇒ each MBTI exactly once in the full game.
+CREATE TABLE cast (
+  cast_id            TEXT PRIMARY KEY,
+  member_id          TEXT REFERENCES member(member_id),           -- NULL allowed while unassigned
+  role_mbti          TEXT UNIQUE REFERENCES mbti_type(code),      -- NULL allowed while undecided
+  name               TEXT NOT NULL,
+  speaker_id         TEXT NOT NULL UNIQUE,
+  actor_id           TEXT NOT NULL UNIQUE,
+  assignment_kind    TEXT CHECK (assignment_kind IN ('base','temporary_duplicate','unassigned')),
+  assignment_status  TEXT NOT NULL CHECK (assignment_status IN ('pilot_provisional','proposed','approved','unassigned')),
+  display_order      INTEGER NOT NULL UNIQUE,
+  -- cast actor must be the speaker's actor (p2_core 'Cast speaker mapping mismatch')
+  FOREIGN KEY (speaker_id, actor_id) REFERENCES speaker(speaker_id, actor_id)
+);
+
+-- Face per 20-point affection band · 기획서 p.14 (0 고개 돌림, 20 무표정, 40 살짝 웃음, 80 홍조+클릭 음성)
+-- Founder decision 2026-11-25: 5 stages 0/20/40/60/80; 100 uses the 80 face.
+CREATE TABLE expression_stage (
+  cast_id         TEXT NOT NULL REFERENCES cast(cast_id) ON DELETE CASCADE,
+  min_affection   INTEGER NOT NULL CHECK (min_affection IN (0,20,40,60,80)),
+  label           TEXT,                     -- 60 label still open (casanova-eye)
+  image_key       TEXT,
+  voice_on_click  INTEGER NOT NULL DEFAULT 0 CHECK (voice_on_click IN (0,1)),
+  PRIMARY KEY (cast_id, min_affection)
+);
+
+-- More heroine info unlocks as affection rises (room hub) · 기획서 p.16–17 item 5. Placeholder, not exported yet.
+CREATE TABLE cast_info_reveal (
+  cast_id        TEXT NOT NULL REFERENCES cast(cast_id) ON DELETE CASCADE,
+  min_affection  INTEGER NOT NULL CHECK (min_affection BETWEEN 0 AND 100),
+  info_key       TEXT NOT NULL,
+  text           TEXT,
+  PRIMARY KEY (cast_id, min_affection, info_key)
+);
+
+-- ------------------------------------------------------------ routes
+
+-- One love route per heroine role · 기획서 p.14 (80+ 후보, 한 명만), year.json routes
+CREATE TABLE route (
+  route_id         TEXT PRIMARY KEY,
+  cast_id          TEXT NOT NULL REFERENCES cast(cast_id),
+  entry_event_id   TEXT NOT NULL REFERENCES event(event_id) DEFERRABLE INITIALLY DEFERRED,
+  finale_event_id  TEXT NOT NULL REFERENCES event(event_id) DEFERRABLE INITIALLY DEFERRED,
+  runtime_enabled  INTEGER NOT NULL CHECK (runtime_enabled IN (0,1)),
+  content_status   TEXT NOT NULL,
+  display_order    INTEGER NOT NULL UNIQUE,
+  CHECK (entry_event_id <> finale_event_id),
+  UNIQUE (route_id, cast_id)                -- target for run composite FK
+);
+
+-- Ordered route beats (entry → aftermath → repair → future → finale) · year.json routes[].milestones
+CREATE TABLE route_milestone (
+  route_id       TEXT NOT NULL REFERENCES route(route_id) ON DELETE CASCADE,
+  milestone_key  TEXT NOT NULL,
+  seq            INTEGER NOT NULL,
+  event_id       TEXT NOT NULL UNIQUE REFERENCES event(event_id) DEFERRABLE INITIALLY DEFERRED,
+  PRIMARY KEY (route_id, milestone_key),
+  UNIQUE (route_id, seq)
+);
+
+-- ------------------------------------------------------------ calendar
+
+-- Played days of the one-year calendar · 기획서 p.8 (1년, 10월 2학기 중간고사), year.json calendarEntries
+-- gapFromPrevious.from/to/omittedCalendarDays are derived from neighbouring dates on export.
+CREATE TABLE calendar_entry (
+  entry_id           TEXT PRIMARY KEY,
+  date               TEXT NOT NULL UNIQUE CHECK (date = date(date)),
+  title              TEXT NOT NULL,
+  scene_id           TEXT NOT NULL REFERENCES scene(scene_id),
+  allow_activities   INTEGER NOT NULL CHECK (allow_activities IN (0,1)),
+  activity_budget    INTEGER NOT NULL CHECK (activity_budget >= 0),
+  time_meaning       TEXT,
+  gap_text_draft     TEXT,       -- NULL on the first day
+  gap_must_not_imply TEXT
+);
+
+-- Mandatory events of a day, in order; either a fixed event or '@selected.<milestone>' · year.json mandatoryEvents
+CREATE TABLE calendar_slot (
+  entry_id       TEXT NOT NULL REFERENCES calendar_entry(entry_id) ON DELETE CASCADE,
+  seq            INTEGER NOT NULL,
+  event_id       TEXT REFERENCES event(event_id) DEFERRABLE INITIALLY DEFERRED,
+  milestone_key  TEXT,
+  PRIMARY KEY (entry_id, seq),
+  CHECK ((event_id IS NULL) <> (milestone_key IS NULL))
+);
+CREATE UNIQUE INDEX calendar_slot_event_once     ON calendar_slot(event_id)      WHERE event_id IS NOT NULL;
+CREATE UNIQUE INDEX calendar_slot_milestone_once ON calendar_slot(milestone_key) WHERE milestone_key IS NOT NULL;
+
+-- ------------------------------------------------------------ events
+
+-- A scene unit: common mandatory, optional activity, or ending · 기획서 p.8–9, p.15 (방과후 데이트), year.json events
+CREATE TABLE event (
+  event_id                   TEXT PRIMARY KEY,
+  title                      TEXT NOT NULL,
+  type                       TEXT NOT NULL CHECK (type IN ('mandatory','activity','ending')),
+  cast_id                    TEXT REFERENCES cast(cast_id),       -- NULL = common event
+  repeat_policy              TEXT NOT NULL CHECK (repeat_policy IN ('mandatory-once','once-per-run')),
+  scene_id                   TEXT NOT NULL REFERENCES scene(scene_id),
+  purpose                    TEXT,
+  display_order              INTEGER NOT NULL UNIQUE,
+  -- availability (non-ending events)
+  not_before                 TEXT REFERENCES calendar_entry(date),
+  not_after                  TEXT REFERENCES calendar_entry(date),
+  requires_introduction      INTEGER CHECK (requires_introduction IN (0,1)),
+  requires_world_flag_id     TEXT REFERENCES world_flag(flag_id),
+  requires_selected_route_id TEXT REFERENCES route(route_id) DEFERRABLE INITIALLY DEFERRED,
+  -- availability (ending events)
+  resolved_ending_id         TEXT REFERENCES ending(ending_id) DEFERRABLE INITIALLY DEFERRED,
+  -- activity cost (activity events only; must also be <= ruleset.activity_budget, checked on export)
+  activity_cost              INTEGER CHECK (activity_cost BETWEEN 1 AND 2),
+  extra_json                 TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json)),
+                             -- beatContract, presentationContract, status, sourceIDs, saveBoundary, …
+  CHECK ((type = 'activity') = (activity_cost IS NOT NULL)),
+  CHECK ((type = 'ending') = (resolved_ending_id IS NOT NULL)),
+  CHECK (type = 'ending' OR (not_before IS NOT NULL AND not_after IS NOT NULL
+                             AND not_before <= not_after AND requires_introduction IS NOT NULL)),
+  CHECK (requires_introduction IS NOT 1 OR cast_id IS NOT NULL)
+);
+
+-- Events that must be completed first · year.json availability.prerequisiteEventIDs
+CREATE TABLE event_prerequisite (
+  event_id           TEXT NOT NULL REFERENCES event(event_id) ON DELETE CASCADE,
+  required_event_id  TEXT NOT NULL REFERENCES event(event_id),
+  seq                INTEGER NOT NULL,
+  PRIMARY KEY (event_id, required_event_id),
+  UNIQUE (event_id, seq),
+  CHECK (event_id <> required_event_id)
+);
+
+-- Which heroines an event may change (effect_target) and shows on stage (active) · year.json effectTargets / activeCastIDs
+CREATE TABLE event_cast_binding (
+  event_id  TEXT NOT NULL REFERENCES event(event_id) ON DELETE CASCADE,
+  cast_id   TEXT NOT NULL REFERENCES cast(cast_id),
+  role      TEXT NOT NULL CHECK (role IN ('effect_target','active')),
+  seq       INTEGER NOT NULL,
+  PRIMARY KEY (event_id, role, cast_id),
+  UNIQUE (event_id, role, seq)
+);
+
+-- The single choice point of an event (0 or 1 per event) · 기획서 p.14 (상호작용 선택 3개), year.json events[].choice
+-- choice_family from mbti-criteria: 'personality' sets follow the pole rule; 'authored' are story choices.
+-- Export check (Founder decision 2026-11-25): any choice with an affection effect has exactly 3 options;
+-- a 'personality' choice = 2 opposite poles of one axis + 1 untagged option.
+CREATE TABLE choice (
+  event_id       TEXT PRIMARY KEY REFERENCES event(event_id) ON DELETE CASCADE,
+  choice_id      TEXT NOT NULL UNIQUE,
+  prompt         TEXT NOT NULL,
+  choice_family  TEXT NOT NULL DEFAULT 'authored' CHECK (choice_family IN ('personality','authored'))
+);
+
+-- One selectable answer · year.json choice.options[]
+CREATE TABLE choice_option (
+  option_id                  TEXT PRIMARY KEY,
+  event_id                   TEXT NOT NULL REFERENCES choice(event_id) ON DELETE CASCADE,
+  display_order              INTEGER NOT NULL,
+  text                       TEXT NOT NULL,
+  text_key                   TEXT,
+  requires_condition_id      INTEGER UNIQUE REFERENCES condition(condition_id),
+  visible_when_condition_id  INTEGER UNIQUE REFERENCES condition(condition_id),
+  enabled_when_condition_id  INTEGER UNIQUE REFERENCES condition(condition_id),
+  response_contract          TEXT,
+  extra_json                 TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json)),
+                             -- nextContract, effectApplication, authoredDialogueStatus
+  UNIQUE (event_id, display_order),
+  UNIQUE (option_id, event_id)               -- target for event_line composite FK
+);
+
+-- At most one MBTI pole per option (NULL = neutral 0 option) · mbti-criteria hand-over
+CREATE TABLE choice_option_appeal (
+  option_id  TEXT PRIMARY KEY REFERENCES choice_option(option_id) ON DELETE CASCADE,
+  pole       TEXT REFERENCES personality_pole(pole)
+);
+
+-- Every displayed line: body, after-choice, per-option response, ending reason variant · year.json lines / after / response / reasonVariantLines
+CREATE TABLE event_line (
+  line_id        TEXT PRIMARY KEY,
+  event_id       TEXT NOT NULL REFERENCES event(event_id) ON DELETE CASCADE,
+  section        TEXT NOT NULL CHECK (section IN ('body','after','response','reason_variant')),
+  option_id      TEXT,
+  reason_variant TEXT CHECK (reason_variant IN ('no_eligible_routes','explicit_decline')),
+  seq            INTEGER NOT NULL,
+  speaker_id     TEXT NOT NULL REFERENCES speaker(speaker_id),
+  text           TEXT NOT NULL,
+  text_key       TEXT,
+  condition_id   INTEGER UNIQUE REFERENCES condition(condition_id),
+  CHECK ((section = 'response') = (option_id IS NOT NULL)),
+  CHECK ((section = 'reason_variant') = (reason_variant IS NOT NULL)),
+  -- a response line belongs to an option of the same event
+  FOREIGN KEY (option_id, event_id) REFERENCES choice_option(option_id, event_id)
+);
+CREATE UNIQUE INDEX event_line_order ON event_line(
+  event_id, section, coalesce(option_id,''), coalesce(reason_variant,''), seq);
+
+-- Conditional callback lines that recall earlier choices · year.json events[].callbacks
+CREATE TABLE event_callback (
+  callback_id   TEXT PRIMARY KEY,
+  event_id      TEXT NOT NULL REFERENCES event(event_id) ON DELETE CASCADE,
+  seq           INTEGER NOT NULL,
+  condition_id  INTEGER NOT NULL UNIQUE REFERENCES condition(condition_id),
+  when_true     TEXT,
+  when_false    TEXT,
+  runtime_form  TEXT,
+  UNIQUE (event_id, seq)
+);
+
+-- --------------------------------------------------- effects & conditions
+
+-- A state change. Owner is exactly one of: a choice option (on choose) or an event (on complete).
+-- 기획서 p.14: 호감 +5/0/−5 (Founder decision: fixed by CHECK). 유대 set from year.json rules.bondDeltas.
+-- Target cast must be in the event's effect_target bindings (checked on export, as p2_core does).
+CREATE TABLE effect (
+  effect_id             INTEGER PRIMARY KEY,
+  option_id             TEXT REFERENCES choice_option(option_id) ON DELETE CASCADE,
+  on_complete_event_id  TEXT REFERENCES event(event_id) ON DELETE CASCADE,
+  seq                   INTEGER NOT NULL,
+  kind                  TEXT NOT NULL CHECK (kind IN ('affection','bond','flag','clue')),
+  scope                 TEXT CHECK (scope IN ('world','relationship')),
+  cast_id               TEXT REFERENCES cast(cast_id),
+  amount                INTEGER,
+  world_flag_id         TEXT REFERENCES world_flag(flag_id),
+  relationship_flag_id  TEXT REFERENCES relationship_flag(flag_id),
+  clue_id               TEXT REFERENCES clue(clue_id),
+  value                 INTEGER CHECK (value IN (0,1)),
+  CHECK ((option_id IS NULL) <> (on_complete_event_id IS NULL)),
+  CHECK (kind <> 'affection' OR (cast_id IS NOT NULL AND amount IN (-5,0,5)
+         AND scope IS NULL AND value IS NULL AND world_flag_id IS NULL AND relationship_flag_id IS NULL AND clue_id IS NULL)),
+  CHECK (kind <> 'bond' OR (amount IN (-10,-5,0,5,10) AND cast_id IS NULL
+         AND scope IS NULL AND value IS NULL AND world_flag_id IS NULL AND relationship_flag_id IS NULL AND clue_id IS NULL)),
+  CHECK (kind <> 'flag' OR (value IS NOT NULL AND amount IS NULL AND clue_id IS NULL AND (
+           (scope = 'world'        AND world_flag_id IS NOT NULL AND relationship_flag_id IS NULL AND cast_id IS NULL) OR
+           (scope = 'relationship' AND relationship_flag_id IS NOT NULL AND world_flag_id IS NULL AND cast_id IS NOT NULL)))),
+  CHECK (kind <> 'clue' OR (clue_id IS NOT NULL AND amount IS NULL AND scope IS NULL AND cast_id IS NULL
+         AND world_flag_id IS NULL AND relationship_flag_id IS NULL))
+);
+CREATE UNIQUE INDEX effect_order ON effect(coalesce(option_id,''), coalesce(on_complete_event_id,''), seq);
+
+-- Read-only predicate tree (all/any/not + leaves). Owners point at the root; children point at parent.
+-- Evaluation never mutates state · AGENTS.md 조건은 읽기, year.json condition objects
+-- bool_value NULL = 'value' key omitted in JSON (runtime default true).
+CREATE TABLE condition (
+  condition_id          INTEGER PRIMARY KEY,
+  parent_id             INTEGER REFERENCES condition(condition_id) ON DELETE CASCADE,
+  seq                   INTEGER NOT NULL DEFAULT 0,
+  kind                  TEXT NOT NULL CHECK (kind IN (
+                          'all','any','not','flag','clue','affectionAtLeast','bondAtLeast',
+                          'completedEvent','choiceMade','endingReason','personality','routeLocked')),
+  scope                 TEXT CHECK (scope IN ('world','relationship')),
+  cast_id               TEXT REFERENCES cast(cast_id),
+  world_flag_id         TEXT REFERENCES world_flag(flag_id),
+  relationship_flag_id  TEXT REFERENCES relationship_flag(flag_id),
+  clue_id               TEXT REFERENCES clue(clue_id),
+  event_id              TEXT REFERENCES event(event_id),
+  option_id             TEXT REFERENCES choice_option(option_id),
+  int_value             INTEGER,
+  bool_value            INTEGER CHECK (bool_value IN (0,1)),
+  text_value            TEXT,      -- endingReason value / personality value
+  config_id             TEXT,      -- personality.characterConfigID
+  parameter             TEXT,      -- personality.parameter
+  CHECK (kind <> 'flag' OR (
+           (scope = 'world'        AND world_flag_id IS NOT NULL AND cast_id IS NULL) OR
+           (scope = 'relationship' AND relationship_flag_id IS NOT NULL AND cast_id IS NOT NULL))),
+  CHECK (kind <> 'clue'             OR clue_id   IS NOT NULL),
+  CHECK (kind <> 'completedEvent'   OR event_id  IS NOT NULL),
+  CHECK (kind <> 'choiceMade'       OR option_id IS NOT NULL),
+  CHECK (kind <> 'affectionAtLeast' OR (cast_id IS NOT NULL AND int_value BETWEEN 0 AND 100)),
+  CHECK (kind <> 'bondAtLeast'      OR int_value BETWEEN 0 AND 100),
+  CHECK (kind <> 'endingReason'     OR text_value IN ('no_eligible_routes','explicit_decline')),
+  CHECK (kind <> 'personality'      OR (config_id IS NOT NULL AND parameter IS NOT NULL AND text_value IS NOT NULL))
+);
+CREATE UNIQUE INDEX condition_child_order ON condition(parent_id, seq) WHERE parent_id IS NOT NULL;
+
+-- ------------------------------------------------------ boundaries & endings
+
+-- Decision points after an event: the route pick after the exam, and each route's finale · 기획서 p.14, year.json boundaries
+CREATE TABLE boundary (
+  boundary_id               TEXT PRIMARY KEY,
+  kind                      TEXT NOT NULL CHECK (kind IN ('route','ending')),
+  after_event_id            TEXT NOT NULL UNIQUE REFERENCES event(event_id),
+  route_id                  TEXT REFERENCES route(route_id),        -- ending boundaries only
+  zero_candidate_ending_id  TEXT REFERENCES ending(ending_id) DEFERRABLE INITIALLY DEFERRED,
+  decline_reason            TEXT,
+  one_candidate             TEXT,
+  priority                  TEXT,
+  resolution                TEXT,
+  sort_order                INTEGER NOT NULL UNIQUE,
+  CHECK ((kind = 'ending') = (route_id IS NOT NULL))
+);
+CREATE UNIQUE INDEX boundary_single_route_pick ON boundary(kind) WHERE kind = 'route';
+CREATE UNIQUE INDEX boundary_one_finale_per_route ON boundary(route_id) WHERE route_id IS NOT NULL;
+
+-- Routes offered at a route boundary · year.json boundaries[].eligibleRouteIDs
+CREATE TABLE boundary_route (
+  boundary_id  TEXT NOT NULL REFERENCES boundary(boundary_id) ON DELETE CASCADE,
+  route_id     TEXT NOT NULL REFERENCES route(route_id),
+  seq          INTEGER NOT NULL,
+  PRIMARY KEY (boundary_id, route_id),
+  UNIQUE (boundary_id, seq)
+);
+
+-- Endings: happy / hidden / bad per route + one common early close · 기획서 p.14, year.json endings
+CREATE TABLE ending (
+  ending_id      TEXT PRIMARY KEY,
+  route_id       TEXT REFERENCES route(route_id),     -- NULL = common ending
+  cast_id        TEXT REFERENCES cast(cast_id),
+  kind           TEXT NOT NULL CHECK (kind IN ('happy','hidden','bad','early_close')),
+  event_id       TEXT NOT NULL UNIQUE REFERENCES event(event_id) DEFERRABLE INITIALLY DEFERRED,
+  content_scope  TEXT NOT NULL,
+  official       INTEGER NOT NULL CHECK (official IN (0,1)),
+  sort_order     INTEGER NOT NULL UNIQUE,
+  CHECK ((route_id IS NULL) = (kind = 'early_close')),
+  CHECK ((route_id IS NULL) = (cast_id IS NULL)),
+  UNIQUE (route_id, kind)
+);
+
+-- ------------------------------------------------ room hub (placeholders)
+
+-- Places to go from the room hub · 기획서 p.16–17 item 8 (도서관, 운동장). Not exported yet.
+CREATE TABLE location (
+  location_id  TEXT PRIMARY KEY,
+  name         TEXT NOT NULL,
+  scene_id     TEXT REFERENCES scene(scene_id)
+);
+-- Daily and required quests · 기획서 p.16–17 item 2. Not exported yet.
+CREATE TABLE quest (
+  quest_id  TEXT PRIMARY KEY,
+  kind      TEXT NOT NULL CHECK (kind IN ('daily','required')),
+  title     TEXT NOT NULL
+);
+-- Inventory items · 기획서 p.16–17 item 7 (퀘스트 아이템, 매력 아이템). Not exported yet.
+CREATE TABLE item (
+  item_id  TEXT PRIMARY KEY,
+  kind     TEXT NOT NULL CHECK (kind IN ('quest','charm')),
+  name     TEXT NOT NULL
+);
+-- 나인기 memory recovery pieces · 기획서 p.16–17 item 6, DEMO doc buddy.memoryFragmentIDs. Not exported yet.
+CREATE TABLE memory_fragment (
+  fragment_id  TEXT PRIMARY KEY,
+  sort_order   INTEGER NOT NULL UNIQUE,
+  title        TEXT
+);
+
+-- ===========================================================================
+-- PART B · PLAY SIDE (shape contract of RunState / ProfileState)
+-- Lives in the Ren'Py save as a dict of the same shape; loaded into SQLite
+-- only for QA inspection. Nothing here is written by the game at runtime.
+-- ===========================================================================
+
+-- Local player profile (not an internet account) · DEMO doc §4 LocalProfile
+CREATE TABLE profile (
+  profile_id              TEXT PRIMARY KEY,
+  profile_schema_version  INTEGER NOT NULL
+);
+
+-- One playthrough · p2_core.new_run / validate_state
+CREATE TABLE run (
+  run_id                  TEXT PRIMARY KEY CHECK (length(run_id) > 0 AND instr(run_id,'|') = 0),
+  profile_id              TEXT REFERENCES profile(profile_id),
+  schema_version          INTEGER NOT NULL,
+  content_version         TEXT NOT NULL,
+  ruleset_version         TEXT NOT NULL,
+  cast_mapping_version    TEXT NOT NULL,
+  build_id                TEXT NOT NULL,
+  content_scope           TEXT NOT NULL,
+  contract_fingerprint    TEXT NOT NULL,
+  revision                INTEGER NOT NULL CHECK (revision >= 0),
+  player_name             TEXT NOT NULL CHECK (length(trim(player_name)) BETWEEN 1 AND 12
+                            AND instr(player_name,'{') = 0 AND instr(player_name,'}') = 0
+                            AND instr(player_name,'[') = 0 AND instr(player_name,']') = 0
+                            AND instr(player_name,char(10)) = 0 AND instr(player_name,char(13)) = 0),
+  player_mbti             TEXT NOT NULL REFERENCES mbti_type(code),
+  candidate_comparison    TEXT NOT NULL CHECK (candidate_comparison IN ('gt','gte')),
+  initial_profile_id      TEXT NOT NULL REFERENCES initial_profile(profile_id),
+  mode                    TEXT NOT NULL CHECK (mode IN ('calendar','story','agenda','night','boundary','ending','slice_complete')),
+  calendar_entry_id       TEXT NOT NULL REFERENCES calendar_entry(entry_id),
+  activity_spent          INTEGER NOT NULL CHECK (activity_spent >= 0),
+  mandatory_index         INTEGER NOT NULL CHECK (mandatory_index >= 0),
+  cursor_event_id         TEXT REFERENCES event(event_id),
+  cursor_node_id          TEXT,
+  cursor_occurrence_id    TEXT,
+  cursor_cast_id          TEXT REFERENCES cast(cast_id),
+  cursor_return_json      TEXT CHECK (cursor_return_json IS NULL OR json_valid(cursor_return_json)),
+  bond                    INTEGER NOT NULL CHECK (bond BETWEEN 0 AND 100),     -- 나인기 유대 · 기획서 p.14
+  chosen_route_id         TEXT,
+  chosen_cast_id          TEXT,
+  lock_boundary_id        TEXT REFERENCES boundary(boundary_id),
+  locked_at_revision      INTEGER,
+  pending_boundary_id     TEXT REFERENCES boundary(boundary_id),
+  ending_id               TEXT REFERENCES ending(ending_id),
+  ending_reason           TEXT CHECK (ending_reason IN ('no_eligible_routes','explicit_decline')),
+  ending_resolved_revision INTEGER,
+  ending_seen             INTEGER NOT NULL CHECK (ending_seen IN (0,1)),
+  history_digest          TEXT NOT NULL,
+  token                   TEXT NOT NULL,
+  last_changes_json       TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(last_changes_json)),
+  CHECK ((chosen_route_id IS NULL) = (chosen_cast_id IS NULL)),
+  CHECK (ending_seen = 0 OR ending_id IS NOT NULL),
+  FOREIGN KEY (chosen_route_id, chosen_cast_id) REFERENCES route(route_id, cast_id)
+);
+
+-- Affection per heroine in one run (one row per cast; same member in two roles never merges) · 기획서 p.14, DEMO doc §4
+CREATE TABLE relationship (
+  run_id     TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
+  cast_id    TEXT NOT NULL REFERENCES cast(cast_id),
+  affection  INTEGER NOT NULL CHECK (affection BETWEEN 0 AND 100),
+  PRIMARY KEY (run_id, cast_id)
+);
+CREATE TABLE run_relationship_flag (
+  run_id   TEXT NOT NULL,
+  cast_id  TEXT NOT NULL,
+  flag_id  TEXT NOT NULL REFERENCES relationship_flag(flag_id),
+  value    INTEGER NOT NULL CHECK (value IN (0,1)),
+  PRIMARY KEY (run_id, cast_id, flag_id),
+  FOREIGN KEY (run_id, cast_id) REFERENCES relationship(run_id, cast_id) ON DELETE CASCADE
+);
+CREATE TABLE run_world_flag (
+  run_id   TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
+  flag_id  TEXT NOT NULL REFERENCES world_flag(flag_id),
+  value    INTEGER NOT NULL CHECK (value IN (0,1)),
+  PRIMARY KEY (run_id, flag_id)
+);
+CREATE TABLE run_clue (
+  run_id   TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
+  clue_id  TEXT NOT NULL REFERENCES clue(clue_id),
+  seq      INTEGER NOT NULL,
+  PRIMARY KEY (run_id, clue_id),
+  UNIQUE (run_id, seq)
+);
+
+-- Each time an event (or a rest) happens; completedEvents/-Occurrences derive from completed_seq · p2_core _enter / rest
+CREATE TABLE event_occurrence (
+  run_id         TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
+  occurrence_id  TEXT NOT NULL,
+  event_id       TEXT REFERENCES event(event_id),       -- NULL = rest
+  entry_id       TEXT NOT NULL REFERENCES calendar_entry(entry_id),
+  cast_id        TEXT REFERENCES cast(cast_id),
+  cost           INTEGER NOT NULL CHECK (cost >= 0),
+  started_seq    INTEGER NOT NULL,
+  completed_seq  INTEGER,                                -- NULL = not completed
+  PRIMARY KEY (run_id, occurrence_id),
+  UNIQUE (run_id, started_seq)
+);
+CREATE UNIQUE INDEX occurrence_completion_order ON event_occurrence(run_id, completed_seq) WHERE completed_seq IS NOT NULL;
+CREATE UNIQUE INDEX occurrence_event_once ON event_occurrence(run_id, event_id) WHERE event_id IS NOT NULL;
+
+-- One receipt per applied command token; re-sending the same token never re-applies · AGENTS.md 한 선택은 한 묶음, p2_core.execute
+CREATE TABLE decision_receipt (
+  run_id       TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
+  token        TEXT NOT NULL,
+  fingerprint  TEXT NOT NULL,
+  revision     INTEGER NOT NULL,
+  PRIMARY KEY (run_id, token),
+  UNIQUE (run_id, revision)
+);
+
+-- Lines read and choices taken (choiceMade conditions read this) · p2_core transcript
+CREATE TABLE run_transcript (
+  run_id      TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
+  seq         INTEGER NOT NULL,
+  node_id     TEXT NOT NULL,
+  speaker_id  TEXT NOT NULL REFERENCES speaker(speaker_id),
+  text        TEXT NOT NULL,
+  PRIMARY KEY (run_id, seq)
+);
+
+-- Boundaries already processed in this run · p2_core processedBoundaryIDs
+CREATE TABLE run_boundary_done (
+  run_id       TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
+  boundary_id  TEXT NOT NULL REFERENCES boundary(boundary_id),
+  seq          INTEGER NOT NULL,
+  PRIMARY KEY (run_id, boundary_id),
+  UNIQUE (run_id, seq)
+);
+
+-- Room hub run state (placeholders, not in RunState yet) · 기획서 p.16–17
+CREATE TABLE run_item (
+  run_id    TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
+  item_id   TEXT NOT NULL REFERENCES item(item_id),
+  quantity  INTEGER NOT NULL CHECK (quantity >= 0),
+  PRIMARY KEY (run_id, item_id)
+);
+CREATE TABLE run_quest (
+  run_id    TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
+  quest_id  TEXT NOT NULL REFERENCES quest(quest_id),
+  status    TEXT NOT NULL CHECK (status IN ('open','done')),
+  PRIMARY KEY (run_id, quest_id)
+);
+CREATE TABLE run_memory_fragment (
+  run_id       TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
+  fragment_id  TEXT NOT NULL REFERENCES memory_fragment(fragment_id),
+  seq          INTEGER NOT NULL,
+  PRIMARY KEY (run_id, fragment_id)
+);
+
+-- Endings seen across runs; loading an old save never removes these · p2_core.profile_unlock, DEMO doc §9
+CREATE TABLE profile_unlock (
+  profile_id     TEXT NOT NULL REFERENCES profile(profile_id) ON DELETE CASCADE,
+  ending_id      TEXT NOT NULL REFERENCES ending(ending_id),
+  route_id       TEXT REFERENCES route(route_id),
+  cast_id        TEXT REFERENCES cast(cast_id),
+  content_scope  TEXT NOT NULL,
+  versions_json  TEXT NOT NULL CHECK (json_valid(versions_json)),
+  snapshot_json  TEXT NOT NULL CHECK (json_valid(snapshot_json)),   -- full RunState at the ending
+  PRIMARY KEY (profile_id, ending_id)
+);
+-- Old-contract records kept instead of deleted · p2_core archivedRecords
+CREATE TABLE profile_unlock_archive (
+  profile_id   TEXT NOT NULL REFERENCES profile(profile_id) ON DELETE CASCADE,
+  archive_id   TEXT NOT NULL,                                       -- sha256 of the record
+  record_json  TEXT NOT NULL CHECK (json_valid(record_json)),
+  PRIMARY KEY (profile_id, archive_id)
+);
+
+-- Save slots. Ren'Py owns these; listed only so QA dumps can say which slot held which run · DEMO doc §4 SaveSnapshot
+CREATE TABLE save_slot (
+  profile_id     TEXT NOT NULL REFERENCES profile(profile_id) ON DELETE CASCADE,
+  slot_id        TEXT NOT NULL,
+  run_id         TEXT NOT NULL REFERENCES run(run_id),
+  revision       INTEGER NOT NULL,
+  saved_at_utc   TEXT,
+  PRIMARY KEY (profile_id, slot_id)
+);
+
+-- ------------------------------------------------------------------ views
+
+-- Casanova's Eye: nothing stored; derived from run state + cast.role_mbti · casanova-eye hand-over (2026-11-25)
+CREATE VIEW v_casanova_eye AS
+SELECT
+  rel.run_id,
+  rel.cast_id,
+  CASE WHEN coalesce(wf.value,0) = 1 AND coalesce(rf.value,0) = 1 THEN 1 ELSE 0 END AS visible,
+  CASE WHEN coalesce(wf.value,0) <> 1 THEN 'eye_not_granted'
+       WHEN coalesce(rf.value,0) <> 1 THEN 'not_introduced'
+       ELSE NULL END AS lock_reason,
+  rel.affection,
+  (rel.affection / 20) * 20 AS stage_floor,
+  min((rel.affection / 20) * 20, 80) AS expression_min_affection,
+  c.role_mbti AS mbti
+FROM relationship rel
+JOIN cast c ON c.cast_id = rel.cast_id
+LEFT JOIN run_world_flag wf
+  ON wf.run_id = rel.run_id AND wf.flag_id = 'naingi_introduced'
+LEFT JOIN run_relationship_flag rf
+  ON rf.run_id = rel.run_id AND rf.cast_id = rel.cast_id AND rf.flag_id = 'introduced';
+
+-- Export check: affection choices must have exactly 3 options (Founder decision 2026-11-25). Rows = violations.
+CREATE VIEW v_check_affection_choice_three AS
+SELECT ch.event_id, count(DISTINCT o.option_id) AS option_count
+FROM choice ch
+JOIN choice_option o ON o.event_id = ch.event_id
+WHERE EXISTS (SELECT 1 FROM choice_option o2 JOIN effect f ON f.option_id = o2.option_id
+              WHERE o2.event_id = ch.event_id AND f.kind = 'affection')
+GROUP BY ch.event_id
+HAVING count(DISTINCT o.option_id) <> 3;
+
+-- Export check: personality choices = 2 opposite poles of one axis + 1 neutral (mbti-criteria). Rows = violations.
+CREATE VIEW v_check_personality_choice_shape AS
+SELECT ch.event_id
+FROM choice ch
+WHERE ch.choice_family = 'personality'
+  AND NOT (
+    (SELECT count(*) FROM choice_option o WHERE o.event_id = ch.event_id) = 3
+    AND (SELECT count(*) FROM choice_option o JOIN choice_option_appeal a ON a.option_id = o.option_id
+         WHERE o.event_id = ch.event_id AND a.pole IS NOT NULL) = 2
+    AND (SELECT count(DISTINCT p.axis) FROM choice_option o
+         JOIN choice_option_appeal a ON a.option_id = o.option_id
+         JOIN personality_pole p ON p.pole = a.pole
+         WHERE o.event_id = ch.event_id) = 1
+    AND (SELECT count(DISTINCT a.pole) FROM choice_option o JOIN choice_option_appeal a ON a.option_id = o.option_id
+         WHERE o.event_id = ch.event_id AND a.pole IS NOT NULL) = 2);

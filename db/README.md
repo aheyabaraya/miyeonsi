@@ -1,0 +1,244 @@
+# 두근두근 새내기 제작용 DB 스키마 (설계 초안)
+
+작성 2026-11-25 · 상태 **설계 후보, Founder 검토 중** · 정본 스키마 [schema.sql](schema.sql)
+
+이 폴더는 2주 프로토타입에서 쓸 얇은 DB의 테이블 구조와 부모-자식 관계를 정한다. 가져오기·내보내기 스크립트는 아직 없다. 게임 런타임 코드, `year.json`, 세이브 구조는 이 단계에서 바꾸지 않았다.
+
+> **결정 후보 (기존 결정 뒤집기):** 2026-10-10 [DEMO_DATA_AND_SERVICES.md](../docs/DEMO_DATA_AND_SERVICES.md) 1·13절은 "데모는 DB 없이, SQLite도 측정된 병목이 생기면 검토"였다. 2026-11-24 Founder가 "데모라도 얇게나마 DB를 두고 부모-자식 관계를 제대로 잡는다"로 방향을 바꿨다. 이 README의 구조가 승인되면 `docs/DECISIONS.md`에 새 결정으로 남기고 2026-10-10 결정을 superseded로 연결해야 한다. 이번 작업은 `DECISIONS.md`를 고치지 않았다.
+
+## 1 무엇을 어디에 두나
+
+```text
+제작 단계 (개발 Mac)
+  db/seed/*.jsonl  ──load──▶  content.db (SQLite, 매번 재생성)  ──export──▶  game/data/year.json
+   (git 정본)                  schema.sql + FK·CHECK 검사                     (지금과 같은 형식)
+                                                                                  │
+                                                       build_annual_module.py ◀───┘  (변경 없음)
+
+게임 실행 (플레이어 PC)
+  year.json ─읽기→ p2_core ─명령→ RunState(dict) ─저장→ Ren'Py 세이브
+                                         └─ QA 때만 ─▶ SQLite로 풀어 조회 (Part B 테이블)
+```
+
+- **게임은 SQLite를 열지 않는다.** 이 Mac의 Ren'Py 8.5.3 SDK Python 3.12에는 `sqlite3` 모듈이 없다(`No module named 'sqlite3'`). 실행 중 외부 DB는 Ren'Py 세이브·롤백과 함께 되돌아가지도 않는다.
+- 제작 도구는 시스템 Python의 `sqlite3`(이 Mac에서 SQLite 3.53.4 확인)를 쓴다.
+- **정본은 git의 JSONL 시드다** (Founder 결정 2026-11-25). `.db` 파일은 커밋하지 않는다.
+- Steam 출시에 서버 DB는 필요 없다. 로컬 관리로 충분하다.
+
+## 2 관계 그림
+
+### 2.1 이야기 뼈대 (콘텐츠)
+
+```mermaid
+erDiagram
+  member ||--o{ cast : "원본 1명 → 배역 여럿"
+  mbti_type ||--o{ cast : "role_mbti (히로인 MBTI 정본)"
+  cast ||--o| route : "공략 경로"
+  route ||--|{ route_milestone : "entry~finale"
+  route_milestone }o--|| event : ""
+  cast |o--o{ event : "개별 사건 (공통은 null)"
+  event ||--|{ event_line : "본문·후일담"
+  event ||--o| choice : "선택 0~1"
+  choice ||--|{ choice_option : "선택지"
+  choice_option ||--o| choice_option_appeal : "MBTI 극 0~1"
+  personality_pole ||--o{ choice_option_appeal : ""
+  choice_option ||--o{ event_line : "반응 대사"
+  choice_option ||--o{ effect : "고르면"
+  event ||--o{ effect : "끝나면"
+  condition ||--o{ condition : "all/any/not 자식"
+  condition |o--o{ event_line : "보일 조건"
+  condition |o--o{ choice_option : "고를 조건"
+```
+
+### 2.2 규칙과 시간 (콘텐츠)
+
+```mermaid
+erDiagram
+  calendar_entry ||--|{ calendar_slot : "그날 필수 사건 순서"
+  calendar_slot }o--o| event : "사건 또는 @selected 자리"
+  event ||--o| boundary : "끝나면 경계"
+  boundary ||--o{ boundary_route : "후보 경로"
+  route ||--o{ ending : "happy·hidden·bad"
+  ending }o--|| event : "엔딩 장면"
+  mbti_type ||--o{ mbti_affinity : "플레이어 × 히로인"
+  cast ||--o{ expression_stage : "0·20·40·60·80"
+  cast ||--o{ cast_info_reveal : "허브 정보 공개"
+```
+
+### 2.3 플레이 쪽 (RunState 모양)
+
+```mermaid
+erDiagram
+  profile ||--o{ run : "회차 여럿"
+  profile ||--o{ profile_unlock : "본 엔딩"
+  profile ||--o{ save_slot : "슬롯"
+  save_slot }o--|| run : "한 회차의 한 시점"
+  run ||--|{ relationship : "배역마다 1줄"
+  relationship ||--o{ run_relationship_flag : ""
+  run ||--o{ run_world_flag : ""
+  run ||--o{ run_clue : ""
+  run ||--o{ event_occurrence : "사건 발생"
+  run ||--o{ decision_receipt : "명령 1번 = 영수증 1장"
+  run ||--o{ run_transcript : "읽은 대사·고른 선택"
+  run ||--o{ run_boundary_done : "처리한 경계"
+```
+
+**같은 원본 멤버를 두 배역에 써도 호감은 합쳐지지 않는다.** `relationship`의 키가 `(run_id, cast_id)`이고 `member_id`가 아니기 때문이다.
+
+## 3 테이블 한 줄 설명
+
+열 규칙: 런타임이 평가하는 값은 타입 있는 열과 제약으로 둔다. 런타임이 읽지 않는 집필 계약 메모(beatContract, presentationContract, status, sourceIDs 등)는 `extra_json`에 원문 그대로 둔다. 왕복 일치를 위해서다.
+
+### 콘텐츠 (Part A)
+
+| 테이블 | 무엇 | 출처 |
+|---|---|---|
+| `mbti_type` | 16유형 코드 | 기획서 5–6쪽, year.json `mbtiTypes` |
+| `personality_pole` | E/I/S/N/T/F/J/P 8극과 반대극 | mbti-criteria 인계 |
+| `scene` | 배경 그림 | year.json `scenes` |
+| `speaker` | 화자(내레이션, 나, 히로인, 나인기…) | year.json `speakers` |
+| `world_flag` / `relationship_flag` / `clue` | 효과·조건이 쓸 수 있는 ID 목록 | year.json 레지스트리, 기획서 8–9쪽 미스터리 |
+| `catalog_meta` | 버전·범위·manifest 스위치 (1행) | year.json `versions`, `manifest` |
+| `ruleset` | 후보 기준 80, 하루 활동 예산 등 (1행) | 기획서 14쪽, year.json `rules` |
+| `ruleset_identity_clue` / `_flag` | 김집착 정체를 밝히기 전에 필요한 단서·플래그 | 기획서 14쪽 해피 조건 |
+| `rule_pole_affection` | 성격 반응 +5 / −5 / 0 (1행) | mbti-criteria 인계 |
+| `mbti_affinity` | 플레이어 MBTI × 히로인 MBTI 초기 호감 (256행, 0·10·20·30·40) | 기획서 14쪽 색표. **아직 옮겨 적지 않음** |
+| `initial_profile` / `_affection` | QA용 이름 붙은 시작값 (색표 승인 전 임시) | year.json `initialProfiles` |
+| `member` | 원본 멤버 M01~M13 | 기획서 5쪽, DEMO 문서 MemberReference |
+| `cast` | 게임 배역. `role_mbti` UNIQUE라 16명이면 유형마다 1명 | 기획서 5–6쪽, year.json `casts` |
+| `expression_stage` | 호감 20점 단위 표정 (0·20·40·60·80, 100은 80 표정) | 기획서 14쪽 |
+| `cast_info_reveal` | 호감이 오를수록 허브에서 더 보이는 정보 | 기획서 16–17쪽 5번. 자리만 |
+| `route` / `route_milestone` | 히로인별 경로와 순서 있는 핵심 사건 | 기획서 14쪽, year.json `routes` |
+| `calendar_entry` / `calendar_slot` | 플레이하는 날짜와 그날 필수 사건 순서 | 기획서 8쪽(1년), year.json `calendarEntries` |
+| `event` | 장면 단위 (필수·활동·엔딩), 진입 조건, 활동 비용 | 기획서 8–9·15쪽, year.json `events` |
+| `event_prerequisite` | 먼저 끝내야 하는 사건 | year.json `prerequisiteEventIDs` |
+| `event_cast_binding` | 사건이 바꿀 수 있는 배역, 무대에 서는 배역 | year.json `effectTargets`, `activeCastIDs` |
+| `choice` | 사건의 선택 지점 (사건당 0~1), `choice_family` | 기획서 14쪽, mbti-criteria |
+| `choice_option` | 선택지 하나 | year.json `choice.options` |
+| `choice_option_appeal` | 선택지당 MBTI 극 최대 1개 (NULL = 중립) | mbti-criteria 인계 |
+| `event_line` | 본문·후일담·선택 반응·엔딩 이유별 대사 | year.json `lines`, `after`, `response`, `reasonVariantLines` |
+| `event_callback` | 앞선 선택을 기억하는 조건부 대사 | year.json `callbacks` |
+| `effect` | 상태 변화. 주인은 선택지 또는 사건 완료 중 하나 | 기획서 14쪽 |
+| `condition` | 읽기 전용 조건 나무 (all/any/not + 잎) | AGENTS.md "조건은 읽기" |
+| `boundary` / `boundary_route` | 시험 뒤 경로 선택, 경로 피날레 | 기획서 14쪽, year.json `boundaries` |
+| `ending` | 경로별 happy·hidden·bad + 공통 조기 종료 | 기획서 14쪽, year.json `endings` |
+| `location` / `quest` / `item` / `memory_fragment` | 방 허브: 장소, 퀘스트, 인벤토리, 나인기 기억 | 기획서 16–17쪽. 자리만, 아직 내보내지 않음 |
+
+### 플레이 쪽 (Part B)
+
+| 테이블 | 무엇 | 출처 |
+|---|---|---|
+| `profile` | 로컬 프로필 1개 (인터넷 계정 아님) | DEMO 문서 LocalProfile |
+| `run` | 회차 1개: 버전, 이름·MBTI, 모드, 날짜, 커서, 나인기 유대, 선택한 경로, 엔딩 | `p2_core.new_run` |
+| `relationship` | 회차 × 배역 호감 0~100 | 기획서 14쪽 |
+| `run_relationship_flag` / `run_world_flag` / `run_clue` | 회차의 플래그와 단서 | RunState `relationships.flags`, `flags`, `mystery.clues` |
+| `event_occurrence` | 사건(또는 휴식) 발생 1건 | RunState `occurrences` |
+| `decision_receipt` | 명령 토큰 1개당 영수증 1장. 같은 토큰 재전송은 다시 적용하지 않음 | `p2_core.execute`, AGENTS.md "한 선택은 한 묶음" |
+| `run_transcript` | 읽은 대사와 고른 선택 (`choiceMade` 조건이 읽음) | RunState `transcript` |
+| `run_boundary_done` | 이미 처리한 경계 | RunState `processedBoundaryIDs` |
+| `run_item` / `run_quest` / `run_memory_fragment` | 방 허브 회차 상태 | 기획서 16–17쪽. 자리만 |
+| `profile_unlock` / `_archive` | 본 엔딩 기록. 이전 세이브를 불러와도 지우지 않음 | `p2_core.profile_unlock` |
+| `save_slot` | 어느 슬롯에 어느 회차가 있었나. 실제 슬롯은 Ren'Py가 관리 | DEMO 문서 SaveSnapshot |
+| `v_casanova_eye` (뷰) | 카사노바의 눈: 보이나, 잠긴 이유, 호감, 단계, MBTI. 저장 칸 없음 | casanova-eye 인계 |
+
+## 4 기획서 규칙을 제약으로 건 곳
+
+| 규칙 | 기획서 | 거는 방법 | 상태 |
+|---|---|---|---|
+| 호감 0~100 | 14쪽 | `relationship.affection` CHECK | 걸림 |
+| 호감 변화 +5 / 0 / −5 | 14쪽 | `effect` CHECK | **승인 2026-11-25** (스키마 CHECK로 고정) |
+| 유대 변화 −10 / −5 / 0 / +5 / +10 | year.json `bondDeltas` (기획서에 단위 없음) | `effect` CHECK | 승인 (위와 같은 결정) |
+| 표정 20점 단위 0·20·40·60·80 | 14쪽 | `expression_stage` CHECK | **승인 2026-11-25** (5단계, 100은 80 표정) |
+| 초기 호감 색표 0·10·20·30·40 | 14쪽 | `mbti_affinity` CHECK | 걸림. 256칸 값은 미입력 |
+| 16명 = 16유형 각 1명 | 5–6쪽 | `cast.role_mbti` UNIQUE | 걸림 |
+| 호감이 바뀌는 선택은 선택지 정확히 3개 | 14쪽 | 뷰 `v_check_affection_choice_three` (내보내기 때 0행이어야 통과) | **승인 2026-11-25**. SQLite CHECK는 줄 수를 못 세서 내보내기 검사로 막음 |
+| 성격 선택 = 한 축의 반대 두 극 + 중립 1 | mbti-criteria | 뷰 `v_check_personality_choice_shape` | mbti-criteria 승인 대기 |
+| 경로 선택 경계는 하나 | 14쪽 (중간고사 후 한 명) | 부분 UNIQUE 인덱스 | 걸림 |
+| 효과 대상은 그 사건의 effect_target 배역만 | p2_core | 내보내기 검사 (테이블 사이 비교) | 구현 때 |
+
+**현재 원고와 충돌:** 시험 적재 결과, 호감 효과가 있는데 선택지가 3개가 아닌 선택이 9개다. `p3.saeyan.a01`, `a02`, `a03`, `a05`, `a07`, `a08`, `a10`, `a12`(각 2개)와 `p3.saeyan.project`(7개)다. 이 원고를 고치기 전까지는 내보내기가 실패한다. 원고 수정은 이 스키마 작업의 범위가 아니다.
+
+## 5 시드 형식 (승인: 표마다 JSONL)
+
+`db/seed/<table>.jsonl` 파일에 한 줄당 한 행을 둔다. 열 이름은 schema.sql과 같다. 행 순서는 PK 순서로 고정해서 git diff에 바뀐 행만 보이게 한다. 예:
+
+```jsonl
+{"cast_id":"cast.01","member_id":"M01","role_mbti":"ENFP","name":"새얀","speaker_id":"saeyan","actor_id":"actor.saeyan","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":1}
+```
+
+```jsonl
+{"effect_id":1,"option_id":"p3.saeyan.meet.choice.lake","on_complete_event_id":null,"seq":0,"kind":"affection","scope":null,"cast_id":"cast.01","amount":5,"world_flag_id":null,"relationship_flag_id":null,"clue_id":null,"value":null}
+```
+
+`condition`과 `effect`의 정수 ID는 시드 안에서만 안정적이면 된다. 게임에는 나가지 않는다.
+
+## 6 가져오기 · 내보내기 · 왕복 검증 (제안)
+
+1. **최초 1회 가져오기:** 지금 게임이 쓰는 `game/data/year.json`을 읽어 JSONL 시드를 만든다. 원고 `phase3-saeyan-year/data/saeyan-year.draft.json`은 SHA로 잠긴 출처로 남기고 지우지 않는다. overlay도 지우지 않는다. 그 뒤 새 집필은 시드에 한다.
+2. **적재:** 빈 `content.db`에 schema.sql을 실행하고 시드를 넣는다. 한 트랜잭션으로 넣고, 순환 참조는 DEFERRABLE FK로 커밋 시점에 검사한다.
+3. **내보내기:** DB에서 `year.json`을 만든다. 쓰는 형식은 `compile_year.py`와 같다(`json.dumps(ensure_ascii=False, indent=2)+'\n'`). 내보내기 전 검사는 `PRAGMA foreign_key_check`가 빈 결과, `v_check_*` 뷰가 모두 0행, 기존 `p2_core.compile_catalog` 통과다.
+4. **왕복 일치 검증 (두 단계):**
+   - **의미 일치 (필수):** `json.load(원래) == json.load(내보낸 것)`. dict 키 순서는 무시하고 리스트 순서는 본다.
+   - **바이트 일치 (목표):** 내보낸 파일이 원래 파일과 바이트까지 같아 `git diff --exit-code game/data/year.json`이 빈 결과. 이를 위해 내보내기기는 레코드 종류마다 키 순서표를 갖고, `extra_json` 키를 원래 자리에 끼워 넣는다.
+   - 통과하면 `compile_year.py --check`처럼 `export_year.py --check`를 두고 로컬 검증(`scripts/local_verify.sh`)에 붙인다.
+   - 기존 테스트(`tests/phase3` 이하)를 내보낸 파일로 다시 돌린다.
+5. `build_annual_module.py`와 그 뒤 단계는 바뀌지 않는다.
+
+**시험 적재 결과 (2026-11-25, 스크립트는 작업용 임시 폴더에서 돌리고 커밋하지 않음):** 지금 `year.json` 전체가 FK·CHECK를 켠 상태로 들어갔다. 사건 51, 대사 1,010줄, 선택 40, 선택지 101, 효과 149, 조건 노드 319, 달력 칸 25, 콜백 12였다. `foreign_key_check`는 빈 결과였다. 틀린 값 7가지는 모두 거부됐다: 호감 +10, 유대 +7, 표정 50, 궁합 25, 없는 플래그, 같은 MBTI 두 배역, 두 번째 경로 선택 경계. 왕복 내보내기는 아직 돌리지 않았다.
+
+## 7 RunState와 테이블 맞추기 (제안, 세이브 변경은 별도 결정)
+
+지금 RunState(`schemaVersion` 4)는 이미 대부분 테이블 모양이다.
+
+| RunState 키 | 테이블 |
+|---|---|
+| 최상위 스칼라 (`runID`, `revision`, `mode`, `player`, `buddy.bond`, `route`, `ending`, `token`…) | `run` 1행 |
+| `relationships[cast].affection` | `relationship` |
+| `relationships[cast].flags` | `run_relationship_flag` |
+| `flags` / `mystery.clues` | `run_world_flag` / `run_clue` |
+| `occurrences` + `completedOccurrences` + `completedEvents` | `event_occurrence` (`completed_seq` 순서로 두 목록을 다시 만듦) |
+| `receipts` | `decision_receipt` |
+| `transcript` | `run_transcript` |
+| `processedBoundaryIDs` | `run_boundary_done` |
+| `cursor.returnPoint`, `lastChanges` | `run`의 JSON 열 |
+
+**제안 A (권장, 2주 범위):** 세이브 dict 모양은 그대로 둔다. QA 도구에 `runstate_to_rows` / `rows_to_runstate` 변환만 두고 왕복 일치(dict → 행 → dict)로 검증한다. 세이브 호환은 바뀌지 않는다.
+
+**제안 B (나중):** 세이브 dict를 테이블 이름 → 행 목록 모양으로 바꾼다. `schemaVersion` 5와 이전 세이브 이전 처리가 필요하다(`.agents/skills/game-save-migration`).
+
+어느 쪽으로 갈지는 **열린 결정**이다.
+
+## 8 형제 세션과 겹치는 칸
+
+| 세션 | 받은 것 (2026-11-25 인계 노트) | 스키마 반영 | 남은 것 |
+|---|---|---|---|
+| mbti-criteria (`claude/mbti-trait-criteria-7e168f`, 9f6f77d) | 8극 표, 선택지당 극 1개, +5/−5/0, `choice_family`, 히로인 MBTI는 `cast.role_mbti` 하나 | `personality_pole`, `choice_option_appeal`, `rule_pole_affection`, `choice.choice_family`, 모양 검사 뷰 | 그 세션 결정 D1–D7 (특히 D5 2지선다 활동, D6 조건 파라미터 이름)이 나오면 다시 맞춤. `type_criteria` 집필 참고문은 DB에 넣지 않음 (계산에 안 씀) |
+| casanova-eye (`claude/casanova-eye-564f3d`, f5b978f) | 새 저장 칸 없음. 기존 플래그·호감·`role_mbti`로 계산 | 뷰 `v_casanova_eye` | 60–79·100 단계 이름 → `expression_stage.label`, 허브 추가 정보 → `cast_info_reveal` |
+
+두 세션의 내용은 아직 각자 브랜치의 설계 후보다. 승인되면 위 칸의 모양을 그 결과에 맞춘다.
+
+## 9 결정 상태
+
+**승인 (Founder, 2026-11-25 이 세션)**
+
+- 호감 효과가 있는 선택은 선택지 정확히 3개. 내보내기 검사로 막고, 이야기용 2지선다는 둔다.
+- 표정 5단계 0·20·40·60·80. 100은 80 표정.
+- 호감·유대 변화량은 스키마 CHECK로 고정.
+- 시드 정본은 표마다 JSONL. `.db`는 재생성.
+
+**열린 결정**
+
+1. 이 관계 그림과 schema.sql 전체 승인 (2026-10-10 "DB 없음" 결정을 대체하는 새 결정 기록 포함).
+2. RunState 맞추기: 제안 A(세이브 그대로) vs 제안 B(세이브 모양 변경).
+3. 14쪽 색표 256칸 옮겨 적기와 축 방향 확인 (원문 예: 플레이어 ENTJ → 히로인 INFP = 40).
+4. 선택지 3개 위반 9건의 원고 수정 담당과 시점.
+5. 방 허브 자리 테이블(`location`, `quest`, `item`, `memory_fragment`, `cast_info_reveal`)을 2주 프로토타입에 넣을지.
+6. 유대 변화 단위: 기획서에 없음. 지금은 year.json 값 ±5·±10.
+
+## 10 다음 구현 단계 (승인 뒤)
+
+1. `db/tools/import_year.py` — year.json → `db/seed/*.jsonl` (최초 1회).
+2. `db/tools/load.py` — seed → content.db, FK·CHECK 검사.
+3. `db/tools/export_year.py` — content.db → year.json, `--check`로 바이트 일치 확인.
+4. `scripts/local_verify.sh`에 왕복 검사 추가.
+5. 구현 PR에서 `docs/specs/FUNCTIONAL_SPEC.md`, `docs/specs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`, `docs/INDEX.md`와 결정 기록을 함께 갱신 (AGENTS.md 규칙).
