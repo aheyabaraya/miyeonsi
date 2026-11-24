@@ -32,7 +32,8 @@ def _target(effect, catalog, event=None):
     require(target in catalog['casts'], 'Explicit known gameCastID required')
     if event is not None:
         require(target in event['effectTargets'], 'Target outside authored binding')
-        require(event.get('gameCastID') in (None, target), 'Target differs from event cast')
+        # A cast-owned event may also affect a guest heroine, but only one declared on stage.
+        require(event.get('gameCastID') in (None, target) or target in event.get('activeCastIDs', []), 'Target differs from event cast')
     return target
 
 def _effect_valid(effect, catalog, event=None):
@@ -223,7 +224,9 @@ def compile_catalog(raw):
         require(event.get('type') in ('mandatory','activity','ending'), 'Unready event')
         require(event.get('repeatPolicy') in ('once-per-run','mandatory-once'), 'Unsupported repeat policy')
         require(set(event.get('effectTargets',[])) <= set(catalog['casts']), 'Unknown binding')
-        require(event.get('gameCastID') is None or set(event['effectTargets']) <= {event['gameCastID']}, 'Cross-cast authored binding')
+        # Guest heroines (co-present in another heroine's event) are allowed as effect
+        # targets only when they are on stage: effectTargets <= owner + activeCastIDs.
+        require(event.get('gameCastID') is None or set(event['effectTargets']) <= {event['gameCastID']} | set(event.get('activeCastIDs', [])), 'Cross-cast authored binding')
         require(set(event.get('activeCastIDs',[])) <= set(catalog['casts']), 'Unknown stage actor')
         require(isinstance(event.get('lines'),list) and event['lines'], 'Unwritten event')
         if event['type'] == 'activity':

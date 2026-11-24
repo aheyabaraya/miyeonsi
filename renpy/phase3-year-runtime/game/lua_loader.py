@@ -30,8 +30,11 @@ def build_lua_catalog(year_raw, lua_bundle, approved_rules=None):
                 if value==old or value.startswith(old+'.'): return new+value[len(old):]
         return value
     raw=remap(copy.deepcopy(year_raw))
-    raw['members'].append({'canonicalMemberID':'M04'})
-    raw['casts'].append({'gameCastID':LUA_CAST_ID,'canonicalMemberID':'M04','name':'루아','roleMBTI':'INFP','speakerID':'lua','actorID':'actor.lua','assignmentStatus':'pilot_provisional','displayOrder':4})
+    # The annual year may already carry Lua as a guest cast; add her only when absent.
+    if not any(m['canonicalMemberID']=='M04' for m in raw['members']):
+        raw['members'].append({'canonicalMemberID':'M04'})
+    if not any(c['gameCastID']==LUA_CAST_ID for c in raw['casts']):
+        raw['casts'].append({'gameCastID':LUA_CAST_ID,'canonicalMemberID':'M04','name':'루아','roleMBTI':'INFP','speakerID':'lua','actorID':'actor.lua','assignmentStatus':'pilot_provisional','displayOrder':4})
     raw['speakers']['lua']={'name':'루아','actorID':'actor.lua'}
     for profile in raw['initialProfiles'].values(): profile['affection'][LUA_CAST_ID]=0
     raw['relationshipFlags'].append('lua_shared_attempt')
