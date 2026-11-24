@@ -342,3 +342,37 @@ Use the existing `agentq_fixture.py` event/choice/cast and only `Synthetic` text
   `emotion_tag` with its line.
 - Accepted from Codex NOTES: approval of non-empty branches stays gated by R011 until event-system defines the
   branch-bearing response-line key; `packetSchemaVersion` stays 1 (old packets fail I006 and are rebuilt).
+
+## 13 F16 amendment — one dialogue path per event (2026-11-25, supersedes parts of §12)
+
+Source: master plan F16 (Founder, 2026-11-25): dialogue has one path inside an event; score, emotion and memory decide
+the next path only through the event's end-of-event outcome. F16 removes every state-driven dialogue branch. This section
+wins over §12 where they differ; §12 stays as the record of what F15 decided.
+
+**Removed from §12 (do not implement):**
+- E-3 branch rows: packet `branchKey`, `candidate.branch_key`, the fifth slot coordinate, declared beat reads, the
+  test-only declared-beat adapter, error codes P010/P011/P012, R011, `content_provenance.branch_key`, and the
+  "MISMATCH branch_key" verify line. The queue upgrade (§12 review additions) no longer backfills `branch_key`.
+- All §12 tests about branches (test group 4 except "normal beat has no branch"; the branch parts of groups 3 and 5).
+
+**Kept from §12:** `emotionTag` (one of seven or null), `tag_status` against the rule delta, `review edit-tag`,
+`outputSchemaVersion=2`, migration 005 adding `event_line.emotion_tag` (without the provenance column), `agent.db`
+`user_version` 1→2 upgrade, R2 revert restoring the tag. The approval slot stays four coordinates:
+(event, beat, option, cast). The emotion tag shows only as the face and a one-line remark; it never selects lines.
+
+**Added — flow mark:**
+- Each packet option carries `flow`: `next_beat` | `end_event` (planning doc p.15: after a choice the scene either
+  continues or ends). It is authored structure from event-system's beat data, not an agent decision; the agent writes a
+  reaction consistent with it. Legacy one-choice events (today's seed, `nextContract = "event.after then
+  event.complete"`) map every option to `end_event`.
+- The output does not repeat `flow`; `candidate.flow` stores the packet value for review display (`review list` column
+  FLOW after CAST, `review show` line `Flow: <flow>` after `Slot:`). CHECK `flow IN ('next_beat','end_event')`.
+- Where `flow` lives in the content seed is event-system's beat/option shape; ingest never writes it.
+
+**Not in ingest (new content tables, pending event-system's F16 shapes and Founder review):** end-of-event outcome per
+event × heroine (good / same / disappointed, emotion switched on, memory flags), event unlock conditions (affection
+threshold, memory, emotion outcome), per-heroine stage-event ladder, departure log. See CHANGE_MGMT_DESIGN or the next
+design note once the shapes are fixed. The outcome is computed from rule scores at export/runtime, never from agent deltas.
+
+TODO(codex): diff to the §12 filled text (which paragraphs/lines are deleted or edited), packet `flow` field position,
+store/review/test changes for `candidate.flow`, and the reduced §12 test list.
