@@ -1,8 +1,15 @@
 # 두근두근 새내기 제작용 DB 스키마 (설계 초안)
 
-작성 2026-11-25 · 상태 **설계 후보, Founder 검토 중** · 정본 스키마 [schema.sql](schema.sql)
+작성 2026-11-25 · 상태 **스키마 승인(Founder, 2026-11-25), 도구 구현됨, 결정 기록 대기** · 정본 스키마 [schema.sql](schema.sql)
 
-이 폴더는 2주 프로토타입에서 쓸 얇은 DB의 테이블 구조와 부모-자식 관계를 정한다. 가져오기·내보내기 스크립트는 아직 없다. 게임 런타임 코드, `year.json`, 세이브 구조는 이 단계에서 바꾸지 않았다.
+이 폴더는 2주 프로토타입에서 쓸 얇은 DB의 테이블 구조와 부모-자식 관계, 시드, 도구를 둔다. 게임 런타임 코드, `year.json`, 세이브 구조는 바꾸지 않았다.
+
+```bash
+python3 db/tools/yeardb.py check    # 시드 → SQLite(메모리) → year.json 바이트 일치 확인
+python3 db/tools/yeardb.py export   # 시드에서 year.json을 다시 씀 (시드를 고친 뒤)
+python3 db/tools/yeardb.py build    # db/content.db를 만들어 SQL로 조회 (커밋 금지)
+python3 db/tools/yeardb.py import   # year.json → 시드 (최초 1회. 다시 돌리면 시드를 덮어씀)
+```
 
 > **결정 후보 (기존 결정 뒤집기):** 2026-10-10 [DEMO_DATA_AND_SERVICES.md](../docs/DEMO_DATA_AND_SERVICES.md) 1·13절은 "데모는 DB 없이, SQLite도 측정된 병목이 생기면 검토"였다. 2026-11-24 Founder가 "데모라도 얇게나마 DB를 두고 부모-자식 관계를 제대로 잡는다"로 방향을 바꿨다. 이 README의 구조가 승인되면 `docs/DECISIONS.md`에 새 결정으로 남기고 2026-10-10 결정을 superseded로 연결해야 한다. 이번 작업은 `DECISIONS.md`를 고치지 않았다.
 
@@ -172,19 +179,31 @@ erDiagram
 
 `condition`과 `effect`의 정수 ID는 시드 안에서만 안정적이면 된다. 게임에는 나가지 않는다.
 
-## 6 가져오기 · 내보내기 · 왕복 검증 (제안)
+## 6 가져오기 · 내보내기 · 왕복 검증 (구현: [tools/yeardb.py](tools/yeardb.py))
 
-1. **최초 1회 가져오기:** 지금 게임이 쓰는 `game/data/year.json`을 읽어 JSONL 시드를 만든다. 원고 `phase3-saeyan-year/data/saeyan-year.draft.json`은 SHA로 잠긴 출처로 남기고 지우지 않는다. overlay도 지우지 않는다. 그 뒤 새 집필은 시드에 한다.
-2. **적재:** 빈 `content.db`에 schema.sql을 실행하고 시드를 넣는다. 한 트랜잭션으로 넣고, 순환 참조는 DEFERRABLE FK로 커밋 시점에 검사한다.
-3. **내보내기:** DB에서 `year.json`을 만든다. 쓰는 형식은 `compile_year.py`와 같다(`json.dumps(ensure_ascii=False, indent=2)+'\n'`). 내보내기 전 검사는 `PRAGMA foreign_key_check`가 빈 결과, `v_check_*` 뷰가 모두 0행, 기존 `p2_core.compile_catalog` 통과다.
-4. **왕복 일치 검증 (두 단계):**
-   - **의미 일치 (필수):** `json.load(원래) == json.load(내보낸 것)`. dict 키 순서는 무시하고 리스트 순서는 본다.
-   - **바이트 일치 (목표):** 내보낸 파일이 원래 파일과 바이트까지 같아 `git diff --exit-code game/data/year.json`이 빈 결과. 이를 위해 내보내기기는 레코드 종류마다 키 순서표를 갖고, `extra_json` 키를 원래 자리에 끼워 넣는다.
-   - 통과하면 `compile_year.py --check`처럼 `export_year.py --check`를 두고 로컬 검증(`scripts/local_verify.sh`)에 붙인다.
-   - 기존 테스트(`tests/phase3` 이하)를 내보낸 파일로 다시 돌린다.
+1. **최초 1회 가져오기 (`import`, 2026-11-25 실행):** 지금 게임이 쓰는 `game/data/year.json`에서 시드 32개 파일, 1,905행을 만들었다. 원고 `phase3-saeyan-year/data/saeyan-year.draft.json`과 overlay는 SHA로 잠긴 출처로 남기고 지우지 않는다.
+2. **적재 (`build`):** schema.sql을 실행하고 시드를 한 트랜잭션으로 넣는다. `PRAGMA defer_foreign_keys`로 순환 참조(사건↔경로, 조건↔선택지)를 커밋 직전에 한꺼번에 검사하고, 실패하면 어느 표의 몇 번째 행인지 알려 준다.
+3. **내보내기 (`export`):** 레코드 종류마다 키 순서표를 두고 `extra_json` 키를 원래 자리에 끼워 넣는다. `compile_year.py`와 같은 형식(`json.dumps(ensure_ascii=False, indent=2)+'\n'`)으로 쓴다. 쓰기 전에 세 가지를 검사한다.
+   - `foreign_key_check` 결과가 비어 있어야 한다.
+   - 규칙 뷰가 [pending_rule_exceptions.json](pending_rule_exceptions.json) 목록과 정확히 같아야 한다. 새 위반이 생기면 실패하고, 고쳤는데 목록에 남아 있어도 실패한다.
+   - `p2_core.compile_catalog`를 통과해야 한다.
+4. **왕복 검사 (`check`):** 내보낸 텍스트가 `year.json`과 바이트까지 같아야 통과한다. 다르면 "바이트만 다름"인지 "내용이 다름"인지 알려 준다. `scripts/local_verify.sh`가 `compile_year.py --check` 바로 뒤에 이 검사를 돌린다.
 5. `build_annual_module.py`와 그 뒤 단계는 바뀌지 않는다.
 
-**시험 적재 결과 (2026-11-25, 스크립트는 작업용 임시 폴더에서 돌리고 커밋하지 않음):** 지금 `year.json` 전체가 FK·CHECK를 켠 상태로 들어갔다. 사건 51, 대사 1,010줄, 선택 40, 선택지 101, 효과 149, 조건 노드 319, 달력 칸 25, 콜백 12였다. `foreign_key_check`는 빈 결과였다. 틀린 값 7가지는 모두 거부됐다: 호감 +10, 유대 +7, 표정 50, 궁합 25, 없는 플래그, 같은 MBTI 두 배역, 두 번째 경로 선택 경계. 왕복 내보내기는 아직 돌리지 않았다.
+**실행 결과 (2026-11-25, 이 Mac, 시스템 Python 3.14.8, SQLite 3.53.4)**
+
+- `yeardb.py check`: 첫 실행에서 바이트 일치였다.
+- `scripts/local_verify.sh` 기본 모드: 전체 통과. Ren'Py lint와 실행(`--lint`/`--launch`)은 돌리지 않았다.
+- 시드 복사본으로 만든 실패 사례 6가지가 모두 기대대로 잡혔다.
+  - 호감 +10: CHECK에서 실패.
+  - 없는 화자: FK에서 실패.
+  - 표정 50: CHECK에서 실패.
+  - 예외 목록에 고쳐진 항목이 남음: 규칙 검사에서 실패.
+  - 선택지 하나 삭제: 그 선택지를 가리키던 조건·효과가 FK에서 실패.
+  - 대사 한 줄 수정: 내용 차이로 잡힘.
+- 시험 스크립트는 작업용 임시 폴더에서 돌렸고 커밋하지 않았다.
+
+**정본 전환 주의:** 시드를 처음 고쳐 `year.json`을 다시 내보내면 `compile_year.py --check`가 실패한다. 그 변경 PR에서 compile 단계를 은퇴시켜야 한다. 그 전에 결정 기록이 필요하다(9절 1번).
 
 ## 7 RunState와 테이블 맞추기 (제안, 세이브 변경은 별도 결정)
 
@@ -226,19 +245,30 @@ erDiagram
 - 호감·유대 변화량은 스키마 CHECK로 고정.
 - 시드 정본은 표마다 JSONL. `.db`는 재생성.
 
+- 관계 그림과 schema.sql 전체 승인, 가져오기·내보내기 구현 진행 (2026-11-25).
+
 **열린 결정**
 
-1. 이 관계 그림과 schema.sql 전체 승인 (2026-10-10 "DB 없음" 결정을 대체하는 새 결정 기록 포함).
+1. `docs/DECISIONS.md`에 새 결정 기록: 2026-10-10 "DB 없음"을 대체하고, 콘텐츠 정본을 `db/seed/`로 옮기며 `compile_year.py`를 은퇴시키는 시점. 이 세션은 `DECISIONS.md`를 고치지 않았다.
 2. RunState 맞추기: 제안 A(세이브 그대로) vs 제안 B(세이브 모양 변경).
 3. 14쪽 색표 256칸 옮겨 적기와 축 방향 확인 (원문 예: 플레이어 ENTJ → 히로인 INFP = 40).
 4. 선택지 3개 위반 9건의 원고 수정 담당과 시점.
 5. 방 허브 자리 테이블(`location`, `quest`, `item`, `memory_fragment`, `cast_info_reveal`)을 2주 프로토타입에 넣을지.
 6. 유대 변화 단위: 기획서에 없음. 지금은 year.json 값 ±5·±10.
 
-## 10 다음 구현 단계 (승인 뒤)
+## 10 구현 상태와 다음 단계
 
-1. `db/tools/import_year.py` — year.json → `db/seed/*.jsonl` (최초 1회).
-2. `db/tools/load.py` — seed → content.db, FK·CHECK 검사.
-3. `db/tools/export_year.py` — content.db → year.json, `--check`로 바이트 일치 확인.
-4. `scripts/local_verify.sh`에 왕복 검사 추가.
-5. 구현 PR에서 `docs/specs/FUNCTIONAL_SPEC.md`, `docs/specs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`, `docs/INDEX.md`와 결정 기록을 함께 갱신 (AGENTS.md 규칙).
+끝남 (2026-11-25):
+
+- `yeardb.py`의 import / build / export / check.
+- 시드 최초 가져오기.
+- `local_verify.sh` 연결.
+- 기능명세·요구·아키텍처·인덱스 문서 갱신.
+
+다음:
+
+1. 결정 기록(9절 1번) 뒤, 첫 시드 집필 PR에서 `compile_year.py` 단계를 은퇴시킨다. `build_pc.sh`도 `yeardb.py export`를 쓰도록 바꾼다.
+2. 선택지 3개 위반 9건의 원고를 고친다. 고칠 때마다 예외 목록에서 하나씩 지운다.
+3. mbti-criteria가 승인되면 `choice_option_appeal` 시드와 `choice_family='personality'`를 채운다. 그 값을 `year.json`으로 내보내는 방식은 그 세션의 D1 결정을 따른다.
+4. 색표 256칸을 `mbti_affinity` 시드로 옮긴다. `year.json`으로 내보내는 방식은 그때 정한다.
+5. RunState 맞추기(제안 A)의 QA 변환기는 열린 결정 2번이 정해진 뒤에 만든다.

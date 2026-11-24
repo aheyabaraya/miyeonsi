@@ -1,0 +1,40 @@
+{"event_id":"p3.common.archive_context","choice_id":"p3.common.archive_context.decision","prompt":"지금 무엇부터 할까?","choice_family":"authored"}
+{"event_id":"p3.common.echo","choice_id":"p3.common.echo.decision","prompt":"지금 무엇부터 할까?","choice_family":"authored"}
+{"event_id":"p3.common.identity_check","choice_id":"p3.common.identity_check.decision","prompt":"지금 무엇부터 할까?","choice_family":"authored"}
+{"event_id":"p3.common.memory_review","choice_id":"p3.common.memory_review.decision","prompt":"지금 무엇부터 할까?","choice_family":"authored"}
+{"event_id":"p3.common.prologue","choice_id":"p3.common.prologue.decision","prompt":"지금 무엇부터 할까?","choice_family":"authored"}
+{"event_id":"p3.investigate.archive","choice_id":"p3.investigate.archive.decision","prompt":"무엇을 남길까?","choice_family":"authored"}
+{"event_id":"p3.investigate.current","choice_id":"p3.investigate.current.decision","prompt":"무엇을 남길까?","choice_family":"authored"}
+{"event_id":"p3.investigate.recording","choice_id":"p3.investigate.recording.decision","prompt":"무엇을 남길까?","choice_family":"authored"}
+{"event_id":"p3.naingi.b01","choice_id":"p3.naingi.b01.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
+{"event_id":"p3.naingi.b02","choice_id":"p3.naingi.b02.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
+{"event_id":"p3.naingi.b03","choice_id":"p3.naingi.b03.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
+{"event_id":"p3.naingi.b04","choice_id":"p3.naingi.b04.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
+{"event_id":"p3.naingi.b05","choice_id":"p3.naingi.b05.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
+{"event_id":"p3.naingi.b06","choice_id":"p3.naingi.b06.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
+{"event_id":"p3.naingi.b07","choice_id":"p3.naingi.b07.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.a01","choice_id":"p3.saeyan.a01.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.a02","choice_id":"p3.saeyan.a02.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.a03","choice_id":"p3.saeyan.a03.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.a04","choice_id":"p3.saeyan.a04.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.a05","choice_id":"p3.saeyan.a05.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.a06","choice_id":"p3.saeyan.a06.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.a07","choice_id":"p3.saeyan.a07.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.a08","choice_id":"p3.saeyan.a08.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.a09","choice_id":"p3.saeyan.a09.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.a10","choice_id":"p3.saeyan.a10.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.a11","choice_id":"p3.saeyan.a11.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.a12","choice_id":"p3.saeyan.a12.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.aftermath","choice_id":"p3.saeyan.aftermath.decision","prompt":"어떻게 함께할까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.edit","choice_id":"p3.saeyan.edit.decision","prompt":"어떻게 함께할까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.entry","choice_id":"p3.saeyan.entry.decision","prompt":"어떻게 함께할까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.finale","choice_id":"p3.saeyan.finale.decision","prompt":"현재 개입을 어떻게 기록할까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.future","choice_id":"p3.saeyan.future.decision","prompt":"어떻게 함께할까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.intent","choice_id":"p3.saeyan.intent.decision","prompt":"어떻게 함께할까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.meet","choice_id":"p3.saeyan.meet.decision","prompt":"어떻게 함께할까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.overbook","choice_id":"p3.saeyan.overbook.decision","prompt":"어떻게 함께할까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.project","choice_id":"p3.saeyan.project.decision","prompt":"어떻게 함께할까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.rain","choice_id":"p3.saeyan.rain.decision","prompt":"어떻게 함께할까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.repair","choice_id":"p3.saeyan.repair.decision","prompt":"어떻게 함께할까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.showing","choice_id":"p3.saeyan.showing.decision","prompt":"어떻게 함께할까?","choice_family":"authored"}
+{"event_id":"p3.saeyan.summer","choice_id":"p3.saeyan.summer.decision","prompt":"어떻게 함께할까?","choice_family":"authored"}

@@ -169,3 +169,9 @@ Source contract test: `tests/phase8/test_pr12_ui_contract.py` is in `build_pc.sh
 ## PR12 local verification entrypoint · 2026-11-23
 
 The existing source-driven UI changes remain in `game/screens.rpy`. The new `scripts/local_verify.sh` runs **non-mutating generator checks**, phase3/7 reducer tests, and the PR12 UI source-contract test; optional `--lint`/`--launch` requests native Ren'Py. This script is present but has **not** been executed in this connected GitHub session. See `docs/handoff/2026-11-23-pr12-local-handoff.md` for actual GUI and save/restore acceptance steps.
+
+## 2026-11-25 · Authoring DB round trip (design candidate, branch `claude/db-schema-design-43edee`)
+
+A thin SQLite authoring DB now sits beside the existing generator. `db/seed/*.jsonl` (one file per table) is imported once from the current `game/data/year.json`; `db/tools/yeardb.py check` rebuilds an in-memory DB from `db/schema.sql` + seed, runs FK/CHECK and rule views, runs `p2_core.compile_catalog`, exports `year.json` and requires a byte-identical match. `scripts/local_verify.sh` runs this check right after `compile_year.py --check`.
+
+Player-visible behaviour, game code, `year.json`, save schema (`schemaVersion` 4) and `annual-bundle.json` are unchanged. The game never opens SQLite (the Ren'Py 8.5.3 SDK Python has no `sqlite3`). Rule gate: affection choices must have exactly 3 options; the 9 existing violations are listed in `db/pending_rule_exceptions.json` and any new violation fails export. **Status:** local run on 2026-11-25 — byte-identical export, `local_verify.sh` default mode passed; Ren'Py lint/launch not run. Schema details: [db/README.md](../../db/README.md).
