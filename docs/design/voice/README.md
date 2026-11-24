@@ -136,7 +136,7 @@ MBTI 유형마다 JSON 파일 하나. 위치 제안: `voice/profiles/type.<MBTI>
     "playRegister": {                   // 장난으로 하는 안내방송·사회자 흉내
       "allowedLevels": ["haeyo", "hapsho"],
       "batchShareMax": 0.05,            // 한 실행 결과에서 이 비율을 넘으면 경고
-      "forbiddenEmotions": ["sulk", "hurt", "firm"]
+      "forbiddenEmotions": ["sulk", "jealousy", "hurt", "disappointment"]
     }
   },
 
@@ -182,9 +182,22 @@ MBTI 유형마다 JSON 파일 하나. 위치 제안: `voice/profiles/type.<MBTI>
     "(유형 말투 문서의 입버릇·말버릇 항목)"
   ],
 
-  "emotions": {                             // 감정별 덮어쓰기. 없는 키는 기본값을 쓴다
-    "excited": {"punctuation.exclaim.perLineWarn": 2},
-    "sulk":    {"punctuation.exclaim.perLineFail": 1, "length.sentenceChars.warn": 55, "playRegister": "forbidden"}
+  "stages": {                               // 호감 단계별 덮어쓰기(3.4). 키는 0/20/40/60/80
+    "0":  {"reference.addressByRelation.player": ["너"], "intimacy.maxLevel": 0},
+    "60": {"reference.addressByRelation.player": ["너", "{player}", "{player|아/야}"], "intimacy.maxLevel": 2}
+  },
+
+  "intimacy": {                             // 친밀 표현 사전(3.4). 단계가 낮은데 쓰면 경고
+    "lexicon": [
+      {"level": 1, "pattern": "보고 싶었|같이 있으면 좋|네 생각"},
+      {"level": 2, "pattern": "좋아해|설레|두근"},
+      {"level": 3, "pattern": "사랑해|사귀자|내 거"}
+    ]
+  },
+
+  "emotions": {                             // 감정 꼬리표별 덮어쓰기(3.3). 없는 키는 기본값
+    "sulk":   {"punctuation.exclaim.perLineFail": 1, "length.sentenceChars.warn": 55, "speechLevel.playRegister": "forbidden"},
+    "flutter": {"punctuation.ellipsis.perLineWarn": 2}
   },
 
   "forbidden": [                            // 이 히로인만의 금지 표현(정규식)
@@ -204,7 +217,8 @@ MBTI 유형마다 JSON 파일 하나. 위치 제안: `voice/profiles/type.<MBTI>
 | `addressee` | `player` `naingi` `peer` `senior` `ta` `elder` `stranger` `otherHeroine:<castID>` `group` `self` `object` | `player` |
 | `channel` | `spoken`(말) `message`(문자) `thought`(속마음) `memo`(손글씨) | `spoken` |
 | `register` | `normal` `play`(장난 흉내) | 없음 = 표시 없는 기존 대사(레거시) |
-| `emotion` | 감정 키(3.3) | `neutral` |
+| `emotion` | 그 줄의 감정 꼬리표(3.3): 7개 중 하나 또는 `null` | `null` |
+| `affectionStage` | 그 줄이 보일 수 있는 호감 단계. 정수 하나(0/20/40/60/80) 또는 목록(3.4) | 필수 |
 | `voiced` | 성우 음성이 붙을 줄인가(9.3) | `false` |
 | `lineID` | 결과에 그대로 돌려줌 | 없음 |
 
@@ -222,9 +236,51 @@ MBTI 유형마다 JSON 파일 하나. 위치 제안: `voice/profiles/type.<MBTI>
 | `FORBID_META` | 게임 시스템 말: 호감도, 선택지, 세이브, 엔딩, 플레이어, MBTI, AI, 언어 모델 |
 | `FORBID_REAL_PERSON` | 실존 인물·실제 아이돌 이름 |
 
-### 3.3 감정 키 (잠정)
+### 3.3 감정 꼬리표 (F15)
 
-감정 목록 자체는 event-system·mbti-criteria 세션과 함께 정한다(마스터 플랜 9절). 말투 쪽 잠정 키: `neutral` `excited`(신남) `flutter`(설렘) `flustered`(당황) `sulk`(삐짐) `hurt`(서운) `firm`(단호) `afraid`(불안). 모르는 키가 오면 기본 규칙으로 검사하고 `EMOTION_UNKNOWN` 경고를 단다.
+F15에 따라 반응 대사 한 줄마다 감정 꼬리표가 하나 붙거나(7개 중 하나) 안 붙는다. 표정·말투·점수가 그 꼬리표에서 나온다. 말투 검사는 그 줄의 꼬리표에 맞는 덮어쓰기로 한다. 감정 ID는 mbti-criteria의 [04 감정 목록](`claude/mbti-trait-criteria-7e168f` `63a120e`:`docs/research/mbti/04-emotions-and-traps.md` 1.4절)을 그대로 쓴다.
+
+| ID | 감정 | 말투 덮어쓰기 기본 방향(유형 말투 문서가 값을 정한다) |
+|---|---|---|
+| `null` | 꼬리표 없음 | 기본값 |
+| `sulk` | 삐짐 | 장난 흉내 금지, 느낌표 금지, 짧은 끝맺음·「-는데」 받기 |
+| `jealousy` | 질투 | 장난 흉내 금지, 다른 히로인 토큰을 부르는 호칭 규칙 확인 |
+| `hurt` | 서운함 | 장난 흉내 금지, 느낌표 금지 |
+| `disappointment` | 실망 | 장난 흉내 금지, 문장 수 줄임 |
+| `wariness` | 경계 | 친밀 표현 금지(3.4 `intimacy.maxLevel` 0), 거리 두는 호칭 |
+| `flutter` | 설렘 | 말줄임 상한 완화 |
+| `moved` | 감동 | 느낌표·말줄임 상한 완화 |
+
+7개 밖의 값이 오면 기본 규칙으로 검사하고 `EMOTION_UNKNOWN`을 경고로 단다. 이전 초안의 말투용 키(신남·당황·단호·불안)는 버린다. 그런 결은 유형 말투 문서의 예시 대사로만 적는다.
+
+### 3.4 호감 단계 덮어쓰기 (F15)
+
+F15: 호감 단계는 표정·호칭·말투 온도에 **항상** 반영된다. 대사 문장 자체가 단계로 갈리는 것은 단계를 읽도록 지정한 비트에서만이다. 말투 쪽 설계:
+
+**프로필에 단계 칸을 둔다(`stages`).** 키는 0/20/40/60/80이고 100은 80을 쓴다(Founder 결정, 표정 단계와 같다). 단계 칸에 적은 값만 기본값을 덮어쓴다. 비어 있으면 기본값 그대로다. 대상은 검사할 수 있는 것만:
+
+| 덮어쓰는 것 | 뜻 | 예 |
+|---|---|---|
+| `reference.addressByRelation.player` | 그 단계에서 플레이어를 부를 수 있는 모양 | 0~40은 「너」, 60부터 `{player|아/야}` 허용 |
+| `speechLevel.byAddressee` | 단계에 따라 높임이 바뀌는 유형 | 처음엔 해요체로 거리를 두다 20부터 반말인 유형 |
+| `intimacy.maxLevel` | 그 단계에서 쓸 수 있는 친밀 표현의 최대 등급 | 0단계 0, 60단계 2, 80단계 3 |
+| `punctuation.*` | 단계가 오를수록 느낌표·물결을 조금 더 쓰는 유형 | 유형 말투 문서가 정함 |
+
+「말투 온도」 가운데 규칙으로 잴 수 있는 부분은 호칭, 높임, 친밀 표현, 문장부호뿐이다. 다정함·장난기 같은 나머지 온도는 유형 말투 문서의 단계별 예시 대사로 적고 사람 검토가 본다.
+
+**친밀 표현 사전(`intimacy.lexicon`).** 등급(1~3)이 붙은 표현 목록이다. 그 단계의 `maxLevel`보다 높은 등급 표현이 나오면 `STAGE_TOO_INTIMATE`(경고). 경계(`wariness`) 꼬리표는 `maxLevel`을 0으로 내린다.
+
+**덮어쓰기 순서.** 한 겹씩 위로 쌓고, 나중 것이 이긴다.
+
+```
+voice.global → type.<MBTI> → (배역 덮어쓰기, V10) → stages[단계] → emotions[꼬리표]
+```
+
+감정이 단계보다 위인 이유: 꼬리표는 그 줄 하나의 상태라 더 구체적이다. 예를 들어 80단계라도 삐짐 줄에는 느낌표를 쓰지 않는다. `forbidden` 목록만은 덮어쓰지 않고 합친다.
+
+**한 줄이 여러 단계에서 보이면 모든 단계에서 맞아야 한다.** F15에 따라 대부분의 반응 대사는 단계로 갈리지 않으므로, 같은 줄이 여러 단계의 플레이어에게 보인다. 그래서 `ctx.affectionStage`는 목록을 받는다. 검사기는 목록의 단계마다 따로 검사하고, 가장 나쁜 판정을 결과로 낸다. 문제마다 어느 단계에서 났는지(`stage`)를 붙인다. 예: 0~80 모두에 보이는 줄에 `{player|아/야}`를 쓰면 0~40에서 `REF_STAGE_MISMATCH`로 실패한다. 단계를 읽는 지정 비트의 줄만 단계 하나를 받는다.
+
+**호칭 토큰(결정 후보 V16).** 공유되는 줄에서도 단계에 맞는 호칭을 쓰고 싶으면 `{addr:player}` 토큰을 둔다. 화면에 그릴 때 그 히로인의 현재 단계 프로필 `addressByRelation.player` 첫 값으로 바뀐다. 문장 첫머리 부르는 말 자리에만 쓴다(빈 값이면 쉼표까지 함께 지운다). 이 토큰은 runtime-contract 렌더러가 프로필을 읽어야 해서 결정이 필요하다.
 
 ---
 
@@ -246,7 +302,7 @@ MBTI 유형마다 JSON 파일 하나. 위치 제안: `voice/profiles/type.<MBTI>
 9. 판정           fail이 하나라도 있으면 fail, 아니면 warn이 있으면 warn, 없으면 pass
 ```
 
-감정이 있으면 3.3의 덮어쓰기를 먼저 적용한 프로필로 4~8을 돈다.
+단계와 감정 꼬리표가 있으면 3.4의 순서로 덮어쓴 프로필로 4~8을 돈다. `affectionStage`가 목록이면 단계마다 한 번씩 돌고 가장 나쁜 판정을 낸다.
 
 ### 4.2 판정 기준
 
@@ -269,10 +325,13 @@ MBTI 유형마다 JSON 파일 하나. 위치 제안: `voice/profiles/type.<MBTI>
 | `NAME_LITERAL` | warn | 토큰 대신 현재 표시 이름을 글자로 씀 |
 | `REF_RELATION_MISMATCH` | fail | 관계에 맞지 않는 호칭(예: 동기를 「선배」로) |
 | `VOICE_PLAYER_TOKEN` | warn | 음성이 붙을 대사에 `{player}`(플레이어가 정한 이름) |
-| `EMOTION_UNKNOWN` | warn | 프로필에 없는 감정 키 |
+| `EMOTION_UNKNOWN` | warn | 7개 감정 꼬리표 밖의 값 |
+| `CTX_STAGE_INVALID` | fail | `affectionStage`가 없거나 0/20/40/60/80 밖 |
+| `STAGE_TOO_INTIMATE` | warn | 그 단계 `intimacy.maxLevel`보다 높은 친밀 표현 |
+| `REF_STAGE_MISMATCH` | fail | 그 단계에서 허용하지 않는 호칭 |
 | `HON_LEVEL_MISMATCH` | fail | 상대·상황에 허용되지 않은 높임 단계 (`register: normal`) |
 | `HON_PLAY_UNTAGGED` | warn | 레거시 대사(register 없음)에 장난 흉내로 보이는 높임 문장 |
-| `HON_PLAY_FORBIDDEN_EMOTION` | fail | 삐짐·서운·단호 감정에서 장난 흉내 |
+| `HON_PLAY_FORBIDDEN_EMOTION` | fail | 장난 흉내를 막은 감정 꼬리표(삐짐·질투·서운함·실망 등)에서 장난 흉내 |
 | `HON_MIXED` | warn | 한 줄 안에서 반말과 존댓말이 섞임(`register: normal`) |
 | `END_FORBIDDEN` | fail | 금지 어미(해라 명령, -냐, 하오체, 하게체) |
 | `PUNCT_EXCL_OVER` | warn / fail | 느낌표가 perLineWarn / perLineFail 초과 |
@@ -395,10 +454,11 @@ CLI(사람과 CI용): `python3 tools/voice/voice_check.py --profile voice/profil
   "profileVersion": "0.1.0",
   "profileSHA256": "…",
   "checkerVersion": "0.1.0",
-  "ctx": {"addressee": "player", "channel": "spoken", "register": "normal", "emotion": "neutral"},
+  "ctx": {"addressee": "player", "channel": "spoken", "register": "normal", "emotion": null, "affectionStage": [0, 20, 40, 60, 80]},
   "verdict": "fail",
+  "verdictByStage": {"0": "fail", "20": "fail", "40": "fail", "60": "fail", "80": "fail"},
   "issues": [
-    {"code": "HON_LEVEL_MISMATCH", "severity": "fail", "sentenceIndex": 0,
+    {"code": "HON_LEVEL_MISMATCH", "severity": "fail", "sentenceIndex": 0, "stage": 0,
      "evidence": "싶어요", "expected": ["banmal"], "found": "haeyo"}
   ],
   "sentences": [
@@ -435,7 +495,7 @@ CLI(사람과 CI용): `python3 tools/voice/voice_check.py --profile voice/profil
 | V4 | 히로인과 플레이어의 관계(선배·동기·조교, 기획서 3쪽)별 높임 | 동기: 서로 반말. 선배: 히로인 반말, 플레이어 해요체+「선배」. 조교: 서로 해요체. 히로인마다 관계 배정 필요(기존 새얀 대사는 서로 반말) |
 | V5 | 문자(메신저) 화면이 생기면 이모티콘·물결 허용 | 말(spoken)은 0. 문자는 히로인별로 0~2개, 허용 목록 지정 |
 | V6 | 히로인이 플레이어 이름(OOO)을 부르나 | 기존 대사는 이름을 안 부르고 「너」만 쓴다. 고백·엔딩 등 큰 장면에서만 허용 제안 |
-| V7 | 감정 키 목록 | event-system과 함께 확정. 말투 쪽 잠정 8개(3.3) |
+| V7 | (F15로 확정) 감정 꼬리표 = 04 문서의 7개 + 없음 | — |
 | V8 | 형태소 분석기 | 지금은 넣지 않음. 필요해지면 Kiwi부터 검토 |
 | V9 | 경고(warn) 줄의 처리 | 사람 검토 큐로. 자동 탈락은 fail만 |
 | V10 | 같은 MBTI 히로인이 둘 이상이면 말투를 어떻게 가르나 | 지금은 겹침 없음. 생기면 유형 프로필 위에 배역별 덮어쓰기 파일을 허용 |
@@ -443,6 +503,8 @@ CLI(사람과 CI용): `python3 tools/voice/voice_check.py --profile voice/profil
 | V12 | 이름 토큰의 조사 표기 `{cast:ID\|이/가}` (9.1) | 그대로. 렌더러는 runtime-contract가 만든다 |
 | V13 | 음성 낡음 판정에 쓸 「말한 문장」 정규화 범위 (9.3) | 「 」 괄호와 공백만 정규화, 나머지 문장부호 변경도 낡음으로 |
 | V14 | 플레이어 이름이 들어간 대사에 음성을 붙이나 | 붙이지 않음(이름 부분 무음 처리 없이 그 줄은 음성 제외) |
+| V15 | 말투 프로필에 호감 단계 칸(`stages`)과 친밀 표현 사전을 두나 (3.4) | 둔다. 덮어쓰기 순서는 공통 → 유형 → 배역 → 단계 → 감정 |
+| V16 | 단계에 따라 바뀌는 호칭 토큰 `{addr:player}` (3.4) | 둔다. 렌더러가 현재 단계 프로필에서 호칭을 고른다 |
 
 ---
 
@@ -508,7 +570,7 @@ CLI(사람과 CI용): `python3 tools/voice/voice_check.py --profile voice/profil
 | 값 | 계산 | 무엇이 바뀌면 달라지나 |
 |---|---|---|
 | `profileSHA256` | `extends`를 풀어 합친 프로필 전체의 정규 JSON(키 정렬, UTF-8, 공백 없음, NFC)의 sha256 | 프로필의 어떤 값이든 |
-| `checkSHA256` | 같은 방식, 단 검사기가 읽는 키만(`speechLevel`, `endings`, `punctuation`, `emoticon`, `length`, `reference`, `interjections`, `emotions`, `forbidden`). `habits`, `sources`, `status`, `basis`, `version`은 뺀다 | 판정에 영향을 주는 값만 |
+| `checkSHA256` | 같은 방식, 단 검사기가 읽는 키만(`speechLevel`, `endings`, `punctuation`, `emoticon`, `length`, `reference`, `interjections`, `stages`, `intimacy`, `emotions`, `forbidden`). `habits`, `sources`, `status`, `basis`, `version`은 뺀다 | 판정에 영향을 주는 값만 |
 | `voiceDocSHA256` | 말투 문서 파일 바이트의 sha256 | 사람이 읽는 말투 문서(에이전트 입력에 들어감) |
 | `version` | 사람이 올리는 판. 말투 문서 맨 위에 판과 바뀐 이유를 적는다 | 기록용. R1은 판단에 해시만 쓴다 |
 
