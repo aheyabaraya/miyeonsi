@@ -42,8 +42,12 @@
 {"event_id":"p3.saeyan.intent","cast_id":"cast.01","role":"effect_target","seq":0}
 {"event_id":"p3.saeyan.meet","cast_id":"cast.01","role":"active","seq":0}
 {"event_id":"p3.saeyan.meet","cast_id":"cast.01","role":"effect_target","seq":0}
+{"event_id":"p3.saeyan.meet","cast_id":"cast.04","role":"active","seq":1}
+{"event_id":"p3.saeyan.meet","cast_id":"cast.04","role":"effect_target","seq":1}
 {"event_id":"p3.saeyan.overbook","cast_id":"cast.01","role":"active","seq":0}
 {"event_id":"p3.saeyan.overbook","cast_id":"cast.01","role":"effect_target","seq":0}
+{"event_id":"p3.saeyan.overbook","cast_id":"cast.04","role":"active","seq":1}
+{"event_id":"p3.saeyan.overbook","cast_id":"cast.04","role":"effect_target","seq":1}
 {"event_id":"p3.saeyan.project","cast_id":"cast.01","role":"active","seq":0}
 {"event_id":"p3.saeyan.project","cast_id":"cast.01","role":"effect_target","seq":0}
 {"event_id":"p3.saeyan.rain","cast_id":"cast.01","role":"active","seq":0}

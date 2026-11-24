@@ -88,7 +88,9 @@ class AnnualLegalPaths(unittest.TestCase):
                             self.raw['manifest']['productionRuleApproval'].items()
                             if key in ('mbtiAxis', 'candidateComparison', 'newSaeyanEndingPolicy')))
         runtime_events = {e['id']: e for e in self.raw['events']}
-        triad_authored = {'p3.saeyan.project', 'p3.saeyan.showing'}
+        triad_authored = {'p3.saeyan.project', 'p3.saeyan.showing',
+                          # db/seed-authored Lua guest appearance (castMappingVersion phase3.provisional.2)
+                          'p3.saeyan.meet', 'p3.saeyan.overbook'}
         for event in p.DRAFT['events']:
             if event['id'] in triad_authored:
                 self.assertEqual(runtime_events[event['id']]['id'], event['id'])

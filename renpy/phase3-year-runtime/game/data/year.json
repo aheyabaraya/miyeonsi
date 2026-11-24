@@ -2,7 +2,7 @@
   "scope": "phase3.one-route.annual-development",
   "versions": {
     "schemaVersion": 4,
-    "contentVersion": "annual.pilot.1",
+    "contentVersion": "annual.pilot.2",
     "rulesetVersion": "annual.qa-comparison.1",
     "castMappingVersion": "phase3.provisional.2",
     "buildID": "miyeonsi-annual-0.5.0-private"
@@ -2659,10 +2659,12 @@
       "type": "mandatory",
       "gameCastID": "cast.01",
       "effectTargets": [
-        "cast.01"
+        "cast.01",
+        "cast.04"
       ],
       "activeCastIDs": [
-        "cast.01"
+        "cast.01",
+        "cast.04"
       ],
       "repeatPolicy": "mandatory-once",
       "scene": "campus_day",
@@ -2712,6 +2714,30 @@
           "textKey": "p3.saeyan.meet.line.007"
         },
         {
+          "id": "p3.saeyan.meet.line.lua.001",
+          "speaker": "narrator",
+          "text": "그때 뒤쪽 길에서 책 두 권을 안은 사람이 걸음을 멈췄다. 새얀이 먼저 손을 흔들었다.",
+          "textKey": "p3.saeyan.meet.line.lua.001"
+        },
+        {
+          "id": "p3.saeyan.meet.line.lua.002",
+          "speaker": "saeyan",
+          "text": "루아야! 하늘 구경하고 가. 오늘은 두 개나 떴어.",
+          "textKey": "p3.saeyan.meet.line.lua.002"
+        },
+        {
+          "id": "p3.saeyan.meet.line.lua.003",
+          "speaker": "lua",
+          "text": "…정말이네요. 아래쪽 하늘이 더 조용해 보여요.",
+          "textKey": "p3.saeyan.meet.line.lua.003"
+        },
+        {
+          "id": "p3.saeyan.meet.line.lua.004",
+          "speaker": "narrator",
+          "text": "루아는 나에게 고개를 살짝 숙여 인사하고 책을 고쳐 안았다. 도서관 쪽으로 가던 길인 듯했다.",
+          "textKey": "p3.saeyan.meet.line.lua.004"
+        },
+        {
           "id": "p3.saeyan.meet.line.008",
           "speaker": "saeyan",
           "text": "길은 익숙해졌어? 나는 호수 쪽을 조금 더 걸어 보려고. 계속 앉아 있었더니 다리가 종이처럼 접힐 것 같아.",
@@ -2744,6 +2770,13 @@
           "kind": "flag",
           "scope": "relationship",
           "gameCastID": "cast.01",
+          "id": "introduced",
+          "value": true
+        },
+        {
+          "kind": "flag",
+          "scope": "relationship",
+          "gameCastID": "cast.04",
           "id": "introduced",
           "value": true
         }
@@ -2795,6 +2828,11 @@
                 "gameCastID": "cast.01",
                 "id": "first_invite_library",
                 "value": true
+              },
+              {
+                "kind": "affection",
+                "gameCastID": "cast.04",
+                "amount": 5
               }
             ],
             "responseContract": "오늘은 밖을 걷고 싶던 새얀은 거절한다. 사람의 전체 취향으로 일반화하지 않는다.",
@@ -2812,10 +2850,22 @@
                 "textKey": "p3.saeyan.meet.choice.library.line.002"
               },
               {
+                "id": "p3.saeyan.meet.choice.library.line.lua.001",
+                "speaker": "lua",
+                "text": "그럼… 저는 원래 그쪽으로 가던 길이라서요. 같이 가요. 창가 자리는 제가 알아요.",
+                "textKey": "p3.saeyan.meet.choice.library.line.lua.001"
+              },
+              {
                 "id": "p3.saeyan.meet.choice.library.line.003",
                 "speaker": "narrator",
                 "text": "새얀은 바깥쪽 길을 가리켰다. 나는 내 목적지를 다시 확인하고 인사했다.",
                 "textKey": "p3.saeyan.meet.choice.library.line.003"
+              },
+              {
+                "id": "p3.saeyan.meet.choice.library.line.lua.002",
+                "speaker": "narrator",
+                "text": "도서관까지 가는 동안 루아는 말이 적었다. 그래도 내가 고른 책 제목을 듣고는 작게 웃었다.",
+                "textKey": "p3.saeyan.meet.choice.library.line.lua.002"
               }
             ],
             "nextContract": "event.after then event.complete",
@@ -2842,6 +2892,11 @@
                 "gameCastID": "cast.01",
                 "id": "first_lake_walk",
                 "value": true
+              },
+              {
+                "kind": "affection",
+                "gameCastID": "cast.04",
+                "amount": -5
               }
             ],
             "responseContract": "새얀이 길을 먼저 고르고 둘이 반사 사진의 실패작을 비교하며 실제로 걷는다.",
@@ -2857,6 +2912,18 @@
                 "speaker": "saeyan",
                 "text": "좋아. 대신 하늘에 발 들어가는 사진은 한 장씩 내기야.",
                 "textKey": "p3.saeyan.meet.choice.lake.line.002"
+              },
+              {
+                "id": "p3.saeyan.meet.choice.lake.line.lua.001",
+                "speaker": "lua",
+                "text": "저는 도서관에 들를게요. 두 분, 사진 잘 찍으세요.",
+                "textKey": "p3.saeyan.meet.choice.lake.line.lua.001"
+              },
+              {
+                "id": "p3.saeyan.meet.choice.lake.line.lua.002",
+                "speaker": "narrator",
+                "text": "루아는 책을 고쳐 안고 혼자 반대쪽 길로 걸어갔다.",
+                "textKey": "p3.saeyan.meet.choice.lake.line.lua.002"
               },
               {
                 "id": "p3.saeyan.meet.choice.lake.line.003",
@@ -2900,6 +2967,11 @@
                 "kind": "affection",
                 "gameCastID": "cast.01",
                 "amount": 0
+              },
+              {
+                "kind": "affection",
+                "gameCastID": "cast.04",
+                "amount": 0
               }
             ],
             "responseContract": "반사 사진 하나를 보여 준 뒤 각자 간다. 산책 기억을 생성하지 않는다.",
@@ -2915,6 +2987,12 @@
                 "speaker": "saeyan",
                 "text": "응. 아, 이 사진 제목만 하나 가져가. 신발을 신은 하늘.",
                 "textKey": "p3.saeyan.meet.choice.later.line.002"
+              },
+              {
+                "id": "p3.saeyan.meet.choice.later.line.lua.001",
+                "speaker": "lua",
+                "text": "저도 가 볼게요. 하늘, 예뻤어요.",
+                "textKey": "p3.saeyan.meet.choice.later.line.lua.001"
               },
               {
                 "id": "p3.saeyan.meet.choice.later.line.003",
@@ -3494,10 +3572,12 @@
       "type": "mandatory",
       "gameCastID": "cast.01",
       "effectTargets": [
-        "cast.01"
+        "cast.01",
+        "cast.04"
       ],
       "activeCastIDs": [
-        "cast.01"
+        "cast.01",
+        "cast.04"
       ],
       "repeatPolicy": "mandatory-once",
       "scene": "campus_day",
@@ -3539,6 +3619,36 @@
           "speaker": "saeyan",
           "text": "시간이 있냐고 물었을 때, 그때는 있다고 생각했거든. 앞에 있던 약속을 뒤로 밀어 놓고.",
           "textKey": "p3.saeyan.overbook.line.006"
+        },
+        {
+          "id": "p3.saeyan.overbook.line.lua.001",
+          "speaker": "narrator",
+          "text": "탁자 옆에 누군가 멈춰 섰다. 루아가 책 사이에 끼운 메모 한 장을 들고 있었다.",
+          "textKey": "p3.saeyan.overbook.line.lua.001"
+        },
+        {
+          "id": "p3.saeyan.overbook.line.lua.002",
+          "speaker": "lua",
+          "text": "새얀, 여기 있었네요. …오늘 세 시, 우리 약속 아니었어요?",
+          "textKey": "p3.saeyan.overbook.line.lua.002"
+        },
+        {
+          "id": "p3.saeyan.overbook.line.lua.003",
+          "speaker": "saeyan",
+          "text": "아.",
+          "textKey": "p3.saeyan.overbook.line.lua.003"
+        },
+        {
+          "id": "p3.saeyan.overbook.line.lua.004",
+          "speaker": "narrator",
+          "text": "새얀이 뒤로 밀어 둔 약속이 누구와의 약속이었는지, 메모를 보지 않아도 알 수 있었다.",
+          "textKey": "p3.saeyan.overbook.line.lua.004"
+        },
+        {
+          "id": "p3.saeyan.overbook.line.lua.005",
+          "speaker": "lua",
+          "text": "괜찮아요. 정말로요. 다만 미뤄졌다는 건 먼저 듣고 싶었어요.",
+          "textKey": "p3.saeyan.overbook.line.lua.005"
         },
         {
           "id": "p3.saeyan.overbook.line.007",
@@ -3615,6 +3725,11 @@
                 "kind": "affection",
                 "gameCastID": "cast.01",
                 "amount": 0
+              },
+              {
+                "kind": "affection",
+                "gameCastID": "cast.04",
+                "amount": 0
               }
             ],
             "responseContract": "정한 도움만 끝내고 휴식/개인일정을 얻는다. 공동제작완료로 기록하지 않는다.",
@@ -3636,6 +3751,12 @@
                 "speaker": "narrator",
                 "text": "나는 필요한 물건을 구해 주고 내 일정을 챙겼다. 새얀은 두 메모 중 한쪽에 일정 조정 문구를 쓰기 시작했다.",
                 "textKey": "p3.saeyan.overbook.choice.cover.line.003"
+              },
+              {
+                "id": "p3.saeyan.overbook.choice.cover.line.lua.001",
+                "speaker": "lua",
+                "text": "그럼 오늘은 제 것부터 할게요. 새얀, 정리되면 말해 줘요.",
+                "textKey": "p3.saeyan.overbook.choice.cover.line.lua.001"
               }
             ],
             "nextContract": "event.after then event.complete",
@@ -3662,6 +3783,11 @@
                 "gameCastID": "cast.01",
                 "id": "scope_agreed",
                 "value": true
+              },
+              {
+                "kind": "affection",
+                "gameCastID": "cast.04",
+                "amount": 5
               }
             ],
             "responseContract": "새얀이 자기 약속을 직접 정리한다. 플레이어도 맡은 두 칸을 끝낸다.",
@@ -3677,6 +3803,12 @@
                 "speaker": "saeyan",
                 "text": "좋아. 내가 늘린 사람 수부터 줄이고 올게. 넌 사진 크기 좀 골라 줘.",
                 "textKey": "p3.saeyan.overbook.choice.scope.line.002"
+              },
+              {
+                "id": "p3.saeyan.overbook.choice.scope.line.lua.001",
+                "speaker": "lua",
+                "text": "다시 정해 주면 기다릴게요. 새얀이 직접 말해 주는 게 좋아요.",
+                "textKey": "p3.saeyan.overbook.choice.scope.line.lua.001"
               },
               {
                 "id": "p3.saeyan.overbook.choice.scope.line.003",
@@ -3727,6 +3859,11 @@
                 "gameCastID": "cast.01",
                 "id": "took_over",
                 "value": true
+              },
+              {
+                "kind": "affection",
+                "gameCastID": "cast.04",
+                "amount": -5
               }
             ],
             "responseContract": "도움의 결과와 공동작업의 방식이 충돌한다. 새얀이 자기 일을 가져간다.",
@@ -3754,6 +3891,12 @@
                 "speaker": "saeyan",
                 "text": "빠르게 벌인 게 문제였는데, 끝내는 것도 그렇게 하면 다시 똑같을 것 같아.",
                 "textKey": "p3.saeyan.overbook.choice.takeover.line.004"
+              },
+              {
+                "id": "p3.saeyan.overbook.choice.takeover.line.lua.001",
+                "speaker": "lua",
+                "text": "…그 약속, 제 약속이기도 해요. 그건 새얀이랑 제가 정할게요.",
+                "textKey": "p3.saeyan.overbook.choice.takeover.line.lua.001"
               },
               {
                 "id": "p3.saeyan.overbook.choice.takeover.line.005",
