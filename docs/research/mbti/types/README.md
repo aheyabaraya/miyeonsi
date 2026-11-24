@@ -1,6 +1,6 @@
 # 유형 문서 16개 (페르소나 정본)
 
-Status: supporting · 16개 모두 정본 v1 (2026-11-25, ENFP는 v2). 틀과 ENFP 견본은 Founder 승인, 나머지 15개는 Grok 초안을 Claude가 검증·수정
+Status: supporting · 16개 모두 F15 반영(2026-11-25, ENFP v3, 나머지 v2). 틀과 ENFP 견본은 Founder 승인, 나머지 15개는 Grok 초안을 Claude가 검증·수정
 
 Founder 결정 F14에 따라 히로인의 성격은 **배역 MBTI의 유형 문서 하나**에서만 나온다. 히로인 = 배역 자리 + 배역 MBTI → 이 폴더의 `<MBTI>.md`. Loom 멤버 자산은 그림과 이름만 쓰고 프로필은 쓰지 않는다. 기존 새얀 대사는 근거가 아니라 검사 대상이다.
 
