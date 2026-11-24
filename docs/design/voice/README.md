@@ -164,7 +164,8 @@ MBTI 유형마다 JSON 파일 하나. 위치 제안: `voice/profiles/type.<MBTI>
   "length": {                               // 글자 수(공백 포함)
     "sentenceChars":    {"warn": 45, "fail": 60},
     "lineChars":        {"warn": 72, "fail": 90},
-    "sentencesPerLine": {"warn": 4,  "fail": 5}
+    "sentencesPerLine": {"warn": 4,  "fail": 5},
+    "nameChars": 4                          // 이름 토큰을 몇 글자로 셀지(9.1)
   },
 
   "reference": {
@@ -200,10 +201,11 @@ MBTI 유형마다 JSON 파일 하나. 위치 제안: `voice/profiles/type.<MBTI>
 |---|---|---|
 | `speakerID` | 말하는 배역. 검사기 호출 쪽이 `cast.roleMBTI`로 프로필을 골라 넘긴다 | 필수 |
 | `roleMBTI` | 넘긴 프로필의 `mbti`와 같아야 함 | 필수 |
-| `addressee` | `player` `naingi` `peer` `senior` `elder` `stranger` `otherHeroine:<castID>` `group` `self` `object` | `player` |
+| `addressee` | `player` `naingi` `peer` `senior` `ta` `elder` `stranger` `otherHeroine:<castID>` `group` `self` `object` | `player` |
 | `channel` | `spoken`(말) `message`(문자) `thought`(속마음) `memo`(손글씨) | `spoken` |
 | `register` | `normal` `play`(장난 흉내) | 없음 = 표시 없는 기존 대사(레거시) |
 | `emotion` | 감정 키(3.3) | `neutral` |
+| `voiced` | 성우 음성이 붙을 줄인가(9.3) | `false` |
 | `lineID` | 결과에 그대로 돌려줌 | 없음 |
 
 `addressee: object`(사물에게 말 걸기)와 `group`(안내방송 흉내)은 `register: play`일 때 해요체·하십시오체를 허용한다. 장난 흉내를 허용할지는 유형 말투 문서가 정한다.
@@ -231,7 +233,8 @@ MBTI 유형마다 JSON 파일 하나. 위치 제안: `voice/profiles/type.<MBTI>
 ### 4.1 한 줄 검사 순서
 
 ```
-0. 입력 확인     NFC, 빈 줄, speakerID 일치, ctx 값 확인
+0. 입력 확인     NFC, 빈 줄, roleMBTI 일치, ctx 값 확인
+0b. 토큰 해석    {cast:…}·{player} 문법·조사 검사 후 대역 명사로 바꿈(9.1)
 1. 인용 가리기   「…」『…』 안을 높임·자기지칭 판정에서 뺀다
 2. 문장 분리
 3. 종결어미 추출  문장마다 endingID (2.2)
@@ -260,6 +263,12 @@ MBTI 유형마다 JSON 파일 하나. 위치 제안: `voice/profiles/type.<MBTI>
 | `TEXT_EMPTY` | fail | 빈 대사 |
 | `TEXT_NOT_NFC` | fail | 정규화 안 된 한글 |
 | `CTX_PROFILE_MISMATCH` | fail | ctx.roleMBTI ≠ 프로필 mbti |
+| `TOKEN_MALFORMED` | fail | `{` `}` 토큰 문법 오류 |
+| `TOKEN_UNKNOWN_CAST` | fail | cast_catalog에 없는 배역 ID |
+| `TOKEN_JOSA_LITERAL` | fail | 토큰 바로 뒤에 받침에 따라 바뀌는 조사를 글자로 붙임(9.1) |
+| `NAME_LITERAL` | warn | 토큰 대신 현재 표시 이름을 글자로 씀 |
+| `REF_RELATION_MISMATCH` | fail | 관계에 맞지 않는 호칭(예: 동기를 「선배」로) |
+| `VOICE_PLAYER_TOKEN` | warn | 음성이 붙을 대사에 `{player}`(플레이어가 정한 이름) |
 | `EMOTION_UNKNOWN` | warn | 프로필에 없는 감정 키 |
 | `HON_LEVEL_MISMATCH` | fail | 상대·상황에 허용되지 않은 높임 단계 (`register: normal`) |
 | `HON_PLAY_UNTAGGED` | warn | 레거시 대사(register 없음)에 장난 흉내로 보이는 높임 문장 |
@@ -357,9 +366,16 @@ def load_profile(path: str | os.PathLike, *, profiles_dir: str | None = None) ->
     VoiceProfile.sha256 = 합치기 전 원본 파일들의 해시를 이어 붙인 값의 sha256.
     스키마 오류면 VoiceProfileError를 던진다."""
 
-def check_line(text: str, profile: VoiceProfile, ctx: dict) -> dict:
+def check_line(text: str, profile: VoiceProfile, ctx: dict,
+               *, cast_catalog: dict | None = None) -> dict:
     """한 줄 검사. 예외를 던지지 않고 결과 dict(6.3)를 돌려준다.
-    ctx 키는 3.1. 알 수 없는 ctx 값은 CTX_* 코드로 결과에 담는다."""
+    ctx 키는 3.1. 알 수 없는 ctx 값은 CTX_* 코드로 결과에 담는다.
+    text는 토큰 형태({cast:…}, {player}) 그대로 받는다(9.1).
+    cast_catalog = {castID: {"name": 현재 표시 이름, "relation": 말하는 배역과의 관계}}.
+    없으면 토큰 ID 존재 확인(TOKEN_UNKNOWN_CAST)을 건너뛴다."""
+
+def profile_fingerprint(profile: VoiceProfile) -> dict:
+    """R1 오래됨 판정용 판·해시 묶음(9.2)."""
 
 def check_batch(results: list[dict], profile: VoiceProfile) -> dict:
     """check_line 결과 묶음의 배치 검사(4.4). 줄 결과는 바꾸지 않는다."""
@@ -424,3 +440,121 @@ CLI(사람과 CI용): `python3 tools/voice/voice_check.py --profile voice/profil
 | V9 | 경고(warn) 줄의 처리 | 사람 검토 큐로. 자동 탈락은 fail만 |
 | V10 | 같은 MBTI 히로인이 둘 이상이면 말투를 어떻게 가르나 | 지금은 겹침 없음. 생기면 유형 프로필 위에 배역별 덮어쓰기 파일을 허용 |
 | V11 | [유형 말투 문서 틀](types/TEMPLATE.md)의 목차 | 그대로. ENFP 유형 문서를 받으면 ENFP 초안부터 쓰고, 기존 새얀 대사의 어긋난 줄 목록을 낸다 |
+| V12 | 이름 토큰의 조사 표기 `{cast:ID\|이/가}` (9.1) | 그대로. 렌더러는 runtime-contract가 만든다 |
+| V13 | 음성 낡음 판정에 쓸 「말한 문장」 정규화 범위 (9.3) | 「 」 괄호와 공백만 정규화, 나머지 문장부호 변경도 낡음으로 |
+| V14 | 플레이어 이름이 들어간 대사에 음성을 붙이나 | 붙이지 않음(이름 부분 무음 처리 없이 그 줄은 음성 제외) |
+
+---
+
+## 9. 변경 관리 연결 (2026-11-25 Founder 승인 권장안)
+
+근거: 커맨더 [변경 관리 권장안](../../plans/2026-11-25-change-management.md)(커맨더 체크아웃) 3절 「voice-rules 세션」. 원칙: 이름·그림·문장·규칙을 따로 버전하고, 바뀌면 무엇을 다시 할지 기계가 알려 준다.
+
+### 9.1 이름 토큰과 호칭
+
+대사 속 인물 이름은 글자가 아니라 토큰이다(C2, 형식은 db-schema·runtime-contract가 확정). 검사기는 토큰 형태의 원문을 받는다.
+
+| 토큰 | 뜻 |
+|---|---|
+| `{cast:cast.01}` | 그 배역의 현재 표시 이름 |
+| `{cast:cast.01\|이/가}` | 이름 + 받침에 맞는 조사. 앞이 받침 있을 때 / 없을 때 |
+| `{player}` | 플레이어가 정한 이름(기획서 「OOO」) |
+| `{player\|아/야}` | 플레이어 이름 + 부르는 조사 |
+
+**조사를 토큰 안에 넣는 이유.** 「새얀이」, 「새얀아」, 「새얀이야」처럼 이름 뒤 조사는 받침에 따라 바뀐다. 이름이 받침 없는 이름으로 바뀌면 글자로 붙인 조사는 틀린 한국어가 된다(「루아이」). 그래서 받침에 따라 바뀌는 조사는 토큰 안에 쌍으로 적는다. 대상: 이/가, 은/는, 을/를, 과/와, 아/야, 이랑/랑, 으로/로, 이야/야, 이에요/예요, 이다/다, 이나/나, 이라도/라도. 받침과 상관없는 조사(의, 도, 만, 한테, 에게, 께서)는 글자로 붙여도 된다.
+
+검사기 동작:
+
+1. 토큰 문법을 확인한다(`TOKEN_MALFORMED`). 배역 ID가 catalog에 있는지 본다(`TOKEN_UNKNOWN_CAST`).
+2. 토큰 바로 뒤에 위 목록의 조사가 글자로 붙어 있으면 `TOKEN_JOSA_LITERAL`.
+3. cast_catalog의 현재 이름이 토큰 없이 글자로 나오면 `NAME_LITERAL` 경고(이전 대사 변환 누락을 잡는다).
+4. 토큰을 **대역 명사**로 바꾼 뒤 2~8단계를 돈다. 대역 명사는 받침 있는 「이름」 하나로 통일한다. 조사 쌍이 붙은 토큰은 쌍의 앞쪽(받침 있음)을 붙인다. 그래서 이름이 바뀌어도 어미·높임 판정 결과가 같다.
+5. 길이 검사는 이름 자리를 **4글자**로 센다(이름 최대 길이 가정, 프로필 `length.nameChars`로 바꿀 수 있음). 실제 이름 길이에 따라 판정이 흔들리지 않게 한다.
+
+**호칭은 이름이 아니라 관계로 적는다.** 프로필의 `reference`는 이름 글자를 쓰지 않고 관계별 모양을 적는다.
+
+```jsonc
+"reference": {
+  "addressByRelation": {                 // 그 상대를 부를 때 허용하는 모양
+    "peer":   ["{name}", "{name|아/야}"],
+    "senior": ["{name} 선배", "선배"],
+    "ta":     ["조교님", "{name} 조교님"],
+    "player": ["너", "{player}", "{player|아/야}"]
+  },
+  "selfName": ["{self}", "{self|이야/야}"]  // 자기 이름을 말할 때
+}
+```
+
+`{name}`은 ctx.addressee가 가리키는 배역의 토큰, `{self}`는 말하는 배역의 토큰이다. 동기를 「선배」로 부르는 식으로 관계와 어긋나면 `REF_RELATION_MISMATCH`. 관계(선배·동기·조교)는 V4 결정과 배역 표에서 온다. 이렇게 하면 표시 이름이나 앉힌 멤버를 바꿔도 프로필은 그대로 돈다.
+
+### 9.2 R1(오래된 칸 찾기)에 넘기는 판·해시 계약
+
+`profile_fingerprint(profile)`이 돌려주는 값:
+
+```json
+{
+  "schema": "miyeonsi.voice_fingerprint.v1",
+  "profileID": "voice.type.ENFP",
+  "mbti": "ENFP",
+  "version": "0.2.0",
+  "profileSHA256": "…",
+  "checkSHA256": "…",
+  "voiceDocPath": "docs/design/voice/types/ENFP.voice.md",
+  "voiceDocSHA256": "…",
+  "checkerVersion": "0.1.0"
+}
+```
+
+| 값 | 계산 | 무엇이 바뀌면 달라지나 |
+|---|---|---|
+| `profileSHA256` | `extends`를 풀어 합친 프로필 전체의 정규 JSON(키 정렬, UTF-8, 공백 없음, NFC)의 sha256 | 프로필의 어떤 값이든 |
+| `checkSHA256` | 같은 방식, 단 검사기가 읽는 키만(`speechLevel`, `endings`, `punctuation`, `emoticon`, `length`, `reference`, `interjections`, `emotions`, `forbidden`). `habits`, `sources`, `status`, `basis`, `version`은 뺀다 | 판정에 영향을 주는 값만 |
+| `voiceDocSHA256` | 말투 문서 파일 바이트의 sha256 | 사람이 읽는 말투 문서(에이전트 입력에 들어감) |
+| `version` | 사람이 올리는 판. 말투 문서 맨 위에 판과 바뀐 이유를 적는다 | 기록용. R1은 판단에 해시만 쓴다 |
+
+승인된 칸 한 행에 저장할 것(db-schema 대기·승인 테이블):
+
+- 만들 때(생성 입력): `voice_profile_id`, `voice_profile_sha256`, `voice_doc_sha256`
+- 검사할 때: `voice_check_sha256`, `voice_checker_version`, `voice_verdict`
+
+R1이 현재 지문과 비교해 내는 오래됨 사유:
+
+| 사유 코드 | 조건 | 할 일 |
+|---|---|---|
+| `VOICE_DOC_CHANGED` | `voice_doc_sha256` 또는 `voice_profile_sha256`이 다름 | 생성 입력이 바뀜 → 그 칸을 다시 뽑을지 사람이 고른다(다시 뽑기 후보) |
+| `VOICE_RULES_CHANGED` | `voice_check_sha256` 또는 `voice_checker_version`이 다름 | **다시 검사만** 한다. 새 판정이 fail이면 그 칸을 「말투 어긋남」으로 올린다. pass·warn이면 지문만 갱신 |
+| `VOICE_MBTI_CHANGED` | 배역의 roleMBTI가 바뀌어 다른 프로필을 가리킴 | 그 배역의 칸 전부 다시 뽑기 후보(변경 영향표의 구조 변경과 같이 간다) |
+| `VOICE_NAME_CHANGED` | — | 사유 아님. 이름은 토큰이라 말투 칸은 오래되지 않는다(음성은 9.3) |
+
+다시 검사는 결정적이고 싸므로 R1은 `VOICE_RULES_CHANGED` 칸을 자동으로 재검사해도 된다. 다시 뽑기는 사람이 고른다(변경 영향표의 「다시 돌릴지는 사람이 고른다」).
+
+### 9.3 음성 파일과 「음성 낡음」
+
+성우 음성(기획서 12쪽: 플레이어 외 인물은 더빙)이 생기면 음성 파일 하나는 대사 한 줄의 **그때 말한 문장**에 묶인다. 자산 등록표(C1, db-schema)의 음성 행에 둘 칸을 정한다.
+
+| 칸 | 뜻 |
+|---|---|
+| `asset_id` | 음성 자산 ID (C1) |
+| `line_id` | 대사 줄 안정 ID |
+| `speaker_cast_id` | 말한 배역 |
+| `recorded_source_sha256` | 녹음할 때 대사 원문(토큰 형태)의 sha256 |
+| `recorded_spoken_sha256` | 녹음할 때 **화면에 나온 문장**(토큰을 그때 이름으로 푼 것)의 정규화 sha256 |
+| `recorded_name_map` | 녹음할 때 쓰인 배역 이름 `{castID: 이름}` |
+| `performer`, `session`, `take`, `recorded_at` | 녹음 정보(권리·출처는 C1 공통 칸) |
+| `voice_status` | `current` · `stale_text` · `stale_name` · `retired` (도구가 계산, 손으로 쓰지 않음) |
+
+「말한 문장」 정규화: NFC → 앞뒤 공백 제거 → 연속 공백 하나로 → 「 」『 』 괄호 제거(화면용 표시). 그 밖의 문장부호는 남긴다. 말줄임이나 물음표가 바뀌면 읽는 법이 바뀔 수 있어서다(결정 후보 V13).
+
+판정(내보내기 검사 C6 또는 R1에서):
+
+| 상태 | 조건 |
+|---|---|
+| `current` | 현재 원문 해시 = `recorded_source_sha256`이고 현재 말한 문장 해시 = `recorded_spoken_sha256` |
+| `stale_text` | 원문 해시가 다름 → 대사가 고쳐짐. 재녹음 필요 |
+| `stale_name` | 원문 해시는 같고 말한 문장 해시만 다름 → 대사 속 배역 이름이 바뀜. 재녹음 또는 이름 부분 편집 |
+| `retired` | 대사 줄이 묘비(C4)가 됨 |
+
+`{player}` 토큰이 든 줄은 플레이어마다 이름이 달라 녹음할 수 없다. 검사기는 음성 대상 줄(`ctx.voiced = true`)에 `{player}`가 있으면 `VOICE_PLAYER_TOKEN` 경고를 낸다(V14).
+
+말투 검사와 음성 판정은 서로 독립이다. 말투 프로필이 바뀌어도 음성은 낡지 않는다. 음성은 문장이 바뀔 때만 낡는다.
+
