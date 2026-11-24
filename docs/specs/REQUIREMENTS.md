@@ -84,3 +84,11 @@ UI-12A: Visual theme consistent across title, setup, dialogue, choice, pause, an
 ## PR12 QA handoff trace · 2026-11-23
 
 NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entrypoint. It checks compiler and annual bundle without rewriting artifacts; then phase3/7 annual, presentation, MBTI and PR12 UI contracts. A separate `--lint` and `--launch` path covers native QA after the user supplies an external SDK. Actual native screenshot/keyboard/save evidence is still **NOT_RUN** from this connector session. Detailed test IDs UI-01–UI-10 are in `docs/handoff/2026-11-23-pr12-local-handoff.md`.
+
+## 2026-11-25 · Authoring DB requirements (design candidate)
+
+- DB-01: Content parent-child relations (member → cast → route → event → line/choice → option → effect/condition, calendar, boundary, ending, MBTI affinity, expression stage) are enforced by FK in `db/schema.sql`.
+- DB-02: Planning-doc rules enforced by CHECK: affection 0–100, affection delta +5/0/−5, bond delta −10…+10 step 5, expression stages 0/20/40/60/80, affinity values 0/10/20/30/40, one role MBTI per cast.
+- DB-03: Affection choices have exactly 3 options (export gate view); known debt only via `db/pending_rule_exceptions.json`, which must shrink as fixes land.
+- DB-04: `yeardb.py check` reproduces `game/data/year.json` byte-for-byte from seed; it is part of `scripts/local_verify.sh`.
+- DB-05: No runtime SQLite, no save-structure change; RunState stays a dict in the Ren'Py save. Part B tables are a shape contract for QA only.
