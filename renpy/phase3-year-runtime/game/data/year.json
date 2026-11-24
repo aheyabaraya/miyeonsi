@@ -4,7 +4,7 @@
     "schemaVersion": 4,
     "contentVersion": "annual.pilot.1",
     "rulesetVersion": "annual.qa-comparison.1",
-    "castMappingVersion": "phase3.provisional.1",
+    "castMappingVersion": "phase3.provisional.2",
     "buildID": "miyeonsi-annual-0.5.0-private"
   },
   "manifest": {
@@ -114,7 +114,8 @@
   "initialProfiles": {
     "qa.initial.0": {
       "affection": {
-        "cast.01": 0
+        "cast.01": 0,
+        "cast.04": 0
       },
       "bond": 0,
       "developmentOnly": true,
@@ -122,7 +123,8 @@
     },
     "qa.initial.30": {
       "affection": {
-        "cast.01": 30
+        "cast.01": 30,
+        "cast.04": 0
       },
       "bond": 0,
       "developmentOnly": true,
@@ -130,7 +132,8 @@
     },
     "qa.initial.40": {
       "affection": {
-        "cast.01": 40
+        "cast.01": 40,
+        "cast.04": 0
       },
       "bond": 0,
       "developmentOnly": true,
@@ -158,6 +161,10 @@
   "members": [
     {
       "canonicalMemberID": "M01"
+    },
+    {
+      "canonicalMemberID": "M04",
+      "canonicalMBTI": "INFP"
     }
   ],
   "casts": [
@@ -170,6 +177,16 @@
       "actorID": "actor.saeyan",
       "assignmentStatus": "pilot_provisional",
       "displayOrder": 1
+    },
+    {
+      "gameCastID": "cast.04",
+      "canonicalMemberID": "M04",
+      "name": "루아",
+      "roleMBTI": "INFP",
+      "speakerID": "lua",
+      "actorID": "actor.lua",
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 4
     }
   ],
   "routes": [
@@ -14416,6 +14433,10 @@
     "intruder": {
       "name": "침입한 목소리",
       "actorID": null
+    },
+    "lua": {
+      "name": "루아",
+      "actorID": "actor.lua"
     }
   },
   "scenes": {

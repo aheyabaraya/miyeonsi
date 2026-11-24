@@ -102,11 +102,14 @@ class PresentationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.cat = catalog()
 
-    def test_only_saeyan_enabled(self):
-        self.assertEqual(set(self.cat['casts']), {'cast.01'})
+    def test_saeyan_route_and_lua_guest_enabled(self):
+        # castMappingVersion phase3.provisional.2: Lua joins as a guest cast (no route).
+        self.assertEqual(set(self.cat['casts']), {'cast.01', 'cast.04'})
+        self.assertEqual({r['gameCastID'] for r in self.cat['routes'].values()}, {'cast.01'})
         self.assertEqual(presentation.actors_for_casts(['cast.01'], self.cat), ['actor.saeyan'])
+        self.assertEqual(presentation.actors_for_casts(['cast.01', 'cast.04'], self.cat), ['actor.saeyan', 'actor.lua'])
         with self.assertRaises(ValueError):
-            presentation.actors_for_casts(['cast.04'], self.cat)
+            presentation.actors_for_casts(['cast.08'], self.cat)
 
     def test_supporting_speakers_have_no_actor(self):
         for speaker in ('narrator', 'player', 'intruder', 'naingi'):
@@ -284,7 +287,7 @@ class AdapterContractTests(unittest.TestCase):
         source = (ROOT / 'game/motion.rpy').read_text()
         block = source.split('init -9 python:\n', 1)[1].split('\ninit -8 python:', 1)[0]
         exec(compile(textwrap.dedent(block), 'motion-init-contract', 'exec'), self.ns)
-        self.assertEqual(set(self.ns['ACTOR_MANIFESTS']), {'actor.saeyan'})
+        self.assertEqual(set(self.ns['ACTOR_MANIFESTS']), {'actor.saeyan', 'actor.lua'})
         self.ns['active_cast_ids'] = ['cast.01']
         self.ns['active_speaker_id'] = 'saeyan'
         self.ns['actor_speech_callback']('begin')

@@ -3,7 +3,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 : "${RENPY_SDK:?Set RENPY_SDK to the verified scoped RenPy 8.5.3 SDK directory}"
-python3 "$ROOT/scripts/compile_year.py"
+python3 "$ROOT/../../db/tools/yeardb.py" export   # db/seed is the content authority; compile_year.py is retired
 python3 "$ROOT/scripts/build_annual_module.py"
 python3 "$ROOT/tests/phase3/test_presentation.py"
 python3 "$ROOT/tests/phase3/test_year_paths.py"

@@ -52,7 +52,7 @@
     "p3.saeyan.ending.bad",
     "p3.common.ending.early_close"
   ],
-  "sourceSHA256": "5bd3f8d659401f495795330e3570aa443055e0217f2d5a18474d366292d67e65",
+  "sourceSHA256": "2767eacb8d6acf81f54761d9ab9eefa120274b66fd2f6c7b95b55d1af762151c",
   "bindings": {
     "p3.common.prologue": {
       "templateID": "normalized.p3.common.prologue.v1",

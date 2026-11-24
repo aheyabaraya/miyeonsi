@@ -7,7 +7,7 @@ import hashlib
 import json
 
 VERSIONS = {'schemaVersion': 4, 'contentVersion': 'annual.pilot.1',
-            'rulesetVersion': 'annual.qa-comparison.1', 'castMappingVersion': 'phase3.provisional.1',
+            'rulesetVersion': 'annual.qa-comparison.1', 'castMappingVersion': 'phase3.provisional.2',
             'buildID': 'miyeonsi-annual-0.5.0-private'}
 PROFILE_VERSION = 2
 
