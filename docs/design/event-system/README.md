@@ -112,7 +112,7 @@ Domain: design · Type: spec · Audience: internal
 
 | 결론 | 정하는 법 | 저장 |
 |---|---|---|
-| **달 결과** | 그 사건에서 그 히로인이 받은 Δ의 합: >0 좋음 / 0 그대로 / <0 실망 | `concl.<event>.good` 또는 `.bad` 관계 플래그, 실망 연속 수 `trend.down1`·`down2` |
+| **달 결과** | 그 사건에서 그 히로인이 받은 Δ의 합: >0 좋음 / 0 그대로 / <0 실망 | `concl.<event>.good` 또는 `.bad` 관계 플래그, 직전 실망 `trend.down1`(두 번째 실망이면 `dropped`) |
 | **남은 감정** | 04 지속 규칙에서 사건을 넘는 것만(`sulk`=달래기 전까지·최대 다음 만남, `wariness`=호감 20까지) | `emo.*` |
 | **기억** | 선택지 `writes`가 켠 것, 사건당 ≤3 | `mem.*` |
 | 사다리 진행 | 단계 사건을 끝내면 다음 칸 | `ladder.<k>` |
@@ -208,7 +208,7 @@ Domain: design · Type: spec · Audience: internal
 |---|---|---|
 | P1 | `p2_core` 효과 | 효과에 읽기 전용 조건 `when`(선택 직전 상태로 평가) |
 | P2 | `_enter`, `_complete_event` | `onEnter`(등장), 조건 붙은 `onComplete`(결론·감정 정리·이탈) |
-| P3 | 데이터 | 관계 플래그 등록: `present`, `emo.*`, `emo.fresh`, `last.*`, `mem.*`, `concl.*`, `trend.*`, `ladder.*`, 관계 상태 |
+| P3 | 데이터 | 관계 플래그 등록: `present`, `emo.*`, `emo.fresh`, `last.*`, `mem.*`, `concl.*`, `trend.down1`, `reached20`, `dropped`, 관계 상태 |
 | P4 | 화면 | 한 장면 최대 5명 배치, 등장한 사람만 그림 |
 | P5 | `occurrences` | 사건 시작 호감을 남겨 결론(Δ의 합)을 계산 |
 | P6 | `event_available` | 활동·사다리 사건의 열림 조건에 일반 조건(호감 문턱·플래그) 허용. 지금은 날짜·선행 사건·세계 플래그·만남만 본다 |
@@ -219,6 +219,8 @@ Domain: design · Type: spec · Audience: internal
 `narrative_graph.py`의 템플릿·안정 ID 대응(`nodeIDMap`, `choiceIDMap`)·`branch`·순환 금지·도달 검사는 컴파일러가 같은 기준으로 다시 쓴다. 없는 것: 여러 자리 바인딩, 실행 중 등장, 조건 붙은 효과(P1). F16판에서는 `personality` 조건으로 대사를 가르는 일이 없어 축 파라미터(03 D6)가 필요 없다.
 
 ## 9. DB 연결 (db-schema 세션 전달용)
+
+표 모양의 상세(열, 조건 예, 이탈 플래그, `flow` 값, 등장 순위 키, 마이그레이션 순서)는 [db-shapes.md](db-shapes.md)에 있다. 아래는 요약이다.
 
 이전 판 표 중 **없어지는 것:** `tone_key`, `distance_band`, 감정·말결별 반응 칸 열쇠, 지정 비트 읽기 갈래, `beat_context`, `type_cross_axis`, `rule_jealousy`.
 
