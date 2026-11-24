@@ -1,15 +1,14 @@
 {
   "schema": "eventsys.design.v1",
-  "status": "design-candidate-unapproved",
+  "status": "design-candidate-unapproved (F16)",
   "developmentOnly": true,
-  "note": "Design fixture for the event-system calculator. Not game data; not read by Ren'Py. Cast placement is provisional (content.json mvp_provisional). Dialogue text is not authored yet.",
+  "note": "Design fixture for the event-system calculator, F16 edition: one dialogue branch per event; state only decides what opens next. Not game data. Cast placement provisional.",
   "rules": {
     "poleAffection": {
       "match": 5,
       "mismatch": -5,
       "neutral": 0
     },
-    "emotionsSource": "docs/research/mbti/04-emotions-and-traps.md (branch claude/mbti-trait-criteria-7e168f @4ec4aec) is canonical for emotion ids, score shifts, durations, triggers, priorities. Values below are the scratch-simulation defaults used for expectedCounts.",
     "emotions": {
       "sulk": {
         "shift": "capPositive",
@@ -58,24 +57,36 @@
       "perBeat": 1,
       "perEventPerHeroine": 1,
       "perHeroineBeforeBoundary": 2
-    }
+    },
+    "emotionsSource": "docs/research/mbti/04-emotions-and-traps.md is canonical. Emotions shift scores on all later choices; shown via expression and insert lines only (no dialogue branching).",
+    "conclusion": {
+      "good": "sum>0",
+      "same": "sum==0 or absent",
+      "bad": "sum<0"
+    },
+    "dropout": {
+      "consecutiveBad": 2,
+      "fallToZeroFrom": 20,
+      "reversible": false
+    },
+    "maxPresent": 5
   },
   "personaSource": "F14: heroine reaction rules come only from the role MBTI type docs (docs/research/mbti/types/<MBTI>.md) and 02-type-criteria.md; member profiles are not used",
   "template": {
-    "templateID": "tpl.monthly.v1",
-    "version": 1,
+    "templateID": "tpl.common.v2",
+    "version": 2,
     "slots": [
       "@main",
-      "@chair",
-      "@drift"
+      "@a",
+      "@b"
     ],
     "derivedSlots": {
       "@focus": {
-        "fromBeat": "m03.b5",
+        "fromBeat": "m03.b3",
         "byOption": {
           "a": "@main",
-          "b": "@drift",
-          "c": null
+          "b": "@a",
+          "c": "@b"
         }
       }
     }
@@ -104,46 +115,26 @@
           "when": null
         }
       ],
-      "@chair": [
+      "@a": [
         {
-          "cast": "cast.07",
+          "cast": "cast.04",
           "when": null
         }
       ],
-      "@drift": [
-        {
-          "cast": "cast.04",
-          "when": {
-            "kind": "affectionAtLeast",
-            "gameCastID": "cast.04",
-            "value": 40
-          }
-        },
+      "@b": [
         {
           "cast": "cast.08",
-          "when": {
-            "kind": "affectionAtLeast",
-            "gameCastID": "cast.08",
-            "value": 20
-          }
-        },
-        {
-          "cast": "cast.04",
           "when": null
         }
       ]
     },
     "memoryFlags": [
       {
-        "id": "mem.m03_volunteer",
-        "scope": "world"
-      },
-      {
         "id": "mem.m03_walk",
         "scope": "relationship"
       },
       {
-        "id": "mem.m03_date_yes",
+        "id": "mem.m03_date",
         "scope": "relationship"
       }
     ],
@@ -155,6 +146,7 @@
         "slots": [
           "@main"
         ],
+        "situation": "after_crowd_peak",
         "trap": true,
         "options": [
           {
@@ -172,47 +164,18 @@
             "family": "personality",
             "appeal": null
           }
-        ],
-        "situation": "after_crowd_peak"
+        ]
       },
       {
         "beatID": "m03.b2",
         "order": 200,
-        "place": "loc.business_hall",
-        "slots": [
-          "@main",
-          "@chair"
-        ],
-        "options": [
-          {
-            "key": "a",
-            "family": "personality",
-            "appeal": "J"
-          },
-          {
-            "key": "b",
-            "family": "personality",
-            "appeal": "P",
-            "writes": [
-              "mem.m03_volunteer"
-            ]
-          },
-          {
-            "key": "c",
-            "family": "personality",
-            "appeal": null
-          }
-        ],
-        "situation": null
-      },
-      {
-        "beatID": "m03.b3",
-        "order": 300,
         "place": "loc.cafeteria",
         "slots": [
           "@main",
-          "@drift"
+          "@a",
+          "@b"
         ],
+        "situation": null,
         "options": [
           {
             "key": "a",
@@ -229,51 +192,26 @@
             "family": "personality",
             "appeal": null
           }
-        ],
-        "situation": null
+        ]
       },
       {
-        "beatID": "m03.b4",
-        "order": 400,
-        "place": "loc.student_hall",
-        "slots": [
-          "@main",
-          "@drift"
-        ],
-        "options": [
-          {
-            "key": "a",
-            "family": "personality",
-            "appeal": "S"
-          },
-          {
-            "key": "b",
-            "family": "personality",
-            "appeal": "N"
-          },
-          {
-            "key": "c",
-            "family": "personality",
-            "appeal": null
-          }
-        ],
-        "situation": null
-      },
-      {
-        "beatID": "m03.b5",
-        "order": 500,
+        "beatID": "m03.b3",
+        "order": 300,
         "place": "loc.main_gate",
         "slots": [
           "@main",
-          "@drift"
+          "@a",
+          "@b"
         ],
+        "situation": null,
         "options": [
           {
             "key": "a",
             "family": "authored",
             "authored": {
               "@main": 5,
-              "@drift": 0
+              "@a": 0,
+              "@b": 0
             },
             "favors": "@main",
             "writes": [
@@ -285,9 +223,10 @@
             "family": "authored",
             "authored": {
               "@main": 0,
-              "@drift": 5
+              "@a": 5,
+              "@b": 0
             },
-            "favors": "@drift",
+            "favors": "@a",
             "writes": [
               "mem.m03_walk"
             ]
@@ -297,141 +236,81 @@
             "family": "authored",
             "authored": {
               "@main": 0,
-              "@drift": 0
+              "@a": 0,
+              "@b": 5
             },
-            "favors": null,
-            "skipTo": "ending"
+            "favors": "@b",
+            "writes": [
+              "mem.m03_walk"
+            ]
           }
-        ],
-        "situation": null
+        ]
       },
       {
-        "beatID": "m03.b6",
-        "order": 600,
+        "beatID": "m03.b4",
+        "order": 400,
         "place": "loc.main_gate",
         "slots": [
           "@focus"
         ],
+        "situation": null,
         "options": [
           {
             "key": "a",
             "family": "personality",
             "appeal": "E",
             "writesOnPositive": [
-              "mem.m03_date_yes"
-            ]
+              "mem.m03_date"
+            ],
+            "endsEventOnNonPositive": true
           },
           {
             "key": "b",
             "family": "personality",
             "appeal": "I",
             "writesOnPositive": [
-              "mem.m03_date_yes"
-            ]
+              "mem.m03_date"
+            ],
+            "endsEventOnNonPositive": true
           },
           {
             "key": "c",
             "family": "personality",
-            "appeal": null
+            "appeal": null,
+            "endsEvent": true
           }
-        ],
-        "situation": null
+        ]
       }
     ],
     "ending": {
       "place": "loc.dorm_room",
       "speaker": "naingi",
-      "variants": [
-        "walk:none",
-        "walk:cast.01/date_yes",
-        "walk:cast.01/date_no",
-        "walk:cast.04/date_yes",
-        "walk:cast.04/date_no",
-        "walk:cast.08/date_yes",
-        "walk:cast.08/date_no",
-        "sulky:cast.01",
-        "sulky:cast.04",
-        "sulky:cast.08"
-      ],
+      "conclusionLines": {
+        "perCast": [
+          "good",
+          "same",
+          "bad"
+        ]
+      },
       "clears": [
         "present"
       ]
-    }
+    },
+    "opens": [
+      {
+        "what": "ladder.1",
+        "for": "focus cast of m03.b3",
+        "when": "mem.m03_walk"
+      }
+    ]
   },
   "expectedCounts": {
-    "paths": 567,
-    "driftCast": {
-      "cast.04": [
-        "INFP",
-        "ENFP",
-        "INFJ",
-        "ENFJ",
-        "ENTJ",
-        "ISFP",
-        "ESFP",
-        "ISTP",
-        "ESTP"
-      ],
-      "cast.08": [
-        "INTJ",
-        "INTP",
-        "ENTP",
-        "ISFJ",
-        "ESFJ",
-        "ISTJ",
-        "ESTJ"
-      ]
-    },
-    "compressedEndStates": {
-      "INFP": 81,
-      "ENFP": 81,
-      "ENFJ": 88,
-      "ENTJ": 88,
-      "INFJ": 74,
-      "INTJ": 83,
-      "INTP": 87,
-      "ENTP": 87,
-      "ISFP": 64,
-      "ESFP": 64,
-      "ISTP": 64,
-      "ESTP": 64,
-      "ISFJ": 80,
-      "ESFJ": 80,
-      "ISTJ": 80,
-      "ESTJ": 80
-    },
-    "exactEndStatesRange": [
-      165,
-      378
-    ],
-    "saeyanEndOfMarch": {
-      "start40": {
-        "min": 15,
-        "letter": 60,
-        "opt": 70
-      },
-      "start30": {
-        "min": 5,
-        "letter": 50,
-        "opt": 60
-      },
-      "start0": {
-        "min": 0,
-        "letter": 25,
-        "opt": 30
-      }
-    },
-    "cells": {
-      "reachable": 148,
-      "reactionReachable": 114,
-      "templateMax": 394
-    },
-    "expandedOutcomeGroups": {
-      "allSevenEmotions": 267,
-      "prototypeThree": 162
-    },
-    "heroineAgentRuns": 15,
-    "narratorRuns": 2
+    "paths": 81,
+    "reactionCells": 30,
+    "narrationCells": 4,
+    "entranceCells": 3,
+    "conclusionCells": 9,
+    "note": "F16: no emotion/stage/memory dialogue branches. Prototype totals are in formulas.md 3.1 (280 cells, 66 runs)."
   },
   "situationTags": {
     "after_crowd_peak": {
