@@ -39,9 +39,10 @@ CREATE TABLE agent_run (
   output_schema_version   INTEGER,
   format_status           TEXT NOT NULL CHECK (format_status IN ('ok','failed')),
   format_errors_json      TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(format_errors_json)),
-  ingested_at             TEXT NOT NULL,
-  UNIQUE (input_hash, sample_index)                   -- cache key: same input + sample reuses this row
+  ingested_at             TEXT NOT NULL
 );
+-- Cache key: same input + sample reuses the successful run. Failed runs never block a retry.
+CREATE UNIQUE INDEX agent_run_cache_key ON agent_run(input_hash, sample_index) WHERE format_status = 'ok';
 
 -- One heroine's reaction to one option in one beat. Unit of review (Founder decision 2026-11-25).
 CREATE TABLE candidate (
@@ -53,7 +54,8 @@ CREATE TABLE candidate (
   cast_id               TEXT NOT NULL,
   reaction_class        TEXT NOT NULL CHECK (reaction_class IN ('match','opposite','neutral','sulk','unexpected')),
   agent_delta           INTEGER NOT NULL CHECK (agent_delta IN (-5,0,5)),
-  rule_delta            INTEGER CHECK (rule_delta IN (-5,0,5)),       -- NULL = no rule row yet
+  rule_delta            INTEGER CHECK (rule_delta IN (-5,0,5)),       -- NULL = no rule row yet; already includes trap swap
+  rule_trap_id          TEXT,                                          -- heroine_trap applied by the rule (교차 주의), NULL if none
   score_status          TEXT NOT NULL CHECK (score_status IN ('match','mismatch','no_rule')),
   other_heroine_json    TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(other_heroine_json)),  -- candidates only; shape from event-system
   emotion_json          TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(emotion_json)),        -- candidates only; shape from event-system/mbti-criteria
@@ -64,14 +66,11 @@ CREATE TABLE candidate (
   review_status         TEXT NOT NULL DEFAULT 'pending'
                         CHECK (review_status IN ('pending','approved','rejected','superseded')),
   approved_delta        INTEGER CHECK (approved_delta IN (-5,0,5)),
-  approved_as_trap      INTEGER NOT NULL DEFAULT 0 CHECK (approved_as_trap IN (0,1)),
   edited_text           TEXT,                                          -- reviewer edit; must re-pass voice check
   edited_voice_status   TEXT CHECK (edited_voice_status IN ('pass','warn','fail')),
   UNIQUE (run_id, beat_id, option_id, cast_id),
-  -- approval rules (design §5)
-  CHECK (review_status <> 'approved' OR approved_delta IS NOT NULL),
-  CHECK (review_status <> 'approved' OR approved_as_trap = 1 OR approved_delta = rule_delta),
-  CHECK (approved_as_trap = 0 OR (score_status = 'mismatch' AND approved_delta = agent_delta)),
+  -- approval rules (design §5): the score is always the rule score (traps are part of the rule)
+  CHECK (review_status <> 'approved' OR (rule_delta IS NOT NULL AND approved_delta = rule_delta)),
   CHECK (review_status <> 'approved' OR
          (CASE WHEN edited_text IS NULL THEN voice_status ELSE edited_voice_status END) <> 'fail')
 );
@@ -79,11 +78,13 @@ CREATE TABLE candidate (
 CREATE UNIQUE INDEX candidate_one_approved_per_slot
   ON candidate(event_id, beat_id, option_id, cast_id) WHERE review_status = 'approved';
 
--- Append-only review history.
+-- Append-only review history. 'propose_trap' records a reviewer's suggestion that an
+-- unexpected agent reaction may be a new 교차 주의 trap; it never changes the score.
+-- The trap list itself is owned by mbti-criteria (persona canon, heroine_trap).
 CREATE TABLE review_log (
   log_id        INTEGER PRIMARY KEY,
   candidate_id  INTEGER NOT NULL REFERENCES candidate(candidate_id),
-  action        TEXT NOT NULL CHECK (action IN ('approve','approve_trap','reject','edit','supersede','reopen')),
+  action        TEXT NOT NULL CHECK (action IN ('approve','reject','edit','supersede','reopen','propose_trap')),
   actor         TEXT NOT NULL,
   at            TEXT NOT NULL,
   note          TEXT

@@ -1,8 +1,8 @@
 # 에이전트 결과 → SQLite 파이프라인 설계
 
-작성 2026-11-25 · 상태 **설계안, Founder 선택 4건 반영, 전체 승인 대기** · 근거 [마스터 플랜](../docs/plans/2026-11-25-event-system-master-plan.md) F2·F3·F6·F12·F13, 4절
+작성 2026-11-25 · 상태 **설계안 승인(Founder, 2026-11-25), 함정 정의 수정 반영, 구현 명세 작성 중** · 근거 [마스터 플랜](../docs/plans/2026-11-25-event-system-master-plan.md) F2·F3·F6·F12·F13, 4절
 
-이 문서는 히로인 에이전트의 출력(JSON)을 검사해 SQLite 대기열에 넣고, 사람이 승인한 것만 콘텐츠 시드로 옮기는 흐름을 정한다. 구현은 아직 없다. 승인되면 Grok 4.6 xhigh가 구현 명세를 쓰고 Codex(Sol, medium)가 구현한다(F12).
+이 문서는 히로인 에이전트의 출력(JSON)을 검사해 SQLite 대기열에 넣고, 사람이 승인한 것만 콘텐츠 시드로 옮기는 흐름을 정한다. 구현은 아직 없다. 진행 순서는 8절이다(2026-11-25 Founder 지시로 F12 순서를 바꿈).
 
 에이전트 반응, 다른 히로인 영향, 함정 점수, 에이전트 제작은 모두 **기획서에 없는 확장**이다. 기획서 14–15쪽 호감 시스템은 고른 히로인 한 명의 ±5만 다룬다.
 
@@ -12,7 +12,8 @@
 |---|---|
 | G1 | 대기열은 git 밖의 별도 SQLite `agent.db`에 둔다. 다시 만들지 않는다. 승인된 것만 출처와 함께 git 시드로 옮긴다. 거절된 초안은 git에 남지 않는다 |
 | G2 | 검토 단위는 반응 하나(히로인 1 × 선택지 1 × 비트 1). 검사를 모두 통과한 것은 일괄 승인할 수 있다 |
-| G3 | 점수는 규칙표가 정한다. 에이전트 점수가 다르면, 사람이 규칙 점수로 승인하거나 **함정**(F6 예측 어려운 점수)으로 표시해 에이전트 점수로 승인한다. 함정은 사건당 개수 제한과 80점 예산 검사를 받는다 |
+| G3 | 점수는 항상 규칙표가 정한다. **함정**은 MBTI 조사의 「대표 교차 주의」다(mbti 02 요약표, 04 2절). 히로인별로 미리 정한 목록이고, 상황 태그가 맞는 비트에서 그 히로인에게만 두 극 결과가 맞바뀐다(04 T1). 맞바꿈은 규칙표 계산 안에 들어간다. 에이전트 점수가 규칙과 다르면 검토 때 표시만 하고, 검토자는 「함정 후보 제안」 기록을 남길 수 있다. 제안은 점수를 바꾸지 않는다. 함정 목록은 mbti-criteria가 페르소나 정본에서 정한다 |
+| G3 수정 이력 | 2026-11-25 첫 설계는 「불일치를 함정으로 표시해 에이전트 점수로 승인」이었다. 함정을 잘못 이해한 것이어서 Founder 지적 뒤 위처럼 고쳤다 |
 | G4 | 같은 입력은 기본 1번 돌리고 결과를 다시 쓴다. 안정성을 볼 때만 명시적으로 여러 번(예: 3번) 돌린다 |
 
 ## 2 흐름
@@ -30,7 +31,7 @@ ingest.py <run_id>  (한 트랜잭션, 같은 run_id 재실행은 아무것도 �
    ▼
 agent.db  agent_run 1행 + candidate N행 (대기)
    ▼
-review.py   list · show · approve · approve-trap · reject · edit
+review.py   list · show · approve · reject · edit · propose-trap
    ▼  승인분만
 db/seed/*.jsonl  (+ content_provenance 행) → yeardb.py check/export → year.json
 ```
@@ -83,15 +84,14 @@ db/seed/*.jsonl  (+ content_provenance 행) → yeardb.py check/export → year.
 | 규칙 | 확인 |
 |---|---|
 | 승인하면 승인 점수가 있어야 한다 | — |
-| 함정이 아니면 승인 점수 = 규칙 점수 | 불일치를 그냥 승인 → 거부됨 |
-| 함정은 점수 불일치일 때만, 승인 점수 = 에이전트 점수 | 함정 승인 → 통과 |
+| 승인 점수 = 규칙 점수 (함정 맞바꿈 포함). 규칙이 없으면 승인 불가 | 에이전트 점수로 승인 → 거부, 함정 맞바꿈 규칙 점수로 승인 → 통과, 규칙 없음 승인 → 거부 |
 | 말투 fail은 승인 불가. 사람이 고친 문장은 다시 검사한 결과로 판단 | fail 승인 → 거부됨 |
 | 한 칸(사건·비트·선택지·히로인)에 승인된 반응은 하나 | 부분 UNIQUE 인덱스 |
 | 검토 이력은 지우거나 고칠 수 없음 | 트리거 |
 
 새 실행의 반응을 승인하면 같은 칸의 이전 승인은 `superseded`가 된다(review.py가 같은 트랜잭션에서 처리).
 
-**시드로 옮길 때:** 반응 대사는 `event_line(section='response')`, 점수는 `effect(kind='affection', amount=승인 점수)`, 함정은 `trap_marker`로 간다. `content_provenance`가 각 시드 행에 후보 ID, 실행 ID, 입력 해시를 붙인다. 그 뒤 `yeardb.py check`가 통과해야 커밋한다.
+**시드로 옮길 때:** 반응 대사는 `event_line(section='response')`, 점수는 `effect(kind='affection', amount=승인 점수)`로 간다. 함정 후보 제안은 시드로 가지 않고 mbti-criteria에 넘길 목록으로 뽑는다. `content_provenance`가 각 시드 행에 후보 ID, 실행 ID, 입력 해시를 붙인다. 그 뒤 `yeardb.py check`가 통과해야 커밋한다.
 
 ## 6 새 콘텐츠 칸 (자리만, 모양은 형제 세션 결과로 맞춤)
 
@@ -102,9 +102,9 @@ db/seed/*.jsonl  (+ content_provenance 행) → yeardb.py check/export → year.
 | `beat` | 사건의 도입·전개·결말 비트. `phase`, 순서, 확장 칸 표시, 상황, 장소 | event-system (마스터 플랜 2절) |
 | `appearance_rule` | 히로인 등장 규칙: 사건·비트, 히로인, 장소, 조건, 우선순위 | event-system, ref-cast |
 | `location` (기존 자리 확장) | 장소. 기획서 장소와 확장 장소 구분 | event-system, ref-cast |
-| `emotion_kind`, `emotion_effect_rule` | 감정 종류(삐짐 등)와 점수·대사 영향 | event-system, mbti-criteria (마스터 플랜 9절 열림) |
+| `emotion`, `emotion_trigger`, `heroine_emotion_profile`, 선택지 `soothe_for_emotion` | 감정 종류(삐짐 등, 한 칸 이동 E1)와 생기는 계기, 히로인별 사용 | mbti-criteria 04 3절 초안, event-system |
 | `cross_heroine_rule` | 다른 히로인 영향: 계기, 누가 아는가(그 자리/소문), 크기(±5 안), 시점(즉시/다음 만남) | event-system (mbti 메모 4절) |
-| `trap_marker` | 함정(교차 주의): 선택지 × 히로인, 이유, 승인 출처 | mbti-criteria 기준, 이 파이프라인이 기록 |
+| `situation_tag`, `beat_situation`, `heroine_trap` | 함정(대표 교차 주의): 상황 태그 목록, 비트의 상황 태그(0~1개), 히로인 + 축 + 태그 + 교차 주의 근거 + 힌트·수첩 문구 | mbti-criteria 04 3절 초안 (T1~T3 결정됨, T4·T5 열림) |
 | `choice_option_appeal` (기존) | 선택지 극 태그 | mbti-criteria (기존 반영) |
 | `voice_profile_ref` | 히로인 → voice 프로필 ID·버전·sha256·경로 | voice-rules |
 | `persona_version` | 히로인 → 페르소나 정본 ID·버전·sha256·경로·승인일 | mbti-criteria |
@@ -115,27 +115,29 @@ db/seed/*.jsonl  (+ content_provenance 행) → yeardb.py check/export → year.
 ## 7 외부 계약 (형제 세션에 요청할 것)
 
 - **voice-rules 검증기:** 함수 하나, `validate(text: str, profile_id: str, profile_version: str) -> list[Finding]`. `Finding = {ruleID, severity: 'error'|'warning', span: [start, end], message}`. error가 하나라도 있으면 `fail`, warning만 있으면 `warn`이다. 순수 함수여야 한다(같은 입력에 같은 결과). 버전 문자열을 돌려줄 수 있어야 한다.
-- **점수 규칙표 (mbti-criteria / event-system):** 함수 하나, `rule_delta(option_id, cast_id, state_kinds) -> int | None`. 규칙이 없으면 None(`no_rule`)이다.
+- **점수 규칙표 (mbti-criteria / event-system):** 함수 하나, `rule_delta(option_id, cast_id, beat_id, state) -> (delta | None, trap_id | None)`. 극 태그 규칙, 비트 상황 태그와 `heroine_trap`에 따른 맞바꿈, 감정 한 칸 이동을 모두 적용한 값이다. 규칙이 없으면 None(`no_rule`)이다.
 - **페르소나·voice 파일:** 버전과 sha256을 읽을 수 있는 고정 경로.
 
-## 8 구현 넘기기 (승인 뒤, F12)
+## 8 구현 진행 순서 (Founder 지시 2026-11-25, F12 순서 변경)
 
-1. Grok 4.6 effort xhigh에 구현 명세 작성을 맡긴다. 함께 넘기는 것은 다음과 같다.
-   - 이 문서, [agent_schema.sql](agent_schema.sql), [schema.sql](schema.sql), [README.md](README.md), [tools/yeardb.py](tools/yeardb.py)
-   - [커맨더 맥락](../docs/plans/2026-11-25-commander-context.md), [마스터 플랜](../docs/plans/2026-11-25-event-system-master-plan.md)
-   - mbti 메모, 형제 세션 결과물(나와 있으면)
-   - 지시서는 영어로 `/Users/yuminseog/loom_hq/.work/miyeonsi-command-chat/db-ingest/`에 둔다.
-2. 명세를 이 세션이 검토한 뒤 Codex(Sol, `gpt-6-sol`, effort medium)에 구현을 맡긴다. Codex는 HQ 등록부에 live unverified다. 먼저 `--dry-run`과 짧은 시험으로 확인하고, 안 되면 다른 경로로 바꾸지 않고 보고한다.
-3. 결과 diff와 테스트는 이 세션이 직접 확인한다. 최소 확인 항목은 다음과 같다.
-   - 같은 입력 재사용(에이전트를 다시 부르지 않음)
-   - 같은 run_id를 두 번 ingest하면 아무것도 바뀌지 않음
-   - 형식 실패 시 후보 0개
-   - 5절 승인 규칙
-   - 승인 → 시드 → `yeardb.py check` 통과
+이 세션이 뼈대를 쓰고, Codex가 살을 붙이고, Grok이 마무리한다.
+
+1. **뼈대 (이 세션):** [INGEST_SPEC.md](INGEST_SPEC.md). 모듈, 명령, 함수 모양, 데이터 흐름, 오류, 승인 기준을 정한다. 살을 붙일 자리는 `TODO(codex)`로 표시한다.
+2. **구체화 (Codex Sol `gpt-6-sol`, effort medium):** `TODO(codex)` 자리를 채운다. 정확한 JSON 스키마, 패킷 필드, 오류 메시지, 경계 사례, 시험 목록이다. Codex는 HQ 등록부에 live unverified다. 먼저 `--dry-run`과 짧은 시험으로 확인하고, 안 되면 다른 경로로 바꾸지 않고 보고한다.
+3. **검토 (이 세션):** 구체화된 명세를 이 문서·스키마와 대조해 고친다.
+4. **구현 (Grok 4.6 effort xhigh):** 명세대로 코드와 시험을 쓴다.
+5. **검토 (이 세션):** diff를 읽고 시험을 직접 돌린다.
+
+넘길 때는 프롬프트만 주지 않고 다음 파일을 함께 준다.
+
+- [커맨더 맥락](../docs/plans/2026-11-25-commander-context.md), [마스터 플랜](../docs/plans/2026-11-25-event-system-master-plan.md)
+- 이 문서, [INGEST_SPEC.md](INGEST_SPEC.md), [agent_schema.sql](agent_schema.sql), [schema.sql](schema.sql), [README.md](README.md), [tools/yeardb.py](tools/yeardb.py)
+- mbti 02·04 문서
+- 지시서는 영어로 `/Users/yuminseog/loom_hq/.work/miyeonsi-command-chat/db-ingest/`에 둔다.
 
 ## 9 열린 것
 
 - 감정 종류, 다른 히로인 영향, 등장 규칙, 비트의 구체 모양: 형제 세션 결과 대기.
-- 함정 개수 상한(사건당 몇 개): event-system의 80점 예산 검사와 함께 정한다.
+- 함정 상한은 mbti 04 T2로 정해졌다(비트당 1, 사건·히로인당 1, 10월 전 히로인당 2). 글자만 따르는 플레이어도 80에 닿아야 하는지(T4)는 event-system 검사 결과로 정한다.
 - 3지선다 위반 9건은 ref-cast·event-system 작업과 겹치므로 고치지 않고 `pending_rule_exceptions.json`에 유지한다(커맨더 지시 2026-11-25).
 - `DECISIONS.md` 기록은 커맨더가 쓴다.
