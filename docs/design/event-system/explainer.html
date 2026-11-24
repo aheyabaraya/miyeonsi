@@ -1,0 +1,334 @@
+<title>월별 사건 시스템 설계안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; diagrams and the playable March event break wider. Spring-campus slate with cherry accent. */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#1d2430; --muted:#5b6575; --line:#dde2ea;
+  --accent:#c2416b; --accent-soft:#fbe7ee; --plus:#1f7a4d; --plus-soft:#e3f4ea; --minus:#b3261e; --minus-soft:#fbe4e2;
+  --zero:#6b7280; --zero-soft:#eef0f3; --warn:#9a5b00; --warn-soft:#fff3dc;
+  --display:"Gowun Batang", "Nanum Myeongjo", serif;
+  --body:"Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --panel:#1a2029; --ink:#e7ebf1; --muted:#9aa4b4; --line:#2b3340;
+  --accent:#f07ca0; --accent-soft:#3a2230; --plus:#5fd39a; --plus-soft:#173326; --minus:#ff8a80; --minus-soft:#3b1c1b;
+  --zero:#a3acb9; --zero-soft:#242b36; --warn:#f3b452; --warn-soft:#3a2c12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161d; --panel:#1a2029; --ink:#e7ebf1; --muted:#9aa4b4; --line:#2b3340;
+  --accent:#f07ca0; --accent-soft:#3a2230; --plus:#5fd39a; --plus-soft:#173326; --minus:#ff8a80; --minus-soft:#3b1c1b;
+  --zero:#a3acb9; --zero-soft:#242b36; --warn:#f3b452; --warn-soft:#3a2c12; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2{font-family:var(--display);text-wrap:balance;line-height:1.3;margin:0}
+h1{font-size:2rem}
+h2{font-size:1.45rem}
+h3{font-size:1.05rem;margin:0}
+p{margin:0;max-width:68ch}
+section{display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;color:var(--accent);font-weight:700}
+.lede{color:var(--muted)}
+.tag{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:var(--zero-soft);color:var(--muted);white-space:nowrap}
+.tag.ext{background:var(--warn-soft);color:var(--warn)}
+.tag.src{background:var(--accent-soft);color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:.82rem}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+/* event shape */
+.shape{display:grid;grid-template-columns:1fr 2.4fr 1fr;gap:10px;align-items:stretch}
+.blk{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--panel);display:flex;flex-direction:column;gap:6px;min-width:0}
+.blk b{font-family:var(--display);font-size:1.05rem}
+.beats{display:flex;gap:6px;flex-wrap:wrap}
+.beat{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--bg)}
+.beat.add{border-style:dashed;color:var(--accent)}
+.compress{border-left:3px solid var(--accent);padding:10px 14px;background:var(--accent-soft);border-radius:0 8px 8px 0}
+@media (max-width:640px){.shape{grid-template-columns:1fr}}
+/* rule pipeline */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.step{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.step .n{font-family:var(--mono);color:var(--accent);font-size:.8rem}
+@media (max-width:720px){.pipe{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.pipe{grid-template-columns:1fr}}
+/* explosion bars */
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+.bar .track{height:22px;background:var(--zero-soft);border-radius:4px;position:relative;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:4px}
+.bar .fill.alt{background:var(--plus)}
+.bar .v{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+@media (max-width:520px){.bar{grid-template-columns:1fr}}
+/* playground */
+.play{display:flex;flex-direction:column;gap:14px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.state{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.state{grid-template-columns:1fr 1fr}}
+.who{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel);display:flex;flex-direction:column;gap:4px;min-width:0}
+.who.off{opacity:.45}
+.who .nm{font-weight:700}
+.who .aff{font-family:var(--mono);font-size:1.4rem;font-variant-numeric:tabular-nums}
+.meter{height:6px;background:var(--zero-soft);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+.beatcard{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:8px}
+.beatcard.skip{opacity:.45}
+.beatcard header{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{text-align:left;display:flex;flex-direction:column;gap:2px;line-height:1.45}
+.opt small{color:var(--muted);font-family:var(--mono);font-size:.75rem}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt:disabled{cursor:not-allowed}
+.deltas{display:flex;gap:6px;flex-wrap:wrap;min-height:1.6em}
+.chip{font-family:var(--mono);font-size:.78rem;padding:1px 8px;border-radius:999px}
+.chip.p{background:var(--plus-soft);color:var(--plus)}
+.chip.m{background:var(--minus-soft);color:var(--minus)}
+.chip.z{background:var(--zero-soft);color:var(--zero)}
+.chip.s{background:var(--warn-soft);color:var(--warn)}
+.note{font-size:.88rem;color:var(--muted)}
+.dec{display:grid;grid-template-columns:52px 1fr;gap:4px 12px;font-size:.93rem}
+.dec dt{font-family:var(--mono);color:var(--accent)}
+.dec dd{margin:0}
+.warnbox{border:1px solid var(--warn);background:var(--warn-soft);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px}
+@media (prefers-reduced-motion:no-preference){.meter i{transition:width .25s ease}}
+</style>
+
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:10px">
+  <span class="eyebrow">두근두근 새내기 · 설계안 · Founder 승인 전</span>
+  <h1>월별 사건 시스템 설계안</h1>
+  <p class="lede">한 달에 사건 하나, 사건 안에 세부 장면(비트) 5~7개. 같이 있는 히로인마다 선택 하나로 호감 −5·0·+5가 정해지고, 다음 달은 「압축된 상태」만 읽는다. 아래 3월 사건은 직접 눌러 볼 수 있다.</p>
+  <p class="note"><span class="tag src">기획서</span> 기획서에 있는 것 &nbsp; <span class="tag ext">확장</span> 기획서에 없는 것. 쪽수는 추출문 <code>PAGE n</code> 기준. 문서 원본: <code>docs/design/event-system/</code></p>
+</header>
+
+<section>
+  <span class="eyebrow">1 · 사건 하나의 모양</span>
+  <h2>도입 → 전개 → 결말, 전개는 늘릴 수 있다</h2>
+  <div class="shape">
+    <div class="blk"><b>도입</b><span>장소·시간</span><span>자리 채우기: 누가 오나 정하고 사건 끝까지 고정 <span class="tag ext">확장</span></span></div>
+    <div class="blk"><b>전개</b>
+      <div class="beats"><span class="beat">B1</span><span class="beat">B2</span><span class="beat">B3</span><span class="beat">B4</span><span class="beat">B5</span><span class="beat">B6</span><span class="beat add">+ 끼우기</span></div>
+      <span>비트마다 상황 → 선택지 3개 <span class="tag src">14쪽</span> → 같이 있는 히로인마다 Δ호감</span>
+    </div>
+    <div class="blk"><b>결말</b><span>호감 단계, 감정, 기억 플래그(≤3)만 남김</span></div>
+  </div>
+  <div class="compress">도입과 결말은 비트 내용을 직접 보지 않는다. 약속은 「누가 왔나」와 「압축 상태」뿐이라, 비트를 끼워도 도입·결말이 깨지지 않는다.</div>
+  <p>히로인 이름 대신 <b>자리</b>를 쓴다. 3월은 <code>@main</code> 새얀, <code>@chair</code> 학생회장 레나 <span class="tag src">3쪽 학생회장 ENTJ</span>, <code>@drift</code> 루아 또는 나츠. 같은 틀에 다른 달, 다른 후보를 넣어 16명이 다시 쓴다.</p>
+</section>
+
+<section>
+  <span class="eyebrow">2 · 점수 규칙</span>
+  <h2>한 선택, 한 히로인의 Δ는 네 단계로 정한다</h2>
+  <div class="pipe">
+    <div class="step"><span class="n">① 기본값</span><span>선택지 극이 히로인 글자와 같으면 +5, 반대면 −5, 없으면 0 <span class="tag src">15쪽 예시</span>. 무례 같은 관계 품질은 작가 고정값</span></div>
+    <div class="step"><span class="n">① 함정</span><span>그 장면 맥락이 히로인의 교차 주의면 글자 대신 반대 극을 좋아한다 <span class="tag ext">확장</span></span></div>
+    <div class="step"><span class="n">② 질투</span><span>다른 사람을 챙겼고, 내 호감이 40 이상이면 +5가 0이 되고 <b>삐짐</b> <span class="tag ext">확장</span></span></div>
+    <div class="step"><span class="n">③ 삐짐 중</span><span>+5가 0으로 깎인다. 나를 챙기는 선택 한 번이면 풀린다 <span class="tag ext">확장</span></span></div>
+  </div>
+  <p class="note">각 단계는 −5·0·+5를 −5·0·+5로만 바꾼다. 더하지 않으니 ±10이 나오지 않는다. 기본값과 함정은 제작 때 이미 정해지고, 질투와 삐짐만 실행 중 상태를 본다. 그래서 게임 처리기는 「조건 붙은 평범한 호감 효과」를 한 묶음으로 적용하기만 하면 된다.</p>
+</section>
+
+<section class="play" id="play">
+  <span class="eyebrow">3 · 직접 눌러 보기</span>
+  <h2>3월 「개강총회 날」</h2>
+  <p>플레이어 MBTI를 고르면 시작 호감(14쪽 궁합표)과 이번 달 <code>@drift</code>가 정해진다. 비트마다 하나를 고르면 같이 있는 사람의 호감이 바로 바뀐다. 대사는 아직 없고 선택지는 요지다.</p>
+  <div class="controls">
+    <label for="mbti">플레이어 MBTI</label>
+    <select id="mbti"></select>
+    <button id="reset" type="button">선택 지우기</button>
+    <span class="note" id="driftNote"></span>
+  </div>
+  <div class="state" id="state"></div>
+  <div id="beats" style="display:flex;flex-direction:column;gap:10px"></div>
+  <div class="panel" id="ending"></div>
+</section>
+
+<section>
+  <span class="eyebrow">4 · 경우의 수</span>
+  <h2>경로는 폭발해도 대사는 폭발하지 않는다</h2>
+  <p>다음 달이 「지나온 선택 전체」를 읽으면 써야 할 갈래는 경로 수와 같다. 호감 단계·감정·기억만 읽게 하면 대사는 「비트 × 그 비트에 올 수 있는 배역 × 3」에 비례한다.</p>
+  <div class="panel bars">
+    <div class="bar"><span>1년 경로(8달×6비트)</span><div class="track"><div class="fill" style="width:100%"></div></div></div>
+    <div class="bar"><span></span><span class="v">3^48 ≈ 8 × 10^22 (막대 길이는 로그 눈금)</span></div>
+    <div class="bar"><span>3월 선택 경로</span><div class="track"><div class="fill" style="width:12.5%"></div></div></div>
+    <div class="bar"><span></span><span class="v">567</span></div>
+    <div class="bar"><span>3월 끝 압축 상태</span><div class="track"><div class="fill alt" style="width:7.5%"></div></div></div>
+    <div class="bar"><span></span><span class="v">19 ~ 42 (플레이어 MBTI별)</span></div>
+  </div>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>3월 사건</th><th class="num">값</th><th>식</th></tr></thead>
+    <tbody>
+      <tr><td>대사 칸(도달 가능)</td><td class="num">82</td><td>도입 3 + 준비 21 + 반응 48 + 결말 10</td></tr>
+      <tr><td>대사 칸(틀 재사용 상한)</td><td class="num">124</td><td>모든 반응에 삐짐 갈래</td></tr>
+      <tr><td>히로인 에이전트 실행</td><td class="num">15</td><td>Σ 비트마다 설 수 있는 배역 수. 한 번에 선택지 3개 반응</td></tr>
+      <tr><td>나인기·서술 실행</td><td class="num">2</td><td>도입 1 + 결말 1</td></tr>
+      <tr><td>16명으로 넓히면 히로인 실행</td><td class="num">63</td><td>배역 수에 1차 비례</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">같은 배역·같은 입력이면 저장된 결과를 다시 쓴다. 예: 루아 말투를 바꾸면 루아가 서는 4회만 다시 돈다. 비트 하나를 끼우면 새 비트의 3회만 돈다.</p>
+</section>
+
+<section>
+  <span class="eyebrow">5 · 80점 예산</span>
+  <h2>MBTI만 보고 골라도 10월에 80에 닿아야 한다</h2>
+  <p>플레이어 MBTI 16 × 히로인마다, 10월 중간고사 경계 <span class="tag src">14쪽 5번</span>에서 닿는 호감을 세 플레이어로 계산한다: 다 아는 사람(최대), 카사노바의 눈으로 MBTI만 보는 사람(글자), 최악(최소). 통과 조건은 「글자 플레이어가 집중하면 80 이상」. 함정은 그 여유 안에서만 둔다.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>3월 끝, 새얀</th><th class="num">시작</th><th class="num">최소</th><th class="num">글자</th><th class="num">최대</th></tr></thead>
+    <tbody>
+      <tr><td>INFJ, INTJ</td><td class="num">40</td><td class="num">20</td><td class="num">60</td><td class="num">70</td></tr>
+      <tr><td>그 밖의 NF·NT 6개</td><td class="num">30</td><td class="num">10</td><td class="num">50</td><td class="num">60</td></tr>
+      <tr><td>S가 들어간 8개</td><td class="num">0</td><td class="num">0</td><td class="num">25</td><td class="num">30</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="warnbox">
+    <b>반대 방향 문제</b>
+    <span>기획서 15쪽 10번은 「너무 이른 시점에 80이 되지 않게 조절」을 요구한다. 3월처럼 한 사건에 새얀 기회가 6개면 시작 40 플레이어는 4월에 80을 넘는다. 매달 기회 수가 같다면 「시작 0이 10월까지 80」(달마다 2개 이상)과 「시작 40이 8월 전 80 미만」(달마다 1.33개 미만)을 함께 맞출 수 없다. 사건당 주 히로인 기회를 2~3개로 줄이고 선택 활동으로 채우는 안을 추천한다.</span>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">6 · Founder에게 묻는 것</span>
+  <h2>승인 항목</h2>
+  <dl class="dec">
+    <dt>E1</dt><dd>템플릿은 제작 도구에서 펼치고 게임은 평범한 사건만 읽는다 (추천)</dd>
+    <dt>E2</dt><dd>등장은 사건 도입에서 한 번 정하고 사건 끝까지 고정</dd>
+    <dt>E3</dt><dd>점수 순서: 기본값·함정 → 질투 → 삐짐, 합산 없음. 질투 기준 호감 40</dd>
+    <dt>E4</dt><dd>삐짐은 +5를 0으로 깎고, 챙기는 선택 한 번으로 풀림(그 선택도 0)</dd>
+    <dt>E5</dt><dd>함정은 사건당 최대 1개, MBTI 02 문서의 교차 주의 목록에서만</dd>
+    <dt>E6</dt><dd>다음 달이 읽는 것은 호감 단계·감정·기억 플래그(사건당 ≤3)뿐</dd>
+    <dt>E7</dt><dd>처리기 작은 변경 2개 허용: 조건 붙은 효과, 사건 도입 효과. 세이브 구조 무변경</dd>
+    <dt>E8</dt><dd>월별 사건 8개를 3월~10월에, 10월 사건 뒤가 중간고사 경계</dd>
+    <dt>E9</dt><dd>함정 직전 나인기 힌트를 줄지 (미정)</dd>
+    <dt>E10</dt><dd>「너무 이른 80」 경고 기준 달 (미정)</dd>
+    <dt>E11</dt><dd>주 히로인 +5 기회 배분: 사건당 2~3개 + 선택 활동 (추천)</dd>
+  </dl>
+</section>
+
+</div>
+
+<script>
+(function(){
+  // Start affection columns from the approved p.14 matrix (player row -> heroine column).
+  var TYPES=["INFP","ENFP","INFJ","ENFJ","INTJ","ENTJ","INTP","ENTP","ISFP","ESFP","ISTP","ESTP","ISFJ","ESFJ","ISTJ","ESTJ"];
+  var START={
+    saeyan:[30,30,40,30,40,30,30,30,0,0,0,0,0,0,0,0],
+    rena:[40,30,30,30,30,30,40,30,20,20,20,20,20,20,20,20],
+    rua:[30,30,30,40,30,40,30,30,0,0,0,0,0,0,0,0],
+    natsu:[0,0,0,0,20,20,20,20,10,10,10,10,20,40,20,40]
+  };
+  var CAST={saeyan:{nm:"새얀",mbti:"ENFP"},rena:{nm:"레나",mbti:"ENTJ"},rua:{nm:"루아",mbti:"INFP"},natsu:{nm:"나츠",mbti:"ISTP"}};
+  var AX={E:0,I:0,S:1,N:1,T:2,F:2,J:3,P:3};
+  var TRAPS={saeyan:{alone_time:"I"}};
+  var BEATS=[
+    {id:"B1",place:"경영학관 강의실",slots:["@main"],ctx:"alone_time",title:"개강총회 전, 새얀이 창가에서 혼자 숨을 고른다",trap:true,
+     opts:[{t:"새얀을 앞줄 무리로 데려가 같이 앉는다",a:"E"},{t:"옆자리에 조용히 앉아 자리를 지켜 준다",a:"I"},{t:"뒤쪽에 따로 앉는다",a:null}]},
+    {id:"B2",place:"대강의실 단상",slots:["@main","@chair"],title:"학생회장이 신입생 행사 도우미를 찾는다",
+     opts:[{t:"일정과 맡을 일부터 묻고 정한다",a:"J"},{t:"일단 손을 들고 하면서 맞춘다",a:"P",mem:"행사 자원"},{t:"박수만 치고 지켜본다",a:null}]},
+    {id:"B3",place:"학생식당 · 메뉴 36가지",slots:["@main","@drift"],title:"새얀이 메뉴를 못 고른다. 같은 테이블에 @drift",
+     opts:[{t:"가격과 빨리 나오는 순으로 골라 준다",a:"T"},{t:"오늘 기분을 묻고 같이 고른다",a:"F"},{t:"자기 메뉴만 고른다",a:null}]},
+    {id:"B4",place:"학생회관 동아리 부스",slots:["@main","@drift"],title:"동아리 부스를 같이 돈다",
+     opts:[{t:"활동 사진과 실제 일정부터 본다",a:"S"},{t:"1년 동안 무엇을 만들지 상상해 본다",a:"N"},{t:"안내지만 받아 둔다",a:null}]},
+    {id:"B5",place:"정문 앞, 해 질 무렵",slots:["@main","@drift"],title:"누구와 같이 걸을까",
+     opts:[{t:"새얀에게 같이 가자고 한다",auth:{"@main":5,"@drift":0},fav:"@main"},{t:"@drift에게 같이 가자고 한다",auth:{"@main":0,"@drift":5},fav:"@drift"},{t:"나인기가 불러서 바로 기숙사로",auth:{"@main":0,"@drift":0},fav:null}]},
+    {id:"B6",place:"방과 후 · 15쪽 데이트 권유",slots:["@focus"],title:"같이 걷는 사람에게 권한다",
+     opts:[{t:"학교 호수 산책할래?",a:"E"},{t:"도서관에서 같이 책 읽을래?",a:"I"},{t:"잘 가, 다음에 봐!",a:null}]}
+  ];
+  var picks=[null,null,null,null,null,null];
+  var sel=document.getElementById("mbti");
+  TYPES.forEach(function(t){var o=document.createElement("option");o.value=t;o.textContent=t;sel.appendChild(o)});
+  sel.value="ENTJ";
+
+  function drift(st){ if(st.rua>=40) return "rua"; if(st.natsu>=20) return "natsu"; return "rua"; }
+  function base(h,o,ctx){
+    if(!o.a) return 0;
+    var letter=CAST[h].mbti[AX[o.a]];
+    var tr=TRAPS[h]&&ctx&&TRAPS[h][ctx];
+    if(tr&&AX[tr]===AX[o.a]) letter=tr;
+    return letter===o.a?5:-5;
+  }
+  function simulate(){
+    var p=TYPES.indexOf(sel.value),st={},sulky={},mem=[],out=[];
+    Object.keys(CAST).forEach(function(h){st[h]=START[h][p];sulky[h]=false});
+    var d=drift(st),map={"@main":"saeyan","@chair":"rena","@drift":d},focus=null;
+    var start=JSON.parse(JSON.stringify(st));
+    for(var i=0;i<BEATS.length;i++){
+      var b=BEATS[i],k=picks[i];
+      if(b.id==="B6"){ if(!focus){out.push({skip:true});continue;} map["@focus"]=focus; }
+      if(k===null){out.push({present:b.slots.map(function(s){return map[s]}),pending:true});continue;}
+      var o=b.opts[k],pre=JSON.parse(JSON.stringify(st)),preS=JSON.parse(JSON.stringify(sulky)),ds=[];
+      b.slots.forEach(function(s){
+        var h=map[s],v=o.auth?o.auth[s]:base(h,o,b.ctx),note="";
+        if(b.trap&&o.a&&TRAPS[h]&&TRAPS[h][b.ctx]) note="함정";
+        if(o.fav&&o.fav!==s&&pre[h]>=40){v=Math.min(v,0);sulky[h]=true;note="질투→삐짐";}
+        if(preS[h]&&v>0){v=0;note="삐짐 중";}
+        if(o.fav===s&&preS[h]){sulky[h]=false;note="삐짐 풀림";}
+        var before=st[h];st[h]=Math.max(0,Math.min(100,st[h]+v));
+        ds.push({h:h,v:v,real:st[h]-before,note:note});
+      });
+      if(o.mem) mem.push(o.mem);
+      if(b.id==="B5"){ focus=[map["@main"],map["@drift"],null][k]; if(focus){ var nm=CAST[focus].nm,c=nm.charCodeAt(nm.length-1)-0xAC00; mem.push(nm+(c>=0&&c%28?"과":"와")+" 걷기"); } }
+      if(b.id==="B6"&&ds[0].v>0) mem.push(CAST[focus].nm+" 데이트 성사");
+      out.push({present:b.slots.map(function(s){return map[s]}),ds:ds});
+    }
+    return {st:st,start:start,sulky:sulky,mem:mem,out:out,drift:d,focus:focus,map:map};
+  }
+  function chip(d){
+    var c=d.v>0?"p":(d.v<0?"m":"z"),s=(d.v>0?"+":"")+d.v;
+    if(d.real!==d.v) s+=" (실제 "+(d.real>0?"+":"")+d.real+")";
+    var html='<span class="chip '+c+'">'+CAST[d.h].nm+" "+s+"</span>";
+    if(d.note) html+='<span class="chip s">'+CAST[d.h].nm+" "+d.note+"</span>";
+    return html;
+  }
+  function render(){
+    var r=simulate();
+    document.getElementById("driftNote").textContent="이번 달 @drift: "+CAST[r.drift].nm+" ("+CAST[r.drift].mbti+")";
+    var present={saeyan:1,rena:1}; present[r.drift]=1;
+    document.getElementById("state").innerHTML=Object.keys(CAST).map(function(h){
+      var a=r.st[h],stage=Math.min(5,Math.floor(a/20));
+      return '<div class="who'+(present[h]?"":" off")+'"><span class="nm">'+CAST[h].nm+' <span class="tag">'+CAST[h].mbti+'</span></span>'+
+        '<span class="aff">'+a+'</span><div class="meter"><i style="width:'+a+'%"></i></div>'+
+        '<span class="note">시작 '+r.start[h]+' · 단계 '+stage+(r.sulky[h]?' · <b style="color:var(--warn)">삐짐</b>':"")+(present[h]?"":" · 이번 달 안 나옴")+'</span></div>';
+    }).join("");
+    var host=document.getElementById("beats");host.innerHTML="";
+    BEATS.forEach(function(b,i){
+      var o=r.out[i],card=document.createElement("div");card.className="beatcard"+(o.skip?" skip":"");
+      var who=o.skip?"B5에서 바로 기숙사를 골라 건너뜀":o.present.map(function(h){return h?CAST[h].nm:"(B5에서 정함)"}).join(", ");
+      card.innerHTML='<header><b class="mono">'+b.id+'</b><span>'+b.place+'</span>'+(b.trap?'<span class="tag ext">함정 비트</span>':"")+'<span class="note">'+b.title.replace("@drift",CAST[r.drift].nm)+'</span></header><span class="note">같이 있는 사람: '+who+'</span>';
+      var g=document.createElement("div");g.className="opts";
+      b.opts.forEach(function(op,k){
+        var btn=document.createElement("button");btn.type="button";btn.className="opt";
+        btn.setAttribute("aria-pressed",picks[i]===k?"true":"false");btn.disabled=!!o.skip;
+        var tag=op.a?("극 "+op.a):(op.fav?("챙기기 "+op.fav):(op.auth?"관계 품질":"유지"));
+        btn.innerHTML="<span>"+String.fromCharCode(97+k)+". "+op.t.replace("@drift",CAST[r.drift].nm)+"</span><small>"+tag+"</small>";
+        btn.addEventListener("click",function(){picks[i]=(picks[i]===k?null:k);render()});
+        g.appendChild(btn);
+      });
+      card.appendChild(g);
+      var ds=document.createElement("div");ds.className="deltas";
+      ds.innerHTML=o.ds?o.ds.map(chip).join(""):(o.skip?"":'<span class="note">고르면 같이 있는 사람마다 Δ가 나온다</span>');
+      card.appendChild(ds);host.appendChild(card);
+    });
+    var sul=Object.keys(r.sulky).filter(function(h){return r.sulky[h]}).map(function(h){return CAST[h].nm});
+    document.getElementById("ending").innerHTML='<h3>결말 · 기숙사 방, 나인기</h3><p class="note">다음 달로 넘어가는 압축 상태</p>'+
+      '<p>호감 단계: '+Object.keys(CAST).map(function(h){return CAST[h].nm+" "+Math.min(5,Math.floor(r.st[h]/20))}).join(" · ")+'</p>'+
+      '<p>감정: '+(sul.length?sul.join(", ")+" 삐짐":"없음")+'</p>'+
+      '<p>기억 플래그: '+(r.mem.length?r.mem.join(" · "):"없음")+'</p>';
+  }
+  sel.addEventListener("change",render);
+  document.getElementById("reset").addEventListener("click",function(){picks=[null,null,null,null,null,null];render()});
+  render();
+})();
+</script>

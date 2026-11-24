@@ -1,0 +1,99 @@
+{
+  "schema": "eventsys.design.v1",
+  "status": "design-candidate-unapproved",
+  "developmentOnly": true,
+  "note": "Design fixture for the event-system calculator. Not game data; not read by Ren'Py. Cast placement is provisional (content.json mvp_provisional). Dialogue text is not authored yet.",
+  "rules": {
+    "poleAffection": {"match": 5, "mismatch": -5, "neutral": 0},
+    "jealousy": {"minAffection": 40, "emotion": "sulky"},
+    "emotions": {
+      "sulky": {"scoreGate": "dampen_positive", "setBy": "jealousy", "clearedBy": "favored_choice"}
+    },
+    "maxMemoryFlagsPerEvent": 3,
+    "maxTrapsPerEvent": 1
+  },
+  "contexts": {
+    "alone_time": {"axis": "EI", "sourceRef": "docs/research/mbti/02-type-criteria.md ENFP cross-axis (branch claude/mbti-trait-criteria-7e168f @9f6f77d)"}
+  },
+  "crossAxis": {
+    "cast.01": {"alone_time": "I"}
+  },
+  "template": {
+    "templateID": "tpl.monthly.v1",
+    "version": 1,
+    "slots": ["@main", "@chair", "@drift"],
+    "derivedSlots": {"@focus": {"fromBeat": "m03.b5", "byOption": {"a": "@main", "b": "@drift", "c": null}}}
+  },
+  "event": {
+    "eventID": "ev.2024-03.opening",
+    "templateID": "tpl.monthly.v1",
+    "monthKey": "2024-03",
+    "title": "개강총회 날",
+    "sourcePages": [3, 5, 14, 15, 19],
+    "entry": {"place": "loc.business_hall", "time": "2024-03 first week, day", "cells": 1},
+    "slotCandidates": {
+      "@main": [{"cast": "cast.01", "when": null}],
+      "@chair": [{"cast": "cast.07", "when": null}],
+      "@drift": [
+        {"cast": "cast.04", "when": {"kind": "affectionAtLeast", "gameCastID": "cast.04", "value": 40}},
+        {"cast": "cast.08", "when": {"kind": "affectionAtLeast", "gameCastID": "cast.08", "value": 20}},
+        {"cast": "cast.04", "when": null}
+      ]
+    },
+    "memoryFlags": [
+      {"id": "mem.m03_volunteer", "scope": "world"},
+      {"id": "mem.m03_walk", "scope": "relationship"},
+      {"id": "mem.m03_date_yes", "scope": "relationship"}
+    ],
+    "beats": [
+      {"beatID": "m03.b1", "order": 100, "place": "loc.business_hall", "slots": ["@main"], "context": "alone_time", "trap": true,
+       "options": [
+         {"key": "a", "family": "personality", "appeal": "E"},
+         {"key": "b", "family": "personality", "appeal": "I"},
+         {"key": "c", "family": "personality", "appeal": null}
+       ]},
+      {"beatID": "m03.b2", "order": 200, "place": "loc.business_hall", "slots": ["@main", "@chair"], "context": null,
+       "options": [
+         {"key": "a", "family": "personality", "appeal": "J"},
+         {"key": "b", "family": "personality", "appeal": "P", "writes": ["mem.m03_volunteer"]},
+         {"key": "c", "family": "personality", "appeal": null}
+       ]},
+      {"beatID": "m03.b3", "order": 300, "place": "loc.cafeteria", "slots": ["@main", "@drift"], "context": null,
+       "options": [
+         {"key": "a", "family": "personality", "appeal": "T"},
+         {"key": "b", "family": "personality", "appeal": "F"},
+         {"key": "c", "family": "personality", "appeal": null}
+       ]},
+      {"beatID": "m03.b4", "order": 400, "place": "loc.student_hall", "slots": ["@main", "@drift"], "context": null,
+       "options": [
+         {"key": "a", "family": "personality", "appeal": "S"},
+         {"key": "b", "family": "personality", "appeal": "N"},
+         {"key": "c", "family": "personality", "appeal": null}
+       ]},
+      {"beatID": "m03.b5", "order": 500, "place": "loc.main_gate", "slots": ["@main", "@drift"], "context": null,
+       "options": [
+         {"key": "a", "family": "authored", "authored": {"@main": 5, "@drift": 0}, "favors": "@main", "writes": ["mem.m03_walk"]},
+         {"key": "b", "family": "authored", "authored": {"@main": 0, "@drift": 5}, "favors": "@drift", "writes": ["mem.m03_walk"]},
+         {"key": "c", "family": "authored", "authored": {"@main": 0, "@drift": 0}, "favors": null, "skipTo": "ending"}
+       ]},
+      {"beatID": "m03.b6", "order": 600, "place": "loc.main_gate", "slots": ["@focus"], "context": null,
+       "options": [
+         {"key": "a", "family": "personality", "appeal": "E", "writesOnPositive": ["mem.m03_date_yes"]},
+         {"key": "b", "family": "personality", "appeal": "I", "writesOnPositive": ["mem.m03_date_yes"]},
+         {"key": "c", "family": "personality", "appeal": null}
+       ]}
+    ],
+    "ending": {"place": "loc.dorm_room", "speaker": "naingi",
+      "variants": ["walk:none", "walk:cast.01/date_yes", "walk:cast.01/date_no", "walk:cast.04/date_yes", "walk:cast.04/date_no", "walk:cast.08/date_yes", "walk:cast.08/date_no", "sulky:cast.01", "sulky:cast.04", "sulky:cast.08"],
+      "clears": ["present"]}
+  },
+  "expectedCounts": {
+    "paths": 567,
+    "driftCast": {"cast.04": ["INFP", "ENFP", "INFJ", "ENFJ", "ENTJ", "ISFP", "ESFP", "ISTP", "ESTP"], "cast.08": ["INTJ", "INTP", "ENTP", "ISFJ", "ESFJ", "ISTJ", "ESTJ"]},
+    "compressedEndStates": {"INFP": 39, "ENFP": 39, "ENFJ": 39, "ENTJ": 39, "INFJ": 40, "INTJ": 41, "INTP": 42, "ENTP": 42, "ISFP": 19, "ESFP": 19, "ISTP": 19, "ESTP": 19, "ISFJ": 27, "ESFJ": 27, "ISTJ": 27, "ESTJ": 27},
+    "saeyanEndOfMarch": {"start40": {"min": 20, "letter": 60, "opt": 70}, "start30": {"min": 10, "letter": 50, "opt": 60}, "start0": {"min": 0, "letter": 25, "opt": 30}},
+    "cells": {"reachable": 82, "templateMax": 124},
+    "heroineAgentRuns": 15,
+    "narratorRuns": 2
+  }
+}
