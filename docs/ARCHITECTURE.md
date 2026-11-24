@@ -462,3 +462,11 @@ flowchart TD
 ### PR12 local development and handoff · 2026-11-23
 
 The local reproducibility wrapper `renpy/phase3-year-runtime/scripts/local_verify.sh` does not write game state: verify frozen source + versioned Q2/Q3 overlay → `year.json` → `annual-bundle.json` via `--check`, run phase3/7 reducer and PR12 UI source checks, optionally invoke the external Ren'Py SDK for lint/GUI. This does not alter the central reducer, scene screens, content/saves schema, or Steam deployment. Current implementation gate is [2026-11-23 handoff](handoff/2026-11-23-pr12-local-handoff.md), and current delivery order is [PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md).
+
+## 2026-11-25 · Authoring DB (design candidate)
+
+```text
+db/seed/*.jsonl ─load→ SQLite (schema.sql, FK·CHECK, rule views) ─export→ game/data/year.json ─→ build_annual_module.py ─→ game
+```
+
+The DB is a production-time tool only. Content authority moves from the frozen draft + overlay (`compile_year.py`) to `db/seed/` once the Founder records the decision; until then both `compile_year.py --check` and `yeardb.py check` must pass on the unchanged `year.json`. The first seed-authored content change will make `compile_year.py --check` fail, so that change must retire the compile step in the same PR (the frozen draft and overlay stay as provenance). RunState/ProfileState keep their current dict shapes in the Ren'Py save; the schema's Part B mirrors them for QA. Details and ERD: [db/README.md](../db/README.md).
