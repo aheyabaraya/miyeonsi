@@ -132,6 +132,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
       <tr><td>기억 열쇠</td><td>함께한 일이 사다리를 일찍 엶</td><td>예: 3월에 같이 걸음 → 사다리 1이 호감 0에서도</td></tr>
       <tr><td>화해 사건</td><td>삐진 채 사건이 끝나면 「달래기」 활동</td><td>끝 감정이 삐짐</td></tr>
       <tr><td>특별 이벤트·루트</td><td>80 넘은 히로인 중 한 명 <span class="tag src">14쪽 6~8번</span></td><td>10월 경계, 80 이상, 이탈 아님</td></tr>
+      <tr><td>월별 점검 <span class="tag ext">확장</span></td><td>5월 끝 호감 20 미만, 7월 끝 40 미만이면 조용히 멀어짐(탈락). 7월 끝 60 이상이면 메인 후보군</td><td>공통 사건이 끝날 때, 만난 히로인 모두</td></tr>
       <tr><td>이탈 <span class="tag ext">확장</span></td><td>짧은 이별 장면(배드 엔딩 이른 판), 되돌리지 않음</td><td>실망 결론 연속 2번, 또는 20 이상이었다가 0</td></tr>
     </tbody></table></div>
   <p class="note">관계 상태 하나로 묶는다: 미등장 → 후보 → 유력(80) → 루트 / 이탈 / 친구로 남음. 16명이 같은 루트 틀을 쓰고, 엔딩은 히로인마다 해피·배드·히든 <span class="tag src">3쪽</span>.</p>
@@ -143,7 +144,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
   <div class="pipe">
     <div class="step"><span class="n">① 기본값</span><span>글자가 맞으면 +5, 반대면 −5, 없으면 0 <span class="tag src">15쪽</span>. 함정 상황이면 그 히로인만 두 극 결과를 맞바꿈</span></div>
     <div class="step"><span class="n">② 달래기</span><span>감정을 달래는 선택이면 감정을 끄고 기본값 그대로</span></div>
-    <div class="step"><span class="n">③ 감정 이동</span><span>켜진 감정이 결과를 한 칸 옮김(+5→0, 0→−5, −5→0). <b>같은 사건 안 뒤 선택에만</b></span></div>
+    <div class="step"><span class="n">③ 감정 이동</span><span>켜진 감정이 결과를 한 칸 옮김(+5→0, 0→−5, −5→0). <b>같은 사건 안 뒤 선택에만</b>. 서운함은 다음 선택 한 번만</span></div>
     <div class="step"><span class="n">④ 꼬리표</span><span>반응 한 줄에 감정 꼬리표 하나. 유형 문서 표가 정한다(예: ENFP는 F +5 → 감동, T −5 → 서운함). 붙으면 그 감정이 켜지고, 사건이 끝나면 꺼져 「끝 감정」으로만 남는다</span></div>
   </div>
   <p class="note">모든 단계가 −5·0·+5 안에서만 움직인다. 점수는 시드에 적지 않고 내보낼 때 규칙으로 계산한다.</p>
@@ -180,6 +181,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
   <span class="eyebrow">6 · Founder에게 묻는 것</span>
   <h2>확인 항목</h2>
   <dl class="dec">
+    <dt>EV28</dt><dd><b>결정됨.</b> 서운함은 다음 선택 한 번만 점수를 깎는다</dd>
+    <dt>EV29</dt><dd>월별 점검: 5월 끝 20 미만 탈락, 7월 끝 40 미만 탈락·60 이상 메인 후보군, 10월 경계 80(기획서). 문턱 값 확인</dd>
     <dt>EV25</dt><dd>사건 결론 = 받은 점수 합의 부호(좋음·그대로·실망). 결론 대사는 히로인 × 3종 한 줄씩</dd>
     <dt>EV26</dt><dd>단계 사다리 문턱 20·40·60, 80은 특별 이벤트(루트 진입)</dd>
     <dt>EV27</dt><dd>감정은 표정 + 감정 한마디, 기억은 기억 한마디 + 열림 조건. 반응 본문은 한 갈래</dd>
@@ -262,6 +265,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outlin
         if(tr&&o.a&&tr.indexOf(o.a)>=0) notes.push("함정");
         var e=pre.emo[h],v=shift(e,b0);
         if(v!==b0) notes.push(EMO[e][3]+" 때문에 "+(b0>0?"+":"")+b0+"→"+v);
+        if(e==="hurt"){ S.emo[h]=null; notes.push("서운함 풀림(한 번만)"); } // EV28: hurt shifts one choice only
         var nv=Math.max(0,Math.min(100,pre.aff[h]+v)),tag=null;
         if(o.fav){ if(o.fav!==h&&pre.aff[h]>=JEALOUSY_MIN) tag="jealousy"; }
         else if(o.a&&!tr) tag=TAG[CAST[h].mbti][o.a]||null;
