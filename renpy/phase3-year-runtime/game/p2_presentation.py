@@ -16,6 +16,37 @@ RECOVERY_SLOT = "_year-development-load-recovery"
 def clear_load_recovery():
     LOAD_RECOVERY.update(armed=False, recovering=False, message="")
 
+
+# The JSON RunState copy of the slot being loaded. Ren'Py resumes a save at the
+# last script statement it can still find; after a patch renames statements it
+# may roll the pickled store back to an older checkpoint without any error. The
+# JSON copy is exactly what the player saved, so it is the load authority.
+# Module state (not the Ren'Py store), so the native load cannot replace it.
+PENDING_LOAD = {}
+
+
+def set_pending_load(slot, data):
+    PENDING_LOAD.clear()
+    if isinstance(data, dict) and isinstance(data.get("year_state_preflight"), dict):
+        PENDING_LOAD.update(slot=slot, state=copy.deepcopy(data["year_state_preflight"]),
+                            route=data.get("narrative_route_key", "saeyan"))
+
+
+# RC27 failure path state (module, not store): slots already tried in this
+# load attempt, the notice to show after the fallback opens, the last load.
+LOAD_FALLBACK = {"tried": set(), "notice": "", "last": {}}
+
+
+def clear_load_fallback():
+    LOAD_FALLBACK["tried"] = set()
+    LOAD_FALLBACK["notice"] = ""
+
+
+def take_pending_load():
+    result = dict(PENDING_LOAD)
+    PENDING_LOAD.clear()
+    return result
+
 PRESENTATION_VERSION = "saeyan-year.presentation.0.5.0"
 QA_INITIAL_PROFILES = (("qa.initial.0", 0), ("qa.initial.30", 30), ("qa.initial.40", 40))
 QA_COMPARISONS = (("gt", "80 초과 (> 80)"), ("gte", "80 이상 (>= 80)"))
@@ -90,9 +121,56 @@ def speaker_name(speaker_id, state, catalog):
     return {"naingi": "나인기", "intruder": "낯선 목소리"}.get(speaker_id, speaker_id)
 
 
-def safe_text(text, state):
+def render_text(text, state, catalog=None):
+    """Resolve name tokens ({player}, {cast:id}, {cast:id:은}) to plain text."""
+    import name_tokens
     name = (state or {}).get("player", {}).get("name", "나")
-    return str(text).replace("{player}", name)
+    casts = {cid: dict(cast.get("names") or {}, full=cast["name"]) for cid, cast in ((catalog or {}).get("casts") or {}).items()}
+    return name_tokens.resolve(text, name, casts)
+
+
+def safe_text(text, state, catalog=None):
+    """render_text plus Ren'Py text-tag quoting. Authored and player text never
+    becomes a text tag: every remaining brace is doubled. Screens that draw story
+    text also set `substitute False`, so '[' is never interpolated."""
+    return render_text(text, state, catalog).replace("{", "{{")
+
+
+OUTCOME_LABELS = {"good": "좋음", "same": "보통", "bad": "나쁨"}  # F21 T-G; 「실망」 is an emotion name only
+
+
+def outcome_label(outcome):
+    return OUTCOME_LABELS.get(outcome, "")
+
+
+def line_text(node, tier, catalog):
+    """Authored text of a dialogue node in a speech tier (F20, design 17.4/18.2).
+    Format 5 reads the text table; format 4 reads node textVariants. Falls back
+    to the base text when the tier has no variant."""
+    if not node:
+        return ""
+    if tier == "close":
+        tier = "casual"  # F22: 애교 is decoration inside 반말 lines, not a wording level
+    table = ((catalog or {}).get("raw") or {}).get("textTable") or {}
+    entry = table.get(node.get("textKey")) if node.get("textKey") else None
+    if isinstance(entry, dict) and tier and tier != entry.get("baseTier"):
+        return entry.get("variants", {}).get(tier, entry.get("base", node.get("text", "")))
+    if isinstance(entry, dict):
+        return entry.get("base", node.get("text", ""))
+    return (node.get("textVariants") or {}).get(tier, node.get("text", "")) if tier else node.get("text", "")
+
+
+def current_text(entry, catalog):
+    """Text of a history row as authored *now* (fixed typos and renamed heroines
+    show in the history too); the saved copy is the fallback for retired IDs."""
+    row_id = (entry or {}).get("id")
+    node = (catalog or {}).get("nodes", {}).get(row_id)
+    if node is not None and node.get("kind") == "dialogue":
+        return line_text(node, entry.get("tier"), catalog)
+    option = (catalog or {}).get("optionsByID", {}).get(row_id)
+    if option is not None:
+        return option.get("text", entry.get("text", ""))
+    return (entry or {}).get("text", "")
 
 
 def clean_name(value):
@@ -183,6 +261,8 @@ def candidate_reason(code):
     return {"BelowThreshold": "시험 호감 기준에 아직 닿지 않았어요.",
             "NotIntroduced": "아직 서로 인사를 나누지 않았어요.",
             "RouteUnavailable": "이 루트의 조건을 아직 채우지 못했어요.",
+            "Departed": "이미 마음이 떠나 버렸어요.",
+            "Cut": "이번 학기 점검에서 멀어졌어요.",
             "affection_below_min": "시험 호감 기준에 아직 닿지 않았어요.",
             "insufficient_affection": "시험 호감 기준에 아직 닿지 않았어요.",
             "already_locked": "이미 함께할 사람이 정해졌어요.",

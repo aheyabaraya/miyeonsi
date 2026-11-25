@@ -61,5 +61,6 @@ def build_lua_catalog(year_raw, lua_bundle, approved_rules=None):
         raw = apply_approved_rules(raw, approved_rules)
     return p2_core.compile_catalog(raw)
 
-def lua_finished(state):
+def dev_lua_slice_finished(state):
+    """Development/test slice only (RC28): the three-date Lua encounter has ended."""
     return state.get('mode')=='slice_complete' and LUA_EVENT_IDS[-1] in state.get('completedEvents',[])

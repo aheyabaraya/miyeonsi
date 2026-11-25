@@ -21,7 +21,9 @@ def annual(cat,outcome,initial=0,comparison='gt'):
     run=p.LegalRun(cat,'phase7-parity-'+outcome,initial,comparison,schedule,outcome,mp,bp,retain_choices=True);run.finish();return run
 
 def norm(state):
-    result=copy.deepcopy(state);result.pop('contractFingerprint');return result
+    result=copy.deepcopy(state)
+    for key in ('structureFingerprint','textFingerprint'):result.pop(key)
+    return result
 
 class AllEventModules(unittest.TestCase):
     @classmethod
@@ -63,11 +65,16 @@ class AllEventModules(unittest.TestCase):
             replay['event']['lines'][0]['text']='edit copy';self.assertEqual(profile,profile_before)
     def test_replay_rejects_wrong_contract_and_cast(self):
         state=self.getrun('happy').state;profile=core.profile_unlock(core.new_profile(),state,CAT);eid=state['ending']['endingID']
-        for mutate in (lambda p:p['records'][eid]['snapshot'].__setitem__('contractFingerprint','other'),lambda p:p['records'][eid].__setitem__('gameCastID','cast.04')):
+        for mutate in (lambda p:p['records'][eid]['snapshot'].__setitem__('structureFingerprint','other'),lambda p:p['records'][eid].__setitem__('gameCastID','cast.04')):
             broken=copy.deepcopy(profile);mutate(broken)
             with self.assertRaises(core.RuleError):core.get_ending_replay(eid,broken,CAT)
     def test_readonly_graph_replay_choice_requires_historical_decision(self):
-        run=self.getrun('happy');event=CAT['events']['p3.saeyan.a01'];state=copy.deepcopy(run.state)
+        # The transcript keeps the last TRANSCRIPT_WINDOW rows (design 20), so use
+        # the latest completed event with a choice that is still fully recorded.
+        run=self.getrun('happy');state=copy.deepcopy(run.state)
+        seen={r['id'] for r in state['transcript']}
+        chosen=[eid for eid in state['completedEvents'] if any(o['id'] in seen for n in CAT['nodes'].values() if n['eventID']==eid for o in n.get('options',[]))]
+        event=CAT['events'][chosen[-1]]
         before=copy.deepcopy(state);lines=event_lines(event,state,CAT,core.evaluate,core.require)
         self.assertTrue(lines);self.assertEqual(state,before)
         option_ids={o['id'] for n in CAT['nodes'].values() if n['eventID']==event['id'] for o in n.get('options',[])}

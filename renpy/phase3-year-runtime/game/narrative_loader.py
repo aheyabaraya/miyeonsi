@@ -33,8 +33,8 @@ def review_finished(state):
 def build_annual_catalog(year_raw, annual_bundle):
     """Normal gameplay loader: all51 authored annual events use explicit templates.
 
-    Old source remains canonical. Full resolved module/config enters the catalog
-    fingerprint, so earlier development saves are rejected rather than remapped.
+    Old source remains canonical. The resolved module's structure fields enter
+    the save structure fingerprint (save_contract); text-only changes keep saves.
     """
     import hashlib
     import json

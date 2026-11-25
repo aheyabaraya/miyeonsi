@@ -1,0 +1,8 @@
+﻿emotion_id,ko,tag_on,allowed_score,score_shift,scope,soothe,source
+sulk,삐짐,관계 품질 −5 반응,-5,capPositive (+5→0),같은 사건 안,사과·달래기,04 1.2
+jealousy,질투,같은 비트에서 다른 히로인을 편든 선택을 본 반응(호감 40 이상),0,neutralToNegative (0→−5),같은 사건 안,따로 챙기기,04 1.2
+hurt,서운함,바라는 극과 반대 선택(−5) 반응,-5,capPositive (+5→0),다음 선택 한 번만,없음,04 1.2 + EV28
+disappointment,실망,기대가 큰 장면의 유지(0) 반응,0,capPositive,같은 사건 안,없음,04 1.2
+wariness,경계,시작 호감 0 플레이어와 첫 비트,-5;0;5,none,같은 사건 안,없음,04 1.2
+flutter,설렘,바라는 극에 맞는 선택(+5) 반응,5,negativeToNeutral (−5→0),같은 사건 안,없음,04 1.2
+moved,감동,관계 품질 +5·달래기·위기에서 택함,5,negativeToNeutral,같은 사건 안,없음,04 1.2
