@@ -169,3 +169,37 @@ Source contract test: `tests/phase8/test_pr12_ui_contract.py` is in `build_pc.sh
 ## PR12 local verification entrypoint · 2026-11-23
 
 The existing source-driven UI changes remain in `game/screens.rpy`. The new `scripts/local_verify.sh` runs **non-mutating generator checks**, phase3/7 reducer tests, and the PR12 UI source-contract test; optional `--lint`/`--launch` requests native Ren'Py. This script is present but has **not** been executed in this connected GitHub session. See `docs/handoff/2026-11-23-pr12-local-handoff.md` for actual GUI and save/restore acceptance steps.
+
+## 사건 시스템 · PR 3 · 설계 (2026-11-25)
+
+한 줄 요약: 제작자가 공통 사건·사다리 사건·화해 사건을 하나의 틀(도입 → 비트 5~7 → 마무리)로 만들고, 사건이 끝날 때 히로인마다 내린 결론으로 다음에 열릴 사건·등장·탈락·이탈이 정해지게 한다. **이 절은 설계이고, 게임 코드·`year.json`·세이브는 아직 바뀌지 않았다.** 정본은 [docs/design/event-system/](../design/event-system/README.md), 설계도는 [design-book 장 event-system](../design-book/parts/event-system.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-EVT-01 | 사건 틀: 도입 → 비트 5~7 → 마무리, 자리(`@main` 등)로 16명이 같은 틀을 씀 | 미구현(설계) | event-system README 2절, `db-shapes.md` 5절 | F4·F21, 기획서 3쪽 |
+| FS-EVT-02 | 비트: 본문 한 갈래 → 선택지 3개 → 등장 히로인별 반응 한 줄, 흐름(다음 비트 / 사건 끝 / +5면 다음 비트) | 미구현(설계) | README 2.1, `choice_option.flow` | F16, 기획서 14·15쪽 |
+| FS-EVT-03 | 점수 규칙: 극 태그·관계 품질·함정(`type_trap`)·기억 꺼내기, 켜진 감정 한 칸 이동(서운함 1번), −5·0·+5 | 미구현(설계) | README 2.3, `traps.md` | 03·04 문서, F17·F23 |
+| FS-EVT-04 | 사건 결론: 히로인마다 좋음·보통·나쁨, 끝 감정, 기억(사건당 ≤3) | 미구현(설계) | README 3절, `rule_event_outcome` | F16, EV25(검토) |
+| FS-EVT-05 | 열림 조건: 사다리 층(호감 20·40·60), 기억 열쇠, 화해 사건, 경고 한마디, 특별 사건 | 미구현(설계) | README 4절, `event.open_condition_id` | F16, EV26(검토) |
+| FS-EVT-06 | 등장: 도입에서 한 번, 최대 5명, 등장 하한 5월 20·7월 40·10월 75, 순위 키 | 미구현(설계) | README 4.2, `event_presence_rule` | EV2, F18 |
+| FS-EVT-07 | 점검·탈락·유력·이탈: 5월 끝 20, 7월 끝 40·60, 나쁨 2번 연속 또는 20→0 | 미구현(설계) | README 5절, `relationship_checkpoint`, `rule_dropout` | F17, EV21 |
+| FS-EVT-08 | 단계 맞춤: 단계 비트만 호감 단계별 반응, 나머지는 단계 중립 + 단계 한마디, 표정 = 단계 + 감정 | 미구현(설계) | `stage-matching.md` | EV30~EV33, F19 |
+| FS-EVT-09 | 말투 변형: 해요체·반말 둘만, 그 사건에서 닿는 수준만 | 미구현(설계) | `stage-matching.md` 8절 | F20·F22, EV39(검토) |
+| FS-EVT-10 | 계산기: 단계 범위·대사 칸·예산(R1~R8)·시험 경로 Q1~Q12 | 미구현(설계) | `formulas.md` 4·5절, `db/tools/eventsys/`(예정) | — |
+
+### 동작 흐름
+1. 날짜가 오면 열림 조건으로 열린 사건을 고른다(설계도 그래프 3).
+2. 도입에서 등장 히로인을 한 번 정한다(최대 5명, 등장 하한).
+3. 비트마다 선택 → 점수 규칙 → 반응 한 줄 + 한마디 → 흐름(설계도 그래프 2).
+4. 마무리에서 결론(좋음·보통·나쁨, 끝 감정, 기억)을 남긴다.
+5. 결론과 점검이 사다리·화해·경고·이탈·탈락·유력을 정한다.
+
+### 경계와 예외
+- 사건 안에서 저장한 세이브는 비트를 바꿔도 ID 대응표로 옮기고, 못 옮기면 그 사건 마무리로 보낸다. 받은 점수는 다시 주지 않는다(README 11.3, EV15).
+- 탈락·이탈은 되돌리지 않는다. 내보내기 검사가 `cut`·`dropped`를 끄는 효과를 막는다.
+- 점수는 시드에 쓰지 않고 내보낼 때 규칙으로 계산한다(R4).
+
+### 확인한 것
+- 3월 사건 놀이판(그림 페이지)을 node로 돌려 문서의 ENTJ 예와 같은 값을 확인함.
+- 단계 범위·대사 칸은 구간 계산 임시 스크립트로 셈(저장소에 넣지 않음). 정식 계산기는 안 만듦.
+- 게임 실행·Ren'Py 검사·세이브 시험: 안 함(런타임 변경 없음).
