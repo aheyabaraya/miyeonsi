@@ -19,3 +19,8 @@ Status: 뼈대 · 2026-11-25
 - [말투 수준](terms/speech-level.md) — 해요체·반말 두 칸과 전환 (PR 4)
 - [한마디](terms/aside.md) — 감정·기억·단계·감정 이동 한마디 (PR 4)
 - [말투 검사](rules/voice-check.md) — 말투 프로필과 검사 순서 (PR 4)
+- [감정 꼬리표](rules/emotion-tag.md) — 반응 한 줄에 붙는 감정 하나 (PR 2)
+- [함정](rules/trap.md) — 관계 품질 선택지의 유형별 미리 정한 값 (PR 2)
+- [유형 문서](terms/type-document.md) — 성격의 유일한 근거 (PR 2)
+- [상황 태그](data/situation-tag.md) — 함정 판정용 상황 표시와 하는 일 (PR 2)
+- [유형 반응표](data/type-reaction-tag.md) — 유형 × 반응 종류 → 꼬리표 (PR 2)
