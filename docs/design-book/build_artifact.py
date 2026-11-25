@@ -31,6 +31,16 @@ def git_ls(ref, prefix):
     return [l for l in r.stdout.splitlines() if l.endswith('.md')] if r.returncode == 0 else []
 
 
+def git_ls_all(ref, prefix):
+    r = subprocess.run(['git', '-C', str(ROOT), 'ls-tree', '--name-only', ref, prefix + '/'],
+                       capture_output=True, text=True)
+    return r.stdout.splitlines() if r.returncode == 0 else []
+
+
+# Standalone design-book pages copied next to index.html -> repo documents each page reads.
+PAGES = {'db-graph.html': ['docs/DB_ARCHITECTURE.md']}
+
+
 def links(text):
     return [l for l in LINK.findall(text) if not re.match(r'^(https?:|mailto:)', l)]
 
@@ -100,6 +110,37 @@ def main():
         files[f'parts/{pid}.md'] = str(dest)
     add_doc('docs/process/DESIGN_REVIEW_PROCESS.md', None, 0)
     page_footer_doc = 'base/docs/process/DESIGN_REVIEW_PROCESS.md'
+
+    # Extra design-book pages (db-graph.html) and their data folder, served next to index.html.
+    # Working tree first, then the first --branch that has the page. The page reads repo
+    # documents through its doc-root meta, so point it at that branch's repo/ folder.
+    for page_name, page_docs in PAGES.items():
+        rel = f'docs/design-book/{page_name}'
+        ref, data = None, ((BOOK / page_name).read_bytes() if (BOOK / page_name).is_file() else None)
+        if data is None:
+            for r in a.branch:
+                data = git_show(r, rel)
+                if data is not None:
+                    ref = r
+                    break
+        if data is None:
+            continue
+        text = data.decode('utf-8').replace('<meta name="doc-root" content="../../">',
+                                            f'<meta name="doc-root" content="repo/{slug(ref)}/">')
+        (out / page_name).write_text(text, encoding='utf-8')
+        files[page_name] = str(out / page_name)
+        for d in page_docs:
+            add_doc(d, ref, 1)
+        names = ([p.name for p in sorted((BOOK / 'data').glob('*')) if p.is_file()] if ref is None
+                 else [n.rsplit('/', 1)[-1] for n in git_ls_all(ref, 'docs/design-book/data')])
+        for n in names:
+            blob = (BOOK / 'data' / n).read_bytes() if ref is None else git_show(ref, f'docs/design-book/data/{n}')
+            if blob is None:
+                continue
+            dest = out / 'data' / n
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(blob)
+            files[f'data/{n}'] = str(dest)
 
     html = (BOOK / 'index.html').read_text(encoding='utf-8')
     head = html.split('<!--HEAD-START-->')[1].split('<!--HEAD-END-->')[0]
