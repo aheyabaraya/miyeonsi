@@ -169,3 +169,25 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | NFR-EYE-03 | 호감 단계 규칙은 한 곳. 런타임 PR 6의 `stage_of`를 그대로 부른다(100은 80) | 정본 지도 1절 | `casanova_eye` → `p2_core.stage_of` | 충족 | `test_visible_affection_stage_and_mbti` |
 
 검사 `tests/phase8/test_casanova_eye.py`는 `local_verify.sh`와 `build_pc.sh`에 들어 있다.
+
+## 제작 DB · PR 5
+
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-db-01 | 콘텐츠의 부모-자식 관계(멤버 → 배역 → 루트 → 사건 → 비트 → 선택 → 선택지 → 대사·효과·조건)를 FK로 지킨다 | Founder 2026-11-24 | FS-db-01, `db/schema.sql` | 충족 | `yeardb.py build` FK 검사, `db/tests` |
+| FR-db-02 | 기획서 규칙을 CHECK로 막는다: 호감 0~100, 변화 −5/0/+5, 호감 단계 0·20·40·60·80, 시작 호감 0·10·20·30·40, 배역 MBTI 하나씩 | 기획서 14쪽, 5–6쪽 | FS-db-01 | 충족 | 스키마 CHECK, 거부 시험 |
+| FR-db-03 | 호감이 바뀌는 선택은 선택지 3개 | 기획서 14쪽, Founder 2026-11-25 | 뷰 `v_check_affection_choice_three`, `pending_rule_exceptions.json` | 부분(기존 9건 예외) | `yeardb.py check` |
+| FR-db-04 | 시드에서 `year.json`과 actor JSON을 바이트까지 같게 다시 만든다 | F2, K1 | FS-db-01 | 충족 | `yeardb.py check`, `scripts/local_verify.sh` |
+| FR-db-05 | 표 모양은 마이그레이션으로만 바꾸고, 실패하면 되돌린다 | M3 | FS-db-02 | 충족 | `test_change_migrate`, `test_f16_migrations` |
+| FR-db-06 | 이름·그림은 멤버가 가지고, 대사 속 이름은 조사 토큰으로 바뀐다 | H1~H3 | FS-db-03 | 충족 | `test_change_mgmt`, 바이트 일치 |
+| FR-db-07 | 출시 빌드는 권리 미확인 자산을 막는다 | H4 | FS-db-04 | 충족 | `--channel release` A003 시험 |
+| FR-db-08 | 결론·이탈·점검·사다리·등장·감정·단계 맞춤 표를 둔다(행은 데이터 단계) | 확장: F16, F17, J1~J4 | FS-db-05 | 부분(표만) | `test_f16_*` |
+| FR-db-09 | 함정은 유형 × 상황 태그 × 하는 일의 미리 정한 값이고, 등장 히로인마다 +5 선택지가 하나 이상 있다 | 확장: F23, J7 | FS-db-06 | 충족 | `test_f23_traps` |
+| FR-db-10 | 말투 변형은 해요체·반말 두 단계 | 확장: F20, F22, J6 | FS-db-07 | 부분(표만) | `test_f20_*` |
+| FR-db-11 | 에이전트 반응은 검사 뒤 사람이 승인한 것만 시드로 가고, 승인 점수는 규칙 점수다 | F3, G1~G4 | FS-db-08 | 충족 | `test_agentq_*` |
+| FR-db-12 | 설계 CSV를 시드에서 Founder가 읽기 쉽게 만든다 | J5 | FS-db-09 | 충족 | `test_f16_stage_csv`, `test_f23_traps` |
+| NFR-db-01 | 게임은 SQLite를 열지 않고, 세이브 구조를 바꾸지 않는다 | Ren'Py 8.5.3에 sqlite3 없음 | FS-db-01 | 충족 | 바이트 일치 |
+| NFR-db-02 | 표준 라이브러리만, Python 3.12+·SQLite 3.45+ | C7 | `yeardb` V001·V002 | 충족 | build 판 검사 |
+| NFR-db-03 | 같은 입력이면 같은 결과: 시드 정렬, 정규형 JSON, 입력 해시 캐시 | F3 | `write_seed`, `hashing.py` | 충족 | `test_agentq_hash`, NOOP 재실행 |
+| NFR-db-04 | 옛 마이그레이션은 자기 판의 동작을 유지한다(얼린 판 1 시드에서 끝까지 시험) | M3 | `db/tests/fixtures/seed_v1`, `TOKEN_FIELDS_V003` | 충족 | `test_*_migrations` |
+| NFR-db-05 | 검사가 실제로 막는다: 빈 값이 CHECK를 빠져나가지 않고, 바이트 일치는 바이트로 비교하고, 승인 점수는 승인 직전 규칙으로 다시 계산한다 | 아키텍처 검토 DB-04·05·07·12 (Codex Sol high, 2026-11-25) | FS-db-01, FS-db-08 | 충족 | `test_review_fixes` |
