@@ -108,13 +108,13 @@ PR #7은 `140ce52`로 main에 병합됐다. 이 문서는 그 규칙 문장을 `
 
 | 기능 | 상태 | 있는 곳 | 코드 |
 |---|---|---|---|
-| schema 4, 콘텐츠·규칙·배역·buildID, `contractFingerprint`가 다르면 거절. 슬롯 원본은 유지. schema3와 루아 옛 schema는 옮기지 않음 | 구현됨 | `main` | `p2_core.VERSIONS`, `validate_state`, `script.rpy` `load_native` |
+| 세이브 호환·사건 흐름·말투 수준·판 5 읽기 | 구현됨(브랜치) | `claude/runtime-contract-ee66ec` | 아래 「런타임·세이브 · PR 6」 절이 정본 |
 | 수동 6, 자동 3(`auto-night`, `auto-ending`, `auto-lua-complete`), 퀵 4. 자동 칸은 저장 버튼 대상이 아님 | 부분 | `main`. 칸은 있고 저장 정책 승인은 없다 | `reading_ux.rpy` `reading_save_slots`. 결정 ID D06 |
 | 불러오기 실패 시 복구 슬롯 | 구현됨 | `main` | `script.rpy` `recover_failed_load` |
 | 껍데기 칸 `shell-saeyan-1`은 연간 칸과 분리 | 구현됨 | 칸 이름은 PR #4부터. 51칸 목록과 재개 조건의 현재 코드는 `e9dff13`과 `000d25f` | `shell_frame.SHELL_SLOT`, `year_save_resumes_year` |
 | 데모 저장을 완성판이 이어 받음 | 미구현 | 결정이 열려 있다 | [DECISIONS.md](../DECISIONS.md) 「아직 정하지 않은 사항」 |
 
-버전 문자열은 `0.6.1-private-development`, 저장 폴더는 `MiyeonsiSaeyanYear-050-private-development`다 (`options.rpy`). `buildID`는 `miyeonsi-annual-0.5.0-private`다 (`p2_core.VERSIONS`). 앱 버전 문자열과 카탈로그 buildID는 다른 축이다.
+버전 문자열은 `0.6.1-private-development`, 저장 폴더는 `MiyeonsiSaeyanYear-050-private-development`다 (`options.rpy`). 폴더 이름은 첫 공개 빌드 전에 한 번만 정하고 그 뒤 바꾸지 않는다(Founder RC4). `buildID`는 `miyeonsi-annual-0.5.0-private`다 (`p2_core.VERSIONS`, `year.json` 라벨). 앱 버전 문자열과 카탈로그 buildID는 다른 축이며 둘 다 세이브를 거절하지 않는다.
 
 ### 빌드와 테스트
 
@@ -170,6 +170,152 @@ Source contract test: `tests/phase8/test_pr12_ui_contract.py` is in `build_pc.sh
 
 The existing source-driven UI changes remain in `game/screens.rpy`. The new `scripts/local_verify.sh` runs **non-mutating generator checks**, phase3/7 reducer tests, and the PR12 UI source-contract test; optional `--lint`/`--launch` requests native Ren'Py. This script is present but has **not** been executed in this connected GitHub session. See `docs/handoff/2026-11-23-pr12-local-handoff.md` for actual GUI and save/restore acceptance steps.
 
+## 말투 설계 · PR 4 · 브랜치 `claude/voice-rules-da9141`
+
+한 줄 요약: 히로인 대사가 그 히로인 배역 MBTI의 말투에 맞는지 제작 단계에서 규칙으로 판정하는 **설계**다. 게임 실행에는 들어가지 않는다. 검사기 코드는 설계 PR이 모두 병합된 뒤 제작 단계에서 만든다(F24). 정본 설계서: [docs/design/voice/README.md](../design/voice/README.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-VOICE-01 | 말투 프로필 `miyeonsi.voice_profile.v1`: MBTI 유형마다 JSON 하나, 공통 → 유형 → 배역 → 호감 단계 → 감정 꼬리표 순 덮어쓰기 | 미구현(설계) | README 3절, `voice/profiles/type.<MBTI>.voice.json` 예정 | F7·F11·F14·F15 |
+| FS-VOICE-02 | 한 줄 검사 `check_line`: 문장 분리 → 종결어미 → 높임 수준 → 문장부호·이모티콘 → 길이 → 호칭 → 금지 표현 → 통과/경고/실패 | 미구현(설계) | README 2·4절, `tools/voice/voice_check.py` 예정 | F7 |
+| FS-VOICE-03 | 말투 수준 변형 검사 `check_variants`: 해요체·반말 변형이 닿는 수준마다 있고 핵심 내용이 같은지 | 미구현(설계) | README 3.7·3.8 | F20·F22 |
+| FS-VOICE-04 | 애교 꾸밈: 호감 80 이상 반말 대사의 선택 꾸밈, 금지 자리만 검사 | 미구현(설계) | README 3.9 | F22 |
+| FS-VOICE-05 | 한마디(감정·기억·단계·감정 이동) 검사 기본값 | 미구현(설계) | README 3.5·3.6 | F16·F19·F21 |
+| FS-VOICE-06 | 호감 단계 검사: 단계 비트는 단계 하나, 그 밖은 닿는 단계 전부에서 맞아야 함 | 미구현(설계) | README 3.4 | F16·F21 T-A |
+| FS-VOICE-07 | 이름 토큰 `{cast:…\|조사}`·`{player}`·`{addr:player}` 이해, 호칭은 관계로 | 미구현(설계) | README 9.1 | 변경 관리 C2 |
+| FS-VOICE-08 | 배치 검사 `check_batch`: 어미 쏠림·느낌표·장난 흉내 비율 | 미구현(설계) | README 4.4 | F7 |
+| FS-VOICE-09 | 판·해시 `profile_fingerprint`를 오래된 칸 찾기(R1)에 넘김 | 미구현(설계) | README 9.2 | 변경 관리 R1 |
+| FS-VOICE-10 | 음성 자산의 「문장이 바뀌면 음성 낡음」 칸 | 미구현(설계) | README 9.3 | 변경 관리 C1 |
+| FS-VOICE-11 | 유형 말투 문서 틀(조사 근거/초안 표시) | 문서 있음 | [types/TEMPLATE.md](../design/voice/types/TEMPLATE.md) | F14 |
+| FS-VOICE-12 | 플레이어 선택지·대사 문체 | 초안 | [player.md](../design/voice/player.md) | 기획서 12·15쪽 |
+
+### 동작 흐름
+1. 히로인 에이전트가 반응 초안(JSON)을 낸다. 각 대사에 `LineContext`(배역 MBTI, 상대, 관계, 달, 호감 단계 목록, 감정 꼬리표, 대사 종류, 말투 수준)가 붙는다.
+2. `ingest.py`가 배역 MBTI로 프로필을 골라 `check_line`·`check_variants`를 부른다(설계도 `#voice` 「검사 순서」 그래프).
+3. 호감 단계 목록의 단계마다 덮어쓴 프로필로 검사하고 가장 나쁜 판정을 낸다.
+4. 실행 하나의 결과 묶음에 `check_batch`를 돌린다.
+5. fail은 대기 테이블에 `rejected`, warn·pass는 사람 검토로 간다. 판정과 프로필 해시를 같이 저장한다.
+
+### 경계와 예외
+- 검사기는 글자를 고치지 않고 판정만 한다. 같은 입력·같은 프로필 해시·같은 검사기 판이면 같은 결과다(무작위·네트워크 없음).
+- `check_line`은 예외를 던지지 않는다. 입력 오류는 `CTX_*`·`TEXT_*` 사유 코드로 돌려준다. 프로필 파일 오류만 `VoiceProfileError`.
+- 규칙 통과는 「그 히로인다움」의 보증이 아니다. 사람 검토가 남는다(README 7절).
+- 세이브와 무관하다. 말투 변형은 문장 지문만 바꾼다.
+
+### 확인한 것
+- 2026-11-25 일회용 시제품(저장소 밖)으로 어미 분류를 시험했다. 새얀 대사 무작위 50문장의 종결어미 분류가 손 대조와 50/50 일치. 다른 말투로 바꾼 15문장 중 14 fail, 1 warn.
+- 그때 쓴 새얀 프로필은 F14로 폐기했다(대본에서 뽑은 값이라). 지금 설계 기준의 검사기 실행은 **안 함**. ENFP 말투 문서도 **안 씀**(유형 문서 승인 뒤 제작 단계).
+
+## 성격 연구 · PR 2 · 내용 기준 커밋 `1d4e531`
+
+한 줄 요약: 히로인의 성격을 배역 MBTI의 유형 문서 하나에서 정하고, 그 문서의 표가 "이 선택에 어떤 감정으로 반응하나"와 "이 유형에게만 예상 밖인 함정 값"을 제작 도구와 검사기에 넘긴다. 게임 코드·`year.json`·세이브는 바꾸지 않는다(설계 PR).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-MBTI-01 | 판단 틀: 극 태그 규칙(맞음 +5·반대 −5·유지 0), 극 의미는 Big Five, 인지기능은 결 메모 | 구현됨(문서) | `docs/research/mbti/01-framework.md`, `03-reaction-rule-design.md` | 기획서 14·15쪽, F1 |
+| FS-MBTI-02 | 유형 문서 16개: 성격·연애·극적 장면·좋아함/싫어함·교차 주의·규칙 대응표·예시 장면·조사된 말투 정보 | 구현됨(문서) | `docs/research/mbti/types/<MBTI>.md` (머리말 `version`) | F14 |
+| FS-MBTI-03 | 감정 꼬리표 9개(감정 7 + 표시 전용 2)와 허용 점수, 같은 사건 안 켜진 감정의 한 칸 이동, 서운함 1번, 사건 끝 결론 | 구현됨(문서) | `04-emotions-and-traps.md` 1절 | F15·F16·F17·F20·E1 |
+| FS-MBTI-04 | 함정: 상황 태그 × 하는 일 × 유형 → 미리 정한 값, 이길 길, 나인기 힌트·수첩 | 구현됨(문서·표) | `04` 2절, 유형 문서 7.5, `registry/type_traps.json` (44행) | F23, T2·T3·T6 |
+| FS-MBTI-05 | 상황 태그 등록부 | 구현됨(표) | `registry/situation_tags.json` (상황 태그 21·하는 일 63) | F23, J7 |
+| FS-MBTI-06 | 유형 반응표(기계 표) | 구현됨(표, 생성물) | `registry/type_reaction_tags.json` (352행) | 정본 지도 G2 |
+| FS-MBTI-07 | 게임 안 적용(점수 계산·꼬리표 검사·함정 적용) | 미구현 | PR 3(사건 시스템)·PR 5(제작 DB)·런타임이 맡는다 | F24 |
+
+### 동작 흐름
+설계도 장 [parts/mbti.md](../design-book/parts/mbti.md)의 「한눈에」·「감정」 그래프.
+1. 웹 조사 원자료(git 밖) → 02 기준표 → 유형 문서 16개.
+2. 유형 문서 7.1~7.3 → `type_reaction_tags.json`, 7.5 → `type_traps.json` (`docs/research/mbti/tools/export_*.py`로 생성).
+3. 선택 하나: 기본 결과(극 규칙·관계 품질 기본값) → 함정 값 → 편들기 → 켜진 감정 한 칸 이동 → 꼬리표(허용 점수 검사).
+4. 사건 끝: 결론(좋음·보통·나쁨, 끝 감정, 기억)이 다음 사건 열림·등장·이탈을 정한다.
+
+### 경계와 예외
+- 꼬리표가 허용 점수를 벗어나면 검사 실패. 함정 값이 기본값과 같으면 경고. 함정 뒤 +5 선택지가 없는 히로인이 있으면 실패(이길 길).
+- 유형 문서 판이 오르면 그 유형의 승인된 반응은 「오래됨」(변경 관리 R1).
+- 세이브: 사건 중간 저장 시 히로인별 켜진 감정 하나가 세이브에 들어가야 한다(런타임 PR에서 처리).
+
+### 확인한 것
+- 2026-11-25, 로컬: 꼬리표↔점수 검사(16개 위반 0), 함정 표 검사(`intent_id` 등록부 일치·기본값과 다름·꼬리표 허용 점수), 유형 반응표 검사(유형마다 반응 종류 모두 있음·위반 0), 근거 줄 범위 검사(모두 범위 안), 나무위키 원문 5어절 겹침 검사(0). 검사 도구는 `docs/research/mbti/tools/`(원문 겹침 검사만 git 밖).
+- 안 함: 게임 실행, Ren'Py 검사, 계산기·80점 예산 검사(event-system), 설계도 mermaid 그림 화면 확인.
+
+## 사건 시스템 · PR 3 · 설계 (2026-11-25)
+
+한 줄 요약: 제작자가 공통 사건·사다리 사건·화해 사건을 같은 틀(도입 → 비트 → 마무리, 비트 수는 공통 사건 5~7 · 사다리 2 · 화해 1 · 옛 본편 사건 1, 모두 늘릴 수 있음)로 만들고, 사건이 끝날 때 히로인마다 내린 결론으로 다음에 열릴 사건·등장·탈락·이탈이 정해지게 한다. **이 절은 설계이고, 게임 코드·`year.json`·세이브는 아직 바뀌지 않았다.** 정본은 [docs/design/event-system/](../design/event-system/README.md), 설계도는 [design-book 장 event-system](../design-book/parts/event-system.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-EVT-01 | 사건 틀: 도입 → 비트 → 마무리(비트 수 기준표 README 2.4), 자리(`@main` 등)로 16명이 같은 틀을 씀. 비트 안 대화 단락·대화 선택으로 넓힐 수 있음(README 2.5) | 미구현(설계) | event-system README 2절, `db-shapes.md` 5절 | F4·F21, 기획서 3쪽 |
+| FS-EVT-02 | 비트: 본문 한 갈래 → 선택지 3개 → 등장 히로인별 반응 한 줄, 흐름(다음 비트 / 사건 끝 / +5면 다음 비트) | 미구현(설계) | README 2.1, `choice_option.flow` | F16, 기획서 14·15쪽 |
+| FS-EVT-03 | 점수 규칙: 극 태그·관계 품질·함정(`type_trap`)·기억 꺼내기, 켜진 감정 한 칸 이동(서운함 1번), −5·0·+5 | 미구현(설계) | README 2.3, `traps.md` | 03·04 문서, F17·F23 |
+| FS-EVT-04 | 사건 결론: 히로인마다 좋음·보통·나쁨, 끝 감정, 기억(사건당 ≤3) | 미구현(설계) | README 3절, `rule_event_outcome` | F16, EV25(검토) |
+| FS-EVT-05 | 열림 조건: 사다리 층(호감 20·40·60), 기억 열쇠, 화해 사건, 경고 한마디, 특별 사건 | 미구현(설계) | README 4절, `event.open_condition_id` | F16, EV26(검토) |
+| FS-EVT-06 | 등장: 도입에서 한 번, 최대 5명, 등장 하한 5월 20·7월 40·10월 75, 순위 키 | 미구현(설계) | README 4.2, `event_presence_rule` | EV2, F18 |
+| FS-EVT-07 | 점검·탈락·유력·이탈: 5월 끝 20, 7월 끝 40·60, 나쁨 2번 연속 또는 20→0 | 미구현(설계) | README 5절, `relationship_checkpoint`, `rule_dropout` | F17, EV21 |
+| FS-EVT-08 | 단계 맞춤: 단계 비트만 호감 단계별 반응, 나머지는 단계 중립 + 단계 한마디, 표정 = 단계 + 감정 | 미구현(설계) | `stage-matching.md` | EV30~EV33, F19 |
+| FS-EVT-09 | 말투 변형: 해요체·반말 둘만, 그 사건에서 닿는 수준만 | 미구현(설계) | `stage-matching.md` 8절 | F20·F22, EV39(검토) |
+| FS-EVT-10 | 계산기: 단계 범위·대사 칸·예산(R1~R8)·시험 경로 Q1~Q12 | 미구현(설계) | `formulas.md` 4·5절, `db/tools/eventsys/`(예정) | — |
+
+### 동작 흐름
+1. 날짜가 오면 열림 조건으로 열린 사건을 고른다(설계도 그래프 3).
+2. 도입에서 등장 히로인을 한 번 정한다(최대 5명, 등장 하한).
+3. 비트마다 선택 → 점수 규칙 → 반응 한 줄 + 한마디 → 흐름(설계도 그래프 2).
+4. 마무리에서 결론(좋음·보통·나쁨, 끝 감정, 기억)을 남긴다.
+5. 결론과 점검이 사다리·화해·경고·이탈·탈락·유력을 정한다.
+
+### 경계와 예외
+- 사건 안에서 저장한 세이브는 비트를 바꿔도 ID 대응표로 옮기고, 못 옮기면 그 사건 마무리로 보낸다. 받은 점수는 다시 주지 않는다(README 11.3, EV15).
+- 탈락·이탈은 되돌리지 않는다. 내보내기 검사가 `cut`·`dropped`를 끄는 효과를 막는다.
+- 점수는 시드에 쓰지 않고 내보낼 때 규칙으로 계산한다(R4).
+
+### 확인한 것
+- 3월 사건 놀이판(그림 페이지)을 node로 돌려 문서의 ENTJ 예와 같은 값을 확인함.
+- 단계 범위·대사 칸은 구간 계산 임시 스크립트로 셈(저장소에 넣지 않음). 정식 계산기는 안 만듦.
+- 게임 실행·Ren'Py 검사·세이브 시험: 안 함(런타임 변경 없음).
+
+## 런타임·세이브 · PR 6 · 브랜치 `claude/runtime-contract-ee66ec`
+
+한 줄 요약: 패치(문장·이름·그림)를 해도 플레이어 세이브가 그대로 열리고, 게임 처리기가 사건 흐름(등장·결론·이탈·점검)과 말투 수준을 직접 계산하며, 판 5 콘텐츠 파일(구조 파일 + 글 표)을 읽을 수 있다. 설계 정본: [런타임·세이브 계약](../design/runtime-save-contract/README.md). 설계도: [`#runtime`](../design-book/index.html#runtime).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-RT-01 | 세이브는 **구조 지문**만 비교한다. 문장·이름·멤버·그림·버전 라벨이 바뀐 빌드는 세이브와 책장 회상을 그대로 연다 | 구현됨 | `save_contract.FIELD_CLASSES`·`fingerprints`, `p2_core.validate_state` | 변경 관리 R5, RC1 |
+| FS-RT-02 | 배역 정체 = 배역 ID + 배역 MBTI. 멤버 교체는 세이브와 무관 | 구현됨 | `save_contract.cast_identity` | R5 |
+| FS-RT-03 | 세이브 불러오기 준비: 판 4·5 변환, 구조가 바뀌면 추가형 자동 이전 또는 검토된 ID 대응표, 사라진 자리는 선택 전이면 사건 첫 줄로. 실패하면(옮길 길 없음·미래 판·손상·스크립트 위치 상실) 묻지 않고 같은 회차의 가장 최근 정상 세이브를 열고 이유를 한 번 알린다. 원본 슬롯은 쓰지 않고, 옮기기 전 원본은 칸마다 하나인 숨은 사본 `_backup-<칸>`에 덮어쓰며 그 칸에 새로 저장하면 지운다 | 구현됨 | `save_contract.prepare_load`, `script.rpy` `load_native`·`fail_over`·`newest_good_slot`·`backup_before_migration` | C9, RC2·RC5·RC26·RC27 |
+| FS-RT-04 | 불러오기의 진행 정본은 세이브 JSON의 RunState. 불러온 뒤 언제나 진행 루프를 다시 시작(스크립트 위치를 잃어도) | 구현됨 | `p2_presentation.PENDING_LOAD`, `label year_resume`, `label year_load_failed` | K10(구현 중 발견) |
+| FS-RT-05 | 출시 관문: 출시한 구조마다 지금 구조로 가는 길이 없으면 빌드 검사 실패 | 구현됨 | `scripts/save_compat.py check`, `game/data/save_migrations.json` | 4.2절 |
+| FS-RT-06 | 조건 붙은 효과(`when`)와 사건 도입 효과(`onEnter`). 한 효과 목록은 한 상태로 평가, 겹치는 효과는 명령 전체 거절 | 구현됨 | `p2_core.apply_effects`, `_enter`, `_complete_event` | M2, RC7 |
+| FS-RT-07 | 사건 흐름: 등장(순위·최대 5·루트 잠금 뒤 3), 사건별 기록(시작·점수 합·끝·결론), 진행 중 결론 조건 `eventOutcome`, 결론 좋음·보통·나쁨, 이탈(나쁨 2번 연속 또는 20을 찍은 뒤 0) → 이별 사건, 점검(탈락·유력), 모두 떠나면 공통 조기 종료, 일반 열림 조건, 10월 고백 후보에서 떠난·빠진 히로인 제외 | 구현됨(콘텐츠 대기) | `p2_core._decide_presence`·`_apply_conclusion_rules`·`_after_completion` | F16·J1·J2·J3, RC8~RC12 |
+| FS-RT-08 | 한 선택에 말로 반응하는 히로인 최대 2명, 나머지는 표정만. 단계가 오르면 반응 동안 직전 단계 표정 값 | 구현됨(그림 대기) | `p2_core._choose_speakers`·`face_for`, `script.rpy` `active_faces` | EV35·EV36, RC13~RC15 |
+| FS-RT-09 | 말투 수준: 해요체 → 반말 → 애교(한 방향 기록), 반응 동안 직전 수준, 수업 장면 조교 해요체, 변형은 해요체·반말 두 수준, 대화 기록은 그때 말투 | 구현됨(변형 대사 대기) | `p2_core._raise_speech_tiers`·`speech_tier_for`, `p2_presentation.line_text` | F20·F22, RC16~RC19 |
+| FS-RT-10 | 이름 토큰 `{cast:배역\|조사}`·`{player\|조사}`(db-schema 문법). 대사·선택지·대화 기록·회상·화면 문구에서 그릴 때 푼다 | 구현됨 | `name_tokens.py`, `p2_presentation.render_text` | C2, 용어 사전 |
+| FS-RT-11 | 판 5 콘텐츠 읽기: 구조 파일 + 글 표, 펼친 사건 그래프(비트마다 선택), 출시판 메모 없음 | 읽기 구현됨(전환은 db-schema 내보내기 뒤) | `content_loader.py`, `p2_core._install_v5_event` | year.json 검토 2·3·4, RC20~RC23 |
+| FS-RT-12 | 결론 화면 표기 좋음·보통·나쁨 | 구현됨(쓰는 화면 대기) | `p2_presentation.OUTCOME_LABELS` | F21 T-G |
+| FS-RT-13 | 옛 세이브 시험 자료: 이전 빌드(main `ddde144`)가 실제 UI로 만든 세이브 10개와 책장 기록 | 구현됨 | `tests/save-fixtures/app-0.6.1-main-ddde144/` | C10 |
+| FS-RT-14 | 세이브에 쌓이는 이력 상한: 처리 기록 최근 64개(그 앞은 이력 해시 `receiptBase` 한 줄), 대화 기록 최근 200줄, 고른 선택지 ID 목록 `choicesMade`는 끝까지. 불러올 때 옛 세이브도 같이 줄인다. Ren'Py 되감기 기록 40개 | 구현됨 | `p2_core.trim_history`·`compact_history`·`validate_state`, `options.rpy` `rollback_length` | 설계 20절, RC24·RC25·RC29 |
+| FS-RT-15 | 루아 3날짜 슬라이스는 개발용: 코드 이름 `dev_`, 화면 문구 「개발용」, 세이브에 저장되는 `lua`·`auto-lua-complete`는 유지. 타이틀 「이야기 선택」은 개발자 모드에서만 보인다 | 구현됨 | `route_catalogs.rpy`, `lua_loader.py`, `screens.rpy` `main_menu` | 설계 20.5절, RC28·RC30 |
+
+### 동작 흐름
+
+1. 화면이 명령(선택지 ID 등)을 보낸다 → `p2_core.execute`가 사본 위에서 효과·커서·사건 흐름·말투 수준을 한 묶음으로 확정한다(설계도 「한 선택 처리 순서」).
+2. 저장하면 Ren'Py 세이브에 RunState와 그 JSON 사본(구조·문장 지문 포함)이 같이 들어간다.
+3. 불러오면 JSON 사본을 `prepare_load`로 검사·변환·이전한 뒤 진행 루프를 다시 시작한다(설계도 「세이브 지문과 불러오기」).
+4. 게임 시작 때 콘텐츠를 읽고 지문을 계산한다. 판 5면 구조 파일과 글 표를 합친다(설계도 「판 5 읽기」).
+5. 사건이 끝날 때 결론 → 이탈·점검 → 완료 효과 → 기록 마감 → 이별 사건 → 경계 또는 모두 떠남(설계도 「사건 흐름 상태」).
+
+### 경계와 예외
+
+- 같은 명령을 다시 보내면 `AlreadyApplied`, 보상이 두 번 들어가지 않는다. 다른 내용으로 같은 토큰이면 거절.
+- 효과가 겹치거나 검증에 실패하면 명령 전체가 거절되고 상태는 그대로다.
+- 미래 판 세이브, 옮길 길이 없는 세이브, 손상 세이브는 원본을 지우지 않고 이유를 보인다. 새 회차로 몰래 바꾸지 않는다.
+- 불러오기·화면 다시 그리기·회상은 효과를 다시 실행하지 않는다.
+
+### 확인한 것 (2026-11-25, macOS arm64, 이 브랜치)
+
+| 검사 | 결과 |
+|---|---|
+| `scripts/local_verify.sh --lint`(기존 Python 시험, 세이브 호환 검사, 세이브 계약 33·사건 흐름 29·말투 9·판 5 12, Ren'Py lint) | 통과(마지막 전체 실행: 판 5 커밋 시점) |
+| 꾸러미 정리 때 정렬(이름 토큰 `\|`, 말투 변형 두 수준) 뒤 Python 시험 | 세이브 계약 33·사건 흐름 29·말투 10·판 5 12 통과. lint·실기는 다시 돌리지 않음 |
+| Ren'Py 실기: 이전 빌드 세이브 10개 불러오기, 같은 세이브를 문장만 바꾼 빌드에서 불러오기, 손상 세이브 보존, 새 세이브 왕복 | 통과(세이브 판 6 시점에 다시 2건 통과) |
+| 안 한 것 | Windows 실기, 패키지 빌드, 사람 플레이, 판 5 실제 내보내기 파일(아직 없음)로 하는 시험, 표정 그림 그리기 |
+
 ## 제작 DB · PR 5 · 3656d08
 
 한 줄 요약: 제작자가 게임 콘텐츠를 git의 표별 시드로 관리하고, 검사를 통과한 시드에서 게임 파일(`year.json`, actor JSON)과 Founder용 CSV를 만든다. 히로인 에이전트의 반응 초안은 대기열에서 사람이 승인한 것만 시드로 들어간다.
@@ -201,4 +347,3 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 
 ### 확인한 것
 2026-11-25, 이 Mac(Python 3.14.8, SQLite 3.53.4): `python3 -m unittest discover -s db/tests` 전부 통과, 저장소 시드 `migrate.py` 판 1→12와 재실행 NOOP, `yeardb.py check`가 `year.json`과 actor JSON 3개 바이트 일치, `scripts/local_verify.sh` 기본 모드 통과. Ren'Py lint·실행은 안 함. 실제 히로인 에이전트 실행은 안 함(페르소나·말투 등록이 아직 없다).
-

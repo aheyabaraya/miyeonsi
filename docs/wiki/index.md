@@ -16,6 +16,36 @@ Status: 뼈대 · 2026-11-25
 
 ## 페이지 목록
 
+사건 시스템(PR 3):
+
+- [비트](rules/beat.md) — 사건 안 한 토막. 대화 단락 → 결정 1개 → 반응. 비트 수와 넓히는 법
+- [사건 결론](rules/event-outcome.md) — 사건이 끝날 때 등장한 히로인마다 내리는 판정: 좋음·보통·나쁨, 끝 감정, 기억.
+- [열림 조건](rules/open-condition.md) — 어떤 사건이 열리는지 정하는 조건.
+- [사다리 사건](rules/ladder.md) — 한 히로인의 호감 문턱으로 열리는 개인 사건. 층마다 하나.
+- [점검과 이탈](rules/checkpoint-dropout.md) — 5·7월 호감 점검으로 빠지는 「탈락」과, 나쁨 결론이 이어져 떠나는 「이탈」.
+- [등장](rules/presence.md) — 사건 도입에서 한 번 정해지는, 그 사건에 나오는 히로인.
+- [단계 비트](rules/stage-beat.md) — 반응을 호감 단계(0·20·40·60·80)별로 따로 쓰는 비트. 공통 사건마다 하나.
+
+말투(PR 4)·성격 연구(PR 2)·런타임·세이브(PR 6):
+
+- [말투 수준](terms/speech-level.md) — 해요체·반말 두 칸과 전환 (PR 4)
+- [한마디](terms/aside.md) — 감정·기억·단계·감정 이동 한마디 (PR 4)
+- [말투 검사](rules/voice-check.md) — 말투 프로필과 검사 순서 (PR 4)
+- [감정 꼬리표](rules/emotion-tag.md) — 반응 한 줄에 붙는 감정 하나 (PR 2)
+- [함정](rules/trap.md) — 관계 품질 선택지의 유형별 미리 정한 값 (PR 2)
+- [유형 문서](terms/type-document.md) — 성격의 유일한 근거 (PR 2)
+- [상황 태그](data/situation-tag.md) — 함정 판정용 상황 표시와 하는 일 (PR 2)
+- [유형 반응표](data/type-reaction-tag.md) — 유형 × 반응 종류 → 꼬리표 (PR 2)
+- [구조 지문](terms/structure-fingerprint.md) — 세이브가 비교하는 유일한 값 (PR 6)
+- [문장 지문](terms/text-fingerprint.md) — 보이는 글의 해시, 비교하지 않음 (PR 6)
+- [세이브 이전](rules/save-migration.md) — 구조가 바뀐 빌드에서 옛 세이브 열기 (PR 6)
+- [명령 확정](rules/command-commit.md) — 한 선택 한 묶음 (PR 6)
+- [사건별 기록](rules/event-record.md) — 시작·점수 합·끝·결론 (PR 6)
+- [말투 수준 기록](rules/speech-level-state.md) — 해요체 → 반말 → 애교, 내려가지 않음 (PR 6)
+- [판 5 콘텐츠 형식](data/content-format-5.md) — 구조 파일 + 글 표 (PR 6)
+
+제작 DB(PR 5):
+
 - [시드](data/seed.md) — 게임 콘텐츠의 정본, 표별 JSONL
 - [반응 초안 대기열](data/agent-queue.md) — 에이전트 반응을 검사·승인하는 곳
 - [자산](data/assets.md) — 그림·음성 파일의 판·출처·권리
