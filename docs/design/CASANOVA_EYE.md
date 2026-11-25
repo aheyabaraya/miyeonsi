@@ -22,7 +22,7 @@
 |---|---|---|
 | 열리는 조건 | 월드 플래그 `naingi_introduced`가 참이고, 해당 히로인의 관계 플래그 `introduced`가 참일 때 | 6쪽 (나인기에게서 얻음). 히로인별 조건은 각색이다. 만나지 않은 사람은 볼 수 없다 |
 | 보여주는 것 | 호감 숫자와 막대, 20점 단계, MBTI 네 글자 전부 | 6쪽, 15쪽 |
-| 20점 단계 이름 | 0–19 눈과 고개를 돌림, 20–39 무표정, 40–59 살짝 웃음, 80–99 홍조. 60–79와 100은 이름 없이 점수 구간만 표시 | 15쪽. 60·100은 원문에 없어 빈칸으로 둔다 |
+| 호감 단계 이름 | 다섯 단계(0/20/40/60/80, 100은 80 단계). 0–19 눈과 고개를 돌림, 20–39 무표정, 40–59 살짝 웃음, 80–100 홍조. 60–79는 이름 없이 구간만 | 15쪽. 60은 원문에 없어 비운다. 다섯 단계는 용어 사전 「호감 단계」(2026-11-25 맞춤) |
 | 열리기 전 | 숫자·막대·MBTI 대신 「카사노바의 눈: 아직 보이지 않음」과 이유를 표시 | Founder 결정: 항상 보이던 막대를 눈 뒤로 옮긴다 |
 | 표시 위치 | 밤 요약(`night_summary`), 수첩(`journal`) | Founder 결정 |
 | 인물 상세(`candidate_details`) | 기획서 6쪽 규칙을 따른다. 호감과 MBTI는 눈이 열린 히로인에게만 보인다 | Founder 지시 「기획서대로」 |
@@ -41,14 +41,14 @@
 ## 코드 경계
 
 - `p2_core.casanova_eye(state, catalog, game_cast_id)`: 읽기 전용 순수 함수. 상태를 바꾸지 않는다.
-  반환값: `{'gameCastID', 'visible', 'lockReason', 'affection', 'stageFloor', 'mbti'}`.
-  `visible`이 거짓이면 `affection`, `stageFloor`, `mbti`는 `None`이다. `lockReason`은 `eye_not_granted` 또는 `not_introduced`다.
+  반환값: `{'gameCastID', 'visible', 'lockReason', 'affection', 'affectionStage', 'mbti'}`.
+  `visible`이 거짓이면 `affection`, `affectionStage`, `mbti`는 `None`이다. `lockReason`은 `eye_not_granted` 또는 `not_introduced`다.
 - `p2_presentation`이 단계 이름과 잠김 문구를 만든다.
 - 화면(`screens.rpy`)은 결과를 읽어 그리기만 한다. 상태 변경은 계속 `p2_core.execute`만 한다.
 
 ## 결정 후보 (Founder 확인 필요, `docs/DECISIONS.md` 미반영)
 
-1. 60–79 구간과 100 구간의 표정 이름.
+1. 60–79 구간의 표정 이름.
 2. 히로인별 조건(`introduced`)이 기획서 의도에 맞는지.
 3. 방 허브에서 호감이 높을 때 더 보여줄 정보의 목록.
 4. 20점 단계별 표정 자산 제작.

@@ -170,17 +170,37 @@ Source contract test: `tests/phase8/test_pr12_ui_contract.py` is in `build_pc.sh
 
 The existing source-driven UI changes remain in `game/screens.rpy`. The new `scripts/local_verify.sh` runs **non-mutating generator checks**, phase3/7 reducer tests, and the PR12 UI source-contract test; optional `--lint`/`--launch` requests native Ren'Py. This script is present but has **not** been executed in this connected GitHub session. See `docs/handoff/2026-11-23-pr12-local-handoff.md` for actual GUI and save/restore acceptance steps.
 
-## 카사노바의 눈 · 2026-11-24
+## 카사노바의 눈 · PR 7 · 브랜치 `claude/casanova-eye-564f3d`
 
-설계: [docs/design/CASANOVA_EYE.md](../design/CASANOVA_EYE.md). 근거는 기획서 5쪽(호감 일부), 6쪽(호감과 MBTI), 15쪽(20점 표정 단계).
+한 줄 요약: 플레이어는 나인기를 만나고 히로인과 인사한 뒤에만 밤 요약과 수첩에서 그 히로인의 호감, 호감 단계, MBTI를 본다.
 
-| 기능 | 상태 | 있는 곳 | 코드 |
-|---|---|---|---|
-| 눈 공개 조건: 월드 플래그 `naingi_introduced`와 히로인 관계 플래그 `introduced`가 모두 참 | 구현됨 | 이 브랜치 | `p2_core.casanova_eye` (읽기 전용) |
-| 밤 요약·수첩: 눈이 열리면 호감 숫자·막대, 20점 단계, MBTI. 열리기 전에는 숫자·막대 대신 「카사노바의 눈: 아직 보이지 않음」과 이유 | 구현됨 | 이 브랜치. 이전에는 조건 없이 숫자·막대가 보였다 | `screens.rpy` `night_summary`, `journal`. `p2_presentation.eye_rows` |
-| 인물 상세: 호감과 MBTI는 눈이 열린 히로인에게만 | 구현됨. 실제 화면 캡처는 하지 않음 | 이 브랜치 | `screens.rpy` `candidate_details` |
-| 20점 단계 이름: 0 눈과 고개를 돌림, 20 무표정, 40 살짝 웃음, 80 홍조. 60·100은 이름 없음 | 구현됨 (글만) | 이 브랜치. 표정 그림 자산 없음 | `p2_presentation.eye_stage_text` |
-| 방 허브의 「호감이 높으면 더 많은 정보」(17쪽) | 미구현 | 방 허브 없음 | — |
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-EYE-01 | 공개 조건: 월드 플래그 `naingi_introduced`와 그 히로인의 관계 플래그 `introduced`가 모두 참 | 구현됨 | `p2_core.casanova_eye` | 기획서 6쪽(나인기에게서 얻음). 히로인별 조건은 확장 |
+| FS-EYE-02 | 공개되면 호감 숫자·막대, 호감 단계, MBTI 네 글자 전부 | 구현됨 | `p2_core.casanova_eye`, `p2_presentation.eye_rows` | 기획서 5·6·15쪽 |
+| FS-EYE-03 | 호감 단계 이름: 0 눈과 고개를 돌림, 20 무표정, 40 살짝 웃음, 80 홍조(100 포함). 60은 이름 없이 구간만 | 구현됨 (글만. 표정 그림 없음) | `p2_presentation.eye_stage_text` | 기획서 15쪽, 용어 사전 「호감 단계」 |
+| FS-EYE-04 | 밤 요약·수첩: 공개 전에는 숫자·막대 대신 「카사노바의 눈: 아직 보이지 않음」과 이유 | 구현됨. 이전에는 조건 없이 숫자·막대가 보였다 | `screens.rpy` `night_summary`, `journal` | Founder 지시 2026-11-24 |
+| FS-EYE-05 | 인물 상세(10월 「자세히 보기」): 호감·MBTI를 같은 공개 조건으로 제한 | 구현됨 | `screens.rpy` `candidate_details` | Founder 지시 「기획서대로」 2026-11-24 |
+| FS-EYE-06 | 대화창에는 숫자를 붙이지 않는다 | 유지 | — | Founder 결정 2026-11-24 |
+| FS-EYE-07 | 방 허브의 「호감이 높으면 더 많은 정보」 | 미구현 | 방 허브 없음 | 기획서 17쪽 |
 
-저장: 새 필드 없음. `schemaVersion` 4 유지. 기존 저장 그대로 열림.
-검증(2026-11-24, 로컬 Mac, Ren'Py 8.5.3): `tests/phase8/test_casanova_eye.py` 12건 OK. Ren'Py lint 오류 없음. 실제 엔진 캡처 `eye_capture` PASS, 증거 `renpy/phase3-year-runtime/evidence/casanova-eye/`. `tests/shell/test_shell_frame.py`의 타이틀 문구 실패 2건은 변경 전 `ddde144`에서도 같다.
+### 동작 흐름
+설계도 `#casanova` 「언제 열리나」·「어디에 보이나」 그래프.
+1. 프롤로그가 끝나면 `naingi_introduced`가 켜진다(기존 사건 효과).
+2. 히로인의 첫 만남 사건이 끝나면 그 히로인의 `introduced`가 켜진다(기존 사건 효과).
+3. 화면이 `eye_rows`(또는 인물 상세는 `casanova_eye`)를 부른다. 두 플래그를 읽고 공개 여부와 값을 돌려준다.
+4. 화면은 공개면 숫자·막대·단계·MBTI를, 아니면 잠김 문구를 그린다.
+
+### 경계와 예외
+- 상태를 바꾸지 않는다. 세이브·불러오기·되돌리기 뒤에도 같은 상태에서 같은 결과다.
+- 세이브 필드와 `schemaVersion`은 바뀌지 않는다. 기존 세이브는 그대로 열린다.
+- 모르는 배역 ID는 `RuleError`.
+- 호감이 떨어져도 공개는 유지된다(공개 조건이 호감에 기대지 않는다). 단계 이름만 현재 호감을 따른다.
+
+### 확인한 것
+2026-11-24, 로컬 Mac, Python 3.14, Ren'Py 8.5.3.
+- `tests/phase8/test_casanova_eye.py` 12건 OK(2026-11-25 다섯 단계 맞춤 뒤 다시 OK).
+- `tests/phase3/test_presentation.py` 25건, `tests/phase8/test_pr12_ui_contract.py` 6건, `tests/phase3/test_annual_continuity.py` 3건, `tests/phase3/test_year_paths.py` 11건 OK.
+- `tests/shell/test_shell_frame.py` 타이틀 문구 2건 실패. 변경 전 `ddde144`에서도 같다.
+- Ren'Py lint 오류 없음. 실제 엔진 캡처 `eye_capture` PASS(밤 요약·수첩, 잠김/공개). 증거 `renpy/phase3-year-runtime/evidence/casanova-eye/`. 캡처는 다섯 단계 맞춤 전 판이며 그 화면의 문구(40–59점 · 살짝 웃음)는 바뀌지 않았다.
+- 안 함: 인물 상세 실제 화면 캡처(10월까지 진행 필요).
