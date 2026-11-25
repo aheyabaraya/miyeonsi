@@ -68,7 +68,7 @@
 - [Current PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md) — **PC first, Ren'Py maintained, Steam goal**; PR10/11/12 were merged into `main` on 2026-11-23 (`ddde144`); #13–#15 are planned.
 - [PR12 local verification/handoff](handoff/2026-11-23-pr12-local-handoff.md) — fetch the stacked branch, run checks, launch Ren'Py, collect evidence.
 - [PR12 visual implementation reference](design/PR12_UI_SPEC.md) — code-grounded styles and screen scope, not native screenshots.
-- [Runtime/save contract design](design/runtime-save-contract/README.md) — 2026-11-25 candidate: saves survive text/name/art patches; structure changes migrate. **Founder approval pending.**
+- [Runtime/save contract design](design/runtime-save-contract/README.md) — 2026-11-25, Founder approved RC1–RC23 and implemented (PR 6): saves survive text/name/art patches, structure changes migrate, event flow, speech levels, content format 5 reader. Design book: [#runtime](design-book/index.html#runtime).
 - [Local script](../renpy/phase3-year-runtime/scripts/local_verify.sh) — safe source checks/Python regression, optional native lint/launch.
 
 The 2026-10-10 development plan and earlier phase logs are **historical/strategic**, not current completed PR acceptance.
