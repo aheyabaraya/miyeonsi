@@ -44,3 +44,9 @@ Status: 뼈대 · 2026-11-25
 - [말투 수준 기록](rules/speech-level-state.md) — 해요체 → 반말 → 애교, 내려가지 않음 (PR 6)
 - [판 5 콘텐츠 형식](data/content-format-5.md) — 구조 파일 + 글 표 (PR 6)
 - [카사노바의 눈](rules/casanova-eye.md) — 언제 열리고 무엇을 보여 주나 (PR 7)
+
+제작 DB(PR 5):
+
+- [시드](data/seed.md) — 게임 콘텐츠의 정본, 표별 JSONL
+- [반응 초안 대기열](data/agent-queue.md) — 에이전트 반응을 검사·승인하는 곳
+- [자산](data/assets.md) — 그림·음성 파일의 판·출처·권리

@@ -1,0 +1,919 @@
+{
+ "_about": "Node graph of the production-DB flow shown by docs/design-book/db-graph.html. Update in the same PR whenever a tool, file, check code or data path changes (docs/process/DESIGN_REVIEW_PROCESS.md). text is Markdown.",
+ "asOf": "2026-11-25 · seed format 12",
+ "columns": [
+  20,
+  270,
+  520,
+  770,
+  1020,
+  1270,
+  1520
+ ],
+ "types": {
+  "src": {
+   "color": "#888780",
+   "label": "외부 원본"
+  },
+  "seed": {
+   "color": "#1D9E75",
+   "label": "시드(JSONL)"
+  },
+  "db": {
+   "color": "#7F77DD",
+   "label": "SQLite"
+  },
+  "game": {
+   "color": "#D85A30",
+   "label": "게임 파일"
+  },
+  "agent": {
+   "color": "#D4537E",
+   "label": "에이전트"
+  },
+  "check": {
+   "color": "#BA7517",
+   "label": "검사·보고"
+  }
+ },
+ "kinds": {
+  "src": "#888780",
+  "tool": "#7F77DD",
+  "seed": "#1D9E75",
+  "db": "#7F77DD",
+  "check": "#BA7517",
+  "game": "#D85A30",
+  "agent": "#D4537E"
+ },
+ "nodes": [
+  {
+   "id": "legacy",
+   "col": 0,
+   "y": 20,
+   "title": "옛 year.json",
+   "sub": "판 4 · 51사건",
+   "kind": "src",
+   "in": [],
+   "out": [
+    {
+     "label": "옛 콘텐츠",
+     "type": "src"
+    }
+   ],
+   "text": "migration 001이 처음 한 번 시드로 옮긴 원본. 지금은 내보내기 결과와 바이트 비교 대상이기도 하다."
+  },
+  {
+   "id": "mbti",
+   "col": 0,
+   "y": 120,
+   "title": "mbti 등록부",
+   "sub": "commit 3bb1736",
+   "kind": "src",
+   "in": [],
+   "out": [
+    {
+     "label": "상황 태그·하는 일",
+     "type": "src"
+    },
+    {
+     "label": "함정 값 44",
+     "type": "src"
+    }
+   ],
+   "text": "mbti-criteria가 만든 `situation_tags.json`·`type_traps.json`. `db/imports/mbti-registry/`에 바이트 사본과 sha256. migration 010과 `sync-registry`(G002~G005)가 읽는다."
+  },
+  {
+   "id": "img",
+   "col": 0,
+   "y": 240,
+   "title": "초상·identity",
+   "sub": "16장",
+   "kind": "src",
+   "in": [],
+   "out": [
+    {
+     "label": "그림 파일",
+     "type": "src"
+    }
+   ],
+   "text": "`db/imports/identity-portraits-2026-11-25.json`. migration 004가 `asset`·`asset_revision`(sha256·권리)으로 등록."
+  },
+  {
+   "id": "plan",
+   "col": 0,
+   "y": 340,
+   "title": "기획서·Founder 결정",
+   "sub": "규칙 값의 출처",
+   "kind": "src",
+   "in": [],
+   "out": [
+    {
+     "label": "규칙 값",
+     "type": "src"
+    }
+   ],
+   "text": "선택지 3개, ±5, 단계 0·20·40·60·80, 결론 문턱, 이탈 규칙 등. 규칙 1행 표에 값으로 들어간다."
+  },
+  {
+   "id": "migrate",
+   "col": 1,
+   "y": 30,
+   "title": "migrate.py",
+   "sub": "판 1→12 · 실패 시 되돌림",
+   "kind": "tool",
+   "in": [
+    {
+     "label": "시드 판 N",
+     "type": "seed"
+    },
+    {
+     "label": "옛 콘텐츠",
+     "type": "src"
+    },
+    {
+     "label": "등록부",
+     "type": "src"
+    },
+    {
+     "label": "초상",
+     "type": "src"
+    }
+   ],
+   "out": [
+    {
+     "label": "시드 판 N+1",
+     "type": "seed"
+    },
+    {
+     "label": "report.jsonl",
+     "type": "check"
+    }
+   ],
+   "text": "`db/migrations/001~011`을 차례로 돌린다. 잠금 `.migrate.lock`, 임시 폴더에 쓰고 검사가 통과하면 교체, 실패하면 원래 바이트로(M003). 다시 돌리면 NOOP. 코드: M001~M004, M011."
+  },
+  {
+   "id": "human",
+   "col": 1,
+   "y": 250,
+   "title": "사람 편집",
+   "sub": "값 행만",
+   "kind": "tool",
+   "in": [
+    {
+     "label": "규칙 값",
+     "type": "src"
+    },
+    {
+     "label": "CSV 검토",
+     "type": "check"
+    }
+   ],
+   "out": [
+    {
+     "label": "값 행",
+     "type": "seed"
+    }
+   ],
+   "text": "표 모양은 마이그레이션만 바꾸고 사람은 값 행만 고친다. CSV는 Founder가 읽고 판단하는 용도(쓰기 경로 아님)."
+  },
+  {
+   "id": "fixture",
+   "col": 1,
+   "y": 360,
+   "title": "얼린 판 1 시드",
+   "sub": "db/tests/fixtures/seed_v1",
+   "kind": "seed",
+   "in": [],
+   "out": [
+    {
+     "label": "seed_v1",
+     "type": "seed"
+    }
+   ],
+   "text": "마이그레이션 시험의 출발점. 실제 시드가 바뀌어도 옛 마이그레이션 동작을 고정해서 본다(`TOKEN_FIELDS_V003` 같은 판 고정 목록과 함께)."
+  },
+  {
+   "id": "seed",
+   "col": 2,
+   "y": 40,
+   "title": "db/seed/*.jsonl",
+   "sub": "정본 · git · 판 12",
+   "kind": "seed",
+   "in": [
+    {
+     "label": "마이그레이션",
+     "type": "seed"
+    },
+    {
+     "label": "값 행",
+     "type": "seed"
+    },
+    {
+     "label": "승인 반응",
+     "type": "seed"
+    }
+   ],
+   "out": [
+    {
+     "label": "시드",
+     "type": "seed"
+    }
+   ],
+   "text": "**유일한 정본.** 표마다 JSONL 한 파일, 정렬·정규형 JSON이라 diff가 깔끔하다. `seed_meta.seed_format_version`=12(세이브 판과 별개)."
+  },
+  {
+   "id": "schema",
+   "col": 2,
+   "y": 220,
+   "title": "schema.sql",
+   "sub": "표 89개 + 뷰",
+   "kind": "db",
+   "in": [],
+   "out": [
+    {
+     "label": "표 모양",
+     "type": "db"
+    }
+   ],
+   "text": "콘텐츠 73표 + 플레이 쪽 거울 16표. FK·CHECK·UNIQUE·트리거와 검사 뷰. 2번 그림이 이 표들이다."
+  },
+  {
+   "id": "exc",
+   "col": 3,
+   "y": 250,
+   "title": "예외 목록",
+   "sub": "pending_rule_exceptions.json",
+   "kind": "src",
+   "in": [],
+   "out": [
+    {
+     "label": "예외 9건",
+     "type": "src"
+    }
+   ],
+   "text": "호감 선택인데 선택지가 3개가 아닌 기존 원고 9건. 새 위반이 생기거나, 목록에 있는데 고쳐졌으면 실패."
+  },
+  {
+   "id": "tests",
+   "col": 2,
+   "y": 340,
+   "title": "db/tests",
+   "sub": "자동 시험",
+   "kind": "check",
+   "in": [
+    {
+     "label": "seed_v1",
+     "type": "seed"
+    }
+   ],
+   "out": [
+    {
+     "label": "통과",
+     "type": "check"
+    }
+   ],
+   "text": "migrate·change·F16·F20·F23·agentq·CSV 시험."
+  },
+  {
+   "id": "build",
+   "col": 3,
+   "y": 40,
+   "title": "yeardb build",
+   "sub": "시드 → SQLite",
+   "kind": "tool",
+   "in": [
+    {
+     "label": "시드",
+     "type": "seed"
+    },
+    {
+     "label": "표 모양",
+     "type": "db"
+    }
+   ],
+   "out": [
+    {
+     "label": "content.db",
+     "type": "db"
+    }
+   ],
+   "text": "시드를 매번 새 `content.db`로 적재(git에 안 올림). FK·CHECK 위반이면 실패. 코드: S001, V001·V002(도구 판), L001~L003(말투 변형), T001(토큰), C401·C402(묘비). 빈 값이 CHECK를 빠져나가지 않게 필수 칸에 `IS NOT NULL`, 감정 그림은 감정 ID가 `emotion`에 있어야 한다."
+  },
+  {
+   "id": "checks",
+   "col": 4,
+   "y": 20,
+   "title": "검사",
+   "sub": "뷰 + 내보내기 검사",
+   "kind": "check",
+   "in": [
+    {
+     "label": "content.db",
+     "type": "db"
+    },
+    {
+     "label": "예외 목록",
+     "type": "src"
+    }
+   ],
+   "out": [
+    {
+     "label": "통과한 DB",
+     "type": "db"
+    },
+    {
+     "label": "경고·실패",
+     "type": "check"
+    }
+   ],
+   "text": "N001·N002 이름·멤버, A001~A004·A101~A105 자산·권리(출시 채널), F160~F168 진행(선택지 3개, 기억 ≤2/≤3, 준비 안 된 플래그), F169~F172 함정(이길 길·예상과 반대·상한·근거), T002·T003 토큰."
+  },
+  {
+   "id": "csv",
+   "col": 4,
+   "y": 190,
+   "title": "export-csv",
+   "sub": "Founder용 한국어 CSV",
+   "kind": "tool",
+   "in": [
+    {
+     "label": "content.db",
+     "type": "db"
+    }
+   ],
+   "out": [
+    {
+     "label": "설계 CSV",
+     "type": "check"
+    }
+   ],
+   "text": "감정·단계·점검·사건 목록·함정 CSV. 다시 만들면 차이 검사(X001~X003), 수식으로 시작하는 칸 차단."
+  },
+  {
+   "id": "impact",
+   "col": 4,
+   "y": 300,
+   "title": "impact <ID>",
+   "sub": "변경 영향",
+   "kind": "tool",
+   "in": [
+    {
+     "label": "content.db",
+     "type": "db"
+    }
+   ],
+   "out": [
+    {
+     "label": "영향 목록",
+     "type": "check"
+    }
+   ],
+   "text": "그 ID를 바꾸면 영향받는 행, 다시 돌릴 칸, 세이브 영향 분류(문장/구조/규칙)를 알려 준다(C5)."
+  },
+  {
+   "id": "export",
+   "col": 5,
+   "y": 20,
+   "title": "export",
+   "sub": "지금 형식(판 4)",
+   "kind": "tool",
+   "in": [
+    {
+     "label": "통과한 DB",
+     "type": "db"
+    }
+   ],
+   "out": [
+    {
+     "label": "year.json",
+     "type": "game"
+    },
+    {
+     "label": "actor JSON ×3",
+     "type": "game"
+    }
+   ],
+   "text": "`year.json`과 `saeyan_actor.json`·`lua_actor.json`·`actors.json`. 토큰을 이름으로 풀고, 준비 안 된 플래그는 빼고, 집필 메모는 그대로 둔다."
+  },
+  {
+   "id": "k1",
+   "col": 5,
+   "y": 170,
+   "title": "check (K1)",
+   "sub": "바이트 일치",
+   "kind": "check",
+   "in": [
+    {
+     "label": "내보낸 파일",
+     "type": "game"
+    },
+    {
+     "label": "지금 게임 파일",
+     "type": "game"
+    }
+   ],
+   "out": [
+    {
+     "label": "일치 / M004",
+     "type": "check"
+    }
+   ],
+   "text": "내보낸 4개 파일이 게임 폴더의 파일과 바이트까지 같아야 통과(글자가 아니라 바이트로 비교해 줄바꿈 차이도 잡는다). 그래서 DB 변경이 화면·세이브를 바꾸지 않는다."
+  },
+  {
+   "id": "fmt5",
+   "col": 5,
+   "y": 300,
+   "title": "판 5 내보내기",
+   "sub": "예정 · runtime-contract",
+   "kind": "game",
+   "in": [
+    {
+     "label": "통과한 DB",
+     "type": "db"
+    }
+   ],
+   "out": [
+    {
+     "label": "구조 파일",
+     "type": "game"
+    },
+    {
+     "label": "글 표",
+     "type": "game"
+    }
+   ],
+   "text": "**아직 없음.** PR 6이 정한 판 5(구조 파일 + 글 표, 구조 지문만 세이브 비교)로 내보내는 길. 비트·단계 행·말투 변형·함정이 게임에 들어가려면 이게 필요하다.",
+   "planned": true
+  },
+  {
+   "id": "game",
+   "col": 6,
+   "y": 20,
+   "title": "Ren'Py 게임",
+   "sub": "p2_core · 8.5.3",
+   "kind": "game",
+   "in": [
+    {
+     "label": "year.json",
+     "type": "game"
+    },
+    {
+     "label": "actor JSON",
+     "type": "game"
+    }
+   ],
+   "out": [
+    {
+     "label": "세이브",
+     "type": "game"
+    },
+    {
+     "label": "게임 data 파일",
+     "type": "game"
+    }
+   ],
+   "text": "게임은 SQLite를 열지 않는다(Ren'Py 내장 Python에 sqlite3 없음). 시작할 때 `compile_catalog`로 엄격 검사."
+  },
+  {
+   "id": "verify",
+   "col": 6,
+   "y": 190,
+   "title": "local_verify.sh",
+   "sub": "Python 검사 묶음",
+   "kind": "check",
+   "in": [
+    {
+     "label": "바이트 일치",
+     "type": "check"
+    }
+   ],
+   "out": [
+    {
+     "label": "통과",
+     "type": "check"
+    }
+   ],
+   "text": "`compile_year --check`, `yeardb.py check`, 연간 모듈, UI·세이브 계약 시험. `--lint`/`--launch`만 Ren'Py를 띄운다."
+  },
+  {
+   "id": "mirror",
+   "col": 6,
+   "y": 310,
+   "title": "플레이 쪽 표",
+   "sub": "세이브 거울 16표",
+   "kind": "db",
+   "in": [
+    {
+     "label": "세이브 풀기",
+     "type": "game"
+    }
+   ],
+   "out": [
+    {
+     "label": "검수 조회",
+     "type": "check"
+    }
+   ],
+   "text": "회차 상태의 모양을 적은 계약. 검수 때 세이브를 풀어 넣어 SQL로 본다. 게임은 쓰지 않는다."
+  },
+  {
+   "id": "evsys",
+   "col": 2,
+   "y": 480,
+   "title": "event-system 계산기",
+   "sub": "stage_ranges.jsonl",
+   "kind": "src",
+   "in": [],
+   "out": [
+    {
+     "label": "단계 범위",
+     "type": "src"
+    }
+   ],
+   "text": "`build/eventsys/stage_ranges.jsonl`: 그 사건에서 닿는 호감 단계, 말투 단계, 달, 관계, input_hash."
+  },
+  {
+   "id": "voice",
+   "col": 2,
+   "y": 600,
+   "title": "voice-rules 검사기",
+   "sub": "voice_check_result.v1",
+   "kind": "src",
+   "in": [],
+   "out": [
+    {
+     "label": "말투 판정",
+     "type": "src"
+    }
+   ],
+   "text": "배역 MBTI 말투 프로필로 한 줄·변형·배치를 판정. 프로필 해시를 같이 준다(R1 오래됨 판정)."
+  },
+  {
+   "id": "packet",
+   "col": 3,
+   "y": 470,
+   "title": "agentq packet",
+   "sub": "장면 패킷",
+   "kind": "agent",
+   "in": [
+    {
+     "label": "content.db",
+     "type": "db"
+    },
+    {
+     "label": "단계 범위",
+     "type": "src"
+    }
+   ],
+   "out": [
+    {
+     "label": "패킷",
+     "type": "agent"
+    },
+    {
+     "label": "input_hash",
+     "type": "agent"
+    }
+   ],
+   "text": "사건·비트·선택지·등장 히로인·단계·말투 단계에 더해 비트의 상황 태그·장소, 선택지의 하는 일, mbti 등록부 커밋·sha256을 묶은 패킷(판 2). 이 값이 바뀌면 입력 해시가 바뀐다. 검사 P001~P016, 옛 판 1은 I301."
+  },
+  {
+   "id": "run",
+   "col": 4,
+   "y": 470,
+   "title": "loom-agent run",
+   "sub": "히로인 에이전트",
+   "kind": "agent",
+   "in": [
+    {
+     "label": "패킷",
+     "type": "agent"
+    },
+    {
+     "label": "캐시 확인",
+     "type": "agent"
+    }
+   ],
+   "out": [
+    {
+     "label": "반응 초안",
+     "type": "agent"
+    }
+   ],
+   "text": "같은 (input_hash, 샘플 번호)로 형식 통과한 실행이 있으면 다시 쓰고 모델을 부르지 않는다. 기본 1회 실행(G4)."
+  },
+  {
+   "id": "ingest",
+   "col": 5,
+   "y": 470,
+   "title": "agentq ingest",
+   "sub": "형식 → 말투 → 점수",
+   "kind": "agent",
+   "in": [
+    {
+     "label": "반응 초안",
+     "type": "agent"
+    },
+    {
+     "label": "말투 판정",
+     "type": "src"
+    },
+    {
+     "label": "규칙 점수",
+     "type": "db"
+    }
+   ],
+   "out": [
+    {
+     "label": "후보",
+     "type": "agent"
+    }
+   ],
+   "text": "출력 형식 F001~F020, 실행 I001~I008. 에이전트가 낸 점수는 표시만 하고 승인 점수는 규칙 점수(R4). 패킷 맥락이 지금 콘텐츠와 다르면 I303."
+  },
+  {
+   "id": "queue",
+   "col": 6,
+   "y": 470,
+   "title": "agent.db",
+   "sub": "git 밖 · user_version 3",
+   "kind": "agent",
+   "in": [
+    {
+     "label": "후보",
+     "type": "agent"
+    }
+   ],
+   "out": [
+    {
+     "label": "후보 목록",
+     "type": "agent"
+    },
+    {
+     "label": "캐시",
+     "type": "agent"
+    }
+   ],
+   "text": "`agent_run`·`candidate`·`review_log`. 다시 만들지 않는 작업 기록. review_log는 덧붙이기만(트리거)."
+  },
+  {
+   "id": "review",
+   "col": 5,
+   "y": 620,
+   "title": "review",
+   "sub": "approve · reject · stale · revert",
+   "kind": "agent",
+   "in": [
+    {
+     "label": "후보 목록",
+     "type": "agent"
+    }
+   ],
+   "out": [
+    {
+     "label": "승인 반응",
+     "type": "seed"
+    },
+    {
+     "label": "검토 기록",
+     "type": "agent"
+    }
+   ],
+   "text": "반응 하나씩 승인. 승인 직전에 지금 규칙으로 점수·함정·꼬리표를 다시 계산해 다르면 거절(R302), 규칙 결과가 없으면 거절(R304). stale(R1)은 판이나 규칙이 바뀐 칸 찾기, revert(R2)는 되돌리기, verify(R003)는 대기열·출처 불일치 검사. 함정은 후보 제안만 기록."
+  },
+  {
+   "id": "wseed",
+   "col": 4,
+   "y": 620,
+   "title": "--write-seed",
+   "sub": "MIYEONSI_SEED_AUTHORITY",
+   "kind": "seed",
+   "in": [
+    {
+     "label": "승인 반응",
+     "type": "seed"
+    }
+   ],
+   "out": [
+    {
+     "label": "시드 행 + 출처",
+     "type": "seed"
+    }
+   ],
+   "text": "저장소 시드에 쓰려면 권한 변수 필요(R004). `content_provenance`에 실행·입력 해시를 남긴다."
+  }
+ ],
+ "links": [
+  {
+   "from": "seed",
+   "out": 0,
+   "to": "migrate",
+   "in": 0
+  },
+  {
+   "from": "legacy",
+   "out": 0,
+   "to": "migrate",
+   "in": 1
+  },
+  {
+   "from": "mbti",
+   "out": 0,
+   "to": "migrate",
+   "in": 2
+  },
+  {
+   "from": "mbti",
+   "out": 1,
+   "to": "migrate",
+   "in": 2
+  },
+  {
+   "from": "img",
+   "out": 0,
+   "to": "migrate",
+   "in": 3
+  },
+  {
+   "from": "migrate",
+   "out": 0,
+   "to": "seed",
+   "in": 0
+  },
+  {
+   "from": "plan",
+   "out": 0,
+   "to": "human",
+   "in": 0
+  },
+  {
+   "from": "csv",
+   "out": 0,
+   "to": "human",
+   "in": 1
+  },
+  {
+   "from": "human",
+   "out": 0,
+   "to": "seed",
+   "in": 1
+  },
+  {
+   "from": "wseed",
+   "out": 0,
+   "to": "seed",
+   "in": 2
+  },
+  {
+   "from": "fixture",
+   "out": 0,
+   "to": "tests",
+   "in": 0
+  },
+  {
+   "from": "seed",
+   "out": 0,
+   "to": "build",
+   "in": 0
+  },
+  {
+   "from": "schema",
+   "out": 0,
+   "to": "build",
+   "in": 1
+  },
+  {
+   "from": "build",
+   "out": 0,
+   "to": "checks",
+   "in": 0
+  },
+  {
+   "from": "exc",
+   "out": 0,
+   "to": "checks",
+   "in": 1
+  },
+  {
+   "from": "build",
+   "out": 0,
+   "to": "csv",
+   "in": 0
+  },
+  {
+   "from": "build",
+   "out": 0,
+   "to": "impact",
+   "in": 0
+  },
+  {
+   "from": "checks",
+   "out": 0,
+   "to": "export",
+   "in": 0
+  },
+  {
+   "from": "checks",
+   "out": 0,
+   "to": "fmt5",
+   "in": 0
+  },
+  {
+   "from": "export",
+   "out": 0,
+   "to": "game",
+   "in": 0
+  },
+  {
+   "from": "export",
+   "out": 1,
+   "to": "game",
+   "in": 1
+  },
+  {
+   "from": "export",
+   "out": 0,
+   "to": "k1",
+   "in": 0
+  },
+  {
+   "from": "game",
+   "out": 1,
+   "to": "k1",
+   "in": 1
+  },
+  {
+   "from": "k1",
+   "out": 0,
+   "to": "verify",
+   "in": 0
+  },
+  {
+   "from": "game",
+   "out": 0,
+   "to": "mirror",
+   "in": 0
+  },
+  {
+   "from": "build",
+   "out": 0,
+   "to": "packet",
+   "in": 0
+  },
+  {
+   "from": "evsys",
+   "out": 0,
+   "to": "packet",
+   "in": 1
+  },
+  {
+   "from": "packet",
+   "out": 0,
+   "to": "run",
+   "in": 0
+  },
+  {
+   "from": "queue",
+   "out": 1,
+   "to": "run",
+   "in": 1
+  },
+  {
+   "from": "run",
+   "out": 0,
+   "to": "ingest",
+   "in": 0
+  },
+  {
+   "from": "voice",
+   "out": 0,
+   "to": "ingest",
+   "in": 1
+  },
+  {
+   "from": "build",
+   "out": 0,
+   "to": "ingest",
+   "in": 2
+  },
+  {
+   "from": "ingest",
+   "out": 0,
+   "to": "queue",
+   "in": 0
+  },
+  {
+   "from": "queue",
+   "out": 0,
+   "to": "review",
+   "in": 0
+  },
+  {
+   "from": "review",
+   "out": 0,
+   "to": "wseed",
+   "in": 0
+  }
+ ]
+}

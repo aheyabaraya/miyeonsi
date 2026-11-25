@@ -27,6 +27,7 @@ if command -v git >/dev/null 2>&1; then
 fi
 echo "[1] Verify deterministic authored year and annual module (no rewrite)"
 python3 scripts/compile_year.py --check
+python3 ../../db/tools/yeardb.py check   # db/seed -> SQLite -> year.json must be byte-identical
 python3 scripts/build_annual_module.py --check
 echo "[2] Python: presenter and existing annual / module contracts"
 python3 tests/phase3/test_presentation.py

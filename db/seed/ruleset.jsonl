@@ -1,0 +1,1 @@
+{"id":1,"candidate_threshold":80,"candidate_comparison":"gt","activity_budget":2,"approval_status":"development-test-only-user-decisions-pending","ending_policy":"comparison-B-development-only","common_close_ending_id":"draft.common.early_close","extra_json":{"candidateComparisonsUnderReview":["gte","gt"]}}

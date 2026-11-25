@@ -1,0 +1,429 @@
+{
+ "registryVersion": 1,
+ "date": "2026-11-25",
+ "source": "docs/research/mbti/types/*.md 6절·7.5절 교차 주의 (F23 함정)",
+ "situation_tags": [
+  {
+   "situation_tag_id": "after_crowd_peak",
+   "label_ko": "사람 많은 일정을 막 끝낸 직후",
+   "description_ko": "하루 종일 사람들 사이에서 움직인 뒤 한숨 돌리는 순간"
+  },
+  {
+   "situation_tag_id": "own_passion_project",
+   "label_ko": "본인이 꼭 하고 싶은 일",
+   "description_ko": "히로인이 스스로 원해서 맡은 일을 시작하는 순간"
+  },
+  {
+   "situation_tag_id": "after_dating_start",
+   "label_ko": "사귀기 시작한 뒤",
+   "description_ko": "관계가 막 정해진 뒤 둘의 일상을 어떻게 둘지 정하는 순간"
+  },
+  {
+   "situation_tag_id": "defining_relationship",
+   "label_ko": "관계를 정할 때",
+   "description_ko": "이미 마음을 연 사이에서 관계를 어떻게 부를지 정하는 순간"
+  },
+  {
+   "situation_tag_id": "friend_mistake",
+   "label_ko": "친구가 한 번 실수했을 때",
+   "description_ko": "가까운 사람이 처음으로 선을 넘은 직후"
+  },
+  {
+   "situation_tag_id": "friend_mocked",
+   "label_ko": "아끼는 사람이 놀림받을 때",
+   "description_ko": "히로인이 아끼는 사람이 웃음거리가 된 순간"
+  },
+  {
+   "situation_tag_id": "gentle_future",
+   "label_ko": "다음 계획을 상상할 때",
+   "description_ko": "함께한 일 뒤에 앞으로를 이야기할 수 있는 순간"
+  },
+  {
+   "situation_tag_id": "group_changes_mind",
+   "label_ko": "무리가 마음을 바꿀 때",
+   "description_ko": "여럿이 정한 계획을 무리가 바꾸려는 순간"
+  },
+  {
+   "situation_tag_id": "long_alone",
+   "label_ko": "혼자 지낸 날이 길어졌을 때",
+   "description_ko": "히로인이 며칠째 혼자 지낸 뒤"
+  },
+  {
+   "situation_tag_id": "long_preamble",
+   "label_ko": "이야기가 길어질 때",
+   "description_ko": "대화의 서론이 길어지는 순간"
+  },
+  {
+   "situation_tag_id": "no_agenda_hangout",
+   "label_ko": "목적 없는 어울림",
+   "description_ko": "할 일 없이 모인 자리가 길어지는 순간"
+  },
+  {
+   "situation_tag_id": "own_topic",
+   "label_ko": "본인 관심 주제가 나왔을 때",
+   "description_ko": "히로인이 잘 아는 주제가 대화에 나온 순간"
+  },
+  {
+   "situation_tag_id": "practical_social_task",
+   "label_ko": "사람을 상대해야 하는 실무",
+   "description_ko": "일 자체에 사람 응대가 필요한 순간(놀자는 자리는 아님)"
+  },
+  {
+   "situation_tag_id": "private_moment",
+   "label_ko": "둘만 있는 조용한 순간",
+   "description_ko": "가까운 사이에서 둘만 남은 조용한 순간"
+  },
+  {
+   "situation_tag_id": "quiet_insight",
+   "label_ko": "이미 상황을 다 읽었을 때",
+   "description_ko": "히로인이 말없이 상황의 핵심을 파악하고 있던 순간"
+  },
+  {
+   "situation_tag_id": "rejoin_disliked",
+   "label_ko": "끊은 사람을 다시 끼워 달라 할 때",
+   "description_ko": "히로인이 거리를 둔 사람을 누군가 다시 끼워 주자고 하는 순간"
+  },
+  {
+   "situation_tag_id": "rest_day",
+   "label_ko": "쉬는 날",
+   "description_ko": "약속 없는 쉬는 날을 어떻게 보낼지 정하는 순간"
+  },
+  {
+   "situation_tag_id": "rushed_choice",
+   "label_ko": "바로 정하라고 재촉받을 때",
+   "description_ko": "주변이 히로인에게 당장 결정을 요구하는 순간"
+  },
+  {
+   "situation_tag_id": "spontaneous_detour",
+   "label_ko": "본인이 먼저 길을 바꿀 때",
+   "description_ko": "히로인이 스스로 계획에 없던 길로 가자고 하는 순간"
+  },
+  {
+   "situation_tag_id": "teammate_slacking",
+   "label_ko": "같이 할 사람이 게으를 때",
+   "description_ko": "함께 맡은 일에서 누군가 제 몫을 안 하는 순간"
+  },
+  {
+   "situation_tag_id": "value_threatened",
+   "label_ko": "가치가 걸린 일",
+   "description_ko": "히로인의 원칙이나 가치가 걸린 결정을 해야 하는 순간"
+  }
+ ],
+ "option_intents": [
+  {
+   "intent_id": "after_crowd_peak.join_crowd",
+   "situation_tag_id": "after_crowd_peak",
+   "label_ko": "무리 속으로 데려가 더 어울린다"
+  },
+  {
+   "intent_id": "after_crowd_peak.quiet_company",
+   "situation_tag_id": "after_crowd_peak",
+   "label_ko": "조용한 곳에서 곁에 있어 준다"
+  },
+  {
+   "intent_id": "after_crowd_peak.part_now",
+   "situation_tag_id": "after_crowd_peak",
+   "label_ko": "수고했다고 하고 각자 쉰다"
+  },
+  {
+   "intent_id": "own_passion_project.plan_together",
+   "situation_tag_id": "own_passion_project",
+   "label_ko": "역할과 시간표를 같이 짠다"
+  },
+  {
+   "intent_id": "own_passion_project.improvise",
+   "situation_tag_id": "own_passion_project",
+   "label_ko": "그때그때 즉흥으로 하자고 한다"
+  },
+  {
+   "intent_id": "own_passion_project.cheer_only",
+   "situation_tag_id": "own_passion_project",
+   "label_ko": "응원만 한다"
+  },
+  {
+   "intent_id": "after_dating_start.align_schedule",
+   "situation_tag_id": "after_dating_start",
+   "label_ko": "둘의 일정을 같이 맞춘다"
+  },
+  {
+   "intent_id": "after_dating_start.give_space",
+   "situation_tag_id": "after_dating_start",
+   "label_ko": "각자 지내자고 한다"
+  },
+  {
+   "intent_id": "after_dating_start.keep_as_before",
+   "situation_tag_id": "after_dating_start",
+   "label_ko": "전처럼 지낸다"
+  },
+  {
+   "intent_id": "defining_relationship.make_it_clear",
+   "situation_tag_id": "defining_relationship",
+   "label_ko": "관계를 분명히 말한다"
+  },
+  {
+   "intent_id": "defining_relationship.keep_it_light",
+   "situation_tag_id": "defining_relationship",
+   "label_ko": "가볍게 두자고 한다"
+  },
+  {
+   "intent_id": "defining_relationship.change_subject",
+   "situation_tag_id": "defining_relationship",
+   "label_ko": "말을 돌린다"
+  },
+  {
+   "intent_id": "friend_mistake.second_chance",
+   "situation_tag_id": "friend_mistake",
+   "label_ko": "한 번 더 기회를 주자고 한다"
+  },
+  {
+   "intent_id": "friend_mistake.cut_off_now",
+   "situation_tag_id": "friend_mistake",
+   "label_ko": "바로 선을 긋자고 한다"
+  },
+  {
+   "intent_id": "friend_mistake.stay_out",
+   "situation_tag_id": "friend_mistake",
+   "label_ko": "끼어들지 않는다"
+  },
+  {
+   "intent_id": "friend_mocked.stand_firm",
+   "situation_tag_id": "friend_mocked",
+   "label_ko": "단호하게 끊는다"
+  },
+  {
+   "intent_id": "friend_mocked.smooth_over",
+   "situation_tag_id": "friend_mocked",
+   "label_ko": "분위기를 살려 넘긴다"
+  },
+  {
+   "intent_id": "friend_mocked.stay_quiet",
+   "situation_tag_id": "friend_mocked",
+   "label_ko": "가만히 있는다"
+  },
+  {
+   "intent_id": "gentle_future.soft_what_if",
+   "situation_tag_id": "gentle_future",
+   "label_ko": "부드럽게 \"만약에\"를 꺼낸다"
+  },
+  {
+   "intent_id": "gentle_future.stay_present",
+   "situation_tag_id": "gentle_future",
+   "label_ko": "지금 이야기에 머문다"
+  },
+  {
+   "intent_id": "gentle_future.change_subject",
+   "situation_tag_id": "gentle_future",
+   "label_ko": "말을 돌린다"
+  },
+  {
+   "intent_id": "group_changes_mind.follow_group",
+   "situation_tag_id": "group_changes_mind",
+   "label_ko": "무리와 같이 바꾼다"
+  },
+  {
+   "intent_id": "group_changes_mind.keep_original",
+   "situation_tag_id": "group_changes_mind",
+   "label_ko": "원래 계획을 지키자고 한다"
+  },
+  {
+   "intent_id": "group_changes_mind.leave_it",
+   "situation_tag_id": "group_changes_mind",
+   "label_ko": "결정을 맡긴다"
+  },
+  {
+   "intent_id": "long_alone.visit",
+   "situation_tag_id": "long_alone",
+   "label_ko": "먼저 찾아간다"
+  },
+  {
+   "intent_id": "long_alone.leave_alone",
+   "situation_tag_id": "long_alone",
+   "label_ko": "계속 혼자 두며 기다린다"
+  },
+  {
+   "intent_id": "long_alone.short_message",
+   "situation_tag_id": "long_alone",
+   "label_ko": "짧게 안부만 보낸다"
+  },
+  {
+   "intent_id": "long_preamble.conclusion_first",
+   "situation_tag_id": "long_preamble",
+   "label_ko": "결론부터 말한다"
+  },
+  {
+   "intent_id": "long_preamble.take_time",
+   "situation_tag_id": "long_preamble",
+   "label_ko": "천천히 다 이야기한다"
+  },
+  {
+   "intent_id": "long_preamble.ask_her",
+   "situation_tag_id": "long_preamble",
+   "label_ko": "그녀에게 먼저 묻는다"
+  },
+  {
+   "intent_id": "no_agenda_hangout.wrap_up_leave",
+   "situation_tag_id": "no_agenda_hangout",
+   "label_ko": "정리하고 빠지자고 한다"
+  },
+  {
+   "intent_id": "no_agenda_hangout.stay_hang",
+   "situation_tag_id": "no_agenda_hangout",
+   "label_ko": "남아서 더 어울리자고 한다"
+  },
+  {
+   "intent_id": "no_agenda_hangout.suggest_task",
+   "situation_tag_id": "no_agenda_hangout",
+   "label_ko": "할 일을 하나 제안한다"
+  },
+  {
+   "intent_id": "own_topic.open_floor",
+   "situation_tag_id": "own_topic",
+   "label_ko": "이야기할 판을 깔아 준다"
+  },
+  {
+   "intent_id": "own_topic.keep_quiet",
+   "situation_tag_id": "own_topic",
+   "label_ko": "조용히 넘어간다"
+  },
+  {
+   "intent_id": "own_topic.switch_topic",
+   "situation_tag_id": "own_topic",
+   "label_ko": "다른 이야기로 돌린다"
+  },
+  {
+   "intent_id": "practical_social_task.front_task",
+   "situation_tag_id": "practical_social_task",
+   "label_ko": "앞에서 맡게 한다"
+  },
+  {
+   "intent_id": "practical_social_task.back_task",
+   "situation_tag_id": "practical_social_task",
+   "label_ko": "뒤에서만 돕게 한다"
+  },
+  {
+   "intent_id": "practical_social_task.player_takes",
+   "situation_tag_id": "practical_social_task",
+   "label_ko": "플레이어가 맡는다"
+  },
+  {
+   "intent_id": "private_moment.say_feeling",
+   "situation_tag_id": "private_moment",
+   "label_ko": "마음을 표현한다"
+  },
+  {
+   "intent_id": "private_moment.keep_plain",
+   "situation_tag_id": "private_moment",
+   "label_ko": "담백하게 넘어간다"
+  },
+  {
+   "intent_id": "private_moment.joke_it_off",
+   "situation_tag_id": "private_moment",
+   "label_ko": "농담으로 넘긴다"
+  },
+  {
+   "intent_id": "quiet_insight.credit_insight",
+   "situation_tag_id": "quiet_insight",
+   "label_ko": "통찰을 알아준다"
+  },
+  {
+   "intent_id": "quiet_insight.praise_skill",
+   "situation_tag_id": "quiet_insight",
+   "label_ko": "손재주만 칭찬한다"
+  },
+  {
+   "intent_id": "quiet_insight.move_on",
+   "situation_tag_id": "quiet_insight",
+   "label_ko": "그냥 넘어간다"
+  },
+  {
+   "intent_id": "rejoin_disliked.accept_cut",
+   "situation_tag_id": "rejoin_disliked",
+   "label_ko": "그녀의 선을 인정한다"
+  },
+  {
+   "intent_id": "rejoin_disliked.urge_harmony",
+   "situation_tag_id": "rejoin_disliked",
+   "label_ko": "화해하자고 권한다"
+  },
+  {
+   "intent_id": "rejoin_disliked.stay_out",
+   "situation_tag_id": "rejoin_disliked",
+   "label_ko": "끼어들지 않는다"
+  },
+  {
+   "intent_id": "rest_day.stay_home",
+   "situation_tag_id": "rest_day",
+   "label_ko": "집에서 쉬자고 한다"
+  },
+  {
+   "intent_id": "rest_day.go_out",
+   "situation_tag_id": "rest_day",
+   "label_ko": "모임에 같이 가자고 한다"
+  },
+  {
+   "intent_id": "rest_day.leave_it",
+   "situation_tag_id": "rest_day",
+   "label_ko": "알아서 하라고 한다"
+  },
+  {
+   "intent_id": "rushed_choice.give_time",
+   "situation_tag_id": "rushed_choice",
+   "label_ko": "생각할 시간을 준다"
+  },
+  {
+   "intent_id": "rushed_choice.decide_now",
+   "situation_tag_id": "rushed_choice",
+   "label_ko": "지금 정하자고 한다"
+  },
+  {
+   "intent_id": "rushed_choice.suggest_one",
+   "situation_tag_id": "rushed_choice",
+   "label_ko": "하나를 추천한다"
+  },
+  {
+   "intent_id": "spontaneous_detour.follow_detour",
+   "situation_tag_id": "spontaneous_detour",
+   "label_ko": "따라간다"
+  },
+  {
+   "intent_id": "spontaneous_detour.keep_plan",
+   "situation_tag_id": "spontaneous_detour",
+   "label_ko": "원래 계획대로 가자고 한다"
+  },
+  {
+   "intent_id": "spontaneous_detour.part_ways",
+   "situation_tag_id": "spontaneous_detour",
+   "label_ko": "따로 간다"
+  },
+  {
+   "intent_id": "teammate_slacking.finish_alone",
+   "situation_tag_id": "teammate_slacking",
+   "label_ko": "그녀가 혼자 끝내도록 둔다"
+  },
+  {
+   "intent_id": "teammate_slacking.keep_team",
+   "situation_tag_id": "teammate_slacking",
+   "label_ko": "그래도 같이 하자고 한다"
+  },
+  {
+   "intent_id": "teammate_slacking.report_it",
+   "situation_tag_id": "teammate_slacking",
+   "label_ko": "상황을 알린다"
+  },
+  {
+   "intent_id": "value_threatened.hold_line",
+   "situation_tag_id": "value_threatened",
+   "label_ko": "그녀가 선을 지키게 편든다"
+  },
+  {
+   "intent_id": "value_threatened.go_along",
+   "situation_tag_id": "value_threatened",
+   "label_ko": "맞춰 주자고 한다"
+  },
+  {
+   "intent_id": "value_threatened.stay_neutral",
+   "situation_tag_id": "value_threatened",
+   "label_ko": "어느 편도 들지 않는다"
+  }
+ ]
+}

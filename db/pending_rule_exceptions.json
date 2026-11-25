@@ -1,0 +1,17 @@
+{
+  "v_check_affection_choice_three": {
+    "rule": "Affection choices have exactly 3 options (planning doc p.14; Founder decision 2026-11-25).",
+    "status": "Known manuscript debt recorded on adoption. Export fails on any new violation and on any listed event that no longer violates.",
+    "eventIDs": [
+      "p3.saeyan.a01",
+      "p3.saeyan.a02",
+      "p3.saeyan.a03",
+      "p3.saeyan.a05",
+      "p3.saeyan.a07",
+      "p3.saeyan.a08",
+      "p3.saeyan.a10",
+      "p3.saeyan.a12",
+      "p3.saeyan.project"
+    ]
+  }
+}
