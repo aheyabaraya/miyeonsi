@@ -1,5 +1,5 @@
 """Shared helpers for change-management tests. Not a test module. Synthetic text only."""
-import contextlib, copy, hashlib, importlib.util, io, json, os, pathlib, shutil, sqlite3, struct, sys, zlib
+import atexit, contextlib, copy, hashlib, importlib.util, io, json, os, pathlib, shutil, sqlite3, struct, sys, tempfile, zlib
 
 TESTS = pathlib.Path(__file__).resolve().parent
 DB_DIR = TESTS.parent
@@ -7,7 +7,42 @@ REPO = DB_DIR.parent
 TOOLS = DB_DIR / 'tools'
 SEED = DB_DIR / 'seed'
 MIGRATIONS = DB_DIR / 'migrations'
-RUNTIME = REPO / 'renpy/phase3-year-runtime'
+LIVE_RUNTIME = REPO / 'renpy/phase3-year-runtime'
+PHASE1_FROZEN = TESTS / 'fixtures' / 'phase1_runtime'
+
+
+def _frozen_phase1_runtime():
+    """Runtime root for tests that migrate the frozen v1 seed.
+
+    The v1 seed must export to the phase-1 runtime output frozen in fixtures/phase1_runtime (year.json, actor JSON,
+    provenance docs), not to the live game files, which content PRs change. Every other runtime file (images, fonts,
+    audio, p2_core.py) is hard-linked from the live runtime; frozen files replace their links (never written through).
+    Built once per test process and removed at exit.
+    """
+    root = pathlib.Path(tempfile.mkdtemp(prefix='miyeonsi-phase1-runtime-'))
+    atexit.register(shutil.rmtree, root, True)
+    for sub in ('game', 'docs'):
+        src = LIVE_RUNTIME / sub
+        for path in src.rglob('*'):
+            if '__pycache__' in path.parts or not path.is_file():
+                continue
+            dest = root / sub / path.relative_to(src)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                os.link(path, dest)
+            except OSError:
+                shutil.copy2(path, dest)
+    for path in PHASE1_FROZEN.rglob('*'):
+        if path.is_file():
+            dest = root / path.relative_to(PHASE1_FROZEN)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if dest.exists():
+                dest.unlink()
+            shutil.copyfile(path, dest)
+    return root
+
+
+RUNTIME = _frozen_phase1_runtime()
 YEAR = RUNTIME / 'game/data/year.json'
 PENDING = DB_DIR / 'pending_rule_exceptions.json'
 HIGHLIGHT_ENV = 'MIYEONSI_HIGHLIGHT_STORAGE'

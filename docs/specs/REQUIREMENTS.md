@@ -190,4 +190,5 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | NFR-db-02 | 표준 라이브러리만, Python 3.12+·SQLite 3.45+ | C7 | `yeardb` V001·V002 | 충족 | build 판 검사 |
 | NFR-db-03 | 같은 입력이면 같은 결과: 시드 정렬, 정규형 JSON, 입력 해시 캐시 | F3 | `write_seed`, `hashing.py` | 충족 | `test_agentq_hash`, NOOP 재실행 |
 | NFR-db-04 | 옛 마이그레이션은 자기 판의 동작을 유지한다(얼린 판 1 시드에서 끝까지 시험) | M3 | `db/tests/fixtures/seed_v1`, `TOKEN_FIELDS_V003` | 충족 | `test_*_migrations` |
+| NFR-db-06 | 콘텐츠 PR(시드·게임 파일 변경)이 마이그레이션 시험을 깨지 않는다: 판 1 시드는 얼린 판 1 출력과 비교하고, 지금 시드 시험은 오늘의 개수가 아니라 불변식을 본다 | 커맨더 요청 2026-11-25(PR 8 차단) | FS-db-02 | 충족 | ref-cast 상태를 합친 임시 브랜치에서 7개 시험 파일 60개 통과 |
 | NFR-db-05 | 검사가 실제로 막는다: 빈 값이 CHECK를 빠져나가지 않고, 바이트 일치는 바이트로 비교하고, 승인 점수는 승인 직전 규칙으로 다시 계산한다 | 아키텍처 검토 DB-04·05·07·12 (Codex Sol high, 2026-11-25) | FS-db-01, FS-db-08 | 충족 | `test_review_fixes` |

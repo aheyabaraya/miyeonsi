@@ -1,0 +1,11 @@
+{
+  "asset": "game/audio/quiet-pages.ogg",
+  "title": "Quiet Pages",
+  "createdFor": "Miyeonsi Lua MVP 0.3.0",
+  "creator": "Project procedural synthesis script authored during user-requested implementation",
+  "source": "scripts/create_music.py",
+  "generation": "Original 48-second additive-synthesis sequence. No external audio samples, recordings, copyrighted melody references, or voice inputs.",
+  "technical": {"channels": 1, "sampleRate": 22050, "codec": "Vorbis", "fadeInSeconds": 2, "fadeOutSeconds": 3},
+  "playback": "Looped ambient music with user volume and mute controls. Not voice acting or audio-driven lip sync.",
+  "licenseNote": "Created for the user project. Ren'Py and Noto licenses remain separately applicable. This does not clear source character rights for public distribution."
+}

@@ -75,6 +75,7 @@ flowchart LR
 매 단계 바이트 일치를 확인했다.
 
 ## 이번에 바뀐 점
+- 마이그레이션 시험이 살아 있는 `year.json` 대신 얼려 둔 판 1 출력(`db/tests/fixtures/phase1_runtime/`)과 비교한다. 콘텐츠 PR(예: PR 8 루아 등장)이 시험을 깨지 않는다.
 - 독립 검토(Codex Sol high)의 지적 4건을 고쳤다: 바이트 일치를 바이트로 비교(DB-12), 빈 값이 CHECK를 빠져나가는 구멍과 감정 그림의 감정 ID 확인(DB-07), 장면 패킷 판 2에 상황 태그·장소·하는 일·등록부 판(DB-04), 승인 직전 규칙 점수 다시 계산(DB-05). 남은 7건은 「검토할 것」.
 - 제작 지도 페이지([db-graph.html](docs/design-book/db-graph.html))를 더했다.
 

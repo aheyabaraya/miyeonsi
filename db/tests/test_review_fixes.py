@@ -435,10 +435,16 @@ class SchemaCheckTests(unittest.TestCase):
             conn.close()
 
     def test_live_seed_counts(self):
+        # Invariant, not today's numbers: the tightened CHECKs and the emotion FK accept every live seed row.
         conn = yeardb.build(':memory:', SEED)
         try:
-            self.assertEqual(conn.execute('SELECT count(*) FROM condition').fetchone()[0], 319)
-            self.assertEqual(conn.execute('SELECT count(*) FROM cast_asset').fetchone()[0], 4)
+            for table in ('condition', 'cast_asset'):
+                with (SEED / f'{table}.jsonl').open(encoding='utf-8') as fh:
+                    expected = sum(1 for line in fh if line.strip())
+                self.assertGreater(expected, 0, table)
+                self.assertEqual(conn.execute(f'SELECT count(*) FROM {table}').fetchone()[0], expected, table)
+            self.assertEqual(conn.execute(
+                "SELECT count(*) FROM cast_asset WHERE (use = 'emotion') <> (emotion_id <> '')").fetchone()[0], 0)
         finally:
             conn.close()
 

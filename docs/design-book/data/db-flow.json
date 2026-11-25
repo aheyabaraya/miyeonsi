@@ -181,7 +181,7 @@
    "col": 1,
    "y": 360,
    "title": "얼린 판 1 시드",
-   "sub": "db/tests/fixtures/seed_v1",
+   "sub": "seed_v1 + phase1_runtime",
    "kind": "seed",
    "in": [],
    "out": [
@@ -190,7 +190,7 @@
      "type": "seed"
     }
    ],
-   "text": "마이그레이션 시험의 출발점. 실제 시드가 바뀌어도 옛 마이그레이션 동작을 고정해서 본다(`TOKEN_FIELDS_V003` 같은 판 고정 목록과 함께)."
+   "text": "마이그레이션 시험의 출발점(`seed_v1`)과, 그 시드가 판 12까지 옮겨진 뒤 내보내야 하는 얼린 판 1 출력(`phase1_runtime`: year.json·actor JSON·출처 문서). 살아 있는 게임 파일과 비교하지 않으므로 콘텐츠 PR이 시험을 깨지 않는다. 옛 마이그레이션 동작은 판 고정 목록(`TOKEN_FIELDS_V003` 등)으로 지킨다."
   },
   {
    "id": "seed",

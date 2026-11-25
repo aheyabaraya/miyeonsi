@@ -1,0 +1,4 @@
+{
+  "actor.lua": "data/lua_actor.json",
+  "actor.saeyan": "data/saeyan_actor.json"
+}
