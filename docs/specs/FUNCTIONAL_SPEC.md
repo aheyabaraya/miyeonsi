@@ -169,3 +169,39 @@ Source contract test: `tests/phase8/test_pr12_ui_contract.py` is in `build_pc.sh
 ## PR12 local verification entrypoint · 2026-11-23
 
 The existing source-driven UI changes remain in `game/screens.rpy`. The new `scripts/local_verify.sh` runs **non-mutating generator checks**, phase3/7 reducer tests, and the PR12 UI source-contract test; optional `--lint`/`--launch` requests native Ren'Py. This script is present but has **not** been executed in this connected GitHub session. See `docs/handoff/2026-11-23-pr12-local-handoff.md` for actual GUI and save/restore acceptance steps.
+
+## 말투 설계 · PR 4 · 브랜치 `claude/voice-rules-da9141`
+
+한 줄 요약: 히로인 대사가 그 히로인 배역 MBTI의 말투에 맞는지 제작 단계에서 규칙으로 판정하는 **설계**다. 게임 실행에는 들어가지 않는다. 검사기 코드는 설계 PR이 모두 병합된 뒤 제작 단계에서 만든다(F24). 정본 설계서: [docs/design/voice/README.md](../design/voice/README.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-VOICE-01 | 말투 프로필 `miyeonsi.voice_profile.v1`: MBTI 유형마다 JSON 하나, 공통 → 유형 → 배역 → 호감 단계 → 감정 꼬리표 순 덮어쓰기 | 미구현(설계) | README 3절, `voice/profiles/type.<MBTI>.voice.json` 예정 | F7·F11·F14·F15 |
+| FS-VOICE-02 | 한 줄 검사 `check_line`: 문장 분리 → 종결어미 → 높임 수준 → 문장부호·이모티콘 → 길이 → 호칭 → 금지 표현 → 통과/경고/실패 | 미구현(설계) | README 2·4절, `tools/voice/voice_check.py` 예정 | F7 |
+| FS-VOICE-03 | 말투 수준 변형 검사 `check_variants`: 해요체·반말 변형이 닿는 수준마다 있고 핵심 내용이 같은지 | 미구현(설계) | README 3.7·3.8 | F20·F22 |
+| FS-VOICE-04 | 애교 꾸밈: 호감 80 이상 반말 대사의 선택 꾸밈, 금지 자리만 검사 | 미구현(설계) | README 3.9 | F22 |
+| FS-VOICE-05 | 한마디(감정·기억·단계·감정 이동) 검사 기본값 | 미구현(설계) | README 3.5·3.6 | F16·F19·F21 |
+| FS-VOICE-06 | 호감 단계 검사: 단계 비트는 단계 하나, 그 밖은 닿는 단계 전부에서 맞아야 함 | 미구현(설계) | README 3.4 | F16·F21 T-A |
+| FS-VOICE-07 | 이름 토큰 `{cast:…\|조사}`·`{player}`·`{addr:player}` 이해, 호칭은 관계로 | 미구현(설계) | README 9.1 | 변경 관리 C2 |
+| FS-VOICE-08 | 배치 검사 `check_batch`: 어미 쏠림·느낌표·장난 흉내 비율 | 미구현(설계) | README 4.4 | F7 |
+| FS-VOICE-09 | 판·해시 `profile_fingerprint`를 오래된 칸 찾기(R1)에 넘김 | 미구현(설계) | README 9.2 | 변경 관리 R1 |
+| FS-VOICE-10 | 음성 자산의 「문장이 바뀌면 음성 낡음」 칸 | 미구현(설계) | README 9.3 | 변경 관리 C1 |
+| FS-VOICE-11 | 유형 말투 문서 틀(조사 근거/초안 표시) | 문서 있음 | [types/TEMPLATE.md](../design/voice/types/TEMPLATE.md) | F14 |
+| FS-VOICE-12 | 플레이어 선택지·대사 문체 | 초안 | [player.md](../design/voice/player.md) | 기획서 12·15쪽 |
+
+### 동작 흐름
+1. 히로인 에이전트가 반응 초안(JSON)을 낸다. 각 대사에 `LineContext`(배역 MBTI, 상대, 관계, 달, 호감 단계 목록, 감정 꼬리표, 대사 종류, 말투 수준)가 붙는다.
+2. `ingest.py`가 배역 MBTI로 프로필을 골라 `check_line`·`check_variants`를 부른다(설계도 `#voice` 「검사 순서」 그래프).
+3. 호감 단계 목록의 단계마다 덮어쓴 프로필로 검사하고 가장 나쁜 판정을 낸다.
+4. 실행 하나의 결과 묶음에 `check_batch`를 돌린다.
+5. fail은 대기 테이블에 `rejected`, warn·pass는 사람 검토로 간다. 판정과 프로필 해시를 같이 저장한다.
+
+### 경계와 예외
+- 검사기는 글자를 고치지 않고 판정만 한다. 같은 입력·같은 프로필 해시·같은 검사기 판이면 같은 결과다(무작위·네트워크 없음).
+- `check_line`은 예외를 던지지 않는다. 입력 오류는 `CTX_*`·`TEXT_*` 사유 코드로 돌려준다. 프로필 파일 오류만 `VoiceProfileError`.
+- 규칙 통과는 「그 히로인다움」의 보증이 아니다. 사람 검토가 남는다(README 7절).
+- 세이브와 무관하다. 말투 변형은 문장 지문만 바꾼다.
+
+### 확인한 것
+- 2026-11-25 일회용 시제품(저장소 밖)으로 어미 분류를 시험했다. 새얀 대사 무작위 50문장의 종결어미 분류가 손 대조와 50/50 일치. 다른 말투로 바꾼 15문장 중 14 fail, 1 warn.
+- 그때 쓴 새얀 프로필은 F14로 폐기했다(대본에서 뽑은 값이라). 지금 설계 기준의 검사기 실행은 **안 함**. ENFP 말투 문서도 **안 씀**(유형 문서 승인 뒤 제작 단계).
