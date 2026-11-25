@@ -11,3 +11,4 @@ G9,틀 이름 토큰,{slot:} 이 yeardb 문법에 없음,"컴파일러 단계에
 G10,단계 오름 표정 시점,대사와 얼굴이 경계에서 어긋남,반응 줄 동안 직전 단계(EV36),"event-system, 화면",승인(EV36)
 G11,계산기·검사기,숫자가 어림,"Codex 구현, Q1~Q12·R1~R8 시험",Codex(Sol),열림
 G12,CSV와 시드 이중 관리,같은 값이 두 곳,"CSV는 대장, 시드가 정본(EV37)","db-schema, event-system",승인(EV37)
+G13,히로인 관계,선배·동기·조교가 어디에도 정해지지 않음(voice-rules는 배역 표에서 읽는다고 했으나 칸 없음),cast.relation 칸 + Founder 배정(EV38),"db-schema, Founder",열림
