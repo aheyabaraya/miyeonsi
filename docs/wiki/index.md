@@ -16,6 +16,9 @@ Status: 뼈대 · 2026-11-25
 
 ## 페이지 목록
 
+- [말투 수준](terms/speech-level.md) — 해요체·반말 두 칸과 전환 (PR 4)
+- [한마디](terms/aside.md) — 감정·기억·단계·감정 이동 한마디 (PR 4)
+- [말투 검사](rules/voice-check.md) — 말투 프로필과 검사 순서 (PR 4)
 - [구조 지문](terms/structure-fingerprint.md) — 세이브가 비교하는 유일한 값 (PR 6)
 - [문장 지문](terms/text-fingerprint.md) — 보이는 글의 해시, 비교하지 않음 (PR 6)
 - [세이브 이전](rules/save-migration.md) — 구조가 바뀐 빌드에서 옛 세이브 열기 (PR 6)
