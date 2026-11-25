@@ -64,7 +64,7 @@ db-schema가 물은 다섯 가지에 답한다. 기준은 `db/schema.sql`·`db/I
 
 | 표 | 열 | 비고 |
 |---|---|---|
-| `ladder_template` | (`ladder_template_id`, `rung`) PK, `order_key` INT(100 간격), `min_affection` ∈ {0,20,40,60,80}, `beat_count` 1~3, `kind` ∈ (`meet`,`stage`,`special`) | 16명 공통 틀. 프로토타입: 0 meet(공통 사건 안) / 1 stage 20 / 2 stage 40 / 3 stage 60 / 4 special 80(= 10월 경계·루트 진입) |
+| `ladder_template` | (`ladder_template_id`, `rung`) PK, `order_key` INT(100 간격), `min_affection` ∈ {0,20,40,60,80}, `beat_count` 1~3, `kind` ∈ (`meet`,`stage`,`special`) | 16명 공통 틀. 프로토타입: 0 meet(공통 사건 안, `beat_count` 0) / 1 stage 20 (`beat_count` 2) / 2 stage 40 (2) / 3 stage 60 (2) / 4 special 80(= 10월 경계·루트 진입, 비트는 루트 틀이 정하므로 0). 문턱은 EV26(Founder 확인 대기) |
 | `ladder_rung` | (`cast_id`, `rung`) PK, `event_id` UNIQUE FK, `ladder_template_id` | 히로인별 실제 사건. 사건 `type`은 `activity`(일정 칸에서 고름, 16~17쪽) |
 
 내보낼 때 `ladder_rung` 사건의 `open_condition`을 2절 모양으로 자동 생성한다(만남 ∧ 이탈 아님 ∧ 앞 칸 끝 ∧ 호감 ≥ 문턱). 손으로 적지 않는다. 새얀은 기존 활동 12개를 사다리로 보며, 기존 사건에 열림 조건을 덧붙이지 않는다(51사건 그대로).
@@ -100,6 +100,8 @@ db-schema가 물은 다섯 가지에 답한다. 기준은 `db/schema.sql`·`db/I
 | `choice` | **PK (`event_id`, `beat_id`)**, `choice_id` UNIQUE, `prompt`, `choice_family` ∈ (`personality`,`authored`,`memory`) | M1. 옛 51사건은 `beat_id = '<event_id>.b0'` 하나 |
 | `choice_option` | `option_id` PK, (`event_id`, `beat_id`) FK, `display_order`, `appeal` NULL, `favors_slot` NULL, `soothe_for_emotion` NULL, **`flow`**, `requires_condition_id`(옛 사건) | 비트당 정확히 3행(검사 뷰, 옛 위반 9개는 기존 예외 목록) |
 | `beat_option_authored` | (`option_id`, `slot`) PK, `amount` ∈ (−5,0,5) | 관계 품질 고정값(규칙 입력) |
+
+`situation_tag` 등록부의 주인은 mbti-criteria(04 T5: 유형 문서의 교차 주의에서 뽑아 확정). DB는 그 목록을 시드로 받아 FK를 건다.
 | `beat_option_memory` | (`option_id`, `relationship_flag_id`, `mode` ∈ (`write`,`read`)) PK | 읽기 ≤2, 사건 쓰기 ≤3 |
 
 **`flow` 값:** `next_beat` | `end_event` | **`next_if_positive`**. 세 번째는 15쪽 데이트 권유 모양이다: 그 비트 상대(`@focus`)의 Δ가 +5면 다음 비트, 아니면 사건 끝(「나 일이 있어서, 다음에」). INGEST_SPEC 13절의 CHECK(두 값)에 이 값을 더해 달라. 에이전트 패킷에는 그대로 넘기고, 반응은 거기에 맞춰 쓴다. 옛 51사건은 모두 `end_event`.
