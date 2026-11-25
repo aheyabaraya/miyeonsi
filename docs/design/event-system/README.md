@@ -11,7 +11,7 @@ Domain: design · Type: spec · Audience: internal
 - [first-month.md](first-month.md) / [first-month.event.json](first-month.event.json) — 3월 사건 예시와 계산기용 데이터
 - [backend-review.md](backend-review.md) — 백엔드 설계 검토(DB·노드 구조·확장성), 문제 G1~G12, 결정 EV34~EV37
 - [data/](data/README.md) — 설계 대장 CSV(결정·단계·감정·점검·사건·단계 범위·대사 칸·시나리오·문제 목록)
-- [traps.md](traps.md) — 함정을 관계 품질 선택지로(F21 T-B, EV40·EV41, Founder 확인 필요)
+- [traps.md](traps.md) — 함정을 관계 품질 선택지로(F21 T-B, EV40·EV41, Founder 확인)
 - [stage-matching.md](stage-matching.md) — 감정·대사·표정을 호감 단계(0·20·40·60·80)로 맞추는 법, 최종 경우의 수, 프로토타입 검증 시나리오(EV30~EV33)
 - [formulas.md](formulas.md) — 대사 칸·에이전트 실행 수 계산식, 80점 예산·이탈 검사, 계산기 설계
 - [explainer.html](explainer.html) — Founder 검토용 그림 요약과 눌러 보는 3월 사건
@@ -310,7 +310,7 @@ Domain: design · Type: spec · Audience: internal
 | EV25 | 사건 결론 = Δ 합의 부호(좋음/보통/나쁨), 결론 대사는 히로인 × 결론 3종 한 줄씩 | 예 |
 | EV26 | 단계 사다리 문턱 20·40·60, 80은 특별 이벤트(루트 진입) | 예 |
 | EV27 | 감정은 표정 + 감정 한마디, 기억은 기억 한마디 + 열림 조건. 반응 본문은 한 갈래 | 예(F16) |
-| EV40·EV41 | 함정 = 관계 품질 선택지의 유형별 미리 정한 값, 이길 길 검사 | [traps.md](traps.md). **Founder 확인 필요** |
+| EV40·EV41 | 함정 = 관계 품질 선택지의 유형별 미리 정한 값, 이길 길 검사 | [traps.md](traps.md). **Founder 확인** |
 | EV34~EV37 | 감정 이동 한마디, 말로 반응 최대 2명, 단계 오름 순간 표정(반응 줄 동안 직전 단계), CSV는 설계 대장·시드가 정본 | **Founder 승인** ([backend-review.md](backend-review.md) 8절) |
 | EV30~EV33 | 감정·대사·표정을 단계로 맞춤, 핵심 비트만 나누기, 등장 하한, 검증 시나리오 | [stage-matching.md](stage-matching.md) 7절. EV30 방향은 Founder 확인 |
 | EV28 | 사건 안 감정 규칙은 04 1.4·1.5를 따르되, 서운함은 다음 선택 한 번만 | **Founder 결정 2026-11-25** |
