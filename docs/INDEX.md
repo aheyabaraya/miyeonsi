@@ -33,6 +33,7 @@
 - [한 명 껍데기 진행](FRAME_STATUS.md)
 - [껍데기 연결 지도](frame-map/메인 룸.md)
 - [미연시 플레이 흐름 비교](internal/70-research-dating-sim-play-flow.md)
+- [MBTI 성격 반응 기준·규칙 설계안 (승인 전)](research/mbti/README.md)
 - [프로젝트 범위와 실행](../README.md)
 - [모듈 서사 책임·연결·유지관리](../renpy/phase3-year-runtime/docs/phase5/MODULAR_NARRATIVE_ARCHITECTURE.ko.md)
 - [설정 기반 그래프 결정](../renpy/phase3-year-runtime/docs/phase5/ADR-005-configurable-event-graphs.md)
@@ -69,6 +70,7 @@
 - [PR12 local verification/handoff](handoff/2026-11-23-pr12-local-handoff.md) — fetch the stacked branch, run checks, launch Ren'Py, collect evidence.
 - [PR12 visual implementation reference](design/PR12_UI_SPEC.md) — code-grounded styles and screen scope, not native screenshots.
 - [Monthly event system design](design/event-system/README.md) — 2026-11-25 F16 edition: one dialogue branch per event, event conclusions open what comes next (ladders, presence, dropout, endings); prototype scope and counts. **Unconfirmed; no runtime change.**
+- [Heroine voice rules (draft, awaiting Founder)](design/voice/README.md) — voice profile schema, Korean ending/speech-level checker design, `ingest.py` contract; per-MBTI [type voice doc template](design/voice/types/TEMPLATE.md) (F14: voice comes only from MBTI type docs), [player style draft](design/voice/player.md).
 - [Local script](../renpy/phase3-year-runtime/scripts/local_verify.sh) — safe source checks/Python regression, optional native lint/launch.
 
 The 2026-10-10 development plan and earlier phase logs are **historical/strategic**, not current completed PR acceptance.

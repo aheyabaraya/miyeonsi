@@ -24,4 +24,15 @@ Status: 뼈대 · 2026-11-25
 - [사다리 사건](rules/ladder.md) — 한 히로인의 호감 문턱으로 열리는 개인 사건. 층마다 하나.
 - [점검과 이탈](rules/checkpoint-dropout.md) — 5·7월 호감 점검으로 빠지는 「탈락」과, 나쁨 결론이 이어져 떠나는 「이탈」.
 - [등장](rules/presence.md) — 사건 도입에서 한 번 정해지는, 그 사건에 나오는 히로인.
-- [단계 비트](rules/stage-beat.md) — 반응을 호감 단계(0·20·40·60·80)별로 따로 쓰는 비트. 사건당 하나.
+- [단계 비트](rules/stage-beat.md) — 반응을 호감 단계(0·20·40·60·80)별로 따로 쓰는 비트. 공통 사건마다 하나.
+
+말투(PR 4)·성격 연구(PR 2):
+
+- [말투 수준](terms/speech-level.md) — 해요체·반말 두 칸과 전환 (PR 4)
+- [한마디](terms/aside.md) — 감정·기억·단계·감정 이동 한마디 (PR 4)
+- [말투 검사](rules/voice-check.md) — 말투 프로필과 검사 순서 (PR 4)
+- [감정 꼬리표](rules/emotion-tag.md) — 반응 한 줄에 붙는 감정 하나 (PR 2)
+- [함정](rules/trap.md) — 관계 품질 선택지의 유형별 미리 정한 값 (PR 2)
+- [유형 문서](terms/type-document.md) — 성격의 유일한 근거 (PR 2)
+- [상황 태그](data/situation-tag.md) — 함정 판정용 상황 표시와 하는 일 (PR 2)
+- [유형 반응표](data/type-reaction-tag.md) — 유형 × 반응 종류 → 꼬리표 (PR 2)
