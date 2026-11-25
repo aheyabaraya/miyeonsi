@@ -96,7 +96,7 @@ db-schema가 물은 다섯 가지에 답한다. 기준은 `db/schema.sql`·`db/I
 
 | 표 | 열 | 비고 |
 |---|---|---|
-| `template_beat` | `beat_id` PK(안정), `event_id` FK, `order_key` INT(사건 안 UNIQUE, 100 간격), `location_id` FK, `season`, `weather`, `time_of_day`, `situation_tag_id` NULL | 계절·날씨·시간대·장소는 비트 속성(F15 (6)). 갈래가 아니다 |
+| `template_beat` | `beat_id` PK(안정), `event_id` FK, `order_key` INT(사건 안 UNIQUE, 100 간격), `location_id` FK, `season`, `weather`, `time_of_day`, `situation_tag_id` NULL, `focus_from_beat_id` NULL | 계절·날씨·시간대·장소는 비트 속성(F15 (6)). 갈래가 아니다. `focus_from_beat_id`: `@focus` 자리를 넘겨주는 비트. NULL이면 같은 사건에서 `order_key`로 바로 앞 비트(프로토타입은 모두 이 경우) |
 | `choice` | **PK (`event_id`, `beat_id`)**, `choice_id` UNIQUE, `prompt`, `choice_family` ∈ (`personality`,`authored`,`memory`) | M1. 옛 51사건은 `beat_id = '<event_id>.b0'` 하나 |
 | `choice_option` | `option_id` PK, (`event_id`, `beat_id`) FK, `display_order`, `appeal` NULL, `favors_slot` NULL, `soothe_for_emotion` NULL, **`flow`**, `requires_condition_id`(옛 사건) | 비트당 정확히 3행(검사 뷰, 옛 위반 9개는 기존 예외 목록) |
 | `beat_option_authored` | (`option_id`, `slot`) PK, `amount` ∈ (−5,0,5) | 관계 품질 고정값(규칙 입력) |
