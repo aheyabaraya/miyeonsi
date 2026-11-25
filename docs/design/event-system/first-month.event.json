@@ -82,7 +82,7 @@
     ],
     "derivedSlots": {
       "@focus": {
-        "fromBeat": "m03.b3",
+        "fromBeat": "m03.b5",
         "byOption": {
           "a": "@main",
           "b": "@a",
@@ -147,17 +147,54 @@
           "@main"
         ],
         "situation": "after_crowd_peak",
-        "trap": true,
+        "trapBeat": true,
+        "options": [
+          {
+            "key": "a",
+            "family": "authored",
+            "intent": "join_crowd",
+            "authored": {
+              "@main": 5
+            }
+          },
+          {
+            "key": "b",
+            "family": "authored",
+            "intent": "quiet_company",
+            "authored": {
+              "@main": 0
+            }
+          },
+          {
+            "key": "c",
+            "family": "authored",
+            "intent": "keep_distance",
+            "authored": {
+              "@main": 0
+            }
+          }
+        ]
+      },
+      {
+        "beatID": "m03.b2",
+        "order": 200,
+        "place": "loc.business_hall",
+        "slots": [
+          "@main",
+          "@a",
+          "@b"
+        ],
+        "situation": null,
         "options": [
           {
             "key": "a",
             "family": "personality",
-            "appeal": "E"
+            "appeal": "J"
           },
           {
             "key": "b",
             "family": "personality",
-            "appeal": "I"
+            "appeal": "P"
           },
           {
             "key": "c",
@@ -167,8 +204,8 @@
         ]
       },
       {
-        "beatID": "m03.b2",
-        "order": 200,
+        "beatID": "m03.b3",
+        "order": 300,
         "place": "loc.cafeteria",
         "slots": [
           "@main",
@@ -195,8 +232,36 @@
         ]
       },
       {
-        "beatID": "m03.b3",
-        "order": 300,
+        "beatID": "m03.b4",
+        "order": 400,
+        "place": "loc.student_hall",
+        "slots": [
+          "@main",
+          "@a",
+          "@b"
+        ],
+        "situation": null,
+        "options": [
+          {
+            "key": "a",
+            "family": "personality",
+            "appeal": "S"
+          },
+          {
+            "key": "b",
+            "family": "personality",
+            "appeal": "N"
+          },
+          {
+            "key": "c",
+            "family": "personality",
+            "appeal": null
+          }
+        ]
+      },
+      {
+        "beatID": "m03.b5",
+        "order": 500,
         "place": "loc.main_gate",
         "slots": [
           "@main",
@@ -244,11 +309,12 @@
               "mem.m03_walk"
             ]
           }
-        ]
+        ],
+        "stageBeat": true
       },
       {
-        "beatID": "m03.b4",
-        "order": 400,
+        "beatID": "m03.b6",
+        "order": 600,
         "place": "loc.main_gate",
         "slots": [
           "@focus"
@@ -305,12 +371,12 @@
     ]
   },
   "expectedCounts": {
-    "paths": 81,
-    "reactionCells": 30,
-    "narrationCells": 4,
+    "paths": 729,
+    "reactionCells": 48,
+    "narrationCells": 6,
     "entranceCells": 3,
     "conclusionCells": 9,
-    "note": "F16: no emotion/stage/memory dialogue branches. Prototype totals are in formulas.md 3.1 (280 cells, 66 runs)."
+    "note": "F21: 6 beats. Base cells before stage matching and speech variants. Prototype totals are in prototype.md section 5."
   },
   "situationTags": {
     "after_crowd_peak": {
@@ -320,7 +386,10 @@
   },
   "typeTraps": {
     "ENFP": {
-      "after_crowd_peak": "swap EI"
+      "after_crowd_peak": {
+        "join_crowd": -5,
+        "quiet_company": 5
+      }
     }
   }
 }
