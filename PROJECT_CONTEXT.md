@@ -1,4 +1,8 @@
-## 2026-10-20 저장소 반영 대상 정정
+# 현재 맥락 (2026-11-24)
+
+현재 상태 요약은 [README.md](README.md) 맨 위 절이다. 대상 저장소는 기존 비공개 `aheyabaraya/miyeonsi`이며, 아래에 나오는 새 저장소 `loomhq-miyeonsi-game`은 과거 준비 계획이다. 규칙 상태의 정본은 [docs/DECISIONS.md](docs/DECISIONS.md), 다음 작업 순서는 [로드맵](docs/plans/2026-11-23-pc-vn-roadmap.md), 이름 뜻은 [용어집](docs/GLOSSARY.md)이다. 아래 절들은 단계별 기록이다.
+
+## (기록) 2026-10-20 저장소 반영 대상 정정
 
 사용자가 기존 비공개 `aheyabaraya/miyeonsi` 저장소 사용을 확인했다. 새 저장소를 만들지 않고 기존 이력을 보존한 개발 브랜치에 Phase8 / 앱 0.6.1을 반영한다. 아래 새 전용 저장소 또는 loomhq-miyeonsi-game 대상 설명은 과거 준비 기록이며 현재 업로드 대상으로 해석하지 않는다. main 병합·공개 배포·Steam 출시는 이번 작업에 포함하지 않는다.
 
