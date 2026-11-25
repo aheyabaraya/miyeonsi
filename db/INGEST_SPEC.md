@@ -377,3 +377,14 @@ design note once the shapes are fixed. The outcome is computed from rule scores 
 
 TODO(codex): diff to the §12 filled text (which paragraphs/lines are deleted or edited), packet `flow` field position,
 store/review/test changes for `candidate.flow`, and the reduced §12 test list.
+
+## 14 F23 amendment — trap value by table lookup (2026-11-25)
+
+Founder decision F23 (EV40/EV41; event-system `docs/design/event-system/traps.md`, commit 5d3afaf; db decision J7 in
+`F16_SCHEMA_DESIGN.md`). Wherever earlier sections say "trap swap", "swapped rule delta" or `heroine_trap`, read:
+the rule delta is a **table lookup** — the option's authored default value, replaced by the `type_trap` row value when the
+heroine's MBTI × the beat's situation tag × the option's `intent_id` has a row. `rule_delta(option_id, cast_id, beat_id,
+state) -> (delta | None, trap_id | None)` keeps its shape; `rule_trap_id` stores the `type_trap.trap_id` that set the value.
+Tests that said "swapped rule delta" assert "the type_trap row value". The text of §0 R2, §6 and §8 test 7 and the
+`agent_schema.sql` comments are rewritten in the F23 implementation change (not now, to avoid colliding with the F16
+implementation in progress).
