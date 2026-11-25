@@ -108,13 +108,13 @@ PR #7은 `140ce52`로 main에 병합됐다. 이 문서는 그 규칙 문장을 `
 
 | 기능 | 상태 | 있는 곳 | 코드 |
 |---|---|---|---|
-| schema 4, 콘텐츠·규칙·배역·buildID, `contractFingerprint`가 다르면 거절. 슬롯 원본은 유지. schema3와 루아 옛 schema는 옮기지 않음 | 구현됨 | `main` | `p2_core.VERSIONS`, `validate_state`, `script.rpy` `load_native` |
+| 세이브 호환·사건 흐름·말투 수준·판 5 읽기 | 구현됨(브랜치) | `claude/runtime-contract-ee66ec` | 아래 「런타임·세이브 · PR 6」 절이 정본 |
 | 수동 6, 자동 3(`auto-night`, `auto-ending`, `auto-lua-complete`), 퀵 4. 자동 칸은 저장 버튼 대상이 아님 | 부분 | `main`. 칸은 있고 저장 정책 승인은 없다 | `reading_ux.rpy` `reading_save_slots`. 결정 ID D06 |
 | 불러오기 실패 시 복구 슬롯 | 구현됨 | `main` | `script.rpy` `recover_failed_load` |
 | 껍데기 칸 `shell-saeyan-1`은 연간 칸과 분리 | 구현됨 | 칸 이름은 PR #4부터. 51칸 목록과 재개 조건의 현재 코드는 `e9dff13`과 `000d25f` | `shell_frame.SHELL_SLOT`, `year_save_resumes_year` |
 | 데모 저장을 완성판이 이어 받음 | 미구현 | 결정이 열려 있다 | [DECISIONS.md](../DECISIONS.md) 「아직 정하지 않은 사항」 |
 
-버전 문자열은 `0.6.1-private-development`, 저장 폴더는 `MiyeonsiSaeyanYear-050-private-development`다 (`options.rpy`). `buildID`는 `miyeonsi-annual-0.5.0-private`다 (`p2_core.VERSIONS`). 앱 버전 문자열과 카탈로그 buildID는 다른 축이다.
+버전 문자열은 `0.6.1-private-development`, 저장 폴더는 `MiyeonsiSaeyanYear-050-private-development`다 (`options.rpy`). 폴더 이름은 첫 공개 빌드 전에 한 번만 정하고 그 뒤 바꾸지 않는다(Founder RC4). `buildID`는 `miyeonsi-annual-0.5.0-private`다 (`p2_core.VERSIONS`, `year.json` 라벨). 앱 버전 문자열과 카탈로그 buildID는 다른 축이며 둘 다 세이브를 거절하지 않는다.
 
 ### 빌드와 테스트
 
@@ -269,3 +269,50 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 - 3월 사건 놀이판(그림 페이지)을 node로 돌려 문서의 ENTJ 예와 같은 값을 확인함.
 - 단계 범위·대사 칸은 구간 계산 임시 스크립트로 셈(저장소에 넣지 않음). 정식 계산기는 안 만듦.
 - 게임 실행·Ren'Py 검사·세이브 시험: 안 함(런타임 변경 없음).
+
+## 런타임·세이브 · PR 6 · 브랜치 `claude/runtime-contract-ee66ec`
+
+한 줄 요약: 패치(문장·이름·그림)를 해도 플레이어 세이브가 그대로 열리고, 게임 처리기가 사건 흐름(등장·결론·이탈·점검)과 말투 수준을 직접 계산하며, 판 5 콘텐츠 파일(구조 파일 + 글 표)을 읽을 수 있다. 설계 정본: [런타임·세이브 계약](../design/runtime-save-contract/README.md). 설계도: [`#runtime`](../design-book/index.html#runtime).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-RT-01 | 세이브는 **구조 지문**만 비교한다. 문장·이름·멤버·그림·버전 라벨이 바뀐 빌드는 세이브와 책장 회상을 그대로 연다 | 구현됨 | `save_contract.FIELD_CLASSES`·`fingerprints`, `p2_core.validate_state` | 변경 관리 R5, RC1 |
+| FS-RT-02 | 배역 정체 = 배역 ID + 배역 MBTI. 멤버 교체는 세이브와 무관 | 구현됨 | `save_contract.cast_identity` | R5 |
+| FS-RT-03 | 세이브 불러오기 준비: 판 4·5 변환, 구조가 바뀌면 추가형 자동 이전 또는 검토된 ID 대응표, 사라진 자리는 선택 전이면 사건 첫 줄로. 실패하면(옮길 길 없음·미래 판·손상·스크립트 위치 상실) 묻지 않고 같은 회차의 가장 최근 정상 세이브를 열고 이유를 한 번 알린다. 원본 슬롯은 쓰지 않고, 옮기기 전 원본은 칸마다 하나인 숨은 사본 `_backup-<칸>`에 덮어쓰며 그 칸에 새로 저장하면 지운다 | 구현됨 | `save_contract.prepare_load`, `script.rpy` `load_native`·`fail_over`·`newest_good_slot`·`backup_before_migration` | C9, RC2·RC5·RC26·RC27 |
+| FS-RT-04 | 불러오기의 진행 정본은 세이브 JSON의 RunState. 불러온 뒤 언제나 진행 루프를 다시 시작(스크립트 위치를 잃어도) | 구현됨 | `p2_presentation.PENDING_LOAD`, `label year_resume`, `label year_load_failed` | K10(구현 중 발견) |
+| FS-RT-05 | 출시 관문: 출시한 구조마다 지금 구조로 가는 길이 없으면 빌드 검사 실패 | 구현됨 | `scripts/save_compat.py check`, `game/data/save_migrations.json` | 4.2절 |
+| FS-RT-06 | 조건 붙은 효과(`when`)와 사건 도입 효과(`onEnter`). 한 효과 목록은 한 상태로 평가, 겹치는 효과는 명령 전체 거절 | 구현됨 | `p2_core.apply_effects`, `_enter`, `_complete_event` | M2, RC7 |
+| FS-RT-07 | 사건 흐름: 등장(순위·최대 5·루트 잠금 뒤 3), 사건별 기록(시작·점수 합·끝·결론), 진행 중 결론 조건 `eventOutcome`, 결론 좋음·보통·나쁨, 이탈(나쁨 2번 연속 또는 20을 찍은 뒤 0) → 이별 사건, 점검(탈락·유력), 모두 떠나면 공통 조기 종료, 일반 열림 조건, 10월 고백 후보에서 떠난·빠진 히로인 제외 | 구현됨(콘텐츠 대기) | `p2_core._decide_presence`·`_apply_conclusion_rules`·`_after_completion` | F16·J1·J2·J3, RC8~RC12 |
+| FS-RT-08 | 한 선택에 말로 반응하는 히로인 최대 2명, 나머지는 표정만. 단계가 오르면 반응 동안 직전 단계 표정 값 | 구현됨(그림 대기) | `p2_core._choose_speakers`·`face_for`, `script.rpy` `active_faces` | EV35·EV36, RC13~RC15 |
+| FS-RT-09 | 말투 수준: 해요체 → 반말 → 애교(한 방향 기록), 반응 동안 직전 수준, 수업 장면 조교 해요체, 변형은 해요체·반말 두 수준, 대화 기록은 그때 말투 | 구현됨(변형 대사 대기) | `p2_core._raise_speech_tiers`·`speech_tier_for`, `p2_presentation.line_text` | F20·F22, RC16~RC19 |
+| FS-RT-10 | 이름 토큰 `{cast:배역\|조사}`·`{player\|조사}`(db-schema 문법). 대사·선택지·대화 기록·회상·화면 문구에서 그릴 때 푼다 | 구현됨 | `name_tokens.py`, `p2_presentation.render_text` | C2, 용어 사전 |
+| FS-RT-11 | 판 5 콘텐츠 읽기: 구조 파일 + 글 표, 펼친 사건 그래프(비트마다 선택), 출시판 메모 없음 | 읽기 구현됨(전환은 db-schema 내보내기 뒤) | `content_loader.py`, `p2_core._install_v5_event` | year.json 검토 2·3·4, RC20~RC23 |
+| FS-RT-12 | 결론 화면 표기 좋음·보통·나쁨 | 구현됨(쓰는 화면 대기) | `p2_presentation.OUTCOME_LABELS` | F21 T-G |
+| FS-RT-13 | 옛 세이브 시험 자료: 이전 빌드(main `ddde144`)가 실제 UI로 만든 세이브 10개와 책장 기록 | 구현됨 | `tests/save-fixtures/app-0.6.1-main-ddde144/` | C10 |
+| FS-RT-14 | 세이브에 쌓이는 이력 상한: 처리 기록 최근 64개(그 앞은 이력 해시 `receiptBase` 한 줄), 대화 기록 최근 200줄, 고른 선택지 ID 목록 `choicesMade`는 끝까지. 불러올 때 옛 세이브도 같이 줄인다. Ren'Py 되감기 기록 40개 | 구현됨 | `p2_core.trim_history`·`compact_history`·`validate_state`, `options.rpy` `rollback_length` | 설계 20절, RC24·RC25·RC29 |
+| FS-RT-15 | 루아 3날짜 슬라이스는 개발용: 코드 이름 `dev_`, 화면 문구 「개발용」, 세이브에 저장되는 `lua`·`auto-lua-complete`는 유지. 타이틀 「이야기 선택」은 개발자 모드에서만 보인다 | 구현됨 | `route_catalogs.rpy`, `lua_loader.py`, `screens.rpy` `main_menu` | 설계 20.5절, RC28·RC30 |
+
+### 동작 흐름
+
+1. 화면이 명령(선택지 ID 등)을 보낸다 → `p2_core.execute`가 사본 위에서 효과·커서·사건 흐름·말투 수준을 한 묶음으로 확정한다(설계도 「한 선택 처리 순서」).
+2. 저장하면 Ren'Py 세이브에 RunState와 그 JSON 사본(구조·문장 지문 포함)이 같이 들어간다.
+3. 불러오면 JSON 사본을 `prepare_load`로 검사·변환·이전한 뒤 진행 루프를 다시 시작한다(설계도 「세이브 지문과 불러오기」).
+4. 게임 시작 때 콘텐츠를 읽고 지문을 계산한다. 판 5면 구조 파일과 글 표를 합친다(설계도 「판 5 읽기」).
+5. 사건이 끝날 때 결론 → 이탈·점검 → 완료 효과 → 기록 마감 → 이별 사건 → 경계 또는 모두 떠남(설계도 「사건 흐름 상태」).
+
+### 경계와 예외
+
+- 같은 명령을 다시 보내면 `AlreadyApplied`, 보상이 두 번 들어가지 않는다. 다른 내용으로 같은 토큰이면 거절.
+- 효과가 겹치거나 검증에 실패하면 명령 전체가 거절되고 상태는 그대로다.
+- 미래 판 세이브, 옮길 길이 없는 세이브, 손상 세이브는 원본을 지우지 않고 이유를 보인다. 새 회차로 몰래 바꾸지 않는다.
+- 불러오기·화면 다시 그리기·회상은 효과를 다시 실행하지 않는다.
+
+### 확인한 것 (2026-11-25, macOS arm64, 이 브랜치)
+
+| 검사 | 결과 |
+|---|---|
+| `scripts/local_verify.sh --lint`(기존 Python 시험, 세이브 호환 검사, 세이브 계약 33·사건 흐름 29·말투 9·판 5 12, Ren'Py lint) | 통과(마지막 전체 실행: 판 5 커밋 시점) |
+| 꾸러미 정리 때 정렬(이름 토큰 `\|`, 말투 변형 두 수준) 뒤 Python 시험 | 세이브 계약 33·사건 흐름 29·말투 10·판 5 12 통과. lint·실기는 다시 돌리지 않음 |
+| Ren'Py 실기: 이전 빌드 세이브 10개 불러오기, 같은 세이브를 문장만 바꾼 빌드에서 불러오기, 손상 세이브 보존, 새 세이브 왕복 | 통과(세이브 판 6 시점에 다시 2건 통과) |
+| 안 한 것 | Windows 실기, 패키지 빌드, 사람 플레이, 판 5 실제 내보내기 파일(아직 없음)로 하는 시험, 표정 그림 그리기 |
+
