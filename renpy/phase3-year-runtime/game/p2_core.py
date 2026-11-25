@@ -522,6 +522,20 @@ def affection(state, game_cast_id):
     require(game_cast_id in state['relationships'], 'Unknown relationship')
     return state['relationships'][game_cast_id]['affection']
 
+def casanova_eye(state, catalog, game_cast_id):
+    require(game_cast_id in catalog['casts'], 'Unknown gameCastID')
+    require(game_cast_id in state['relationships'], 'Unknown relationship')
+    if state['flags'].get('naingi_introduced') is not True:
+        return {'gameCastID': game_cast_id, 'visible': False, 'lockReason': 'eye_not_granted',
+                'affection': None, 'affectionStage': None, 'mbti': None}
+    if state['relationships'][game_cast_id]['flags'].get('introduced') is not True:
+        return {'gameCastID': game_cast_id, 'visible': False, 'lockReason': 'not_introduced',
+                'affection': None, 'affectionStage': None, 'mbti': None}
+    value = affection(state, game_cast_id)
+    return {'gameCastID': game_cast_id, 'visible': True, 'lockReason': None,
+            'affection': int(value), 'affectionStage': stage_of(value),
+            'mbti': catalog['casts'][game_cast_id].get('roleMBTI') or None}
+
 def evaluate(condition, state, catalog):
     if condition is None: return True
     kind = condition['kind']

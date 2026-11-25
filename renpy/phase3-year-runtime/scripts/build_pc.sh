@@ -11,5 +11,6 @@ python3 "$ROOT/tests/phase3/test_annual_continuity.py"
 python3 "$ROOT/tests/phase7/test_all_event_modules.py"
 python3 "$ROOT/tests/phase7/test_approved_player_paths.py"
 python3 "$ROOT/tests/phase8/test_pr12_ui_contract.py"
+python3 "$ROOT/tests/phase8/test_casanova_eye.py"
 "$RENPY_SDK/renpy.sh" "$ROOT" lint --error-code
 (cd "$RENPY_SDK" && ./renpy.sh launcher distribute "$ROOT" --destination "$ROOT/dist" --package win --package mac --package linux --no-update)
