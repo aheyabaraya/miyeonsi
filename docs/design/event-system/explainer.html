@@ -1,0 +1,407 @@
+<title>월별 사건 시스템 설계안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; diagrams and the playable March event break wider. Spring-campus slate with cherry accent. */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#1d2430; --muted:#5b6575; --line:#dde2ea;
+  --accent:#c2416b; --accent-soft:#fbe7ee; --plus:#1f7a4d; --plus-soft:#e3f4ea; --minus:#b3261e; --minus-soft:#fbe4e2;
+  --zero:#6b7280; --zero-soft:#eef0f3; --warn:#9a5b00; --warn-soft:#fff3dc;
+  --display:"Gowun Batang", "Nanum Myeongjo", serif;
+  --body:"Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --panel:#1a2029; --ink:#e7ebf1; --muted:#9aa4b4; --line:#2b3340;
+  --accent:#f07ca0; --accent-soft:#3a2230; --plus:#5fd39a; --plus-soft:#173326; --minus:#ff8a80; --minus-soft:#3b1c1b;
+  --zero:#a3acb9; --zero-soft:#242b36; --warn:#f3b452; --warn-soft:#3a2c12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161d; --panel:#1a2029; --ink:#e7ebf1; --muted:#9aa4b4; --line:#2b3340;
+  --accent:#f07ca0; --accent-soft:#3a2230; --plus:#5fd39a; --plus-soft:#173326; --minus:#ff8a80; --minus-soft:#3b1c1b;
+  --zero:#a3acb9; --zero-soft:#242b36; --warn:#f3b452; --warn-soft:#3a2c12; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2{font-family:var(--display);text-wrap:balance;line-height:1.3;margin:0}
+h1{font-size:2rem}
+h2{font-size:1.45rem}
+h3{font-size:1.05rem;margin:0}
+p{margin:0;max-width:68ch}
+section{display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;color:var(--accent);font-weight:700}
+.lede{color:var(--muted)}
+.tag{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:var(--zero-soft);color:var(--muted);white-space:nowrap}
+.tag.ext{background:var(--warn-soft);color:var(--warn)}
+.tag.src{background:var(--accent-soft);color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.88em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:.82rem}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+/* event shape */
+.shape{display:grid;grid-template-columns:1fr 2.4fr 1fr;gap:10px;align-items:stretch}
+.blk{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--panel);display:flex;flex-direction:column;gap:6px;min-width:0}
+.blk b{font-family:var(--display);font-size:1.05rem}
+.beats{display:flex;gap:6px;flex-wrap:wrap}
+.beat{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--bg)}
+.beat.add{border-style:dashed;color:var(--accent)}
+.compress{border-left:3px solid var(--accent);padding:10px 14px;background:var(--accent-soft);border-radius:0 8px 8px 0}
+@media (max-width:640px){.shape{grid-template-columns:1fr}}
+/* rule pipeline */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.step{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--panel);display:flex;flex-direction:column;gap:6px}
+.step .n{font-family:var(--mono);color:var(--accent);font-size:.8rem}
+@media (max-width:720px){.pipe{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.pipe{grid-template-columns:1fr}}
+/* explosion bars */
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+.bar .track{height:22px;background:var(--zero-soft);border-radius:4px;position:relative;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:4px}
+.bar .fill.alt{background:var(--plus)}
+.bar .v{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+@media (max-width:520px){.bar{grid-template-columns:1fr}}
+/* playground */
+.play{display:flex;flex-direction:column;gap:14px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.state{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.state{grid-template-columns:1fr 1fr}}
+.who{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel);display:flex;flex-direction:column;gap:4px;min-width:0}
+.who.off{opacity:.45}
+.who .nm{font-weight:700}
+.who .aff{font-family:var(--mono);font-size:1.4rem;font-variant-numeric:tabular-nums}
+.meter{height:6px;background:var(--zero-soft);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+.beatcard{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:8px}
+.beatcard.skip{opacity:.45}
+.beatcard header{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{text-align:left;display:flex;flex-direction:column;gap:2px;line-height:1.45}
+.opt small{color:var(--muted);font-family:var(--mono);font-size:.75rem}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt:disabled{cursor:not-allowed}
+.deltas{display:flex;gap:6px;flex-wrap:wrap;min-height:1.6em}
+.chip{font-family:var(--mono);font-size:.78rem;padding:1px 8px;border-radius:999px}
+.chip.p{background:var(--plus-soft);color:var(--plus)}
+.chip.m{background:var(--minus-soft);color:var(--minus)}
+.chip.z{background:var(--zero-soft);color:var(--zero)}
+.chip.s{background:var(--warn-soft);color:var(--warn)}
+.note{font-size:.88rem;color:var(--muted)}
+.dec{display:grid;grid-template-columns:52px 1fr;gap:4px 12px;font-size:.93rem}
+.dec dt{font-family:var(--mono);color:var(--accent)}
+.dec dd{margin:0}
+.warnbox{border:1px solid var(--warn);background:var(--warn-soft);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px}
+@media (prefers-reduced-motion:no-preference){.meter i{transition:width .25s ease}}
+</style>
+
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:10px">
+  <span class="eyebrow">두근두근 새내기 · 사건 시스템 F16판 · Founder 확인 전</span>
+  <h1>월별 사건 시스템 설계안</h1>
+  <p class="lede">대사는 사건 안에서 한 갈래다. 호감·감정·기억은 사건이 끝날 때의 <b>결론</b>으로만 다음 길을 정한다. 기획서 14쪽 「호감도에 따라 이벤트가 달라진다」와 15쪽 「좋아면 다음 씬, 다음에면 이벤트 종료」가 이 원칙의 근거다.</p>
+  <p class="note"><span class="tag src">기획서</span> 기획서에 있는 것 &nbsp; <span class="tag ext">확장</span> 기획서에 없는 것. 문서 원본: <code>docs/design/event-system/</code></p>
+</header>
+
+<section>
+  <span class="eyebrow">1 · 사건 안과 사건 끝</span>
+  <h2>점수는 갈림길에서만 쓰인다</h2>
+  <div class="shape">
+    <div class="blk"><b>사건 안</b><span>상황 → 선택지 3개 <span class="tag src">14쪽</span> → 선택마다 반응 한 줄 + 점수(±5/0)</span><span>감정·호감은 표정(0/20/40/60/80)과 한마디로만 보인다</span></div>
+    <div class="blk"><b>사건 끝: 결론</b><span>히로인마다 좋음·보통·나쁨(받은 점수 합)</span><span>끝 감정, 기억(사건당 ≤3)</span></div>
+    <div class="blk"><b>다음 길</b><span>어떤 사건이 열리나, 누가 등장하나, 누가 떠나나, 80 특별 이벤트·엔딩 자격 <span class="tag src">14쪽 6번</span></span></div>
+  </div>
+  <div class="compress">1~6판은 호감·감정·기억이 비트마다 대사를 갈라서 경우의 수가 곱해졌다. F16판은 그 갈래를 모두 없앴다. 상태는 「무엇이 열리나」만 정한다.</div>
+</section>
+
+<section>
+  <span class="eyebrow">2 · 1년의 모양</span>
+  <h2>공통 사건 + 단계 사다리 + 관계 상태</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>덩어리</th><th>무엇</th><th>열리는 조건</th></tr></thead>
+    <tbody>
+      <tr><td>공통 사건</td><td>달마다 하나. 여러 히로인이 함께, 등장한 사람만 반응. 최대 5명 <span class="tag ext">확장</span></td><td>날짜(필수)</td></tr>
+      <tr><td>단계 사다리</td><td>히로인마다 개인 사건. 일정 칸에서 고름 <span class="tag src">16~17쪽</span></td><td>호감 20·40·60 문턱 + 앞 칸 끝 + 이탈 아님</td></tr>
+      <tr><td>기억 열쇠</td><td>함께한 일이 사다리를 일찍 엶</td><td>예: 3월에 같이 걸음 → 사다리 1이 호감 0에서도</td></tr>
+      <tr><td>화해 사건</td><td>삐진 채 사건이 끝나면 「달래기」 활동</td><td>끝 감정이 삐짐</td></tr>
+      <tr><td>특별 이벤트·루트</td><td>80 넘은 히로인 중 한 명 <span class="tag src">14쪽 6~8번</span></td><td>10월 경계, 80 이상, 이탈 아님</td></tr>
+      <tr><td>월별 점검 <span class="tag ext">확장</span></td><td>5월 끝 호감 20 미만, 7월 끝 40 미만이면 조용히 멀어짐(탈락). 7월 끝 60 이상이면 유력</td><td>공통 사건이 끝날 때, 만난 히로인 모두</td></tr>
+      <tr><td>이탈 <span class="tag ext">확장</span></td><td>짧은 이별 장면(배드 엔딩 이른 판), 되돌리지 않음</td><td>나쁨 결론 연속 2번, 또는 20 이상이었다가 0</td></tr>
+    </tbody></table></div>
+  <p class="note">관계 상태 하나로 묶는다: 미등장 → 후보 → 유력(80) → 루트 / 이탈 / 친구로 남음. 16명이 같은 루트 틀을 쓰고, 엔딩은 히로인마다 해피·배드·히든 <span class="tag src">3쪽</span>.</p>
+</section>
+
+<section>
+  <span class="eyebrow">3 · 점수 규칙</span>
+  <h2>선택 하나, 같이 있는 히로인 하나</h2>
+  <div class="pipe">
+    <div class="step"><span class="n">① 기본값</span><span>글자가 맞으면 +5, 반대면 −5, 없으면 0 <span class="tag src">15쪽</span>. 함정 상황이면 그 히로인만 두 극 결과를 맞바꿈</span></div>
+    <div class="step"><span class="n">② 달래기</span><span>감정을 달래는 선택이면 감정을 끄고 기본값 그대로</span></div>
+    <div class="step"><span class="n">③ 감정 이동</span><span>켜진 감정이 결과를 한 칸 옮김(+5→0, 0→−5, −5→0). <b>같은 사건 안 뒤 선택에만</b>. 서운함은 다음 선택 한 번만</span></div>
+    <div class="step"><span class="n">④ 꼬리표</span><span>반응 한 줄에 감정 꼬리표 하나. 유형 문서 표가 정한다(예: ENFP는 F +5 → 감동, T −5 → 서운함). 붙으면 그 감정이 켜지고, 사건이 끝나면 꺼져 「끝 감정」으로만 남는다</span></div>
+  </div>
+  <p class="note">모든 단계가 −5·0·+5 안에서만 움직인다. 점수는 시드에 적지 않고 내보낼 때 규칙으로 계산한다.</p>
+</section>
+
+<section class="play" id="play">
+  <span class="eyebrow">4 · 직접 눌러 보기</span>
+  <h2>3월 「개강총회 날」</h2>
+  <p>플레이어 MBTI를 고르면 시작 호감(14쪽 궁합표)이 정해진다. 비트마다 하나를 고르면 같이 있는 사람의 호감이 바뀌고, 끝에 결론과 다음에 열리는 것이 나온다. A·B는 임시로 루아·나츠다. 대사는 아직 없고 선택지는 요지다.</p>
+  <div class="controls">
+    <label for="mbti">플레이어 MBTI</label>
+    <select id="mbti"></select>
+    <button id="reset" type="button">선택 지우기</button>
+  </div>
+  <div class="state" id="state"></div>
+  <div id="beats" style="display:flex;flex-direction:column;gap:10px"></div>
+  <div class="panel" id="ending"></div>
+</section>
+
+<section>
+  <span class="eyebrow">5 · 숫자</span>
+  <h2>써야 할 대사 칸</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>판</th><th>대사를 가르는 것</th><th class="num">완성판 (16명)</th><th class="num">프로토타입 (3명)</th></tr></thead>
+    <tbody>
+      <tr><td>묶기 전</td><td>감정 8 × 호감 단계 6 × 기억 갈래를 비트마다 곱함</td><td class="num">약 200,000</td><td class="num">—</td></tr>
+      <tr><td>5판</td><td>말결 열쇠(거리 3 × 온도 3)</td><td class="num">약 6,900</td><td class="num">647</td></tr>
+      <tr><td><b>F16판</b></td><td><b>없음(한 갈래)</b></td><td class="num"><b>약 1,870</b></td><td class="num"><b>280</b></td></tr>
+    </tbody></table></div>
+  <p class="note">프로토타입 280칸: 공통 사건 4개 182(반응 120, 본문·첫마디·결론 62), A·B 사다리 48, 화해·경고 15, 감정·기억 한마디 33, 이탈 장면 2. 에이전트 실행 66회(본문 초안까지 95회). 완성판에서 큰 덩어리는 공통 사건 반응 576과 사다리·루트 660이다.</p>
+</section>
+
+<section>
+  <span class="eyebrow">5½ · 감정·대사·표정을 단계로 맞추기 (EV30)</span>
+  <h2>무표정인데 「좋아해」는 안 된다</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>단계</th><th>표정 <span class="tag src">14쪽</span></th><th>대사에 허용되는 거리감</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>눈과 고개를 돌림</td><td>피하거나 짧게</td></tr>
+      <tr><td>20</td><td>무표정</td><td>예의, 사무적</td></tr>
+      <tr><td>40</td><td>살짝 웃음</td><td>친근함, 가벼운 장난</td></tr>
+      <tr><td>60</td><td>(기획서 예시 없음)</td><td>속마음 일부, 서운함을 말로</td></tr>
+      <tr><td>80</td><td>홍조, 성우 멘트</td><td>설렘, 고백에 가까운 말</td></tr>
+    </tbody></table></div>
+  <p>제작 때 계산해 보니 공통 사건은 히로인마다 단계가 3~5개에 걸친다(시작 호감과 시간 쓰는 법이 플레이어마다 다르기 때문). 단계 사다리와 루트 사건은 한 단계뿐이다.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>방법</th><th class="num">프로토타입 반응</th><th class="num">프로토타입 전체</th><th class="num">완성판 전체</th></tr></thead>
+    <tbody>
+      <tr><td>단계 무시 (F16판)</td><td class="num">120</td><td class="num">280</td><td class="num">약 1,870</td></tr>
+      <tr><td>전부 나누기</td><td class="num">357</td><td class="num">약 600</td><td class="num">약 3,470</td></tr>
+      <tr><td><b>섞기 (승인):</b> 사건마다 핵심 비트 하나만 단계별, 나머지는 단계 중립 본문 + 단계 꼬리 한마디</td><td class="num">240</td><td class="num"><b>약 484</b></td><td class="num"><b>약 2,850</b></td></tr>
+    </tbody></table></div>
+  <p class="note">말투 검사기가 단계별 금지 표현(예: 「좋아해」는 80에서만)을 막는다. 프로토타입은 검증 시나리오 Q1~Q12로 모든 단계 얼굴·대사, 5월·7월 탈락, 유력, 이탈, 함정, 10월 성공·실패, 해피·히든·루트 배드 엔딩을 한 번씩 보게 짠다. 등장 하한은 5월 20, 7월 40, 10월 75(EV32).</p>
+</section>
+
+<section>
+  <span class="eyebrow">5¾ · 말투 수준 변형 (F20)</span>
+  <h2>이야기는 한 갈래, 말투만 해요체·반말·애교</h2>
+  <p>히로인 관계(선배·동기·조교)는 아직 어디에도 정해져 있지 않다(기획서 3쪽은 묶어서만 말함). 새얀 원고는 첫 만남부터 반말이라 「동기, 처음부터 반말」이 맞는다. 아래는 새얀 동기·A 선배·B 동기로 둔 예다.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>사건</th><th>새얀(동기)</th><th>A(선배)</th><th>B(동기)</th></tr></thead>
+    <tbody>
+      <tr><td>3월</td><td>반말</td><td>해요체</td><td>해요체(첫 만남)</td></tr>
+      <tr><td>5월</td><td>반말·애교</td><td>해요체</td><td>반말·애교</td></tr>
+      <tr><td>7월</td><td>반말·애교</td><td>반말·애교</td><td>반말·애교</td></tr>
+      <tr><td>10월</td><td>반말·애교</td><td>반말·애교</td><td>반말·애교</td></tr>
+    </tbody></table></div>
+  <p class="note">닿는 수준만 세면 반응 칸 195 → 282~306(모든 줄 3벌이면 585). 프로토타입 전체 약 500 → 약 700, 완성판 약 4,100~4,400. 「9월 전에는 80이 안 되게」(EV10)로 정하면 애교는 10월에만 남고 프로토타입은 약 610.</p>
+</section>
+
+<section>
+  <span class="eyebrow">F21 · 함정과 비트 수</span>
+  <h2>함정은 관계 품질 선택지로, 프로토타입도 사건당 5~7비트</h2>
+  <p><b>함정(확인됨):</b> 지금은 「상황 태그가 맞으면 극 결과를 계산으로 맞바꿈」이다. 바꾸면, 교차 주의 상황의 비트는 관계 품질 선택지 3개로 쓰고, 그 유형에게만 예상과 반대인 값을 표로 미리 정한다. 예: 3월 첫 비트 「무리 속으로 데려가 같이 앉는다」는 보통 +5지만 ENFP(새얀)에게는 −5, 「조용히 옆자리」는 보통 0이지만 ENFP에게 +5. 등장한 히로인마다 +5가 나오는 선택지가 하나는 꼭 남게 검사한다.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>프로토타입</th><th class="num">4비트판</th><th class="num">5~7비트판</th></tr></thead>
+    <tbody>
+      <tr><td>비트 수 (3·5·7·10월)</td><td class="num">14</td><td class="num">22 (6·5·5·6)</td></tr>
+      <tr><td>비트 × 등장 히로인</td><td class="num">40</td><td class="num">64</td></tr>
+      <tr><td>대사 칸, 말투 변형 전</td><td class="num">약 500</td><td class="num">약 585</td></tr>
+      <tr><td>대사 칸, 말투 변형 후 (해요체·반말만, EV42)</td><td class="num">약 520</td><td class="num">약 590~640</td></tr>
+      <tr><td>에이전트 실행</td><td class="num">약 69</td><td class="num">약 93</td></tr>
+    </tbody></table></div>
+  <p class="note">완성판(16명): 말투 변형 전 약 3,400칸, 후 약 3,500~3,700칸(해요체·반말만). 결론 값은 좋음·보통·나쁨, 관계 상태는 미등장·등장·유력·탈락·이탈·루트·친구로 남음 7개로 맞췄다.</p>
+</section>
+
+<section>
+  <span class="eyebrow">6 · Founder에게 묻는 것</span>
+  <h2>확인 항목</h2>
+  <dl class="dec">
+    <dt>EV30~33</dt><dd><b>승인됨.</b> 단계 맞춤(섞기), 핵심 비트만 단계별, 등장 하한 5월 20·7월 40·10월 75, 검증 시나리오 Q1~Q12</dd>
+    <dt>EV42</dt><dd><b>Founder 방향.</b> 말투 변형은 확실히 가를 수 있는 해요체·반말 둘만. 애교는 반말 안의 꾸밈</dd>
+    <dt>EV40</dt><dd><b>확인됨.</b> 함정 = 교차 주의 상황의 관계 품질 선택지에서 유형별로 미리 정한 값(맞바꿈 계산 없앰)</dd>
+    <dt>EV41</dt><dd><b>확인됨.</b> 함정 값은 −5/0/+5 중 작가가 정하되, 등장 히로인마다 +5 선택지 하나 이상</dd>
+    <dt>EV38</dt><dd>히로인 관계(선배·동기·조교)를 배역 표에 두고 Founder가 배정. 새얀은 동기·처음부터 반말</dd>
+    <dt>EV39</dt><dd>말투 변형은 그 사건에서 닿는 수준만</dd>
+    <dt>EV10</dt><dd>너무 이른 80: 최적 플레이로도 9월 전에는 80이 안 되게 (추천)</dd>
+    <dt>EV34</dt><dd><b>승인.</b> 감정 이동으로 결과가 바뀐 반응에는 「감정 이동 한마디」를 붙여 대사와 결과를 맞춘다</dd>
+    <dt>EV35</dt><dd><b>승인.</b> 한 선택에 말로 반응하는 히로인은 최대 2명, 나머지는 표정만</dd>
+    <dt>EV36</dt><dd><b>승인.</b> 단계가 오르는 순간: 반응 줄 동안 직전 단계 표정, 다음 줄부터 새 단계</dd>
+    <dt>EV37</dt><dd><b>승인.</b> 설계 CSV는 대장, 시드에 들어간 값은 시드가 정본</dd>
+    <dt>EV28</dt><dd><b>결정됨.</b> 서운함은 다음 선택 한 번만 점수를 깎는다</dd>
+    <dt>EV29</dt><dd><b>결정됨.</b> 월별 점검: 5월 끝 20 미만 탈락, 7월 끝 40 미만 탈락·60 이상 유력, 10월 경계 80(기획서)</dd>
+    <dt>EV25</dt><dd>사건 결론 = 받은 점수 합의 부호(좋음·보통·나쁨). 결론 대사는 히로인 × 3종 한 줄씩</dd>
+    <dt>EV26</dt><dd>단계 사다리 문턱 20·40·60, 80은 특별 이벤트(루트 진입)</dd>
+    <dt>EV27</dt><dd>감정은 표정 + 감정 한마디, 기억은 기억 한마디 + 열림 조건. 반응 본문은 한 갈래</dd>
+    <dt>EV21</dt><dd>이탈: 나쁨 결론 연속 2번 또는 20 이상 → 0. 되돌리지 않음</dd>
+    <dt>EV2</dt><dd>등장은 사건 도입에서 한 번, 최대 5명(루트 뒤 루트 히로인 + 2)</dd>
+    <dt>EV16</dt><dd>공통 사건에서 새얀 +5 기회는 사건당 1~2개(검증된 새얀 1년 예산 보존)</dd>
+    <dt>EV17</dt><dd>프로토타입 A·B는 등장·사다리 1~3·이별 장면까지, 루트는 틀만</dd>
+    <dt>EV14</dt><dd>비트 본문도 에이전트 초안 + 사람 승인</dd>
+    <dt>EV10</dt><dd>「너무 이른 80」 경고 기준 달(15쪽 10번) — 미정</dd>
+  </dl>
+</section>
+
+</div>
+
+<script>
+(function(){
+  // Start affection from the approved p.14 matrix (player row -> heroine column).
+  var TYPES=["INFP","ENFP","INFJ","ENFJ","INTJ","ENTJ","INTP","ENTP","ISFP","ESFP","ISTP","ESTP","ISFJ","ESFJ","ISTJ","ESTJ"];
+  var START={
+    saeyan:[30,30,40,30,40,30,30,30,0,0,0,0,0,0,0,0],
+    rua:[30,30,30,40,30,40,30,30,0,0,0,0,0,0,0,0],
+    natsu:[0,0,0,0,20,20,20,20,10,10,10,10,20,40,20,40]
+  };
+  var CAST={saeyan:{nm:"새얀",mbti:"ENFP",role:"주인공 히로인"},rua:{nm:"루아",mbti:"INFP",role:"A (임시)"},natsu:{nm:"나츠",mbti:"ISTP",role:"B (임시)"}};
+  var AX={E:0,I:0,S:1,N:1,T:2,F:2,J:3,P:3};
+  var TRAPS_BY_TYPE={ENFP:{after_crowd_peak:"EI"}};
+  // 04 emotions: shift, duration, priority (1 strongest), label. 04 is canonical.
+  var EMO={sulk:["cap",0,0,"삐짐"],jealousy:["n2neg",0,0,"질투"],hurt:["cap",0,0,"서운함"],
+    disappointment:["cap",0,0,"실망"],wariness:["none",0,0,"경계"],flutter:["neg2n",0,0,"설렘"],moved:["neg2n",0,0,"감동"]};
+  // Emotion tag per (type, pole) from the type docs section 7.1 (mbti-criteria @c3c3442). null = no tag.
+  var TAG={ENFP:{E:"flutter",I:"hurt",N:"flutter",S:null,F:"moved",T:"hurt",P:"flutter",J:null},
+           INFP:{I:null,E:null,N:"flutter",S:null,F:"moved",T:"hurt",P:null,J:null},
+           ISTP:{I:null,E:null,S:"flutter",N:null,T:"flutter",F:null,P:null,J:"hurt"}};
+  var JEALOUSY_MIN=40, ALL=["saeyan","rua","natsu"];
+  var BEATS=[
+    {id:"b1",place:"경영학관 강의실",slots:"S",ctx:"after_crowd_peak",trap:true,title:"개강총회 전, 새얀이 창가에서 혼자 숨을 고른다",
+     opts:[{t:"새얀을 앞줄 무리로 데려가 같이 앉는다",a:"E"},{t:"옆자리에 조용히 앉아 자리를 지켜 준다",a:"I"},{t:"뒤쪽에 따로 앉는다",a:null}]},
+    {id:"b2",place:"학생식당 · 메뉴 36가지",slots:"ALL",title:"새얀이 메뉴를 못 고른다. 같은 테이블에 루아·나츠",
+     opts:[{t:"가격과 빨리 나오는 순으로 골라 준다",a:"T"},{t:"오늘 기분을 묻고 같이 고른다",a:"F"},{t:"자기 메뉴만 고른다",a:null}]},
+    {id:"b3",place:"정문 앞, 해 질 무렵",slots:"ALL",title:"누구와 같이 걸을까",
+     opts:[{t:"새얀에게 같이 가자고 한다",fav:"saeyan"},{t:"루아에게 같이 가자고 한다",fav:"rua"},{t:"나츠에게 같이 가자고 한다",fav:"natsu"}]},
+    {id:"b4",place:"방과 후 · 15쪽 데이트 권유",slots:"F",title:"같이 걷는 사람에게 권한다",
+     opts:[{t:"학교 호수 산책할래?",a:"E"},{t:"도서관에서 같이 책 읽을래?",a:"I"},{t:"잘 가, 다음에 봐!",a:null}]}
+  ];
+  var picks=[null,null,null,null];
+  var sel=document.getElementById("mbti");
+  TYPES.forEach(function(t){var o=document.createElement("option");o.value=t;o.textContent=t;sel.appendChild(o)});
+  sel.value="ENTJ";
+
+  function base(h,o,ctx){
+    if(o.fav) return o.fav===h?5:0;
+    if(!o.a) return 0;
+    var r=(CAST[h].mbti[AX[o.a]]===o.a)?5:-5;
+    var tr=ctx&&TRAPS_BY_TYPE[CAST[h].mbti]&&TRAPS_BY_TYPE[CAST[h].mbti][ctx];
+    if(tr&&tr.indexOf(o.a)>=0) r=-r;
+    return r;
+  }
+  function shift(e,v){
+    if(!e) return v; var k=EMO[e][0];
+    if(k==="cap") return v>0?0:v;
+    if(k==="n2neg") return v===0?-5:v;
+    if(k==="neg2n") return v<0?0:v;
+    return v;
+  }
+  function setEmo(S,h,e){ var cur=S.emo[h]; if(!cur||EMO[e][2]<=EMO[cur][2]) S.emo[h]=e; }
+  function josa(nm,a,b){var c=nm.charCodeAt(nm.length-1)-0xAC00;return nm+(c>=0&&c%28?a:b);}
+  function simulate(){
+    var p=TYPES.indexOf(sel.value),S={aff:{},emo:{},last:{}},sum={},mem=[],out=[],focus=null,ended=false;
+    ALL.forEach(function(h){S.aff[h]=START[h][p];S.emo[h]=S.aff[h]===0?"wariness":null;S.last[h]=null;sum[h]=0});
+    var start=JSON.parse(JSON.stringify(S.aff));
+    for(var i=0;i<BEATS.length;i++){
+      var b=BEATS[i],k=picks[i];
+      var here=b.slots==="S"?["saeyan"]:b.slots==="ALL"?ALL.slice():(focus?[focus]:[]);
+      if(ended||(b.slots==="F"&&!focus)){out.push({skip:true,here:here});continue;}
+      if(k===null){out.push({pending:true,here:here});continue;}
+      var o=b.opts[k],pre=JSON.parse(JSON.stringify(S)),ds=[];
+      here.forEach(function(h){
+        var b0=base(h,o,b.ctx),notes=[];
+        var tr=b.ctx&&TRAPS_BY_TYPE[CAST[h].mbti]&&TRAPS_BY_TYPE[CAST[h].mbti][b.ctx];
+        if(tr&&o.a&&tr.indexOf(o.a)>=0) notes.push("함정");
+        var e=pre.emo[h],v=shift(e,b0);
+        if(v!==b0) notes.push(EMO[e][3]+" 때문에 "+(b0>0?"+":"")+b0+"→"+v);
+        if(e==="hurt"){ S.emo[h]=null; notes.push("서운함 풀림(한 번만)"); } // EV28: hurt shifts one choice only
+        var nv=Math.max(0,Math.min(100,pre.aff[h]+v)),tag=null;
+        if(o.fav){ if(o.fav!==h&&pre.aff[h]>=JEALOUSY_MIN) tag="jealousy"; }
+        else if(o.a&&!tr) tag=TAG[CAST[h].mbti][o.a]||null;
+        if(o.a&&!tr&&v!==b0) tag=null; // shifted result: tag only when the type-doc score matches (04 1.2 allowed score)
+        if(tag){ S.emo[h]=tag; notes.push("꼬리표 "+EMO[tag][3]+" → 켜짐(표정·한마디)"); }
+        S.aff[h]=nv; sum[h]+=nv-pre.aff[h];
+        ds.push({h:h,v:v,real:nv-pre.aff[h],note:notes.join(" · ")});
+      });
+      if(b.id==="b3"){ focus=o.fav; mem.push(josa(CAST[focus].nm,"과","와")+" 걷기"); }
+      if(b.id==="b4"){ if(ds.length&&ds[0].v>0) mem.push(CAST[focus].nm+" 데이트 성사"); ended=true; }
+      out.push({here:here,ds:ds});
+    }
+    var done=picks.every(function(x,i){return x!==null||(out[i]&&out[i].skip)});
+    var concl={},opens=[],carried={};
+    ALL.forEach(function(h){
+      concl[h]=sum[h]>0?"좋음":(sum[h]<0?"나쁨":"보통");
+      carried[h]=S.emo[h]||null;
+      if(h!=="saeyan"){
+        if(focus===h) opens.push(CAST[h].nm+" 사다리 1 (같이 걸은 기억으로)");
+        else if(S.aff[h]>=20) opens.push(CAST[h].nm+" 사다리 1 (호감 20 이상)");
+        if(S.aff[h]>=40) opens.push(CAST[h].nm+" 사다리 2 (호감 40 이상, 1칸을 끝낸 뒤)");
+      }
+      if(concl[h]==="나쁨") opens.push(CAST[h].nm+": 다음 공통 사건 도입에 흔들림 경고. 다음에 등장해 또 실망이면 이탈");
+    });
+    return {st:S.aff,start:start,emo:S.emo,carried:carried,mem:mem,out:out,concl:concl,opens:opens,done:done,sum:sum};
+  }
+  function chip(d){
+    var c=d.v>0?"p":(d.v<0?"m":"z"),s=(d.v>0?"+":"")+d.v;
+    if(d.real!==d.v) s+=" (실제 "+(d.real>0?"+":"")+d.real+")";
+    var html='<span class="chip '+c+'">'+CAST[d.h].nm+" "+s+"</span>";
+    if(d.note) html+='<span class="chip s">'+CAST[d.h].nm+" "+d.note+"</span>";
+    return html;
+  }
+  function render(){
+    var r=simulate();
+    document.getElementById("state").innerHTML=ALL.map(function(h){
+      var a=r.st[h],stage=Math.min(4,Math.floor(a/20))*20;
+      return '<div class="who"><span class="nm">'+CAST[h].nm+' <span class="tag">'+CAST[h].mbti+'</span></span>'+
+        '<span class="aff">'+a+'</span><div class="meter"><i style="width:'+a+'%"></i></div>'+
+        '<span class="note">'+CAST[h].role+' · 시작 '+r.start[h]+' · 표정 '+stage+(r.emo[h]?' · <b style="color:var(--warn)">'+EMO[r.emo[h]][3]+'</b>':"")+'</span></div>';
+    }).join("");
+    var host=document.getElementById("beats");host.innerHTML="";
+    BEATS.forEach(function(b,i){
+      var o=r.out[i],card=document.createElement("div");card.className="beatcard"+(o.skip?" skip":"");
+      var who=o.skip?"건너뜀(사건이 끝났거나 아직 정해지지 않음)":o.here.map(function(h){return CAST[h].nm}).join(", ");
+      card.innerHTML='<header><b class="mono">'+b.id+'</b><span>'+b.place+'</span>'+(b.trap?'<span class="tag ext">함정 비트</span>':"")+'<span class="note">'+b.title+'</span></header><span class="note">같이 있는 사람: '+who+'</span>';
+      var g=document.createElement("div");g.className="opts";
+      b.opts.forEach(function(op,k){
+        var btn=document.createElement("button");btn.type="button";btn.className="opt";
+        btn.setAttribute("aria-pressed",picks[i]===k?"true":"false");btn.disabled=!!o.skip;
+        var tag=op.a?("극 "+op.a):(op.fav?"챙기기":"유지");
+        btn.innerHTML="<span>"+String.fromCharCode(97+k)+". "+op.t+"</span><small>"+tag+"</small>";
+        btn.addEventListener("click",function(){picks[i]=(picks[i]===k?null:k);render()});
+        g.appendChild(btn);
+      });
+      card.appendChild(g);
+      var ds=document.createElement("div");ds.className="deltas";
+      ds.innerHTML=o.ds?o.ds.map(chip).join(""):(o.skip?"":'<span class="note">고르면 같이 있는 사람마다 반응 한 줄과 점수가 나온다</span>');
+      card.appendChild(ds);host.appendChild(card);
+    });
+    var c=ALL.map(function(h){var s=r.sum[h];return CAST[h].nm+" "+r.concl[h]+" ("+(s>0?"+":"")+s+")"}).join(" · ");
+    var keep=ALL.filter(function(h){return r.carried[h]}).map(function(h){return CAST[h].nm+" "+EMO[r.carried[h]][3]});
+    document.getElementById("ending").innerHTML='<h3>결론 · 기숙사 방, 나인기</h3>'+
+      (r.done?'':'<p class="note">비트를 끝까지 고르면 결론이 확정된다. 지금은 진행 중 값이다.</p>')+
+      '<p>히로인별 결론: '+c+'</p>'+
+      '<p>기억: '+(r.mem.length?r.mem.join(" · "):"없음")+'</p>'+
+      '<p>끝 감정(점수 이월 없음, 열림 조건으로만): '+(keep.length?keep.join(", "):"없음")+'</p>'+
+      '<p><b>다음에 열리는 것:</b> '+(r.opens.length?r.opens.join(" / "):"새얀 기존 일정 그대로")+'</p>';
+  }
+  sel.addEventListener("change",render);
+  document.getElementById("reset").addEventListener("click",function(){picks=[null,null,null,null];render()});
+  render();
+})();
+</script>
