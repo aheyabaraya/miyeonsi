@@ -475,11 +475,15 @@ The DB is a production-time tool only. Content authority moves from the frozen d
 
 ```text
 db/seed/*.jsonl (format 1)
-  ─migrate.py 001–010→ db/seed/*.jsonl (format 11: tokens, assignment, assets, F16 beats/emotion/rules/flags, F23 traps)
+  ─migrate.py 001–011→ db/seed/*.jsonl (format 12: tokens, assignment, assets, F16 beats/emotion/rules/flags, F23 traps, F20 variants)
   ─yeardb.py export/check→ game/data/year.json + *_actor.json + actors.json
   ─yeardb.py export-csv→ db/export/csv/ (감정/함정/단계/점검/사건 목록 + README)
   ─yeardb.py sync-registry --dir PATH→ situation_tag / option_intent / type_trap / registry_import
-agent.db v2 ─agentq.py review stale|revert|edit-tag→ queue; --write-seed replaces only provenance-named rows
+agent.db v3 ─agentq.py review stale|revert|edit --tier|edit-tag→ queue; --write-seed replaces only provenance-named rows
 ```
 
-`yeardb.py` is a package under `db/tools/yeardb/` (CLI wrapper `db/tools/yeardb.py`). Seed format is `seed_meta` / schema header 11, independent of `catalog_meta.schema_version` (save schema 4). The live repository seed is still format 10 until migrate runs. Phase-1 export resolves name tokens to text so existing runtime files stay byte-identical; not-ready relationship flags stay out of `year.json`. Trap tables are content rules and are not projected into phase-1 export. Actor JSON is generated from `actor_layout` + current asset paths. Highlight portraits are stored, not wired into in-game `cast_asset`. Impact classification keeps structure-fingerprint tables unclassified until runtime-contract delivers the list. R4 template events stay a documented contract with no seedwrite branch. The approved affection score is always the rule-table delta, including any `type_trap` table value. Tools: Python 3.12+, SQLite 3.45+, stdlib only.
+`yeardb.py` is a package under `db/tools/yeardb/` (CLI wrapper `db/tools/yeardb.py`). Seed format is `seed_meta` / schema header 12, independent of `catalog_meta.schema_version` (save schema 4). The live repository seed is still format 11 until migrate 011 runs. Phase-1 export resolves name tokens to text so existing runtime files stay byte-identical; not-ready relationship flags stay out of `year.json`. Trap tables are content rules and are not projected into phase-1 export. `line_variant` is not projected into phase-1 export. Actor JSON is generated from `actor_layout` + current asset paths. Highlight portraits are stored, not wired into in-game `cast_asset`. Impact classification keeps structure-fingerprint tables unclassified until runtime-contract delivers the list. Template events (`choice.choice_family=='personality'`) write line rows and no effect. The approved affection score is always the rule-table delta, including any `type_trap` table value. Tools: Python 3.12+, SQLite 3.45+, stdlib only.
+
+## 2026-11-25 · F20 speech-tier variants
+
+Migration `011_line_variant.py` adds `line_variant`, `base_tier`, `cast.relation`, `emotion.allowed_deltas`, unique `line_id` on stage/shift lines, and an emotion FK for `event_line.emotion_tag`. Packet fields `month`, `relation`, `speechTiers`, and `affectionStage` come from the event-system range artifact. Output schema 3 uses `lines`. Voice-rules is an adapter with test stubs; `voice_status` is the worst per-tier verdict. Spec: [db/F20_VARIANT_SPEC.md](../db/F20_VARIANT_SPEC.md).

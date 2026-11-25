@@ -60,24 +60,25 @@ CREATE TABLE candidate (
   rule_trap_id          TEXT,                                          -- type_trap.trap_id whose value set the result; NULL if none
   score_status          TEXT NOT NULL CHECK (score_status IN ('match','mismatch','no_rule')),
   other_heroine_json    TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(other_heroine_json)),  -- candidates only; shape from event-system
-  emotion_tag           TEXT CHECK (emotion_tag IN ('sulk','jealousy','hurt','disappointment','wariness','flutter','moved')),
+  emotion_tag           TEXT,
   tag_status            TEXT NOT NULL CHECK (tag_status IN ('ok','conflict','no_rule')),
-  line_draft            TEXT NOT NULL,
+  lines_json            TEXT NOT NULL CHECK (json_valid(lines_json) AND json_type(lines_json)='object'),
   rationale_json        TEXT NOT NULL CHECK (json_valid(rationale_json)),                   -- persona section IDs cited
   voice_status          TEXT NOT NULL CHECK (voice_status IN ('pass','warn','fail')),
-  voice_findings_json   TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(voice_findings_json)),
+  voice_findings_json   TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(voice_findings_json)),
+  voice_checker_version TEXT,
   review_status         TEXT NOT NULL DEFAULT 'pending'
                         CHECK (review_status IN ('pending','approved','rejected','superseded')),
   approved_delta        INTEGER CHECK (approved_delta IN (-5,0,5)),
-  edited_text           TEXT,                                          -- reviewer edit; must re-pass voice check
+  edited_lines_json     TEXT CHECK (edited_lines_json IS NULL OR (json_valid(edited_lines_json) AND json_type(edited_lines_json)='object')),
   edited_voice_status   TEXT CHECK (edited_voice_status IN ('pass','warn','fail')),
   -- approval rules (design §5): the score is always the rule score (traps are part of the rule)
   -- IS / IS NOT and coalesce so that NULLs cannot slip through a CHECK (SQLite accepts NULL results).
   CHECK (review_status IS NOT 'approved' OR (rule_delta IS NOT NULL AND approved_delta IS rule_delta)),
   CHECK (review_status IS NOT 'approved' OR
-         coalesce(CASE WHEN edited_text IS NULL THEN voice_status ELSE edited_voice_status END, 'fail') <> 'fail'),
+         coalesce(CASE WHEN edited_lines_json IS NULL THEN voice_status ELSE edited_voice_status END, 'fail') <> 'fail'),
   -- An edited line must carry its re-validation result; SQLite CHECK would otherwise accept NULL.
-  CHECK (edited_text IS NULL OR edited_voice_status IS NOT NULL),
+  CHECK (edited_lines_json IS NULL OR edited_voice_status IS NOT NULL),
   CHECK (review_status IS NOT 'approved' OR tag_status = 'ok')
 );
 CREATE UNIQUE INDEX candidate_run_slot
@@ -102,4 +103,4 @@ BEGIN SELECT RAISE(ABORT, 'review_log is append-only'); END;
 CREATE TRIGGER review_log_no_delete BEFORE DELETE ON review_log
 BEGIN SELECT RAISE(ABORT, 'review_log is append-only'); END;
 
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;

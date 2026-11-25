@@ -1,14 +1,14 @@
 # 두근두근 새내기 제작용 DB 스키마
 
-작성 2026-11-25 · 상태 **스키마 승인(Founder, 2026-11-25), 변경 관리 도구 구현됨, 시드 형식 11은 migrate 후, 결정 기록 대기** · 정본 스키마 [schema.sql](schema.sql)
+작성 2026-11-25 · 상태 **스키마 승인(Founder, 2026-11-25), 변경 관리 도구 구현됨, 시드 형식 12는 migrate 후, 결정 기록 대기** · 정본 스키마 [schema.sql](schema.sql)
 
-이 폴더는 2주 프로토타입에서 쓸 얇은 DB의 테이블 구조와 부모-자식 관계, 시드, 도구를 둔다. 게임 런타임 코드, `year.json`, 세이브 구조는 바꾸지 않았다. 시드 형식은 `seed_meta.seed_format_version`과 `schema.sql` 첫 줄 `-- seed_format_version: 11`이 같아야 한다. 지금 저장소 시드는 10이고, 검토자가 `db/tools/migrate.py`를 돌리면 11이 된다.
+이 폴더는 2주 프로토타입에서 쓸 얇은 DB의 테이블 구조와 부모-자식 관계, 시드, 도구를 둔다. 게임 런타임 코드, `year.json`, 세이브 구조는 바꾸지 않았다. 시드 형식은 `seed_meta.seed_format_version`과 `schema.sql` 첫 줄 `-- seed_format_version: 12`가 같아야 한다. 지금 저장소 시드는 11이고, 검토자가 `db/tools/migrate.py`를 돌리면 12가 된다.
 
-도구 최소 판(C7): **Python 3.12 이상**, **SQLite 3.45 이상**. `yeardb.py build`와 `migrate.py`가 이보다 낮으면 각각 `V001`/`V002`로 멈춘다.
+도구 최소 판(C7): **Python 3.12 이상**, **SQLite 3.45 이상**. `yeardb.py build`와 `migrate.py`가 이보다 낮으면 각각 `V001`/`V002`로 멈춘다. 말투 변형 부모 검사는 같은 코드 `V001`/`V002`/`V003`을 다른 문장으로 쓴다.
 
 ```bash
 python3 db/tools/migrate.py --check   # 남은 시드 이동이 있으면 실패, 없으면 OK
-python3 db/tools/migrate.py           # 시드 형식 1→11. 시드 JSONL만 다시 씀
+python3 db/tools/migrate.py           # 시드 형식 1→12. 시드 JSONL만 다시 씀
 python3 db/tools/yeardb.py check      # 시드 → year.json·actor JSON 바이트 일치
 python3 db/tools/yeardb.py export     # 시드에서 year.json과 actor JSON을 다시 씀
 python3 db/tools/yeardb.py export-csv # 감정/함정/단계/점검/사건 목록 CSV와 README
@@ -17,7 +17,8 @@ python3 db/tools/yeardb.py build      # db/content.db를 만들어 SQL로 조회
 python3 db/tools/yeardb.py impact ID  # 이 ID를 가리키는 시드 행
 python3 db/tools/agentq.py packet --event E --beat B --cast C --out DIR [--stage-ranges PATH]
 python3 db/tools/agentq.py ingest --run-id R --packet DIR/packet.json [--stage-ranges PATH]
-python3 db/tools/agentq.py review list|show|approve|reject|edit|edit-tag|propose-trap|export-trap-proposals|verify|stale|revert
+python3 db/tools/agentq.py review list|show|approve|reject|edit-tag|propose-trap|export-trap-proposals|verify|stale|revert
+python3 db/tools/agentq.py review edit ID --tier polite|casual --text TEXT
 ```
 
 `yeardb.py import`는 시드 형식 5 이후 쓰지 않는다. 처음 시드는 이미 들어와 있고, 형식 변경은 `migrate.py`만 한다.
@@ -62,6 +63,7 @@ erDiagram
   cast |o--o{ event : "개별 사건 (공통은 null)"
   event ||--|{ template_beat : "비트"
   event ||--|{ event_line : "본문·후일담"
+  event_line ||--o{ line_variant : "말투 변형"
   template_beat ||--o| choice : "선택 0~1"
   choice ||--|{ choice_option : "선택지"
   choice_option }o--o| personality_pole : "appeal"
@@ -130,7 +132,7 @@ erDiagram
 | `ruleset` | 후보 기준 80, 하루 활동 예산 등 (1행) | 기획서 14쪽, year.json `rules` |
 | `ruleset_identity_clue` / `_flag` | 김집착 정체를 밝히기 전에 필요한 단서·플래그 | 기획서 14쪽 해피 조건 |
 | `rule_pole_affection` | 성격 반응 +5 / −5 / 0 (1행) | mbti-criteria 인계 |
-| `emotion` | 감정 태그 7개와 읽기 이동. 최종 호감 점수를 바꾸지 않음 | F16 |
+| `emotion` | 감정 태그 7개와 읽기 이동, `allowed_deltas`. 최종 호감 점수를 바꾸지 않음 | F16, F20 |
 | `registry_import` | mbti-criteria 등록부 파일의 커밋·sha256·판. 파일마다 한 줄 | F23 |
 | `situation_tag` | 상황 태그 21개와 한국어 이름 | F23, mbti-criteria 등록부 |
 | `option_intent` | 상황 태그마다 고를 수 있는 하는 일 63개 | F23, mbti-criteria 등록부 |
@@ -144,7 +146,7 @@ erDiagram
 | `asset` / `asset_revision` / `cast_asset` / `actor_layout` | 그림·소리와 actor JSON | C1, H4, H5 |
 | `retired_id` | 지운 ID 묘비 | C4 |
 | `seed_meta` | 시드 형식 번호 한 줄 | M3 |
-| `cast` | 게임 배역. `role_mbti` UNIQUE라 16명이면 유형마다 1명. 이름·멤버는 위 표에서 계산 | 기획서 5–6쪽, year.json `casts` |
+| `cast` | 게임 배역. `role_mbti` UNIQUE라 16명이면 유형마다 1명. `relation`은 비어 있음. 이름·멤버는 위 표에서 계산 | 기획서 5–6쪽, year.json `casts`, F20 |
 | `expression_stage` | 호감 20점 단위 표정 (0·20·40·60·80, 100은 80 표정). 그림은 `asset_id` | 기획서 14쪽, H8 |
 | `cast_info_reveal` | 호감이 오를수록 허브에서 더 보이는 정보 | 기획서 16–17쪽 5번. 자리만 |
 | `route` / `route_milestone` | 히로인별 경로와 순서 있는 핵심 사건 | 기획서 14쪽, year.json `routes` |
@@ -156,7 +158,8 @@ erDiagram
 | `choice` | 비트의 선택 지점 (비트당 0~1), `choice_family` | 기획서 14쪽, mbti-criteria, F16 |
 | `choice_option` | 선택지 하나. `appeal`은 MBTI 극, `intent_id`는 하는 일, `flow`는 다음 비트/사건 끝 | year.json `choice.options`, F16, F23 |
 | `beat_option_authored` / `beat_option_memory` | 비트 선택지의 슬롯 호감·기억 읽기/쓰기. 지금은 비어 있음 | F16 |
-| `event_line` | 본문·후일담·선택 반응·엔딩 이유별 대사. `emotion_tag`, `stage` | year.json `lines`, `after`, `response`, `reasonVariantLines` |
+| `event_line` | 본문·후일담·선택 반응·엔딩 이유별 대사. `emotion_tag`, `stage`, `base_tier` | year.json `lines`, `after`, `response`, `reasonVariantLines`, F20 |
+| `line_variant` | 같은 대사의 다른 말투 문장. `year.json`으로 나가지 않음 | F20 |
 | `event_open_alt` | 사건 열기 조건의 다른 갈래. 지금은 비어 있음 | F16 |
 | `event_presence_rule` / `event_slot_candidate` | 누가 서는가. 지금은 비어 있음 | F16 |
 | `relationship_checkpoint` | 5월/7월 유지·후보 바닥. 지금은 비어 있음 | F16 J3 |
@@ -311,7 +314,8 @@ erDiagram
 - 호감 점수가 한 번에 얼마나 바뀌는지는 `effect` 표와 스키마 CHECK다. 에이전트가 제안한 숫자는 최종 점수가 아니다.
 - 후보가 되려면 호감이 얼마여야 하는지는 `ruleset` 한 줄의 `candidate_threshold`다.
 - 호감이 바뀌는 선택에 선택지가 몇 개인지는 내보내기 검사 뷰다. 아직 고치지 못한 9건만 [pending_rule_exceptions.json](pending_rule_exceptions.json)에 있다. 새로 쓴 비트는 F161이 선택지 3개를 본다.
-- 감정 태그 일곱 개는 `emotion` 표다. 에이전트가 붙인 태그는 `review edit-tag`로 고친다. 최종 호감 점수는 규칙 표 값이다.
+- 감정 태그 일곱 개는 `emotion` 표다. 에이전트가 붙인 태그는 `review edit-tag`로 고친다. 태그가 허용하는 점수는 `emotion.allowed_deltas`다. 최종 호감 점수는 규칙 표 값이다.
+- 말투 변형은 `line_variant`다. 기본 문장은 `event_line.base_tier`다. 패킷의 `speechTiers`와 `event_month`는 사건 시스템 범위 파일에서 온다.
 - 함정 값은 `type_trap` 표에서 찾는다. 히로인 유형과 비트의 상황 태그와 선택지의 하는 일이 맞는 행이 있으면 그 값이 규칙 점수다. 에이전트 숫자는 최종 점수가 아니다.
 - 선택지가 다음 비트로 가는지 사건이 끝나는지는 `choice_option.flow`다.
 - 게임이 아직 읽지 않는 진행 플래그는 `relationship_flag.runtime_ready=0`이다. `year.json`에 나가지 않는다.
@@ -326,9 +330,9 @@ erDiagram
 끝남 (2026-11-25):
 
 - `yeardb.py`의 build / export / check / impact / export-csv / sync-registry. `import`는 시드 형식 5에서 은퇴.
-- `migrate.py`와 `db/migrations/001`–`010` (시드 형식 1→11). 지금 저장소 시드는 10이고, 검토자가 migrate를 돌린 뒤에 커밋한다.
+- `migrate.py`와 `db/migrations/001`–`011` (시드 형식 1→12). 지금 저장소 시드는 11이고, 검토자가 migrate 011을 돌린 뒤에 커밋한다.
 - 이름 토큰, 배역↔멤버, 자산·초상, 묘비, 비트, 감정, 진행 규칙, `runtime_ready` 플래그, 함정 등록부, 영향 목록, 내보내기 검사 A001–A004·A101–A105·F160–F172·T002–T003.
-- `agentq.py` 대기열 판 2 (`heroine_reaction.v2`). `review stale` / `review revert` / `review edit-tag`. 템플릿 사건 점수는 아직 시드에 쓰지 않는 계약만 둔다.
+- `agentq.py` 대기열 판 3 (`heroine_reaction.v3`). `review edit --tier` / `review stale` / `review revert` / `review edit-tag`. 성격 템플릿 사건은 대사만 쓰고 효과 행은 쓰지 않는다.
 - 시드 최초 가져오기.
 - `local_verify.sh` 연결.
 - 기능명세·요구·아키텍처·인덱스 문서 갱신.
