@@ -9,6 +9,8 @@ Domain: design · Type: spec · Audience: internal
 같이 보는 문서:
 - [prototype.md](prototype.md) — 프로토타입(히로인 3명, 핵심 사건 4개) 범위, 기존 51사건 안의 「누구와 시간을 보내나」 자리, 숫자
 - [first-month.md](first-month.md) / [first-month.event.json](first-month.event.json) — 3월 사건 예시와 계산기용 데이터
+- [backend-review.md](backend-review.md) — 백엔드 설계 검토(DB·노드 구조·확장성), 문제 G1~G12, 결정 EV34~EV37
+- [data/](data/README.md) — 설계 대장 CSV(결정·단계·감정·점검·사건·단계 범위·대사 칸·시나리오·문제 목록)
 - [stage-matching.md](stage-matching.md) — 감정·대사·표정을 호감 단계(0·20·40·60·80)로 맞추는 법, 최종 경우의 수, 프로토타입 검증 시나리오(EV30~EV33)
 - [formulas.md](formulas.md) — 대사 칸·에이전트 실행 수 계산식, 80점 예산·이탈 검사, 계산기 설계
 - [explainer.html](explainer.html) — Founder 검토용 그림 요약과 눌러 보는 3월 사건
