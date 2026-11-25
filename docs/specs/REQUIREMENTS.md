@@ -84,3 +84,22 @@ UI-12A: Visual theme consistent across title, setup, dialogue, choice, pause, an
 ## PR12 QA handoff trace · 2026-11-23
 
 NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entrypoint. It checks compiler and annual bundle without rewriting artifacts; then phase3/7 annual, presentation, MBTI and PR12 UI contracts. A separate `--lint` and `--launch` path covers native QA after the user supplies an external SDK. Actual native screenshot/keyboard/save evidence is still **NOT_RUN** from this connector session. Detailed test IDs UI-01–UI-10 are in `docs/handoff/2026-11-23-pr12-local-handoff.md`.
+
+## 사건 시스템 · PR 3 (2026-11-25, 설계)
+
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-EVT-01 | 사건은 도입 → 비트 5~7 → 마무리, 선택지는 언제나 3개 | F4·F21, 기획서 14쪽 3번 | FS-EVT-01·02 | 미충족(설계) | 계산기 `model.py` 검사 |
+| FR-EVT-02 | 대사는 사건 안에서 한 갈래. 호감·감정·기억은 결론으로만 다음 길을 정함 | F16 | FS-EVT-02·04 | 미충족(설계) | 컴파일 결과에 상태로 갈리는 반응이 단계 비트 밖에 없음 |
+| FR-EVT-03 | 한 선택의 호감 변화는 −5·0·+5 | 기획서 14쪽 3번 | FS-EVT-03 | 미충족(설계) | 모든 (감정, 기본값) 조합 시험 |
+| FR-EVT-04 | 호감에 따라 열리는 사건이 달라진다(사다리 층) | 기획서 14쪽 4번 | FS-EVT-05 | 미충족(설계) | 시험 경로 Q1·Q2 |
+| FR-EVT-05 | 5·7월 점검에서 문턱 미만은 탈락, 7월 60 이상은 유력 | **확장**, F17 | FS-EVT-07 | 미충족(설계) | 시험 경로 Q3·Q4 |
+| FR-EVT-06 | 나쁨 결론 2번 연속 또는 20 찍은 뒤 0이면 이탈, 되돌리지 않음 | **확장**, EV21 | FS-EVT-07 | 미충족(설계) | 시험 경로 Q5 |
+| FR-EVT-07 | 한 사건 등장 최대 5명, 등장 하한 5월 20·7월 40·10월 75 | **확장**, EV2·F18 | FS-EVT-06 | 미충족(설계) | 계산기 등장 검사 |
+| FR-EVT-08 | 감정·대사·표정이 같은 호감 단계로 함께 간다 | Founder 2026-11-25, EV30 | FS-EVT-08 | 미충족(설계) | 말투 검사 단계별 금지 표현 |
+| FR-EVT-09 | 함정은 교차 주의 상황의 관계 품질 선택지에서 유형별로 미리 정한 값, 등장 히로인마다 +5 하나 이상 | **확장**, F23 | FS-EVT-03 | 미충족(설계) | 내보내기 「이길 길」 검사 |
+| FR-EVT-10 | MBTI 글자만 보고 집중하는 플레이어도 10월 경계에서 80에 닿는다 | 기획서 14쪽 5번, F6 | FS-EVT-10 | 미충족(설계) | 예산 검사 R1·R8 |
+| NFR-EVT-01 | 대사 칸은 경로 수가 아니라 히로인·비트 수에 1차로만 는다 | F16 | FS-EVT-10 | 충족(설계 계산) | `formulas.md` 2절, `data/cell_counts.csv` |
+| NFR-EVT-02 | 정본 한 곳: 점수 규칙·감정·함정·결론 값은 각자 한 표에서만 고친다 | 정본 지도 | event-system `backend-review.md` 2절 | 부분 | 검토 G2(유형 반응표) 해결 전까지 부분 |
+| NFR-EVT-03 | 히로인·비트를 늘려도 단계 범위·대사 칸·예산을 계산기가 다시 낸다 | EV37 | FS-EVT-10 | 미충족 | 계산기 구현 뒤 |
+| NFR-EVT-04 | 점수는 시드에 저장하지 않는다 | 변경 관리 R4 | FS-EVT-03 | 미충족(설계) | 내보내기 검사 |

@@ -462,3 +462,40 @@ flowchart TD
 ### PR12 local development and handoff · 2026-11-23
 
 The local reproducibility wrapper `renpy/phase3-year-runtime/scripts/local_verify.sh` does not write game state: verify frozen source + versioned Q2/Q3 overlay → `year.json` → `annual-bundle.json` via `--check`, run phase3/7 reducer and PR12 UI source checks, optionally invoke the external Ren'Py SDK for lint/GUI. This does not alter the central reducer, scene screens, content/saves schema, or Steam deployment. Current implementation gate is [2026-11-23 handoff](handoff/2026-11-23-pr12-local-handoff.md), and current delivery order is [PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md).
+
+## 사건 시스템 구조 · 설계 (PR 3, 2026-11-25)
+
+### 책임
+맡는 것: 사건 틀·비트·선택지 태그, 점수 규칙의 계산 순서, 사건 결론과 열림 조건, 사다리·점검·이탈·등장 규칙, 단계 맞춤과 말투 변형의 범위, 대사 칸·예산 계산 설계. 맡지 않는 것: 유형별 성격·꼬리표·함정 값(성격 연구, PR 2), 말투 규칙과 검사기(말투, PR 4), 스키마와 시드 도구(제작 DB, PR 5), 처리기·세이브 구현(런타임, PR 6).
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  TPL[사건 틀<br/>비트·선택지 태그] --> COMP[사건 컴파일러<br/>펼치기]
+  RULE[점수 규칙 표<br/>극·관계 품질·type_trap·감정] --> COMP
+  OPEN[열림·등장·점검·이탈 표] --> COMP
+  COMP --> YJ[year.json<br/>조건 붙은 효과·대사 노드]
+  TPL --> CALC[계산기<br/>단계 범위·대사 칸·예산]
+  RULE --> CALC
+  OPEN --> CALC
+  CALC --> PK[에이전트 패킷<br/>stages · 말투 수준]
+  YJ --> RT[처리기 p2_core<br/>P1~P7 필요]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 사건 틀·비트·선택지 | 사건 시스템 설계 → 시드 | 컴파일러, 계산기 | `db-shapes.md` 5절 |
+| 점수 규칙 | 03·04 문서, `type_trap` | 컴파일러, 계산기, ingest | `rule_delta → (delta, trap_id)` |
+| 단계 범위 | 계산기 `ranges.py` | 에이전트 패킷 `stages` | `build/eventsys/stage_ranges.jsonl`, `eventsys.ranges.v1` |
+| 결론·열림 효과 | 컴파일러 | 처리기 | 조건 붙은 `onComplete`·`onEnter` 효과(P1·P2) |
+
+### 정본과 다시 만드는 것
+| 정보 | 정본 | 다시 만드는 것 |
+|---|---|---|
+| 사건·비트 구조 | 시드 틀 표 | `year.json`, 계산기 출력 |
+| 결론·점검·이탈 값 | 규칙 행 | 효과, 예산 검사 |
+| 단계 범위·대사 칸 | 계산 결과(정본 아님) | `data/stage_ranges_*.csv`, `cell_counts.csv` |
+
+### 확장할 때
+히로인 추가: 배역·관계·사다리 사건·등장 후보 → 단계 범위·대사 칸·예산 자동 재계산. 비트 추가·삭제: 순서 키·묘비·ID 대응표(README 11.3). 감정·함정 값 변경: 04·`type_trap` → 효과·오래된 반응 표시. 자세한 표는 event-system `backend-review.md` 5절.
