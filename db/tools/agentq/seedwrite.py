@@ -82,8 +82,10 @@ def _cast_speaker(seed_dir, cast_id):
     raise AgentqError('R002', f'cast not in seed: {cast_id}')
 
 
-def _line_id(option_id, cast_id):
-    return f'{option_id}.agent.{cast_id}.001'
+def _line_id(option_id, cast_id, stage=None):
+    if stage is None:
+        return f'{option_id}.agent.{cast_id}.001'
+    return f'{option_id}.agent.{cast_id}.s{stage}.001'
 
 
 def _pk_json(table, row):
@@ -117,7 +119,8 @@ def effective_line(cand):
 def plan_candidate_rows(tables, cand, run_row, speaker_id, approved_at, inject_fail=None):
     """Return (replace_keys, new_rows_by_table) for one candidate. Mutates copies, not tables."""
     option_id, cast_id, event_id = cand['option_id'], cand['cast_id'], cand['event_id']
-    line_id = _line_id(option_id, cast_id)
+    stage = cand['stage']
+    line_id = _line_id(option_id, cast_id, stage)
     prov = _prov_index(tables[PROV_TABLE])
     lines = list(tables[LINE_TABLE])
     effects = list(tables[EFFECT_TABLE])
@@ -161,6 +164,8 @@ def plan_candidate_rows(tables, cand, run_row, speaker_id, approved_at, inject_f
         and replace_effect is not None
         and replace_line.get('line_id') == line_id
         and replace_line.get('text') == effective_line(cand)
+        and replace_line.get('emotion_tag') == cand['emotion_tag']
+        and replace_line.get('stage') == stage
         and replace_effect.get('amount') == amount
         and replace_effect.get('cast_id') == cast_id
         and inject_fail is None
@@ -176,6 +181,7 @@ def plan_candidate_rows(tables, cand, run_row, speaker_id, approved_at, inject_f
         r['seq'] for r in surviving_lines
         if r.get('event_id') == event_id and r.get('section') == 'response'
         and r.get('option_id') == option_id and r.get('reason_variant') is None
+        and r.get('stage') == stage
     ]
     if replace_line is not None and replace_line.get('seq') not in line_used:
         line_seq = replace_line['seq']
@@ -202,6 +208,8 @@ def plan_candidate_rows(tables, cand, run_row, speaker_id, approved_at, inject_f
         'seq': line_seq,
         'speaker_id': speaker,
         'text': effective_line(cand),
+        'emotion_tag': cand['emotion_tag'],
+        'stage': stage,
         'text_key': line_id,
         'condition_id': None,
     }
@@ -372,7 +380,7 @@ def would_write_rows(seed_dir, candidates, run_by_id, approved_at):
         if table == PROV_TABLE:
             rows = [r for r in rows if r['candidate_id'] in ids]
         elif table == LINE_TABLE:
-            line_ids = {_line_id(c['option_id'], c['cast_id']) for c in candidates}
+            line_ids = {_line_id(c['option_id'], c['cast_id'], c['stage']) for c in candidates}
             rows = [r for r in rows if r['line_id'] in line_ids]
         else:
             keys = set()
@@ -452,7 +460,11 @@ def verify(conn, seed_dir):
             row = lines.get(key_obj.get('line_id'))
             if row is None:
                 mismatches.append(f'MISMATCH missing_row {cid} {table}')
-            elif row.get('text') != effective_line(cand):
+            elif (
+                row.get('text') != effective_line(cand)
+                or row.get('emotion_tag') != cand['emotion_tag']
+                or row.get('stage') != cand['stage']
+            ):
                 mismatches.append(f'MISMATCH seed_bytes {table} {key}')
         elif table == EFFECT_TABLE:
             row = effects.get(key_obj.get('effect_id'))

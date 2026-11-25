@@ -11,8 +11,9 @@ class SchemaTests(unittest.TestCase):
             [sys.executable, str(fx.TOOLS / 'yeardb.py'), 'check'],
             cwd=str(fx.REPO), capture_output=True, text=True,
         )
+        # The repository seed is migrated in the same change, so the live check must pass (spec §8 test 14).
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertIn('OK:', proc.stdout)
+        self.assertIn('OK: seed export is byte-identical to', proc.stdout)
 
     def test_schema_rejects_null_approved_delta_and_unvalidated_edit(self):
         tmp = tempfile.TemporaryDirectory()

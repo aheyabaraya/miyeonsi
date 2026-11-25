@@ -16,13 +16,14 @@ REPORT_NAME = 'report.jsonl'
 
 
 class MigrationContext:
-    def __init__(self, repo_root, runtime_root, seed_dir, from_version, to_version, reviews):
+    def __init__(self, repo_root, runtime_root, seed_dir, from_version, to_version, reviews, inject_fail=None):
         self.repo_root = pathlib.Path(repo_root)
         self.runtime_root = pathlib.Path(runtime_root)
         self.seed_dir = pathlib.Path(seed_dir)
         self.from_version = from_version
         self.to_version = to_version
         self._reviews = reviews
+        self.inject_fail = inject_fail
 
     def read_runtime(self, relative_path):
         rel = pathlib.Path(relative_path)
@@ -255,7 +256,9 @@ def run_migrate(
     tables = yeardb.load_seed_dicts(seed_dir)
 
     def ctx_factory(frm, to, reviews):
-        return MigrationContext(repo_root, runtime_root, seed_dir, frm, to, reviews)
+        return MigrationContext(
+            repo_root, runtime_root, seed_dir, frm, to, reviews, inject_fail=inject_fail,
+        )
 
     try:
         result, steps, reviews = apply_in_memory(tables, mods, current, ctx_factory)

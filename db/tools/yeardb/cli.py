@@ -1,7 +1,7 @@
 """yeardb CLI: import/build/export/check/impact."""
 import argparse, json, pathlib, sys
 from .errors import CliError, ExportError
-from . import core, impact as impactmod, paths
+from . import core, csv_export, impact as impactmod, paths
 
 
 def _print_warnings(warnings):
@@ -86,6 +86,13 @@ def cmd_check(args):
     return 0
 
 
+def cmd_export_csv(args):
+    dest = args.dir if args.dir is not None else paths.CSV_EXPORT
+    text = csv_export.export_csv(args.seed_dir, dest, check_only=args.check)
+    sys.stdout.write(text)
+    return 0
+
+
 def cmd_impact(args):
     agent_db = args.agent_db
     required = agent_db is not None
@@ -105,7 +112,7 @@ def build_parser():
         description='Authoring database tool for 두근두근 새내기.',
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument('command', choices=['import', 'build', 'export', 'check', 'impact'])
+    ap.add_argument('command', choices=['import', 'build', 'export', 'check', 'impact', 'export-csv'])
     ap.add_argument('id', nargs='?', help='ID for impact')
     ap.add_argument('--year', type=pathlib.Path, default=paths.YEAR)
     ap.add_argument('--db', default=str(paths.DB_DIR / 'content.db'))
@@ -114,6 +121,8 @@ def build_parser():
     ap.add_argument('--channel', choices=['development', 'test', 'release'], default='development')
     ap.add_argument('--agent-db', type=pathlib.Path, default=None)
     ap.add_argument('--json', action='store_true')
+    ap.add_argument('--dir', type=pathlib.Path, default=None)
+    ap.add_argument('--check', action='store_true')
     return ap
 
 
@@ -132,6 +141,8 @@ def main(argv=None):
             return cmd_build(args) or 0
         if args.command == 'export':
             return cmd_export(args) or 0
+        if args.command == 'export-csv':
+            return cmd_export_csv(args) or 0
         return cmd_check(args) or 0
     except CliError as e:
         sys.stderr.write(f'ERROR {e.code}: {e.message}\n')

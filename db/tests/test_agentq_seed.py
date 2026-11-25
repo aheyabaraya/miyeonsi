@@ -181,6 +181,63 @@ class SeedTests(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_split_seedwrite_one_stage(self):
+        ranges = self.h.root / 'stage_ranges.jsonl'
+        fx.write_stage_ranges(ranges, fx.SPLIT_EVENT, fx.SPLIT_BEAT, fx.CAST, [20, 40])
+        dest = self.h.root / 'split-out'
+        code, stdout, err = self.h.packet(
+            event=fx.SPLIT_EVENT, beat=fx.SPLIT_BEAT, out=dest, stage_ranges=ranges,
+        )
+        self.assertEqual(code, 0, err)
+        h = stdout.strip().split()[1]
+        self.h.write_run('run.split.1', output_obj=fx.split_output(h, [20, 40]))
+        code, stdout, err = self.h.run([
+            'ingest', '--run-id', 'run.split.1', '--packet', str(dest / 'packet.json'),
+            '--stage-ranges', str(ranges),
+        ])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(stdout, 'INGESTED run.split.1 candidates=6\n')
+        conn = self.h.conn()
+        try:
+            cid = conn.execute(
+                'SELECT candidate_id FROM candidate WHERE option_id=? AND stage=20',
+                (fx.SPLIT_OPTIONS[0],),
+            ).fetchone()[0]
+            rule_delta = conn.execute(
+                'SELECT rule_delta FROM candidate WHERE candidate_id=?', (cid,),
+            ).fetchone()[0]
+        finally:
+            conn.close()
+        self.assertEqual(rule_delta, 5)
+        code, stdout, err = self.h.run(['review', 'approve', str(cid), '--write-seed'])
+        self.assertEqual(code, 0, err)
+        want = f'{fx.SPLIT_OPTIONS[0]}.agent.{fx.CAST}.s20.001'
+        found = None
+        for raw in (self.h.seed / 'event_line.jsonl').read_text(encoding='utf-8').splitlines():
+            row = json.loads(raw)
+            if row['line_id'] == want:
+                found = row
+        self.assertIsNotNone(found, want)
+        self.assertEqual(found['stage'], 20)
+        self.assertIsNone(found['emotion_tag'])
+        self.assertEqual(found['text'], 'Synthetic line A s20')
+        self.assertNotIn(
+            f'{fx.SPLIT_OPTIONS[0]}.agent.{fx.CAST}.s40.001',
+            (self.h.seed / 'event_line.jsonl').read_text(encoding='utf-8'),
+        )
+        amounts = []
+        for raw in (self.h.seed / 'effect.jsonl').read_text(encoding='utf-8').splitlines():
+            row = json.loads(raw)
+            if row.get('kind') == 'affection' and row.get('option_id') == fx.SPLIT_OPTIONS[0]:
+                amounts.append(row['amount'])
+        self.assertEqual(amounts, [5])
+        conn = yeardb.new_db()
+        try:
+            yeardb.load_seed(conn, self.h.seed)
+            yeardb.check_rules(conn)
+        finally:
+            conn.close()
+
 
 if __name__ == '__main__':
     unittest.main()

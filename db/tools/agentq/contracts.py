@@ -154,6 +154,36 @@ def score_status(agent_delta, rule_delta):
     return 'match' if agent_delta == rule_delta else 'mismatch'
 
 
+EMOTION_TAGS = ('sulk', 'jealousy', 'hurt', 'disappointment', 'wariness', 'flutter', 'moved')
+TAG_SCORES = {
+    None: {-5, 0, 5},
+    'wariness': {-5, 0, 5},
+    'sulk': {-5},
+    'hurt': {-5},
+    'jealousy': {0},
+    'disappointment': {0},
+    'flutter': {5},
+    'moved': {5},
+}
+VALID_DELTAS = {-5, 0, 5}
+
+
+def rule_delta_ok(rule_delta):
+    return rule_delta is None or (type(rule_delta) is int and rule_delta in VALID_DELTAS)
+
+
+def tag_status(emotion_tag, rule_delta):
+    """Compare emotionTag with rule_delta only. NULL tag is compatible with any score."""
+    if rule_delta is None:
+        return 'no_rule'
+    if type(rule_delta) is not int or rule_delta not in VALID_DELTAS:
+        return 'no_rule'
+    allowed = TAG_SCORES.get(emotion_tag, None)
+    if allowed is None:
+        return 'conflict'
+    return 'ok' if rule_delta in allowed else 'conflict'
+
+
 def packet_state(packet):
     kinds = packet.get('stateKinds')
     state = packet.get('state')

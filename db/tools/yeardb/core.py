@@ -4,7 +4,7 @@ from .errors import CliError, ExportError
 from . import assets as assetsmod
 from . import names as namesmod
 from . import paths
-from .tokens import TOKEN_FIELDS, resolve_text
+from .tokens import TOKEN_FIELDS, find_leftover_export_token, find_unexpanded_slot, resolve_text
 
 SCHEMA = paths.SCHEMA
 SEED = paths.SEED
@@ -17,17 +17,28 @@ SEED_FORMAT_CURRENT = paths.SEED_FORMAT_CURRENT
 
 CONTENT_TABLES = [
     'seed_meta',
-    'mbti_type', 'personality_pole', 'scene', 'speaker', 'world_flag', 'relationship_flag', 'clue',
+    'mbti_type', 'personality_pole', 'emotion', 'scene', 'speaker', 'world_flag', 'relationship_flag', 'clue',
     'catalog_meta', 'ruleset', 'ruleset_identity_clue', 'ruleset_identity_flag', 'rule_pole_affection',
+    'rule_event_outcome', 'rule_dropout',
     'mbti_affinity', 'initial_profile', 'initial_profile_affection',
     'member', 'member_name', 'cast', 'cast_member_assignment', 'cast_name_override', 'expression_stage',
     'asset', 'asset_revision', 'cast_asset', 'actor_layout', 'retired_id',
     'cast_info_reveal', 'route', 'route_milestone', 'calendar_entry', 'calendar_slot', 'event',
-    'event_prerequisite', 'event_cast_binding', 'choice', 'choice_option', 'choice_option_appeal',
-    'condition', 'event_line', 'event_callback', 'effect', 'boundary', 'boundary_route', 'ending',
+    'template_beat',
+    'event_prerequisite', 'event_cast_binding', 'choice', 'choice_option',
+    'beat_option_authored', 'beat_option_memory',
+    'condition', 'event_line', 'event_callback', 'effect',
+    'event_open_alt', 'event_presence_rule', 'event_slot_candidate',
+    'relationship_checkpoint', 'event_outcome_line', 'event_memory_flag',
+    'ladder_template', 'ladder_rung',
+    'emotion_line', 'memory_line', 'emotion_shift_line', 'stage_tail_line', 'stage_meaning',
+    'boundary', 'boundary_route', 'ending',
     'content_provenance',
     'location', 'quest', 'item', 'memory_fragment',
 ]
+STAGES = (0, 20, 40, 60, 80)
+EMOTION_IDS = ('sulk', 'jealousy', 'hurt', 'disappointment', 'wariness', 'flutter', 'moved')
+PENDING_THREE_VIEW = 'v_check_affection_choice_three'
 
 AFFECTION_DELTAS = [-5, 0, 5]
 BOND_DELTAS = [-10, -5, 0, 5, 10]
@@ -168,7 +179,7 @@ def _write_seed(conn, rows, seed_dir):
     for old in seed_dir.glob('*.jsonl'):
         old.unlink()
     for table in CONTENT_TABLES:
-        if not rows.get(table):
+        if table not in rows:
             continue
         cols, pk = _columns(conn, table), _pk(conn, table)
         ordered_rows = sorted(rows[table], key=lambda r: tuple((r.get(c) is None, r.get(c)) for c in pk))
@@ -188,31 +199,49 @@ def load_seed(conn, seed_dir=SEED):
         raise ExportError('Seed files for unknown tables: ' + ', '.join(sorted(unknown)))
     conn.execute('PRAGMA defer_foreign_keys=ON')
     conn.execute('BEGIN')
-    for table in CONTENT_TABLES:
-        if table not in files:
-            continue
-        cols = _columns(conn, table)
-        for n, raw in enumerate(files[table].read_text(encoding='utf-8').splitlines(), 1):
-            r = json.loads(raw)
-            if set(r) != set(cols):
-                raise ExportError(f'{table}.jsonl:{n}: columns differ from schema')
-            vals = [jtext(r[c]) if c.endswith('_json') else r[c] for c in cols]
-            try:
-                conn.execute(
-                    f'INSERT INTO "{table}" ({",".join(cols)}) VALUES ({",".join("?" * len(cols))})',
-                    vals,
-                )
-            except sqlite3.Error as e:
-                raise ExportError(f'{table}.jsonl:{n}: {e}') from e
-    bad = conn.execute('PRAGMA foreign_key_check').fetchall()
-    if bad:
-        conn.rollback()
-        detail = ', '.join(f'{t} row {rowid} -> {parent}' for t, rowid, parent, _ in bad[:5])
-        raise ExportError(f'Foreign key check failed: {detail}')
     try:
-        conn.commit()
-    except sqlite3.Error as e:
-        raise ExportError(f'Foreign key check failed at commit: {e}') from e
+        for table in CONTENT_TABLES:
+            if table not in files:
+                continue
+            cols = _columns(conn, table)
+            token_fields = [field for tname, field in TOKEN_FIELDS if tname == table]
+            pk_col = TOKEN_PK.get(table)
+            for n, raw in enumerate(files[table].read_text(encoding='utf-8').splitlines(), 1):
+                r = json.loads(raw)
+                if set(r) != set(cols):
+                    raise ExportError(f'{table}.jsonl:{n}: columns differ from schema')
+                for field in token_fields:
+                    val = r.get(field)
+                    if not isinstance(val, str) or not val:
+                        continue
+                    hit = find_unexpanded_slot(val)
+                    if hit:
+                        payload, start = hit
+                        pk = r.get(pk_col)
+                        raise CliError(
+                            'T002',
+                            f'unexpanded slot token at {table}:{pk}:{field}:{start}: {payload}',
+                        )
+                vals = [jtext(r[c]) if c.endswith('_json') else r[c] for c in cols]
+                try:
+                    conn.execute(
+                        f'INSERT INTO "{table}" ({",".join(cols)}) VALUES ({",".join("?" * len(cols))})',
+                        vals,
+                    )
+                except sqlite3.Error as e:
+                    raise ExportError(f'{table}.jsonl:{n}: {e}') from e
+        bad = conn.execute('PRAGMA foreign_key_check').fetchall()
+        if bad:
+            conn.rollback()
+            detail = ', '.join(f'{t} row {rowid} -> {parent}' for t, rowid, parent, _ in bad[:5])
+            raise ExportError(f'Foreign key check failed: {detail}')
+        try:
+            conn.commit()
+        except sqlite3.Error as e:
+            raise ExportError(f'Foreign key check failed at commit: {e}') from e
+    except CliError:
+        conn.rollback()
+        raise
     return conn
 
 
@@ -234,6 +263,112 @@ def _rows(conn, sql, *args):
     return [dict(r) for r in conn.execute(sql, args)]
 
 
+def _pending_three_ids(pending):
+    return set((pending.get(PENDING_THREE_VIEW) or {}).get('eventIDs', []))
+
+
+def check_f16_export(conn, pending=None):
+    """F160–F168. First view in code order, then lexicographic ID, raises CliError."""
+    pending = pending or {}
+    skip_events = _pending_three_ids(pending)
+
+    row = conn.execute(
+        'SELECT source, row_id, flag_id FROM v_f160_not_ready_ref ORDER BY source, row_id, flag_id',
+    ).fetchone()
+    if row:
+        raise CliError(
+            'F160',
+            f'not-ready relationship flag referenced by {row[0]} {row[1]}: {row[2]}',
+        )
+
+    for event_id, beat_id, n in conn.execute(
+        'SELECT event_id, beat_id, n FROM v_f161_beat_option_count ORDER BY beat_id, event_id',
+    ):
+        if isinstance(beat_id, str) and beat_id.endswith('.b0'):
+            continue
+        if event_id in skip_events:
+            continue
+        raise CliError('F161', f'beat {beat_id} has {n} options (expected 3)')
+
+    row = conn.execute(
+        'SELECT event_id, beat_id, n FROM v_f162_memory_reads ORDER BY beat_id, event_id',
+    ).fetchone()
+    if row:
+        raise CliError('F162', f'beat {row[1]} reads {row[2]} memories (maximum 2)')
+
+    row = conn.execute(
+        'SELECT event_id, n FROM v_f163_memory_writes ORDER BY event_id',
+    ).fetchone()
+    if row:
+        raise CliError('F163', f'event {row[0]} writes {row[1]} memories (maximum 3)')
+
+    presence_n = conn.execute('SELECT count(*) FROM event_presence_rule').fetchone()[0]
+    if presence_n:
+        row = conn.execute(
+            'SELECT event_id, beat_id, option_id FROM v_f164_positive_without_focus '
+            'ORDER BY event_id, beat_id, option_id',
+        ).fetchone()
+        if row:
+            raise CliError(
+                'F164',
+                f'next_if_positive requires one @focus cast: {row[0]}/{row[1]}/{row[2]}',
+            )
+
+    row = conn.execute(
+        'SELECT effect_id, relationship_flag_id FROM v_f165_irreversible_flag_write '
+        'ORDER BY effect_id, relationship_flag_id',
+    ).fetchone()
+    if row:
+        raise CliError(
+            'F165',
+            f'irreversible flag cannot be cleared: effect {row[0]} {row[1]}',
+        )
+
+    row = conn.execute(
+        'SELECT event_id FROM template_beat GROUP BY event_id '
+        'HAVING COUNT(*) > 1 ORDER BY event_id',
+    ).fetchone()
+    if row:
+        raise CliError('F166', f'event {row[0]} has multiple beats while K1 export is active')
+
+    row = conn.execute(
+        """
+        SELECT relationship_flag_id FROM (
+          SELECT relationship_flag_id FROM beat_option_memory
+           WHERE relationship_flag_id NOT GLOB 'mem.*'
+          UNION
+          SELECT relationship_flag_id FROM event_memory_flag
+           WHERE relationship_flag_id NOT GLOB 'mem.*'
+        ) ORDER BY relationship_flag_id
+        """,
+    ).fetchone()
+    if row:
+        raise CliError('F167', f'memory flag is not mem.*: {row[0]}')
+
+    for beat_id, event_id in conn.execute(
+        'SELECT beat_id, event_id FROM template_beat WHERE stage_split=1 ORDER BY beat_id',
+    ):
+        for (option_id,) in conn.execute(
+            'SELECT option_id FROM choice_option WHERE event_id=? AND beat_id=? ORDER BY option_id',
+            (event_id, beat_id),
+        ):
+            stages = [
+                r[0] for r in conn.execute(
+                    "SELECT stage FROM event_line WHERE event_id=? AND section='response' AND option_id=?",
+                    (event_id, option_id),
+                )
+            ]
+            if not stages:
+                continue
+            if any(s is None for s in stages):
+                raise CliError('F168', f'split response missing interior 20-step stage: {beat_id}')
+            present = {s for s in stages if s is not None}
+            lo, hi = min(present), max(present)
+            needed = [s for s in STAGES if lo <= s <= hi]
+            if any(s not in present for s in needed):
+                raise CliError('F168', f'split response missing interior 20-step stage: {beat_id}')
+
+
 def check_rules(conn):
     """Export gate: FK check, rule views, and the pending-exception list must agree."""
     import yeardb as yd
@@ -252,6 +387,7 @@ def check_rules(conn):
             problems.append(f'{view}: {x} is fixed; remove it from {pending_path.name}')
     if problems:
         raise ExportError('Rule check failed:\n  ' + '\n  '.join(problems))
+    check_f16_export(conn, pending)
 
 
 def _resolve_field(value, names, table, pk, field):
@@ -324,6 +460,8 @@ def db_to_year(conn):
 
     lines = {}
     for l in q('SELECT * FROM event_line ORDER BY seq'):
+        if l['stage'] is not None:
+            continue
         o = {'id': l['line_id'], 'speaker': l['speaker_id'], 'text': R('event_line', l, 'text')}
         if l['condition_id'] is not None:
             o['condition'] = cond(l['condition_id'])
@@ -344,9 +482,14 @@ def db_to_year(conn):
             'whenFalse': R('event_callback', cb, 'when_false'),
             'runtimeForm': cb['runtime_form'],
         })
-    choices = {c['event_id']: c for c in q('SELECT * FROM choice')}
+    choices = {}
+    for c in q('SELECT * FROM choice'):
+        if c['beat_id'] == c['event_id'] + '.b0':
+            choices[c['event_id']] = c
     options = {}
     for o in q('SELECT * FROM choice_option ORDER BY display_order'):
+        if o['beat_id'] != o['event_id'] + '.b0':
+            continue
         opt = {
             'id': o['option_id'], 'text': R('choice_option', o, 'text'), 'displayOrder': o['display_order'],
             'requires': cond(o['requires_condition_id']), 'effects': effects.get(o['option_id'], []),
@@ -533,7 +676,9 @@ def db_to_year(conn):
         'speakers': speakers,
         'scenes': scenes,
         'worldFlags': col('SELECT flag_id FROM world_flag ORDER BY sort_order', 'flag_id'),
-        'relationshipFlags': col('SELECT flag_id FROM relationship_flag ORDER BY sort_order', 'flag_id'),
+        'relationshipFlags': col(
+            'SELECT flag_id FROM relationship_flag WHERE runtime_ready=1 ORDER BY sort_order', 'flag_id',
+        ),
         'clues': col('SELECT clue_id FROM clue ORDER BY sort_order', 'clue_id'),
     }, ORDER['top'])
 
@@ -558,6 +703,23 @@ def validate_runtime(year, runtime_root=None):
     compile_catalog(year)
 
 
+EXPORT_TOKEN_FILES = ('year.json', 'saeyan_actor.json', 'lua_actor.json', 'actors.json')
+
+
+def check_export_tokens(year_text, actor_texts):
+    """T003: leftover {slot: or {cast: in rendered year/actor files, listed-file order."""
+    files = [('year.json', year_text)]
+    by_name = {pathlib.Path(rel).name: text for rel, text in (actor_texts or {}).items()}
+    for name in EXPORT_TOKEN_FILES[1:]:
+        if name in by_name:
+            files.append((name, by_name[name]))
+    for name, text in files:
+        hit = find_leftover_export_token(text)
+        if hit:
+            payload, _offset = hit
+            raise CliError('T003', f'token left in exported file {name}: {payload}')
+
+
 def export_bundle(seed_dir=SEED, channel='development', runtime_root=None):
     """Build year + actor texts and warning list. Does not write files."""
     runtime_root = pathlib.Path(runtime_root or RUNTIME)
@@ -574,8 +736,10 @@ def export_bundle(seed_dir=SEED, channel='development', runtime_root=None):
         actor_texts = assetsmod.export_actor_texts(conn, names, current)
     finally:
         conn.close()
+    year_text = render(year)
+    check_export_tokens(year_text, actor_texts)
     validate_runtime(year, runtime_root)
-    return render(year), actor_texts, warnings
+    return year_text, actor_texts, warnings
 
 
 def load_seed_dicts(seed_dir):

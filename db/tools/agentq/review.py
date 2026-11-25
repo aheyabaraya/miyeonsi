@@ -9,10 +9,11 @@ from .seedwrite import (
 )
 
 STALE_HEADER = 'ID\tEVENT\tBEAT\tOPTION\tCAST\tREASONS'
-STALE_REASON_ORDER = ('persona', 'voice', 'prompt', 'host', 'provider', 'model', 'effort')
+STALE_REASON_ORDER = ('persona', 'voice', 'prompt', 'host', 'provider', 'model', 'effort', 'range')
 
-LIST_HEADER = 'ID\tSTATUS\tEVENT\tBEAT\tOPTION\tCAST\tVOICE\tSCORE\tAGENT\tRULE\tTRAP'
+LIST_HEADER = 'ID\tSTATUS\tEVENT\tBEAT\tOPTION\tCAST\tSTAGE\tFLOW\tVOICE\tSCORE\tAGENT\tRULE\tTRAP\tTAG\tTAG_STATUS'
 STATUSES = {'pending', 'approved', 'rejected', 'superseded'}
+EMOTION_TAGS = contracts.EMOTION_TAGS
 
 
 @contextmanager
@@ -55,10 +56,12 @@ def cmd_list(ctx, status=None, event=None, beat=None, cast=None):
         sql += ' ORDER BY candidate_id ASC'
         print(LIST_HEADER)
         for r in conn.execute(sql, args):
+            stage = '공통' if r['stage'] is None else str(r['stage'])
             print('\t'.join([
                 str(r['candidate_id']), r['review_status'], r['event_id'], r['beat_id'], r['option_id'],
-                r['cast_id'], r['voice_status'], r['score_status'], str(r['agent_delta']),
+                r['cast_id'], stage, r['flow'], r['voice_status'], r['score_status'], str(r['agent_delta']),
                 _dash(r['rule_delta']), _dash(r['rule_trap_id']),
+                _dash(r['emotion_tag']), r['tag_status'],
             ]))
         return 0
     finally:
@@ -90,12 +93,16 @@ def cmd_show(ctx, candidate_id):
         print(f'Run: {row["run_id"]}')
         print(f'Status: {row["review_status"]}')
         print(f'Slot: {row["event_id"]} / {row["beat_id"]} / {row["option_id"]} / {row["cast_id"]}')
+        print(f'Stage: {"common" if row["stage"] is None else row["stage"]}')
+        print(f'Flow: {row["flow"]}')
         print(f'Situation: {packet.get("situation", "")}')
         print(f'Option: {option_text}')
         print(f'Line: {effective_line(row)}')
         print(f'Voice: {_effective_voice(row)}')
         print(f'Voice findings: {findings}')
         print(f'Score: agent={row["agent_delta"]} rule={_dash(row["rule_delta"])} status={row["score_status"]}')
+        print(f'Emotion tag: {_dash(row["emotion_tag"])}')
+        print(f'Tag status: {row["tag_status"]}')
         print(f'Trap: {_dash(row["rule_trap_id"])}')
         print(f'Rationale: {rationale}')
         return 0
@@ -111,6 +118,8 @@ def _approval_reason(row):
         return f'status is {status}'
     if row['rule_delta'] is None:
         return 'rule delta is missing'
+    if row['tag_status'] != 'ok':
+        return f'tag status is {row["tag_status"]}'
     voice = _effective_voice(row)
     if voice == 'fail' or voice is None:
         return 'effective voice is fail'
@@ -120,12 +129,12 @@ def _approval_reason(row):
 
 
 def _slot(row):
-    return (row['event_id'], row['beat_id'], row['option_id'], row['cast_id'])
+    return (row['event_id'], row['beat_id'], row['option_id'], row['cast_id'], row['stage'])
 
 
 def _clean_ids(conn, event, beat):
     sql = ("SELECT * FROM candidate WHERE review_status='pending' AND voice_status='pass' "
-           "AND score_status='match' AND event_id=?")
+           "AND score_status='match' AND tag_status='ok' AND event_id=?")
     args = [event]
     if beat is not None:
         sql += ' AND beat_id=?'; args.append(beat)
@@ -227,8 +236,8 @@ def cmd_approve(ctx, ids, write_seed_flag=False, clean=False, event=None, beat=N
                         continue
                     occupants = conn.execute(
                         "SELECT * FROM candidate WHERE event_id=? AND beat_id=? AND option_id=? AND cast_id=? "
-                        "AND review_status='approved' AND candidate_id<>?",
-                        (row['event_id'], row['beat_id'], row['option_id'], row['cast_id'], row['candidate_id']),
+                        "AND stage IS ? AND review_status='approved' AND candidate_id<>?",
+                        (row['event_id'], row['beat_id'], row['option_id'], row['cast_id'], row['stage'], row['candidate_id']),
                     ).fetchall()
                     for occ in occupants:
                         conn.execute(
@@ -265,6 +274,36 @@ def cmd_reject(ctx, candidate_id, note):
             conn.execute("UPDATE candidate SET review_status='rejected' WHERE candidate_id=?", (candidate_id,))
             store.append_log(conn, candidate_id, 'reject', ctx.actor, utc_now(), note)
         print(f'REJECTED {candidate_id}')
+        return 0
+    finally:
+        conn.close()
+
+
+def cmd_edit_tag(ctx, candidate_id, tag):
+    if tag != 'none' and tag not in EMOTION_TAGS:
+        raise AgentqError('R009', f'invalid emotion tag: {tag}')
+    new_tag = None if tag == 'none' else tag
+    conn = store.open_agent_db(ctx.agent_db)
+    try:
+        with store.transaction(conn):
+            row = store.require_candidate(conn, candidate_id)
+            if row['review_status'] != 'pending':
+                raise AgentqError('R008', f'edit-tag requires a pending candidate: {candidate_id}')
+            delta = row['rule_delta']
+            if delta is not None and not contracts.rule_delta_ok(delta):
+                raise AgentqError('R010', f'tag status requires a rule delta for candidate {candidate_id}')
+            status = contracts.tag_status(new_tag, delta)
+            old = row['emotion_tag'] if row['emotion_tag'] is not None else 'none'
+            new_disp = new_tag if new_tag is not None else 'none'
+            conn.execute(
+                'UPDATE candidate SET emotion_tag=?, tag_status=? WHERE candidate_id=?',
+                (new_tag, status, candidate_id),
+            )
+            store.append_log(
+                conn, candidate_id, 'edit_tag', ctx.actor, utc_now(),
+                f'tag {old} -> {new_disp}',
+            )
+        print(f'EDITED_TAG {candidate_id} tag={new_disp} status={status}')
         return 0
     finally:
         conn.close()
@@ -368,7 +407,7 @@ def _current_receipt(ctx, cast_id):
     }, assets, prompt
 
 
-def _stale_reasons(run, current):
+def _stale_reasons(run, current, ctx):
     reasons = []
     if (run['persona_id'] != current['persona_id'] or run['persona_version'] != current['persona_version']
             or run['persona_sha256'] != current['persona_sha256']):
@@ -383,6 +422,17 @@ def _stale_reasons(run, current):
     for key in ('host', 'provider', 'model', 'effort'):
         if run[key] != current[key]:
             reasons.append(key)
+    packet = {}
+    if run['packet_json']:
+        try:
+            packet = json.loads(run['packet_json'])
+        except Exception:
+            packet = {}
+    if packet.get('rangeInputHash') is not None or packet.get('stages') is not None:
+        rng = packetmod.stage_range_row(ctx, packet.get('eventID'), packet.get('beatID'), packet.get('castID'))
+        current_hash = rng.get('input_hash') if rng else None
+        if packet.get('rangeInputHash') != current_hash:
+            reasons.append('range')
     return [r for r in STALE_REASON_ORDER if r in reasons]
 
 
@@ -397,7 +447,10 @@ def _stage_packet(ctx, event_id, beat_id, cast_id, candidate_id):
     try:
         conn = packetmod.open_content(ctx.content_db)
         try:
-            packet_obj, _speaker = packetmod.build_packet_object(conn, event_id, beat_id, cast_id)
+            rng = packetmod.stage_range_row(ctx, event_id, beat_id, cast_id)
+            packet_obj, _speaker = packetmod.build_packet_object(
+                conn, event_id, beat_id, cast_id, stage_range=rng,
+            )
         finally:
             conn.close()
         assets = packetmod.load_cast_assets(ctx, cast_id)
@@ -432,7 +485,7 @@ def cmd_stale(ctx, packets_dir=None):
             run = conn.execute('SELECT * FROM agent_run WHERE run_id=?', (row['run_id'],)).fetchone()
             if run is None:
                 raise AgentqError('R101', f'current registry unresolved for {cid}')
-            reasons = _stale_reasons(run, current_by_cast[cid])
+            reasons = _stale_reasons(run, current_by_cast[cid], ctx)
             if reasons:
                 stale.append((row, reasons))
         staged = []
@@ -464,8 +517,8 @@ def _predecessor(conn, row):
     logs = list(conn.execute(
         "SELECT l.candidate_id FROM review_log l JOIN candidate c ON c.candidate_id=l.candidate_id "
         "WHERE l.action='supersede' AND c.event_id=? AND c.beat_id=? AND c.option_id=? AND c.cast_id=? "
-        "ORDER BY l.log_id DESC",
-        (row['event_id'], row['beat_id'], row['option_id'], row['cast_id']),
+        "AND c.stage IS ? ORDER BY l.log_id DESC",
+        (row['event_id'], row['beat_id'], row['option_id'], row['cast_id'], row['stage']),
     ))
     if not logs:
         return None

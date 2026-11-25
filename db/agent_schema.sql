@@ -52,13 +52,16 @@ CREATE TABLE candidate (
   beat_id               TEXT NOT NULL,
   option_id             TEXT NOT NULL,
   cast_id               TEXT NOT NULL,
+  stage                 INTEGER CHECK (stage IN (0,20,40,60,80)),
+  flow                  TEXT NOT NULL CHECK (flow IN ('next_beat','end_event','next_if_positive')),
   reaction_class        TEXT NOT NULL CHECK (reaction_class IN ('match','opposite','neutral','sulk','unexpected')),
   agent_delta           INTEGER NOT NULL CHECK (agent_delta IN (-5,0,5)),
   rule_delta            INTEGER CHECK (rule_delta IN (-5,0,5)),       -- NULL = no rule row yet; already includes trap swap
   rule_trap_id          TEXT,                                          -- heroine_trap applied by the rule (교차 주의), NULL if none
   score_status          TEXT NOT NULL CHECK (score_status IN ('match','mismatch','no_rule')),
   other_heroine_json    TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(other_heroine_json)),  -- candidates only; shape from event-system
-  emotion_json          TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(emotion_json)),        -- candidates only; shape from event-system/mbti-criteria
+  emotion_tag           TEXT CHECK (emotion_tag IN ('sulk','jealousy','hurt','disappointment','wariness','flutter','moved')),
+  tag_status            TEXT NOT NULL CHECK (tag_status IN ('ok','conflict','no_rule')),
   line_draft            TEXT NOT NULL,
   rationale_json        TEXT NOT NULL CHECK (json_valid(rationale_json)),                   -- persona section IDs cited
   voice_status          TEXT NOT NULL CHECK (voice_status IN ('pass','warn','fail')),
@@ -68,18 +71,20 @@ CREATE TABLE candidate (
   approved_delta        INTEGER CHECK (approved_delta IN (-5,0,5)),
   edited_text           TEXT,                                          -- reviewer edit; must re-pass voice check
   edited_voice_status   TEXT CHECK (edited_voice_status IN ('pass','warn','fail')),
-  UNIQUE (run_id, beat_id, option_id, cast_id),
   -- approval rules (design §5): the score is always the rule score (traps are part of the rule)
   -- IS / IS NOT and coalesce so that NULLs cannot slip through a CHECK (SQLite accepts NULL results).
   CHECK (review_status IS NOT 'approved' OR (rule_delta IS NOT NULL AND approved_delta IS rule_delta)),
   CHECK (review_status IS NOT 'approved' OR
          coalesce(CASE WHEN edited_text IS NULL THEN voice_status ELSE edited_voice_status END, 'fail') <> 'fail'),
   -- An edited line must carry its re-validation result; SQLite CHECK would otherwise accept NULL.
-  CHECK (edited_text IS NULL OR edited_voice_status IS NOT NULL)
+  CHECK (edited_text IS NULL OR edited_voice_status IS NOT NULL),
+  CHECK (review_status IS NOT 'approved' OR tag_status = 'ok')
 );
--- At most one approved reaction per slot.
+CREATE UNIQUE INDEX candidate_run_slot
+  ON candidate(run_id, beat_id, option_id, cast_id, coalesce(stage, -1));
+-- At most one approved reaction per (event, beat, option, cast, stage) slot.
 CREATE UNIQUE INDEX candidate_one_approved_per_slot
-  ON candidate(event_id, beat_id, option_id, cast_id) WHERE review_status = 'approved';
+  ON candidate(event_id, beat_id, option_id, cast_id, coalesce(stage, -1)) WHERE review_status = 'approved';
 
 -- Append-only review history. 'propose_trap' records a reviewer's suggestion that an
 -- unexpected agent reaction may be a new 교차 주의 trap; it never changes the score.
@@ -87,7 +92,7 @@ CREATE UNIQUE INDEX candidate_one_approved_per_slot
 CREATE TABLE review_log (
   log_id        INTEGER PRIMARY KEY,
   candidate_id  INTEGER NOT NULL REFERENCES candidate(candidate_id),
-  action        TEXT NOT NULL CHECK (action IN ('approve','reject','edit','supersede','reopen','propose_trap','revert')),
+  action        TEXT NOT NULL CHECK (action IN ('approve','reject','edit','edit_tag','supersede','reopen','propose_trap','revert')),
   actor         TEXT NOT NULL,
   at            TEXT NOT NULL,
   note          TEXT
@@ -96,3 +101,5 @@ CREATE TRIGGER review_log_no_update BEFORE UPDATE ON review_log
 BEGIN SELECT RAISE(ABORT, 'review_log is append-only'); END;
 CREATE TRIGGER review_log_no_delete BEFORE DELETE ON review_log
 BEGIN SELECT RAISE(ABORT, 'review_log is append-only'); END;
+
+PRAGMA user_version = 2;

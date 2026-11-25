@@ -3,8 +3,11 @@ import json, os, pathlib, sqlite3, tempfile
 from .hashing import AgentqError, canonical, input_hash, resolve_repo_path, sha256_bytes
 from . import store
 
-PROMPT_TEMPLATE_ID = 'heroine_reaction.v1'
+PROMPT_TEMPLATE_ID = 'heroine_reaction.v2'
 PLACEHOLDER = ('{{packet}}', '{{persona}}', '{{voice}}', '{{inputHash}}')
+VALID_STAGES = {0, 20, 40, 60, 80}
+VALID_FLOWS = ('next_beat', 'end_event', 'next_if_positive')
+DEFAULT_STAGE_RANGES = pathlib.Path('build') / 'eventsys' / 'stage_ranges.jsonl'
 
 
 def open_content(path):
@@ -88,7 +91,7 @@ def build_bundle(packet, assets, prompt, execution=None):
         'voice': {'id': assets['voice']['id'], 'version': assets['voice']['version'],
                   'sha256': assets['voice']['sha256']},
         'prompt': {'templateID': prompt['templateID'], 'sha256': prompt['sha256']},
-        'outputSchemaVersion': 1,
+        'outputSchemaVersion': 2,
         'execution': {'host': exe['host'], 'provider': exe['provider'], 'model': exe['model'], 'effort': exe['effort']},
     }
     return bundle, input_hash(bundle)
@@ -98,19 +101,78 @@ def _nonblank(v):
     return isinstance(v, str) and v.strip() != ''
 
 
-def build_packet_object(conn, event_id, beat_id, cast_id):
+def _is_int(v):
+    return type(v) is int
+
+
+def stage_ranges_path(ctx):
+    path = getattr(ctx, 'stage_ranges_path', None)
+    if path is not None:
+        return pathlib.Path(path)
+    return pathlib.Path(ctx.repo_root) / DEFAULT_STAGE_RANGES
+
+
+def load_stage_ranges(path):
+    path = pathlib.Path(path)
+    if not path.is_file():
+        return {}
+    try:
+        raw = path.read_text(encoding='utf-8')
+    except OSError as e:
+        raise AgentqError('P013', f'invalid stages for beat {path}') from e
+    out = {}
+    for n, line in enumerate(raw.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as e:
+            raise AgentqError('P013', f'invalid stages for beat line {n}') from e
+        if not isinstance(row, dict):
+            raise AgentqError('P013', f'invalid stages for beat line {n}')
+        key = (row.get('event_id'), row.get('beat_id'), row.get('game_cast_id'))
+        out[key] = row
+    return out
+
+
+def stage_range_row(ctx, event_id, beat_id, cast_id):
+    return load_stage_ranges(stage_ranges_path(ctx)).get((event_id, beat_id, cast_id))
+
+
+def validate_stages_list(stages, beat_id):
+    if not isinstance(stages, list) or not stages:
+        raise AgentqError('P013', f'invalid stages for beat {beat_id}')
+    prev = None
+    seen = set()
+    for s in stages:
+        if not _is_int(s) or s not in VALID_STAGES:
+            raise AgentqError('P013', f'invalid stages for beat {beat_id}')
+        if s in seen or (prev is not None and s <= prev):
+            raise AgentqError('P013', f'invalid stages for beat {beat_id}')
+        seen.add(s)
+        prev = s
+    return list(stages)
+
+
+def build_packet_object(conn, event_id, beat_id, cast_id, stage_range=None):
     event = conn.execute('SELECT * FROM event WHERE event_id=?', (event_id,)).fetchone()
     if event is None:
         raise AgentqError('P001', f'event not found: {event_id}')
-    expected_beat = event_id + '.choice'
-    if beat_id != expected_beat:
-        raise AgentqError('P008', f'unknown beat: {beat_id} (expected {expected_beat})')
-    choice = conn.execute('SELECT * FROM choice WHERE event_id=?', (event_id,)).fetchone()
+    beat = conn.execute(
+        'SELECT * FROM template_beat WHERE event_id=? AND beat_id=?',
+        (event_id, beat_id),
+    ).fetchone()
+    if beat is None:
+        raise AgentqError('P008', f'unknown beat: {beat_id}')
+    choice = conn.execute(
+        'SELECT * FROM choice WHERE event_id=? AND beat_id=?',
+        (event_id, beat_id),
+    ).fetchone()
     if choice is None:
         raise AgentqError('P002', f'choice not found: {event_id}')
     options = conn.execute(
-        'SELECT * FROM choice_option WHERE event_id=? ORDER BY display_order, option_id',
-        (event_id,),
+        'SELECT * FROM choice_option WHERE event_id=? AND beat_id=? ORDER BY display_order, option_id',
+        (event_id, beat_id),
     ).fetchall()
     if len(options) != 3:
         raise AgentqError('P003', f'choice requires exactly 3 options: {event_id} (found {len(options)})')
@@ -120,6 +182,11 @@ def build_packet_object(conn, event_id, beat_id, cast_id):
     for o in options:
         if not _nonblank(o['text']):
             raise AgentqError('P006', f'blank option text: {o["option_id"]}')
+        flow = o['flow']
+        if not _nonblank(flow):
+            raise AgentqError('P006', f'blank option flow: {o["option_id"]}')
+        if flow not in VALID_FLOWS:
+            raise AgentqError('P006', f'blank option flow: {o["option_id"]}')
     cast = conn.execute('SELECT * FROM "cast" WHERE cast_id=?', (cast_id,)).fetchone()
     if cast is None or not _nonblank(cast['speaker_id']):
         raise AgentqError('P004', f'cast not found: {cast_id}')
@@ -129,19 +196,27 @@ def build_packet_object(conn, event_id, beat_id, cast_id):
     )]
     if cast_id not in present:
         raise AgentqError('P004', f'cast not in active bindings: {cast_id}')
-    poles = {r['option_id']: r['pole'] for r in conn.execute(
-        'SELECT a.option_id, a.pole FROM choice_option_appeal a '
-        'JOIN choice_option o ON o.option_id=a.option_id WHERE o.event_id=?',
-        (event_id,),
-    )}
     purpose = event['purpose'] if isinstance(event['purpose'], str) else ''
     situation = purpose.strip() if purpose and purpose.strip() else (event['title'] or '')
     if not _nonblank(situation):
         raise AgentqError('P001', f'event has no situation text: {event_id}')
+    split = int(beat['stage_split'] or 0) == 1
     packet = {
         'packetSchemaVersion': 1,
         'eventID': event_id,
-        'beatID': expected_beat,
+        'beatID': beat_id,
+    }
+    if split:
+        if stage_range is None:
+            raise AgentqError('P013', f'no stage range for {beat_id} {cast_id}')
+        stages = validate_stages_list(stage_range.get('stages'), beat_id)
+        packet['stages'] = stages
+        packet['rangeInputHash'] = stage_range.get('input_hash')
+        packet['calcVersion'] = stage_range.get('calc_version')
+    else:
+        if stage_range is not None and stage_range.get('stages') not in (None, []):
+            raise AgentqError('P013', f'invalid stages for beat {beat_id}')
+    packet.update({
         'beatPhase': 'development',
         'situation': situation,
         'situationTag': None,
@@ -151,11 +226,59 @@ def build_packet_object(conn, event_id, beat_id, cast_id):
         'stateKinds': [],
         'state': {},
         'options': [
-            {'optionID': o['option_id'], 'text': o['text'], 'pole': poles.get(o['option_id'])}
+            {
+                'optionID': o['option_id'],
+                'text': o['text'],
+                'pole': o['appeal'] if o['appeal'] else None,
+                'flow': o['flow'],
+            }
             for o in options
         ],
-    }
+    })
     return packet, cast['speaker_id']
+
+
+def check_packet_against_content(ctx, packet):
+    """Ingest preflight: packet flow and stages must match content + range artifact."""
+    if not isinstance(packet, dict):
+        raise AgentqError('I006', 'packet object is not packetSchemaVersion 1')
+    event_id, beat_id, cast_id = packet.get('eventID'), packet.get('beatID'), packet.get('castID')
+    conn = open_content(ctx.content_db)
+    try:
+        beat = conn.execute(
+            'SELECT * FROM template_beat WHERE event_id=? AND beat_id=?',
+            (event_id, beat_id),
+        ).fetchone()
+        if beat is None:
+            raise AgentqError('I006', f'unknown beat: {beat_id}')
+        split = int(beat['stage_split'] or 0) == 1
+        rng = stage_range_row(ctx, event_id, beat_id, cast_id)
+        got_stages = packet.get('stages')
+        if split:
+            if rng is None:
+                raise AgentqError('I008', f'packet stages differ from content for beat {beat_id}')
+            expected = rng.get('stages')
+            if got_stages != expected:
+                raise AgentqError('I008', f'packet stages differ from content for beat {beat_id}')
+            if packet.get('rangeInputHash') != rng.get('input_hash'):
+                raise AgentqError('I008', f'packet stages differ from content for beat {beat_id}')
+            if packet.get('calcVersion') != rng.get('calc_version'):
+                raise AgentqError('I008', f'packet stages differ from content for beat {beat_id}')
+        else:
+            if 'stages' in packet:
+                raise AgentqError('I008', f'packet stages differ from content for beat {beat_id}')
+        options = conn.execute(
+            'SELECT * FROM choice_option WHERE event_id=? AND beat_id=? ORDER BY display_order, option_id',
+            (event_id, beat_id),
+        ).fetchall()
+        by_id = {o['option_id']: o for o in options}
+        for o in packet.get('options') or []:
+            oid = o.get('optionID')
+            row = by_id.get(oid)
+            if row is None or o.get('flow') != row['flow']:
+                raise AgentqError('I006', 'packet option flow does not match content')
+    finally:
+        conn.close()
 
 
 def render_prompt(template, packet, assets, h):
@@ -219,7 +342,8 @@ def cmd_packet(ctx, event_id, beat_id, cast_id, sample, out_dir):
         raise AgentqError('P009', 'sample_index must be >= 0')
     conn = open_content(ctx.content_db)
     try:
-        packet, _speaker = build_packet_object(conn, event_id, beat_id, cast_id)
+        rng = stage_range_row(ctx, event_id, beat_id, cast_id)
+        packet, _speaker = build_packet_object(conn, event_id, beat_id, cast_id, stage_range=rng)
     finally:
         conn.close()
     assets = load_cast_assets(ctx, cast_id)

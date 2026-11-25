@@ -1,12 +1,17 @@
-"""Extract and format-check agent output (outputSchemaVersion 1)."""
+"""Extract and format-check agent output (outputSchemaVersion 2)."""
 import json, math, pathlib, re
 from collections import Counter
 from .hashing import AgentqError, FormatError, canonical
+from .contracts import EMOTION_TAGS
 
 ROOT_KEYS = ('outputSchemaVersion', 'packetHash', 'castID', 'beatID', 'reactions')
-REACTION_KEYS = ('optionID', 'reactionClass', 'affectionDelta', 'line', 'otherHeroines', 'emotion', 'rationale')
+REACTION_KEYS = ('optionID', 'reactionClass', 'affectionDelta', 'line', 'otherHeroines', 'emotionTag', 'rationale')
+REACTION_KEYS_SPLIT = (
+    'optionID', 'stage', 'reactionClass', 'affectionDelta', 'line', 'otherHeroines', 'emotionTag', 'rationale',
+)
 REACTION_CLASSES = {'match', 'opposite', 'neutral', 'sulk', 'unexpected'}
 DELTAS = {-5, 0, 5}
+VALID_STAGES = {0, 20, 40, 60, 80}
 RATIONALE_RE = re.compile(r'^persona:(.+)#([a-z0-9][a-z0-9._-]*)$')
 SECTION_ANCHOR = re.compile(r'\{#([a-z0-9][a-z0-9._-]*)\}\s*$')
 HEADING = re.compile(r'^#{1,6}\s')
@@ -127,7 +132,14 @@ def _is_str(v):
     return isinstance(v, str)
 
 
-def _check_root_shape(obj):
+def _packet_stages(packet):
+    stages = packet.get('stages') if isinstance(packet, dict) else None
+    if isinstance(stages, list) and stages:
+        return stages
+    return None
+
+
+def _check_root_shape(obj, packet=None):
     if not isinstance(obj, dict):
         raise FormatError('F005', 'output shape mismatch: $')
     extra = set(obj) - set(ROOT_KEYS)
@@ -144,14 +156,26 @@ def _check_root_shape(obj):
         raise FormatError('F005', 'output shape mismatch: $.castID')
     if not _is_str(obj['beatID']):
         raise FormatError('F005', 'output shape mismatch: $.beatID')
-    if not isinstance(obj['reactions'], list) or len(obj['reactions']) != 3:
+    stages = _packet_stages(packet)
+    split = stages is not None
+    expected_n = 3 * len(stages) if split else 3
+    if not isinstance(obj['reactions'], list):
         raise FormatError('F005', 'output shape mismatch: $.reactions')
+    if not split and len(obj['reactions']) != 3:
+        raise FormatError('F005', 'output shape mismatch: $.reactions')
+    if split and len(obj['reactions']) != expected_n:
+        raise FormatError('F019', 'stage set mismatch')
+    keys = REACTION_KEYS_SPLIT if split else REACTION_KEYS
     for i, r in enumerate(obj['reactions']):
         path = f'$.reactions[{i}]'
         if not isinstance(r, dict):
             raise FormatError('F005', f'output shape mismatch: {path}')
-        extra = set(r) - set(REACTION_KEYS)
-        missing = set(REACTION_KEYS) - set(r)
+        if split and 'stage' not in r:
+            raise FormatError('F019', 'stage set mismatch')
+        if (not split) and 'stage' in r:
+            raise FormatError('F019', 'stage set mismatch')
+        extra = set(r) - set(keys)
+        missing = set(keys) - set(r)
         if missing:
             raise FormatError('F005', f'output shape mismatch: {path}.{sorted(missing)[0]}')
         if extra:
@@ -164,6 +188,8 @@ def _check_root_shape(obj):
             raise FormatError('F005', f'output shape mismatch: {path}.affectionDelta')
         if not _is_str(r['line']):
             raise FormatError('F005', f'output shape mismatch: {path}.line')
+        if split and not _is_int(r['stage']):
+            raise FormatError('F019', 'stage set mismatch')
 
 
 def _receipt_ok(receipt, run_id):
@@ -179,8 +205,8 @@ def validate_parsed(text, packet, input_hash, persona_id, inventory, receipt, ru
     if text.strip() == '':
         raise FormatError('F001', 'no agent text')
     obj = extract_json_object(text)
-    _check_root_shape(obj)
-    if obj['outputSchemaVersion'] != 1:
+    _check_root_shape(obj, packet)
+    if obj['outputSchemaVersion'] != 2:
         raise FormatError('F006', 'unsupported outputSchemaVersion')
     if obj['packetHash'] != input_hash:
         raise FormatError('F007', 'packetHash mismatch')
@@ -190,8 +216,23 @@ def validate_parsed(text, packet, input_hash, persona_id, inventory, receipt, ru
         raise FormatError('F009', 'beatID mismatch')
     packet_ids = [o['optionID'] for o in packet['options']]
     agent_ids = [r['optionID'] for r in obj['reactions']]
-    if Counter(packet_ids) != Counter(agent_ids):
-        raise FormatError('F010', 'optionID set mismatch')
+    stages = _packet_stages(packet)
+    if stages is None:
+        if Counter(packet_ids) != Counter(agent_ids):
+            raise FormatError('F010', 'optionID set mismatch')
+    else:
+        expected_ids = [oid for oid in packet_ids for _st in stages]
+        if Counter(expected_ids) != Counter(agent_ids):
+            raise FormatError('F010', 'optionID set mismatch')
+        expected_pairs = [(oid, st) for oid in packet_ids for st in stages]
+        got_pairs = []
+        for r in obj['reactions']:
+            st = r.get('stage')
+            if not _is_int(st) or st not in VALID_STAGES or st not in stages:
+                raise FormatError('F019', 'stage set mismatch')
+            got_pairs.append((r['optionID'], st))
+        if got_pairs != expected_pairs:
+            raise FormatError('F019', 'stage set mismatch')
     for i, r in enumerate(obj['reactions']):
         if r['affectionDelta'] not in DELTAS:
             raise FormatError('F011', 'invalid affectionDelta')
@@ -210,8 +251,9 @@ def validate_parsed(text, packet, input_hash, persona_id, inventory, receipt, ru
                 raise FormatError('F014', f'unknown persona section: {ref}')
         if not isinstance(r['otherHeroines'], list):
             raise FormatError('F015', 'otherHeroines must be a list')
-        if not isinstance(r['emotion'], list):
-            raise FormatError('F016', 'emotion must be a list')
+        tag = r['emotionTag']
+        if tag is not None and tag not in EMOTION_TAGS:
+            raise FormatError('F016', 'invalid emotionTag')
     if not _receipt_ok(receipt, run_id):
         raise FormatError('F017', 'receipt run or completion mismatch')
     if (
@@ -220,8 +262,10 @@ def validate_parsed(text, packet, input_hash, persona_id, inventory, receipt, ru
         or receipt.get('provider') != execution['provider']
     ):
         raise FormatError('F018', 'execution binding mismatch')
-    by_id = {r['optionID']: r for r in obj['reactions']}
-    return [by_id[oid] for oid in packet_ids]
+    if stages is None:
+        by_id = {r['optionID']: r for r in obj['reactions']}
+        return [by_id[oid] for oid in packet_ids]
+    return list(obj['reactions'])
 
 
 def exact_model_match_value(receipt):

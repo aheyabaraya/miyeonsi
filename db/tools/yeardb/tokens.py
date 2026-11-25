@@ -157,6 +157,37 @@ def resolve_token(token, names_by_cast, locale=DEFAULT_LOCALE):
     return text
 
 
+def find_unexpanded_slot(text):
+    """Return the first (payload, start) whose kind is tok/bad and payload starts with {slot:."""
+    if not isinstance(text, str) or not text:
+        return None
+    for kind, payload, start, _end in _unescape_scan(text):
+        if kind in ('tok', 'bad') and payload.startswith('{slot:'):
+            return payload, start
+    return None
+
+
+def find_leftover_export_token(text):
+    """Return (payload, offset) for the lowest {slot: or {cast: in rendered text, else None."""
+    if not isinstance(text, str) or not text:
+        return None
+    hits = []
+    for needle in ('{slot:', '{cast:'):
+        start = 0
+        while True:
+            i = text.find(needle, start)
+            if i < 0:
+                break
+            hits.append(i)
+            start = i + 1
+    if not hits:
+        return None
+    offset = min(hits)
+    close = text.find('}', offset)
+    payload = text[offset:] if close < 0 else text[offset:close + 1]
+    return payload, offset
+
+
 def _unescape_scan(text):
     """Yield (kind, payload, start, end) over the string.
 

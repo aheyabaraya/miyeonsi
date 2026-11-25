@@ -1,7 +1,8 @@
 """Open agent.db, bootstrap schema, and run transactions."""
-import pathlib, sqlite3
+import pathlib, shutil, sqlite3
 from contextlib import contextmanager
 from .hashing import AgentqError
+from . import contracts
 
 DB_DIR = pathlib.Path(__file__).resolve().parents[2]
 AGENT_SCHEMA = DB_DIR / 'agent_schema.sql'
@@ -10,8 +11,95 @@ DEFAULT_RUNS_DIR = pathlib.Path('/Users/yuminseog/loom_hq/.work/agent-runs')
 REPO_SEED = DB_DIR / 'seed'
 REPO_ROOT = DB_DIR.parent
 REGISTRY_PATH = DB_DIR / 'agent_registry.json'
-PROMPT_PATH = DB_DIR / 'prompts' / 'heroine_reaction.v1.md'
+PROMPT_PATH = DB_DIR / 'prompts' / 'heroine_reaction.v2.md'
 CONTENT_DB = DB_DIR / 'content.db'
+CANDIDATE_COLS = [
+    'run_id', 'event_id', 'beat_id', 'option_id', 'cast_id', 'stage', 'flow',
+    'reaction_class', 'agent_delta', 'rule_delta', 'rule_trap_id', 'score_status',
+    'other_heroine_json', 'emotion_tag', 'tag_status', 'line_draft', 'rationale_json',
+    'voice_status', 'voice_findings_json', 'review_status',
+]
+
+
+def _columns(conn, table):
+    return [r[1] for r in conn.execute(f'PRAGMA table_info("{table}")')]
+
+
+def _rowdicts(conn, table):
+    cols = _columns(conn, table)
+    out = []
+    for r in conn.execute(f'SELECT * FROM "{table}"'):
+        if isinstance(r, sqlite3.Row):
+            out.append({c: r[c] for c in r.keys()})
+        else:
+            out.append(dict(zip(cols, r)))
+    return out
+
+
+def _i007(n):
+    raise AgentqError('I007', f'agent.db schema version {n} needs manual upgrade')
+
+
+def _logical_v1(ver, cols):
+    if ver == 1:
+        return True
+    return ver == 0 and 'emotion_json' in cols
+
+
+def _upgrade_v1(conn, path, ver):
+    cols = _columns(conn, 'candidate')
+    if 'emotion_json' in cols:
+        for row in conn.execute('SELECT emotion_json FROM candidate'):
+            val = row[0]
+            if val not in (None, '[]'):
+                _i007(ver if ver else 1)
+    bak = path.with_name(path.name + '.v1.bak')
+    if bak.exists():
+        _i007(ver if ver else 1)
+    shutil.copy2(path, bak)
+    try:
+        runs = _rowdicts(conn, 'agent_run')
+        cands = _rowdicts(conn, 'candidate')
+        logs = _rowdicts(conn, 'review_log')
+        conn.execute('PRAGMA foreign_keys=OFF')
+        conn.execute('DROP TABLE IF EXISTS review_log')
+        conn.execute('DROP TABLE IF EXISTS candidate')
+        conn.execute('DROP TABLE IF EXISTS agent_run')
+        conn.executescript(AGENT_SCHEMA.read_text(encoding='utf-8'))
+        run_cols = _columns(conn, 'agent_run')
+        for row in runs:
+            conn.execute(
+                f'INSERT INTO agent_run ({",".join(run_cols)}) VALUES ({",".join("?" * len(run_cols))})',
+                [row.get(c) for c in run_cols],
+            )
+        cand_cols = _columns(conn, 'candidate')
+        for row in cands:
+            converted = dict(row)
+            converted.pop('emotion_json', None)
+            converted['stage'] = None
+            converted['flow'] = converted.get('flow') or 'end_event'
+            converted['emotion_tag'] = None
+            converted['tag_status'] = contracts.tag_status(None, converted.get('rule_delta'))
+            conn.execute(
+                f'INSERT INTO candidate ({",".join(cand_cols)}) VALUES ({",".join("?" * len(cand_cols))})',
+                [converted.get(c) for c in cand_cols],
+            )
+        log_cols = _columns(conn, 'review_log')
+        for row in logs:
+            conn.execute(
+                f'INSERT INTO review_log ({",".join(log_cols)}) VALUES ({",".join("?" * len(log_cols))})',
+                [row.get(c) for c in log_cols],
+            )
+        conn.execute('PRAGMA user_version=2')
+        conn.execute('PRAGMA foreign_keys=ON')
+    except Exception:
+        try:
+            conn.close()
+        except Exception:
+            pass
+        shutil.copy2(bak, path)
+        bak.unlink(missing_ok=True)
+        raise
 
 
 def open_agent_db(path):
@@ -25,7 +113,18 @@ def open_agent_db(path):
     n = conn.execute("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='agent_run'").fetchone()[0]
     if n == 0:
         conn.executescript(AGENT_SCHEMA.read_text(encoding='utf-8'))
-    return conn
+        return conn
+    ver = conn.execute('PRAGMA user_version').fetchone()[0]
+    cols = _columns(conn, 'candidate') if n else []
+    if 'emotion_tag' in cols:
+        if ver != 2:
+            conn.execute('PRAGMA user_version=2')
+        return conn
+    if _logical_v1(ver, cols):
+        _upgrade_v1(conn, path, ver)
+        return conn
+    conn.close()
+    _i007(ver)
 
 
 @contextmanager
@@ -66,15 +165,9 @@ def insert_run(conn, row):
 
 
 def insert_candidate(conn, row):
-    cols = [
-        'run_id', 'event_id', 'beat_id', 'option_id', 'cast_id', 'reaction_class',
-        'agent_delta', 'rule_delta', 'rule_trap_id', 'score_status', 'other_heroine_json',
-        'emotion_json', 'line_draft', 'rationale_json', 'voice_status', 'voice_findings_json',
-        'review_status',
-    ]
     conn.execute(
-        f'INSERT INTO candidate ({",".join(cols)}) VALUES ({",".join("?" * len(cols))})',
-        [row.get(c) for c in cols],
+        f'INSERT INTO candidate ({",".join(CANDIDATE_COLS)}) VALUES ({",".join("?" * len(CANDIDATE_COLS))})',
+        [row.get(c) for c in CANDIDATE_COLS],
     )
 
 

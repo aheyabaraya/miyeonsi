@@ -475,9 +475,10 @@ The DB is a production-time tool only. Content authority moves from the frozen d
 
 ```text
 db/seed/*.jsonl (format 1)
-  ─migrate.py 001–004→ db/seed/*.jsonl (format 5: tokens, assignment, assets, portraits, tombstones)
+  ─migrate.py 001–009→ db/seed/*.jsonl (format 10: tokens, assignment, assets, F16 beats/emotion/rules/flags)
   ─yeardb.py export/check→ game/data/year.json + *_actor.json + actors.json
-agent.db ─agentq.py review stale|revert→ queue; --write-seed replaces only provenance-named rows
+  ─yeardb.py export-csv→ db/export/csv/ (감정/단계/점검/사건 목록 + README)
+agent.db v2 ─agentq.py review stale|revert|edit-tag→ queue; --write-seed replaces only provenance-named rows
 ```
 
-`yeardb.py` is a package under `db/tools/yeardb/` (CLI wrapper `db/tools/yeardb.py`). Seed format is `seed_meta` / schema header 5, independent of `catalog_meta.schema_version` (save schema 4). Phase-1 export resolves name tokens to text so existing runtime files stay byte-identical. Actor JSON is generated from `actor_layout` + current asset paths. Highlight portraits are stored, not wired into in-game `cast_asset`. Impact classification keeps structure-fingerprint tables unclassified until runtime-contract delivers the list. R4 template events stay a documented contract with no seedwrite branch. Tools: Python 3.12+, SQLite 3.45+, stdlib only.
+`yeardb.py` is a package under `db/tools/yeardb/` (CLI wrapper `db/tools/yeardb.py`). Seed format is `seed_meta` / schema header 10, independent of `catalog_meta.schema_version` (save schema 4). The live repository seed is still format 5 until migrate runs. Phase-1 export resolves name tokens to text so existing runtime files stay byte-identical; not-ready relationship flags stay out of `year.json`. Actor JSON is generated from `actor_layout` + current asset paths. Highlight portraits are stored, not wired into in-game `cast_asset`. Impact classification keeps structure-fingerprint tables unclassified until runtime-contract delivers the list. R4 template events stay a documented contract with no seedwrite branch. The approved affection score is always the rule-table delta. Tools: Python 3.12+, SQLite 3.45+, stdlib only.

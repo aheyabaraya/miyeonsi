@@ -1,0 +1,7 @@
+{"emotion_id":"disappointment","read_shift":"capPositive","lifetime":"event","note":null,"source":null}
+{"emotion_id":"flutter","read_shift":"negativeToNeutral","lifetime":"event","note":null,"source":null}
+{"emotion_id":"hurt","read_shift":"capPositive","lifetime":"next_choice","note":null,"source":null}
+{"emotion_id":"jealousy","read_shift":"neutralToNegative","lifetime":"event","note":null,"source":null}
+{"emotion_id":"moved","read_shift":"negativeToNeutral","lifetime":"event","note":null,"source":null}
+{"emotion_id":"sulk","read_shift":"capPositive","lifetime":"event","note":null,"source":null}
+{"emotion_id":"wariness","read_shift":"none","lifetime":"event","note":null,"source":null}
