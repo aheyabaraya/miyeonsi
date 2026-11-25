@@ -43,10 +43,6 @@ PR #7이 이 경로를 규칙에 적었고 `140ce52`로 main에 들어왔다. �
 | NFR-02 | 조건은 상태를 쓰지 않고, 효과만 중앙에서 쓴다 | 저장소 `AGENTS.md` 공통 설계. 구현은 `evaluate`와 `apply_effect`의 분리 | `p2_core.py` | 충족. `main` |
 | NFR-03 | 화면 파일은 호감 숫자를 더하지 않는다 | 데모 계획 3번. `tests/shell/test_shell_frame.py`의 수신 화면 검사 | `screens.rpy`에 `apply_effect` 호출이 없게 테스트가 확인 | 충족. 이 브랜치 테스트 8건 OK |
 | NFR-04 | 구조가 다르고 옮길 길이 없는 세이브, 다른 배역 MBTI, 손상 snapshot은 거절하고 슬롯을 지우지 않는다 | [런타임·세이브 계약](../design/runtime-save-contract/README.md) 4절 | `save_contract.prepare_load`, `validate_state`, `load_native` | 충족. `claude/runtime-contract-ee66ec`. 옮긴 세이브는 원본을 숨은 칸에 복사 |
-| NFR-12 | 문장·이름·멤버·그림·버전 라벨만 바뀐 업데이트는 기존 세이브와 회상을 그대로 연다 | Founder 2026-11-25 (Steam 패치마다 세이브 유지). 설계 RC1 | 구조 지문(`FIELD_CLASSES`), `tests/phase9/test_save_contract.py` 문장 변이 시험, `native_old_saves.rpy` | 충족. 같은 브랜치. 이전 빌드(main `ddde144`)의 실제 세이브 10개로 Python·Ren'Py 실기 확인 |
-| FR-18 | 점수·감정·기억은 사건 끝 결론으로만 다음 길을 정한다: 열림 조건, 등장, 이탈, 점검, 10월 후보 | 마스터 플랜 F16, Founder 승인 J1·J2, RC8~RC12 | [런타임·세이브 계약](../design/runtime-save-contract/README.md) 15절, `p2_core` | 부분. 런타임은 `claude/runtime-contract-ee66ec`에서 충족. 콘텐츠는 db-schema 내보내기 대기 |
-| NFR-14 | 회차 안 사건별 호감 변화(사건, 히로인, 시작·점수 합·끝·결론)가 세이브에 남는다 | 커맨더 요청, Founder RC9 | `occurrences[].track` | 충족. 같은 브랜치. 판 5 이전 세이브의 끝난 사건 이력은 없음 |
-| NFR-13 | 출시한 구조의 세이브는 다음 빌드에서 옮길 길이 있어야 빌드가 나간다 | 설계 4.2절 | `scripts/save_compat.py check` | 충족. 같은 브랜치. 출시 구조로 개발 0.6.1 두 카탈로그를 기록 |
 | NFR-05 | 앱에 비밀·실계정·실결제를 넣지 않는다 | `AGENTS.md` | 이 트리의 게임 설정은 버전 문자열과 로컬 저장 폴더 | 충족으로 볼 코드 경로는 `options.rpy`. 키 파일 검색을 출시 검수로 세지는 않는다 |
 | NFR-06 | 한글 대사와 조작 글꼴 | 데모 계획. SIL OFL 1.1 | `game/fonts/GowunBatang-Regular.ttf`, `GowunDodum-Regular.ttf` | 충족. 글꼴 파일의 출처는 `000d25f` |
 | NFR-07 | 빌드는 테스트·세이브·`content.json`을 패키지에서 뺀다 | `options.rpy` `build.classify` | 같은 파일 | 충족. 묶음 실행은 이 문서 작업에서 하지 않음 |
@@ -88,3 +84,22 @@ UI-12A: Visual theme consistent across title, setup, dialogue, choice, pause, an
 ## PR12 QA handoff trace · 2026-11-23
 
 NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entrypoint. It checks compiler and annual bundle without rewriting artifacts; then phase3/7 annual, presentation, MBTI and PR12 UI contracts. A separate `--lint` and `--launch` path covers native QA after the user supplies an external SDK. Actual native screenshot/keyboard/save evidence is still **NOT_RUN** from this connector session. Detailed test IDs UI-01–UI-10 are in `docs/handoff/2026-11-23-pr12-local-handoff.md`.
+
+## 런타임·세이브 (PR 6)
+
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-RT-01 | 점수·감정·기억은 사건 끝 결론으로만 다음 길을 정한다(열림, 등장, 이탈, 점검, 10월 고백 후보) | 마스터 플랜 F16, J1·J2·J3, RC8~RC12 | FS-RT-07 | 부분(런타임 충족, 콘텐츠 대기) | `tests/phase9/test_event_flow.py` |
+| FR-RT-02 | 한 선택에 말로 반응하는 히로인은 최대 2명, 단계 오름 순간은 직전 표정 | F19 EV35·EV36, RC13~RC15 | FS-RT-08 | 부분(그림 대기) | `test_event_flow.py` 반응 8건 |
+| FR-RT-03 | 히로인 말투가 해요체 → 반말 → 애교로 오르고 내려가지 않는다. 변형은 해요체·반말 둘 | F20·F22, RC16~RC19 | FS-RT-09 | 부분(변형 대사 대기) | `tests/phase9/test_speech_tiers.py` |
+| FR-RT-04 | 결론 표기는 좋음·보통·나쁨 | F21 T-G | FS-RT-12 | 충족 | `test_speech_tiers.py` Labels |
+| NFR-RT-01 | 문장·이름·멤버·그림·버전 라벨만 바뀐 업데이트는 세이브와 회상을 그대로 연다 | Founder 2026-11-25(Steam 패치마다 세이브 유지), RC1 | FS-RT-01·02 | 충족 | `test_save_contract.py` 문장 변이 시험, `tests/phase9/native_old_saves.rpy` |
+| NFR-RT-02 | 구조가 바뀌면 옮기고, 못 옮기면 원본을 보존하고 이유를 보인다 | C9, RC2·RC5 | FS-RT-03 | 충족 | `test_save_contract.py` LoadPreparation |
+| NFR-RT-03 | 출시한 구조의 세이브는 다음 빌드에서 옮길 길이 있어야 빌드가 나간다 | 설계 4.2절 | FS-RT-05 | 충족 | `scripts/save_compat.py check` |
+| NFR-RT-04 | 스크립트가 바뀌어도 불러온 진행이 옛 체크포인트로 되돌아가지 않는다 | K10(구현 중 발견) | FS-RT-04 | 충족 | Ren'Py 실기 `p9_native_old_saves` |
+| NFR-RT-05 | 회차 안 사건별 호감 기록(사건, 히로인, 시작·점수 합·끝·결론)이 세이브에 남는다 | 커맨더 요청, RC9·RC10 | FS-RT-07 | 충족 | `test_event_flow.py` ConclusionAndRecord, Schema5To6 |
+| NFR-RT-06 | 대사는 한 곳(글 표)에만 있고 출시판에 집필 메모가 없다 | year.json 검토 2·3, RC20·RC21 | FS-RT-11 | 부분(내보내기·전환 대기) | `tests/phase9/test_format5.py` |
+| NFR-RT-07 | 콘텐츠 형식을 바꿀 때 두 형식이 같은 결과를 내야만 전환하고 세이브는 자동으로 옮긴다 | RC22 | FS-RT-11 | 부분(관문 시험 있음, 전환 전) | `test_format5.py` SameGame |
+| NFR-RT-08 | 이전 빌드의 실제 세이브를 시험 자료로 보관하고 매 검사에서 불러온다 | C10 | FS-RT-13 | 충족 | `test_save_contract.py` OldBuildFixtures |
+| NFR-RT-09 | 이름 토큰 문법은 제작 DB와 하나 | 용어 사전, db-schema CHANGE_MGMT_SPEC 4절 | FS-RT-10 | 충족 | `test_save_contract.py` NameTokens |
+
