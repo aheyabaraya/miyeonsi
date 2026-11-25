@@ -224,10 +224,20 @@ def _compile_patterns():
 _PATTERNS = _compile_patterns()
 
 
+_CLASS_CACHE = {}
+
+
 def classify(path):
-    """Return S/T/D for a value path such as 'events[].lines[].text'."""
+    """Return S/T/D for a value path such as 'events[].lines[].text'.
+
+    Paths repeat heavily (one per dialogue line), so results are cached: the
+    pattern list runs once per distinct path, keeping game start-up fast."""
+    kind = _CLASS_CACHE.get(path)
+    if kind is not None:
+        return kind
     for _, rx, kind, _ in _PATTERNS:
         if rx.match(path):
+            _CLASS_CACHE[path] = kind
             return kind
     raise ContractError('Unclassified catalog field: ' + path)
 
