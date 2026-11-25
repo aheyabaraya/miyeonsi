@@ -505,3 +505,39 @@ flowchart LR
 - 감정 추가: 04 문서에 감정이 생기면 프로필 `emotions`에 덮어쓰기 한 칸. 검사 순서는 그대로.
 - 사건·비트 추가: 검사기는 바뀌지 않는다. `LineContext`의 단계 목록과 말투 수준이 사건의 달·문턱에서 자동으로 계산된다.
 - 말투 수준 추가는 하지 않는다(F22: 어미로 가를 수 있는 두 수준만).
+
+## 성격 연구 구조 · 내용 기준 커밋 `1d4e531`
+
+### 책임
+맡는 것: 유형별 성격 근거(유형 문서 16개), 감정 꼬리표 규칙(04 1절), 함정 정의와 유형별 함정 값(04 2절, 유형 문서 7.5), 상황 태그 등록부, 유형 반응표·함정 표 생성.
+맡지 않는 것: 사건 구조·결론 문턱·사다리(PR 3), 말투 규칙(PR 4), 표 적재·검사기 코드(PR 5), 게임 안 계산과 세이브(PR 6).
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  W[웹 조사 원자료 · git 밖] --> C[02 기준표]
+  C --> T[유형 문서 16개]
+  T --> R1[type_reaction_tags.json]
+  T --> R2[type_traps.json]
+  ST[situation_tags.json] --> R2
+  R1 --> AG[히로인 에이전트]
+  R2 --> RULE[점수 규칙]
+  R1 --> CHK[검사기]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 유형 문서 | mbti-criteria | 에이전트 입력, 작가 | Markdown, 머리말 `version` |
+| `situation_tags.json` | mbti-criteria | db-schema (`situation_tag`, `option_intent`) | JSON, `registryVersion` 1 |
+| `type_traps.json` | 유형 문서 7.5에서 생성 | db-schema (`type_trap`, J7), 점수 규칙 | JSON, 행마다 `type_doc_ref`에 문서 판 |
+| `type_reaction_tags.json` | 유형 문서 7.1~7.3에서 생성 | db-schema (`type_reaction_tag`, G2), 검사기, 에이전트 | JSON, 행마다 `type_doc_ref`에 문서 판 |
+| 감정 규칙 | 04 1절 | event-system 계산, 런타임 | 표 (`emotion` 9행) |
+
+### 정본과 다시 만드는 것
+정본 지도의 행: 「유형 반응표(G2)」 → 정본은 유형 문서 7절 표, 시드는 생성물. 「유형 설명」 → `docs/research/mbti/types/<MBTI>.md`. 함정 행은 유형 문서 7.5가 정본이고 `type_traps.json`은 생성물이다.
+
+### 확장할 때
+- 히로인이 늘어도 유형은 16개로 고정이라 문서는 그대로다. 배역 MBTI로 찾는다.
+- 감정을 더하면 04 1.2 표, `emotion` 행, 유형 문서 7.4를 같이 고친다.
+- 상황 태그나 하는 일을 더하면 `situation_tags.json`을 먼저 고치고 `registryVersion`을 올린 뒤 유형 문서 7.5를 고친다. 생성 스크립트를 다시 돌린다.

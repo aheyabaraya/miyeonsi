@@ -12,7 +12,8 @@ Status: supporting · Domain: research · Type: index
 | [03-reaction-rule-design.md](03-reaction-rule-design.md) | 규칙, 선택 세트 두 종류, 불변식, 처리기 연결 비교(A/B/C), 새얀 대조, 80점 예산 영향, DB 모양, 열린 결정 |
 | [04-emotions-and-traps.md](04-emotions-and-traps.md) | 감정 7개(확장)와 함정(확장) 설계. Founder 결정 E1·T1·T2·T3 |
 | [types/](types/) | 유형 문서 16개 (페르소나 정본 v1, F14) |
-| [registry/](registry/situation-tags.md) | 상황 태그 21개와 하는 일(`option_intent`) 63개 등록부. 정본은 `situation_tags.json` (F23 함정) |
+| [registry/](registry/situation-tags.md) | 상황 태그 21개·하는 일 63개 등록부(`situation_tags.json` 정본), 생성 표 `type_traps.json`(44행)·`type_reaction_tags.json`(352행) |
+| [tools/](tools/README.md) | 생성·검사 도구 |
 
 ## 정한 것 (Founder, 2026-11-24)
 
