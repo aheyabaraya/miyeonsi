@@ -170,6 +170,72 @@ Source contract test: `tests/phase8/test_pr12_ui_contract.py` is in `build_pc.sh
 
 The existing source-driven UI changes remain in `game/screens.rpy`. The new `scripts/local_verify.sh` runs **non-mutating generator checks**, phase3/7 reducer tests, and the PR12 UI source-contract test; optional `--lint`/`--launch` requests native Ren'Py. This script is present but has **not** been executed in this connected GitHub session. See `docs/handoff/2026-11-23-pr12-local-handoff.md` for actual GUI and save/restore acceptance steps.
 
+## 말투 설계 · PR 4 · 브랜치 `claude/voice-rules-da9141`
+
+한 줄 요약: 히로인 대사가 그 히로인 배역 MBTI의 말투에 맞는지 제작 단계에서 규칙으로 판정하는 **설계**다. 게임 실행에는 들어가지 않는다. 검사기 코드는 설계 PR이 모두 병합된 뒤 제작 단계에서 만든다(F24). 정본 설계서: [docs/design/voice/README.md](../design/voice/README.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-VOICE-01 | 말투 프로필 `miyeonsi.voice_profile.v1`: MBTI 유형마다 JSON 하나, 공통 → 유형 → 배역 → 호감 단계 → 감정 꼬리표 순 덮어쓰기 | 미구현(설계) | README 3절, `voice/profiles/type.<MBTI>.voice.json` 예정 | F7·F11·F14·F15 |
+| FS-VOICE-02 | 한 줄 검사 `check_line`: 문장 분리 → 종결어미 → 높임 수준 → 문장부호·이모티콘 → 길이 → 호칭 → 금지 표현 → 통과/경고/실패 | 미구현(설계) | README 2·4절, `tools/voice/voice_check.py` 예정 | F7 |
+| FS-VOICE-03 | 말투 수준 변형 검사 `check_variants`: 해요체·반말 변형이 닿는 수준마다 있고 핵심 내용이 같은지 | 미구현(설계) | README 3.7·3.8 | F20·F22 |
+| FS-VOICE-04 | 애교 꾸밈: 호감 80 이상 반말 대사의 선택 꾸밈, 금지 자리만 검사 | 미구현(설계) | README 3.9 | F22 |
+| FS-VOICE-05 | 한마디(감정·기억·단계·감정 이동) 검사 기본값 | 미구현(설계) | README 3.5·3.6 | F16·F19·F21 |
+| FS-VOICE-06 | 호감 단계 검사: 단계 비트는 단계 하나, 그 밖은 닿는 단계 전부에서 맞아야 함 | 미구현(설계) | README 3.4 | F16·F21 T-A |
+| FS-VOICE-07 | 이름 토큰 `{cast:…\|조사}`·`{player}`·`{addr:player}` 이해, 호칭은 관계로 | 미구현(설계) | README 9.1 | 변경 관리 C2 |
+| FS-VOICE-08 | 배치 검사 `check_batch`: 어미 쏠림·느낌표·장난 흉내 비율 | 미구현(설계) | README 4.4 | F7 |
+| FS-VOICE-09 | 판·해시 `profile_fingerprint`를 오래된 칸 찾기(R1)에 넘김 | 미구현(설계) | README 9.2 | 변경 관리 R1 |
+| FS-VOICE-10 | 음성 자산의 「문장이 바뀌면 음성 낡음」 칸 | 미구현(설계) | README 9.3 | 변경 관리 C1 |
+| FS-VOICE-11 | 유형 말투 문서 틀(조사 근거/초안 표시) | 문서 있음 | [types/TEMPLATE.md](../design/voice/types/TEMPLATE.md) | F14 |
+| FS-VOICE-12 | 플레이어 선택지·대사 문체 | 초안 | [player.md](../design/voice/player.md) | 기획서 12·15쪽 |
+
+### 동작 흐름
+1. 히로인 에이전트가 반응 초안(JSON)을 낸다. 각 대사에 `LineContext`(배역 MBTI, 상대, 관계, 달, 호감 단계 목록, 감정 꼬리표, 대사 종류, 말투 수준)가 붙는다.
+2. `ingest.py`가 배역 MBTI로 프로필을 골라 `check_line`·`check_variants`를 부른다(설계도 `#voice` 「검사 순서」 그래프).
+3. 호감 단계 목록의 단계마다 덮어쓴 프로필로 검사하고 가장 나쁜 판정을 낸다.
+4. 실행 하나의 결과 묶음에 `check_batch`를 돌린다.
+5. fail은 대기 테이블에 `rejected`, warn·pass는 사람 검토로 간다. 판정과 프로필 해시를 같이 저장한다.
+
+### 경계와 예외
+- 검사기는 글자를 고치지 않고 판정만 한다. 같은 입력·같은 프로필 해시·같은 검사기 판이면 같은 결과다(무작위·네트워크 없음).
+- `check_line`은 예외를 던지지 않는다. 입력 오류는 `CTX_*`·`TEXT_*` 사유 코드로 돌려준다. 프로필 파일 오류만 `VoiceProfileError`.
+- 규칙 통과는 「그 히로인다움」의 보증이 아니다. 사람 검토가 남는다(README 7절).
+- 세이브와 무관하다. 말투 변형은 문장 지문만 바꾼다.
+
+### 확인한 것
+- 2026-11-25 일회용 시제품(저장소 밖)으로 어미 분류를 시험했다. 새얀 대사 무작위 50문장의 종결어미 분류가 손 대조와 50/50 일치. 다른 말투로 바꾼 15문장 중 14 fail, 1 warn.
+- 그때 쓴 새얀 프로필은 F14로 폐기했다(대본에서 뽑은 값이라). 지금 설계 기준의 검사기 실행은 **안 함**. ENFP 말투 문서도 **안 씀**(유형 문서 승인 뒤 제작 단계).
+
+## 성격 연구 · PR 2 · 내용 기준 커밋 `1d4e531`
+
+한 줄 요약: 히로인의 성격을 배역 MBTI의 유형 문서 하나에서 정하고, 그 문서의 표가 "이 선택에 어떤 감정으로 반응하나"와 "이 유형에게만 예상 밖인 함정 값"을 제작 도구와 검사기에 넘긴다. 게임 코드·`year.json`·세이브는 바꾸지 않는다(설계 PR).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-MBTI-01 | 판단 틀: 극 태그 규칙(맞음 +5·반대 −5·유지 0), 극 의미는 Big Five, 인지기능은 결 메모 | 구현됨(문서) | `docs/research/mbti/01-framework.md`, `03-reaction-rule-design.md` | 기획서 14·15쪽, F1 |
+| FS-MBTI-02 | 유형 문서 16개: 성격·연애·극적 장면·좋아함/싫어함·교차 주의·규칙 대응표·예시 장면·조사된 말투 정보 | 구현됨(문서) | `docs/research/mbti/types/<MBTI>.md` (머리말 `version`) | F14 |
+| FS-MBTI-03 | 감정 꼬리표 9개(감정 7 + 표시 전용 2)와 허용 점수, 같은 사건 안 켜진 감정의 한 칸 이동, 서운함 1번, 사건 끝 결론 | 구현됨(문서) | `04-emotions-and-traps.md` 1절 | F15·F16·F17·F20·E1 |
+| FS-MBTI-04 | 함정: 상황 태그 × 하는 일 × 유형 → 미리 정한 값, 이길 길, 나인기 힌트·수첩 | 구현됨(문서·표) | `04` 2절, 유형 문서 7.5, `registry/type_traps.json` (44행) | F23, T2·T3·T6 |
+| FS-MBTI-05 | 상황 태그 등록부 | 구현됨(표) | `registry/situation_tags.json` (상황 태그 21·하는 일 63) | F23, J7 |
+| FS-MBTI-06 | 유형 반응표(기계 표) | 구현됨(표, 생성물) | `registry/type_reaction_tags.json` (352행) | 정본 지도 G2 |
+| FS-MBTI-07 | 게임 안 적용(점수 계산·꼬리표 검사·함정 적용) | 미구현 | PR 3(사건 시스템)·PR 5(제작 DB)·런타임이 맡는다 | F24 |
+
+### 동작 흐름
+설계도 장 [parts/mbti.md](../design-book/parts/mbti.md)의 「한눈에」·「감정」 그래프.
+1. 웹 조사 원자료(git 밖) → 02 기준표 → 유형 문서 16개.
+2. 유형 문서 7.1~7.3 → `type_reaction_tags.json`, 7.5 → `type_traps.json` (`docs/research/mbti/tools/export_*.py`로 생성).
+3. 선택 하나: 기본 결과(극 규칙·관계 품질 기본값) → 함정 값 → 편들기 → 켜진 감정 한 칸 이동 → 꼬리표(허용 점수 검사).
+4. 사건 끝: 결론(좋음·보통·나쁨, 끝 감정, 기억)이 다음 사건 열림·등장·이탈을 정한다.
+
+### 경계와 예외
+- 꼬리표가 허용 점수를 벗어나면 검사 실패. 함정 값이 기본값과 같으면 경고. 함정 뒤 +5 선택지가 없는 히로인이 있으면 실패(이길 길).
+- 유형 문서 판이 오르면 그 유형의 승인된 반응은 「오래됨」(변경 관리 R1).
+- 세이브: 사건 중간 저장 시 히로인별 켜진 감정 하나가 세이브에 들어가야 한다(런타임 PR에서 처리).
+
+### 확인한 것
+- 2026-11-25, 로컬: 꼬리표↔점수 검사(16개 위반 0), 함정 표 검사(`intent_id` 등록부 일치·기본값과 다름·꼬리표 허용 점수), 유형 반응표 검사(유형마다 반응 종류 모두 있음·위반 0), 근거 줄 범위 검사(모두 범위 안), 나무위키 원문 5어절 겹침 검사(0). 검사 도구는 `docs/research/mbti/tools/`(원문 겹침 검사만 git 밖).
+- 안 함: 게임 실행, Ren'Py 검사, 계산기·80점 예산 검사(event-system), 설계도 mermaid 그림 화면 확인.
+
 ## 사건 시스템 · PR 3 · 설계 (2026-11-25)
 
 한 줄 요약: 제작자가 공통 사건·사다리 사건·화해 사건을 같은 틀(도입 → 비트 → 마무리, 비트 수는 공통 사건 5~7 · 사다리 2 · 화해 1 · 옛 본편 사건 1, 모두 늘릴 수 있음)로 만들고, 사건이 끝날 때 히로인마다 내린 결론으로 다음에 열릴 사건·등장·탈락·이탈이 정해지게 한다. **이 절은 설계이고, 게임 코드·`year.json`·세이브는 아직 바뀌지 않았다.** 정본은 [docs/design/event-system/](../design/event-system/README.md), 설계도는 [design-book 장 event-system](../design-book/parts/event-system.md).
