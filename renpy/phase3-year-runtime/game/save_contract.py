@@ -14,8 +14,9 @@ import hashlib
 import json
 import re
 
-SAVE_SCHEMA_VERSION = 5
+SAVE_SCHEMA_VERSION = 6
 LEGACY_SCHEMA_VERSION = 4
+TRACKLESS_SCHEMA_VERSION = 5  # schema 5: before per-event records (design 15.8)
 LABEL_KEYS = ('contentVersion', 'rulesetVersion', 'castMappingVersion', 'buildID')
 STRUCTURE, TEXT, DOC = 'S', 'T', 'D'
 
@@ -105,6 +106,11 @@ FIELD_CLASSES = (
     ('events[].onComplete', STRUCTURE),
     ('events[].onEnter', STRUCTURE),
     ('events[].graphBinding', STRUCTURE),
+    ('events[].presence', STRUCTURE),
+    ('events[].conclusion', STRUCTURE),
+    ('events[].checkpoint', STRUCTURE),
+    ('events[].ladder', STRUCTURE),
+    ('farewellEvents', STRUCTURE),
     ('events[].title', TEXT),
     ('events[].scene', TEXT),
     ('events[].activeCastIDs', TEXT),
@@ -382,11 +388,45 @@ def _convert_v4(state, compat, inventories):
         raise ContractError('Schema 4 save from unknown content; original save retained')
     result = copy.deepcopy(state)
     result.pop('contractFingerprint', None)
-    result['schemaVersion'] = SAVE_SCHEMA_VERSION
+    result['schemaVersion'] = TRACKLESS_SCHEMA_VERSION
     result['structureFingerprint'] = target
     result['textFingerprint'] = None
     result['castIdentity'] = dict(inventories[target]['casts'])
     return result
+
+
+def _convert_v5(state, catalog):
+    """Schema 5 -> 6: add per-event records (design 15.8, RC10).
+
+    Finished occurrences get an empty record: their history was never kept.
+    The open occurrence is rebuilt from the choices already made in it: the
+    score total is exact when those effects (and onEnter effects) carry no
+    `when`. Otherwise, or when 0/100 clamping hides the start value, the row
+    starts from the current affection and is marked partial."""
+    state['schemaVersion'] = SAVE_SCHEMA_VERSION
+    for occurrence in state['occurrences'].values():
+        if occurrence['eventID'] is not None:  # rest receipts carry no record
+            occurrence.setdefault('track', {})
+    oid = state['cursor'].get('occurrenceID')
+    occurrence = state['occurrences'].get(oid) if oid else None
+    if occurrence is None or occurrence['completed'] or occurrence['eventID'] is None:
+        return
+    event = catalog['events'][occurrence['eventID']]
+    options = catalog.get('optionsByID', {})
+    owned = {o for n in catalog['nodes'].values() if n['eventID'] == event['id'] for o in (x['id'] for x in n.get('options', []))}
+    effects = list(event.get('onEnter', []))
+    for row in state['transcript']:
+        if row['id'] in owned and row['id'] in options:
+            effects.extend(options[row['id']].get('effects', []))
+    exact = all('when' not in e for e in effects)
+    for cid in event.get('effectTargets', []):
+        current = state['relationships'][cid]['affection']
+        total = sum(e['amount'] for e in effects if e.get('kind') == 'affection' and e.get('gameCastID') == cid)
+        start = current - total
+        if exact and 0 <= start <= 100 and (current not in (0, 100) or total == 0):
+            occurrence['track'][cid] = {'start': start, 'deltaSum': total}
+        else:
+            occurrence['track'][cid] = {'start': current, 'deltaSum': 0, 'partial': True}
 
 
 def _rename(state, kind, mapping):
@@ -498,6 +538,8 @@ def prepare_load(state, catalog, compat, inventories, core):
         if version == LEGACY_SCHEMA_VERSION:
             work = _convert_v4(work, compat, inventories)
             status = CONVERTED
+        elif version == TRACKLESS_SCHEMA_VERSION:
+            status = CONVERTED
         elif version != SAVE_SCHEMA_VERSION:
             return INCOMPATIBLE, None, 'Unsupported save schema; original save retained'
         current = catalog['structureFingerprint']
@@ -527,6 +569,8 @@ def prepare_load(state, catalog, compat, inventories, core):
                 cursor['nodeID'] = catalog['events'][cursor['eventID']]['start']
                 core.settle(work, catalog)
                 status = REWOUND
+        if work['schemaVersion'] == TRACKLESS_SCHEMA_VERSION:
+            _convert_v5(work, catalog)
         work['textFingerprint'] = catalog['textFingerprint']
         if status in (MIGRATED, REWOUND):
             # IDs inside the token changed; the stored token is recomputed only here.

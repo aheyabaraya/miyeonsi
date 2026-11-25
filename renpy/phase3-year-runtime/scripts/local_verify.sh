@@ -39,6 +39,7 @@ python3 tests/phase8/test_pr12_ui_contract.py
 echo "[3b] Save contract: compatibility data, release gate, old-save fixtures, text-patch build"
 python3 scripts/save_compat.py check
 python3 tests/phase9/test_save_contract.py
+python3 tests/phase9/test_event_flow.py
 if [[ "$LINT" == 1 ]]; then
   : "${RENPY_SDK:?Set RENPY_SDK to an extracted RenPy 8.5.3 SDK directory}"
   if [[ ! -x "$RENPY_SDK/renpy.sh" ]]; then

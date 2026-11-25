@@ -44,6 +44,8 @@ PR #7이 이 경로를 규칙에 적었고 `140ce52`로 main에 들어왔다. �
 | NFR-03 | 화면 파일은 호감 숫자를 더하지 않는다 | 데모 계획 3번. `tests/shell/test_shell_frame.py`의 수신 화면 검사 | `screens.rpy`에 `apply_effect` 호출이 없게 테스트가 확인 | 충족. 이 브랜치 테스트 8건 OK |
 | NFR-04 | 구조가 다르고 옮길 길이 없는 세이브, 다른 배역 MBTI, 손상 snapshot은 거절하고 슬롯을 지우지 않는다 | [런타임·세이브 계약](../design/runtime-save-contract/README.md) 4절 | `save_contract.prepare_load`, `validate_state`, `load_native` | 충족. `claude/runtime-contract-ee66ec`. 옮긴 세이브는 원본을 숨은 칸에 복사 |
 | NFR-12 | 문장·이름·멤버·그림·버전 라벨만 바뀐 업데이트는 기존 세이브와 회상을 그대로 연다 | Founder 2026-11-25 (Steam 패치마다 세이브 유지). 설계 RC1 | 구조 지문(`FIELD_CLASSES`), `tests/phase9/test_save_contract.py` 문장 변이 시험, `native_old_saves.rpy` | 충족. 같은 브랜치. 이전 빌드(main `ddde144`)의 실제 세이브 10개로 Python·Ren'Py 실기 확인 |
+| FR-18 | 점수·감정·기억은 사건 끝 결론으로만 다음 길을 정한다: 열림 조건, 등장, 이탈, 점검, 10월 후보 | 마스터 플랜 F16, Founder 승인 J1·J2, RC8~RC12 | [런타임·세이브 계약](../design/runtime-save-contract/README.md) 15절, `p2_core` | 부분. 런타임은 `claude/runtime-contract-ee66ec`에서 충족. 콘텐츠는 db-schema 내보내기 대기 |
+| NFR-14 | 회차 안 사건별 호감 변화(사건, 히로인, 시작·점수 합·끝·결론)가 세이브에 남는다 | 커맨더 요청, Founder RC9 | `occurrences[].track` | 충족. 같은 브랜치. 판 5 이전 세이브의 끝난 사건 이력은 없음 |
 | NFR-13 | 출시한 구조의 세이브는 다음 빌드에서 옮길 길이 있어야 빌드가 나간다 | 설계 4.2절 | `scripts/save_compat.py check` | 충족. 같은 브랜치. 출시 구조로 개발 0.6.1 두 카탈로그를 기록 |
 | NFR-05 | 앱에 비밀·실계정·실결제를 넣지 않는다 | `AGENTS.md` | 이 트리의 게임 설정은 버전 문자열과 로컬 저장 폴더 | 충족으로 볼 코드 경로는 `options.rpy`. 키 파일 검색을 출시 검수로 세지는 않는다 |
 | NFR-06 | 한글 대사와 조작 글꼴 | 데모 계획. SIL OFL 1.1 | `game/fonts/GowunBatang-Regular.ttf`, `GowunDodum-Regular.ttf` | 충족. 글꼴 파일의 출처는 `000d25f` |

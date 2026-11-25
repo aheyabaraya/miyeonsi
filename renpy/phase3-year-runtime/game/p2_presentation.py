@@ -227,6 +227,8 @@ def candidate_reason(code):
     return {"BelowThreshold": "시험 호감 기준에 아직 닿지 않았어요.",
             "NotIntroduced": "아직 서로 인사를 나누지 않았어요.",
             "RouteUnavailable": "이 루트의 조건을 아직 채우지 못했어요.",
+            "Departed": "이미 마음이 떠나 버렸어요.",
+            "Cut": "이번 학기 점검에서 멀어졌어요.",
             "affection_below_min": "시험 호감 기준에 아직 닿지 않았어요.",
             "insufficient_affection": "시험 호감 기준에 아직 닿지 않았어요.",
             "already_locked": "이미 함께할 사람이 정해졌어요.",
