@@ -43,3 +43,4 @@ Status: 뼈대 · 2026-11-25
 - [사건별 기록](rules/event-record.md) — 시작·점수 합·끝·결론 (PR 6)
 - [말투 수준 기록](rules/speech-level-state.md) — 해요체 → 반말 → 애교, 내려가지 않음 (PR 6)
 - [판 5 콘텐츠 형식](data/content-format-5.md) — 구조 파일 + 글 표 (PR 6)
+- [카사노바의 눈](rules/casanova-eye.md) — 언제 열리고 무엇을 보여 주나 (PR 7)

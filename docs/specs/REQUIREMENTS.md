@@ -155,3 +155,17 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | NFR-RT-10 | 1년 내내 플레이해도 세이브의 회차 상태가 명령 수에 비례해 끝없이 자라지 않는다(처리 기록 64개·대화 기록 200줄 상한) | Founder PR 6 검토, RC24·RC25 | FS-RT-14 | 충족(Python 실측 378 KB → 76 KB, Ren'Py 파일 크기 미측정) | `test_save_contract.py` BoundedHistory |
 | NFR-RT-11 | 불러오기가 실패하면 플레이어에게 묻지 않고 같은 회차 최근 정상 세이브로 가며, 원본은 지우지 않고 숨은 사본은 칸마다 하나 | Founder PR 6 검토, RC26·RC27 | FS-RT-03 | 부분(코드 구현, Ren'Py 실기 미실행) | `tests/phase3/test_presentation.py` |
 
+## 카사노바의 눈 · PR 7
+
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-EYE-01 | 히로인의 호감과 MBTI는 나인기를 만난 뒤, 그 히로인과 인사한 뒤에만 보인다 | 기획서 6쪽. 히로인별 조건은 확장(Founder 검토 대상) | FS-EYE-01 | 충족 | `test_casanova_eye` 잠김 3건, 캡처 eye1 |
+| FR-EYE-02 | 보이는 정보는 호감 숫자·막대, 호감 단계, MBTI 네 글자 전부 | 기획서 5·6·15쪽 | FS-EYE-02, FS-EYE-03 | 충족 | `test_visible_affection_stage_and_mbti`, 캡처 eye2 |
+| FR-EYE-03 | 호감 단계 이름은 기획서 15쪽에 있는 것만 쓴다. 60은 비운다 | 기획서 15쪽, 용어 사전 | FS-EYE-03 | 부분(60 이름·표정 그림 없음) | `test_stage_text_labels` |
+| FR-EYE-04 | 밤 요약과 수첩에 보인다. 인물 상세는 같은 조건을 따른다. 대화창에는 숫자를 붙이지 않는다 | Founder 지시 2026-11-24 | FS-EYE-04~06 | 충족 | 화면 원본 검사 3건, 캡처 |
+| FR-EYE-05 | 방 허브에서 호감이 높을수록 더 많은 정보 | 기획서 17쪽 | FS-EYE-07 | 미충족 | 방 허브 PR에서 |
+| NFR-EYE-01 | 공개 여부는 저장하지 않고 회차 상태에서 계산한다. 화면은 읽기만 하고 상태 변경은 `p2_core.execute`만 한다 | AGENTS.md 공통 설계 원칙 | `p2_core.casanova_eye` | 충족 | 상태 불변 시험, 화면 원본 검사 |
+| NFR-EYE-02 | 세이브 구조를 바꾸지 않는다 | game-save-migration 스킬 | — | 충족 | `validate_state` 통과, `schemaVersion` 4 그대로 |
+| NFR-EYE-03 | 호감 단계 규칙은 한 곳. 런타임 PR 6의 `stage_of`를 그대로 부른다(100은 80) | 정본 지도 1절 | `casanova_eye` → `p2_core.stage_of` | 충족 | `test_visible_affection_stage_and_mbti` |
+
+검사 `tests/phase8/test_casanova_eye.py`는 `local_verify.sh`와 `build_pc.sh`에 들어 있다.
