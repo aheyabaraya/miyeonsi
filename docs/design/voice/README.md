@@ -89,7 +89,9 @@ MBTI 웹 조사 원자료(git 밖) → 02 기준표
 | `haera.nya` | banmal | -냐/-니 | 그게 되냐? |
 | `hae.conn` | banmal | 연결어미로 끝맺음: -고/-서/-면/-니까/-지만/-려고/-더라고 | 걸어 보려고 |
 | `hae.eo` | banmal | 그 밖의 -아/-어/-여/-해/-워/-돼 (마지막 음절 받침 없음 + ㅏㅓㅕㅘㅝㅐㅙ) | 좋아 / 알았어 |
-| `interj` | neutral | 감탄사·응답어 한 단어 | 응. / 잠깐. / 아니. |
+| `cute.ng` | banmal | ㅇ 받침을 붙인 끝맺음(3.9) | 갈랭? / 했엉 |
+| `cute.stretch` | banmal | 마지막 모음 늘이기(3.9) | 아니이 / 좋아아 |
+| `interj` | neutral | 감탄사·응답어 한 단어(웅·아닝 포함, 애교 표지로도 셈) | 응. / 잠깐. / 아니. |
 | `frag.noun` | neutral | 위에 해당 없음 = 명사·부사 끝맺음 | 신발을 신은 하늘. |
 
 받침 판정은 한글 음절을 초성·중성·종성으로 풀어 한다(표준 라이브러리만으로 가능). 「두 개니까」(받침 없음 → 연결어미)와 「합니까」(ㅂ받침 → 하십시오체)를 이렇게 가른다.
@@ -187,6 +189,21 @@ MBTI 유형마다 JSON 파일 하나. 위치 제안: `voice/profiles/type.<MBTI>
     "60": {"reference.addressByRelation.player": ["너", "{player}", "{player|아/야}"], "intimacy.maxLevel": 2}
   },
 
+  "speechTiers": {                          // 말투 단계 전환(3.7). 값은 유형 말투 문서
+    "rules": {
+      "senior": {"casual": {"minStage": 40, "minMonth": "2024-07"}, "close": {"minStage": 80}},
+      "peer":   {"casual": {"minStage": 20}, "close": {"minStage": 80}},
+      "ta":     {"casual": {"minStage": 60, "minMonth": "2024-07", "outsideClass": true}, "close": {"minStage": 80, "outsideClass": true}}
+    }
+  },
+
+  "cute": {                                 // 애교 표지(3.9)
+    "tiers": {"resp": ["close"], "ng": ["close"], "stretch": ["close"]},
+    "emotions": {"resp": [null, "flutter"], "ng": ["flutter", "sulk"], "stretch": ["sulk", "flutter"]},
+    "perLineMax": 1,
+    "batchShareMax": 0.03
+  },
+
   "intimacy": {                             // 친밀 표현 사전(3.4). 단계가 낮은데 쓰면 경고
     "lexicon": [
       {"level": 1, "pattern": "보고 싶었|같이 있으면 좋|네 생각"},
@@ -220,7 +237,10 @@ MBTI 유형마다 JSON 파일 하나. 위치 제안: `voice/profiles/type.<MBTI>
 | `lineKind` | `reaction`(선택 뒤 반응 한 줄) · `punchline`(꽂는 한마디, 3.5) · `emotionShift`(감정 이동 한마디, 3.6) · `scene`(상황·도입·결말 대사) | `reaction` |
 | `shift` | `emotionShift` 줄의 이동 종류: `capPositive`(+5→0) · `neutralToNegative`(0→−5) · `negativeToNeutral`(−5→0) | 없음 |
 | `pairedText` | `emotionShift` 줄 뒤에 붙을 반응 대사(선택). 주면 둘을 이어서 길이를 본다 | 없음 |
-| `emotion` | 그 줄이 드러내는 감정 꼬리표(3.3): 7개 중 하나 또는 `null` | `null` |
+| `emotion` | 그 줄이 드러내는 감정 꼬리표(3.3): 7개(+추가 후보 2) 중 하나 또는 `null` | `null` |
+| `month` | 그 줄이 나오는 사건의 달 `YYYY-MM`. 말투 단계 판정용(3.7) | 필수 |
+| `relation` | 말하는 히로인과 플레이어의 관계: `peer`(동기) · `senior`(선배) · `ta`(조교) | 배역 표에서 |
+| `speechTier` | 그 변형이 쓰일 말투 단계(3.7): `polite` · `casual` · `close`. 변형 검사 때 검사기가 채운다 | 없음 |
 | `affectionStage` | 그 줄이 보일 수 있는 호감 단계 **목록**(0/20/40/60/80 중). 한 갈래 대사는 그 사건에서 닿을 수 있는 단계 전부, 꽂는 한마디는 자기 단계 하나(3.4, 3.5) | 필수 |
 | `voiced` | 성우 음성이 붙을 줄인가(9.3) | `false` |
 | `lineID` | 결과에 그대로 돌려줌 | 없음 |
@@ -253,12 +273,23 @@ MBTI 유형마다 JSON 파일 하나. 위치 제안: `voice/profiles/type.<MBTI>
 | `wariness` | 경계 | 친밀 표현 금지(3.4 `intimacy.maxLevel` 0), 거리 두는 호칭 |
 | `flutter` | 설렘 | 말줄임 상한 완화 |
 | `moved` | 감동 | 느낌표·말줄임 상한 완화 |
+| `flustered` | 당황 (**추가 후보**, 점수 이동 없음) | 말줄임·끊긴 문장 허용, 자기 말 고치기(「아, 아니」) |
+| `anger` | 화남 (**추가 후보**, 점수 이동 없음) | 장난 흉내·애교 금지, 느낌표 1까지, 짧고 단정한 끝맺음 |
 
-7개 밖의 값이 오면 기본 규칙으로 검사하고 `EMOTION_UNKNOWN`을 경고로 단다. 이전 초안의 말투용 키(신남·당황·단호·불안)는 버린다. 그런 결은 유형 말투 문서의 예시 대사로만 적는다.
+**추가 후보 2개(2026-11-25 Founder 「apply」).** 감정끼리 뜻이 겹치지 않게 「무엇이 일으키나 · 누구를 향하나 · 플레이어의 반응을 바라나」 세 가지가 모두 같으면 같은 감정으로 본다. 이 기준으로 기존 7개와 겹치지 않는 둘만 더한다.
+
+| 감정 | 일으키는 것 | 향하는 곳 | 반응을 바라나 | 가까운 감정과의 차이 |
+|---|---|---|---|---|
+| `flustered` 당황 | 예상 못 한 일(칭찬, 들킴, 돌발) | 자기 자신(평정이 깨짐) | 아니오 | 설렘은 플레이어를 향한 기대, 당황은 자기가 흔들림 |
+| `anger` 화남 | 플레이어가 선을 넘음(무례, 강요) | 플레이어 | 예(맞선다) | 삐짐은 「알아줘, 달래 줘」, 실망은 기대 미달, 서운함은 선호가 거듭 무시됨, 화남은 「그건 아니야」 |
+
+둘 다 **점수 이동이 없는 표정·말투 전용 꼬리표**다. 그래서 04 점수 규칙과 80점 예산은 그대로이고, 감정 이동 한마디(3.6)도 없다. 넣지 않은 것: 행복(설렘·신남과 구분 안 됨), 부끄러움(당황·설렘으로 흡수), 고마움(감동으로 흡수). 신남(활동 자체가 즐거움)과 걱정(플레이어의 안부)은 구분은 되지만 보류한다. 감정 목록 정본은 mbti-criteria의 04 문서이므로 커맨더를 통해 반영한다(결정 후보 V19).
+
+위 9개(7 + 추가 후보 2) 밖의 값이 오면 기본 규칙으로 검사하고 `EMOTION_UNKNOWN`을 경고로 단다. 이전 초안의 말투용 키(신남·당황·단호·불안)는 버린다. 그런 결은 유형 말투 문서의 예시 대사로만 적는다.
 
 ### 3.4 호감 단계 덮어쓰기 (F15, F16)
 
-F16: 대사는 사건 안에서 한 갈래다. 호감 단계와 감정은 대사를 가르지 않고 표정·호칭·말투 온도와 꽂는 한마디로만 드러난다. 그래서 단계 칸은 **단계마다 다른 대사를 요구하지 않는다.** 같은 줄을 어느 단계에서 보여도 맞는지 확인하고, 화면에 그릴 때 호칭 토큰을 단계에 맞게 고르는 데만 쓴다.
+F16: 대사는 사건 안에서 한 갈래다. 호감 단계와 감정은 대사를 가르지 않고 표정·호칭·말투 온도와 꽂는 한마디로만 드러난다. 그래서 호감 단계 칸은 **단계마다 다른 대사를 요구하지 않는다.** (높임이 바뀌어 문장을 달리해야 하는 경우는 호감 단계가 아니라 말투 단계 변형으로 다룬다, 3.7·3.8.) 같은 줄을 어느 단계에서 보여도 맞는지 확인하고, 화면에 그릴 때 호칭 토큰을 단계에 맞게 고르는 데만 쓴다.
 
 **프로필에 단계 칸을 둔다(`stages`).** 키는 0/20/40/60/80이고 100은 80을 쓴다(Founder 결정, 표정 단계와 같다). 단계 칸에 적은 값만 기본값을 덮어쓴다. 비어 있으면 기본값 그대로다. 대상은 검사할 수 있는 것만:
 
@@ -340,6 +371,92 @@ F16에서 감정과 호감은 표정과 「꽂는 한마디」로만 보인다. 
 - `{addr:player}`도 렌더러가 선택 전 단계로 고른다(runtime-contract에 전달).
 - 단계가 오른 것을 말로 드러내는 일은 반응 대사가 아니라 다음 대사나 꽂는 한마디(3.5)가 맡는다.
 
+### 3.7 말투 단계: 존댓말 → 반말 → 애교 (2026-11-25 Founder)
+
+호감 단계(0/20/40/60/80)만으로는 「연장자라도 처음엔 반말을 안 하다가 몇 달 지나 가까워지면 반말, 더 가까우면 애교·앙탈」을 나타낼 수 없다. 그래서 호감 단계 위에 **말투 단계(speech tier)** 세 칸을 둔다.
+
+| 말투 단계 | 히로인 → 플레이어 | 모양 |
+|---|---|---|
+| `polite` | 해요체 | 예의 바르고 거리가 있다 |
+| `casual` | 반말 | 편하게 말을 놓았다 |
+| `close` | 반말 + 애교 표지 조금(3.9) | 앙탈·투정이 섞인다 |
+
+**기본 전환 조건.** 지금 정해진 문서에서 뽑았다(Founder 「지금 문서 기준으로 결정」).
+
+- 근거 1: ENFP 유형 문서 7.6 — 20 「예의 바른 말투」, 40 「편해진 호칭」, 80 「친근한 호칭·좋아하는 티」.
+- 근거 2: 등장 하한(F18) — 5월 20, 7월 40, 10월 75. 입학(2월 말)부터 5달째가 7월이다.
+- 근거 3: 기획서 15쪽 — 80 특별 이벤트는 10월 중간고사 뒤.
+
+| 관계 | `polite` → `casual` | `casual` → `close` |
+|---|---|---|
+| 선배 | 호감 40 이상 **그리고** 2024-07 이후 | 호감 80 |
+| 동기 | 호감 20 이상(첫 사건이 끝난 뒤) | 호감 80 |
+| 조교 | 호감 60 이상 그리고 2024-07 이후, 수업 장면 밖 | 호감 80, 수업 장면 밖 |
+
+- 유형 말투 문서가 값을 바꿀 수 있다(예: 빨리 말을 놓는 유형은 동기 0부터 `casual`, 조심스러운 유형은 선배 60부터). 프로필 키: `speechTiers.rules[relation]`.
+- 말투 단계는 **내려가지 않는다**(한 번 말을 놓으면 다시 존댓말로 돌아가지 않음). 화남·실망 같은 꼬리표는 같은 단계 안에서 결만 바꾼다.
+- **연장자 쪽도 같다.** 선배 히로인이 처음엔 해요체, 가까워지면 반말, 아주 가까우면 애교다. 플레이어 쪽 높임은 [player.md](player.md) 3.3.
+- 기존 `speechLevel.byAddressee.player`는 말투 단계가 정한다. 히로인끼리·어른·처음 보는 사람에게는 그대로 `byAddressee`.
+
+### 3.8 말투 변형: 이야기는 한 갈래, 말투만 갈래 (F16 보완안)
+
+F16은 「대사는 사건 안에서 한 갈래」다. 하지만 같은 줄이 `polite`와 `casual` 단계 모두에서 보이면 한 문장으로는 맞출 수 없다(선배에게 처음부터 「야」). 호칭 토큰으로도 어미는 못 바꾼다. 그래서 **이야기·선택지·점수·핵심 내용은 한 갈래로 두고, 말투만 말투 단계별 변형을 둔다.**
+
+```
+비트 하나, 선택지 3개, 점수 하나 (그대로)
+  └ 반응 대사 1줄 = 변형 최대 3개
+       polite: 영화 보러 같이 갈래요?
+       casual: 영화 보러 같이 갈래?
+       close : 영화 보러 같이 갈랭?
+```
+
+- 변형은 **그 사건에서 닿을 수 있는 말투 단계에만** 둔다. 사건의 달과 닿을 수 있는 호감 단계에서 기계로 계산한다. 동기 히로인처럼 처음부터 `casual`인 경우는 변형 2개, 10월 이전 사건은 `close`가 없다.
+- 에이전트가 변형을 한 번에 같이 쓴다. 게임은 그 히로인의 현재 말투 단계로 변형을 고른다. 이야기 분기가 아니라 세이브 구조에 영향이 없다(문장 지문만 바뀜, 변경 관리 R5).
+- 대상 줄 종류: `reaction`, `scene`, `punchline`, `emotionShift` 모두. 감정 이동 한마디는 히로인 × 감정 × 이동 × 말투 단계가 된다(최대 6 × 3 = 18줄).
+- 대사 양 어림: 완성판 약 2,850칸(F18)에 평균 변형 2개면 약 5,700줄, 최대 약 8,500줄. 점수·구조·사다리는 그대로다.
+
+검사(`check_variants`):
+
+| 코드 | 심각도 | 조건 |
+|---|---|---|
+| `VARIANT_MISSING` | fail | 닿을 수 있는 말투 단계의 변형이 없음 |
+| `VARIANT_EXTRA` | warn | 닿을 수 없는 단계의 변형이 있음 |
+| `VARIANT_TIER_LEVEL` | fail | 변형의 높임이 그 단계와 다름(예: `polite`인데 반말) |
+| `VARIANT_CONTENT_DRIFT` | fail / warn | 변형끼리 핵심 내용이 다름. 마지막 어절(어미)을 뺀 나머지 어절에서 조사를 떼고 비교해 겹침이 70% 미만이면 경고, 50% 미만이면 실패(형태소 분석기가 들어오면 명사·동사 어간 비교로 바꾼다) |
+| `VARIANT_IDENTICAL` | warn | 두 변형이 글자까지 같음(나누지 않아도 됨) |
+
+각 변형은 그 말투 단계로 `check_line`도 따로 거친다. 이 보완안은 F16의 「말결 열쇠 없앰」을 말투 표면에 한해 되살리는 것이므로 커맨더가 event-system·db-schema·runtime-contract와 맞춘다(결정 후보 V20).
+
+### 3.9 애교 표지: ㅠㅠ, 웅, 아닝 (2026-11-25 Founder)
+
+맞춤법상 표준은 아니지만 가까운 사이의 말에 섞이는 모양이다. 어미 경향에 **아주 조금만** 다양성을 더한다.
+
+| 종류 `cuteKind` | 예 | 기본 허용 | 어울리는 감정 꼬리표 |
+|---|---|---|---|
+| `resp` 응답어 변형 | 웅, 엉, 아닝, 응응 | `close` (유형에 따라 `casual`) | 없음, `flutter` |
+| `ng` ㅇ 받침 붙이기 | 갈랭?, 했엉, 좋앙 | `close` | `flutter`, `sulk`(앙탈) |
+| `stretch` 늘이기 | 아니이, 좋아아, 몰라아 | `close` | `sulk`(앙탈), `flutter` |
+| `emoticon` 한글 이모티콘 | ㅠㅠ, ㅎㅎ | **문자 화면(`channel: message`)만** | `hurt`, `flutter` |
+
+규칙:
+
+- 한 줄에 최대 1개. 배치 안에서 애교 표지가 든 문장은 유형 상한(기본 3%) 이하.
+- 허용되지 않은 말투 단계에서 나오면 `CUTE_TIER`(fail). 어울리는 꼬리표 밖이면 `CUTE_EMOTION`(warn). `anger`·`wariness`·`disappointment` 줄에서는 금지(`CUTE_TIER`와 같은 fail).
+- 음성이 붙는 말(`spoken`)에는 `emoticon`을 쓰지 않는다. 음성 모델이 「ㅠㅠ」를 읽을 수 없다. 말에서는 소리 낼 수 있는 `resp`·`ng`·`stretch`만.
+- 어미 사전에 `cute.ng`(ㅇ 받침 붙인 끝맺음, 반말)와 `cute.stretch`를 더한다.
+- 지나친 애교(헤헤, 꺄, 뿌잉, 「-용/-당」 끝맺음)는 지금처럼 `FORBID_AEGYO`로 막는다. 애교 표지와 금지 애교는 다른 목록이다.
+- 유형별 상한은 유형 말투 문서가 정한다. 유형 문서 10절에 어미·이모티콘 조사 자료는 없으므로 모두 「초안」이고, 성격 특징에서 잡는다. 지금 읽은 유형의 출발값:
+
+| 유형 | 출발값 | 유형 문서 근거(10절) |
+|---|---|---|
+| ESFP | 높음(배치 5%, `casual`부터 `resp`) | 잘 웃고 잘 운다, 의사 표현이 가까운 키워드 |
+| ENFP | 보통(3%, `close`) | 감정을 숨기지 못한다, 리액션이 좋다 |
+| ISFJ | 낮음(1%, `close`, `resp`만) | 부드럽고 정중한 말, 마음을 말로 잘 못 함 |
+| INTJ | 거의 없음(0%) | 짧고 근거 있게, 빈말·돌려 말하기 싫어함 |
+| ISTP | 거의 없음(0%, 가까운 사이 `resp`만 예외) | 직설, 리액션은 먼 키워드, 가까운 사람에겐 허물없음 |
+
+나머지 11유형은 각 유형 말투 문서를 쓸 때 같은 방식으로 정한다.
+
 ---
 
 ## 4. 검증 규칙
@@ -392,6 +509,11 @@ F16에서 감정과 호감은 표정과 「꽂는 한마디」로만 보인다. 
 | `CTX_STAGE_INVALID` | fail | `affectionStage`가 없거나 0/20/40/60/80 밖 |
 | `STAGE_TOO_INTIMATE` | warn | 그 단계 `intimacy.maxLevel`보다 높은 친밀 표현 |
 | `REF_STAGE_MISMATCH` | fail | 그 단계에서 허용하지 않는 호칭 |
+| `CTX_TIER_INVALID` | fail | `month`·`relation`이 없어 말투 단계를 정할 수 없음 |
+| `CUTE_TIER` | fail | 허용되지 않은 말투 단계·감정·채널에서 애교 표지 |
+| `CUTE_OVER` | warn / fail | 한 줄 애교 표지 2개 경고, 3개 실패 |
+| `CUTE_EMOTION` | warn | 어울리는 꼬리표 밖에서 애교 표지 |
+| `VARIANT_*` | | 3.8 표 |
 | `HON_LEVEL_MISMATCH` | fail | 상대·상황에 허용되지 않은 높임 단계 (`register: normal`) |
 | `HON_PLAY_UNTAGGED` | warn | 레거시 대사(register 없음)에 장난 흉내로 보이는 높임 문장 |
 | `HON_PLAY_FORBIDDEN_EMOTION` | fail | 장난 흉내를 막은 감정 꼬리표(삐짐·질투·서운함·실망 등)에서 장난 흉내 |
@@ -424,6 +546,7 @@ F16에서 감정과 호감은 표정과 「꽂는 한마디」로만 보인다. 
 | `BATCH_EXCL_RATE` | 느낌표가 있는 줄 비율이 `batchLineShareMax` 초과 |
 | `BATCH_PLAY_RATE` | 장난 흉내 줄 비율이 `playRegister.batchShareMax` 초과 |
 | `BATCH_REPEAT_OPENING` | 같은 첫 어절로 시작하는 줄이 30% 초과 |
+| `BATCH_CUTE_RATE` | 애교 표지가 든 문장 비율이 `cute.batchShareMax` 초과 |
 
 ### 4.5 형태소 분석기
 
@@ -496,6 +619,12 @@ def check_line(text: str, profile: VoiceProfile, ctx: dict,
     cast_catalog = {castID: {"name": 현재 표시 이름, "relation": 말하는 배역과의 관계}}.
     없으면 토큰 ID 존재 확인(TOKEN_UNKNOWN_CAST)을 건너뛴다."""
 
+def check_variants(variants: dict[str, str], profile: VoiceProfile, ctx: dict,
+                   *, cast_catalog: dict | None = None) -> dict:
+    """말투 변형 묶음 검사(3.8). variants = {"polite": ..., "casual": ..., "close": ...}.
+    닿을 수 있는 말투 단계를 ctx(month, relation, affectionStage)로 계산하고,
+    변형마다 check_line을 그 단계로 돌린 뒤 VARIANT_* 검사를 더한다."""
+
 def profile_fingerprint(profile: VoiceProfile) -> dict:
     """R1 오래됨 판정용 판·해시 묶음(9.2)."""
 
@@ -565,11 +694,15 @@ CLI(사람과 CI용): `python3 tools/voice/voice_check.py --profile voice/profil
 | V11 | [유형 말투 문서 틀](types/TEMPLATE.md)의 목차 | 그대로. ENFP 유형 문서를 받으면 ENFP 초안부터 쓰고, 기존 새얀 대사의 어긋난 줄 목록을 낸다 |
 | V12 | 이름 토큰의 조사 표기 `{cast:ID\|이/가}` (9.1) | 그대로. 렌더러는 runtime-contract가 만든다 |
 | V13 | 음성 낡음 판정에 쓸 「말한 문장」 정규화 범위 (9.3) | 「 」 괄호와 공백만 정규화, 나머지 문장부호 변경도 낡음으로 |
-| V14 | 플레이어 이름이 들어간 대사에 음성을 붙이나 | 붙이지 않음(이름 부분 무음 처리 없이 그 줄은 음성 제외) |
+| V14 | 플레이어 이름이 들어간 대사에 음성을 붙이나 | 붙이지 않음. 음성을 프롬프트·음성 모델로 만들면(Founder 2026-11-25, 나중) 실행 중 생성으로 이름을 읽을 수도 있으나, 실행 중 외부 호출이 생기므로 그때 다시 정한다 |
 | V15 | 말투 프로필에 호감 단계 칸(`stages`)과 친밀 표현 사전을 두나 (3.4) | 둔다. 같은 줄의 호칭·말투 온도 검사와 꽂는 한마디 검사용. 단계별 대사 갈래는 만들지 않는다(F16) |
 | V16 | 단계에 따라 바뀌는 호칭 토큰 `{addr:player}` (3.4) | 둔다. F16에서 대사를 단계로 나누지 않으므로 호칭을 단계에 맞출 유일한 방법이다. 렌더러가 현재 단계 프로필에서 고른다 |
 | V17 | 꽂는 한마디 길이 기본값 (3.5) | 문장 1개, 25자 경고·35자 실패 |
 | V18 | 감정 이동 한마디 기본값 (3.6) | 문장 1개, 20자 경고·30자 실패, 내림은 느낌표·장난 흉내 금지, 다른 인물 이름·점수 말 금지 |
+| V19 | (Founder 「apply」) 감정 꼬리표 추가: 당황 `flustered`, 화남 `anger` — 점수 이동 없는 표정·말투 전용 (3.3) | 04 문서 정본 반영은 커맨더 경유 |
+| V20 | (Founder 「apply」) 말투 변형: 이야기 한 갈래 + 말투 단계별 변형 최대 3개 (3.7, 3.8) | F16 보완. event-system·db-schema·runtime-contract 반영은 커맨더 경유 |
+| V21 | (Founder 「문서 기준으로 결정」) 말투 단계 기본 전환 조건 (3.7 표) | 선배: 40 + 7월 / 동기: 20 / 조교: 60 + 7월. close는 80 |
+| V22 | (Founder 「예시 보고 추가」) 애교 표지 종류·기본 상한 (3.9) | 한 줄 1개, 배치 3%, ㅠㅠ류는 문자 화면만 |
 
 ---
 
@@ -635,7 +768,7 @@ CLI(사람과 CI용): `python3 tools/voice/voice_check.py --profile voice/profil
 | 값 | 계산 | 무엇이 바뀌면 달라지나 |
 |---|---|---|
 | `profileSHA256` | `extends`를 풀어 합친 프로필 전체의 정규 JSON(키 정렬, UTF-8, 공백 없음, NFC)의 sha256 | 프로필의 어떤 값이든 |
-| `checkSHA256` | 같은 방식, 단 검사기가 읽는 키만(`speechLevel`, `endings`, `punctuation`, `emoticon`, `length`, `reference`, `interjections`, `stages`, `intimacy`, `emotions`, `forbidden`). `habits`, `sources`, `status`, `basis`, `version`은 뺀다 | 판정에 영향을 주는 값만 |
+| `checkSHA256` | 같은 방식, 단 검사기가 읽는 키만(`speechLevel`, `endings`, `punctuation`, `emoticon`, `length`, `reference`, `interjections`, `stages`, `speechTiers`, `cute`, `intimacy`, `emotions`, `forbidden`). `habits`, `sources`, `status`, `basis`, `version`은 뺀다 | 판정에 영향을 주는 값만 |
 | `voiceDocSHA256` | 말투 문서 파일 바이트의 sha256 | 사람이 읽는 말투 문서(에이전트 입력에 들어감) |
 | `version` | 사람이 올리는 판. 말투 문서 맨 위에 판과 바뀐 이유를 적는다 | 기록용. R1은 판단에 해시만 쓴다 |
 
@@ -667,8 +800,9 @@ R1이 현재 지문과 비교해 내는 오래됨 사유:
 | `recorded_source_sha256` | 녹음할 때 대사 원문(토큰 형태)의 sha256 |
 | `recorded_spoken_sha256` | 녹음할 때 **화면에 나온 문장**(토큰을 그때 이름으로 푼 것)의 정규화 sha256 |
 | `recorded_name_map` | 녹음할 때 쓰인 배역 이름 `{castID: 이름}` |
-| `performer`, `session`, `take`, `recorded_at` | 녹음 정보(권리·출처는 C1 공통 칸) |
-| `voice_status` | `current` · `stale_text` · `stale_name` · `retired` (도구가 계산, 손으로 쓰지 않음) |
+| `generator` | 만든 방식. 사람 성우면 `{performer, session, take}`, 음성 모델·영상 프롬프트면 `{provider, voiceID, model, promptSHA256, settings}` (2026-11-25 Founder: 프롬프트 처리 예정, 지금은 고려만) |
+| `recorded_at` | 만든 시각(권리·출처는 C1 공통 칸) |
+| `voice_status` | `current` · `stale_text` · `stale_name` · `stale_generator` · `retired` (도구가 계산, 손으로 쓰지 않음) |
 
 「말한 문장」 정규화: NFC → 앞뒤 공백 제거 → 연속 공백 하나로 → 「 」『 』 괄호 제거(화면용 표시). 그 밖의 문장부호는 남긴다. 말줄임이나 물음표가 바뀌면 읽는 법이 바뀔 수 있어서다(결정 후보 V13).
 
@@ -679,6 +813,7 @@ R1이 현재 지문과 비교해 내는 오래됨 사유:
 | `current` | 현재 원문 해시 = `recorded_source_sha256`이고 현재 말한 문장 해시 = `recorded_spoken_sha256` |
 | `stale_text` | 원문 해시가 다름 → 대사가 고쳐짐. 재녹음 필요 |
 | `stale_name` | 원문 해시는 같고 말한 문장 해시만 다름 → 대사 속 배역 이름이 바뀜. 재녹음 또는 이름 부분 편집 |
+| `stale_generator` | 문장은 같은데 음성 모델·목소리·프롬프트가 바뀜 → 다시 만들지 사람이 고른다 |
 | `retired` | 대사 줄이 묘비(C4)가 됨 |
 
 `{player}` 토큰이 든 줄은 플레이어마다 이름이 달라 녹음할 수 없다. 검사기는 음성 대상 줄(`ctx.voiced = true`)에 `{player}`가 있으면 `VOICE_PLAYER_TOKEN` 경고를 낸다(V14).
