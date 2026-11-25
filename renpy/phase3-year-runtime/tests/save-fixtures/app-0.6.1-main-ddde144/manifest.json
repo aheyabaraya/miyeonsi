@@ -8,7 +8,7 @@
   {
    "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
    "expectLoad": [
-    "converted"
+    "migrated"
    ],
    "file": "fx-agenda-LT1.save",
    "mode": "agenda",
@@ -22,7 +22,7 @@
   {
    "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
    "expectLoad": [
-    "converted"
+    "migrated"
    ],
    "file": "fx-boundary-LT1.save",
    "mode": "boundary",
@@ -36,7 +36,7 @@
   {
    "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
    "expectLoad": [
-    "converted"
+    "migrated"
    ],
    "file": "fx-calendar-LT1.save",
    "mode": "calendar",
@@ -50,7 +50,7 @@
   {
    "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
    "expectLoad": [
-    "converted"
+    "migrated"
    ],
    "file": "fx-choice-LT1.save",
    "mode": "story",
@@ -64,7 +64,7 @@
   {
    "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
    "expectLoad": [
-    "converted"
+    "migrated"
    ],
    "file": "fx-dialogue-LT1.save",
    "mode": "story",
@@ -78,7 +78,7 @@
   {
    "contractFingerprint": "28f2920fcfa976a0d2d19e10c1c4854948c57355b9ff1ac0b784db6ec1e85563",
    "expectLoad": [
-    "converted"
+    "migrated"
    ],
    "file": "fx-lua-choice-LT1.save",
    "mode": "story",
@@ -92,7 +92,7 @@
   {
    "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
    "expectLoad": [
-    "converted"
+    "migrated"
    ],
    "file": "fx-night-LT1.save",
    "mode": "night",
@@ -106,7 +106,7 @@
   {
    "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
    "expectLoad": [
-    "converted"
+    "migrated"
    ],
    "file": "fx-prefinale-LT1.save",
    "mode": "story",
@@ -120,7 +120,7 @@
   {
    "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
    "expectLoad": [
-    "converted"
+    "migrated"
    ],
    "file": "fx-response-LT1.save",
    "mode": "story",
@@ -134,7 +134,7 @@
   {
    "contractFingerprint": "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e",
    "expectLoad": [
-    "converted"
+    "migrated"
    ],
    "file": "fx-result-LT1.save",
    "mode": "ending",

@@ -741,3 +741,35 @@ flowchart LR
 - 사건·비트 추가: 비트·선택·선택지 행. 선택지 3개, 기억 ≤2/≤3, 이길 길 검사가 자동으로 붙는다. 여러 비트 사건의 내보내기는 runtime-contract의 판 5 뒤.
 - 감정 추가: `emotion` 행(점수 이동, 지속, 허용 점수). 꼬리표 검사와 표정 빈칸 경고가 따라온다.
 - 표 모양 변경: 새 마이그레이션 하나. 얼린 판 1 시드에서 끝까지 돌려 바이트 일치를 본다.
+
+## 루아 등장 구조 · 기준 main `de8be73`
+
+### 책임
+맡는 것: 한 히로인의 사건에 다른 히로인을 「등장」으로 세우고, 그 사건 선택지가 등장한 히로인들의 호감을 한 번에 바꾸게 하는 규칙. 맡지 않는 것: 공통 사건 틀·사다리(PR 3), 말투 검사(PR 4), 시드 표 모양(PR 5), 세이브 지문 분리(PR 6), 초상 교체(제작 단계).
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  SEED[db/seed 판 12<br/>cast · event_cast_binding · effect · event_line] --> EXP[yeardb.py export]
+  EXP --> YEAR[year.json]
+  YEAR --> MOD[build_annual_module.py] --> BUNDLE[annual-bundle.json]
+  YEAR --> CORE[p2_core.compile_catalog<br/>효과 대상 ⊆ 사건 주인 ∪ 등장]
+  BUNDLE --> CORE
+  CORE --> EXEC[execute 선택 한 번<br/>등장한 히로인 모두에 호감 변화]
+  CORE --> STAGE[p4_composition<br/>두 명이면 two_shot]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 등장 히로인 | 시드 `event_cast_binding`(role active) | `year.json` `activeCastIDs` → 화면 | 시드 판 12 |
+| 효과 대상 | 시드 `event_cast_binding`(role effect_target) | `p2_core` 검사 | 등장 ⊆ 조건 |
+| 배역 계약 | 시드 `cast`, `cast_member_assignment` | 구조 지문(`casts[].gameCastID`·`roleMBTI`) | 새얀 구조 `22f92ba4…`. 라벨 `castMappingVersion` `phase3.provisional.2`, `contentVersion` `annual.pilot.2`는 적기만 함 |
+| 옛 세이브 이전 | `game/data/save_migrations.json`(`bd270f7d…` → `22f92ba4…`, `castChanges cast.04 add`) | `save_contract.prepare_load` | 런타임·세이브 계약 4.2·4.3 |
+| 멤버 MBTI | 시드 `member.canonical_mbti` → `members[].canonicalMBTI` | 읽지 않음 | `save_contract.FIELD_CLASSES`에 D(설명)로 분류 |
+
+### 정본과 다시 만드는 것
+정본: `db/seed/*.jsonl`. 다시 만드는 것: `game/data/year.json`, `game/data/*actor*.json`(`yeardb.py export`), `game/data/narrative/annual-bundle.json`(`build_annual_module.py`). `compile_year.py`와 잠긴 초안·오버레이는 출처로만 남는다.
+
+### 확장할 때
+히로인을 더 등장시키려면 시드에 배역·배정·그림 행과 사건의 `event_cast_binding` 두 줄(active, effect_target), 선택지별 `effect` 행을 더한다. 검사·화면 배치(최대 3명)·시작 호감은 자동으로 따라온다. 배역이 늘면 구조 지문이 바뀌므로 `scripts/save_compat.py snapshot` 뒤 `save_migrations.json`에 `castChanges add` 한 줄을 검토해 넣는다(추가만이면 자동 이전이 안 됨: 배역 집합이 같아야 자동). 줄 단위 등장·퇴장은 아직 없다(시드 열 필요, PR 5 소관).

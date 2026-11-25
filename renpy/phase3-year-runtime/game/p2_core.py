@@ -13,8 +13,8 @@ LABEL_KEYS = save_contract.LABEL_KEYS
 # Content label set that compile_year.py writes into year.json `versions` (class D:
 # never compared). Its schemaVersion 4 is the historical content label; the save
 # schema is SAVE_SCHEMA_VERSION. A catalog's own labels are copied into new runs.
-VERSIONS = {'schemaVersion': 4, 'contentVersion': 'annual.pilot.1',
-            'rulesetVersion': 'annual.qa-comparison.1', 'castMappingVersion': 'phase3.provisional.1',
+VERSIONS = {'schemaVersion': 4, 'contentVersion': 'annual.pilot.2',
+            'rulesetVersion': 'annual.qa-comparison.1', 'castMappingVersion': 'phase3.provisional.2',
             'buildID': 'miyeonsi-annual-0.5.0-private'}
 PROFILE_VERSION = 3
 LEGACY_PROFILE_VERSIONS = (2,)
@@ -59,7 +59,8 @@ def _target(effect, catalog, event=None):
     require(target in catalog['casts'], 'Explicit known gameCastID required')
     if event is not None:
         require(target in event['effectTargets'], 'Target outside authored binding')
-        require(event.get('gameCastID') in (None, target), 'Target differs from event cast')
+        # A cast-owned event may also affect a guest heroine, but only one declared on stage.
+        require(event.get('gameCastID') in (None, target) or target in event.get('activeCastIDs', []), 'Target differs from event cast')
     return target
 
 def _effect_valid(effect, catalog, event=None, authored=True):
@@ -408,7 +409,9 @@ def compile_catalog(raw):
         require(event.get('type') in ('mandatory','activity','ending','farewell'), 'Unready event')
         require(event.get('repeatPolicy') in ('once-per-run','mandatory-once'), 'Unsupported repeat policy')
         require(set(event.get('effectTargets',[])) <= set(catalog['casts']), 'Unknown binding')
-        require(event.get('gameCastID') is None or set(event['effectTargets']) <= {event['gameCastID']}, 'Cross-cast authored binding')
+        # Guest heroines (co-present in another heroine's event) are allowed as effect
+        # targets only when they are on stage: effectTargets <= owner + activeCastIDs.
+        require(event.get('gameCastID') is None or set(event['effectTargets']) <= {event['gameCastID']} | set(event.get('activeCastIDs', [])), 'Cross-cast authored binding')
         require(set(event.get('activeCastIDs',[])) <= set(catalog['casts']), 'Unknown stage actor')
         require(fmt5 or (isinstance(event.get('lines'),list) and event['lines']), 'Unwritten event')
         if event['type'] == 'activity':

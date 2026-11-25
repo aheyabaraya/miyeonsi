@@ -66,8 +66,10 @@ def schedule_for(row):
             for day in row['schedule']}
 
 
-def affection_delta(option):
-    return sum(effect['amount'] for effect in option.get('effects', []) if effect['kind'] == 'affection')
+def affection_delta(option, cast=CAST):
+    # The planner drives the Saeyan route; guest-heroine (cast.04) affection is not its target.
+    return sum(effect['amount'] for effect in option.get('effects', [])
+               if effect['kind'] == 'affection' and effect.get('gameCastID', cast) == cast)
 
 
 def bond_delta(option):

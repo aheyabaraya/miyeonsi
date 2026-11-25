@@ -45,6 +45,8 @@ FIELD_CLASSES = (
     ('initialProfiles.*.sourceMeaning', DOC),
     ('mbtiTypes', STRUCTURE),
     ('members[].canonicalMemberID', TEXT),
+    # Member's source MBTI is provenance only; the game reads casts[].roleMBTI.
+    ('members[].canonicalMBTI', DOC),
     ('casts[].gameCastID', STRUCTURE),
     ('casts[].roleMBTI', STRUCTURE),
     ('casts[].name', TEXT),

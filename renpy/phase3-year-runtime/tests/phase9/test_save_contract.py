@@ -41,6 +41,22 @@ def legacy_v4(state, catalog):
     return old
 
 
+def with_legacy(catalog, source):
+    """Catalog copy whose compat data also knows `source`'s schema-4 content hash.
+
+    Synthetic schema-4 saves are built from the current content; the shipped
+    legacySchema4 table only lists real released content (ddde144). This keeps the
+    conversion tests independent of later content changes (PR 8 added Lua)."""
+    result = dict(catalog)
+    compat, inv = catalog['saveCompat']
+    compat = copy.deepcopy(compat)
+    compat['legacySchema4'][source['legacyContractFingerprint']] = catalog['structureFingerprint']
+    inv = dict(inv)
+    inv.setdefault(catalog['structureFingerprint'], catalog['inventory'])
+    result['saveCompat'] = (compat, inv)
+    return result
+
+
 class FieldClassesAndFingerprints(unittest.TestCase):
     def test_unclassified_field_fails_the_build(self):
         year = copy.deepcopy(L.YEAR)
@@ -76,7 +92,7 @@ class FieldClassesAndFingerprints(unittest.TestCase):
 
     def test_role_mbti_is_identity_member_is_not(self):
         state = core.new_run(ANNUAL, '검수', 'identity', profile_id='qa.initial.0')
-        self.assertEqual(state['castIdentity'], {'cast.01': 'ENFP'})
+        self.assertEqual(state['castIdentity'], {'cast.01': 'ENFP', 'cast.04': 'INFP'})
         self.assertTrue(core.validate_state(state, MUT_ANNUAL))
 
 
@@ -122,13 +138,13 @@ class LoadPreparation(unittest.TestCase):
 
     def test_schema4_save_converts(self):
         state = self.fresh()
-        status, loaded, reason = core.prepare_load(legacy_v4(state, ANNUAL), ANNUAL)
+        status, loaded, reason = core.prepare_load(legacy_v4(state, ANNUAL), with_legacy(ANNUAL, ANNUAL))
         self.assertEqual(status, save_contract.CONVERTED, reason)
         self.assertEqual(loaded, state)
 
     def test_schema4_save_converts_into_text_patch(self):
         state = self.fresh()
-        status, loaded, reason = core.prepare_load(legacy_v4(state, ANNUAL), MUT_ANNUAL)
+        status, loaded, reason = core.prepare_load(legacy_v4(state, ANNUAL), with_legacy(MUT_ANNUAL, ANNUAL))
         self.assertEqual(status, save_contract.CONVERTED, reason)
 
     def test_schema4_from_unknown_content_is_kept_and_rejected(self):
@@ -425,7 +441,8 @@ class BoundedHistory(unittest.TestCase):
         data = L.save_json(folder / 'fx-result-LT1.save')
         before = data['year_state_preflight']
         status, loaded, reason = core.prepare_load(before, ANNUAL)
-        self.assertEqual(status, save_contract.CONVERTED, reason)
+        # 0.6.1 saves convert to schema 5, then migrate (PR 8 added cast.04).
+        self.assertEqual(status, save_contract.MIGRATED, reason)
         size = lambda v: len(json.dumps(v, ensure_ascii=False).encode('utf-8'))
         self.assertLess(size(loaded), size(before) / 3)
         self.assertEqual(loaded['historyDigest'], before['historyDigest'])
@@ -433,6 +450,15 @@ class BoundedHistory(unittest.TestCase):
         again = core.prepare_load(json.loads(json.dumps(loaded)), ANNUAL)
         self.assertEqual((again[0], again[1]), (save_contract.READY, loaded))
         print('\n[size] year-end state %d KB -> %d KB' % (size(before) // 1024, size(loaded) // 1024))
+
+    def test_released_saeyan_save_gains_lua_at_initial_value(self):
+        folder = L.fixture_sets()[0]
+        before = L.save_json(folder / 'fx-choice-LT1.save')['year_state_preflight']
+        status, loaded, reason = core.prepare_load(before, ANNUAL)
+        self.assertEqual(status, save_contract.MIGRATED, reason)
+        profile = ANNUAL['raw']['initialProfiles'][loaded['initialStateProfile']]
+        self.assertEqual(loaded['relationships']['cast.04'], {'affection': profile['affection']['cast.04'], 'flags': {}})
+        self.assertEqual(loaded['relationships']['cast.01'], before['relationships']['cast.01'])
 
     def test_tampered_base_is_damaged(self):
         state = finish(ANNUAL).state

@@ -45,6 +45,10 @@ Status: 뼈대 · 2026-11-25
 - [판 5 콘텐츠 형식](data/content-format-5.md) — 구조 파일 + 글 표 (PR 6)
 - [카사노바의 눈](rules/casanova-eye.md) — 언제 열리고 무엇을 보여 주나 (PR 7)
 
+루아 등장(PR 8):
+
+- [등장한 히로인의 호감 변화](rules/present-heroine-affection.md) — 한 사건에 등장한 히로인 모두에게 같은 선택지의 호감 변화가 적용된다 (PR 8)
+
 제작 DB(PR 5):
 
 - [시드](data/seed.md) — 게임 콘텐츠의 정본, 표별 JSONL

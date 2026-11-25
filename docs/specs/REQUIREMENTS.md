@@ -192,3 +192,17 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | NFR-db-04 | 옛 마이그레이션은 자기 판의 동작을 유지한다(얼린 판 1 시드에서 끝까지 시험) | M3 | `db/tests/fixtures/seed_v1`, `TOKEN_FIELDS_V003` | 충족 | `test_*_migrations` |
 | NFR-db-06 | 콘텐츠 PR(시드·게임 파일 변경)이 마이그레이션 시험을 깨지 않는다: 판 1 시드는 얼린 판 1 출력과 비교하고, 지금 시드 시험은 오늘의 개수가 아니라 불변식을 본다 | 커맨더 요청 2026-11-25(PR 8 차단) | FS-db-02 | 충족 | ref-cast 상태를 합친 임시 브랜치에서 7개 시험 파일 60개 통과 |
 | NFR-db-05 | 검사가 실제로 막는다: 빈 값이 CHECK를 빠져나가지 않고, 바이트 일치는 바이트로 비교하고, 승인 점수는 승인 직전 규칙으로 다시 계산한다 | 아키텍처 검토 DB-04·05·07·12 (Codex Sol high, 2026-11-25) | FS-db-01, FS-db-08 | 충족 | `test_review_fixes` |
+
+## 루아 등장 요구사항 · PR 8
+
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-RC-01 | 새얀과 엮었을 때 극적인 히로인을 레퍼런스를 보고 새얀 사건에 등장시킨다 | F9, F10 | FS-RC-01·03·04 | 충족(루아). 레나는 제작 단계 | 추천안·Founder 승인 기록 |
+| FR-RC-02 | 한 사건에 등장한 히로인만 그 사건 선택지로 호감이 바뀐다 | 확장(Founder 승인 2026-11-25) | FS-RC-02, `p2_core.py` | 충족 | `local_verify.sh`(compile_catalog 검사), `tests/phase3/test_presentation.py` |
+| FR-RC-03 | 같이 있는 히로인에게도 기획서 15쪽 E/I 규칙을 적용한다 | 기획서 15쪽 + 확장(Founder 승인 2026-11-25) | FS-RC-03 | 충족 | `year.json` 선택지 효과, `tests/phase3/test_year_paths.py` |
+| FR-RC-04 | 선택지는 3개를 유지하고 새얀의 점수·선택 ID를 바꾸지 않는다 | F1, 기획서 14쪽 | FS-RC-03·04 | 충족 | `yeardb.py check`(3지선다 검사), 경로 시험 |
+| FR-RC-05 | 루트 없는 히로인은 10월 고백 후보에 나오지 않는다 | 기획서 14쪽(확장 판단) | FS-RC-06 | 충족 | `tests/phase3/test_presentation.py` `test_saeyan_route_and_lua_guest_enabled` |
+| FR-RC-06 | 루아의 성격·말투 근거는 INFP 유형 문서뿐이고 멤버 프로필을 쓰지 않는다 | F14 | 시드 대사 15줄 | 부분(말투 검사 전 초안) | 말투 검사기(PR 4 제작 단계) |
+| NFR-RC-01 | 배역 추가로 구조 지문이 바뀌어도 출시한 세이브가 열린다. 추가된 히로인은 그 세이브의 시작 프로필 값으로 채운다 | 런타임·세이브 계약 4.3, `game-save-migration` 스킬 | FS-RC-07, `save_migrations.json` | 충족 | `scripts/save_compat.py check`, `tests/phase9/test_save_contract.py` `test_released_saeyan_save_gains_lua_at_initial_value`, 옛 세이브 고정 자료 10개 |
+| NFR-RC-02 | 대사 속 이름은 이름 토큰(`{cast:…|조사}`)으로 쓴다 | 변경 관리 C2 | 시드 대사 15줄 | 충족 | `yeardb.py check` |
+| NFR-RC-03 | 원고 정본은 시드다. `year.json`은 손으로 고치지 않는다 | F2 | `local_verify.sh`·`build_pc.sh`가 `yeardb.py` 사용 | 충족 | `yeardb.py check` |

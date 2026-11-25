@@ -26,7 +26,8 @@ if command -v git >/dev/null 2>&1; then
   git -C "$ROOT" rev-parse --short HEAD || true
 fi
 echo "[1] Verify deterministic authored year and annual module (no rewrite)"
-python3 scripts/compile_year.py --check
+# Content authority is db/seed (2026-11-25). compile_year.py is retired from checks:
+# the SHA-locked draft no longer reproduces year.json once the seed is edited (PR 8).
 python3 ../../db/tools/yeardb.py check   # db/seed -> SQLite -> year.json must be byte-identical
 python3 scripts/build_annual_module.py --check
 echo "[2] Python: presenter and existing annual / module contracts"
