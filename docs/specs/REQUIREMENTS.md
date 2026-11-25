@@ -206,3 +206,16 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | NFR-RC-01 | 배역 추가로 구조 지문이 바뀌어도 출시한 세이브가 열린다. 추가된 히로인은 그 세이브의 시작 프로필 값으로 채운다 | 런타임·세이브 계약 4.3, `game-save-migration` 스킬 | FS-RC-07, `save_migrations.json` | 충족 | `scripts/save_compat.py check`, `tests/phase9/test_save_contract.py` `test_released_saeyan_save_gains_lua_at_initial_value`, 옛 세이브 고정 자료 10개 |
 | NFR-RC-02 | 대사 속 이름은 이름 토큰(`{cast:…|조사}`)으로 쓴다 | 변경 관리 C2 | 시드 대사 15줄 | 충족 | `yeardb.py check` |
 | NFR-RC-03 | 원고 정본은 시드다. `year.json`은 손으로 고치지 않는다 | F2 | `local_verify.sh`·`build_pc.sh`가 `yeardb.py` 사용 | 충족 | `yeardb.py check` |
+
+## 계산기·예산 검사 · 제작 1단계
+
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-CALC-01 | 프로토타입 대사 칸·에이전트 실행 수를 계산식대로 센다(360·79·90) | formulas 3.1, 마스터 플랜 제작 순서 | FS-CALC-06, `count.py` | 충족 | `test_eventsys_model_count` |
+| FR-CALC-02 | 80점 예산 R1~R8을 시작 호감 묶음마다 판정한다 | formulas 4.2, 기획서 14쪽 5·6번, 15쪽 10번 | FS-CALC-07, `budget.py` | 부분(R3은 EV10 미정, 궁합표에 없는 묶음은 UNKNOWN) | `test_eventsys_budget` |
+| FR-CALC-03 | 사건 데이터의 구조 위반(선택지 수·기억·등장·함정·열림 조건)을 막는다 | formulas 5절 | FS-CALC-01 | 충족 | `test_eventsys_model_count` 실패 사례 5종 |
+| FR-CALC-04 | 정해지지 않은 값을 지어내지 않고 범위로 판정한다 | AGENTS.md(빈칸은 빈칸으로), F16 | FS-CALC-07 | 충족 | `test_eventsys_budget` 합성 사건 |
+| NFR-CALC-01 | 점수 규칙은 `rules.py` 한 곳에만 있다. 규칙 값은 시드에서 읽는다 | formulas 5절, 정본 하나 원칙 | FS-CALC-02 | 충족 | 코드 검토, `test_eventsys_rules` |
+| NFR-CALC-02 | 사건 끝 처리는 런타임 `p2_core.py`와 같은 결과를 낸다 | F16, 런타임·세이브 계약 | FS-CALC-03 | 충족 | `test_eventsys_parity` |
+| NFR-CALC-03 | 같은 입력이면 같은 바이트를 낸다 | formulas 5절 | `__main__.py --json` | 충족 | `test_eventsys_cli`, `test_eventsys_budget` |
+

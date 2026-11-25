@@ -251,7 +251,7 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 | FS-EVT-07 | 점검·탈락·유력·이탈: 5월 끝 20, 7월 끝 40·60, 나쁨 2번 연속 또는 20→0 | 미구현(설계) | README 5절, `relationship_checkpoint`, `rule_dropout` | F17, EV21 |
 | FS-EVT-08 | 단계 맞춤: 단계 비트만 호감 단계별 반응, 나머지는 단계 중립 + 단계 한마디, 표정 = 단계 + 감정 | 미구현(설계) | `stage-matching.md` | EV30~EV33, F19 |
 | FS-EVT-09 | 말투 변형: 해요체·반말 둘만, 그 사건에서 닿는 수준만 | 미구현(설계) | `stage-matching.md` 8절 | F20·F22, EV39(검토) |
-| FS-EVT-10 | 계산기: 단계 범위·대사 칸·예산(R1~R8)·시험 경로 Q1~Q12 | 미구현(설계) | `formulas.md` 4·5절, `db/tools/eventsys/`(예정) | — |
+| FS-EVT-10 | 계산기: 단계 범위·대사 칸·예산(R1~R8)·시험 경로 Q1~Q12 | 부분 구현: 대사 칸·실행 수·R1~R8은 FS-CALC(계산기 절). 단계 범위(`ranges.py`)·Q1~Q12는 아직 | `formulas.md` 4·5절, `db/tools/eventsys/` | — |
 
 ### 동작 흐름
 1. 날짜가 오면 열림 조건으로 열린 사건을 고른다(설계도 그래프 3).
@@ -415,3 +415,37 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 - `bash renpy/phase3-year-runtime/scripts/local_verify.sh`(Python만, `--lint` 없음): exit 0. 세이브 호환 검사(4 inventories, 2 released, 2 legacy, 1 migration), 세이브 계약 39, 사건 흐름 29 등 전부 통과.
 - `db/tests/*` 19개 파일: 전부 통과(main `1bf54a9`, db-schema #24로 판 1 비교가 얼린 사본 기준이 된 뒤 다시 병합해 확인).
 - Ren'Py lint·실제 실행: **안 함**(Founder 지시로 실행 시험 중지). 이전 판(시드 판 1)에서 lint exit 0, 시작 호감(ENTJ 새얀 30·루아 40)까지만 엔진에서 확인.
+
+## 계산기·예산 검사 · 제작 1단계 · 브랜치 `claude/calculator-e50929`
+
+한 줄 요약: 제작자가 프로토타입 공통 사건 4개의 대사 칸·에이전트 실행 수를 세고, 80점 예산 검사 R1~R8을 시작 호감 묶음마다 판정한다. 게임·시드·세이브는 바꾸지 않는 제작 도구다. 설계도는 [design-book 장 calculator](../design-book/parts/calculator.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-CALC-01 | 사건 JSON 읽기·검증: 선택지 3개, 성격 반응 세트, 자리 소속, 기억 쓰기 ≤3·읽기 ≤2, 함정 상한, 등장 ≤5, 열림 조건이 다른 사건의 선택(`choiceMade`)을 읽지 않음, 허용 점수 밖 꼬리표 | 구현됨 | `db/tools/eventsys/model.py` | formulas 5절, 04 1.2 |
+| FS-CALC-02 | 선택 하나의 점수 규칙 ①~⑤의 유일한 구현(극·관계 품질·함정·기억·편들기·달래기·감정 이동·꼬리표·0~100) | 구현됨 | `db/tools/eventsys/rules.py` | README 2.3, 04, F23, EV28 |
+| FS-CALC-03 | 사건 끝: 결론(Δ 합, 자르기 전 값), 나쁨 연속·20→0 이탈, 5·7월 점검 탈락·유력. 런타임과 같은 결과 | 구현됨 | `db/tools/eventsys/conclude.py` | README 3·5절, `p2_core.py` |
+| FS-CALC-04 | 열림: 사다리 20·40·60(3월 `walk` 기억이면 1층 0에서), 화해, 경고, 등장(prototype 4.3 + 하한), 10월 경계 | 구현됨 | `db/tools/eventsys/open.py` | prototype 3·4절, checkpoints.csv |
+| FS-CALC-05 | 사건 하나 안 경로 펼치기, 사건 사이 정책(opt·letter·min·slip1) × 시작 호감 0·10·20·30·40 × 대상 히로인으로 10월 경계까지 | 구현됨 | `db/tools/eventsys/simulate.py` | formulas 4.1 |
+| FS-CALC-06 | 대사 칸 360·히로인 실행 79·실행 90·본문 초안까지 127, 비트×등장 64, 경로 729/243/243/729 | 구현됨 | `db/tools/eventsys/count.py` | formulas 3.1 |
+| FS-CALC-07 | R1~R8 판정. 미정 값은 비관(−5)·낙관(+5) 두 번 돌려 PASS·FAIL·UNKNOWN | 구현됨 | `db/tools/eventsys/budget.py` | formulas 4.2 |
+| FS-CALC-08 | 단계 맞춤·말투 변형 뒤 칸(270, 약 585)과 단계 범위 파일 | 미구현 | `ranges.py`(다음) | formulas 5.2½ |
+
+### 동작 흐름
+1. `python3 -m db.tools.eventsys validate`가 3월 `first-month.event.json`과 5·7·10월 `fixtures/prototype.events.json`을 읽고 검증한다.
+2. `count`가 사건 데이터에서 칸과 실행 수를 센다.
+3. `budget`이 `year.json` 달력을 날짜 순서로 걷고 공통 사건을 정한 날짜에 끼운다. 비트마다 정책이 고르고, 등장한 히로인 모두 `rules.score`로 점수를 받는다. 사건 끝마다 `conclude.settle`, 일정 칸은 대상 히로인의 활동·사다리·화해.
+4. 10월 경계에서 R1~R8을 판정한다. `--json`은 같은 입력이면 같은 바이트.
+
+### 경계와 예외
+- 표가 정하지 않은 값(5월 b2·b4, 7월 b2·b4, 10월 b4·b5)은 `null`이다. 비관·낙관 두 번의 판정이 다르면 UNKNOWN이다.
+- 그 시작 묶음을 주는 플레이어 유형이 궁합표에 없으면(새얀·루아 10·20, 나츠 30) 그 칸도 UNKNOWN으로 나온다. 「해당 없음」 분리는 다음 실행에서 고친다.
+- A·B 사다리 사건은 아직 쓰이지 않아 층마다 「추상 결정 2개(−5/0/+5)」로 본다. 출력에 이 가정을 적는다.
+- 런타임 `year.json`에는 아직 결론·이탈 규칙이 켜져 있지 않다. 계산기는 프로토타입이 켜졌을 때의 규칙(시드 `rule_event_outcome`·`rule_dropout`)으로 계산한다.
+
+### 확인한 것
+2026-11-25, macOS arm64, 이 브랜치(main `68160ee` 위).
+- `python3 -m unittest discover -s db/tests -p 'test_eventsys*.py'`: 36건 통과.
+- `python3 -m unittest discover -s db/tests`: 172건 통과.
+- `budget --json` 두 번 실행: 같은 sha256.
+- Ren'Py 실행·lint·플레이 시험: 안 함(Founder 지시로 중지).

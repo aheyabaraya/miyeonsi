@@ -19,6 +19,7 @@ python3 db/tools/agentq.py packet --event E --beat B --cast C --out DIR [--stage
 python3 db/tools/agentq.py ingest --run-id R --packet DIR/packet.json [--stage-ranges PATH]
 python3 db/tools/agentq.py review list|show|approve|reject|edit-tag|propose-trap|export-trap-proposals|verify|stale|revert
 python3 db/tools/agentq.py review edit ID --tier polite|casual --text TEXT
+python3 -m db.tools.eventsys validate|count|budget [--json]  # 사건 설계 검증·대사 칸·80점 예산 R1~R8 (계산기, 읽기만)
 ```
 
 `yeardb.py import`는 시드 형식 5 이후 쓰지 않는다. 처음 시드는 이미 들어와 있고, 형식 변경은 `migrate.py`만 한다.
