@@ -59,6 +59,12 @@ init -10 python:
         source = state if state is not None else (replay_record if gallery_replay else run_state)
         return visual_presentation.safe_text(text, source, catalog)
 
+    def display_line(node, state=None):
+        # F20: the speaking heroine's speech tier picks the wording variant.
+        source = state if state is not None else run_state
+        tier = narrative_core.speech_tier_for(source, catalog, node) if source else None
+        return display_text(visual_presentation.line_text(node, tier, catalog), source)
+
     def render_name(text):
         # UI strings that mention a heroine use the same name tokens as dialogue.
         return visual_presentation.render_text(text, None, catalog)
@@ -458,7 +464,7 @@ label narrative_loop:
                 with Dissolve(.25)
             if scene_node['kind'] == 'dialogue':
                 $ active_speaker = speaker_name(active_speaker_id)
-                $ active_line = display_text(scene_node['text'])
+                $ active_line = display_line(scene_node)
                 $ pending_command = captured_command('advance')
                 if scene_node['id'] not in persistent.year_read_line_ids:
                     $ renpy.config.skipping = None

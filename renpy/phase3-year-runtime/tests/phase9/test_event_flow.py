@@ -97,7 +97,8 @@ def until(state, catalog, predicate, choose=None, limit=400):
         elif mode == 'story':
             node = core.current_node(state, catalog)
             if node['kind'] == 'choice':
-                state = step(state, catalog, 'choose', (choose or {}).get(node['id'], node['options'][0]['id']))
+                fallback = next(o['id'] for o in node['options'] if core.evaluate(o.get('requires'), state, catalog))
+                state = step(state, catalog, 'choose', (choose or {}).get(node['id'], fallback))
             else:
                 state = step(state, catalog)
         else:

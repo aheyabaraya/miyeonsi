@@ -643,7 +643,7 @@ Python: 세 명 등장 + 선택 하나에 반응 줄 셋 → 점수 큰 두 명�
 
 ## 17. 말투 단계와 말투 변형 (F20) · 결론 표기 (F21 T-G)
 
-Status: 설계안 · **Founder 승인 대기** · 2026-11-25. 구현은 승인 뒤 이 브랜치에서.
+Status: **Founder 승인 2026-11-25 (RC16~RC19 추천안)** · 이 브랜치에서 구현.
 근거: 마스터 플랜 F20·F21, voice-rules `9cfee0d`의 `docs/design/voice/README.md` 3.7(말투 단계 `polite`→`casual`→`close`, 내려가지 않음)·3.8(변형 최대 3개, 이야기는 한 갈래)·`player.md` 3.3, voice-rules `8bf96c1`(단계가 오르는 순간은 직전 단계 말투).
 
 ### 17.0 플레이어 입장에서 무엇이 달라지나
@@ -679,8 +679,8 @@ Status: 설계안 · **Founder 승인 대기** · 2026-11-25. 구현은 승인 �
 
 `speech_tier_for(state, catalog, node, cast)`:
 
-1. 지금 줄이 현재 반응 선택지의 반응 줄이면(16.3과 같은 판정) **선택 직전 말투**. 선택 확정 때 반응 기록에 `tiersBefore: {히로인: 단계}`를 같이 남긴다.
-2. `classScene` 줄이고 그 히로인이 `politeInClass`면 `polite`.
+1. `classScene` 줄이고 그 히로인이 `politeInClass`면 `polite`(수업 중 조교는 반응 줄에서도 해요체, 구현 때 순서를 앞으로 옮김).
+2. 지금 줄이 현재 반응 선택지의 반응 줄이면(16.3과 같은 판정) **선택 직전 말투**. 선택 확정 때 반응 기록에 `tiersBefore: {히로인: 단계}`를 같이 남긴다.
 3. 그 밖에는 플래그로 정한 현재 단계.
 
 `render_text`가 말하는 히로인의 단계로 `textVariants[단계]`를 고르고(없으면 기본 `text`), 그다음 이름 토큰을 푼다. 대화 기록 줄에는 보인 단계를 `tier`로 적어 두고, 대화 기록·회상은 그 단계의 현재 문장을 보인다(RC6의 「고친 문장」 + 「그때의 말투」). 기록에 `tier`가 없는 옛 줄은 기본 `text`.
@@ -710,7 +710,7 @@ Status: 설계안 · **Founder 승인 대기** · 2026-11-25. 구현은 승인 �
 
 ## 18. 게임이 읽는 콘텐츠 형식 판 5: 구조 파일 + 글 표 (year.json 검토 2·3·4)
 
-Status: 설계안 · **Founder 승인 대기** · 2026-11-25. 구현은 승인 뒤. 17절(F20)과 한 묶음.
+Status: **Founder 승인 2026-11-25 (RC20~RC23 추천안)** · 18.5의 1단계를 이 브랜치에서 구현. 17절(F20)과 한 묶음.
 근거: db-schema `81e3a9a`의 `db/YEAR_JSON_REVIEW.md`(고칠 곳 1~4, 1은 이 문서 1~4절로 이미 고침), `db/F16_SCHEMA_DESIGN.md` J6(`line_variant`, `base_tier`, `relation`), 15·16·17절.
 
 ### 18.0 플레이어 입장에서 무엇이 달라지나

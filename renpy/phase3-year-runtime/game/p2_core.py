@@ -22,7 +22,9 @@ ENDING_STRUCTURE_KEYS = ('endingID', 'routeID', 'gameCastID', 'kind', 'eventID')
 # Event flow (F16, design 15). Runtime-owned relationship flags; content may read
 # them, may not write `present`/`concl.*`, and may never turn one-way flags off.
 OUTCOMES = ('good', 'same', 'bad')
-RUNTIME_ONLY_FLAGS = ('present',)
+RUNTIME_ONLY_FLAGS = ('present', 'tier.casual', 'tier.close')
+# Speech tiers (F20, design 17): polite -> casual -> close, never lowered.
+SPEECH_TIERS = ('polite', 'casual', 'close')
 ONE_WAY_FLAGS = ('dropped', 'cut')
 EARLY_CLOSE_REASONS = ('no_eligible_routes', 'explicit_decline', 'all_departed')
 RANK_KEYS = ('ladder_done', 'affection', 'fixed')
@@ -141,6 +143,16 @@ def _validate_flow_rules(raw, rules):
     if 'presence' in rules:
         require(isinstance(rules['presence'], dict) and set(rules['presence']) == {'lockedMax'} and type(rules['presence']['lockedMax']) is int and 1 <= rules['presence']['lockedMax'] <= 5, 'Invalid rules.presence')
 
+def _validate_speech_tiers(cast, raw):
+    spec = cast['speechTiers']
+    require(isinstance(spec, dict) and set(spec) == {'casual', 'close', 'politeInClass'} and type(spec['politeInClass']) is bool, 'Invalid speechTiers')
+    for tier in ('casual', 'close'):
+        rule = spec[tier]
+        require(isinstance(rule, dict) and set(rule) == {'minAffection', 'notBefore', 'afterIntroduced'}, 'Invalid speech tier rule')
+        require(type(rule['minAffection']) is int and 0 <= rule['minAffection'] <= 100 and type(rule['afterIntroduced']) is bool, 'Invalid speech tier rule values')
+        require(rule['notBefore'] is None or (isinstance(rule['notBefore'], str) and len(rule['notBefore']) == 10), 'Invalid speech tier date')
+    _flags_registered(raw, ('tier.casual', 'tier.close'), 'speechTiers')
+
 def _validate_flow_event(event, catalog):
     raw, eid = catalog['raw'], event['id']
     if 'presence' in event:
@@ -193,6 +205,7 @@ def compile_catalog(raw):
     cast_ids = {row.get('gameCastID') for row in raw['casts']}
     for row in raw['casts']:
         for problem in name_tokens.name_problems(row.get('name')): raise RuleError(problem)
+        if 'speechTiers' in row: _validate_speech_tiers(row, raw)
     def _check_text(path, value):
         if isinstance(value, str) and ('{' in value or '}' in value) and save_contract.classify(path) == save_contract.TEXT:
             for problem in name_tokens.problems(value, cast_ids): raise RuleError(problem)
@@ -396,6 +409,10 @@ def compile_catalog(raw):
     for node in nodes.values():
         event = catalog['events'][node['eventID']]
         _condition_valid(node.get('condition'),catalog,event)
+        if node.get('textVariants') is not None:
+            cid = _speaker_cast(node, catalog)
+            require(node['kind'] == 'dialogue' and isinstance(node['textVariants'], dict) and set(node['textVariants']) <= set(SPEECH_TIERS)
+                    and cid is not None and 'speechTiers' in catalog['casts'][cid], 'Speech variants need a heroine speaker with speechTiers')
         if node.get('reactionOf') is not None:
             ref = node['reactionOf']
             require(node['kind'] == 'dialogue' and isinstance(ref, dict) and set(ref) == {'option', 'gameCastID'}, 'Invalid reaction line')
@@ -604,6 +621,8 @@ def _choose_speakers(state,catalog,before_state,option_id,applied):
     ordered=sorted(candidates,key=lambda c:(-abs(given.get(c,0)),rank.index(c) if c in rank else len(rank),c))
     occurrence['reaction']={'option':option_id,'speakers':ordered[:catalog['rules']['reactionSpeakers']],
         'before':{c:affection(before_state,c) for c in occurrence['track']}}
+    tiers={c:speech_tier_now(before_state,c) for c in occurrence['track'] if 'speechTiers' in catalog['casts'][c]}
+    if tiers: occurrence['reaction']['tiersBefore']=tiers
 
 def _speaks(state,node):
     ref=node.get('reactionOf')
@@ -611,6 +630,43 @@ def _speaks(state,node):
     reaction=(_live_occurrence(state) or {}).get('reaction')
     if not reaction or reaction['option']!=ref['option']: return True
     return ref['gameCastID'] in reaction['speakers']
+
+def _speaker_cast(node, catalog):
+    for cid, cast in catalog['casts'].items():
+        if cast.get('speakerID') == node.get('speaker'): return cid
+    return None
+
+def _raise_speech_tiers(state, catalog):
+    """F20: one-way tier flags, checked before every commit (17.3)."""
+    date = date_for(state, catalog)
+    for cid, cast in sorted(catalog['casts'].items()):
+        spec = cast.get('speechTiers')
+        if not spec: continue
+        flags = state['relationships'][cid]['flags']
+        for tier, flag_id in (('casual', 'tier.casual'), ('close', 'tier.close')):
+            if flags.get(flag_id): continue
+            if tier == 'close' and not flags.get('tier.casual'): break
+            rule = spec[tier]
+            if affection(state, cid) < rule['minAffection']: break
+            if rule['notBefore'] is not None and date < rule['notBefore']: break
+            if rule['afterIntroduced'] and not flags.get('introduced'): break
+            flags[flag_id] = True
+
+def speech_tier_now(state, cid):
+    flags = state['relationships'][cid]['flags']
+    return 'close' if flags.get('tier.close') else 'casual' if flags.get('tier.casual') else 'polite'
+
+def speech_tier_for(state, catalog, node):
+    """Read-only (17.4): the tier a heroine's line is shown in, or None."""
+    cid = _speaker_cast(node, catalog) if node else None
+    if cid is None or 'speechTiers' not in catalog['casts'][cid]: return None
+    if node.get('classScene') and catalog['casts'][cid]['speechTiers']['politeInClass']:
+        return 'polite'  # a TA stays polite in class whatever the tier (RC17)
+    reaction = (_live_occurrence(state) or {}).get('reaction')
+    ref = node.get('reactionOf')
+    if ref and reaction and reaction['option'] == ref['option'] and cid in reaction.get('tiersBefore', {}):
+        return reaction['tiersBefore'][cid]
+    return speech_tier_now(state, cid)
 
 def stage_of(value):
     """Expression stage (planning doc p.14: every 20). 100 uses the 80 face."""
@@ -840,7 +896,10 @@ def execute(state,catalog,command):
         node=current_node(state,catalog)
         if node['kind']=='dialogue':
             require(kind=='advance' and item is None,'Dialogue requires advance')
-            result['transcript'].append({'id':node['id'],'speaker':node['speaker'],'text':node['text']})
+            row={'id':node['id'],'speaker':node['speaker'],'text':node['text']}
+            tier=speech_tier_for(state,catalog,node)
+            if tier is not None: row['tier']=tier  # history shows the tier the player saw (RC18)
+            result['transcript'].append(row)
             result['cursor']['nodeID']=node['next']; _settle(result,catalog)
         elif node['kind']=='choice':
             require(kind=='choose','Choice requires choose')
@@ -889,6 +948,7 @@ def execute(state,catalog,command):
             result['processedBoundaryIDs'].append(bid); result['pendingBoundaryID']=None; _begin_ending(result,catalog,ending)
     else:
         raise RuleError('Unknown mode')
+    _raise_speech_tiers(result,catalog)
     result['revision']+=1; result['receipts'][command['token']]={'fingerprint':fingerprint,'revision':result['revision']}
     result['historyDigest']=hashlib.sha256((state['historyDigest']+'|'+fingerprint).encode('utf-8')).hexdigest()
     result['token']=token(result); validate_state(result,catalog); return result,'Committed'
@@ -899,7 +959,8 @@ def _validate_track(occ,catalog):
         require(isinstance(occ['rank'],list) and sorted(occ['rank'])==sorted(track) and len(set(occ['rank']))==len(occ['rank']),'Invalid presence rank record')
     if 'reaction' in occ:
         r=occ['reaction']
-        require(isinstance(r,dict) and set(r)=={'option','speakers','before'} and r['option'] in catalog.get('reactionCasts',{}),'Invalid reaction record')
+        require(isinstance(r,dict) and {'option','speakers','before'} <= set(r) <= {'option','speakers','before','tiersBefore'} and r['option'] in catalog.get('reactionCasts',{}),'Invalid reaction record')
+        require(all(t in SPEECH_TIERS for t in r.get('tiersBefore',{}).values()),'Invalid reaction tiers')
         require(isinstance(r['speakers'],list) and len(r['speakers'])<=catalog['rules'].get('reactionSpeakers',0) and set(r['speakers'])<=set(catalog['reactionCasts'][r['option']]) and set(r['speakers'])<=set(track),'Invalid reaction speakers')
         require(isinstance(r['before'],dict) and set(r['before'])==set(track) and all(type(v) is int and 0<=v<=100 for v in r['before'].values()),'Invalid reaction before-values')
     for cid,row in track.items():

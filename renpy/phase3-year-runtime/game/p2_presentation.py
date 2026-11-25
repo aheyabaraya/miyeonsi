@@ -126,13 +126,35 @@ def safe_text(text, state, catalog=None):
     return render_text(text, state, catalog).replace("{", "{{")
 
 
+OUTCOME_LABELS = {"good": "좋음", "same": "보통", "bad": "나쁨"}  # F21 T-G; 「실망」 is an emotion name only
+
+
+def outcome_label(outcome):
+    return OUTCOME_LABELS.get(outcome, "")
+
+
+def line_text(node, tier, catalog):
+    """Authored text of a dialogue node in a speech tier (F20, design 17.4/18.2).
+    Format 5 reads the text table; format 4 reads node textVariants. Falls back
+    to the base text when the tier has no variant."""
+    if not node:
+        return ""
+    table = ((catalog or {}).get("raw") or {}).get("textTable") or {}
+    entry = table.get(node.get("textKey")) if node.get("textKey") else None
+    if isinstance(entry, dict) and tier and tier != entry.get("baseTier"):
+        return entry.get("variants", {}).get(tier, entry.get("base", node.get("text", "")))
+    if isinstance(entry, dict):
+        return entry.get("base", node.get("text", ""))
+    return (node.get("textVariants") or {}).get(tier, node.get("text", "")) if tier else node.get("text", "")
+
+
 def current_text(entry, catalog):
     """Text of a history row as authored *now* (fixed typos and renamed heroines
     show in the history too); the saved copy is the fallback for retired IDs."""
     row_id = (entry or {}).get("id")
     node = (catalog or {}).get("nodes", {}).get(row_id)
     if node is not None and node.get("kind") == "dialogue":
-        return node.get("text", entry.get("text", ""))
+        return line_text(node, entry.get("tier"), catalog)
     option = (catalog or {}).get("optionsByID", {}).get(row_id)
     if option is not None:
         return option.get("text", entry.get("text", ""))
