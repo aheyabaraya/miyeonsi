@@ -1,3 +1,13 @@
+# 먼저 볼 것 (2026-11-25)
+
+- [설계도(그래프)](design-book/index.html) · [설계 검토와 PR 진행 방식](process/DESIGN_REVIEW_PROCESS.md) · [설계서 양식](templates/) · [위키 입구](wiki/index.md)
+- 커맨더 계획: [마스터 플랜](plans/2026-11-25-event-system-master-plan.md), [커맨더 맥락](plans/2026-11-25-commander-context.md), [용어 사전 초안](plans/2026-11-25-term-dictionary-draft.md), [정본 지도 초안](plans/2026-11-25-canon-map-draft.md), [변경 관리](plans/2026-11-25-change-management.md), [유지보수성 검토](plans/2026-11-25-maintainability-review.md), [프로토타입 규모](plans/2026-11-25-prototype-scale.md)
+
+# 먼저 볼 것 (2026-11-24)
+
+- [README 현재 상태](../README.md) · [용어집](GLOSSARY.md) · [결정](DECISIONS.md) · [로드맵](plans/2026-11-23-pc-vn-roadmap.md). 읽는 순서는 [AGENTS.md](../AGENTS.md) 「읽을 순서」를 따른다.
+- 아래 Phase8·Phase7 절은 단계별 기록이다.
+
 # Phase8 최신 문서
 
 - [참고 플레이와 UX 변경 연결](../renpy/phase3-year-runtime/docs/phase8/UX_CHANGE_MAP.md)
@@ -55,7 +65,7 @@
 
 ## 2026-11-23 · Current PC prototype workflow
 
-- [Current PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md) — **PC first, Ren'Py maintained, Steam goal**; PR10/11/12 remain open/unmerged.
+- [Current PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md) — **PC first, Ren'Py maintained, Steam goal**; PR10/11/12 were merged into `main` on 2026-11-23 (`ddde144`); #13–#15 are planned.
 - [PR12 local verification/handoff](handoff/2026-11-23-pr12-local-handoff.md) — fetch the stacked branch, run checks, launch Ren'Py, collect evidence.
 - [PR12 visual implementation reference](design/PR12_UI_SPEC.md) — code-grounded styles and screen scope, not native screenshots.
 - [Local script](../renpy/phase3-year-runtime/scripts/local_verify.sh) — safe source checks/Python regression, optional native lint/launch.

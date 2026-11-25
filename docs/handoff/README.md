@@ -3,9 +3,11 @@
 세션을 넘길 때 여기를 본다. 핸드오프는 새 창작 잠금을 만들지 않는다.
 원본과 결정 로그가 이긴다.
 
-최신: [2026-11-22-playable-demo-session.md](2026-11-22-playable-demo-session.md)
+최신: [2026-11-23-pr12-local-handoff.md](2026-11-23-pr12-local-handoff.md). 작성 뒤 같은 날 PR10–12가 `main`에 병합됐다.
 
-이전: [2026-11-21-shell-closeout.md](2026-11-21-shell-closeout.md)
+이전: [2026-11-22-playable-demo-session.md](2026-11-22-playable-demo-session.md)
+
+그 이전: [2026-11-21-shell-closeout.md](2026-11-21-shell-closeout.md)
 
 그 이전: [2026-11-21-shell-frame-session.md](2026-11-21-shell-frame-session.md)
 
