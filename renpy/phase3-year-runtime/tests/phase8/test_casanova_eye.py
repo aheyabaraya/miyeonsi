@@ -16,10 +16,10 @@ import p2_core as core
 import p2_presentation as presentation
 
 SCREEN_SOURCE = (ROOT / "game/screens.rpy").read_text(encoding="utf-8")
-EYE_KEYS = ('gameCastID', 'visible', 'lockReason', 'affection', 'stageFloor', 'mbti')
+EYE_KEYS = ('gameCastID', 'visible', 'lockReason', 'affection', 'affectionStage', 'mbti')
 STAGE_CASES = (0, 19, 20, 59, 60, 80, 99, 100)
 STAGE_FLOORS = {
-    0: 0, 19: 0, 20: 20, 59: 40, 60: 60, 80: 80, 99: 80, 100: 100,
+    0: 0, 19: 0, 20: 20, 59: 40, 60: 60, 80: 80, 99: 80, 100: 80,
 }
 
 
@@ -67,7 +67,7 @@ class CasanovaEyeCoreTests(unittest.TestCase):
         self.assertFalse(result['visible'])
         self.assertEqual(result['lockReason'], 'eye_not_granted')
         self.assertIsNone(result['affection'])
-        self.assertIsNone(result['stageFloor'])
+        self.assertIsNone(result['affectionStage'])
         self.assertIsNone(result['mbti'])
 
     def test_world_flag_without_introduction_is_not_introduced(self):
@@ -76,7 +76,7 @@ class CasanovaEyeCoreTests(unittest.TestCase):
         self.assertFalse(result['visible'])
         self.assertEqual(result['lockReason'], 'not_introduced')
         self.assertIsNone(result['affection'])
-        self.assertIsNone(result['stageFloor'])
+        self.assertIsNone(result['affectionStage'])
         self.assertIsNone(result['mbti'])
 
     def test_world_flag_is_checked_before_introduction(self):
@@ -94,7 +94,7 @@ class CasanovaEyeCoreTests(unittest.TestCase):
             self.assertTrue(result['visible'])
             self.assertIsNone(result['lockReason'])
             self.assertEqual(result['affection'], value)
-            self.assertEqual(result['stageFloor'], STAGE_FLOORS[value])
+            self.assertEqual(result['affectionStage'], STAGE_FLOORS[value])
             self.assertEqual(result['mbti'], 'ENFP')
 
     def test_does_not_mutate_state_and_still_validates(self):
@@ -122,11 +122,11 @@ class CasanovaEyePresentationTests(unittest.TestCase):
         self.assertEqual(presentation.eye_stage_text(0), "0–19점 · 눈과 고개를 돌림")
         self.assertEqual(presentation.eye_stage_text(20), "20–39점 · 무표정")
         self.assertEqual(presentation.eye_stage_text(40), "40–59점 · 살짝 웃음")
-        self.assertEqual(presentation.eye_stage_text(80), "80–99점 · 홍조")
+        self.assertEqual(presentation.eye_stage_text(80), "80–100점 · 홍조")
         self.assertEqual(presentation.eye_stage_text(60), "60–79점")
-        self.assertEqual(presentation.eye_stage_text(100), "100점")
         self.assertNotIn("·", presentation.eye_stage_text(60))
-        self.assertNotIn("·", presentation.eye_stage_text(100))
+        with self.assertRaises(KeyError):
+            presentation.eye_stage_text(100)
 
     def test_lock_text(self):
         self.assertEqual(
@@ -146,7 +146,7 @@ class CasanovaEyePresentationTests(unittest.TestCase):
         self.assertEqual(rows[0]['name'], self.cat['casts']['cast.01']['name'])
         self.assertTrue(rows[0]['visible'])
         self.assertEqual(rows[0]['affection'], 40)
-        self.assertEqual(rows[0]['stageFloor'], 40)
+        self.assertEqual(rows[0]['affectionStage'], 40)
         self.assertEqual(rows[0]['mbti'], 'ENFP')
         self.assertEqual(state, original)
         self.assertEqual(self.cat, catalog_original)

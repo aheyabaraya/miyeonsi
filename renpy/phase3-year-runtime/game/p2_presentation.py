@@ -167,20 +167,11 @@ def relationship_rows(state, catalog):
             for cast_id, cast in catalog["casts"].items() if cast_id in state.get("relationships", {})]
 
 
-def eye_stage_text(stage_floor):
-    if stage_floor == 0:
-        return "0–19점 · 눈과 고개를 돌림"
-    if stage_floor == 20:
-        return "20–39점 · 무표정"
-    if stage_floor == 40:
-        return "40–59점 · 살짝 웃음"
-    if stage_floor == 60:
-        return "60–79점"
-    if stage_floor == 80:
-        return "80–99점 · 홍조"
-    if stage_floor == 100:
-        return "100점"
-    return "%d–%d점" % (stage_floor, stage_floor + 19)
+def eye_stage_text(affection_stage):
+    """Affection stage 0/20/40/60/80 (term dictionary). 100 shares the 80 stage."""
+    labels = {0: "0–19점 · 눈과 고개를 돌림", 20: "20–39점 · 무표정",
+              40: "40–59점 · 살짝 웃음", 60: "60–79점", 80: "80–100점 · 홍조"}
+    return labels[affection_stage]
 
 
 def eye_lock_text(lock_reason):
