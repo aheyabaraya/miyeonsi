@@ -12,7 +12,7 @@ testcase p7_native_route_selector:
     click id 'route_selector'
     assert screen 'narrative_route_selector'
     screenshot 'p7-two-route-selector.png'
-    click id 'route_select_lua'
+    click id 'route_select_dev_lua'
     assert screen 'player_setup'
     assert eval active_route_key == 'lua'
     assert eval 'actor.lua' in ACTOR_MANIFESTS

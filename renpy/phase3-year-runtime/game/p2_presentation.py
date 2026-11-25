@@ -32,6 +32,16 @@ def set_pending_load(slot, data):
                             route=data.get("narrative_route_key", "saeyan"))
 
 
+# RC27 failure path state (module, not store): slots already tried in this
+# load attempt, the notice to show after the fallback opens, the last load.
+LOAD_FALLBACK = {"tried": set(), "notice": "", "last": {}}
+
+
+def clear_load_fallback():
+    LOAD_FALLBACK["tried"] = set()
+    LOAD_FALLBACK["notice"] = ""
+
+
 def take_pending_load():
     result = dict(PENDING_LOAD)
     PENDING_LOAD.clear()

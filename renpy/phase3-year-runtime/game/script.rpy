@@ -25,7 +25,9 @@ init -10 python:
     QA_INITIAL_PROFILES = visual_presentation.QA_INITIAL_PROFILES
     QA_COMPARISONS = visual_presentation.QA_COMPARISONS
     SAVE_VERSION_KEYS = ('schemaVersion',) + narrative_core.LABEL_KEYS
-    MIGRATED_BACKUP_PREFIX = "_migrated-"
+    # One hidden byte copy per slot, made when a load converts or migrates it,
+    # overwritten next time, deleted when the player saves into that slot (RC26).
+    BACKUP_PREFIX = "_backup-"
 
     def dismiss_load_toast():
         if isinstance(run_state, dict):
@@ -181,6 +183,8 @@ init -10 python:
             if capture:
                 renpy.take_screenshot()
             renpy.save(slot, extra_info="%s · %s" % (narrative_core.date_for(run_state, catalog), route_name()))
+            if renpy.can_load(BACKUP_PREFIX + slot):
+                renpy.unlink_save(BACKUP_PREFIX + slot)
             if not quiet:
                 renpy.notify("기록을 저장했어요.")
             return True
@@ -217,60 +221,78 @@ init -10 python:
             return
         load_native(slot)
 
-    SAFE_POINT_MODES = ('calendar', 'agenda', 'night')
+    LOAD_FAILURE_TEXT = {
+        'future': "더 새로운 버전의 게임에서 만든 기록입니다.",
+        'incompatible': "업데이트로 옮길 수 없게 바뀐 기록입니다.",
+        'damaged': "기록 내용이 손상되었습니다.",
+        'empty': "비어 있는 칸입니다.",
+    }
 
-    def safe_point_slot(slot):
-        """Newest loadable save of the same run at a safe point (calendar/agenda/night)."""
+    def slot_run_id(slot):
         try:
-            run_id = (renpy.slot_json(slot) or {}).get('year_state_preflight', {}).get('runID')
+            return ((renpy.slot_json(slot) or {}).get('year_state_preflight') or {}).get('runID')
         except Exception:
             return None
-        if not run_id:
-            return None
+
+    def newest_good_slot(run_id, exclude):
+        """Newest loadable save of the same run (any slot group, any mode)."""
         best, best_mtime = None, None
-        for group in ('manual', 'auto', 'quick'):
-            for other in reading_save_slots(group):
-                if other == slot or other == shell_frame.SHELL_SLOT:
-                    continue
-                try:
-                    data = renpy.slot_json(other) or {}
-                    state = data.get('year_state_preflight') or {}
-                    stamp = renpy.slot_mtime(other)
-                except Exception:
-                    continue
-                if state.get('runID') != run_id or state.get('mode') not in SAFE_POINT_MODES or stamp is None:
+        try:
+            groups = [reading_save_slots(group) for group in ('manual', 'auto', 'quick')]
+        except NameError:  # slot menu not loaded (headless adapter tests)
+            return None
+        for slots in groups:
+            for other in slots:
+                if other in exclude or other == shell_frame.SHELL_SLOT or slot_run_id(other) != run_id:
                     continue
                 if slot_status(other) != 'ready':
                     continue
-                if best_mtime is None or stamp > best_mtime:
+                try:
+                    stamp = renpy.slot_mtime(other)
+                except Exception:
+                    continue
+                if stamp is not None and (best_mtime is None or stamp > best_mtime):
                     best, best_mtime = other, stamp
         return best
 
+    def fail_over(failed_slot, reason, run_id=None, from_after_load=False):
+        """RC27: one failure path. Open the newest good save of the same run and
+        say why; originals are never written. Returns False when none exists."""
+        fallback = visual_presentation.LOAD_FALLBACK
+        fallback['tried'].add(failed_slot)
+        run_id = run_id or slot_run_id(failed_slot)
+        alternative = newest_good_slot(run_id, fallback['tried']) if run_id and len(fallback['tried']) <= 4 else None
+        if alternative is None:
+            visual_presentation.clear_load_fallback()
+            return False
+        fallback['notice'] = ("「" + safe_slot_info(failed_slot) + "」 기록은 열 수 없어 같은 회차의 가장 최근 기록(" + safe_slot_info(alternative) + ")을 열었어요.\n"
+                              "이유: " + reason + "\n원본 기록은 그대로 둡니다.")
+        load_native(alternative, checkpoint=not from_after_load)
+        return True
+
     def backup_before_migration(slot, status):
-        # The original slot is never rewritten by loading. A migrated or converted
-        # save also keeps a hidden byte copy, because the next save may overwrite it.
-        if status in ('ready',) or slot.startswith(MIGRATED_BACKUP_PREFIX):
+        # Loading never rewrites the original slot. A converted or migrated save
+        # also keeps one hidden byte copy per slot (RC26), replaced each time.
+        if status == 'ready' or slot.startswith(BACKUP_PREFIX):
             return
         try:
-            fingerprint = (renpy.slot_json(slot) or {}).get('year_state_preflight', {}).get('structureFingerprint') or 'schema4'
-            backup = MIGRATED_BACKUP_PREFIX + slot + '-' + str(fingerprint)[:8]
-            if not renpy.can_load(backup):
-                renpy.copy_save(slot, backup)
+            if renpy.can_load(BACKUP_PREFIX + slot):
+                renpy.unlink_save(BACKUP_PREFIX + slot)
+            renpy.copy_save(slot, BACKUP_PREFIX + slot)
         except Exception:
             pass
 
-    def load_native(slot):
+    def load_native(slot, checkpoint=True):
         status = slot_load_status(slot)
         if status not in save_contract.LOADABLE:
-            alternative = safe_point_slot(slot) if status == 'incompatible' else None
-            if alternative is not None and renpy.confirm("이 기록은 업데이트로 바뀐 장면 안에 있어 그대로 이어 갈 수 없어요. 원본은 그대로 남겨 둡니다.\n같은 회차의 가장 최근 안전한 기록(" + safe_slot_info(alternative) + ")에서 이어 갈까요?"):
-                load_native(alternative)
+            if fail_over(slot, LOAD_FAILURE_TEXT.get(status, "기록을 열 수 없습니다.")):
                 return
-            renpy.show_screen('operation_error', title="기록을 불러올 수 없어요", message="이 기록은 비어 있거나 손상되었거나, 업데이트로 옮길 수 없게 바뀐 기록입니다. 원본 슬롯은 보존됩니다. 타이틀에서 새 회차를 시작하거나 다른 기록을 선택해 주세요.")
+            renpy.show_screen('operation_error', title="기록을 불러올 수 없어요", message=LOAD_FAILURE_TEXT.get(status, "기록을 열 수 없습니다.") + " 같은 회차의 다른 정상 기록도 없습니다. 원본 슬롯은 보존됩니다. 타이틀에서 새 회차를 시작하거나 다른 기록을 선택해 주세요.")
             return
         backup_before_migration(slot, status)
-        visual_presentation.clear_load_recovery()
-        if run_state is not None and not gallery_replay:
+        if checkpoint:
+            visual_presentation.clear_load_recovery()
+        if checkpoint and run_state is not None and not gallery_replay:
             try:
                 narrative_core.validate_state(run_state, catalog)
                 # Native interpreter checkpoint, not just a copied state dict.
@@ -286,7 +308,10 @@ init -10 python:
             renpy.load(slot)
         except Exception as error:
             visual_presentation.take_pending_load()
-            visual_presentation.clear_load_recovery()
+            if checkpoint:
+                visual_presentation.clear_load_recovery()
+            if fail_over(slot, str(error)):
+                return
             renpy.show_screen('operation_error', title="불러오지 못했어요", message="원본 슬롯은 바꾸지 않았습니다. 다른 기록을 선택해 주세요.\n" + str(error))
 
     def year_prepare_loaded_state():
@@ -295,6 +320,7 @@ init -10 python:
         store.speaking_actor_id = None
         store.load_validation_error = ""
         pending = visual_presentation.take_pending_load()
+        visual_presentation.LOAD_FALLBACK['last'] = {'slot': pending.get('slot'), 'runID': (pending.get('state') or {}).get('runID')} if pending else {}
         try:
             source = run_state
             if pending:
@@ -429,8 +455,8 @@ label start:
 
 label narrative_loop:
     while run_state['mode'] != 'ending':
-        if route_slice_finished():
-            jump lua_slice_end
+        if dev_route_slice_finished():
+            jump dev_lua_slice_end
         if run_state['mode'] == 'calendar':
             $ active_scene = current_entry()['scene']
             $ active_cast_ids = []
@@ -532,6 +558,10 @@ label after_load:
     $ dismiss_load_toast()
     $ suppress_load_notify = True
     if load_validation_error:
+        python:
+            _last = visual_presentation.LOAD_FALLBACK.get('last') or {}
+            if _last.get('slot') and _last.get('slot') != visual_presentation.RECOVERY_SLOT:
+                fail_over(_last['slot'], load_validation_error, _last.get('runID'), from_after_load=True)
         $ load_validation_error = recover_failed_load(load_validation_error)
         call screen fatal_load_error(load_validation_error)
     else:
@@ -553,6 +583,10 @@ label year_load_failed:
         $ renpy.full_restart()
     $ year_load_status = year_prepare_loaded_state()
     if load_validation_error or run_state is None:
+        python:
+            _last = visual_presentation.LOAD_FALLBACK.get('last') or {}
+            if _last.get('slot'):
+                fail_over(_last['slot'], load_validation_error or "진행 위치를 찾지 못했습니다.", _last.get('runID'), from_after_load=True)
         call screen fatal_load_error(load_validation_error or "기록의 진행 위치를 찾지 못했습니다. 원본 저장은 보존됩니다.")
         $ renpy.full_restart()
     jump year_resume
@@ -567,7 +601,12 @@ label year_resume:
         speaking_actor_id = None
         pending_command = None
     show screen story_stage
-    if year_load_status == 'rewound':
+    python:
+        _notice = visual_presentation.LOAD_FALLBACK.get('notice')
+        visual_presentation.clear_load_fallback()
+    if _notice:
+        $ renpy.show_screen('operation_error', title="다른 기록으로 열었어요", message=_notice)
+    elif year_load_status == 'rewound':
         $ renpy.show_screen('operation_error', title="장면이 바뀌었어요", message="업데이트로 이 사건의 장면 구성이 바뀌어 사건의 처음부터 이어 갑니다. 이미 받은 호감·단서와 지난 선택은 그대로입니다.")
     $ year_load_status = 'ready'
     jump narrative_loop

@@ -564,7 +564,8 @@ def _apply_step(state, step, catalog):
 def _choice_made_in_current_event(state, old_inventory):
     event_id = state['cursor']['eventID']
     choices = old_inventory['choices'] if old_inventory else {}
-    return any(choices.get(row['id']) == event_id for row in state['transcript'])
+    made = set(state.get('choicesMade', [])) | {row['id'] for row in state['transcript']}
+    return any(choices.get(cid) == event_id for cid in made)
 
 
 def prepare_load(state, catalog, compat, inventories, core):
@@ -617,6 +618,7 @@ def prepare_load(state, catalog, compat, inventories, core):
                 status = REWOUND
         if work['schemaVersion'] == TRACKLESS_SCHEMA_VERSION:
             _convert_v5(work, catalog)
+        core.compact_history(work, catalog)  # design 20: bounded receipts/transcript
         work['textFingerprint'] = catalog['textFingerprint']
         if status in (MIGRATED, REWOUND):
             # IDs inside the token changed; the stored token is recomputed only here.

@@ -214,7 +214,7 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 |---|---|---|---|---|
 | FS-RT-01 | 세이브는 **구조 지문**만 비교한다. 문장·이름·멤버·그림·버전 라벨이 바뀐 빌드는 세이브와 책장 회상을 그대로 연다 | 구현됨 | `save_contract.FIELD_CLASSES`·`fingerprints`, `p2_core.validate_state` | 변경 관리 R5, RC1 |
 | FS-RT-02 | 배역 정체 = 배역 ID + 배역 MBTI. 멤버 교체는 세이브와 무관 | 구현됨 | `save_contract.cast_identity` | R5 |
-| FS-RT-03 | 세이브 불러오기 준비: 판 4·5 변환, 구조가 바뀌면 추가형 자동 이전 또는 검토된 ID 대응표, 사라진 자리는 선택 전이면 사건 첫 줄로, 아니면 같은 회차 안전 지점 권유. 원본 슬롯은 쓰지 않고 옮긴 세이브는 숨은 칸에 복사 | 구현됨 | `save_contract.prepare_load`, `script.rpy` `load_native`·`safe_point_slot`·`backup_before_migration` | C9, RC2·RC5 |
+| FS-RT-03 | 세이브 불러오기 준비: 판 4·5 변환, 구조가 바뀌면 추가형 자동 이전 또는 검토된 ID 대응표, 사라진 자리는 선택 전이면 사건 첫 줄로. 실패하면(옮길 길 없음·미래 판·손상·스크립트 위치 상실) 묻지 않고 같은 회차의 가장 최근 정상 세이브를 열고 이유를 한 번 알린다. 원본 슬롯은 쓰지 않고, 옮기기 전 원본은 칸마다 하나인 숨은 사본 `_backup-<칸>`에 덮어쓰며 그 칸에 새로 저장하면 지운다 | 구현됨 | `save_contract.prepare_load`, `script.rpy` `load_native`·`fail_over`·`newest_good_slot`·`backup_before_migration` | C9, RC2·RC5·RC26·RC27 |
 | FS-RT-04 | 불러오기의 진행 정본은 세이브 JSON의 RunState. 불러온 뒤 언제나 진행 루프를 다시 시작(스크립트 위치를 잃어도) | 구현됨 | `p2_presentation.PENDING_LOAD`, `label year_resume`, `label year_load_failed` | K10(구현 중 발견) |
 | FS-RT-05 | 출시 관문: 출시한 구조마다 지금 구조로 가는 길이 없으면 빌드 검사 실패 | 구현됨 | `scripts/save_compat.py check`, `game/data/save_migrations.json` | 4.2절 |
 | FS-RT-06 | 조건 붙은 효과(`when`)와 사건 도입 효과(`onEnter`). 한 효과 목록은 한 상태로 평가, 겹치는 효과는 명령 전체 거절 | 구현됨 | `p2_core.apply_effects`, `_enter`, `_complete_event` | M2, RC7 |
@@ -225,6 +225,8 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 | FS-RT-11 | 판 5 콘텐츠 읽기: 구조 파일 + 글 표, 펼친 사건 그래프(비트마다 선택), 출시판 메모 없음 | 읽기 구현됨(전환은 db-schema 내보내기 뒤) | `content_loader.py`, `p2_core._install_v5_event` | year.json 검토 2·3·4, RC20~RC23 |
 | FS-RT-12 | 결론 화면 표기 좋음·보통·나쁨 | 구현됨(쓰는 화면 대기) | `p2_presentation.OUTCOME_LABELS` | F21 T-G |
 | FS-RT-13 | 옛 세이브 시험 자료: 이전 빌드(main `ddde144`)가 실제 UI로 만든 세이브 10개와 책장 기록 | 구현됨 | `tests/save-fixtures/app-0.6.1-main-ddde144/` | C10 |
+| FS-RT-14 | 세이브에 쌓이는 이력 상한: 처리 기록 최근 64개(그 앞은 이력 해시 `receiptBase` 한 줄), 대화 기록 최근 200줄, 고른 선택지 ID 목록 `choicesMade`는 끝까지. 불러올 때 옛 세이브도 같이 줄인다. Ren'Py 되감기 기록 40개 | 구현됨 | `p2_core.trim_history`·`compact_history`·`validate_state`, `options.rpy` `rollback_length` | 설계 20절, RC24·RC25·RC29 |
+| FS-RT-15 | 루아 3날짜 슬라이스는 개발용: 코드 이름 `dev_`, 화면 문구 「개발용」, 세이브에 저장되는 `lua`·`auto-lua-complete`는 유지. 타이틀 「이야기 선택」은 개발자 모드에서만 보인다 | 구현됨 | `route_catalogs.rpy`, `lua_loader.py`, `screens.rpy` `main_menu` | 설계 20.5절, RC28·RC30 |
 
 ### 동작 흐름
 

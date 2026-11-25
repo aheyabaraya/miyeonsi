@@ -390,6 +390,57 @@ class NameTokens(unittest.TestCase):
         self.assertEqual(presentation.render_text(node['text'], None, catalog), ANNUAL['nodes'][node['id']]['text'])
 
 
+class BoundedHistory(unittest.TestCase):
+    """Design 20 (RC24/RC25): receipts and transcript stay bounded; saves shrink."""
+
+    def test_ending_replay_fits_the_transcript_window(self):
+        # Gallery replay reads the ending event's rows from the transcript.
+        for ending in ANNUAL['endings'].values():
+            size = sum(1 for n in ANNUAL['nodes'].values() if n['eventID'] == ending['eventID'])
+            self.assertLess(size, core.TRANSCRIPT_WINDOW, ending['eventID'])
+
+    def test_full_year_stays_bounded_and_conditions_still_read_choices(self):
+        run = finish(ANNUAL)
+        state = run.state
+        self.assertLessEqual(len(state['receipts']), core.RECEIPT_WINDOW)
+        self.assertLessEqual(len(state['transcript']), core.TRANSCRIPT_WINDOW)
+        self.assertEqual(state['receiptBase']['revision'], state['revision'] - len(state['receipts']))
+        chosen = [c['itemID'] for c in run.commands if c['kind'] == 'choose']
+        self.assertEqual(state['choicesMade'], chosen)
+        self.assertTrue(core.validate_state(state, ANNUAL))
+
+    def test_retry_inside_window_and_stale_outside(self):
+        run = P.LegalRun(ANNUAL, 'bounded-retry', 0, 'gt', P.schedule_for(P.witness(0, 'gt')), 'happy')
+        state = run.run_until(lambda s: s['revision'] >= core.RECEIPT_WINDOW + 10 and s['mode'] == 'story'
+                              and core.current_node(s, ANNUAL)['kind'] == 'dialogue')
+        command = core.command_for(state, 'advance')
+        after, status = core.execute(state, ANNUAL, command)
+        self.assertEqual((status, core.execute(after, ANNUAL, command)), ('Committed', (after, 'AlreadyApplied')))
+        old = dict(command, expectedRevision=1, token='no-longer-kept')
+        with self.assertRaises(core.RuleError):
+            core.execute(after, ANNUAL, old)
+
+    def test_old_year_end_save_is_compacted_on_load(self):
+        folder = L.fixture_sets()[0]
+        data = L.save_json(folder / 'fx-result-LT1.save')
+        before = data['year_state_preflight']
+        status, loaded, reason = core.prepare_load(before, ANNUAL)
+        self.assertEqual(status, save_contract.CONVERTED, reason)
+        size = lambda v: len(json.dumps(v, ensure_ascii=False).encode('utf-8'))
+        self.assertLess(size(loaded), size(before) / 3)
+        self.assertEqual(loaded['historyDigest'], before['historyDigest'])
+        self.assertEqual(loaded['token'], before['token'])
+        again = core.prepare_load(json.loads(json.dumps(loaded)), ANNUAL)
+        self.assertEqual((again[0], again[1]), (save_contract.READY, loaded))
+        print('\n[size] year-end state %d KB -> %d KB' % (size(before) // 1024, size(loaded) // 1024))
+
+    def test_tampered_base_is_damaged(self):
+        state = finish(ANNUAL).state
+        bad = copy.deepcopy(state)
+        bad['receiptBase']['digest'] = '0' * 64
+        self.assertEqual(core.prepare_load(bad, ANNUAL)[0], save_contract.DAMAGED)
+
+
 class OldBuildFixtures(unittest.TestCase):
     """C10: real engine saves from earlier builds, never rewritten."""
 

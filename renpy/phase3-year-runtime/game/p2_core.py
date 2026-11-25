@@ -32,6 +32,11 @@ ONE_WAY_FLAGS = ('dropped', 'cut')
 EARLY_CLOSE_REASONS = ('no_eligible_routes', 'explicit_decline', 'all_departed')
 RANK_KEYS = ('ladder_done', 'affection', 'fixed')
 FLOW_EVENT_TYPES = ('mandatory', 'activity')
+# Save size (design 20, RC24/RC25): only recent receipts and transcript rows are
+# kept. Older receipts fold into receiptBase (the history digest up to there);
+# every chosen option ID stays in choicesMade for `choiceMade` conditions.
+RECEIPT_WINDOW = 64
+TRANSCRIPT_WINDOW = 200
 
 class RuleError(ValueError):
     pass
@@ -528,7 +533,7 @@ def evaluate(condition, state, catalog):
         return flags.get(condition['id'],False) == condition.get('value',True)
     if kind == 'clue': return (condition['id'] in state['mystery']['clues']) == condition.get('value',True)
     if kind == 'completedEvent': return (condition['id'] in state['completedEvents']) == condition.get('value',True)
-    if kind == 'choiceMade': return (condition['id'] in [x['id'] for x in state['transcript']]) == condition.get('value',True)
+    if kind == 'choiceMade': return (condition['id'] in state['choicesMade']) == condition.get('value',True)
     if kind == 'affectionAtLeast': return affection(state,condition['gameCastID']) >= condition['value']
     if kind == 'bondAtLeast': return state['buddy']['bond'] >= condition['value']
     if kind == 'endingReason': return (state.get('ending') or {}).get('reason')==condition['value']
@@ -545,8 +550,9 @@ def outcome_for(delta_sum, catalog):
     return 'good' if delta_sum >= rule['goodMinSum'] else 'bad' if delta_sum <= rule['badMaxSum'] else 'same'
 
 def _live_occurrence(state):
-    oid = state['cursor'].get('occurrenceID')
-    occurrence = state['occurrences'].get(oid) if oid else None
+    # Tolerates minimal probe states (shell_frame score check has no cursor).
+    oid = (state.get('cursor') or {}).get('occurrenceID')
+    occurrence = (state.get('occurrences') or {}).get(oid) if oid else None
     return occurrence if occurrence is not None and not occurrence['completed'] else None
 
 def token(state):
@@ -573,7 +579,8 @@ def new_run(catalog, name, run_id, mbti='ENTJ', profile_id=None, comparison=None
         route={'chosenRouteID':None,'chosenGameCastID':None,'lockBoundaryID':None,'lockedAtRevision':None},
         cursor={'eventID':None,'nodeID':None,'occurrenceID':None,'gameCastID':None,'returnPoint':None},
         completedEvents=[], completedOccurrences=[], occurrences={}, pendingBoundaryID=None, processedBoundaryIDs=[],
-        ending=None, endingSeen=False, mode='calendar', receipts={}, transcript=[], lastChanges=[],
+        ending=None, endingSeen=False, mode='calendar', receipts={}, transcript=[], lastChanges=[], choicesMade=[],
+        receiptBase={'revision':0,'digest':hashlib.sha256(run_id.encode('utf-8')).hexdigest()},
         historyDigest=hashlib.sha256(run_id.encode('utf-8')).hexdigest())
     state['token']=token(state); validate_state(state,catalog); return state
 
@@ -984,6 +991,7 @@ def execute(state,catalog,command):
             applied=apply_effects(result,option.get('effects',[]),catalog,event,state)
             _choose_speakers(result,catalog,state,item,applied)
             result['transcript'].append({'id':item,'speaker':'player','text':option['text']})
+            result['choicesMade'].append(item)
             result['cursor']['nodeID']=option['next']; _settle(result,catalog)
         else:
             require(kind=='advance' and item is None,'Completion requires advance'); _complete_event(result,catalog)
@@ -1025,6 +1033,7 @@ def execute(state,catalog,command):
     _raise_speech_tiers(result,catalog)
     result['revision']+=1; result['receipts'][command['token']]={'fingerprint':fingerprint,'revision':result['revision']}
     result['historyDigest']=hashlib.sha256((state['historyDigest']+'|'+fingerprint).encode('utf-8')).hexdigest()
+    trim_history(result)
     result['token']=token(result); validate_state(result,catalog); return result,'Committed'
 
 def _validate_track(occ,catalog):
@@ -1046,6 +1055,33 @@ def _validate_track(occ,catalog):
             require(type(row.get('end')) is int and 0<=row['end']<=100 and 'outcome' in row and row['outcome'] in OUTCOMES+(None,),'Unclosed per-event record')
         else:
             require('end' not in row and 'outcome' not in row,'Open event already closed')
+
+def trim_history(state):
+    """Keep the newest RECEIPT_WINDOW receipts and TRANSCRIPT_WINDOW rows (RC24/RC25).
+    A dropped receipt folds into receiptBase, so the digest chain still checks."""
+    extra=len(state['receipts'])-RECEIPT_WINDOW
+    if extra>0:
+        for token_key,receipt in sorted(state['receipts'].items(),key=lambda kv:kv[1]['revision'])[:extra]:
+            base=state['receiptBase']
+            require(receipt['revision']==base['revision']+1,'Receipt history gap')
+            state['receiptBase']={'revision':receipt['revision'],'digest':hashlib.sha256((base['digest']+'|'+receipt['fingerprint']).encode('utf-8')).hexdigest()}
+            del state['receipts'][token_key]
+    if len(state['transcript'])>TRANSCRIPT_WINDOW:
+        state['transcript']=state['transcript'][-TRANSCRIPT_WINDOW:]
+
+def compact_history(state,catalog):
+    """Load-time normalisation for saves written before design 20: add the
+    chosen-option list from the full transcript, start the receipt base at the
+    run start, then trim. Idempotent; changes neither digest nor token."""
+    if 'choicesMade' not in state:
+        ids=catalog.get('choiceIDs',set())
+        seen=[]
+        for row in state.get('transcript',[]):
+            if row.get('speaker')=='player' and row['id'] in ids and row['id'] not in seen: seen.append(row['id'])
+        state['choicesMade']=seen
+    if 'receiptBase' not in state:
+        state['receiptBase']={'revision':0,'digest':hashlib.sha256(state['runID'].encode('utf-8')).hexdigest()}
+    trim_history(state)
 
 def validate_state(state,catalog):
     require(isinstance(state,dict),'State must be object')
@@ -1159,10 +1195,15 @@ def validate_state(state,catalog):
         require(type(ending['resolvedAtRevision']) is int and 0<ending['resolvedAtRevision']<=state['revision'],'Invalid ending revision')
         require(cursor['eventID']==ending['eventID'] and state['mode'] in ('story','ending'),'Ending progression mismatch')
     else: require(not state['endingSeen'],'Missing ending result')
-    require(isinstance(state['receipts'],dict) and len(state['receipts'])==state['revision'],'Receipt count mismatch')
-    require({r['revision'] for r in state['receipts'].values()}==set(range(1,state['revision']+1)),'Receipt revision mismatch')
+    base=state.get('receiptBase'); require(isinstance(base,dict) and set(base)=={'revision','digest'} and type(base['revision']) is int and 0<=base['revision']<=state['revision'] and isinstance(base['digest'],str),'Invalid receipt base')
+    require(base['revision']>0 or base['digest']==hashlib.sha256(state['runID'].encode('utf-8')).hexdigest(),'Invalid receipt base digest')
+    require(isinstance(state['receipts'],dict) and len(state['receipts'])==state['revision']-base['revision'] and len(state['receipts'])<=RECEIPT_WINDOW,'Receipt count mismatch')
+    require({r['revision'] for r in state['receipts'].values()}==set(range(base['revision']+1,state['revision']+1)),'Receipt revision mismatch')
     require(all(isinstance(k,str) and isinstance(v.get('fingerprint'),str) for k,v in state['receipts'].items()),'Invalid receipt')
-    digest=hashlib.sha256(state['runID'].encode('utf-8')).hexdigest()
+    require(isinstance(state.get('transcript'),list) and len(state['transcript'])<=TRANSCRIPT_WINDOW,'Transcript over its window')
+    require(isinstance(state.get('choicesMade'),list) and all(isinstance(c,str) for c in state['choicesMade']) and len(set(state['choicesMade']))==len(state['choicesMade']),'Invalid chosen-option list')
+    require({r['id'] for r in state['transcript'] if r.get('speaker')=='player' and r['id'] in catalog.get('choiceIDs',())} <= set(state['choicesMade']),'Chosen option missing from list')
+    digest=base['digest']
     for receipt in sorted(state['receipts'].values(),key=lambda r:r['revision']):
         digest=hashlib.sha256((digest+'|'+receipt['fingerprint']).encode('utf-8')).hexdigest()
     require(state.get('historyDigest')==digest,'Decision history digest mismatch')

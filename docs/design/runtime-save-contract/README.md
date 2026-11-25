@@ -813,7 +813,7 @@ Status: **Founder 승인 2026-11-25 (RC20~RC23 추천안)** · 18.5의 1단계�
 
 ## 20. 쌓이는 것 정리와 불러오기 실패 처리 단순화 (PR 6 검토 반영)
 
-Status: 설계안 · **Founder 승인 대기** · 2026-11-25. 구현은 승인 뒤 이 브랜치(PR #17)에서.
+Status: **승인됨**(RC24~RC30, Founder 「Approve as recommended」 2026-11-25) · 구현함(20.8).
 근거: Founder PR 6 검토(「사본이 무한 복사인지 업데이트 방식인지」, 「세이브는 컴파일 실패 복구 경로로 최신 save로 가게 하고 오류 처리를 하면 됨」), PR 2 검토(「테스트용이면 테스트용이라고 명칭」), 커맨더 정리.
 
 ### 20.0 플레이어 입장에서 무엇이 달라지나
@@ -896,3 +896,17 @@ Status: 설계안 · **Founder 승인 대기** · 2026-11-25. 구현은 승인 �
 | RC28 | 루아 슬라이스: 코드 이름 `dev_`, 화면 문구 「개발용」, 세이브에 저장되는 `lua`·`auto-lua-complete`는 유지 | 예 |
 | RC29 | Ren'Py 되감기 기록 128 → 40 | 예 |
 | RC30 | 출시판(개발자 모드가 아닌 빌드)에서 「이야기 선택」 버튼을 숨길까 | 예. 개발용 슬라이스가 플레이어 메뉴에 보이지 않게 한다(개발 빌드에서는 보임) |
+
+### 20.8 구현 기록 (2026-11-25)
+
+- **처리 기록·대화 기록(RC24·RC25):** `p2_core.RECEIPT_WINDOW = 64`, `TRANSCRIPT_WINDOW = 200`. 명령을 확정할 때마다 `trim_history`가 가장 오래된 처리 기록을 `receiptBase {revision, digest}`로 접는다(`digest = sha256(앞 digest | 그 기록의 지문)`). 새 회차의 `receiptBase`는 `{revision: 0, digest: sha256(runID)}`. 고른 선택지 ID는 `choicesMade`에 끝까지 남고, 조건 `choiceMade`와 「그 사건에서 이미 골랐나」(RC2) 판단이 이 목록을 읽는다. 검증(`validate_state`)은 처리 기록 수 = `revision − receiptBase.revision` ≤ 64, 대화 기록 ≤ 200, 대화 기록의 선택 ⊆ `choicesMade`, `receiptBase`에서 이어지는 해시 사슬을 본다. `receiptBase`를 고친 세이브는 「손상」이다.
+- **불러올 때 줄이기:** `save_contract.prepare_load`가 변환(판 4→6, 판 5 이전) 뒤 `core.compact_history`를 부른다. 옛 세이브는 대화 기록에서 `choicesMade`를 만들고, 회차 시작 해시에서 `receiptBase`를 세운 뒤 줄인다. 다시 불러와도 결과가 같다(멱등).
+- **실측(픽스처 연간 경로, Python):** 1년 끝 회차 상태 **378 KB → 76 KB**. 이력 해시·명령 토큰은 줄이기 전과 같다. Ren'Py 되감기 기록과 압축 세이브 파일 크기는 이번에 다시 재지 않았다(Ren'Py 실행 필요, 미실행).
+- **숨은 사본(RC26):** `script.rpy`의 `BACKUP_PREFIX = "_backup-"`. 옮기기 전에 `_backup-<칸>`을 지우고 다시 복사한다(덮어쓰기). 그 칸에 저장이 성공하면 `_backup-<칸>`을 지운다.
+- **불러오기 실패 기본 경로(RC27):** `fail_over`가 같은 `runID`의 정상 세이브(수동·자동·빠른 칸) 중 가장 최근 것을 열고 「다른 기록으로 열었어요」 알림을 한 번 띄운다. 불러오기 전 검사 실패, 불러온 뒤 검증 실패, 스크립트 위치 상실(`year_load_failed`, K6) 모두 이 경로를 먼저 탄다. 이미 시도한 칸은 다시 열지 않는다. 대체 세이브가 없으면 지금처럼 진행 중인 게임 복구 또는 오류 화면. 안전 지점 확인 창은 없앴다.
+- **루아 이름(RC28):** 20.5대로 바꿨다. 세이브에 저장되는 `lua`·`auto-lua-complete`는 그대로다. 역사 기록인 `tests/phase9/native_fixture_capture.rpy`(이전 빌드 세이브를 만든 스크립트)는 고치지 않았다.
+- **되감기(RC29):** `options.rpy` `config.rollback_length = 40`.
+- **이야기 선택 숨김(RC30):** 타이틀의 「이야기 선택」은 `config.developer`일 때만 보인다.
+- **회상 범위:** 게임 안 회상은 엔딩 사건만 대화 기록에서 다시 그린다. 엔딩 사건은 가장 긴 것이 47노드라 200줄 안에 든다(시험이 확인). 이른 사건은 대화 기록에서 다시 그릴 수 없다.
+- **검사(Python만):** `scripts/local_verify.sh` 통과. `tests/phase9/test_save_contract.py`에 `BoundedHistory` 5개 추가(1년 경로 상한·`choicesMade`, 창 안 재전송 `AlreadyApplied`·창 밖 거절, 불러올 때 줄이기와 멱등, `receiptBase` 변조 → 손상, 엔딩 회상이 창 안에 듦). `tests/phase7/test_all_event_modules.py`의 회상 시험은 대화 기록 안에 남은 가장 최근 선택 사건으로 바꿨다. 기존부터 실패하던 것(이번 변경과 무관): `tests/shell/test_shell_frame.py` 타이틀 문구 2건, `tests/phase5/test_modular_graph.py` `year.json` 해시 골든 1건.
+

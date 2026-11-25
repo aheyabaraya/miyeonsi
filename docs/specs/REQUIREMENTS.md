@@ -119,4 +119,6 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | NFR-RT-07 | 콘텐츠 형식을 바꿀 때 두 형식이 같은 결과를 내야만 전환하고 세이브는 자동으로 옮긴다 | RC22 | FS-RT-11 | 부분(관문 시험 있음, 전환 전) | `test_format5.py` SameGame |
 | NFR-RT-08 | 이전 빌드의 실제 세이브를 시험 자료로 보관하고 매 검사에서 불러온다 | C10 | FS-RT-13 | 충족 | `test_save_contract.py` OldBuildFixtures |
 | NFR-RT-09 | 이름 토큰 문법은 제작 DB와 하나 | 용어 사전, db-schema CHANGE_MGMT_SPEC 4절 | FS-RT-10 | 충족 | `test_save_contract.py` NameTokens |
+| NFR-RT-10 | 1년 내내 플레이해도 세이브의 회차 상태가 명령 수에 비례해 끝없이 자라지 않는다(처리 기록 64개·대화 기록 200줄 상한) | Founder PR 6 검토, RC24·RC25 | FS-RT-14 | 충족(Python 실측 378 KB → 76 KB, Ren'Py 파일 크기 미측정) | `test_save_contract.py` BoundedHistory |
+| NFR-RT-11 | 불러오기가 실패하면 플레이어에게 묻지 않고 같은 회차 최근 정상 세이브로 가며, 원본은 지우지 않고 숨은 사본은 칸마다 하나 | Founder PR 6 검토, RC26·RC27 | FS-RT-03 | 부분(코드 구현, Ren'Py 실기 미실행) | `tests/phase3/test_presentation.py` |
 

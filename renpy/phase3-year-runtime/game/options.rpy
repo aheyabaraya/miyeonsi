@@ -10,7 +10,7 @@ define config.window_title = "두근두근 새내기 | 새얀 1년"
 define config.main_menu_music = "audio/quiet-pages.ogg"
 define config.default_music_volume = 0.35
 define config.rollback_enabled = True
-define config.rollback_length = 128
+define config.rollback_length = 40  # = hard_rollback_limit; bounds the rewind record saved in each slot (RC29)
 define config.hard_rollback_limit = 40
 define config.has_sound = True
 define config.has_music = True

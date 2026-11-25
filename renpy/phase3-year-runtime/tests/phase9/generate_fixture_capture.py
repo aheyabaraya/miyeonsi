@@ -101,7 +101,7 @@ def lua_case():
     lines.append('\ntestcase p9_capture_lua:')
     emit('$ _test.timeout = 600.0')
     emit("click id 'route_selector'")
-    emit("click id 'route_select_lua'")
+    emit("click id 'route_select_dev_lua'")
     emit("assert screen 'player_setup'")
     emit('$ setup_name = "기록자"')
     emit("click id 'setup_begin'")

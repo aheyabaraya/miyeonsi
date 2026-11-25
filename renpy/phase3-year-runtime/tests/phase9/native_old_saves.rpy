@@ -86,7 +86,7 @@ init 130 python:
     def p9_originals_unchanged():
         for slot in p9_data['manifest']:
             assert p9_hash(config.savedir + '/' + slot + renpy.savegame_suffix) == p9_data[slot + '.bytes'], slot
-            assert renpy.can_load(MIGRATED_BACKUP_PREFIX + slot + '-schema4'), 'missing backup for ' + slot
+            assert renpy.can_load(BACKUP_PREFIX + slot), 'missing backup for ' + slot
         return True
 
     def p9_report(name):
@@ -174,7 +174,7 @@ init 131 python:
         assert run_state == expected, 'schema 5 round trip changed RunState'
         assert run_state['schemaVersion'] == narrative_core.SAVE_SCHEMA_VERSION
         assert renpy.slot_json('p9-new')['year_structure_fingerprint'] == catalog['structureFingerprint']
-        assert not renpy.can_load(MIGRATED_BACKUP_PREFIX + 'p9-new-' + catalog['structureFingerprint'][:8])
+        assert not renpy.can_load(BACKUP_PREFIX + 'p9-new')
         return True
 
 testcase p9_native_new_save_roundtrip:

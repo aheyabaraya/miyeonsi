@@ -135,7 +135,9 @@ screen main_menu():
         textbutton "이야기 시작" id "start_game" action [Function(activate_route, "saeyan"), Start()] style "p12_title_primary" xsize 510
         textbutton "이어하기" id "continue_game" action Function(continue_year) sensitive year_continue_slot() is not None style "p12_title_link" xsize 510
         textbutton "저장된 이야기" id "title_load" action ShowMenu("load") style "p12_title_link" xsize 510
-        textbutton "이야기 선택" id "route_selector" action Start("route_selection") style "p12_title_link" xsize 510
+        if config.developer:
+            # Development/test slices only; hidden in release builds (RC30).
+            textbutton "이야기 선택" id "route_selector" action Start("route_selection") style "p12_title_link" xsize 510
         hbox:
             spacing 19
             textbutton "설정" action ShowMenu("preferences") style "p12_title_link"
@@ -533,7 +535,7 @@ screen file_slots(title, saving):
                 xsize 450 ysize 249 padding (18, 12)
                 vbox:
                     spacing 7
-                    text ({"auto-night": "하루의 끝 · 자동", "auto-ending": render_name("{cast:cast.01} 결과 · 자동"), "auto-lua-complete": "루아의 만남 완료 · 자동"}.get(slot, ("기록 " + slot.split('-')[-1]) if slot.startswith('manual') else "빠른 기록 " + slot[-1])) size 24 color "#c6c9ed"
+                    text ({"auto-night": "하루의 끝 · 자동", "auto-ending": render_name("{cast:cast.01} 결과 · 자동"), "auto-lua-complete": "개발용 · 루아 슬라이스 완료 · 자동"}.get(slot, ("기록 " + slot.split('-')[-1]) if slot.startswith('manual') else "빠른 기록 " + slot[-1])) size 24 color "#c6c9ed"
                     text safe_slot_info(slot) size 21 xsize 405
                     if reading_save_timestamp(slot):
                         text reading_save_timestamp(slot) size 17 color "#c2c4d1"
