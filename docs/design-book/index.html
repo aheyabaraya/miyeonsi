@@ -2,270 +2,248 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--HEAD-START-->
 <title>두근두근 새내기 설계도</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="doc-root" content="../../">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root{--bg:#fbfaf7;--panel:#ffffff;--ink:#1f2328;--muted:#5b6470;--line:#e3e0d8;--accent:#3a5a8c;--accent2:#b0476b;--ok:#2f7d4f;--warn:#a86a12;--chip:#eef2f8}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15171a;--panel:#1d2024;--ink:#e8e6e1;--muted:#a3a9b1;--line:#30343a;--accent:#8fb0e3;--accent2:#e590ae;--ok:#7bcf9a;--warn:#e3b064;--chip:#262b33}}
-:root[data-theme="dark"]{--bg:#15171a;--panel:#1d2024;--ink:#e8e6e1;--muted:#a3a9b1;--line:#30343a;--accent:#8fb0e3;--accent2:#e590ae;--ok:#7bcf9a;--warn:#e3b064;--chip:#262b33}
+/* Layout: a clickable system map on top; one scope opens below it at a time; documents open in a modal. */
+:root{
+  --bg:#f7f4ee; --surface:#fffdf9; --ink:#1d2a3d; --muted:#5d6678; --line:#e2ddd2;
+  --navy:#25364a; --blush:#b4546f; --chip:#ece7dc; --ok:#2e7350; --wait:#9a6413; --todo:#8a8f99;
+  --f-display:"Gowun Batang","Nanum Myeongjo",Georgia,serif;
+  --f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14181e; --surface:#1b2028; --ink:#e7e3da; --muted:#a2a9b6; --line:#2e3541;
+  --navy:#9fb7d6; --blush:#e48aa3; --chip:#252c37; --ok:#79c99c; --wait:#e0b065; --todo:#7d8491; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181e; --surface:#1b2028; --ink:#e7e3da; --muted:#a2a9b6; --line:#2e3541;
+  --navy:#9fb7d6; --blush:#e48aa3; --chip:#252c37; --ok:#79c99c; --wait:#e0b065; --todo:#7d8491; color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
-header{padding:28px 16px 12px;max-width:1080px;margin:0 auto}
-header h1{margin:0 0 4px;font-size:26px}
-header p{margin:0;color:var(--muted)}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .in{max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;gap:6px;flex-wrap:wrap}
-nav a{font-size:13px;text-decoration:none;color:var(--ink);background:var(--chip);padding:4px 10px;border-radius:999px;white-space:nowrap}
-nav a.todo{color:var(--muted)}
-main{max-width:1080px;margin:0 auto;padding:8px 16px 64px}
-section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
-section h2{margin:0 0 4px;font-size:20px}
-.meta{font-size:12px;color:var(--muted);margin-bottom:10px}
-.badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);margin-left:6px;vertical-align:middle}
-.badge.ok{color:var(--ok);border-color:var(--ok)}.badge.wait{color:var(--warn);border-color:var(--warn)}
-.lead{font-size:16px;margin:6px 0 14px}
-h3{font-size:15px;margin:18px 0 6px}
-.mermaid{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;margin:8px 0}
-table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0;display:block;overflow-x:auto}
-th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-th{color:var(--muted);font-weight:600;white-space:nowrap}
-ul{margin:6px 0 6px 18px;padding:0}
-code{font-size:12.5px;background:var(--chip);padding:1px 5px;border-radius:5px}
-.todo-box{color:var(--muted);font-style:italic}
-footer{max-width:1080px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto;padding-block:24px 64px}
+header h1{font-family:var(--f-display);font-weight:700;font-size:clamp(24px,4vw,34px);margin:0;text-wrap:balance;color:var(--navy)}
+header p{margin:4px 0 0;color:var(--muted);max-width:68ch}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.dot.ok{background:var(--ok)}.dot.wait{background:var(--wait)}.dot.todo{background:var(--todo)}
+h2.label{font:600 12px/1 var(--f-body);letter-spacing:.08em;color:var(--muted);margin:28px 0 10px}
+.views{display:flex;gap:8px;flex-wrap:wrap}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+.lane{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lane-title{font:600 12px/1.2 var(--f-body);color:var(--muted);letter-spacing:.04em;padding:0 2px 2px;display:flex;justify-content:space-between}
+.lane-title span:last-child{color:var(--line)}
+.scope,.view{cursor:pointer;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:10px;padding:10px 12px;font:inherit;min-width:0}
+.scope:hover,.view:hover{border-color:var(--navy)}
+.scope:focus-visible,.view:focus-visible,.doclink:focus-visible{outline:2px solid var(--blush);outline-offset:2px}
+.scope[aria-pressed="true"],.view[aria-pressed="true"]{border-color:var(--blush);box-shadow:0 0 0 1px var(--blush) inset}
+.scope b{display:block;font-family:var(--f-display);font-size:16px;color:var(--navy)}
+.scope small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:2px}
+.scope .pr{font:500 11px var(--f-mono);color:var(--muted);margin-top:6px;display:flex;align-items:center}
+.view{border-radius:999px;padding:5px 12px;font-size:13px}
+.arrow{color:var(--muted);text-align:center;font-size:12px}
+#detail{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+#detail[hidden]{display:none!important}
+.dhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.dhead h3{font-family:var(--f-display);font-size:24px;margin:0;color:var(--navy)}
+.dhead .meta{font:12px var(--f-mono);color:var(--muted)}
+.dhead button{margin-left:auto;font:inherit;font-size:13px;background:var(--chip);color:var(--ink);border:0;border-radius:999px;padding:4px 12px;cursor:pointer}
+.md{min-width:0}
+.md h1{display:none}
+.md p,.md li{max-width:72ch}
+.md table{border-collapse:collapse;font-size:13.5px;display:block;overflow-x:auto;max-width:100%}
+.md th,.md td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.md th{color:var(--muted);font-weight:600;white-space:nowrap}
+.md code{font:12.5px var(--f-mono);background:var(--chip);padding:1px 5px;border-radius:5px}
+.md pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;font:12.5px/1.55 var(--f-mono)}
+.md pre code{background:none;padding:0}
+.md a{color:var(--blush)}
+.md details{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--surface)}
+.md details>summary{cursor:pointer;padding:10px 14px;font-family:var(--f-display);font-size:17px;color:var(--navy);list-style-position:inside}
+.md details>.body{padding:0 14px 12px}
+.diagram{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;margin:8px 0}
+.diagram svg{max-width:none;height:auto}
+.placeholder{color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(920px,calc(100vw - 32px));max-height:86vh}
+dialog::backdrop{background:rgba(20,24,30,.45)}
+.mhead{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center}
+.mhead code{font:12.5px var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+.mhead button{margin-left:auto;font:inherit;font-size:13px;background:var(--chip);color:var(--ink);border:0;border-radius:999px;padding:4px 12px;cursor:pointer}
+.mbody{padding:4px 18px 20px;overflow:auto;max-height:calc(86vh - 56px)}
+.mbody h1{display:block;font-family:var(--f-display);font-size:22px;color:var(--navy)}
+footer{color:var(--muted);font-size:12.5px;margin-top:28px}
+@media (max-width:760px){.map{grid-template-columns:1fr}.arrow{display:none}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
+<!--HEAD-END-->
 </head>
 <body>
+<!--PAGE-START-->
+<div class="wrap">
 <header>
-  <h1>두근두근 새내기 · 설계도</h1>
-  <p>파트별 설계를 그래프로 쌓는 문서다. PR 하나가 절 하나를 더하거나 고친다. 양식: <code>docs/templates/DESIGN_BOOK_SECTION.md</code></p>
+  <h1>두근두근 새내기 설계도</h1>
+  <p>맨 위 지도에서 범위를 누르면 그 범위의 설계가 아래에 펼쳐집니다. 설계 안의 문서 링크를 누르면 문서가 창으로 열립니다. 파트마다 PR 하나가 설계 한 장(<code>parts/&lt;범위&gt;.md</code>)을 더합니다.</p>
+  <div class="legend"><span><i class="dot ok"></i>병합됨</span><span><i class="dot wait"></i>PR 검토 대기</span><span><i class="dot todo"></i>준비 중</span></div>
 </header>
-<nav><div class="in">
-  <a href="#overview">0 전체 지도</a>
-  <a href="#pr-order">1 PR 순서</a>
-  <a href="#game-flow">2 게임 진행</a>
-  <a href="#production">3 제작 흐름</a>
-  <a href="#scoring">4 한 선택의 점수</a>
-  <a href="#decisions">5 결정 목록</a>
-  <a href="#terms">6 핵심 용어</a>
-  <a class="todo" href="#mbti">7 성격 연구</a>
-  <a class="todo" href="#event-system">8 사건 시스템</a>
-  <a class="todo" href="#voice">9 말투</a>
-  <a class="todo" href="#db">10 제작 DB</a>
-  <a class="todo" href="#runtime">11 런타임·세이브</a>
-  <a class="todo" href="#casanova">12 카사노바의 눈</a>
-  <a class="todo" href="#ref-cast">13 루아 등장</a>
-</div></nav>
-<main>
 
-<section id="overview">
-  <h2>0 · 전체 지도 <span class="badge wait">PR 1 검토 대기</span></h2>
-  <div class="meta">파트: 설계 기반 · 브랜치 design/pr1-foundation · 2026-11-25</div>
-  <p class="lead">기획서 「두근두근 새내기」를 Ren'Py PC 게임으로 만든다. 히로인 16명(MBTI 16유형), 1년 달력, 호감 0~100, 10월 경계에서 한 명을 골라 해피·히든·배드 엔딩. 프로토타입은 새얀(ENFP) + 2명, 공통 사건 4개(비트 22개).</p>
-  <div class="mermaid">
-flowchart LR
-  subgraph 원본["원본"]
-    GDD[기획서 PDF]
-    WEB[웹 MBTI 조사]
-    PIC[초상 16장<br/>loom PR #29]
-  end
-  subgraph 설계["설계 (PR 2~4)"]
-    TYPE[유형 문서 16개<br/>성격·반응·함정]
-    EVT[사건 시스템<br/>틀·비트·결론·사다리]
-    VOICE[말투 규칙<br/>해요체·반말]
-  end
-  subgraph 제작["제작 (PR 5)"]
-    AGENT[히로인 에이전트<br/>제작 때만]
-    DB[(제작 DB<br/>SQLite · JSONL 시드)]
-  end
-  subgraph 게임["게임 (PR 6~8)"]
-    EXP[내보내기 판 5<br/>구조 파일 + 글 표]
-    RT[Ren'Py 런타임<br/>처리기 p2_core]
-    SAVE[(세이브<br/>구조 지문)]
-  end
-  GDD --> EVT
-  WEB --> TYPE
-  TYPE --> VOICE
-  TYPE --> AGENT
-  VOICE --> AGENT
-  EVT --> DB
-  AGENT -->|검사 통과·사람 승인| DB
-  PIC --> DB
-  DB --> EXP --> RT --> SAVE
-  </div>
-  <h3>지금 상태</h3>
-  <table>
-    <tr><th>파트</th><th>상태</th><th>남은 것</th></tr>
-    <tr><td>설계 기반</td><td>준비됨</td><td>Founder 검토</td></tr>
-    <tr><td>성격 연구</td><td>내용 완료</td><td>PR 꾸러미</td></tr>
-    <tr><td>사건 시스템</td><td>구조 안정</td><td>EV10·16·38·39·25~27·14</td></tr>
-    <tr><td>말투</td><td>설계 완료</td><td>검사기 코드는 제작 단계</td></tr>
-    <tr><td>제작 DB</td><td>F16 구현 중</td><td>F23·F20 구현, 판 5 내보내기</td></tr>
-    <tr><td>런타임·세이브</td><td>구현 완료</td><td>PR 꾸러미</td></tr>
-    <tr><td>카사노바의 눈 / 루아 등장</td><td>구현 완료</td><td>PR 꾸러미</td></tr>
-  </table>
+<h2 class="label">전체를 가로지르는 보기</h2>
+<div class="views" id="views"></div>
+
+<h2 class="label">시스템 지도</h2>
+<div class="map" id="map"></div>
+
+<section id="detail" hidden>
+  <div class="dhead"><h3 id="dtitle"></h3><span class="meta" id="dmeta"></span><button type="button" id="dclose">접기</button></div>
+  <div class="md" id="dbody"></div>
 </section>
 
-<section id="pr-order">
-  <h2>1 · PR 순서</h2>
-  <div class="meta">정본: docs/process/DESIGN_REVIEW_PROCESS.md 3절</div>
-  <p class="lead">넓은 범위부터, 다른 PR이 기대는 것부터 연다. 하나씩 검토하고 병합한다.</p>
-  <div class="mermaid">
-flowchart LR
-  P1[1 설계 기반] --> P2[2 성격 연구]
-  P1 --> P3[3 사건 시스템]
-  P2 --> P3
-  P2 --> P4[4 말투]
-  P3 --> P5[5 제작 DB]
-  P4 --> P5
-  P5 --> P6[6 런타임·세이브]
-  P3 --> P6
-  P6 --> P7[7 카사노바의 눈]
-  P5 --> P8[8 루아 등장]
-  P8 --> M[제작 시작<br/>계산기 → 말투 검사기 → 판 5 연결 → 초상 → 대사 생성 → 플레이 확인]
-  P7 --> M
-  </div>
-</section>
+<footer>정본은 문서다. 설계도와 문서가 다르면 문서가 맞고 설계도를 고친다. 진행 방식: <a class="doclink" href="docs/process/DESIGN_REVIEW_PROCESS.md">설계 검토와 PR 진행 방식</a></footer>
+</div>
 
-<section id="game-flow">
-  <h2>2 · 게임 진행 (플레이어가 겪는 순서)</h2>
-  <div class="meta">근거: 기획서 3·5·14~17쪽, 마스터 플랜 F16·F17·F18·F23</div>
-  <p class="lead">대사는 사건 안에서 한 갈래다. 점수·감정·기억은 사건이 끝날 때의 결론으로만 다음 길을 정한다.</p>
-  <div class="mermaid">
-flowchart TD
-  S[이름·MBTI 입력] --> A[시작 호감<br/>궁합표 16×16]
-  A --> D[날짜 진행]
-  D --> E{어떤 사건이 열리나<br/>열림 조건}
-  E --> IN
-  subgraph EVBOX[사건 하나]
-    IN[도입<br/>등장 히로인 정하기] --> B1[비트 1]
-    B1 --> B2[비트 2] --> BN[… 비트 5~7]
-    BN --> AF[마무리]
-  end
-  AF --> C[결론<br/>히로인마다 좋음·보통·나쁨<br/>끝 감정·기억]
-  C --> L[사다리 다음 층 열림]
-  C --> R[삐친 채 끝 → 화해 사건]
-  C --> X[나쁨 2번 연속 → 이탈]
-  D --> CP{5월·7월 점검}
-  CP -->|문턱 미만| CUT[탈락]
-  CP -->|7월 60 이상| CON[유력]
-  D --> BD{10월 경계<br/>호감 80 이상}
-  BD -->|고백 후보 중 한 명| RT[루트 → 특별 사건]
-  BD -->|없음| EE[공통 조기 종료]
-  RT --> END{엔딩}
-  END --> H[해피: 호감100 + 정체 공개]
-  END --> HD[히든: 호감100 + 유대100 + 정체 미공개]
-  END --> BAD[배드]
-  </div>
-  <table>
-    <tr><th>시점</th><th>규칙</th><th>결정</th></tr>
-    <tr><td>5월 공통 사건 끝</td><td>호감 20 미만 탈락, 등장 하한 20</td><td>EV29·EV32</td></tr>
-    <tr><td>7월 끝</td><td>40 미만 탈락, 60 이상 유력, 등장 하한 40</td><td>EV29·EV32</td></tr>
-    <tr><td>10월 경계</td><td>호감 80 이상만 고백 후보, 등장 하한 75</td><td>D01·EV32</td></tr>
-    <tr><td>사건 결론</td><td>그 사건 호감 합 +5 이상 좋음, −5 이하 나쁨</td><td>J2</td></tr>
-    <tr><td>이탈</td><td>나쁨 2번 연속, 또는 20을 찍은 뒤 0</td><td>J2</td></tr>
-  </table>
-</section>
+<dialog id="modal" aria-labelledby="mpath">
+  <div class="mhead"><code id="mpath"></code><button type="button" id="mclose">닫기</button></div>
+  <div class="mbody md" id="mbody"></div>
+</dialog>
 
-<section id="production">
-  <h2>3 · 제작 흐름 (대사가 만들어지는 길)</h2>
-  <div class="meta">근거: 마스터 플랜 F3·F14·F20~F22, 정본 지도</div>
-  <p class="lead">에이전트는 제작할 때만 돈다. 결과는 검사를 통과하고 사람이 승인해야 시드에 들어간다. 시드가 정본이다.</p>
-  <div class="mermaid">
-sequenceDiagram
-  participant T as 유형 문서·말투 문서
-  participant P as 장면 패킷
-  participant A as 히로인 에이전트
-  participant I as ingest 검사
-  participant Q as 대기열
-  participant H as 사람 검토
-  participant S as 시드(정본)
-  participant G as 게임 파일(판 5)
-  T->>P: 성격·말투 판 해시
-  P->>A: 사건·비트·선택지 3개·등장·말투 수준
-  A->>I: 반응 한 줄 + 감정 꼬리표
-  I->>I: 형식 → 말투 → 점수 규칙 대조
-  I->>Q: 통과한 반응 초안
-  Q->>H: 승인·수정·거절
-  H->>S: 승인된 대사만 (점수는 적지 않음)
-  S->>G: 내보내기 (구조 + 글 표, 이름 토큰 풀기)
-  </div>
-</section>
-
-<section id="scoring">
-  <h2>4 · 한 선택의 점수</h2>
-  <div class="meta">근거: 기획서 14·15쪽, F16·F17·F19·F23</div>
-  <p class="lead">한 선택에서 히로인 한 명이 받는 호감 변화는 언제나 −5·0·+5 중 하나다.</p>
-  <div class="mermaid">
-flowchart LR
-  O[고른 선택지] --> K{선택지 종류}
-  K -->|극 태그| P[히로인 MBTI 글자와 같으면 +5<br/>반대면 −5]
-  K -->|관계 품질| Q[작가가 정한 값]
-  K -->|함정 상황| T[type_trap 표의<br/>유형별 미리 정한 값]
-  P --> M[켜진 감정 이동<br/>서운함은 다음 1번만]
-  Q --> M
-  T --> M
-  M --> D[호감 변화 −5·0·+5<br/>0~100으로 자름]
-  D --> SPK[말로 반응: 최대 2명<br/>나머지는 표정만]
-  D --> FACE[단계가 오르면<br/>반응 동안 직전 표정]
-  </div>
-</section>
-
-<section id="decisions">
-  <h2>5 · 결정 목록</h2>
-  <div class="meta">정본: docs/plans/2026-11-25-event-system-master-plan.md 1절</div>
-  <table>
-    <tr><th>ID</th><th>요지</th></tr>
-    <tr><td>F1</td><td>기획서는 바꾸지 않고 디벨롭. 선택지 3개, 20점 단위 표정</td></tr>
-    <tr><td>F2·F3</td><td>콘텐츠 DB는 SQLite(정본은 JSONL). 에이전트는 제작 때만</td></tr>
-    <tr><td>F4·F21</td><td>사건은 달마다 하나, 비트 5~7개</td></tr>
-    <tr><td>F14</td><td>성격·말투는 MBTI 유형 문서에서만. 멤버는 그림·이름만</td></tr>
-    <tr><td>F16</td><td>대사는 사건 안 한 갈래. 점수·감정·기억은 결론으로만 다음 길을 정함</td></tr>
-    <tr><td>F17</td><td>서운함은 다음 선택 1번. 월별 점검 문턱</td></tr>
-    <tr><td>F18</td><td>등장 하한 5월 20·7월 40·10월 75</td></tr>
-    <tr><td>F19</td><td>감정 이동 한마디, 말하는 히로인 최대 2명, 표정 시점, CSV는 대장</td></tr>
-    <tr><td>F20·F22</td><td>말투 수준은 해요체·반말 둘. 애교는 꾸밈</td></tr>
-    <tr><td>F21</td><td>단계 비트만 단계별 문장, 결론 좋음·보통·나쁨, 관계 상태 7개</td></tr>
-    <tr><td>F23</td><td>함정 = 관계 품질 선택지의 유형별 미리 정한 값(<code>type_trap</code>)</td></tr>
-  </table>
-</section>
-
-<section id="terms">
-  <h2>6 · 핵심 용어</h2>
-  <div class="meta">정본(확정 전): docs/plans/2026-11-25-term-dictionary-draft.md</div>
-  <table>
-    <tr><th>용어</th><th>뜻</th><th>쓰지 않는 말</th></tr>
-    <tr><td>사건</td><td>도입 → 비트 → 마무리로 된 이야기 한 덩어리</td><td>이벤트, 장면</td></tr>
-    <tr><td>비트</td><td>사건 안 한 토막: 상황 → 선택 → 반응</td><td>세부 스토리, 씬</td></tr>
-    <tr><td>선택 / 선택지</td><td>고르는 자리 / 그 안의 보기(언제나 3개)</td><td>선택 세트</td></tr>
-    <tr><td>반응</td><td>선택 직후 히로인 대사</td><td>응답</td></tr>
-    <tr><td>감정 꼬리표</td><td>반응 한 줄에 붙는 감정 하나</td><td>감정 상태</td></tr>
-    <tr><td>호감 단계</td><td>0/20/40/60/80 다섯 단계</td><td>표정 단계</td></tr>
-    <tr><td>결론</td><td>사건 끝 판정: 좋음·보통·나쁨</td><td>결말, 실망</td></tr>
-    <tr><td>사다리 층</td><td>한 히로인의 호감 문턱으로 열리는 개인 사건</td><td>단계 사건</td></tr>
-    <tr><td>점검 / 탈락 / 이탈</td><td>5·7월 호감 점검 / 문턱 미만으로 빠짐 / 나쁨 연속으로 떠남</td><td>—</td></tr>
-    <tr><td>함정</td><td>관계 품질 선택지의 유형별 예상 밖 값</td><td>예측 어려운 점수</td></tr>
-    <tr><td>시험 경로</td><td>계산기·시험이 따라가는 Q1~Q12</td><td>시나리오</td></tr>
-  </table>
-</section>
-
-<section id="mbti"><h2>7 · 성격 연구</h2><p class="todo-box">PR 2에서 이 절을 채운다.</p></section>
-<section id="event-system"><h2>8 · 사건 시스템</h2><p class="todo-box">PR 3에서 이 절을 채운다.</p></section>
-<section id="voice"><h2>9 · 말투</h2><p class="todo-box">PR 4에서 이 절을 채운다.</p></section>
-<section id="db"><h2>10 · 제작 DB</h2><p class="todo-box">PR 5에서 이 절을 채운다.</p></section>
-<section id="runtime"><h2>11 · 런타임·세이브</h2><p class="todo-box">PR 6에서 이 절을 채운다.</p></section>
-<section id="casanova"><h2>12 · 카사노바의 눈</h2><p class="todo-box">PR 7에서 이 절을 채운다.</p></section>
-<section id="ref-cast"><h2>13 · 루아 등장</h2><p class="todo-box">PR 8에서 이 절을 채운다.</p></section>
-
-</main>
-<footer>설계도와 문서 값이 다르면 문서(정본)가 맞고, 설계도를 고친다. 진행 방식: docs/process/DESIGN_REVIEW_PROCESS.md</footer>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>
-(function(){
-  var dark = document.documentElement.getAttribute('data-theme')==='dark' ||
-    (document.documentElement.getAttribute('data-theme')!=='light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  if (window.mermaid) { mermaid.initialize({startOnLoad:true, theme: dark ? 'dark' : 'neutral', securityLevel:'strict', flowchart:{htmlLabels:true}}); }
-})();
+// Scope registry. Owned by the commander session; part sessions only add parts/<id>.md.
+const VIEWS = [
+  {id:'game-flow', title:'게임 진행', note:'플레이어가 겪는 순서'},
+  {id:'production', title:'제작 흐름', note:'대사가 만들어지는 길'},
+  {id:'scoring', title:'한 선택의 점수', note:'−5·0·+5가 정해지는 순서'},
+  {id:'decisions', title:'결정 목록', note:'F1~F24'},
+  {id:'terms', title:'핵심 용어', note:'용어 사전 요약'},
+  {id:'pr-order', title:'PR 순서', note:'검토·병합 순서'}
+];
+const LANES = [
+  {title:'원본', nodes:[
+    {id:'sources', title:'원본', note:'기획서 · 웹 MBTI 조사 · 초상 16장', pr:'PR 1', status:'wait'}]},
+  {title:'설계', nodes:[
+    {id:'mbti', title:'성격 연구', note:'유형 문서 16 · 감정 · 함정', pr:'PR 2', status:'todo'},
+    {id:'event-system', title:'사건 시스템', note:'틀 · 비트 · 결론 · 사다리 · 점검', pr:'PR 3', status:'todo'},
+    {id:'voice', title:'말투', note:'해요체·반말 · 검사 규칙', pr:'PR 4', status:'todo'}]},
+  {title:'제작', nodes:[
+    {id:'db', title:'제작 DB', note:'SQLite · 시드 · ingest · 변경 관리', pr:'PR 5', status:'todo'}]},
+  {title:'게임', nodes:[
+    {id:'runtime', title:'런타임·세이브', note:'처리기 · 사건 흐름 · 세이브 지문', pr:'PR 6', status:'todo'},
+    {id:'casanova', title:'카사노바의 눈', note:'호감·MBTI 표시', pr:'PR 7', status:'todo'},
+    {id:'ref-cast', title:'루아 등장', note:'새얀 사건 2곳', pr:'PR 8', status:'todo'}]}
+];
+const STATUS = {ok:'병합됨', wait:'PR 검토 대기', todo:'준비 중'};
+
+const root = (document.querySelector('meta[name="doc-root"]')||{}).content || '../../';
+const $ = s => document.querySelector(s);
+const dark = () => document.documentElement.getAttribute('data-theme')==='dark' ||
+  (document.documentElement.getAttribute('data-theme')!=='light' && matchMedia('(prefers-color-scheme: dark)').matches);
+if (window.mermaid) mermaid.initialize({startOnLoad:false, theme: dark()?'dark':'neutral', securityLevel:'strict'});
+let seq = 0;
+
+function button(cls, item){
+  const b = document.createElement('button');
+  b.type='button'; b.className=cls; b.dataset.id=item.id; b.setAttribute('aria-pressed','false');
+  if (cls==='scope'){
+    b.innerHTML = `<b></b><small></small><span class="pr"><i class="dot ${item.status}"></i></span>`;
+    b.querySelector('b').textContent=item.title; b.querySelector('small').textContent=item.note;
+    b.querySelector('.pr').append(`${item.pr} · ${STATUS[item.status]}`);
+  } else { b.textContent=item.title; b.title=item.note; }
+  b.addEventListener('click',()=>openScope(item.id));
+  return b;
+}
+VIEWS.forEach(v=>$('#views').append(button('view',v)));
+LANES.forEach((lane,i)=>{
+  const col=document.createElement('div'); col.className='lane';
+  const t=document.createElement('div'); t.className='lane-title';
+  t.innerHTML=`<span></span><span>${i<LANES.length-1?'→':''}</span>`; t.firstChild.textContent=lane.title;
+  col.append(t); lane.nodes.forEach(n=>col.append(button('scope',n))); $('#map').append(col);
+});
+const ALL = [...VIEWS, ...LANES.flatMap(l=>l.nodes)];
+
+async function fetchText(path){
+  const r = await fetch(path, {cache:'no-cache'});
+  if (!r.ok) throw new Error(r.status+' '+path);
+  return r.text();
+}
+function sectionize(html){
+  // Each "##" heading becomes a collapsible scope block; the first one starts open.
+  const box=document.createElement('div'); box.innerHTML=html;
+  const out=document.createElement('div'); let cur=null, count=0;
+  [...box.childNodes].forEach(n=>{
+    if (n.nodeName==='H2'){
+      cur=document.createElement('details'); if(count++===0) cur.open=true;
+      const s=document.createElement('summary'); s.textContent=n.textContent; cur.append(s);
+      const body=document.createElement('div'); body.className='body'; cur.append(body); out.append(cur);
+      cur.addEventListener('toggle',()=>{ if(cur.open) renderDiagrams(cur); });
+    } else (cur?cur.querySelector('.body'):out).append(n);
+  });
+  return out;
+}
+async function renderDiagrams(scope){
+  if (!window.mermaid) return;
+  const blocks=[...scope.querySelectorAll('pre > code.language-mermaid')].filter(c=>!c.closest('details:not([open])'));
+  for (const c of blocks){
+    const holder=document.createElement('div'); holder.className='diagram';
+    try { const {svg}=await mermaid.render('mm'+(++seq), c.textContent); holder.innerHTML=svg; }
+    catch(e){ holder.textContent='그래프를 그리지 못했습니다: '+e.message; }
+    c.parentElement.replaceWith(holder);
+  }
+}
+function wireLinks(scope, baseDir){
+  scope.querySelectorAll('a[href]').forEach(a=>{
+    const href=a.getAttribute('href');
+    if (/^(https?:|mailto:|#)/.test(href)) { if(href.startsWith('http')) a.target='_blank'; return; }
+    a.classList.add('doclink');
+    a.addEventListener('click',e=>{ e.preventDefault(); openDoc(resolve(baseDir, href)); });
+  });
+}
+function resolve(baseDir, href){
+  const parts=(href.startsWith('/')?href.slice(1):baseDir+href).split('/'); const st=[];
+  parts.forEach(p=>{ if(p==='..') st.pop(); else if(p!=='.'&&p!=='') st.push(p); });
+  return st.join('/');
+}
+async function openScope(id){
+  const item=ALL.find(x=>x.id===id); if(!item) return;
+  document.querySelectorAll('.scope,.view').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.id===id)));
+  $('#detail').hidden=false; $('#dtitle').textContent=item.title;
+  $('#dmeta').textContent=item.pr ? `${item.pr} · ${STATUS[item.status]} · parts/${id}.md` : `parts/${id}.md`;
+  const body=$('#dbody'); body.innerHTML='<p class="placeholder">불러오는 중…</p>';
+  try{
+    const md=await fetchText(`parts/${id}.md`);
+    body.innerHTML=''; body.append(sectionize(marked.parse(md)));
+    wireLinks(body,''); await renderDiagrams(body);
+  }catch(e){
+    body.innerHTML=`<p class="placeholder">아직 이 범위의 설계 장이 없습니다. ${item.pr||''}에서 <code>parts/${id}.md</code>를 더합니다.</p>`;
+  }
+  if (location.hash!=='#'+id) history.replaceState(null,'','#'+id);
+  $('#detail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function openDoc(path){
+  $('#mpath').textContent=path; const mb=$('#mbody'); mb.innerHTML='<p class="placeholder">불러오는 중…</p>';
+  $('#modal').showModal();
+  try{
+    const text=await fetchText(root+path);
+    if (/\.md$/i.test(path)){
+      mb.innerHTML=marked.parse(text);
+      wireLinks(mb, path.includes('/')?path.slice(0,path.lastIndexOf('/')+1):'');
+      await renderDiagrams(mb);
+    } else { const pre=document.createElement('pre'); pre.textContent=text; mb.innerHTML=''; mb.append(pre); }
+  }catch(e){ mb.innerHTML=`<p class="placeholder">이 문서를 열 수 없습니다(${e.message}). 이 판에 문서가 함께 실리지 않았을 수 있습니다.</p>`; }
+}
+$('#dclose').addEventListener('click',()=>{ $('#detail').hidden=true; document.querySelectorAll('[aria-pressed="true"]').forEach(b=>b.setAttribute('aria-pressed','false')); history.replaceState(null,'',' '); });
+$('#mclose').addEventListener('click',()=>$('#modal').close());
+$('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') $('#modal').close(); });
+document.querySelectorAll('footer a.doclink').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openDoc(a.getAttribute('href'));}));
+const start=()=>{ const h=location.hash.slice(1); if(h && ALL.some(x=>x.id===h)) openScope(h); };
+addEventListener('hashchange',start); start();
 </script>
+<!--PAGE-END-->
 </body>
 </html>
