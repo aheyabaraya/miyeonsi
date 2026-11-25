@@ -66,8 +66,11 @@ def main():
                     sources[pid] = (data, ref)
 
     files = {}
+    def slug(ref):
+        return re.sub(r'[^A-Za-z0-9]+', '-', ref.split('/')[-1]).strip('-') if ref else 'base'
+
     def add_doc(path, ref, depth):
-        key = 'repo/' + path
+        key = f'repo/{slug(ref)}/' + path
         if key in files or not path.endswith(TEXT) or path.startswith('docs/design-book/'):
             return
         data = git_show(ref, path) if ref else None
@@ -86,17 +89,23 @@ def main():
                 add_doc(resolve(base, l), ref, depth + 1)
 
     for pid, (data, ref) in sources.items():
-        dest = out / 'parts' / f'{pid}.md'
-        dest.write_bytes(data)
-        files[f'parts/{pid}.md'] = str(dest)
-        for l in links(data.decode('utf-8', 'replace')):
+        text = data.decode('utf-8', 'replace')
+        for l in links(text):
             add_doc(resolve('', l), ref, 0)
+        # Each part reads the documents of its own branch: prefix links with that branch's folder.
+        text = LINK.sub(lambda m: m.group(0) if re.match(r'^(https?:|mailto:)', m.group(1))
+                        else f'](' + slug(ref) + '/' + resolve('', m.group(1)) + ')', text)
+        dest = out / 'parts' / f'{pid}.md'
+        dest.write_text(text, encoding='utf-8')
+        files[f'parts/{pid}.md'] = str(dest)
     add_doc('docs/process/DESIGN_REVIEW_PROCESS.md', None, 0)
+    page_footer_doc = 'base/docs/process/DESIGN_REVIEW_PROCESS.md'
 
     html = (BOOK / 'index.html').read_text(encoding='utf-8')
     head = html.split('<!--HEAD-START-->')[1].split('<!--HEAD-END-->')[0]
     page = html.split('<!--PAGE-START-->')[1].split('<!--PAGE-END-->')[0]
     head = head.replace('<meta name="doc-root" content="../../">', '<meta name="doc-root" content="repo/">')
+    page = page.replace('href="docs/process/DESIGN_REVIEW_PROCESS.md"', f'href="{page_footer_doc}"')
     (out / 'index.html').write_text(head.strip() + '\n' + page.strip() + '\n', encoding='utf-8')
     (out / 'files.json').write_text(json.dumps(files, ensure_ascii=False, indent=1), encoding='utf-8')
     print(f'parts={len(sources)} files={len(files)} -> {out}')
