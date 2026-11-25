@@ -10,12 +10,14 @@ STAGES = (0, 20, 40, 60, 80)
 SHA_RE = re.compile(r'^[0-9a-f]{64}$')
 KIND_TABLE = {
     'event': ('event', 'event_id'),
+    'beat': ('template_beat', 'beat_id'),
     'option': ('choice_option', 'option_id'),
     'line': ('event_line', 'line_id'),
     'cast': ('cast', 'cast_id'),
     'member': ('member', 'member_id'),
     'asset': ('asset', 'asset_id'),
 }
+EMOTION_IDS = ('sulk', 'jealousy', 'hurt', 'disappointment', 'wariness', 'flutter', 'moved')
 
 
 def _rows(conn, sql, *args):
@@ -119,8 +121,6 @@ def check_tombstones(conn):
     by_kind = {}
     for r in retired:
         by_kind.setdefault(r['id_kind'], set()).add(r['id'])
-        if r['id_kind'] == 'beat':
-            continue
         if r['id_kind'] == 'event' and (r['id'] in ending_events or r['id'] in close_events):
             raise CliError('C402', f'ending event ID cannot be retired: {r["id"]}')
         if r['id'] in live.get(r['id_kind'], ()):
@@ -132,7 +132,7 @@ def check_tombstones(conn):
         kind = r['id_kind']
         if repl == r['id'] or repl in by_kind.get(kind, ()):
             raise CliError('C401', f'retired {kind} ID reused: {r["id"]}')
-        if kind != 'beat' and repl not in live.get(kind, ()):
+        if repl not in live.get(kind, ()):
             raise CliError('C401', f'retired {kind} ID reused: {r["id"]}')
 
 
@@ -187,10 +187,28 @@ def collect_asset_warnings(conn, channel, runtime_root, exported_casts):
     if unverified:
         warnings.append(('A104', '', f'highlight storage unavailable; {unverified} revisions not verified'))
 
+    grid_casts = {
+        r['cast_id']
+        for r in _rows(conn, "SELECT DISTINCT cast_id FROM cast_asset WHERE use='emotion'")
+    }
+    emotion_cells = {}
+    for ca in _rows(conn, "SELECT * FROM cast_asset WHERE use='emotion'"):
+        emotion_cells.setdefault(ca['cast_id'], set()).add((ca['affection_stage'], ca['emotion_id']))
+    for cid in sorted(grid_casts):
+        filled = sum(
+            1
+            for st in STAGES
+            for eid in EMOTION_IDS
+            if (st, eid) in emotion_cells.get(cid, ())
+        )
+        if filled < 35:
+            warnings.append(('A105', cid, f'expression grid {cid}: {filled}/35 filled'))
     expr_assets = {}
     for ca in _rows(conn, "SELECT * FROM cast_asset WHERE use='expression_stage'"):
         expr_assets.setdefault(ca['cast_id'], set()).add(ca['affection_stage'])
     for cid in exported_casts:
+        if cid in grid_casts:
+            continue
         for st in STAGES:
             has_row = st in expr_assets.get(cid, ())
             if not has_row:

@@ -65,7 +65,7 @@ class FormatTests(unittest.TestCase):
 
     def test_f004_duplicate_key(self):
         rid = 'run.f004'
-        raw = '{"outputSchemaVersion":1,"outputSchemaVersion":1,"packetHash":"%s","castID":"%s","beatID":"%s","reactions":[]}' % (
+        raw = '{"outputSchemaVersion":3,"outputSchemaVersion":3,"packetHash":"%s","castID":"%s","beatID":"%s","reactions":[]}' % (
             self.hsh, fx.CAST, fx.BEAT)
         self.h.write_run(rid, text=raw)
         code, stdout, err = self._ingest(rid)
@@ -84,11 +84,43 @@ class FormatTests(unittest.TestCase):
     def test_f006_version(self):
         rid = 'run.f006'
         obj = copy.deepcopy(self.base)
-        obj['outputSchemaVersion'] = 2
+        obj['outputSchemaVersion'] = 1
         self.h.write_run(rid, output_obj=obj)
         code, stdout, err = self._ingest(rid)
         self.assertEqual(code, 2)
         self._assert_failed(rid, 'F006', stdout, err)
+
+    def test_f006_v2_with_line_not_f005(self):
+        rid = 'run.f006.v2'
+        obj = copy.deepcopy(self.base)
+        obj['outputSchemaVersion'] = 2
+        for reaction in obj['reactions']:
+            reaction['line'] = reaction['lines']['casual']
+            del reaction['lines']
+        self.h.write_run(rid, output_obj=obj)
+        code, stdout, err = self._ingest(rid)
+        self.assertEqual(code, 2)
+        self._assert_failed(rid, 'F006', stdout, err)
+
+    def test_f019_lines_tiers(self):
+        rid = 'run.synthetic.f019'
+        obj = copy.deepcopy(self.base)
+        del obj['reactions'][0]['lines']['casual']
+        self.h.write_run(rid, output_obj=obj)
+        code, stdout, err = self._ingest(rid)
+        self.assertEqual(code, 2)
+        self.assertEqual(stdout, f'FORMAT_FAILED {rid} F019: lines tiers differ from packet\n')
+        self._assert_failed(rid, 'F019', stdout, err)
+        self.h.agent_db.unlink(missing_ok=True)
+
+        rid = 'run.synthetic.f019.close'
+        obj = copy.deepcopy(self.base)
+        obj['reactions'][0]['lines']['close'] = 'Synthetic extra.'
+        self.h.write_run(rid, output_obj=obj)
+        code, stdout, err = self._ingest(rid)
+        self.assertEqual(code, 2)
+        self.assertEqual(stdout, f'FORMAT_FAILED {rid} F019: lines tiers differ from packet\n')
+        self._assert_failed(rid, 'F019', stdout, err)
 
     def test_f007_hash(self):
         rid = 'run.f007'
@@ -144,14 +176,14 @@ class FormatTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self._assert_failed(rid, 'F012', stdout, err)
 
-    def test_f013_empty_line(self):
-        rid = 'run.f013'
+    def test_f020_empty_line(self):
+        rid = 'run.f020'
         obj = copy.deepcopy(self.base)
-        obj['reactions'][0]['line'] = '   '
+        obj['reactions'][0]['lines']['casual'] = '   '
         self.h.write_run(rid, output_obj=obj)
         code, stdout, err = self._ingest(rid)
         self.assertEqual(code, 2)
-        self._assert_failed(rid, 'F013', stdout, err)
+        self._assert_failed(rid, 'F020', stdout, err)
 
     def test_f014_persona_section(self):
         rid = 'run.f014'
@@ -172,13 +204,16 @@ class FormatTests(unittest.TestCase):
         self._assert_failed(rid, 'F015', stdout, err)
 
     def test_f016_emotion(self):
-        rid = 'run.f016'
-        obj = copy.deepcopy(self.base)
-        obj['reactions'][0]['emotion'] = 'nope'
-        self.h.write_run(rid, output_obj=obj)
-        code, stdout, err = self._ingest(rid)
-        self.assertEqual(code, 2)
-        self._assert_failed(rid, 'F016', stdout, err)
+        for i, bad in enumerate(([], '', 'none', 'anger', 'Sulk', 5, True), start=1):
+            rid = 'run.synthetic.f016'
+            obj = copy.deepcopy(self.base)
+            obj['reactions'][0]['emotionTag'] = bad
+            self.h.write_run(rid, output_obj=obj)
+            code, stdout, err = self._ingest(rid)
+            self.assertEqual(code, 2, repr(bad))
+            self.assertEqual(stdout, f'FORMAT_FAILED {rid} F016: invalid emotionTag\n', repr(bad))
+            self._assert_failed(rid, 'F016', stdout, err)
+            self.h.agent_db.unlink(missing_ok=True)
 
     def test_f017_receipt(self):
         rid = 'run.f017'
@@ -193,6 +228,60 @@ class FormatTests(unittest.TestCase):
         code, stdout, err = self._ingest(rid)
         self.assertEqual(code, 2)
         self._assert_failed(rid, 'F018', stdout, err)
+
+    def test_packet_v2_null_tag_ingests(self):
+        pkt = json.loads((self.h.out / 'packet.json').read_text(encoding='utf-8'))
+        packet = pkt['bundle']['packet']
+        self.assertEqual(packet['beatID'], fx.BEAT)
+        self.assertEqual(packet['options'][0]['flow'], 'end_event')
+        self.assertEqual(pkt['bundle']['outputSchemaVersion'], 3)
+        self.assertNotIn('stages', packet)
+        obj = copy.deepcopy(self.base)
+        obj['reactions'][0]['emotionTag'] = None
+        self.h.write_run('run.synthetic.ok', output_obj=obj)
+        code, stdout, err = self._ingest('run.synthetic.ok')
+        self.assertEqual(code, 0, err)
+        self.assertEqual(stdout, 'INGESTED run.synthetic.ok candidates=3\n')
+
+    def test_f019_split_stage_set(self):
+        ranges = self.h.root / 'ranges.jsonl'
+        fx.write_stage_ranges(ranges, fx.SPLIT_EVENT, fx.SPLIT_BEAT, fx.CAST, [20, 40])
+        code, stdout, err = self.h.packet(
+            event=fx.SPLIT_EVENT, beat=fx.SPLIT_BEAT, out=self.h.root / 'split-out',
+            stage_ranges=ranges,
+        )
+        self.assertEqual(code, 0, err)
+        h = stdout.strip().split()[1]
+        pkt = str(self.h.root / 'split-out' / 'packet.json')
+        good = fx.split_output(h, [20, 40])
+        cases = [
+            ('missing', lambda o: o['reactions'].pop()),
+            ('extra', lambda o: o['reactions'].append(dict(o['reactions'][-1], stage=60))),
+            ('dup', lambda o: o['reactions'].__setitem__(1, dict(o['reactions'][0]))),
+            ('wrong-type', lambda o: o['reactions'][0].__setitem__('stage', '20')),
+            ('neutral-key', lambda o: o['reactions'][0].__setitem__('stage', 20) if False else None),
+        ]
+        for name, mut in cases[:4]:
+            rid = f'run.f019.{name}'
+            obj = copy.deepcopy(good)
+            mut(obj)
+            self.h.write_run(rid, output_obj=obj)
+            code, stdout, err = self.h.run(['ingest', '--run-id', rid, '--packet', pkt, '--stage-ranges', str(ranges)])
+            self.assertEqual(code, 2, name)
+            self.assertTrue(stdout.startswith(f'FORMAT_FAILED {rid} F019:'), stdout)
+            conn = self.h.conn()
+            try:
+                self.assertEqual(conn.execute('SELECT count(*) FROM candidate WHERE run_id=?', (rid,)).fetchone()[0], 0)
+                self.assertEqual(conn.execute("SELECT format_status FROM agent_run WHERE run_id=?", (rid,)).fetchone()[0], 'failed')
+            finally:
+                conn.close()
+        rid = 'run.f019.neutral-has-stage'
+        obj = copy.deepcopy(self.base)
+        obj['reactions'][0]['stage'] = 20
+        self.h.write_run(rid, output_obj=obj)
+        code, stdout, err = self._ingest(rid)
+        self.assertEqual(code, 2)
+        self.assertTrue(stdout.startswith(f'FORMAT_FAILED {rid} F019:'), stdout)
 
 
 if __name__ == '__main__':

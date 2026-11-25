@@ -5,14 +5,14 @@ init 140 python:
         p3_ui_state.data[name + '.route'] = active_route_key
         p3_ui_state.data[name + '.profile'] = copy.deepcopy(persistent.year_profile)
     def p7_same(name):
-        p3_ui_write('p7-load-check-' + name, {'route': active_route_key, 'expectedRoute': p3_ui_state.data[name + '.route'], 'loadError': load_validation_error, 'actual': run_state, 'expected': p3_ui_state.data[name], 'catalogHash': catalog['contractFingerprint']})
+        p3_ui_write('p7-load-check-' + name, {'route': active_route_key, 'expectedRoute': p3_ui_state.data[name + '.route'], 'loadError': load_validation_error, 'actual': run_state, 'expected': p3_ui_state.data[name], 'catalogHash': catalog['structureFingerprint']})
         return run_state == p3_ui_state.data[name] and active_route_key == p3_ui_state.data[name + '.route'] and persistent.year_profile == p3_ui_state.data[name + '.profile']
 
 testcase p7_native_route_selector:
     click id 'route_selector'
     assert screen 'narrative_route_selector'
     screenshot 'p7-two-route-selector.png'
-    click id 'route_select_lua'
+    click id 'route_select_dev_lua'
     assert screen 'player_setup'
     assert eval active_route_key == 'lua'
     assert eval 'actor.lua' in ACTOR_MANIFESTS

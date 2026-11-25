@@ -5,7 +5,7 @@
   "command": "python tests/phase3/test_year_paths.py",
   "python": "3.14.8",
   "platform": "macOS-15.5-arm64-arm-64bit-Mach-O",
-  "elapsedSeconds": 73.715,
+  "elapsedSeconds": 58.896,
   "unittestMethodsRun": 11,
   "unittestFailures": 0,
   "unittestErrors": 0,
@@ -530,7 +530,7 @@
   },
   "inputsUnchangedDuringRun": true,
   "inputHashesAtStart": {
-    "phase3-year-runtime/game/p2_core.py": "20782122aa49d7c16879d7ebf80145361328c70fd57b0fa95f516424514cb758",
+    "phase3-year-runtime/game/p2_core.py": "ff68e0428e21cdcd19e4473e1b532106cfad804e7e615aaa16fbaad10a973024",
     "phase3-year-runtime/game/data/year.json": "44e5af48b3f4f12688c0a6dfcc18a4ce4ae3bd62003576a641feb6cc65596592",
     "phase3-saeyan-year/data/saeyan-year.draft.json": "45a66a1c814b087c5f1601c58da076714fe6c7dd76d64677633c21264de9c0ad",
     "phase3-saeyan-year/qa/MBTI_BUDGET.json": "3dbdeff5483c2cee2a430ec9da9aef6b5c2deb1dc03f6ec25b8cf5fcb5c291c3",
@@ -538,7 +538,7 @@
     "phase3-year-runtime/tests/phase3/paths.py": "f39d00bb5f4959b1e55c402537945d48a112da5488b4e3ffb01a733d057eac32"
   },
   "inputHashesAtFinish": {
-    "phase3-year-runtime/game/p2_core.py": "20782122aa49d7c16879d7ebf80145361328c70fd57b0fa95f516424514cb758",
+    "phase3-year-runtime/game/p2_core.py": "ff68e0428e21cdcd19e4473e1b532106cfad804e7e615aaa16fbaad10a973024",
     "phase3-year-runtime/game/data/year.json": "44e5af48b3f4f12688c0a6dfcc18a4ce4ae3bd62003576a641feb6cc65596592",
     "phase3-saeyan-year/data/saeyan-year.draft.json": "45a66a1c814b087c5f1601c58da076714fe6c7dd76d64677633c21264de9c0ad",
     "phase3-saeyan-year/qa/MBTI_BUDGET.json": "3dbdeff5483c2cee2a430ec9da9aef6b5c2deb1dc03f6ec25b8cf5fcb5c291c3",

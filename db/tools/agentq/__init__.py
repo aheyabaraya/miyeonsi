@@ -19,6 +19,7 @@ class Ctx:
     voice_fn: object = None
     rule_fn: object = None
     inject_fail: str | None = None
+    stage_ranges_path: pathlib.Path | None = None
 
 
 def _actor_default():
@@ -51,11 +52,13 @@ def _build_parser():
     sp.add_argument('--beat', required=True)
     sp.add_argument('--cast', required=True)
     sp.add_argument('--sample', type=int, default=0)
+    sp.add_argument('--stage-ranges', default=None)
     sp.add_argument('--out', required=True)
 
     si = sub.add_parser('ingest')
     si.add_argument('--run-id', required=True)
     si.add_argument('--packet', required=True)
+    si.add_argument('--stage-ranges', default=None)
 
     sr = sub.add_parser('review')
     rsub = sr.add_subparsers(dest='review_cmd', required=True)
@@ -82,7 +85,12 @@ def _build_parser():
 
     se = rsub.add_parser('edit')
     se.add_argument('id', type=int)
+    se.add_argument('--tier', required=True, choices=['polite', 'casual'])
     se.add_argument('--text', required=True)
+
+    stg = rsub.add_parser('edit-tag')
+    stg.add_argument('id', type=int)
+    stg.add_argument('--tag', required=True)
 
     st = rsub.add_parser('propose-trap')
     st.add_argument('id', type=int)
@@ -106,6 +114,7 @@ def _ctx_from_args(args, voice_fn=None, rule_fn=None, inject_fail=None):
     actor = args.actor if args.actor is not None else _actor_default()
     if not isinstance(actor, str) or actor.strip() == '':
         raise AgentqError('R006', 'actor must be non-empty')
+    sr = getattr(args, 'stage_ranges', None)
     return Ctx(
         agent_db=pathlib.Path(args.agent_db),
         content_db=pathlib.Path(args.content_db),
@@ -119,6 +128,7 @@ def _ctx_from_args(args, voice_fn=None, rule_fn=None, inject_fail=None):
         voice_fn=voice_fn,
         rule_fn=rule_fn,
         inject_fail=inject_fail,
+        stage_ranges_path=pathlib.Path(sr) if sr else None,
     )
 
 
@@ -139,7 +149,9 @@ def dispatch(args, ctx):
     if cmd == 'reject':
         return reviewmod.cmd_reject(ctx, args.id, args.note)
     if cmd == 'edit':
-        return reviewmod.cmd_edit(ctx, args.id, args.text)
+        return reviewmod.cmd_edit(ctx, args.id, args.tier, args.text)
+    if cmd == 'edit-tag':
+        return reviewmod.cmd_edit_tag(ctx, args.id, args.tag)
     if cmd == 'propose-trap':
         return reviewmod.cmd_propose_trap(ctx, args.id, args.note)
     if cmd == 'export-trap-proposals':

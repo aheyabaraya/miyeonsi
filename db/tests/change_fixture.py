@@ -1,5 +1,5 @@
 """Shared helpers for change-management tests. Not a test module. Synthetic text only."""
-import contextlib, hashlib, importlib.util, io, json, os, pathlib, shutil, sqlite3, struct, sys, zlib
+import contextlib, copy, hashlib, importlib.util, io, json, os, pathlib, shutil, sqlite3, struct, sys, zlib
 
 TESTS = pathlib.Path(__file__).resolve().parent
 DB_DIR = TESTS.parent
@@ -22,8 +22,9 @@ SPEAKER = 'speaker.synthetic'
 ACTOR = 'actor.synthetic'
 EVENT = 'ev.synthetic'
 CLOSE_EVENT = 'ev.synthetic.close'
-BEAT = 'ev.synthetic.choice'
-OPTIONS = [f'{BEAT}.a', f'{BEAT}.b', f'{BEAT}.c']
+CHOICE_ID = 'ev.synthetic.choice'
+BEAT = 'ev.synthetic.b0'
+OPTIONS = [f'{CHOICE_ID}.a', f'{CHOICE_ID}.b', f'{CHOICE_ID}.c']
 LINE = 'line.synthetic.1'
 SCENE = 'scene.synthetic'
 ASSET_NEUTRAL = 'asset.member.M01.actor.neutral'
@@ -62,7 +63,7 @@ def snapshot_jsonl(directory):
 
 
 # Frozen version-1 seed (the input of the migration chain), copied from commit 82eab82.
-# The repository seed itself is already migrated, so migration tests start from this fixture.
+# Live db/seed stays at format 11 until the reviewer runs migrate 011; tests start from this fixture.
 SEED_V1 = pathlib.Path(__file__).resolve().parent / 'fixtures' / 'seed_v1'
 
 
@@ -140,6 +141,39 @@ def run_migrate(argv):
     return _cli(load_migrate().main, argv)
 
 
+def finish_migrations(tables, current, mods, dest, highlight, seed_dir_for_ctx, inject_fail=None):
+    """Apply remaining migrations from `current` and write a current-format seed into dest."""
+    migrate_mod = load_migrate()
+    remaining = [(num, name, mod) for num, name, mod in mods if mod.FROM_VERSION >= current]
+
+    def ctx_factory(frm, to, reviews):
+        return migrate_mod.MigrationContext(
+            REPO, RUNTIME, seed_dir_for_ctx, frm, to, reviews, inject_fail=inject_fail,
+        )
+
+    with highlight_env(highlight):
+        complete, _steps, _reviews = migrate_mod.apply_in_memory(
+            copy.deepcopy(tables), remaining, current, ctx_factory,
+        )
+    dest = pathlib.Path(dest)
+    dest.mkdir(parents=True, exist_ok=True)
+    yeardb.write_seed(complete, dest)
+    return complete
+
+
+def k1_export(seed_dir, highlight):
+    """Return (year_text, actor_texts, warnings) with the production pending list."""
+    with pending_file(PENDING), highlight_env(highlight):
+        return yeardb.export_bundle(seed_dir, 'development', RUNTIME)
+
+
+def assert_k1(test, seed_dir, highlight):
+    year_text, actor_texts, _warnings = k1_export(seed_dir, highlight)
+    test.assertEqual(year_text, YEAR.read_text(encoding='utf-8'))
+    for rel, text in actor_texts.items():
+        test.assertEqual(text, (RUNTIME / rel).read_text(encoding='utf-8'), rel)
+
+
 def empty_pending(path):
     pathlib.Path(path).write_text('{}', encoding='utf-8')
     return pathlib.Path(path)
@@ -153,9 +187,9 @@ def write_png(path, data=PNG_M01):
 
 
 def synthetic_rows():
-    """Minimal v5 catalog matching CHANGE_MGMT_SPEC §9 fixture."""
+    """Minimal v12 catalog matching CHANGE_MGMT_SPEC §9 fixture plus F16/F23/F20 columns."""
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
-    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 5}]
+    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 12}]
     rows['mbti_type'] = [{'code': 'ENFP', 'sort_order': 0}]
     rows['catalog_meta'] = [{
         'id': 1, 'scope': 'synthetic.change-mgmt', 'schema_version': 4,
@@ -211,7 +245,7 @@ def synthetic_rows():
         {'member_id': MEMBER, 'kind': 'nick', 'locale': 'ko', 'text': '민아'},
     ]
     rows['cast'] = [{
-        'cast_id': CAST, 'role_mbti': 'ENFP', 'speaker_id': SPEAKER, 'actor_id': ACTOR,
+        'cast_id': CAST, 'role_mbti': 'ENFP', 'relation': None, 'speaker_id': SPEAKER, 'actor_id': ACTOR,
         'assignment_kind': None, 'assignment_status': 'pilot_provisional', 'display_order': 0,
     }]
     rows['cast_member_assignment'] = [{
@@ -249,28 +283,42 @@ def synthetic_rows():
             'repeat_policy': 'mandatory-once', 'scene_id': SCENE, 'purpose': 'Synthetic situation.',
             'display_order': 0, 'not_before': '2024-01-01', 'not_after': '2024-01-01',
             'requires_introduction': 0, 'requires_world_flag_id': None,
-            'requires_selected_route_id': None, 'resolved_ending_id': None,
-            'activity_cost': None, 'extra_json': {},
+            'requires_selected_route_id': None, 'open_condition_id': None,
+            'resolved_ending_id': None, 'activity_cost': None, 'extra_json': {},
         },
         {
             'event_id': CLOSE_EVENT, 'title': 'Synthetic close', 'type': 'ending', 'cast_id': None,
             'repeat_policy': 'mandatory-once', 'scene_id': SCENE, 'purpose': 'Synthetic B',
             'display_order': 1, 'not_before': None, 'not_after': None,
             'requires_introduction': None, 'requires_world_flag_id': None,
-            'requires_selected_route_id': None, 'resolved_ending_id': 'end.synthetic',
-            'activity_cost': None, 'extra_json': {},
+            'requires_selected_route_id': None, 'open_condition_id': None,
+            'resolved_ending_id': 'end.synthetic', 'activity_cost': None, 'extra_json': {},
         },
     ]
     rows['event_cast_binding'] = [
         {'event_id': EVENT, 'cast_id': CAST, 'role': 'active', 'seq': 0},
         {'event_id': EVENT, 'cast_id': CAST, 'role': 'effect_target', 'seq': 0},
     ]
+    rows['template_beat'] = [
+        {
+            'beat_id': EVENT + '.b0', 'event_id': EVENT, 'order_key': 0, 'title': None,
+            'stage_split': 0, 'location_id': None, 'season': None, 'weather': None,
+            'time_of_day': None, 'situation_tag_id': None, 'note': None, 'source': None,
+        },
+        {
+            'beat_id': CLOSE_EVENT + '.b0', 'event_id': CLOSE_EVENT, 'order_key': 0, 'title': None,
+            'stage_split': 0, 'location_id': None, 'season': None, 'weather': None,
+            'time_of_day': None, 'situation_tag_id': None, 'note': None, 'source': None,
+        },
+    ]
     rows['choice'] = [{
-        'event_id': EVENT, 'choice_id': BEAT, 'prompt': 'Synthetic prompt', 'choice_family': 'authored',
+        'event_id': EVENT, 'beat_id': BEAT, 'choice_id': CHOICE_ID,
+        'prompt': 'Synthetic prompt', 'choice_family': 'authored',
     }]
     for i, oid in enumerate(OPTIONS):
         rows['choice_option'].append({
-            'option_id': oid, 'event_id': EVENT, 'display_order': i,
+            'option_id': oid, 'event_id': EVENT, 'beat_id': BEAT, 'display_order': i,
+            'appeal': None, 'intent_id': None, 'favors_slot': None, 'soothe_for_emotion': None, 'flow': 'end_event',
             'text': f'Synthetic option {chr(65 + i)}', 'text_key': None,
             'requires_condition_id': None, 'visible_when_condition_id': None,
             'enabled_when_condition_id': None,
@@ -280,7 +328,8 @@ def synthetic_rows():
     rows['event_line'] = [{
         'line_id': LINE, 'event_id': EVENT, 'section': 'body', 'option_id': None,
         'reason_variant': None, 'seq': 0, 'speaker_id': SPEAKER,
-        'text': '{cast:cast.01|은} 간다.', 'text_key': LINE, 'condition_id': None,
+        'text': '{cast:cast.01|은} 간다.', 'base_tier': None, 'emotion_tag': None, 'stage': None,
+        'text_key': LINE, 'condition_id': None,
     }]
     rows['ending'] = [{
         'ending_id': 'end.synthetic', 'route_id': None, 'cast_id': None, 'kind': 'early_close',
@@ -298,6 +347,7 @@ class Catalog:
         self.images = self.runtime / 'game' / 'images'
         self.pending = self.root / 'pending_rule_exceptions.json'
         self.highlight = self.root / 'highlight'
+        self.root.mkdir(parents=True, exist_ok=True)
         empty_pending(self.pending)
         self.highlight.mkdir(parents=True, exist_ok=True)
         self.rows = synthetic_rows()

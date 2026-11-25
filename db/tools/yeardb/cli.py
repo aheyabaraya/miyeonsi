@@ -1,7 +1,7 @@
 """yeardb CLI: import/build/export/check/impact."""
 import argparse, json, pathlib, sys
 from .errors import CliError, ExportError
-from . import core, impact as impactmod, paths
+from . import core, csv_export, impact as impactmod, paths, registry
 
 
 def _print_warnings(warnings):
@@ -56,23 +56,21 @@ def cmd_check(args):
     )
     year_path = pathlib.Path(args.year)
     failed = False
-    if not year_path.is_file():
-        _compare_fail(year_path, '', year_text)
+    if not paths.same_bytes(year_path, year_text):
+        if year_path.is_file():
+            current = year_path.read_bytes().decode('utf-8', errors='replace')
+        else:
+            current = ''
+        _compare_fail(year_path, current, year_text)
         failed = True
-    else:
-        current = year_path.read_text(encoding='utf-8')
-        if year_text != current:
-            _compare_fail(year_path, current, year_text)
-            failed = True
     actor_ok = []
     for rel in sorted(actor_texts):
         dest, text = _actor_paths(year_path, {rel: actor_texts[rel]})[rel]
-        if not dest.is_file():
-            _compare_fail(dest, '', text)
-            failed = True
-            continue
-        got = dest.read_text(encoding='utf-8')
-        if got != text:
+        if not paths.same_bytes(dest, text):
+            if dest.is_file():
+                got = dest.read_bytes().decode('utf-8', errors='replace')
+            else:
+                got = ''
             _compare_fail(dest, got, text)
             failed = True
         else:
@@ -84,6 +82,26 @@ def cmd_check(args):
     for dest in sorted(actor_ok, key=lambda p: str(p)):
         print(f'OK: seed export is byte-identical to {dest}')
     return 0
+
+
+def cmd_export_csv(args):
+    dest = args.dir if args.dir is not None else paths.CSV_EXPORT
+    text = csv_export.export_csv(args.seed_dir, dest, check_only=args.check)
+    sys.stdout.write(text)
+    return 0
+
+
+def cmd_sync_registry(args):
+    if args.dir is None:
+        raise CliError('G004', 'invalid registry row: -:-: directory required')
+    return registry.sync_registry(
+        snapshot_dir=args.dir,
+        seed_dir=args.seed_dir,
+        check_only=args.check,
+        source_commit=args.source_commit,
+        runtime_root=args.runtime_root,
+        year_path=args.year,
+    )
 
 
 def cmd_impact(args):
@@ -105,7 +123,10 @@ def build_parser():
         description='Authoring database tool for 두근두근 새내기.',
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument('command', choices=['import', 'build', 'export', 'check', 'impact'])
+    ap.add_argument(
+        'command',
+        choices=['import', 'build', 'export', 'check', 'impact', 'export-csv', 'sync-registry'],
+    )
     ap.add_argument('id', nargs='?', help='ID for impact')
     ap.add_argument('--year', type=pathlib.Path, default=paths.YEAR)
     ap.add_argument('--db', default=str(paths.DB_DIR / 'content.db'))
@@ -114,6 +135,9 @@ def build_parser():
     ap.add_argument('--channel', choices=['development', 'test', 'release'], default='development')
     ap.add_argument('--agent-db', type=pathlib.Path, default=None)
     ap.add_argument('--json', action='store_true')
+    ap.add_argument('--dir', type=pathlib.Path, default=None)
+    ap.add_argument('--check', action='store_true')
+    ap.add_argument('--source-commit', default=None)
     return ap
 
 
@@ -132,6 +156,10 @@ def main(argv=None):
             return cmd_build(args) or 0
         if args.command == 'export':
             return cmd_export(args) or 0
+        if args.command == 'export-csv':
+            return cmd_export_csv(args) or 0
+        if args.command == 'sync-registry':
+            return cmd_sync_registry(args) or 0
         return cmd_check(args) or 0
     except CliError as e:
         sys.stderr.write(f'ERROR {e.code}: {e.message}\n')

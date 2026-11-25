@@ -16,9 +16,7 @@ profile file, not a prose .md).
 
 - R1 The game never opens SQLite. Nothing here changes `renpy/phase3-year-runtime/game/**`, `year.json`,
   or save structures.
-- R2 The final affection delta is always the rule-table value (`rule_delta`), which already includes the
-  trap swap. A trap is a predefined 교차 주의 entry (`heroine_trap`), never an agent opinion.
-  An agent score that differs is only flagged (`score_status = 'mismatch'`).
+- R2 The final affection delta is always the rule-table value (`rule_delta`), including any predefined `type_trap` table value for the heroine role MBTI, beat situation tag, and option intent. A trap is a predefined 교차 주의 entry, never an agent opinion. An agent score that differs is only flagged (`score_status = 'mismatch'`).
 - R3 Same input bundle + same sample index never calls the agent twice (cache key in `agent_run`).
 - R4 Ingesting the same `run_id` twice is a no-op. Every ingest is one SQLite transaction.
 - R5 A candidate whose effective voice status is `fail` cannot be approved. A reviewer edit is
@@ -100,21 +98,65 @@ Bundle (all required):
 `db/agent_registry.json` (shape: `{"persona":[{"castID":"cast.synthetic","id":"persona.synthetic","version":"v1","path":"db/personas/synthetic.md"}],"voice":[{"castID":"cast.synthetic","id":"voice.synthetic","version":"v1","path":"db/voices/synthetic.md"}],"execution":{"host":"native-grok","provider":"grok","model":"grok-4.6","effort":"high"}}`; arrays have exactly one selected record per cast and paths are repository-relative regular files; reject absent, ambiguous, escaping, or unreadable paths; sha256 is computed from file bytes,
 never trusted from the registry). The `voice` path names the machine-readable voice profile that the voice-rules validator reads (maintainability review M4); the persona path names the persona file that carries the `{#section-id}` anchors.
 
-## 4 Packet (packetSchemaVersion 1)
+## 4 Packet (packetSchemaVersion 2)
 
 Minimum fields: `eventID`, `beatID`, `beatPhase` (entry|development|ending), `situation` (text),
-`situationTag` (nullable), `location` ({id, origin, sourcePage}), `castID`, `presentCastIDs`,
-`stateKinds` (which compressed state the beat reads), `options` (exactly 3: {optionID, text, pole|null}).
+`situationTag` (nullable), `location` ({id, origin, sourcePage}), `registryProvenance`, `castID`,
+`presentCastIDs`, `stateKinds` (which compressed state the beat reads), `options` (exactly 3:
+{optionID, text, pole|null, intentID|null, flow}).
 
-Source in v1: the existing content tables (`event`, `choice`, `choice_option`, `choice_option_appeal`,
-`event_cast_binding`). Until `beat` exists, `beatID = eventID + '.choice'` and `beatPhase = 'development'`.
-Full packet object (no additional keys): `packetSchemaVersion: 1` (integer), `eventID: string`, `beatID: string`, `beatPhase: "development"`, `situation: nonempty string`, `situationTag: string|null`, `location: {id:string|null, origin:string|null, sourcePage:integer|null}`, `castID: string`, `presentCastIDs: string[]`, `stateKinds: string[]`, `state: object`, `options: [{optionID:string,text:nonempty string,pole:string|null}]`. Use `event.event_id`; require one `choice` row, then exactly three `choice_option` rows sorted `(display_order,option_id)` and unique IDs. `choice_option_appeal.pole` supplies pole, absent appeal supplies null. `event_cast_binding(role='active')` supplies `presentCastIDs` ordered `(seq,cast_id)`; require requested cast present and `cast` row with `speaker_id`. The legacy event has no situation, tag, location, or beat state columns: use `event.purpose` if nonblank, else `event.title`, as `situation`; use null for tag/location values, `[]` for stateKinds, `{}` for state. Do not infer creative data from `event.extra_json`. `eventID + '.choice'` and `development` apply only while beat is absent. Refuse zero, two, four, or more options before writing either output file, with `ERROR P003: choice requires exactly 3 options: <eventID> (found <n>)`. Reject absent event/choice/cast/active binding, duplicate display order, or blank option text with `P001`, `P002`, `P004`, `P005`, `P006` respectively. A cast with no persona or no voice record in the registry is `P007: no persona/voice registered for cast <castID>`. Build `packet.json` as `{"inputHash":<64 lowercase hex>,"sampleIndex":<integer>,"bundle":<§3 bundle>}`; all three values are verified again at ingest. Render `prompt.md` from the template by substituting JSON-encoded packet/persona/voice content and the hash; reject unresolved placeholders. Write both to temporary files in `DIR`, then replace atomically only after all validation succeeds. Behaviour when a choice
+Source: `event`, `choice`, `choice_option`, `template_beat`, `location`, `event_cast_binding`,
+`registry_import`. `template_beat.situation_tag_id` supplies `situationTag` (null when the beat has
+none). `template_beat.location_id` supplies `location.id` through the `location` row; `origin` and
+`sourcePage` stay null because no content table stores them. `choice_option.intent_id` supplies each
+option `intentID` (null when none). `choice_option.flow` supplies `flow`. `choice_option.appeal`
+supplies pole; absent appeal supplies null. `event_cast_binding(role='active')` supplies
+`presentCastIDs` ordered `(seq,cast_id)`; require requested cast present and `cast` row with
+`speaker_id`. Use `event.purpose` if nonblank, else `event.title`, as `situation`. Use `[]` for
+stateKinds and `{}` for state. Do not infer creative data from `event.extra_json`.
+
+Full packet object (no additional keys). Non-split insertion order: `packetSchemaVersion: 2`
+(integer), `eventID: string`, `beatID: string`, `beatPhase: "development"`, `situation: nonempty
+string`, `situationTag: string|null`, `location: {id:string|null, origin:string|null,
+sourcePage:integer|null}`, `registryProvenance: [{registry:string, commit:string, sha256:string}]`,
+`castID: string`, then the existing stage-range fields `month`, `relation`, `speechTiers`,
+`affectionStage`, `rangeInputHash`, `calcVersion` (inserted after `castID` by `apply_speech_fields`),
+then `presentCastIDs: string[]`, `stateKinds: string[]`, `state: object`, `options:
+[{optionID:string,text:nonempty string,pole:string|null,intentID:string|null,flow:string}]`. Split
+beats add `stages: integer[]` immediately after `beatID` and place `rangeInputHash`/`calcVersion`
+before `beatPhase`. The key set is exact for each case.
+
+`registryProvenance` has exactly two entries, ordered by `registry` ascending (`situation_tags`,
+`type_traps`), from `registry_import(registry,source_commit,file_sha256)`. All three values nonempty;
+SHA-256 is exactly 64 lowercase hex. Missing or duplicate provenance is
+`P007: registry provenance unavailable: <registry>`.
+
+Ingest and `check_packet_against_content` refuse `packetSchemaVersion` 1 with
+`I301: packetSchemaVersion 1 is obsolete; rebuild packet v2` (stderr
+`ERROR I301: packetSchemaVersion 1 is obsolete; rebuild packet v2`, exit 1, no run or candidate). A
+packet that is not version 2, or that has extra/missing keys or malformed types, is existing `I006`.
+After a consistent bundle rehash, a difference in `situationTag`, `location`, `registryProvenance`,
+or an ordered option `intentID`/`text`/`pole`/`flow` versus current content is
+`I303: packet context differs from content for beat <beatID>`.
+
+Use `event.event_id`; require one `choice` row, then exactly three `choice_option` rows sorted
+`(display_order,option_id)` and unique IDs. Refuse zero, two, four, or more options before writing
+either output file, with `ERROR P003: choice requires exactly 3 options: <eventID> (found <n>)`.
+Reject absent event/choice/cast/active binding, duplicate display order, or blank option text with
+`P001`, `P002`, `P004`, `P005`, `P006` respectively. A cast with no persona or no voice record in the
+registry is `P007: no persona/voice registered for cast <castID>`. Build `packet.json` as
+`{"inputHash":<64 lowercase hex>,"sampleIndex":<integer>,"bundle":<§3 bundle>}`; all three values are
+verified again at ingest. Render `prompt.md` from the template by substituting JSON-encoded
+packet/persona/voice content and the hash; reject unresolved placeholders. Write both to temporary
+files in `DIR`, then replace atomically only after all validation succeeds. Behaviour when a choice
 has ≠ 3 options (must refuse: packet only for 3-option choices, matches Founder rule F1).
 
-Synthetic packet object example (the `packet` member of `packet.json`; the actual hash is computed from the complete bundle):
+Synthetic packet object example (the `packet` member of `packet.json`; the actual hash is computed
+from the complete bundle). The example is a non-split beat. Its key serialization order illustrates
+the contract; `build_packet_object` insertion order matches `apply_speech_fields` as described above:
 
 ```json
-{"packetSchemaVersion":1,"eventID":"ev.synthetic","beatID":"ev.synthetic.choice","beatPhase":"development","situation":"Synthetic situation.","situationTag":null,"location":{"id":null,"origin":null,"sourcePage":null},"castID":"cast.synthetic","presentCastIDs":["cast.synthetic"],"stateKinds":[],"state":{},"options":[{"optionID":"ev.synthetic.choice.a","text":"Synthetic option A","pole":"E"},{"optionID":"ev.synthetic.choice.b","text":"Synthetic option B","pole":"I"},{"optionID":"ev.synthetic.choice.c","text":"Synthetic option C","pole":null}]}
+{"packetSchemaVersion":2,"eventID":"ev.synthetic","beatID":"ev.synthetic.b0","beatPhase":"development","situation":"Synthetic situation.","situationTag":"tag.synthetic","location":{"id":"loc.synthetic","origin":null,"sourcePage":null},"registryProvenance":[{"registry":"situation_tags","commit":"abc1234","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},{"registry":"type_traps","commit":"abc1234","sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}],"castID":"cast.synthetic","month":"2024-07","relation":null,"speechTiers":["casual"],"affectionStage":[20,40],"rangeInputHash":"range.synthetic","calcVersion":"eventsys.ranges.v1","presentCastIDs":["cast.synthetic"],"stateKinds":[],"state":{},"options":[{"optionID":"opt.synthetic.a","text":"Synthetic option A","pole":"E","intentID":"intent.synthetic.a","flow":"end_event"},{"optionID":"opt.synthetic.b","text":"Synthetic option B","pole":"I","intentID":"intent.synthetic.b","flow":"end_event"},{"optionID":"opt.synthetic.c","text":"Synthetic option C","pole":null,"intentID":"intent.synthetic.c","flow":"end_event"}]}
 ```
 
 ## 5 Agent output (outputSchemaVersion 1)
@@ -153,7 +195,7 @@ Synthetic output example (`packetHash` is substituted with the actual computed 6
 class Finding(TypedDict): ruleID: str; severity: Literal['error','warning']; span: list[int]; message: str
 def validate_voice(text: str, profile_id: str, profile_version: str) -> list[Finding]   # voice-rules
 def rule_delta(option_id: str, cast_id: str, beat_id: str, state: dict) -> tuple[int|None, str|None]
-    # (delta incl. trap swap and emotion shift, applied heroine_trap id) — mbti-criteria / event-system
+    # (final delta after authored default, optional type_trap table value, and emotion shift; type_trap.trap_id that supplied a value, or None) — event-system
 ```
 - Loaded from env `MIYEONSI_VOICE_VALIDATOR=module:function` and `MIYEONSI_RULE_TABLE=module:function`.
 - Voice validator missing → ingest fails (exit 1) unless `--voice-stub`, which records `voice_status='warn'`
@@ -207,7 +249,7 @@ Concrete assertions for the numbered cases: (1) permute object key insertion ord
 4. each `F0xx` format error → run recorded with `format_status='failed'`, zero candidates, exit 2.
 5. voice error → `fail`, cannot approve; edit → re-validated → approvable when pass/warn.
 6. rule mismatch → cannot approve with agent delta (schema), approve with rule delta works.
-7. trap applied by rule (stub) → `rule_trap_id` stored, approved delta = swapped rule delta.
+7. predefined type_trap table value returned by the rule stub → rule_trap_id stores type_trap.trap_id and approved_delta equals the returned rule_delta, even when agent_delta differs.
 8. no rule → approval refused.
 9. bulk `--clean` approves only pass+match.
 10. supersede: second approval of same slot marks first `superseded`, seed rows replaced via provenance only.
@@ -377,3 +419,14 @@ design note once the shapes are fixed. The outcome is computed from rule scores 
 
 TODO(codex): diff to the §12 filled text (which paragraphs/lines are deleted or edited), packet `flow` field position,
 store/review/test changes for `candidate.flow`, and the reduced §12 test list.
+
+## 14 F23 amendment — trap value by table lookup (2026-11-25)
+
+Founder decision F23 (EV40/EV41; event-system `docs/design/event-system/traps.md`, commit 5d3afaf; db decision J7 in
+`F16_SCHEMA_DESIGN.md`). Wherever earlier sections say "trap swap", "swapped rule delta" or `heroine_trap`, read:
+the rule delta is a **table lookup** — the option's authored default value, replaced by the `type_trap` row value when the
+heroine's MBTI × the beat's situation tag × the option's `intent_id` has a row. `rule_delta(option_id, cast_id, beat_id,
+state) -> (delta | None, trap_id | None)` keeps its shape; `rule_trap_id` stores the `type_trap.trap_id` that set the value.
+Tests that said "swapped rule delta" assert "the type_trap row value". The text of §0 R2, §6 and §8 test 7 and the
+`agent_schema.sql` comments are rewritten in the F23 implementation change (not now, to avoid colliding with the F16
+implementation in progress).

@@ -72,6 +72,39 @@ class IngestTests(unittest.TestCase):
         self.assertTrue(err.startswith('ERROR I005:'), err)
         self.assertEqual(self._counts()['agent_run'], 0)
 
+    def test_split_ingest_six_slots(self):
+        ranges = self.h.root / 'stage_ranges.jsonl'
+        fx.write_stage_ranges(ranges, fx.SPLIT_EVENT, fx.SPLIT_BEAT, fx.CAST, [20, 40])
+        dest = self.h.root / 'split-out'
+        code, stdout, err = self.h.packet(
+            event=fx.SPLIT_EVENT, beat=fx.SPLIT_BEAT, out=dest, stage_ranges=ranges,
+        )
+        self.assertEqual(code, 0, err)
+        h = stdout.strip().split()[1]
+        self.h.write_run('run.split.1', output_obj=fx.split_output(h, [20, 40]))
+        code, stdout, err = self.h.run([
+            'ingest', '--run-id', 'run.split.1', '--packet', str(dest / 'packet.json'),
+            '--stage-ranges', str(ranges),
+        ])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(stdout, 'INGESTED run.split.1 candidates=6\n')
+        conn = self.h.conn()
+        try:
+            rows = list(conn.execute(
+                'SELECT event_id, beat_id, option_id, cast_id, stage, flow '
+                'FROM candidate ORDER BY candidate_id',
+            ))
+            self.assertEqual(len(rows), 6)
+            expected = [(oid, st) for oid in fx.SPLIT_OPTIONS for st in (20, 40)]
+            self.assertEqual([(r['option_id'], r['stage']) for r in rows], expected)
+            slots = {(r['event_id'], r['beat_id'], r['option_id'], r['cast_id'], r['stage']) for r in rows}
+            self.assertEqual(len(slots), 6)
+            self.assertTrue(all(r['flow'] == 'end_event' for r in rows))
+            self.assertTrue(all(r['event_id'] == fx.SPLIT_EVENT for r in rows))
+            self.assertTrue(all(r['beat_id'] == fx.SPLIT_BEAT for r in rows))
+        finally:
+            conn.close()
+
 
 if __name__ == '__main__':
     unittest.main()

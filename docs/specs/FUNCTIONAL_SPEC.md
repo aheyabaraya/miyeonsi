@@ -108,13 +108,13 @@ PR #7은 `140ce52`로 main에 병합됐다. 이 문서는 그 규칙 문장을 `
 
 | 기능 | 상태 | 있는 곳 | 코드 |
 |---|---|---|---|
-| schema 4, 콘텐츠·규칙·배역·buildID, `contractFingerprint`가 다르면 거절. 슬롯 원본은 유지. schema3와 루아 옛 schema는 옮기지 않음 | 구현됨 | `main` | `p2_core.VERSIONS`, `validate_state`, `script.rpy` `load_native` |
+| 세이브 호환·사건 흐름·말투 수준·판 5 읽기 | 구현됨(브랜치) | `claude/runtime-contract-ee66ec` | 아래 「런타임·세이브 · PR 6」 절이 정본 |
 | 수동 6, 자동 3(`auto-night`, `auto-ending`, `auto-lua-complete`), 퀵 4. 자동 칸은 저장 버튼 대상이 아님 | 부분 | `main`. 칸은 있고 저장 정책 승인은 없다 | `reading_ux.rpy` `reading_save_slots`. 결정 ID D06 |
 | 불러오기 실패 시 복구 슬롯 | 구현됨 | `main` | `script.rpy` `recover_failed_load` |
 | 껍데기 칸 `shell-saeyan-1`은 연간 칸과 분리 | 구현됨 | 칸 이름은 PR #4부터. 51칸 목록과 재개 조건의 현재 코드는 `e9dff13`과 `000d25f` | `shell_frame.SHELL_SLOT`, `year_save_resumes_year` |
 | 데모 저장을 완성판이 이어 받음 | 미구현 | 결정이 열려 있다 | [DECISIONS.md](../DECISIONS.md) 「아직 정하지 않은 사항」 |
 
-버전 문자열은 `0.6.1-private-development`, 저장 폴더는 `MiyeonsiSaeyanYear-050-private-development`다 (`options.rpy`). `buildID`는 `miyeonsi-annual-0.5.0-private`다 (`p2_core.VERSIONS`). 앱 버전 문자열과 카탈로그 buildID는 다른 축이다.
+버전 문자열은 `0.6.1-private-development`, 저장 폴더는 `MiyeonsiSaeyanYear-050-private-development`다 (`options.rpy`). 폴더 이름은 첫 공개 빌드 전에 한 번만 정하고 그 뒤 바꾸지 않는다(Founder RC4). `buildID`는 `miyeonsi-annual-0.5.0-private`다 (`p2_core.VERSIONS`, `year.json` 라벨). 앱 버전 문자열과 카탈로그 buildID는 다른 축이며 둘 다 세이브를 거절하지 않는다.
 
 ### 빌드와 테스트
 
@@ -170,19 +170,220 @@ Source contract test: `tests/phase8/test_pr12_ui_contract.py` is in `build_pc.sh
 
 The existing source-driven UI changes remain in `game/screens.rpy`. The new `scripts/local_verify.sh` runs **non-mutating generator checks**, phase3/7 reducer tests, and the PR12 UI source-contract test; optional `--lint`/`--launch` requests native Ren'Py. This script is present but has **not** been executed in this connected GitHub session. See `docs/handoff/2026-11-23-pr12-local-handoff.md` for actual GUI and save/restore acceptance steps.
 
-## 2026-11-25 · Authoring DB round trip (design candidate, branch `claude/db-schema-design-43edee`)
+## 말투 설계 · PR 4 · 브랜치 `claude/voice-rules-da9141`
 
-A thin SQLite authoring DB now sits beside the existing generator. `db/seed/*.jsonl` (one file per table) is imported once from the current `game/data/year.json`; `db/tools/yeardb.py check` rebuilds an in-memory DB from `db/schema.sql` + seed, runs FK/CHECK and rule views, runs `p2_core.compile_catalog`, exports `year.json` and requires a byte-identical match. `scripts/local_verify.sh` runs this check right after `compile_year.py --check`.
+한 줄 요약: 히로인 대사가 그 히로인 배역 MBTI의 말투에 맞는지 제작 단계에서 규칙으로 판정하는 **설계**다. 게임 실행에는 들어가지 않는다. 검사기 코드는 설계 PR이 모두 병합된 뒤 제작 단계에서 만든다(F24). 정본 설계서: [docs/design/voice/README.md](../design/voice/README.md).
 
-Player-visible behaviour, game code, `year.json`, save schema (`schemaVersion` 4) and `annual-bundle.json` are unchanged. The game never opens SQLite (the Ren'Py 8.5.3 SDK Python has no `sqlite3`). Rule gate: affection choices must have exactly 3 options; the 9 existing violations are listed in `db/pending_rule_exceptions.json` and any new violation fails export. **Status:** local run on 2026-11-25 — byte-identical export, `local_verify.sh` default mode passed; Ren'Py lint/launch not run. Schema details: [db/README.md](../../db/README.md).
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-VOICE-01 | 말투 프로필 `miyeonsi.voice_profile.v1`: MBTI 유형마다 JSON 하나, 공통 → 유형 → 배역 → 호감 단계 → 감정 꼬리표 순 덮어쓰기 | 미구현(설계) | README 3절, `voice/profiles/type.<MBTI>.voice.json` 예정 | F7·F11·F14·F15 |
+| FS-VOICE-02 | 한 줄 검사 `check_line`: 문장 분리 → 종결어미 → 높임 수준 → 문장부호·이모티콘 → 길이 → 호칭 → 금지 표현 → 통과/경고/실패 | 미구현(설계) | README 2·4절, `tools/voice/voice_check.py` 예정 | F7 |
+| FS-VOICE-03 | 말투 수준 변형 검사 `check_variants`: 해요체·반말 변형이 닿는 수준마다 있고 핵심 내용이 같은지 | 미구현(설계) | README 3.7·3.8 | F20·F22 |
+| FS-VOICE-04 | 애교 꾸밈: 호감 80 이상 반말 대사의 선택 꾸밈, 금지 자리만 검사 | 미구현(설계) | README 3.9 | F22 |
+| FS-VOICE-05 | 한마디(감정·기억·단계·감정 이동) 검사 기본값 | 미구현(설계) | README 3.5·3.6 | F16·F19·F21 |
+| FS-VOICE-06 | 호감 단계 검사: 단계 비트는 단계 하나, 그 밖은 닿는 단계 전부에서 맞아야 함 | 미구현(설계) | README 3.4 | F16·F21 T-A |
+| FS-VOICE-07 | 이름 토큰 `{cast:…\|조사}`·`{player}`·`{addr:player}` 이해, 호칭은 관계로 | 미구현(설계) | README 9.1 | 변경 관리 C2 |
+| FS-VOICE-08 | 배치 검사 `check_batch`: 어미 쏠림·느낌표·장난 흉내 비율 | 미구현(설계) | README 4.4 | F7 |
+| FS-VOICE-09 | 판·해시 `profile_fingerprint`를 오래된 칸 찾기(R1)에 넘김 | 미구현(설계) | README 9.2 | 변경 관리 R1 |
+| FS-VOICE-10 | 음성 자산의 「문장이 바뀌면 음성 낡음」 칸 | 미구현(설계) | README 9.3 | 변경 관리 C1 |
+| FS-VOICE-11 | 유형 말투 문서 틀(조사 근거/초안 표시) | 문서 있음 | [types/TEMPLATE.md](../design/voice/types/TEMPLATE.md) | F14 |
+| FS-VOICE-12 | 플레이어 선택지·대사 문체 | 초안 | [player.md](../design/voice/player.md) | 기획서 12·15쪽 |
 
-## 2026-11-25 · Authoring DB change management (branch `claude/db-change-grok-impl`)
+### 동작 흐름
+1. 히로인 에이전트가 반응 초안(JSON)을 낸다. 각 대사에 `LineContext`(배역 MBTI, 상대, 관계, 달, 호감 단계 목록, 감정 꼬리표, 대사 종류, 말투 수준)가 붙는다.
+2. `ingest.py`가 배역 MBTI로 프로필을 골라 `check_line`·`check_variants`를 부른다(설계도 `#voice` 「검사 순서」 그래프).
+3. 호감 단계 목록의 단계마다 덮어쓴 프로필로 검사하고 가장 나쁜 판정을 낸다.
+4. 실행 하나의 결과 묶음에 `check_batch`를 돌린다.
+5. fail은 대기 테이블에 `rejected`, warn·pass는 사람 검토로 간다. 판정과 프로필 해시를 같이 저장한다.
 
-Seed format moves from 1 (no `seed_meta.jsonl`) to 5 through `db/tools/migrate.py` and `db/migrations/001`–`004`. After migrate, `yeardb.py check` must still reproduce `game/data/year.json` and every actor JSON (`saeyan_actor.json`, `lua_actor.json`, `actors.json`) byte-for-byte. Tokens such as `{cast:cast.01|은}` live in seed display fields and resolve to Hangul at phase-1 export. Cast names and the current member come from `member_name` / `cast_member_assignment`; identity portraits M01–M16 are imported as highlight-storage assets without `cast_asset` wiring. `yeardb.py impact` lists seed rows that reference an ID. `agentq.py review stale` and `review revert` land on the ingest queue; the final affection score remains the rule-table delta. `yeardb.py import` is retired. Tool floor: Python 3.12+, SQLite 3.45+.
+### 경계와 예외
+- 검사기는 글자를 고치지 않고 판정만 한다. 같은 입력·같은 프로필 해시·같은 검사기 판이면 같은 결과다(무작위·네트워크 없음).
+- `check_line`은 예외를 던지지 않는다. 입력 오류는 `CTX_*`·`TEXT_*` 사유 코드로 돌려준다. 프로필 파일 오류만 `VoiceProfileError`.
+- 규칙 통과는 「그 히로인다움」의 보증이 아니다. 사람 검토가 남는다(README 7절).
+- 세이브와 무관하다. 말투 변형은 문장 지문만 바꾼다.
 
-Player-visible behaviour, runtime code under `renpy/**`, and `pending_rule_exceptions.json` are unchanged by this implementation. Seed JSONL in `db/seed/` stays at format 1 until the reviewer runs `migrate.py` and commits the result. **Status:** code and tests 1–13 added in this worktree; migrate and the test suite were not executed in this session (no shell). Spec: [db/CHANGE_MGMT_SPEC.md](../../db/CHANGE_MGMT_SPEC.md).
+### 확인한 것
+- 2026-11-25 일회용 시제품(저장소 밖)으로 어미 분류를 시험했다. 새얀 대사 무작위 50문장의 종결어미 분류가 손 대조와 50/50 일치. 다른 말투로 바꾼 15문장 중 14 fail, 1 warn.
+- 그때 쓴 새얀 프로필은 F14로 폐기했다(대본에서 뽑은 값이라). 지금 설계 기준의 검사기 실행은 **안 함**. ENFP 말투 문서도 **안 씀**(유형 문서 승인 뒤 제작 단계).
 
-## 루아 등장 · PR 8 · 기준 `5ccf5a0`(제작 DB 시드 판 5)
+## 성격 연구 · PR 2 · 내용 기준 커밋 `1d4e531`
+
+한 줄 요약: 히로인의 성격을 배역 MBTI의 유형 문서 하나에서 정하고, 그 문서의 표가 "이 선택에 어떤 감정으로 반응하나"와 "이 유형에게만 예상 밖인 함정 값"을 제작 도구와 검사기에 넘긴다. 게임 코드·`year.json`·세이브는 바꾸지 않는다(설계 PR).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-MBTI-01 | 판단 틀: 극 태그 규칙(맞음 +5·반대 −5·유지 0), 극 의미는 Big Five, 인지기능은 결 메모 | 구현됨(문서) | `docs/research/mbti/01-framework.md`, `03-reaction-rule-design.md` | 기획서 14·15쪽, F1 |
+| FS-MBTI-02 | 유형 문서 16개: 성격·연애·극적 장면·좋아함/싫어함·교차 주의·규칙 대응표·예시 장면·조사된 말투 정보 | 구현됨(문서) | `docs/research/mbti/types/<MBTI>.md` (머리말 `version`) | F14 |
+| FS-MBTI-03 | 감정 꼬리표 9개(감정 7 + 표시 전용 2)와 허용 점수, 같은 사건 안 켜진 감정의 한 칸 이동, 서운함 1번, 사건 끝 결론 | 구현됨(문서) | `04-emotions-and-traps.md` 1절 | F15·F16·F17·F20·E1 |
+| FS-MBTI-04 | 함정: 상황 태그 × 하는 일 × 유형 → 미리 정한 값, 이길 길, 나인기 힌트·수첩 | 구현됨(문서·표) | `04` 2절, 유형 문서 7.5, `registry/type_traps.json` (44행) | F23, T2·T3·T6 |
+| FS-MBTI-05 | 상황 태그 등록부 | 구현됨(표) | `registry/situation_tags.json` (상황 태그 21·하는 일 63) | F23, J7 |
+| FS-MBTI-06 | 유형 반응표(기계 표) | 구현됨(표, 생성물) | `registry/type_reaction_tags.json` (352행) | 정본 지도 G2 |
+| FS-MBTI-07 | 게임 안 적용(점수 계산·꼬리표 검사·함정 적용) | 미구현 | PR 3(사건 시스템)·PR 5(제작 DB)·런타임이 맡는다 | F24 |
+
+### 동작 흐름
+설계도 장 [parts/mbti.md](../design-book/parts/mbti.md)의 「한눈에」·「감정」 그래프.
+1. 웹 조사 원자료(git 밖) → 02 기준표 → 유형 문서 16개.
+2. 유형 문서 7.1~7.3 → `type_reaction_tags.json`, 7.5 → `type_traps.json` (`docs/research/mbti/tools/export_*.py`로 생성).
+3. 선택 하나: 기본 결과(극 규칙·관계 품질 기본값) → 함정 값 → 편들기 → 켜진 감정 한 칸 이동 → 꼬리표(허용 점수 검사).
+4. 사건 끝: 결론(좋음·보통·나쁨, 끝 감정, 기억)이 다음 사건 열림·등장·이탈을 정한다.
+
+### 경계와 예외
+- 꼬리표가 허용 점수를 벗어나면 검사 실패. 함정 값이 기본값과 같으면 경고. 함정 뒤 +5 선택지가 없는 히로인이 있으면 실패(이길 길).
+- 유형 문서 판이 오르면 그 유형의 승인된 반응은 「오래됨」(변경 관리 R1).
+- 세이브: 사건 중간 저장 시 히로인별 켜진 감정 하나가 세이브에 들어가야 한다(런타임 PR에서 처리).
+
+### 확인한 것
+- 2026-11-25, 로컬: 꼬리표↔점수 검사(16개 위반 0), 함정 표 검사(`intent_id` 등록부 일치·기본값과 다름·꼬리표 허용 점수), 유형 반응표 검사(유형마다 반응 종류 모두 있음·위반 0), 근거 줄 범위 검사(모두 범위 안), 나무위키 원문 5어절 겹침 검사(0). 검사 도구는 `docs/research/mbti/tools/`(원문 겹침 검사만 git 밖).
+- 안 함: 게임 실행, Ren'Py 검사, 계산기·80점 예산 검사(event-system), 설계도 mermaid 그림 화면 확인.
+
+## 사건 시스템 · PR 3 · 설계 (2026-11-25)
+
+한 줄 요약: 제작자가 공통 사건·사다리 사건·화해 사건을 같은 틀(도입 → 비트 → 마무리, 비트 수는 공통 사건 5~7 · 사다리 2 · 화해 1 · 옛 본편 사건 1, 모두 늘릴 수 있음)로 만들고, 사건이 끝날 때 히로인마다 내린 결론으로 다음에 열릴 사건·등장·탈락·이탈이 정해지게 한다. **이 절은 설계이고, 게임 코드·`year.json`·세이브는 아직 바뀌지 않았다.** 정본은 [docs/design/event-system/](../design/event-system/README.md), 설계도는 [design-book 장 event-system](../design-book/parts/event-system.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-EVT-01 | 사건 틀: 도입 → 비트 → 마무리(비트 수 기준표 README 2.4), 자리(`@main` 등)로 16명이 같은 틀을 씀. 비트 안 대화 단락·대화 선택으로 넓힐 수 있음(README 2.5) | 미구현(설계) | event-system README 2절, `db-shapes.md` 5절 | F4·F21, 기획서 3쪽 |
+| FS-EVT-02 | 비트: 본문 한 갈래 → 선택지 3개 → 등장 히로인별 반응 한 줄, 흐름(다음 비트 / 사건 끝 / +5면 다음 비트) | 미구현(설계) | README 2.1, `choice_option.flow` | F16, 기획서 14·15쪽 |
+| FS-EVT-03 | 점수 규칙: 극 태그·관계 품질·함정(`type_trap`)·기억 꺼내기, 켜진 감정 한 칸 이동(서운함 1번), −5·0·+5 | 미구현(설계) | README 2.3, `traps.md` | 03·04 문서, F17·F23 |
+| FS-EVT-04 | 사건 결론: 히로인마다 좋음·보통·나쁨, 끝 감정, 기억(사건당 ≤3) | 미구현(설계) | README 3절, `rule_event_outcome` | F16, EV25(검토) |
+| FS-EVT-05 | 열림 조건: 사다리 층(호감 20·40·60), 기억 열쇠, 화해 사건, 경고 한마디, 특별 사건 | 미구현(설계) | README 4절, `event.open_condition_id` | F16, EV26(검토) |
+| FS-EVT-06 | 등장: 도입에서 한 번, 최대 5명, 등장 하한 5월 20·7월 40·10월 75, 순위 키 | 미구현(설계) | README 4.2, `event_presence_rule` | EV2, F18 |
+| FS-EVT-07 | 점검·탈락·유력·이탈: 5월 끝 20, 7월 끝 40·60, 나쁨 2번 연속 또는 20→0 | 미구현(설계) | README 5절, `relationship_checkpoint`, `rule_dropout` | F17, EV21 |
+| FS-EVT-08 | 단계 맞춤: 단계 비트만 호감 단계별 반응, 나머지는 단계 중립 + 단계 한마디, 표정 = 단계 + 감정 | 미구현(설계) | `stage-matching.md` | EV30~EV33, F19 |
+| FS-EVT-09 | 말투 변형: 해요체·반말 둘만, 그 사건에서 닿는 수준만 | 미구현(설계) | `stage-matching.md` 8절 | F20·F22, EV39(검토) |
+| FS-EVT-10 | 계산기: 단계 범위·대사 칸·예산(R1~R8)·시험 경로 Q1~Q12 | 미구현(설계) | `formulas.md` 4·5절, `db/tools/eventsys/`(예정) | — |
+
+### 동작 흐름
+1. 날짜가 오면 열림 조건으로 열린 사건을 고른다(설계도 그래프 3).
+2. 도입에서 등장 히로인을 한 번 정한다(최대 5명, 등장 하한).
+3. 비트마다 선택 → 점수 규칙 → 반응 한 줄 + 한마디 → 흐름(설계도 그래프 2).
+4. 마무리에서 결론(좋음·보통·나쁨, 끝 감정, 기억)을 남긴다.
+5. 결론과 점검이 사다리·화해·경고·이탈·탈락·유력을 정한다.
+
+### 경계와 예외
+- 사건 안에서 저장한 세이브는 비트를 바꿔도 ID 대응표로 옮기고, 못 옮기면 그 사건 마무리로 보낸다. 받은 점수는 다시 주지 않는다(README 11.3, EV15).
+- 탈락·이탈은 되돌리지 않는다. 내보내기 검사가 `cut`·`dropped`를 끄는 효과를 막는다.
+- 점수는 시드에 쓰지 않고 내보낼 때 규칙으로 계산한다(R4).
+
+### 확인한 것
+- 3월 사건 놀이판(그림 페이지)을 node로 돌려 문서의 ENTJ 예와 같은 값을 확인함.
+- 단계 범위·대사 칸은 구간 계산 임시 스크립트로 셈(저장소에 넣지 않음). 정식 계산기는 안 만듦.
+- 게임 실행·Ren'Py 검사·세이브 시험: 안 함(런타임 변경 없음).
+
+## 런타임·세이브 · PR 6 · 브랜치 `claude/runtime-contract-ee66ec`
+
+한 줄 요약: 패치(문장·이름·그림)를 해도 플레이어 세이브가 그대로 열리고, 게임 처리기가 사건 흐름(등장·결론·이탈·점검)과 말투 수준을 직접 계산하며, 판 5 콘텐츠 파일(구조 파일 + 글 표)을 읽을 수 있다. 설계 정본: [런타임·세이브 계약](../design/runtime-save-contract/README.md). 설계도: [`#runtime`](../design-book/index.html#runtime).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-RT-01 | 세이브는 **구조 지문**만 비교한다. 문장·이름·멤버·그림·버전 라벨이 바뀐 빌드는 세이브와 책장 회상을 그대로 연다 | 구현됨 | `save_contract.FIELD_CLASSES`·`fingerprints`, `p2_core.validate_state` | 변경 관리 R5, RC1 |
+| FS-RT-02 | 배역 정체 = 배역 ID + 배역 MBTI. 멤버 교체는 세이브와 무관 | 구현됨 | `save_contract.cast_identity` | R5 |
+| FS-RT-03 | 세이브 불러오기 준비: 판 4·5 변환, 구조가 바뀌면 추가형 자동 이전 또는 검토된 ID 대응표, 사라진 자리는 선택 전이면 사건 첫 줄로. 실패하면(옮길 길 없음·미래 판·손상·스크립트 위치 상실) 묻지 않고 같은 회차의 가장 최근 정상 세이브를 열고 이유를 한 번 알린다. 원본 슬롯은 쓰지 않고, 옮기기 전 원본은 칸마다 하나인 숨은 사본 `_backup-<칸>`에 덮어쓰며 그 칸에 새로 저장하면 지운다 | 구현됨 | `save_contract.prepare_load`, `script.rpy` `load_native`·`fail_over`·`newest_good_slot`·`backup_before_migration` | C9, RC2·RC5·RC26·RC27 |
+| FS-RT-04 | 불러오기의 진행 정본은 세이브 JSON의 RunState. 불러온 뒤 언제나 진행 루프를 다시 시작(스크립트 위치를 잃어도) | 구현됨 | `p2_presentation.PENDING_LOAD`, `label year_resume`, `label year_load_failed` | K10(구현 중 발견) |
+| FS-RT-05 | 출시 관문: 출시한 구조마다 지금 구조로 가는 길이 없으면 빌드 검사 실패 | 구현됨 | `scripts/save_compat.py check`, `game/data/save_migrations.json` | 4.2절 |
+| FS-RT-06 | 조건 붙은 효과(`when`)와 사건 도입 효과(`onEnter`). 한 효과 목록은 한 상태로 평가, 겹치는 효과는 명령 전체 거절 | 구현됨 | `p2_core.apply_effects`, `_enter`, `_complete_event` | M2, RC7 |
+| FS-RT-07 | 사건 흐름: 등장(순위·최대 5·루트 잠금 뒤 3), 사건별 기록(시작·점수 합·끝·결론), 진행 중 결론 조건 `eventOutcome`, 결론 좋음·보통·나쁨, 이탈(나쁨 2번 연속 또는 20을 찍은 뒤 0) → 이별 사건, 점검(탈락·유력), 모두 떠나면 공통 조기 종료, 일반 열림 조건, 10월 고백 후보에서 떠난·빠진 히로인 제외 | 구현됨(콘텐츠 대기) | `p2_core._decide_presence`·`_apply_conclusion_rules`·`_after_completion` | F16·J1·J2·J3, RC8~RC12 |
+| FS-RT-08 | 한 선택에 말로 반응하는 히로인 최대 2명, 나머지는 표정만. 단계가 오르면 반응 동안 직전 단계 표정 값 | 구현됨(그림 대기) | `p2_core._choose_speakers`·`face_for`, `script.rpy` `active_faces` | EV35·EV36, RC13~RC15 |
+| FS-RT-09 | 말투 수준: 해요체 → 반말 → 애교(한 방향 기록), 반응 동안 직전 수준, 수업 장면 조교 해요체, 변형은 해요체·반말 두 수준, 대화 기록은 그때 말투 | 구현됨(변형 대사 대기) | `p2_core._raise_speech_tiers`·`speech_tier_for`, `p2_presentation.line_text` | F20·F22, RC16~RC19 |
+| FS-RT-10 | 이름 토큰 `{cast:배역\|조사}`·`{player\|조사}`(db-schema 문법). 대사·선택지·대화 기록·회상·화면 문구에서 그릴 때 푼다 | 구현됨 | `name_tokens.py`, `p2_presentation.render_text` | C2, 용어 사전 |
+| FS-RT-11 | 판 5 콘텐츠 읽기: 구조 파일 + 글 표, 펼친 사건 그래프(비트마다 선택), 출시판 메모 없음 | 읽기 구현됨(전환은 db-schema 내보내기 뒤) | `content_loader.py`, `p2_core._install_v5_event` | year.json 검토 2·3·4, RC20~RC23 |
+| FS-RT-12 | 결론 화면 표기 좋음·보통·나쁨 | 구현됨(쓰는 화면 대기) | `p2_presentation.OUTCOME_LABELS` | F21 T-G |
+| FS-RT-13 | 옛 세이브 시험 자료: 이전 빌드(main `ddde144`)가 실제 UI로 만든 세이브 10개와 책장 기록 | 구현됨 | `tests/save-fixtures/app-0.6.1-main-ddde144/` | C10 |
+| FS-RT-14 | 세이브에 쌓이는 이력 상한: 처리 기록 최근 64개(그 앞은 이력 해시 `receiptBase` 한 줄), 대화 기록 최근 200줄, 고른 선택지 ID 목록 `choicesMade`는 끝까지. 불러올 때 옛 세이브도 같이 줄인다. Ren'Py 되감기 기록 40개 | 구현됨 | `p2_core.trim_history`·`compact_history`·`validate_state`, `options.rpy` `rollback_length` | 설계 20절, RC24·RC25·RC29 |
+| FS-RT-15 | 루아 3날짜 슬라이스는 개발용: 코드 이름 `dev_`, 화면 문구 「개발용」, 세이브에 저장되는 `lua`·`auto-lua-complete`는 유지. 타이틀 「이야기 선택」은 개발자 모드에서만 보인다 | 구현됨 | `route_catalogs.rpy`, `lua_loader.py`, `screens.rpy` `main_menu` | 설계 20.5절, RC28·RC30 |
+
+### 동작 흐름
+
+1. 화면이 명령(선택지 ID 등)을 보낸다 → `p2_core.execute`가 사본 위에서 효과·커서·사건 흐름·말투 수준을 한 묶음으로 확정한다(설계도 「한 선택 처리 순서」).
+2. 저장하면 Ren'Py 세이브에 RunState와 그 JSON 사본(구조·문장 지문 포함)이 같이 들어간다.
+3. 불러오면 JSON 사본을 `prepare_load`로 검사·변환·이전한 뒤 진행 루프를 다시 시작한다(설계도 「세이브 지문과 불러오기」).
+4. 게임 시작 때 콘텐츠를 읽고 지문을 계산한다. 판 5면 구조 파일과 글 표를 합친다(설계도 「판 5 읽기」).
+5. 사건이 끝날 때 결론 → 이탈·점검 → 완료 효과 → 기록 마감 → 이별 사건 → 경계 또는 모두 떠남(설계도 「사건 흐름 상태」).
+
+### 경계와 예외
+
+- 같은 명령을 다시 보내면 `AlreadyApplied`, 보상이 두 번 들어가지 않는다. 다른 내용으로 같은 토큰이면 거절.
+- 효과가 겹치거나 검증에 실패하면 명령 전체가 거절되고 상태는 그대로다.
+- 미래 판 세이브, 옮길 길이 없는 세이브, 손상 세이브는 원본을 지우지 않고 이유를 보인다. 새 회차로 몰래 바꾸지 않는다.
+- 불러오기·화면 다시 그리기·회상은 효과를 다시 실행하지 않는다.
+
+### 확인한 것 (2026-11-25, macOS arm64, 이 브랜치)
+
+| 검사 | 결과 |
+|---|---|
+| `scripts/local_verify.sh --lint`(기존 Python 시험, 세이브 호환 검사, 세이브 계약 33·사건 흐름 29·말투 9·판 5 12, Ren'Py lint) | 통과(마지막 전체 실행: 판 5 커밋 시점) |
+| 꾸러미 정리 때 정렬(이름 토큰 `\|`, 말투 변형 두 수준) 뒤 Python 시험 | 세이브 계약 33·사건 흐름 29·말투 10·판 5 12 통과. lint·실기는 다시 돌리지 않음 |
+| Ren'Py 실기: 이전 빌드 세이브 10개 불러오기, 같은 세이브를 문장만 바꾼 빌드에서 불러오기, 손상 세이브 보존, 새 세이브 왕복 | 통과(세이브 판 6 시점에 다시 2건 통과) |
+| 안 한 것 | Windows 실기, 패키지 빌드, 사람 플레이, 판 5 실제 내보내기 파일(아직 없음)로 하는 시험, 표정 그림 그리기 |
+
+## 카사노바의 눈 · PR 7 · 브랜치 `claude/casanova-eye-564f3d`
+
+한 줄 요약: 플레이어는 나인기를 만나고 히로인과 인사한 뒤에만 밤 요약과 수첩에서 그 히로인의 호감, 호감 단계, MBTI를 본다.
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-EYE-01 | 공개 조건: 월드 플래그 `naingi_introduced`와 그 히로인의 관계 플래그 `introduced`가 모두 참 | 구현됨 | `p2_core.casanova_eye` | 기획서 6쪽(나인기에게서 얻음). 히로인별 조건은 확장 |
+| FS-EYE-02 | 공개되면 호감 숫자·막대, 호감 단계, MBTI 네 글자 전부 | 구현됨 | `p2_core.casanova_eye`, `p2_presentation.eye_rows` | 기획서 5·6·15쪽 |
+| FS-EYE-03 | 호감 단계 이름: 0 눈과 고개를 돌림, 20 무표정, 40 살짝 웃음, 80 홍조(100 포함). 60은 이름 없이 구간만 | 구현됨 (글만. 표정 그림 없음) | `p2_presentation.eye_stage_text` | 기획서 15쪽, 용어 사전 「호감 단계」 |
+| FS-EYE-04 | 밤 요약·수첩: 공개 전에는 숫자·막대 대신 「카사노바의 눈: 아직 보이지 않음」과 이유 | 구현됨. 이전에는 조건 없이 숫자·막대가 보였다 | `screens.rpy` `night_summary`, `journal` | Founder 지시 2026-11-24 |
+| FS-EYE-05 | 인물 상세(10월 「자세히 보기」): 호감·MBTI를 같은 공개 조건으로 제한 | 구현됨 | `screens.rpy` `candidate_details` | Founder 지시 「기획서대로」 2026-11-24 |
+| FS-EYE-06 | 대화창에는 숫자를 붙이지 않는다 | 유지 | — | Founder 결정 2026-11-24 |
+| FS-EYE-07 | 방 허브의 「호감이 높으면 더 많은 정보」 | 미구현 | 방 허브 없음 | 기획서 17쪽 |
+
+### 동작 흐름
+설계도 `#casanova` 「언제 열리나」·「어디에 보이나」 그래프.
+1. 프롤로그가 끝나면 `naingi_introduced`가 켜진다(기존 사건 효과).
+2. 히로인의 첫 만남 사건이 끝나면 그 히로인의 `introduced`가 켜진다(기존 사건 효과).
+3. 화면이 `eye_rows`(또는 인물 상세는 `casanova_eye`)를 부른다. 두 플래그를 읽고 공개 여부와 값을 돌려준다.
+4. 화면은 공개면 숫자·막대·단계·MBTI를, 아니면 잠김 문구를 그린다.
+
+### 경계와 예외
+- 상태를 바꾸지 않는다. 세이브·불러오기·되돌리기 뒤에도 같은 상태에서 같은 결과다.
+- 세이브 필드와 `schemaVersion`은 바뀌지 않는다. 기존 세이브는 그대로 열린다.
+- 모르는 배역 ID는 `RuleError`.
+- 호감이 떨어져도 공개는 유지된다(공개 조건이 호감에 기대지 않는다). 단계 이름만 현재 호감을 따른다.
+
+### 확인한 것
+2026-11-24, 로컬 Mac, Python 3.14, Ren'Py 8.5.3.
+- `tests/phase8/test_casanova_eye.py` 12건 OK(2026-11-25 다섯 단계 맞춤 뒤 다시 OK).
+- `tests/phase3/test_presentation.py` 25건, `tests/phase8/test_pr12_ui_contract.py` 6건, `tests/phase3/test_annual_continuity.py` 3건, `tests/phase3/test_year_paths.py` 11건 OK.
+- `tests/shell/test_shell_frame.py` 타이틀 문구 2건 실패. 변경 전 `ddde144`에서도 같다.
+- Ren'Py lint 오류 없음. 실제 엔진 캡처 `eye_capture` PASS(밤 요약·수첩, 잠김/공개). 증거 `renpy/phase3-year-runtime/evidence/casanova-eye/`. 캡처는 다섯 단계 맞춤 전 판이며 그 화면의 문구(40–59점 · 살짝 웃음)는 바뀌지 않았다.
+- 안 함: 인물 상세 실제 화면 캡처(10월까지 진행 필요).
+
+## 제작 DB · PR 5 · 3656d08
+
+한 줄 요약: 제작자가 게임 콘텐츠를 git의 표별 시드로 관리하고, 검사를 통과한 시드에서 게임 파일(`year.json`, actor JSON)과 Founder용 CSV를 만든다. 히로인 에이전트의 반응 초안은 대기열에서 사람이 승인한 것만 시드로 들어간다.
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-db-01 | 시드 → content.db → year.json·actor JSON 내보내기와 바이트 일치 검사 | 구현됨 | `db/tools/yeardb.py`, `yeardb/core.py`, `scripts/local_verify.sh` | Founder 2026-11-24(DB 두기), F2 |
+| FS-db-02 | 시드 판과 마이그레이션(판 1→12), 실패하면 되돌림 | 구현됨 | `db/tools/migrate.py`, `db/migrations/001~011` | M3 |
+| FS-db-03 | 이름·그림은 멤버가 가짐, 배역에 앉힌 이력, 조사 토큰 `{cast:…\|은}` | 구현됨 | `cast_member_assignment`, `member_name`, `yeardb/tokens.py` | H1~H3, C2·C3 |
+| FS-db-04 | 자산 등록표(판·sha256·권리), 초상 16장, 출시 채널 권리 게이트 | 구현됨 | `asset`, `asset_revision`, `cast_asset`, `actor_layout` | C1, H4~H8 |
+| FS-db-05 | 비트·비트별 선택·흐름, 결론·이탈·점검·사다리·등장 표(행은 데이터 단계에서) | 구현됨(표) / 미구현(게임이 읽기) | `template_beat`, `choice`, `rule_*`, `event_presence_rule` 등 | F16, F17, J1~J4 |
+| FS-db-06 | 함정 표(유형 × 상황 태그 × 하는 일)와 이길 길·상한 검사 | 구현됨 | `type_trap`, `yeardb/rules.py`, `yeardb/registry.py` | F23, J7 |
+| FS-db-07 | 말투 변형(해요체·반말) 표 | 구현됨(표) / 미구현(게임이 읽기) | `line_variant`, `base_tier` | F20, F22, J6 |
+| FS-db-08 | 반응 초안 대기열: 패킷(판 2, 상황 태그·장소·하는 일·등록부 판 포함)·입력 해시 재사용·형식·말투·점수 검사·승인(직전에 규칙 다시 계산, R302·R304)·되돌리기 | 구현됨 | `db/tools/agentq/`, `db/agent_schema.sql` | F3, G1~G4 |
+| FS-db-09 | 변경 영향 명령, 묘비, Founder용 CSV 내보내기 | 구현됨 | `yeardb.py impact`, `retired_id`, `yeardb.py export-csv` | C4·C5, J5 |
+
+### 동작 흐름
+1. 시드를 바꿀 때는 마이그레이션(`migrate.py`)만 표 모양을 바꾼다. 사람은 값 행을 고친다.
+2. `yeardb.py build`가 시드를 `content.db`로 만들며 FK·CHECK를 검사한다.
+3. `yeardb.py check`가 검사 뷰와 내보내기 검사를 거쳐 `year.json`과 actor JSON을 만들고 지금 파일과 바이트로 비교한다(설계도 「한눈에」 그래프).
+4. 에이전트: `agentq.py packet` → `bin/loom-agent` 실행 → `agentq.py ingest` → `review approve --write-seed`(설계도 「에이전트 대기열」 그래프).
+5. `yeardb.py export-csv`가 감정·단계·점검·사건 목록·함정 CSV를 한국어로 만든다.
+
+### 경계와 예외
+- 게임은 SQLite를 열지 않는다. 새 표(비트, 결론, 등장, 말투 변형)는 `year.json`에 아직 나가지 않는다(runtime-contract 몫). 새 관계 플래그는 `runtime_ready=0`이라 내보내지 않는다.
+- 마이그레이션이 실패하면 시드 파일을 원래 바이트로 되돌린다(M003). 내보내기가 바이트로 다르면 M004.
+- 저장소 시드에 승인 결과를 쓰려면 `MIYEONSI_SEED_AUTHORITY=db-seed`가 필요하다(R004). 승인 점수는 언제나 규칙 점수다.
+- 세이브 영향 없음: 내보낸 파일이 바이트까지 같다.
+
+### 확인한 것
+2026-11-25, 이 Mac(Python 3.14.8, SQLite 3.53.4): `python3 -m unittest discover -s db/tests` 전부 통과, 저장소 시드 `migrate.py` 판 1→12와 재실행 NOOP, `yeardb.py check`가 `year.json`과 actor JSON 3개 바이트 일치, `scripts/local_verify.sh` 기본 모드 통과. Ren'Py lint·실행은 안 함. 실제 히로인 에이전트 실행은 안 함(페르소나·말투 등록이 아직 없다).
+
+## 루아 등장 · PR 8 · 기준 main `de8be73`(시드 판 12)
 
 한 줄 요약: 루아(INFP)가 새얀의 사건 2곳(3/8 첫 만남, 4/19 겹친 약속)에 같이 등장하고, 플레이어가 고른 선택지 하나가 새얀과 루아의 호감을 함께 바꾼다.
 
@@ -194,6 +395,7 @@ Player-visible behaviour, runtime code under `renpy/**`, and `pending_rule_excep
 | FS-RC-04 | 4/19 「두 번 적힌 약속」: 루아가 끼어들어 새얀이 밀어 둔 약속이 루아의 것임이 드러난다. 루아 0 / +5 / −5(새얀과 같은 방향) | 구현됨 | 같은 시드 표(`p3.saeyan.overbook.*.lua.*`) | 확장(P 극 태그 선적용) |
 | FS-RC-05 | 첫 만남 뒤 루아 `introduced` 기억 | 구현됨 | `effect.jsonl`(사건 마무리 효과) | — |
 | FS-RC-06 | 루아는 10월 고백 후보에 나오지 않는다(루트가 없음) | 구현됨 | `p2_core` 경계·후보 계산이 루트 소유 배역만 셈 | 기획서 14쪽(80 이상 한 명 고르기)은 루트가 생긴 뒤 다시 정함 |
+| FS-RC-07 | 0.6.1 세이브를 루아가 들어간 판으로 옮긴다(루아 = 시작 프로필 값) | 구현됨 | `game/data/save_migrations.json`, `game/data/save_structures/22f92ba4….json`, `save_contract._apply_step` | 런타임·세이브 계약 4.3(히로인 추가) |
 
 ### 동작 흐름
 설계도 장 `docs/design-book/parts/ref-cast.md`의 「장면 흐름」 그래프.
@@ -204,11 +406,12 @@ Player-visible behaviour, runtime code under `renpy/**`, and `pending_rule_excep
 
 ### 경계와 예외
 - 무대에 없는 히로인을 효과 대상으로 쓰면 콘텐츠를 읽을 때 거부한다(`Cross-cast authored binding`).
-- 배역이 늘어 세이브 계약이 바뀌었다(`castMappingVersion` `phase3.provisional.2`, `contentVersion` `annual.pilot.2`). 이전 세이브는 「이전 버전의 기록」으로 표시되고 불러오지 않는다. 원본 슬롯과 현재 진행은 그대로다. 변환은 없다.
+- 배역이 늘어 새얀 연간의 **구조 지문**이 바뀌었다(`22f92ba4…`). 출시된 0.6.1 구조(`bd270f7d…`)에서 오는 이전 기록 한 줄(`castChanges: cast.04 add`, Founder 승인 근거 기록)을 `game/data/save_migrations.json`에 더했다. 0.6.1 세이브는 「옮김」으로 열리고, 루아 관계 칸은 그 세이브의 시작 프로필 값(14쪽 궁합표)으로 채운다. 새얀 관계·커서·기록은 그대로다. 루아 개발 슬라이스 세이브는 추가만 있어 자동으로 옮겨진다. 이미 3/8을 지난 세이브는 루아의 첫 만남 점수를 받지 않는다(지어내지 않음).
 - 줄마다 누가 서 있는지는 아직 모델에 없다. 호수 선택 뒤 루아가 떠나는 대사에도 그림은 남는다.
 
 ### 확인한 것
-- `python3 db/tools/yeardb.py check`: `year.json`과 배우 JSON 3개 바이트 일치(2026-11-25, 시드 판 5).
-- `bash renpy/phase3-year-runtime/scripts/local_verify.sh`(Python 검사만): phase3·7·8 시험 전부 통과.
-- `renpy.sh . lint --error-code`: exit 0(시드 판 1 위에서, 리베이스 전).
-- Ren'Py 실제 실행: 시작 호감(ENTJ 플레이어 새얀 30·루아 40)까지만 확인. 루아 장면·저장/이어하기는 **안 함**(Founder 지시로 실행 시험 중지).
+main(`de8be73`, PR 5 병합 뒤)을 이 브랜치에 병합한 상태에서 2026-11-25, macOS arm64, Python 3.14.
+- `python3 db/tools/yeardb.py check`: `year.json`과 배우 JSON 3개 바이트 일치(시드 판 12).
+- `bash renpy/phase3-year-runtime/scripts/local_verify.sh`(Python만, `--lint` 없음): exit 0. 세이브 호환 검사(4 inventories, 2 released, 2 legacy, 1 migration), 세이브 계약 39, 사건 흐름 29 등 전부 통과.
+- `db/tests/*`: 7개 파일이 이 브랜치에서만 실패(main에서는 통과). 원인은 `db/tools/migrate.py`의 「판 1 고정 시드 → 지금 `year.json` 바이트 일치」 검사와 살아 있는 시드 행 수 고정 시험이 시드 콘텐츠 변경을 전제하지 않는 것. db-schema 소관(PR 본문 「알아야 할 것」).
+- Ren'Py lint·실제 실행: **안 함**(Founder 지시로 실행 시험 중지). 이전 판(시드 판 1)에서 lint exit 0, 시작 호감(ENTJ 새얀 30·루아 40)까지만 엔진에서 확인.

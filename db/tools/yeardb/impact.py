@@ -13,12 +13,19 @@ ASSET_TABLES = {
     'asset', 'asset_revision', 'cast_asset', 'actor_layout', 'scene', 'expression_stage',
 }
 RULE_TABLES = {
-    'rule_pole_affection', 'mbti_affinity', 'ruleset', 'effect', 'condition',
+    'rule_pole_affection', 'rule_event_outcome', 'rule_dropout', 'emotion',
+    'mbti_affinity', 'ruleset', 'effect', 'condition',
+    'registry_import', 'situation_tag', 'option_intent', 'type_trap',
 }
 # Runtime-contract fingerprint list is not received; these stay unclassified.
 STRUCTURE_TABLES = {
     'cast', 'route', 'route_milestone', 'calendar_entry', 'calendar_slot',
     'event_prerequisite', 'event_cast_binding', 'boundary', 'boundary_route', 'ending',
+    'template_beat', 'beat_option_authored', 'beat_option_memory',
+    'event_open_alt', 'event_presence_rule', 'event_slot_candidate',
+    'relationship_checkpoint', 'event_outcome_line', 'event_memory_flag',
+    'ladder_template', 'ladder_rung', 'emotion_line', 'memory_line',
+    'emotion_shift_line', 'stage_tail_line', 'stage_meaning',
 }
 MIXED_TABLES = {'event', 'choice', 'choice_option', 'event_line', 'event_callback', 'speaker'}
 GROUP_ORDER = ('text', 'note', 'asset', 'structure', 'rule', 'unclassified')
@@ -114,7 +121,7 @@ def _token_hits(tables, names, target):
     hits = []
     for table, field in TOKEN_FIELDS:
         pk_col = {
-            'event_line': 'line_id', 'choice_option': 'option_id', 'choice': 'choice_id',
+            'event_line': 'line_id', 'line_variant': 'line_id', 'choice_option': 'option_id', 'choice': 'choice_id',
             'event': 'event_id', 'event_callback': 'callback_id',
         }[table]
         for row in tables.get(table) or []:

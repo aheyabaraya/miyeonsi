@@ -77,37 +77,37 @@ class MigrateTests(unittest.TestCase):
             'build', '--seed-dir', str(self.seed), '--db', str(self.root / 'content.db'),
         ])
         self.assertEqual(code, 1)
-        self.assertEqual(err, 'ERROR S001: seed format 1, schema expects 5; run db/tools/migrate.py\n')
+        self.assertEqual(err, 'ERROR S001: seed format 1, schema expects 12; run db/tools/migrate.py\n')
         self.assertEqual(stdout, '')
 
         code, stdout, err = self._run_migrate('--check')
         self.assertEqual(code, 1)
-        self.assertEqual(err, 'ERROR M001: pending seed migrations: 001,002,003,004\n')
+        self.assertEqual(err, 'ERROR M001: pending seed migrations: 001,002,003,004,005,006,007,008,009,010,011\n')
         self.assertEqual(stdout, '')
 
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'MIGRATED 1 -> 5 steps=001,002,003,004\n')
-        self.assertEqual(yeardb.seed_format_version(self.seed), 5)
+        self.assertEqual(stdout, 'MIGRATED 1 -> 12 steps=001,002,003,004,005,006,007,008,009,010,011\n')
+        self.assertEqual(yeardb.seed_format_version(self.seed), 12)
         after = fx.snapshot_jsonl(self.seed)
         report = (self.migrations / 'report.jsonl').read_bytes()
 
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'NOOP seed_format_version=5\n')
+        self.assertEqual(stdout, 'NOOP seed_format_version=12\n')
         self.assertEqual(fx.snapshot_jsonl(self.seed), after)
         self.assertEqual((self.migrations / 'report.jsonl').read_bytes(), report)
 
         code, stdout, err = self._run_migrate('--check')
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'OK migration: seed_format_version=5 pending=0\n')
+        self.assertEqual(stdout, 'OK migration: seed_format_version=12 pending=0\n')
 
     def test_2_golden_migration_byte_identical(self):
         captured = {rel: hashlib.sha256((fx.RUNTIME / rel).read_bytes()).hexdigest() for rel in ACTOR_FILES}
         pending_before = fx.PENDING.read_bytes()
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'MIGRATED 1 -> 5 steps=001,002,003,004\n')
+        self.assertEqual(stdout, 'MIGRATED 1 -> 12 steps=001,002,003,004,005,006,007,008,009,010,011\n')
         with fx.highlight_env(self.highlight):
             code, stdout, err = fx.run_yeardb([
                 'check', '--seed-dir', str(self.seed),
@@ -155,6 +155,18 @@ class MigrateTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(
             err, 'ERROR M003: migration rolled back: injected failure after first file replacement\n',
+        )
+        self.assertEqual(fx.snapshot_jsonl(self.seed), before_seed)
+        self.assertFalse((self.seed.parent / '.migrate-backup').exists())
+        self.assertFalse((self.seed.parent / '.migrate-new').exists())
+        self.assertEqual(yeardb.seed_format_version(self.seed), 1)
+
+    def test_m003_inject_after_006_options(self):
+        before_seed = fx.snapshot_jsonl(self.seed)
+        code, stdout, err = self._run_migrate('--inject-fail', 'after_006_options')
+        self.assertEqual(code, 1)
+        self.assertEqual(
+            err, 'ERROR M003: migration rolled back: injected failure after 006 option rows\n',
         )
         self.assertEqual(fx.snapshot_jsonl(self.seed), before_seed)
         self.assertFalse((self.seed.parent / '.migrate-backup').exists())

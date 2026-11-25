@@ -12,12 +12,22 @@ init -10 python:
     import narrative_loader
     with renpy.file("data/narrative/annual-bundle.json") as f:
         annual_bundle = json.load(f)
-    catalog = narrative_loader.build_annual_catalog(year_raw, annual_bundle)
+    import save_contract
+    with renpy.file("data/save_migrations.json") as f:
+        save_compat_raw = json.load(f)
+    save_inventories_raw = {}
+    for _fp in save_compat_raw.get('inventoryFiles', []):
+        with renpy.file("data/save_structures/" + _fp + ".json") as f:
+            save_inventories_raw[_fp] = json.load(f)
+    catalog = narrative_core.attach_save_compat(narrative_loader.build_annual_catalog(year_raw, annual_bundle), save_compat_raw, save_inventories_raw)
     SCENE_PATHS = visual_presentation.SCENE_PATHS
     MBTI_TYPES = visual_presentation.MBTI_TYPES
     QA_INITIAL_PROFILES = visual_presentation.QA_INITIAL_PROFILES
     QA_COMPARISONS = visual_presentation.QA_COMPARISONS
-    SAVE_VERSION_KEYS = ('schemaVersion', 'contentVersion', 'rulesetVersion', 'castMappingVersion', 'buildID')
+    SAVE_VERSION_KEYS = ('schemaVersion',) + narrative_core.LABEL_KEYS
+    # One hidden byte copy per slot, made when a load converts or migrates it,
+    # overwritten next time, deleted when the player saves into that slot (RC26).
+    BACKUP_PREFIX = "_backup-"
 
     def dismiss_load_toast():
         if isinstance(run_state, dict):
@@ -49,7 +59,17 @@ init -10 python:
 
     def display_text(text, state=None):
         source = state if state is not None else (replay_record if gallery_replay else run_state)
-        return visual_presentation.safe_text(text, source)
+        return visual_presentation.safe_text(text, source, catalog)
+
+    def display_line(node, state=None):
+        # F20: the speaking heroine's speech tier picks the wording variant.
+        source = state if state is not None else run_state
+        tier = narrative_core.speech_tier_for(source, catalog, node) if source else None
+        return display_text(visual_presentation.line_text(node, tier, catalog), source)
+
+    def render_name(text):
+        # UI strings that mention a heroine use the same name tokens as dialogue.
+        return visual_presentation.render_text(text, None, catalog)
 
     def clean_name(value):
         return visual_presentation.clean_name(value)
@@ -115,23 +135,29 @@ init -10 python:
         data['year_mode'] = run_state['mode'] if run_state else None
         data['year_node'] = copy.deepcopy(run_state['cursor']) if run_state else None
         data['year_revision'] = run_state['revision'] if run_state else None
-        data['year_contract_fingerprint'] = catalog['contractFingerprint']
-        data['year_cast_identity'] = {cid: cast['canonicalMemberID'] for cid, cast in catalog['casts'].items()}
+        data['year_structure_fingerprint'] = catalog['structureFingerprint']
+        data['year_text_fingerprint'] = catalog['textFingerprint']
+        data['year_cast_identity'] = save_contract.cast_identity(catalog)
         # JSON preflight validates IDs/state before native pickle loading can
         # replace the current run. Native saves still require trusted provenance.
         data['year_state_preflight'] = copy.deepcopy(run_state)
     config.save_json_callbacks.append(save_metadata)
 
-    def slot_status(slot):
+    def slot_load_status(slot):
+        """save_contract status ('ready', 'converted', 'migrated', 'rewound', ...) or empty/damaged."""
         try:
             data = renpy.slot_json(slot)
             if not data:
                 return 'empty' if not renpy.can_load(slot) else 'damaged'
-            if shell_frame.year_save_resumes_year(data, catalog, narrative_core.VERSIONS, SAVE_VERSION_KEYS):
-                return 'ready'
-            return 'incompatible'
+            return shell_frame.year_save_status(data, catalog)
         except Exception:
             return 'damaged'
+
+    def slot_status(slot):
+        status = slot_load_status(slot)
+        if status in save_contract.LOADABLE:
+            return 'ready'
+        return status if status in ('empty', 'damaged') else 'incompatible'
 
     def save_compatible(slot):
         return slot_status(slot) == 'ready'
@@ -157,6 +183,8 @@ init -10 python:
             if capture:
                 renpy.take_screenshot()
             renpy.save(slot, extra_info="%s · %s" % (narrative_core.date_for(run_state, catalog), route_name()))
+            if renpy.can_load(BACKUP_PREFIX + slot):
+                renpy.unlink_save(BACKUP_PREFIX + slot)
             if not quiet:
                 renpy.notify("기록을 저장했어요.")
             return True
@@ -189,17 +217,82 @@ init -10 python:
     def continue_year():
         slot = year_continue_slot()
         if not slot:
-            renpy.show_screen('operation_error', title="이어갈 기록이 없어요", message="새얀 1년을 시작한 뒤 저장하면 이어서 열 수 있어요.")
+            renpy.show_screen('operation_error', title="이어갈 기록이 없어요", message=render_name("{cast:cast.01} 1년을 시작한 뒤 저장하면 이어서 열 수 있어요."))
             return
         load_native(slot)
 
-    def load_native(slot):
-        status = slot_status(slot)
-        if status != 'ready':
-            renpy.show_screen('operation_error', title="기록을 불러올 수 없어요", message="이 기록은 비어 있거나 손상되었거나 개발 콘텐츠가 달라진 이전 버전의 기록입니다. 원본 슬롯은 보존됩니다. 타이틀에서 새 회차를 시작하거나 같은 버전의 기록을 선택해 주세요.")
+    LOAD_FAILURE_TEXT = {
+        'future': "더 새로운 버전의 게임에서 만든 기록입니다.",
+        'incompatible': "업데이트로 옮길 수 없게 바뀐 기록입니다.",
+        'damaged': "기록 내용이 손상되었습니다.",
+        'empty': "비어 있는 칸입니다.",
+    }
+
+    def slot_run_id(slot):
+        try:
+            return ((renpy.slot_json(slot) or {}).get('year_state_preflight') or {}).get('runID')
+        except Exception:
+            return None
+
+    def newest_good_slot(run_id, exclude):
+        """Newest loadable save of the same run (any slot group, any mode)."""
+        best, best_mtime = None, None
+        try:
+            groups = [reading_save_slots(group) for group in ('manual', 'auto', 'quick')]
+        except NameError:  # slot menu not loaded (headless adapter tests)
+            return None
+        for slots in groups:
+            for other in slots:
+                if other in exclude or other == shell_frame.SHELL_SLOT or slot_run_id(other) != run_id:
+                    continue
+                if slot_status(other) != 'ready':
+                    continue
+                try:
+                    stamp = renpy.slot_mtime(other)
+                except Exception:
+                    continue
+                if stamp is not None and (best_mtime is None or stamp > best_mtime):
+                    best, best_mtime = other, stamp
+        return best
+
+    def fail_over(failed_slot, reason, run_id=None, from_after_load=False):
+        """RC27: one failure path. Open the newest good save of the same run and
+        say why; originals are never written. Returns False when none exists."""
+        fallback = visual_presentation.LOAD_FALLBACK
+        fallback['tried'].add(failed_slot)
+        run_id = run_id or slot_run_id(failed_slot)
+        alternative = newest_good_slot(run_id, fallback['tried']) if run_id and len(fallback['tried']) <= 4 else None
+        if alternative is None:
+            visual_presentation.clear_load_fallback()
+            return False
+        fallback['notice'] = ("「" + safe_slot_info(failed_slot) + "」 기록은 열 수 없어 같은 회차의 가장 최근 기록(" + safe_slot_info(alternative) + ")을 열었어요.\n"
+                              "이유: " + reason + "\n원본 기록은 그대로 둡니다.")
+        load_native(alternative, checkpoint=not from_after_load)
+        return True
+
+    def backup_before_migration(slot, status):
+        # Loading never rewrites the original slot. A converted or migrated save
+        # also keeps one hidden byte copy per slot (RC26), replaced each time.
+        if status == 'ready' or slot.startswith(BACKUP_PREFIX):
             return
-        visual_presentation.clear_load_recovery()
-        if run_state is not None and not gallery_replay:
+        try:
+            if renpy.can_load(BACKUP_PREFIX + slot):
+                renpy.unlink_save(BACKUP_PREFIX + slot)
+            renpy.copy_save(slot, BACKUP_PREFIX + slot)
+        except Exception:
+            pass
+
+    def load_native(slot, checkpoint=True):
+        status = slot_load_status(slot)
+        if status not in save_contract.LOADABLE:
+            if fail_over(slot, LOAD_FAILURE_TEXT.get(status, "기록을 열 수 없습니다.")):
+                return
+            renpy.show_screen('operation_error', title="기록을 불러올 수 없어요", message=LOAD_FAILURE_TEXT.get(status, "기록을 열 수 없습니다.") + " 같은 회차의 다른 정상 기록도 없습니다. 원본 슬롯은 보존됩니다. 타이틀에서 새 회차를 시작하거나 다른 기록을 선택해 주세요.")
+            return
+        backup_before_migration(slot, status)
+        if checkpoint:
+            visual_presentation.clear_load_recovery()
+        if checkpoint and run_state is not None and not gallery_replay:
             try:
                 narrative_core.validate_state(run_state, catalog)
                 # Native interpreter checkpoint, not just a copied state dict.
@@ -211,10 +304,41 @@ init -10 python:
                 renpy.show_screen('operation_error', title="현재 진행을 보호할 수 없어 불러오지 않았어요", message="복구 기록을 저장하지 못했습니다. 현재 진행은 유지됩니다.\n" + str(error))
                 return
         try:
+            visual_presentation.set_pending_load(slot, renpy.slot_json(slot))
             renpy.load(slot)
         except Exception as error:
-            visual_presentation.clear_load_recovery()
+            visual_presentation.take_pending_load()
+            if checkpoint:
+                visual_presentation.clear_load_recovery()
+            if fail_over(slot, str(error)):
+                return
             renpy.show_screen('operation_error', title="불러오지 못했어요", message="원본 슬롯은 바꾸지 않았습니다. 다른 기록을 선택해 주세요.\n" + str(error))
+
+    def year_prepare_loaded_state():
+        """After native unpickling: rebind the catalog, then convert/migrate the
+        loaded RunState on a copy. Nothing is applied or re-awarded here."""
+        store.speaking_actor_id = None
+        store.load_validation_error = ""
+        pending = visual_presentation.take_pending_load()
+        visual_presentation.LOAD_FALLBACK['last'] = {'slot': pending.get('slot'), 'runID': (pending.get('state') or {}).get('runID')} if pending else {}
+        try:
+            source = run_state
+            if pending:
+                # JSON copy written at save time wins over the pickled store
+                # (see p2_presentation.PENDING_LOAD).
+                source = pending['state']
+                store.active_route_key = pending['route']
+            restore_route_after_load()
+            status, prepared, reason = narrative_core.prepare_load(source, catalog)
+            if status not in save_contract.LOADABLE:
+                raise narrative_core.RuleError(reason)
+            store.run_state = copy.deepcopy(prepared)
+            if status != 'ready':
+                renpy.block_rollback()
+            return status
+        except Exception as error:
+            store.load_validation_error = "기록 내용이 이 버전의 진행 구조와 맞지 않습니다. 원본 저장은 보존됩니다.\n" + str(error)
+            return 'incompatible'
 
     def recover_failed_load(message):
         recovery = visual_presentation.LOAD_RECOVERY
@@ -222,6 +346,7 @@ init -10 python:
             recovery['recovering'] = True
             recovery['message'] = message
             try:
+                visual_presentation.set_pending_load(visual_presentation.RECOVERY_SLOT, renpy.slot_json(visual_presentation.RECOVERY_SLOT))
                 renpy.load(visual_presentation.RECOVERY_SLOT)
             except Exception as error:
                 visual_presentation.clear_load_recovery()
@@ -271,6 +396,9 @@ init -10 python:
         store.active_cast_ids = list(node.get('activeCastIDs', []))
         store.active_pose = node.get('pose', 'neutral')
         store.active_speaker_id = node.get('speaker', 'narrator')
+        # EV36 face values per heroine on stage ({stage, emotion}). Drawing waits
+        # for per-stage expression art; until then the screen keeps its two poses.
+        store.active_faces = narrative_core.face_for(run_state, catalog) if run_state and not gallery_replay else {}
 
 
 default run_state = None
@@ -280,6 +408,7 @@ default active_line = ""
 default active_scene = "campus_day"
 default active_pose = "neutral"
 default active_cast_ids = []
+default active_faces = {}
 default setup_name = "새내기"
 default setup_mbti = "ENTJ"
 default setup_profile_id = "approved.mbti"
@@ -301,6 +430,8 @@ default persistent.text_size = 31
 default persistent.high_contrast = False
 default persistent.show_numeric_outcomes = False
 default suppress_load_notify = False
+default year_load_status = 'ready'
+define config.load_failed_label = "year_load_failed"
 
 define story_character = Character("[active_speaker]", who_color="#25364a", callback=actor_speech_callback)
 
@@ -324,8 +455,8 @@ label start:
 
 label narrative_loop:
     while run_state['mode'] != 'ending':
-        if route_slice_finished():
-            jump lua_slice_end
+        if dev_route_slice_finished():
+            jump dev_lua_slice_end
         if run_state['mode'] == 'calendar':
             $ active_scene = current_entry()['scene']
             $ active_cast_ids = []
@@ -359,7 +490,7 @@ label narrative_loop:
                 with Dissolve(.25)
             if scene_node['kind'] == 'dialogue':
                 $ active_speaker = speaker_name(active_speaker_id)
-                $ active_line = display_text(scene_node['text'])
+                $ active_line = display_line(scene_node)
                 $ pending_command = captured_command('advance')
                 if scene_node['id'] not in persistent.year_read_line_ids:
                     $ renpy.config.skipping = None
@@ -418,17 +549,7 @@ label replay_ending:
 label after_load:
     if active_flow == "shell":
         jump shell_after_load
-    $ speaking_actor_id = None
-    $ load_validation_error = ""
-    python:
-        try:
-            restore_route_after_load()
-            narrative_core.validate_state(run_state, catalog)
-            # Loaded data is detached, and no event-entry or reward is executed.
-            detached = copy.deepcopy(run_state)
-            store.run_state = detached
-        except Exception as error:
-            load_validation_error = "기록 내용이 이 연간 개발 후보 버전의 계약과 맞지 않습니다. 원본 저장은 보존됩니다.\n" + str(error)
+    $ year_load_status = year_prepare_loaded_state()
     python:
         if isinstance(run_state, dict):
             run_state["lastChanges"] = []
@@ -437,6 +558,10 @@ label after_load:
     $ dismiss_load_toast()
     $ suppress_load_notify = True
     if load_validation_error:
+        python:
+            _last = visual_presentation.LOAD_FALLBACK.get('last') or {}
+            if _last.get('slot') and _last.get('slot') != visual_presentation.RECOVERY_SLOT:
+                fail_over(_last['slot'], load_validation_error, _last.get('runID'), from_after_load=True)
         $ load_validation_error = recover_failed_load(load_validation_error)
         call screen fatal_load_error(load_validation_error)
     else:
@@ -447,4 +572,41 @@ label after_load:
                 renpy.show_screen('operation_error', title="이전 진행을 복구했어요", message=recovery_message)
             else:
                 visual_presentation.clear_load_recovery()
+        if run_state is not None and not gallery_replay:
+            jump year_resume
     return
+
+# Ren'Py lands here when a save's script position no longer exists (the script
+# changed in a patch). Stores are already restored; resume from RunState only.
+label year_load_failed:
+    if active_flow == "shell":
+        $ renpy.full_restart()
+    $ year_load_status = year_prepare_loaded_state()
+    if load_validation_error or run_state is None:
+        python:
+            _last = visual_presentation.LOAD_FALLBACK.get('last') or {}
+            if _last.get('slot'):
+                fail_over(_last['slot'], load_validation_error or "진행 위치를 찾지 못했습니다.", _last.get('runID'), from_after_load=True)
+        call screen fatal_load_error(load_validation_error or "기록의 진행 위치를 찾지 못했습니다. 원본 저장은 보존됩니다.")
+        $ renpy.full_restart()
+    jump year_resume
+
+# Every successful year load re-enters the progression loop from RunState, so the
+# screen shows the current build's text and names and captures fresh commands.
+# The loop never re-applies effects: commands commit only on new player input.
+label year_resume:
+    python:
+        while renpy.call_stack_depth():
+            renpy.pop_call()
+        speaking_actor_id = None
+        pending_command = None
+    show screen story_stage
+    python:
+        _notice = visual_presentation.LOAD_FALLBACK.get('notice')
+        visual_presentation.clear_load_fallback()
+    if _notice:
+        $ renpy.show_screen('operation_error', title="다른 기록으로 열었어요", message=_notice)
+    elif year_load_status == 'rewound':
+        $ renpy.show_screen('operation_error', title="장면이 바뀌었어요", message="업데이트로 이 사건의 장면 구성이 바뀌어 사건의 처음부터 이어 갑니다. 이미 받은 호감·단서와 지난 선택은 그대로입니다.")
+    $ year_load_status = 'ready'
+    jump narrative_loop

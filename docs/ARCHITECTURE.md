@@ -14,11 +14,14 @@
 
 ### 현재 요청과 원본과 제안을 구분한다
 
-- **현재 사용자 방향:** Steam 완성판을 목표로 전체 구조부터 설계한다. 16개 MBTI 역할에는 기존 창작 AI 아이돌 멤버 13명을 사용하고, 부족한 3자리는 임시 중복으로 채운다. 중복 대상과 배역 배치는 아직 정하지 않았다.
+- **현재 사용자 방향 (2026-11-25):** Steam 완성판을 목표로 전체 구조부터 설계한다. 히로인 16명 모두 최종 초상이 있다(loom PR #29 highlight identity 초상, 코드 `M01`–`M16` ↔ 배역 `cast.01`–`cast.16`). 멤버에서는 **그림과 이름만** 쓰고, 성격·말투는 배역 MBTI의 유형 문서에서 온다(F14). 자세한 것은 3절 「현재」.
+- (기록) 앞선 방향: 16개 MBTI 역할에는 기존 창작 AI 아이돌 멤버 13명을 사용하고, 부족한 3자리는 임시 중복으로 채운다. 중복 대상과 배역 배치는 아직 정하지 않았다.
 - **원본 기획:** 대학에서 보내는 약 1년, 나인기와의 관계와 기억 회복, 10월 이후 한 사람 선택, 연애와 미스터리가 합쳐지는 결말, 호감 0~100과 선택 변화 +5/-5/0이다. [원본 기획서][source]
 - **이 문서의 제안:** 아래 상태 이름, 책임 분리, 데이터 필드, 검증 절차다. 구현된 기능이나 승인된 세부 규칙을 뜻하지 않는다. 원본의 충돌은 규칙 결정표에 남긴다.
 
-기존 아이돌은 사용자가 만든 창작 IP의 캐릭터다. **원본 멤버 설정의 MBTI**와 **게임 배역의 MBTI**를 분리한다. 멤버 설정을 게임 편의에 맞춰 덮어쓰지 않는다. 임시 중복 3자리를 최종판에서 유지할지, 다른 캐릭터로 교체할지는 이후 콘텐츠 결정이다.
+멤버는 사용자가 만든 창작 IP의 캐릭터다. 게임은 멤버의 그림과 이름만 쓰고 프로필(성격·말투 설정)은 쓰지 않는다(F14, 2026-11-25).
+
+(기록) 기존 아이돌은 사용자가 만든 창작 IP의 캐릭터다. **원본 멤버 설정의 MBTI**와 **게임 배역의 MBTI**를 분리한다. 멤버 설정을 게임 편의에 맞춰 덮어쓰지 않는다. 임시 중복 3자리를 최종판에서 유지할지, 다른 캐릭터로 교체할지는 이후 콘텐츠 결정이다.
 
 기준 자료는 GitHub [기준 커밋][commit]의 기획과 기존 [DESIGN.md](DESIGN.md)다. 2026-09-14 UTC 커밋의 문서는 2026-09-15로 표기돼 있다. Drive 최신본은 독립적으로 확인하지 못했다. 이번 문서는 게임 구현·엔진 설치·실행 검증을 포함하지 않는다. 이 문서와 [제작 계획](DEVELOPMENT_PLAN.md)이 전체 구조와 제작 순서의 최신 기준이며, DESIGN.md는 원본 규칙과 상세 제안의 참고 문서다.
 
@@ -69,9 +72,21 @@
 
 전체 구조를 먼저 잡는다는 것은 모든 대사를 지금 다 쓴다는 뜻이 아니다. **각 구간의 진입 조건, 종료 조건, 바뀌는 상태, 이어질 곳을 먼저 정의한다.** 구체 대사는 이 연결을 채우는 콘텐츠다.
 
-## 3 16개 배역과 13명 원본 멤버
+## 3 16개 배역과 멤버 그림
 
-### 세 가지 식별자를 분리한다
+### 현재 (2026-11-25)
+
+- 히로인 16명 모두 최종 초상이 있다. 출처는 loom PR #29 「highlight identity」 초상이다(`domains/highlight/identities.json`, `identity-portraits.json`). 파일은 git 밖 `loom_hq/storage/highlight/identity/final/M01…M16/`에 있고, 권리 상태는 출시 가능이다. 자세한 것은 [프로토타입 규모](plans/2026-11-25-prototype-scale.md) 7절.
+- 코드: 멤버 `M01`–`M16` ↔ 배역 `cast.01`–`cast.16`. 배역 MBTI는 `content.json`과 같다.
+- 새로 정한 세 자리: `cast.14` **미루**(INTP), `cast.15` **단아**(ESTJ), `cast.16` **모아**(ESFJ). 코드는 `M14`–`M16`이다. 옛 임시 코드 `N01`–`N03`은 묘비로 남기고 다시 쓰지 않는다.
+- **멤버에서는 그림과 이름만 쓴다.** 성격·말투는 배역 MBTI의 유형 문서(`docs/research/mbti/types/<MBTI>.md`)에서 온다(F14). 초상의 외형 설명(`look`)은 그림 설명일 뿐 성격 근거가 아니다.
+- 임시 중복 배역은 없어졌다. 아래 「(기록)」 절의 13명 + 임시 중복 3자리 구성과 미배정 설명은 당시 기록이다.
+- 지금 게임 안에 들어간 그림은 새얀·루아·나츠의 옛 그림뿐이다. 16장을 넣는 것은 그림 연결 제작 단계에서 한다.
+
+### (기록) 13명 원본 멤버와 임시 중복 3자리 (2026-11-25 이전)
+
+
+#### (기록) 세 가지 식별자를 분리한다
 
 | 식별자 | 무엇을 가리키는가 | 바뀌어도 안 되는 관계 |
 |---|---|---|
@@ -83,7 +98,7 @@
 
 **가상 예시:** 같은 원본 멤버를 `cast.02`와 `cast.15`에서 임시 재사용할 수 있다. 하나가 INFP 역할, 다른 하나가 INTP 역할이라면 호감은 별도다. `cast.02`와 도서관에서 만났다고 `cast.15`의 호감이나 사건 완료가 오르지 않는다. 이 번호·배역 예시는 실제 배치를 지정하지 않는다.
 
-### 확인된 원본 멤버 참조
+#### (기록) 확인된 원본 멤버 참조
 
 다음은 [기존 창작 멤버 레지스트리][members]의 ID와 설정값이다. 게임 배역을 새로 배정한 표가 아니다.
 
@@ -105,7 +120,7 @@
 
 이 13개 설정 유형을 그대로 활용하는 안에서는 **INTP·ESTJ·ESFJ**가 남는다. 이 세 임시 역할에 재사용할 멤버는 미정이다. 예를 들어 대표 콘텐츠에서 `cast_demo_lua → M04`, `roleMBTI: INFP`를 참조하는 형태는 가능하다. 이것이 루아를 추가 임시 역할에도 배정한다는 뜻은 아니다. 연령·생일 등 확인되지 않은 설정은 추가하지 않는다.
 
-### 원본을 참조하고 게임용 설정을 덧붙인다
+#### (기록) 원본을 참조하고 게임용 설정을 덧붙인다
 
 - `MemberReference`: 원본 멤버 ID, 참조 설정 버전, 원본 설정의 MBTI, 공통 자산 참조.
 - `CastDefinition`: gameCastID, canonicalMemberID, roleMBTI, 게임 이름 표시 키, 게임 내 역할·말투·의상 변형, 연결 routeID.
@@ -114,7 +129,7 @@
 - 임시 중복은 제작 화면과 검증판에서 구분해 표시한다. 최종 외형·설정 차별화는 콘텐츠 결정으로 남긴다.
 - 기획 단계의 미배치 항목은 null과 미정 상태로 보존한다. 실행할 콘텐츠만 필요한 배치를 요구하고, 완성판 검수에서는 16개 모두 유효한 연결을 요구한다.
 
-13명과 3개 중복은 **현재 제작용 캐스팅 구성**이다. 중복 3자리가 어느 멤버인지, 최종판에서 16명이 모두 고유 인물이 되어야 하는지까지 자동으로 확정하지 않는다. 원안의 대학 인물 관계에 기존 IP를 어떻게 적용할지는 배역별 게임 설정으로 정리한다.
+(기록) 13명과 3개 중복은 **당시 제작용 캐스팅 구성**이었다. 2026-11-25에 16명 고유 인물로 바뀌었다(위 「현재」). 중복 3자리가 어느 멤버인지, 최종판에서 16명이 모두 고유 인물이 되어야 하는지까지 자동으로 확정하지 않는다. 원안의 대학 인물 관계에 기존 IP를 어떻게 적용할지는 배역별 게임 설정으로 정리한다.
 
 ## 4 시스템의 책임과 연결
 
@@ -213,7 +228,8 @@ RunState
   mystery: clueStates, identityRevealed
   world: questFlags, inventory, completedEventOccurrences
   cursor: eventID, nodeID, visitIndex, waitKind, pendingDecisionToken
-  receipts: processedDecisionTokens
+  receipts: processedDecisionTokens (최근 64개) + receiptBase(그 앞 이력 해시)
+  choicesMade: 고른 선택지 ID 목록 (끝까지)
   ending: endingID 또는 null, reason, resolvedAt
 ```
 
@@ -223,7 +239,7 @@ RunState
 
 1. 모든 gameCastID의 호감은 0~100이다. 원본 +5/-5/0를 적용한 뒤 범위를 제한한다.
 2. 확정 루트는 한 회차에 최대 하나이며 chosenRouteID와 chosenGameCastID가 같은 연결을 가리킨다.
-3. 임시 중복 멤버의 호감·사건·결말은 gameCastID별로 독립이다.
+3. 배역마다 호감·사건·결말은 gameCastID별로 독립이다. (기록: 이 줄은 원래 임시 중복 멤버를 가리켰다. 2026-11-25에 임시 중복이 없어졌다.)
 4. 날짜와 진행은 승인된 사건·행동 명령으로만 바뀐다. 실제 컴퓨터 시각과 화면 재표시는 영향을 주지 않는다.
 5. 후보 판정과 선택 확정은 다르다. 선택 순간 최신 조건을 다시 확인한다.
 6. 나인기 유대·기억 회복·정체 규명은 다른 상태다. 같은 기억 조각을 다시 봐도 추가 획득하지 않는다.
@@ -244,14 +260,24 @@ RunState
 
 자체 파일 저장 어댑터를 채택할 때에는 임시 기록 → 재읽기·무결성 확인 → 이전 정상 사본 보존 → 새 저장 교체 → 성공 표시의 순서를 후보로 검토한다. Ren’Py처럼 실행 위치까지 저장하는 엔진을 채택하면 엔진의 기본 저장 API를 우선 사용하며, 이를 별도의 JSON 세이브로 대체하지 않는다. 엔진이 제공하는 원자성·복구 동작은 실제 실행 환경에서 검증한다. 실제 파일 교체와 복구 동작은 채택한 실행 환경에서 검증한다. 저장 실패 때 이전 정상본을 지우거나 성공한 것처럼 표시하지 않는다.
 
-### 서로 다른 버전
+### 서로 다른 버전 (런타임·세이브 계약, 2026-11-25 구현)
 
-- `schemaVersion`: 저장 필드의 형태. 단계별 마이그레이션과 원본 백업이 필요하다.
-- `contentVersion`: 사건·노드·대사의 버전. 삭제된 노드에는 명시적 ID 매핑 또는 안전 재개 지점이 필요하다.
-- `rulesetVersion`: 호감 경계·활동 비용·엔딩 규칙. 이전 회차에 새 판정을 몰래 적용하지 않는다.
-- `castMappingVersion`: 멤버와 게임 배역의 연결. 임시 중복을 바꿀 때 기존 저장의 인물이 조용히 다른 인물로 변하지 않도록 호환 정책을 둔다.
+정본 설계는 [런타임·세이브 계약](design/runtime-save-contract/README.md)이다. 세이브는 **구조 지문**만 비교한다.
 
-저장 검증과 필요한 변환을 모두 끝낸 뒤 현재 상태를 한 번에 교체한다. 미래 버전·손상·참조 누락이면 원본을 보존하고 이유를 설명한다. 불러올 수 없다고 새 게임으로 자동 초기화하지 않는다.
+- `schemaVersion`(세이브 5): 저장 필드의 형태. 게임 코드(`p2_core.SAVE_SCHEMA_VERSION`)가 정한다. schema 4 세이브는 알려진 콘텐츠로 만든 것만 변환한다(`save_migrations.json` `legacySchema4`).
+- `structureFingerprint`: 진행·조건·효과·연결·규칙·배역 ID와 배역 MBTI만 모은 해시. 어느 필드가 들어가는지는 `game/save_contract.py` `FIELD_CLASSES`(S/T/D)가 정본이다. 분류 안 된 새 필드는 컴파일이 실패한다.
+- `textFingerprint`: 대사·이름·그림·연출의 해시. 적기만 하고 비교하지 않는다. 문장·이름·멤버·그림만 바뀐 업데이트는 세이브를 그대로 연다.
+- `castIdentity`: `{배역 ID: 배역 MBTI}`. 멤버 교체는 세이브와 무관하다. 배역 MBTI 변경은 구조 변경이다.
+- `contentVersion`, `rulesetVersion`, `castMappingVersion`, `buildID`, 개발 표시(`scope`, `official`)는 라벨이고 비교하지 않는다.
+- 구조가 바뀌면 `save_contract.prepare_load`가 사본 위에서 옮긴다: 옛 구조의 ID가 모두 남은 추가형 변경은 자동(이미 있는 ID의 효과·조건 변경은 앞으로의 선택에만 적용), 이름 바꿈·삭제는 검토된 `migrations` 대응표, 점수·문턱 규칙 변경은 검토된 항목이 있어야 한다. 사건 안 커서가 사라지면 그 사건에서 아직 선택하지 않았을 때만 사건 첫 줄로 되감는다. 옮길 수 없으면 같은 회차의 가장 최근 정상 세이브를 묻지 않고 열고 이유를 알린다(RC27). 출시한 구조(`releasedStructures`)마다 지금 구조로 가는 길이 없으면 `scripts/save_compat.py check`가 실패한다.
+
+저장 검증과 필요한 변환을 모두 끝낸 뒤 현재 상태를 한 번에 교체한다. 미래 버전·손상·참조 누락이면 원본을 보존하고 이유를 설명한다. 불러올 수 없다고 새 게임으로 자동 초기화하지 않는다. 옮기기 전 원본 파일은 칸마다 하나인 숨은 사본 `_backup-<칸>`에 덮어쓰고, 그 칸에 새로 저장하면 지운다(RC26).
+
+세이브에 쌓이는 이력은 상한이 있다(설계 20절): 처리 기록은 최근 64개, 그 앞은 이력 해시 `receiptBase` 한 줄로 접고, 대화 기록은 최근 200줄, 고른 선택지 ID는 `choicesMade`에 끝까지 둔다. 창 밖의 오래된 명령은 「낡은 명령」으로 거절해 보상이 두 번 들어가지 않는다. 옛 세이브도 불러올 때 같이 줄인다(`compact_history`). Ren'Py 되감기 기록은 40개(`rollback_length`). 처리기가 명령마다 만드는 상태 사본은 그 명령이 끝나면 버려지는 임시 사본이다.
+
+사건 흐름(F16)은 같은 처리기 안의 규칙이다. 사건에 들어갈 때 등장을 정하고(순위 규칙, 무작위 없음) 등장한 히로인의 시작 호감과 점수 합을 발생 기록(`track`)에 둔다. 사건이 끝나는 명령 하나 안에서 결론 → 흐름·이탈 → 점검 → 작성된 완료 효과 → 기록 마감 → 이별 장면 → 경계 또는 모두 떠남 순서로 확정한다(설계 15.5절). 세이브 판은 6이다.
+
+Ren’Py 네이티브 세이브는 「스크립트 몇째 문장」을 기준으로 재개한다. 패치로 그 문장 이름이 바뀌면 Ren’Py는 오류 없이 더 이른 체크포인트로 되돌아가 저장된 변수까지 옛 값으로 돌린다(2026-11-25 실측: 다른 프로세스에서 연 세이브가 첫날 상태로 열림). 그래서 불러오기의 진행 정본은 세이브 JSON의 `year_state_preflight`(저장 순간의 RunState)이고, 불러온 뒤에는 언제나 진행 루프를 RunState에서 다시 시작한다(`label year_resume`). 저장된 문장을 아예 찾지 못하면 `config.load_failed_label`이 같은 길로 보낸다. 루프는 화면을 다시 그리고 새 명령을 잡을 뿐 효과를 다시 주지 않는다.
 
 회상은 별도의 읽기 전용 재생 상태를 사용한다. 분기가 필요한 회상은 기록된 당시 선택 또는 승인된 회상용 분기를 사용하고, 진행 중 회차를 임시로 조작해 장면을 재현하지 않는다. 회상에서 보지 못했던 엔딩을 새로 해금하는 기능은 기본값으로 넣지 않는다.
 
@@ -275,7 +301,7 @@ Steam은 현재 출시 목표다. 이를 위해 빌드 식별자, 저장 위치�
 |---|---|
 | 전체 도달성 | 새 회차에서 공통 진행·루트 선택·16개 루트·승인된 엔딩·회상으로 이어지는 경로가 있음 |
 | 계약 완결성 | 모든 전이에 진입 조건, 상태 변경, 종료·복귀 위치, 저장 시점이 있음 |
-| 데이터 일관성 | 16개 gameCastID, 16개 roleMBTI, 13개 원본 참조와 임시 중복 표시가 충돌 없이 표현됨 |
+| 데이터 일관성 | 16개 gameCastID, 16개 roleMBTI, 16개 멤버 그림 참조(M01–M16)가 충돌 없이 표현됨. (기록: 앞선 판은 13개 원본 참조와 임시 중복 표시) |
 | 규칙의 위치 | 호감·시간·후보·엔딩 판정이 각각 한 책임 경계에 있으며 화면이나 루트별 코드에 복제되지 않음 |
 
 빈 콘텐츠의 존재를 감추지 않는다. 전체 경로에 필요한 사건 ID와 계약을 먼저 등록하되, 집필·자산·검수 상태를 별도로 표시한다. “연결됨”과 “내용 완성”은 다른 완료 조건이다.
@@ -305,7 +331,7 @@ Steam은 현재 출시 목표다. 이를 위해 빌드 식별자, 저장 위치�
 | 엔딩 | 배드와 히든 겹침, 히든의 일반식과 단일 예시 차이 | 해피→히든→배드 제안. 히든 두 경우 허용 여부는 미정 |
 | 시간 | 시작·종료일, 중간고사 경계, 하루 예산, 마지막 효과와 판정 순서 | 달력 경계 ID와 활동 정책을 먼저 정의 |
 | 조사 | 김집착의 과거 정체와 현재 위협 규명의 의미, 유대·기억 증가량 | 서로 다른 상태와 조건으로 표현하되 해석은 미정 |
-| 캐스팅 | 13명 배치, 임시 중복 3자리, 최종판 중복 유지·교체 | canonicalMemberID / gameCastID / roleMBTI 분리. 미배치는 미정으로 유지 |
+| 캐스팅 | 16명 배치 확정(2026-11-25, M01–M16). (기록: 앞선 판은 13명 배치와 임시 중복 3자리) | canonicalMemberID / gameCastID / roleMBTI 분리. 멤버는 그림·이름만(F14) |
 | 도구와 출시 | 엔진, 목표 OS, Steam 부가 기능, 데모 저장 승계 | 전체 계약을 만족하는지 검증 후 선정. 현재 설치·구현 없음 |
 
 다음 산출물은 새 데모가 아니라 **전체 사건·루트 연결표와 데이터 사전의 검토본**이다. 이 문서에서 각 책임과 경로를 검토한 뒤 빈 사건 계약을 채우고, 그다음 구현 검증용 조각을 선정한다.
@@ -414,12 +440,16 @@ sequenceDiagram
   Core-->>Save: ok
   Save->>Slot: renpy.save plus JSON callback
   UI->>Load: load_native
-  Load->>Slot: slot_json fingerprint and versions
-  alt ready
-    Load->>Slot: recovery slot then renpy.load
+  Load->>Slot: slot_json year_state_preflight
+  Load->>Core: prepare_load (same, converted, migrated, rewound)
+  alt loadable
+    Load->>Slot: hidden backup if migrated, recovery slot, renpy.load
     Slot->>Load: after_load
-    Load->>Core: validate_state again
-  else incompatible or damaged
+    Load->>Core: prepare_load on the JSON copy, validate_state
+    Load->>UI: jump year_resume (loop redraws from RunState)
+  else incompatible
+    Load-->>UI: offer newest same-run safe-point slot, original kept
+  else damaged or future
     Load-->>UI: operation_error and slot kept
   end
 ```
@@ -463,26 +493,256 @@ flowchart TD
 
 The local reproducibility wrapper `renpy/phase3-year-runtime/scripts/local_verify.sh` does not write game state: verify frozen source + versioned Q2/Q3 overlay → `year.json` → `annual-bundle.json` via `--check`, run phase3/7 reducer and PR12 UI source checks, optionally invoke the external Ren'Py SDK for lint/GUI. This does not alter the central reducer, scene screens, content/saves schema, or Steam deployment. Current implementation gate is [2026-11-23 handoff](handoff/2026-11-23-pr12-local-handoff.md), and current delivery order is [PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md).
 
-## 2026-11-25 · Authoring DB (design candidate)
+## 말투 구조 · PR 4 · 브랜치 `claude/voice-rules-da9141`
 
-```text
-db/seed/*.jsonl ─load→ SQLite (schema.sql, FK·CHECK, rule views) ─export→ game/data/year.json ─→ build_annual_module.py ─→ game
+### 책임
+맡는 것: MBTI 유형별 말투 프로필의 형식과 상속, 한 줄·변형·배치 검사 규칙, 사유 코드, `ingest.py`와의 함수·결과 계약, 오래된 칸 찾기(R1)에 넘기는 판·해시, 음성 낡음 칸 모양.
+맡지 않는 것: 유형의 성격 근거(mbti-criteria 유형 문서), 감정 목록과 점수 이동(04 문서), 사건·비트·한마디가 언제 나오는지(event-system), 대기 테이블 모양(db-schema), 화면에서 변형·토큰을 고르는 일(runtime-contract).
+
+### 구성 요소 그래프
+
+```mermaid
+flowchart LR
+  TD["유형 문서<br/>research/mbti/types/MBTI.md"] --> VD["유형 말투 문서<br/>design/voice/types/MBTI.voice.md"]
+  VD --> VP["말투 프로필<br/>voice/profiles/type.MBTI.voice.json"]
+  GP["공통 프로필 voice.global"] --> VP
+  AG["히로인 에이전트 반응 초안"] --> IN["ingest.py"]
+  VP --> CK["voice_check.py<br/>check_line · check_variants · check_batch"]
+  IN --> CK
+  CK --> Q["대기 테이블<br/>판정 · 사유 코드 · 프로필 해시"]
+  CK --> FP["profile_fingerprint"] --> R1["R1 오래된 칸 찾기"]
 ```
 
-The DB is a production-time tool only. Content authority moves from the frozen draft + overlay (`compile_year.py`) to `db/seed/` once the Founder records the decision; until then both `compile_year.py --check` and `yeardb.py check` must pass on the unchanged `year.json`. The first seed-authored content change will make `compile_year.py --check` fail, so that change must retire the compile step in the same PR (the frozen draft and overlay stay as provenance). RunState/ProfileState keep their current dict shapes in the Ren'Py save; the schema's Part B mirrors them for QA. Details and ERD: [db/README.md](../db/README.md).
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 말투 프로필 | voice-rules(유형 말투 문서에서) | 검사기, 에이전트 입력 | `miyeonsi.voice_profile.v1` |
+| `LineContext` | 장면 패킷(event-system)·ingest | 검사기 | README 3.1 |
+| 한 줄 결과 | 검사기 | ingest·대기 테이블 | `miyeonsi.voice_check_result.v1` |
+| 배치 결과 | 검사기 | ingest | `miyeonsi.voice_batch_result.v1` |
+| 판·해시 | 검사기 | R1(db-schema) | `miyeonsi.voice_fingerprint.v1` |
+| 음성 낡음 칸 | voice-rules(모양) | 자산 등록표 C1(db-schema) | README 9.3 |
 
-## 2026-11-25 · Authoring DB change management
+### 정본과 다시 만드는 것
+| 정보 | 정본 | 다시 만드는 것 | 바뀌면 | 담당 |
+|---|---|---|---|---|
+| 말투 | 기계용 voice 프로필(시드 또는 JSON) | 유형 말투 문서 표(생성) | 말투 검사기 재검사 | voice-rules |
 
-```text
-db/seed/*.jsonl (format 1)
-  ─migrate.py 001–004→ db/seed/*.jsonl (format 5: tokens, assignment, assets, portraits, tombstones)
-  ─yeardb.py export/check→ game/data/year.json + *_actor.json + actors.json
-agent.db ─agentq.py review stale|revert→ queue; --write-seed replaces only provenance-named rows
+(정본 지도 초안의 행을 그대로 옮겼다. 프로필을 JSON 파일로 둘지 시드로 둘지는 결정 후보 V3.)
+
+### 확장할 때
+- 히로인 추가: 배역 MBTI로 기존 유형 프로필을 쓴다. 새 파일이 필요 없다. 같은 MBTI가 둘이면 배역 덮어쓰기 파일(V10).
+- 감정 추가: 04 문서에 감정이 생기면 프로필 `emotions`에 덮어쓰기 한 칸. 검사 순서는 그대로.
+- 사건·비트 추가: 검사기는 바뀌지 않는다. `LineContext`의 단계 목록과 말투 수준이 사건의 달·문턱에서 자동으로 계산된다.
+- 말투 수준 추가는 하지 않는다(F22: 어미로 가를 수 있는 두 수준만).
+
+## 성격 연구 구조 · 내용 기준 커밋 `1d4e531`
+
+### 책임
+맡는 것: 유형별 성격 근거(유형 문서 16개), 감정 꼬리표 규칙(04 1절), 함정 정의와 유형별 함정 값(04 2절, 유형 문서 7.5), 상황 태그 등록부, 유형 반응표·함정 표 생성.
+맡지 않는 것: 사건 구조·결론 문턱·사다리(PR 3), 말투 규칙(PR 4), 표 적재·검사기 코드(PR 5), 게임 안 계산과 세이브(PR 6).
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  W[웹 조사 원자료 · git 밖] --> C[02 기준표]
+  C --> T[유형 문서 16개]
+  T --> R1[type_reaction_tags.json]
+  T --> R2[type_traps.json]
+  ST[situation_tags.json] --> R2
+  R1 --> AG[히로인 에이전트]
+  R2 --> RULE[점수 규칙]
+  R1 --> CHK[검사기]
 ```
 
-`yeardb.py` is a package under `db/tools/yeardb/` (CLI wrapper `db/tools/yeardb.py`). Seed format is `seed_meta` / schema header 5, independent of `catalog_meta.schema_version` (save schema 4). Phase-1 export resolves name tokens to text so existing runtime files stay byte-identical. Actor JSON is generated from `actor_layout` + current asset paths. Highlight portraits are stored, not wired into in-game `cast_asset`. Impact classification keeps structure-fingerprint tables unclassified until runtime-contract delivers the list. R4 template events stay a documented contract with no seedwrite branch. Tools: Python 3.12+, SQLite 3.45+, stdlib only.
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 유형 문서 | mbti-criteria | 에이전트 입력, 작가 | Markdown, 머리말 `version` |
+| `situation_tags.json` | mbti-criteria | db-schema (`situation_tag`, `option_intent`) | JSON, `registryVersion` 1 |
+| `type_traps.json` | 유형 문서 7.5에서 생성 | db-schema (`type_trap`, J7), 점수 규칙 | JSON, 행마다 `type_doc_ref`에 문서 판 |
+| `type_reaction_tags.json` | 유형 문서 7.1~7.3에서 생성 | db-schema (`type_reaction_tag`, G2), 검사기, 에이전트 | JSON, 행마다 `type_doc_ref`에 문서 판 |
+| 감정 규칙 | 04 1절 | event-system 계산, 런타임 | 표 (`emotion` 9행) |
 
-## 루아 등장 구조 · 기준 `5ccf5a0`
+### 정본과 다시 만드는 것
+정본 지도의 행: 「유형 반응표(G2)」 → 정본은 유형 문서 7절 표, 시드는 생성물. 「유형 설명」 → `docs/research/mbti/types/<MBTI>.md`. 함정 행은 유형 문서 7.5가 정본이고 `type_traps.json`은 생성물이다.
+
+### 확장할 때
+- 히로인이 늘어도 유형은 16개로 고정이라 문서는 그대로다. 배역 MBTI로 찾는다.
+- 감정을 더하면 04 1.2 표, `emotion` 행, 유형 문서 7.4를 같이 고친다.
+- 상황 태그나 하는 일을 더하면 `situation_tags.json`을 먼저 고치고 `registryVersion`을 올린 뒤 유형 문서 7.5를 고친다. 생성 스크립트를 다시 돌린다.
+
+## 사건 시스템 구조 · 설계 (PR 3, 2026-11-25)
+
+### 책임
+맡는 것: 사건 틀·비트·선택지 태그, 점수 규칙의 계산 순서, 사건 결론과 열림 조건, 사다리·점검·이탈·등장 규칙, 단계 맞춤과 말투 변형의 범위, 대사 칸·예산 계산 설계. 맡지 않는 것: 유형별 성격·꼬리표·함정 값(성격 연구, PR 2), 말투 규칙과 검사기(말투, PR 4), 스키마와 시드 도구(제작 DB, PR 5), 처리기·세이브 구현(런타임, PR 6).
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  TPL[사건 틀<br/>비트·선택지 태그] --> COMP[사건 컴파일러<br/>펼치기]
+  RULE[점수 규칙 표<br/>극·관계 품질·type_trap·감정] --> COMP
+  OPEN[열림·등장·점검·이탈 표] --> COMP
+  COMP --> YJ[year.json<br/>조건 붙은 효과·대사 노드]
+  TPL --> CALC[계산기<br/>단계 범위·대사 칸·예산]
+  RULE --> CALC
+  OPEN --> CALC
+  CALC --> PK[에이전트 패킷<br/>stages · 말투 수준]
+  YJ --> RT[처리기 p2_core<br/>P1~P7 필요]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 사건 틀·비트·선택지 | 사건 시스템 설계 → 시드 | 컴파일러, 계산기 | `db-shapes.md` 5절 |
+| 점수 규칙 | 03·04 문서, `type_trap` | 컴파일러, 계산기, ingest | `rule_delta → (delta, trap_id)` |
+| 단계 범위 | 계산기 `ranges.py` | 에이전트 패킷 `stages` | `build/eventsys/stage_ranges.jsonl`, `eventsys.ranges.v1` |
+| 결론·열림 효과 | 컴파일러 | 처리기 | 조건 붙은 `onComplete`·`onEnter` 효과(P1·P2) |
+
+### 정본과 다시 만드는 것
+| 정보 | 정본 | 다시 만드는 것 |
+|---|---|---|
+| 사건·비트 구조 | 시드 틀 표 | `year.json`, 계산기 출력 |
+| 결론·점검·이탈 값 | 규칙 행 | 효과, 예산 검사 |
+| 단계 범위·대사 칸 | 계산 결과(정본 아님) | `data/stage_ranges_*.csv`, `cell_counts.csv` |
+
+### 확장할 때
+히로인 추가: 배역·관계·사다리 사건·등장 후보 → 단계 범위·대사 칸·예산 자동 재계산. 비트 추가·삭제: 순서 키·묘비·ID 대응표(README 11.3). 감정·함정 값 변경: 04·`type_trap` → 효과·오래된 반응 표시. 자세한 표는 event-system `backend-review.md` 5절.
+
+## 런타임·세이브 구조 · PR 6 · 브랜치 `claude/runtime-contract-ee66ec`
+
+설계 정본: [런타임·세이브 계약](design/runtime-save-contract/README.md). 설계도: [`#runtime`](design-book/index.html#runtime).
+
+### 책임
+
+- **맡는 것:** 게임이 콘텐츠 파일을 읽고 검사하는 일(판 4·판 5), 한 명령을 한 묶음으로 확정하는 처리기(효과·커서·사건 흐름·말투 수준), 세이브 지문(구조/문장), 세이브 불러오기 준비(변환·이전·실패 시 같은 회차 최근 정상 세이브), 세이브 이력 상한, 출시 관문, 화면에 넘기는 읽기 전용 값(이름 토큰, 말투 변형, 표정 값, 결론 표기).
+- **맡지 않는 것:** 콘텐츠 정본과 내보내기(제작 DB, PR 5), 사건·점수 규칙의 값과 뜻(사건 시스템, PR 3), 말투 검사(말투, PR 4), 그림 파일과 그리기(그림 파이프라인), 화면 배치(카사노바의 눈 등 화면 PR).
+
+### 구성 요소 그래프
+
+```mermaid
+flowchart LR
+  CONT["콘텐츠 파일<br/>판 4: year.json + 묶음<br/>판 5: story.json + text.ko.json"] --> LOAD["읽기<br/>narrative_loader / content_loader"]
+  LOAD --> COMP["컴파일 compile_catalog<br/>검사 · 필드 분류 · 지문"]
+  COMP --> CAT[("카탈로그<br/>구조 지문 · 문장 지문 · ID 목록")]
+  UI["화면 screens.rpy"] -->|"명령(선택지 ID)"| EXE["처리기 execute<br/>한 명령 = 한 묶음"]
+  CAT --> EXE
+  EXE --> RS[("RunState")]
+  RS --> SAVE["Ren'Py 세이브<br/>+ JSON 사본"]
+  SAVE --> PREP["불러오기 준비 prepare_load<br/>변환 · 이전 · 검증"]
+  COMPAT[("호환 데이터<br/>save_migrations.json<br/>save_structures/")] --> PREP
+  PREP --> RES["year_resume<br/>진행 루프 다시 시작"] --> UI
+  CAT --> PRES["표시 p2_presentation<br/>이름 토큰 · 말투 변형 · 표정 값"]
+  RS --> PRES --> UI
+```
+
+### 입력과 출력 계약
+
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 콘텐츠 파일 | 제작 DB 내보내기 | `narrative_loader`(판 4), `content_loader`(판 5) | 판 4 `year.json` + `annual-bundle.json`, 판 5 `story.json` + `text.ko.json`(설계 18절) |
+| 필드 분류(S 구조/T 표시/D 설명) | `save_contract.FIELD_CLASSES` | 컴파일, 제작 DB 영향 명령(C5) | 분류 안 된 필드는 컴파일 실패 |
+| RunState | 처리기 | 화면, 세이브 | 세이브 판 6(사건별 기록 `track`, 반응 기록, 말투 수준 플래그, 처리 기록 64·대화 기록 200 상한 + `receiptBase`·`choicesMade`) |
+| 세이브 JSON 사본 | `script.rpy` `save_metadata` | 슬롯 검사, 불러오기 | `year_state_preflight`, 구조·문장 지문 |
+| 호환 데이터 | `scripts/save_compat.py` | `prepare_load`, 출시 관문 | `save_migrations.json` schema 1, 구조별 ID 목록 |
+| 이름 토큰 | 제작 DB(시드) | `name_tokens.py` | `{cast:배역[.종류][\|조사]}`, `{player[\|조사]}`. 문법 정본은 db-schema `tokens.py` |
+| 표정 값 | `p2_core.face_for` | 화면 `active_faces` | `{배역: {stage: 0~80, emotion}}` |
+
+### 정본과 다시 만드는 것
+
+| 정보 | 정본 | 다시 만드는 것 | 확인 | 담당 |
+|---|---|---|---|---|
+| 세이브 구조 | `p2_core`·`save_contract` 지문 필드 표(`FIELD_CLASSES`) | 구조 지문 | 옛 세이브 실물 시험(`tests/save-fixtures/`) | runtime-contract |
+| 출시한 구조 목록 | `game/data/save_migrations.json` | 구조별 ID 목록(`save_structures/`) | `save_compat.py check` | runtime-contract |
+
+### 확장할 때
+
+- **히로인·사건·비트·선택이 늘 때:** 처리기 코드는 그대로다. 새 ID는 자동 이전으로 세이브가 따라온다. 이름 바꾸기·지우기만 검토된 대응표가 필요하다.
+- **사건 흐름 규칙 값(결론 문턱, 이탈, 점검, 등장 인원)이 바뀔 때:** 데이터만 바뀐다. 규칙 해시가 바뀌므로 출시 뒤라면 이전 항목이 필요하다.
+- **새 콘텐츠 필드:** `FIELD_CLASSES`에 S/T/D 한 줄을 더해야 컴파일이 통과한다.
+- **번역:** `text.<언어>.json`을 같은 열쇠로 더한다(지금 범위 밖).
+
+## 카사노바의 눈 구조 · PR 7
+
+### 책임
+맡는 것: 히로인별로 호감·호감 단계·MBTI를 보여도 되는지 판정하고, 밤 요약·수첩·인물 상세에 그린다.
+맡지 않는 것: 호감 변화, 플래그 켜기(기존 사건 효과가 한다), 세이브, 표정 그림 고르기(런타임 PR 6 `face_for`), 방 허브.
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  P[프롤로그 끝<br/>naingi_introduced] --> E{p2_core.casanova_eye}
+  M[첫 만남 끝<br/>introduced] --> E
+  A[호감 affection] --> E
+  C[배역 roleMBTI] --> E
+  E -->|공개| R[p2_presentation.eye_rows<br/>eye_stage_text]
+  E -->|잠김| L[eye_lock_text]
+  R --> N[밤 요약]
+  R --> J[수첩]
+  E --> D[인물 상세]
+  L --> N
+  L --> J
+  L --> D
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| `casanova_eye(state, catalog, gameCastID)` | `p2_core` | `p2_presentation`, `screens.rpy` | `{gameCastID, visible, lockReason, affection, affectionStage, mbti}`. 잠김이면 값 칸 `None`. `lockReason`은 `eye_not_granted`·`not_introduced`. RunState `schemaVersion` 4 |
+| `eye_rows(state, catalog)` | `p2_presentation` | `night_summary`, `journal` | 위 dict + `name`, 배역 순서 |
+
+### 정본과 다시 만드는 것
+| 정보 | 정본 | 다시 도는 검사 |
+|---|---|---|
+| 공개 조건 | `p2_core.casanova_eye` | `test_casanova_eye` |
+| 호감 단계 값 | `p2_core.stage_of` (PR 6과 같은 정본. 100은 80) | `test_casanova_eye` |
+| 단계 이름 | `p2_presentation.eye_stage_text` (기획서 15쪽) | `test_stage_text_labels` |
+| MBTI | 배역 시드 `roleMBTI` | — |
+DB 스키마에는 공개 상태 전용 필드가 필요 없다. 설계: [design/CASANOVA_EYE.md](design/CASANOVA_EYE.md).
+
+### 확장할 때
+- 히로인이 늘면: 배역과 `introduced` 효과만 있으면 자동으로 따라온다. 화면은 배역 순서대로 줄을 더한다. 16명이면 밤 요약 틀(1360×635)에 다 들어가지 않으므로 스크롤이나 「인사한 사람만」 표시가 필요하다.
+- 탈락·이탈(PR 6 `dropped` 등) 히로인의 표시 방식은 아직 정하지 않았다.
+- 방 허브의 정보 확장은 같은 함수 결과에 칸을 더한다.
+
+## 제작 DB 구조 · 3656d08
+
+### 책임
+맡는 것: 콘텐츠 정본(시드)과 그 표 모양, 시드 판과 마이그레이션, 검사, 게임 파일·CSV 내보내기, 에이전트 반응 초안 대기열과 승인. 맡지 않는 것: 게임이 새 표를 읽는 일과 `year.json` 판 5(runtime-contract), 사건 내용·범위 계산(event-system), 말투 검사기(voice-rules), 유형 문서·함정 원본(mbti-criteria).
+
+### 구성 요소 그래프
+
+```mermaid
+flowchart LR
+  seed["db/seed (정본)"] -->|build| cdb["content.db"]
+  mig["db/migrations"] --> seed
+  cdb -->|export| year["year.json · actor JSON"]
+  cdb -->|export-csv| csv["설계 CSV"]
+  agent["agent.db"] -->|승인| seed
+  reg["db/imports (mbti 등록부·초상)"] --> mig
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 시드 JSONL | 사람·마이그레이션·`review approve --write-seed` | `yeardb.py` | 표별 JSONL, 시드 판 12 |
+| `year.json` | `yeardb.py export` | `p2_core`, `build_annual_module.py` | schemaVersion 4, 바이트 일치 |
+| actor JSON | `yeardb.py export` | Ren'Py 화면 | `miyeonsi.actor_asset.v1`, 바이트 일치 |
+| 범위 산출물 `build/eventsys/stage_ranges.jsonl` | event-system 계산기 | `agentq.py packet` | `eventsys.ranges.v1`(stages, speech_tiers, event_month, relation, input_hash) |
+| mbti 등록부 | mbti-criteria | migration 010, `sync-registry` | situation_tags v1, type_traps(커밋·sha256 기록) |
+| 말투 검사 결과 | voice-rules 검사기 | `agentq.py ingest` | `miyeonsi.voice_check_result.v1` |
+| 에이전트 출력 | 히로인 에이전트 | `agentq.py ingest` | 출력 판 3 |
+
+### 정본과 다시 만드는 것
+정본: `db/seed/*.jsonl`, `db/schema.sql`, `db/agent_schema.sql`, `db/migrations/*`, `db/imports/*`(외부 원본의 바이트 사본). 다시 만드는 것: `db/content.db`, `year.json`·actor JSON(내보내기), 설계 CSV. git 밖: `agent.db`(다시 만들지 않음).
+
+### 확장할 때
+- 히로인 추가: 배역·멤버·이름·자산 행. 점수 규칙과 함정은 MBTI 유형 기준이라 자동으로 따라온다.
+- 사건·비트 추가: 비트·선택·선택지 행. 선택지 3개, 기억 ≤2/≤3, 이길 길 검사가 자동으로 붙는다. 여러 비트 사건의 내보내기는 runtime-contract의 판 5 뒤.
+- 감정 추가: `emotion` 행(점수 이동, 지속, 허용 점수). 꼬리표 검사와 표정 빈칸 경고가 따라온다.
+- 표 모양 변경: 새 마이그레이션 하나. 얼린 판 1 시드에서 끝까지 돌려 바이트 일치를 본다.
+
+## 루아 등장 구조 · 기준 main `de8be73`
 
 ### 책임
 맡는 것: 한 히로인의 사건에 다른 히로인을 「등장」으로 세우고, 그 사건 선택지가 등장한 히로인들의 호감을 한 번에 바꾸게 하는 규칙. 맡지 않는 것: 공통 사건 틀·사다리(PR 3), 말투 검사(PR 4), 시드 표 모양(PR 5), 세이브 지문 분리(PR 6), 초상 교체(제작 단계).
@@ -490,7 +750,7 @@ agent.db ─agentq.py review stale|revert→ queue; --write-seed replaces only p
 ### 구성 요소 그래프
 ```mermaid
 flowchart LR
-  SEED[db/seed 판 5<br/>cast · event_cast_binding · effect · event_line] --> EXP[yeardb.py export]
+  SEED[db/seed 판 12<br/>cast · event_cast_binding · effect · event_line] --> EXP[yeardb.py export]
   EXP --> YEAR[year.json]
   YEAR --> MOD[build_annual_module.py] --> BUNDLE[annual-bundle.json]
   YEAR --> CORE[p2_core.compile_catalog<br/>효과 대상 ⊆ 사건 주인 ∪ 등장]
@@ -502,12 +762,14 @@ flowchart LR
 ### 입력과 출력 계약
 | 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
 |---|---|---|---|
-| 등장 히로인 | 시드 `event_cast_binding`(role active) | `year.json` `activeCastIDs` → 화면 | 시드 판 5 |
+| 등장 히로인 | 시드 `event_cast_binding`(role active) | `year.json` `activeCastIDs` → 화면 | 시드 판 12 |
 | 효과 대상 | 시드 `event_cast_binding`(role effect_target) | `p2_core` 검사 | 등장 ⊆ 조건 |
-| 배역 계약 | 시드 `cast`, `catalog_meta` | 세이브 버전 키 | `castMappingVersion` `phase3.provisional.2`, `contentVersion` `annual.pilot.2` |
+| 배역 계약 | 시드 `cast`, `cast_member_assignment` | 구조 지문(`casts[].gameCastID`·`roleMBTI`) | 새얀 구조 `22f92ba4…`. 라벨 `castMappingVersion` `phase3.provisional.2`, `contentVersion` `annual.pilot.2`는 적기만 함 |
+| 옛 세이브 이전 | `game/data/save_migrations.json`(`bd270f7d…` → `22f92ba4…`, `castChanges cast.04 add`) | `save_contract.prepare_load` | 런타임·세이브 계약 4.2·4.3 |
+| 멤버 MBTI | 시드 `member.canonical_mbti` → `members[].canonicalMBTI` | 읽지 않음 | `save_contract.FIELD_CLASSES`에 D(설명)로 분류 |
 
 ### 정본과 다시 만드는 것
 정본: `db/seed/*.jsonl`. 다시 만드는 것: `game/data/year.json`, `game/data/*actor*.json`(`yeardb.py export`), `game/data/narrative/annual-bundle.json`(`build_annual_module.py`). `compile_year.py`와 잠긴 초안·오버레이는 출처로만 남는다.
 
 ### 확장할 때
-히로인을 더 등장시키려면 시드에 배역·배정·그림 행과 사건의 `event_cast_binding` 두 줄(active, effect_target), 선택지별 `effect` 행을 더한다. 검사·화면 배치(최대 3명)·시작 호감은 자동으로 따라온다. 배역이 늘면 `castMappingVersion`을 올린다. 줄 단위 등장·퇴장은 아직 없다(시드 열 필요, PR 5 소관).
+히로인을 더 등장시키려면 시드에 배역·배정·그림 행과 사건의 `event_cast_binding` 두 줄(active, effect_target), 선택지별 `effect` 행을 더한다. 검사·화면 배치(최대 3명)·시작 호감은 자동으로 따라온다. 배역이 늘면 구조 지문이 바뀌므로 `scripts/save_compat.py snapshot` 뒤 `save_migrations.json`에 `castChanges add` 한 줄을 검토해 넣는다(추가만이면 자동 이전이 안 됨: 배역 집합이 같아야 자동). 줄 단위 등장·퇴장은 아직 없다(시드 열 필요, PR 5 소관).

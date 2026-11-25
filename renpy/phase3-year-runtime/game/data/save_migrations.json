@@ -1,0 +1,42 @@
+{
+ "inventoryFiles": [
+  "22f92ba48e454692c3731984bd674d979fa67fa24f2ccd1817ba3540cb5373b7",
+  "532e491b78c876b5f969da3b09905caa383e900092dc7d6beb137d7db965b61a",
+  "75b1555de9c6eae84a60d1f09f7e1f43407b54937dc20acd0bb65182e48b488d",
+  "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3"
+ ],
+ "legacySchema4": {
+  "28f2920fcfa976a0d2d19e10c1c4854948c57355b9ff1ac0b784db6ec1e85563": "75b1555de9c6eae84a60d1f09f7e1f43407b54937dc20acd0bb65182e48b488d",
+  "94eae3ecced0ed833e14a761147aa6fa1504b3da77a1eb05b84d6b583c8ec03e": "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3"
+ },
+ "migrations": [
+  {
+   "approvedBy": "Founder 2026-11-25: Lua appears in p3.saeyan.meet and p3.saeyan.overbook (ref-cast recommendation approval); save policy per runtime contract 4.3 (add heroine)",
+   "castChanges": {
+    "cast.04": {
+     "policy": "add"
+    }
+   },
+   "from": "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3",
+   "idMap": {},
+   "kind": "mapped",
+   "note": "PR 8: cast.04 (Lua, INFP) joins the annual Saeyan year as a guest cast without a route. Old saves gain a cast.04 relationship at the save's initial-profile value (p.14 table). No IDs removed or renamed; new Lua lines and effects are additive.",
+   "rulesPolicy": "none",
+   "to": "22f92ba48e454692c3731984bd674d979fa67fa24f2ccd1817ba3540cb5373b7"
+  }
+ ],
+ "note": "Save compatibility data. Edit through scripts/save_compat.py and reviewed migration entries.",
+ "releasedStructures": [
+  {
+   "build": "0.6.1-private-development",
+   "route": "lua",
+   "structureFingerprint": "75b1555de9c6eae84a60d1f09f7e1f43407b54937dc20acd0bb65182e48b488d"
+  },
+  {
+   "build": "0.6.1-private-development",
+   "route": "saeyan",
+   "structureFingerprint": "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3"
+  }
+ ],
+ "schema": 1
+}

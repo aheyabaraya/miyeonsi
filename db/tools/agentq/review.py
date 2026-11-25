@@ -4,14 +4,14 @@ from contextlib import contextmanager
 from .hashing import AgentqError, canonical, utc_now
 from . import contracts, packet as packetmod, store
 from .seedwrite import (
-    SEED_WARNING, effective_line, is_repo_seed, refuse_repo_authority, verify as verify_seed,
-    would_write_rows, write_seed,
+    SEED_WARNING, effective_line, effective_lines, is_repo_seed, refuse_repo_authority,
+    verify as verify_seed, would_write_rows, write_seed,
 )
 
 STALE_HEADER = 'ID\tEVENT\tBEAT\tOPTION\tCAST\tREASONS'
-STALE_REASON_ORDER = ('persona', 'voice', 'prompt', 'host', 'provider', 'model', 'effort')
+STALE_REASON_ORDER = ('persona', 'voice', 'prompt', 'host', 'provider', 'model', 'effort', 'range', 'rule')
 
-LIST_HEADER = 'ID\tSTATUS\tEVENT\tBEAT\tOPTION\tCAST\tVOICE\tSCORE\tAGENT\tRULE\tTRAP'
+LIST_HEADER = 'ID\tSTATUS\tEVENT\tBEAT\tOPTION\tCAST\tSTAGE\tFLOW\tTIERS\tVOICE\tSCORE\tAGENT\tRULE\tTRAP\tTAG\tTAG_STATUS'
 STATUSES = {'pending', 'approved', 'rejected', 'superseded'}
 
 
@@ -34,7 +34,77 @@ def _dash(v):
 
 
 def _effective_voice(row):
-    return row['edited_voice_status'] if row['edited_text'] is not None else row['voice_status']
+    return row['edited_voice_status'] if row['edited_lines_json'] is not None else row['voice_status']
+
+
+def _packet_from_run(run):
+    if run is None or not run['packet_json']:
+        return {}
+    try:
+        obj = json.loads(run['packet_json'])
+    except json.JSONDecodeError:
+        return {}
+    return obj if isinstance(obj, dict) else {}
+
+
+def _tier_cell(packet):
+    tiers = packet.get('speechTiers')
+    if not isinstance(tiers, list) or not tiers:
+        return '-'
+    return ','.join(str(t) for t in tiers)
+
+
+def _load_content_emotions(ctx):
+    conn = packetmod.open_content(ctx.content_db)
+    try:
+        return contracts.load_emotion_ids(conn), contracts.load_emotion_allowed(conn)
+    finally:
+        conn.close()
+
+
+def _load_emotion_allowed(ctx):
+    conn = packetmod.open_content(ctx.content_db)
+    try:
+        return contracts.load_emotion_allowed(conn)
+    finally:
+        conn.close()
+
+
+def _current_rule_result(ctx, row, run, allowed_by_id):
+    packet = _packet_from_run(run)
+    contracts.packet_state(packet)
+    rule_fn = contracts.resolve_rule(ctx.rule_fn)
+    delta, trap = contracts.call_rule(
+        rule_fn, row['option_id'], row['cast_id'], row['beat_id'], packet['state'],
+    )
+    if delta is None:
+        raise AgentqError(
+            'R304',
+            f'approval refused: no current rule result for candidate {row["candidate_id"]}',
+        )
+    status = contracts.tag_status(row['emotion_tag'], delta, allowed_by_id)
+    return delta, trap, status
+
+
+def _rule_changed_line(row, stored, current):
+    stored_delta, stored_trap, stored_tag = stored
+    current_delta, current_trap, current_tag = current
+    return (
+        f'RULE_CHANGED {row["candidate_id"]} stored_delta={_dash(stored_delta)} '
+        f'current_delta={_dash(current_delta)} stored_trap={_dash(stored_trap)} '
+        f'current_trap={_dash(current_trap)} stored_tag={stored_tag} current_tag={current_tag}\n'
+    )
+
+
+def _rule_mismatch(stored, current):
+    stored_delta, stored_trap, stored_tag = stored
+    current_delta, current_trap, current_tag = current
+    return (
+        current_delta != stored_delta
+        or current_trap != stored_trap
+        or current_tag != stored_tag
+        or current_tag != 'ok'
+    )
 
 
 def cmd_list(ctx, status=None, event=None, beat=None, cast=None):
@@ -42,23 +112,34 @@ def cmd_list(ctx, status=None, event=None, beat=None, cast=None):
         raise AgentqError('R005', f'invalid status filter: {status}')
     conn = store.open_agent_db(ctx.agent_db)
     try:
-        sql = 'SELECT * FROM candidate WHERE 1=1'
+        sql = (
+            'SELECT c.*, r.packet_json AS run_packet_json FROM candidate c '
+            'LEFT JOIN agent_run r ON r.run_id=c.run_id WHERE 1=1'
+        )
         args = []
         if status is not None:
-            sql += ' AND review_status=?'; args.append(status)
+            sql += ' AND c.review_status=?'; args.append(status)
         if event is not None:
-            sql += ' AND event_id=?'; args.append(event)
+            sql += ' AND c.event_id=?'; args.append(event)
         if beat is not None:
-            sql += ' AND beat_id=?'; args.append(beat)
+            sql += ' AND c.beat_id=?'; args.append(beat)
         if cast is not None:
-            sql += ' AND cast_id=?'; args.append(cast)
-        sql += ' ORDER BY candidate_id ASC'
+            sql += ' AND c.cast_id=?'; args.append(cast)
+        sql += ' ORDER BY c.candidate_id ASC'
         print(LIST_HEADER)
         for r in conn.execute(sql, args):
+            stage = '공통' if r['stage'] is None else str(r['stage'])
+            packet = {}
+            if r['run_packet_json']:
+                try:
+                    packet = json.loads(r['run_packet_json'])
+                except json.JSONDecodeError:
+                    packet = {}
             print('\t'.join([
                 str(r['candidate_id']), r['review_status'], r['event_id'], r['beat_id'], r['option_id'],
-                r['cast_id'], r['voice_status'], r['score_status'], str(r['agent_delta']),
-                _dash(r['rule_delta']), _dash(r['rule_trap_id']),
+                r['cast_id'], stage, r['flow'], _tier_cell(packet), r['voice_status'], r['score_status'],
+                str(r['agent_delta']), _dash(r['rule_delta']), _dash(r['rule_trap_id']),
+                _dash(r['emotion_tag']), r['tag_status'],
             ]))
         return 0
     finally:
@@ -80,7 +161,7 @@ def cmd_show(ctx, candidate_id):
         try:
             findings = canonical(json.loads(findings))
         except Exception:
-            findings = canonical([])
+            findings = canonical({})
         rationale = row['rationale_json']
         try:
             rationale = canonical(json.loads(rationale))
@@ -90,12 +171,25 @@ def cmd_show(ctx, candidate_id):
         print(f'Run: {row["run_id"]}')
         print(f'Status: {row["review_status"]}')
         print(f'Slot: {row["event_id"]} / {row["beat_id"]} / {row["option_id"]} / {row["cast_id"]}')
+        print(f'Stage: {"common" if row["stage"] is None else row["stage"]}')
+        print(f'Flow: {row["flow"]}')
         print(f'Situation: {packet.get("situation", "")}')
         print(f'Option: {option_text}')
-        print(f'Line: {effective_line(row)}')
+        print(f'Lines: {canonical(effective_lines(row))}')
+        print(f'Tiers: {_tier_cell(packet)}')
+        print(f'Month: {_dash(packet.get("month"))}')
+        rel = packet.get('relation')
+        print(f'Relation: {rel if rel not in (None, "") else "-"}')
+        stages = packet.get('affectionStage')
+        if isinstance(stages, list) and stages:
+            print('Affection stages: ' + ','.join(str(s) for s in stages))
+        else:
+            print('Affection stages: -')
         print(f'Voice: {_effective_voice(row)}')
         print(f'Voice findings: {findings}')
         print(f'Score: agent={row["agent_delta"]} rule={_dash(row["rule_delta"])} status={row["score_status"]}')
+        print(f'Emotion tag: {_dash(row["emotion_tag"])}')
+        print(f'Tag status: {row["tag_status"]}')
         print(f'Trap: {_dash(row["rule_trap_id"])}')
         print(f'Rationale: {rationale}')
         return 0
@@ -111,6 +205,8 @@ def _approval_reason(row):
         return f'status is {status}'
     if row['rule_delta'] is None:
         return 'rule delta is missing'
+    if row['tag_status'] != 'ok':
+        return f'tag status is {row["tag_status"]}'
     voice = _effective_voice(row)
     if voice == 'fail' or voice is None:
         return 'effective voice is fail'
@@ -120,12 +216,12 @@ def _approval_reason(row):
 
 
 def _slot(row):
-    return (row['event_id'], row['beat_id'], row['option_id'], row['cast_id'])
+    return (row['event_id'], row['beat_id'], row['option_id'], row['cast_id'], row['stage'])
 
 
 def _clean_ids(conn, event, beat):
     sql = ("SELECT * FROM candidate WHERE review_status='pending' AND voice_status='pass' "
-           "AND score_status='match' AND event_id=?")
+           "AND score_status='match' AND tag_status='ok' AND event_id=?")
     args = [event]
     if beat is not None:
         sql += ' AND beat_id=?'; args.append(beat)
@@ -178,6 +274,22 @@ def cmd_approve(ctx, ids, write_seed_flag=False, clean=False, event=None, beat=N
             if len(slots) != len(set(slots)):
                 raise AgentqError('R002', 'approval refused: selected candidates share a slot')
 
+            allowed = _load_emotion_allowed(ctx)
+            changed = []
+            for r in rows:
+                run = conn.execute('SELECT * FROM agent_run WHERE run_id=?', (r['run_id'],)).fetchone()
+                current = _current_rule_result(ctx, r, run, allowed)
+                stored = (r['rule_delta'], r['rule_trap_id'], r['tag_status'])
+                if _rule_mismatch(stored, current):
+                    changed.append(_rule_changed_line(r, stored, current))
+            if changed:
+                for line in changed:
+                    sys.stderr.write(line)
+                raise AgentqError(
+                    'R302',
+                    'approval refused: current rule or emotion tag differs; re-ingest',
+                )
+
             at = utc_now()
             # Build the post-approval candidate dicts for seed planning (approved_delta = rule_delta).
             planned = []
@@ -227,8 +339,8 @@ def cmd_approve(ctx, ids, write_seed_flag=False, clean=False, event=None, beat=N
                         continue
                     occupants = conn.execute(
                         "SELECT * FROM candidate WHERE event_id=? AND beat_id=? AND option_id=? AND cast_id=? "
-                        "AND review_status='approved' AND candidate_id<>?",
-                        (row['event_id'], row['beat_id'], row['option_id'], row['cast_id'], row['candidate_id']),
+                        "AND stage IS ? AND review_status='approved' AND candidate_id<>?",
+                        (row['event_id'], row['beat_id'], row['option_id'], row['cast_id'], row['stage'], row['candidate_id']),
                     ).fetchall()
                     for occ in occupants:
                         conn.execute(
@@ -270,23 +382,85 @@ def cmd_reject(ctx, candidate_id, note):
         conn.close()
 
 
-def cmd_edit(ctx, candidate_id, text):
+def cmd_edit_tag(ctx, candidate_id, tag):
+    emotion_ids, allowed = _load_content_emotions(ctx)
+    if tag != 'none' and tag not in emotion_ids:
+        raise AgentqError('R009', f'invalid emotion tag: {tag}')
+    new_tag = None if tag == 'none' else tag
+    conn = store.open_agent_db(ctx.agent_db)
+    try:
+        with store.transaction(conn):
+            row = store.require_candidate(conn, candidate_id)
+            if row['review_status'] != 'pending':
+                raise AgentqError('R008', f'edit-tag requires a pending candidate: {candidate_id}')
+            delta = row['rule_delta']
+            if delta is not None and not contracts.rule_delta_ok(delta):
+                raise AgentqError('R010', f'tag status requires a rule delta for candidate {candidate_id}')
+            status = contracts.tag_status(new_tag, delta, allowed)
+            old = row['emotion_tag'] if row['emotion_tag'] is not None else 'none'
+            new_disp = new_tag if new_tag is not None else 'none'
+            conn.execute(
+                'UPDATE candidate SET emotion_tag=?, tag_status=? WHERE candidate_id=?',
+                (new_tag, status, candidate_id),
+            )
+            store.append_log(
+                conn, candidate_id, 'edit_tag', ctx.actor, utc_now(),
+                f'tag {old} -> {new_disp}',
+            )
+        print(f'EDITED_TAG {candidate_id} tag={new_disp} status={status}')
+        return 0
+    finally:
+        conn.close()
+
+
+def cmd_edit(ctx, candidate_id, tier, text):
+    if tier not in contracts.SPEECH_TIERS:
+        raise AgentqError('R012', f'tier is not reachable for candidate {candidate_id}: {tier}')
     if not isinstance(text, str) or text.strip() == '':
-        raise AgentqError('R007', 'edited text is empty')
+        raise AgentqError('R013', f'empty edit for tier {tier}')
     conn = store.open_agent_db(ctx.agent_db)
     try:
         row = store.require_candidate(conn, candidate_id)
+        if row['review_status'] != 'pending':
+            raise AgentqError('R008', f'edit requires a pending candidate: {candidate_id}')
         run = conn.execute('SELECT * FROM agent_run WHERE run_id=?', (row['run_id'],)).fetchone()
+        packet = _packet_from_run(run)
+        reachable = packet.get('speechTiers')
+        if not isinstance(reachable, list) or tier not in reachable:
+            raise AgentqError('R012', f'tier is not reachable for candidate {candidate_id}: {tier}')
+        current = effective_lines(row)
+        updated = dict(current)
+        updated[tier] = text
         voice_fn = contracts.resolve_voice(ctx.voice_fn, ctx.voice_stub)
-        status, _findings = contracts.call_voice(voice_fn, text, run['voice_profile_id'], run['voice_profile_version'])
+        profile = {
+            'id': run['voice_profile_id'] if run else None,
+            'version': run['voice_profile_version'] if run else None,
+        }
+        line_id = contracts.response_line_id(row['option_id'], row['cast_id'], row['stage'])
+        reaction = {'emotionTag': row['emotion_tag']}
+        content = packetmod.open_content(ctx.content_db)
+        try:
+            cast_row = content.execute('SELECT * FROM "cast" WHERE cast_id=?', (row['cast_id'],)).fetchone()
+            beat_row = content.execute(
+                'SELECT * FROM template_beat WHERE event_id=? AND beat_id=?',
+                (row['event_id'], row['beat_id']),
+            ).fetchone()
+            stage_split = bool(beat_row is not None and int(beat_row['stage_split'] or 0) == 1)
+        finally:
+            content.close()
+        ctx_voice = contracts.speech_ctx(packet, cast_row, reaction, line_id, stage_split=stage_split)
+        status, findings, _ver = contracts.call_check_variants(voice_fn, updated, profile, ctx_voice)
         with store.transaction(conn):
-            store.require_candidate(conn, candidate_id)
+            fresh = store.require_candidate(conn, candidate_id)
+            if fresh['review_status'] != 'pending':
+                raise AgentqError('R008', f'edit requires a pending candidate: {candidate_id}')
             conn.execute(
-                'UPDATE candidate SET edited_text=?, edited_voice_status=? WHERE candidate_id=?',
-                (text, status, candidate_id),
+                'UPDATE candidate SET edited_lines_json=?, edited_voice_status=?, voice_findings_json=? '
+                'WHERE candidate_id=?',
+                (canonical(updated), status, canonical(findings), candidate_id),
             )
             store.append_log(conn, candidate_id, 'edit', ctx.actor, utc_now(), None)
-        print(f'EDITED {candidate_id} voice={status}')
+        print(f'EDITED {candidate_id} tier={tier} voice={status}')
         return 0
     finally:
         conn.close()
@@ -368,7 +542,7 @@ def _current_receipt(ctx, cast_id):
     }, assets, prompt
 
 
-def _stale_reasons(run, current):
+def _stale_reasons(run, current, ctx):
     reasons = []
     if (run['persona_id'] != current['persona_id'] or run['persona_version'] != current['persona_version']
             or run['persona_sha256'] != current['persona_sha256']):
@@ -383,6 +557,17 @@ def _stale_reasons(run, current):
     for key in ('host', 'provider', 'model', 'effort'):
         if run[key] != current[key]:
             reasons.append(key)
+    packet = {}
+    if run['packet_json']:
+        try:
+            packet = json.loads(run['packet_json'])
+        except Exception:
+            packet = {}
+    if packet.get('rangeInputHash') is not None or packet.get('stages') is not None:
+        rng = packetmod.stage_range_row(ctx, packet.get('eventID'), packet.get('beatID'), packet.get('castID'))
+        current_hash = rng.get('input_hash') if rng else None
+        if packet.get('rangeInputHash') != current_hash:
+            reasons.append('range')
     return [r for r in STALE_REASON_ORDER if r in reasons]
 
 
@@ -397,7 +582,10 @@ def _stage_packet(ctx, event_id, beat_id, cast_id, candidate_id):
     try:
         conn = packetmod.open_content(ctx.content_db)
         try:
-            packet_obj, _speaker = packetmod.build_packet_object(conn, event_id, beat_id, cast_id)
+            rng = packetmod.stage_range_row(ctx, event_id, beat_id, cast_id)
+            packet_obj, _speaker = packetmod.build_packet_object(
+                conn, event_id, beat_id, cast_id, stage_range=rng,
+            )
         finally:
             conn.close()
         assets = packetmod.load_cast_assets(ctx, cast_id)
@@ -425,6 +613,7 @@ def cmd_stale(ctx, packets_dir=None):
         rows = list(conn.execute("SELECT * FROM candidate WHERE review_status='approved' ORDER BY candidate_id"))
         stale = []
         current_by_cast = {}
+        allowed = _load_emotion_allowed(ctx) if rows else None
         for row in rows:
             cid = row['cast_id']
             if cid not in current_by_cast:
@@ -432,7 +621,11 @@ def cmd_stale(ctx, packets_dir=None):
             run = conn.execute('SELECT * FROM agent_run WHERE run_id=?', (row['run_id'],)).fetchone()
             if run is None:
                 raise AgentqError('R101', f'current registry unresolved for {cid}')
-            reasons = _stale_reasons(run, current_by_cast[cid])
+            reasons = _stale_reasons(run, current_by_cast[cid], ctx)
+            current = _current_rule_result(ctx, row, run, allowed)
+            stored = (row['rule_delta'], row['rule_trap_id'], row['tag_status'])
+            if _rule_mismatch(stored, current):
+                reasons = [r for r in STALE_REASON_ORDER if r in reasons or r == 'rule']
             if reasons:
                 stale.append((row, reasons))
         staged = []
@@ -464,8 +657,8 @@ def _predecessor(conn, row):
     logs = list(conn.execute(
         "SELECT l.candidate_id FROM review_log l JOIN candidate c ON c.candidate_id=l.candidate_id "
         "WHERE l.action='supersede' AND c.event_id=? AND c.beat_id=? AND c.option_id=? AND c.cast_id=? "
-        "ORDER BY l.log_id DESC",
-        (row['event_id'], row['beat_id'], row['option_id'], row['cast_id']),
+        "AND c.stage IS ? ORDER BY l.log_id DESC",
+        (row['event_id'], row['beat_id'], row['option_id'], row['cast_id'], row['stage']),
     ))
     if not logs:
         return None
@@ -486,16 +679,31 @@ def cmd_revert(ctx, candidate_id, write_seed_flag=False):
             if run is None:
                 raise AgentqError('R202', f'previous candidate rule or voice is no longer valid: {candidate_id}')
             voice_fn = contracts.resolve_voice(ctx.voice_fn, ctx.voice_stub)
-            status, _findings = contracts.call_voice(
-                voice_fn, effective_line(prev), run['voice_profile_id'], run['voice_profile_version'],
+            packet = json.loads(run['packet_json']) if run['packet_json'] else {}
+            profile = {'id': run['voice_profile_id'], 'version': run['voice_profile_version']}
+            line_id = contracts.response_line_id(prev['option_id'], prev['cast_id'], prev['stage'])
+            status, _findings, _ver = contracts.call_check_variants(
+                voice_fn, effective_lines(prev), profile,
+                contracts.speech_ctx(packet, None, {'emotionTag': prev['emotion_tag']}, line_id),
             )
             if status == 'fail':
                 raise AgentqError('R202', f'previous candidate rule or voice is no longer valid: {candidate_id}')
-            packet = json.loads(run['packet_json']) if run['packet_json'] else {}
-            state = packet.get('state') or {}
-            rule_fn = contracts.resolve_rule(ctx.rule_fn)
-            delta, _trap = contracts.call_rule(rule_fn, prev['option_id'], prev['cast_id'], prev['beat_id'], state)
-            if delta is None or delta != prev['approved_delta']:
+            try:
+                allowed = _load_emotion_allowed(ctx)
+                delta, trap, tag = _current_rule_result(ctx, prev, run, allowed)
+            except AgentqError as e:
+                if e.code in ('R304', 'P010', 'P001'):
+                    raise AgentqError(
+                        'R202',
+                        f'previous candidate rule or voice is no longer valid: {candidate_id}',
+                    ) from e
+                raise
+            if (
+                delta != prev['approved_delta']
+                or trap != prev['rule_trap_id']
+                or tag != 'ok'
+                or tag != prev['tag_status']
+            ):
                 raise AgentqError('R202', f'previous candidate rule or voice is no longer valid: {candidate_id}')
             # Warn and gate only once the revert itself is valid (R201-R203 print no warning).
             if write_seed_flag:

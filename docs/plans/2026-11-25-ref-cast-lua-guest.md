@@ -40,25 +40,30 @@ Owner: ref-cast 세션. 결정 정본은 [DECISIONS.md](../DECISIONS.md)이며, 
 | 교차 배역 규칙 (`p2_core.py`) | 히로인 사건은 그 히로인 호감만 바꿀 수 있음 | 사건 소유 히로인 + **무대에 선(activeCastIDs) 히로인**만 바꿀 수 있음. 무대에 없는 배역은 계속 거부 |
 | 연간 배역 | `cast.01` | `cast.01`(루트), `cast.04`(루트 없음) |
 | 10월 후보 | 루트가 있는 배역 | 그대로. 루아는 80 이상이어도 후보에 나오지 않음 |
-| contentVersion | `annual.pilot.1` | `annual.pilot.2` |
-| castMappingVersion | `phase3.provisional.1` | `phase3.provisional.2` |
+| contentVersion (라벨) | `annual.pilot.1` | `annual.pilot.2` |
+| castMappingVersion (라벨) | `phase3.provisional.1` | `phase3.provisional.2` |
+| 새얀 구조 지문 | `bd270f7d…` | `22f92ba4…` (이전 기록 한 줄) |
 | schemaVersion / rulesetVersion / buildID | 4 / `annual.qa-comparison.1` / `miyeonsi-annual-0.5.0-private` | 변경 없음 |
-| 원고 정본 | 잠긴 초안 + 오버레이(`compile_year.py`) | `db/seed/`(판 5) → `yeardb.py export`. `compile_year.py`는 `local_verify.sh`·`build_pc.sh`에서 빠짐(파일은 출처로 남김) |
-| 시드 행(판 5) | — | `cast` cast.04, `cast_member_assignment` cast.04→M04, `cast_asset` 4행(기존 루아 프레임), `actor_layout` actor.lua→cast.04, `speaker` lua, `event_line` 15줄, `effect` 7행, `event_cast_binding` 4행 |
+| 원고 정본 | 잠긴 초안 + 오버레이(`compile_year.py`) | `db/seed/`(판 12) → `yeardb.py export`. `compile_year.py`는 `local_verify.sh`·`build_pc.sh`에서 빠짐(파일은 출처로 남김) |
+| 시드 행(판 12) | — | `cast` cast.04, `cast_member_assignment` cast.04→M04, `cast_asset` 4행(기존 루아 프레임), `actor_layout` actor.lua→cast.04, `speaker` lua, `event_line` 15줄, `effect` 7행, `event_cast_binding` 4행 |
 
-## 5. 이전 세이브 처리 방침 (game-save-migration)
+## 5. 이전 세이브 처리 방침 (game-save-migration, 런타임·세이브 계약 4.3)
 
-- **방침: 미지원 안내, 변환 없음.** 이전 개발 세이브(`annual.pilot.1` / `phase3.provisional.1`)는 버전 키와 `contractFingerprint`가 달라 `slot_status`가 `incompatible`을 낸다. 불러오기를 누르면 「이전 버전의 기록」 안내가 뜨고 현재 진행과 원본 슬롯은 그대로 남는다. 이어하기는 그 슬롯을 건너뛴다.
-- **변환하지 않는 이유:** 3/8 이후에 만든 세이브는 루아 없이 첫 만남을 이미 지났다. 루아 호감을 나중에 채우면 플레이어가 본 적 없는 장면의 점수를 만들어 내게 된다. 3/8 이전 세이브만 14쪽 값으로 채우는 변환은 가능하지만, 개발 빌드이고 출시 세이브가 없으므로 만들지 않았다.
+main에 들어온 PR 6 계약에서는 세이브를 **구조 지문**으로만 비교하고, 출시한 구조마다 지금 구조로 가는 길이 있어야 빌드 검사가 통과한다. 그래서 처음 적었던 「미지원 안내, 변환 없음」을 바꿨다(2026-11-25, main 병합 때).
 
-| 저장 시점 | 이전 버전 세이브 | 처리 |
-|---|---|---|
-| 프롤로그~3/8 전 | 루아 관계 없음 | 거부, 원본 보존, 새 회차 안내 |
-| 3/8~4/19 사이 | 루아 없이 첫 만남 완료 | 거부(변환하면 없는 장면 점수가 생김) |
-| 4/19 이후 | 두 사건 모두 루아 없이 완료 | 거부 |
-| 새 버전 세이브 | `cast.04` 관계 포함 | 저장→타이틀→이어하기 왕복 확인(아래 6절) |
+- **방침: 옮김(히로인 추가).** `game/data/save_migrations.json`에 한 줄: `from` 0.6.1 새얀 구조 `bd270f7d…` → `to` 새 구조 `22f92ba4…`, `kind: mapped`, `castChanges: {"cast.04": {"policy": "add"}}`, `rulesPolicy: none`, Founder 승인 근거.
+- 옮길 때 루아 관계 칸은 그 세이브의 시작 프로필(`approved.mbti.<플레이어>` 또는 QA 프로필) 값으로 채운다. 새얀 호감·기억·커서·기록은 바꾸지 않는다. 원본은 숨은 칸 `_migrated-…`에 남는다(계약 4.1).
+- 3/8 이후에 만든 세이브는 루아 없이 첫 만남을 이미 지났다. 그 선택의 루아 점수는 주지 않는다(플레이어가 본 적 없는 장면 점수를 지어내지 않음). 4/19 전 세이브는 4/19 사건에서 루아를 만난다.
+- 루아 개발 슬라이스(`75b1555d…` → `532e491b…`)는 추가만 있어 자동으로 옮겨진다.
 
-- 테스트: `tests/phase7/test_all_event_modules.py::test_previous_phase6_save_rejected_without_mutation`(이전 모듈 세이브 거부, 상태 불변). 이번 변경으로 phase6 고정 번들의 `sourceSHA256`만 새 `year.json`에 맞췄다(0b52019와 같은 방식).
+| 저장 시점(0.6.1) | 처리 |
+|---|---|
+| 프롤로그~3/8 전 | 옮김. 루아 = 시작 프로필 값. 3/8에 루아가 등장한다 |
+| 3/8~4/19 사이 | 옮김. 루아 = 시작 프로필 값(첫 만남 점수 없음). 4/19에 루아가 끼어든다 |
+| 4/19 이후 | 옮김. 루아 = 시작 프로필 값. 두 장면은 지나갔다 |
+| 이번 판에서 새로 만든 세이브 | 그대로 열림 |
+
+- 시험: `scripts/save_compat.py check`(출시 관문), `tests/phase9/test_save_contract.py`(옛 세이브 고정 자료 10개가 「옮김」으로 열리고 커서·판이 같음, `test_released_saeyan_save_gains_lua_at_initial_value`). 고정 자료의 기대값을 `converted` → `migrated`로 바꿨다(구조가 바뀐 판에서는 변환 뒤 옮김이 맞다).
 
 ## 6. 검증 기록
 
@@ -80,7 +85,7 @@ Ren'Py SDK 8.5.3 러너, 프로젝트 격리 복사본(scratch), `--savedir` 격
 
 ## 7-1. 이름 토큰 (C2)
 
-시드 판 5(db-schema `5ccf5a0`) 위로 리베이스하면서 루아 15줄의 이름을 모두 조사 토큰으로 썼다. 출력 문장은 리베이스 전과 같다(`year.json` 비교 결과 차이는 아래 한 줄뿐).
+시드 판 5(db-schema `5ccf5a0`) 위로 옮기면서 루아 15줄의 이름을 모두 조사 토큰으로 썼고, main(`de8be73`, 판 12) 병합 때 같은 내용을 판 12 행으로 다시 넣었다. 출력 문장은 리베이스 전과 같다(`year.json` 비교 결과 차이는 아래 한 줄뿐).
 
 - `{cast:cast.01|이}`·`{cast:cast.01|이랑}`(새얀이·새얀이랑), `{cast:cast.04|는}`·`{cast:cast.04|가}`(루아는·루아가), 부를 때 `{cast:cast.01}`(「새얀,」).
 - `p3.saeyan.meet.line.lua.002`: 원래 「루아다!」였으나 조사 목록에 서술격 「다」가 없어 부름 `{cast:cast.04|야}!`(루아야!)로 바꿨다.

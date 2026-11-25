@@ -30,10 +30,11 @@
 - [2026-11-22 플레이 가능 데모 목표](plans/2026-11-22-saeyan-playable-demo.md)
 - [그 목표의 프롬프트 원문](plans/2026-11-22-saeyan-playable-demo-prompt.md)
 - [2026-11-22 연도 세 질문 플레이 가능 계획](plans/2026-11-22-year-three-question-playable.md)
-- [2026-11-25 루아 손님 등장(새얀 사건 두 곳)](plans/2026-11-25-ref-cast-lua-guest.md) — 등장 근거, 점수표, 이전 세이브 처리 방침
+- [2026-11-25 루아 등장(새얀 사건 두 곳)](plans/2026-11-25-ref-cast-lua-guest.md) — 등장 근거, 점수표, 옛 세이브 이전(PR 8)
 - [한 명 껍데기 진행](FRAME_STATUS.md)
 - [껍데기 연결 지도](frame-map/메인 룸.md)
 - [미연시 플레이 흐름 비교](internal/70-research-dating-sim-play-flow.md)
+- [MBTI 성격 반응 기준·규칙 설계안 (승인 전)](research/mbti/README.md)
 - [프로젝트 범위와 실행](../README.md)
 - [모듈 서사 책임·연결·유지관리](../renpy/phase3-year-runtime/docs/phase5/MODULAR_NARRATIVE_ARCHITECTURE.ko.md)
 - [설정 기반 그래프 결정](../renpy/phase3-year-runtime/docs/phase5/ADR-005-configurable-event-graphs.md)
@@ -45,7 +46,7 @@
 - [자산 권리·라이선스](../renpy/phase3-year-runtime/docs/LICENSES.md)
 - [원고와 집필 기준](../renpy/phase3-saeyan-year/README.md)
 - [과거 문서의 위치와 한계](history/README.md)
-- [제작용 DB 스키마·시드·왕복 검사](../db/README.md) — 2026-11-25. 시드 형식 5(migrate 001–004). `db/seed/`에서 `year.json`과 actor JSON을 바이트까지 같게 다시 만든다. 변경 관리 명세는 [db/CHANGE_MGMT_SPEC.md](../db/CHANGE_MGMT_SPEC.md).
+- [제작용 DB 스키마·시드·왕복 검사](../db/README.md) — 2026-11-25. 시드 형식 12(migrate 001–011). 지금 저장소 시드는 11이고, 검토자가 migrate 011을 돌리면 12가 된다. `db/seed/`에서 `year.json`과 actor JSON을 바이트까지 같게 다시 만든다. 변경 관리 명세는 [db/CHANGE_MGMT_SPEC.md](../db/CHANGE_MGMT_SPEC.md). F16 명세는 [db/F16_SCHEMA_SPEC.md](../db/F16_SCHEMA_SPEC.md). F23 함정 명세는 [db/F23_TRAP_SPEC.md](../db/F23_TRAP_SPEC.md). F20 말투 변형 명세는 [db/F20_VARIANT_SPEC.md](../db/F20_VARIANT_SPEC.md).
 - [전체 구조](ARCHITECTURE.md) — 있는 아키텍처 정본. `docs/ARCHITECTURE_FLOW.md`는 아직 없다.
 
 현재 구현은 실행 코드와 해당 버전 검증이 기준입니다. 원본 기획, 사용자 결정, 제안 및 개발 가설을 구분합니다. 문서를 변경하면 관련 계약·설정·테스트·이력을 함께 검토합니다.
@@ -70,6 +71,9 @@
 - [Current PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md) — **PC first, Ren'Py maintained, Steam goal**; PR10/11/12 were merged into `main` on 2026-11-23 (`ddde144`); #13–#15 are planned.
 - [PR12 local verification/handoff](handoff/2026-11-23-pr12-local-handoff.md) — fetch the stacked branch, run checks, launch Ren'Py, collect evidence.
 - [PR12 visual implementation reference](design/PR12_UI_SPEC.md) — code-grounded styles and screen scope, not native screenshots.
+- [Monthly event system design](design/event-system/README.md) — 2026-11-25 F16 edition: one dialogue branch per event, event conclusions open what comes next (ladders, presence, dropout, endings); prototype scope and counts. **Unconfirmed; no runtime change.**
+- [Heroine voice rules (draft, awaiting Founder)](design/voice/README.md) — voice profile schema, Korean ending/speech-level checker design, `ingest.py` contract; per-MBTI [type voice doc template](design/voice/types/TEMPLATE.md) (F14: voice comes only from MBTI type docs), [player style draft](design/voice/player.md).
+- [Runtime/save contract design](design/runtime-save-contract/README.md) — 2026-11-25, Founder approved RC1–RC23 and implemented (PR 6): saves survive text/name/art patches, structure changes migrate, event flow, speech levels, content format 5 reader. Design book: [#runtime](design-book/index.html#runtime).
 - [Local script](../renpy/phase3-year-runtime/scripts/local_verify.sh) — safe source checks/Python regression, optional native lint/launch.
 
 The 2026-10-10 development plan and earlier phase logs are **historical/strategic**, not current completed PR acceptance.
