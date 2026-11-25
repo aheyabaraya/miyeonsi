@@ -64,7 +64,7 @@ db-schema가 물은 다섯 가지에 답한다. 기준은 `db/schema.sql`·`db/I
 
 | 표 | 열 | 비고 |
 |---|---|---|
-| `ladder_template` | (`ladder_template_id`, `rung`) PK, `order_key` INT(100 간격), `min_affection` ∈ {0,20,40,60,80}, `beat_count` 1~3, `kind` ∈ (`meet`,`stage`,`special`) | 16명 공통 틀. 프로토타입: 0 meet(공통 사건 안, `beat_count` 0) / 1 stage 20 (`beat_count` 2) / 2 stage 40 (2) / 3 stage 60 (2) / 4 special 80(= 10월 경계·루트 진입, 비트는 루트 틀이 정하므로 0). 문턱은 EV26(Founder 확인 대기) |
+| `ladder_template` | (`ladder_template_id`, `rung`) PK, `order_key` INT(100 간격), `min_affection` ∈ {0,20,40,60,80}, `beat_count` 0~3(0 = 다른 사건 안에서 처리), `kind` ∈ (`meet`,`stage`,`special`) | 16명 공통 틀. 프로토타입: 0 meet(공통 사건 안, `beat_count` 0) / 1 stage 20 (`beat_count` 2) / 2 stage 40 (2) / 3 stage 60 (2) / 4 special 80(= 10월 경계·루트 진입, 비트는 루트 틀이 정하므로 0). 문턱은 EV26(Founder 확인 대기) |
 | `ladder_rung` | (`cast_id`, `rung`) PK, `event_id` UNIQUE FK, `ladder_template_id` | 히로인별 실제 사건. 사건 `type`은 `activity`(일정 칸에서 고름, 16~17쪽) |
 
 내보낼 때 `ladder_rung` 사건의 `open_condition`을 2절 모양으로 자동 생성한다(만남 ∧ 이탈 아님 ∧ 앞 칸 끝 ∧ 호감 ≥ 문턱). 손으로 적지 않는다. 새얀은 기존 활동 12개를 사다리로 보며, 기존 사건에 열림 조건을 덧붙이지 않는다(51사건 그대로).
