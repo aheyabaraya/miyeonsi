@@ -332,7 +332,7 @@ erDiagram
 - `yeardb.py`의 build / export / check / impact / export-csv / sync-registry. `import`는 시드 형식 5에서 은퇴.
 - `migrate.py`와 `db/migrations/001`–`011` (시드 형식 1→12). 지금 저장소 시드는 11이고, 검토자가 migrate 011을 돌린 뒤에 커밋한다.
 - 이름 토큰, 배역↔멤버, 자산·초상, 묘비, 비트, 감정, 진행 규칙, `runtime_ready` 플래그, 함정 등록부, 영향 목록, 내보내기 검사 A001–A004·A101–A105·F160–F172·T002–T003.
-- `agentq.py` 대기열 판 3 (`heroine_reaction.v3`). `review edit --tier` / `review stale` / `review revert` / `review edit-tag`. 성격 템플릿 사건은 대사만 쓰고 효과 행은 쓰지 않는다.
+- `agentq.py` 대기열 판 3 (`heroine_reaction.v3`). `review edit --tier` / `review stale` / `review revert` / `review edit-tag`. 성격 템플릿 사건은 대사만 쓰고 효과 행은 쓰지 않는다. 패킷 판 2 거절 코드 I301·I303, 승인 재계산 거절 코드 R302·R304.
 - 시드 최초 가져오기.
 - `local_verify.sh` 연결.
 - 기능명세·요구·아키텍처·인덱스 문서 갱신.

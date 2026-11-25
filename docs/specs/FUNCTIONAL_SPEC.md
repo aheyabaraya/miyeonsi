@@ -329,7 +329,7 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 | FS-db-05 | 비트·비트별 선택·흐름, 결론·이탈·점검·사다리·등장 표(행은 데이터 단계에서) | 구현됨(표) / 미구현(게임이 읽기) | `template_beat`, `choice`, `rule_*`, `event_presence_rule` 등 | F16, F17, J1~J4 |
 | FS-db-06 | 함정 표(유형 × 상황 태그 × 하는 일)와 이길 길·상한 검사 | 구현됨 | `type_trap`, `yeardb/rules.py`, `yeardb/registry.py` | F23, J7 |
 | FS-db-07 | 말투 변형(해요체·반말) 표 | 구현됨(표) / 미구현(게임이 읽기) | `line_variant`, `base_tier` | F20, F22, J6 |
-| FS-db-08 | 반응 초안 대기열: 패킷·입력 해시 재사용·형식·말투·점수 검사·승인·되돌리기 | 구현됨 | `db/tools/agentq/`, `db/agent_schema.sql` | F3, G1~G4 |
+| FS-db-08 | 반응 초안 대기열: 패킷(판 2, 상황 태그·장소·하는 일·등록부 판 포함)·입력 해시 재사용·형식·말투·점수 검사·승인(직전에 규칙 다시 계산, R302·R304)·되돌리기 | 구현됨 | `db/tools/agentq/`, `db/agent_schema.sql` | F3, G1~G4 |
 | FS-db-09 | 변경 영향 명령, 묘비, Founder용 CSV 내보내기 | 구현됨 | `yeardb.py impact`, `retired_id`, `yeardb.py export-csv` | C4·C5, J5 |
 
 ### 동작 흐름

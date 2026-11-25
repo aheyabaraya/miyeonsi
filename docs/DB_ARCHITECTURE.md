@@ -127,7 +127,7 @@ erDiagram
 | `expression_stage` | 호감 단계 표정 | cast_id, min_affection | asset, cast | 시드 | 기획서 14쪽 |
 | `asset` | 자산(그림·음성·UI) | asset_id | member | 시드 | C1 |
 | `asset_revision` | 자산 판: 경로·sha256·권리·출처 | asset_id, revision | asset | 시드 | C1, H4, H7 |
-| `cast_asset` | 배역 × 용도 × 단계 × 감정 → 자산 | cast_id, use, affection_stage, emotion_id | asset, cast | 시드 | C1, J4 |
+| `cast_asset` | 배역 × 용도 × 단계 × 감정 → 자산(감정 용도면 감정 ID 필수·`emotion`에 있어야 함) | cast_id, use, affection_stage, emotion_id | asset, cast | 시드 | C1, J4 |
 | `actor_layout` | actor JSON을 만드는 얼굴 배치 | actor_id | asset, cast, member | 시드 | C1, K1 |
 | `cast_info_reveal` | 허브: 호감에 따라 더 보이는 정보(자리만) | cast_id, min_affection, info_key | cast | 시드 | 기획서 16–17쪽 |
 
@@ -185,7 +185,7 @@ erDiagram
 
 ### 제약과 검사
 
-스키마 CHECK로 막는 것: 호감 0~100, 호감 변화 −5/0/+5, 유대 변화 −10~+10(5 단위), 호감 단계 0·20·40·60·80, 시작 호감 0·10·20·30·40, 배역 MBTI 하나씩(UNIQUE), 함정 값 −5/0/+5, 말투 단계 polite·casual, 사다리 층 문턱 0~80·비트 수 0~3, 등장 인원 1~5.
+스키마 CHECK로 막는 것: 호감 0~100, 호감 변화 −5/0/+5, 유대 변화 −10~+10(5 단위), 호감 단계 0·20·40·60·80, 시작 호감 0·10·20·30·40, 배역 MBTI 하나씩(UNIQUE), 함정 값 −5/0/+5, 말투 단계 polite·casual, 사다리 층 문턱 0~80·비트 수 0~3, 등장 인원 1~5. 빈 값(NULL)이 CHECK를 통과하는 구멍은 막았다: 필수 값에는 `IS NOT NULL`을 함께 건다(조건·효과·플래그 범위, TEXT 기본 키 4개). 바이트 일치 검사는 글자가 아니라 바이트로 비교한다(줄바꿈 차이도 잡는다).
 
 | 묶음 | 코드 | 언제 | 무엇 |
 |---|---|---|---|
@@ -274,7 +274,7 @@ erDiagram
 | `candidate` | 반응 초안: (사건, 비트, 선택지, 히로인, 단계) + 말투별 대사, 감정 꼬리표, 흐름 | candidate_id | 승인 점수 = 규칙 점수, 꼬리표는 그 점수에 허용될 때만, 말투 fail은 승인 불가, 칸마다 승인 하나 |
 | `review_log` | 승인·거절·수정·대체·되돌리기·함정 후보 제안 | log_id | 고치기·지우기 금지(트리거) |
 
-검사 코드: 패킷 P001~P016, 출력 형식 F001~F020, 실행·업그레이드 I001~I008, 검토 R001~R013·R101·R102. 흐름은 [INGEST_DESIGN.md](../db/INGEST_DESIGN.md), 명세는 [INGEST_SPEC.md](../db/INGEST_SPEC.md).
+검사 코드: 패킷 P001~P016, 출력 형식 F001~F020, 실행·업그레이드 I001~I008·I301(옛 패킷 판 1)·I303(패킷 맥락이 콘텐츠와 다름), 검토 R001~R013·R101·R102·R302(승인 직전 다시 계산한 규칙 점수·함정·꼬리표가 다름)·R304(지금 규칙 결과 없음). 장면 패킷은 판 2: 비트의 상황 태그·장소, 선택지의 하는 일, mbti 등록부 커밋·sha256을 담아 입력 해시에 들어간다. 흐름은 [INGEST_DESIGN.md](../db/INGEST_DESIGN.md), 명세는 [INGEST_SPEC.md](../db/INGEST_SPEC.md).
 
 ## 4 결정
 

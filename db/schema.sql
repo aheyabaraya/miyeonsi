@@ -32,7 +32,7 @@ CREATE TABLE seed_meta (
 
 -- 16 MBTI codes · 기획서 p.5–6 (16 heroines = 16 types), year.json mbtiTypes
 CREATE TABLE mbti_type (
-  code        TEXT PRIMARY KEY CHECK (
+  code        TEXT NOT NULL PRIMARY KEY CHECK (
                 length(code) = 4
                 AND substr(code,1,1) IN ('E','I') AND substr(code,2,1) IN ('S','N')
                 AND substr(code,3,1) IN ('T','F') AND substr(code,4,1) IN ('J','P')),
@@ -41,7 +41,7 @@ CREATE TABLE mbti_type (
 
 -- 8 MBTI poles, the personality reaction rule vocabulary · mbti-criteria hand-over (2026-11-25)
 CREATE TABLE personality_pole (
-  pole          TEXT PRIMARY KEY CHECK (pole IN ('E','I','S','N','T','F','J','P')),
+  pole          TEXT NOT NULL PRIMARY KEY CHECK (pole IN ('E','I','S','N','T','F','J','P')),
   axis          TEXT NOT NULL CHECK (axis IN ('EI','SN','TF','JP')),
   opposite_pole TEXT NOT NULL REFERENCES personality_pole(pole) DEFERRABLE INITIALLY DEFERRED,
   CHECK (pole <> opposite_pole)
@@ -234,7 +234,7 @@ CREATE TABLE initial_profile_affection (
 
 -- Original creative members (M01–M16) · 기획서 p.5 + identity portraits H5. Tombstones N01–N03 live in retired_id.
 CREATE TABLE member (
-  member_id         TEXT PRIMARY KEY CHECK (member_id GLOB '[A-Z][0-9][0-9]'),
+  member_id         TEXT NOT NULL PRIMARY KEY CHECK (member_id GLOB '[A-Z][0-9][0-9]'),
   source_version    TEXT,
   canonical_mbti    TEXT REFERENCES mbti_type(code),   -- original setting; NOT the game role MBTI
   sort_order        INTEGER NOT NULL UNIQUE,
@@ -333,8 +333,10 @@ CREATE TABLE cast_asset (
   use              TEXT NOT NULL CHECK (use IN ('base','blink','talk','smile','expression_stage','emotion')),
   affection_stage  INTEGER NOT NULL DEFAULT -1 CHECK (affection_stage IN (-1, 0, 20, 40, 60, 80)),
   emotion_id       TEXT NOT NULL DEFAULT '',
+  emotion_ref      TEXT GENERATED ALWAYS AS (NULLIF(emotion_id,'')) VIRTUAL REFERENCES emotion(emotion_id),
   asset_id         TEXT NOT NULL REFERENCES asset(asset_id),
-  PRIMARY KEY (cast_id, use, affection_stage, emotion_id)
+  PRIMARY KEY (cast_id, use, affection_stage, emotion_id),
+  CHECK ((use = 'emotion') = (emotion_id <> ''))
 );
 
 -- Actor JSON is generated from this table (K1). Unbound actors keep legacy_cast_id and stored identities.
@@ -606,11 +608,11 @@ CREATE TABLE effect (
   clue_id               TEXT REFERENCES clue(clue_id),
   value                 INTEGER CHECK (value IN (0,1)),
   CHECK ((option_id IS NULL) <> (on_complete_event_id IS NULL)),
-  CHECK (kind <> 'affection' OR (cast_id IS NOT NULL AND amount IN (-5,0,5)
+  CHECK (kind <> 'affection' OR (cast_id IS NOT NULL AND amount IS NOT NULL AND amount IN (-5,0,5)
          AND scope IS NULL AND value IS NULL AND world_flag_id IS NULL AND relationship_flag_id IS NULL AND clue_id IS NULL)),
-  CHECK (kind <> 'bond' OR (amount IN (-10,-5,0,5,10) AND cast_id IS NULL
+  CHECK (kind <> 'bond' OR (amount IS NOT NULL AND amount IN (-10,-5,0,5,10) AND cast_id IS NULL
          AND scope IS NULL AND value IS NULL AND world_flag_id IS NULL AND relationship_flag_id IS NULL AND clue_id IS NULL)),
-  CHECK (kind <> 'flag' OR (value IS NOT NULL AND amount IS NULL AND clue_id IS NULL AND (
+  CHECK (kind <> 'flag' OR (value IS NOT NULL AND amount IS NULL AND clue_id IS NULL AND scope IS NOT NULL AND (
            (scope = 'world'        AND world_flag_id IS NOT NULL AND relationship_flag_id IS NULL AND cast_id IS NULL) OR
            (scope = 'relationship' AND relationship_flag_id IS NOT NULL AND world_flag_id IS NULL AND cast_id IS NOT NULL)))),
   CHECK (kind <> 'clue' OR (clue_id IS NOT NULL AND amount IS NULL AND scope IS NULL AND cast_id IS NULL
@@ -640,15 +642,15 @@ CREATE TABLE condition (
   text_value            TEXT,      -- endingReason value / personality value
   config_id             TEXT,      -- personality.characterConfigID
   parameter             TEXT,      -- personality.parameter
-  CHECK (kind <> 'flag' OR (
+  CHECK (kind <> 'flag' OR (scope IS NOT NULL AND (
            (scope = 'world'        AND world_flag_id IS NOT NULL AND cast_id IS NULL) OR
-           (scope = 'relationship' AND relationship_flag_id IS NOT NULL AND cast_id IS NOT NULL))),
+           (scope = 'relationship' AND relationship_flag_id IS NOT NULL AND cast_id IS NOT NULL)))),
   CHECK (kind <> 'clue'             OR clue_id   IS NOT NULL),
   CHECK (kind <> 'completedEvent'   OR event_id  IS NOT NULL),
   CHECK (kind <> 'choiceMade'       OR option_id IS NOT NULL),
-  CHECK (kind <> 'affectionAtLeast' OR (cast_id IS NOT NULL AND int_value BETWEEN 0 AND 100)),
-  CHECK (kind <> 'bondAtLeast'      OR int_value BETWEEN 0 AND 100),
-  CHECK (kind <> 'endingReason'     OR text_value IN ('no_eligible_routes','explicit_decline')),
+  CHECK (kind <> 'affectionAtLeast' OR (cast_id IS NOT NULL AND int_value IS NOT NULL AND int_value BETWEEN 0 AND 100)),
+  CHECK (kind <> 'bondAtLeast'      OR (int_value IS NOT NULL AND int_value BETWEEN 0 AND 100)),
+  CHECK (kind <> 'endingReason'     OR (text_value IS NOT NULL AND text_value IN ('no_eligible_routes','explicit_decline'))),
   CHECK (kind <> 'personality'      OR (config_id IS NOT NULL AND parameter IS NOT NULL AND text_value IS NOT NULL))
 );
 CREATE UNIQUE INDEX condition_child_order ON condition(parent_id, seq) WHERE parent_id IS NOT NULL;
@@ -883,7 +885,7 @@ CREATE TABLE profile (
 
 -- One playthrough · p2_core.new_run / validate_state
 CREATE TABLE run (
-  run_id                  TEXT PRIMARY KEY CHECK (length(run_id) > 0 AND instr(run_id,'|') = 0),
+  run_id                  TEXT NOT NULL PRIMARY KEY CHECK (length(run_id) > 0 AND instr(run_id,'|') = 0),
   profile_id              TEXT REFERENCES profile(profile_id),
   schema_version          INTEGER NOT NULL,
   content_version         TEXT NOT NULL,

@@ -197,3 +197,17 @@ Confirmed edits: `db/tools/yeardb/cli.py`, new `db/tools/yeardb/export_bytes.py`
 5. Docs in the implementation: `db/INGEST_SPEC.md` §5 (packet v2) and `db/README.md` code lists only. The reviewer
    updates `docs/DB_ARCHITECTURE.md`, the FUNCTIONAL_SPEC/REQUIREMENTS/ARCHITECTURE sections and the design-book data.
 
+## 9 Implementation review (db-schema session, 2026-11-25)
+
+Grok 4.6 (xhigh) implemented on `claude/db-fix-grok-impl`. The first run stopped without output (context 81%, then a
+provider network error during compaction and a 300 s retry deadline); the second run with a narrower read list
+finished. The reviewer ran everything and fixed:
+- `contracts.rule_stub_from_table` tried `(option, cast, beat, state)` with a dict `state` as a dict key (TypeError);
+  removed that lookup (the frozen-state key covers it). Pre-existing; exposed by the new test.
+- Two existing tests used synthetic emotion IDs absent from their fixture `emotion` table; the new FK correctly
+  rejected them. The tests now add the emotion row they use.
+- Two existing review tests approved with a different rule than they ingested with, or with a packet without state;
+  under §4 approval recomputes the rule, so they now approve with the same rule and a valid packet.
+- `_location_object` reported a missing location as registry provenance; now `P001 beat location not found`.
+Result: 136 tests pass; `yeardb.py check` byte-identical on 4 files; `migrate.py` NOOP at format 12.
+
