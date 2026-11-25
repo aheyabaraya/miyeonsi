@@ -83,7 +83,7 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
         files[key] = str(dest)
-        if depth < 2 and path.endswith('.md'):
+        if depth < 1 and path.endswith('.md'):
             base = path.rsplit('/', 1)[0] + '/' if '/' in path else ''
             for l in links(data.decode('utf-8', 'replace')):
                 add_doc(resolve(base, l), ref, depth + 1)
@@ -108,6 +108,9 @@ def main():
     page = page.replace('href="docs/process/DESIGN_REVIEW_PROCESS.md"', f'href="{page_footer_doc}"')
     (out / 'index.html').write_text(head.strip() + '\n' + page.strip() + '\n', encoding='utf-8')
     (out / 'files.json').write_text(json.dumps(files, ensure_ascii=False, indent=1), encoding='utf-8')
+    served = ('.md', '.json', '.csv', '.txt', '.html', '.css', '.js', '.svg', '.png')
+    publish = [{'path': k} if k.endswith(served) else {'path': k, 'contentType': 'text/plain'} for k in sorted(files)]
+    (out.parent / (out.name + '.publish.json')).write_text(json.dumps(publish, ensure_ascii=False), encoding='utf-8')
     print(f'parts={len(sources)} files={len(files)} -> {out}')
 
 
