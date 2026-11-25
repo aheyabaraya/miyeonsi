@@ -1,7 +1,7 @@
--- seed_format_version: 5
+-- seed_format_version: 10
 -- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
 --
--- Status: design candidate, 2026-11-25. Seed format 5 (change-management C1–C4, M3).
+-- Status: design candidate, 2026-11-25. Seed format 10 (F16/F17 content tables).
 -- Authority (proposed, see db/README.md):
 --   git text seed (db/seed/*.jsonl)  --load-->  content.db (this schema, rebuilt)
 --   content.db  --export-->  renpy/phase3-year-runtime/game/data/year.json
@@ -47,6 +47,17 @@ CREATE TABLE personality_pole (
   CHECK (pole <> opposite_pole)
 );
 
+-- Seven emotion tags · 04 §1.2 / F16. A shift maps a rule score by one step only.
+-- This table never overrides the rule adapter's final delta.
+CREATE TABLE emotion (
+  emotion_id  TEXT PRIMARY KEY,
+  read_shift  TEXT NOT NULL CHECK (read_shift IN ('capPositive','neutralToNegative','negativeToNeutral','none')),
+  lifetime    TEXT NOT NULL CHECK (lifetime IN ('event','next_choice')),
+  note        TEXT,
+  source      TEXT,
+  UNIQUE (emotion_id, read_shift)
+);
+
 -- Background images · year.json scenes. image_path is derived from asset_revision.path.
 CREATE TABLE scene (
   scene_id    TEXT PRIMARY KEY,
@@ -69,8 +80,9 @@ CREATE TABLE world_flag (
   sort_order  INTEGER NOT NULL UNIQUE
 );
 CREATE TABLE relationship_flag (
-  flag_id     TEXT PRIMARY KEY,
-  sort_order  INTEGER NOT NULL UNIQUE
+  flag_id        TEXT PRIMARY KEY,
+  sort_order     INTEGER NOT NULL UNIQUE,
+  runtime_ready  INTEGER NOT NULL DEFAULT 1 CHECK (runtime_ready IN (0, 1))
 );
 -- Mystery clues toward 김집착's identity · 기획서 p.8–9 (mystery), year.json clues
 CREATE TABLE clue (
@@ -129,6 +141,22 @@ CREATE TABLE rule_pole_affection (
   match_amount     INTEGER NOT NULL CHECK (match_amount    IN (-5,0,5)),
   mismatch_amount  INTEGER NOT NULL CHECK (mismatch_amount IN (-5,0,5)),
   neutral_amount   INTEGER NOT NULL CHECK (neutral_amount  IN (-5,0,5))
+);
+
+-- One row: end-of-event outcome thresholds · F16 J2. Scores are never stored in seed (R4).
+CREATE TABLE rule_event_outcome (
+  id            INTEGER PRIMARY KEY CHECK (id = 1),
+  good_min_sum  INTEGER NOT NULL,
+  bad_max_sum   INTEGER NOT NULL,
+  CHECK (bad_max_sum < good_min_sum)
+);
+
+-- One row: dropout rule · F16 J2. Results are computed, not stored (R4).
+CREATE TABLE rule_dropout (
+  id                    INTEGER PRIMARY KEY CHECK (id = 1),
+  consecutive_bad       INTEGER NOT NULL CHECK (consecutive_bad >= 1),
+  floor_after_reached   INTEGER NOT NULL CHECK (floor_after_reached BETWEEN 0 AND 100),
+  reversible            INTEGER NOT NULL CHECK (reversible IN (0, 1))
 );
 
 -- Starting affection by player MBTI × heroine MBTI (16×16 = 256 rows) · 기획서 p.14 colour chart
@@ -362,6 +390,7 @@ CREATE TABLE event (
   requires_introduction      INTEGER CHECK (requires_introduction IN (0,1)),
   requires_world_flag_id     TEXT REFERENCES world_flag(flag_id),
   requires_selected_route_id TEXT REFERENCES route(route_id) DEFERRABLE INITIALLY DEFERRED,
+  open_condition_id          INTEGER UNIQUE REFERENCES condition(condition_id),
   -- availability (ending events)
   resolved_ending_id         TEXT REFERENCES ending(ending_id) DEFERRABLE INITIALLY DEFERRED,
   -- activity cost (activity events only; must also be <= ruleset.activity_budget, checked on export)
@@ -395,22 +424,47 @@ CREATE TABLE event_cast_binding (
   UNIQUE (event_id, role, seq)
 );
 
--- The single choice point of an event (0 or 1 per event) · 기획서 p.14 (상호작용 선택 3개), year.json events[].choice
--- choice_family from mbti-criteria: 'personality' sets follow the pole rule; 'authored' are story choices.
--- Export check (Founder decision 2026-11-25): any choice with an affection effect has exactly 3 options;
--- a 'personality' choice = 2 opposite poles of one axis + 1 untagged option.
+-- One beat of an event. Legacy events get <event_id>.b0 (order_key 0) · F16 M1
+CREATE TABLE template_beat (
+  beat_id           TEXT PRIMARY KEY,
+  event_id          TEXT NOT NULL REFERENCES event(event_id) ON DELETE CASCADE,
+  order_key         INTEGER NOT NULL CHECK (order_key >= 0 AND order_key % 100 = 0),
+  title             TEXT,
+  stage_split       INTEGER NOT NULL DEFAULT 0 CHECK (stage_split IN (0, 1)),
+  location_id       TEXT REFERENCES location(location_id) DEFERRABLE INITIALLY DEFERRED,
+  season            TEXT,
+  weather           TEXT,
+  time_of_day       TEXT,
+  situation_tag_id  TEXT,
+  note              TEXT,
+  source            TEXT,
+  UNIQUE (event_id, order_key),
+  UNIQUE (event_id, beat_id)
+);
+
+-- One choice point of a beat (0 or 1 per beat) · 기획서 p.14, year.json events[].choice
+-- choice_family: 'personality' follows the pole rule; 'authored' are story choices; 'memory' reads/writes flags.
 CREATE TABLE choice (
-  event_id       TEXT PRIMARY KEY REFERENCES event(event_id) ON DELETE CASCADE,
+  event_id       TEXT NOT NULL REFERENCES event(event_id) ON DELETE CASCADE,
+  beat_id        TEXT NOT NULL,
   choice_id      TEXT NOT NULL UNIQUE,
   prompt         TEXT NOT NULL,
-  choice_family  TEXT NOT NULL DEFAULT 'authored' CHECK (choice_family IN ('personality','authored'))
+  choice_family  TEXT NOT NULL DEFAULT 'authored' CHECK (choice_family IN ('personality','authored','memory')),
+  PRIMARY KEY (event_id, beat_id),
+  FOREIGN KEY (event_id, beat_id) REFERENCES template_beat(event_id, beat_id)
 );
 
 -- One selectable answer · year.json choice.options[]
 CREATE TABLE choice_option (
   option_id                  TEXT PRIMARY KEY,
-  event_id                   TEXT NOT NULL REFERENCES choice(event_id) ON DELETE CASCADE,
+  event_id                   TEXT NOT NULL,
+  beat_id                    TEXT NOT NULL,
   display_order              INTEGER NOT NULL,
+  appeal                     TEXT REFERENCES personality_pole(pole),
+  favors_slot                TEXT,
+  soothe_for_emotion         TEXT REFERENCES emotion(emotion_id),
+  flow                       TEXT NOT NULL DEFAULT 'end_event'
+                             CHECK (flow IN ('next_beat','end_event','next_if_positive')),
   text                       TEXT NOT NULL,
   text_key                   TEXT,
   requires_condition_id      INTEGER UNIQUE REFERENCES condition(condition_id),
@@ -419,14 +473,25 @@ CREATE TABLE choice_option (
   response_contract          TEXT,
   extra_json                 TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json)),
                              -- nextContract, effectApplication, authoredDialogueStatus
-  UNIQUE (event_id, display_order),
-  UNIQUE (option_id, event_id)               -- target for event_line composite FK
+  UNIQUE (event_id, beat_id, display_order),
+  UNIQUE (option_id, event_id),
+  FOREIGN KEY (event_id, beat_id) REFERENCES choice(event_id, beat_id) ON DELETE CASCADE
 );
 
--- At most one MBTI pole per option (NULL = neutral 0 option) · mbti-criteria hand-over
-CREATE TABLE choice_option_appeal (
-  option_id  TEXT PRIMARY KEY REFERENCES choice_option(option_id) ON DELETE CASCADE,
-  pole       TEXT REFERENCES personality_pole(pole)
+-- Authored per-slot affection amounts for a beat option · F16. Empty until authored.
+CREATE TABLE beat_option_authored (
+  option_id  TEXT NOT NULL REFERENCES choice_option(option_id) ON DELETE CASCADE,
+  slot       TEXT NOT NULL CHECK (length(trim(slot)) > 0),
+  amount     INTEGER NOT NULL CHECK (amount IN (-5, 0, 5)),
+  PRIMARY KEY (option_id, slot)
+);
+
+-- Memory read/write on a beat option. Only mem.* flags are valid (export check F167).
+CREATE TABLE beat_option_memory (
+  option_id             TEXT NOT NULL REFERENCES choice_option(option_id) ON DELETE CASCADE,
+  relationship_flag_id  TEXT NOT NULL REFERENCES relationship_flag(flag_id),
+  mode                  TEXT NOT NULL CHECK (mode IN ('write','read')),
+  PRIMARY KEY (option_id, relationship_flag_id, mode)
 );
 
 -- Every displayed line: body, after-choice, per-option response, ending reason variant · year.json lines / after / response / reasonVariantLines
@@ -439,15 +504,16 @@ CREATE TABLE event_line (
   seq            INTEGER NOT NULL,
   speaker_id     TEXT NOT NULL REFERENCES speaker(speaker_id),
   text           TEXT NOT NULL,
+  emotion_tag    TEXT CHECK (emotion_tag IN ('sulk','jealousy','hurt','disappointment','wariness','flutter','moved')),
+  stage          INTEGER CHECK (stage IN (0, 20, 40, 60, 80)),
   text_key       TEXT,
   condition_id   INTEGER UNIQUE REFERENCES condition(condition_id),
   CHECK ((section = 'response') = (option_id IS NOT NULL)),
   CHECK ((section = 'reason_variant') = (reason_variant IS NOT NULL)),
-  -- a response line belongs to an option of the same event
   FOREIGN KEY (option_id, event_id) REFERENCES choice_option(option_id, event_id)
 );
 CREATE UNIQUE INDEX event_line_order ON event_line(
-  event_id, section, coalesce(option_id,''), coalesce(reason_variant,''), seq);
+  event_id, section, coalesce(option_id,''), coalesce(reason_variant,''), coalesce(stage,-1), seq);
 
 -- Conditional callback lines that recall earlier choices · year.json events[].callbacks
 CREATE TABLE event_callback (
@@ -527,6 +593,127 @@ CREATE TABLE condition (
 );
 CREATE UNIQUE INDEX condition_child_order ON condition(parent_id, seq) WHERE parent_id IS NOT NULL;
 
+-- Alternate open conditions, OR'd with event.open_condition_id · F16. Not emitted in phase-1 JSON.
+CREATE TABLE event_open_alt (
+  event_id      TEXT NOT NULL REFERENCES event(event_id) ON DELETE CASCADE,
+  seq           INTEGER NOT NULL CHECK (seq >= 0),
+  condition_id  INTEGER NOT NULL UNIQUE REFERENCES condition(condition_id),
+  PRIMARY KEY (event_id, seq)
+);
+
+-- Who may appear, and how they are ranked · F16. Empty until authored.
+CREATE TABLE event_presence_rule (
+  event_id       TEXT PRIMARY KEY REFERENCES event(event_id) ON DELETE CASCADE,
+  min_affection  INTEGER CHECK (min_affection BETWEEN 0 AND 100),
+  max_present    INTEGER NOT NULL DEFAULT 5 CHECK (max_present BETWEEN 1 AND 5),
+  rank_by        TEXT NOT NULL CHECK (rank_by IN ('ladder_done','affection','fixed')),
+  note           TEXT,
+  source         TEXT
+);
+
+-- Slot candidates for presence ranking · F16. Empty until authored.
+CREATE TABLE event_slot_candidate (
+  event_id      TEXT NOT NULL REFERENCES event(event_id) ON DELETE CASCADE,
+  slot          TEXT NOT NULL CHECK (length(trim(slot)) > 0),
+  priority      INTEGER NOT NULL CHECK (priority >= 0),
+  cast_id       TEXT NOT NULL REFERENCES cast(cast_id),
+  condition_id  INTEGER UNIQUE REFERENCES condition(condition_id),
+  PRIMARY KEY (event_id, slot, priority),
+  UNIQUE (event_id, slot, cast_id)
+);
+
+-- May/July keep/contender floors · F16 J3. Empty until those events exist.
+CREATE TABLE relationship_checkpoint (
+  event_id       TEXT PRIMARY KEY REFERENCES event(event_id) ON DELETE CASCADE,
+  keep_min       INTEGER CHECK (keep_min BETWEEN 0 AND 100),
+  contender_min  INTEGER CHECK (contender_min BETWEEN 0 AND 100),
+  note           TEXT,
+  source         TEXT,
+  CHECK (keep_min IS NOT NULL OR contender_min IS NOT NULL),
+  CHECK (keep_min IS NULL OR contender_min IS NULL OR keep_min < contender_min)
+);
+
+-- Authored end-of-event lines per outcome. Outcome itself is computed (R4).
+CREATE TABLE event_outcome_line (
+  event_id  TEXT NOT NULL REFERENCES event(event_id) ON DELETE CASCADE,
+  cast_id   TEXT NOT NULL REFERENCES cast(cast_id),
+  outcome   TEXT NOT NULL CHECK (outcome IN ('good','same','bad')),
+  line_id   TEXT NOT NULL UNIQUE REFERENCES event_line(line_id),
+  PRIMARY KEY (event_id, cast_id, outcome)
+);
+
+-- Memory flags an event may write. Export validates mem.* and writes ≤ 3.
+CREATE TABLE event_memory_flag (
+  event_id              TEXT NOT NULL REFERENCES event(event_id) ON DELETE CASCADE,
+  relationship_flag_id  TEXT NOT NULL REFERENCES relationship_flag(flag_id),
+  PRIMARY KEY (event_id, relationship_flag_id)
+);
+
+-- Stage-ladder template. Starts empty until EV26 thresholds are confirmed · F16 §9/§10.
+CREATE TABLE ladder_template (
+  ladder_template_id  TEXT NOT NULL,
+  rung                INTEGER NOT NULL CHECK (rung BETWEEN 0 AND 4),
+  order_key           INTEGER NOT NULL CHECK (order_key >= 0 AND order_key % 100 = 0),
+  min_affection       INTEGER NOT NULL CHECK (min_affection IN (0, 20, 40, 60, 80)),
+  beat_count          INTEGER NOT NULL CHECK (beat_count BETWEEN 0 AND 3),
+  kind                TEXT NOT NULL CHECK (kind IN ('meet','stage','special')),
+  PRIMARY KEY (ladder_template_id, rung),
+  UNIQUE (ladder_template_id, order_key)
+);
+
+CREATE TABLE ladder_rung (
+  cast_id             TEXT NOT NULL REFERENCES cast(cast_id),
+  rung                INTEGER NOT NULL,
+  event_id            TEXT NOT NULL UNIQUE REFERENCES event(event_id),
+  ladder_template_id  TEXT NOT NULL,
+  PRIMARY KEY (cast_id, rung),
+  FOREIGN KEY (ladder_template_id, rung) REFERENCES ladder_template(ladder_template_id, rung)
+);
+
+-- Per-stage emotion lines. A common line is not inferred; each usable stage is authored.
+CREATE TABLE emotion_line (
+  cast_id     TEXT NOT NULL REFERENCES cast(cast_id),
+  emotion_id  TEXT NOT NULL REFERENCES emotion(emotion_id),
+  stage       INTEGER NOT NULL CHECK (stage IN (0, 20, 40, 60, 80)),
+  line_id     TEXT NOT NULL UNIQUE REFERENCES event_line(line_id),
+  PRIMARY KEY (cast_id, emotion_id, stage)
+);
+
+CREATE TABLE memory_line (
+  cast_id               TEXT NOT NULL REFERENCES cast(cast_id),
+  relationship_flag_id  TEXT NOT NULL REFERENCES relationship_flag(flag_id),
+  line_id               TEXT NOT NULL UNIQUE REFERENCES event_line(line_id),
+  PRIMARY KEY (cast_id, relationship_flag_id)
+);
+
+CREATE TABLE emotion_shift_line (
+  cast_id     TEXT NOT NULL REFERENCES cast(cast_id),
+  emotion_id  TEXT NOT NULL,
+  shift_kind  TEXT NOT NULL CHECK (shift_kind IN ('capPositive','neutralToNegative','negativeToNeutral')),
+  text        TEXT NOT NULL CHECK (length(trim(text)) > 0),
+  text_key    TEXT,
+  PRIMARY KEY (cast_id, emotion_id, shift_kind),
+  FOREIGN KEY (emotion_id, shift_kind) REFERENCES emotion(emotion_id, read_shift)
+);
+
+CREATE TABLE stage_tail_line (
+  cast_id   TEXT NOT NULL REFERENCES cast(cast_id),
+  stage     INTEGER NOT NULL CHECK (stage IN (0, 20, 40, 60, 80)),
+  result    INTEGER NOT NULL CHECK (result IN (-5, 0, 5)),
+  text      TEXT NOT NULL CHECK (length(trim(text)) > 0),
+  text_key  TEXT,
+  PRIMARY KEY (cast_id, stage, result)
+);
+
+-- Design notes for CSV 단계.csv. Starts empty; rows come with an authored data step.
+CREATE TABLE stage_meaning (
+  stage          INTEGER PRIMARY KEY CHECK (stage IN (0, 20, 40, 60, 80)),
+  face_note      TEXT,
+  dialogue_note  TEXT,
+  source         TEXT,
+  note           TEXT
+);
+
 -- ------------------------------------------------------ boundaries & endings
 
 -- Decision points after an event: the route pick after the exam, and each route's finale · 기획서 p.14, year.json boundaries
@@ -560,7 +747,7 @@ CREATE TABLE ending (
   ending_id      TEXT PRIMARY KEY,
   route_id       TEXT REFERENCES route(route_id),     -- NULL = common ending
   cast_id        TEXT REFERENCES cast(cast_id),
-  kind           TEXT NOT NULL CHECK (kind IN ('happy','hidden','bad','early_close')),
+  kind           TEXT NOT NULL CHECK (kind IN ('happy','hidden','bad','early_close','bad_early')),
   event_id       TEXT NOT NULL UNIQUE REFERENCES event(event_id) DEFERRABLE INITIALLY DEFERRED,
   content_scope  TEXT NOT NULL,
   official       INTEGER NOT NULL CHECK (official IN (0,1)),
@@ -822,10 +1009,11 @@ LEFT JOIN run_relationship_flag rf
   ON rf.run_id = rel.run_id AND rf.cast_id = rel.cast_id AND rf.flag_id = 'introduced';
 
 -- Export check: affection choices must have exactly 3 options (Founder decision 2026-11-25). Rows = violations.
+-- Kept event-level so the nine pending exceptions still match exactly.
 CREATE VIEW v_check_affection_choice_three AS
 SELECT ch.event_id, count(DISTINCT o.option_id) AS option_count
 FROM choice ch
-JOIN choice_option o ON o.event_id = ch.event_id
+JOIN choice_option o ON o.event_id = ch.event_id AND o.beat_id = ch.beat_id
 WHERE EXISTS (SELECT 1 FROM choice_option o2 JOIN effect f ON f.option_id = o2.option_id
               WHERE o2.event_id = ch.event_id AND f.kind = 'affection')
 GROUP BY ch.event_id
@@ -837,12 +1025,43 @@ SELECT ch.event_id
 FROM choice ch
 WHERE ch.choice_family = 'personality'
   AND NOT (
-    (SELECT count(*) FROM choice_option o WHERE o.event_id = ch.event_id) = 3
-    AND (SELECT count(*) FROM choice_option o JOIN choice_option_appeal a ON a.option_id = o.option_id
-         WHERE o.event_id = ch.event_id AND a.pole IS NOT NULL) = 2
+    (SELECT count(*) FROM choice_option o WHERE o.event_id = ch.event_id AND o.beat_id = ch.beat_id) = 3
+    AND (SELECT count(*) FROM choice_option o
+         WHERE o.event_id = ch.event_id AND o.beat_id = ch.beat_id AND o.appeal IS NOT NULL) = 2
     AND (SELECT count(DISTINCT p.axis) FROM choice_option o
-         JOIN choice_option_appeal a ON a.option_id = o.option_id
-         JOIN personality_pole p ON p.pole = a.pole
-         WHERE o.event_id = ch.event_id) = 1
-    AND (SELECT count(DISTINCT a.pole) FROM choice_option o JOIN choice_option_appeal a ON a.option_id = o.option_id
-         WHERE o.event_id = ch.event_id AND a.pole IS NOT NULL) = 2);
+         JOIN personality_pole p ON p.pole = o.appeal
+         WHERE o.event_id = ch.event_id AND o.beat_id = ch.beat_id) = 1
+    AND (SELECT count(DISTINCT o.appeal) FROM choice_option o
+         WHERE o.event_id = ch.event_id AND o.beat_id = ch.beat_id AND o.appeal IS NOT NULL) = 2);
+
+CREATE VIEW v_f160_not_ready_ref AS
+  SELECT 'effect' AS source, CAST(effect_id AS TEXT) AS row_id, relationship_flag_id AS flag_id
+    FROM effect JOIN relationship_flag ON relationship_flag.flag_id=effect.relationship_flag_id
+   WHERE relationship_flag.runtime_ready=0
+  UNION ALL
+  SELECT 'condition', CAST(condition_id AS TEXT), relationship_flag_id
+    FROM condition JOIN relationship_flag ON relationship_flag.flag_id=condition.relationship_flag_id
+   WHERE relationship_flag.runtime_ready=0;
+CREATE VIEW v_f161_beat_option_count AS
+  SELECT b.event_id,b.beat_id,COUNT(o.option_id) AS n
+    FROM template_beat b LEFT JOIN choice_option o ON o.event_id=b.event_id AND o.beat_id=b.beat_id
+   WHERE EXISTS(SELECT 1 FROM choice c WHERE c.event_id=b.event_id AND c.beat_id=b.beat_id)
+   GROUP BY b.event_id,b.beat_id HAVING COUNT(o.option_id)<>3;
+CREATE VIEW v_f162_memory_reads AS
+  SELECT o.event_id,o.beat_id,COUNT(DISTINCT m.relationship_flag_id) AS n
+    FROM choice_option o JOIN beat_option_memory m ON m.option_id=o.option_id AND m.mode='read'
+   GROUP BY o.event_id,o.beat_id HAVING COUNT(DISTINCT m.relationship_flag_id)>2;
+CREATE VIEW v_f163_memory_writes AS
+  SELECT o.event_id,COUNT(DISTINCT m.relationship_flag_id) AS n
+    FROM choice_option o JOIN beat_option_memory m ON m.option_id=o.option_id AND m.mode='write'
+   GROUP BY o.event_id HAVING COUNT(DISTINCT m.relationship_flag_id)>3;
+CREATE VIEW v_f164_positive_without_focus AS
+  SELECT o.event_id,o.beat_id,o.option_id
+    FROM choice_option o
+   WHERE o.flow='next_if_positive'
+     AND (SELECT COUNT(DISTINCT c.cast_id) FROM event_slot_candidate c
+           WHERE c.event_id=o.event_id AND c.slot='@focus')<>1;
+CREATE VIEW v_f165_irreversible_flag_write AS
+  SELECT effect_id,relationship_flag_id FROM effect
+   WHERE kind='flag' AND scope='relationship' AND value=0
+     AND relationship_flag_id IN ('dropped','cut');

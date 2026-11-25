@@ -324,3 +324,18 @@ For CSV, create only synthetic `stage_meaning`, `expression_stage`, `relationshi
 - The v2 prompt template text is authored by the implementer within §2/§8 rules (placeholders + output contract, no game
   content); the reviewer checks it. Review list header gains STAGE.
 - `situation_tag` registry owner is mbti-criteria (04 T5); `situation_tag_id` stays TEXT without FK until it exists.
+
+## 11 Implementation review (db-schema session, 2026-11-25)
+
+Implemented by Grok 4.6 xhigh (loom-agent run 37718c28, 79 min, no shell). Reviewer ran everything and fixed:
+- `change_fixture.Catalog` wrote `pending_rule_exceptions.json` before creating its folder (5 CSV tests errored).
+- F164 test built a second cast without speaker/actor (NOT NULL/UNIQUE); now a fully valid second cast, so only the
+  ambiguous `@focus` fails.
+- Packet key-order tests: `packet.json` is written canonical (sorted keys) for stable hashes; tests now check key presence.
+  §8's "immediately after `beatID`" describes construction order only.
+- test_14 expected the pre-migration S001; the live seed is migrated in this change, so it expects a passing check.
+- F21 term dictionary in CSV labels: wariness 「경계심」 (「경계」 is only the October boundary), checkpoint headers
+  「탈락 문턱」/「유력 문턱」, event type 「본편 사건」 instead of 「필수 사건」.
+Results: 93 tests pass; real seed `migrate.py` 5→10 then NOOP; `yeardb.py check` byte-identical for year.json and the three
+actor JSON files; `local_verify.sh` passes; seeded rules (outcome ±5, dropout 2/20/0), 7 emotions (hurt next_choice),
+14 not-ready flags, 51 legacy `b0` beats, flow all `end_event`; ladder/checkpoint/stage-meaning/tail/shift tables empty.
