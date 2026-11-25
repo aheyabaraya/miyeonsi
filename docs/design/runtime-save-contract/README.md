@@ -574,7 +574,7 @@ Status: **Founder 승인 2026-11-25 (RC8~RC12 추천안, RC10은 아래처럼 �
 
 ## 16. 말로 반응하는 사람과 단계 오름 표정 (EV35·EV36)
 
-Status: 설계안 · **Founder 승인 대기** · 2026-11-25. 구현은 승인 뒤 이 브랜치에서.
+Status: **Founder 승인 2026-11-25 (RC13~RC15 추천안)** · 이 브랜치에서 구현. 표정 그림은 Founder가 파이프라인으로 만들어 함께 시험할 예정이라 그리기는 그때 붙인다(16.3).
 근거: 마스터 플랜 F19(EV35·EV36 Founder 승인), event-system `57490c8`의 `README.md` 4.2절·`stage-matching.md` 1절(단계는 선택 **직전** 호감), voice-rules `8bf96c1`(직전 단계 말투), 이 문서 15절 구현(`44097c3`).
 
 ### 16.0 플레이어 입장에서 무엇이 달라지나
@@ -632,3 +632,9 @@ Python: 세 명 등장 + 선택 하나에 반응 줄 셋 → 점수 큰 두 명�
 | RC13 | 「호감 변화가 큰 순」의 변화 | 받은 점수 그대로(호감이 0·100에 막혀도 셈, RC8과 같게) |
 | RC14 | 그 선택으로 모두 점수가 0이면 | 등장 순위 앞 두 명이 말로 반응(아무도 말하지 않으면 장면이 끊김) |
 | RC15 | 반응 대사가 쓰여 있지 않은 히로인 | 두 명 자리를 차지하지 않고 표정만 |
+
+### 16.7 구현 기록 (2026-11-25)
+
+- 코드: `p2_core.py`(`_choose_speakers`, `_speaks`, `stage_of`, `face_for`, 발생 기록 `rank`·`reaction` 검사, 컴파일 색인 `reactionCasts`·`reactionNodes`, `rules.reactionSpeakers`), `narrative_graph.py`(템플릿 반응 줄 `reactionOf`·`emotionTag`, `@cast`와 지역 선택지 ID 풀기), `narrative_replay.py`(말하지 않은 반응 줄 건너뛰기), `save_contract.py`(분류 `reactionOf` S, `emotionTag` T), `script.rpy`(무대 표정 값 `active_faces`만 계산, 그리기 없음).
+- 시험: `tests/phase9/test_event_flow.py` 반응 8건 추가(점수 큰 순과 순위, 모두 0, 0·100 막힘, 반응 줄 없는 히로인, 단계 35 → 40에서 반응 줄 20·다음 줄 40, 불러오기 뒤 같은 표정, 재전송, 회상 경로, 남의 사건 선택지를 가리키는 반응 줄 거절). `local_verify.sh --lint` 통과. Ren'Py 실기는 돌리지 않았다(화면 그림 변경 없음).
+- 남은 것: 표정 그림(단계 × 감정)과 화면 그리기는 Founder 파이프라인 결과로 함께 붙이고 시험한다. 화면은 `active_faces[배역]`의 `stage`·`emotion`을 읽으면 된다.
