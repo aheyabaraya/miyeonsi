@@ -184,6 +184,68 @@ def _validate_flow_event(event, catalog):
         l = event['ladder']
         require(isinstance(l, dict) and set(l) == {'gameCastID', 'rung'} and l['gameCastID'] in catalog['casts'] and type(l['rung']) is int and l['rung'] >= 0, 'Invalid ladder rung')
 
+V5_DIALOGUE_FIELDS = {'id', 'kind', 'beat', 'scene', 'speaker', 'textKey', 'text', 'next', 'condition', 'reactionOf', 'emotionTag', 'classScene', 'pose'}
+
+def _install_v5_event(event, catalog, raw, add, choice_ids, base):
+    """Format 5 (design 18): the exported event graph is taken as-is."""
+    rows = event.get('nodes')
+    require(isinstance(rows, list) and rows, 'Format 5 event needs nodes: ' + event['id'])
+    local = {}
+    for row in rows:
+        require(isinstance(row, dict) and isinstance(row.get('id'), str) and row['id'] and row['id'] not in local, 'Invalid or duplicate node ID')
+        local[row['id']] = row
+    edges = {}
+    for nid, row in local.items():
+        kind = row.get('kind')
+        node = dict(base, id=nid, kind=kind, scene=row['scene'], pose=row.get('pose', 'neutral'))
+        require(node['scene'] in raw['scenes'] and node['pose'] in ('neutral', 'smile'), 'Invalid node presentation')
+        if row.get('classScene'): node['classScene'] = True
+        if kind == 'dialogue':
+            require({'id', 'kind', 'beat', 'scene', 'speaker', 'textKey', 'text', 'next'} <= set(row) <= V5_DIALOGUE_FIELDS, 'Invalid dialogue node fields')
+            require(row['speaker'] in raw['speakers'] and isinstance(row['text'], str) and row['text'], 'Invalid dialogue')
+            node.update({k: copy.deepcopy(row[k]) for k in ('speaker', 'text', 'textKey', 'next', 'condition', 'reactionOf', 'emotionTag') if k in row})
+            edges[nid] = [row['next']]
+        elif kind == 'choice':
+            require({'id', 'kind', 'beat', 'scene', 'promptKey', 'prompt', 'options'} <= set(row) <= {'id', 'kind', 'beat', 'scene', 'promptKey', 'prompt', 'options', 'classScene'}, 'Invalid choice node fields')
+            require(isinstance(row['options'], list) and len(row['options']) >= 2, 'Choice requires alternatives')
+            options = []
+            for option in row['options']:
+                require(isinstance(option, dict) and {'id', 'textKey', 'text', 'next', 'requires', 'effects'} <= set(option) <= {'id', 'textKey', 'text', 'next', 'requires', 'effects', 'displayOrder'}, 'Invalid choice option fields')
+                require(option['id'] not in choice_ids and option['id'] not in local, 'Duplicate choice ID')
+                choice_ids.add(option['id'])
+                require(isinstance(option['effects'], list), 'Effects must be list')
+                for effect in option['effects']: _effect_valid(effect, catalog, event)
+                options.append(copy.deepcopy(option))
+            require(any(o['requires'] is None for o in options), 'Choice requires an unconditional fallback')
+            options.sort(key=lambda o: (o.get('displayOrder', 0), o['id']))
+            node.update(prompt=row['prompt'], promptKey=row['promptKey'], options=options)
+            edges[nid] = [o['next'] for o in options]
+        elif kind == 'branch':
+            require(set(row) <= {'id', 'kind', 'beat', 'scene', 'cases', 'otherwise'} and isinstance(row.get('cases'), list) and row['cases'], 'Invalid branch')
+            priorities = [c.get('priority') for c in row['cases']]
+            require(all(isinstance(c, dict) and set(c) == {'priority', 'when', 'next'} and c['when'] is not None for c in row['cases']) and len(set(priorities)) == len(priorities), 'Invalid branch case')
+            node.update(cases=sorted(copy.deepcopy(row['cases']), key=lambda c: c['priority']), otherwise=row['otherwise'])
+            edges[nid] = [c['next'] for c in row['cases']] + [row['otherwise']]
+        else:
+            require(kind == 'complete' and set(row) <= {'id', 'kind', 'beat', 'scene'}, 'Unknown node kind')
+            edges[nid] = []
+        add(node)
+    require(event.get('start') in local, 'Unknown event start')
+    require(all(t in local for targets in edges.values() for t in targets), 'Edge leaves its event')
+    visiting, done = set(), set()
+    def walk(nid):
+        require(nid not in visiting, 'Event graph cycles are not supported')
+        if nid in done: return
+        visiting.add(nid)
+        for target in edges[nid]: walk(target)
+        visiting.remove(nid); done.add(nid)
+    walk(event['start'])
+    require(done == set(local), 'Unreachable graph node')
+    require(any(r['kind'] == 'complete' for r in rows), 'Event needs a completion node')
+
+def is_graph_event(event, catalog):
+    return 'graphBinding' in event or catalog['raw'].get('format') == 5
+
 def compile_catalog(raw):
     raw = copy.deepcopy(raw)
     versions = raw.get('versions')
@@ -322,6 +384,11 @@ def compile_catalog(raw):
                 av=catalog['events'][eid].get('availability',{})
                 require(av.get('notBefore')<=entry['date']<=av.get('notAfter'), 'Mandatory event outside date window')
     require(scheduled_events == {e['id'] for e in catalog['events'].values() if e['type'] == 'mandatory'}, 'Orphan or incorrectly scheduled mandatory event')
+    fmt5 = raw.get('format') == 5
+    if fmt5:
+        profiles = raw.get('narrativeProfiles', {})
+        require(isinstance(profiles, dict) and all(isinstance(v, dict) and set(v) == {'parameters'} for v in profiles.values()), 'Invalid narrativeProfiles')
+        catalog['narrativeProfiles'] = copy.deepcopy(profiles)
     nodes, choice_ids = {}, set()
     def add(node):
         require(node['id'] not in nodes, 'Duplicate node ID')
@@ -334,7 +401,7 @@ def compile_catalog(raw):
         require(set(event.get('effectTargets',[])) <= set(catalog['casts']), 'Unknown binding')
         require(event.get('gameCastID') is None or set(event['effectTargets']) <= {event['gameCastID']}, 'Cross-cast authored binding')
         require(set(event.get('activeCastIDs',[])) <= set(catalog['casts']), 'Unknown stage actor')
-        require(isinstance(event.get('lines'),list) and event['lines'], 'Unwritten event')
+        require(fmt5 or (isinstance(event.get('lines'),list) and event['lines']), 'Unwritten event')
         if event['type'] == 'activity':
             require(type(event['activity']['cost']) is int and 0 < event['activity']['cost'] <= rules['activityBudget'], 'Unsupported activity cost')
             require(type(event['activity'].get('requiresIntroduction')) is bool, 'Invalid introduction prerequisite')
@@ -360,38 +427,41 @@ def compile_catalog(raw):
         if event.get('stageBinding'):
             require(event['gameCastID'] is None and not event['effectTargets'] and not event['activeCastIDs'], 'Selected stage binding cannot mutate relationships')
         base = {'eventID':event_id, 'scene':event['scene'], 'activeCastIDs':event.get('activeCastIDs',[]), 'pose':'neutral','stageBinding':event.get('stageBinding')}
-        end_id = event_id + '.complete'
-        add(dict(base, id=end_id, kind='complete'))
-        def chain(lines, tail):
-            for line in reversed(lines):
-                require(not ({'kind','eventID','next'} & set(line)), 'Dialogue cannot override compiler-owned structure')
-                require(line.get('speaker') in raw['speakers'] and isinstance(line.get('text'),str) and line['text'], 'Invalid dialogue')
-                node = dict(base, **line); node.update(kind='dialogue', next=tail)
-                require(node['scene'] in raw['scenes'] and set(node['activeCastIDs']) <= set(catalog['casts']), 'Invalid line presentation')
-                require(node['pose'] in ('neutral','smile'), 'Unknown pose')
-                add(node); tail = node['id']
-            return tail
-        tail = chain(event.get('after',[]), end_id)
-        if event.get('choice'):
-            choice = copy.deepcopy(event['choice'])
-            require(isinstance(choice.get('prompt'),str) and choice['prompt'] and len(choice.get('options',[])) >= 2, 'Choice missing alternatives')
-            for option in choice['options']:
-                require(option['id'] not in choice_ids and option['id'] not in nodes, 'Duplicate choice ID')
-                choice_ids.add(option['id'])
-                require(isinstance(option.get('text'),str) and bool(option['text']), 'Empty choice text')
-                option['next'] = chain(option.get('response',[]), tail)
-                for effect in option.get('effects',[]): _effect_valid(effect,catalog,event)
-            choice.update(dict(base,kind='choice'))
-            choice['options'].sort(key=lambda x:(x.get('displayOrder',0),x['id']))
-            add(choice); tail = choice['id']
-        event['start'] = chain(event['lines'],tail)
-        for reason,lines in reversed(list(event.get('reasonVariantLines',{}).items())):
-            require(event['type']=='ending' and reason in EARLY_CLOSE_REASONS, 'Invalid ending variant')
-            guarded=[]
-            for line in lines:
-                require('condition' not in line, 'Reason variant already has condition')
-                guarded.append(dict(line,condition={'kind':'endingReason','value':reason}))
-            event['start']=chain(guarded,event['start'])
+        if fmt5:
+            _install_v5_event(event, catalog, raw, add, choice_ids, base)
+        else:
+            end_id = event_id + '.complete'
+            add(dict(base, id=end_id, kind='complete'))
+            def chain(lines, tail):
+                for line in reversed(lines):
+                    require(not ({'kind','eventID','next'} & set(line)), 'Dialogue cannot override compiler-owned structure')
+                    require(line.get('speaker') in raw['speakers'] and isinstance(line.get('text'),str) and line['text'], 'Invalid dialogue')
+                    node = dict(base, **line); node.update(kind='dialogue', next=tail)
+                    require(node['scene'] in raw['scenes'] and set(node['activeCastIDs']) <= set(catalog['casts']), 'Invalid line presentation')
+                    require(node['pose'] in ('neutral','smile'), 'Unknown pose')
+                    add(node); tail = node['id']
+                return tail
+            tail = chain(event.get('after',[]), end_id)
+            if event.get('choice'):
+                choice = copy.deepcopy(event['choice'])
+                require(isinstance(choice.get('prompt'),str) and choice['prompt'] and len(choice.get('options',[])) >= 2, 'Choice missing alternatives')
+                for option in choice['options']:
+                    require(option['id'] not in choice_ids and option['id'] not in nodes, 'Duplicate choice ID')
+                    choice_ids.add(option['id'])
+                    require(isinstance(option.get('text'),str) and bool(option['text']), 'Empty choice text')
+                    option['next'] = chain(option.get('response',[]), tail)
+                    for effect in option.get('effects',[]): _effect_valid(effect,catalog,event)
+                choice.update(dict(base,kind='choice'))
+                choice['options'].sort(key=lambda x:(x.get('displayOrder',0),x['id']))
+                add(choice); tail = choice['id']
+            event['start'] = chain(event['lines'],tail)
+            for reason,lines in reversed(list(event.get('reasonVariantLines',{}).items())):
+                require(event['type']=='ending' and reason in EARLY_CLOSE_REASONS, 'Invalid ending variant')
+                guarded=[]
+                for line in lines:
+                    require('condition' not in line, 'Reason variant already has condition')
+                    guarded.append(dict(line,condition={'kind':'endingReason','value':reason}))
+                event['start']=chain(guarded,event['start'])
         for effect in event.get('onComplete',[]): _effect_valid(effect,catalog,event)
         for effect in event.get('onEnter',[]): _effect_valid(effect,catalog,event)
         _validate_flow_event(event, catalog)
@@ -1157,7 +1227,7 @@ def get_ending_replay(ending_id,profile,catalog):
     require(status in save_contract.LOADABLE,'Replay snapshot incompatible: '+reason)
     require(snapshot['endingSeen'] and snapshot['ending']['endingID']==ending_id,'Replay snapshot mismatch')
     event=copy.deepcopy(catalog['events'][ending['eventID']])
-    if 'graphBinding' in event:
+    if is_graph_event(event,catalog):
         from narrative_replay import event_lines
         event['lines']=event_lines(event,snapshot,catalog,evaluate,require)
     else:
@@ -1185,7 +1255,7 @@ def guidance_data(state,catalog):
         rewards=[]
         for e in released:
             choices = ([n for n in catalog['nodes'].values() if n['eventID']==e['id'] and n['kind']=='choice']
-                       if 'graphBinding' in e else [e.get('choice',{})])
+                       if is_graph_event(e,catalog) else [e.get('choice',{})])
             # Guarded effect groups are exclusive, so an option's upper bound is its best group.
             rewards.append(sum(max([max([f.get('amount',0) for f in o.get('effects',[]) if f['kind']=='affection' and f.get('gameCastID')==cid] or [0]) for o in choice.get('options',[])]+[0]) for choice in choices))
         potential[cid]=min(100,affection(state,cid)+sum(sorted(rewards,reverse=True)[:remaining]))
