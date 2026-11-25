@@ -56,24 +56,32 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
 .mb{padding:12px 20px 18px;font-size:14.5px;line-height:1.75;max-height:60vh;overflow:auto}
 .mb .io{margin-top:10px;font-size:13px;color:var(--muted)}
 .err{color:var(--blush)}
+.bar button.on{background:var(--blush);color:#fff}
+#cnt3 b{font-size:18px;font-weight:500;color:var(--ink);margin:0 14px 0 4px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>제작 DB 지도</h1>
-<p class="lead">전체 흐름, 표 구조, 항상 확인할 규칙을 한 곳에 둔다. 내용은 정본 파일에서 읽는다: 흐름은 <code>docs/design-book/data/db-flow.json</code>, 표는 <code>docs/DB_ARCHITECTURE.md</code>, 규칙은 <code>docs/design-book/data/db-must-check.md</code>. <span id="asof"></span></p>
+<p class="lead">전체 흐름, 사건·비트 구조, 표 구조, 항상 확인할 규칙을 한 곳에 둔다. 내용은 정본 파일에서 읽는다: 흐름은 <code>docs/design-book/data/db-flow.json</code>, 사건·비트는 <code>docs/design-book/data/event-flow.json</code>, 표는 <code>docs/DB_ARCHITECTURE.md</code>, 규칙은 <code>docs/design-book/data/db-must-check.md</code>. <span id="asof"></span></p>
 
 <h2>1 · 전체 흐름</h2>
 <div class="bar"><button data-g="1" data-a="fit">전체 보기</button><button data-g="1" data-a="in">확대</button><button data-g="1" data-a="out">축소</button><span>트랙패드 두 손가락 벌리기·오므리기로 확대 · 두 손가락 쓸기는 페이지 스크롤 · 빈 곳을 끌면 이동 · 노드를 끌면 옮김 · 누르면 설명</span></div>
 <div class="bar" id="lg1"></div>
 <svg class="cv" id="cv1" role="img" aria-label="제작 DB 전체 흐름 노드 그래프"></svg>
 
-<h2>2 · DB 아키텍처</h2>
+<h2>2 · 사건과 비트가 퍼지는 구조</h2>
+<div class="bar"><button data-g="3" data-a="fit">전체 보기</button><button data-g="3" data-a="in">확대</button><button data-g="3" data-a="out">축소</button><span>등장 히로인</span><span id="hbtn"></span><span>이 비트를</span><button id="stg" type="button">단계 비트로 보기</button><span>선택지 따라가기</span><span id="obtn"></span></div>
+<div class="bar" id="lg3"></div>
+<svg class="cv" id="cv3" role="img" aria-label="사건과 비트가 퍼지는 노드 그래프"></svg>
+<div class="bar" id="cnt3"></div>
+
+<h2>3 · DB 아키텍처</h2>
 <div class="bar"><button data-g="2" data-a="fit">전체 보기</button><button data-g="2" data-a="in">확대</button><button data-g="2" data-a="out">축소</button><button data-g="2" data-a="clear">기본 선으로</button><span>표 이름을 누르면 설명 창이 뜨고, 그 표의 부모(FK)·자식 선만 켜진다</span></div>
 <div class="bar" id="lg2"></div>
 <svg class="cv" id="cv2" role="img" aria-label="DB 표 묶음 노드 그래프"></svg>
 
-<h2>3 · 항상 확인할 것</h2>
+<h2>4 · 항상 확인할 것</h2>
 <div class="md" id="must">불러오는 중…</div>
 </div>
 
@@ -194,9 +202,55 @@ async function db(){
     openModal(name,t.grp.name,`${inlineMd(t.m)}<div class="io">기본 키: ${inlineMd(t.pk)}<br>부모(FK): ${esc(t.par.filter(p=>p!==name).join(', ')||'없음')}<br>자식: ${esc(t.kids.join(', ')||'없음')}</div><div class="io">창을 닫으면 이 표의 선만 켜져 있습니다. 「기본 선으로」를 누르면 돌아갑니다.</div>`)};
   draw();c.fit()}
 
+
+/* 2b. Event and beat branching graph from data/event-flow.json */
+async function events(){
+  const svg=$('#cv3');let E;
+  try{E=JSON.parse(await get('data/event-flow.json'))}catch(e){svg.outerHTML=`<p class="err">사건·비트 자료를 읽지 못했습니다: ${esc(e.message)}</p>`;return}
+  legend('#lg3',Object.values(E.kinds).map(k=>[k.color,k.label]));
+  const c=Canvas(svg);G[3]=c;c.size(1760,1020);const B=E.beat;let HN=3,STAGE=false,OPT='';const P={};
+  const KC=k=>E.kinds[k].color;
+  function build(){for(const k in P)delete P[k];
+    E.top.forEach((n,i)=>P[n.id]={x:20+i*220,y:40,w:180,h:58,t:n.title,s:n.sub,k:n.kind,d:n.text,exp:n.expands});
+    P.body={x:120,y:330,w:180,h:58,t:B.body.title,s:B.body.sub,k:'beat',d:B.body.text};
+    P.choice={x:360,y:330,w:180,h:58,t:B.choice.title,s:B.choice.sub,k:'beat',d:B.choice.text};
+    B.options.forEach((o,i)=>{const f=B.flows[o.flow];P['o'+o.id]={x:600,y:220+i*230,w:180,h:58,t:'선택지 '+o.id,s:o.sub,k:'opt',o:o.id,flow:o.flow,d:`${B.optionText}<br>이 선택지의 흐름: <b>${esc(f.title)}</b> (<code>${o.flow}</code>)`};
+      const top=220+i*230-((HN-1)*62)/2+4;
+      for(let h=1;h<=HN;h++)P[`r${o.id}${h}`]={x:880,y:top+(h-1)*62,w:200,h:50,t:`${o.id} → 히로인 ${h}`,s:STAGE?'단계별로 나뉜 반응':'반응 1줄 · 감정 꼬리표',k:'rx',o:o.id,d:inlineMd(B.reaction)+(STAGE?' '+inlineMd(B.reactionStage):'')}});
+    P.rule={x:840,y:900,w:200,h:58,t:B.rule.title,s:B.rule.sub,k:'rule',d:B.rule.text};
+    const flowIds=[...new Set(B.options.map(o=>o.flow))];
+    flowIds.forEach((f,i)=>P['f_'+f]={x:1240,y:220+i*230,w:180,h:58,t:B.flows[f].title,s:f,k:'flow',fo:B.options.filter(o=>o.flow===f).map(o=>o.id),d:B.flows[f].text});
+    P.toNext={x:1480,y:220,w:160,h:58,t:'→ 다음 비트',s:'같은 구조 반복',k:'beat',d:'다음 비트도 본문 → 선택 → 반응 → 흐름을 같은 모양으로 되풀이한다.'};
+    P.toClose={x:1480,y:450,w:160,h:58,t:'→ 마무리',s:'결론 계산',k:'evt',d:'위 줄의 「마무리 · 결론」으로 간다.'}}
+  function links(){const l=[];for(let i=0;i+1<E.top.length;i++)l.push([E.top[i].id,E.top[i+1].id]);l.push(['body','choice']);
+    B.options.forEach(o=>{l.push(['choice','o'+o.id]);for(let h=1;h<=HN;h++){l.push(['o'+o.id,`r${o.id}${h}`]);l.push(['rule',`r${o.id}${h}`,1]);l.push([`r${o.id}${h}`,'f_'+o.flow])}});
+    if(P.f_next_beat)l.push(['f_next_beat','toNext']);if(P.f_end_event)l.push(['f_end_event','toClose']);
+    if(P.f_next_if_positive){l.push(['f_next_if_positive','toNext']);l.push(['f_next_if_positive','toClose'])}return l}
+  const dimN=n=>OPT&&((n.o&&n.o!==OPT)||(n.fo&&!n.fo.includes(OPT)));
+  function draw(){c.wl.innerHTML='';c.nl.innerHTML='';
+    el('rect',{x:80,y:180,width:1600,height:820,rx:18,fill:'none',stroke:'var(--line)','stroke-width':1.5,'stroke-dasharray':'6 6'},c.wl);
+    const lab=el('text',{x:100,y:205,class:'ts','dominant-baseline':'central'},c.wl);lab.textContent='비트 하나를 펼친 모습 (위 비트 각각이 이 구조)';
+    const ex=E.top.find(n=>n.expands);if(ex){const b=P[ex.id];el('path',{d:`M${b.x+90} ${b.y+58} L${b.x+90} 180`,stroke:'var(--muted)','stroke-dasharray':'4 4',fill:'none'},c.wl)}
+    links().forEach(([a,b,faint])=>{const A=P[a],Bn=P[b];if(!A||!Bn)return;const dim=dimN(A)||dimN(Bn);
+      if(a==='rule'){const x1=A.x+A.w/2,y1=A.y,x2=Bn.x+Bn.w/2,y2=Bn.y+Bn.h;el('path',{d:`M${x1} ${y1} C${x1} ${y1-120},${x2} ${y2+60},${x2} ${y2}`,fill:'none',stroke:KC('rule'),'stroke-width':1,opacity:dim?0.06:0.25,'stroke-dasharray':'4 4'},c.wl);return}
+      wire(c.wl,A.x+A.w,A.y+A.h/2,Bn.x,Bn.y+Bn.h/2,KC(A.k),false,2,dim?0.08:0.85)});
+    Object.entries(P).forEach(([id,n])=>{const g=el('g',{'data-n':id,'data-pick':id,style:'cursor:pointer',opacity:dimN(n)?0.25:1},c.nl);
+      el('rect',{x:n.x,y:n.y,width:n.w,height:n.h,rx:8,fill:'var(--surface)',stroke:'var(--line)'},g);
+      el('rect',{x:n.x,y:n.y,width:6,height:n.h,rx:3,fill:KC(n.k)},g);
+      el('circle',{cx:n.x,cy:n.y+n.h/2,r:4,fill:KC(n.k)},g);el('circle',{cx:n.x+n.w,cy:n.y+n.h/2,r:4,fill:KC(n.k)},g);
+      tx(g,n.x+16,n.y+n.h/2-9,n.t,'th');tx(g,n.x+16,n.y+n.h/2+10,n.s,'ts')});
+    const cells=B.options.length*HN*(STAGE?B.maxStages:1);
+    $('#cnt3').innerHTML=`이 비트의 반응 칸<b>${cells}</b>말투 변형까지 최대<b>${cells*B.maxTiers}</b><span>선택지 ${B.options.length} × 히로인 ${HN}${STAGE?' × 단계 최대 '+B.maxStages:''} (× 말투 ${B.maxTiers}). 단계·말투는 그 사건에서 닿는 것만 쓰므로 실제로는 더 적다.</span>`}
+  c.moveNode=(id,dx,dy)=>{if(P[id]){P[id].x+=dx;P[id].y+=dy;draw()}};
+  c.pick=id=>{const n=P[id];if(n)openModal(n.t,n.s,inlineMd(n.d))};
+  const hb=$('#hbtn');for(let h=1;h<=B.maxPresent;h++){const b=document.createElement('button');b.type='button';b.textContent=h;if(h===HN)b.className='on';b.onclick=()=>{HN=h;hb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));build();draw()};hb.append(b)}
+  $('#stg').onclick=e=>{STAGE=!STAGE;e.target.classList.toggle('on',STAGE);build();draw()};
+  const ob=$('#obtn');['',...B.options.map(o=>o.id)].forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o||'전체';if(!o)b.className='on';b.onclick=()=>{OPT=o;ob.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};ob.append(b)});
+  build();draw();c.fit()}
+
 /* 3. Must-check list */
 async function must(){try{$('#must').innerHTML=marked.parse(await get('data/db-must-check.md'))}catch(e){$('#must').innerHTML=`<p class="err">규칙 목록을 읽지 못했습니다: ${esc(e.message)}</p>`}}
-flow();db();must();
+flow();events();db();must();
 </script>
 </body>
 </html>
