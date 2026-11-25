@@ -1,6 +1,6 @@
 # F16 콘텐츠 표 설계 (db-schema 몫)
 
-작성 2026-11-25 · 상태 **표 모양 승인(Founder, 2026-11-25, J1–J5), 구현 명세 뼈대 작성** · 근거: 마스터 플랜 F16. 표 모양 원문은 event-system의 `docs/design/event-system/db-shapes.md`(브랜치 `claude/event-system-design-b31e13`, 커밋 `ca9316c`·`325dfeb`)다.
+작성 2026-11-25 · 상태 **표 모양 승인(Founder, 2026-11-25, J1–J6), 구현 명세 뼈대 작성** · 근거: 마스터 플랜 F16. 표 모양 원문은 event-system의 `docs/design/event-system/db-shapes.md`(브랜치 `claude/event-system-design-b31e13`, 커밋 `ca9316c`·`325dfeb`)다.
 
 ## 1 Founder 결정 (2026-11-25 이 세션)
 
@@ -11,6 +11,7 @@
 | J3 | F17(EV28·EV29)을 같은 묶음으로 넣는다. `relationship_checkpoint(event_id, keep_min, contender_min)`: 5월 공통 사건 끝 (20, 없음), 7월 끝 (40, 60). 10월 경계는 기존 80 규칙이다. 결과 플래그는 `cut`(탈락, 되돌리지 않음)과 `contender`(메인 후보군)이고, 만난 히로인 모두에게 적용한다. 감정 정의 표 `emotion` 7행(점수 이동, `lifetime`): `hurt`는 `next_choice`(다음 선택 한 번), 나머지 여섯은 `event`(사건 끝에서 꺼짐). 「실망 연속 2번 이탈」과 별개다 |
 | J4 | 단계 맞춤(EV30~EV33)과 감정 이동 한마디(EV34)를 같은 묶음에 넣는다. 반응 칸 키 = (사건, 비트, 선택지, 히로인, 단계 0/20/40/60/80 또는 공통). 핵심 비트(`template_beat.stage_split`)만 단계별 행을 둔다. 새 표 `stage_tail_line`(히로인, 단계, 결과 +5/0/−5), `emotion_line`에 단계 열, `emotion_shift_line`(히로인, 감정, 이동 종류). 감정마다 이동 종류는 하나이므로 FK로 묶는다. `event_presence_rule.min_affection`: 5월 20, 7월 40, 10월 75. 표정은 「단계+감정 → 단계 → 기본」 순서로 대체하고, 빈칸은 히로인당 한 줄 요약으로 경고한다. 말로 반응하는 히로인 최대 2명(EV35)과 표정 바뀌는 시점(EV36)은 런타임 규칙이라 비트 칸을 더하지 않는다 |
 | J5 | 설계 CSV(EV37)는 시드에서 만든다. Founder가 직접 보고 관리하는 대장이라 **읽기 쉽게** 만든다: 한국어 머리줄, 기계용 값은 쉬운 말로(예: `capPositive` → 「+5가 0이 됨」), ID는 맨 뒤 칸, 엑셀에서 바로 열리게 UTF-8 BOM. 뜻·출처 같은 설명은 시드의 메모 열로 둔다(게임은 읽지 않음). 폴더 안내 파일에 「시드에서 만들어진다, 고치려면 시드를 고친다」를 적는다. 시드 대상은 점검·감정·단계·사건 목록이고, 경우의 수·시나리오·결정 목록은 계획용이라 시드 대상이 아니다 |
+| J6 | F20 말투 변형을 권장안대로 넣는다(Founder: year.json 검토 후 괜찮으면 권장안대로). 변형 표 하나 `line_variant(line_id, speech_tier ∈ polite/casual/close, text, text_key)`. 기준 대사는 각 줄 표에 두고 말투 단계를 `base_tier`에 적는다. 변형 표에는 나머지 단계만 둔다. 대사를 가진 표들(반응·장면 대사, 단계 꼬리, 감정 이동 한마디, 감정·기억 한마디)은 겹치지 않는 줄 ID를 쓴다. 배역 표에 `relation`(peer/senior/ta)을 더한다. 에이전트 패킷에 `month`, `relation`, 닿는 말투 단계 목록을 넣는다(event-system 계산기). 검사는 voice-rules `check_variants`. 감정 종류는 고정 CHECK 대신 감정 표를 기준으로 검사한다(당황·화남 후보는 감정 표 행으로 추가). year.json 검토 결과는 [YEAR_JSON_REVIEW.md](YEAR_JSON_REVIEW.md) |
 
 ## 2 DB 쪽 원칙
 
