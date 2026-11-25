@@ -134,7 +134,7 @@ flowchart LR
 
 - PR 1 설계 기반(#16, main에 병합됨. 이 PR의 base는 이제 `main`)
 - PR 4 말투(#19, main에 병합됨): 공통 문서에 두 절이 나란히 있다
-- PR 3 사건 시스템 설계: 사건 흐름 규칙의 뜻과 값
+- PR 2 성격 연구(#18, main에 병합됨), PR 3 사건 시스템 설계(#20, main에 병합됨: 사건 흐름 규칙의 뜻과 값). 공통 문서에서 PR 2·3·4 절 뒤에 이 PR 절이 있다
 - PR 5 제작 DB: **판 5 내보내기(`story.json` + `text.ko.json`)는 PR 5가 한다.** 이 PR은 읽는 쪽과 같은 결과 시험만 갖고, 게임 전환은 그 내보내기 뒤에 한다. 이름 토큰 문법의 정본도 PR 5(`db/tools/yeardb/tokens.py`)다
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
