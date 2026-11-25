@@ -1,7 +1,7 @@
 # Independent choice-boundary purity proof. Test instrumentation never ships.
 testcase p8_independent_choice_menu_purity:
     click id 'route_selector'
-    click id 'route_select_lua'
+    click id 'route_select_dev_lua'
     click id 'setup_begin'
     click id 'calendar_begin'
     advance until screen 'route_choice'

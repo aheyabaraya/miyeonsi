@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Content format 5 (design 18): loader checks and the same-result gate.
+
+A format-5 catalog made from today's content must play exactly like today's
+catalog, and every old-build save must load into it (RC22). The cut-over to
+db-schema's real export repeats this test on the exported files.
+"""
+import copy, json, unittest
+import save_lib as L
+from save_lib import core, save_contract
+import paths as P
+import content_loader
+import p2_presentation as presentation
+from v5_convert import convert
+
+V4 = L.annual()
+STORY, TEXTS = convert(V4)
+V5 = L.with_compat(content_loader.build_catalog(STORY, TEXTS))
+NODE_FIELDS = ('eventID', 'kind', 'next', 'condition', 'speaker', 'text', 'prompt', 'cases', 'otherwise',
+               'scene', 'activeCastIDs', 'pose', 'stageBinding', 'reactionOf')
+OPTION_FIELDS = ('id', 'next', 'requires', 'effects', 'displayOrder', 'text')
+
+
+def strip(state):
+    result = copy.deepcopy(state)
+    for key in ('structureFingerprint', 'textFingerprint'):
+        result.pop(key, None)
+    return result
+
+
+class SameGame(unittest.TestCase):
+    def test_same_nodes_and_starts(self):
+        self.assertEqual(set(V5['nodes']), set(V4['nodes']))
+        for nid, node in V4['nodes'].items():
+            other = V5['nodes'][nid]
+            for field in NODE_FIELDS:
+                self.assertEqual(other.get(field), node.get(field), (nid, field))
+            for a, b in zip(node.get('options', []), other.get('options', [])):
+                self.assertEqual({k: a.get(k) for k in OPTION_FIELDS}, {k: b.get(k) for k in OPTION_FIELDS}, nid)
+        self.assertEqual({e: v['start'] for e, v in V5['events'].items()}, {e: v['start'] for e, v in V4['events'].items()})
+
+    def test_same_inventory_ids_and_rules(self):
+        a, b = dict(V4['inventory']), dict(V5['inventory'])
+        a.pop('structureFingerprint'); b.pop('structureFingerprint')
+        self.assertEqual(a, b)
+        self.assertNotEqual(V4['structureFingerprint'], V5['structureFingerprint'])  # different file shape
+        self.assertTrue(save_contract.additive_compatible(V4['inventory'], V5['inventory']))
+
+    def test_same_legal_paths(self):
+        for outcome, schedule, policy in (('happy', P.schedule_for(P.witness(0, 'gt')), 'positive'), ('bad', {}, 'neutral')):
+            old = P.LegalRun(V4, 'f5-' + outcome, 0, 'gt', schedule, outcome, policy, policy)
+            new = P.LegalRun(V5, 'f5-' + outcome, 0, 'gt', schedule, outcome, policy, policy)
+            old.finish(); new.finish()
+            self.assertEqual(old.commands, new.commands, outcome)
+            self.assertEqual(strip(old.state), strip(new.state), outcome)
+
+    def test_old_build_saves_load_into_format5(self):
+        checked = 0
+        for folder in L.fixture_sets():
+            for row in L.load(folder / 'manifest.json')['saves']:
+                data = L.save_json(folder / row['file'])
+                if data.get('narrative_route_key', 'saeyan') != 'saeyan':
+                    continue  # the Lua slice keeps format 4 until Lua joins the main story (RC23)
+                status, state, reason = core.prepare_load(data['year_state_preflight'], V5)
+                self.assertEqual(status, save_contract.MIGRATED, row['file'] + ': ' + reason)
+                self.assertEqual((state['mode'], state['cursor']['nodeID'], state['revision']), (row['mode'], row['nodeID'], row['revision']))
+                checked += 1
+        self.assertGreater(checked, 0)
+
+    def test_current_save_moves_to_format5(self):
+        run = P.LegalRun(V4, 'f5-mid', 0, 'gt', P.schedule_for(P.witness(0, 'gt')), 'happy')
+        state = run.run_until(lambda s: s['mode'] == 'boundary')
+        status, loaded, reason = core.prepare_load(json.loads(json.dumps(state)), V5)
+        self.assertEqual(status, save_contract.MIGRATED, reason)
+        self.assertEqual(strip(loaded), strip(state))
+
+    def test_gallery_replay_reads_format5_graph(self):
+        run = P.LegalRun(V4, 'f5-replay', 0, 'gt', P.schedule_for(P.witness(0, 'gt')), 'happy')
+        state = run.finish()
+        profile = core.profile_unlock(core.new_profile(), state, V4)
+        replay = core.get_ending_replay(state['ending']['endingID'], profile, V5)
+        self.assertTrue(replay['event']['lines'])
+
+
+class TextTable(unittest.TestCase):
+    def test_no_text_in_structure_file(self):
+        def strings(value, path=''):
+            if isinstance(value, dict):
+                for k, v in value.items(): yield from strings(v, path + '.' + k)
+            elif isinstance(value, list):
+                for v in value: yield from strings(v, path)
+            elif isinstance(value, str): yield path, value
+        texts = {e['base'] for e in TEXTS['text'].values() if len(e['base']) > 12}
+        leaked = [p for p, v in strings(STORY['events']) if v in texts]
+        self.assertEqual(leaked, [])
+
+    def test_missing_and_unused_keys_fail(self):
+        texts = copy.deepcopy(TEXTS)
+        texts['text'].pop(next(iter(texts['text'])))
+        with self.assertRaisesRegex(core.RuleError, 'Missing text key'):
+            content_loader.build_catalog(STORY, texts)
+        texts = copy.deepcopy(TEXTS)
+        texts['text']['orphan.key'] = {'base': '아무도 안 씀'}
+        with self.assertRaisesRegex(core.RuleError, 'Unused text keys'):
+            content_loader.build_catalog(STORY, texts)
+
+    def test_text_edit_changes_only_text_fingerprint(self):
+        texts = copy.deepcopy(TEXTS)
+        key = next(k for k in texts['text'] if k.startswith('line.'))
+        texts['text'][key]['base'] += ' (고침)'
+        patched = content_loader.build_catalog(STORY, texts)
+        self.assertEqual(patched['structureFingerprint'], V5['structureFingerprint'])
+        self.assertNotEqual(patched['textFingerprint'], V5['textFingerprint'])
+
+    def test_variant_from_table(self):
+        node = next(n for n in V5['nodes'].values() if n['kind'] == 'dialogue')
+        table = V5['raw']['textTable']
+        entry = table[node['textKey']]
+        patched = copy.deepcopy(V5)
+        patched['raw']['textTable'][node['textKey']] = dict(entry, baseTier='polite', variants={'casual': '반말 변형'})
+        self.assertEqual(presentation.line_text(node, 'casual', patched), '반말 변형')
+        self.assertEqual(presentation.line_text(node, 'polite', patched), entry['base'])
+        self.assertEqual(presentation.line_text(node, 'close', patched), '반말 변형')  # F22
+
+    def test_invalid_variant_tier_fails(self):
+        texts = copy.deepcopy(TEXTS)
+        key = next(iter(texts['text']))
+        texts['text'][key]['variants'] = {'close': '애교 변형'}  # F22: no third wording level
+        with self.assertRaises(core.RuleError):
+            content_loader.build_catalog(STORY, texts)
+
+    def test_names_come_from_table(self):
+        texts = copy.deepcopy(TEXTS)
+        texts['text']['cast.cast.01.name']['base'] = '루미'
+        self.assertEqual(content_loader.build_catalog(STORY, texts)['casts']['cast.01']['name'], '루미')
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=1)

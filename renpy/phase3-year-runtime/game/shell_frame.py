@@ -368,26 +368,24 @@ def _resume_main_room(state):
     return nxt
 
 
-def year_save_resumes_year(data, catalog, versions, version_keys):
-    """True when a previously compatible year save opens the year, not the shell.
+def year_save_status(data, catalog):
+    """save_contract status of a year slot's JSON preflight, before native load.
 
-    validate_state is the shipped year check. A shell record fails closed even
-    if year metadata was also stamped onto it.
+    A shell record fails closed even if year metadata was also stamped onto it.
+    Only the structure fingerprint matters; text, names and art never reject.
     """
     if not isinstance(data, dict) or not data:
-        return False
+        return "incompatible"
     if data.get("shell_frame_candidate") or data.get("kind") == "shell-frame-save" or data.get("active_flow") == "shell":
-        return False
-    versions_ok = all(data.get("year_versions", {}).get(key) == versions.get(key) for key in version_keys)
-    identity = {cid: cast["canonicalMemberID"] for cid, cast in catalog["casts"].items()}
-    compatible = (
-        data.get("saeyan_year_candidate") == YEAR_CANDIDATE
-        and versions_ok
-        and data.get("year_contract_fingerprint") == catalog["contractFingerprint"]
-        and data.get("year_cast_identity") == identity
-    )
-    if not compatible:
-        return False
-    core.validate_state(data.get("year_state_preflight"), catalog)
-    route_key = data.get("narrative_route_key", "saeyan")
-    return route_key in ("saeyan", "lua")
+        return "incompatible"
+    if data.get("saeyan_year_candidate") != YEAR_CANDIDATE:
+        return "incompatible"
+    if data.get("narrative_route_key", "saeyan") not in ("saeyan", "lua"):
+        return "incompatible"
+    status, _state, _reason = core.prepare_load(data.get("year_state_preflight"), catalog)
+    return status
+
+
+def year_save_resumes_year(data, catalog, *_legacy_version_args):
+    """True when a year save can open the year (as-is, converted or migrated)."""
+    return year_save_status(data, catalog) in core.save_contract.LOADABLE

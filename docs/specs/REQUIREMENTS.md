@@ -42,13 +42,13 @@ PR #7이 이 경로를 규칙에 적었고 `140ce52`로 main에 들어왔다. �
 | NFR-01 | 로컬 싱글플레이와 로컬 저장. 운영 서버를 두지 않는다 | [DECISIONS.md](../DECISIONS.md) P01은 권장안 | Ren'Py 로컬 슬롯. 서버 코드 없음 | 충족. 권장안이며 별도 승인 문장은 P01 상태 칸을 본다 |
 | NFR-02 | 조건은 상태를 쓰지 않고, 효과만 중앙에서 쓴다 | 저장소 `AGENTS.md` 공통 설계. 구현은 `evaluate`와 `apply_effect`의 분리 | `p2_core.py` | 충족. `main` |
 | NFR-03 | 화면 파일은 호감 숫자를 더하지 않는다 | 데모 계획 3번. `tests/shell/test_shell_frame.py`의 수신 화면 검사 | `screens.rpy`에 `apply_effect` 호출이 없게 테스트가 확인 | 충족. 이 브랜치 테스트 8건 OK |
-| NFR-04 | 다른 fingerprint, 다른 배역, 손상 snapshot은 거절하고 슬롯을 지우지 않는다 | CAPABILITIES 저장 경계. phase7 저장 호환 | `validate_state`, `load_native` | 충족. `main`. 자동 마이그레이션은 없다 |
+| NFR-04 | 구조가 다르고 옮길 길이 없는 세이브, 다른 배역 MBTI, 손상 snapshot은 거절하고 슬롯을 지우지 않는다 | [런타임·세이브 계약](../design/runtime-save-contract/README.md) 4절 | `save_contract.prepare_load`, `validate_state`, `load_native` | 충족. `claude/runtime-contract-ee66ec`. 옮긴 세이브는 원본을 숨은 칸에 복사 |
 | NFR-05 | 앱에 비밀·실계정·실결제를 넣지 않는다 | `AGENTS.md` | 이 트리의 게임 설정은 버전 문자열과 로컬 저장 폴더 | 충족으로 볼 코드 경로는 `options.rpy`. 키 파일 검색을 출시 검수로 세지는 않는다 |
 | NFR-06 | 한글 대사와 조작 글꼴 | 데모 계획. SIL OFL 1.1 | `game/fonts/GowunBatang-Regular.ttf`, `GowunDodum-Regular.ttf` | 충족. 글꼴 파일의 출처는 `000d25f` |
 | NFR-07 | 빌드는 테스트·세이브·`content.json`을 패키지에서 뺀다 | `options.rpy` `build.classify` | 같은 파일 | 충족. 묶음 실행은 이 문서 작업에서 하지 않음 |
 | NFR-08 | Ren'Py 8.5.3 PC. SDK는 저장소 밖. 묶음 스크립트의 Python 선행 검사는 phase3 두 파일 | [ADR-0001](../adr/0001-renpy-pc-demo.md). README 실행 절. `scripts/build_pc.sh` | `compile_year.py` 다음 `test_presentation.py`, `test_year_paths.py`, 그다음 lint와 distribute. phase5·phase7·shell은 이 스크립트에 없음 | 부분. 스크립트는 `main`에 있다. 이 환경에서 SDK를 실행하지 않음 |
 | NFR-09 | Steam 출시와 공개 배포 | U01. `approved-rules.json` `notApproved`에 `publicRelease`, `SteamRelease` | 출시 파이프라인 없음 | 미충족. 목표로 남아 있고 이 브랜치의 일이 아니다 |
-| NFR-10 | 저장 정책, 데모 저장의 완성판 승계, 첫 배포 OS | D06과 「아직 정하지 않은 사항」 | 칸 구성만 있다 | 미충족 |
+| NFR-10 | 저장 정책, 데모 저장의 완성판 승계, 첫 배포 OS | D06과 「아직 정하지 않은 사항」 | 칸 구성과 세이브 호환 계약(NFR-12, 13)이 있다 | 부분. 칸 개수 정책(D06)과 첫 배포 OS는 열려 있다 |
 | NFR-11 | Python 검사로 회귀를 본다. 그 검사를 실기 플레이와 같은 증거로 세지 않는다 | phase7 문서의 검증 한계. 기능 상태의 재실행 표 | `renpy/phase3-year-runtime/tests/` | 부분. 2026-11-22 재실행은 기능 상태에 있다. 해시 고정 2건 실패 |
 
 ## 빈칸
@@ -134,3 +134,24 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | NFR-EVT-02 | 정본 한 곳: 점수 규칙·감정·함정·결론 값은 각자 한 표에서만 고친다 | 정본 지도 | event-system `backend-review.md` 2절 | 부분 | 검토 G2(유형 반응표) 해결 전까지 부분 |
 | NFR-EVT-03 | 히로인·비트를 늘려도 단계 범위·대사 칸·예산을 계산기가 다시 낸다 | EV37 | FS-EVT-10 | 미충족 | 계산기 구현 뒤 |
 | NFR-EVT-04 | 점수는 시드에 저장하지 않는다 | 변경 관리 R4 | FS-EVT-03 | 미충족(설계) | 내보내기 검사 |
+
+## 런타임·세이브 (PR 6)
+
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-RT-01 | 점수·감정·기억은 사건 끝 결론으로만 다음 길을 정한다(열림, 등장, 이탈, 점검, 10월 고백 후보) | 마스터 플랜 F16, J1·J2·J3, RC8~RC12 | FS-RT-07 | 부분(런타임 충족, 콘텐츠 대기) | `tests/phase9/test_event_flow.py` |
+| FR-RT-02 | 한 선택에 말로 반응하는 히로인은 최대 2명, 단계 오름 순간은 직전 표정 | F19 EV35·EV36, RC13~RC15 | FS-RT-08 | 부분(그림 대기) | `test_event_flow.py` 반응 8건 |
+| FR-RT-03 | 히로인 말투가 해요체 → 반말 → 애교로 오르고 내려가지 않는다. 변형은 해요체·반말 둘 | F20·F22, RC16~RC19 | FS-RT-09 | 부분(변형 대사 대기) | `tests/phase9/test_speech_tiers.py` |
+| FR-RT-04 | 결론 표기는 좋음·보통·나쁨 | F21 T-G | FS-RT-12 | 충족 | `test_speech_tiers.py` Labels |
+| NFR-RT-01 | 문장·이름·멤버·그림·버전 라벨만 바뀐 업데이트는 세이브와 회상을 그대로 연다 | Founder 2026-11-25(Steam 패치마다 세이브 유지), RC1 | FS-RT-01·02 | 충족 | `test_save_contract.py` 문장 변이 시험, `tests/phase9/native_old_saves.rpy` |
+| NFR-RT-02 | 구조가 바뀌면 옮기고, 못 옮기면 원본을 보존하고 이유를 보인다 | C9, RC2·RC5 | FS-RT-03 | 충족 | `test_save_contract.py` LoadPreparation |
+| NFR-RT-03 | 출시한 구조의 세이브는 다음 빌드에서 옮길 길이 있어야 빌드가 나간다 | 설계 4.2절 | FS-RT-05 | 충족 | `scripts/save_compat.py check` |
+| NFR-RT-04 | 스크립트가 바뀌어도 불러온 진행이 옛 체크포인트로 되돌아가지 않는다 | K10(구현 중 발견) | FS-RT-04 | 충족 | Ren'Py 실기 `p9_native_old_saves` |
+| NFR-RT-05 | 회차 안 사건별 호감 기록(사건, 히로인, 시작·점수 합·끝·결론)이 세이브에 남는다 | 커맨더 요청, RC9·RC10 | FS-RT-07 | 충족 | `test_event_flow.py` ConclusionAndRecord, Schema5To6 |
+| NFR-RT-06 | 대사는 한 곳(글 표)에만 있고 출시판에 집필 메모가 없다 | year.json 검토 2·3, RC20·RC21 | FS-RT-11 | 부분(내보내기·전환 대기) | `tests/phase9/test_format5.py` |
+| NFR-RT-07 | 콘텐츠 형식을 바꿀 때 두 형식이 같은 결과를 내야만 전환하고 세이브는 자동으로 옮긴다 | RC22 | FS-RT-11 | 부분(관문 시험 있음, 전환 전) | `test_format5.py` SameGame |
+| NFR-RT-08 | 이전 빌드의 실제 세이브를 시험 자료로 보관하고 매 검사에서 불러온다 | C10 | FS-RT-13 | 충족 | `test_save_contract.py` OldBuildFixtures |
+| NFR-RT-09 | 이름 토큰 문법은 제작 DB와 하나 | 용어 사전, db-schema CHANGE_MGMT_SPEC 4절 | FS-RT-10 | 충족 | `test_save_contract.py` NameTokens |
+| NFR-RT-10 | 1년 내내 플레이해도 세이브의 회차 상태가 명령 수에 비례해 끝없이 자라지 않는다(처리 기록 64개·대화 기록 200줄 상한) | Founder PR 6 검토, RC24·RC25 | FS-RT-14 | 충족(Python 실측 378 KB → 76 KB, Ren'Py 파일 크기 미측정) | `test_save_contract.py` BoundedHistory |
+| NFR-RT-11 | 불러오기가 실패하면 플레이어에게 묻지 않고 같은 회차 최근 정상 세이브로 가며, 원본은 지우지 않고 숨은 사본은 칸마다 하나 | Founder PR 6 검토, RC26·RC27 | FS-RT-03 | 부분(코드 구현, Ren'Py 실기 미실행) | `tests/phase3/test_presentation.py` |
+

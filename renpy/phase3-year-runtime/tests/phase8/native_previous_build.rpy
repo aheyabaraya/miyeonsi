@@ -35,7 +35,9 @@ init 121 python:
         for slot, kind in [('p8-future', 'future'), ('p8-cast', 'cast'), ('p8-node', 'node')]:
             bad = copy.deepcopy(before)
             if kind == 'future': bad['schemaVersion'] = 999
-            elif kind == 'cast': bad['castMappingVersion'] = 'old.invalid.mapping'
+            # Version labels no longer reject saves (save contract R5); a cast MBTI
+            # identity that differs from the structure still must.
+            elif kind == 'cast': bad['castIdentity'] = {'cast.01': 'INFP'}
             else: bad['cursor']['nodeID'] = 'missing.node'
             store.run_state = bad
             renpy.save(slot)
@@ -67,4 +69,4 @@ testcase p8_native_corrupt_preservation:
     assert screen 'operation_error'
     click id 'error_return'
     assert eval p8_corrupt_unchanged()
-    $ p3_ui_write('p8-corrupt-save-preservation', {'status':'PASS','fixtures':['future schema','invalid cast mapping','missing node','invalid bytes'],'stateProfileAndSlotsUnchanged':True,'fixtureKind':'artificial corruption, separate from actual Phase7 compatible saves'})
+    $ p3_ui_write('p8-corrupt-save-preservation', {'status':'PASS','fixtures':['future schema','invalid cast identity','missing node','invalid bytes'],'stateProfileAndSlotsUnchanged':True,'fixtureKind':'artificial corruption, separate from actual Phase7 compatible saves'})

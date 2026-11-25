@@ -71,6 +71,7 @@
 - [PR12 visual implementation reference](design/PR12_UI_SPEC.md) — code-grounded styles and screen scope, not native screenshots.
 - [Monthly event system design](design/event-system/README.md) — 2026-11-25 F16 edition: one dialogue branch per event, event conclusions open what comes next (ladders, presence, dropout, endings); prototype scope and counts. **Unconfirmed; no runtime change.**
 - [Heroine voice rules (draft, awaiting Founder)](design/voice/README.md) — voice profile schema, Korean ending/speech-level checker design, `ingest.py` contract; per-MBTI [type voice doc template](design/voice/types/TEMPLATE.md) (F14: voice comes only from MBTI type docs), [player style draft](design/voice/player.md).
+- [Runtime/save contract design](design/runtime-save-contract/README.md) — 2026-11-25, Founder approved RC1–RC23 and implemented (PR 6): saves survive text/name/art patches, structure changes migrate, event flow, speech levels, content format 5 reader. Design book: [#runtime](design-book/index.html#runtime).
 - [Local script](../renpy/phase3-year-runtime/scripts/local_verify.sh) — safe source checks/Python regression, optional native lint/launch.
 
 The 2026-10-10 development plan and earlier phase logs are **historical/strategic**, not current completed PR acceptance.
