@@ -170,32 +170,35 @@ Source contract test: `tests/phase8/test_pr12_ui_contract.py` is in `build_pc.sh
 
 The existing source-driven UI changes remain in `game/screens.rpy`. The new `scripts/local_verify.sh` runs **non-mutating generator checks**, phase3/7 reducer tests, and the PR12 UI source-contract test; optional `--lint`/`--launch` requests native Ren'Py. This script is present but has **not** been executed in this connected GitHub session. See `docs/handoff/2026-11-23-pr12-local-handoff.md` for actual GUI and save/restore acceptance steps.
 
-## 2026-11-25 · Authoring DB round trip (design candidate, branch `claude/db-schema-design-43edee`)
+## 제작 DB · PR 5 · 3656d08
 
-A thin SQLite authoring DB now sits beside the existing generator. `db/seed/*.jsonl` (one file per table) is imported once from the current `game/data/year.json`; `db/tools/yeardb.py check` rebuilds an in-memory DB from `db/schema.sql` + seed, runs FK/CHECK and rule views, runs `p2_core.compile_catalog`, exports `year.json` and requires a byte-identical match. `scripts/local_verify.sh` runs this check right after `compile_year.py --check`.
+한 줄 요약: 제작자가 게임 콘텐츠를 git의 표별 시드로 관리하고, 검사를 통과한 시드에서 게임 파일(`year.json`, actor JSON)과 Founder용 CSV를 만든다. 히로인 에이전트의 반응 초안은 대기열에서 사람이 승인한 것만 시드로 들어간다.
 
-Player-visible behaviour, game code, `year.json`, save schema (`schemaVersion` 4) and `annual-bundle.json` are unchanged. The game never opens SQLite (the Ren'Py 8.5.3 SDK Python has no `sqlite3`). Rule gate: affection choices must have exactly 3 options; the 9 existing violations are listed in `db/pending_rule_exceptions.json` and any new violation fails export. **Status:** local run on 2026-11-25 — byte-identical export, `local_verify.sh` default mode passed; Ren'Py lint/launch not run. Schema details: [db/README.md](../../db/README.md).
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-db-01 | 시드 → content.db → year.json·actor JSON 내보내기와 바이트 일치 검사 | 구현됨 | `db/tools/yeardb.py`, `yeardb/core.py`, `scripts/local_verify.sh` | Founder 2026-11-24(DB 두기), F2 |
+| FS-db-02 | 시드 판과 마이그레이션(판 1→12), 실패하면 되돌림 | 구현됨 | `db/tools/migrate.py`, `db/migrations/001~011` | M3 |
+| FS-db-03 | 이름·그림은 멤버가 가짐, 배역에 앉힌 이력, 조사 토큰 `{cast:…\|은}` | 구현됨 | `cast_member_assignment`, `member_name`, `yeardb/tokens.py` | H1~H3, C2·C3 |
+| FS-db-04 | 자산 등록표(판·sha256·권리), 초상 16장, 출시 채널 권리 게이트 | 구현됨 | `asset`, `asset_revision`, `cast_asset`, `actor_layout` | C1, H4~H8 |
+| FS-db-05 | 비트·비트별 선택·흐름, 결론·이탈·점검·사다리·등장 표(행은 데이터 단계에서) | 구현됨(표) / 미구현(게임이 읽기) | `template_beat`, `choice`, `rule_*`, `event_presence_rule` 등 | F16, F17, J1~J4 |
+| FS-db-06 | 함정 표(유형 × 상황 태그 × 하는 일)와 이길 길·상한 검사 | 구현됨 | `type_trap`, `yeardb/rules.py`, `yeardb/registry.py` | F23, J7 |
+| FS-db-07 | 말투 변형(해요체·반말) 표 | 구현됨(표) / 미구현(게임이 읽기) | `line_variant`, `base_tier` | F20, F22, J6 |
+| FS-db-08 | 반응 초안 대기열: 패킷·입력 해시 재사용·형식·말투·점수 검사·승인·되돌리기 | 구현됨 | `db/tools/agentq/`, `db/agent_schema.sql` | F3, G1~G4 |
+| FS-db-09 | 변경 영향 명령, 묘비, Founder용 CSV 내보내기 | 구현됨 | `yeardb.py impact`, `retired_id`, `yeardb.py export-csv` | C4·C5, J5 |
 
-## 2026-11-25 · Authoring DB change management (branch `claude/db-change-grok-impl`)
+### 동작 흐름
+1. 시드를 바꿀 때는 마이그레이션(`migrate.py`)만 표 모양을 바꾼다. 사람은 값 행을 고친다.
+2. `yeardb.py build`가 시드를 `content.db`로 만들며 FK·CHECK를 검사한다.
+3. `yeardb.py check`가 검사 뷰와 내보내기 검사를 거쳐 `year.json`과 actor JSON을 만들고 지금 파일과 바이트로 비교한다(설계도 「한눈에」 그래프).
+4. 에이전트: `agentq.py packet` → `bin/loom-agent` 실행 → `agentq.py ingest` → `review approve --write-seed`(설계도 「에이전트 대기열」 그래프).
+5. `yeardb.py export-csv`가 감정·단계·점검·사건 목록·함정 CSV를 한국어로 만든다.
 
-Seed format moves from 1 (no `seed_meta.jsonl`) to 5 through `db/tools/migrate.py` and `db/migrations/001`–`004`. After migrate, `yeardb.py check` must still reproduce `game/data/year.json` and every actor JSON (`saeyan_actor.json`, `lua_actor.json`, `actors.json`) byte-for-byte. Tokens such as `{cast:cast.01|은}` live in seed display fields and resolve to Hangul at phase-1 export. Cast names and the current member come from `member_name` / `cast_member_assignment`; identity portraits M01–M16 are imported as highlight-storage assets without `cast_asset` wiring. `yeardb.py impact` lists seed rows that reference an ID. `agentq.py review stale` and `review revert` land on the ingest queue; the final affection score remains the rule-table delta. `yeardb.py import` is retired. Tool floor: Python 3.12+, SQLite 3.45+.
+### 경계와 예외
+- 게임은 SQLite를 열지 않는다. 새 표(비트, 결론, 등장, 말투 변형)는 `year.json`에 아직 나가지 않는다(runtime-contract 몫). 새 관계 플래그는 `runtime_ready=0`이라 내보내지 않는다.
+- 마이그레이션이 실패하면 시드 파일을 원래 바이트로 되돌린다(M003). 내보내기가 바이트로 다르면 M004.
+- 저장소 시드에 승인 결과를 쓰려면 `MIYEONSI_SEED_AUTHORITY=db-seed`가 필요하다(R004). 승인 점수는 언제나 규칙 점수다.
+- 세이브 영향 없음: 내보낸 파일이 바이트까지 같다.
 
-Player-visible behaviour, runtime code under `renpy/**`, and `pending_rule_exceptions.json` are unchanged by this implementation. Seed JSONL in `db/seed/` stays at format 1 until the reviewer runs `migrate.py` and commits the result. **Status:** code and tests 1–13 added in this worktree; migrate and the test suite were not executed in this session (no shell). Spec: [db/CHANGE_MGMT_SPEC.md](../../db/CHANGE_MGMT_SPEC.md).
+### 확인한 것
+2026-11-25, 이 Mac(Python 3.14.8, SQLite 3.53.4): `python3 -m unittest discover -s db/tests` 전부 통과, 저장소 시드 `migrate.py` 판 1→12와 재실행 NOOP, `yeardb.py check`가 `year.json`과 actor JSON 3개 바이트 일치, `scripts/local_verify.sh` 기본 모드 통과. Ren'Py lint·실행은 안 함. 실제 히로인 에이전트 실행은 안 함(페르소나·말투 등록이 아직 없다).
 
-## 2026-11-25 · Authoring DB F16/F17 content tables (branch `claude/db-f16-grok-impl`)
-
-Seed format moves from 5 to 10 through `db/migrations/005`–`009` (the full chain from frozen v1 is 1→10). Every legacy event gets beat `<event_id>.b0`. A choice lives on a beat. `choice_option.appeal` holds the MBTI pole. Seven emotion IDs, one outcome-threshold row, one dropout-rule row, empty ladder/checkpoint/stage-meaning tables, and `runtime_ready=0` progression flags are added. Phase-1 export still reproduces `year.json` and the three actor JSON files byte-for-byte; not-ready flags stay out of `relationshipFlags`. `yeardb.py export-csv` writes four Korean CSV files plus README. The agent queue is schema version 2 (`heroine_reaction.v2`, outputSchemaVersion 2, five-coordinate candidate slots, `review edit-tag`). The approved affection score remains the rule-table delta.
-
-Player-visible behaviour, runtime code under `renpy/**`, and `pending_rule_exceptions.json` are unchanged. The live seed in `db/seed/` is still format 5 until the reviewer runs `migrate.py` and commits the result. **Status:** code and tests added in this worktree; migrate and the test suite were not executed in this session (no shell). Spec: [db/F16_SCHEMA_SPEC.md](../../db/F16_SCHEMA_SPEC.md).
-
-## 2026-11-25 · Authoring DB F23 trap tables (branch `claude/db-f23-grok-impl`)
-
-Seed format moves from 10 to 11 through `db/migrations/010_type_trap.py` (the full chain from frozen v1 is 1→11). Migration 010 reads the read-only mbti-criteria snapshots in `db/imports/mbti-registry/` and seeds `registry_import`, `situation_tag` (21), `option_intent` (63), and `type_trap` (44). `choice_option.intent_id` is added after `appeal` as NULL. `template_beat.situation_tag_id` becomes an FK. The trap value is a table lookup; `yeardb.trap_value` returns `(delta, trap_id)` or `None`. Export checks F169–F172 run after F160–F168. `yeardb.py export-csv` adds `함정.csv` after `감정.csv`. `yeardb.py sync-registry --dir PATH [--check] [--source-commit COMMIT]` replaces the four registry tables. Phase-1 export still reproduces `year.json` and the three actor JSON files byte-for-byte. Real `choice_option.intent_id` values are left NULL until event-system authors trap beats.
-
-Player-visible behaviour, runtime code under `renpy/**`, and `pending_rule_exceptions.json` are unchanged. The live seed in `db/seed/` is format 10 until the reviewer runs `migrate.py` and commits the result. **Status:** code and tests added in this worktree; migrate and the test suite were not executed in this session (no shell). Spec: [db/F23_TRAP_SPEC.md](../../db/F23_TRAP_SPEC.md).
-
-## 2026-11-25 · Authoring DB F20 speech-tier variants (branch `claude/db-f20-grok-impl`)
-
-Seed format moves from 11 to 12 through `db/migrations/011_line_variant.py` (the full chain from frozen v1 is 1→12). `line_variant` stores extra wording for `polite`/`casual` on an `event_line`, `stage_tail_line`, or `emotion_shift_line`. `base_tier` on those line tables is NULL for legacy rows. `cast.relation` is added empty. `event_line.emotion_tag` is an FK to `emotion`. `emotion.allowed_deltas` is a JSON list ⊆ [-5,0,5] for the seven published tags. Variants are never exported to `year.json`. Build checks V003 then V001 then V002. Packet schema stays 1 and adds `month`, `relation`, `speechTiers`, and `affectionStage` from the event-system range line (`speech_tiers`, `event_month`). Output schema 3 replaces `line` with a `lines` object. `agent.db` user_version 3 stores `lines_json` / `edited_lines_json`. Prompt `heroine_reaction.v3`. `review edit ID --tier polite|casual --text TEXT` re-runs `check_variants`. Template events (`choice.choice_family=='personality'`) write no effect row. The approved affection score remains the rule-table delta.
-
-Player-visible behaviour, runtime code under `renpy/**`, and `pending_rule_exceptions.json` are unchanged. The live seed in `db/seed/` is format 11 until the reviewer runs `migrate.py` and commits the result. **Status:** code and tests added in this worktree; migrate and the test suite were not executed in this session (no shell). Spec: [db/F20_VARIANT_SPEC.md](../../db/F20_VARIANT_SPEC.md).

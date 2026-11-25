@@ -1,0 +1,291 @@
+# DB 아키텍처
+
+Status: 제작 DB 기준 · 시드 판 12 · 2026-11-25 · 범위 `db`(PR 5)
+Owner: db-schema 세션. 정본은 [db/schema.sql](../db/schema.sql)(콘텐츠·플레이 쪽)과 [db/agent_schema.sql](../db/agent_schema.sql)(에이전트 대기열)이다. 이 문서는 그 둘을 읽기 쉽게 정리한 것이고, 어긋나면 SQL이 이긴다.
+
+## 0 한눈에
+
+시드(git의 표별 JSONL)가 정본이다. `content.db`는 시드에서 매번 다시 만들고, 게임은 SQLite를 열지 않는다. 내보내기가 만든 `year.json`과 actor JSON을 읽는다. 이 Mac의 Ren'Py 8.5.3 Python에는 `sqlite3`가 없다.
+
+```mermaid
+flowchart LR
+  seed["db/seed/*.jsonl<br/>시드(정본, git)"] -->|build| cdb["content.db<br/>FK·CHECK·검사"]
+  mig["db/migrations<br/>001~011"] -->|시드 판 1→12| seed
+  cdb -->|export| year["year.json<br/>actor JSON"]
+  cdb -->|export-csv| csv["설계 CSV<br/>(Founder용)"]
+  year --> game["Ren'Py 게임"]
+  agent["agent.db<br/>(git 밖 대기열)"] -->|review approve<br/>--write-seed| seed
+  reg["db/imports<br/>mbti 등록부·초상"] -->|migration 004·010| seed
+```
+
+- **바이트 일치(K1):** `yeardb.py check`가 시드에서 `year.json`과 actor JSON 3개(`saeyan_actor.json`, `lua_actor.json`, `actors.json`)를 다시 만들어 지금 파일과 바이트까지 같은지 본다. `scripts/local_verify.sh`가 돌린다.
+- **점수는 저장하지 않는다(R4):** 결론·이탈·탈락·유력·감정 결과는 규칙 행으로 계산한다. 승인 점수는 언제나 규칙 점수다.
+
+## 1 제작 DB 표 · 시드 판 12 · 기준 커밋 3656d08
+
+### 관계 그림 (이야기 뼈대)
+
+```mermaid
+erDiagram
+  member ||--o{ cast_member_assignment : "앉힌 이력"
+  cast ||--o{ cast_member_assignment : ""
+  member ||--|{ member_name : "이름"
+  cast ||--o| route : "루트"
+  route ||--|{ route_milestone : ""
+  calendar_entry ||--|{ calendar_slot : "날짜의 필수 사건"
+  calendar_slot }o--o| event : ""
+  event ||--|{ template_beat : "비트"
+  template_beat ||--o| choice : "비트의 선택"
+  choice ||--|{ choice_option : "선택지 3개"
+  choice_option ||--o{ effect : "고르면"
+  choice_option ||--o{ event_line : "반응"
+  event ||--|{ event_line : "본문·마무리"
+  event_line ||--o{ line_variant : "말투 변형"
+  condition ||--o{ condition : "all/any/not"
+  event ||--o| boundary : "10월 경계·피날레"
+  route ||--o{ ending : "엔딩"
+```
+
+### 관계 그림 (진행·함정·자산)
+
+```mermaid
+erDiagram
+  event ||--o| event_presence_rule : "등장 하한·인원"
+  event ||--o{ event_slot_candidate : "자리 후보"
+  event ||--o| relationship_checkpoint : "점검"
+  event ||--o{ event_outcome_line : "결론 대사"
+  ladder_template ||--o{ ladder_rung : "사다리 층"
+  ladder_rung |o--|| event : ""
+  situation_tag ||--|{ option_intent : "하는 일"
+  option_intent ||--o{ type_trap : "함정"
+  mbti_type ||--o{ type_trap : ""
+  choice_option }o--o| option_intent : ""
+  template_beat }o--o| situation_tag : ""
+  emotion ||--o{ emotion_shift_line : "감정 이동 한마디"
+  cast ||--o{ stage_tail_line : "단계 한마디"
+  member ||--o{ asset : "그림 주인"
+  asset ||--|{ asset_revision : "판·권리"
+  cast ||--o{ cast_asset : "용도별 그림"
+```
+
+### 표 목록
+
+**판·기록·묘비**
+
+| 표 | 한 줄 뜻 | 기본 키 | 부모(FK) | 정본 | 근거 |
+|---|---|---|---|---|---|
+| `seed_meta` | 시드 형식 판(지금 12). 세이브 판과 별개 | id | — | 시드 | M3 |
+| `registry_import` | 가져온 mbti 등록부 파일의 커밋·sha256 | registry | — | 시드 | F23 J7b |
+| `catalog_meta` | 판 번호·범위·manifest 스위치 1행 | id | initial_profile | 시드 | year.json versions/manifest |
+| `content_provenance` | 에이전트 승인 시드 행 → 반응 초안·실행·입력 해시 | seed_table, seed_row_key | — | 시드 | ingest G1 |
+| `retired_id` | 묘비: 지운 ID 재사용 금지 | id_kind, id | — | 시드 | C4 |
+
+**어휘와 목록**
+
+| 표 | 한 줄 뜻 | 기본 키 | 부모(FK) | 정본 | 근거 |
+|---|---|---|---|---|---|
+| `mbti_type` | 16유형 | code | — | 시드 | 기획서 5–6쪽 |
+| `personality_pole` | 극 태그 8개와 반대 극 | pole | — | 시드 | mbti 03 |
+| `emotion` | 감정 7개: 점수 이동, 지속, 허용 점수 | emotion_id | — | 시드 | 04 1.2, F17, J6 |
+| `scene` | 배경 그림(경로는 자산 판에서) | scene_id | asset | 시드 | year.json scenes |
+| `speaker` | 말하는 사람 | speaker_id | — | 시드 | year.json speakers |
+| `world_flag` | 세계 플래그 목록 | flag_id | — | 시드 | year.json |
+| `relationship_flag` | 관계 플래그 목록(runtime_ready=0이면 내보내지 않음) | flag_id | — | 시드 | year.json, F16 |
+| `clue` | 정체 단서 목록 | clue_id | — | 시드 | 기획서 8–9쪽 |
+
+**함정(F23)**
+
+| 표 | 한 줄 뜻 | 기본 키 | 부모(FK) | 정본 | 근거 |
+|---|---|---|---|---|---|
+| `situation_tag` | 상황 태그 21개 | situation_tag_id | — | 시드(등록부 사본) | F23 J7a |
+| `option_intent` | 상황 태그별 하는 일 63개 | intent_id | situation_tag | 시드(등록부 사본) | F23 J7a |
+| `type_trap` | 함정: 유형 × 상황 태그 × 하는 일 → 값 | trap_id | emotion, mbti_type, option_intent, situation_tag | 시드(등록부 사본) | F23 J7, J7b |
+
+**규칙 1행 표와 시작값**
+
+| 표 | 한 줄 뜻 | 기본 키 | 부모(FK) | 정본 | 근거 |
+|---|---|---|---|---|---|
+| `ruleset` | 진행 규칙 1행(후보 문턱 80, 하루 활동) | id | ending | 시드 | 기획서 14쪽 |
+| `ruleset_identity_clue` | 정체 공개에 필요한 단서 | clue_id | clue | 시드 | 기획서 14쪽 |
+| `ruleset_identity_flag` | 정체 공개에 필요한 세계 플래그 | flag_id | world_flag | 시드 | 기획서 14쪽 |
+| `rule_pole_affection` | 극 태그 맞음 +5·반대 −5·중립 0 | id | — | 시드 | mbti 03 |
+| `rule_event_outcome` | 결론 문턱 1행: 합 +5↑ 좋음, −5↓ 나쁨 | id | — | 시드 | F16 J2 |
+| `rule_dropout` | 이탈 규칙 1행: 나쁨 2연속 또는 20 뒤 0 | id | — | 시드 | F16 J2 |
+| `mbti_affinity` | 플레이어 × 히로인 MBTI 시작 호감(256칸, 미입력) | player_mbti, heroine_mbti | mbti_type | 시드 | 기획서 14쪽 색표 |
+| `initial_profile` | 개발용 시작값 묶음 | profile_id | — | 시드 | year.json |
+| `initial_profile_affection` | 시작값 묶음의 배역별 호감 | profile_id, cast_id | cast, initial_profile | 시드 | year.json |
+
+**사람·이름·자산**
+
+| 표 | 한 줄 뜻 | 기본 키 | 부모(FK) | 정본 | 근거 |
+|---|---|---|---|---|---|
+| `member` | 멤버 M01–M16(identity 코드) | member_id | mbti_type | 시드 | H5 |
+| `member_name` | 멤버 이름(본명·짧은 이름·애칭) | member_id, kind, locale | member | 시드 | H1, H6 |
+| `cast` | 배역(자리·MBTI·관계). 이름·멤버는 계산 | cast_id | mbti_type, speaker | 시드 | 기획서 5–6쪽, C3 |
+| `cast_member_assignment` | 배역에 앉힌 멤버 이력 | cast_id, seq | cast, member | 시드 | C3 |
+| `cast_name_override` | 배역 이름 덮어쓰기 | cast_id, kind, locale | cast | 시드 | H1 |
+| `expression_stage` | 호감 단계 표정 | cast_id, min_affection | asset, cast | 시드 | 기획서 14쪽 |
+| `asset` | 자산(그림·음성·UI) | asset_id | member | 시드 | C1 |
+| `asset_revision` | 자산 판: 경로·sha256·권리·출처 | asset_id, revision | asset | 시드 | C1, H4, H7 |
+| `cast_asset` | 배역 × 용도 × 단계 × 감정 → 자산 | cast_id, use, affection_stage, emotion_id | asset, cast | 시드 | C1, J4 |
+| `actor_layout` | actor JSON을 만드는 얼굴 배치 | actor_id | asset, cast, member | 시드 | C1, K1 |
+| `cast_info_reveal` | 허브: 호감에 따라 더 보이는 정보(자리만) | cast_id, min_affection, info_key | cast | 시드 | 기획서 16–17쪽 |
+
+**이야기 뼈대(사건·비트·선택·대사)**
+
+| 표 | 한 줄 뜻 | 기본 키 | 부모(FK) | 정본 | 근거 |
+|---|---|---|---|---|---|
+| `route` | 히로인별 루트 | route_id | cast, event | 시드 | 기획서 14쪽 |
+| `route_milestone` | 루트 핵심 사건 순서 | route_id, milestone_key | event, route | 시드 | year.json |
+| `calendar_entry` | 달력 날짜 | entry_id | scene | 시드 | 기획서 8쪽 |
+| `calendar_slot` | 날짜의 필수 사건 순서 | entry_id, seq | calendar_entry, event | 시드 | year.json |
+| `event` | 사건과 열림 조건 | event_id | calendar_entry, cast, condition, ending, route, scene, world_flag | 시드 | 기획서 8–9·15쪽 |
+| `event_prerequisite` | 먼저 끝내야 하는 사건 | event_id, required_event_id | event | 시드 | year.json |
+| `event_cast_binding` | 사건의 고정 배역(효과 대상·무대) | event_id, role, cast_id | cast, event | 시드 | year.json |
+| `template_beat` | 비트(옛 사건은 b0): 장소·계절·날씨·시간대·상황 태그 | beat_id | event, location, situation_tag | 시드 | F16 M1 |
+| `choice` | 비트의 선택(비트당 0~1) | event_id, beat_id | event, template_beat | 시드 | 기획서 14쪽 |
+| `choice_option` | 선택지: 극 태그·하는 일·흐름·달래기 | option_id | choice, condition, emotion, option_intent, personality_pole | 시드 | F16, F23 |
+| `beat_option_authored` | 자리별 관계 품질 기본값 | option_id, slot | choice_option | 시드 | F16, F23 |
+| `beat_option_memory` | 선택지의 기억 쓰기·읽기 | option_id, relationship_flag_id, mode | choice_option, relationship_flag | 시드 | F16 |
+| `event_line` | 대사(본문·후일담·반응·엔딩 이유). 감정 꼬리표·단계·기준 말투 | line_id | choice_option, condition, emotion, event, speaker | 시드 | F15, J4, J6 |
+| `line_variant` | 대사의 말투 변형(해요체·반말) | line_id, speech_tier | — | 시드 | F20, J6a |
+| `event_callback` | 앞선 선택을 기억하는 대사 | callback_id | condition, event | 시드 | year.json |
+| `effect` | 상태 변화(호감·유대·플래그·단서) | effect_id | cast, choice_option, clue, event, relationship_flag, world_flag | 시드 | 기획서 14쪽 |
+| `condition` | 조건 나무(all/any/not + 잎) | condition_id | cast, choice_option, clue, event, relationship_flag, world_flag | 시드 | AGENTS.md |
+| `boundary` | 10월 경계와 루트 피날레 | boundary_id | ending, event, route | 시드 | 기획서 14쪽 |
+| `boundary_route` | 경계의 후보 루트 | boundary_id, route_id | boundary, route | 시드 | year.json |
+| `ending` | 엔딩(해피·히든·배드·조기 종료·이탈) | ending_id | cast, event, route | 시드 | 기획서 14쪽, F16 |
+
+**진행(F16·F17·단계 맞춤)**
+
+| 표 | 한 줄 뜻 | 기본 키 | 부모(FK) | 정본 | 근거 |
+|---|---|---|---|---|---|
+| `event_open_alt` | 「또는」 열림 길 | event_id, seq | condition, event | 시드 | F16 |
+| `event_presence_rule` | 등장: 최대 인원·순위·하한 | event_id | event | 시드 | F16, EV32 |
+| `event_slot_candidate` | 자리 후보와 자격 | event_id, slot, priority | cast, condition, event | 시드 | F16 |
+| `relationship_checkpoint` | 5월·7월 점검 문턱 | event_id | event | 시드 | F17 J3 |
+| `event_outcome_line` | 결론(좋음·보통·나쁨)별 대사 | event_id, cast_id, outcome | cast, event, event_line | 시드 | F16 |
+| `event_memory_flag` | 사건이 켤 수 있는 기억(≤3) | event_id, relationship_flag_id | event, relationship_flag | 시드 | F16 |
+| `ladder_template` | 사다리 틀(EV26 확인 전 비어 있음) | ladder_template_id, rung | — | 시드 | F16 |
+| `ladder_rung` | 히로인별 사다리 층 사건 | cast_id, rung | cast, event, ladder_template | 시드 | F16 |
+| `emotion_line` | 감정 한마디(단계별) | cast_id, emotion_id, stage | cast, emotion, event_line | 시드 | F16, J4 |
+| `memory_line` | 기억 한마디 | cast_id, relationship_flag_id | cast, event_line, relationship_flag | 시드 | F16 |
+| `emotion_shift_line` | 감정 이동 한마디 | cast_id, emotion_id, shift_kind | cast, emotion | 시드 | EV34, J4 |
+| `stage_tail_line` | 단계 한마디(결과별) | cast_id, stage, result | cast | 시드 | EV30, J4 |
+| `stage_meaning` | 단계 뜻 설명(CSV용, 비어 있음) | stage | — | 시드 | J5 |
+
+**방 허브(자리만, 내보내지 않음)**
+
+| 표 | 한 줄 뜻 | 기본 키 | 부모(FK) | 정본 | 근거 |
+|---|---|---|---|---|---|
+| `location` | 허브 장소(자리만) | location_id | scene | 시드 | 기획서 16–17쪽 |
+| `quest` | 퀘스트(자리만) | quest_id | — | 시드 | 기획서 16–17쪽 |
+| `item` | 인벤토리 아이템(자리만) | item_id | — | 시드 | 기획서 16–17쪽 |
+| `memory_fragment` | 나인기 기억 조각(자리만) | fragment_id | — | 시드 | 기획서 16–17쪽 |
+
+### 제약과 검사
+
+스키마 CHECK로 막는 것: 호감 0~100, 호감 변화 −5/0/+5, 유대 변화 −10~+10(5 단위), 호감 단계 0·20·40·60·80, 시작 호감 0·10·20·30·40, 배역 MBTI 하나씩(UNIQUE), 함정 값 −5/0/+5, 말투 단계 polite·casual, 사다리 층 문턱 0~80·비트 수 0~3, 등장 인원 1~5.
+
+| 묶음 | 코드 | 언제 | 무엇 |
+|---|---|---|---|
+| 판 | S001, M001~M004, M011 | build · migrate | 시드 판 ≠ 스키마 판, 마이그레이션 사슬, 롤백, 내보내기 바이트 차이 |
+| 도구 판 | V001, V002 | build | Python 3.12+, SQLite 3.45+ |
+| 말투 변형 | L001~L003 | build | 변형 줄 ID가 대사 하나에 대응, 기준 말투와 다른 단계만, 줄 ID 전역 유일 |
+| 이름 토큰 | T001, T002, T003 | build · export | 풀리지 않은 `{cast:…}`, 펼치지 않은 `{slot:…}`, 내보낸 파일에 남은 토큰 |
+| 이름·멤버 | N001, N002 | export | 내보내는 배역의 현재 멤버 하나 |
+| 자산 | A001~A004, A101~A105 | export | 파일·해시, 출시 권리(출시 채널), 게임 폴더 밖 자산, 안 쓰는 자산, 표정 빈칸·대체 |
+| 묘비 | C401, C402 | build | 지운 ID 재사용, 엔딩 사건 묘비 금지 |
+| 진행 | F160~F168 | export | 준비 안 된 플래그 참조, 비트당 선택지 3개(예외 목록 9건), 기억 읽기 ≤2·쓰기 ≤3, 「+5면 다음 비트」의 대상, 여러 비트 사건(내보내기 형식 전), 기억 이름, 단계 행 빈 단계 |
+| 함정 | F169~F172 | export | 이길 길(자리·배역 쌍마다 +5 하나), 예상과 반대(경고), 개수 상한, 근거 |
+| 등록부 | G002~G005 | sync-registry | 출처 커밋, 쓰이는 ID 삭제 금지, 판 증가 |
+| CSV | X001~X003 | export-csv | 다시 만든 CSV 차이, 수식으로 시작하는 칸 |
+| 규칙 예외 | 뷰 `v_check_affection_choice_three` | export | 호감 선택은 선택지 3개. 기존 위반 9건은 [pending_rule_exceptions.json](../db/pending_rule_exceptions.json) |
+
+### 마이그레이션
+
+| 번호 | 판 | 내용 |
+|---|---|---|
+| 001 | 1→2 | `seed_meta` |
+| 002 | 2→3 | 배역 ↔ 멤버 이력, 멤버 이름(C2·C3) |
+| 003 | 3→4 | 대사·선택지·제목의 이름 → 조사 토큰. 사람 확인 76줄 [003_review.jsonl](../db/migrations/003_review.jsonl). 003 전용 고정 칸 목록 사용 |
+| 004 | 4→5 | 자산 등록표, actor JSON 생성, 초상 16장(H5~H8), 묘비 N01~N03 |
+| 005 | 5→6 | 대사 감정 꼬리표·단계 칸 |
+| 006 | 6→7 | 비트 표, 옛 51사건 `b0`, 비트별 선택(M1) |
+| 007 | 7→8 | 선택지 흐름·극 태그·달래기, 감정 7행, 관계 품질 기본값, 기억 |
+| 008 | 8→9 | 결론·이탈 규칙, 점검·열림·사다리·등장·한마디 표 |
+| 009 | 9→10 | 관계 플래그 `runtime_ready`, 진행 플래그 14개(준비 안 됨) |
+| 010 | 10→11 | 상황 태그·하는 일·함정(mbti 3bb1736), 등록부 출처 |
+| 011 | 11→12 | 말투 변형, 기준 말투, 배역 관계(비움), 감정 허용 점수, 앞 비트 칸 |
+
+시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 1→12를 돌리고, 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다.
+
+### 세이브 영향
+
+**없음.** `year.json`과 actor JSON이 바이트까지 같다. 새 관계 플래그는 `runtime_ready=0`이라 내보내지 않는다. 게임이 새 표를 읽는 일(비트, 결론, 등장, 말투 변형 글 표, `year.json` 판 5)은 runtime-contract 몫이다([year.json 검토](../db/YEAR_JSON_REVIEW.md)).
+
+## 2 플레이 쪽 표 (세이브 거울)
+
+게임은 이 표를 쓰지 않는다. 회차 상태(RunState)는 Ren'Py 세이브 안의 dict이고, 이 표는 그 모양을 적은 계약이다. 검수 때 세이브를 풀어 넣어 조회한다.
+
+```mermaid
+erDiagram
+  profile ||--o{ run : "회차"
+  profile ||--o{ profile_unlock : "본 엔딩"
+  run ||--|{ relationship : "배역마다 호감"
+  relationship ||--o{ run_relationship_flag : ""
+  run ||--o{ event_occurrence : "사건 발생"
+  run ||--o{ decision_receipt : "명령 영수증"
+  run ||--o{ run_transcript : "읽은 대사"
+```
+
+| 표 | 한 줄 뜻 | 기본 키 | 부모(FK) | 정본 | 근거 |
+|---|---|---|---|---|---|
+| `profile` | 로컬 프로필 | profile_id | — | 세이브 거울 | p2_core RunState |
+| `run` | 회차 1개 | run_id | boundary, calendar_entry, cast, ending, event, initial_profile, mbti_type, profile, route | 세이브 거울 | p2_core RunState |
+| `relationship` | 회차 × 배역 호감 | run_id, cast_id | cast, run | 세이브 거울 | p2_core RunState |
+| `run_relationship_flag` | 회차의 관계 플래그 | run_id, cast_id, flag_id | relationship, relationship_flag | 세이브 거울 | p2_core RunState |
+| `run_world_flag` | 회차의 세계 플래그 | run_id, flag_id | run, world_flag | 세이브 거울 | p2_core RunState |
+| `run_clue` | 회차의 단서 | run_id, clue_id | clue, run | 세이브 거울 | p2_core RunState |
+| `event_occurrence` | 사건 발생 | run_id, occurrence_id | calendar_entry, cast, event, run | 세이브 거울 | p2_core RunState |
+| `decision_receipt` | 명령 영수증(재전송 무효) | run_id, token | run | 세이브 거울 | p2_core RunState |
+| `run_transcript` | 읽은 대사·고른 선택 | run_id, seq | run, speaker | 세이브 거울 | p2_core RunState |
+| `run_boundary_done` | 처리한 경계 | run_id, boundary_id | boundary, run | 세이브 거울 | p2_core RunState |
+| `run_item` | 허브 아이템(자리만) | run_id, item_id | item, run | 세이브 거울 | p2_core RunState |
+| `run_quest` | 허브 퀘스트(자리만) | run_id, quest_id | quest, run | 세이브 거울 | p2_core RunState |
+| `run_memory_fragment` | 기억 조각(자리만) | run_id, fragment_id | memory_fragment, run | 세이브 거울 | p2_core RunState |
+| `profile_unlock` | 본 엔딩 | profile_id, ending_id | cast, ending, profile, route | 세이브 거울 | p2_core RunState |
+| `profile_unlock_archive` | 옛 계약 기록 보관 | profile_id, archive_id | profile | 세이브 거울 | p2_core RunState |
+| `save_slot` | 세이브 슬롯(Ren'Py가 관리) | profile_id, slot_id | profile, run | 세이브 거울 | p2_core RunState |
+
+## 3 에이전트 대기열 (agent.db)
+
+git 밖 `/Users/yuminseog/loom_hq/.work/miyeonsi-agent/agent.db`. 다시 만들지 않는다(G1). 승인된 반응만 출처와 함께 시드로 간다. 판은 `PRAGMA user_version` 3.
+
+```mermaid
+erDiagram
+  agent_run ||--o{ candidate : "반응 초안"
+  candidate ||--o{ review_log : "검토 기록(덧붙이기만)"
+```
+
+| 표 | 한 줄 뜻 | 기본 키 | 규칙 |
+|---|---|---|---|
+| `agent_run` | 에이전트 실행 1회: 입력 해시, 샘플, 페르소나·말투·프롬프트 판, 모델·노력, 원본 출력 | run_id | 형식 통과한 실행만 같은 (입력 해시, 샘플)의 캐시 |
+| `candidate` | 반응 초안: (사건, 비트, 선택지, 히로인, 단계) + 말투별 대사, 감정 꼬리표, 흐름 | candidate_id | 승인 점수 = 규칙 점수, 꼬리표는 그 점수에 허용될 때만, 말투 fail은 승인 불가, 칸마다 승인 하나 |
+| `review_log` | 승인·거절·수정·대체·되돌리기·함정 후보 제안 | log_id | 고치기·지우기 금지(트리거) |
+
+검사 코드: 패킷 P001~P016, 출력 형식 F001~F020, 실행·업그레이드 I001~I008, 검토 R001~R013·R101·R102. 흐름은 [INGEST_DESIGN.md](../db/INGEST_DESIGN.md), 명세는 [INGEST_SPEC.md](../db/INGEST_SPEC.md).
+
+## 4 결정
+
+| ID | 내용 | 기록 |
+|---|---|---|
+| G1~G4 | 대기열은 git 밖 SQLite, 반응 하나씩 검토, 점수는 규칙, 기본 1회 실행 | [INGEST_DESIGN.md](../db/INGEST_DESIGN.md) |
+| H1~H8 | 이름·그림은 멤버가, 조사 토큰, 출시 빌드만 권리 게이트, 초상 16장, 미루·단아·모아, 표정 대체 | [CHANGE_MGMT_DESIGN.md](../db/CHANGE_MGMT_DESIGN.md) |
+| J1~J7b | F16 표, 확장 규칙 값, F17 점검·서운함, 단계 맞춤, CSV, 말투 변형 두 단계, 함정 표 | [F16_SCHEMA_DESIGN.md](../db/F16_SCHEMA_DESIGN.md) |
+
+## 5 문서
+
+- 사용법: [db/README.md](../db/README.md)
+- 명세: [INGEST_SPEC](../db/INGEST_SPEC.md), [CHANGE_MGMT_SPEC](../db/CHANGE_MGMT_SPEC.md), [F16_SCHEMA_SPEC](../db/F16_SCHEMA_SPEC.md), [F23_TRAP_SPEC](../db/F23_TRAP_SPEC.md), [F20_VARIANT_SPEC](../db/F20_VARIANT_SPEC.md)
+- 검토: [year.json 구조 검토](../db/YEAR_JSON_REVIEW.md)

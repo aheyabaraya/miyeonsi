@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""F20 §3 tests 1–2: migrate 001→011, K1, V001–V003, emotion FK, M011 refuse."""
+"""F20 §3 tests 1–2: migrate 001→011, K1, L001–L003 (line-variant checks), emotion FK, M011 refuse."""
 import copy, json, pathlib, sys, tempfile, unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -189,14 +189,14 @@ class F20VariantCheckTests(unittest.TestCase):
         yeardb.write_seed(data, self.h.seed)
         code, stdout, err = self._build()
         self.assertEqual(code, 1, stdout)
-        self.assertEqual(err, 'ERROR V001: variant line has no unique parent: missing.synthetic\n')
+        self.assertEqual(err, 'ERROR L001: variant line has no unique parent: missing.synthetic\n')
 
         data['line_variant'][0]['line_id'] = 'line.synthetic'
         data['line_variant'][0]['speech_tier'] = 'polite'
         yeardb.write_seed(data, self.h.seed)
         code, stdout, err = self._build()
         self.assertEqual(code, 1, stdout)
-        self.assertEqual(err, 'ERROR V002: invalid variant tier for base line: line.synthetic/polite\n')
+        self.assertEqual(err, 'ERROR L002: invalid variant tier for base line: line.synthetic/polite\n')
 
         data['line_variant'][0]['speech_tier'] = 'casual'
         yeardb.write_seed(data, self.h.seed)
@@ -216,7 +216,7 @@ class F20VariantCheckTests(unittest.TestCase):
         yeardb.write_seed(data, self.h.seed)
         code, stdout, err = self._build()
         self.assertEqual(code, 1, stdout)
-        self.assertEqual(err, 'ERROR V003: duplicate line ID across line tables: line.synthetic\n')
+        self.assertEqual(err, 'ERROR L003: duplicate line ID across line tables: line.synthetic\n')
 
         data['stage_tail_line'] = []
         data['emotion'] = list(data['emotion']) + [{

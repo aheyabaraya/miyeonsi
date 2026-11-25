@@ -140,3 +140,5 @@ Implemented by Grok 4.6 xhigh (no shell). Reviewer ran everything and fixed:
 Results: 125 tests pass; real seed `migrate.py` 11→12 then NOOP; `yeardb.py check` byte-identical for year.json and the
 three actor JSON files; emotion rows carry `allowed_deltas`; `cast.relation` NULL; `line_variant` empty; `local_verify.sh`
 passes.
+- Error-code rename (PR 5 preparation): the line-variant build checks are `L001`–`L003` (were V001–V003), because
+  V001/V002 already mean "Python/SQLite too old" (CHANGE_MGMT C7). Same conditions, new codes.

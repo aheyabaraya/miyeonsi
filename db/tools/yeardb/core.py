@@ -416,17 +416,17 @@ def check_line_variants(conn):
             counts[line_id] = counts.get(line_id, 0) + 1
             bases[line_id] = base_tier
     for line_id in sorted(lid for lid, n in counts.items() if n > 1):
-        raise CliError('V003', f'duplicate line ID across line tables: {line_id}')
+        raise CliError('L003', f'duplicate line ID across line tables: {line_id}')
     variants = list(conn.execute(
         'SELECT line_id, speech_tier FROM line_variant ORDER BY line_id, speech_tier',
     ))
     for line_id, _tier in variants:
         if counts.get(line_id, 0) != 1:
-            raise CliError('V001', f'variant line has no unique parent: {line_id}')
+            raise CliError('L001', f'variant line has no unique parent: {line_id}')
     for line_id, tier in variants:
         base = bases.get(line_id)
         if base is None or base == tier:
-            raise CliError('V002', f'invalid variant tier for base line: {line_id}/{tier}')
+            raise CliError('L002', f'invalid variant tier for base line: {line_id}/{tier}')
 
 
 def check_rules(conn):
