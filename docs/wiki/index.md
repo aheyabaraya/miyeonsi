@@ -16,4 +16,10 @@ Status: 뼈대 · 2026-11-25
 
 ## 페이지 목록
 
-(아직 없음)
+- [구조 지문](terms/structure-fingerprint.md) — 세이브가 비교하는 유일한 값 (PR 6)
+- [문장 지문](terms/text-fingerprint.md) — 보이는 글의 해시, 비교하지 않음 (PR 6)
+- [세이브 이전](rules/save-migration.md) — 구조가 바뀐 빌드에서 옛 세이브 열기 (PR 6)
+- [명령 확정](rules/command-commit.md) — 한 선택 한 묶음 (PR 6)
+- [사건별 기록](rules/event-record.md) — 시작·점수 합·끝·결론 (PR 6)
+- [말투 수준 기록](rules/speech-level-state.md) — 해요체 → 반말 → 애교, 내려가지 않음 (PR 6)
+- [판 5 콘텐츠 형식](data/content-format-5.md) — 구조 파일 + 글 표 (PR 6)

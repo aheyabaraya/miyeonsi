@@ -108,17 +108,7 @@ PR #7은 `140ce52`로 main에 병합됐다. 이 문서는 그 규칙 문장을 `
 
 | 기능 | 상태 | 있는 곳 | 코드 |
 |---|---|---|---|
-| 세이브 schema 5. 구조 지문만 비교하고 문장·이름·멤버·그림·버전 라벨이 바뀐 업데이트는 그대로 연다. 배역 정체는 `{배역: MBTI}` | 구현됨 | `claude/runtime-contract-ee66ec` | `save_contract.py` `FIELD_CLASSES`·`prepare_load`, `p2_core.validate_state` |
-| schema 4 세이브는 현재 콘텐츠(새얀 연간·루아 슬라이스)로 만든 것만 schema 5로 변환. 더 옛 개발 세이브는 원본 보존 후 거절 | 구현됨 | 같은 브랜치 | `save_migrations.json` `legacySchema4` |
-| 구조 변경: 추가형은 자동, 이름 바꿈·삭제는 검토된 대응표, 사라진 커서는 선택 전이면 사건 첫 줄로, 선택 뒤면 같은 회차 안전 지점 기록 권유. 옮긴 세이브의 원본은 숨은 칸에 복사 | 구현됨 | 같은 브랜치 | `save_contract.prepare_load`, `script.rpy` `load_native`·`safe_point_slot`·`backup_before_migration` |
-| 불러온 뒤 진행 정본은 세이브 JSON의 RunState. 언제나 `year_resume`에서 루프를 다시 시작하고, 스크립트 위치를 잃으면 `load_failed_label`이 같은 길로 보냄 | 구현됨 | 같은 브랜치 | `p2_presentation.PENDING_LOAD`, `year_prepare_loaded_state`, `label year_resume`, `label year_load_failed` |
-| 출시 구조마다 지금 구조로 가는 길이 있는지 검사(출시 관문) | 구현됨 | 같은 브랜치 | `scripts/save_compat.py check`, `local_verify.sh` [3b] |
-| 효과의 `when` 조건(한 목록은 사진 한 장으로 평가, 겹치는 효과는 명령 전체 거절)과 사건 `onEnter` 효과 | 구현됨. 쓰는 콘텐츠는 아직 없음 | 같은 브랜치 | `p2_core.apply_effects`, `_enter`, `_complete_event` |
-| 사건 흐름(F16): 등장 순위(`presence`, 최대 5, 루트 잠금 뒤 3), 사건별 기록(`occurrences[].track` 시작·점수 합·끝·결론), 진행 중 결론 잎 `eventOutcome`, 끝날 때 결론 플래그 `concl.<사건>.good/.bad`, 이탈(실망 두 번 연속 또는 20을 찍은 뒤 0) → 이별 사건 → 원래 일정, 점검(`checkpoint` cut·contender), 모두 떠나면 공통 조기 종료(`all_departed`), 일반 열림 조건(`availability.requires`, 필수 사건 제외), 10월 후보에서 떠난·빠진 히로인 제외, 등장한 사람만 그림. 세이브 판 6 | 구현됨. 쓰는 콘텐츠는 아직 없음(db-schema 내보내기 대기) | `claude/runtime-contract-ee66ec` | `p2_core._decide_presence`·`_apply_conclusion_rules`·`_after_completion`, `save_contract._convert_v5`, `tests/phase9/test_event_flow.py` |
-| 한 선택에 말로 반응하는 히로인 최대 2명(받은 점수 크기 순, 같으면 등장 순위, 모두 0이어도 두 명, 반응 줄 없는 히로인은 제외), 나머지는 표정만. 단계가 오르면 반응 줄 동안 직전 단계 표정 값, 다음 줄부터 새 단계(EV35·EV36) | 런타임 구현됨. 표정 그림·그리기는 미구현(그림 파이프라인 대기) | `claude/runtime-contract-ee66ec` | `p2_core._choose_speakers`·`face_for`, `script.rpy` `active_faces` |
-| 말투 단계 존댓말→반말→애교(한 방향 플래그 `tier.casual`·`tier.close`), 말투 변형 고르기, 수업 장면 조교 해요체, 대화 기록은 그때 말투, 결론 표기 좋음·보통·나쁨(F20·F21) | 런타임 구현됨. 변형 대사는 아직 없음 | `claude/runtime-contract-ee66ec` | `p2_core._raise_speech_tiers`·`speech_tier_for`, `p2_presentation.line_text`·`OUTCOME_LABELS` |
-| 콘텐츠 형식 판 5: 구조 파일 `story.json` + 글 표 `text.ko.json`, 사건은 펼친 노드 그래프(비트마다 선택 가능), 출시판 메모 없음 | 읽기 구현됨. 게임은 아직 판 4 파일을 읽음(db-schema 내보내기 대기) | 같은 브랜치 | `content_loader.py`, `p2_core._install_v5_event`, `tests/phase9/test_format5.py` |
-| 이름 토큰 `{cast:배역}`, `{cast:배역:조사}`, `{player}`. 대사·선택지·대화 기록·회상·타이틀 문구에서 그릴 때 푼다. 대화 기록과 회상은 현재 문장을 보인다 | 구현됨. 대사의 「새얀」 글자는 아직 토큰이 아님(db-schema C2) | 같은 브랜치 | `name_tokens.py`, `p2_presentation.render_text`·`safe_text`·`current_text` |
+| 세이브 호환·사건 흐름·말투 수준·판 5 읽기 | 구현됨(브랜치) | `claude/runtime-contract-ee66ec` | 아래 「런타임·세이브 · PR 6」 절이 정본 |
 | 수동 6, 자동 3(`auto-night`, `auto-ending`, `auto-lua-complete`), 퀵 4. 자동 칸은 저장 버튼 대상이 아님 | 부분 | `main`. 칸은 있고 저장 정책 승인은 없다 | `reading_ux.rpy` `reading_save_slots`. 결정 ID D06 |
 | 불러오기 실패 시 복구 슬롯 | 구현됨 | `main` | `script.rpy` `recover_failed_load` |
 | 껍데기 칸 `shell-saeyan-1`은 연간 칸과 분리 | 구현됨 | 칸 이름은 PR #4부터. 51칸 목록과 재개 조건의 현재 코드는 `e9dff13`과 `000d25f` | `shell_frame.SHELL_SLOT`, `year_save_resumes_year` |
@@ -179,3 +169,48 @@ Source contract test: `tests/phase8/test_pr12_ui_contract.py` is in `build_pc.sh
 ## PR12 local verification entrypoint · 2026-11-23
 
 The existing source-driven UI changes remain in `game/screens.rpy`. The new `scripts/local_verify.sh` runs **non-mutating generator checks**, phase3/7 reducer tests, and the PR12 UI source-contract test; optional `--lint`/`--launch` requests native Ren'Py. This script is present but has **not** been executed in this connected GitHub session. See `docs/handoff/2026-11-23-pr12-local-handoff.md` for actual GUI and save/restore acceptance steps.
+
+## 런타임·세이브 · PR 6 · 브랜치 `claude/runtime-contract-ee66ec`
+
+한 줄 요약: 패치(문장·이름·그림)를 해도 플레이어 세이브가 그대로 열리고, 게임 처리기가 사건 흐름(등장·결론·이탈·점검)과 말투 수준을 직접 계산하며, 판 5 콘텐츠 파일(구조 파일 + 글 표)을 읽을 수 있다. 설계 정본: [런타임·세이브 계약](../design/runtime-save-contract/README.md). 설계도: [`#runtime`](../design-book/index.html#runtime).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-RT-01 | 세이브는 **구조 지문**만 비교한다. 문장·이름·멤버·그림·버전 라벨이 바뀐 빌드는 세이브와 책장 회상을 그대로 연다 | 구현됨 | `save_contract.FIELD_CLASSES`·`fingerprints`, `p2_core.validate_state` | 변경 관리 R5, RC1 |
+| FS-RT-02 | 배역 정체 = 배역 ID + 배역 MBTI. 멤버 교체는 세이브와 무관 | 구현됨 | `save_contract.cast_identity` | R5 |
+| FS-RT-03 | 세이브 불러오기 준비: 판 4·5 변환, 구조가 바뀌면 추가형 자동 이전 또는 검토된 ID 대응표, 사라진 자리는 선택 전이면 사건 첫 줄로, 아니면 같은 회차 안전 지점 권유. 원본 슬롯은 쓰지 않고 옮긴 세이브는 숨은 칸에 복사 | 구현됨 | `save_contract.prepare_load`, `script.rpy` `load_native`·`safe_point_slot`·`backup_before_migration` | C9, RC2·RC5 |
+| FS-RT-04 | 불러오기의 진행 정본은 세이브 JSON의 RunState. 불러온 뒤 언제나 진행 루프를 다시 시작(스크립트 위치를 잃어도) | 구현됨 | `p2_presentation.PENDING_LOAD`, `label year_resume`, `label year_load_failed` | K10(구현 중 발견) |
+| FS-RT-05 | 출시 관문: 출시한 구조마다 지금 구조로 가는 길이 없으면 빌드 검사 실패 | 구현됨 | `scripts/save_compat.py check`, `game/data/save_migrations.json` | 4.2절 |
+| FS-RT-06 | 조건 붙은 효과(`when`)와 사건 도입 효과(`onEnter`). 한 효과 목록은 한 상태로 평가, 겹치는 효과는 명령 전체 거절 | 구현됨 | `p2_core.apply_effects`, `_enter`, `_complete_event` | M2, RC7 |
+| FS-RT-07 | 사건 흐름: 등장(순위·최대 5·루트 잠금 뒤 3), 사건별 기록(시작·점수 합·끝·결론), 진행 중 결론 조건 `eventOutcome`, 결론 좋음·보통·나쁨, 이탈(나쁨 2번 연속 또는 20을 찍은 뒤 0) → 이별 사건, 점검(탈락·유력), 모두 떠나면 공통 조기 종료, 일반 열림 조건, 10월 고백 후보에서 떠난·빠진 히로인 제외 | 구현됨(콘텐츠 대기) | `p2_core._decide_presence`·`_apply_conclusion_rules`·`_after_completion` | F16·J1·J2·J3, RC8~RC12 |
+| FS-RT-08 | 한 선택에 말로 반응하는 히로인 최대 2명, 나머지는 표정만. 단계가 오르면 반응 동안 직전 단계 표정 값 | 구현됨(그림 대기) | `p2_core._choose_speakers`·`face_for`, `script.rpy` `active_faces` | EV35·EV36, RC13~RC15 |
+| FS-RT-09 | 말투 수준: 해요체 → 반말 → 애교(한 방향 기록), 반응 동안 직전 수준, 수업 장면 조교 해요체, 변형은 해요체·반말 두 수준, 대화 기록은 그때 말투 | 구현됨(변형 대사 대기) | `p2_core._raise_speech_tiers`·`speech_tier_for`, `p2_presentation.line_text` | F20·F22, RC16~RC19 |
+| FS-RT-10 | 이름 토큰 `{cast:배역\|조사}`·`{player\|조사}`(db-schema 문법). 대사·선택지·대화 기록·회상·화면 문구에서 그릴 때 푼다 | 구현됨 | `name_tokens.py`, `p2_presentation.render_text` | C2, 용어 사전 |
+| FS-RT-11 | 판 5 콘텐츠 읽기: 구조 파일 + 글 표, 펼친 사건 그래프(비트마다 선택), 출시판 메모 없음 | 읽기 구현됨(전환은 db-schema 내보내기 뒤) | `content_loader.py`, `p2_core._install_v5_event` | year.json 검토 2·3·4, RC20~RC23 |
+| FS-RT-12 | 결론 화면 표기 좋음·보통·나쁨 | 구현됨(쓰는 화면 대기) | `p2_presentation.OUTCOME_LABELS` | F21 T-G |
+| FS-RT-13 | 옛 세이브 시험 자료: 이전 빌드(main `ddde144`)가 실제 UI로 만든 세이브 10개와 책장 기록 | 구현됨 | `tests/save-fixtures/app-0.6.1-main-ddde144/` | C10 |
+
+### 동작 흐름
+
+1. 화면이 명령(선택지 ID 등)을 보낸다 → `p2_core.execute`가 사본 위에서 효과·커서·사건 흐름·말투 수준을 한 묶음으로 확정한다(설계도 「한 선택 처리 순서」).
+2. 저장하면 Ren'Py 세이브에 RunState와 그 JSON 사본(구조·문장 지문 포함)이 같이 들어간다.
+3. 불러오면 JSON 사본을 `prepare_load`로 검사·변환·이전한 뒤 진행 루프를 다시 시작한다(설계도 「세이브 지문과 불러오기」).
+4. 게임 시작 때 콘텐츠를 읽고 지문을 계산한다. 판 5면 구조 파일과 글 표를 합친다(설계도 「판 5 읽기」).
+5. 사건이 끝날 때 결론 → 이탈·점검 → 완료 효과 → 기록 마감 → 이별 사건 → 경계 또는 모두 떠남(설계도 「사건 흐름 상태」).
+
+### 경계와 예외
+
+- 같은 명령을 다시 보내면 `AlreadyApplied`, 보상이 두 번 들어가지 않는다. 다른 내용으로 같은 토큰이면 거절.
+- 효과가 겹치거나 검증에 실패하면 명령 전체가 거절되고 상태는 그대로다.
+- 미래 판 세이브, 옮길 길이 없는 세이브, 손상 세이브는 원본을 지우지 않고 이유를 보인다. 새 회차로 몰래 바꾸지 않는다.
+- 불러오기·화면 다시 그리기·회상은 효과를 다시 실행하지 않는다.
+
+### 확인한 것 (2026-11-25, macOS arm64, 이 브랜치)
+
+| 검사 | 결과 |
+|---|---|
+| `scripts/local_verify.sh --lint`(기존 Python 시험, 세이브 호환 검사, 세이브 계약 33·사건 흐름 29·말투 9·판 5 12, Ren'Py lint) | 통과(마지막 전체 실행: 판 5 커밋 시점) |
+| 꾸러미 정리 때 정렬(이름 토큰 `\|`, 말투 변형 두 수준) 뒤 Python 시험 | 세이브 계약 33·사건 흐름 29·말투 10·판 5 12 통과. lint·실기는 다시 돌리지 않음 |
+| Ren'Py 실기: 이전 빌드 세이브 10개 불러오기, 같은 세이브를 문장만 바꾼 빌드에서 불러오기, 손상 세이브 보존, 새 세이브 왕복 | 통과(세이브 판 6 시점에 다시 2건 통과) |
+| 안 한 것 | Windows 실기, 패키지 빌드, 사람 플레이, 판 5 실제 내보내기 파일(아직 없음)로 하는 시험, 표정 그림 그리기 |
+

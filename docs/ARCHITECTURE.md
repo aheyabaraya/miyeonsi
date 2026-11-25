@@ -474,3 +474,56 @@ flowchart TD
 ### PR12 local development and handoff · 2026-11-23
 
 The local reproducibility wrapper `renpy/phase3-year-runtime/scripts/local_verify.sh` does not write game state: verify frozen source + versioned Q2/Q3 overlay → `year.json` → `annual-bundle.json` via `--check`, run phase3/7 reducer and PR12 UI source checks, optionally invoke the external Ren'Py SDK for lint/GUI. This does not alter the central reducer, scene screens, content/saves schema, or Steam deployment. Current implementation gate is [2026-11-23 handoff](handoff/2026-11-23-pr12-local-handoff.md), and current delivery order is [PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md).
+
+## 런타임·세이브 구조 · PR 6 · 브랜치 `claude/runtime-contract-ee66ec`
+
+설계 정본: [런타임·세이브 계약](design/runtime-save-contract/README.md). 설계도: [`#runtime`](design-book/index.html#runtime).
+
+### 책임
+
+- **맡는 것:** 게임이 콘텐츠 파일을 읽고 검사하는 일(판 4·판 5), 한 명령을 한 묶음으로 확정하는 처리기(효과·커서·사건 흐름·말투 수준), 세이브 지문(구조/문장), 세이브 불러오기 준비(변환·이전·안전 지점), 출시 관문, 화면에 넘기는 읽기 전용 값(이름 토큰, 말투 변형, 표정 값, 결론 표기).
+- **맡지 않는 것:** 콘텐츠 정본과 내보내기(제작 DB, PR 5), 사건·점수 규칙의 값과 뜻(사건 시스템, PR 3), 말투 검사(말투, PR 4), 그림 파일과 그리기(그림 파이프라인), 화면 배치(카사노바의 눈 등 화면 PR).
+
+### 구성 요소 그래프
+
+```mermaid
+flowchart LR
+  CONT["콘텐츠 파일<br/>판 4: year.json + 묶음<br/>판 5: story.json + text.ko.json"] --> LOAD["읽기<br/>narrative_loader / content_loader"]
+  LOAD --> COMP["컴파일 compile_catalog<br/>검사 · 필드 분류 · 지문"]
+  COMP --> CAT[("카탈로그<br/>구조 지문 · 문장 지문 · ID 목록")]
+  UI["화면 screens.rpy"] -->|"명령(선택지 ID)"| EXE["처리기 execute<br/>한 명령 = 한 묶음"]
+  CAT --> EXE
+  EXE --> RS[("RunState")]
+  RS --> SAVE["Ren'Py 세이브<br/>+ JSON 사본"]
+  SAVE --> PREP["불러오기 준비 prepare_load<br/>변환 · 이전 · 검증"]
+  COMPAT[("호환 데이터<br/>save_migrations.json<br/>save_structures/")] --> PREP
+  PREP --> RES["year_resume<br/>진행 루프 다시 시작"] --> UI
+  CAT --> PRES["표시 p2_presentation<br/>이름 토큰 · 말투 변형 · 표정 값"]
+  RS --> PRES --> UI
+```
+
+### 입력과 출력 계약
+
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 콘텐츠 파일 | 제작 DB 내보내기 | `narrative_loader`(판 4), `content_loader`(판 5) | 판 4 `year.json` + `annual-bundle.json`, 판 5 `story.json` + `text.ko.json`(설계 18절) |
+| 필드 분류(S 구조/T 표시/D 설명) | `save_contract.FIELD_CLASSES` | 컴파일, 제작 DB 영향 명령(C5) | 분류 안 된 필드는 컴파일 실패 |
+| RunState | 처리기 | 화면, 세이브 | 세이브 판 6(사건별 기록 `track`, 반응 기록, 말투 수준 플래그) |
+| 세이브 JSON 사본 | `script.rpy` `save_metadata` | 슬롯 검사, 불러오기 | `year_state_preflight`, 구조·문장 지문 |
+| 호환 데이터 | `scripts/save_compat.py` | `prepare_load`, 출시 관문 | `save_migrations.json` schema 1, 구조별 ID 목록 |
+| 이름 토큰 | 제작 DB(시드) | `name_tokens.py` | `{cast:배역[.종류][\|조사]}`, `{player[\|조사]}`. 문법 정본은 db-schema `tokens.py` |
+| 표정 값 | `p2_core.face_for` | 화면 `active_faces` | `{배역: {stage: 0~80, emotion}}` |
+
+### 정본과 다시 만드는 것
+
+| 정보 | 정본 | 다시 만드는 것 | 확인 | 담당 |
+|---|---|---|---|---|
+| 세이브 구조 | `p2_core`·`save_contract` 지문 필드 표(`FIELD_CLASSES`) | 구조 지문 | 옛 세이브 실물 시험(`tests/save-fixtures/`) | runtime-contract |
+| 출시한 구조 목록 | `game/data/save_migrations.json` | 구조별 ID 목록(`save_structures/`) | `save_compat.py check` | runtime-contract |
+
+### 확장할 때
+
+- **히로인·사건·비트·선택이 늘 때:** 처리기 코드는 그대로다. 새 ID는 자동 이전으로 세이브가 따라온다. 이름 바꾸기·지우기만 검토된 대응표가 필요하다.
+- **사건 흐름 규칙 값(결론 문턱, 이탈, 점검, 등장 인원)이 바뀔 때:** 데이터만 바뀐다. 규칙 해시가 바뀌므로 출시 뒤라면 이전 항목이 필요하다.
+- **새 콘텐츠 필드:** `FIELD_CLASSES`에 S/T/D 한 줄을 더해야 컴파일이 통과한다.
+- **번역:** `text.<언어>.json`을 같은 열쇠로 더한다(지금 범위 밖).
