@@ -1,15 +1,23 @@
-﻿event,date,insert_after,beat,order_key,place,slots,choice_kind,situation_tag,flow,memory_read,memory_write,key_beat
-M03 개강총회,2024-03-29,p3.saeyan.project,b1 강의실 자리,100,경영학관,S,E/I,after_crowd_peak,next_beat,,,
-M03 개강총회,2024-03-29,p3.saeyan.project,b2 학생식당 36메뉴,200,학생식당,S;A;B,T/F,,next_beat,,,
-M03 개강총회,2024-03-29,p3.saeyan.project,b3 누구와 걸을까,300,정문,S;A;B,챙기기 S/A/B,,next_beat,,walk,Y
-M03 개강총회,2024-03-29,p3.saeyan.project,b4 데이트 권유(15쪽),400,정문,@focus,E/I,,next_if_positive,,date,
+﻿event,date,insert_after,beat,order_key,place,slots,choice_kind,situation_tag,flow,memory_read,memory_write,stage_beat
+M03 개강총회,2024-03-29,p3.saeyan.project,b1 강의실 자리,100,경영학관,S,함정 비트: 관계 품질(join_crowd/quiet_company/keep_distance),after_crowd_peak,next_beat,,,
+M03 개강총회,2024-03-29,p3.saeyan.project,b2 개강총회 도우미 모집,200,경영학관 대강의실,S;A;B,J/P,,next_beat,,,
+M03 개강총회,2024-03-29,p3.saeyan.project,b3 학생식당 36메뉴,300,학생식당,S;A;B,T/F,,next_beat,,,
+M03 개강총회,2024-03-29,p3.saeyan.project,b4 동아리 부스,400,학생회관,S;A;B,S/N,,next_beat,,,
+M03 개강총회,2024-03-29,p3.saeyan.project,b5 누구와 걸을까,500,정문,S;A;B,챙기기 S/A/B,,next_beat,,walk,Y
+M03 개강총회,2024-03-29,p3.saeyan.project,b6 데이트 권유(15쪽),600,정문,@focus,E/I,,next_if_positive,,date,
 M05 축제(확장),2024-05-24,p3.saeyan.showing,b1 부스 준비,100,학생회관,S;D,S/N,,next_beat,,,
 M05 축제(확장),2024-05-24,p3.saeyan.showing,b2 지난 이야기,200,축제장,S;D,기억 꺼내기/유지/무시,,next_beat,walk;time,,
-M05 축제(확장),2024-05-24,p3.saeyan.showing,b3 저녁 공연 옆자리,300,운동장,S;D,챙기기 S/D/유지,,end_event,,concert,Y
+M05 축제(확장),2024-05-24,p3.saeyan.showing,b3 무대 뒤 소품 정리,300,운동장,S;D,T/F,,next_beat,,,
+M05 축제(확장),2024-05-24,p3.saeyan.showing,b4 비 예보와 부스 철수,400,축제장,S;D,관계 품질(함정 자리),(A·B 확정 뒤),next_beat,,,
+M05 축제(확장),2024-05-24,p3.saeyan.showing,b5 저녁 공연 옆자리,500,운동장,S;D,챙기기 S/D/유지,,end_event,,concert,Y
 M07 방학 전,2024-07-19,p3.saeyan.summer,b1 방학 계획,100,경영학관,S;D,J/P,,next_beat,,,
 M07 방학 전,2024-07-19,p3.saeyan.summer,b2 지난 이야기,200,식당,S;D,기억 꺼내기/유지/무시,,next_beat,concert;time,,
-M07 방학 전,2024-07-19,p3.saeyan.summer,b3 비 오는 귀갓길,300,정문 거리,S;D,E/I,,end_event,,,Y
+M07 방학 전,2024-07-19,p3.saeyan.summer,b3 종강 모임,300,정문 거리,S;D,E/I,,next_beat,,,
+M07 방학 전,2024-07-19,p3.saeyan.summer,b4 과제 마감,400,도서관,S;D,관계 품질,,next_beat,,,
+M07 방학 전,2024-07-19,p3.saeyan.summer,b5 비 오는 귀갓길,500,정문 거리,S;D,E/I,,end_event,,,Y
 M10 시험 전,2024-10-25,(p3.common.exam 앞),b1 스터디 방식,100,도서관,S;D,S/N,,next_beat,,,
 M10 시험 전,2024-10-25,(p3.common.exam 앞),b2 밤샘,200,도서관,S;D,T/F,,next_beat,,,
-M10 시험 전,2024-10-25,(p3.common.exam 앞),b3 지난 이야기,300,도서관 앞,S;D,기억 꺼내기/유지/무시,,next_beat,walk;concert,,
-M10 시험 전,2024-10-25,(p3.common.exam 앞),b4 누구와 공부할까,400,도서관,S;D,챙기기 S/D/유지,,end_event,,study,Y
+M10 시험 전,2024-10-25,(p3.common.exam 앞),b3 도서관 자리 다툼,300,도서관,S;D,E/I,,next_beat,,,
+M10 시험 전,2024-10-25,(p3.common.exam 앞),b4 지난 이야기,400,도서관 앞,S;D,기억 꺼내기/유지/무시,,next_beat,walk;concert,,
+M10 시험 전,2024-10-25,(p3.common.exam 앞),b5 시험 전날 연락,500,기숙사,S;D,관계 품질,,next_beat,,,
+M10 시험 전,2024-10-25,(p3.common.exam 앞),b6 누구와 공부할까,600,도서관,S;D,챙기기 S/D/유지,,end_event,,study,Y
