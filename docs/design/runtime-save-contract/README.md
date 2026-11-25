@@ -435,3 +435,126 @@ event-system 4.3절의 펼친 묶음을 그대로 받는 최소 변경이다(P1)
 - **G2:** 단계 사다리 사건을 필수 달력 칸으로 둘지 활동으로 둘지(event-system).
 - **G6:** (a) 다음 칸 맨 앞 / (b) 사건 직후 붙이기.
 - 표 모양(G1의 `availability.requires`, G2의 칸 모양, G3의 결론 플래그 이름)은 event-system·db-schema가 확정한다. 확정되면 이 절을 구현 명세로 바꾼다.
+
+---
+
+## 15. 사건 흐름 런타임 PR 설계 (F16 · 백엔드 검토 G7)
+
+Status: 설계안 · **Founder 승인 대기** · 2026-11-25. 구현은 승인 뒤, 이 브랜치에 이어서 한다.
+근거: 마스터 플랜 F16, event-system `7ee03c6`의 `backend-review.md` 3·4절(G7)과 `db-shapes.md`, db-schema `db/F16_SCHEMA_DESIGN.md`(Founder 승인 J1·J2), 이 문서 14절. 보류: G10(표정 바뀌는 시점, EV36), 여러 명 장면의 말하는 순서·배치(EV35).
+
+### 15.0 플레이어 입장에서 무엇이 달라지나
+
+- 히로인마다 호감이 문턱(20·40·60·80)을 넘으면 그 히로인의 다음 단계 사건이 일정에 열린다. 기억이나 지난 사건의 결론으로 열리는 사건도 생긴다.
+- 공통 사건에는 그달 자격이 되는 히로인이 최대 5명 등장하고, 화면에도 등장한 사람만 선다. 누가 오는지는 무작위가 아니라 순서 규칙으로 정해진다.
+- 사건이 끝나면 히로인마다 「좋았다 / 그대로 / 실망했다」가 정해지고, 다음 길(열리는 사건, 흔들림 경고, 이탈)에 쓰인다.
+- 실망이 연속 두 번이거나, 호감 20을 찍었다가 0으로 떨어지면 그 히로인은 떠난다(되돌리지 않음). 5월·7월 점검에서 기준에 못 미친 히로인은 후보에서 빠진다. 떠나거나 빠진 히로인은 10월 후보에 나오지 않는다.
+- 지금 새얀 1년 51사건은 이 기능을 쓰지 않으므로 플레이가 그대로다. 기존 세이브는 계속 열린다.
+
+### 15.1 이미 이 브랜치에 있는 것
+
+| 항목 | 상태 |
+|---|---|
+| P1 조건 붙은 효과 `when`(목록마다 사진 한 장, 겹치면 명령 거절) | 구현됨(5절) |
+| P2 `onEnter`와 조건 붙은 `onComplete` | 구현됨. 단 `onEnter`의 사진 시점을 15.3에서 「등장 결정 뒤」로 바꾼다 |
+| 결론·감정·기억 플래그의 세이브 | 관계 플래그라 모양 그대로. 새 플래그 ID 추가는 자동 이전 |
+
+### 15.2 데이터 모양 (런타임이 읽는 것, `year.json`)
+
+이름은 db-schema 표를 내보낸 결과다. 모두 구조 필드(S)로 `FIELD_CLASSES`에 넣는다. 설정이 없는 사건·카탈로그는 지금과 똑같이 돈다.
+
+| 위치 | 필드 | 출처 표 |
+|---|---|---|
+| `rules.eventOutcome` | `{"goodMinSum": 5, "badMaxSum": -5}` | `rule_event_outcome` (J2 제안값) |
+| `rules.dropout` | `{"consecutiveBad": 2, "floorAfterReached": 20}` | `rule_dropout` (J2) |
+| `rules.presence` | `{"lockedMax": 3}` (루트가 잠기면 루트 히로인 + 2) | db-shapes 5.3 |
+| `events[].availability.requires` | 조건 나무(지금 있는 잎). 날짜·선행 사건 등과 AND. 「또는 길」은 내보낼 때 `any`로 합친다 | `event.open_condition_id`, `event_open_alt` (P6) |
+| `events[].presence` | `{"maxPresent": 1~5, "rankBy": ["ladder_done","affection","fixed"] 중 순서 목록, "candidates": [{"gameCastID","priority","requires"}]}` | `event_presence_rule`, `event_slot_candidate` |
+| `events[].conclusion` | `true`면 끝날 때 결론을 계산하고 `concl.<사건 ID>.good/.bad`를 쓴다 | 결론 대상 사건 |
+| `events[].checkpoint` | `{"keepMin": 20|null, "contenderMin": 60|null}` | `relationship_checkpoint` (5월 20, 7월 40·60) |
+| `events[].ladder` | `{"gameCastID", "rung"}` (`rankBy: ladder_done`이 센다) | `ladder_rung` |
+| `farewellEvents` | `{배역 ID: 이별 사건 ID}` (사건 종류 `farewell`, 달력에 없음) | `ending.kind = bad_early`를 사건으로 내보냄(15.6) |
+
+런타임이 소유하는 관계 플래그(이름 고정, 쓰는 기능이 있으면 `relationshipFlags`에 등록돼 있어야 컴파일 통과): `introduced`(만남, 기존), `present`, `trend.down1`, `reached20`, `dropped`, `cut`, `contender`, `concl.<사건>.good`, `concl.<사건>.bad`. 내보내기 검사(db-schema)와 컴파일 검사(런타임) 둘 다: 콘텐츠 효과가 `dropped`·`cut`을 거짓으로 쓰면 실패(되돌리지 않음). `present`·`concl.*`는 콘텐츠 효과가 쓰지 못한다(런타임만 씀).
+
+### 15.3 사건에 들어갈 때 (P2 등장 · P5 시작 기록)
+
+한 명령 안에서 이 순서로 확정한다.
+
+1. **등장 결정**(`presence`가 있을 때): 후보 중 `requires`가 참이고 `dropped`·`cut`이 아닌 사람을 고른다. `rankBy` 순서대로 정렬한다(`ladder_done` = 그 배역의 끝낸 사다리 사건 수 많은 순, `affection` = 호감 높은 순, `fixed` = `priority` 순). 끝까지 같으면 `priority`, 그다음 배역 ID. 위에서 `maxPresent`명(루트가 잠겼으면 루트 히로인을 맨 앞에 두고 `lockedMax`명)에게 `present`를 켠다. 무작위 없음.
+2. **시작 기록**: 이 사건의 「추적 대상」(등장한 사람, `presence`가 없으면 `effectTargets`)마다 발생 기록에 시작 호감과 Δ 합 0을 적는다.
+3. **`onEnter` 효과**: 1·2가 끝난 상태 한 장으로 `when`을 평가한다(등장 여부를 읽을 수 있게).
+
+### 15.4 사건 안 (P5 Δ 합)
+
+- 추적 대상에게 호감 효과가 적용될 때마다 그 발생 기록의 Δ 합에 **효과 값 그대로**(0·100에서 잘리기 전)를 더한다. 결론은 「받은 점수의 합」이다(결정 RC8).
+- **새 조건 잎 하나 `eventOutcome {gameCastID, outcome: good|same|bad}`**: 지금 진행 중인 사건의 Δ 합을 `rules.eventOutcome`으로 판정한다. 읽기 전용이고 사건 안 대사·`branch`·`when`에서만 쓸 수 있다. **필요한 이유:** 결론 대사(「나인기 정리 + 히로인 × 결론 한 줄」)는 완료 노드 **앞**에 나오는데, `concl.*` 플래그는 완료 때 쓰인다. db-shapes 0절의 「새 잎 없음」을 이 한 개만큼 고친다(event-system에 알림).
+
+### 15.5 사건이 끝날 때 (P2·P5 결론, 이탈, 점검)
+
+완료 명령 하나 안에서 이 순서로 확정한다. 앞 단계 결과를 뒤 단계가 읽는다.
+
+1. **결론**: 추적 대상마다 Δ 합 → 좋음(≥ 5) / 그대로 / 실망(≤ −5). 등장하지 않은 히로인은 그대로. `conclusion: true`면 `concl.<사건>.good/.bad`를 쓴다(그대로면 둘 다 거짓).
+2. **흐름·이탈**(`rules.dropout`이 있을 때, 추적 대상에게): 실망이면 `trend.down1`이 이미 켜져 있을 때 `dropped`를 켜고, 아니면 `trend.down1`을 켠다. 좋음이면 `trend.down1`을 끈다. 그 밖에 만난 히로인 모두: 호감 ≥ 20이면 `reached20`을 켜고, `reached20` ∧ 호감 0이면 `dropped`를 켠다.
+3. **점검**(`checkpoint`가 있을 때, 만났고 떠나지 않은 히로인 모두): 호감 < `keepMin`이면 `cut`. `contenderMin`이 있으면 호감 ≥ 그 값인 사람에게 `contender`를 켜고 아닌 사람은 끈다.
+4. **작성된 `onComplete` 효과**: 1~3이 끝난 상태 한 장으로 `when`을 평가한다(감정 정리, `endemo.*` 옮기기 등).
+5. **기록 마감**: 추적 대상마다 끝 호감과 결론을 발생 기록에 적는다(15.7). `present`를 모두 끈다.
+6. **이별 장면**: 이번 완료에서 새로 `dropped`가 된 히로인에게 `farewellEvents`가 있으면 바로 그 사건으로 들어간다(결정 RC11). 이별 사건이 끝나면 원래 사건의 복귀 지점으로 돌아간다. 여러 명이면 배역 ID 순.
+7. **모두 떠남**(결정 RC12): 켜진 루트의 히로인이 모두 `dropped` 또는 `cut`이고 루트가 아직 잠기지 않았으면, 이별 장면 뒤 공통 조기 종료로 간다. 엔딩 이유 `all_departed`를 새로 둔다.
+
+재전송은 지금처럼 `AlreadyApplied`이고, 불러오기·회상·화면 다시 그리기는 1~7을 다시 실행하지 않는다.
+
+### 15.6 열림 · 경계 · 화면
+
+- **P6 열림:** `event_available`이 `availability.requires`를 `evaluate`로 읽는다. 사다리 사건은 활동(일정 화면)이라 14절 G2(필수 칸 건너뛰기)는 필요 없다. 필수 달력 사건에는 `requires`를 쓰지 못하게 컴파일이 막는다(달력이 멈추지 않게).
+- **P7 경계:** `query_route_candidates`가 `dropped`·`cut`인 히로인을 후보에서 빼고 이유 코드 `Departed`·`Cut`을 준다. 화면 문구는 `candidate_reason`에 두 줄 추가.
+- **P4 화면(읽기 전용):** `presence`가 있는 사건은 대사 노드의 `activeCastIDs`를 `present`가 켜진 배역으로 좁혀 그린다. 다섯 명 배치·말하는 순서(EV35)는 보류.
+- **이별 장면:** `ending.kind = bad_early`는 게임을 끝내지 않으므로 엔딩 기록이 아니라 사건 종류 `farewell`로 내보낸다(db-schema에 요청). 엔딩 3종 검사와 책장 해금에는 넣지 않는다.
+
+### 15.7 회차 안 사건별 기록 (요청: 결론 판단과 밸런스 확인)
+
+지금 세이브에는 현재 호감만 있고 사건별 이력이 없다. **발생 기록(`occurrences`)에 추적 대상별 한 줄을 남긴다.** 발생 기록은 이미 회차 끝까지 세이브에 남으므로 따로 목록을 만들지 않는다.
+
+```json
+"occurrences": {
+  "2024-03-08/p4.march.event/1": {
+    "eventID": "p4.march.event", "entryID": "2024-03-08", "cost": 0, "completed": true,
+    "track": {
+      "cast.01": {"start": 30, "deltaSum": 10, "end": 40, "outcome": "good"},
+      "cast.04": {"start": 0,  "deltaSum": -5, "end": 0,  "outcome": "bad"}
+    }
+  }
+}
+```
+
+- 최소 칸: 사건(발생 ID·사건 ID·날짜), 히로인, 시작 호감, Δ 합, 끝 호감, 결론. 끝 호감과 결론은 완료 때 적는다. 진행 중이면 `end`·`outcome`이 없다.
+- 지금 51사건도 `effectTargets`(새얀)를 추적하므로 새얀 1년 플레이의 사건별 호감 흐름이 처음부터 남는다.
+- 크기: 사건 수 × 등장 인원(최대 5) × 정수 4개. 1년 수백 줄이다.
+- 쓰는 곳: 결론 계산(15.4·15.5), 밸런스 확인 도구(세이브 JSON 미리 검사 사본을 그대로 읽음), 나중에 수첩·회상. 점수 규칙의 정본은 아니다(R4 유지: 시드에는 점수를 쓰지 않음).
+
+### 15.8 세이브 (schema 5 → 6)
+
+- 바뀌는 것: `occurrences[*].track`(새 칸), 엔딩 이유 값 `all_departed`(새 값). 다른 모양은 그대로.
+- 이전(5 → 6, 4 → 5 → 6 연쇄): 끝난 발생은 `track: {}`(과거 이력은 알 수 없음). 진행 중 사건은 추적 대상의 시작을 **불러온 시점의 호감**, Δ 합 0으로 두고 `"partial": true`를 표시한다(결정 RC10). 밸런스 도구는 `partial` 줄을 빼고 본다.
+- 이 브랜치의 옛 세이브 시험 자료(schema 4, 10개)가 schema 6으로 열리는지 매번 본다. 실제 엔진 시험은 이전 빌드 세이브 불러오기 하나와 새 세이브 왕복 하나만 다시 돌린다.
+
+### 15.9 시험 (구현 때)
+
+- Python: 등장(순위·동률·최대 인원·루트 잠금·떠난 사람 제외), 결론 경계값(+5/0/−5, 잘림과 무관), 이탈 두 길, 점검 5월·7월, 경계 후보 제외, 이별 장면 진입과 복귀, 모두 떠남, `eventOutcome` 잎, `AlreadyApplied` 재전송, `concl.*`·`dropped` 되돌리기 금지 컴파일 검사, 기존 51사건 경로 결과가 그대로인지(`track` 칸만 추가).
+- 시험용 카탈로그는 기존 `year.json`에 작은 가짜 사건 2~3개를 시험 안에서만 덧붙여 만든다. `year.json`은 손대지 않는다.
+- Ren'Py 실기: 15.8의 두 가지만.
+
+### 15.10 Founder가 정할 것
+
+| ID | 질문 | 추천 |
+|---|---|---|
+| RC8 | 사건 결론의 「점수 합」 | 받은 점수를 그대로 더한다(호감이 0이나 100에 막혀 실제로 안 움직여도 셈) |
+| RC9 | 사건별 기록(시작·끝 호감, 점수 합, 결론)을 세이브에 남길까 | 예(15.7) |
+| RC10 | 진행 중 사건 세이브를 새 판으로 옮길 때 그 사건의 점수 합 | 불러온 지점부터 다시 세고 「부분」 표시 |
+| RC11 | 이별 장면을 언제 보이나 | 이탈이 정해진 사건 바로 뒤(대안: 다음 일정 맨 앞에 열어 둠 — 놓칠 수 있음) |
+| RC12 | 히로인이 모두 떠나거나 빠지면 | 그 자리에서 공통 조기 종료(대안: 10월 경계까지 그대로 진행) |
+
+### 15.11 다른 세션에 알릴 것
+
+- **event-system:** 결론 대사는 완료 노드 앞이라 `eventOutcome` 잎이 필요하다(15.4). `onEnter` 사진은 등장 결정 뒤(15.3). 이별 장면을 사건 종류 `farewell`로(15.6). 판정식은 「받은 점수 합」(RC8)으로 `conclude.py`와 맞춘다.
+- **db-schema:** 15.2 필드 모양으로 내보내기, `bad_early`는 `farewell` 사건으로, 런타임 소유 플래그 목록 등록과 되돌리기 금지 검사.
