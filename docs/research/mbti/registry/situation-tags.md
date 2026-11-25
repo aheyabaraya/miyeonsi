@@ -4,6 +4,8 @@ Status: supporting · registryVersion 1 (2026-11-25) · 정본은 [situation_tag
 
 함정 비트에 붙는 상황 태그와, 그 비트의 관계 품질 선택지가 "하는 일"(`option_intent`) 목록이다. 함정 값은 유형 문서 6절·7.5절이 이 ID로 정한다([04](../04-emotions-and-traps.md) 2절, F23). 태그는 유형 문서의 교차 주의에서 나왔다. 새 태그나 하는 일을 더하면 JSON을 먼저 고치고 `registryVersion`을 올린다.
 
+유형별 함정 행(`type_trap`)은 [type_traps.json](type_traps.json)에 있다. 이 파일은 유형 문서 7.5 표에서 만든 것이다(`.work/miyeonsi-mbti/scripts/export_type_traps.py`). 고칠 때는 유형 문서를 고치고 다시 만든다. 지금 44행, 유형 14개(INFJ·ESFP는 함정 없음).
+
 | 상황 태그 | 뜻 | 하는 일 (`intent_id`) |
 |---|---|---|
 | `after_crowd_peak` 사람 많은 일정을 막 끝낸 직후 | 하루 종일 사람들 사이에서 움직인 뒤 한숨 돌리는 순간 | `after_crowd_peak.join_crowd` 무리 속으로 데려가 더 어울린다<br>`after_crowd_peak.quiet_company` 조용한 곳에서 곁에 있어 준다<br>`after_crowd_peak.part_now` 수고했다고 하고 각자 쉰다 |
