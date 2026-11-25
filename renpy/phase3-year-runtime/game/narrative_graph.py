@@ -90,6 +90,7 @@ def install(catalog, require, effect_valid):
             rows=copy.deepcopy(rows)
             for effect in rows:
                 if effect.get('gameCastID')=='@cast': effect['gameCastID']=cast_id
+                if 'when' in effect: effect['when']=condition(effect['when'])
                 effect_valid(effect,catalog,event)
             return rows
         old_ids={nid for nid,n in catalog['nodes'].items() if n['eventID']==eid}
@@ -103,12 +104,18 @@ def install(catalog, require, effect_valid):
             kind=source.get('kind'); node=dict(base,id=node_id(lid),kind=kind)
             require(node['id'] not in catalog['nodes'], 'Graph node ID collision')
             if kind=='dialogue':
-                require({'id','kind','speaker','textKey','next'} <= set(source) <= {'id','kind','speaker','textKey','next','condition','originalTextKey'}, 'Invalid dialogue node fields')
+                require({'id','kind','speaker','textKey','next'} <= set(source) <= {'id','kind','speaker','textKey','next','condition','originalTextKey','reactionOf','emotionTag'}, 'Invalid dialogue node fields')
                 require(source['speaker']!='@character' or cast_id is not None, 'Neutral graph cannot use character speaker')
                 speaker=catalog['casts'][cast_id]['speakerID'] if source['speaker']=='@character' else source['speaker']
                 require(speaker in raw['speakers'], 'Unknown graph speaker')
                 node.update(speaker=speaker,text=text(source['textKey']),textKey=source['textKey'],next=target(source['next']))
                 if 'condition' in source: node['condition']=condition(source['condition'])
+                if 'reactionOf' in source:
+                    # EV35: a reaction line names its option (template-local ID) and heroine.
+                    ref=source['reactionOf']
+                    require(isinstance(ref,dict) and set(ref)=={'option','gameCastID'}, 'Invalid reaction reference')
+                    node['reactionOf']={'option':choice_id(ref['option']),'gameCastID':cast_id if ref['gameCastID']=='@cast' else ref['gameCastID']}
+                if 'emotionTag' in source: node['emotionTag']=source['emotionTag']
                 if 'originalTextKey' in source:
                     require(isinstance(source['originalTextKey'],str) and bool(source['originalTextKey']), 'Invalid original text key')
                     node['textKey']=source['originalTextKey']

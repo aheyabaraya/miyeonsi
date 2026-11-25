@@ -3,7 +3,7 @@ p=pathlib.Path(__file__).resolve().parents[2];sys.path.insert(0,str(p/'game'));i
 cat=lua_loader.build_lua_catalog(json.loads((p/'game/data/year.json').read_text()),json.loads((p/'game/data/narrative/lua-slice.json').read_text()),json.loads((p/'game/data/narrative/approved-rules.json').read_text()))
 rows=['# Generated legal native UI traces for the four Lua encounters on three dates.']
 for pattern in ['try','wait']:
- rows += ['',f'testcase p7_native_lua_{pattern}:',"    click id 'route_selector'","    click id 'route_select_lua'","    click id 'setup_qa.initial.0'","    click id 'setup_comparison_gt'","    click id 'setup_begin'"]
+ rows += ['',f'testcase p7_native_lua_{pattern}:',"    click id 'route_selector'","    click id 'route_select_dev_lua'","    click id 'setup_qa.initial.0'","    click id 'setup_comparison_gt'","    click id 'setup_begin'"]
  s=c.new_run(cat,'새내기','trace','ENTJ',profile_id='qa.initial.0',comparison='gt');step=0;dates=set()
  while s['mode']!='slice_complete':
   mode=s['mode'];node=c.current_node(s,cat);step+=1
@@ -21,7 +21,7 @@ for pattern in ['try','wait']:
   if s['mode']=='story':rows += [f"    assert eval run_state['cursor']['nodeID'] == {s['cursor']['nodeID']!r}"]
   if step==7:
    rows += [f"    $ p7_checkpoint('lua-{pattern}-mid')",f"    $ assert save_native('qa-lua-{pattern}-mid', quiet=True)",f"    $ load_native('qa-lua-{pattern}-mid')","    pause .3",f"    assert eval p7_same('lua-{pattern}-mid')"]
- rows += ["    assert screen 'lua_slice_complete'","    assert eval run_state['ending'] is None and not run_state['endingSeen']",f"    assert eval run_state['completedEvents'] == {list(lua_loader.LUA_EVENT_IDS)!r}",f"    assert eval run_state['relationships']['cast.04']['affection'] == {s['relationships']['cast.04']['affection']}",f"    screenshot 'p7-lua-{pattern}-completed.png'",f"    $ p3_ui_write('p7-lua-{pattern}', {{'status':'PASS','actualState':run_state,'legalUICommands':{step}}})"]
+ rows += ["    assert screen 'dev_lua_slice_complete'","    assert eval run_state['ending'] is None and not run_state['endingSeen']",f"    assert eval run_state['completedEvents'] == {list(lua_loader.LUA_EVENT_IDS)!r}",f"    assert eval run_state['relationships']['cast.04']['affection'] == {s['relationships']['cast.04']['affection']}",f"    screenshot 'p7-lua-{pattern}-completed.png'",f"    $ p3_ui_write('p7-lua-{pattern}', {{'status':'PASS','actualState':run_state,'legalUICommands':{step}}})"]
 import re
 text='\n'.join(rows)+'\n'
 text=re.sub(r"    assert eval run_state\['revision'\] == \d+\n    assert eval run_state\['cursor'\]\['nodeID'\] == '[^']+\.complete'\n    advance until eval run_state\['revision'\] > \d+\n", '', text)

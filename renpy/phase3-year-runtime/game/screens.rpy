@@ -129,13 +129,15 @@ screen main_menu():
     text "CAMPUS ROMANCE  /  CHAPTER 01" xpos 121 ypos 104 size 21 color "#586a7c" kerning 2
     text "두근두근" xpos 97 ypos 164 style "serif" size 67 color "#26384b"
     text "새내기" xpos 94 ypos 245 style "serif" size 111 color "#26384b"
-    text "새얀과 함께 보내는 첫 번째 계절" xpos 105 ypos 384 size 23 color "#5f7183"
+    text display_text("{cast:cast.01|과} 함께 보내는 첫 번째 계절") substitute False xpos 105 ypos 384 size 23 color "#5f7183"
     vbox:
         xpos 104 ypos 475 spacing 11
         textbutton "이야기 시작" id "start_game" action [Function(activate_route, "saeyan"), Start()] style "p12_title_primary" xsize 510
         textbutton "이어하기" id "continue_game" action Function(continue_year) sensitive year_continue_slot() is not None style "p12_title_link" xsize 510
         textbutton "저장된 이야기" id "title_load" action ShowMenu("load") style "p12_title_link" xsize 510
-        textbutton "이야기 선택" id "route_selector" action Start("route_selection") style "p12_title_link" xsize 510
+        if config.developer:
+            # Development/test slices only; hidden in release builds (RC30).
+            textbutton "이야기 선택" id "route_selector" action Start("route_selection") style "p12_title_link" xsize 510
         hbox:
             spacing 19
             textbutton "설정" action ShowMenu("preferences") style "p12_title_link"
@@ -190,7 +192,7 @@ screen player_setup():
                                 input id "player_name" value name_value length 12 exclude "{}[]\n\r" pixel_width 465 size 29 action DisableAllInputValues()
                             textbutton "입력 완료" id "name_done" action DisableAllInputValues() style "p12_soft_button" xsize 185 text_size 20
                             text "이름은 최대 12자까지 입력할 수 있습니다." size 18 color "#bccbdb" xsize 470
-                            text "새얀 · 2024년 2월부터 시작되는 캠퍼스 이야기" size 19 color "#d6bcb5" xsize 495
+                            text display_text("{cast:cast.01} · 2024년 2월부터 시작되는 캠퍼스 이야기") substitute False size 19 color "#d6bcb5" xsize 495
                         vbox:
                             spacing 13 xsize 818
                             text "02  MBTI" size 22 color "#e6b9aa"
@@ -321,7 +323,7 @@ screen route_choice(node, choices):
         vbox:
             spacing 18
             text "CHOICE  /  당신의 선택" size 21 color "#e9c0af" kerning 1
-            text display_text(node['prompt']) style "serif" size 30 xsize 616 line_spacing 9 color "#fff9f0"
+            text display_text(node['prompt']) substitute False style "serif" size 30 xsize 616 line_spacing 9 color "#fff9f0"
             add Solid("#e1b8a780") xysize (616, 1)
             viewport:
                 xsize 620 ysize 465 mousewheel True draggable True scrollbars "vertical" arrowkeys True
@@ -343,7 +345,7 @@ screen route_choice(node, choices):
                                 text (">" if focused_choice == row['option']['id'] else "%02d" % (i + 1)) size 21 color "#91695d" yoffset 5 xsize 37
                                 vbox:
                                     spacing 9
-                                    text display_text(row['option']['text']) size 24 xsize 506 line_spacing 7 color ("#25364a" if row['enabled'] else "#6e7781")
+                                    text display_text(row['option']['text']) substitute False size 24 xsize 506 line_spacing 7 color ("#25364a" if row['enabled'] else "#6e7781")
                                     if not row['enabled']:
                                         text "이전 선택에 따라 지금은 고를 수 없습니다." size 18 color "#586579"
                                     if persistent.show_numeric_outcomes:
@@ -547,7 +549,7 @@ screen file_slots(title, saving):
                 xsize 450 ysize 249 padding (18, 12)
                 vbox:
                     spacing 7
-                    text ({"auto-night": "하루의 끝 · 자동", "auto-ending": "새얀 결과 · 자동", "auto-lua-complete": "루아의 만남 완료 · 자동"}.get(slot, ("기록 " + slot.split('-')[-1]) if slot.startswith('manual') else "빠른 기록 " + slot[-1])) size 24 color "#c6c9ed"
+                    text ({"auto-night": "하루의 끝 · 자동", "auto-ending": render_name("{cast:cast.01} 결과 · 자동"), "auto-lua-complete": "개발용 · 루아 슬라이스 완료 · 자동"}.get(slot, ("기록 " + slot.split('-')[-1]) if slot.startswith('manual') else "빠른 기록 " + slot[-1])) size 24 color "#c6c9ed"
                     text safe_slot_info(slot) size 21 xsize 405
                     if reading_save_timestamp(slot):
                         text reading_save_timestamp(slot) size 17 color "#c2c4d1"
@@ -580,7 +582,7 @@ screen history():
                         vbox:
                             spacing 9
                             text ('나의 선택' if history_is_choice else speaker_name(entry.get('speaker', 'narrator'))) style "serif" size 24 color "#c6c9ed"
-                            text display_text(entry.get('text', '')) style "serif" size persistent.text_size xsize 1280 line_spacing 9
+                            text display_text(visual_presentation.current_text(entry, catalog)) substitute False style "serif" size persistent.text_size xsize 1280 line_spacing 9
             else:
                 text "아직 남긴 문장이 없습니다." size 28
 
@@ -673,7 +675,7 @@ screen gallery():
         vbox:
             spacing 16
             if active_route_key == 'lua':
-                text '루아 개발 슬라이스는 정식 엔딩 기록을 만들지 않습니다. 새얀의 기록은 새얀 이야기를 선택한 뒤 확인할 수 있어요.' size 27 xsize 1280
+                text display_text('루아 개발 슬라이스는 정식 엔딩 기록을 만들지 않습니다. {cast:cast.01}의 기록은 {cast:cast.01} 이야기를 선택한 뒤 확인할 수 있어요.') substitute False size 27 xsize 1280
             elif not persistent.year_profile.get('records'):
                 text "아직 보관한 개발 QA 결과가 없습니다." size 29
             for ending_id, record in persistent.year_profile.get('records', {}).items():
@@ -710,13 +712,13 @@ screen development_guidance(snapshot):
 
 screen about():
     tag menu
-    use menu_backdrop("범위 · 제작", "두근두근 새내기 · 새얀 한 해의 이야기")
+    use menu_backdrop("범위 · 제작", render_name("두근두근 새내기 · {cast:cast.01} 한 해의 이야기"))
     viewport:
         xpos 105 ypos 192 xsize 1390 ysize 588 draggable True mousewheel True scrollbars "vertical"
         vbox:
             spacing 21
             text "지금 확인하는 것" style "serif" size 35 color "#c6c9ed"
-            text "2024년 2월 23일부터 2025년 2월 14일까지의 주요 일정을 따라 새얀 한 루트의 연간 초안을 플레이합니다. 10월 25일 시험 완료 뒤 후보를 직접 확인하고, 1월 17일 마지막 활동일 뒤 2월 14일 종장으로 이어집니다. 자격 미달이나 선택 거절은 공통 조기 종료로 이어질 수 있습니다." size 26 xsize 1325 line_spacing 10
+            text render_name("2024년 2월 23일부터 2025년 2월 14일까지의 주요 일정을 따라 {cast:cast.01} 한 루트의 연간 초안을 플레이합니다. 10월 25일 시험 완료 뒤 후보를 직접 확인하고, 1월 17일 마지막 활동일 뒤 2월 14일 종장으로 이어집니다. 자격 미달이나 선택 거절은 공통 조기 종료로 이어질 수 있습니다.") size 26 xsize 1325 line_spacing 10
             text "미확정 규칙과 QA 선택" style "serif" size 35 color "#c6c9ed"
             text "승인된 판정은 MBTI 행=플레이어·열=상대, 10월 호감 80 이상, B 히든 조건(호감 100·유대 100·정체 미발각)입니다. 초기값과 비교 연산의 대체 입력은 개발 검수용으로 구분합니다. 규칙 승인은 대본·자산 권리·운영체제 검증·Steam 출시 승인을 대신하지 않습니다." size 26 xsize 1325 line_spacing 10
             text "배역과 자산" style "serif" size 35 color "#c6c9ed"

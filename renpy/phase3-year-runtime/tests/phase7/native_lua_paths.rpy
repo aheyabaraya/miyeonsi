@@ -2,7 +2,7 @@
 
 testcase p7_native_lua_try:
     click id 'route_selector'
-    click id 'route_select_lua'
+    click id 'route_select_dev_lua'
     click id 'setup_advanced'
     click id 'setup_qa.initial.0'
     $ renpy.get_widget('player_setup', 'setup_options_scroll').yadjustment.change(500)
@@ -126,7 +126,7 @@ testcase p7_native_lua_try:
     assert eval run_state['cursor']['nodeID'] == 'p7.lua.reading.module.close'
     advance until eval run_state['revision'] > 35
     assert eval run_state['revision'] == 37
-    assert screen 'lua_slice_complete'
+    assert screen 'dev_lua_slice_complete'
     assert eval run_state['ending'] is None and not run_state['endingSeen']
     assert eval run_state['completedEvents'] == ['p7.lua.arrival', 'p7.lua.reunion', 'p7.lua.boundary', 'p7.lua.reading']
     assert eval run_state['relationships']['cast.04']['affection'] == 0
@@ -136,7 +136,7 @@ testcase p7_native_lua_try:
 
 testcase p7_native_lua_wait:
     click id 'route_selector'
-    click id 'route_select_lua'
+    click id 'route_select_dev_lua'
     click id 'setup_advanced'
     click id 'setup_qa.initial.0'
     $ renpy.get_widget('player_setup', 'setup_options_scroll').yadjustment.change(500)
@@ -260,7 +260,7 @@ testcase p7_native_lua_wait:
     assert eval run_state['cursor']['nodeID'] == 'p7.lua.reading.module.close'
     advance until eval run_state['revision'] > 35
     assert eval run_state['revision'] == 37
-    assert screen 'lua_slice_complete'
+    assert screen 'dev_lua_slice_complete'
     assert eval run_state['ending'] is None and not run_state['endingSeen']
     assert eval run_state['completedEvents'] == ['p7.lua.arrival', 'p7.lua.reunion', 'p7.lua.boundary', 'p7.lua.reading']
     assert eval run_state['relationships']['cast.04']['affection'] == 20
@@ -270,7 +270,7 @@ testcase p7_native_lua_wait:
 
 testcase p7_native_lua_approved:
     click id 'route_selector'
-    click id 'route_select_lua'
+    click id 'route_select_dev_lua'
     assert eval setup_profile_id == 'approved.mbti' and setup_comparison == 'gte'
     click id 'setup_begin'
     assert eval run_state['initialStateProfile'] == 'approved.mbti.ENTJ'
@@ -391,7 +391,7 @@ testcase p7_native_lua_approved:
     assert eval run_state['cursor']['nodeID'] == 'p7.lua.reading.module.close'
     advance until eval run_state['revision'] > 35
     assert eval run_state['revision'] == 37
-    assert screen 'lua_slice_complete'
+    assert screen 'dev_lua_slice_complete'
     assert eval run_state['ending'] is None and not run_state['endingSeen']
     assert eval run_state['completedEvents'] == ['p7.lua.arrival', 'p7.lua.reunion', 'p7.lua.boundary', 'p7.lua.reading']
     assert eval run_state['relationships']['cast.04']['affection'] == catalog['raw']['initialProfiles']['approved.mbti.ENTJ']['affection']['cast.04']

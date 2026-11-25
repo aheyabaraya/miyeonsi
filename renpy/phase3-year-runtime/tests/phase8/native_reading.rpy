@@ -68,7 +68,7 @@ testcase p8_native_preview_purity:
 
 testcase p8_native_history_latest:
     click id 'route_selector'
-    click id 'route_select_lua'
+    click id 'route_select_dev_lua'
     click id 'setup_begin'
     click id 'calendar_begin'
     advance until screen 'route_choice'
@@ -102,7 +102,7 @@ testcase p8_native_history_latest:
 
 testcase p8_native_lua_auto_restore:
     click id 'route_selector'
-    click id 'route_select_lua'
+    click id 'route_select_dev_lua'
     assert eval setup_profile_id == 'approved.mbti' and setup_comparison == 'gte'
     click id 'setup_begin'
     assert eval run_state['initialStateProfile'] == 'approved.mbti.ENTJ'
@@ -223,7 +223,7 @@ testcase p8_native_lua_auto_restore:
     assert eval run_state['cursor']['nodeID'] == 'p7.lua.reading.module.close'
     advance until eval run_state['revision'] > 35
     assert eval run_state['revision'] == 37
-    assert screen 'lua_slice_complete'
+    assert screen 'dev_lua_slice_complete'
     assert eval run_state['ending'] is None and not run_state['endingSeen']
     assert eval run_state['completedEvents'] == ['p7.lua.arrival', 'p7.lua.reunion', 'p7.lua.boundary', 'p7.lua.reading']
     assert eval run_state['relationships']['cast.04']['affection'] == catalog['raw']['initialProfiles']['approved.mbti.ENTJ']['affection']['cast.04']
@@ -250,5 +250,5 @@ testcase p8_native_lua_auto_restore:
     click id 'load_auto-lua-complete'
     click id 'confirm_yes'
     pause .3
-    assert screen 'lua_slice_complete'
+    assert screen 'dev_lua_slice_complete'
     assert eval active_route_key == 'lua' and p7_same('p8-lua-complete')

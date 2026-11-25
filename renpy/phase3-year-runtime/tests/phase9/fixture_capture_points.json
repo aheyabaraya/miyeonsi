@@ -1,0 +1,56 @@
+{
+  "annual": {
+    "fx-agenda": {
+      "mode": "agenda",
+      "nodeID": "p3.common.prologue.complete",
+      "revision": 22
+    },
+    "fx-boundary": {
+      "mode": "boundary",
+      "nodeID": "p3.common.exam.complete",
+      "revision": 501
+    },
+    "fx-calendar": {
+      "mode": "calendar",
+      "nodeID": null,
+      "revision": 0
+    },
+    "fx-choice": {
+      "mode": "story",
+      "nodeID": "p3.common.prologue.decision",
+      "revision": 14
+    },
+    "fx-dialogue": {
+      "mode": "story",
+      "nodeID": "p3.common.prologue.line.003",
+      "revision": 3
+    },
+    "fx-night": {
+      "mode": "night",
+      "nodeID": "p3.naingi.b01.complete",
+      "revision": 53
+    },
+    "fx-prefinale": {
+      "mode": "story",
+      "nodeID": "p3.saeyan.finale.decision",
+      "revision": 679
+    },
+    "fx-response": {
+      "mode": "story",
+      "nodeID": "p3.common.prologue.choice.together.line.001",
+      "revision": 15
+    },
+    "fx-result": {
+      "mode": "ending",
+      "nodeID": "p3.saeyan.ending.happy.complete",
+      "revision": 718
+    }
+  },
+  "lua": {
+    "fx-lua-choice": {
+      "mode": "story",
+      "nodeID": "p7.lua.arrival.module.invite",
+      "revision": 3
+    }
+  }
+}

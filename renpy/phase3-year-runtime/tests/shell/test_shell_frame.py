@@ -294,8 +294,8 @@ class AffectionSaveTests(unittest.TestCase):
         year_data = {
             "saeyan_year_candidate": "private-development-050",
             "year_versions": dict(core.VERSIONS),
-            "year_contract_fingerprint": self.catalog["contractFingerprint"],
-            "year_cast_identity": {cid: cast["canonicalMemberID"] for cid, cast in self.catalog["casts"].items()},
+            "year_structure_fingerprint": self.catalog["structureFingerprint"],
+            "year_cast_identity": {cid: cast["roleMBTI"] for cid, cast in self.catalog["casts"].items()},
             "year_state_preflight": state,
             "narrative_route_key": "saeyan",
         }
