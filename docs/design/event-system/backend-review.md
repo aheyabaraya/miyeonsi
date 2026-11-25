@@ -1,6 +1,6 @@
 # 백엔드 설계 검토: DB · 노드 구조 · 확장성
 
-Status: supporting (검토 보고, 2026-11-25. Founder 확인 전)
+Status: supporting (검토 보고, 2026-11-25. 제안 EV34~EV37은 Founder 승인)
 Domain: design · Type: risk-report · Audience: internal
 작성: 2026-11-25, event-system 세션
 
@@ -117,10 +117,10 @@ Domain: design · Type: risk-report · Audience: internal
 
 | ID | 질문 | 추천 |
 |---|---|---|
-| EV34 | (G1) 감정 이동이 걸린 반응은 「감정 이동 한마디」를 앞에 붙여 결과와 맞춤 | 예 |
-| EV35 | (G5) 한 선택에 말로 반응하는 히로인은 최대 2명, 나머지는 표정만 | 예 |
-| EV36 | (G10) 반응 줄 동안 직전 단계 표정, 다음 줄부터 새 단계 | 예 |
-| EV37 | (G12) CSV는 설계 대장, 시드에 들어간 값은 시드가 정본이고 CSV는 시드에서 생성 | 예 |
+| EV34 | (G1) 감정 이동이 걸린 반응은 「감정 이동 한마디」를 앞에 붙여 결과와 맞춤 | **Founder 승인** |
+| EV35 | (G5) 한 선택에 말로 반응하는 히로인은 최대 2명, 나머지는 표정만 | **Founder 승인** |
+| EV36 | (G10) 반응 줄 동안 직전 단계 표정, 다음 줄부터 새 단계 | **Founder 승인** |
+| EV37 | (G12) CSV는 설계 대장, 시드에 들어간 값은 시드가 정본이고 CSV는 시드에서 생성 | **Founder 승인** |
 
 ## 9. CSV 대장
 
