@@ -20,7 +20,7 @@ PR 하나는 「한 파트」다. 꾸러미가 다 있어야 PR을 연다.
 | 위키 페이지 | `docs/wiki/` (용어·규칙·표 한 장씩) | [templates/WIKI_PAGE.md](../templates/WIKI_PAGE.md) |
 | **설계도 (시각화)** | `docs/design-book/parts/<범위>.md` **한 장**(지도에서 그 범위를 누르면 펼쳐짐). `index.html`은 커맨더만 고친다 | [templates/DESIGN_BOOK_SECTION.md](../templates/DESIGN_BOOK_SECTION.md) |
 | PR 본문 (설계도 링크·대표 그래프·**알아야 할 것** 포함) | GitHub | [templates/PR_BODY.md](../templates/PR_BODY.md) |
-| **제작 지도** (전체 흐름 노드 그래프·DB 아키텍처·항상 확인할 것) | 페이지 [design-book/db-graph.html](../design-book/db-graph.html). 자료: 흐름 노드·선 `docs/design-book/data/db-flow.json`, 표는 `docs/DB_ARCHITECTURE.md`를 페이지가 직접 읽음, 규칙 `docs/design-book/data/db-must-check.md` | 같은 파일 형식을 따른다 |
+| **제작 지도** (전체 흐름 노드 그래프·사건과 비트 구조·DB 아키텍처·항상 확인할 것) | 페이지 [design-book/db-graph.html](../design-book/db-graph.html). 자료: 흐름 노드·선 `docs/design-book/data/db-flow.json`, 사건·비트 `docs/design-book/data/event-flow.json`, 표는 `docs/DB_ARCHITECTURE.md`를 페이지가 직접 읽음, 규칙 `docs/design-book/data/db-must-check.md` | 같은 파일 형식을 따른다 |
 
 설계도는 장 파일을 계속 쌓는다. 앞 PR의 장은 지우지 않고, 바뀌면 그 장을 고치고 「이번에 바뀐 점」을 남긴다. 커맨더는 PR마다 설계도를 비공개 페이지로 올려 PR 본문에 링크를 단다(GitHub은 HTML을 그려 주지 않기 때문). PR 본문에는 대표 그래프를 mermaid로 붙여 GitHub에서도 바로 보이게 한다.
 
@@ -56,6 +56,6 @@ PR을 여는 것은 Founder 지시(2026-11-25)에 따른다. 병합은 PR마다 
 - **모든 PR(설계 PR이 끝난 뒤 제작 PR 포함)은 이 진행 방식과 PR 본문 양식을 따른다.** 설계도 장, 대표 그래프, 「알아야 할 것」이 없는 PR은 열지 않는다(Founder 지시 2026-11-25).
 
 - 설계를 바꾸면 같은 PR에서 설계서 양식 네 가지, 위키 페이지, 설계도 절을 함께 바꾼다. 설계도와 문서가 어긋나면 PR을 열지 않는다.
-- **변경이 끝난 PR은 항상 제작 지도를 같은 PR에서 갱신한다(Founder 지시 2026-11-25).** 도구·파일·데이터 길·검사 코드가 바뀌면 `db-flow.json`, 표가 바뀌면 `DB_ARCHITECTURE.md`, 대사·점수·검사 규칙이나 남은 일이 바뀌면 `db-must-check.md`를 고친다. 바뀐 것이 없으면 PR 본문 「알아야 할 것」에 「제작 지도 변경 없음」이라고 적는다.
+- **변경이 끝난 PR은 항상 제작 지도를 같은 PR에서 갱신한다(Founder 지시 2026-11-25). 그림은 이 페이지의 노드 그래프 형식으로 그린다.** 도구·파일·데이터 길·검사 코드가 바뀌면 `db-flow.json`, 사건 틀·비트·선택·흐름·결론·열림·점검·이탈 규칙이 바뀌면 `event-flow.json`, 표가 바뀌면 `DB_ARCHITECTURE.md`, 대사·점수·검사 규칙이나 남은 일이 바뀌면 `db-must-check.md`를 고친다. 바뀐 것이 없으면 PR 본문 「알아야 할 것」에 「제작 지도 변경 없음」이라고 적는다.
 - 정본은 [정본 지도](../plans/2026-11-25-canon-map-draft.md)대로 한 곳만 고친다.
 - 결정은 마스터 플랜 F표에 먼저 적는다.
