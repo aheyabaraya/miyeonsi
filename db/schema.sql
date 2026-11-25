@@ -1,7 +1,7 @@
--- seed_format_version: 10
+-- seed_format_version: 11
 -- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
 --
--- Status: design candidate, 2026-11-25. Seed format 10 (F16/F17 content tables).
+-- Status: design candidate, 2026-11-25. Seed format 11 (F16/F17 content tables + F23 traps).
 -- Authority (proposed, see db/README.md):
 --   git text seed (db/seed/*.jsonl)  --load-->  content.db (this schema, rebuilt)
 --   content.db  --export-->  renpy/phase3-year-runtime/game/data/year.json
@@ -56,6 +56,52 @@ CREATE TABLE emotion (
   note        TEXT,
   source      TEXT,
   UNIQUE (emotion_id, read_shift)
+);
+
+-- Imported mbti-criteria registry snapshot identity · F23. One row per imported file.
+CREATE TABLE registry_import (
+  registry          TEXT PRIMARY KEY,
+  source_repo_path  TEXT NOT NULL,
+  source_commit     TEXT NOT NULL,
+  file_sha256       TEXT NOT NULL CHECK (length(file_sha256) = 64),
+  registry_version  INTEGER CHECK (registry_version >= 1),
+  imported_on       TEXT NOT NULL
+);
+
+-- 상황 태그 목록 · mbti-criteria registry, F23
+CREATE TABLE situation_tag (
+  situation_tag_id  TEXT PRIMARY KEY,
+  label_ko          TEXT NOT NULL,
+  description_ko    TEXT NOT NULL,
+  sort_order        INTEGER NOT NULL UNIQUE CHECK (sort_order >= 0)
+);
+
+-- 상황 태그마다 고를 수 있는 하는 일 · F23
+CREATE TABLE option_intent (
+  intent_id         TEXT PRIMARY KEY,
+  situation_tag_id  TEXT NOT NULL REFERENCES situation_tag(situation_tag_id),
+  label_ko          TEXT NOT NULL,
+  sort_order        INTEGER NOT NULL CHECK (sort_order >= 0),
+  UNIQUE (situation_tag_id, sort_order),
+  UNIQUE (intent_id, situation_tag_id)
+);
+
+-- 함정: 유형 × 상황 태그 × 하는 일의 미리 정한 관계 품질 값. 표에서 찾으며 계산으로 맞바꾸지 않는다 · F23 J7
+CREATE TABLE type_trap (
+  trap_id             TEXT PRIMARY KEY,
+  mbti                TEXT NOT NULL REFERENCES mbti_type(code),
+  situation_tag_id    TEXT NOT NULL REFERENCES situation_tag(situation_tag_id),
+  intent_id           TEXT NOT NULL,
+  delta               INTEGER NOT NULL CHECK (delta IN (-5, 0, 5)),
+  emotion_tag         TEXT REFERENCES emotion(emotion_id),
+  type_doc_ref        TEXT NOT NULL CHECK (length(trim(type_doc_ref)) > 0),
+  evidence            TEXT,
+  hint_text_key       TEXT,
+  journal_text_key    TEXT,
+  hint_text_draft     TEXT,
+  journal_text_draft  TEXT,
+  UNIQUE (mbti, situation_tag_id, intent_id),
+  FOREIGN KEY (intent_id, situation_tag_id) REFERENCES option_intent(intent_id, situation_tag_id)
 );
 
 -- Background images · year.json scenes. image_path is derived from asset_revision.path.
@@ -435,7 +481,7 @@ CREATE TABLE template_beat (
   season            TEXT,
   weather           TEXT,
   time_of_day       TEXT,
-  situation_tag_id  TEXT,
+  situation_tag_id  TEXT REFERENCES situation_tag(situation_tag_id),
   note              TEXT,
   source            TEXT,
   UNIQUE (event_id, order_key),
@@ -461,6 +507,7 @@ CREATE TABLE choice_option (
   beat_id                    TEXT NOT NULL,
   display_order              INTEGER NOT NULL,
   appeal                     TEXT REFERENCES personality_pole(pole),
+  intent_id                  TEXT REFERENCES option_intent(intent_id),
   favors_slot                TEXT,
   soothe_for_emotion         TEXT REFERENCES emotion(emotion_id),
   flow                       TEXT NOT NULL DEFAULT 'end_event'

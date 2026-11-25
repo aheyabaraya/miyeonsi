@@ -44,7 +44,7 @@
 - [자산 권리·라이선스](../renpy/phase3-year-runtime/docs/LICENSES.md)
 - [원고와 집필 기준](../renpy/phase3-saeyan-year/README.md)
 - [과거 문서의 위치와 한계](history/README.md)
-- [제작용 DB 스키마·시드·왕복 검사](../db/README.md) — 2026-11-25. 시드 형식 10(migrate 001–009). 지금 저장소 시드는 아직 5이고, 검토자가 migrate를 돌리면 10이 된다. `db/seed/`에서 `year.json`과 actor JSON을 바이트까지 같게 다시 만든다. 변경 관리 명세는 [db/CHANGE_MGMT_SPEC.md](../db/CHANGE_MGMT_SPEC.md). F16 명세는 [db/F16_SCHEMA_SPEC.md](../db/F16_SCHEMA_SPEC.md).
+- [제작용 DB 스키마·시드·왕복 검사](../db/README.md) — 2026-11-25. 시드 형식 11(migrate 001–010). 지금 저장소 시드는 10이고, 검토자가 migrate를 돌리면 11이 된다. `db/seed/`에서 `year.json`과 actor JSON을 바이트까지 같게 다시 만든다. 변경 관리 명세는 [db/CHANGE_MGMT_SPEC.md](../db/CHANGE_MGMT_SPEC.md). F16 명세는 [db/F16_SCHEMA_SPEC.md](../db/F16_SCHEMA_SPEC.md). F23 함정 명세는 [db/F23_TRAP_SPEC.md](../db/F23_TRAP_SPEC.md).
 - [전체 구조](ARCHITECTURE.md) — 있는 아키텍처 정본. `docs/ARCHITECTURE_FLOW.md`는 아직 없다.
 
 현재 구현은 실행 코드와 해당 버전 검증이 기준입니다. 원본 기획, 사용자 결정, 제안 및 개발 가설을 구분합니다. 문서를 변경하면 관련 계약·설정·테스트·이력을 함께 검토합니다.

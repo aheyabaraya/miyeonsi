@@ -1,17 +1,18 @@
 # 두근두근 새내기 제작용 DB 스키마
 
-작성 2026-11-25 · 상태 **스키마 승인(Founder, 2026-11-25), 변경 관리 도구 구현됨, 시드 형식 10은 migrate 후, 결정 기록 대기** · 정본 스키마 [schema.sql](schema.sql)
+작성 2026-11-25 · 상태 **스키마 승인(Founder, 2026-11-25), 변경 관리 도구 구현됨, 시드 형식 11은 migrate 후, 결정 기록 대기** · 정본 스키마 [schema.sql](schema.sql)
 
-이 폴더는 2주 프로토타입에서 쓸 얇은 DB의 테이블 구조와 부모-자식 관계, 시드, 도구를 둔다. 게임 런타임 코드, `year.json`, 세이브 구조는 바꾸지 않았다. 시드 형식은 `seed_meta.seed_format_version`과 `schema.sql` 첫 줄 `-- seed_format_version: 10`이 같아야 한다. 지금 저장소 시드는 아직 5이고, 검토자가 `db/tools/migrate.py`를 돌리면 10이 된다.
+이 폴더는 2주 프로토타입에서 쓸 얇은 DB의 테이블 구조와 부모-자식 관계, 시드, 도구를 둔다. 게임 런타임 코드, `year.json`, 세이브 구조는 바꾸지 않았다. 시드 형식은 `seed_meta.seed_format_version`과 `schema.sql` 첫 줄 `-- seed_format_version: 11`이 같아야 한다. 지금 저장소 시드는 10이고, 검토자가 `db/tools/migrate.py`를 돌리면 11이 된다.
 
 도구 최소 판(C7): **Python 3.12 이상**, **SQLite 3.45 이상**. `yeardb.py build`와 `migrate.py`가 이보다 낮으면 각각 `V001`/`V002`로 멈춘다.
 
 ```bash
 python3 db/tools/migrate.py --check   # 남은 시드 이동이 있으면 실패, 없으면 OK
-python3 db/tools/migrate.py           # 시드 형식 1→10. 시드 JSONL만 다시 씀
+python3 db/tools/migrate.py           # 시드 형식 1→11. 시드 JSONL만 다시 씀
 python3 db/tools/yeardb.py check      # 시드 → year.json·actor JSON 바이트 일치
 python3 db/tools/yeardb.py export     # 시드에서 year.json과 actor JSON을 다시 씀
-python3 db/tools/yeardb.py export-csv # 감정/단계/점검/사건 목록 CSV와 README
+python3 db/tools/yeardb.py export-csv # 감정/함정/단계/점검/사건 목록 CSV와 README
+python3 db/tools/yeardb.py sync-registry --dir db/imports/mbti-registry [--check] [--source-commit COMMIT]
 python3 db/tools/yeardb.py build      # db/content.db를 만들어 SQL로 조회 (커밋 금지)
 python3 db/tools/yeardb.py impact ID  # 이 ID를 가리키는 시드 행
 python3 db/tools/agentq.py packet --event E --beat B --cast C --out DIR [--stage-ranges PATH]
@@ -64,6 +65,11 @@ erDiagram
   template_beat ||--o| choice : "선택 0~1"
   choice ||--|{ choice_option : "선택지"
   choice_option }o--o| personality_pole : "appeal"
+  choice_option }o--o| option_intent : "하는 일"
+  template_beat }o--o| situation_tag : "상황 태그"
+  situation_tag ||--|{ option_intent : "하는 일"
+  option_intent ||--o{ type_trap : "함정"
+  mbti_type ||--o{ type_trap : "유형"
   choice_option ||--o{ event_line : "반응 대사"
   choice_option ||--o{ effect : "고르면"
   event ||--o{ effect : "끝나면"
@@ -125,6 +131,10 @@ erDiagram
 | `ruleset_identity_clue` / `_flag` | 김집착 정체를 밝히기 전에 필요한 단서·플래그 | 기획서 14쪽 해피 조건 |
 | `rule_pole_affection` | 성격 반응 +5 / −5 / 0 (1행) | mbti-criteria 인계 |
 | `emotion` | 감정 태그 7개와 읽기 이동. 최종 호감 점수를 바꾸지 않음 | F16 |
+| `registry_import` | mbti-criteria 등록부 파일의 커밋·sha256·판. 파일마다 한 줄 | F23 |
+| `situation_tag` | 상황 태그 21개와 한국어 이름 | F23, mbti-criteria 등록부 |
+| `option_intent` | 상황 태그마다 고를 수 있는 하는 일 63개 | F23, mbti-criteria 등록부 |
+| `type_trap` | 유형 × 상황 태그 × 하는 일의 미리 정한 관계 품질 값. 표에서 찾으며 계산으로 맞바꾸지 않는다 | F23 J7 |
 | `rule_event_outcome` | 사건 끝 합산 기준 한 줄 (5, −5). 결과는 시드에 안 넣음 | F16 J2 |
 | `rule_dropout` | 연속 실패·바닥 한 줄 (2, 20, 0). 결과는 시드에 안 넣음 | F16 J2 |
 | `mbti_affinity` | 플레이어 MBTI × 히로인 MBTI 초기 호감 (256행, 0·10·20·30·40) | 기획서 14쪽 색표. **아직 옮겨 적지 않음** |
@@ -142,9 +152,9 @@ erDiagram
 | `event` | 장면 단위 (필수·활동·엔딩), 진입 조건, 활동 비용. `open_condition_id` | 기획서 8–9·15쪽, year.json `events` |
 | `event_prerequisite` | 먼저 끝내야 하는 사건 | year.json `prerequisiteEventIDs` |
 | `event_cast_binding` | 사건이 바꿀 수 있는 배역, 무대에 서는 배역 | year.json `effectTargets`, `activeCastIDs` |
-| `template_beat` | 사건의 비트. 옛 사건은 `<event_id>.b0` | F16 M1 |
+| `template_beat` | 사건의 비트. 옛 사건은 `<event_id>.b0`. `situation_tag_id`는 상황 태그 FK | F16 M1, F23 |
 | `choice` | 비트의 선택 지점 (비트당 0~1), `choice_family` | 기획서 14쪽, mbti-criteria, F16 |
-| `choice_option` | 선택지 하나. `appeal`은 MBTI 극, `flow`는 다음 비트/사건 끝 | year.json `choice.options`, F16 |
+| `choice_option` | 선택지 하나. `appeal`은 MBTI 극, `intent_id`는 하는 일, `flow`는 다음 비트/사건 끝 | year.json `choice.options`, F16, F23 |
 | `beat_option_authored` / `beat_option_memory` | 비트 선택지의 슬롯 호감·기억 읽기/쓰기. 지금은 비어 있음 | F16 |
 | `event_line` | 본문·후일담·선택 반응·엔딩 이유별 대사. `emotion_tag`, `stage` | year.json `lines`, `after`, `response`, `reasonVariantLines` |
 | `event_open_alt` | 사건 열기 조건의 다른 갈래. 지금은 비어 있음 | F16 |
@@ -197,10 +207,10 @@ erDiagram
 
 ## 5 시드 형식 (승인: 표마다 JSONL)
 
-`db/seed/<table>.jsonl` 파일에 한 줄당 한 행을 둔다. 열 이름은 schema.sql과 같다. 행 순서는 PK 순서로 고정해서 git diff에 바뀐 행만 보이게 한다. 시드 형식 10에서는 배역 이름과 현재 멤버가 `cast` 열이 아니라 `member_name`과 `cast_member_assignment`에 있다. 스키마가 기대하는 한 줄은 아래와 같다. 지금 저장소 시드는 아직 5다.
+`db/seed/<table>.jsonl` 파일에 한 줄당 한 행을 둔다. 열 이름은 schema.sql과 같다. 행 순서는 PK 순서로 고정해서 git diff에 바뀐 행만 보이게 한다. 시드 형식 10부터 배역 이름과 현재 멤버가 `cast` 열이 아니라 `member_name`과 `cast_member_assignment`에 있다. 스키마가 기대하는 한 줄은 아래와 같다. 지금 저장소 시드는 10이다.
 
 ```jsonl
-{"id":1,"seed_format_version":10}
+{"id":1,"seed_format_version":11}
 {"cast_id":"cast.01","role_mbti":"ENFP","speaker_id":"saeyan","actor_id":"actor.saeyan","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":1}
 {"cast_id":"cast.01","seq":0,"member_id":"M01","status":"approved","reason":"initial import","decided_on":"2026-11-25"}
 {"member_id":"M01","kind":"full","locale":"ko","text":"새얀"}
@@ -215,7 +225,7 @@ erDiagram
 ## 6 가져오기 · 내보내기 · 왕복 검증 (구현: [tools/yeardb.py](tools/yeardb.py), [tools/migrate.py](tools/migrate.py))
 
 1. **최초 1회 가져오기 (2026-11-25 실행, `import`는 은퇴):** 지금 게임이 쓰는 `game/data/year.json`에서 시드 파일을 만들었다. 원고 `phase3-saeyan-year/data/saeyan-year.draft.json`과 overlay는 SHA로 잠긴 출처로 남기고 지우지 않는다.
-2. **시드 형식 이동 (`migrate.py`):** `db/migrations/001`–`009`가 시드 형식 1을 10으로 옮긴다. 이름 토큰, 배역↔멤버, 자산·초상, 묘비, 비트, 감정, 진행 규칙, `runtime_ready` 플래그를 넣는다. 이동 뒤 `year.json`과 actor JSON 바이트가 지금 파일과 같아야 한다. 실패하면 시드 파일을 원래 바이트로 되돌린다.
+2. **시드 형식 이동 (`migrate.py`):** `db/migrations/001`–`010`이 시드 형식 1을 11로 옮긴다. 이름 토큰, 배역↔멤버, 자산·초상, 묘비, 비트, 감정, 진행 규칙, `runtime_ready` 플래그, 함정 등록부를 넣는다. 이동 뒤 `year.json`과 actor JSON 바이트가 지금 파일과 같아야 한다. 실패하면 시드 파일을 원래 바이트로 되돌린다.
 3. **적재 (`build`):** schema.sql을 실행하고 시드를 한 트랜잭션으로 넣는다. 시드 형식이 스키마와 다르면 `S001`로 멈추고 migrate를 안내한다. `PRAGMA defer_foreign_keys`로 순환 참조(사건↔경로, 조건↔선택지)를 커밋 직전에 한꺼번에 검사하고, 실패하면 어느 표의 몇 번째 행인지 알려 준다.
 4. **내보내기 (`export`):** 레코드 종류마다 키 순서표를 두고 `extra_json` 키를 원래 자리에 끼워 넣는다. 이름 토큰은 이 단계에서 글자로 풀어 쓴다. `compile_year.py`와 같은 형식(`json.dumps(ensure_ascii=False, indent=2)+'\n'`)으로 `year.json`과 actor JSON을 쓴다. 쓰기 전에 다음을 검사한다.
    - `foreign_key_check` 결과가 비어 있어야 한다.
@@ -225,7 +235,8 @@ erDiagram
 5. **왕복 검사 (`check`):** 내보낸 텍스트가 `year.json`과 모든 actor JSON(`saeyan_actor.json`, `lua_actor.json`, `actors.json`)과 바이트까지 같아야 통과한다. 연간 `year.json`이 다르면 예전처럼 `FAIL:` 줄을 남긴다. `scripts/local_verify.sh`가 `compile_year.py --check` 바로 뒤에 이 검사를 돌린다.
 6. **영향 (`impact ID`):** 그 ID를 가리키는 시드 행을 문장·메모·자산·규칙 등으로 묶어 보여 준다. 구조 지문 목록이 오기 전에는 경로·달력 같은 행은 `unclassified`로 둔다.
 7. `build_annual_module.py`와 그 뒤 단계는 바뀌지 않는다.
-8. **CSV (`export-csv`):** 감정/단계/점검/사건 목록과 README 다섯 파일을 쓴다. 기본 칸은 `db/export/csv/`이고 저장소에 미리 만들지 않는다. 사다리·점검·단계 뜻 표는 지금은 비어 있다.
+8. **CSV (`export-csv`):** 감정/함정/단계/점검/사건 목록과 README 여섯 파일을 쓴다. 기본 칸은 `db/export/csv/`이고 저장소에 미리 만들지 않는다. 사다리·점검·단계 뜻 표는 지금은 비어 있다. 함정 표는 등록부에서 채운다.
+9. **등록부 다시 가져오기 (`sync-registry`):** `db/imports/mbti-registry/`는 mbti-criteria가 준 읽기 전용 입력이다. 도구는 이 칸을 고치지 않는다. 새 스냅샷은 `--dir`로 주고, 해시가 바뀌면 `--source-commit`이 필요하다.
 
 **실행 결과 (2026-11-25, 이 Mac, 시스템 Python 3.14.8, SQLite 3.53.4)**
 
@@ -301,6 +312,7 @@ erDiagram
 - 후보가 되려면 호감이 얼마여야 하는지는 `ruleset` 한 줄의 `candidate_threshold`다.
 - 호감이 바뀌는 선택에 선택지가 몇 개인지는 내보내기 검사 뷰다. 아직 고치지 못한 9건만 [pending_rule_exceptions.json](pending_rule_exceptions.json)에 있다. 새로 쓴 비트는 F161이 선택지 3개를 본다.
 - 감정 태그 일곱 개는 `emotion` 표다. 에이전트가 붙인 태그는 `review edit-tag`로 고친다. 최종 호감 점수는 규칙 표 값이다.
+- 함정 값은 `type_trap` 표에서 찾는다. 히로인 유형과 비트의 상황 태그와 선택지의 하는 일이 맞는 행이 있으면 그 값이 규칙 점수다. 에이전트 숫자는 최종 점수가 아니다.
 - 선택지가 다음 비트로 가는지 사건이 끝나는지는 `choice_option.flow`다.
 - 게임이 아직 읽지 않는 진행 플래그는 `relationship_flag.runtime_ready=0`이다. `year.json`에 나가지 않는다.
 - 배역이 화면에 쓰는 이름은 `member_name`이다. 그 배역만 다른 이름을 쓰려면 `cast_name_override`다. 대사 안의 `{cast:cast.01|은}`은 내보낼 때 이 이름으로 풀린다.
@@ -313,9 +325,9 @@ erDiagram
 
 끝남 (2026-11-25):
 
-- `yeardb.py`의 build / export / check / impact / export-csv. `import`는 시드 형식 5에서 은퇴.
-- `migrate.py`와 `db/migrations/001`–`009` (시드 형식 1→10). 지금 저장소 시드는 아직 5이고, 검토자가 migrate를 돌린 뒤에 커밋한다.
-- 이름 토큰, 배역↔멤버, 자산·초상, 묘비, 비트, 감정, 진행 규칙, `runtime_ready` 플래그, 영향 목록, 내보내기 검사 A001–A004·A101–A105·F160–F168·T002–T003.
+- `yeardb.py`의 build / export / check / impact / export-csv / sync-registry. `import`는 시드 형식 5에서 은퇴.
+- `migrate.py`와 `db/migrations/001`–`010` (시드 형식 1→11). 지금 저장소 시드는 10이고, 검토자가 migrate를 돌린 뒤에 커밋한다.
+- 이름 토큰, 배역↔멤버, 자산·초상, 묘비, 비트, 감정, 진행 규칙, `runtime_ready` 플래그, 함정 등록부, 영향 목록, 내보내기 검사 A001–A004·A101–A105·F160–F172·T002–T003.
 - `agentq.py` 대기열 판 2 (`heroine_reaction.v2`). `review stale` / `review revert` / `review edit-tag`. 템플릿 사건 점수는 아직 시드에 쓰지 않는 계약만 둔다.
 - 시드 최초 가져오기.
 - `local_verify.sh` 연결.
@@ -327,5 +339,6 @@ erDiagram
 2. 선택지 3개 위반 9건의 원고를 고친다. 고칠 때마다 예외 목록에서 하나씩 지운다.
 3. mbti-criteria가 승인되면 `choice_option.appeal` 시드와 `choice_family='personality'`를 채운다. 그 값을 `year.json`으로 내보내는 방식은 그 세션의 D1 결정을 따른다.
 4. 색표 256칸을 `mbti_affinity` 시드로 옮긴다. `year.json`으로 내보내는 방식은 그때 정한다.
+5. 함정 비트의 상황 태그와 `choice_option.intent_id`는 event-system이 채운다. 힌트·수첩 초안은 시드 메모이고 게임에 나가지 않는다.
 5. RunState 맞추기(제안 A)의 QA 변환기는 열린 결정 2번이 정해진 뒤에 만든다.
 6. `003_review.jsonl`의 「새얀이」 73건과 「새얀이야」 2건은 사람이 분류한다.
