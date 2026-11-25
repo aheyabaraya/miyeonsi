@@ -63,7 +63,7 @@ def snapshot_jsonl(directory):
 
 
 # Frozen version-1 seed (the input of the migration chain), copied from commit 82eab82.
-# Live db/seed stays at format 10 until the reviewer runs migrate 010; tests start from this fixture.
+# Live db/seed stays at format 11 until the reviewer runs migrate 011; tests start from this fixture.
 SEED_V1 = pathlib.Path(__file__).resolve().parent / 'fixtures' / 'seed_v1'
 
 
@@ -187,9 +187,9 @@ def write_png(path, data=PNG_M01):
 
 
 def synthetic_rows():
-    """Minimal v11 catalog matching CHANGE_MGMT_SPEC §9 fixture plus F16/F23 columns."""
+    """Minimal v12 catalog matching CHANGE_MGMT_SPEC §9 fixture plus F16/F23/F20 columns."""
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
-    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 11}]
+    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 12}]
     rows['mbti_type'] = [{'code': 'ENFP', 'sort_order': 0}]
     rows['catalog_meta'] = [{
         'id': 1, 'scope': 'synthetic.change-mgmt', 'schema_version': 4,
@@ -245,7 +245,7 @@ def synthetic_rows():
         {'member_id': MEMBER, 'kind': 'nick', 'locale': 'ko', 'text': '민아'},
     ]
     rows['cast'] = [{
-        'cast_id': CAST, 'role_mbti': 'ENFP', 'speaker_id': SPEAKER, 'actor_id': ACTOR,
+        'cast_id': CAST, 'role_mbti': 'ENFP', 'relation': None, 'speaker_id': SPEAKER, 'actor_id': ACTOR,
         'assignment_kind': None, 'assignment_status': 'pilot_provisional', 'display_order': 0,
     }]
     rows['cast_member_assignment'] = [{
@@ -328,7 +328,7 @@ def synthetic_rows():
     rows['event_line'] = [{
         'line_id': LINE, 'event_id': EVENT, 'section': 'body', 'option_id': None,
         'reason_variant': None, 'seq': 0, 'speaker_id': SPEAKER,
-        'text': '{cast:cast.01|은} 간다.', 'emotion_tag': None, 'stage': None,
+        'text': '{cast:cast.01|은} 간다.', 'base_tier': None, 'emotion_tag': None, 'stage': None,
         'text_key': LINE, 'condition_id': None,
     }]
     rows['ending'] = [{

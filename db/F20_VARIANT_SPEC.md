@@ -122,3 +122,21 @@ Exporting variants to the game (runtime-contract text table), runtime tier selec
   `candidate.voice_checker_version`. Profile id and sha256 stay on `agent_run` (README §6.4).
 - Seed write decides effect rows by event kind: legacy events write the effect as today; template events write none (R4).
 - The queue upgrade 2→3 refuses rows it cannot map losslessly (I007), keeping the original file and backup.
+
+## 6 Implementation review (db-schema session, 2026-11-25)
+
+Implemented by Grok 4.6 xhigh (no shell). Reviewer ran everything and fixed:
+- Structural: migration 003 tokenised through the live `TOKEN_FIELDS`, which F20 extended with `line_variant`, so every
+  chain from v1 failed (27 tests). Migrations must keep the behaviour of their own version: added the frozen
+  `TOKEN_FIELDS_V003` that 003 uses; `TOKEN_FIELDS` may keep growing for export and impact.
+- `seedwrite.is_template_event` treated `choice_family='personality'` as a template event and skipped the affection effect
+  — an invented marker that R4 forbids (personality choices in legacy events would have lost their effect). Removed; the
+  legacy path is used until event-system supplies a typed marker. The R4 contract test caught it.
+- Grok wrote an empty `db/seed/line_variant.jsonl` by hand (seed edited outside migrations); removed, 011 creates it.
+- `emotionTag` given as a list crashed with TypeError instead of F016; `impact` lacked `line_variant` in its key map;
+  missing `pathlib` imports in two test files; a voice test reused one (input_hash, sample) for four runs (I001 by design).
+- Added from event-system ee75af2: `template_beat.focus_from_beat_id` (NULL = previous beat; F169 `@focus` reads it) and
+  packet `relation` taken from the range artifact line, cross-checked with `cast.relation` when set (P016).
+Results: 125 tests pass; real seed `migrate.py` 11→12 then NOOP; `yeardb.py check` byte-identical for year.json and the
+three actor JSON files; emotion rows carry `allowed_deltas`; `cast.relation` NULL; `line_variant` empty; `local_verify.sh`
+passes.

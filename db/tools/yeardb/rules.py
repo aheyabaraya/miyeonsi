@@ -64,7 +64,7 @@ def _slot_pairs(conn, event_id, beat_id, order_key):
     1) fixed casts (event.cast_id, event_cast_binding) sit in the slot named by their cast_id;
     2) every event_slot_candidate (slot, cast) — rank, floor and eligibility are ignored (superset check);
     3) '@focus' (when this beat authors it) = union of the candidates of the slots favoured by the options of the
-       previous beat of the same event (by order_key; the schema has no focus_from column yet)."""
+       beat named by template_beat.focus_from_beat_id, or the previous beat of the same event by order_key when NULL."""
     pairs = set()
     fixed = set()
     row = conn.execute('SELECT cast_id FROM event WHERE event_id=?', (event_id,)).fetchone()
@@ -86,10 +86,16 @@ def _slot_pairs(conn, event_id, beat_id, order_key):
         (event_id, beat_id),
     ).fetchone()
     if uses_focus:
-        prev = conn.execute(
-            'SELECT beat_id FROM template_beat WHERE event_id=? AND order_key<? ORDER BY order_key DESC LIMIT 1',
-            (event_id, order_key),
+        explicit = conn.execute(
+            'SELECT focus_from_beat_id FROM template_beat WHERE beat_id=?', (beat_id,),
         ).fetchone()
+        if explicit is not None and explicit[0]:
+            prev = (explicit[0],)
+        else:
+            prev = conn.execute(
+                'SELECT beat_id FROM template_beat WHERE event_id=? AND order_key<? ORDER BY order_key DESC LIMIT 1',
+                (event_id, order_key),
+            ).fetchone()
         if prev is not None:
             for (fav,) in conn.execute(
                 'SELECT DISTINCT favors_slot FROM choice_option '

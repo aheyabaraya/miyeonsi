@@ -121,7 +121,7 @@ def _token_hits(tables, names, target):
     hits = []
     for table, field in TOKEN_FIELDS:
         pk_col = {
-            'event_line': 'line_id', 'choice_option': 'option_id', 'choice': 'choice_id',
+            'event_line': 'line_id', 'line_variant': 'line_id', 'choice_option': 'option_id', 'choice': 'choice_id',
             'event': 'event_id', 'event_callback': 'callback_id',
         }[table]
         for row in tables.get(table) or []:

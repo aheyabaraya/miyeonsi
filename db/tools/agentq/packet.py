@@ -1,13 +1,15 @@
 """Build a scene packet and prompt file from content.db."""
-import json, os, pathlib, sqlite3, tempfile
+import json, os, pathlib, re, sqlite3, tempfile
 from .hashing import AgentqError, canonical, input_hash, resolve_repo_path, sha256_bytes
-from . import store
+from . import contracts, store
 
-PROMPT_TEMPLATE_ID = 'heroine_reaction.v2'
+PROMPT_TEMPLATE_ID = 'heroine_reaction.v3'
 PLACEHOLDER = ('{{packet}}', '{{persona}}', '{{voice}}', '{{inputHash}}')
 VALID_STAGES = {0, 20, 40, 60, 80}
 VALID_FLOWS = ('next_beat', 'end_event', 'next_if_positive')
 DEFAULT_STAGE_RANGES = pathlib.Path('build') / 'eventsys' / 'stage_ranges.jsonl'
+MONTH_RE = re.compile(r'^[0-9]{4}-(0[1-9]|1[0-2])$')
+OUTPUT_SCHEMA_VERSION = 3
 
 
 def open_content(path):
@@ -91,7 +93,7 @@ def build_bundle(packet, assets, prompt, execution=None):
         'voice': {'id': assets['voice']['id'], 'version': assets['voice']['version'],
                   'sha256': assets['voice']['sha256']},
         'prompt': {'templateID': prompt['templateID'], 'sha256': prompt['sha256']},
-        'outputSchemaVersion': 2,
+        'outputSchemaVersion': OUTPUT_SCHEMA_VERSION,
         'execution': {'host': exe['host'], 'provider': exe['provider'], 'model': exe['model'], 'effort': exe['effort']},
     }
     return bundle, input_hash(bundle)
@@ -154,6 +156,81 @@ def validate_stages_list(stages, beat_id):
     return list(stages)
 
 
+def _p015(beat_id, cast_id):
+    raise AgentqError('P015', f'no speech tiers/month for {beat_id} {cast_id}')
+
+
+def validate_speech_tiers(tiers, beat_id, cast_id):
+    if not isinstance(tiers, list) or not tiers:
+        _p015(beat_id, cast_id)
+    order = {name: i for i, name in enumerate(contracts.SPEECH_TIERS)}
+    prev = None
+    seen = set()
+    for t in tiers:
+        if t not in order or t in seen or (prev is not None and order[t] <= order[prev]):
+            _p015(beat_id, cast_id)
+        seen.add(t)
+        prev = t
+    return list(tiers)
+
+
+def validate_event_month(month, beat_id, cast_id):
+    if not isinstance(month, str) or not MONTH_RE.match(month):
+        _p015(beat_id, cast_id)
+    return month
+
+
+def _range_identity(stage_range, beat_id, cast_id, split):
+    h = stage_range.get('input_hash') if isinstance(stage_range, dict) else None
+    v = stage_range.get('calc_version') if isinstance(stage_range, dict) else None
+    if not isinstance(h, str) or not h.strip() or not isinstance(v, str) or not v.strip():
+        if split:
+            raise AgentqError('P013', f'invalid stages for beat {beat_id}')
+        _p015(beat_id, cast_id)
+    return h, v
+
+
+def _affection_stages(stage_range, beat_id, cast_id, split, split_stages=None):
+    if split:
+        return list(split_stages)
+    try:
+        return validate_stages_list(stage_range.get('stages') if isinstance(stage_range, dict) else None, beat_id)
+    except AgentqError as e:
+        if e.code == 'P013':
+            _p015(beat_id, cast_id)
+        raise
+
+
+def apply_speech_fields(packet, cast, stage_range, beat_id, cast_id, split, split_stages=None):
+    if stage_range is None:
+        _p015(beat_id, cast_id)
+    tiers = validate_speech_tiers(stage_range.get('speech_tiers'), beat_id, cast_id)
+    month = validate_event_month(stage_range.get('event_month'), beat_id, cast_id)
+    aff = _affection_stages(stage_range, beat_id, cast_id, split, split_stages)
+    # relation comes from the event-system range artifact (bound by its input_hash, ee75af2); cast.relation,
+    # when set (EV38), must agree with it.
+    relation = stage_range.get('relation')
+    if relation is not None and relation not in ('peer', 'senior', 'ta'):
+        raise AgentqError('P016', f'invalid relation in stage range for {beat_id} {cast_id}: {relation}')
+    cast_rel = None
+    if cast is not None:
+        try:
+            cast_rel = cast['relation']
+        except (KeyError, IndexError, TypeError):
+            cast_rel = None
+    if cast_rel is not None and cast_rel != relation:
+        raise AgentqError('P016', f'relation differs between cast and stage range for {beat_id} {cast_id}')
+    packet['month'] = month
+    packet['relation'] = relation
+    packet['speechTiers'] = tiers
+    packet['affectionStage'] = aff
+    if not split:
+        h, v = _range_identity(stage_range, beat_id, cast_id, split=False)
+        packet['rangeInputHash'] = h
+        packet['calcVersion'] = v
+    return packet
+
+
 def build_packet_object(conn, event_id, beat_id, cast_id, stage_range=None):
     event = conn.execute('SELECT * FROM event WHERE event_id=?', (event_id,)).fetchone()
     if event is None:
@@ -206,22 +283,24 @@ def build_packet_object(conn, event_id, beat_id, cast_id, stage_range=None):
         'eventID': event_id,
         'beatID': beat_id,
     }
+    split_stages = None
     if split:
         if stage_range is None:
             raise AgentqError('P013', f'no stage range for {beat_id} {cast_id}')
-        stages = validate_stages_list(stage_range.get('stages'), beat_id)
-        packet['stages'] = stages
-        packet['rangeInputHash'] = stage_range.get('input_hash')
-        packet['calcVersion'] = stage_range.get('calc_version')
-    else:
-        if stage_range is not None and stage_range.get('stages') not in (None, []):
-            raise AgentqError('P013', f'invalid stages for beat {beat_id}')
+        split_stages = validate_stages_list(stage_range.get('stages'), beat_id)
+        packet['stages'] = split_stages
+        h, v = _range_identity(stage_range, beat_id, cast_id, split=True)
+        packet['rangeInputHash'] = h
+        packet['calcVersion'] = v
     packet.update({
         'beatPhase': 'development',
         'situation': situation,
         'situationTag': None,
         'location': {'id': None, 'origin': None, 'sourcePage': None},
         'castID': cast_id,
+    })
+    apply_speech_fields(packet, cast, stage_range, beat_id, cast_id, split, split_stages)
+    packet.update({
         'presentCastIDs': list(present),
         'stateKinds': [],
         'state': {},
@@ -267,6 +346,22 @@ def check_packet_against_content(ctx, packet):
         else:
             if 'stages' in packet:
                 raise AgentqError('I008', f'packet stages differ from content for beat {beat_id}')
+            if rng is None:
+                raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
+            if packet.get('rangeInputHash') != rng.get('input_hash'):
+                raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
+            if packet.get('calcVersion') != rng.get('calc_version'):
+                raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
+        if rng is None:
+            raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
+        if packet.get('speechTiers') != rng.get('speech_tiers'):
+            raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
+        if packet.get('month') != rng.get('event_month'):
+            raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
+        if packet.get('affectionStage') != rng.get('stages'):
+            raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
+        if packet.get('relation') != rng.get('relation'):
+            raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
         options = conn.execute(
             'SELECT * FROM choice_option WHERE event_id=? AND beat_id=? ORDER BY display_order, option_id',
             (event_id, beat_id),

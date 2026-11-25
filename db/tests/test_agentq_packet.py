@@ -110,8 +110,12 @@ class PacketTests(unittest.TestCase):
         path = write_stages([20, 40])
         fx.write_stage_ranges(path, fx.EVENT, fx.BEAT, fx.CAST, [20, 40])
         code, stdout, err = self.h.packet(out=dest, stage_ranges=path)
-        self.assertEqual(code, 1)
-        self.assertEqual(err, f'ERROR P013: invalid stages for beat {fx.BEAT}\n')
+        self.assertEqual(code, 0, err)
+        doc = json.loads((dest / 'packet.json').read_text(encoding='utf-8'))
+        packet = doc['bundle']['packet']
+        self.assertNotIn('stages', packet)
+        self.assertEqual(packet['affectionStage'], [20, 40])
+        self.assertEqual(packet['speechTiers'], ['polite', 'casual'])
 
     def test_split_packet_key_order_and_i008(self):
         ranges = self.h.root / 'ok-ranges.jsonl'
@@ -174,6 +178,20 @@ class PacketTests(unittest.TestCase):
         ])
         self.assertEqual(code, 1)
         self.assertEqual(err, 'ERROR I006: packet option flow does not match content\n')
+
+    def test_p015_non_split_missing_range_and_tiers(self):
+        dest = self.h.root / 'p015'
+        dest.mkdir()
+        code, stdout, err = self.h.packet(out=dest, stage_ranges=self.h.root / 'missing-p015.jsonl')
+        self.assertEqual(code, 1)
+        self.assertEqual(err, f'ERROR P015: no speech tiers/month for {fx.BEAT} {fx.CAST}\n')
+        self.assertEqual(list(dest.iterdir()), [])
+
+        path = self.h.root / 'p015-no-tiers.jsonl'
+        fx.write_stage_ranges(path, fx.EVENT, fx.BEAT, fx.CAST, [20, 40], speech_tiers=False)
+        code, stdout, err = self.h.packet(out=dest, stage_ranges=path)
+        self.assertEqual(code, 1)
+        self.assertEqual(err, f'ERROR P015: no speech tiers/month for {fx.BEAT} {fx.CAST}\n')
 
 
 if __name__ == '__main__':

@@ -11,6 +11,7 @@ from .core import (
     year_to_rows, load_seed_dicts,
     seed_format_version, schema_format_version, check_tool_versions,
     assert_seed_matches_schema, tables_sha256, validate_runtime,
+    check_line_variants, check_emotion_allowed_deltas, PUBLISHED_ALLOWED_DELTAS,
 )
 from .rules import trap_value, check_f23_traps, check_f171, check_f172, f171_first_violation
 from . import csv_export, registry, rules

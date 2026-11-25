@@ -1,14 +1,15 @@
-"""Extract and format-check agent output (outputSchemaVersion 2)."""
+"""Extract and format-check agent output (outputSchemaVersion 3)."""
 import json, math, pathlib, re
 from collections import Counter
 from .hashing import AgentqError, FormatError, canonical
-from .contracts import EMOTION_TAGS
+from . import contracts
 
 ROOT_KEYS = ('outputSchemaVersion', 'packetHash', 'castID', 'beatID', 'reactions')
-REACTION_KEYS = ('optionID', 'reactionClass', 'affectionDelta', 'line', 'otherHeroines', 'emotionTag', 'rationale')
+REACTION_KEYS = ('optionID', 'reactionClass', 'affectionDelta', 'lines', 'otherHeroines', 'emotionTag', 'rationale')
 REACTION_KEYS_SPLIT = (
-    'optionID', 'stage', 'reactionClass', 'affectionDelta', 'line', 'otherHeroines', 'emotionTag', 'rationale',
+    'optionID', 'stage', 'reactionClass', 'affectionDelta', 'lines', 'otherHeroines', 'emotionTag', 'rationale',
 )
+OUTPUT_SCHEMA_VERSION = 3
 REACTION_CLASSES = {'match', 'opposite', 'neutral', 'sulk', 'unexpected'}
 DELTAS = {-5, 0, 5}
 VALID_STAGES = {0, 20, 40, 60, 80}
@@ -140,6 +141,7 @@ def _packet_stages(packet):
 
 
 def _check_root_shape(obj, packet=None):
+    """Root keys and split/non-split stage presence. Reaction line vs lines is delayed until F006."""
     if not isinstance(obj, dict):
         raise FormatError('F005', 'output shape mismatch: $')
     extra = set(obj) - set(ROOT_KEYS)
@@ -165,7 +167,6 @@ def _check_root_shape(obj, packet=None):
         raise FormatError('F005', 'output shape mismatch: $.reactions')
     if split and len(obj['reactions']) != expected_n:
         raise FormatError('F019', 'stage set mismatch')
-    keys = REACTION_KEYS_SPLIT if split else REACTION_KEYS
     for i, r in enumerate(obj['reactions']):
         path = f'$.reactions[{i}]'
         if not isinstance(r, dict):
@@ -174,22 +175,42 @@ def _check_root_shape(obj, packet=None):
             raise FormatError('F019', 'stage set mismatch')
         if (not split) and 'stage' in r:
             raise FormatError('F019', 'stage set mismatch')
+        if not _is_str(r.get('optionID')):
+            raise FormatError('F005', f'output shape mismatch: {path}.optionID')
+        if split and not _is_int(r.get('stage')):
+            raise FormatError('F019', 'stage set mismatch')
+
+
+def _check_reaction_keys(obj, packet=None):
+    stages = _packet_stages(packet)
+    split = stages is not None
+    keys = REACTION_KEYS_SPLIT if split else REACTION_KEYS
+    for i, r in enumerate(obj['reactions']):
+        path = f'$.reactions[{i}]'
         extra = set(r) - set(keys)
         missing = set(keys) - set(r)
         if missing:
             raise FormatError('F005', f'output shape mismatch: {path}.{sorted(missing)[0]}')
         if extra:
             raise FormatError('F005', f'output shape mismatch: {path}.{sorted(extra)[0]}')
-        if not _is_str(r['optionID']):
-            raise FormatError('F005', f'output shape mismatch: {path}.optionID')
         if not _is_str(r['reactionClass']):
             raise FormatError('F005', f'output shape mismatch: {path}.reactionClass')
         if not _is_int(r['affectionDelta']):
             raise FormatError('F005', f'output shape mismatch: {path}.affectionDelta')
-        if not _is_str(r['line']):
-            raise FormatError('F005', f'output shape mismatch: {path}.line')
-        if split and not _is_int(r['stage']):
-            raise FormatError('F019', 'stage set mismatch')
+
+
+def _check_lines(reaction, packet_tiers, path):
+    lines = reaction.get('lines')
+    if not isinstance(lines, dict):
+        raise FormatError('F019', 'lines tiers differ from packet')
+    if set(lines) != set(packet_tiers):
+        raise FormatError('F019', 'lines tiers differ from packet')
+    for tier in packet_tiers:
+        text = lines[tier]
+        if not _is_str(text):
+            raise FormatError('F019', 'lines tiers differ from packet')
+        if text.strip() == '':
+            raise FormatError('F020', f'empty line for tier {tier}')
 
 
 def _receipt_ok(receipt, run_id):
@@ -201,13 +222,14 @@ def _receipt_ok(receipt, run_id):
     )
 
 
-def validate_parsed(text, packet, input_hash, persona_id, inventory, receipt, run_id, execution):
+def validate_parsed(text, packet, input_hash, persona_id, inventory, receipt, run_id, execution, emotion_ids=None):
     if text.strip() == '':
         raise FormatError('F001', 'no agent text')
     obj = extract_json_object(text)
     _check_root_shape(obj, packet)
-    if obj['outputSchemaVersion'] != 2:
+    if obj['outputSchemaVersion'] != OUTPUT_SCHEMA_VERSION:
         raise FormatError('F006', 'unsupported outputSchemaVersion')
+    _check_reaction_keys(obj, packet)
     if obj['packetHash'] != input_hash:
         raise FormatError('F007', 'packetHash mismatch')
     if obj['castID'] != packet['castID']:
@@ -233,13 +255,17 @@ def validate_parsed(text, packet, input_hash, persona_id, inventory, receipt, ru
             got_pairs.append((r['optionID'], st))
         if got_pairs != expected_pairs:
             raise FormatError('F019', 'stage set mismatch')
+    packet_tiers = packet.get('speechTiers') if isinstance(packet, dict) else None
+    if not isinstance(packet_tiers, list) or not packet_tiers:
+        raise FormatError('F019', 'lines tiers differ from packet')
+    allowed_tags = emotion_ids if emotion_ids is not None else set()
     for i, r in enumerate(obj['reactions']):
+        path = f'$.reactions[{i}]'
         if r['affectionDelta'] not in DELTAS:
             raise FormatError('F011', 'invalid affectionDelta')
         if r['reactionClass'] not in REACTION_CLASSES:
             raise FormatError('F012', 'invalid reactionClass')
-        if r['line'].strip() == '':
-            raise FormatError('F013', 'empty line')
+        _check_lines(r, packet_tiers, path)
         rationale = r['rationale']
         if not isinstance(rationale, list) or not rationale:
             raise FormatError('F014', 'unknown persona section: ')
@@ -252,7 +278,7 @@ def validate_parsed(text, packet, input_hash, persona_id, inventory, receipt, ru
         if not isinstance(r['otherHeroines'], list):
             raise FormatError('F015', 'otherHeroines must be a list')
         tag = r['emotionTag']
-        if tag is not None and tag not in EMOTION_TAGS:
+        if tag is not None and (not isinstance(tag, str) or tag not in allowed_tags):
             raise FormatError('F016', 'invalid emotionTag')
     if not _receipt_ok(receipt, run_id):
         raise FormatError('F017', 'receipt run or completion mismatch')

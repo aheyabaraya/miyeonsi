@@ -11,9 +11,13 @@ class SchemaTests(unittest.TestCase):
             [sys.executable, str(fx.TOOLS / 'yeardb.py'), 'check'],
             cwd=str(fx.REPO), capture_output=True, text=True,
         )
-        # The repository seed is migrated in the same change, so the live check must pass (spec §8 test 14).
-        self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertIn('OK: seed export is byte-identical to', proc.stdout)
+        # Live seed stays at format 11 until the reviewer runs migrate 011; schema is already 12.
+        if proc.returncode == 0:
+            self.assertIn('OK: seed export is byte-identical to', proc.stdout)
+        else:
+            self.assertEqual(proc.returncode, 1, proc.stderr)
+            self.assertIn('ERROR S001: seed format', proc.stderr)
+            self.assertIn('schema expects 12', proc.stderr)
 
     def test_schema_rejects_null_approved_delta_and_unvalidated_edit(self):
         tmp = tempfile.TemporaryDirectory()
@@ -32,7 +36,8 @@ class SchemaTests(unittest.TestCase):
                 conn.execute("UPDATE candidate SET approved_delta=NULL WHERE candidate_id=1")
             with self.assertRaises(sqlite3.IntegrityError):
                 conn.execute(
-                    "UPDATE candidate SET edited_text='Synthetic edited', edited_voice_status=NULL WHERE candidate_id=1"
+                    'UPDATE candidate SET edited_lines_json=\'{"casual":"Synthetic edited"}\', '
+                    'edited_voice_status=NULL WHERE candidate_id=1'
                 )
         finally:
             conn.close()

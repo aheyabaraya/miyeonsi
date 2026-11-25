@@ -1,14 +1,31 @@
 #!/usr/bin/env python3
 """§8 tests 5–9 and 13: review, voice, rule, trap, clean, append-only log."""
-import pathlib, sqlite3, sys, tempfile, unittest
+import json, pathlib, sqlite3, sys, tempfile, unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import agentq_fixture as fx  # noqa: E402
 
 
-def voice_fail_a(text, profile_id, profile_version):
-    if text == 'Synthetic line A':
-        return [{'ruleID': 'VOICE_TEST', 'severity': 'error', 'span': [0, len(text)], 'message': 'synthetic fail'}]
-    return []
+def voice_fail_a(variants, profile, ctx):
+    out = {}
+    for tier, text in variants.items():
+        if tier == 'casual' and text == 'Synthetic line A':
+            out[tier] = {
+                'schema': 'miyeonsi.voice_check_result.v1',
+                'verdict': 'fail',
+                'issues': [{
+                    'code': 'VOICE_TEST', 'severity': 'fail', 'sentenceIndex': 0,
+                    'stage': None, 'evidence': '', 'expected': [], 'found': 'synthetic fail',
+                }],
+                'checkerVersion': '0.1.0',
+            }
+        else:
+            out[tier] = {
+                'schema': 'miyeonsi.voice_check_result.v1',
+                'verdict': 'pass',
+                'issues': [],
+                'checkerVersion': '0.1.0',
+            }
+    return out
 
 
 def rule_mismatch(option_id, cast_id, beat_id, state):
@@ -54,9 +71,12 @@ class ReviewTests(unittest.TestCase):
         code, stdout, err = self.h.run(['review', 'approve', str(cid)], voice_fn=voice_fail_a)
         self.assertEqual(code, 1)
         self.assertEqual(err, f'ERROR R002: approval refused for candidate {cid}: effective voice is fail\n')
-        code, stdout, err = self.h.run(['review', 'edit', str(cid), '--text', 'Synthetic corrected line A'], voice_fn=voice_fail_a)
+        code, stdout, err = self.h.run(
+            ['review', 'edit', str(cid), '--tier', 'casual', '--text', 'Synthetic corrected line A'],
+            voice_fn=voice_fail_a,
+        )
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, f'EDITED {cid} voice=pass\n')
+        self.assertEqual(stdout, f'EDITED {cid} tier=casual voice=pass\n')
         code, stdout, err = self.h.run(['review', 'approve', str(cid)], voice_fn=voice_fail_a)
         self.assertEqual(code, 0, err)
         self.assertTrue(stdout.startswith(f'APPROVED {cid}\n'), stdout)
@@ -147,7 +167,7 @@ class ReviewTests(unittest.TestCase):
                 "prompt_template_id,prompt_template_sha256,persona_id,persona_version,persona_sha256,"
                 "voice_profile_id,voice_profile_version,voice_profile_sha256,host,provider,model,effort,"
                 "format_status,format_errors_json,ingested_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                ('run.clean', 'a' * 64, 0, '{}', 1, 'heroine_reaction.v1', 'p', 'persona.synthetic', 'v1', 'p',
+                ('run.clean', 'a' * 64, 0, '{"speechTiers":["casual"]}', 1, 'heroine_reaction.v1', 'p', 'persona.synthetic', 'v1', 'p',
                  'voice.synthetic', 'v1', 'v', 'native-grok', 'grok', 'grok-4.6', 'high', 'ok', '[]', '2026-01-01T00:00:00Z'),
             )
             specs = [
@@ -159,11 +179,11 @@ class ReviewTests(unittest.TestCase):
             for opt, voice, score, agent, rule in specs:
                 conn.execute(
                     "INSERT INTO candidate (run_id,event_id,beat_id,option_id,cast_id,stage,flow,reaction_class,"
-                    "agent_delta,rule_delta,score_status,emotion_tag,tag_status,line_draft,rationale_json,"
+                    "agent_delta,rule_delta,score_status,emotion_tag,tag_status,lines_json,rationale_json,"
                     "voice_status,review_status) "
                     "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     ('run.clean', fx.EVENT, fx.BEAT, opt, fx.CAST, None, 'end_event', 'neutral', agent, rule, score,
-                     None, 'ok', 'Synthetic line', '[]', voice, 'pending'),
+                     None, 'ok', '{"casual":"Synthetic line"}', '[]', voice, 'pending'),
                 )
         finally:
             conn.close()
@@ -201,6 +221,7 @@ class ReviewTests(unittest.TestCase):
 
     def test_tag_score_matrix_and_edit_tag(self):
         from agentq.contracts import tag_status
+        allowed_by_id = {k: set(v) for k, v in __import__('yeardb').PUBLISHED_ALLOWED_DELTAS.items()}
         expected = {
             None: {-5, 0, 5},
             'wariness': {-5, 0, 5},
@@ -215,7 +236,7 @@ class ReviewTests(unittest.TestCase):
         for tag, allowed in expected.items():
             for delta in (-5, 0, 5):
                 n += 1
-                status = tag_status(tag, delta)
+                status = tag_status(tag, delta, allowed_by_id)
                 self.assertEqual(status, 'ok' if delta in allowed else 'conflict', (tag, delta))
         self.assertEqual(n, 24)
 
@@ -308,16 +329,22 @@ class ReviewTests(unittest.TestCase):
         header = stdout.splitlines()[0]
         self.assertEqual(
             header,
-            'ID\tSTATUS\tEVENT\tBEAT\tOPTION\tCAST\tSTAGE\tFLOW\tVOICE\tSCORE\tAGENT\tRULE\tTRAP\tTAG\tTAG_STATUS',
+            'ID\tSTATUS\tEVENT\tBEAT\tOPTION\tCAST\tSTAGE\tFLOW\tTIERS\tVOICE\tSCORE\tAGENT\tRULE\tTRAP\tTAG\tTAG_STATUS',
         )
         self.assertNotIn('BRANCH', stdout)
         cols = stdout.splitlines()[1].split('\t')
         self.assertEqual(cols[6], '공통')
         self.assertEqual(cols[7], 'end_event')
+        self.assertEqual(cols[8], 'polite,casual')
         code, stdout, err = self.h.run(['review', 'show', '1'])
         self.assertEqual(code, 0, err)
         self.assertIn('Stage: common', stdout)
         self.assertIn('Flow: end_event', stdout)
+        self.assertIn('Lines: {"casual":"Synthetic line A","polite":"Synthetic line A"}', stdout)
+        self.assertIn('Tiers: polite,casual', stdout)
+        self.assertIn('Month: 2024-07', stdout)
+        self.assertIn('Relation: -', stdout)
+        self.assertIn('Affection stages: 20,40', stdout)
         self.assertNotIn('BRANCH', stdout)
 
     def test_v1_queue_upgrade_and_i007(self):
@@ -357,7 +384,7 @@ class ReviewTests(unittest.TestCase):
                 "prompt_template_id,prompt_template_sha256,persona_id,persona_version,persona_sha256,"
                 "voice_profile_id,voice_profile_version,voice_profile_sha256,host,provider,model,effort,"
                 "format_status,format_errors_json,ingested_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                ('run.v1', 'a' * 64, 0, '{}', 1, 'heroine_reaction.v1', 'p', 'persona.synthetic', 'v1', 'p',
+                ('run.v1', 'a' * 64, 0, '{"speechTiers":["casual"]}', 1, 'heroine_reaction.v1', 'p', 'persona.synthetic', 'v1', 'p',
                  'voice.synthetic', 'v1', 'v', 'native-grok', 'grok', 'grok-4.6', 'high', 'ok', '[]', '2026-01-01T00:00:00Z'),
             )
             conn.execute(
@@ -391,8 +418,12 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(bak.read_bytes(), original)
         conn = self.h.conn()
         try:
-            self.assertEqual(conn.execute('PRAGMA user_version').fetchone()[0], 2)
-            rows = list(conn.execute('SELECT candidate_id, review_status, emotion_tag, tag_status, approved_delta FROM candidate ORDER BY candidate_id'))
+            self.assertEqual(conn.execute('PRAGMA user_version').fetchone()[0], 3)
+            rows = list(conn.execute(
+                'SELECT candidate_id, review_status, emotion_tag, tag_status, approved_delta, lines_json '
+                'FROM candidate ORDER BY candidate_id'
+            ))
+            self.assertEqual(json.loads(rows[0]['lines_json']), {'casual': 'Synthetic line A'})
             self.assertEqual(len(rows), 2)
             self.assertEqual(rows[0]['review_status'], 'approved')
             self.assertEqual(rows[0]['approved_delta'], 5)
@@ -413,7 +444,7 @@ class ReviewTests(unittest.TestCase):
                 "prompt_template_id,prompt_template_sha256,persona_id,persona_version,persona_sha256,"
                 "voice_profile_id,voice_profile_version,voice_profile_sha256,host,provider,model,effort,"
                 "format_status,format_errors_json,ingested_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                ('run.v1', 'a' * 64, 0, '{}', 1, 'heroine_reaction.v1', 'p', 'persona.synthetic', 'v1', 'p',
+                ('run.v1', 'a' * 64, 0, '{"speechTiers":["casual"]}', 1, 'heroine_reaction.v1', 'p', 'persona.synthetic', 'v1', 'p',
                  'voice.synthetic', 'v1', 'v', 'native-grok', 'grok', 'grok-4.6', 'high', 'ok', '[]', '2026-01-01T00:00:00Z'),
             )
             conn.execute(
@@ -443,7 +474,7 @@ class ReviewTests(unittest.TestCase):
         header, *rows = stdout.splitlines()
         self.assertEqual(
             header,
-            'ID\tSTATUS\tEVENT\tBEAT\tOPTION\tCAST\tSTAGE\tFLOW\tVOICE\tSCORE\tAGENT\tRULE\tTRAP\tTAG\tTAG_STATUS',
+            'ID\tSTATUS\tEVENT\tBEAT\tOPTION\tCAST\tSTAGE\tFLOW\tTIERS\tVOICE\tSCORE\tAGENT\tRULE\tTRAP\tTAG\tTAG_STATUS',
         )
         self.assertEqual(len(rows), 3)
         self.assertEqual(rows[0].split('\t')[0], '1')

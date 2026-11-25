@@ -72,7 +72,7 @@ class F16StageCsvTests(unittest.TestCase):
                 self.assertEqual(result['stage_tail_line'], [])
                 self.assertEqual(result['ladder_template'], [])
             working = result
-        conn = yeardb.build(':memory:', self.root / 'k1-010')
+        conn = yeardb.build(':memory:', self.root / 'k1-011')
         try:
             self.assertEqual(conn.execute('PRAGMA foreign_key_check').fetchall(), [])
         finally:
@@ -84,6 +84,7 @@ class F16StageCsvTests(unittest.TestCase):
             {
                 'emotion_id': eid, 'read_shift': shift, 'lifetime': life,
                 'note': None, 'source': None,
+                'allowed_deltas': json.dumps(yeardb.PUBLISHED_ALLOWED_DELTAS[eid], separators=(',', ':')),
             }
             for eid, shift, life in EMOTION_ROWS
         ]
@@ -296,6 +297,7 @@ class F16StageCsvTests(unittest.TestCase):
             {
                 'emotion_id': eid, 'read_shift': shift, 'lifetime': life,
                 'note': None, 'source': None,
+                'allowed_deltas': json.dumps(yeardb.PUBLISHED_ALLOWED_DELTAS[eid], separators=(',', ':')),
             }
             for eid, shift, life in EMOTION_ROWS
         ]

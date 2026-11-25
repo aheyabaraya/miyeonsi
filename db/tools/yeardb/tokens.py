@@ -26,6 +26,7 @@ AMBIGUOUS_PARTICLES = {'이', '이야', '이랑'}
 
 TOKEN_FIELDS = (
     ('event_line', 'text'),
+    ('line_variant', 'text'),
     ('choice_option', 'text'),
     ('choice', 'prompt'),
     ('event', 'title'),
@@ -353,11 +354,24 @@ def tokenize_field(text, names_by_member_cast, table, pk, field):
     return ''.join(out), review
 
 
-def tokenize_tables(tables, member_names):
-    """Apply 003 replacement across TOKEN_FIELDS. member_names: list of (name, cast_id)."""
+# Frozen field list of migration 003 (seed format 3 -> 4). Migrations must not change behaviour when
+# TOKEN_FIELDS grows later (e.g. line_variant in F20), so 003 uses this list, not TOKEN_FIELDS.
+TOKEN_FIELDS_V003 = (
+    ('event_line', 'text'),
+    ('choice_option', 'text'),
+    ('choice', 'prompt'),
+    ('event', 'title'),
+    ('event', 'purpose'),
+    ('event_callback', 'when_true'),
+    ('event_callback', 'when_false'),
+)
+
+
+def tokenize_tables(tables, member_names, fields=TOKEN_FIELDS_V003):
+    """Apply 003 replacement across `fields` (default: the frozen 003 list). member_names: list of (name, cast_id)."""
     ordered = sorted(member_names, key=lambda x: (-len(x[0]), x[1]))
     review = []
-    for table, field in TOKEN_FIELDS:
+    for table, field in fields:
         rows = tables.get(table) or []
         pk_col = _pk_col(table)
         for row in rows:
@@ -375,6 +389,7 @@ def tokenize_tables(tables, member_names):
 def _pk_col(table):
     return {
         'event_line': 'line_id',
+        'line_variant': 'line_id',  # PK is (line_id, speech_tier); line_id identifies the line for reports
         'choice_option': 'option_id',
         'choice': 'choice_id',
         'event': 'event_id',

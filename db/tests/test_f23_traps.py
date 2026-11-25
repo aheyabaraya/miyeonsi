@@ -34,6 +34,7 @@ def _emotions():
         {
             'emotion_id': eid, 'read_shift': shift, 'lifetime': life,
             'note': None, 'source': None,
+            'allowed_deltas': json.dumps(yeardb.PUBLISHED_ALLOWED_DELTAS[eid], separators=(',', ':')),
         }
         for eid, shift, life in EMOTION_ROWS
     ]
@@ -143,8 +144,8 @@ class F23MigrationTests(unittest.TestCase):
         }
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'MIGRATED 1 -> 11 steps=001,002,003,004,005,006,007,008,009,010\n')
-        self.assertEqual(yeardb.seed_format_version(self.seed), 11)
+        self.assertEqual(stdout, 'MIGRATED 1 -> 12 steps=001,002,003,004,005,006,007,008,009,010,011\n')
+        self.assertEqual(yeardb.seed_format_version(self.seed), 12)
         fx.assert_k1(self, self.seed, self.highlight)
         conn = yeardb.build(':memory:', self.seed)
         try:
@@ -162,11 +163,11 @@ class F23MigrationTests(unittest.TestCase):
         after = fx.snapshot_jsonl(self.seed)
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'NOOP seed_format_version=11\n')
+        self.assertEqual(stdout, 'NOOP seed_format_version=12\n')
         self.assertEqual(fx.snapshot_jsonl(self.seed), after)
         code, stdout, err = self._run_migrate('--check')
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'OK migration: seed_format_version=11 pending=0\n')
+        self.assertEqual(stdout, 'OK migration: seed_format_version=12 pending=0\n')
         for name, data in before_reg.items():
             self.assertEqual((fx.REPO / 'db/imports/mbti-registry' / name).read_bytes(), data)
 
@@ -695,12 +696,12 @@ class F169SlotPairTests(unittest.TestCase):
             CREATE TABLE event(event_id TEXT, cast_id TEXT);
             CREATE TABLE event_cast_binding(event_id TEXT, cast_id TEXT, role TEXT);
             CREATE TABLE event_slot_candidate(event_id TEXT, slot TEXT, cast_id TEXT);
-            CREATE TABLE template_beat(beat_id TEXT, event_id TEXT, order_key INTEGER);
+            CREATE TABLE template_beat(beat_id TEXT, event_id TEXT, order_key INTEGER, focus_from_beat_id TEXT);
             CREATE TABLE choice_option(option_id TEXT, event_id TEXT, beat_id TEXT, favors_slot TEXT);
             CREATE TABLE beat_option_authored(option_id TEXT, slot TEXT, amount INTEGER);
             INSERT INTO event VALUES ('ev', 'cast.fixed');
             INSERT INTO event_slot_candidate VALUES ('ev', '@a', 'cast.x'), ('ev', '@a', 'cast.y'), ('ev', '@b', 'cast.z');
-            INSERT INTO template_beat VALUES ('ev.b100', 'ev', 100), ('ev.b200', 'ev', 200);
+            INSERT INTO template_beat VALUES ('ev.b100', 'ev', 100, NULL), ('ev.b200', 'ev', 200, NULL);
             INSERT INTO choice_option VALUES ('o1', 'ev', 'ev.b100', '@a'), ('o2', 'ev', 'ev.b200', NULL);
             INSERT INTO beat_option_authored VALUES ('o2', '@focus', 5);
         ''')
@@ -710,4 +711,13 @@ class F169SlotPairTests(unittest.TestCase):
             ('@a', 'cast.x'), ('@a', 'cast.y'), ('@b', 'cast.z'),
             ('@focus', 'cast.x'), ('@focus', 'cast.y'), ('cast.fixed', 'cast.fixed'),
         ])
+        # explicit focus_from_beat_id wins over "previous beat": point b200 at a beat that favours @b
+        conn.executescript('''
+            INSERT INTO template_beat VALUES ('ev.b050', 'ev', 0, NULL);
+            INSERT INTO choice_option VALUES ('o0', 'ev', 'ev.b050', '@b');
+            UPDATE template_beat SET focus_from_beat_id='ev.b050' WHERE beat_id='ev.b200';
+        ''')
+        pairs = rules._slot_pairs(conn, 'ev', 'ev.b200', 200)
+        self.assertIn(('@focus', 'cast.z'), pairs)
+        self.assertNotIn(('@focus', 'cast.x'), pairs)
         conn.close()

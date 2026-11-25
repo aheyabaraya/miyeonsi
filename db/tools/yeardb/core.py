@@ -29,7 +29,7 @@ CONTENT_TABLES = [
     'template_beat',
     'event_prerequisite', 'event_cast_binding', 'choice', 'choice_option',
     'beat_option_authored', 'beat_option_memory',
-    'condition', 'event_line', 'event_callback', 'effect',
+    'condition', 'event_line', 'line_variant', 'event_callback', 'effect',
     'event_open_alt', 'event_presence_rule', 'event_slot_candidate',
     'relationship_checkpoint', 'event_outcome_line', 'event_memory_flag',
     'ladder_template', 'ladder_rung',
@@ -77,10 +77,21 @@ OPTION_TYPED = {'id', 'text', 'displayOrder', 'requires', 'effects', 'responseCo
 
 TOKEN_PK = {
     'event_line': 'line_id',
+    'line_variant': 'line_id',
     'choice_option': 'option_id',
     'choice': 'choice_id',
     'event': 'event_id',
     'event_callback': 'callback_id',
+}
+ALLOWED_DELTA_SET = {-5, 0, 5}
+PUBLISHED_ALLOWED_DELTAS = {
+    'sulk': [-5],
+    'jealousy': [0],
+    'hurt': [-5],
+    'disappointment': [0],
+    'wariness': [-5, 0, 5],
+    'flutter': [5],
+    'moved': [5],
 }
 
 
@@ -237,11 +248,13 @@ def load_seed(conn, seed_dir=SEED):
             conn.rollback()
             detail = ', '.join(f'{t} row {rowid} -> {parent}' for t, rowid, parent, _ in bad[:5])
             raise ExportError(f'Foreign key check failed: {detail}')
+        check_emotion_allowed_deltas(conn)
+        check_line_variants(conn)
         try:
             conn.commit()
         except sqlite3.Error as e:
             raise ExportError(f'Foreign key check failed at commit: {e}') from e
-    except CliError:
+    except (CliError, ExportError):
         conn.rollback()
         raise
     return conn
@@ -371,6 +384,51 @@ def check_f16_export(conn, pending=None):
                 raise CliError('F168', f'split response missing interior 20-step stage: {beat_id}')
 
 
+def check_emotion_allowed_deltas(conn):
+    """allowed_deltas must be a JSON array whose members are a subset of {-5,0,5}."""
+    tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    if 'emotion' not in tables:
+        return
+    cols = {r[1] for r in conn.execute('PRAGMA table_info(emotion)')}
+    if 'allowed_deltas' not in cols:
+        return
+    for emotion_id, raw in conn.execute(
+        'SELECT emotion_id, allowed_deltas FROM emotion ORDER BY emotion_id',
+    ):
+        try:
+            arr = json.loads(raw)
+        except (TypeError, json.JSONDecodeError) as e:
+            raise ExportError(f'emotion {emotion_id}: allowed_deltas is not valid JSON') from e
+        if not isinstance(arr, list) or any(type(x) is not int or x not in ALLOWED_DELTA_SET for x in arr):
+            raise ExportError(f'emotion {emotion_id}: allowed_deltas is not a subset of [-5,0,5]')
+
+
+def check_line_variants(conn):
+    """V003 then V001 then V002. First error only."""
+    tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    needed = {'event_line', 'stage_tail_line', 'emotion_shift_line', 'line_variant'}
+    if not needed.issubset(tables):
+        return
+    counts = {}
+    bases = {}
+    for table in ('event_line', 'emotion_shift_line', 'stage_tail_line'):
+        for line_id, base_tier in conn.execute(f'SELECT line_id, base_tier FROM "{table}"'):
+            counts[line_id] = counts.get(line_id, 0) + 1
+            bases[line_id] = base_tier
+    for line_id in sorted(lid for lid, n in counts.items() if n > 1):
+        raise CliError('V003', f'duplicate line ID across line tables: {line_id}')
+    variants = list(conn.execute(
+        'SELECT line_id, speech_tier FROM line_variant ORDER BY line_id, speech_tier',
+    ))
+    for line_id, _tier in variants:
+        if counts.get(line_id, 0) != 1:
+            raise CliError('V001', f'variant line has no unique parent: {line_id}')
+    for line_id, tier in variants:
+        base = bases.get(line_id)
+        if base is None or base == tier:
+            raise CliError('V002', f'invalid variant tier for base line: {line_id}/{tier}')
+
+
 def check_rules(conn):
     """Export gate: FK check, rule views, and the pending-exception list must agree."""
     import yeardb as yd
@@ -378,6 +436,8 @@ def check_rules(conn):
     fk = conn.execute('PRAGMA foreign_key_check').fetchall()
     if fk:
         raise ExportError(f'Foreign key violations: {fk[:5]}')
+    check_emotion_allowed_deltas(conn)
+    check_line_variants(conn)
     pending = json.loads(pending_path.read_text(encoding='utf-8')) if pending_path.exists() else {}
     problems = []
     for view in ('v_check_affection_choice_three', 'v_check_personality_choice_shape'):

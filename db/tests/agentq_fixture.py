@@ -27,7 +27,7 @@ SECTION = 'love.approach'
 RATIONALE = [f'persona:{PERSONA_ID}#{SECTION}']
 PERSONA_TEXT = f'# Approach {{#{SECTION}}}\n\nSynthetic persona file.\n'
 VOICE_TEXT = '# Synthetic voice\n\nSynthetic voice profile bytes.\n'
-PROMPT_SRC = DB_DIR / 'prompts' / 'heroine_reaction.v2.md'
+PROMPT_SRC = DB_DIR / 'prompts' / 'heroine_reaction.v3.md'
 EMOTION_ROWS = (
     ('disappointment', 'capPositive', 'event'),
     ('flutter', 'negativeToNeutral', 'event'),
@@ -39,6 +39,9 @@ EMOTION_ROWS = (
 )
 RANGE_HASH = 'b' * 64
 CALC_VERSION = 'eventsys.ranges.v1'
+DEFAULT_SPEECH_TIERS = ['polite', 'casual']
+DEFAULT_EVENT_MONTH = '2024-07'
+DEFAULT_AFFECTION_STAGES = [20, 40]
 
 
 def load_cli():
@@ -51,8 +54,60 @@ def load_cli():
 CLI = load_cli()
 
 
-def pass_voice(text, profile_id, profile_version):
-    return []
+def pass_voice(variants, profile, ctx):
+    if not isinstance(variants, dict):
+        return []
+    return {
+        tier: {
+            'schema': 'miyeonsi.voice_check_result.v1',
+            'verdict': 'pass',
+            'issues': [],
+            'checkerVersion': '0.1.0',
+        }
+        for tier in variants
+    }
+
+
+def variant_lines(text):
+    return {'polite': text, 'casual': text}
+
+
+F20_POLITE = (
+    'Synthetic response A, please.',
+    'Synthetic response B, please.',
+    'Synthetic response C, please.',
+)
+F20_CASUAL = (
+    'Synthetic response A.',
+    'Synthetic response B.',
+    'Synthetic response C.',
+)
+
+
+def f20_lines(i):
+    return {'polite': F20_POLITE[i], 'casual': F20_CASUAL[i]}
+
+
+def f20_output(packet_hash, beat=BEAT, cast=CAST, options=None):
+    options = options or OPTIONS
+    return {
+        'outputSchemaVersion': 3,
+        'packetHash': packet_hash,
+        'castID': cast,
+        'beatID': beat,
+        'reactions': [
+            {
+                'optionID': options[i],
+                'reactionClass': CLASSES[i],
+                'affectionDelta': DELTAS[i],
+                'lines': f20_lines(i),
+                'otherHeroines': [],
+                'emotionTag': None,
+                'rationale': list(RATIONALE),
+            }
+            for i in range(3)
+        ],
+    }
 
 
 def default_rule(option_id, cast_id, beat_id, state):
@@ -71,7 +126,7 @@ def default_rule(option_id, cast_id, beat_id, state):
 def base_output(packet_hash, beat=BEAT, cast=CAST, options=None):
     options = options or OPTIONS
     return {
-        'outputSchemaVersion': 2,
+        'outputSchemaVersion': 3,
         'packetHash': packet_hash,
         'castID': cast,
         'beatID': beat,
@@ -80,7 +135,7 @@ def base_output(packet_hash, beat=BEAT, cast=CAST, options=None):
                 'optionID': options[i],
                 'reactionClass': CLASSES[i],
                 'affectionDelta': DELTAS[i],
-                'line': LINES[i],
+                'lines': variant_lines(LINES[i]),
                 'otherHeroines': [],
                 'emotionTag': None,
                 'rationale': list(RATIONALE),
@@ -100,13 +155,13 @@ def split_output(packet_hash, stages, beat=SPLIT_BEAT, cast=CAST, options=None):
                 'stage': st,
                 'reactionClass': CLASSES[i],
                 'affectionDelta': DELTAS[i],
-                'line': f'{LINES[i]} s{st}',
+                'lines': variant_lines(f'{LINES[i]} s{st}'),
                 'otherHeroines': [],
                 'emotionTag': None,
                 'rationale': list(RATIONALE),
             })
     return {
-        'outputSchemaVersion': 2,
+        'outputSchemaVersion': 3,
         'packetHash': packet_hash,
         'castID': cast,
         'beatID': beat,
@@ -174,7 +229,7 @@ def _option_row(option_id, event_id, beat_id, display_order, text, appeal=None):
 
 def _seed_rows():
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
-    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 11}]
+    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 12}]
     rows['personality_pole'] = [
         {'pole': 'E', 'axis': 'EI', 'opposite_pole': 'I'},
         {'pole': 'I', 'axis': 'EI', 'opposite_pole': 'E'},
@@ -183,6 +238,7 @@ def _seed_rows():
         {
             'emotion_id': eid, 'read_shift': shift, 'lifetime': life,
             'note': None, 'source': None,
+            'allowed_deltas': json.dumps(yeardb.PUBLISHED_ALLOWED_DELTAS[eid], separators=(',', ':')),
         }
         for eid, shift, life in EMOTION_ROWS
     ]
@@ -207,7 +263,7 @@ def _seed_rows():
         'time_meaning': None, 'gap_text_draft': None, 'gap_must_not_imply': None,
     }]
     rows['cast'] = [{
-        'cast_id': CAST, 'role_mbti': None,
+        'cast_id': CAST, 'role_mbti': None, 'relation': None,
         'speaker_id': SPEAKER, 'actor_id': 'actor.synthetic', 'assignment_kind': None,
         'assignment_status': 'unassigned', 'display_order': 0,
     }]
@@ -242,13 +298,16 @@ def _seed_rows():
     rows['event_line'] = [{
         'line_id': f'{OPTIONS[2]}.body.002', 'event_id': EVENT, 'section': 'response',
         'option_id': OPTIONS[2], 'reason_variant': None, 'seq': 2, 'speaker_id': SPEAKER,
-        'text': 'Synthetic existing line C', 'emotion_tag': None, 'stage': None,
+        'text': 'Synthetic existing line C', 'base_tier': None, 'emotion_tag': None, 'stage': None,
         'text_key': f'{OPTIONS[2]}.body.002', 'condition_id': None,
     }]
     return rows
 
 
-def write_stage_ranges(path, event_id, beat_id, cast_id, stages, input_hash=RANGE_HASH, calc_version=CALC_VERSION):
+def write_stage_ranges(
+    path, event_id, beat_id, cast_id, stages, input_hash=RANGE_HASH, calc_version=CALC_VERSION,
+    speech_tiers=None, event_month=DEFAULT_EVENT_MONTH, relation=None,
+):
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     row = {
@@ -259,10 +318,15 @@ def write_stage_ranges(path, event_id, beat_id, cast_id, stages, input_hash=RANG
         'max_affection': max(stages) if stages else None,
         'stages': stages,
         'stage_split': 1 if stages else 0,
-        'cells': len(stages),
+        'cells': len(stages) if stages else 0,
         'input_hash': input_hash,
         'calc_version': calc_version,
     }
+    if speech_tiers is not False:
+        row['speech_tiers'] = list(speech_tiers) if speech_tiers is not None else list(DEFAULT_SPEECH_TIERS)
+    if event_month is not False:
+        row['event_month'] = event_month
+    row['relation'] = relation
     path.write_text(json.dumps(row, ensure_ascii=False) + '\n', encoding='utf-8')
     return path
 
@@ -278,7 +342,7 @@ class Harness:
         self.content_db = self.root / 'content.db'
         self.persona = self.repo / 'db' / 'personas' / 'synthetic.md'
         self.voice = self.repo / 'db' / 'voices' / 'synthetic.md'
-        self.prompt = self.repo / 'db' / 'prompts' / 'heroine_reaction.v2.md'
+        self.prompt = self.repo / 'db' / 'prompts' / 'heroine_reaction.v3.md'
         self.registry = self.repo / 'db' / 'agent_registry.json'
         self.pending_orig = yeardb.PENDING
         yeardb.PENDING = self.root / 'pending_rule_exceptions.json'
@@ -297,6 +361,10 @@ class Harness:
         self.write_registry()
         yeardb.write_seed(_seed_rows(), self.seed)
         yeardb.build(str(self.content_db), self.seed).close()
+        write_stage_ranges(
+            self.repo / 'build' / 'eventsys' / 'stage_ranges.jsonl',
+            EVENT, BEAT, CAST, list(DEFAULT_AFFECTION_STAGES),
+        )
 
     def write_registry(self, provider='grok', model='grok-4.6', effort='high'):
         self.registry.write_text(json.dumps({
@@ -378,6 +446,9 @@ class Harness:
         if stage_ranges is not None:
             args.extend(['--stage-ranges', str(stage_ranges)])
         return self.run(args, voice_fn=voice_fn, rule_fn=rule_fn), h
+
+    def rebuild_content(self):
+        yeardb.build(str(self.content_db), self.seed).close()
 
     def conn(self):
         c = sqlite3.connect(str(self.agent_db))

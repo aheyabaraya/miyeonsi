@@ -1,7 +1,7 @@
--- seed_format_version: 11
+-- seed_format_version: 12
 -- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
 --
--- Status: design candidate, 2026-11-25. Seed format 11 (F16/F17 content tables + F23 traps).
+-- Status: design candidate, 2026-11-25. Seed format 12 (F16/F17/F23 + F20 speech-tier variants).
 -- Authority (proposed, see db/README.md):
 --   git text seed (db/seed/*.jsonl)  --load-->  content.db (this schema, rebuilt)
 --   content.db  --export-->  renpy/phase3-year-runtime/game/data/year.json
@@ -50,11 +50,12 @@ CREATE TABLE personality_pole (
 -- Seven emotion tags · 04 §1.2 / F16. A shift maps a rule score by one step only.
 -- This table never overrides the rule adapter's final delta.
 CREATE TABLE emotion (
-  emotion_id  TEXT PRIMARY KEY,
-  read_shift  TEXT NOT NULL CHECK (read_shift IN ('capPositive','neutralToNegative','negativeToNeutral','none')),
-  lifetime    TEXT NOT NULL CHECK (lifetime IN ('event','next_choice')),
-  note        TEXT,
-  source      TEXT,
+  emotion_id      TEXT PRIMARY KEY,
+  read_shift      TEXT NOT NULL CHECK (read_shift IN ('capPositive','neutralToNegative','negativeToNeutral','none')),
+  lifetime        TEXT NOT NULL CHECK (lifetime IN ('event','next_choice')),
+  note            TEXT,
+  source          TEXT,
+  allowed_deltas  TEXT NOT NULL CHECK (json_valid(allowed_deltas) AND json_type(allowed_deltas) = 'array'),
   UNIQUE (emotion_id, read_shift)
 );
 
@@ -254,6 +255,7 @@ CREATE TABLE member_name (
 CREATE TABLE cast (
   cast_id            TEXT PRIMARY KEY,
   role_mbti          TEXT UNIQUE REFERENCES mbti_type(code),      -- NULL allowed while undecided
+  relation           TEXT CHECK (relation IN ('peer','senior','ta')),
   speaker_id         TEXT NOT NULL UNIQUE,
   actor_id           TEXT NOT NULL UNIQUE,
   assignment_kind    TEXT CHECK (assignment_kind IN ('base','temporary_duplicate','unassigned')),
@@ -482,6 +484,7 @@ CREATE TABLE template_beat (
   weather           TEXT,
   time_of_day       TEXT,
   situation_tag_id  TEXT REFERENCES situation_tag(situation_tag_id),
+  focus_from_beat_id TEXT REFERENCES template_beat(beat_id) DEFERRABLE INITIALLY DEFERRED,  -- NULL = previous beat by order_key (event-system ee75af2)
   note              TEXT,
   source            TEXT,
   UNIQUE (event_id, order_key),
@@ -551,7 +554,8 @@ CREATE TABLE event_line (
   seq            INTEGER NOT NULL,
   speaker_id     TEXT NOT NULL REFERENCES speaker(speaker_id),
   text           TEXT NOT NULL,
-  emotion_tag    TEXT CHECK (emotion_tag IN ('sulk','jealousy','hurt','disappointment','wariness','flutter','moved')),
+  base_tier      TEXT CHECK (base_tier IN ('polite','casual')),
+  emotion_tag    TEXT REFERENCES emotion(emotion_id),
   stage          INTEGER CHECK (stage IN (0, 20, 40, 60, 80)),
   text_key       TEXT,
   condition_id   INTEGER UNIQUE REFERENCES condition(condition_id),
@@ -561,6 +565,15 @@ CREATE TABLE event_line (
 );
 CREATE UNIQUE INDEX event_line_order ON event_line(
   event_id, section, coalesce(option_id,''), coalesce(reason_variant,''), coalesce(stage,-1), seq);
+
+-- Speech-tier wording variants. Never exported to year.json (F20 / K1).
+CREATE TABLE line_variant (
+  line_id      TEXT NOT NULL,
+  speech_tier  TEXT NOT NULL CHECK (speech_tier IN ('polite','casual')),
+  text         TEXT NOT NULL CHECK (length(trim(text)) > 0),
+  text_key     TEXT,
+  PRIMARY KEY (line_id, speech_tier)
+);
 
 -- Conditional callback lines that recall earlier choices · year.json events[].callbacks
 CREATE TABLE event_callback (
@@ -734,20 +747,24 @@ CREATE TABLE memory_line (
 );
 
 CREATE TABLE emotion_shift_line (
+  line_id     TEXT NOT NULL UNIQUE,
   cast_id     TEXT NOT NULL REFERENCES cast(cast_id),
   emotion_id  TEXT NOT NULL,
   shift_kind  TEXT NOT NULL CHECK (shift_kind IN ('capPositive','neutralToNegative','negativeToNeutral')),
   text        TEXT NOT NULL CHECK (length(trim(text)) > 0),
+  base_tier   TEXT CHECK (base_tier IN ('polite','casual')),
   text_key    TEXT,
   PRIMARY KEY (cast_id, emotion_id, shift_kind),
   FOREIGN KEY (emotion_id, shift_kind) REFERENCES emotion(emotion_id, read_shift)
 );
 
 CREATE TABLE stage_tail_line (
+  line_id   TEXT NOT NULL UNIQUE,
   cast_id   TEXT NOT NULL REFERENCES cast(cast_id),
   stage     INTEGER NOT NULL CHECK (stage IN (0, 20, 40, 60, 80)),
   result    INTEGER NOT NULL CHECK (result IN (-5, 0, 5)),
   text      TEXT NOT NULL CHECK (length(trim(text)) > 0),
+  base_tier TEXT CHECK (base_tier IN ('polite','casual')),
   text_key  TEXT,
   PRIMARY KEY (cast_id, stage, result)
 );

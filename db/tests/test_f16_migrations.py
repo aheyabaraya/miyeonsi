@@ -78,23 +78,30 @@ class F16MigrationTests(unittest.TestCase):
 
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'MIGRATED 1 -> 11 steps=001,002,003,004,005,006,007,008,009,010\n')
-        self.assertEqual(yeardb.seed_format_version(self.seed), 11)
+        self.assertEqual(stdout, 'MIGRATED 1 -> 12 steps=001,002,003,004,005,006,007,008,009,010,011\n')
+        self.assertEqual(yeardb.seed_format_version(self.seed), 12)
         fx.assert_k1(self, self.seed, self.highlight)
         after = fx.snapshot_jsonl(self.seed)
 
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'NOOP seed_format_version=11\n')
+        self.assertEqual(stdout, 'NOOP seed_format_version=12\n')
         self.assertEqual(fx.snapshot_jsonl(self.seed), after)
 
         code, stdout, err = self._run_migrate('--check')
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'OK migration: seed_format_version=11 pending=0\n')
+        self.assertEqual(stdout, 'OK migration: seed_format_version=12 pending=0\n')
 
         conn = yeardb.build(':memory:', self.seed)
         try:
             self.assertEqual(conn.execute('PRAGMA foreign_key_check').fetchall(), [])
+            for (base_tier,) in conn.execute('SELECT base_tier FROM event_line'):
+                self.assertIsNone(base_tier)
+            for (relation,) in conn.execute('SELECT relation FROM "cast"'):
+                self.assertIsNone(relation)
+            self.assertEqual(conn.execute('SELECT count(*) FROM line_variant').fetchone()[0], 0)
+            for eid, raw in conn.execute('SELECT emotion_id, allowed_deltas FROM emotion'):
+                self.assertEqual(json.loads(raw), yeardb.PUBLISHED_ALLOWED_DELTAS[eid])
             opt_ids = {r[0] for r in conn.execute('SELECT option_id FROM choice_option')}
             for oid, in conn.execute('SELECT option_id FROM condition WHERE option_id IS NOT NULL'):
                 self.assertIn(oid, opt_ids)

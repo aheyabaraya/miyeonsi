@@ -85,6 +85,7 @@ def _build_parser():
 
     se = rsub.add_parser('edit')
     se.add_argument('id', type=int)
+    se.add_argument('--tier', required=True, choices=['polite', 'casual'])
     se.add_argument('--text', required=True)
 
     stg = rsub.add_parser('edit-tag')
@@ -148,7 +149,7 @@ def dispatch(args, ctx):
     if cmd == 'reject':
         return reviewmod.cmd_reject(ctx, args.id, args.note)
     if cmd == 'edit':
-        return reviewmod.cmd_edit(ctx, args.id, args.text)
+        return reviewmod.cmd_edit(ctx, args.id, args.tier, args.text)
     if cmd == 'edit-tag':
         return reviewmod.cmd_edit_tag(ctx, args.id, args.tag)
     if cmd == 'propose-trap':
