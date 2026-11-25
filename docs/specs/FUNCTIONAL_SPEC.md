@@ -172,11 +172,11 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 
 ## 사건 시스템 · PR 3 · 설계 (2026-11-25)
 
-한 줄 요약: 제작자가 공통 사건·사다리 사건·화해 사건을 하나의 틀(도입 → 비트 5~7 → 마무리)로 만들고, 사건이 끝날 때 히로인마다 내린 결론으로 다음에 열릴 사건·등장·탈락·이탈이 정해지게 한다. **이 절은 설계이고, 게임 코드·`year.json`·세이브는 아직 바뀌지 않았다.** 정본은 [docs/design/event-system/](../design/event-system/README.md), 설계도는 [design-book 장 event-system](../design-book/parts/event-system.md).
+한 줄 요약: 제작자가 공통 사건·사다리 사건·화해 사건을 같은 틀(도입 → 비트 → 마무리, 비트 수는 공통 사건 5~7 · 사다리 2 · 화해 1 · 옛 본편 사건 1, 모두 늘릴 수 있음)로 만들고, 사건이 끝날 때 히로인마다 내린 결론으로 다음에 열릴 사건·등장·탈락·이탈이 정해지게 한다. **이 절은 설계이고, 게임 코드·`year.json`·세이브는 아직 바뀌지 않았다.** 정본은 [docs/design/event-system/](../design/event-system/README.md), 설계도는 [design-book 장 event-system](../design-book/parts/event-system.md).
 
 | 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
 |---|---|---|---|---|
-| FS-EVT-01 | 사건 틀: 도입 → 비트 5~7 → 마무리, 자리(`@main` 등)로 16명이 같은 틀을 씀 | 미구현(설계) | event-system README 2절, `db-shapes.md` 5절 | F4·F21, 기획서 3쪽 |
+| FS-EVT-01 | 사건 틀: 도입 → 비트 → 마무리(비트 수 기준표 README 2.4), 자리(`@main` 등)로 16명이 같은 틀을 씀. 비트 안 대화 단락·대화 선택으로 넓힐 수 있음(README 2.5) | 미구현(설계) | event-system README 2절, `db-shapes.md` 5절 | F4·F21, 기획서 3쪽 |
 | FS-EVT-02 | 비트: 본문 한 갈래 → 선택지 3개 → 등장 히로인별 반응 한 줄, 흐름(다음 비트 / 사건 끝 / +5면 다음 비트) | 미구현(설계) | README 2.1, `choice_option.flow` | F16, 기획서 14·15쪽 |
 | FS-EVT-03 | 점수 규칙: 극 태그·관계 품질·함정(`type_trap`)·기억 꺼내기, 켜진 감정 한 칸 이동(서운함 1번), −5·0·+5 | 미구현(설계) | README 2.3, `traps.md` | 03·04 문서, F17·F23 |
 | FS-EVT-04 | 사건 결론: 히로인마다 좋음·보통·나쁨, 끝 감정, 기억(사건당 ≤3) | 미구현(설계) | README 3절, `rule_event_outcome` | F16, EV25(검토) |
