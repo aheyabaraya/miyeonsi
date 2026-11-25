@@ -7,6 +7,8 @@ Audience: internal
 Last reviewed: 2026-11-22
 Code baseline: `shell/saeyan-playable-demo` `000d25f1957ae335edec49a3d6f30973381cba17`
 
+> 2026-11-24: `main`은 이제 `ddde144`이고 PR10·11·12가 들어 있다. 아래 표는 여전히 `000d25f` 기준이며, PR10–12 차이는 맨 아래 절들에 있다. 표 전체를 `ddde144`로 다시 대조하지는 않았다.
+
 이 파일은 2026-11-22에 그 커밋의 트리를 읽고 적었다. 규칙의 정본은 [DECISIONS.md](../DECISIONS.md)다. 연간 계약 문장은 [CAPABILITIES_AND_SAVES.md](../../renpy/phase3-year-runtime/docs/CAPABILITIES_AND_SAVES.md), 연간 모듈 설명은 [phase7 ARCHITECTURE.ko.md](../../renpy/phase3-year-runtime/docs/phase7/ARCHITECTURE.ko.md), 껍데기 계약은 [SHELL_FRAME.md](../../renpy/phase3-year-runtime/docs/SHELL_FRAME.md)다. 아래 표는 그 문서를 다시 쓰지 않고, 코드가 지금 어느 상태인지만 표시한다.
 
 ## 기준 커밋
