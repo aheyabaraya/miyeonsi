@@ -29,6 +29,16 @@
 | 표현 수위·연령 등급 | 열림 | 스토어 등급을 정한 기록은 없다 | 같은 인덱스 Open gaps |
 | 자산 상업 권리 | 열림 | 승인 범위의 `notApproved`에 `assetRights`가 있다. 라이선스 문서는 공개 권리 확인서가 아니다 | `approved-rules.json` `approval.notApproved`, [LICENSES.md](../renpy/phase3-year-runtime/docs/LICENSES.md) |
 
+## 2026-11-25 갱신
+
+아래 행이 위 2026-10-20 표의 같은 항목보다 우선한다. 위 표는 그날 상태로 남긴다.
+
+| ID | 상태 | 현재 의미 | 근거 |
+|---|---|---|---|
+| D06 세이브 호환 | 결정됨 · 2026-11-25 (Founder, RC1~RC7 추천안 전체 승인) | 옛 규칙 「콘텐츠 지문(`contractFingerprint`)이나 배역→멤버가 한 글자라도 다르면 세이브를 거절하고 옮기지 않는다」(K1·K2)를 대체한다. 문장·이름·그림·버전 숫자만 바뀐 업데이트는 세이브를 그대로 연다. 구조가 바뀌면 옮기고, 못 옮기면 원본을 지키고 알린다(RC1). 사건 도중 자리가 없어지면 RC2, 점수 규칙이 바뀌면 받은 점수 유지(RC3), 저장 폴더 이름은 첫 공개 빌드 전에 한 번만 바꾼다(RC4), 옛 schema 4 세이브는 RC5. 불러오기에 실패하면 같은 회차의 최신 정상 세이브를 열고 이유를 보여 주며 원본은 바꾸지 않는다. 숨은 백업은 세이브 칸마다 1개(덮어씀) | [런타임 세이브 계약](design/runtime-save-contract/README.md) 9절·20절, PR #17(`c600d32`) |
+| D06 자동 슬롯 | 이름 정정 · 2026-11-25 | 루아 개발 슬라이스의 코드 이름은 `dev_`로 시작한다(예: `dev_lua_slice_complete`). 세이브에 저장되는 키 `lua`, `auto-lua-complete`는 기존 세이브 호환을 위해 그대로다 | PR #17 |
+| cast.14–16 | 결정됨 · 2026-11-25 (Founder) | cast.14 미루(INTP), cast.15 단아(ESTJ), cast.16 모아(ESFJ). 그림은 loom PR #29 최종 초상 M14–M16. 멤버에서는 그림과 이름만 쓴다(마스터 플랜 F14) | [프로토타입 규모](plans/2026-11-25-prototype-scale.md) 7절 |
+
 min에게 올릴 선택지는 [2026-10-20 결정 대기열](plans/2026-10-20-min-decision-queue.md)에 모았다.
 
 `content.json`의 `playable`은 실행 경로와 어긋난다. `cast.01` 새얀은 `false`, `cast.04` 루아는 `true`다. `game/*.rpy`와 `game/*.py`에서 이 파일을 읽는 호출은 없고, `options.rpy`는 `build.classify("game/data/content.json", None)`으로 배포 아카이브에서 뺀다. 새 게임 데이터는 `year.json`과 `annual-bundle.json`(안에 `approvedRules`), 루아 쪽은 `lua-slice.json`과 `approved-rules.json`이다. 이 불일치는 문서로만 남긴다. JSON은 고치지 않았다.
