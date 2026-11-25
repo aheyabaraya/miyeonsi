@@ -664,7 +664,7 @@ Status: 설계안 · **Founder 승인 대기** · 2026-11-25. 구현은 승인 �
 | 위치 | 필드 | 분류 | 뜻 |
 |---|---|---|---|
 | `casts[].speechTiers` | `{"casual": {"minAffection", "notBefore": 날짜 또는 null, "afterIntroduced": bool}, "close": {"minAffection", "notBefore", "afterIntroduced"}, "politeInClass": bool}` | S | 그 히로인의 전환 조건. 관계(선배·동기·조교)의 기본값에 유형 말투 문서의 조정을 db-schema가 내보낼 때 합친다(`speechTiers.rules[relation]`). 없으면 그 히로인은 말투 변형을 쓰지 않는다 |
-| 대사 노드 | `textVariants: {"polite": 문장, "casual": 문장, "close": 문장}`(최대 3개, 닿을 수 있는 단계만) | T | 말투 변형. 기본 `text`는 그대로 두고 변형이 있는 단계만 바꾼다. 템플릿은 `textVariantKeys`로 같은 모양 |
+| 글 표(18절) | `textKey` → `{"base", "baseTier", "variants": {단계: 문장}}`(변형 최대 3개, 닿을 수 있는 단계만) | T | 말투 변형. **18절 형식이 승인되면 변형은 대사 노드가 아니라 글 표에 둔다**(db-schema J6 `line_variant`와 같은 모양). 판 4 형식에서 임시로 쓸 때만 대사 노드 `textVariants` |
 | 비트·대사 노드 | `classScene: true` | T | 수업 장면. `politeInClass`인 히로인(조교)은 이 줄에서 단계와 관계없이 `polite`로 보인다 |
 
 변형은 문장 지문(T)에만 들어간다. 변형을 고치거나 더해도 세이브는 그대로 열린다(R5). 컴파일 검사: 변형 키는 세 단계 이름만, 말하는 사람이 `speechTiers`가 있는 히로인일 때만, 각 변형도 이름 토큰 검사를 통과.
@@ -705,4 +705,103 @@ Status: 설계안 · **Founder 승인 대기** · 2026-11-25. 구현은 승인 �
 | RC17 | 조교의 「수업 장면 밖」 | 단계는 조건이 되면 오르고, 수업 장면 줄에서는 조교가 계속 해요체로 말한다 |
 | RC18 | 대화 기록·회상에 보일 말투 | 그때 본 말투(고친 문장은 반영) |
 | RC19 | 선택지 글(플레이어 말)의 말투 변형 | 이번에는 넣지 않음. 플레이어 쪽 규칙(`player.md` 3.3)이 사건 상대를 어떻게 정하는지 확정되면 같은 장치로 붙인다 |
+
+---
+
+## 18. 게임이 읽는 콘텐츠 형식 판 5: 구조 파일 + 글 표 (year.json 검토 2·3·4)
+
+Status: 설계안 · **Founder 승인 대기** · 2026-11-25. 구현은 승인 뒤. 17절(F20)과 한 묶음.
+근거: db-schema `81e3a9a`의 `db/YEAR_JSON_REVIEW.md`(고칠 곳 1~4, 1은 이 문서 1~4절로 이미 고침), `db/F16_SCHEMA_DESIGN.md` J6(`line_variant`, `base_tier`, `relation`), 15·16·17절.
+
+### 18.0 플레이어 입장에서 무엇이 달라지나
+
+- 플레이는 같다. 같은 사건·같은 선택·같은 점수다. 기존 세이브는 자동으로 옮겨져 그대로 열린다.
+- 대사 한 곳만 고치면 게임 전체에 반영된다(지금은 두 파일에 같은 대사가 있다).
+- 출시판에는 내부 집필 메모가 들어가지 않는다.
+- 한 사건 안에 선택이 여러 번 있는 월별 사건(비트)을 담을 수 있다.
+- 나중에 다른 언어 글 표를 붙일 자리가 생긴다.
+
+### 18.1 지금 문제 (실측, db-schema 검토와 이 세션 코드 확인)
+
+| # | 문제 | 지금 |
+|---|---|---|
+| 2 | 대사가 두 파일에 겹침 | `script.rpy`가 `year.json`과 `annual-bundle.json`을 모두 읽는다. 번들 글 1,152줄 중 1,111줄이 `year.json`과 같다. 생성기도 둘(`yeardb export`/`compile_year.py`, `build_annual_module.py`)이고, 게임은 시작할 때마다 번들을 템플릿에서 다시 펼친다(`narrative_graph.install`) |
+| 3 | 집필 메모가 배포 파일에 | `presentationContract` 등 게임이 읽지 않는 칸(3절 표의 D)이 사건 쪽 약 6만 바이트 |
+| 4 | 사건당 선택 하나 | `year.json`의 `choice`는 사건마다 하나. 지금 51사건의 실제 그래프는 번들 템플릿에서 나온다 |
+
+### 18.2 새 형식
+
+게임 데이터는 **파일 둘**이고, 만드는 곳은 **db-schema 내보내기 하나**다(템플릿 펼치기는 내보낼 때 끝낸다, event-system EV1).
+
+**① 구조 파일 `game/data/story.json` (대사 없음)**
+
+```json
+{"format": 5, "versions": {...라벨}, "rules": {...}, "initialProfiles": {...}, "mbtiTypes": [...],
+ "casts": [{"gameCastID", "roleMBTI", "relation": "peer|senior|ta", "speechTiers": {...17.2}, "speakerID", "actorID", "canonicalMemberID", "nameKey"}],
+ "routes": [...], "calendarEntries": [{"id","date","mandatoryEvents","allowActivities","activityBudget","scene","titleKey"}],
+ "boundaries": [...], "endings": [...], "worldFlags": [...], "relationshipFlags": [...], "clues": [...],
+ "speakers": {"saeyan": {"nameKey", "actorID"}}, "scenes": {...}, "farewellEvents": {...},
+ "events": [{"id","type","gameCastID","effectTargets","repeatPolicy","availability","activity",
+            "presence","conclusion","checkpoint","ladder","onEnter","onComplete","titleKey",
+            "beats": [{"id","order","scene","location","season","weather","timeOfDay","classScene"}],
+            "start": 노드 ID,
+            "nodes": [{"id","kind","beat","next","condition","speaker","textKey","pose","reactionOf","emotionTag",
+                       "promptKey","options":[{"id","textKey","next","requires","effects","displayOrder"}],
+                       "cases","otherwise"}],
+            "reasonVariantStarts": {...}}]}
+```
+
+- 사건은 **펼쳐진 노드 그래프 그대로**다. 선택 노드가 몇 개든 된다(비트마다 선택, F16·M1). 게임은 템플릿을 펼치지 않는다.
+- 노드·선택지·사건 ID는 지금 게임이 쓰는 ID를 그대로 쓴다(지금 51사건은 번들의 `nodeIDMap`·`choiceIDMap`이 낸 ID). 이것이 세이브를 그대로 옮기는 조건이다(18.4).
+- 대사·제목·이름은 모두 `…Key`로만 가리킨다.
+
+**② 글 표 `game/data/text.ko.json`**
+
+```json
+{"format": 1, "language": "ko",
+ "text": {"p3.saeyan.meet.line.001": {"base": "…", "baseTier": "polite", "variants": {"casual": "…", "close": "…"}},
+          "cast.cast.01.name": {"base": "새얀"}}}
+```
+
+- 열쇠는 db-schema의 `text_key`. 기준 문장 `base`, 그 문장의 말투 단계 `baseTier`(말투가 없는 서술·이름은 없음), 나머지 단계의 변형 `variants`(J6 `line_variant`와 같은 모양).
+- 이름 토큰(`{cast:…}`)은 글 표 안에서 쓴다. 배역 이름도 글 표 한 곳이다(C2의 「이름 한 곳」).
+- 번역은 같은 열쇠의 `text.<언어>.json`을 더하면 된다(지금은 범위 밖).
+
+**③ 집필 메모 (개발 채널만)**
+
+출시 채널 내보내기(`--channel release`, db-schema A003 자리)는 메모를 아예 쓰지 않는다. 개발 채널은 메모를 `story.notes.json`으로 따로 쓰고, 게임은 이 파일을 읽지 않는다. 바이트 일치 검사는 개발 채널 기준. 판 5 구조 파일에는 D 칸이 없으므로 `FIELD_CLASSES`의 판 5 줄은 S와 T만 남는다.
+
+### 18.3 게임 쪽 변경
+
+| 어디 | 무엇 |
+|---|---|
+| 새 `game/content_loader.py` | `story.json` + `text.ko.json`을 읽어 지금과 같은 모양의 카탈로그를 만든다: 노드에 기준 문장을 채워 `p2_core`의 진행 규칙은 바뀌지 않게 하고, 글 표 전체는 `catalog['text']`로 둔다. 모든 `…Key`가 글 표에 있는지, 쓰이지 않는 열쇠가 없는지 검사한다 |
+| `p2_core.compile_catalog` | 판 5 사건은 노드 목록을 그대로 받는다(지금 `year.json`의 줄 → 사슬 만들기와 번들 설치를 거치지 않음). 노드 검사(도달, 순환 없음, 종류별 칸)는 `narrative_graph`의 기준을 그대로 쓴다 |
+| `save_contract` | 구조 지문 = `story.json`의 S 칸, 문장 지문 = 글 표 + `story.json`의 T 칸. 판 5 경로를 `FIELD_CLASSES`에 더한다 |
+| `p2_presentation` | 대사·선택지·제목·이름을 글 표에서 꺼낸다. 말투 변형은 17.4대로 고른다(`variants[단계]`, 없으면 `base`). 대화 기록은 `textKey`와 보인 단계로 현재 문장을 꺼낸다 |
+| `script.rpy` | `story.json`과 `text.ko.json`을 읽는다. `annual-bundle.json`은 읽지 않는다 |
+| 은퇴 | 판 5 전환 뒤 `annual-bundle.json`, `build_annual_module.py`, `compile_year.py`(형제 원고 폴더를 읽는 옛 생성기)는 게임 경로에서 빠진다. 지울지·보관할지는 커맨더가 정한다(콘텐츠 정본을 시드로 넘기는 결정과 같이) |
+
+### 18.4 세이브 (판 5 형식으로 바꿀 때)
+
+- 파일 모양이 바뀌므로 구조 지문은 달라진다. 그러나 사건·노드·선택·플래그·규칙 값이 같으면 **같은 게임**이다. 이것을 기계로 확인한 뒤에만 넘어간다:
+  1. **같은 결과 시험:** 지금 형식과 판 5 형식으로 각각 카탈로그를 만들어, 기존 경로 시험 전부(연간 증인 경로, 승인 MBTI 경로, 루아 슬라이스)가 문장 지문을 뺀 같은 상태를 내는지 본다. 노드마다 종류·다음·조건·효과·선택지도 비교한다.
+  2. 통과하면 `save_migrations.json`에 지금 구조 → 판 5 구조 항목 하나를 넣는다(`kind: mapped`, ID 대응 없음, 근거로 시험 결과를 적음). 규칙 값이 같으므로 `rulesPolicy`가 필요 없다.
+- 그러면 지금 세이브(판 6)와 이전 빌드 세이브(판 4)는 모두 자동으로 옮겨진다. 옛 세이브 시험 자료 10개로 매번 확인한다.
+- 세이브 판(6)은 바뀌지 않는다. 세이브 안의 모양이 아니라 콘텐츠 파일 모양이 바뀌는 일이기 때문이다.
+
+### 18.5 순서
+
+1. **이 세션:** 판 5 형식 명세(이 절 + 검사 목록), `content_loader.py`, 컴파일·지문·화면 변경, 시험용 변환기(지금 카탈로그 → 판 5 파일, 시험 안에서만)와 같은 결과 시험, 이전 항목 도구. 이때 게임은 계속 지금 파일을 읽는다(형식은 `format` 칸으로 구별).
+2. **db-schema:** 시드 → 판 5 두 파일 내보내기(개발·출시 채널), 바이트 일치 검사.
+3. **전환:** db-schema 결과로 같은 결과 시험 통과 → `script.rpy`가 판 5를 읽게 바꾸고 이전 항목 등록, 옛 생성기 은퇴. 이때만 Ren'Py 실기(옛 세이브 불러오기 1건, 새 세이브 왕복 1건)를 돌린다.
+
+### 18.6 Founder가 정할 것
+
+| ID | 질문 | 추천 |
+|---|---|---|
+| RC20 | 게임 데이터를 「구조 파일 + 글 표」 둘로 나누고, 만드는 곳을 db-schema 내보내기 하나로 | 예 |
+| RC21 | 출시판에서 집필 메모 빼기 | 예. 개발판만 메모를 따로 된 파일로 둔다 |
+| RC22 | 형식을 바꿀 때 지금 세이브 | 자동으로 옮긴다. 단, 두 형식이 같은 결과를 낸다는 시험을 통과해야만 전환한다 |
+| RC23 | 루아 슬라이스(개발용, 지금 `year.json`을 복사해 만듦) | 루아가 본편 사다리로 들어올 때까지 지금 형식으로 두고, 그때 은퇴한다 |
 
