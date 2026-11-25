@@ -85,10 +85,17 @@ UI-12A: Visual theme consistent across title, setup, dialogue, choice, pause, an
 
 NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entrypoint. It checks compiler and annual bundle without rewriting artifacts; then phase3/7 annual, presentation, MBTI and PR12 UI contracts. A separate `--lint` and `--launch` path covers native QA after the user supplies an external SDK. Actual native screenshot/keyboard/save evidence is still **NOT_RUN** from this connector session. Detailed test IDs UI-01–UI-10 are in `docs/handoff/2026-11-23-pr12-local-handoff.md`.
 
-## 카사노바의 눈 요구 · 2026-11-24
+## 카사노바의 눈 · PR 7
 
-FR-EYE-1: 히로인의 호감과 MBTI는 나인기를 만난 뒤(`naingi_introduced`), 그 히로인과 인사한 뒤(`introduced`)에만 보인다. 근거: 기획서 6쪽. 히로인별 조건은 각색이다.
-FR-EYE-2: 보이는 정보는 호감 숫자·막대, 20점 단계, MBTI 네 글자 전부다. 단계 이름은 기획서 15쪽에 있는 0·20·40·80만 쓰고, 60·100은 빈칸으로 둔다.
-FR-EYE-3: 표시 위치는 밤 요약과 수첩. 인물 상세는 같은 공개 조건을 따른다. 대화창에는 숫자를 붙이지 않는다.
-NFR-EYE-1: 공개 여부는 저장하지 않고 RunState에서 계산한다. 화면은 읽기만 하고, 상태 변경은 `p2_core.execute`만 한다. 저장 schema는 바뀌지 않는다.
-검사: `tests/phase8/test_casanova_eye.py`가 `local_verify.sh`와 `build_pc.sh`에 들어 있다.
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-EYE-01 | 히로인의 호감과 MBTI는 나인기를 만난 뒤, 그 히로인과 인사한 뒤에만 보인다 | 기획서 6쪽. 히로인별 조건은 확장(Founder 검토 대상) | FS-EYE-01 | 충족 | `test_casanova_eye` 잠김 3건, 캡처 eye1 |
+| FR-EYE-02 | 보이는 정보는 호감 숫자·막대, 호감 단계, MBTI 네 글자 전부 | 기획서 5·6·15쪽 | FS-EYE-02, FS-EYE-03 | 충족 | `test_visible_affection_stage_and_mbti`, 캡처 eye2 |
+| FR-EYE-03 | 호감 단계 이름은 기획서 15쪽에 있는 것만 쓴다. 60은 비운다 | 기획서 15쪽, 용어 사전 | FS-EYE-03 | 부분(60 이름·표정 그림 없음) | `test_stage_text_labels` |
+| FR-EYE-04 | 밤 요약과 수첩에 보인다. 인물 상세는 같은 조건을 따른다. 대화창에는 숫자를 붙이지 않는다 | Founder 지시 2026-11-24 | FS-EYE-04~06 | 충족 | 화면 원본 검사 3건, 캡처 |
+| FR-EYE-05 | 방 허브에서 호감이 높을수록 더 많은 정보 | 기획서 17쪽 | FS-EYE-07 | 미충족 | 방 허브 PR에서 |
+| NFR-EYE-01 | 공개 여부는 저장하지 않고 회차 상태에서 계산한다. 화면은 읽기만 하고 상태 변경은 `p2_core.execute`만 한다 | AGENTS.md 공통 설계 원칙 | `p2_core.casanova_eye` | 충족 | 상태 불변 시험, 화면 원본 검사 |
+| NFR-EYE-02 | 세이브 구조를 바꾸지 않는다 | game-save-migration 스킬 | — | 충족 | `validate_state` 통과, `schemaVersion` 4 그대로 |
+| NFR-EYE-03 | 호감 단계 규칙은 한 곳. 런타임 PR 6의 `stage_of`와 같은 값(100은 80) | 정본 지도 1절 | `casanova_eye` | 부분(PR 6 병합 뒤 `stage_of` 호출로 바꿈) | PR 6 위로 리베이스할 때 |
+
+검사 `tests/phase8/test_casanova_eye.py`는 `local_verify.sh`와 `build_pc.sh`에 들어 있다.

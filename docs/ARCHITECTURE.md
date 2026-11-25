@@ -463,6 +463,45 @@ flowchart TD
 
 The local reproducibility wrapper `renpy/phase3-year-runtime/scripts/local_verify.sh` does not write game state: verify frozen source + versioned Q2/Q3 overlay → `year.json` → `annual-bundle.json` via `--check`, run phase3/7 reducer and PR12 UI source checks, optionally invoke the external Ren'Py SDK for lint/GUI. This does not alter the central reducer, scene screens, content/saves schema, or Steam deployment. Current implementation gate is [2026-11-23 handoff](handoff/2026-11-23-pr12-local-handoff.md), and current delivery order is [PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md).
 
-### 카사노바의 눈 · 읽기 전용 공개 계층 · 2026-11-24
+## 카사노바의 눈 구조 · PR 7
 
-`p2_core.casanova_eye(state, catalog, gameCastID)`는 조건 쪽 함수다. 입력은 `flags.naingi_introduced`, `relationships[id].flags.introduced`, `relationships[id].affection`, 카탈로그 `casts[id].roleMBTI`다. 반환은 `{gameCastID, visible, lockReason, affection, stageFloor, mbti}`이고, 잠겨 있으면 값 칸은 `None`이다. 효과·명령·저장 필드를 더하지 않는다. `p2_presentation.eye_rows`, `eye_stage_text`, `eye_lock_text`가 글을 만들고, `night_summary`, `journal`, `candidate_details` 화면이 그것을 그린다. DB 스키마에는 공개 상태 전용 필드가 필요 없다. 설계는 [design/CASANOVA_EYE.md](design/CASANOVA_EYE.md).
+### 책임
+맡는 것: 히로인별로 호감·호감 단계·MBTI를 보여도 되는지 판정하고, 밤 요약·수첩·인물 상세에 그린다.
+맡지 않는 것: 호감 변화, 플래그 켜기(기존 사건 효과가 한다), 세이브, 표정 그림 고르기(런타임 PR 6 `face_for`), 방 허브.
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  P[프롤로그 끝<br/>naingi_introduced] --> E{p2_core.casanova_eye}
+  M[첫 만남 끝<br/>introduced] --> E
+  A[호감 affection] --> E
+  C[배역 roleMBTI] --> E
+  E -->|공개| R[p2_presentation.eye_rows<br/>eye_stage_text]
+  E -->|잠김| L[eye_lock_text]
+  R --> N[밤 요약]
+  R --> J[수첩]
+  E --> D[인물 상세]
+  L --> N
+  L --> J
+  L --> D
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| `casanova_eye(state, catalog, gameCastID)` | `p2_core` | `p2_presentation`, `screens.rpy` | `{gameCastID, visible, lockReason, affection, affectionStage, mbti}`. 잠김이면 값 칸 `None`. `lockReason`은 `eye_not_granted`·`not_introduced`. RunState `schemaVersion` 4 |
+| `eye_rows(state, catalog)` | `p2_presentation` | `night_summary`, `journal` | 위 dict + `name`, 배역 순서 |
+
+### 정본과 다시 만드는 것
+| 정보 | 정본 | 다시 도는 검사 |
+|---|---|---|
+| 공개 조건 | `p2_core.casanova_eye` | `test_casanova_eye` |
+| 호감 단계 값 | 지금 `casanova_eye` 안 `min(80, affection//20*20)`. PR 6 병합 뒤 `p2_core.stage_of` | `test_casanova_eye` |
+| 단계 이름 | `p2_presentation.eye_stage_text` (기획서 15쪽) | `test_stage_text_labels` |
+| MBTI | 배역 시드 `roleMBTI` | — |
+DB 스키마에는 공개 상태 전용 필드가 필요 없다. 설계: [design/CASANOVA_EYE.md](design/CASANOVA_EYE.md).
+
+### 확장할 때
+- 히로인이 늘면: 배역과 `introduced` 효과만 있으면 자동으로 따라온다. 화면은 배역 순서대로 줄을 더한다. 16명이면 밤 요약 틀(1360×635)에 다 들어가지 않으므로 스크롤이나 「인사한 사람만」 표시가 필요하다.
+- 탈락·이탈(PR 6 `dropped` 등) 히로인의 표시 방식은 아직 정하지 않았다.
+- 방 허브의 정보 확장은 같은 함수 결과에 칸을 더한다.

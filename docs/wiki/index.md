@@ -16,4 +16,4 @@ Status: 뼈대 · 2026-11-25
 
 ## 페이지 목록
 
-(아직 없음)
+- [rules/casanova-eye.md](rules/casanova-eye.md) — 카사노바의 눈: 언제 열리고 무엇을 보여 주나 (PR 7)
