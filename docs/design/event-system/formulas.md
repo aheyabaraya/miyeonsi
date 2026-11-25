@@ -161,6 +161,7 @@ Founder 확인 뒤 Codex(Sol, 노력 medium)가 구현한다. 넘길 때 이 문
 {"event_id":"ev.2024-05.festival","beat_id":"m05.b3","game_cast_id":"cast.04",
  "min_affection":20,"max_affection":85,"stages":[20,40,60,80],
  "stage_split":true,"cells":12,
+ "event_month":"2024-05","speech_tiers":["casual"],"relation":"peer",
  "input_hash":"sha256:…","calc_version":"eventsys.ranges.v1"}
 ```
 
@@ -170,7 +171,10 @@ Founder 확인 뒤 Codex(Sol, 노력 medium)가 구현한다. 넘길 때 이 문
 | `stages` | 걸리는 단계(0/20/40/60/80) 오름차순. 비어 있으면 그 히로인은 그 비트에 설 수 없음(줄을 내지 않음) |
 | `stage_split` | `template_beat.stage_split` 값을 그대로 옮김. 참이면 패킷이 `stages`마다 반응을 받고, 거짓이면 공통 한 벌 |
 | `cells` | 그 줄의 반응 칸 수(`stage_split`이면 3 × 단계 수, 아니면 3) |
-| `input_hash` | 템플릿 비트·선택지 태그, 등장 규칙, 점검·하한 값, 궁합표, 시작 호감 표의 해시. R1 「오래됨」 판정에 씀 |
+| `event_month` | 그 펼친 사건이 열리는 달 "YYYY-MM". 사건 날짜가 기간이면 **도입 날짜**(공통 사건은 끼우는 날짜, 사다리·화해 사건은 열릴 수 있는 가장 이른 날짜)의 달 |
+| `relation` | 배역 관계 `peer`/`senior`/`ta` 또는 `null`(EV38 배정 전) |
+| `speech_tiers` | 그 비트·배역에서 닿을 수 있는 말투 단계, `polite`·`casual` 오름차순(F20·F22: 둘만). 관계·달·호감 범위로 정한다(stage-matching 8절). **`relation`이 `null`이면 `["polite","casual"]`**(둘 다 쓰게 해 빠지는 변형이 없게 함). 관계가 배정되면 `input_hash`가 바뀌어 그 칸이 오래됨으로 잡히고 필요 없는 변형은 `VARIANT_EXTRA` 경고로 정리한다 |
+| `input_hash` | 템플릿 비트·선택지 태그, 등장 규칙, 점검·하한 값, 궁합표, 시작 호감 표, **사건 달, 배역 관계, 말투 단계 규칙(voice 프로필 판)**의 해시. R1 「오래됨」 판정에 씀 |
 
 계산법: 구간 계산(선택·일정 칸마다 ±5, 0~100 자름). 1년 경로를 펼치지 않는다.
 
