@@ -1,0 +1,131 @@
+"""Load and check event design fixtures."""
+import csv
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+DESIGN = ROOT / 'docs/design/event-system'
+SEED = ROOT / 'db/seed'
+
+
+class ModelError(ValueError):
+    def __init__(self, code, detail):
+        super().__init__(f'{code}: {detail}')
+        self.code = code
+
+
+def jsonl(name):
+    return [json.loads(line) for line in (SEED / (name + '.jsonl')).read_text().splitlines() if line.strip()]
+
+
+def csv_rows(name):
+    with (DESIGN / 'data' / name).open(encoding='utf-8-sig', newline='') as stream:
+        return list(csv.DictReader(stream))
+
+
+def prototype_data():
+    return json.loads((Path(__file__).parent / 'fixtures/prototype.events.json').read_text())
+
+
+def cast_data(event=None):
+    """Resolve prototype slots and MBTI from fixture, checked against seed rows."""
+    fixture = prototype_data()
+    event = event or fixture['events'][0]
+    slots = {slot: rows[0]['cast'] for slot, rows in event['slotCandidates'].items()}
+    seed_types = {row['cast_id']: row['role_mbti'] for row in jsonl('cast')}
+    fixture_types = {row['cast']: row.get('mbti') for source in fixture['events']
+                     for rows in source['slotCandidates'].values() for row in rows if row.get('mbti')}
+    types = {}
+    for rows in event['slotCandidates'].values():
+        for row in rows:
+            cid = row['cast']
+            specified = row.get('mbti') or fixture_types.get(cid)
+            seeded = seed_types.get(cid)
+            if specified and seeded and specified != seeded:
+                raise ModelError('E_CAST_MBTI', cid)
+            types[cid] = seeded or specified
+            if not types[cid]:
+                raise ModelError('E_CAST_MBTI', cid)
+    return {'slots': slots, 'mbti': types}
+
+
+def events():
+    march = json.loads((DESIGN / 'first-month.event.json').read_text())['event']
+    others = prototype_data()
+    for beat in march['beats']:
+        beat.update(others.get('beatFlags', {}).get(beat['beatID'], {}))
+    result = [march] + others['events']
+    validate(result)
+    return result
+
+
+def validate(events_to_check):
+    trap_counts = {}
+    allowed_tags = {row['emotion_id']: set(json.loads(row['allowed_deltas'])) for row in jsonl('emotion')}
+    allowed_tags.update(flustered={-5, 0, 5}, anger={-5})
+    for event in events_to_check:
+        candidates = event.get('slotCandidates', {})
+        allowed = set(candidates) | set(event.get('derivedSlots', {})) | {'@focus'}
+        if len({x['cast'] for rows in candidates.values() for x in rows}) > 5 or event.get('maxPresent', 5) > 5:
+            raise ModelError('E_PRESENT', event['eventID'])
+        writes = set()
+        event_traps = set()
+        for beat in event['beats']:
+            slots = beat.get('slots', [])
+            if not set(slots) <= allowed:
+                raise ModelError('E_SLOT', beat['beatID'])
+            options = beat.get('options', [])
+            if beat.get('kind', 'decision') == 'decision' and len(options) != 3:
+                raise ModelError('E_OPTIONS', beat['beatID'])
+            appeals = [o.get('appeal') for o in options if o.get('family') == 'personality']
+            if appeals and (len(appeals) != 3 or appeals.count(None) != 1 or len(set(appeals) - {None}) != 2 or
+                            not any(set(appeals) == {a, b, None} for a, b in [('E','I'),('S','N'),('T','F'),('J','P')])):
+                raise ModelError('E_PERSONALITY', beat['beatID'])
+            for option in options:
+                if not set(option.get('authored', {})) <= allowed or (option.get('favors') and option['favors'] not in allowed):
+                    raise ModelError('E_SLOT', beat['beatID'])
+                if len(option.get('recall', [])) > 2:
+                    raise ModelError('E_MEMORY_READ', beat['beatID'])
+                tag = option.get('emotionTag')
+                if tag:
+                    if tag not in allowed_tags:
+                        raise ModelError('E_EMOTION_TAG', beat['beatID'])
+                    authored = [value for value in option.get('authored', {}).values() if value is not None]
+                    if authored and any(value not in allowed_tags[tag] for value in authored):
+                        raise ModelError('E_EMOTION_DELTA', beat['beatID'])
+                writes.update(option.get('writes', []))
+                writes.update(option.get('writesOnPositive', []))
+            if beat.get('trapBeat'):
+                trap_slots = set(beat.get('trapSlots', slots))
+                if len(trap_slots) > 1:
+                    raise ModelError('E_TRAP_BEAT', beat['beatID'])
+                for slot in trap_slots:
+                    for row in candidates.get(slot, []):
+                        cast = row['cast']
+                        if cast in event_traps:
+                            raise ModelError('E_TRAP_EVENT', cast)
+                        event_traps.add(cast)
+                        if event['monthKey'] < '2024-10':
+                            trap_counts[cast] = trap_counts.get(cast, 0) + 1
+                            if trap_counts[cast] > 2:
+                                raise ModelError('E_TRAP_BOUNDARY', cast)
+        if len(writes) > 3:
+            raise ModelError('E_MEMORY_WRITE', event['eventID'])
+        if 'choiceMade' in json.dumps([event.get('opens', []), event.get('openCondition'),
+                                       event.get('availability')], ensure_ascii=False):
+            raise ModelError('E_OPEN_CHOICE', event['eventID'])
+    return True
+
+
+def unresolved(events_to_check):
+    gaps = []
+    for event in events_to_check:
+        for beat in event['beats']:
+            if any(option.get('family') == 'authored' and any(value is None for value in option.get('authored', {}).values())
+                   for option in beat['options']):
+                gaps.append({'event': event['eventID'], 'beat': beat['beatID'],
+                             'reason': beat.get('trapPending') or 'choice values undecided'})
+            if beat.get('unresolvedMemoryRead'):
+                gaps.append({'event': event['eventID'], 'beat': beat['beatID'],
+                             'reason': beat['unresolvedMemoryRead']})
+    return gaps
