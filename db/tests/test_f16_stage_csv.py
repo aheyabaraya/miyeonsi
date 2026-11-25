@@ -72,7 +72,7 @@ class F16StageCsvTests(unittest.TestCase):
                 self.assertEqual(result['stage_tail_line'], [])
                 self.assertEqual(result['ladder_template'], [])
             working = result
-        conn = yeardb.build(':memory:', self.root / 'k1-009')
+        conn = yeardb.build(':memory:', self.root / 'k1-010')
         try:
             self.assertEqual(conn.execute('PRAGMA foreign_key_check').fetchall(), [])
         finally:
@@ -117,7 +117,7 @@ class F16StageCsvTests(unittest.TestCase):
             'export-csv', '--seed-dir', str(cat.seed), '--dir', str(dest),
         ])
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, f'EXPORTED CSV: {dest} files=5\n')
+        self.assertEqual(stdout, f'EXPORTED CSV: {dest} files={len(CSV_FILES)}\n')
         self.assertEqual(tuple(p.name for p in sorted(dest.iterdir(), key=lambda p: p.name)), tuple(sorted(CSV_FILES)))
 
         emotion_rows = []
@@ -133,6 +133,10 @@ class F16StageCsvTests(unittest.TestCase):
         expected = {
             '감정.csv': _csv_bytes(
                 ['감정', '점수 이동', '지속', '설명', '출처', 'ID'], emotion_rows,
+            ),
+            '함정.csv': _csv_bytes(
+                ['유형', '상황 태그', '하는 일', '값', '감정 꼬리표', '근거', '힌트 초안', '수첩 초안', 'ID'],
+                [],
             ),
             '단계.csv': _csv_bytes(
                 ['단계', '호감 범위', '표정', '대사 거리감', '표정 자산', '클릭 음성', '설명', '출처', 'ID'],
@@ -177,7 +181,7 @@ class F16StageCsvTests(unittest.TestCase):
             'export-csv', '--seed-dir', str(cat.seed), '--dir', str(dest), '--check',
         ])
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, f'OK CSV: {dest} files=5\n')
+        self.assertEqual(stdout, f'OK CSV: {dest} files={len(CSV_FILES)}\n')
 
         readme = dest / 'README.md'
         before = {p.name: p.read_bytes() for p in dest.iterdir()}
@@ -227,6 +231,13 @@ class F16StageCsvTests(unittest.TestCase):
             check,
             _csv_bytes(
                 ['사건', '등장 하한', '탈락 문턱', '유력 문턱', '등장 상한', '등장 순서', '설명', '출처', 'ID'],
+                [],
+            ),
+        )
+        self.assertEqual(
+            (dest / '함정.csv').read_bytes(),
+            _csv_bytes(
+                ['유형', '상황 태그', '하는 일', '값', '감정 꼬리표', '근거', '힌트 초안', '수첩 초안', 'ID'],
                 [],
             ),
         )

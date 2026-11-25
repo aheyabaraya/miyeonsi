@@ -142,3 +142,19 @@ filling `choice_option.intent_id` for real beats (event-system data step), `docs
   contract unchanged). F171 counts trap encounters per beat × cast (one situation tag per beat by schema).
 - 함정.csv 「근거」 = `type_doc_ref`; `evidence` stays a seed memo column.
 - F171 multi-beat fixtures may call the checker directly while F166 blocks multi-beat export (Codex NOTES 4).
+
+## 9 Implementation review (db-schema session, 2026-11-25)
+
+Implemented by Grok 4.6 xhigh (loom-agent run 0f180ed4, 36 min, no shell). Reviewer ran everything and fixed:
+- F171 returned a violation whenever no route boundary existed or an event date could not be placed, even for a single
+  trap. Now such encounters count as "before the October boundary" (conservative) and the normal limits apply.
+- F169 checked one merged slot list per cast and failed when a cast's slots had different authored defaults. Replaced by
+  event-system's rule (traps.md §3, commit 2ba2cab): every (slot, cast) pair is checked on its own — fixed casts in the
+  slot named by their cast ID, every `event_slot_candidate`, and `@focus` = candidates of the slots favoured by the previous
+  beat of the same event (by `order_key`; the schema has no `focus_from` column). Messages now name beat/slot/cast.
+  Reviewer-added test `F169SlotPairTests`.
+- Test helper `_prepare_f169` compared dict values as dict keys (TypeError); the F171 fixture used dates missing from the
+  calendar (FK).
+Results: all tests pass; real seed `migrate.py` 10→11 then NOOP; `yeardb.py check` byte-identical for year.json and the three
+actor JSON files; 21 situation tags, 63 intents, 44 traps, 2 `registry_import` rows (commit 3bb1736, both sha256);
+함정.csv generated; `local_verify.sh` passes.

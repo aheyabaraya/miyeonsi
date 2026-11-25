@@ -56,8 +56,8 @@ CREATE TABLE candidate (
   flow                  TEXT NOT NULL CHECK (flow IN ('next_beat','end_event','next_if_positive')),
   reaction_class        TEXT NOT NULL CHECK (reaction_class IN ('match','opposite','neutral','sulk','unexpected')),
   agent_delta           INTEGER NOT NULL CHECK (agent_delta IN (-5,0,5)),
-  rule_delta            INTEGER CHECK (rule_delta IN (-5,0,5)),       -- NULL = no rule row yet; already includes trap swap
-  rule_trap_id          TEXT,                                          -- heroine_trap applied by the rule (교차 주의), NULL if none
+  rule_delta            INTEGER CHECK (rule_delta IN (-5,0,5)),       -- NULL = no rule row yet; final rule value including any type_trap table value and emotion shift
+  rule_trap_id          TEXT,                                          -- type_trap.trap_id whose value set the result; NULL if none
   score_status          TEXT NOT NULL CHECK (score_status IN ('match','mismatch','no_rule')),
   other_heroine_json    TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(other_heroine_json)),  -- candidates only; shape from event-system
   emotion_tag           TEXT CHECK (emotion_tag IN ('sulk','jealousy','hurt','disappointment','wariness','flutter','moved')),
@@ -88,7 +88,7 @@ CREATE UNIQUE INDEX candidate_one_approved_per_slot
 
 -- Append-only review history. 'propose_trap' records a reviewer's suggestion that an
 -- unexpected agent reaction may be a new 교차 주의 trap; it never changes the score.
--- The trap list itself is owned by mbti-criteria (persona canon, heroine_trap).
+-- The predefined type_trap registry is owned by mbti-criteria; a proposal never changes a rule score.
 CREATE TABLE review_log (
   log_id        INTEGER PRIMARY KEY,
   candidate_id  INTEGER NOT NULL REFERENCES candidate(candidate_id),

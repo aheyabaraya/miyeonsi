@@ -63,7 +63,7 @@ def snapshot_jsonl(directory):
 
 
 # Frozen version-1 seed (the input of the migration chain), copied from commit 82eab82.
-# Live db/seed stays at format 5 until the reviewer runs migrate; tests start from this fixture.
+# Live db/seed stays at format 10 until the reviewer runs migrate 010; tests start from this fixture.
 SEED_V1 = pathlib.Path(__file__).resolve().parent / 'fixtures' / 'seed_v1'
 
 
@@ -142,7 +142,7 @@ def run_migrate(argv):
 
 
 def finish_migrations(tables, current, mods, dest, highlight, seed_dir_for_ctx, inject_fail=None):
-    """Apply remaining migrations from `current` and write a v10 seed into dest."""
+    """Apply remaining migrations from `current` and write a current-format seed into dest."""
     migrate_mod = load_migrate()
     remaining = [(num, name, mod) for num, name, mod in mods if mod.FROM_VERSION >= current]
 
@@ -187,9 +187,9 @@ def write_png(path, data=PNG_M01):
 
 
 def synthetic_rows():
-    """Minimal v10 catalog matching CHANGE_MGMT_SPEC §9 fixture plus F16 columns."""
+    """Minimal v11 catalog matching CHANGE_MGMT_SPEC §9 fixture plus F16/F23 columns."""
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
-    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 10}]
+    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 11}]
     rows['mbti_type'] = [{'code': 'ENFP', 'sort_order': 0}]
     rows['catalog_meta'] = [{
         'id': 1, 'scope': 'synthetic.change-mgmt', 'schema_version': 4,
@@ -318,7 +318,7 @@ def synthetic_rows():
     for i, oid in enumerate(OPTIONS):
         rows['choice_option'].append({
             'option_id': oid, 'event_id': EVENT, 'beat_id': BEAT, 'display_order': i,
-            'appeal': None, 'favors_slot': None, 'soothe_for_emotion': None, 'flow': 'end_event',
+            'appeal': None, 'intent_id': None, 'favors_slot': None, 'soothe_for_emotion': None, 'flow': 'end_event',
             'text': f'Synthetic option {chr(65 + i)}', 'text_key': None,
             'requires_condition_id': None, 'visible_when_condition_id': None,
             'enabled_when_condition_id': None,

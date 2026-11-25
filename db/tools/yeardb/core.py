@@ -17,7 +17,9 @@ SEED_FORMAT_CURRENT = paths.SEED_FORMAT_CURRENT
 
 CONTENT_TABLES = [
     'seed_meta',
-    'mbti_type', 'personality_pole', 'emotion', 'scene', 'speaker', 'world_flag', 'relationship_flag', 'clue',
+    'mbti_type', 'personality_pole', 'emotion',
+    'registry_import', 'situation_tag', 'option_intent', 'type_trap',
+    'scene', 'speaker', 'world_flag', 'relationship_flag', 'clue',
     'catalog_meta', 'ruleset', 'ruleset_identity_clue', 'ruleset_identity_flag', 'rule_pole_affection',
     'rule_event_outcome', 'rule_dropout',
     'mbti_affinity', 'initial_profile', 'initial_profile_affection',
@@ -388,6 +390,8 @@ def check_rules(conn):
     if problems:
         raise ExportError('Rule check failed:\n  ' + '\n  '.join(problems))
     check_f16_export(conn, pending)
+    from . import rules as rulesmod
+    return rulesmod.check_f23_traps(conn)
 
 
 def _resolve_field(value, names, table, pk, field):
@@ -725,13 +729,15 @@ def export_bundle(seed_dir=SEED, channel='development', runtime_root=None):
     runtime_root = pathlib.Path(runtime_root or RUNTIME)
     conn = build(':memory:', seed_dir)
     try:
-        check_rules(conn)
+        rule_warnings = check_rules(conn) or []
         assetsmod.check_tombstones(conn)
         names, current = namesmod.names_by_cast(conn)
         exported = [r['cast_id'] for r in _rows(conn, 'SELECT cast_id FROM "cast" ORDER BY display_order')]
         namesmod.require_exported_cast_names(conn, exported)
         assetsmod.check_cast_asset_owners(conn, current)
-        warnings = assetsmod.collect_asset_warnings(conn, channel, runtime_root, exported)
+        warnings = list(rule_warnings) + assetsmod.collect_asset_warnings(
+            conn, channel, runtime_root, exported,
+        )
         year = db_to_year(conn)
         actor_texts = assetsmod.export_actor_texts(conn, names, current)
     finally:

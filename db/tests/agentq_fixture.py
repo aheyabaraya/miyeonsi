@@ -165,7 +165,7 @@ def _event_row(event_id, title, display_order, purpose):
 def _option_row(option_id, event_id, beat_id, display_order, text, appeal=None):
     return {
         'option_id': option_id, 'event_id': event_id, 'beat_id': beat_id,
-        'display_order': display_order, 'appeal': appeal, 'favors_slot': None,
+        'display_order': display_order, 'appeal': appeal, 'intent_id': None, 'favors_slot': None,
         'soothe_for_emotion': None, 'flow': 'end_event', 'text': text, 'text_key': None,
         'requires_condition_id': None, 'visible_when_condition_id': None,
         'enabled_when_condition_id': None, 'response_contract': None, 'extra_json': {},
@@ -174,7 +174,7 @@ def _option_row(option_id, event_id, beat_id, display_order, text, appeal=None):
 
 def _seed_rows():
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
-    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 10}]
+    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 11}]
     rows['personality_pole'] = [
         {'pole': 'E', 'axis': 'EI', 'opposite_pole': 'I'},
         {'pole': 'I', 'axis': 'EI', 'opposite_pole': 'E'},

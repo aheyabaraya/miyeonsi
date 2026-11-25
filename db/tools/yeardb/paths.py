@@ -17,7 +17,7 @@ HIGHLIGHT_DEFAULT = pathlib.Path('/Users/yuminseog/loom_hq/storage/highlight')
 
 PYTHON_MIN = (3, 12, 0)
 SQLITE_MIN = (3, 45, 0)
-SEED_FORMAT_CURRENT = 10
+SEED_FORMAT_CURRENT = 11
 
 ACTOR_RUNTIME_FILES = (
     'game/data/saeyan_actor.json',

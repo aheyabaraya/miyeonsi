@@ -1,10 +1,10 @@
-"""J5 design CSV export: 감정, 단계, 점검, 사건 목록, README."""
+"""J5 design CSV export: 감정, 함정, 단계, 점검, 사건 목록, README."""
 import csv, io, os, pathlib, shutil, tempfile
 from . import core, paths
 from .errors import CliError
 
-CSV_FILES = ('감정.csv', '단계.csv', '점검.csv', '사건 목록.csv', 'README.md')
-README_BODY = '이 파일들은 DB 시드에서 생성됩니다. 수정하려면 db/seed의 원본을 고치고 다시 내보내세요.\n'
+CSV_FILES = ('감정.csv', '함정.csv', '단계.csv', '점검.csv', '사건 목록.csv', 'README.md')
+README_BODY = '이 파일들은 DB 시드에서 생성됩니다. 함정.csv도 시드에서 만듭니다. 수정하려면 db/seed의 원본을 고치고 다시 내보내세요.\n'
 STAGE_RANGE = {
     0: '0–19',
     20: '20–39',
@@ -133,6 +133,40 @@ def render_csv_files(conn):
         ),
     }
 
+    def _signed_delta(value):
+        n = int(value)
+        if n > 0:
+            return f'+{n}'
+        if n < 0:
+            return '\u2212' + str(abs(n))
+        return '0'
+
+    trap_rows = []
+    for r in _rows(
+        conn,
+        'SELECT t.*, s.label_ko AS situation_label, i.label_ko AS intent_label '
+        'FROM type_trap t '
+        'JOIN situation_tag s ON s.situation_tag_id=t.situation_tag_id '
+        'JOIN option_intent i ON i.intent_id=t.intent_id '
+        'AND i.situation_tag_id=t.situation_tag_id '
+        'ORDER BY t.mbti, t.situation_tag_id, t.intent_id, t.trap_id',
+    ):
+        trap_rows.append([
+            r['mbti'],
+            _free(r['situation_label'], f'situation_tag.label_ko:{r["situation_tag_id"]}'),
+            _free(r['intent_label'], f'option_intent.label_ko:{r["intent_id"]}'),
+            _signed_delta(r['delta']),
+            _label('emotion', 'emotion_id', r['emotion_tag']) if r['emotion_tag'] else '',
+            _free(r['type_doc_ref'], f'type_trap.type_doc_ref:{r["trap_id"]}'),
+            _free(r['hint_text_draft'], f'type_trap.hint_text_draft:{r["trap_id"]}'),
+            _free(r['journal_text_draft'], f'type_trap.journal_text_draft:{r["trap_id"]}'),
+            r['trap_id'],
+        ])
+    files['함정.csv'] = _csv_bytes(
+        ['유형', '상황 태그', '하는 일', '값', '감정 꼬리표', '근거', '힌트 초안', '수첩 초안', 'ID'],
+        trap_rows,
+    )
+
     meaning = {r['stage']: r for r in _rows(conn, 'SELECT * FROM stage_meaning')}
     stage_rows = []
     for r in _rows(
@@ -205,8 +239,10 @@ def render_csv_files(conn):
     beat_rows = []
     for b in _rows(
         conn,
-        'SELECT b.*, e.title AS event_title, e.type AS event_type, e.display_order '
+        'SELECT b.*, e.title AS event_title, e.type AS event_type, e.display_order, '
+        'st.label_ko AS situation_label '
         'FROM template_beat b JOIN event e ON e.event_id=b.event_id '
+        'LEFT JOIN situation_tag st ON st.situation_tag_id=b.situation_tag_id '
         'ORDER BY e.display_order, b.order_key, b.beat_id',
     ):
         flows = []
@@ -230,7 +266,7 @@ def render_csv_files(conn):
             _free(b['season'], f'template_beat.season:{b["beat_id"]}'),
             _free(b['weather'], f'template_beat.weather:{b["beat_id"]}'),
             _free(b['time_of_day'], f'template_beat.time_of_day:{b["beat_id"]}'),
-            '',
+            _free(b.get('situation_label'), f'situation_tag.label_ko:{b["situation_tag_id"]}'),
             ' / '.join(flows),
             _free(b['note'], f'template_beat.note:{b["beat_id"]}'),
             _free(b['source'], f'template_beat.source:{b["beat_id"]}'),
@@ -257,7 +293,7 @@ def export_csv(seed_dir, dest_dir, check_only=False):
             path = dest_dir / name
             if not path.is_file() or path.read_bytes() != data:
                 raise CliError('X001', f'csv differs: {name}')
-        return f'OK CSV: {dest_dir} files=5\n'
+        return f'OK CSV: {dest_dir} files={len(CSV_FILES)}\n'
     tmp = pathlib.Path(tempfile.mkdtemp(prefix='yeardb-csv-'))
     try:
         for name, data in ordered:
@@ -270,4 +306,4 @@ def export_csv(seed_dir, dest_dir, check_only=False):
             os.replace(tmp_file, target)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    return f'EXPORTED CSV: {dest_dir} files=5\n'
+    return f'EXPORTED CSV: {dest_dir} files={len(CSV_FILES)}\n'

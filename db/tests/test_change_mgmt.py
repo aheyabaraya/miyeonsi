@@ -220,7 +220,7 @@ class TombstoneImpactCheckTests(unittest.TestCase):
 
         self.cat.rows['choice_option'].append({
             'option_id': removed, 'event_id': fx.EVENT, 'beat_id': fx.BEAT, 'display_order': 2,
-            'appeal': None, 'favors_slot': None, 'soothe_for_emotion': None, 'flow': 'end_event',
+            'appeal': None, 'intent_id': None, 'favors_slot': None, 'soothe_for_emotion': None, 'flow': 'end_event',
             'text': 'Synthetic option C', 'text_key': None,
             'requires_condition_id': None, 'visible_when_condition_id': None,
             'enabled_when_condition_id': None, 'response_contract': None, 'extra_json': {},

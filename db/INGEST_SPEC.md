@@ -16,9 +16,7 @@ profile file, not a prose .md).
 
 - R1 The game never opens SQLite. Nothing here changes `renpy/phase3-year-runtime/game/**`, `year.json`,
   or save structures.
-- R2 The final affection delta is always the rule-table value (`rule_delta`), which already includes the
-  trap swap. A trap is a predefined 교차 주의 entry (`heroine_trap`), never an agent opinion.
-  An agent score that differs is only flagged (`score_status = 'mismatch'`).
+- R2 The final affection delta is always the rule-table value (`rule_delta`), including any predefined `type_trap` table value for the heroine role MBTI, beat situation tag, and option intent. A trap is a predefined 교차 주의 entry, never an agent opinion. An agent score that differs is only flagged (`score_status = 'mismatch'`).
 - R3 Same input bundle + same sample index never calls the agent twice (cache key in `agent_run`).
 - R4 Ingesting the same `run_id` twice is a no-op. Every ingest is one SQLite transaction.
 - R5 A candidate whose effective voice status is `fail` cannot be approved. A reviewer edit is
@@ -153,7 +151,7 @@ Synthetic output example (`packetHash` is substituted with the actual computed 6
 class Finding(TypedDict): ruleID: str; severity: Literal['error','warning']; span: list[int]; message: str
 def validate_voice(text: str, profile_id: str, profile_version: str) -> list[Finding]   # voice-rules
 def rule_delta(option_id: str, cast_id: str, beat_id: str, state: dict) -> tuple[int|None, str|None]
-    # (delta incl. trap swap and emotion shift, applied heroine_trap id) — mbti-criteria / event-system
+    # (final delta after authored default, optional type_trap table value, and emotion shift; type_trap.trap_id that supplied a value, or None) — event-system
 ```
 - Loaded from env `MIYEONSI_VOICE_VALIDATOR=module:function` and `MIYEONSI_RULE_TABLE=module:function`.
 - Voice validator missing → ingest fails (exit 1) unless `--voice-stub`, which records `voice_status='warn'`
@@ -207,7 +205,7 @@ Concrete assertions for the numbered cases: (1) permute object key insertion ord
 4. each `F0xx` format error → run recorded with `format_status='failed'`, zero candidates, exit 2.
 5. voice error → `fail`, cannot approve; edit → re-validated → approvable when pass/warn.
 6. rule mismatch → cannot approve with agent delta (schema), approve with rule delta works.
-7. trap applied by rule (stub) → `rule_trap_id` stored, approved delta = swapped rule delta.
+7. predefined type_trap table value returned by the rule stub → rule_trap_id stores type_trap.trap_id and approved_delta equals the returned rule_delta, even when agent_delta differs.
 8. no rule → approval refused.
 9. bulk `--clean` approves only pass+match.
 10. supersede: second approval of same slot marks first `superseded`, seed rows replaced via provenance only.

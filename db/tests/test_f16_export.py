@@ -37,7 +37,7 @@ def _beat(event_id, beat_id, order_key, stage_split=0):
 def _option(option_id, event_id, beat_id, display_order, text='Synthetic A', flow='end_event'):
     return {
         'option_id': option_id, 'event_id': event_id, 'beat_id': beat_id,
-        'display_order': display_order, 'appeal': None, 'favors_slot': None,
+        'display_order': display_order, 'appeal': None, 'intent_id': None, 'favors_slot': None,
         'soothe_for_emotion': None, 'flow': flow, 'text': text, 'text_key': None,
         'requires_condition_id': None, 'visible_when_condition_id': None,
         'enabled_when_condition_id': None, 'response_contract': None, 'extra_json': {},

@@ -12,7 +12,8 @@ from .core import (
     seed_format_version, schema_format_version, check_tool_versions,
     assert_seed_matches_schema, tables_sha256, validate_runtime,
 )
-from . import csv_export
+from .rules import trap_value, check_f23_traps, check_f171, check_f172, f171_first_violation
+from . import csv_export, registry, rules
 from .cli import main
 from . import tokens, names, assets, impact
 

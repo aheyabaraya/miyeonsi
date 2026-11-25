@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""F16 §5: chain 1→10, per-step K1, 007 appeal copy, CHECKs, 009 flags."""
+"""F16 §5: chain 1→11, per-step K1, 007 appeal copy, CHECKs, 009 flags, 010 traps."""
 import copy, importlib.util, json, pathlib, sqlite3, sys, tempfile, unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -64,7 +64,7 @@ class F16MigrationTests(unittest.TestCase):
         with fx.highlight_env(self.highlight):
             return fx.run_migrate(self._migrate_argv(*extra))
 
-    def test_chain_v1_to_10_noop_and_check(self):
+    def test_chain_v1_to_11_noop_and_check(self):
         v1 = yeardb.load_seed_dicts(self.seed)
         self.assertEqual(len(v1['event']), 51)
         self.assertEqual(len(v1['choice']), 40)
@@ -78,19 +78,19 @@ class F16MigrationTests(unittest.TestCase):
 
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'MIGRATED 1 -> 10 steps=001,002,003,004,005,006,007,008,009\n')
-        self.assertEqual(yeardb.seed_format_version(self.seed), 10)
+        self.assertEqual(stdout, 'MIGRATED 1 -> 11 steps=001,002,003,004,005,006,007,008,009,010\n')
+        self.assertEqual(yeardb.seed_format_version(self.seed), 11)
         fx.assert_k1(self, self.seed, self.highlight)
         after = fx.snapshot_jsonl(self.seed)
 
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'NOOP seed_format_version=10\n')
+        self.assertEqual(stdout, 'NOOP seed_format_version=11\n')
         self.assertEqual(fx.snapshot_jsonl(self.seed), after)
 
         code, stdout, err = self._run_migrate('--check')
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'OK migration: seed_format_version=10 pending=0\n')
+        self.assertEqual(stdout, 'OK migration: seed_format_version=11 pending=0\n')
 
         conn = yeardb.build(':memory:', self.seed)
         try:
@@ -188,6 +188,13 @@ class F16MigrationTests(unittest.TestCase):
                 for i, flag_id in enumerate(NEW_FLAGS):
                     row = next(r for r in not_ready if r['flag_id'] == flag_id)
                     self.assertEqual(row['sort_order'], 48 + i)
+            elif num == '010':
+                self.assertEqual(len(result['situation_tag']), 21)
+                self.assertEqual(len(result['option_intent']), 63)
+                self.assertEqual(len(result['type_trap']), 44)
+                self.assertEqual(len(result['registry_import']), 2)
+                for row in result['choice_option']:
+                    self.assertIsNone(row['intent_id'])
             working = result
 
     def test_007_synthetic_appeal_moves_pole(self):

@@ -15,6 +15,7 @@ ASSET_TABLES = {
 RULE_TABLES = {
     'rule_pole_affection', 'rule_event_outcome', 'rule_dropout', 'emotion',
     'mbti_affinity', 'ruleset', 'effect', 'condition',
+    'registry_import', 'situation_tag', 'option_intent', 'type_trap',
 }
 # Runtime-contract fingerprint list is not received; these stay unclassified.
 STRUCTURE_TABLES = {
