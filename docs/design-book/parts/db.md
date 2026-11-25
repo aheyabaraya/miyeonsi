@@ -75,9 +75,13 @@ flowchart LR
 매 단계 바이트 일치를 확인했다.
 
 ## 이번에 바뀐 점
+- 독립 검토(Codex Sol high)의 지적 4건을 고쳤다: 바이트 일치를 바이트로 비교(DB-12), 빈 값이 CHECK를 빠져나가는 구멍과 감정 그림의 감정 ID 확인(DB-07), 장면 패킷 판 2에 상황 태그·장소·하는 일·등록부 판(DB-04), 승인 직전 규칙 점수 다시 계산(DB-05). 남은 7건은 「검토할 것」.
+- 제작 지도 페이지([db-graph.html](docs/design-book/db-graph.html))를 더했다.
+
 처음 판이다. 2026-10-10의 「데모에는 DB를 두지 않는다」를 Founder가 2026-11-24에 바꿨다. `docs/DECISIONS.md` 기록은 커맨더가 한다.
 
 ## 검토할 것
+- 아키텍처 검토의 남은 일: 비트별 대사 연결(DB-01), 판 5 내보내기(DB-02), 템플릿 사건 승인(DB-03), 승인 중단 복구(DB-06), 형식 전환 마이그레이션 기준(DB-08), 플레이 거울 표(DB-09), impact 분류(DB-10)
 - 「새얀이」처럼 주격인지 애칭인지 사람이 확인할 곳 76줄: [003_review.jsonl](db/migrations/003_review.jsonl)
 - 호감 선택인데 선택지가 3개가 아닌 기존 원고 9건: [pending_rule_exceptions.json](db/pending_rule_exceptions.json) (event-system·ref-cast 작업과 함께 고친다)
 - 시작 호감 색표 256칸(기획서 14쪽)이 아직 비어 있다

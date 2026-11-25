@@ -9,7 +9,18 @@ VALID_STAGES = {0, 20, 40, 60, 80}
 VALID_FLOWS = ('next_beat', 'end_event', 'next_if_positive')
 DEFAULT_STAGE_RANGES = pathlib.Path('build') / 'eventsys' / 'stage_ranges.jsonl'
 MONTH_RE = re.compile(r'^[0-9]{4}-(0[1-9]|1[0-2])$')
+SHA256_RE = re.compile(r'^[0-9a-f]{64}$')
 OUTPUT_SCHEMA_VERSION = 3
+PACKET_SCHEMA_VERSION = 2
+PROVENANCE_REGISTRIES = ('situation_tags', 'type_traps')
+PACKET_OPTION_KEYS = ('optionID', 'text', 'pole', 'intentID', 'flow')
+PACKET_LOCATION_KEYS = ('id', 'origin', 'sourcePage')
+PACKET_PROVENANCE_KEYS = ('registry', 'commit', 'sha256')
+PACKET_KEYS_COMMON_TAIL = (
+    'castID', 'month', 'relation', 'speechTiers', 'affectionStage',
+    'presentCastIDs', 'stateKinds', 'state', 'options',
+)
+I006_PACKET = 'packet object is not packetSchemaVersion 2'
 
 
 def open_content(path):
@@ -201,6 +212,118 @@ def _affection_stages(stage_range, beat_id, cast_id, split, split_stages=None):
         raise
 
 
+def packet_keys(split):
+    if split:
+        return (
+            'packetSchemaVersion', 'eventID', 'beatID', 'stages',
+            'rangeInputHash', 'calcVersion', 'beatPhase', 'situation',
+            'situationTag', 'location', 'registryProvenance',
+        ) + PACKET_KEYS_COMMON_TAIL
+    return (
+        'packetSchemaVersion', 'eventID', 'beatID', 'beatPhase', 'situation',
+        'situationTag', 'location', 'registryProvenance', 'castID',
+        'month', 'relation', 'speechTiers', 'affectionStage',
+        'rangeInputHash', 'calcVersion',
+        'presentCastIDs', 'stateKinds', 'state', 'options',
+    )
+
+
+def refuse_packet_v1(packet):
+    if isinstance(packet, dict) and packet.get('packetSchemaVersion') == 1:
+        raise AgentqError('I301', 'packetSchemaVersion 1 is obsolete; rebuild packet v2')
+
+
+def load_registry_provenance(conn):
+    rows = conn.execute(
+        "SELECT registry, source_commit, file_sha256 FROM registry_import "
+        "WHERE registry IN ('situation_tags','type_traps') ORDER BY registry",
+    ).fetchall()
+    by_name = {}
+    for row in rows:
+        name = row['registry']
+        if name in by_name:
+            raise AgentqError('P007', f'registry provenance unavailable: {name}')
+        commit, sha = row['source_commit'], row['file_sha256']
+        if not _nonblank(commit) or not isinstance(sha, str) or SHA256_RE.match(sha) is None:
+            raise AgentqError('P007', f'registry provenance unavailable: {name}')
+        by_name[name] = {'registry': name, 'commit': commit, 'sha256': sha}
+    for name in PROVENANCE_REGISTRIES:
+        if name not in by_name:
+            raise AgentqError('P007', f'registry provenance unavailable: {name}')
+    return [by_name[name] for name in PROVENANCE_REGISTRIES]
+
+
+def _location_object(conn, location_id):
+    loc = {'id': None, 'origin': None, 'sourcePage': None}
+    if location_id is None:
+        return loc
+    row = conn.execute(
+        'SELECT location_id FROM location WHERE location_id=?', (location_id,),
+    ).fetchone()
+    if row is None:
+        raise AgentqError('P001', f'beat location not found: {location_id}')
+    loc['id'] = row['location_id']
+    return loc
+
+
+def _i006():
+    raise AgentqError('I006', I006_PACKET)
+
+
+def _require_keys(obj, keys):
+    if not isinstance(obj, dict) or set(obj) != set(keys):
+        _i006()
+
+
+def _require_str_or_none(v):
+    if v is not None and not isinstance(v, str):
+        _i006()
+
+
+def _require_packet_v2_shape(packet, split):
+    if packet.get('packetSchemaVersion') != 2 or type(packet.get('packetSchemaVersion')) is not int:
+        _i006()
+    _require_keys(packet, packet_keys(split))
+    if not _nonblank(packet.get('eventID')) or not _nonblank(packet.get('beatID')):
+        _i006()
+    if packet.get('beatPhase') != 'development' or not _nonblank(packet.get('situation')):
+        _i006()
+    _require_str_or_none(packet.get('situationTag'))
+    loc = packet.get('location')
+    _require_keys(loc, PACKET_LOCATION_KEYS)
+    _require_str_or_none(loc.get('id'))
+    _require_str_or_none(loc.get('origin'))
+    if loc.get('sourcePage') is not None and type(loc.get('sourcePage')) is not int:
+        _i006()
+    prov = packet.get('registryProvenance')
+    if not isinstance(prov, list) or len(prov) != 2:
+        _i006()
+    for entry in prov:
+        _require_keys(entry, PACKET_PROVENANCE_KEYS)
+        if not _nonblank(entry.get('registry')) or not _nonblank(entry.get('commit')):
+            _i006()
+        sha = entry.get('sha256')
+        if not isinstance(sha, str) or SHA256_RE.match(sha) is None:
+            _i006()
+    if not _nonblank(packet.get('castID')):
+        _i006()
+    options = packet.get('options')
+    if not isinstance(options, list):
+        _i006()
+    for opt in options:
+        _require_keys(opt, PACKET_OPTION_KEYS)
+        if not _nonblank(opt.get('optionID')) or not _nonblank(opt.get('text')):
+            _i006()
+        _require_str_or_none(opt.get('pole'))
+        _require_str_or_none(opt.get('intentID'))
+        if opt.get('flow') not in VALID_FLOWS:
+            _i006()
+    if split:
+        stages = packet.get('stages')
+        if not isinstance(stages, list):
+            _i006()
+
+
 def apply_speech_fields(packet, cast, stage_range, beat_id, cast_id, split, split_stages=None):
     if stage_range is None:
         _p015(beat_id, cast_id)
@@ -278,8 +401,10 @@ def build_packet_object(conn, event_id, beat_id, cast_id, stage_range=None):
     if not _nonblank(situation):
         raise AgentqError('P001', f'event has no situation text: {event_id}')
     split = int(beat['stage_split'] or 0) == 1
+    provenance = load_registry_provenance(conn)
+    location = _location_object(conn, beat['location_id'])
     packet = {
-        'packetSchemaVersion': 1,
+        'packetSchemaVersion': PACKET_SCHEMA_VERSION,
         'eventID': event_id,
         'beatID': beat_id,
     }
@@ -295,8 +420,9 @@ def build_packet_object(conn, event_id, beat_id, cast_id, stage_range=None):
     packet.update({
         'beatPhase': 'development',
         'situation': situation,
-        'situationTag': None,
-        'location': {'id': None, 'origin': None, 'sourcePage': None},
+        'situationTag': beat['situation_tag_id'],
+        'location': location,
+        'registryProvenance': provenance,
         'castID': cast_id,
     })
     apply_speech_fields(packet, cast, stage_range, beat_id, cast_id, split, split_stages)
@@ -309,6 +435,7 @@ def build_packet_object(conn, event_id, beat_id, cast_id, stage_range=None):
                 'optionID': o['option_id'],
                 'text': o['text'],
                 'pole': o['appeal'] if o['appeal'] else None,
+                'intentID': o['intent_id'] if o['intent_id'] else None,
                 'flow': o['flow'],
             }
             for o in options
@@ -318,9 +445,10 @@ def build_packet_object(conn, event_id, beat_id, cast_id, stage_range=None):
 
 
 def check_packet_against_content(ctx, packet):
-    """Ingest preflight: packet flow and stages must match content + range artifact."""
+    """Ingest preflight: packet v2 context, flow and stages must match content + range artifact."""
+    refuse_packet_v1(packet)
     if not isinstance(packet, dict):
-        raise AgentqError('I006', 'packet object is not packetSchemaVersion 1')
+        raise AgentqError('I006', I006_PACKET)
     event_id, beat_id, cast_id = packet.get('eventID'), packet.get('beatID'), packet.get('castID')
     conn = open_content(ctx.content_db)
     try:
@@ -331,6 +459,7 @@ def check_packet_against_content(ctx, packet):
         if beat is None:
             raise AgentqError('I006', f'unknown beat: {beat_id}')
         split = int(beat['stage_split'] or 0) == 1
+        _require_packet_v2_shape(packet, split)
         rng = stage_range_row(ctx, event_id, beat_id, cast_id)
         got_stages = packet.get('stages')
         if split:
@@ -344,8 +473,6 @@ def check_packet_against_content(ctx, packet):
             if packet.get('calcVersion') != rng.get('calc_version'):
                 raise AgentqError('I008', f'packet stages differ from content for beat {beat_id}')
         else:
-            if 'stages' in packet:
-                raise AgentqError('I008', f'packet stages differ from content for beat {beat_id}')
             if rng is None:
                 raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
             if packet.get('rangeInputHash') != rng.get('input_hash'):
@@ -362,16 +489,20 @@ def check_packet_against_content(ctx, packet):
             raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
         if packet.get('relation') != rng.get('relation'):
             raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
-        options = conn.execute(
-            'SELECT * FROM choice_option WHERE event_id=? AND beat_id=? ORDER BY display_order, option_id',
-            (event_id, beat_id),
-        ).fetchall()
-        by_id = {o['option_id']: o for o in options}
-        for o in packet.get('options') or []:
-            oid = o.get('optionID')
-            row = by_id.get(oid)
-            if row is None or o.get('flow') != row['flow']:
-                raise AgentqError('I006', 'packet option flow does not match content')
+        expected, _speaker = build_packet_object(conn, event_id, beat_id, cast_id, stage_range=rng)
+        if (
+            packet.get('situationTag') != expected['situationTag']
+            or packet.get('location') != expected['location']
+            or packet.get('registryProvenance') != expected['registryProvenance']
+        ):
+            raise AgentqError('I303', f'packet context differs from content for beat {beat_id}')
+        got_opts = packet.get('options')
+        exp_opts = expected['options']
+        if len(got_opts) != len(exp_opts):
+            raise AgentqError('I303', f'packet context differs from content for beat {beat_id}')
+        for got, exp in zip(got_opts, exp_opts):
+            if any(got.get(k) != exp[k] for k in ('intentID', 'text', 'pole', 'flow')):
+                raise AgentqError('I303', f'packet context differs from content for beat {beat_id}')
     finally:
         conn.close()
 

@@ -360,11 +360,11 @@ def _k1_against_runtime(seed_dir, runtime_root, year_path):
     from . import core
     year_text, actor_texts, _warnings = core.export_bundle(seed_dir, 'development', runtime_root)
     year_path = pathlib.Path(year_path)
-    if year_text != year_path.read_text(encoding='utf-8'):
+    if not paths.same_bytes(year_path, year_text):
         raise CliError('M004', f'phase-1 export differs: {year_path.name}')
     for rel, text in actor_texts.items():
         dest = year_path.parent / pathlib.Path(rel).name
-        if not dest.is_file() or dest.read_text(encoding='utf-8') != text:
+        if not paths.same_bytes(dest, text):
             raise CliError('M004', f'phase-1 export differs: {rel}')
 
 

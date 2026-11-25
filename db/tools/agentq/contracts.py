@@ -56,7 +56,6 @@ def rule_stub_from_table(table):
     def rule_delta(option_id, cast_id, beat_id, state):
         for key in (
             (option_id, cast_id, beat_id, _freeze(state)),
-            (option_id, cast_id, beat_id, state),
             (option_id, cast_id, beat_id),
             option_id,
         ):

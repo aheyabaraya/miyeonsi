@@ -7,7 +7,7 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 import yeardb  # noqa: E402
 from yeardb.errors import CliError, ExportError  # noqa: E402
-from yeardb.paths import DB_DIR, MIGRATIONS, REPO, RUNTIME, SEED  # noqa: E402
+from yeardb.paths import DB_DIR, MIGRATIONS, REPO, RUNTIME, SEED, same_bytes  # noqa: E402
 
 BACKUP_NAME = '.migrate-backup'
 NEW_NAME = '.migrate-new'
@@ -202,14 +202,13 @@ def apply_in_memory(tables, mods, current, ctx_factory):
 def _year_and_actor_hashes(seed_dir, runtime_root, year_path):
     year_text, actor_texts, _warnings = yeardb.export_bundle(seed_dir, 'development', runtime_root)
     year_path = pathlib.Path(year_path)
-    current = year_path.read_text(encoding='utf-8')
-    if year_text != current:
+    if not same_bytes(year_path, year_text):
         raise CliError('M004', f'phase-1 export differs: {year_path.name}')
     hashes = {'yearSHA256': hashlib.sha256(year_text.encode('utf-8')).hexdigest()}
     for rel in sorted(actor_texts):
         dest = year_path.parent / pathlib.Path(rel).name
         text = actor_texts[rel]
-        if not dest.is_file() or dest.read_text(encoding='utf-8') != text:
+        if not same_bytes(dest, text):
             raise CliError('M004', f'phase-1 export differs: {rel}')
         hashes[rel] = hashlib.sha256(text.encode('utf-8')).hexdigest()
     return hashes

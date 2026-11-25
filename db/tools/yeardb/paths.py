@@ -34,3 +34,11 @@ PROVENANCE_RUNTIME_FILES = (
 def highlight_root():
     raw = os.environ.get('MIYEONSI_HIGHLIGHT_STORAGE')
     return pathlib.Path(raw) if raw else HIGHLIGHT_DEFAULT
+
+
+def same_bytes(path, text):
+    """True when path exists and its bytes equal UTF-8 text with no newline conversion."""
+    path = pathlib.Path(path)
+    if not path.is_file():
+        return False
+    return path.read_bytes() == text.encode('utf-8')

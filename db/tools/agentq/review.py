@@ -9,7 +9,7 @@ from .seedwrite import (
 )
 
 STALE_HEADER = 'ID\tEVENT\tBEAT\tOPTION\tCAST\tREASONS'
-STALE_REASON_ORDER = ('persona', 'voice', 'prompt', 'host', 'provider', 'model', 'effort', 'range')
+STALE_REASON_ORDER = ('persona', 'voice', 'prompt', 'host', 'provider', 'model', 'effort', 'range', 'rule')
 
 LIST_HEADER = 'ID\tSTATUS\tEVENT\tBEAT\tOPTION\tCAST\tSTAGE\tFLOW\tTIERS\tVOICE\tSCORE\tAGENT\tRULE\tTRAP\tTAG\tTAG_STATUS'
 STATUSES = {'pending', 'approved', 'rejected', 'superseded'}
@@ -60,6 +60,51 @@ def _load_content_emotions(ctx):
         return contracts.load_emotion_ids(conn), contracts.load_emotion_allowed(conn)
     finally:
         conn.close()
+
+
+def _load_emotion_allowed(ctx):
+    conn = packetmod.open_content(ctx.content_db)
+    try:
+        return contracts.load_emotion_allowed(conn)
+    finally:
+        conn.close()
+
+
+def _current_rule_result(ctx, row, run, allowed_by_id):
+    packet = _packet_from_run(run)
+    contracts.packet_state(packet)
+    rule_fn = contracts.resolve_rule(ctx.rule_fn)
+    delta, trap = contracts.call_rule(
+        rule_fn, row['option_id'], row['cast_id'], row['beat_id'], packet['state'],
+    )
+    if delta is None:
+        raise AgentqError(
+            'R304',
+            f'approval refused: no current rule result for candidate {row["candidate_id"]}',
+        )
+    status = contracts.tag_status(row['emotion_tag'], delta, allowed_by_id)
+    return delta, trap, status
+
+
+def _rule_changed_line(row, stored, current):
+    stored_delta, stored_trap, stored_tag = stored
+    current_delta, current_trap, current_tag = current
+    return (
+        f'RULE_CHANGED {row["candidate_id"]} stored_delta={_dash(stored_delta)} '
+        f'current_delta={_dash(current_delta)} stored_trap={_dash(stored_trap)} '
+        f'current_trap={_dash(current_trap)} stored_tag={stored_tag} current_tag={current_tag}\n'
+    )
+
+
+def _rule_mismatch(stored, current):
+    stored_delta, stored_trap, stored_tag = stored
+    current_delta, current_trap, current_tag = current
+    return (
+        current_delta != stored_delta
+        or current_trap != stored_trap
+        or current_tag != stored_tag
+        or current_tag != 'ok'
+    )
 
 
 def cmd_list(ctx, status=None, event=None, beat=None, cast=None):
@@ -228,6 +273,22 @@ def cmd_approve(ctx, ids, write_seed_flag=False, clean=False, event=None, beat=N
             slots = [_slot(r) for r in rows]
             if len(slots) != len(set(slots)):
                 raise AgentqError('R002', 'approval refused: selected candidates share a slot')
+
+            allowed = _load_emotion_allowed(ctx)
+            changed = []
+            for r in rows:
+                run = conn.execute('SELECT * FROM agent_run WHERE run_id=?', (r['run_id'],)).fetchone()
+                current = _current_rule_result(ctx, r, run, allowed)
+                stored = (r['rule_delta'], r['rule_trap_id'], r['tag_status'])
+                if _rule_mismatch(stored, current):
+                    changed.append(_rule_changed_line(r, stored, current))
+            if changed:
+                for line in changed:
+                    sys.stderr.write(line)
+                raise AgentqError(
+                    'R302',
+                    'approval refused: current rule or emotion tag differs; re-ingest',
+                )
 
             at = utc_now()
             # Build the post-approval candidate dicts for seed planning (approved_delta = rule_delta).
@@ -552,6 +613,7 @@ def cmd_stale(ctx, packets_dir=None):
         rows = list(conn.execute("SELECT * FROM candidate WHERE review_status='approved' ORDER BY candidate_id"))
         stale = []
         current_by_cast = {}
+        allowed = _load_emotion_allowed(ctx) if rows else None
         for row in rows:
             cid = row['cast_id']
             if cid not in current_by_cast:
@@ -560,6 +622,10 @@ def cmd_stale(ctx, packets_dir=None):
             if run is None:
                 raise AgentqError('R101', f'current registry unresolved for {cid}')
             reasons = _stale_reasons(run, current_by_cast[cid], ctx)
+            current = _current_rule_result(ctx, row, run, allowed)
+            stored = (row['rule_delta'], row['rule_trap_id'], row['tag_status'])
+            if _rule_mismatch(stored, current):
+                reasons = [r for r in STALE_REASON_ORDER if r in reasons or r == 'rule']
             if reasons:
                 stale.append((row, reasons))
         staged = []
@@ -622,10 +688,22 @@ def cmd_revert(ctx, candidate_id, write_seed_flag=False):
             )
             if status == 'fail':
                 raise AgentqError('R202', f'previous candidate rule or voice is no longer valid: {candidate_id}')
-            state = packet.get('state') or {}
-            rule_fn = contracts.resolve_rule(ctx.rule_fn)
-            delta, _trap = contracts.call_rule(rule_fn, prev['option_id'], prev['cast_id'], prev['beat_id'], state)
-            if delta is None or delta != prev['approved_delta']:
+            try:
+                allowed = _load_emotion_allowed(ctx)
+                delta, trap, tag = _current_rule_result(ctx, prev, run, allowed)
+            except AgentqError as e:
+                if e.code in ('R304', 'P010', 'P001'):
+                    raise AgentqError(
+                        'R202',
+                        f'previous candidate rule or voice is no longer valid: {candidate_id}',
+                    ) from e
+                raise
+            if (
+                delta != prev['approved_delta']
+                or trap != prev['rule_trap_id']
+                or tag != 'ok'
+                or tag != prev['tag_status']
+            ):
                 raise AgentqError('R202', f'previous candidate rule or voice is no longer valid: {candidate_id}')
             # Warn and gate only once the revert itself is valid (R201-R203 print no warning).
             if write_seed_flag:

@@ -230,6 +230,24 @@ def _option_row(option_id, event_id, beat_id, display_order, text, appeal=None):
 def _seed_rows():
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
     rows['seed_meta'] = [{'id': 1, 'seed_format_version': 12}]
+    rows['registry_import'] = [
+        {
+            'registry': 'situation_tags',
+            'source_repo_path': 'docs/research/mbti/registry/situation_tags.json',
+            'source_commit': 'abc1234',
+            'file_sha256': 'a' * 64,
+            'registry_version': 1,
+            'imported_on': '2026-11-25',
+        },
+        {
+            'registry': 'type_traps',
+            'source_repo_path': 'docs/research/mbti/registry/type_traps.json',
+            'source_commit': 'abc1234',
+            'file_sha256': 'b' * 64,
+            'registry_version': None,
+            'imported_on': '2026-11-25',
+        },
+    ]
     rows['personality_pole'] = [
         {'pole': 'E', 'axis': 'EI', 'opposite_pole': 'I'},
         {'pole': 'I', 'axis': 'EI', 'opposite_pole': 'E'},

@@ -133,7 +133,7 @@ class PacketTests(unittest.TestCase):
         self.assertEqual(packet['stages'], [20, 40])
         self.assertEqual(packet['rangeInputHash'], fx.RANGE_HASH)
         self.assertEqual(packet['calcVersion'], fx.CALC_VERSION)
-        self.assertEqual(set(packet['options'][0]), {'optionID', 'text', 'pole', 'flow'})
+        self.assertEqual(set(packet['options'][0]), {'optionID', 'text', 'pole', 'intentID', 'flow'})
         h = stdout.strip().split()[1]
         obj = fx.split_output(h, [20, 40])
         self.h.write_run('run.split.ok', output_obj=obj)
@@ -177,7 +177,10 @@ class PacketTests(unittest.TestCase):
             '--stage-ranges', str(ranges),
         ])
         self.assertEqual(code, 1)
-        self.assertEqual(err, 'ERROR I006: packet option flow does not match content\n')
+        self.assertEqual(
+            err,
+            f'ERROR I303: packet context differs from content for beat {fx.SPLIT_BEAT}\n',
+        )
 
     def test_p015_non_split_missing_range_and_tiers(self):
         dest = self.h.root / 'p015'

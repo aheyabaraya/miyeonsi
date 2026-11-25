@@ -167,7 +167,7 @@ class ReviewTests(unittest.TestCase):
                 "prompt_template_id,prompt_template_sha256,persona_id,persona_version,persona_sha256,"
                 "voice_profile_id,voice_profile_version,voice_profile_sha256,host,provider,model,effort,"
                 "format_status,format_errors_json,ingested_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                ('run.clean', 'a' * 64, 0, '{"speechTiers":["casual"]}', 1, 'heroine_reaction.v1', 'p', 'persona.synthetic', 'v1', 'p',
+                ('run.clean', 'a' * 64, 0, '{"speechTiers":["casual"],"stateKinds":[],"state":{}}', 1, 'heroine_reaction.v1', 'p', 'persona.synthetic', 'v1', 'p',
                  'voice.synthetic', 'v1', 'v', 'native-grok', 'grok', 'grok-4.6', 'high', 'ok', '[]', '2026-01-01T00:00:00Z'),
             )
             specs = [
@@ -187,7 +187,8 @@ class ReviewTests(unittest.TestCase):
                 )
         finally:
             conn.close()
-        code, stdout, err = self.h.run(['review', 'approve', '--clean', '--event', fx.EVENT])
+        code, stdout, err = self.h.run(['review', 'approve', '--clean', '--event', fx.EVENT],
+                                       rule_fn=lambda option_id, cast_id, beat_id, state: (5, None))
         self.assertEqual(code, 0, err)
         lines = stdout.strip().splitlines()
         self.assertEqual(lines[0], 'APPROVED 1')
@@ -261,7 +262,10 @@ class ReviewTests(unittest.TestCase):
             cid = row['candidate_id']
         finally:
             conn.close()
-        code, stdout, err = self.h.run(['review', 'approve', str(cid)])
+        code, stdout, err = self.h.run(
+            ['review', 'approve', str(cid)],
+            rule_fn=lambda option_id, cast_id, beat_id, state: (-5, None) if option_id == fx.OPTIONS[0] else fx.default_rule(option_id, cast_id, beat_id, state),
+        )
         self.assertEqual(code, 0, err)
         conn = self.h.conn()
         try:

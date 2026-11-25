@@ -56,23 +56,21 @@ def cmd_check(args):
     )
     year_path = pathlib.Path(args.year)
     failed = False
-    if not year_path.is_file():
-        _compare_fail(year_path, '', year_text)
+    if not paths.same_bytes(year_path, year_text):
+        if year_path.is_file():
+            current = year_path.read_bytes().decode('utf-8', errors='replace')
+        else:
+            current = ''
+        _compare_fail(year_path, current, year_text)
         failed = True
-    else:
-        current = year_path.read_text(encoding='utf-8')
-        if year_text != current:
-            _compare_fail(year_path, current, year_text)
-            failed = True
     actor_ok = []
     for rel in sorted(actor_texts):
         dest, text = _actor_paths(year_path, {rel: actor_texts[rel]})[rel]
-        if not dest.is_file():
-            _compare_fail(dest, '', text)
-            failed = True
-            continue
-        got = dest.read_text(encoding='utf-8')
-        if got != text:
+        if not paths.same_bytes(dest, text):
+            if dest.is_file():
+                got = dest.read_bytes().decode('utf-8', errors='replace')
+            else:
+                got = ''
             _compare_fail(dest, got, text)
             failed = True
         else:

@@ -276,6 +276,10 @@ class F16StageCsvTests(unittest.TestCase):
             'cast_id': 'cast.synthetic', 'seq': 0, 'member_id': fx.MEMBER,
             'status': 'approved', 'reason': 'synthetic grid', 'decided_on': '2026-11-25',
         })
+        cat.rows['emotion'] = [{
+            'emotion_id': 'sulk', 'read_shift': 'capPositive', 'lifetime': 'event',
+            'note': None, 'source': None, 'allowed_deltas': '[-5]',
+        }]
         cat.rows['cast_asset'].append({
             'cast_id': 'cast.synthetic', 'use': 'emotion', 'affection_stage': 0,
             'emotion_id': 'sulk', 'asset_id': fx.ASSET_NEUTRAL,

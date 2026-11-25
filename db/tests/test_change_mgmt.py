@@ -376,9 +376,13 @@ class TombstoneImpactCheckTests(unittest.TestCase):
             'rights_status': 'cleared_for_release', 'derived_from': None,
             'replaced_reason': None, 'created_at': '2026-11-25',
         })
+        self.cat.rows['emotion'] = [{
+            'emotion_id': 'flutter', 'read_shift': 'negativeToNeutral', 'lifetime': 'event',
+            'note': None, 'source': None, 'allowed_deltas': '[5]',
+        }]
         self.cat.rows['cast_asset'].append({
             'cast_id': fx.CAST, 'use': 'emotion', 'affection_stage': -1,
-            'emotion_id': 'synthetic', 'asset_id': hid,
+            'emotion_id': 'flutter', 'asset_id': hid,
         })
         self.cat.rewrite()
         code, stdout, err = self.cat.run('export')
