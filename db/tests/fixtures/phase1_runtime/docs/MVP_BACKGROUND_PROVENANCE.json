@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "createdAt": "2026-10-10T18:24:47.743412+00:00",
+  "project": "Miyeonsi Lua complete-route MVP background set",
+  "generator": {
+    "tool": "image_gen.imagegen",
+    "mode": "built-in new-image generation",
+    "apiKeyRequired": false,
+    "promptFile": "prompts.json",
+    "imageInputs": [],
+    "referenceUse": "Accepted pixels inspected locally; new environments generated from original text prompts describing their palette, setting and composition."
+  },
+  "assets": [
+    {
+      "file": "campus_day_mvp_v1.png",
+      "width": 1672,
+      "height": 941,
+      "byteLength": 3144432,
+      "sha256": "f3428b61ff9133525c69f415fe31eefcf9f71171ee473a126f7b16f518249a30",
+      "format": "PNG",
+      "id": "campus_day",
+      "generatedSourceFile": "/workspace/scratch/722857ae7f37/generated_images/exec-e764e330-8d01-4c54-8a71-efb38d475f00.png",
+      "description": "Daylight sandstone university courtyard; predominantly evergreen planting.",
+      "promptId": "campus_day",
+      "recommendedRuntimePath": "game/images/scenes/campus_day.png",
+      "pixelEditsAfterGeneration": "none",
+      "visualInspection": {
+        "completed": true,
+        "noPeopleOrCharacters": true,
+        "noBakedUIOrWatermark": true,
+        "centralOverlaySpaceAvailable": true,
+        "environmentContinuity": "Warm sandstone university exteriors, walnut interiors, restrained photographic/semi-real rendering, warm lamps and natural lighting.",
+        "seasonPolicy": "No snow, ice, prominent blossom or autumn leaf carpet. Reused across route dates rather than separate seasonal simulation."
+      }
+    },
+    {
+      "file": "lake_evening_mvp_v1.png",
+      "width": 1672,
+      "height": 941,
+      "byteLength": 3007326,
+      "sha256": "98b0c3d326adf0448e845bdf6725bebdb9af7d53f3124dfcdf32f82a87eccf59",
+      "format": "PNG",
+      "id": "lake_evening",
+      "generatedSourceFile": "/workspace/scratch/722857ae7f37/generated_images/exec-55190aff-802c-40f5-a6b8-96e8b1986220.png",
+      "description": "Blue-hour campus lake, warm window reflections, open central view.",
+      "promptId": "lake_evening",
+      "recommendedRuntimePath": "game/images/scenes/lake_evening.png",
+      "pixelEditsAfterGeneration": "none",
+      "visualInspection": {
+        "completed": true,
+        "noPeopleOrCharacters": true,
+        "noBakedUIOrWatermark": true,
+        "centralOverlaySpaceAvailable": true,
+        "environmentContinuity": "Warm sandstone university exteriors, walnut interiors, restrained photographic/semi-real rendering, warm lamps and natural lighting.",
+        "seasonPolicy": "No snow, ice, prominent blossom or autumn leaf carpet. Reused across route dates rather than separate seasonal simulation."
+      }
+    },
+    {
+      "file": "dorm_evening_mvp_v1.png",
+      "width": 1672,
+      "height": 941,
+      "byteLength": 2329601,
+      "sha256": "916fcfb168b62afffbd6eeaaee7598f3c67e60cbf0c7c5c77c967c44d363d35b",
+      "format": "PNG",
+      "id": "dorm_evening",
+      "generatedSourceFile": "/workspace/scratch/722857ae7f37/generated_images/exec-3f81bc2e-64ce-4285-b129-27b0b7ddcd70.png",
+      "description": "Warm private dorm room with twilight outside, clear central wall.",
+      "promptId": "dorm_evening",
+      "recommendedRuntimePath": "game/images/scenes/dorm_evening.png",
+      "pixelEditsAfterGeneration": "none",
+      "visualInspection": {
+        "completed": true,
+        "noPeopleOrCharacters": true,
+        "noBakedUIOrWatermark": true,
+        "centralOverlaySpaceAvailable": true,
+        "environmentContinuity": "Warm sandstone university exteriors, walnut interiors, restrained photographic/semi-real rendering, warm lamps and natural lighting.",
+        "seasonPolicy": "No snow, ice, prominent blossom or autumn leaf carpet. Reused across route dates rather than separate seasonal simulation."
+      }
+    }
+  ],
+  "acceptedReferences": [
+    {
+      "file": "/workspace/scratch/722857ae7f37/miyeonsi-dev/recovered-v02/MiyeonsiPrototype-0.2.0-source/game/images/scenes/library_day.png",
+      "width": 1672,
+      "height": 941,
+      "byteLength": 2631606,
+      "sha256": "ca8ce2360563ac5510149ec2e765c8d8b1fe8c0a804ca874e7e705b0f24e4f42",
+      "format": "PNG",
+      "role": "Accepted v0.2 environment visual style; inspected pixels before new generation",
+      "restoredPackagePath": "game/images/scenes/library_day.png",
+      "expectedAcceptedSha256": "ca8ce2360563ac5510149ec2e765c8d8b1fe8c0a804ca874e7e705b0f24e4f42",
+      "matchesAcceptedHash": true,
+      "sourceProvenanceFile": "docs/VISUAL_ASSET_PROVENANCE.json",
+      "passedAsImageGenerationInput": false
+    },
+    {
+      "file": "/workspace/scratch/722857ae7f37/miyeonsi-dev/recovered-v02/MiyeonsiPrototype-0.2.0-source/game/images/lua/lua_base_open.png",
+      "width": 1024,
+      "height": 1536,
+      "byteLength": 2558751,
+      "sha256": "0ba5e8a2f271db00f2c5e36ba78c1913882bf4071907d464b03726f711784d49",
+      "format": "PNG",
+      "role": "Accepted v0.2 character overlay palette/composition only; identity was not changed or regenerated",
+      "restoredPackagePath": "game/images/lua/lua_base_open.png",
+      "expectedAcceptedSha256": "0ba5e8a2f271db00f2c5e36ba78c1913882bf4071907d464b03726f711784d49",
+      "matchesAcceptedHash": true,
+      "sourceProvenanceFile": "docs/VISUAL_ASSET_PROVENANCE.json",
+      "passedAsImageGenerationInput": false
+    }
+  ],
+  "unchangedExistingBackground": {
+    "id": "library_day",
+    "runtimePath": "game/images/scenes/library_day.png",
+    "sha256": "ca8ce2360563ac5510149ec2e765c8d8b1fe8c0a804ca874e7e705b0f24e4f42",
+    "action": "Retain accepted exact bytes."
+  },
+  "integration": {
+    "stageSize": [
+      1600,
+      900
+    ],
+    "sourceSize": [
+      1672,
+      941
+    ],
+    "fit": "Scale/crop native PNG to full 16:9 stage just like accepted library. No image editing was applied.",
+    "expectedReachableBackgroundIds": [
+      "campus_day",
+      "library_day",
+      "lake_evening",
+      "dorm_evening"
+    ],
+    "coverage": "Three new environment plates plus existing accepted library cover the route author and implementation lead four-background plan. Lead must verify final runtime has no other reachable placeholder scenes."
+  },
+  "limits": [
+    "Static original raster environment plates; no continuous video or new 3D geometry.",
+    "Approved Lua sprite and expression images were not modified by this work.",
+    "New environments were visually matched by text and human inspection, not a single reconstructed 3D campus.",
+    "Season-neutral environment reuse does not create literal weather or seasonal changes for each route date.",
+    "The accepted library retains its existing warm foliage outside; the route author will avoid contradictory visible-weather claims.",
+    "Private MVP usage only; no public release, third-party rights audit, Drive, Mac or GitHub write performed."
+  ]
+}
