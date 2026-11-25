@@ -24,3 +24,5 @@ db/*.db
 db/.migrate.lock
 db/seed.migrate-new/
 db/.migrate-backup/
+# C10 old-save fixtures are intentional test inputs (never player saves).
+!renpy/phase3-year-runtime/tests/save-fixtures/**/*.save

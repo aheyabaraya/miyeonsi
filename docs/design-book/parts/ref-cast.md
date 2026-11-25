@@ -4,15 +4,15 @@
 
 루아(INFP)가 새얀의 본편 사건 두 곳(3/8 「신발이 나온 하늘」, 4/19 「두 번 적힌 약속」)에 같이 등장한다. 플레이어가 고른 선택지 하나가 새얀과 루아의 호감을 함께 바꾼다. 새얀의 대사·점수·선택지 3개는 그대로다. 루아는 루트가 없어 10월 고백 후보에 나오지 않는다.
 
-기준: 브랜치 `claude/ref-cast-b45cc1`, 제작 DB 시드 판 5(`5ccf5a0`) 위. 근거: 기획서 14·15·19쪽, F9·F10·F14·F16, Founder 승인 2026-11-25.
+기준: 브랜치 `claude/ref-cast-b45cc1`, main `de8be73`(PR 5 병합 뒤) 병합, 시드 판 12. 근거: 기획서 14·15·19쪽, F9·F10·F14·F16, Founder 승인 2026-11-25.
 
 ```mermaid
 flowchart LR
   E["사건의 등장<br/>새얀 + 루아"] --> T{"효과 대상이<br/>등장 안에 있나?"}
   T -->|"예"| OK["선택 한 번에<br/>두 사람 호감 변화를 함께 적용"]
   T -->|"아니오"| NO["콘텐츠를 읽을 때 거부<br/>Cross-cast authored binding"]
-  OK --> SAVE["세이브 계약<br/>배역 판 phase3.provisional.2"]
-  SAVE --> OLD["이전 세이브: 이전 버전 기록으로 표시<br/>원본 보존, 변환 없음"]
+  OK --> SAVE["새얀 구조 지문이 바뀜<br/>배역이 하나 늘어남"]
+  SAVE --> OLD["0.6.1 세이브: 이전 기록 한 줄로 옮김<br/>루아 호감 = 그 세이브의 시작 프로필 값"]
 ```
 
 ## 왜 루아인가
@@ -74,7 +74,9 @@ flowchart TB
 - 처리기 규칙: 사건 주인 외에 「등장한」 히로인의 호감도 바꿀 수 있다(무대에 없으면 거부).
 - 시드 행만 바꿨다(표 모양은 그대로): 대사 15줄(이름은 `{cast:…|조사}` 토큰), 효과 7행, 등장 4행, 배역·배정·그림 연결 행. `year.json`은 `yeardb.py export`로 다시 만든다.
 - 새얀 대사 한 줄 「루아다!」가 이름 토큰에 맞춰 「루아야!」가 되었다.
-- 세이브 계약: `castMappingVersion` `phase3.provisional.2`, `contentVersion` `annual.pilot.2`. 이전 세이브는 불러오지 않고 원본을 보존한다.
+- 시험 정리: 경로 계획기는 새얀 호감만 합산, 고정 원고 비교에서 두 사건 제외, 옛 세이브 고정 자료 기대값 `converted` → `migrated`, 루아 시작 값 이전 시험 추가. 멤버 원본 MBTI(`members[].canonicalMBTI`)를 지문 표에 D(설명)로 분류.
+- 제작 지도: `db-flow.json`(검사 노드에서 `compile_year` 뺌, 게임 노드에 점수 대상 규칙), `db-must-check.md`(점수 대상 행, 히로인 추가 세이브 규칙)를 고쳤다.
+- 세이브: 구조 지문이 바뀌어 `game/data/save_migrations.json`에 이전 기록 한 줄(`castChanges cast.04 add`)을 더했다. 0.6.1 세이브는 열리고(옮김), 루아 호감은 그 세이브의 시작 프로필 값(14쪽 표)으로 채운다. 원본은 숨은 칸에 남는다. 라벨 `castMappingVersion` `phase3.provisional.2`, `contentVersion` `annual.pilot.2`는 적기만 한다.
 
 ## 검토할 것
 

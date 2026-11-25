@@ -1,0 +1,395 @@
+{
+  "schema": "eventsys.design.v1",
+  "status": "design-candidate-unapproved (F16)",
+  "developmentOnly": true,
+  "note": "Design fixture for the event-system calculator, F16 edition: one dialogue branch per event; state only decides what opens next. Not game data. Cast placement provisional.",
+  "rules": {
+    "poleAffection": {
+      "match": 5,
+      "mismatch": -5,
+      "neutral": 0
+    },
+    "emotions": {
+      "sulk": {
+        "shift": "capPositive",
+        "duration": "untilSoothed",
+        "priority": 1
+      },
+      "jealousy": {
+        "shift": "neutralToNegative",
+        "duration": "event",
+        "priority": 2
+      },
+      "hurt": {
+        "shift": "capPositive",
+        "duration": "beat",
+        "priority": 3
+      },
+      "disappointment": {
+        "shift": "capPositive",
+        "duration": "event",
+        "priority": 4
+      },
+      "wariness": {
+        "shift": "none",
+        "duration": "until_stage_20",
+        "priority": 5
+      },
+      "flutter": {
+        "shift": "negativeToNeutral",
+        "duration": "beat",
+        "priority": 6
+      },
+      "moved": {
+        "shift": "negativeToNeutral",
+        "duration": "event",
+        "priority": 7
+      }
+    },
+    "triggerParams": {
+      "other_heroine_chosen": {
+        "minAffection": 40,
+        "status": "proposed to 04 owner"
+      }
+    },
+    "maxMemoryFlagsPerEvent": 3,
+    "trapCaps": {
+      "perBeat": 1,
+      "perEventPerHeroine": 1,
+      "perHeroineBeforeBoundary": 2
+    },
+    "emotionsSource": "docs/research/mbti/04-emotions-and-traps.md is canonical. Emotions shift scores on all later choices; shown via expression and insert lines only (no dialogue branching).",
+    "conclusion": {
+      "good": "sum>0",
+      "same": "sum==0 or absent",
+      "bad": "sum<0"
+    },
+    "dropout": {
+      "consecutiveBad": 2,
+      "fallToZeroFrom": 20,
+      "reversible": false
+    },
+    "maxPresent": 5
+  },
+  "personaSource": "F14: heroine reaction rules come only from the role MBTI type docs (docs/research/mbti/types/<MBTI>.md) and 02-type-criteria.md; member profiles are not used",
+  "template": {
+    "templateID": "tpl.common.v2",
+    "version": 2,
+    "slots": [
+      "@main",
+      "@a",
+      "@b"
+    ],
+    "derivedSlots": {
+      "@focus": {
+        "fromBeat": "m03.b5",
+        "byOption": {
+          "a": "@main",
+          "b": "@a",
+          "c": "@b"
+        }
+      }
+    }
+  },
+  "event": {
+    "eventID": "ev.2024-03.opening",
+    "templateID": "tpl.monthly.v1",
+    "monthKey": "2024-03",
+    "title": "개강총회 날",
+    "sourcePages": [
+      3,
+      5,
+      14,
+      15,
+      19
+    ],
+    "entry": {
+      "place": "loc.business_hall",
+      "time": "2024-03 first week, day",
+      "cells": 1
+    },
+    "slotCandidates": {
+      "@main": [
+        {
+          "cast": "cast.01",
+          "when": null
+        }
+      ],
+      "@a": [
+        {
+          "cast": "cast.04",
+          "when": null
+        }
+      ],
+      "@b": [
+        {
+          "cast": "cast.08",
+          "when": null
+        }
+      ]
+    },
+    "memoryFlags": [
+      {
+        "id": "mem.m03_walk",
+        "scope": "relationship"
+      },
+      {
+        "id": "mem.m03_date",
+        "scope": "relationship"
+      }
+    ],
+    "beats": [
+      {
+        "beatID": "m03.b1",
+        "order": 100,
+        "place": "loc.business_hall",
+        "slots": [
+          "@main"
+        ],
+        "situation": "after_crowd_peak",
+        "trapBeat": true,
+        "options": [
+          {
+            "key": "a",
+            "family": "authored",
+            "intent": "join_crowd",
+            "authored": {
+              "@main": 5
+            }
+          },
+          {
+            "key": "b",
+            "family": "authored",
+            "intent": "quiet_company",
+            "authored": {
+              "@main": 0
+            }
+          },
+          {
+            "key": "c",
+            "family": "authored",
+            "intent": "keep_distance",
+            "authored": {
+              "@main": 0
+            }
+          }
+        ]
+      },
+      {
+        "beatID": "m03.b2",
+        "order": 200,
+        "place": "loc.business_hall",
+        "slots": [
+          "@main",
+          "@a",
+          "@b"
+        ],
+        "situation": null,
+        "options": [
+          {
+            "key": "a",
+            "family": "personality",
+            "appeal": "J"
+          },
+          {
+            "key": "b",
+            "family": "personality",
+            "appeal": "P"
+          },
+          {
+            "key": "c",
+            "family": "personality",
+            "appeal": null
+          }
+        ]
+      },
+      {
+        "beatID": "m03.b3",
+        "order": 300,
+        "place": "loc.cafeteria",
+        "slots": [
+          "@main",
+          "@a",
+          "@b"
+        ],
+        "situation": null,
+        "options": [
+          {
+            "key": "a",
+            "family": "personality",
+            "appeal": "T"
+          },
+          {
+            "key": "b",
+            "family": "personality",
+            "appeal": "F"
+          },
+          {
+            "key": "c",
+            "family": "personality",
+            "appeal": null
+          }
+        ]
+      },
+      {
+        "beatID": "m03.b4",
+        "order": 400,
+        "place": "loc.student_hall",
+        "slots": [
+          "@main",
+          "@a",
+          "@b"
+        ],
+        "situation": null,
+        "options": [
+          {
+            "key": "a",
+            "family": "personality",
+            "appeal": "S"
+          },
+          {
+            "key": "b",
+            "family": "personality",
+            "appeal": "N"
+          },
+          {
+            "key": "c",
+            "family": "personality",
+            "appeal": null
+          }
+        ]
+      },
+      {
+        "beatID": "m03.b5",
+        "order": 500,
+        "place": "loc.main_gate",
+        "slots": [
+          "@main",
+          "@a",
+          "@b"
+        ],
+        "situation": null,
+        "options": [
+          {
+            "key": "a",
+            "family": "authored",
+            "authored": {
+              "@main": 5,
+              "@a": 0,
+              "@b": 0
+            },
+            "favors": "@main",
+            "writes": [
+              "mem.m03_walk"
+            ]
+          },
+          {
+            "key": "b",
+            "family": "authored",
+            "authored": {
+              "@main": 0,
+              "@a": 5,
+              "@b": 0
+            },
+            "favors": "@a",
+            "writes": [
+              "mem.m03_walk"
+            ]
+          },
+          {
+            "key": "c",
+            "family": "authored",
+            "authored": {
+              "@main": 0,
+              "@a": 0,
+              "@b": 5
+            },
+            "favors": "@b",
+            "writes": [
+              "mem.m03_walk"
+            ]
+          }
+        ],
+        "stageBeat": true
+      },
+      {
+        "beatID": "m03.b6",
+        "order": 600,
+        "place": "loc.main_gate",
+        "slots": [
+          "@focus"
+        ],
+        "situation": null,
+        "options": [
+          {
+            "key": "a",
+            "family": "personality",
+            "appeal": "E",
+            "writesOnPositive": [
+              "mem.m03_date"
+            ],
+            "endsEventOnNonPositive": true
+          },
+          {
+            "key": "b",
+            "family": "personality",
+            "appeal": "I",
+            "writesOnPositive": [
+              "mem.m03_date"
+            ],
+            "endsEventOnNonPositive": true
+          },
+          {
+            "key": "c",
+            "family": "personality",
+            "appeal": null,
+            "endsEvent": true
+          }
+        ]
+      }
+    ],
+    "ending": {
+      "place": "loc.dorm_room",
+      "speaker": "naingi",
+      "conclusionLines": {
+        "perCast": [
+          "good",
+          "same",
+          "bad"
+        ]
+      },
+      "clears": [
+        "present"
+      ]
+    },
+    "opens": [
+      {
+        "what": "ladder.1",
+        "for": "focus cast of m03.b3",
+        "when": "mem.m03_walk"
+      }
+    ]
+  },
+  "expectedCounts": {
+    "paths": 729,
+    "reactionCells": 48,
+    "narrationCells": 6,
+    "entranceCells": 3,
+    "conclusionCells": 9,
+    "note": "F21: 6 beats. Base cells before stage matching and speech variants. Prototype totals are in prototype.md section 5."
+  },
+  "situationTags": {
+    "after_crowd_peak": {
+      "axis": "EI",
+      "sourceRef": "docs/research/mbti/types/ENFP.md 7.5 (branch claude/mbti-trait-criteria-7e168f @4ec4aec)"
+    }
+  },
+  "typeTraps": {
+    "ENFP": {
+      "after_crowd_peak": {
+        "join_crowd": -5,
+        "quiet_company": 5
+      }
+    }
+  }
+}

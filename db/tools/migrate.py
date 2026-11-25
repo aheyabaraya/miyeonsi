@@ -7,7 +7,7 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 import yeardb  # noqa: E402
 from yeardb.errors import CliError, ExportError  # noqa: E402
-from yeardb.paths import DB_DIR, MIGRATIONS, REPO, RUNTIME, SEED  # noqa: E402
+from yeardb.paths import DB_DIR, MIGRATIONS, REPO, RUNTIME, SEED, same_bytes  # noqa: E402
 
 BACKUP_NAME = '.migrate-backup'
 NEW_NAME = '.migrate-new'
@@ -16,13 +16,14 @@ REPORT_NAME = 'report.jsonl'
 
 
 class MigrationContext:
-    def __init__(self, repo_root, runtime_root, seed_dir, from_version, to_version, reviews):
+    def __init__(self, repo_root, runtime_root, seed_dir, from_version, to_version, reviews, inject_fail=None):
         self.repo_root = pathlib.Path(repo_root)
         self.runtime_root = pathlib.Path(runtime_root)
         self.seed_dir = pathlib.Path(seed_dir)
         self.from_version = from_version
         self.to_version = to_version
         self._reviews = reviews
+        self.inject_fail = inject_fail
 
     def read_runtime(self, relative_path):
         rel = pathlib.Path(relative_path)
@@ -201,14 +202,13 @@ def apply_in_memory(tables, mods, current, ctx_factory):
 def _year_and_actor_hashes(seed_dir, runtime_root, year_path):
     year_text, actor_texts, _warnings = yeardb.export_bundle(seed_dir, 'development', runtime_root)
     year_path = pathlib.Path(year_path)
-    current = year_path.read_text(encoding='utf-8')
-    if year_text != current:
+    if not same_bytes(year_path, year_text):
         raise CliError('M004', f'phase-1 export differs: {year_path.name}')
     hashes = {'yearSHA256': hashlib.sha256(year_text.encode('utf-8')).hexdigest()}
     for rel in sorted(actor_texts):
         dest = year_path.parent / pathlib.Path(rel).name
         text = actor_texts[rel]
-        if not dest.is_file() or dest.read_text(encoding='utf-8') != text:
+        if not same_bytes(dest, text):
             raise CliError('M004', f'phase-1 export differs: {rel}')
         hashes[rel] = hashlib.sha256(text.encode('utf-8')).hexdigest()
     return hashes
@@ -255,7 +255,9 @@ def run_migrate(
     tables = yeardb.load_seed_dicts(seed_dir)
 
     def ctx_factory(frm, to, reviews):
-        return MigrationContext(repo_root, runtime_root, seed_dir, frm, to, reviews)
+        return MigrationContext(
+            repo_root, runtime_root, seed_dir, frm, to, reviews, inject_fail=inject_fail,
+        )
 
     try:
         result, steps, reviews = apply_in_memory(tables, mods, current, ctx_factory)
