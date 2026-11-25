@@ -29,7 +29,7 @@ def event_lines(event, snapshot, catalog, evaluate, require):
         if kind=='complete':answer=index==len(record)
         elif kind=='dialogue':
             if index<len(record) and record[index]['id']==nid:answer=matches(node['next'],index+1)
-            elif node.get('condition') is not None:answer=matches(node['next'],index)
+            elif node.get('condition') is not None or node.get('reactionOf'):answer=matches(node['next'],index)
         elif kind=='choice':
             selected=next((o for o in node['options'] if index<len(record) and o['id']==record[index]['id']),None)
             if selected is not None:answer=matches(selected['next'],index+1)

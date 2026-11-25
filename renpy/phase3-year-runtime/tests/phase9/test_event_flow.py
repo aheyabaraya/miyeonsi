@@ -318,5 +318,90 @@ class Schema5To6(unittest.TestCase):
         self.assertEqual(row, {'start': state['relationships']['cast.01']['affection'], 'deltaSum': 0, 'partial': True})
 
 
+
+def reactions(amounts, lines=('cast.01', 'cast.02', 'cast.03')):
+    """Practical option: given affection per heroine (when present) and reaction lines."""
+    def put(raw):
+        raw['rules']['reactionSpeakers'] = 2
+        pro = next(e for e in raw['events'] if e['id'] == PROLOGUE)
+        practical = pro['choice']['options'][0]
+        practical['effects'] = [dict(kind='affection', gameCastID=c, amount=a, when=present(c)) for c, a in amounts.items()]
+        practical['response'] = practical['response'] + [
+            {'id': 'test.react.' + c, 'speaker': 'narrator', 'text': c + ' 반응', 'textKey': 'test.react.' + c,
+             'reactionOf': {'option': PRACTICAL, 'gameCastID': c}, 'emotionTag': 'flutter'} for c in lines]
+    return put
+
+
+def spoken(state):
+    return [r['id'][len('test.react.'):] for r in state['transcript'] if r['id'].startswith('test.react.')]
+
+
+class ReactionSpeakers(unittest.TestCase):
+    """EV35 with RC13-RC15; EV36 faces."""
+
+    def play(self, amounts, start=None, lines=('cast.01', 'cast.02', 'cast.03')):
+        cat = build(start=start, max_present=3, extra=reactions(amounts, lines))
+        s = until(run(cat), cat, completed(PROLOGUE), {'p3.common.prologue.decision': PRACTICAL})
+        return cat, s
+
+    def test_largest_change_first_then_rank(self):
+        # |Δ| 5, 0, 5: cast.03 outranks cast.01 (affection 10 > 0), cast.02 stays silent.
+        _, s = self.play({'cast.01': 5, 'cast.02': 0, 'cast.03': -5})
+        self.assertEqual(set(spoken(s)), {'cast.01', 'cast.03'})
+        occ = s['occurrences'][next(o for o in s['occurrences'] if PROLOGUE in o)]
+        self.assertEqual(occ['reaction']['speakers'], ['cast.03', 'cast.01'])
+
+    def test_all_zero_still_two_by_rank(self):
+        _, s = self.play({'cast.01': 0, 'cast.02': 0, 'cast.03': 0})
+        occ = s['occurrences'][next(o for o in s['occurrences'] if PROLOGUE in o)]
+        self.assertEqual(occ['reaction']['speakers'], ['cast.02', 'cast.03'])
+
+    def test_clamped_score_still_counts(self):
+        _, s = self.play({'cast.01': 5, 'cast.02': 5, 'cast.03': 0}, start={'cast.01': 0, 'cast.02': 100, 'cast.03': 10})
+        occ = s['occurrences'][next(o for o in s['occurrences'] if PROLOGUE in o)]
+        self.assertEqual(occ['reaction']['speakers'], ['cast.02', 'cast.01'])
+
+    def test_heroine_without_line_takes_no_place(self):
+        _, s = self.play({'cast.01': 0, 'cast.02': 5, 'cast.03': 0}, lines=('cast.01', 'cast.03'))
+        occ = s['occurrences'][next(o for o in s['occurrences'] if PROLOGUE in o)]
+        self.assertEqual(occ['reaction']['speakers'], ['cast.03', 'cast.01'])
+
+    def test_stage_rise_face_waits_for_next_line(self):
+        cat = build(start={'cast.01': 0, 'cast.02': 35, 'cast.03': 10}, max_present=3,
+                    extra=reactions({'cast.01': 0, 'cast.02': 5, 'cast.03': 0}))
+        s = until(run(cat), cat, lambda x: x['mode'] == 'story' and x['cursor']['nodeID'] == 'test.react.cast.02',
+                  {'p3.common.prologue.decision': PRACTICAL})
+        self.assertEqual(core.affection(s, 'cast.02'), 40)
+        self.assertEqual(core.face_for(s, cat)['cast.02'], {'stage': 20, 'emotion': 'flutter'})
+        loaded = core.prepare_load(json.loads(json.dumps(s)), cat)[1]
+        self.assertEqual(core.face_for(loaded, cat), core.face_for(s, cat))
+        s = until(s, cat, lambda x: x['mode'] == 'story' and core.current_node(x, cat)['kind'] == 'dialogue'
+                  and not core.current_node(x, cat).get('reactionOf'))
+        self.assertEqual(core.face_for(s, cat)['cast.02'], {'stage': 40, 'emotion': None})
+
+    def test_retry_keeps_same_speakers(self):
+        cat = build(max_present=3, extra=reactions({'cast.01': 5, 'cast.02': 0, 'cast.03': -5}))
+        s = until(run(cat), cat, lambda x: node_kind(x, cat) == 'choice')
+        command = core.command_for(s, 'choose', PRACTICAL)
+        after, _ = core.execute(s, cat, command)
+        again, status = core.execute(after, cat, command)
+        self.assertEqual((status, again), ('AlreadyApplied', after))
+
+    def test_gallery_path_matching_skips_silent_lines(self):
+        import narrative_replay
+        cat, s = self.play({'cast.01': 5, 'cast.02': 0, 'cast.03': -5})
+        lines = narrative_replay.event_lines(cat['events'][PROLOGUE], s, cat, core.evaluate, core.require)
+        ids = [l.get('id') for l in lines]
+        self.assertIn('test.react.cast.01', ids)
+        self.assertNotIn('test.react.cast.02', ids)
+
+    def test_reaction_line_must_belong_to_event(self):
+        def bad(raw):
+            reactions({'cast.01': 5})(raw)
+            meet = next(e for e in raw['events'] if e['id'] == MEET)
+            meet['lines'][0]['reactionOf'] = {'option': PRACTICAL, 'gameCastID': 'cast.01'}
+        with self.assertRaises(core.RuleError):
+            build(extra=bad)
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)

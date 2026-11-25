@@ -136,6 +136,8 @@ def _validate_flow_rules(raw, rules):
         require(isinstance(d, dict) and set(d) == {'consecutiveBad', 'floorAfterReached'} and d['consecutiveBad'] == 2 and type(d['floorAfterReached']) is int and 0 < d['floorAfterReached'] <= 100, 'Invalid rules.dropout (runtime supports consecutiveBad 2)')
         require('eventOutcome' in rules, 'rules.dropout requires rules.eventOutcome')
         _flags_registered(raw, ('trend.down1', 'reached20', 'dropped'), 'rules.dropout')
+    if 'reactionSpeakers' in rules:
+        require(type(rules['reactionSpeakers']) is int and 1 <= rules['reactionSpeakers'] <= 5, 'Invalid rules.reactionSpeakers')
     if 'presence' in rules:
         require(isinstance(rules['presence'], dict) and set(rules['presence']) == {'lockedMax'} and type(rules['presence']['lockedMax']) is int and 1 <= rules['presence']['lockedMax'] <= 5, 'Invalid rules.presence')
 
@@ -390,9 +392,18 @@ def compile_catalog(raw):
     from narrative_graph import install as install_event_graphs
     install_event_graphs(catalog, require, _effect_valid)
     require(not (catalog['choiceIDs'] & set(nodes)), 'Choice and node identity collision')
+    reaction_nodes = {}
     for node in nodes.values():
         event = catalog['events'][node['eventID']]
         _condition_valid(node.get('condition'),catalog,event)
+        if node.get('reactionOf') is not None:
+            ref = node['reactionOf']
+            require(node['kind'] == 'dialogue' and isinstance(ref, dict) and set(ref) == {'option', 'gameCastID'}, 'Invalid reaction line')
+            owned = {o['id'] for n in nodes.values() if n['eventID'] == node['eventID'] for o in n.get('options', [])}
+            require(ref['option'] in owned and ref['gameCastID'] in event['effectTargets'], 'Reaction line must name an option of its event and an effect target')
+            require(isinstance(rules.get('reactionSpeakers'), int), 'Reaction lines need rules.reactionSpeakers')
+            require((ref['option'], ref['gameCastID']) not in reaction_nodes, 'One reaction line per option and heroine')
+            reaction_nodes[(ref['option'], ref['gameCastID'])] = node['id']
         if node['kind'] == 'choice':
             for option in node['options']: _condition_valid(option.get('requires'),catalog,event)
         elif node['kind'] == 'branch':
@@ -401,6 +412,11 @@ def compile_catalog(raw):
     validate_definition(catalog,require)
     from narrative_flow import validate_catalog as validate_flow
     validate_flow(catalog,require)
+    # EV35 index: option -> heroines with a reaction line; (option, heroine) -> node.
+    catalog['reactionCasts'] = {}
+    for (option_id, cid), nid in sorted(reaction_nodes.items()):
+        catalog['reactionCasts'].setdefault(option_id, []).append(cid)
+    catalog['reactionNodes'] = {option_id + '|' + cid: nid for (option_id, cid), nid in reaction_nodes.items()}
     catalog['inventory'] = save_contract.inventory(catalog)
     # Display index: current option rows by ID (history and replay show current text).
     catalog['optionsByID'] = {o['id']: o for n in catalog['nodes'].values() for o in n.get('options', [])}
@@ -521,6 +537,7 @@ def apply_effects(state,effects,catalog,event,snapshot):
             require(writes.get(key,e['value'])==e['value'],'Conflicting flag effects in one list')
             writes[key]=e['value']
     for effect in applied: apply_effect(state,effect,catalog,event)
+    return applied
 
 def apply_effect(state,effect,catalog,event):
     _effect_valid(effect,catalog,event)
@@ -550,7 +567,7 @@ def settle(state,catalog):
 def _settle(state,catalog):
     for _ in range(len(catalog['nodes'])+1):
         node=current_node(state,catalog); require(node is not None,'Missing narrative cursor')
-        if node['kind']=='dialogue' and not evaluate(node.get('condition'),state,catalog): state['cursor']['nodeID']=node['next']
+        if node['kind']=='dialogue' and (not evaluate(node.get('condition'),state,catalog) or not _speaks(state,node)): state['cursor']['nodeID']=node['next']
         elif node['kind']=='branch':
             state['cursor']['nodeID']=next((case['next'] for case in node['cases'] if evaluate(case['when'],state,catalog)),node['otherwise'])
         else: return
@@ -569,8 +586,55 @@ def _enter(state,catalog,event_id,return_point,cost=0):
     # 3. onEnter effects, all reading the same snapshot taken after 1 and 2 (P2).
     tracked=_decide_presence(state,catalog,event) if event.get('presence') else list(event.get('effectTargets',[]))
     for cid in tracked: occurrence['track'][cid]={'start':affection(state,cid),'deltaSum':0}
+    occurrence['rank']=list(tracked)
     apply_effects(state,event.get('onEnter',[]),catalog,event,copy.deepcopy(state))
     state['mode']='story'; _settle(state,catalog)
+
+def _choose_speakers(state,catalog,before_state,option_id,applied):
+    """EV35: at most rules.reactionSpeakers heroines answer out loud. Larger given
+    score first (RC13: amount before 0/100 clamping), then presence rank, then ID.
+    Ties at zero still speak (RC14); heroines without a reaction line never take
+    a place (RC15). Recorded with the pre-choice affection for EV36 faces."""
+    occurrence=_live_occurrence(state)
+    casts=catalog.get('reactionCasts',{}).get(option_id)
+    if occurrence is None or not casts: return
+    rank=occurrence.get('rank',[])
+    given={e['gameCastID']:e['amount'] for e in applied if e['kind']=='affection'}
+    candidates=[c for c in casts if c in occurrence['track']]
+    ordered=sorted(candidates,key=lambda c:(-abs(given.get(c,0)),rank.index(c) if c in rank else len(rank),c))
+    occurrence['reaction']={'option':option_id,'speakers':ordered[:catalog['rules']['reactionSpeakers']],
+        'before':{c:affection(before_state,c) for c in occurrence['track']}}
+
+def _speaks(state,node):
+    ref=node.get('reactionOf')
+    if not ref: return True
+    reaction=(_live_occurrence(state) or {}).get('reaction')
+    if not reaction or reaction['option']!=ref['option']: return True
+    return ref['gameCastID'] in reaction['speakers']
+
+def stage_of(value):
+    """Expression stage (planning doc p.14: every 20). 100 uses the 80 face."""
+    return min(80,(value//20)*20)
+
+def face_for(state,catalog):
+    """Read-only EV36 faces for the current line: {heroine: {stage, emotion}}.
+    On a reaction line of the latest choice every heroine on stage shows the
+    stage from before that choice; from the next line on, the current stage."""
+    node=current_node(state,catalog) if state and state.get('mode')=='story' else None
+    if not node: return {}
+    occurrence=_live_occurrence(state) or {}
+    reaction=occurrence.get('reaction')
+    ref=node.get('reactionOf')
+    in_reaction=bool(ref and reaction and reaction['option']==ref['option'])
+    result={}
+    for cid in node.get('activeCastIDs',[]):
+        value=reaction['before'].get(cid,affection(state,cid)) if in_reaction else affection(state,cid)
+        emotion=None
+        if in_reaction:
+            nid=catalog.get('reactionNodes',{}).get(reaction['option']+'|'+cid)
+            emotion=catalog['nodes'][nid].get('emotionTag') if nid else None
+        result[cid]={'stage':stage_of(value),'emotion':emotion}
+    return result
 
 def _decide_presence(state,catalog,event):
     """Deterministic presence: eligible candidates ranked by rankBy, then priority, then ID."""
@@ -784,7 +848,8 @@ def execute(state,catalog,command):
             require(option is not None,'Unknown choice'); require(evaluate(option.get('requires'),state,catalog),'ChoiceUnavailable')
             event=catalog['events'][node['eventID']]
             # Every `when` reads the untouched pre-command state (M2).
-            apply_effects(result,option.get('effects',[]),catalog,event,state)
+            applied=apply_effects(result,option.get('effects',[]),catalog,event,state)
+            _choose_speakers(result,catalog,state,item,applied)
             result['transcript'].append({'id':item,'speaker':'player','text':option['text']})
             result['cursor']['nodeID']=option['next']; _settle(result,catalog)
         else:
@@ -830,6 +895,13 @@ def execute(state,catalog,command):
 
 def _validate_track(occ,catalog):
     track=occ.get('track'); require(isinstance(track,dict),'Missing per-event record')
+    if 'rank' in occ:
+        require(isinstance(occ['rank'],list) and sorted(occ['rank'])==sorted(track) and len(set(occ['rank']))==len(occ['rank']),'Invalid presence rank record')
+    if 'reaction' in occ:
+        r=occ['reaction']
+        require(isinstance(r,dict) and set(r)=={'option','speakers','before'} and r['option'] in catalog.get('reactionCasts',{}),'Invalid reaction record')
+        require(isinstance(r['speakers'],list) and len(r['speakers'])<=catalog['rules'].get('reactionSpeakers',0) and set(r['speakers'])<=set(catalog['reactionCasts'][r['option']]) and set(r['speakers'])<=set(track),'Invalid reaction speakers')
+        require(isinstance(r['before'],dict) and set(r['before'])==set(track) and all(type(v) is int and 0<=v<=100 for v in r['before'].values()),'Invalid reaction before-values')
     for cid,row in track.items():
         require(cid in catalog['casts'] and isinstance(row,dict),'Unknown per-event record cast')
         require({'start','deltaSum'} <= set(row) <= {'start','deltaSum','end','outcome','partial'},'Invalid per-event record fields')

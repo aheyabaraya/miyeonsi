@@ -364,6 +364,9 @@ init -10 python:
         store.active_cast_ids = list(node.get('activeCastIDs', []))
         store.active_pose = node.get('pose', 'neutral')
         store.active_speaker_id = node.get('speaker', 'narrator')
+        # EV36 face values per heroine on stage ({stage, emotion}). Drawing waits
+        # for per-stage expression art; until then the screen keeps its two poses.
+        store.active_faces = narrative_core.face_for(run_state, catalog) if run_state and not gallery_replay else {}
 
 
 default run_state = None
@@ -373,6 +376,7 @@ default active_line = ""
 default active_scene = "campus_day"
 default active_pose = "neutral"
 default active_cast_ids = []
+default active_faces = {}
 default setup_name = "새내기"
 default setup_mbti = "ENTJ"
 default setup_profile_id = "approved.mbti"
