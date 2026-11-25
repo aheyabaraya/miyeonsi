@@ -25,6 +25,9 @@ OUTCOMES = ('good', 'same', 'bad')
 RUNTIME_ONLY_FLAGS = ('present', 'tier.casual', 'tier.close')
 # Speech tiers (F20, design 17): polite -> casual -> close, never lowered.
 SPEECH_TIERS = ('polite', 'casual', 'close')
+# F22: wording variants exist only for 해요체/반말; the close (애교) level is a
+# state that permits decoration inside casual lines and shows the casual wording.
+VARIANT_TIERS = ('polite', 'casual')
 ONE_WAY_FLAGS = ('dropped', 'cut')
 EARLY_CLOSE_REASONS = ('no_eligible_routes', 'explicit_decline', 'all_departed')
 RANK_KEYS = ('ladder_done', 'affection', 'fixed')
@@ -265,12 +268,13 @@ def compile_catalog(raw):
     catalog['labels'] = {k: versions[k] for k in LABEL_KEYS}
     import name_tokens
     cast_ids = {row.get('gameCastID') for row in raw['casts']}
+    name_kinds = {row.get('gameCastID'): set((row.get('names') or {}).keys()) for row in raw['casts']}
     for row in raw['casts']:
         for problem in name_tokens.name_problems(row.get('name')): raise RuleError(problem)
         if 'speechTiers' in row: _validate_speech_tiers(row, raw)
     def _check_text(path, value):
         if isinstance(value, str) and ('{' in value or '}' in value) and save_contract.classify(path) == save_contract.TEXT:
-            for problem in name_tokens.problems(value, cast_ids): raise RuleError(problem)
+            for problem in name_tokens.problems(value, cast_ids, name_kinds): raise RuleError(problem)
     save_contract._walk(raw, '', False, _check_text)
     catalog['calendarOrder'] = [row['id'] for row in sorted(raw['calendarEntries'], key=lambda x: x['date'])]
     members = _index(raw['members'], 'canonicalMemberID')
@@ -481,7 +485,7 @@ def compile_catalog(raw):
         _condition_valid(node.get('condition'),catalog,event)
         if node.get('textVariants') is not None:
             cid = _speaker_cast(node, catalog)
-            require(node['kind'] == 'dialogue' and isinstance(node['textVariants'], dict) and set(node['textVariants']) <= set(SPEECH_TIERS)
+            require(node['kind'] == 'dialogue' and isinstance(node['textVariants'], dict) and set(node['textVariants']) <= set(VARIANT_TIERS)
                     and cid is not None and 'speechTiers' in catalog['casts'][cid], 'Speech variants need a heroine speaker with speechTiers')
         if node.get('reactionOf') is not None:
             ref = node['reactionOf']

@@ -115,7 +115,7 @@ def render_text(text, state, catalog=None):
     """Resolve name tokens ({player}, {cast:id}, {cast:id:은}) to plain text."""
     import name_tokens
     name = (state or {}).get("player", {}).get("name", "나")
-    casts = {cid: cast["name"] for cid, cast in ((catalog or {}).get("casts") or {}).items()}
+    casts = {cid: dict(cast.get("names") or {}, full=cast["name"]) for cid, cast in ((catalog or {}).get("casts") or {}).items()}
     return name_tokens.resolve(text, name, casts)
 
 
@@ -139,6 +139,8 @@ def line_text(node, tier, catalog):
     to the base text when the tier has no variant."""
     if not node:
         return ""
+    if tier == "close":
+        tier = "casual"  # F22: 애교 is decoration inside 반말 lines, not a wording level
     table = ((catalog or {}).get("raw") or {}).get("textTable") or {}
     entry = table.get(node.get("textKey")) if node.get("textKey") else None
     if isinstance(entry, dict) and tier and tier != entry.get("baseTier"):

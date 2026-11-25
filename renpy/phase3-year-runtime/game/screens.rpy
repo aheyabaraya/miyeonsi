@@ -129,7 +129,7 @@ screen main_menu():
     text "CAMPUS ROMANCE  /  CHAPTER 01" xpos 121 ypos 104 size 21 color "#586a7c" kerning 2
     text "두근두근" xpos 97 ypos 164 style "serif" size 67 color "#26384b"
     text "새내기" xpos 94 ypos 245 style "serif" size 111 color "#26384b"
-    text display_text("{cast:cast.01:과} 함께 보내는 첫 번째 계절") substitute False xpos 105 ypos 384 size 23 color "#5f7183"
+    text display_text("{cast:cast.01|과} 함께 보내는 첫 번째 계절") substitute False xpos 105 ypos 384 size 23 color "#5f7183"
     vbox:
         xpos 104 ypos 475 spacing 11
         textbutton "이야기 시작" id "start_game" action [Function(activate_route, "saeyan"), Start()] style "p12_title_primary" xsize 510

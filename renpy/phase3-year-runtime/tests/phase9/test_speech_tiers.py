@@ -26,10 +26,10 @@ def with_tiers(spec, lines=False, class_scene=False):
             practical['effects'] = [dict(kind='affection', gameCastID='cast.02', amount=5, when=present('cast.02'))]
             practical['response'] = practical['response'] + [
                 {'id': 'test.tier.react', 'speaker': 'sp2', 'text': '고마워요.', 'textKey': 'test.tier.react',
-                 'textVariants': {'casual': '고마워.', 'close': '고마웡~'}, 'classScene': class_scene,
+                 'textVariants': {'casual': '고마워.'}, 'classScene': class_scene,
                  'reactionOf': {'option': PRACTICAL, 'gameCastID': 'cast.02'}}]
             pro['after'] = [{'id': 'test.tier.next', 'speaker': 'sp2', 'text': '가요.', 'textKey': 'test.tier.next',
-                             'textVariants': {'casual': '가자.', 'close': '가자앙.'}}] + pro['after']
+                             'textVariants': {'casual': '가자앙.'}}] + pro['after']
     return put
 
 
@@ -86,7 +86,8 @@ class Variants(unittest.TestCase):
         s = step(s, cat)
         node = core.current_node(s, cat)
         self.assertEqual(node['id'], 'test.tier.next')
-        self.assertEqual(presentation.line_text(node, core.speech_tier_for(s, cat, node), cat), '가자앙.')
+        self.assertEqual(core.speech_tier_for(s, cat, node), 'close')
+        self.assertEqual(presentation.line_text(node, 'close', cat), '가자앙.')   # F22: close shows the casual wording
         row = next(r for r in s['transcript'] if r['id'] == 'test.tier.react')
         self.assertEqual(row['tier'], 'casual')
         self.assertEqual(presentation.current_text(row, cat), '고마워.')   # history keeps what was seen
@@ -97,6 +98,13 @@ class Variants(unittest.TestCase):
         s = until(run(cat), cat, lambda x: x['mode'] == 'story' and x['cursor']['nodeID'] == 'test.tier.react',
                   {'p3.common.prologue.decision': PRACTICAL})
         self.assertEqual(core.speech_tier_for(s, cat, core.current_node(s, cat)), 'polite')
+
+    def test_no_separate_close_variant(self):
+        def bad(raw):
+            with_tiers(tiers(), lines=True)(raw)
+            next(e for e in raw['events'] if e['id'] == PROLOGUE)['after'][0]['textVariants']['close'] = '애교 변형'
+        with self.assertRaises(core.RuleError):
+            build(extra=bad)
 
     def test_variants_need_heroine_speaker_with_tiers(self):
         def bad(raw):
@@ -111,7 +119,7 @@ class Variants(unittest.TestCase):
         def changed(raw):
             with_tiers(tiers(casual_date=None), lines=True)(raw)
             pro = next(e for e in raw['events'] if e['id'] == PROLOGUE)
-            pro['after'][0]['textVariants']['close'] = '같이 가자앙~'
+            pro['after'][0]['textVariants']['casual'] = '같이 가자앙~'
         patched = build(start={'cast.01': 0, 'cast.02': 75, 'cast.03': 10}, max_present=3, extra=changed)
         self.assertEqual(patched['structureFingerprint'], base['structureFingerprint'])
         self.assertNotEqual(patched['textFingerprint'], base['textFingerprint'])

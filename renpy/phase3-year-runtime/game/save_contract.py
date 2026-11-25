@@ -56,6 +56,8 @@ FIELD_CLASSES = (
     ('casts[].speechTiers', STRUCTURE),
     ('casts[].relation', TEXT),
     ('casts[].nameKey', TEXT),
+    ('casts[].names', TEXT),
+    ('casts[].nameKeys', TEXT),
     ('routes', STRUCTURE),
     ('routes[].displayOrder', TEXT),
     ('routes[].contentStatus', DOC),

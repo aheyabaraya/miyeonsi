@@ -349,22 +349,23 @@ class NameTokens(unittest.TestCase):
     """C2: tokens resolve at draw time; particles follow the final consonant."""
 
     def test_particles(self):
-        cases = [('새얀', '은', '새얀은'), ('루아', '은', '루아는'), ('새얀', '이', '새얀이'), ('루아', '이', '루아가'),
-                 ('새얀', '과', '새얀과'), ('루아', '과', '루아와'), ('새얀', '아', '새얀아'), ('루아', '아', '루아야'),
+        # Same rule as db-schema yeardb.tokens.select_particle (either pair form may be written).
+        cases = [('새얀', '은', '새얀은'), ('루아', '은', '루아는'), ('새얀', '는', '새얀은'), ('새얀', '이', '새얀이'), ('루아', '이', '루아가'),
+                 ('새얀', '과', '새얀과'), ('루아', '와', '루아와'), ('새얀', '야', '새얀아'), ('루아', '야', '루아야'),
                  ('새얀', '이야', '새얀이야'), ('루아', '이야', '루아야'), ('하늘', '으로', '하늘로'), ('새얀', '으로', '새얀으로'),
-                 ('루아', '으로', '루아로'), ('새얀', '애칭', '새얀이'), ('루아', '애칭', '루아'), ('Min', '은', 'Min은(는)')]
+                 ('루아', '로', '루아로'), ('새얀', '에게', '새얀에게'), ('루아', '의', '루아의'), ('새얀', '랑', '새얀이랑')]
         for name, key, expected in cases:
             self.assertEqual(name_tokens.attach(name, key), expected, (name, key))
 
     def test_render_and_quote(self):
         state = {'player': {'name': '민서'}}
-        text = '{cast:cast.01:은} {player:을} 불렀다. {cast:cast.01:애칭}는 웃었다.'
-        self.assertEqual(presentation.render_text(text, state, ANNUAL), '새얀은 민서를 불렀다. 새얀이는 웃었다.')
-        self.assertEqual(presentation.render_text(text, state, MUT_ANNUAL), '루미는 민서를 불렀다. 루미는 웃었다.')
+        text = '{cast:cast.01|은} {player|을} 불렀다. {cast:cast.01|야}, 하고.'
+        self.assertEqual(presentation.render_text(text, state, ANNUAL), '새얀은 민서를 불렀다. 새얀아, 하고.')
+        self.assertEqual(presentation.render_text(text, state, MUT_ANNUAL), '루미는 민서를 불렀다. 루미야, 하고.')
         self.assertEqual(presentation.safe_text('a{b', state, ANNUAL), 'a{{b')
 
     def test_compile_rejects_bad_tokens_and_names(self):
-        for bad in ('{cast:cast.99}', '{cast:cast.01:에게서}', '{b}강조{/b}', '닫는 } 괄호'):
+        for bad in ('{cast:cast.99}', '{cast:cast.01|에게서}', '{cast:cast.01:은}', '{cast:cast.01.nick}', '{b}강조{/b}', '닫는 } 괄호'):
             year = copy.deepcopy(L.YEAR)
             year['events'][0]['lines'][0]['text'] = bad
             with self.assertRaises(core.RuleError, msg=bad):
@@ -381,11 +382,11 @@ class NameTokens(unittest.TestCase):
         for template in bundle['module']['templates'].values():
             for key, value in template['text'].items():
                 if '새얀은' in value:
-                    template['text'][key] = value.replace('새얀은', '{cast:cast.01:은}'); replaced += 1
+                    template['text'][key] = value.replace('새얀은', '{cast:cast.01|은}'); replaced += 1
         self.assertGreater(replaced, 0)
         catalog = L.annual(year, bundle)
         self.assertEqual(catalog['structureFingerprint'], ANNUAL['structureFingerprint'])
-        node = next(n for n in catalog['nodes'].values() if '{cast:cast.01:은}' in n.get('text', ''))
+        node = next(n for n in catalog['nodes'].values() if '{cast:cast.01|은}' in n.get('text', ''))
         self.assertEqual(presentation.render_text(node['text'], None, catalog), ANNUAL['nodes'][node['id']]['text'])
 
 

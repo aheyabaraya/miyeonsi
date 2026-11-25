@@ -120,12 +120,12 @@ class TextTable(unittest.TestCase):
         patched['raw']['textTable'][node['textKey']] = dict(entry, baseTier='polite', variants={'casual': '반말 변형'})
         self.assertEqual(presentation.line_text(node, 'casual', patched), '반말 변형')
         self.assertEqual(presentation.line_text(node, 'polite', patched), entry['base'])
-        self.assertEqual(presentation.line_text(node, 'close', patched), entry['base'])
+        self.assertEqual(presentation.line_text(node, 'close', patched), '반말 변형')  # F22
 
     def test_invalid_variant_tier_fails(self):
         texts = copy.deepcopy(TEXTS)
         key = next(iter(texts['text']))
-        texts['text'][key]['variants'] = {'shouting': '야!'}
+        texts['text'][key]['variants'] = {'close': '애교 변형'}  # F22: no third wording level
         with self.assertRaises(core.RuleError):
             content_loader.build_catalog(STORY, texts)
 

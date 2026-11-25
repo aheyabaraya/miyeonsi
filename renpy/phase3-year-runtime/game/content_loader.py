@@ -25,9 +25,9 @@ def build_raw(story, texts):
     for key, entry in table.items():
         require(isinstance(entry, dict) and isinstance(entry.get('base'), str) and set(entry) <= {'base', 'baseTier', 'variants'},
                 'Invalid text entry: ' + str(key))
-        require(entry.get('baseTier') in (None,) + p2_core.SPEECH_TIERS, 'Invalid base tier: ' + str(key))
+        require(entry.get('baseTier') in (None,) + p2_core.VARIANT_TIERS, 'Invalid base tier: ' + str(key))
         variants = entry.get('variants', {})
-        require(isinstance(variants, dict) and set(variants) <= set(p2_core.SPEECH_TIERS)
+        require(isinstance(variants, dict) and set(variants) <= set(p2_core.VARIANT_TIERS)
                 and entry.get('baseTier') not in variants and all(isinstance(v, str) and v for v in variants.values()),
                 'Invalid text variants: ' + str(key))
     used = set()
