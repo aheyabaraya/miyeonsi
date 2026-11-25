@@ -91,6 +91,7 @@ footer{color:var(--muted);font-size:12.5px;margin-top:28px}
   <h1>두근두근 새내기 설계도</h1>
   <p>맨 위 지도에서 범위를 누르면 그 범위의 설계가 아래에 펼쳐집니다. 설계 안의 문서 링크를 누르면 문서가 창으로 열립니다. 파트마다 PR 하나가 설계 한 장(<code>parts/&lt;범위&gt;.md</code>)을 더합니다.</p>
   <div class="legend"><span><i class="dot ok"></i>병합됨</span><span><i class="dot wait"></i>PR 검토 대기</span><span><i class="dot todo"></i>준비 중</span></div>
+  <p id="pages" hidden>다른 페이지: <a href="db-graph.html" target="_blank" rel="noopener">제작 지도(흐름 · DB 표 · 항상 확인할 것) ↗</a></p>
 </header>
 
 <h2 class="label">전체를 가로지르는 보기</h2>
@@ -126,17 +127,17 @@ const VIEWS = [
 ];
 const LANES = [
   {title:'원본', nodes:[
-    {id:'sources', title:'원본', note:'기획서 · 웹 MBTI 조사 · 초상 16장', pr:'PR 1 · #16', status:'wait'}]},
+    {id:'sources', title:'원본', note:'기획서 · 웹 MBTI 조사 · 초상 16장', pr:'PR 1 · #16', status:'ok'}]},
   {title:'설계', nodes:[
-    {id:'mbti', title:'성격 연구', note:'유형 문서 16 · 감정 · 함정', pr:'PR 2 · #18', status:'wait'},
-    {id:'event-system', title:'사건 시스템', note:'틀 · 비트 · 결론 · 사다리 · 점검', pr:'PR 3 · #20', status:'wait'},
-    {id:'voice', title:'말투', note:'해요체·반말 · 검사 규칙', pr:'PR 4 · #19', status:'wait'}]},
+    {id:'mbti', title:'성격 연구', note:'유형 문서 16 · 감정 · 함정', pr:'PR 2 · #18', status:'ok'},
+    {id:'event-system', title:'사건 시스템', note:'틀 · 비트 · 결론 · 사다리 · 점검', pr:'PR 3 · #20', status:'ok'},
+    {id:'voice', title:'말투', note:'해요체·반말 · 검사 규칙', pr:'PR 4 · #19', status:'ok'}]},
   {title:'제작', nodes:[
-    {id:'db', title:'제작 DB', note:'SQLite · 시드 · ingest · 변경 관리', pr:'PR 5', status:'todo'}]},
+    {id:'db', title:'제작 DB', note:'SQLite · 시드 · ingest · 변경 관리', pr:'PR 5 · #23', status:'ok'}]},
   {title:'게임', nodes:[
-    {id:'runtime', title:'런타임·세이브', note:'처리기 · 사건 흐름 · 세이브 지문', pr:'PR 6 · #17', status:'wait'},
-    {id:'casanova', title:'카사노바의 눈', note:'호감·MBTI 표시', pr:'PR 7 · #21', status:'wait'},
-    {id:'ref-cast', title:'루아 등장', note:'새얀 사건 2곳', pr:'PR 8', status:'todo'}]}
+    {id:'runtime', title:'런타임·세이브', note:'처리기 · 사건 흐름 · 세이브 지문', pr:'PR 6 · #17', status:'ok'},
+    {id:'casanova', title:'카사노바의 눈', note:'호감·MBTI 표시', pr:'PR 7 · #21', status:'ok'},
+    {id:'ref-cast', title:'루아 등장', note:'새얀 사건 2곳', pr:'PR 8 · #25', status:'wait'}]}
 ];
 const STATUS = {ok:'병합됨', wait:'PR 검토 대기', todo:'준비 중'};
 
@@ -200,6 +201,9 @@ function wireLinks(scope, baseDir){
   scope.querySelectorAll('a[href]').forEach(a=>{
     const href=a.getAttribute('href');
     if (/^(https?:|mailto:|#)/.test(href)) { if(href.startsWith('http')) a.target='_blank'; return; }
+    // A design-book page (e.g. docs/design-book/db-graph.html) opens as a page in a new tab, not as source text.
+    const page=href.match(/(?:^|\/)docs\/design-book\/([^/]+\.html)$/);
+    if (page) { a.href=page[1]; a.target='_blank'; a.rel='noopener'; return; }
     a.classList.add('doclink');
     a.addEventListener('click',e=>{ e.preventDefault(); openDoc(resolve(baseDir, href)); });
   });
@@ -241,6 +245,8 @@ $('#dclose').addEventListener('click',()=>{ $('#detail').hidden=true; document.q
 $('#mclose').addEventListener('click',()=>$('#modal').close());
 $('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') $('#modal').close(); });
 document.querySelectorAll('footer a.doclink').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openDoc(a.getAttribute('href'));}));
+// Show the production-map link only when that page is present in this copy (it arrives with PR 5).
+fetch('db-graph.html',{cache:'no-cache'}).then(r=>{ if(r.ok) $('#pages').hidden=false; }).catch(()=>{});
 const start=()=>{ const h=location.hash.slice(1); if(h && ALL.some(x=>x.id===h)) openScope(h); };
 addEventListener('hashchange',start); start();
 </script>
