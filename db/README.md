@@ -4,7 +4,7 @@
 
 이 폴더는 2주 프로토타입에서 쓸 얇은 DB의 테이블 구조와 부모-자식 관계, 시드, 도구를 둔다. 게임 런타임 코드, `year.json`, 세이브 구조는 바꾸지 않았다. 시드 형식은 `seed_meta.seed_format_version`과 `schema.sql` 첫 줄 `-- seed_format_version: 12`가 같아야 한다. 지금 저장소 시드는 11이고, 검토자가 `db/tools/migrate.py`를 돌리면 12가 된다.
 
-도구 최소 판(C7): **Python 3.12 이상**, **SQLite 3.45 이상**. `yeardb.py build`와 `migrate.py`가 이보다 낮으면 각각 `V001`/`V002`로 멈춘다. 말투 변형 부모 검사는 같은 코드 `V001`/`V002`/`V003`을 다른 문장으로 쓴다.
+도구 최소 판(C7): **Python 3.12 이상**, **SQLite 3.45 이상**. `yeardb.py build`와 `migrate.py`가 이보다 낮으면 각각 `V001`/`V002`로 멈춘다. 말투 변형 검사는 따로 `L001`(부모 대사 없음)·`L002`(기준 말투와 같은 단계)·`L003`(줄 ID 겹침)을 쓴다.
 
 ```bash
 python3 db/tools/migrate.py --check   # 남은 시드 이동이 있으면 실패, 없으면 OK

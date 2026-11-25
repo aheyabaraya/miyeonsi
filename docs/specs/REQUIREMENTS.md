@@ -85,20 +85,23 @@ UI-12A: Visual theme consistent across title, setup, dialogue, choice, pause, an
 
 NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entrypoint. It checks compiler and annual bundle without rewriting artifacts; then phase3/7 annual, presentation, MBTI and PR12 UI contracts. A separate `--lint` and `--launch` path covers native QA after the user supplies an external SDK. Actual native screenshot/keyboard/save evidence is still **NOT_RUN** from this connector session. Detailed test IDs UI-01–UI-10 are in `docs/handoff/2026-11-23-pr12-local-handoff.md`.
 
-## 2026-11-25 · Authoring DB requirements (design candidate)
+## 제작 DB · PR 5
 
-- DB-01: Content parent-child relations (member → cast → route → event → beat → line/choice → option → effect/condition, calendar, boundary, ending, MBTI affinity, expression stage) are enforced by FK in `db/schema.sql`.
-- DB-02: Planning-doc rules enforced by CHECK: affection 0–100, affection delta +5/0/−5, bond delta −10…+10 step 5, expression stages 0/20/40/60/80, affinity values 0/10/20/30/40, one role MBTI per cast.
-- DB-03: Affection choices have exactly 3 options (export gate view `v_check_affection_choice_three`, still event-level). Newly authored beats with a choice must also have 3 options (export gate F161). Legacy `*.b0` beats and the nine IDs in `db/pending_rule_exceptions.json` stay excepted. The exception list must shrink as fixes land.
-- DB-04: `yeardb.py check` reproduces `game/data/year.json` and every generated actor JSON (`game/data/*_actor.json`, `actors.json`) byte-for-byte from seed; it is part of `scripts/local_verify.sh`. After each migration 005–011 the same four files stay byte-identical (K1). Variants are not exported in this change.
-- DB-05: No runtime SQLite, no save-structure change; RunState stays a dict in the Ren'Py save. Part B tables are a shape contract for QA only.
-- DB-06: Seed shape changes only through `db/tools/migrate.py`. Format 1 (missing `seed_meta.jsonl`) migrates 1→12 via `db/migrations/001`–`011`. A failed migrate restores original seed bytes. `catalog_meta.schema_version` stays the game save schema (4). The live repository seed is still format 11 until the reviewer runs migrate 011.
-- DB-07: Display names resolve from `cast_name_override` else the current approved member's `member_name`. Seed display fields store `{cast:<id>[.kind][|particle]}`; phase-1 export writes resolved text. Unexpanded `{slot:` in seed fails T002; leftover `{slot:` or `{cast:` in exported files fails T003.
-- DB-08: Member-owned art lives in `asset` / `asset_revision` / `cast_asset` / `actor_layout`. Used assets on `--channel release` must be `cleared_for_release`. Identity portraits stay in `highlight_storage` and must not appear in exported `cast_asset` in this change. Casts with any emotion-use asset get A105 (5×7 grid fill) and skip A102.
-- DB-09: Retired IDs in `retired_id` cannot be reused as live PKs. Ending event IDs cannot be retired.
-- DB-10: `yeardb.py impact ID` lists referencing seed rows. `agentq.py review stale` / `review revert` operate on the ingest queue. The approved affection score is always the rule-table delta; there is no template-event approval branch until event-system supplies a marker.
-- DB-11: Authoring tools require Python ≥ 3.12 and SQLite ≥ 3.45.
-- DB-12: `yeardb.py export-csv` writes five Founder-readable Korean CSV files plus README (감정, 함정, 단계, 점검, 사건 목록). Empty new tables stay empty. Beat titles, stage-meaning notes, ladder rungs, and checkpoint rows are not invented.
-- DB-13: Agent queue schema version 3 uses prompt `heroine_reaction.v3` and outputSchemaVersion 3. Each reaction carries a `lines` object keyed by packet `speechTiers`. Candidates stay five-coordinate (event, beat, option, cast, stage). `review edit ID --tier polite|casual --text TEXT` replaces one tier and re-runs `check_variants`. `review edit-tag` writes emotion tags against the content `emotion` table. Packet stages, `speech_tiers`, and `event_month` come from `build/eventsys/stage_ranges.jsonl`. The approved affection score is always the rule-table delta, including any predefined `type_trap` table value.
-- DB-14: Trap rows live in `type_trap` (MBTI × situation tag × option intent). The value is a table lookup, never a computed swap. `yeardb.py sync-registry` re-imports later mbti-criteria snapshots without editing `db/imports/mbti-registry/`. Export checks F169–F172 run after F160–F168. New relationship flags stay `runtime_ready=0` and stay out of `year.json`.
-- DB-15: Speech-tier wording lives in `line_variant` plus `base_tier` on `event_line` / `stage_tail_line` / `emotion_shift_line`. `cast.relation` is NULL until EV38. `emotion.allowed_deltas` is the tag-status table. Missing range `speech_tiers`/`event_month` is P015. Voice-rules is called as `check_variants` with test stubs only.
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-db-01 | 콘텐츠의 부모-자식 관계(멤버 → 배역 → 루트 → 사건 → 비트 → 선택 → 선택지 → 대사·효과·조건)를 FK로 지킨다 | Founder 2026-11-24 | FS-db-01, `db/schema.sql` | 충족 | `yeardb.py build` FK 검사, `db/tests` |
+| FR-db-02 | 기획서 규칙을 CHECK로 막는다: 호감 0~100, 변화 −5/0/+5, 호감 단계 0·20·40·60·80, 시작 호감 0·10·20·30·40, 배역 MBTI 하나씩 | 기획서 14쪽, 5–6쪽 | FS-db-01 | 충족 | 스키마 CHECK, 거부 시험 |
+| FR-db-03 | 호감이 바뀌는 선택은 선택지 3개 | 기획서 14쪽, Founder 2026-11-25 | 뷰 `v_check_affection_choice_three`, `pending_rule_exceptions.json` | 부분(기존 9건 예외) | `yeardb.py check` |
+| FR-db-04 | 시드에서 `year.json`과 actor JSON을 바이트까지 같게 다시 만든다 | F2, K1 | FS-db-01 | 충족 | `yeardb.py check`, `scripts/local_verify.sh` |
+| FR-db-05 | 표 모양은 마이그레이션으로만 바꾸고, 실패하면 되돌린다 | M3 | FS-db-02 | 충족 | `test_change_migrate`, `test_f16_migrations` |
+| FR-db-06 | 이름·그림은 멤버가 가지고, 대사 속 이름은 조사 토큰으로 바뀐다 | H1~H3 | FS-db-03 | 충족 | `test_change_mgmt`, 바이트 일치 |
+| FR-db-07 | 출시 빌드는 권리 미확인 자산을 막는다 | H4 | FS-db-04 | 충족 | `--channel release` A003 시험 |
+| FR-db-08 | 결론·이탈·점검·사다리·등장·감정·단계 맞춤 표를 둔다(행은 데이터 단계) | 확장: F16, F17, J1~J4 | FS-db-05 | 부분(표만) | `test_f16_*` |
+| FR-db-09 | 함정은 유형 × 상황 태그 × 하는 일의 미리 정한 값이고, 등장 히로인마다 +5 선택지가 하나 이상 있다 | 확장: F23, J7 | FS-db-06 | 충족 | `test_f23_traps` |
+| FR-db-10 | 말투 변형은 해요체·반말 두 단계 | 확장: F20, F22, J6 | FS-db-07 | 부분(표만) | `test_f20_*` |
+| FR-db-11 | 에이전트 반응은 검사 뒤 사람이 승인한 것만 시드로 가고, 승인 점수는 규칙 점수다 | F3, G1~G4 | FS-db-08 | 충족 | `test_agentq_*` |
+| FR-db-12 | 설계 CSV를 시드에서 Founder가 읽기 쉽게 만든다 | J5 | FS-db-09 | 충족 | `test_f16_stage_csv`, `test_f23_traps` |
+| NFR-db-01 | 게임은 SQLite를 열지 않고, 세이브 구조를 바꾸지 않는다 | Ren'Py 8.5.3에 sqlite3 없음 | FS-db-01 | 충족 | 바이트 일치 |
+| NFR-db-02 | 표준 라이브러리만, Python 3.12+·SQLite 3.45+ | C7 | `yeardb` V001·V002 | 충족 | build 판 검사 |
+| NFR-db-03 | 같은 입력이면 같은 결과: 시드 정렬, 정규형 JSON, 입력 해시 캐시 | F3 | `write_seed`, `hashing.py` | 충족 | `test_agentq_hash`, NOOP 재실행 |
+| NFR-db-04 | 옛 마이그레이션은 자기 판의 동작을 유지한다(얼린 판 1 시드에서 끝까지 시험) | M3 | `db/tests/fixtures/seed_v1`, `TOKEN_FIELDS_V003` | 충족 | `test_*_migrations` |

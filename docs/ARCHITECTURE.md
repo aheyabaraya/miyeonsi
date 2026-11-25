@@ -463,27 +463,40 @@ flowchart TD
 
 The local reproducibility wrapper `renpy/phase3-year-runtime/scripts/local_verify.sh` does not write game state: verify frozen source + versioned Q2/Q3 overlay → `year.json` → `annual-bundle.json` via `--check`, run phase3/7 reducer and PR12 UI source checks, optionally invoke the external Ren'Py SDK for lint/GUI. This does not alter the central reducer, scene screens, content/saves schema, or Steam deployment. Current implementation gate is [2026-11-23 handoff](handoff/2026-11-23-pr12-local-handoff.md), and current delivery order is [PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md).
 
-## 2026-11-25 · Authoring DB (design candidate)
+## 제작 DB 구조 · 3656d08
 
-```text
-db/seed/*.jsonl ─load→ SQLite (schema.sql, FK·CHECK, rule views) ─export→ game/data/year.json ─→ build_annual_module.py ─→ game
+### 책임
+맡는 것: 콘텐츠 정본(시드)과 그 표 모양, 시드 판과 마이그레이션, 검사, 게임 파일·CSV 내보내기, 에이전트 반응 초안 대기열과 승인. 맡지 않는 것: 게임이 새 표를 읽는 일과 `year.json` 판 5(runtime-contract), 사건 내용·범위 계산(event-system), 말투 검사기(voice-rules), 유형 문서·함정 원본(mbti-criteria).
+
+### 구성 요소 그래프
+
+```mermaid
+flowchart LR
+  seed["db/seed (정본)"] -->|build| cdb["content.db"]
+  mig["db/migrations"] --> seed
+  cdb -->|export| year["year.json · actor JSON"]
+  cdb -->|export-csv| csv["설계 CSV"]
+  agent["agent.db"] -->|승인| seed
+  reg["db/imports (mbti 등록부·초상)"] --> mig
 ```
 
-The DB is a production-time tool only. Content authority moves from the frozen draft + overlay (`compile_year.py`) to `db/seed/` once the Founder records the decision; until then both `compile_year.py --check` and `yeardb.py check` must pass on the unchanged `year.json`. The first seed-authored content change will make `compile_year.py --check` fail, so that change must retire the compile step in the same PR (the frozen draft and overlay stay as provenance). RunState/ProfileState keep their current dict shapes in the Ren'Py save; the schema's Part B mirrors them for QA. Details and ERD: [db/README.md](../db/README.md).
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 시드 JSONL | 사람·마이그레이션·`review approve --write-seed` | `yeardb.py` | 표별 JSONL, 시드 판 12 |
+| `year.json` | `yeardb.py export` | `p2_core`, `build_annual_module.py` | schemaVersion 4, 바이트 일치 |
+| actor JSON | `yeardb.py export` | Ren'Py 화면 | `miyeonsi.actor_asset.v1`, 바이트 일치 |
+| 범위 산출물 `build/eventsys/stage_ranges.jsonl` | event-system 계산기 | `agentq.py packet` | `eventsys.ranges.v1`(stages, speech_tiers, event_month, relation, input_hash) |
+| mbti 등록부 | mbti-criteria | migration 010, `sync-registry` | situation_tags v1, type_traps(커밋·sha256 기록) |
+| 말투 검사 결과 | voice-rules 검사기 | `agentq.py ingest` | `miyeonsi.voice_check_result.v1` |
+| 에이전트 출력 | 히로인 에이전트 | `agentq.py ingest` | 출력 판 3 |
 
-## 2026-11-25 · Authoring DB change management
+### 정본과 다시 만드는 것
+정본: `db/seed/*.jsonl`, `db/schema.sql`, `db/agent_schema.sql`, `db/migrations/*`, `db/imports/*`(외부 원본의 바이트 사본). 다시 만드는 것: `db/content.db`, `year.json`·actor JSON(내보내기), 설계 CSV. git 밖: `agent.db`(다시 만들지 않음).
 
-```text
-db/seed/*.jsonl (format 1)
-  ─migrate.py 001–011→ db/seed/*.jsonl (format 12: tokens, assignment, assets, F16 beats/emotion/rules/flags, F23 traps, F20 variants)
-  ─yeardb.py export/check→ game/data/year.json + *_actor.json + actors.json
-  ─yeardb.py export-csv→ db/export/csv/ (감정/함정/단계/점검/사건 목록 + README)
-  ─yeardb.py sync-registry --dir PATH→ situation_tag / option_intent / type_trap / registry_import
-agent.db v3 ─agentq.py review stale|revert|edit --tier|edit-tag→ queue; --write-seed replaces only provenance-named rows
-```
+### 확장할 때
+- 히로인 추가: 배역·멤버·이름·자산 행. 점수 규칙과 함정은 MBTI 유형 기준이라 자동으로 따라온다.
+- 사건·비트 추가: 비트·선택·선택지 행. 선택지 3개, 기억 ≤2/≤3, 이길 길 검사가 자동으로 붙는다. 여러 비트 사건의 내보내기는 runtime-contract의 판 5 뒤.
+- 감정 추가: `emotion` 행(점수 이동, 지속, 허용 점수). 꼬리표 검사와 표정 빈칸 경고가 따라온다.
+- 표 모양 변경: 새 마이그레이션 하나. 얼린 판 1 시드에서 끝까지 돌려 바이트 일치를 본다.
 
-`yeardb.py` is a package under `db/tools/yeardb/` (CLI wrapper `db/tools/yeardb.py`). Seed format is `seed_meta` / schema header 12, independent of `catalog_meta.schema_version` (save schema 4). The live repository seed is still format 11 until migrate 011 runs. Phase-1 export resolves name tokens to text so existing runtime files stay byte-identical; not-ready relationship flags stay out of `year.json`. Trap tables are content rules and are not projected into phase-1 export. `line_variant` is not projected into phase-1 export. Actor JSON is generated from `actor_layout` + current asset paths. Highlight portraits are stored, not wired into in-game `cast_asset`. Impact classification keeps structure-fingerprint tables unclassified until runtime-contract delivers the list. Template events (`choice.choice_family=='personality'`) write line rows and no effect. The approved affection score is always the rule-table delta, including any `type_trap` table value. Tools: Python 3.12+, SQLite 3.45+, stdlib only.
-
-## 2026-11-25 · F20 speech-tier variants
-
-Migration `011_line_variant.py` adds `line_variant`, `base_tier`, `cast.relation`, `emotion.allowed_deltas`, unique `line_id` on stage/shift lines, and an emotion FK for `event_line.emotion_tag`. Packet fields `month`, `relation`, `speechTiers`, and `affectionStage` come from the event-system range artifact. Output schema 3 uses `lines`. Voice-rules is an adapter with test stubs; `voice_status` is the worst per-tier verdict. Spec: [db/F20_VARIANT_SPEC.md](../db/F20_VARIANT_SPEC.md).
