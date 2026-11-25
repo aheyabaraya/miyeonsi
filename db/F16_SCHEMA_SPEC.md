@@ -28,8 +28,8 @@ db/tools/yeardb/*, db/tools/migrate.py, db/migrations/*, db/tools/agentq/*, db/t
 |---|---|---|
 | 005 | 5→6 | `event_line.emotion_tag` (INGEST §12 E-6; no provenance `branch_key`, §13) |
 | 006 | 6→7 | M1: `template_beat`; every legacy event gets beat `<event_id>.b0` (order_key 0); `choice` PK becomes (`event_id`,`beat_id`); `choice_option` gains `beat_id` |
-| 007 | 7→8 | `choice_option.flow` (legacy → `end_event`), `appeal` (moved from `choice_option_appeal`, which is dropped), `favors_slot`, `soothe_for_emotion`; `beat_option_authored`; `beat_option_memory`; `choice.choice_family` adds `memory` |
-| 008 | 8→9 | rule and progression tables: `rule_event_outcome` (1 row: 5, −5), `rule_dropout` (1 row: 2, 20, 0), `emotion` (7 rows, §3), `relationship_checkpoint` (empty; J3 values recorded in §3 for when the May/July events exist), `event_outcome_line`, `event_memory_flag`, `event.open_condition_id`, `event_open_alt`, `ladder_template` (5 prototype rungs), `ladder_rung` (empty), `event_presence_rule`, `event_slot_candidate`, `emotion_line`, `memory_line`; `ending.kind` adds `bad_early` |
+| 007 | 7→8 | `choice_option.flow` (legacy → `end_event`), `appeal` (moved from `choice_option_appeal`, which is dropped), `favors_slot`, `soothe_for_emotion`; `emotion` (7 rows, §3 — created here because `soothe_for_emotion` references it); `beat_option_authored`; `beat_option_memory`; `choice.choice_family` adds `memory` |
+| 008 | 8→9 | rule and progression tables: `rule_event_outcome` (1 row: 5, −5), `rule_dropout` (1 row: 2, 20, 0), `relationship_checkpoint` (empty; J3 values recorded in §3 for when the May/July events exist), `event_outcome_line`, `event_memory_flag`, `event.open_condition_id`, `event_open_alt`, `ladder_template` (empty; rows after Founder confirms EV26 thresholds), `ladder_rung` (empty), `event_presence_rule`, `event_slot_candidate`, `emotion_line`, `memory_line`; `ending.kind` adds `bad_early` |
 | 009 | 9→10 | `relationship_flag.runtime_ready` (existing rows 1) and static progression flags with 0: `met`, `present`, `dropped`, `trend.down1`, `reached20`, `cut`, `contender`, `emo.<id>` ×7 |
 
 Use the following SQLite DDL contract. All new IDs are stable TEXT; all booleans are INTEGER with `CHECK (... IN (0,1))`. Every FK uses the existing spelling and is checked with `PRAGMA foreign_key_check` after a deferred-FK build. A nullable metadata value means unknown, not a fabricated legacy setting. `order_key` is a signed INTEGER, nonnegative and divisible by 100 for authored rows; the sole migrated `b0` row is exempt at 0. Insertion between rungs requires renumbering in a later reviewed migration, not an unvalidated fractional key.
@@ -46,7 +46,7 @@ Use the following SQLite DDL contract. All new IDs are stable TEXT; all booleans
 | 007 | `beat_option_memory` | `option_id TEXT NOT NULL REFERENCES choice_option(option_id) ON DELETE CASCADE`, `relationship_flag_id TEXT NOT NULL REFERENCES relationship_flag(flag_id)`, `mode TEXT NOT NULL CHECK(mode IN ('write','read'))`, `PRIMARY KEY(option_id,relationship_flag_id,mode)`. Only `mem.*` flags are valid here (export check). |
 | 008 | `rule_event_outcome` | `id INTEGER PRIMARY KEY CHECK(id=1)`, `good_min_sum INTEGER NOT NULL`, `bad_max_sum INTEGER NOT NULL`, `CHECK(bad_max_sum<good_min_sum)`. |
 | 008 | `rule_dropout` | `id INTEGER PRIMARY KEY CHECK(id=1)`, `consecutive_bad INTEGER NOT NULL CHECK(consecutive_bad>=1)`, `floor_after_reached INTEGER NOT NULL CHECK(floor_after_reached BETWEEN 0 AND 100)`, `reversible INTEGER NOT NULL CHECK(reversible IN (0,1))`. |
-| 008 | `emotion` | `emotion_id TEXT PRIMARY KEY`, `read_shift TEXT NOT NULL CHECK(read_shift IN ('capPositive','neutralToNegative','negativeToNeutral','none'))`, `lifetime TEXT NOT NULL CHECK(lifetime IN ('event','next_choice'))`. A shift maps a rule score by one step only: `capPositive` 5→0, `neutralToNegative` 0→-5, `negativeToNeutral` -5→0; all other scores remain unchanged. This table never overrides the rule adapter's final delta. |
+| 007 | `emotion` | `emotion_id TEXT PRIMARY KEY`, `read_shift TEXT NOT NULL CHECK(read_shift IN ('capPositive','neutralToNegative','negativeToNeutral','none'))`, `lifetime TEXT NOT NULL CHECK(lifetime IN ('event','next_choice'))`. A shift maps a rule score by one step only: `capPositive` 5→0, `neutralToNegative` 0→-5, `negativeToNeutral` -5→0; all other scores remain unchanged. This table never overrides the rule adapter's final delta. |
 | 008 | `relationship_checkpoint` | `event_id TEXT PRIMARY KEY REFERENCES event(event_id) ON DELETE CASCADE`, `keep_min INTEGER CHECK(keep_min BETWEEN 0 AND 100)`, `contender_min INTEGER CHECK(contender_min BETWEEN 0 AND 100)`, `CHECK(keep_min IS NOT NULL OR contender_min IS NOT NULL)`, `CHECK(keep_min IS NULL OR contender_min IS NULL OR keep_min<contender_min)`. |
 | 008 | `event_outcome_line` | `event_id TEXT NOT NULL REFERENCES event(event_id) ON DELETE CASCADE`, `cast_id TEXT NOT NULL REFERENCES cast(cast_id)`, `outcome TEXT NOT NULL CHECK(outcome IN ('good','same','bad'))`, `line_id TEXT NOT NULL UNIQUE REFERENCES event_line(line_id)`, `PRIMARY KEY(event_id,cast_id,outcome)`. Export validates the line belongs to that event. |
 | 008 | `event_memory_flag` | `event_id TEXT NOT NULL REFERENCES event(event_id) ON DELETE CASCADE`, `relationship_flag_id TEXT NOT NULL REFERENCES relationship_flag(flag_id)`, `PRIMARY KEY(event_id,relationship_flag_id)`. Export validates `mem.*` and event writes ≤3. |
@@ -86,10 +86,10 @@ This is a new template-byte contract; its SHA-256 is computed from these exact b
 
 - `rule_event_outcome`: good_min_sum 5, bad_max_sum −5 (J2). Absent heroine → same.
 - `rule_dropout`: consecutive_bad 2, floor_after_reached 20, reversible 0 (J2).
-- `emotion` (04 §1.2 + J3): sulk capPositive event; jealousy neutralToNegative event; hurt capPositive next_choice;
+- `emotion` (seeded by 007; 04 §1.2 + J3; column `read_shift`): sulk capPositive event; jealousy neutralToNegative event; hurt capPositive next_choice;
   disappointment capPositive event; wariness none event; flutter negativeToNeutral event; moved negativeToNeutral event.
-- `ladder_template` prototype: rung 0 meet 0, 1 stage 20, 2 stage 40, 3 stage 60, 4 special 80; order_key 100 steps;
-  `beat_count` from db-shapes §3.
+- `ladder_template`: NOT seeded now (§9, §10). When the Founder confirms EV26, seed rung 0 meet min 0 beat_count 0, 1 stage 20 → 2,
+  2 stage 40 → 2, 3 stage 60 → 2, 4 special 80 → 0 (event-system e0ea4a6); `beat_count` CHECK 0–3.
 - `relationship_checkpoint` values for later rows: May common event (keep 20, contender NULL), July (keep 40,
   contender 60). Rows are added with those events (event-system data step), not invented here.
 
@@ -173,23 +173,8 @@ authoring new events/ladder rows/checkpoint rows (event-system data step), voice
   This is the last line of defence regardless of how the compiler stage changes.
 - Tests: a synthetic event_line with `{slot:@a|은}` → T002; a stubbed exporter output containing `{cast:x}` → T003;
   the real seed passes both.
-Place the scanner in `db/tools/yeardb/tokens.py` beside `_unescape_scan`, reusing that iterator rather than a second token parser. Add a helper conceptually returning `(token,start)` for the first scanner `tok` whose payload starts `{slot:`; count `start` as a zero-based Python Unicode code-point offset, matching T001. Literal escaped `{{slot:` must not match because `_unescape_scan` emits it as literals. A malformed open `{slot:` still yields a `bad` scanner item and is reported as T002 with its payload through end-of-field. In `db/tools/yeardb/core.py`, call the helper in `load_seed` after JSON decoding and before INSERT for each `TOKEN_FIELDS` string column (the seven table/field pairs already declared in `tokens.py`); derive PK from `TOKEN_PK` and use the source row's key. Raise `CliError('T002', f'unexpanded slot token at {table}:{pk}:{field}:{offset}: {token}')` before any commit. Apply the same scan to migration staging before replacing seed files. This covers built content rows; template source rows are outside `TOKEN_FIELDS` and remain exempt. For T003, in `export_bundle` scan the fully rendered `year_text` and each actor text after `db_to_year`/`assetsmod.export_actor_texts`, before returning any bytes. Search the rendered UTF-8 text for the first `{slot:` or `{cast:` occurrence; choose the lowest offset, and extract through the next `}` or end-of-file. Raise `CliError('T003', f'token left in exported file {path}: {token}')` using `year.json`, `saeyan_actor.json`, `lua_actor.json`, or `actors.json` as the path label. Do not write any output if either check fails. Fixture: `event_line.line_id='line.synthetic'`, text `Synthetic {slot:@a|은}` gives `ERROR T002: unexpanded slot token at event_line:line.synthetic:text:10: {slot:@a|은}\n`; stub a rendered year text `{"x":"{cast:x}"}\n` and expect `ERROR T003: token left in exported file year.json: {cast:x}\n`. Existing seed and all four phase-1 exports must pass unchanged.
 
-## 7 Slot tokens from event templates (event-system commit 0256159; db-schema decision 2026-11-25)
-
-- Order: the event compiler expands a template and rewrites `{slot:@a|은}` to `{cast:<cast_id>|은}` (written particle
-  kept verbatim); yeardb then resolves `{cast:…}` to names at export (CHANGE_MGMT §4). `slot:` is not part of the yeardb
-  token grammar.
-- Check T002 (build fails): any `{slot:` in a tokenised display field of an expanded content table (CHANGE_MGMT §4
-  field list: event_line.text, choice_option.text, choice.prompt, event.title, event.purpose, event_callback
-  when_true/when_false). Template tables (event-system's, once added) are exempt.
-  Message: `ERROR T002: unexpanded slot token at <table>:<pk>:<field>:<offset>: <token>`.
-- Check T003 (export fails): the rendered year.json or any generated actor JSON contains `{slot:` or `{cast:`
-  (phase 1 resolves every cast token). Message: `ERROR T003: token left in exported file <path>: <token>`.
-  This is the last line of defence regardless of how the compiler stage changes.
-- Tests: a synthetic event_line with `{slot:@a|은}` → T002; a stubbed exporter output containing `{cast:x}` → T003;
-  the real seed passes both.
-TODO(codex): where in yeardb/core and yeardb/tokens these checks live; scanner reuse; offsets.
+Place the T002 scanner in `db/tools/yeardb/tokens.py`, beside `_unescape_scan`. Reuse `_unescape_scan` and return the first `(payload,start)` with kind `tok` or `bad` and payload beginning `{slot:`. Its offset is the zero-based Python Unicode code-point index used by T001. `{{slot:` is literal and must not match. An unclosed `{slot:` is a `bad` item; report the payload through the end of the field. In `db/tools/yeardb/core.py`, call the scanner inside `load_seed`, after JSON decoding and before INSERT, for every string in the seven existing `TOKEN_FIELDS` pairs. Obtain the source row key using `TOKEN_PK`; raise `CliError('T002', ...)` before commit. Invoke the same validation on migration staging before replacing seed files. Template source tables are outside `TOKEN_FIELDS`. In `export_bundle`, inspect the fully rendered `year_text` and every text returned by `assetsmod.export_actor_texts`, before returning or writing any bytes. Find the lowest Unicode offset containing literal `{slot:` or `{cast:`; take through the next `}` or end of text, and raise `CliError('T003', ...)` with the basename `year.json`, `saeyan_actor.json`, `lua_actor.json`, or `actors.json`. If multiple files fail, check the files in that listed order. Fixture: `event_line.line_id='line.synthetic'`, text `Synthetic {slot:@a|은}` produces `ERROR T002: unexpanded slot token at event_line:line.synthetic:text:10: {slot:@a|은}\n` on stderr, exit 1, and no committed build. A stubbed rendered year text `{"x":"{cast:x}"}\n` produces `ERROR T003: token left in exported file year.json: {cast:x}\n` on stderr, exit 1, and no exported file writes. Assert an escaped `{{slot:@a|은}` is accepted by T002; malformed open `{slot:@a` reports offset 10. The existing seed and all four phase-1 exports remain byte-identical.
 
 ## 8 Stage matching and emotion-shift lines (J4), design CSV export (J5)
 
@@ -218,8 +203,96 @@ Decisions: F16_SCHEMA_DESIGN.md J4–J5 (Founder, 2026-11-25). Shapes: event-sys
   memo columns (`note`, `source`) that the game never reads. A README in the output folder says the files are generated
   from the seed and edits go to the seed. `--check` fails (`ERROR X001: csv differs: <file>`) when regenerated bytes differ.
 - Not added: beat columns for EV35 (max two speaking heroines) or EV36 (face change timing) — runtime rules.
-TODO(codex): exact DDL positions, migration placement details, the full value→Korean label table, CSV column orders,
-default output dir (proposal `db/export/csv/`, git-tracked), ingest output/packet changes for `stages`, tests.
+
+### Migration DDL and row placement
+
+Apply the following deltas to the §1 migration contract, retaining all unrelated columns and constraints. The reviewed §9 decision governs: create and seed `emotion` in 007, with `UNIQUE(emotion_id,read_shift)` added in that step; 008 only references it. The `score_shift` name in the bullet above denotes the existing `emotion.read_shift` column; it is not a second score column. `stage` stores the actual threshold 0, 20, 40, 60, or 80, not an ordinal 0–4. SQLite stage checks allow NULL only where stated. New tables have empty JSONL files unless they are the seven fixed 007 emotion rule rows. None of the new stage or memo columns enters phase-1 year/actor export.
+
+| Step | Exact schema change and seed action |
+|---|---|
+| 005 (5→6) | Rebuild `event_line`: insert `emotion_tag` directly after `text`, then `stage INTEGER NULL CHECK(stage IN (0,20,40,60,80))` directly after `emotion_tag`, before `text_key`. Copy all legacy rows with both fields NULL. Keep the existing response FK. Replace `event_line_order` with a unique index on `(event_id,section,coalesce(option_id,''),coalesce(reason_variant,''),coalesce(stage,-1),seq)` so stage-specific lines can share a response sequence without colliding, while two NULL-stage lines still collide. |
+| 006 (6→7) | In `template_beat`, put `title TEXT NULL` after `order_key`, then `stage_split INTEGER NOT NULL DEFAULT 0 CHECK(stage_split IN (0,1))`, before `location_id`; append `note TEXT`, `source TEXT` after `situation_tag_id`. All migrated `<event_id>.b0` rows have `title=NULL`, `stage_split=0`, `note=NULL`, `source=NULL`. The legacy choice and option rebuild remains §1's 006 operation. |
+| 007 (7→8) | Create `emotion(emotion_id TEXT PRIMARY KEY, read_shift TEXT NOT NULL CHECK(read_shift IN ('capPositive','neutralToNegative','negativeToNeutral','none')), lifetime TEXT NOT NULL CHECK(lifetime IN ('event','next_choice')), note TEXT, source TEXT, UNIQUE(emotion_id,read_shift))` before rebuilding `choice_option` with its `soothe_for_emotion` FK. Insert the seven §1 fixed emotion rows, with `note=NULL,source=NULL`; remove the duplicate 008 emotion creation/seed action. |
+| 008 (8→9) | Rebuild `emotion_line` before loading its empty file as `cast_id TEXT NOT NULL REFERENCES cast(cast_id), emotion_id TEXT NOT NULL REFERENCES emotion(emotion_id), stage INTEGER NOT NULL CHECK(stage IN (0,20,40,60,80)), line_id TEXT NOT NULL UNIQUE REFERENCES event_line(line_id), PRIMARY KEY(cast_id,emotion_id,stage)`. A common emotion line is not inferred: new rows are authored for each usable stage. Create the two line tables below. Add the memo and presence columns below. |
+
+Exact additional 008 DDL (all line text is authored and stays out of phase-1 JSON until runtime-contract):
+
+```sql
+CREATE TABLE stage_tail_line (
+  cast_id TEXT NOT NULL REFERENCES cast(cast_id),
+  stage INTEGER NOT NULL CHECK(stage IN (0,20,40,60,80)),
+  result INTEGER NOT NULL CHECK(result IN (-5,0,5)),
+  text TEXT NOT NULL CHECK(length(trim(text))>0),
+  text_key TEXT,
+  PRIMARY KEY(cast_id,stage,result)
+);
+CREATE TABLE emotion_shift_line (
+  cast_id TEXT NOT NULL REFERENCES cast(cast_id),
+  emotion_id TEXT NOT NULL,
+  shift_kind TEXT NOT NULL CHECK(shift_kind IN ('capPositive','neutralToNegative','negativeToNeutral')),
+  text TEXT NOT NULL CHECK(length(trim(text))>0),
+  text_key TEXT,
+  PRIMARY KEY(cast_id,emotion_id,shift_kind),
+  FOREIGN KEY(emotion_id,shift_kind) REFERENCES emotion(emotion_id,read_shift)
+);
+CREATE TABLE stage_meaning (
+  stage INTEGER PRIMARY KEY CHECK(stage IN (0,20,40,60,80)),
+  face_note TEXT,
+  dialogue_note TEXT,
+  source TEXT,
+  note TEXT
+);
+```
+
+`stage_meaning` starts empty. Its five design notes can be authored in the event-system data step from the approved stage table; migration does not invent or silently copy them. Rebuild `event_presence_rule` with `min_affection INTEGER NULL CHECK(min_affection BETWEEN 0 AND 100)` immediately after `event_id`, before `max_present`; append `note TEXT, source TEXT` after `rank_by`. Rebuild `relationship_checkpoint` with `note TEXT, source TEXT` after `contender_min`. `template_beat` and `emotion` memo columns are placed in 006 and 007 as above. Existing and new memo values are NULL in migration, and the exporter/runtime ignores them. Add `stage_tail_line`, `emotion_shift_line`, `stage_meaning` to `CONTENT_TABLES` after their FK parents and add empty files; keep `emotion` ahead of `choice_option` in 007. Validate FK integrity and the four K1 files after each step.
+
+For new authored `event_line` rows, NULL stage means the one shared line for all stages; a non-NULL stage selects a threshold. A stage-split response slot must have one response row for every stage supplied by the range calculator and no NULL response row for that same `(event,beat,option,cast)` slot. A neutral beat uses one NULL response row per option/cast and no stage rows. Enforce this in export/seed-write validation before choosing a line; do not manufacture missing stage dialogue. `stage_tail_line.result` is the rule result after any emotion shift, but neither this row nor an agent proposal changes the approved affection delta, which remains the rule adapter's final delta. `emotion_shift_line` prepends a remark only when that emotion's declared shift actually applies; `wariness/none` has no row.
+
+### Ingest packet, output, queue, and exact diagnostics
+
+Keep the §2 v2 reaction fields and packet `flow`. Add top-level packet `stages` immediately after `beatID`, as a JSON array of unique ascending integer thresholds, only for `stage_split=1`; omit it for `stage_split=0`. The caller supplies this array from event-system's range calculator for the selected beat and cast; packet construction rejects an absent, empty, duplicate, nonascending, boolean, or out-of-enum value before writing files. `load_packet_doc` and ingest preflight re-check it against the authorized calculator result and content `template_beat.stage_split`; a forged rehash is insufficient. No new `branchKey` or packet schema version is introduced: `packetSchemaVersion=1`, bundle `outputSchemaVersion=2`. For a split beat, each of the three option objects stays in §2 order and retains its `flow`; the v2 output's `reactions` array has exactly `3 × len(stages)` entries, ordered by packet option order and then ascending stage. Each reaction adds `stage` immediately after `optionID`, and this stage is one of the packet stages. For a neutral beat, use exactly three reactions and omit `stage` (stored NULL). Other reaction keys and `emotionTag` validation are unchanged. The v2 prompt must explicitly say to emit every option/stage pair in that order and to omit `stage` for neutral beats; a changed prompt file gets a new SHA-256 in the existing bundle hash. This extends the §2 exact prompt-byte contract, so the final v2 prompt bytes must be fixed and reviewed with the implementation.
+
+Rebuild `candidate` in agent.db user_version 2 with `stage INTEGER CHECK(stage IN (0,20,40,60,80))` immediately after `cast_id`, before `flow`; use NULL for old v1 rows. Change per-run `UNIQUE` to `(run_id,beat_id,option_id,cast_id,stage)` by a unique index on `(run_id,beat_id,option_id,cast_id,coalesce(stage,-1))`, because SQLite's ordinary UNIQUE treats NULLs as distinct. Replace the approved-slot index with a unique partial expression index on `(event_id,beat_id,option_id,cast_id,coalesce(stage,-1)) WHERE review_status='approved'`; all supersession/revert/verify queries use the same five coordinates with `IS` semantics for NULL stage. Queue v1→2 backup/rebuild still follows §2 and preserves the approved rule delta. `seedwrite._line_id` uses the two IDs stated in the bullet above; stage is also written to `event_line.stage`. The preflight rejects stage rows on a neutral beat and missing stage rows on a split beat before an `agent_run` row. Review display appends `STAGE` immediately after `CAST` in `review list`; the exact header is `ID\tSTATUS\tEVENT\tBEAT\tOPTION\tCAST\tSTAGE\tFLOW\tVOICE\tSCORE\tAGENT\tRULE\tTRAP\tTAG\tTAG_STATUS\n`. Render NULL as `공통`, numeric stages as `0`, `20`, `40`, `60`, `80`. `review show` inserts `Stage: common` or `Stage: <number>` after `Slot:` and before `Flow:`. This is an extension of §2's earlier four-coordinate header and is listed in NOTES.
+
+Errors use existing CLI conventions: stderr `ERROR <code>: <message>\n`, exit 1 for packet/ingest preflight and exit 2 for a format-failed agent output. Define `P013: invalid stages for beat <beatID>` for missing/invalid caller stages on a split beat or stages supplied for a neutral beat; `I008: packet stages differ from content for beat <beatID>` for a forged/stale packet at ingest preflight (zero `agent_run` rows); `F019: stage set mismatch` for a parsed output with missing, extra, duplicate, or wrong-typed option/stage coordinates (one failed run, zero candidates). A v2 neutral output carrying a `stage` key, or a split output omitting it, is F019. Keep F005 for other shape errors and F016 for invalid emotionTag. Final score and approval still use the rule delta, including trap swaps and emotion shifts; a candidate stage never sets a score.
+
+For expression lookup, use `cast_asset(use='emotion', affection_stage=stage, emotion_id=<emotion>)`, then the stage asset (`expression_stage.asset_id` or its equivalent `cast_asset(use='expression_stage',affection_stage=stage,emotion_id='')`), then the existing base asset. Do not synthesize an image. For a cast using stage/emotion assets, count 35 possible `(stage,emotion)` cells (5 stages × seven emotions); `filled` counts cells whose first-choice emotion asset exists, even if fallback is available. Emit one stderr warning `WARN A105: expression grid <cast_id>: <filled>/35 filled\n` per cast only when `filled<35`, sorted by cast ID. Suppress its per-stage A102 warnings for that cast; casts still using only the legacy stage path keep A102. The runtime decides when the face changes (EV36).
+
+### Design CSV contract
+
+Default output directory is `db/export/csv/`, a git-tracked projection. Export does not read or alter the current hand-made event-system CSVs. `export-csv --dir PATH` renders exactly the five files below in a temporary directory, then atomically replaces them after validation. `--check` is read-only and compares exact bytes of all five files; a missing or changed file fails in filename order with stderr `ERROR X001: csv differs: <file>\n`, exit 1, and no writes. Successful export prints `EXPORTED CSV: <dir> files=5\n`; successful check prints `OK CSV: <dir> files=5\n`; both exit 0. The file label in X001 is its basename. Use UTF-8 BOM once per `.csv`, Python CSV quoting, comma delimiter, LF record terminator, no CR, no BOM in README, and a final LF on every file including the README. Emit a header for an empty data table. NULL is an empty CSV cell except the displayed stage `공통` in a reaction display; do not print `NULL`, raw JSON, or English machine enum values. Do not prefix cells with apostrophes; reject spreadsheet formula-leading free text at export rather than silently changing content. The README body is exactly `이 파일들은 DB 시드에서 생성됩니다. 수정하려면 db/seed의 원본을 고치고 다시 내보내세요.\n`.
+
+| File | Exact header and column order | Rows and reading order |
+|---|---|---|
+| `감정.csv` | `감정,점수 이동,지속,설명,출처,ID` | Seven 007 `emotion` rows, in the approved design order 삐짐·질투·서운함·실망·경계·설렘·감동; `note` and `source` are empty until authored. ID = `emotion_id`. |
+| `단계.csv` | `단계,호감 범위,표정,대사 거리감,표정 자산,클릭 음성,설명,출처,ID` | One row per existing `expression_stage` row, sorted by cast display order then threshold; left join `stage_meaning` on the threshold. Range is 0–19, 20–39, 40–59, 60–79, 80–100. `표정` and `대사 거리감` come only from authored `stage_meaning.face_note/dialogue_note`; `표정 자산` is `있음` when `expression_stage.asset_id` is set and `없음` otherwise; `클릭 음성` maps its boolean. `설명` is `stage_meaning.note`; `출처` is `stage_meaning.source`. ID = `<cast_id>:<stage>`. Do not insert stage meaning rows in 008. |
+| `점검.csv` | `사건,등장 하한,유지 하한,후보 하한,등장 상한,등장 순서,설명,출처,ID` | Union of event IDs in `relationship_checkpoint` or `event_presence_rule`, sorted by `event.display_order`, then ID; left join each optional row and `event.title`. The presence floor is `event_presence_rule.min_affection`; the keep/contender floors are checkpoint values. `설명` and `출처` use checkpoint note/source if set, otherwise presence note/source; if both nonempty and different, join with ` / ` in that order. ID = `event_id`. No May/July rows are invented by migration. |
+| `사건 목록.csv` | `사건,종류,비트 순서,비트,단계별 반응,장소,계절,날씨,시간대,상황 태그,흐름,설명,출처,ID` | All `template_beat` rows, sorted by `event.display_order`, `order_key`, `beat_id`. `사건` is `event.title`; `비트` is the authored beat title if present, otherwise empty (no ID-derived pseudo title). `흐름` joins distinct option flows in display order using ` / ` and the label table. `설명/출처` are beat note/source. ID = `beat_id`. Location uses the joined `location.name`; a missing location leaves the cell blank. `situation_tag_id` has no registry or approved Korean label, so its display cell stays blank until the owner supplies one. |
+| `README.md` | No CSV header; exact Korean sentence above. | One generated notice. |
+
+The `template_beat` schema currently has no beat title. To make the `비트` column useful without inventing a label, add `title TEXT NULL` after `order_key` in 006, before `stage_split`; migrated b0 title is NULL. The existing `location` table has `name TEXT NOT NULL`; use that authored value. The CSV never treats an ID as a Korean label. Existing event type and option flow are labeled by the complete table below. A future authored title or location name is seed content, subject to ordinary review.
+
+| Machine field | Machine value → Korean label (complete for exported enum domain) |
+|---|---|
+| `emotion.emotion_id` | `sulk`→`삐짐`; `jealousy`→`질투`; `hurt`→`서운함`; `disappointment`→`실망`; `wariness`→`경계`; `flutter`→`설렘`; `moved`→`감동` |
+| `emotion.read_shift` / `emotion_shift_line.shift_kind` | `capPositive`→`+5가 0이 됨`; `neutralToNegative`→`0이 −5가 됨`; `negativeToNeutral`→`−5가 0이 됨`; `none`→`점수 이동 없음` |
+| `emotion.lifetime` | `event`→`사건 끝까지`; `next_choice`→`다음 선택 한 번` |
+| `event.type` | `mandatory`→`필수 사건`; `activity`→`활동 사건`; `ending`→`엔딩 사건` |
+| `choice_option.flow` | `next_beat`→`다음 비트`; `end_event`→`사건 끝`; `next_if_positive`→`+5면 다음 비트` |
+| `event_presence_rule.rank_by` | `ladder_done`→`완료한 사다리 순`; `affection`→`호감 순`; `fixed`→`정해진 순서` |
+| `template_beat.stage_split` | `0`→`공통 반응`; `1`→`단계별 반응` |
+| `expression_stage.voice_on_click` | `0`→`없음`; `1`→`있음` |
+| `stage` | `0`→`0단계`; `20`→`20단계`; `40`→`40단계`; `60`→`60단계`; `80`→`80단계` |
+
+All strings in this mapping are sourced from J4/J5, `stage-matching.md` §1, `db-shapes.md` §5, `INGEST_SPEC.md` §13, or the existing event-system `data/emotions.csv` and `data/stages.csv`; labels for `rank_by` are literal readings of its declared sort keys. Unknown enum values fail `ERROR X002: unmapped csv value: <table>.<column>=<value>\n` rather than leaking machine text. Dynamic IDs, authored titles, free notes, asset IDs, and numeric thresholds are not machine enum labels and retain their source values where their columns explicitly call for them.
+
+### Synthetic verification
+
+Add `db/tests/test_f16_stage_csv.py` using temporary copies of `seed_v1`, a temporary queue, and synthetic text only. Run the full 001→009 migration chain and assert after each step that generated `year.json`, `saeyan_actor.json`, `lua_actor.json`, and `actors.json` match the frozen references byte-for-byte; assert 005 gives NULL tags/stages, 006 gives 51 b0 beats with `stage_split=0`, 007 has exactly seven emotion rule rows and no 008 duplicate, and 008's new stage/shift/meaning tables are empty. Assert `PRAGMA foreign_key_check` is empty. Insert synthetic rows and verify CHECK/FK rejection for stage 10, result 4, `emotion_shift_line(wariness,none)`, and a mismatch between `emotion_id` and its `read_shift`. Verify a 60-stage emotion line and a neutral shared response line, then a split response with missing 40 stage fails before export/seed write; stage-tail text never changes the approved rule delta.
+
+In `test_agentq_packet.py`, `test_agentq_format.py`, `test_agentq_ingest.py`, `test_agentq_review.py`, and `test_agentq_seed.py`, build one synthetic split beat with stage range `[20,40]`, three `end_event` options, and a neutral b0 beat. Assert exact packet key placement, six output reactions in option-major/stage-minor order, six distinct queue slots, two stage response IDs per option, and NULL stage for the neutral beat. Test `P013` for `[]`, `[40,20]`, duplicate 20, `true`, 10, and stages on a neutral beat; test rehashed forged stages → I008 with zero runs; test missing/duplicate/extra/wrong-type output stages → F019, exit 2, one failed run and zero candidates. Verify the five-coordinate approved index separates stage 20 and 40, but rejects a duplicate approved row at either stage and rejects duplicate NULL neutral slots. `review list`/`show` must match the exact stage and flow lines above. A rule delta of −5 with agent +5 still approves −5; repeat with a predefined trap swap and an emotion shift.
+
+For CSV, create only synthetic `stage_meaning`, `expression_stage`, `relationship_checkpoint`, `event_presence_rule`, and `template_beat` rows. Compare all five generated files byte-for-byte with expected UTF-8 BOM/LF fixtures, exact headers, Korean labels, ID-last placement, quoting of a comma in a synthetic note, row order, empty-cell handling, and the README's exact bytes. Check empty new tables produce header-only CSVs where applicable. `export-csv --check` passes on matching bytes, detects one changed byte and one missing file with X001 without modifying either, and X002 rejects an unknown enum. Test A105 with one synthetic cast: one emotion asset in a 35-cell grid gives exactly `WARN A105: expression grid cast.synthetic: 1/35 filled\n` and no A102 for that cast; a legacy-only cast retains A102. Run only the relevant new test modules and existing token/agentq regression modules; no real persona, media, or game text is needed.
 
 ## 9 Review decisions (db-schema session, 2026-11-25) — these win over earlier sections
 
@@ -230,3 +303,24 @@ default output dir (proposal `db/export/csv/`, git-tracked), ingest output/packe
   beat location/season/weather/time/situation columns are nullable; `situation_tag_id` is TEXT without FK until an owner
   defines the registry; multi-beat events fail export until runtime-contract defines the export form; `endemo.*` flags and
   `run_dropout` stay out of scope; not-ready flags referenced by exported rows fail F160.
+
+## 10 Review round 2 (db-schema session, 2026-11-25) — wins over earlier sections
+
+- The duplicated §7 is removed; §7–§8 are the Codex round-2 fill (`.work/miyeonsi-command-chat/db-f16b/codex-ws`).
+- §1/§3 now agree with §9: `emotion` is created and seeded in 007; `ladder_template` stays empty.
+- Column name stays `emotion.read_shift`; §8's `score_shift` wording means that column.
+- `ladder_template.beat_count` CHECK is 0–3 (event-system e0ea4a6; meet 0, stages 2, special 0). Rows wait for EV26.
+- Packet `stages` for split beats comes verbatim from the event-system range artifact `build/eventsys/stage_ranges.jsonl`
+  (formulas.md 5.2½): one line per beat × heroine sorted by event_id, beat_id, game_cast_id, fields event_id, beat_id,
+  game_cast_id, min_affection, max_affection, stages (ascending; line absent if empty), stage_split, cells, input_hash,
+  calc_version `eventsys.ranges.v1`. `packet --stage-ranges PATH` reads it; a split beat without a matching line is
+  `ERROR P013: no stage range for <beat_id> <cast_id>`; the line's `input_hash` and `calc_version` are copied into the packet
+  so R1 `review stale` can report a changed range. The artifact is not seed and is never committed by these tools.
+- CSV boundary (event-system e0ea4a6): seed-generated = 감정, 단계, 점검, 사건 목록. `stage_ranges.csv` is generated by
+  event-system from its jsonl artifact; `decisions.csv` is a summary of the master plan; `cell_counts`, `scenarios`, `gaps`
+  stay hand-kept. `export-csv` writes only the four seed files.
+- `stage_meaning` starts empty (K1); its rows (기획서 14쪽 faces + Founder's 60 stage) come with an authored data step.
+- A105 counts first-choice art (stage+emotion cells), not fallback coverage (Codex NOTES 8 accepted).
+- The v2 prompt template text is authored by the implementer within §2/§8 rules (placeholders + output contract, no game
+  content); the reviewer checks it. Review list header gains STAGE.
+- `situation_tag` registry owner is mbti-criteria (04 T5); `situation_tag_id` stays TEXT without FK until it exists.
