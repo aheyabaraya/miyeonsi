@@ -410,8 +410,8 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 - 줄마다 누가 서 있는지는 아직 모델에 없다. 호수 선택 뒤 루아가 떠나는 대사에도 그림은 남는다.
 
 ### 확인한 것
-main(`de8be73`, PR 5 병합 뒤)을 이 브랜치에 병합한 상태에서 2026-11-25, macOS arm64, Python 3.14.
+main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25, macOS arm64, Python 3.14.
 - `python3 db/tools/yeardb.py check`: `year.json`과 배우 JSON 3개 바이트 일치(시드 판 12).
 - `bash renpy/phase3-year-runtime/scripts/local_verify.sh`(Python만, `--lint` 없음): exit 0. 세이브 호환 검사(4 inventories, 2 released, 2 legacy, 1 migration), 세이브 계약 39, 사건 흐름 29 등 전부 통과.
-- `db/tests/*`: 7개 파일이 이 브랜치에서만 실패(main에서는 통과). 원인은 `db/tools/migrate.py`의 「판 1 고정 시드 → 지금 `year.json` 바이트 일치」 검사와 살아 있는 시드 행 수 고정 시험이 시드 콘텐츠 변경을 전제하지 않는 것. db-schema 소관(PR 본문 「알아야 할 것」).
+- `db/tests/*` 19개 파일: 전부 통과(main `1bf54a9`, db-schema #24로 판 1 비교가 얼린 사본 기준이 된 뒤 다시 병합해 확인).
 - Ren'Py lint·실제 실행: **안 함**(Founder 지시로 실행 시험 중지). 이전 판(시드 판 1)에서 lint exit 0, 시작 호감(ENTJ 새얀 30·루아 40)까지만 엔진에서 확인.
