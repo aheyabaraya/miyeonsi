@@ -182,10 +182,33 @@ Seed format moves from 1 (no `seed_meta.jsonl`) to 5 through `db/tools/migrate.p
 
 Player-visible behaviour, runtime code under `renpy/**`, and `pending_rule_exceptions.json` are unchanged by this implementation. Seed JSONL in `db/seed/` stays at format 1 until the reviewer runs `migrate.py` and commits the result. **Status:** code and tests 1–13 added in this worktree; migrate and the test suite were not executed in this session (no shell). Spec: [db/CHANGE_MGMT_SPEC.md](../../db/CHANGE_MGMT_SPEC.md).
 
-## 2026-11-25 · Lua as a guest heroine in two Saeyan events
+## 루아 등장 · PR 8 · 기준 `5ccf5a0`(제작 DB 시드 판 5)
 
-- Lua (`cast.04`, INFP, member M04) is an annual cast **without a route**. She appears in `p3.saeyan.meet` (2024-03-08) and `p3.saeyan.overbook` (2024-04-19); both events list `cast.01` and `cast.04` in `activeCastIDs` and `effectTargets`, so the screen shows a two-shot.
-- Meet: the design doc p.15 lake/library choice is applied to both heroines present (library Saeyan −5 / Lua +5, lake +5 / −5, later 0 / 0). Applying it to the non-invited heroine is an approved extension. Overbook: Lua cuts in as the pushed-back appointment; Lua 0 / +5 / −5 follows Saeyan's direction. Saeyan's effects, flags, option IDs and 3-option counts are unchanged. Lua gets the `introduced` relationship flag after the meet event.
-- Lua's starting affection comes from the p.14 affinity table (`approved.mbti.<player>`, column INFP). Lua never appears as an October candidate (candidates are route owners only).
-- Content authority is now `db/seed/` (`yeardb.py export`); `compile_year.py` is retired from `scripts/local_verify.sh` and `scripts/build_pc.sh`.
-- Old development saves are rejected as incompatible (original slot kept). Details, score table and save matrix: [Lua guest plan](../plans/2026-11-25-ref-cast-lua-guest.md).
+한 줄 요약: 루아(INFP)가 새얀의 사건 2곳(3/8 첫 만남, 4/19 겹친 약속)에 같이 등장하고, 플레이어가 고른 선택지 하나가 새얀과 루아의 호감을 함께 바꾼다.
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-RC-01 | 루아(`cast.04`)를 루트 없는 연간 배역으로 둔다. 시작 호감은 14쪽 궁합표 INFP 열 | 구현됨 | `db/seed/cast.jsonl`, `cast_member_assignment.jsonl`(cast.04→M04), `narrative_rules.apply_approved_rules` | 기획서 14쪽, F9 |
+| FS-RC-02 | 한 사건에 등장한 히로인만 그 사건의 선택지로 호감이 바뀐다(무대에 없으면 거부) | 구현됨 | `game/p2_core.py` `_target`, `compile_catalog`의 등장 검사 | F9, 확장(Founder 승인 2026-11-25) |
+| FS-RC-03 | 3/8 「신발이 나온 하늘」: 도서관 쪽으로 가던 루아가 같이 선다. 도서관 새얀 −5·루아 +5 / 호수 +5·−5 / 다음에 0·0 | 구현됨 | `db/seed/event_line.jsonl`(`p3.saeyan.meet.*.lua.*`), `effect.jsonl`, `event_cast_binding.jsonl` | 기획서 15쪽 E/I 예시. 같이 있는 히로인에게도 적용은 확장 |
+| FS-RC-04 | 4/19 「두 번 적힌 약속」: 루아가 끼어들어 새얀이 밀어 둔 약속이 루아의 것임이 드러난다. 루아 0 / +5 / −5(새얀과 같은 방향) | 구현됨 | 같은 시드 표(`p3.saeyan.overbook.*.lua.*`) | 확장(P 극 태그 선적용) |
+| FS-RC-05 | 첫 만남 뒤 루아 `introduced` 기억 | 구현됨 | `effect.jsonl`(사건 마무리 효과) | — |
+| FS-RC-06 | 루아는 10월 고백 후보에 나오지 않는다(루트가 없음) | 구현됨 | `p2_core` 경계·후보 계산이 루트 소유 배역만 셈 | 기획서 14쪽(80 이상 한 명 고르기)은 루트가 생긴 뒤 다시 정함 |
+
+### 동작 흐름
+설계도 장 `docs/design-book/parts/ref-cast.md`의 「장면 흐름」 그래프.
+1. 날짜에 새얀의 본편 사건이 열린다. 사건의 등장에 새얀과 루아가 적혀 있어 화면은 두 사람을 함께 세운다.
+2. 도입 대사 중 루아의 첫마디가 나온다.
+3. 선택지 3개 중 하나를 고르면 중앙 처리기 한 번에 두 히로인의 호감 변화가 함께 적용된다.
+4. 반응 대사가 나오고 마무리로 사건이 끝난다. 대사는 사건 안에서 한 갈래다(F16, 상태로 갈리는 줄 없음).
+
+### 경계와 예외
+- 무대에 없는 히로인을 효과 대상으로 쓰면 콘텐츠를 읽을 때 거부한다(`Cross-cast authored binding`).
+- 배역이 늘어 세이브 계약이 바뀌었다(`castMappingVersion` `phase3.provisional.2`, `contentVersion` `annual.pilot.2`). 이전 세이브는 「이전 버전의 기록」으로 표시되고 불러오지 않는다. 원본 슬롯과 현재 진행은 그대로다. 변환은 없다.
+- 줄마다 누가 서 있는지는 아직 모델에 없다. 호수 선택 뒤 루아가 떠나는 대사에도 그림은 남는다.
+
+### 확인한 것
+- `python3 db/tools/yeardb.py check`: `year.json`과 배우 JSON 3개 바이트 일치(2026-11-25, 시드 판 5).
+- `bash renpy/phase3-year-runtime/scripts/local_verify.sh`(Python 검사만): phase3·7·8 시험 전부 통과.
+- `renpy.sh . lint --error-code`: exit 0(시드 판 1 위에서, 리베이스 전).
+- Ren'Py 실제 실행: 시작 호감(ENTJ 플레이어 새얀 30·루아 40)까지만 확인. 루아 장면·저장/이어하기는 **안 함**(Founder 지시로 실행 시험 중지).

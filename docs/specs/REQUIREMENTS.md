@@ -99,9 +99,16 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 - DB-10: `yeardb.py impact ID` lists referencing seed rows. `agentq.py review stale` / `review revert` operate on the ingest queue. The approved affection score is always the rule-table delta; there is no template-event approval branch until event-system supplies a marker.
 - DB-11: Authoring tools require Python ≥ 3.12 and SQLite ≥ 3.45.
 
-## 2026-11-25 · Guest heroine requirements
+## 루아 등장 요구사항 · PR 8
 
-- CAST-01: An event owned by one heroine may change another heroine's affection or relationship flags only when that heroine is declared on stage (`effectTargets ⊆ {gameCastID} ∪ activeCastIDs`). Off-stage targets are rejected by `p2_core.compile_catalog`.
-- CAST-02: A cast without a route never becomes an October candidate; candidate and ending rules stay route-owned.
-- CAST-03: Adding a cast changes `castMappingVersion` and the contract fingerprint. Earlier saves must be reported as incompatible without mutating the current run or the original slot.
-- CAST-04: Guest-heroine score rules applied beyond the design doc (co-present heroine scoring, pole tags) are labelled as extensions in the plan and seed provenance.
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-RC-01 | 새얀과 엮었을 때 극적인 히로인을 레퍼런스를 보고 새얀 사건에 등장시킨다 | F9, F10 | FS-RC-01·03·04 | 충족(루아). 레나는 제작 단계 | 추천안·Founder 승인 기록 |
+| FR-RC-02 | 한 사건에 등장한 히로인만 그 사건 선택지로 호감이 바뀐다 | 확장(Founder 승인 2026-11-25) | FS-RC-02, `p2_core.py` | 충족 | `local_verify.sh`(compile_catalog 검사), `tests/phase3/test_presentation.py` |
+| FR-RC-03 | 같이 있는 히로인에게도 기획서 15쪽 E/I 규칙을 적용한다 | 기획서 15쪽 + 확장(Founder 승인 2026-11-25) | FS-RC-03 | 충족 | `year.json` 선택지 효과, `tests/phase3/test_year_paths.py` |
+| FR-RC-04 | 선택지는 3개를 유지하고 새얀의 점수·선택 ID를 바꾸지 않는다 | F1, 기획서 14쪽 | FS-RC-03·04 | 충족 | `yeardb.py check`(3지선다 검사), 경로 시험 |
+| FR-RC-05 | 루트 없는 히로인은 10월 고백 후보에 나오지 않는다 | 기획서 14쪽(확장 판단) | FS-RC-06 | 충족 | `tests/phase3/test_presentation.py` `test_saeyan_route_and_lua_guest_enabled` |
+| FR-RC-06 | 루아의 성격·말투 근거는 INFP 유형 문서뿐이고 멤버 프로필을 쓰지 않는다 | F14 | 시드 대사 15줄 | 부분(말투 검사 전 초안) | 말투 검사기(PR 4 제작 단계) |
+| NFR-RC-01 | 배역 추가로 세이브 계약이 바뀌면 이전 세이브를 바꾸지 않고 「이전 버전」으로 알린다 | `game-save-migration` 스킬 | `script.rpy` `slot_status`, `test_previous_phase6_save_rejected_without_mutation` | 충족 | `tests/phase7/test_all_event_modules.py` |
+| NFR-RC-02 | 대사 속 이름은 이름 토큰(`{cast:…|조사}`)으로 쓴다 | 변경 관리 C2 | 시드 대사 15줄 | 충족 | `yeardb.py check` |
+| NFR-RC-03 | 원고 정본은 시드다. `year.json`은 손으로 고치지 않는다 | F2 | `local_verify.sh`·`build_pc.sh`가 `yeardb.py` 사용 | 충족 | `yeardb.py check` |

@@ -482,12 +482,32 @@ agent.db ─agentq.py review stale|revert→ queue; --write-seed replaces only p
 
 `yeardb.py` is a package under `db/tools/yeardb/` (CLI wrapper `db/tools/yeardb.py`). Seed format is `seed_meta` / schema header 5, independent of `catalog_meta.schema_version` (save schema 4). Phase-1 export resolves name tokens to text so existing runtime files stay byte-identical. Actor JSON is generated from `actor_layout` + current asset paths. Highlight portraits are stored, not wired into in-game `cast_asset`. Impact classification keeps structure-fingerprint tables unclassified until runtime-contract delivers the list. R4 template events stay a documented contract with no seedwrite branch. Tools: Python 3.12+, SQLite 3.45+, stdlib only.
 
-## 2026-11-25 · Guest heroine binding and seed authority
+## 루아 등장 구조 · 기준 `5ccf5a0`
 
-```text
-db/seed (cast.04 + event_cast_binding active/effect_target) ─yeardb export→ year.json ─build_annual_module→ annual-bundle.json
-  → p2_core.compile_catalog: effectTargets ⊆ owner ∪ activeCastIDs  → execute(choose) applies one transaction to every listed heroine
-  → p4_composition: two actors → two_shot
+### 책임
+맡는 것: 한 히로인의 사건에 다른 히로인을 「등장」으로 세우고, 그 사건 선택지가 등장한 히로인들의 호감을 한 번에 바꾸게 하는 규칙. 맡지 않는 것: 공통 사건 틀·사다리(PR 3), 말투 검사(PR 4), 시드 표 모양(PR 5), 세이브 지문 분리(PR 6), 초상 교체(제작 단계).
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  SEED[db/seed 판 5<br/>cast · event_cast_binding · effect · event_line] --> EXP[yeardb.py export]
+  EXP --> YEAR[year.json]
+  YEAR --> MOD[build_annual_module.py] --> BUNDLE[annual-bundle.json]
+  YEAR --> CORE[p2_core.compile_catalog<br/>효과 대상 ⊆ 사건 주인 ∪ 등장]
+  BUNDLE --> CORE
+  CORE --> EXEC[execute 선택 한 번<br/>등장한 히로인 모두에 호감 변화]
+  CORE --> STAGE[p4_composition<br/>두 명이면 two_shot]
 ```
 
-The reducer is unchanged apart from the binding check in `_target` and the event validator. Routes, boundaries and endings still iterate route owners only, so a guest cast cannot enter the October gate. `castMappingVersion` is `phase3.provisional.2` and `contentVersion` is `annual.pilot.2`; saves from earlier versions fail `year_save_resumes_year` and are shown as incompatible. Content authority moved to `db/seed/` with this first seed-authored change; `compile_year.py` and the frozen draft/overlay remain as provenance only. Per-line stage presence is not modelled (stage cast is event-level). Plan: [Lua guest](plans/2026-11-25-ref-cast-lua-guest.md).
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 등장 히로인 | 시드 `event_cast_binding`(role active) | `year.json` `activeCastIDs` → 화면 | 시드 판 5 |
+| 효과 대상 | 시드 `event_cast_binding`(role effect_target) | `p2_core` 검사 | 등장 ⊆ 조건 |
+| 배역 계약 | 시드 `cast`, `catalog_meta` | 세이브 버전 키 | `castMappingVersion` `phase3.provisional.2`, `contentVersion` `annual.pilot.2` |
+
+### 정본과 다시 만드는 것
+정본: `db/seed/*.jsonl`. 다시 만드는 것: `game/data/year.json`, `game/data/*actor*.json`(`yeardb.py export`), `game/data/narrative/annual-bundle.json`(`build_annual_module.py`). `compile_year.py`와 잠긴 초안·오버레이는 출처로만 남는다.
+
+### 확장할 때
+히로인을 더 등장시키려면 시드에 배역·배정·그림 행과 사건의 `event_cast_binding` 두 줄(active, effect_target), 선택지별 `effect` 행을 더한다. 검사·화면 배치(최대 3명)·시작 호감은 자동으로 따라온다. 배역이 늘면 `castMappingVersion`을 올린다. 줄 단위 등장·퇴장은 아직 없다(시드 열 필요, PR 5 소관).
