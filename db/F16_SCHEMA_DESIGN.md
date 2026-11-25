@@ -1,6 +1,6 @@
 # F16 콘텐츠 표 설계 (db-schema 몫)
 
-작성 2026-11-25 · 상태 **표 모양 승인(Founder, 2026-11-25), 구현 명세 전** · 근거: 마스터 플랜 F16. 표 모양 원문은 event-system의 `docs/design/event-system/db-shapes.md`(브랜치 `claude/event-system-design-b31e13`, 커밋 `ca9316c`·`325dfeb`)다.
+작성 2026-11-25 · 상태 **표 모양 승인(Founder, 2026-11-25, J1–J3), 구현 명세 뼈대 작성** · 근거: 마스터 플랜 F16. 표 모양 원문은 event-system의 `docs/design/event-system/db-shapes.md`(브랜치 `claude/event-system-design-b31e13`, 커밋 `ca9316c`·`325dfeb`)다.
 
 ## 1 Founder 결정 (2026-11-25 이 세션)
 
@@ -8,6 +8,7 @@
 |---|---|
 | J1 | db-shapes.md의 표 모양을 그대로 스키마에 넣는다: 비트(`template_beat`), 비트별 선택(choice PK = 사건+비트, 옛 사건은 `<event_id>.b0`), 선택지의 극 태그·편듦·달래기·흐름, 관계 품질 고정값, 기억 쓰기·읽기, 사건 결론 대사·기억 선언, 열림 조건과 「또는」 길, 단계 사다리 틀과 칸, 등장 규칙과 후보, 결론·이탈 규칙 1행, `ending.kind`의 `bad_early`, 감정·기억 한마디 |
 | J2 | 기획서에 없는 확장 규칙은 제안값으로 시작한다. 사건 결론: 점수 합 +5 이상이면 좋음, −5 이하면 실망. 이탈: 실망 2번 연속, 또는 호감 20을 찍은 뒤 0. 되돌리지 않는다. 80점 예산 검사 결과를 보고 다시 정한다 |
+| J3 | F17(EV28·EV29)을 같은 묶음으로 넣는다. `relationship_checkpoint(event_id, keep_min, contender_min)`: 5월 공통 사건 끝 (20, 없음), 7월 끝 (40, 60). 10월 경계는 기존 80 규칙이다. 결과 플래그는 `cut`(탈락, 되돌리지 않음)과 `contender`(메인 후보군)이고, 만난 히로인 모두에게 적용한다. 감정 정의 표 `emotion` 7행(점수 이동, `lifetime`): `hurt`는 `next_choice`(다음 선택 한 번), 나머지 여섯은 `event`(사건 끝에서 꺼짐). 「실망 연속 2번 이탈」과 별개다 |
 
 ## 2 DB 쪽 원칙
 
