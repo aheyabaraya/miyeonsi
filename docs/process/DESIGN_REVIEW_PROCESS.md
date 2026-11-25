@@ -18,17 +18,17 @@ PR 하나는 「한 파트」다. 꾸러미가 다 있어야 PR을 연다.
 | DB 아키텍처 (DB를 건드리면) | `docs/DB_ARCHITECTURE.md`의 그 파트 절 | [templates/DB_ARCHITECTURE_SECTION.md](../templates/DB_ARCHITECTURE_SECTION.md) |
 | 결정 기록 | 마스터 플랜 F표 + 필요하면 `docs/adr/` | [adr/0000-template.md](../adr/0000-template.md) |
 | 위키 페이지 | `docs/wiki/` (용어·규칙·표 한 장씩) | [templates/WIKI_PAGE.md](../templates/WIKI_PAGE.md) |
-| **설계도 (시각화)** | `docs/design-book/index.html`에 **그 파트 절을 하나 쌓는다** | [templates/DESIGN_BOOK_SECTION.md](../templates/DESIGN_BOOK_SECTION.md) |
+| **설계도 (시각화)** | `docs/design-book/parts/<범위>.md` **한 장**(지도에서 그 범위를 누르면 펼쳐짐). `index.html`은 커맨더만 고친다 | [templates/DESIGN_BOOK_SECTION.md](../templates/DESIGN_BOOK_SECTION.md) |
 | PR 본문 | GitHub | [templates/PR_BODY.md](../templates/PR_BODY.md) |
 
-설계도는 한 파일에 계속 쌓는다. 앞 PR의 절은 지우지 않고, 바뀌면 그 절을 고치고 「바뀐 점」을 남긴다.
+설계도는 장 파일을 계속 쌓는다. 앞 PR의 장은 지우지 않고, 바뀌면 그 장을 고치고 「이번에 바뀐 점」을 남긴다. 커맨더는 PR마다 설계도를 비공개 페이지로 올려 PR 본문에 링크를 단다(GitHub은 HTML을 그려 주지 않기 때문). PR 본문에는 대표 그래프를 mermaid로 붙여 GitHub에서도 바로 보이게 한다.
 
 ## 2. 진행 순서
 
 1. 파트 세션이 꾸러미를 만든다. 사용자 용어는 [용어 사전](../plans/2026-11-25-term-dictionary-draft.md) 2절을 쓴다.
-2. 커맨더가 순서가 된 파트에 「PR 열기」를 알린다. 파트 세션이 main 최신 위로 리베이스하고 PR을 연다.
+2. 파트 세션은 꾸러미가 준비되면 PR을 연다(Founder 지시 2026-11-25: 준비된 PR은 모두 연다). 기준(base)은 앞 순서의 PR 브랜치다. 앞 PR이 병합되면 GitHub이 기준을 main으로 바꾸거나, 파트 세션이 main 위로 리베이스한다.
 3. Founder가 설계도 절을 보고 검토한다. 고칠 점은 그 파트 세션이 같은 PR에서 고친다.
-4. Founder가 병합을 지시하면 병합한다. 다음 파트는 새 main 위로 리베이스한다.
+4. Founder가 순서대로 하나씩 병합한다. 다음 파트는 새 main 위로 리베이스한다.
 5. 설계 PR이 모두 병합되면 제작(사건 대사 생성, 에이전트 말투 실행, 그림 연결, 실제 플레이 확인)을 순서대로 한다.
 
 PR을 여는 것은 Founder 지시(2026-11-25)에 따른다. 병합은 PR마다 Founder 지시가 있어야 한다.
