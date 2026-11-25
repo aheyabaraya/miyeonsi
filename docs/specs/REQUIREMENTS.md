@@ -85,6 +85,23 @@ UI-12A: Visual theme consistent across title, setup, dialogue, choice, pause, an
 
 NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entrypoint. It checks compiler and annual bundle without rewriting artifacts; then phase3/7 annual, presentation, MBTI and PR12 UI contracts. A separate `--lint` and `--launch` path covers native QA after the user supplies an external SDK. Actual native screenshot/keyboard/save evidence is still **NOT_RUN** from this connector session. Detailed test IDs UI-01–UI-10 are in `docs/handoff/2026-11-23-pr12-local-handoff.md`.
 
+## 말투 설계 · PR 4
+
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-VOICE-01 | 히로인 말투는 배역 MBTI의 유형 문서에서만 정한다. 멤버 설정·기존 대사는 근거가 아니다 | F14 | FS-VOICE-01, FS-VOICE-11 | 부분(틀만) | 유형 말투 문서의 [조사]/[초안] 표시 검토 |
+| FR-VOICE-02 | 어미·높임·문장부호·이모티콘·길이·호칭·금지 표현을 한국어 문법 기준으로 검사한다 | F7·F11 | FS-VOICE-02 | 미충족(설계) | 제작 단계 단위 시험 |
+| FR-VOICE-03 | 히로인은 관계(선배·동기·조교)와 시간에 따라 해요체에서 반말로 넘어가고 되돌아가지 않는다 | 기획서 3쪽, F20·F22(확장) | FS-VOICE-03 | 미충족(설계) | 전환 표 시험 |
+| FR-VOICE-04 | 이야기는 한 갈래, 말투만 해요체·반말 변형(최대 2) | F20·F22 | FS-VOICE-03 | 미충족(설계) | `VARIANT_*` 시험 |
+| FR-VOICE-05 | 애교는 호감 80 이상 반말 대사의 선택 꾸밈이며 금지 자리만 검사한다 | F22(확장) | FS-VOICE-04 | 미충족(설계) | `CUTE_FORBIDDEN` 시험 |
+| FR-VOICE-06 | 감정 꼬리표와 호감 단계로 검사 기준을 덮어쓴다. 단계별 문장은 단계 비트에서만 | F15·F16·F21 | FS-VOICE-05, FS-VOICE-06 | 미충족(설계) | 단계 목록 검사 시험 |
+| FR-VOICE-07 | 감정 이동 한마디는 히로인 × 감정 × 이동 종류마다 한 줄, 짧고 다른 인물 이름·점수 말이 없다 | F19(EV34) | FS-VOICE-05 | 미충족(설계) | `SHIFT_*` 시험 |
+| FR-VOICE-08 | 이름이 바뀌어도 말투 규칙과 판정이 그대로다 | 변경 관리 C2 | FS-VOICE-07 | 미충족(설계) | 이름 바꿔 같은 판정 시험 |
+| FR-VOICE-09 | 플레이어 이름은 유형에 따라 주로 개인 사건에서 가끔 부른다 | V6(Founder) | FS-VOICE-01 `reference.playerName` | 미충족(설계) | 사건당 횟수 검사 |
+| NFR-VOICE-01 | 검사기는 표준 라이브러리만 쓰고 결정적이다. 게임 배포물에 들어가지 않는다 | F3, README 6.1 | FS-VOICE-02 | 미충족(설계) | 의존성 목록 확인 |
+| NFR-VOICE-02 | 프로필·말투 문서·검사기 판의 해시로 오래된 칸을 찾는다 | 변경 관리 R1 | FS-VOICE-09 | 미충족(설계) | 해시 바꿔 R1 목록 시험 |
+| NFR-VOICE-03 | 대사가 바뀌면 그 음성 자산이 낡음으로 표시된다 | 변경 관리 C1 | FS-VOICE-10 | 미충족(설계) | 원문 해시 비교 시험 |
+
 ## 런타임·세이브 (PR 6)
 
 | ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |

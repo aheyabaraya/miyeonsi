@@ -475,6 +475,49 @@ flowchart TD
 
 The local reproducibility wrapper `renpy/phase3-year-runtime/scripts/local_verify.sh` does not write game state: verify frozen source + versioned Q2/Q3 overlay → `year.json` → `annual-bundle.json` via `--check`, run phase3/7 reducer and PR12 UI source checks, optionally invoke the external Ren'Py SDK for lint/GUI. This does not alter the central reducer, scene screens, content/saves schema, or Steam deployment. Current implementation gate is [2026-11-23 handoff](handoff/2026-11-23-pr12-local-handoff.md), and current delivery order is [PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md).
 
+## 말투 구조 · PR 4 · 브랜치 `claude/voice-rules-da9141`
+
+### 책임
+맡는 것: MBTI 유형별 말투 프로필의 형식과 상속, 한 줄·변형·배치 검사 규칙, 사유 코드, `ingest.py`와의 함수·결과 계약, 오래된 칸 찾기(R1)에 넘기는 판·해시, 음성 낡음 칸 모양.
+맡지 않는 것: 유형의 성격 근거(mbti-criteria 유형 문서), 감정 목록과 점수 이동(04 문서), 사건·비트·한마디가 언제 나오는지(event-system), 대기 테이블 모양(db-schema), 화면에서 변형·토큰을 고르는 일(runtime-contract).
+
+### 구성 요소 그래프
+
+```mermaid
+flowchart LR
+  TD["유형 문서<br/>research/mbti/types/MBTI.md"] --> VD["유형 말투 문서<br/>design/voice/types/MBTI.voice.md"]
+  VD --> VP["말투 프로필<br/>voice/profiles/type.MBTI.voice.json"]
+  GP["공통 프로필 voice.global"] --> VP
+  AG["히로인 에이전트 반응 초안"] --> IN["ingest.py"]
+  VP --> CK["voice_check.py<br/>check_line · check_variants · check_batch"]
+  IN --> CK
+  CK --> Q["대기 테이블<br/>판정 · 사유 코드 · 프로필 해시"]
+  CK --> FP["profile_fingerprint"] --> R1["R1 오래된 칸 찾기"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 말투 프로필 | voice-rules(유형 말투 문서에서) | 검사기, 에이전트 입력 | `miyeonsi.voice_profile.v1` |
+| `LineContext` | 장면 패킷(event-system)·ingest | 검사기 | README 3.1 |
+| 한 줄 결과 | 검사기 | ingest·대기 테이블 | `miyeonsi.voice_check_result.v1` |
+| 배치 결과 | 검사기 | ingest | `miyeonsi.voice_batch_result.v1` |
+| 판·해시 | 검사기 | R1(db-schema) | `miyeonsi.voice_fingerprint.v1` |
+| 음성 낡음 칸 | voice-rules(모양) | 자산 등록표 C1(db-schema) | README 9.3 |
+
+### 정본과 다시 만드는 것
+| 정보 | 정본 | 다시 만드는 것 | 바뀌면 | 담당 |
+|---|---|---|---|---|
+| 말투 | 기계용 voice 프로필(시드 또는 JSON) | 유형 말투 문서 표(생성) | 말투 검사기 재검사 | voice-rules |
+
+(정본 지도 초안의 행을 그대로 옮겼다. 프로필을 JSON 파일로 둘지 시드로 둘지는 결정 후보 V3.)
+
+### 확장할 때
+- 히로인 추가: 배역 MBTI로 기존 유형 프로필을 쓴다. 새 파일이 필요 없다. 같은 MBTI가 둘이면 배역 덮어쓰기 파일(V10).
+- 감정 추가: 04 문서에 감정이 생기면 프로필 `emotions`에 덮어쓰기 한 칸. 검사 순서는 그대로.
+- 사건·비트 추가: 검사기는 바뀌지 않는다. `LineContext`의 단계 목록과 말투 수준이 사건의 달·문턱에서 자동으로 계산된다.
+- 말투 수준 추가는 하지 않는다(F22: 어미로 가를 수 있는 두 수준만).
+
 ## 런타임·세이브 구조 · PR 6 · 브랜치 `claude/runtime-contract-ee66ec`
 
 설계 정본: [런타임·세이브 계약](design/runtime-save-contract/README.md). 설계도: [`#runtime`](design-book/index.html#runtime).
