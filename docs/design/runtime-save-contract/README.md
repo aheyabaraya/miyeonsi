@@ -84,6 +84,7 @@ Owner: runtime-contract 세션.
 | `initialProfiles.*.developmentOnly`, `initialProfiles.*.sourceMeaning` | D | 라벨 |
 | `mbtiTypes` | S | 플레이어 MBTI 목록 |
 | `members[].canonicalMemberID` | T | 그림·이름 출처. **멤버 교체는 세이브와 무관** |
+| `members[].canonicalMBTI` | D | 멤버 원본 MBTI(출처 기록). 게임은 `casts[].roleMBTI`만 읽는다. PR 8에서 M04가 연간 배역에 들어오며 처음 내보내짐 |
 | `casts[].gameCastID`, `casts[].roleMBTI` | S | 배역 ID와 배역 MBTI(시작 호감 열, 반응 규칙) |
 | `casts[].name`, `canonicalMemberID`, `speakerID`, `actorID`, `displayOrder` | T | 이름·그림·이름표·보이는 순서 |
 | `casts[].assignmentStatus` | D | 라벨 |

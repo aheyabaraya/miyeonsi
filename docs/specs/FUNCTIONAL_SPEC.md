@@ -382,3 +382,36 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 
 ### 확인한 것
 2026-11-25, 이 Mac(Python 3.14.8, SQLite 3.53.4): `python3 -m unittest discover -s db/tests` 전부 통과, 저장소 시드 `migrate.py` 판 1→12와 재실행 NOOP, `yeardb.py check`가 `year.json`과 actor JSON 3개 바이트 일치, `scripts/local_verify.sh` 기본 모드 통과. Ren'Py lint·실행은 안 함. 실제 히로인 에이전트 실행은 안 함(페르소나·말투 등록이 아직 없다).
+
+## 루아 등장 · PR 8 · 기준 main `de8be73`(시드 판 12)
+
+한 줄 요약: 루아(INFP)가 새얀의 사건 2곳(3/8 첫 만남, 4/19 겹친 약속)에 같이 등장하고, 플레이어가 고른 선택지 하나가 새얀과 루아의 호감을 함께 바꾼다.
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-RC-01 | 루아(`cast.04`)를 루트 없는 연간 배역으로 둔다. 시작 호감은 14쪽 궁합표 INFP 열 | 구현됨 | `db/seed/cast.jsonl`, `cast_member_assignment.jsonl`(cast.04→M04), `narrative_rules.apply_approved_rules` | 기획서 14쪽, F9 |
+| FS-RC-02 | 한 사건에 등장한 히로인만 그 사건의 선택지로 호감이 바뀐다(무대에 없으면 거부) | 구현됨 | `game/p2_core.py` `_target`, `compile_catalog`의 등장 검사 | F9, 확장(Founder 승인 2026-11-25) |
+| FS-RC-03 | 3/8 「신발이 나온 하늘」: 도서관 쪽으로 가던 루아가 같이 선다. 도서관 새얀 −5·루아 +5 / 호수 +5·−5 / 다음에 0·0 | 구현됨 | `db/seed/event_line.jsonl`(`p3.saeyan.meet.*.lua.*`), `effect.jsonl`, `event_cast_binding.jsonl` | 기획서 15쪽 E/I 예시. 같이 있는 히로인에게도 적용은 확장 |
+| FS-RC-04 | 4/19 「두 번 적힌 약속」: 루아가 끼어들어 새얀이 밀어 둔 약속이 루아의 것임이 드러난다. 루아 0 / +5 / −5(새얀과 같은 방향) | 구현됨 | 같은 시드 표(`p3.saeyan.overbook.*.lua.*`) | 확장(P 극 태그 선적용) |
+| FS-RC-05 | 첫 만남 뒤 루아 `introduced` 기억 | 구현됨 | `effect.jsonl`(사건 마무리 효과) | — |
+| FS-RC-06 | 루아는 10월 고백 후보에 나오지 않는다(루트가 없음) | 구현됨 | `p2_core` 경계·후보 계산이 루트 소유 배역만 셈 | 기획서 14쪽(80 이상 한 명 고르기)은 루트가 생긴 뒤 다시 정함 |
+| FS-RC-07 | 0.6.1 세이브를 루아가 들어간 판으로 옮긴다(루아 = 시작 프로필 값) | 구현됨 | `game/data/save_migrations.json`, `game/data/save_structures/22f92ba4….json`, `save_contract._apply_step` | 런타임·세이브 계약 4.3(히로인 추가) |
+
+### 동작 흐름
+설계도 장 `docs/design-book/parts/ref-cast.md`의 「장면 흐름」 그래프.
+1. 날짜에 새얀의 본편 사건이 열린다. 사건의 등장에 새얀과 루아가 적혀 있어 화면은 두 사람을 함께 세운다.
+2. 도입 대사 중 루아의 첫마디가 나온다.
+3. 선택지 3개 중 하나를 고르면 중앙 처리기 한 번에 두 히로인의 호감 변화가 함께 적용된다.
+4. 반응 대사가 나오고 마무리로 사건이 끝난다. 대사는 사건 안에서 한 갈래다(F16, 상태로 갈리는 줄 없음).
+
+### 경계와 예외
+- 무대에 없는 히로인을 효과 대상으로 쓰면 콘텐츠를 읽을 때 거부한다(`Cross-cast authored binding`).
+- 배역이 늘어 새얀 연간의 **구조 지문**이 바뀌었다(`22f92ba4…`). 출시된 0.6.1 구조(`bd270f7d…`)에서 오는 이전 기록 한 줄(`castChanges: cast.04 add`, Founder 승인 근거 기록)을 `game/data/save_migrations.json`에 더했다. 0.6.1 세이브는 「옮김」으로 열리고, 루아 관계 칸은 그 세이브의 시작 프로필 값(14쪽 궁합표)으로 채운다. 새얀 관계·커서·기록은 그대로다. 루아 개발 슬라이스 세이브는 추가만 있어 자동으로 옮겨진다. 이미 3/8을 지난 세이브는 루아의 첫 만남 점수를 받지 않는다(지어내지 않음).
+- 줄마다 누가 서 있는지는 아직 모델에 없다. 호수 선택 뒤 루아가 떠나는 대사에도 그림은 남는다.
+
+### 확인한 것
+main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25, macOS arm64, Python 3.14.
+- `python3 db/tools/yeardb.py check`: `year.json`과 배우 JSON 3개 바이트 일치(시드 판 12).
+- `bash renpy/phase3-year-runtime/scripts/local_verify.sh`(Python만, `--lint` 없음): exit 0. 세이브 호환 검사(4 inventories, 2 released, 2 legacy, 1 migration), 세이브 계약 39, 사건 흐름 29 등 전부 통과.
+- `db/tests/*` 19개 파일: 전부 통과(main `1bf54a9`, db-schema #24로 판 1 비교가 얼린 사본 기준이 된 뒤 다시 병합해 확인).
+- Ren'Py lint·실제 실행: **안 함**(Founder 지시로 실행 시험 중지). 이전 판(시드 판 1)에서 lint exit 0, 시작 호감(ENTJ 새얀 30·루아 40)까지만 엔진에서 확인.
