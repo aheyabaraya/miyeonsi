@@ -662,6 +662,49 @@ flowchart LR
 - **새 콘텐츠 필드:** `FIELD_CLASSES`에 S/T/D 한 줄을 더해야 컴파일이 통과한다.
 - **번역:** `text.<언어>.json`을 같은 열쇠로 더한다(지금 범위 밖).
 
+## 카사노바의 눈 구조 · PR 7
+
+### 책임
+맡는 것: 히로인별로 호감·호감 단계·MBTI를 보여도 되는지 판정하고, 밤 요약·수첩·인물 상세에 그린다.
+맡지 않는 것: 호감 변화, 플래그 켜기(기존 사건 효과가 한다), 세이브, 표정 그림 고르기(런타임 PR 6 `face_for`), 방 허브.
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  P[프롤로그 끝<br/>naingi_introduced] --> E{p2_core.casanova_eye}
+  M[첫 만남 끝<br/>introduced] --> E
+  A[호감 affection] --> E
+  C[배역 roleMBTI] --> E
+  E -->|공개| R[p2_presentation.eye_rows<br/>eye_stage_text]
+  E -->|잠김| L[eye_lock_text]
+  R --> N[밤 요약]
+  R --> J[수첩]
+  E --> D[인물 상세]
+  L --> N
+  L --> J
+  L --> D
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| `casanova_eye(state, catalog, gameCastID)` | `p2_core` | `p2_presentation`, `screens.rpy` | `{gameCastID, visible, lockReason, affection, affectionStage, mbti}`. 잠김이면 값 칸 `None`. `lockReason`은 `eye_not_granted`·`not_introduced`. RunState `schemaVersion` 4 |
+| `eye_rows(state, catalog)` | `p2_presentation` | `night_summary`, `journal` | 위 dict + `name`, 배역 순서 |
+
+### 정본과 다시 만드는 것
+| 정보 | 정본 | 다시 도는 검사 |
+|---|---|---|
+| 공개 조건 | `p2_core.casanova_eye` | `test_casanova_eye` |
+| 호감 단계 값 | `p2_core.stage_of` (PR 6과 같은 정본. 100은 80) | `test_casanova_eye` |
+| 단계 이름 | `p2_presentation.eye_stage_text` (기획서 15쪽) | `test_stage_text_labels` |
+| MBTI | 배역 시드 `roleMBTI` | — |
+DB 스키마에는 공개 상태 전용 필드가 필요 없다. 설계: [design/CASANOVA_EYE.md](design/CASANOVA_EYE.md).
+
+### 확장할 때
+- 히로인이 늘면: 배역과 `introduced` 효과만 있으면 자동으로 따라온다. 화면은 배역 순서대로 줄을 더한다. 16명이면 밤 요약 틀(1360×635)에 다 들어가지 않으므로 스크롤이나 「인사한 사람만」 표시가 필요하다.
+- 탈락·이탈(PR 6 `dropped` 등) 히로인의 표시 방식은 아직 정하지 않았다.
+- 방 허브의 정보 확장은 같은 함수 결과에 칸을 더한다.
+
 ## 제작 DB 구조 · 3656d08
 
 ### 책임
