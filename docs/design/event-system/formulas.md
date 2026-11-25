@@ -147,6 +147,31 @@ Founder 확인 뒤 Codex(Sol, 노력 medium)가 구현한다. 넘길 때 이 문
 | `simulate.py` | 사건 하나 전체 경로 펼치기, 사건 사이 정책 따라가기 |
 | `count.py` | 3절 대사 칸·실행 수 |
 | `budget.py` | 4절 R1~R8 |
+| `ranges.py` | 비트 × 히로인이 될 수 있는 호감 범위와 단계(stage-matching 2절). 출력 모양은 아래 5.2½ |
 | `expand.py` (2단계) | 조건 붙은 효과로 펼치기 미리보기. `rules.py`를 그대로 씀 |
+
+### 5.2½ `ranges.py` 출력 모양 (db-schema 패킷 `stages`가 읽음)
+
+산출물이다. 시드 정본이 아니고, 템플릿·문턱·시작 호감 표·등장 하한이 바뀌면 다시 만든다.
+
+- 파일: `build/eventsys/stage_ranges.jsonl` (한 줄 = 비트 × 히로인, `event_id`·`beat_id`·`game_cast_id` 순 정렬, 같은 입력이면 같은 바이트). 사람이 볼 CSV `docs/design/event-system/data/stage_ranges_prototype.csv`는 이 파일에서 만든다.
+- 한 줄:
+
+```json
+{"event_id":"ev.2024-05.festival","beat_id":"m05.b3","game_cast_id":"cast.04",
+ "min_affection":20,"max_affection":85,"stages":[20,40,60,80],
+ "stage_split":true,"cells":12,
+ "input_hash":"sha256:…","calc_version":"eventsys.ranges.v1"}
+```
+
+| 칸 | 뜻 |
+|---|---|
+| `min_affection`, `max_affection` | 그 비트의 선택 **직전** 가능한 호감(플레이어 MBTI 16개 합집합, 등장 하한·점검 반영, 0~100) |
+| `stages` | 걸리는 단계(0/20/40/60/80) 오름차순. 비어 있으면 그 히로인은 그 비트에 설 수 없음(줄을 내지 않음) |
+| `stage_split` | `template_beat.stage_split` 값을 그대로 옮김. 참이면 패킷이 `stages`마다 반응을 받고, 거짓이면 공통 한 벌 |
+| `cells` | 그 줄의 반응 칸 수(`stage_split`이면 3 × 단계 수, 아니면 3) |
+| `input_hash` | 템플릿 비트·선택지 태그, 등장 규칙, 점검·하한 값, 궁합표, 시작 호감 표의 해시. R1 「오래됨」 판정에 씀 |
+
+계산법: 구간 계산(선택·일정 칸마다 ±5, 0~100 자름). 1년 경로를 펼치지 않는다.
 
 시험(프로토타입 고정 기대값): 대사 칸 280, 히로인 실행 55, 실행 합계 66. 사건 하나 경로 수(3월: 선택 4비트 → 81). 실패 사례: 선택지 2개, 기억 읽기 3개, 등장 6명, 함정 상한 초과, 열림 조건이 다른 사건의 선택(`choiceMade`)을 직접 읽음. 같은 입력 두 번 → 같은 바이트.
