@@ -213,7 +213,8 @@ RunState
   mystery: clueStates, identityRevealed
   world: questFlags, inventory, completedEventOccurrences
   cursor: eventID, nodeID, visitIndex, waitKind, pendingDecisionToken
-  receipts: processedDecisionTokens
+  receipts: processedDecisionTokens (최근 64개) + receiptBase(그 앞 이력 해시)
+  choicesMade: 고른 선택지 ID 목록 (끝까지)
   ending: endingID 또는 null, reason, resolvedAt
 ```
 
@@ -253,9 +254,11 @@ RunState
 - `textFingerprint`: 대사·이름·그림·연출의 해시. 적기만 하고 비교하지 않는다. 문장·이름·멤버·그림만 바뀐 업데이트는 세이브를 그대로 연다.
 - `castIdentity`: `{배역 ID: 배역 MBTI}`. 멤버 교체는 세이브와 무관하다. 배역 MBTI 변경은 구조 변경이다.
 - `contentVersion`, `rulesetVersion`, `castMappingVersion`, `buildID`, 개발 표시(`scope`, `official`)는 라벨이고 비교하지 않는다.
-- 구조가 바뀌면 `save_contract.prepare_load`가 사본 위에서 옮긴다: 옛 구조의 ID가 모두 남은 추가형 변경은 자동(이미 있는 ID의 효과·조건 변경은 앞으로의 선택에만 적용), 이름 바꿈·삭제는 검토된 `migrations` 대응표, 점수·문턱 규칙 변경은 검토된 항목이 있어야 한다. 사건 안 커서가 사라지면 그 사건에서 아직 선택하지 않았을 때만 사건 첫 줄로 되감고, 아니면 같은 회차의 안전 지점(달력·일정·밤) 기록을 권한다. 출시한 구조(`releasedStructures`)마다 지금 구조로 가는 길이 없으면 `scripts/save_compat.py check`가 실패한다.
+- 구조가 바뀌면 `save_contract.prepare_load`가 사본 위에서 옮긴다: 옛 구조의 ID가 모두 남은 추가형 변경은 자동(이미 있는 ID의 효과·조건 변경은 앞으로의 선택에만 적용), 이름 바꿈·삭제는 검토된 `migrations` 대응표, 점수·문턱 규칙 변경은 검토된 항목이 있어야 한다. 사건 안 커서가 사라지면 그 사건에서 아직 선택하지 않았을 때만 사건 첫 줄로 되감는다. 옮길 수 없으면 같은 회차의 가장 최근 정상 세이브를 묻지 않고 열고 이유를 알린다(RC27). 출시한 구조(`releasedStructures`)마다 지금 구조로 가는 길이 없으면 `scripts/save_compat.py check`가 실패한다.
 
-저장 검증과 필요한 변환을 모두 끝낸 뒤 현재 상태를 한 번에 교체한다. 미래 버전·손상·참조 누락이면 원본을 보존하고 이유를 설명한다. 불러올 수 없다고 새 게임으로 자동 초기화하지 않는다. 옮긴 세이브는 처음 열 때 원본 파일을 숨은 칸(`_migrated-<칸>-<지문 8자리>`)에 복사해 둔다.
+저장 검증과 필요한 변환을 모두 끝낸 뒤 현재 상태를 한 번에 교체한다. 미래 버전·손상·참조 누락이면 원본을 보존하고 이유를 설명한다. 불러올 수 없다고 새 게임으로 자동 초기화하지 않는다. 옮기기 전 원본 파일은 칸마다 하나인 숨은 사본 `_backup-<칸>`에 덮어쓰고, 그 칸에 새로 저장하면 지운다(RC26).
+
+세이브에 쌓이는 이력은 상한이 있다(설계 20절): 처리 기록은 최근 64개, 그 앞은 이력 해시 `receiptBase` 한 줄로 접고, 대화 기록은 최근 200줄, 고른 선택지 ID는 `choicesMade`에 끝까지 둔다. 창 밖의 오래된 명령은 「낡은 명령」으로 거절해 보상이 두 번 들어가지 않는다. 옛 세이브도 불러올 때 같이 줄인다(`compact_history`). Ren'Py 되감기 기록은 40개(`rollback_length`). 처리기가 명령마다 만드는 상태 사본은 그 명령이 끝나면 버려지는 임시 사본이다.
 
 사건 흐름(F16)은 같은 처리기 안의 규칙이다. 사건에 들어갈 때 등장을 정하고(순위 규칙, 무작위 없음) 등장한 히로인의 시작 호감과 점수 합을 발생 기록(`track`)에 둔다. 사건이 끝나는 명령 하나 안에서 결론 → 흐름·이탈 → 점검 → 작성된 완료 효과 → 기록 마감 → 이별 장면 → 경계 또는 모두 떠남 순서로 확정한다(설계 15.5절). 세이브 판은 6이다.
 
@@ -524,7 +527,7 @@ flowchart LR
 
 ### 책임
 
-- **맡는 것:** 게임이 콘텐츠 파일을 읽고 검사하는 일(판 4·판 5), 한 명령을 한 묶음으로 확정하는 처리기(효과·커서·사건 흐름·말투 수준), 세이브 지문(구조/문장), 세이브 불러오기 준비(변환·이전·안전 지점), 출시 관문, 화면에 넘기는 읽기 전용 값(이름 토큰, 말투 변형, 표정 값, 결론 표기).
+- **맡는 것:** 게임이 콘텐츠 파일을 읽고 검사하는 일(판 4·판 5), 한 명령을 한 묶음으로 확정하는 처리기(효과·커서·사건 흐름·말투 수준), 세이브 지문(구조/문장), 세이브 불러오기 준비(변환·이전·실패 시 같은 회차 최근 정상 세이브), 세이브 이력 상한, 출시 관문, 화면에 넘기는 읽기 전용 값(이름 토큰, 말투 변형, 표정 값, 결론 표기).
 - **맡지 않는 것:** 콘텐츠 정본과 내보내기(제작 DB, PR 5), 사건·점수 규칙의 값과 뜻(사건 시스템, PR 3), 말투 검사(말투, PR 4), 그림 파일과 그리기(그림 파이프라인), 화면 배치(카사노바의 눈 등 화면 PR).
 
 ### 구성 요소 그래프
@@ -551,7 +554,7 @@ flowchart LR
 |---|---|---|---|
 | 콘텐츠 파일 | 제작 DB 내보내기 | `narrative_loader`(판 4), `content_loader`(판 5) | 판 4 `year.json` + `annual-bundle.json`, 판 5 `story.json` + `text.ko.json`(설계 18절) |
 | 필드 분류(S 구조/T 표시/D 설명) | `save_contract.FIELD_CLASSES` | 컴파일, 제작 DB 영향 명령(C5) | 분류 안 된 필드는 컴파일 실패 |
-| RunState | 처리기 | 화면, 세이브 | 세이브 판 6(사건별 기록 `track`, 반응 기록, 말투 수준 플래그) |
+| RunState | 처리기 | 화면, 세이브 | 세이브 판 6(사건별 기록 `track`, 반응 기록, 말투 수준 플래그, 처리 기록 64·대화 기록 200 상한 + `receiptBase`·`choicesMade`) |
 | 세이브 JSON 사본 | `script.rpy` `save_metadata` | 슬롯 검사, 불러오기 | `year_state_preflight`, 구조·문장 지문 |
 | 호환 데이터 | `scripts/save_compat.py` | `prepare_load`, 출시 관문 | `save_migrations.json` schema 1, 구조별 ID 목록 |
 | 이름 토큰 | 제작 DB(시드) | `name_tokens.py` | `{cast:배역[.종류][\|조사]}`, `{player[\|조사]}`. 문법 정본은 db-schema `tokens.py` |
