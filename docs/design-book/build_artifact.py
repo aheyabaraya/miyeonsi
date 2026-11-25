@@ -80,7 +80,7 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
         files[key] = str(dest)
-        if depth < 1 and path.endswith('.md'):
+        if depth < 2 and path.endswith('.md'):
             base = path.rsplit('/', 1)[0] + '/' if '/' in path else ''
             for l in links(data.decode('utf-8', 'replace')):
                 add_doc(resolve(base, l), ref, depth + 1)
