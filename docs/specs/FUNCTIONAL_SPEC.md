@@ -350,3 +350,35 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 - `tests/shell/test_shell_frame.py` 타이틀 문구 2건 실패. 변경 전 `ddde144`에서도 같다.
 - Ren'Py lint 오류 없음. 실제 엔진 캡처 `eye_capture` PASS(밤 요약·수첩, 잠김/공개). 증거 `renpy/phase3-year-runtime/evidence/casanova-eye/`. 캡처는 다섯 단계 맞춤 전 판이며 그 화면의 문구(40–59점 · 살짝 웃음)는 바뀌지 않았다.
 - 안 함: 인물 상세 실제 화면 캡처(10월까지 진행 필요).
+
+## 제작 DB · PR 5 · 3656d08
+
+한 줄 요약: 제작자가 게임 콘텐츠를 git의 표별 시드로 관리하고, 검사를 통과한 시드에서 게임 파일(`year.json`, actor JSON)과 Founder용 CSV를 만든다. 히로인 에이전트의 반응 초안은 대기열에서 사람이 승인한 것만 시드로 들어간다.
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-db-01 | 시드 → content.db → year.json·actor JSON 내보내기와 바이트 일치 검사 | 구현됨 | `db/tools/yeardb.py`, `yeardb/core.py`, `scripts/local_verify.sh` | Founder 2026-11-24(DB 두기), F2 |
+| FS-db-02 | 시드 판과 마이그레이션(판 1→12), 실패하면 되돌림 | 구현됨 | `db/tools/migrate.py`, `db/migrations/001~011` | M3 |
+| FS-db-03 | 이름·그림은 멤버가 가짐, 배역에 앉힌 이력, 조사 토큰 `{cast:…\|은}` | 구현됨 | `cast_member_assignment`, `member_name`, `yeardb/tokens.py` | H1~H3, C2·C3 |
+| FS-db-04 | 자산 등록표(판·sha256·권리), 초상 16장, 출시 채널 권리 게이트 | 구현됨 | `asset`, `asset_revision`, `cast_asset`, `actor_layout` | C1, H4~H8 |
+| FS-db-05 | 비트·비트별 선택·흐름, 결론·이탈·점검·사다리·등장 표(행은 데이터 단계에서) | 구현됨(표) / 미구현(게임이 읽기) | `template_beat`, `choice`, `rule_*`, `event_presence_rule` 등 | F16, F17, J1~J4 |
+| FS-db-06 | 함정 표(유형 × 상황 태그 × 하는 일)와 이길 길·상한 검사 | 구현됨 | `type_trap`, `yeardb/rules.py`, `yeardb/registry.py` | F23, J7 |
+| FS-db-07 | 말투 변형(해요체·반말) 표 | 구현됨(표) / 미구현(게임이 읽기) | `line_variant`, `base_tier` | F20, F22, J6 |
+| FS-db-08 | 반응 초안 대기열: 패킷(판 2, 상황 태그·장소·하는 일·등록부 판 포함)·입력 해시 재사용·형식·말투·점수 검사·승인(직전에 규칙 다시 계산, R302·R304)·되돌리기 | 구현됨 | `db/tools/agentq/`, `db/agent_schema.sql` | F3, G1~G4 |
+| FS-db-09 | 변경 영향 명령, 묘비, Founder용 CSV 내보내기 | 구현됨 | `yeardb.py impact`, `retired_id`, `yeardb.py export-csv` | C4·C5, J5 |
+
+### 동작 흐름
+1. 시드를 바꿀 때는 마이그레이션(`migrate.py`)만 표 모양을 바꾼다. 사람은 값 행을 고친다.
+2. `yeardb.py build`가 시드를 `content.db`로 만들며 FK·CHECK를 검사한다.
+3. `yeardb.py check`가 검사 뷰와 내보내기 검사를 거쳐 `year.json`과 actor JSON을 만들고 지금 파일과 바이트로 비교한다(설계도 「한눈에」 그래프).
+4. 에이전트: `agentq.py packet` → `bin/loom-agent` 실행 → `agentq.py ingest` → `review approve --write-seed`(설계도 「에이전트 대기열」 그래프).
+5. `yeardb.py export-csv`가 감정·단계·점검·사건 목록·함정 CSV를 한국어로 만든다.
+
+### 경계와 예외
+- 게임은 SQLite를 열지 않는다. 새 표(비트, 결론, 등장, 말투 변형)는 `year.json`에 아직 나가지 않는다(runtime-contract 몫). 새 관계 플래그는 `runtime_ready=0`이라 내보내지 않는다.
+- 마이그레이션이 실패하면 시드 파일을 원래 바이트로 되돌린다(M003). 내보내기가 바이트로 다르면 M004.
+- 저장소 시드에 승인 결과를 쓰려면 `MIYEONSI_SEED_AUTHORITY=db-seed`가 필요하다(R004). 승인 점수는 언제나 규칙 점수다.
+- 세이브 영향 없음: 내보낸 파일이 바이트까지 같다.
+
+### 확인한 것
+2026-11-25, 이 Mac(Python 3.14.8, SQLite 3.53.4): `python3 -m unittest discover -s db/tests` 전부 통과, 저장소 시드 `migrate.py` 판 1→12와 재실행 NOOP, `yeardb.py check`가 `year.json`과 actor JSON 3개 바이트 일치, `scripts/local_verify.sh` 기본 모드 통과. Ren'Py lint·실행은 안 함. 실제 히로인 에이전트 실행은 안 함(페르소나·말투 등록이 아직 없다).

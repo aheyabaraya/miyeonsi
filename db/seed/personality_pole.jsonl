@@ -1,0 +1,8 @@
+{"pole":"E","axis":"EI","opposite_pole":"I"}
+{"pole":"F","axis":"TF","opposite_pole":"T"}
+{"pole":"I","axis":"EI","opposite_pole":"E"}
+{"pole":"J","axis":"JP","opposite_pole":"P"}
+{"pole":"N","axis":"SN","opposite_pole":"S"}
+{"pole":"P","axis":"JP","opposite_pole":"J"}
+{"pole":"S","axis":"SN","opposite_pole":"N"}
+{"pole":"T","axis":"TF","opposite_pole":"F"}
