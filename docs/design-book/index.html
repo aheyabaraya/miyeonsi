@@ -126,9 +126,9 @@ const VIEWS = [
 ];
 const LANES = [
   {title:'원본', nodes:[
-    {id:'sources', title:'원본', note:'기획서 · 웹 MBTI 조사 · 초상 16장', pr:'PR 1', status:'wait'}]},
+    {id:'sources', title:'원본', note:'기획서 · 웹 MBTI 조사 · 초상 16장', pr:'PR 1 · #16', status:'wait'}]},
   {title:'설계', nodes:[
-    {id:'mbti', title:'성격 연구', note:'유형 문서 16 · 감정 · 함정', pr:'PR 2', status:'todo'},
+    {id:'mbti', title:'성격 연구', note:'유형 문서 16 · 감정 · 함정', pr:'PR 2 · #18', status:'wait'},
     {id:'event-system', title:'사건 시스템', note:'틀 · 비트 · 결론 · 사다리 · 점검', pr:'PR 3', status:'todo'},
     {id:'voice', title:'말투', note:'해요체·반말 · 검사 규칙', pr:'PR 4', status:'todo'}]},
   {title:'제작', nodes:[
@@ -181,7 +181,7 @@ function sectionize(html){
       cur=document.createElement('details'); if(count++===0) cur.open=true;
       const s=document.createElement('summary'); s.textContent=n.textContent; cur.append(s);
       const body=document.createElement('div'); body.className='body'; cur.append(body); out.append(cur);
-      cur.addEventListener('toggle',()=>{ if(cur.open) renderDiagrams(cur); });
+      const block=cur; block.addEventListener('toggle',()=>{ if(block.open) renderDiagrams(block); });
     } else (cur?cur.querySelector('.body'):out).append(n);
   });
   return out;
