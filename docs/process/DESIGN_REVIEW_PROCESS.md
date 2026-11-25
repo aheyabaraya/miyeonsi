@@ -44,7 +44,7 @@ PR을 여는 것은 Founder 지시(2026-11-25)에 따른다. 병합은 PR마다 
 | 2 | 성격 연구 | `claude/mbti-trait-criteria-7e168f` | 판단 틀, 유형 문서 16개, 감정(04), 함정 44행, 상황 태그 목록 | 1 | 병합 #18 |
 | 3 | 사건 시스템 설계 | `claude/event-system-design-b31e13` | 사건 틀·비트·결론·사다리·점검·이탈·등장·함정·단계 맞춤, 계산식, CSV 대장 | 1, 2 | 병합 #20 |
 | 4 | 말투 설계 | `claude/voice-rules-da9141` | 말투 프로필, 한국어 검사 규칙, 말투 수준, 한마디 | 1, 2 | 병합 #19 |
-| 5 | 제작 DB | `claude/db-schema-design-43edee` | 스키마, 시드 판 5, 변경 관리, ingest, F16·F20·F23 표 | 1~4 | F16 구현 진행 중, F23·F20 구현 남음 |
+| 5 | 제작 DB | `claude/db-schema-design-43edee` | 스키마, 시드 판 5, 변경 관리, ingest, F16·F20·F23 표 | 1~4 | 병합 #23 |
 | 6 | 런타임·세이브 | `claude/runtime-contract-ee66ec` | 세이브 지문 분리, 사건 흐름, 말할 사람·표정 시점, 말투 수준, 판 5 읽기 | 1, 3, 5 | 병합 #17 |
 | 7 | 카사노바의 눈 | `claude/casanova-eye-564f3d` | 호감·MBTI 표시 | 6 (같은 화면 파일) | 병합 #21 |
 | 8 | 루아 등장 | `claude/ref-cast-b45cc1` | 새얀 사건 2곳 루아 등장 | 5 | 구현 완료, 꾸러미 필요 |
