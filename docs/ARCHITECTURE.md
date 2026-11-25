@@ -704,3 +704,40 @@ DB 스키마에는 공개 상태 전용 필드가 필요 없다. 설계: [design
 - 히로인이 늘면: 배역과 `introduced` 효과만 있으면 자동으로 따라온다. 화면은 배역 순서대로 줄을 더한다. 16명이면 밤 요약 틀(1360×635)에 다 들어가지 않으므로 스크롤이나 「인사한 사람만」 표시가 필요하다.
 - 탈락·이탈(PR 6 `dropped` 등) 히로인의 표시 방식은 아직 정하지 않았다.
 - 방 허브의 정보 확장은 같은 함수 결과에 칸을 더한다.
+
+## 제작 DB 구조 · 3656d08
+
+### 책임
+맡는 것: 콘텐츠 정본(시드)과 그 표 모양, 시드 판과 마이그레이션, 검사, 게임 파일·CSV 내보내기, 에이전트 반응 초안 대기열과 승인. 맡지 않는 것: 게임이 새 표를 읽는 일과 `year.json` 판 5(runtime-contract), 사건 내용·범위 계산(event-system), 말투 검사기(voice-rules), 유형 문서·함정 원본(mbti-criteria).
+
+### 구성 요소 그래프
+
+```mermaid
+flowchart LR
+  seed["db/seed (정본)"] -->|build| cdb["content.db"]
+  mig["db/migrations"] --> seed
+  cdb -->|export| year["year.json · actor JSON"]
+  cdb -->|export-csv| csv["설계 CSV"]
+  agent["agent.db"] -->|승인| seed
+  reg["db/imports (mbti 등록부·초상)"] --> mig
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 시드 JSONL | 사람·마이그레이션·`review approve --write-seed` | `yeardb.py` | 표별 JSONL, 시드 판 12 |
+| `year.json` | `yeardb.py export` | `p2_core`, `build_annual_module.py` | schemaVersion 4, 바이트 일치 |
+| actor JSON | `yeardb.py export` | Ren'Py 화면 | `miyeonsi.actor_asset.v1`, 바이트 일치 |
+| 범위 산출물 `build/eventsys/stage_ranges.jsonl` | event-system 계산기 | `agentq.py packet` | `eventsys.ranges.v1`(stages, speech_tiers, event_month, relation, input_hash) |
+| mbti 등록부 | mbti-criteria | migration 010, `sync-registry` | situation_tags v1, type_traps(커밋·sha256 기록) |
+| 말투 검사 결과 | voice-rules 검사기 | `agentq.py ingest` | `miyeonsi.voice_check_result.v1` |
+| 에이전트 출력 | 히로인 에이전트 | `agentq.py ingest` | 출력 판 3 |
+
+### 정본과 다시 만드는 것
+정본: `db/seed/*.jsonl`, `db/schema.sql`, `db/agent_schema.sql`, `db/migrations/*`, `db/imports/*`(외부 원본의 바이트 사본). 다시 만드는 것: `db/content.db`, `year.json`·actor JSON(내보내기), 설계 CSV. git 밖: `agent.db`(다시 만들지 않음).
+
+### 확장할 때
+- 히로인 추가: 배역·멤버·이름·자산 행. 점수 규칙과 함정은 MBTI 유형 기준이라 자동으로 따라온다.
+- 사건·비트 추가: 비트·선택·선택지 행. 선택지 3개, 기억 ≤2/≤3, 이길 길 검사가 자동으로 붙는다. 여러 비트 사건의 내보내기는 runtime-contract의 판 5 뒤.
+- 감정 추가: `emotion` 행(점수 이동, 지속, 허용 점수). 꼬리표 검사와 표정 빈칸 경고가 따라온다.
+- 표 모양 변경: 새 마이그레이션 하나. 얼린 판 1 시드에서 끝까지 돌려 바이트 일치를 본다.
