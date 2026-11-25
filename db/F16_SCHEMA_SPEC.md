@@ -82,3 +82,19 @@ TODO(codex): concrete fixtures, expected outputs, file names.
 
 Runtime reading of any new table (runtime-contract: P1, P2, P5, P6, presence ranking, checkpoint/dropout application),
 authoring new events/ladder rows/checkpoint rows (event-system data step), voice validator, real personas.
+
+## 7 Slot tokens from event templates (event-system commit 0256159; db-schema decision 2026-11-25)
+
+- Order: the event compiler expands a template and rewrites `{slot:@a|은}` to `{cast:<cast_id>|은}` (written particle
+  kept verbatim); yeardb then resolves `{cast:…}` to names at export (CHANGE_MGMT §4). `slot:` is not part of the yeardb
+  token grammar.
+- Check T002 (build fails): any `{slot:` in a tokenised display field of an expanded content table (CHANGE_MGMT §4
+  field list: event_line.text, choice_option.text, choice.prompt, event.title, event.purpose, event_callback
+  when_true/when_false). Template tables (event-system's, once added) are exempt.
+  Message: `ERROR T002: unexpanded slot token at <table>:<pk>:<field>:<offset>: <token>`.
+- Check T003 (export fails): the rendered year.json or any generated actor JSON contains `{slot:` or `{cast:`
+  (phase 1 resolves every cast token). Message: `ERROR T003: token left in exported file <path>: <token>`.
+  This is the last line of defence regardless of how the compiler stage changes.
+- Tests: a synthetic event_line with `{slot:@a|은}` → T002; a stubbed exporter output containing `{cast:x}` → T003;
+  the real seed passes both.
+TODO(codex): where in yeardb/core and yeardb/tokens these checks live; scanner reuse; offsets.
