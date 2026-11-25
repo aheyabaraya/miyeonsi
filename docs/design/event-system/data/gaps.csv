@@ -1,0 +1,13 @@
+﻿id,area,issue,proposal,owner,status
+G1,감정·대사 일치,감정 이동으로 결과가 바뀌면 반응 대사와 어긋남,감정 이동 한마디(EV34),"event-system, voice-rules",제안
+G2,꼬리표 정본,유형 문서 7절 표가 마크다운뿐,type_reaction_tag 시드 정본,"mbti-criteria, db-schema",제안
+G3,단계 범위,히로인·비트·문턱 변경 시 범위 재계산,ranges.py + R1 오래됨,"계산기, db-schema",제안
+G4,표정 그림 수,히로인당 최대 40장,"대체 규칙 + 빈칸 경고, 얹는 표정","db-schema, 그림",제안
+G5,여러 명 반응,말하는 순서·수 규칙 없음,말로 반응 최대 2명(EV35),"event-system, 화면",제안
+G6,성우 음성,단계·한마디마다 음성 증가,음성 대상 한정 + 대사 해시 묶기,voice-rules,제안
+G7,런타임,"P1~P7, rank_by 미구현",작은 런타임 PR 먼저,runtime-contract,열림
+G8,두 작성 방식,51사건 옛 모양 + 새 틀 공존,프로토타입 뒤 M1 이전,db-schema,승인됨(M1)
+G9,틀 이름 토큰,{slot:} 이 yeardb 문법에 없음,"컴파일러 단계에서만, 남으면 T001",db-schema,제안
+G10,단계 오름 표정 시점,대사와 얼굴이 경계에서 어긋남,반응 줄 동안 직전 단계(EV36),"event-system, 화면",제안
+G11,계산기·검사기,숫자가 어림,"Codex 구현, Q1~Q12·R1~R8 시험",Codex(Sol),열림
+G12,CSV와 시드 이중 관리,같은 값이 두 곳,"CSV는 대장, 시드가 정본(EV37)","db-schema, event-system",제안
