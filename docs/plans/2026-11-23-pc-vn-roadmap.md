@@ -2,7 +2,7 @@
 
 Domain: game delivery / UI / QA  
 Type: active plan, **not an approval of new game rules**  
-Last reconciled: 2026-11-23  
+Last reconciled: 2026-11-24 (merge status only; PR10–12 merged 2026-11-23)  
 Primary decisions: [DECISIONS](../DECISIONS.md), [Steam/Ren'Py architecture](../ARCHITECTURE.md), [requirements](../specs/REQUIREMENTS.md)
 
 ## Confirmed direction
@@ -18,16 +18,19 @@ Primary decisions: [DECISIONS](../DECISIONS.md), [Steam/Ren'Py architecture](../
 
 | PR | Scope | Acceptance gate / intended evidence | Current status on 2026-11-23 |
 |---|---|---|---|
-| [#10](https://github.com/aheyabaraya/miyeonsi/pull/10) | Q1–Q3 story memory, conditional options, deterministic source overlay | Run compiler, module, Python tests and fresh/native save-resume checks; no branch regression | Open, unmerged |
-| [#11](https://github.com/aheyabaraya/miyeonsi/pull/11) | 51-event continuity and legal-ending test harness | Execute Python tests and verify legal Q1×Q2 paths, endings, and saved state; log failures | Draft, unmerged |
-| [#12](https://github.com/aheyabaraya/miyeonsi/pull/12) | PC title, say, choice, setup, pause, ending UI redesign | Static UI checks + Ren'Py lint + true 1600×900 screenshots + full keyboard/mouse/save walkthrough | Draft, source added; native GUI not run here |
+| [#10](https://github.com/aheyabaraya/miyeonsi/pull/10) | Q1–Q3 story memory, conditional options, deterministic source overlay | Run compiler, module, Python tests and fresh/native save-resume checks; no branch regression | Merged to `main` 2026-11-23 (`ddde144`) |
+| [#11](https://github.com/aheyabaraya/miyeonsi/pull/11) | 51-event continuity and legal-ending test harness | Execute Python tests and verify legal Q1×Q2 paths, endings, and saved state; log failures | Merged 2026-11-23 (`14794c7`) |
+| [#12](https://github.com/aheyabaraya/miyeonsi/pull/12) | PC title, say, choice, setup, pause, ending UI redesign | Static UI checks + Ren'Py lint + true 1600×900 screenshots + full keyboard/mouse/save walkthrough | Merged 2026-11-23 (`5028772`); native GUI walkthrough still not recorded |
 | #13 (planned) | 10–20 minute **representative playable vertical slice** with Saeyan/narrative beats | Play through coherent beginning/decision/consequence scene with genuine character, background, expression, motion, music, and test-user feedback | NOT STARTED |
 | #14 (planned) | **PC build and compatibility QA** — prioritize Windows Steam target, also validate available Mac build | Platform-specific launch, windowing, font, save/resume, assets, archive integrity and re-launch evidence; no Steam publish | NOT STARTED |
 | #15 (planned) | External playtesting, narrative/UI iteration, Steam demo release **planning** | Qualitative playtest notes, prioritized fixes, rights/credit checklist and explicit future release decision | NOT STARTED |
 
-**Stacked PR heads:** `main` ← `year/three-question-playable` (#10) ← `test/annual-51-continuity` (#11) ← `ui/pr12-campus-vn-redesign` (#12). Testing #12 locally must use the #12 head. Do **not** merge PR12 to `main` before predecessor integration and verification.
+**Stacked PR heads (as of 2026-11-23, before merge):** `main` ← `year/three-question-playable` (#10) ← `test/annual-51-continuity` (#11) ← `ui/pr12-campus-vn-redesign` (#12). Testing #12 locally must use the #12 head. Do **not** merge PR12 to `main` before predecessor integration and verification.
 
 ## Immediate actions in order
+
+> 2026-11-24: PR10–12 are already on `main`, so steps 1 and 5 below no longer need a separate PR12 worktree or merge order. Steps 2–4 (run checks, open the real UI, fix in place) still apply on `main`.
+
 
 1. Use [PR12 local handoff](../handoff/2026-11-23-pr12-local-handoff.md) to fetch the actual PR12 head into a **separate local worktree**.
 2. Run `scripts/local_verify.sh` and Ren'Py 8.5.3 SDK lint, capture command output, and distinguish PASS/FAIL/BLOCKED.

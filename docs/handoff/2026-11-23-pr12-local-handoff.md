@@ -34,7 +34,7 @@ git worktree add -b dev/pr12-local ../miyeonsi-pr12-local origin/ui/pr12-campus-
 cd ../miyeonsi-pr12-local
 ```
 
-**Do not test `main` expecting PR12.** At the audit moment, #10/#11/#12 are all open and unmerged. Their stacked base branches are #11→#10, #12→#11.
+**Update 2026-11-24:** PR10–12 were merged into `main` on 2026-11-23 (`ddde144`); test `main` directly. The original note follows. **Do not test `main` expecting PR12.** At the audit moment, #10/#11/#12 are all open and unmerged. Their stacked base branches are #11→#10, #12→#11.
 
 ## 2. Automated sanity checks (no SDK needed)
 

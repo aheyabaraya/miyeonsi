@@ -1,4 +1,4 @@
-## 2026-10-20 저장소 반영 대상 정정
+## (기록) 2026-10-20 저장소 반영 대상 정정
 
 사용자가 기존 비공개 `aheyabaraya/miyeonsi` 저장소 사용을 확인했다. 새 저장소를 만들지 않고 기존 이력을 보존한 개발 브랜치에 Phase8 / 앱 0.6.1을 반영한다. 아래 새 전용 저장소 또는 loomhq-miyeonsi-game 대상 설명은 과거 준비 기록이며 현재 업로드 대상으로 해석하지 않는다. main 병합·공개 배포·Steam 출시는 이번 작업에 포함하지 않는다.
 
@@ -34,10 +34,16 @@
 
 ## 읽을 순서
 
-1. [README.md](README.md)
-2. [docs/CORE.md](docs/CORE.md)
-3. [docs/INDEX.md](docs/INDEX.md)
-4. 과제에 해당하는 원본과 내부 인덱스
+1. [README.md](README.md) 맨 위 「현재 상태」
+2. [docs/GLOSSARY.md](docs/GLOSSARY.md) — 껍데기, 새얀 1년, 두 개의 51, 버전 축 같은 이름
+3. [docs/DECISIONS.md](docs/DECISIONS.md) — 확정 규칙과 작업용 각색의 구분
+4. [docs/plans/2026-11-23-pc-vn-roadmap.md](docs/plans/2026-11-23-pc-vn-roadmap.md) — 지금 하는 일과 다음 순서
+5. [docs/CORE.md](docs/CORE.md) → [docs/INDEX.md](docs/INDEX.md)
+6. 과제에 해당하는 원본과 내부 인덱스
+
+`docs/history/**`와 README·PROJECT_CONTEXT의 「(기록)」 절은 당시 기록이다. 현재 상태로 읽지 않는다.
+
+설계를 바꾸거나 PR을 열 때는 [설계 검토와 PR 진행 방식](docs/process/DESIGN_REVIEW_PROCESS.md)을 따른다. 설계서는 [docs/templates/](docs/templates/) 양식으로 고정하고, 같은 PR에서 기능명세·요구사항·아키텍처(·DB 아키텍처)·위키·[설계도](docs/design-book/index.html) 절을 함께 고친다.
 
 허브 문서(`docs/README.md`, `docs/CORE.md`, `docs/INDEX.md`)나 권위 규칙을
 바꾸면 같은 변경에서 허브를 같이 고친다.
@@ -52,9 +58,10 @@
 - 프롬프트 파일을 옮기거나 넘길 때는 원문을 그대로 복사한다.
 
 현재 첫 원본은
-[docs/sources/공동기획자_창작게임_기획서_두근두근새내기.pdf](docs/history/2026-10-10-remote/docs/sources/공동기획자_창작게임_기획서_두근두근새내기.pdf)
+[docs/sources/공동기획자_창작게임_기획서_두근두근새내기.pdf](docs/sources/공동기획자_창작게임_기획서_두근두근새내기.pdf)
 다. 작업 인덱스:
-[docs/internal/10-design-proposal-index.md](docs/history/2026-10-10-remote/docs/internal/10-design-proposal-index.md)
+[docs/internal/10-design-proposal-index.md](docs/internal/10-design-proposal-index.md).
+같은 이름의 `docs/history/2026-10-10-remote/…` 파일은 그날의 스냅샷이다.
 
 ## 권위 순서
 
