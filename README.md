@@ -1,4 +1,15 @@
-## 2026-10-20 저장소 반영 대상 정정
+# 두근두근 새내기 · 현재 상태 (2026-11-24)
+
+기획서 「두근두근 새내기」를 Ren'Py PC 게임으로 만드는 저장소다. 목표는 Steam 출시이고, 지금은 비공개 개발 후보다.
+
+- **플레이 가능한 것:** 타이틀 → 이름·MBTI 입력 → 새얀 한 명의 연간 본편(14개 날짜, 51개 사건) → 10월 후보 판정 → 엔딩 → 회상. 시작 버튼 이름이 「새얀 1년」이다.
+- **`main`에 있는 것:** PR #10(Q1~Q3 선택 기억), #11(51사건 연속 검사), #12(캠퍼스 VN 화면 개편)가 2026-11-23에 병합됐다(`ddde144`). PR12 화면은 실제 Ren'Py로 띄워 확인한 기록이 아직 없다.
+- **아직 없는 것:** 기획서의 기숙사 방 허브, 히로인 16명, 퀘스트, 인벤토리, 미니게임, 성우 음성.
+- **게임 코드:** `renpy/phase3-year-runtime/`. 원고와 재생성 입력: `renpy/phase3-saeyan-year/`.
+
+처음 읽는 순서는 [AGENTS.md](AGENTS.md) 「읽을 순서」다. 낯선 이름은 [용어집](docs/GLOSSARY.md)을 본다. 이 아래는 단계별 기록이며 위 요약이 최신이다.
+
+## (기록) 2026-10-20 저장소 반영 대상 정정
 
 사용자가 기존 비공개 `aheyabaraya/miyeonsi` 저장소 사용을 확인했다. 새 저장소를 만들지 않고 기존 이력을 보존한 개발 브랜치에 Phase8 / 앱 0.6.1을 반영한다. 아래 새 전용 저장소 또는 loomhq-miyeonsi-game 대상 설명은 과거 준비 기록이며 현재 업로드 대상으로 해석하지 않는다. main 병합·공개 배포·Steam 출시는 이번 작업에 포함하지 않는다.
 
@@ -61,6 +72,6 @@ python tests/phase3/test_year_paths.py
 
 개발 진입은 [문서 인덱스](docs/INDEX.md), 작업 규칙은 [AGENTS.md](AGENTS.md)입니다. 2026-11-22 코드 기준 기능 상태는 [docs/specs/FUNCTIONAL_SPEC.md](docs/specs/FUNCTIONAL_SPEC.md)입니다. 그 파일의 게임 코드 기준 커밋은 `000d25f`입니다. 아래 Phase6 절의 미확정 문장은 당시 기록입니다.
 
-## 2026-11-23 · PR12 로컬 개발 진입 (현재 브랜치 작업)
+## 2026-11-23 · PR12 로컬 개발 진입
 
-PC 우선 / Ren'Py 유지 / 향후 Steam 목표. 가장 최신 리디자인 작업은 **미병합 PR12** `ui/pr12-campus-vn-redesign`; `main`에서는 보이지 않는다. 의존성: [PR10](https://github.com/aheyabaraya/miyeonsi/pull/10) → [PR11](https://github.com/aheyabaraya/miyeonsi/pull/11) → [PR12](https://github.com/aheyabaraya/miyeonsi/pull/12). **전체 로컬 개발 절차와 실제 테스트·스크린샷 체크리스트**는 [2026-11-23 핸드오프](docs/handoff/2026-11-23-pr12-local-handoff.md), [다음 PR 계획](docs/plans/2026-11-23-pc-vn-roadmap.md), [UI 참조 스펙](docs/design/PR12_UI_SPEC.md)에서 확인한다. 예제 레이아웃 캡처는 실제 엔진 실행 증거가 아니다. 새로 설치한 SDK는 커밋하지 않는다.
+PC 우선 / Ren'Py 유지 / 향후 Steam 목표. 가장 최신 리디자인 작업은 PR12 `ui/pr12-campus-vn-redesign`이다. 이 절을 쓸 때는 미병합이었고, 같은 날 PR10·11과 함께 `main`에 병합됐다(`ddde144`). 의존성: [PR10](https://github.com/aheyabaraya/miyeonsi/pull/10) → [PR11](https://github.com/aheyabaraya/miyeonsi/pull/11) → [PR12](https://github.com/aheyabaraya/miyeonsi/pull/12). **전체 로컬 개발 절차와 실제 테스트·스크린샷 체크리스트**는 [2026-11-23 핸드오프](docs/handoff/2026-11-23-pr12-local-handoff.md), [다음 PR 계획](docs/plans/2026-11-23-pc-vn-roadmap.md), [UI 참조 스펙](docs/design/PR12_UI_SPEC.md)에서 확인한다. 예제 레이아웃 캡처는 실제 엔진 실행 증거가 아니다. 새로 설치한 SDK는 커밋하지 않는다.
