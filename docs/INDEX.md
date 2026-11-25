@@ -69,6 +69,7 @@
 - [Current PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md) — **PC first, Ren'Py maintained, Steam goal**; PR10/11/12 were merged into `main` on 2026-11-23 (`ddde144`); #13–#15 are planned.
 - [PR12 local verification/handoff](handoff/2026-11-23-pr12-local-handoff.md) — fetch the stacked branch, run checks, launch Ren'Py, collect evidence.
 - [PR12 visual implementation reference](design/PR12_UI_SPEC.md) — code-grounded styles and screen scope, not native screenshots.
+- [Monthly event system design](design/event-system/README.md) — 2026-11-25 F16 edition: one dialogue branch per event, event conclusions open what comes next (ladders, presence, dropout, endings); prototype scope and counts. **Unconfirmed; no runtime change.**
 - [Heroine voice rules (draft, awaiting Founder)](design/voice/README.md) — voice profile schema, Korean ending/speech-level checker design, `ingest.py` contract; per-MBTI [type voice doc template](design/voice/types/TEMPLATE.md) (F14: voice comes only from MBTI type docs), [player style draft](design/voice/player.md).
 - [Local script](../renpy/phase3-year-runtime/scripts/local_verify.sh) — safe source checks/Python regression, optional native lint/launch.
 
