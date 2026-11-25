@@ -84,6 +84,7 @@ flowchart LR
 - 사다리 문턱(EV26)과 배역 관계(EV38)가 정해지면 행을 넣는다
 
 ## 문서
+- [제작 DB 지도](docs/design-book/db-graph.html): 전체 흐름 노드 그래프, 표 92개 묶음 그래프, 항상 확인할 것
 - [DB 아키텍처](docs/DB_ARCHITECTURE.md)
 - [사용법](db/README.md)
 - [스키마](db/schema.sql), [대기열 스키마](db/agent_schema.sql)
