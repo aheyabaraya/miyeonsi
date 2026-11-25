@@ -16,4 +16,7 @@ Status: 뼈대 · 2026-11-25
 
 ## 페이지 목록
 
-- [rules/casanova-eye.md](rules/casanova-eye.md) — 카사노바의 눈: 언제 열리고 무엇을 보여 주나 (PR 7)
+- [말투 수준](terms/speech-level.md) — 해요체·반말 두 칸과 전환 (PR 4)
+- [한마디](terms/aside.md) — 감정·기억·단계·감정 이동 한마디 (PR 4)
+- [말투 검사](rules/voice-check.md) — 말투 프로필과 검사 순서 (PR 4)
+- [카사노바의 눈](rules/casanova-eye.md) — 언제 열리고 무엇을 보여 주나 (PR 7)
