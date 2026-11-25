@@ -60,11 +60,11 @@ Founder 말(F21): 「T-B는 관계 품질 선택지를 반영하고 싶음. 함�
 
 ## 5. DB 표에 주는 영향 (db-schema 전달용)
 
-지금 db-schema 명세는 `heroine_trap`을 「맞바꿈」으로 적고 있다(`db/INGEST_SPEC.md`, `db/INGEST_DESIGN.md`, `db/agent_schema.sql`의 `rule_trap_id`, 브랜치 `claude/db-schema-design-43edee`).
+db-schema 명세는 함정 표를 `heroine_trap`(맞바꿈)으로 적고 있었다. Founder가 표 이름을 **`type_trap`**으로 정했다(db-schema J7, 행이 히로인이 아니라 MBTI 유형에 붙기 때문)(`db/INGEST_SPEC.md`, `db/INGEST_DESIGN.md`, `db/agent_schema.sql`의 `rule_trap_id`, 브랜치 `claude/db-schema-design-43edee`).
 
 | 표·칸 | 바뀜 |
 |---|---|
-| `heroine_trap` | 행 = (`trap_id` PK, `mbti` FK, `situation_tag_id` FK, `intent_id` FK, `delta` ∈ (−5,0,5), `emotion_tag` NULL, `type_doc_ref`, `hint_text_key`, `journal_text_key`). `axis`(맞바꿀 축)를 없앤다. 히로인이 아니라 **유형**에 붙는다(F14) — 이름을 `type_trap`으로 바꿀지는 db-schema가 정한다 |
+| `type_trap` (옛 `heroine_trap`) | 행 = (`trap_id` PK, `mbti` FK, `situation_tag_id` FK, `intent_id` FK, `delta` ∈ (−5,0,5), `emotion_tag` NULL, `type_doc_ref`, `hint_text_key`, `journal_text_key`). `axis`(맞바꿀 축)를 없앤다. 히로인이 아니라 **유형**에 붙는다(F14) |
 | `option_intent` (신규) | (`intent_id` PK, `situation_tag_id` FK, `label`). 상황 태그마다 「하는 일」 목록 |
 | `choice_option.intent_id` | 신규 열, NULL. 함정 비트의 관계 품질 선택지에만 |
 | `rule_trap_id` | 그대로(적용된 함정 행 ID). 뜻이 「맞바꿈을 일으킨 행」에서 「값을 정한 행」으로 바뀐다 |
