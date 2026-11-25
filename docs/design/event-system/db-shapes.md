@@ -21,7 +21,7 @@ db-schema가 물은 다섯 가지에 답한다. 기준은 `db/schema.sql`·`db/I
 
 | 표 | 열 | 비고 |
 |---|---|---|
-| `rule_event_outcome` (1행) | `good_min_sum` 5, `bad_max_sum` −5 | 판정식의 유일한 값. 합 ≥ 5 → 좋음, ≤ −5 → 실망, 그 밖 → 그대로. 사건에 등장하지 않은 히로인은 그대로 |
+| `rule_event_outcome` (1행) | `good_min_sum` 5, `bad_max_sum` −5 | 판정식의 유일한 값. 합 ≥ 5 → 좋음, ≤ −5 → 나쁨, 그 밖 → 보통. 사건에 등장하지 않은 히로인은 보통 |
 | `event_outcome_line` | (`event_id`, `cast_id`, `outcome` ∈ good/same/bad) PK, `line_id` FK → 대사 | 결론 대사 한 줄. 나인기 정리나 그 히로인 마지막 한마디 |
 | `event_memory_flag` | (`event_id`, `relationship_flag_id`) PK, 사건당 ≤3 검사 | 그 사건이 켤 수 있다고 선언한 기억 |
 
@@ -73,7 +73,7 @@ db-schema가 물은 다섯 가지에 답한다. 기준은 `db/schema.sql`·`db/I
 
 | 표 | 열 | 비고 |
 |---|---|---|
-| `rule_dropout` (1행) | `consecutive_bad` 2, `floor_after_reached` 20, `reversible` 0 | 실망 결론 연속 2번, 또는 호감 20 이상을 찍은 뒤 0 |
+| `rule_dropout` (1행) | `consecutive_bad` 2, `floor_after_reached` 20, `reversible` 0 | 나쁨 결론 연속 2번, 또는 호감 20 이상을 찍은 뒤 0 |
 | `ending` | `kind`에 `bad_early` 추가 | 히로인별 이별 장면 |
 
 **언제 생기나:** 사건 완료(`onComplete`, P2·P5)에서. 실망이면 `trend.down1`이 이미 켜져 있을 때 `dropped`를 켜고, 아니면 `trend.down1`을 켠다. 좋음이면 `trend.down1`을 끈다. 그대로는 바꾸지 않는다. 같은 자리에서 `reached20`(호감 ≥ 20을 한 번이라도 찍음)을 켜 두고, `reached20` ∧ 호감 0이면 `dropped`를 켠다.
@@ -88,7 +88,7 @@ db-schema가 물은 다섯 가지에 답한다. 기준은 `db/schema.sql`·`db/I
 |---|---|---|
 | `relationship_checkpoint` | `event_id` PK(그 공통 사건이 끝날 때 점검), `keep_min` NULL, `contender_min` NULL | 프로토타입: 5월 (20, NULL), 7월 (40, 60), 10월 경계는 기존 경계 규칙 80. 값은 Founder 결정(EV29) |
 
-회차 상태: 관계 플래그 `cut`(탈락, 되돌리지 않음), `contender`(메인 후보군). 사건 `onComplete`에서 등장 여부와 상관없이 **만난 히로인 모두**에게 적용한다(점검은 시간이 지났다는 뜻이라 그 사건에 안 나온 히로인도 본다). `cut`은 `dropped`와 같은 곳을 막는다. 경계 후보는 `not cut ∧ not dropped ∧ 호감 ≥ 80`. 내보내기 검사: `cut = false`를 쓰는 효과 금지.
+회차 상태: 관계 플래그 `cut`(탈락, 되돌리지 않음), `contender`(유력). 사건 `onComplete`에서 등장 여부와 상관없이 **만난 히로인 모두**에게 적용한다(점검은 시간이 지났다는 뜻이라 그 사건에 안 나온 히로인도 본다). `cut`은 `dropped`와 같은 곳을 막는다. 경계 후보는 `not cut ∧ not dropped ∧ 호감 ≥ 80`. 내보내기 검사: `cut = false`를 쓰는 효과 금지.
 
 ## 5. 비트·선택지·등장
 
