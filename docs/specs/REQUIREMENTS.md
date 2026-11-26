@@ -239,5 +239,6 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | FR-SCN-10 | 4개 사건의 모든 대사(도입·본문·선택지 3개·반응·결론)가 게임에 있다(초안 표시) | Founder 2026-11-26 「대사들 모두 써넣어주고」 | FS-SCN-12 | 충족(말투 검사 전) | `test_scene_fill_flow`, `yeardb.py check` |
 | FR-SCN-11 | 같이 걸은 사람·기억·달 결론이 대사와 점수를 바르게 고른다 | F16 | FS-SCN-13 | 충족 | `test_scene_fill_flow` 3건 |
 | FR-SCN-12 | 모든 말하는 사람이 서로 다른 이름표 색을 갖고, 색은 데이터에서 읽는다 | Founder 2026-11-26 | FS-SCN-14 | 충족 | `test_name_colors`(대비·거리) |
+| FR-SCN-13 | 고를 때 인물이 가려지지 않고 대사 상자 안에서 고른다. 글자 28·34·38에서 잘리지 않는다 | Founder 2026-11-26 | FS-SCN-16 | 충족(34·38 Ren'Py 스크린숏, 28은 계산만) | `test_pr12_ui_contract`, 스크린숏 |
 | NFR-SCN-05 | 10/25 등 기존 날짜에 저장된 세이브가 새 사건 때문에 위치가 밀리지 않는다 | 런타임·세이브 계약 | 10월 새 달력 날 | 충족 | `test_save_contract` 옛 세이브 고정 자료 |
 
