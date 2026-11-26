@@ -1,4 +1,6 @@
 // Display-only scene editor. Validation and game writes remain in the local developer command.
+// Korean labels for weather and time-of-day codes (display only; the stored value stays the code).
+const KO={clear:'맑음',cloudy:'흐림',windy:'바람',rain:'비',after_rain:'비 갠 뒤',snow:'눈',morning:'아침',noon:'낮',afternoon:'오후',sunset:'해 질 녘',evening:'저녁',night:'밤'};
 const $ = id => document.getElementById(id);
 const config = window.COLLAB_CONFIG || {};
 const pendingKey = 'miyeonsi.collab.pending.v2';
@@ -75,7 +77,7 @@ function currentRows() { return scene.rows; }
 function scale() { $('stage').style.transform = `scale(${$('stage').parentElement.clientWidth / 1600})`; }
 function preview() {
   scale(); $('sceneTitle').textContent = `${chapter.title} · ${scene.title}`;
-  $('badge').textContent = `${scene.date} ${scene.clock} · ${scene.weather} · ${scene.place}`;
+  $('badge').textContent = `${scene.date} ${scene.clock} · ${KO[scene.weather]||scene.weather} · ${scene.place}`;
   $('bg').src = scene.background?.path || '';
   $('portraits').replaceChildren();
   const present = scene.present.filter(id => site.casts.some(c => c.castID === id && c.portrait));
@@ -147,7 +149,7 @@ function renderEditor() {
     for(const [key,label] of [['situationKo','상황'],['moodKo','분위기'],['clock','시각'],['spot','자리 이름']])
       field(label,scene.planning[key],value=>{add({op:'scene.set',scene:scene.id,field:key,value},`${label} 변경`);scene.planning[key]=value;preview();},key==='situationKo'||key==='moodKo');
     for(const [key,label] of [['weather','날씨'],['timeOfDay','때']])
-      select(label,site.allowed[key].map(v=>[v,v]),scene.planning[key],value=>{add({op:'scene.set',scene:scene.id,field:key,value},`${label} 변경`);scene.planning[key]=value;preview();});
+      select(label,site.allowed[key].map(v=>[v,KO[v]||v]),scene.planning[key],value=>{add({op:'scene.set',scene:scene.id,field:key,value},`${label} 변경`);scene.planning[key]=value;preview();});
     for(const [slot,value] of Object.entries(scene.planning.slotRoles||{})) field(`${slot} 역할`,value,v=>add({op:'scene.set',scene:scene.id,field:`slotRoles.${slot}`,value:v},'자리 역할 변경'));
   } else {
     const options=kind=>[['keep','그대로'],['stop','끄기'],...site.audio.filter(a=>a.kind===kind).map(a=>[a.id,a.labelKo])];

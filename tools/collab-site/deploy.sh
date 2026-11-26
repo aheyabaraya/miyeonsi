@@ -22,8 +22,12 @@ if [[ -d "$site_root/.vercel-link/.vercel" ]]; then
 else
   vercel link --yes --project miyeonsi-collab
 fi
-url="$(vercel deploy --prod --yes)"
+# Check the public production alias: per-deployment URLs sit behind Vercel's account login (302),
+# and the CLI prints a JSON report on stdout rather than a bare URL.
+url="${COLLAB_PROD_URL:-https://miyeonsi-collab.vercel.app}"
+vercel deploy --prod --yes > "$tmp_root/deploy.log" 2>&1
 deployed=1
+sleep 3
 for path in / /data/site.json; do
   code="$(curl -sS -o /dev/null -w '%{http_code}' "$url$path")"
   [[ "$code" == 200 ]]
