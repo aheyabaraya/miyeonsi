@@ -64,5 +64,5 @@
 - 단순화: 5·7·10월 등장 고정(세 사람), 감정 이동 없음, 단계별 반응 없음, 3월 b6 초상 없음, 셋 동점이면 나츠 침묵
 - 달 단위 결론 규칙(경고·이탈)을 장면 사건 묶음에 붙이기
 - 계산기: 단계 맞춤 뒤 칸 수(`count`). 엔딩(동시 100 = 실패, F26)은 계산하지 않고 참고 줄만
-- 단계 범위: 시드 `template_beat.stage_split`이 단계 비트 4개(3월 b5·5·7월 b5·10월 b6)도 0 — `seed-scenes`가 옮기지 않음. `agentq` 묶음은 범위를 시드 ID로 찾는다 → `game_event_id`·`game_beat_id`로 찾게 바꿀 일. 나츠 관계(EV38) 넣으면 `ranges` 다시
+- 단계 범위: 시드 `template_beat.stage_split`이 단계 비트 4개(3월 b5·5·7월 b5·10월 b6)도 0 — `seed-scenes`가 옮기지 않음. `agentq` 묶음은 범위를 시드 ID로 찾는다 → `game_event_id`·`game_beat_id`로 찾게 바꿀 일. 나츠 관계(EV38) 넣으면 `ranges` 다시. 말투 검사기는 범위를 `build/` jsonl에서 읽어 새 사본에서는 `ranges`를 먼저 돌려야 `scene-report --check`가 맞는다(`ranges.rows()`를 직접 부르게 바꿀 일)
 - 단계 범위 위 끝이 5월에 100(새얀·루아): EV16·EV10이 정해지면 좁아진다
