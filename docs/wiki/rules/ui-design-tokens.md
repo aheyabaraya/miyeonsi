@@ -4,7 +4,7 @@
 
 - 코드 이름: `UI_INK`, `UI_SUB`, `UI_MUTED`, `UI_ACCENT`, `UI_LINE`, `UI_TRACK`, `UI_VEIL`, `UI_DIM`, `UI_PANEL`, `UI_ROW`, `UI_ROW_FOCUS`, `UI_ROW_OFF`, `UI_PLATE`, `UI_PLATE_HOVER`, `UI_BADGE`
 - 정본 위치: `renpy/phase3-year-runtime/game/screens.rpy` 맨 위
-- 결정: F79·F80(제안)
+- 결정: 화면 정리 PR #45 「결정 기록」(번호는 커맨더가 붙임)
 - 쓰지 않는 말: 남색 판, p12 디자인
 
 ## 설명
