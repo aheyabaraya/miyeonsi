@@ -65,7 +65,7 @@ class SeedTests(unittest.TestCase):
         row = {
             'effect_id': 99, 'option_id': fx.OPTIONS[0], 'on_complete_event_id': None, 'seq': 1,
             'kind': 'affection', 'scope': None, 'cast_id': fx.CAST, 'amount': 5,
-            'world_flag_id': None, 'relationship_flag_id': None, 'clue_id': None, 'value': None,
+            'world_flag_id': None, 'relationship_flag_id': None, 'clue_id': None, 'value': None, 'when_condition_id': None,
         }
         with eff.open('a', encoding='utf-8') as fh:
             fh.write(json.dumps(row, ensure_ascii=False, separators=(',', ':')) + '\n')

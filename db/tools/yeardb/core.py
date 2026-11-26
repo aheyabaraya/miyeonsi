@@ -493,6 +493,9 @@ def db_to_year(conn):
             o['value'] = r['int_value']
         elif k == 'bondAtLeast':
             o['value'] = r['int_value']
+        elif k == 'groupOutcome':
+            # seed 13: F16 conclusion summed over the beat events of one outcome group
+            o.update(gameCastID=r['cast_id'], group=r['parameter'], outcome=r['text_value'])
         elif k in ('endingReason', 'personality'):
             if k == 'personality':
                 o.update(characterConfigID=r['config_id'], parameter=r['parameter'])
@@ -520,6 +523,8 @@ def db_to_year(conn):
             o.update(id=f['world_flag_id'] or f['relationship_flag_id'], value=bool(f['value']))
         elif k == 'clue':
             o['id'] = f['clue_id']
+        if f['when_condition_id'] is not None:
+            o['when'] = cond(f['when_condition_id'])
         effects.setdefault(f['option_id'] or ('event', f['on_complete_event_id']), []).append(o)
 
     lines = {}
@@ -567,6 +572,7 @@ def db_to_year(conn):
         options.setdefault(o['event_id'], []).append(ordered(opt, ORDER['option']))
 
     events = []
+    outcome_groups = {}
     for e in q('SELECT * FROM event ORDER BY display_order'):
         eid = e['event_id']
         if e['type'] == 'ending':
@@ -599,7 +605,11 @@ def db_to_year(conn):
         variants = {v: lines[(eid, 'reason_variant', v)] for v in REASON_VARIANTS if (eid, 'reason_variant', v) in lines}
         if variants:
             ev['reasonVariantLines'] = variants
-        ev.update(json.loads(e['extra_json']))
+        extra = json.loads(e['extra_json'])
+        group = extra.pop('outcomeGroup', None)
+        if group is not None:
+            outcome_groups.setdefault(group, []).append(eid)
+        ev.update(extra)
         events.append(ordered(ev, ORDER['event']))
 
     routes = []
@@ -687,6 +697,7 @@ def db_to_year(conn):
         return o
 
     speaker_cast = {r['speaker_id']: r['cast_id'] for r in q('SELECT * FROM "cast"')}
+    member_colors = {r['member_id']: r['name_color'] for r in q('SELECT member_id, name_color FROM member')}
     speakers = {}
     for s in q('SELECT * FROM speaker ORDER BY sort_order'):
         cid = speaker_cast.get(s['speaker_id'])
@@ -695,6 +706,13 @@ def db_to_year(conn):
         else:
             nm = s['name']
         speakers[s['speaker_id']] = {'name': nm, 'actorID': s['actor_id']}
+        # seed 13: nameplate colour token; a heroine speaker takes her member's colour.
+        color = s['name_color']
+        if color is None and cid is not None:
+            member_id = current.get(cid)
+            color = member_colors.get(member_id)
+        if color is not None:
+            speakers[s['speaker_id']]['nameColor'] = color
 
     manifest = {
         'initialStateProfile': meta['initial_state_profile_id'],
@@ -744,7 +762,18 @@ def db_to_year(conn):
             'SELECT flag_id FROM relationship_flag WHERE runtime_ready=1 ORDER BY sort_order', 'flag_id',
         ),
         'clues': col('SELECT clue_id FROM clue ORDER BY sort_order', 'clue_id'),
+        **_outcome_groups(q, outcome_groups),
     }, ORDER['top'])
+
+
+def _outcome_groups(q, groups):
+    """seed 13: month conclusion groups (scene-fill beat events). Thresholds come from
+    the F16 rule row rule_event_outcome; omitted entirely when no event declares a group."""
+    if not groups:
+        return {}
+    rule = q('SELECT * FROM rule_event_outcome WHERE id=1')[0]
+    return {'outcomeGroups': {g: {'events': ids, 'goodMinSum': rule['good_min_sum'], 'badMaxSum': rule['bad_max_sum']}
+                              for g, ids in sorted(groups.items())}}
 
 
 def _group(rows, key, val):
@@ -767,7 +796,7 @@ def validate_runtime(year, runtime_root=None):
     compile_catalog(year)
 
 
-EXPORT_TOKEN_FILES = ('year.json', 'saeyan_actor.json', 'lua_actor.json', 'actors.json')
+EXPORT_TOKEN_FILES = ('year.json', 'saeyan_actor.json', 'lua_actor.json', 'natsu_actor.json', 'actors.json')
 
 
 def check_export_tokens(year_text, actor_texts):

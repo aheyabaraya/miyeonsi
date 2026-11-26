@@ -32,7 +32,8 @@ init -5 python:
         return p4_composition.compose(active_actor_ids(), active_speaker_id,
             participants, node.get('kind') == 'choice' if node else False,
             active_scene, lambda sid: speaker_name(sid),
-            speaker_actor=visual_presentation.actor_for_speaker(active_speaker_id, catalog))
+            speaker_actor=visual_presentation.actor_for_speaker(active_speaker_id, catalog),
+            portrait=portrait_stage(active_actor_ids()))
 
 style p4_title is button:
     background None

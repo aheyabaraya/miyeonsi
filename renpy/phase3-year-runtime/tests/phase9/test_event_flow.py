@@ -123,7 +123,7 @@ class Presence(unittest.TestCase):
         cat = build()
         s = step(run(cat), cat, 'begin')
         flags = {c: s['relationships'][c]['flags'].get('present', False) for c in cat['casts']}
-        self.assertEqual(flags, {'cast.01': False, 'cast.02': True, 'cast.03': True, 'cast.04': False})  # cast.04 = Lua guest (PR 8), not in this synthetic event
+        self.assertEqual(flags, {'cast.01': False, 'cast.02': True, 'cast.03': True, 'cast.04': False, 'cast.08': False})  # cast.04 Lua (PR 8), cast.08 Natsu (scene-fill): not in this synthetic event
         occ = s['occurrences'][s['cursor']['occurrenceID']]
         self.assertEqual(occ['track'], {'cast.02': {'start': 30, 'deltaSum': 0}, 'cast.03': {'start': 10, 'deltaSum': 0}})
         self.assertEqual(core.current_node(s, cat)['activeCastIDs'], ['cast.02', 'cast.03'])

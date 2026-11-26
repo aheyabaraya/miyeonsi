@@ -104,6 +104,9 @@ Owner: runtime-contract 세션.
 | 위 대사들의 `text`, `speaker`, `textKey`, `pose` | T | 문장, 말한 사람 |
 | `events[].choice.prompt`, `choice.options[].text`, `textKey`, `displayOrder` | T | 선택지 글과 순서 |
 | `events[].title`, `scene`, `activeCastIDs`, `stageBinding`, `displayOrder` | T | 연출 |
+| `events[].sceneInfo` (`sceneID`, `date`, `weather`, `clock`, `place`) | T | 화면 위 오른쪽 정보 띠(장면 채우기, 2026-11-26). 세이브는 그대로 열린다 |
+| `outcomeGroups.*` (`events`, `goodMinSum`, `badMaxSum`) | S | 한 달 비트 사건 묶음의 결론(조건 `groupOutcome`). 묶음 안 사건은 사건별 결론·이탈 규칙을 돌리지 않는다 |
+| `speakers.*.nameColor` | T | 이름표 색 토큰(시드 `speaker`/`member` `name_color`) |
 | `events[].graphBinding.*` | S | 템플릿·ID 대응(실제 값은 묶음 파일에서 들어온다) |
 | `events[].*` (나머지: `purpose`, `beatContract`, `reads`, `returnPoint`, `saveBoundary`, `completionContract`, `status.*`, `sourceIDs`, `knowledgeDisclosure`, `callbacks`, `presentationContract.*`, `entryNodeID`, `completionNodeID`, `bindingContract`, `minimumDialogueLines`, `requiredReasonVariants`, `entryVariantContract`, `endingID`) | D | 설명 |
 | `events[].choice.options[].*` (나머지: `responseContract`, `nextContract`, `visibleWhen`, `enabledWhen`, `effectApplication`, `authoredDialogueStatus`) | D | 설명 |

@@ -54,6 +54,16 @@ def build_lua_catalog(year_raw, lua_bundle, approved_rules=None):
         event['sourceIDs']=['source.lua.existing-profile','source.phase7.authored-slice']
         event['purpose']='독립 루아 개발 슬라이스; 기존 연간 사건의 서사/보상을 가져오지 않음'
         event['callbacks']=['previous encounter relationship-scoped lua_shared_attempt; current choiceMade after rejoin']
+    # The slice plays only its four encounters. Scene-fill common events (they carry
+    # sceneInfo; their memory guards point at each other) stay out of the slice catalog.
+    dropped={event['id'] for event in raw['events'] if event.get('sceneInfo')}
+    for entry in raw['calendarEntries']:
+        entry['mandatoryEvents']=[eid for eid in entry['mandatoryEvents'] if eid not in dropped]
+    # A day that only held scene-fill events (2024-10-24) leaves the slice calendar too.
+    raw['calendarEntries']=[entry for entry in raw['calendarEntries'] if entry['mandatoryEvents']]
+    raw['events']=[event for event in raw['events'] if event['id'] not in dropped]
+    raw['manifest']['enabledEvents']=[eid for eid in raw['manifest']['enabledEvents'] if eid not in dropped]
+    raw.pop('outcomeGroups',None)
     for entry in raw['calendarEntries'][:3]:
         entry['allowActivities']=False
         entry['activityBudget']=0

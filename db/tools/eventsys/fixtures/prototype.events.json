@@ -83,7 +83,7 @@
           "choiceKind": "memory",
           "memoryRead": [
             "mem.m03_walk",
-            null
+            "act.since.m03"
           ],
           "options": [
             {
@@ -91,7 +91,7 @@
               "family": "memory",
               "recall": [
                 "mem.m03_walk",
-                null
+                "act.since.m03"
               ]
             },
             {
@@ -115,7 +115,7 @@
           ],
           "flow": "next_beat",
           "situation": null,
-          "unresolvedMemoryRead": "activity time key not authored"
+          "scoreSource": "docs/design/scene-fill/README.md 3 (F28)"
         },
         {
           "beatID": "m05.b3",
@@ -157,38 +157,45 @@
             "@b"
           ],
           "choiceKind": "relationship",
-          "situation": null,
-          "trapPending": "A and B values after approval",
+          "situation": "practical_social_task",
+          "trapBeat": true,
+          "trapSlots": [
+            "@b"
+          ],
           "options": [
             {
               "key": "a",
               "family": "authored",
               "authored": {
-                "@main": null,
-                "@a": null,
-                "@b": null
-              }
+                "@main": 5,
+                "@a": -5,
+                "@b": -5
+              },
+              "intent": "front_task"
             },
             {
               "key": "b",
               "family": "authored",
               "authored": {
-                "@main": null,
-                "@a": null,
-                "@b": null
-              }
+                "@main": 0,
+                "@a": 5,
+                "@b": 5
+              },
+              "intent": "back_task"
             },
             {
               "key": "c",
               "family": "authored",
               "authored": {
-                "@main": null,
-                "@a": null,
-                "@b": null
-              }
+                "@main": 0,
+                "@a": 0,
+                "@b": 0
+              },
+              "intent": "player_takes"
             }
           ],
-          "flow": "next_beat"
+          "flow": "next_beat",
+          "scoreSource": "docs/design/scene-fill/README.md 3 (F28)"
         },
         {
           "beatID": "m05.b5",
@@ -332,7 +339,7 @@
           "choiceKind": "memory",
           "memoryRead": [
             "mem.m05_concert",
-            null
+            "act.since.m05"
           ],
           "options": [
             {
@@ -340,7 +347,7 @@
               "family": "memory",
               "recall": [
                 "mem.m05_concert",
-                null
+                "act.since.m05"
               ]
             },
             {
@@ -356,15 +363,15 @@
               "key": "c",
               "family": "authored",
               "authored": {
-                "@main": null,
-                "@a": null,
-                "@b": null
+                "@main": -5,
+                "@a": -5,
+                "@b": -5
               }
             }
           ],
           "flow": "next_beat",
           "situation": null,
-          "unresolvedMemoryRead": "activity time key not authored"
+          "scoreSource": "docs/design/scene-fill/README.md 3 (F28)"
         },
         {
           "beatID": "m07.b3",
@@ -411,32 +418,40 @@
               "key": "a",
               "family": "authored",
               "authored": {
-                "@main": null,
-                "@a": null,
-                "@b": null
-              }
+                "@main": -5,
+                "@a": -5,
+                "@b": -5
+              },
+              "intent": "plan_together"
             },
             {
               "key": "b",
               "family": "authored",
               "authored": {
-                "@main": null,
-                "@a": null,
-                "@b": null
-              }
+                "@main": 5,
+                "@a": 5,
+                "@b": 5
+              },
+              "intent": "improvise"
             },
             {
               "key": "c",
               "family": "authored",
               "authored": {
-                "@main": null,
-                "@a": null,
-                "@b": null
-              }
+                "@main": 0,
+                "@a": 0,
+                "@b": 0
+              },
+              "intent": "cheer_only"
             }
           ],
           "flow": "next_beat",
-          "situation": null
+          "situation": "own_passion_project",
+          "trapBeat": true,
+          "trapSlots": [
+            "@main"
+          ],
+          "scoreSource": "docs/design/scene-fill/README.md 3 (F28)"
         },
         {
           "beatID": "m07.b5",
@@ -641,14 +656,15 @@
               "key": "c",
               "family": "authored",
               "authored": {
-                "@main": null,
-                "@a": null,
-                "@b": null
+                "@main": -5,
+                "@a": -5,
+                "@b": -5
               }
             }
           ],
           "flow": "next_beat",
-          "situation": null
+          "situation": null,
+          "scoreSource": "docs/design/scene-fill/README.md 3 (F28)"
         },
         {
           "beatID": "m10.b5",
@@ -665,32 +681,40 @@
               "key": "a",
               "family": "authored",
               "authored": {
-                "@main": null,
-                "@a": null,
-                "@b": null
-              }
+                "@main": 5,
+                "@a": -5,
+                "@b": 0
+              },
+              "intent": "visit"
             },
             {
               "key": "b",
               "family": "authored",
               "authored": {
-                "@main": null,
-                "@a": null,
-                "@b": null
-              }
+                "@main": 0,
+                "@a": 0,
+                "@b": 5
+              },
+              "intent": "short_message"
             },
             {
               "key": "c",
               "family": "authored",
               "authored": {
-                "@main": null,
-                "@a": null,
-                "@b": null
-              }
+                "@main": -5,
+                "@a": 5,
+                "@b": 0
+              },
+              "intent": "leave_alone"
             }
           ],
           "flow": "next_beat",
-          "situation": null
+          "situation": "long_alone",
+          "trapBeat": true,
+          "trapSlots": [
+            "@a"
+          ],
+          "scoreSource": "docs/design/scene-fill/README.md 3 (F28)"
         },
         {
           "beatID": "m10.b6",

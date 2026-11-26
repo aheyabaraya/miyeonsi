@@ -224,7 +224,7 @@ def write_png(path, data=PNG_M01):
 def synthetic_rows():
     """Minimal v12 catalog matching CHANGE_MGMT_SPEC §9 fixture plus F16/F23/F20 columns."""
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
-    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 12}]
+    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 13}]
     rows['mbti_type'] = [{'code': 'ENFP', 'sort_order': 0}]
     rows['catalog_meta'] = [{
         'id': 1, 'scope': 'synthetic.change-mgmt', 'schema_version': 4,
@@ -268,11 +268,11 @@ def synthetic_rows():
     ]
     rows['scene'] = [{'scene_id': SCENE, 'asset_id': ASSET_SCENE, 'sort_order': 0}]
     rows['speaker'] = [
-        {'speaker_id': SPEAKER, 'name': 'Synthetic', 'actor_id': ACTOR, 'sort_order': 0},
+        {'speaker_id': SPEAKER, 'name': 'Synthetic', 'actor_id': ACTOR, 'sort_order': 0, 'name_color': None},
     ]
     rows['member'] = [{
         'member_id': MEMBER, 'source_version': None, 'canonical_mbti': None,
-        'sort_order': 0, 'identity_ref': None, 'idol_member_ref': None,
+        'sort_order': 0, 'identity_ref': None, 'idol_member_ref': None, 'name_color': None,
     }]
     rows['member_name'] = [
         {'member_id': MEMBER, 'kind': 'full', 'locale': 'ko', 'text': '민'},

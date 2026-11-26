@@ -1,4 +1,4 @@
--- seed_format_version: 12
+-- seed_format_version: 13
 -- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
 --
 -- Status: design candidate, 2026-11-25. Seed format 12 (F16/F17/F23 + F20 speech-tier variants).
@@ -118,6 +118,7 @@ CREATE TABLE speaker (
   name        TEXT NOT NULL,              -- '' allowed for narrator
   actor_id    TEXT UNIQUE,                -- NULL = no portrait actor
   sort_order  INTEGER NOT NULL UNIQUE,
+  name_color  TEXT CHECK (name_color IS NULL OR (length(name_color) = 7 AND name_color GLOB '#[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]')),  -- seed 13; NULL = the cast's member colour
   UNIQUE (speaker_id, actor_id)           -- target for cast composite FK
 );
 
@@ -239,7 +240,8 @@ CREATE TABLE member (
   canonical_mbti    TEXT REFERENCES mbti_type(code),   -- original setting; NOT the game role MBTI
   sort_order        INTEGER NOT NULL UNIQUE,
   identity_ref      TEXT UNIQUE,                       -- identity.Mxx; NULL until portraits land
-  idol_member_ref   TEXT                               -- M01–M13; NULL for M14–M16
+  idol_member_ref   TEXT,                              -- M01–M13; NULL for M14–M16
+  name_color        TEXT CHECK (name_color IS NULL OR (length(name_color) = 7 AND name_color GLOB '#[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'))  -- seed 13: nameplate colour token
 );
 
 -- Member display names (H1). kind full is required for an exported cast's current member.
@@ -607,6 +609,7 @@ CREATE TABLE effect (
   relationship_flag_id  TEXT REFERENCES relationship_flag(flag_id),
   clue_id               TEXT REFERENCES clue(clue_id),
   value                 INTEGER CHECK (value IN (0,1)),
+  when_condition_id     INTEGER REFERENCES condition(condition_id) DEFERRABLE INITIALLY DEFERRED,  -- seed 13: effect applies only when true (pre-choice snapshot)
   CHECK ((option_id IS NULL) <> (on_complete_event_id IS NULL)),
   CHECK (kind <> 'affection' OR (cast_id IS NOT NULL AND amount IS NOT NULL AND amount IN (-5,0,5)
          AND scope IS NULL AND value IS NULL AND world_flag_id IS NULL AND relationship_flag_id IS NULL AND clue_id IS NULL)),
@@ -629,7 +632,8 @@ CREATE TABLE condition (
   seq                   INTEGER NOT NULL DEFAULT 0,
   kind                  TEXT NOT NULL CHECK (kind IN (
                           'all','any','not','flag','clue','affectionAtLeast','bondAtLeast',
-                          'completedEvent','choiceMade','endingReason','personality','routeLocked')),
+                          'completedEvent','choiceMade','endingReason','personality','routeLocked',
+                          'groupOutcome')),
   scope                 TEXT CHECK (scope IN ('world','relationship')),
   cast_id               TEXT REFERENCES cast(cast_id),
   world_flag_id         TEXT REFERENCES world_flag(flag_id),
@@ -651,7 +655,9 @@ CREATE TABLE condition (
   CHECK (kind <> 'affectionAtLeast' OR (cast_id IS NOT NULL AND int_value IS NOT NULL AND int_value BETWEEN 0 AND 100)),
   CHECK (kind <> 'bondAtLeast'      OR (int_value IS NOT NULL AND int_value BETWEEN 0 AND 100)),
   CHECK (kind <> 'endingReason'     OR (text_value IS NOT NULL AND text_value IN ('no_eligible_routes','explicit_decline'))),
-  CHECK (kind <> 'personality'      OR (config_id IS NOT NULL AND parameter IS NOT NULL AND text_value IS NOT NULL))
+  CHECK (kind <> 'personality'      OR (config_id IS NOT NULL AND parameter IS NOT NULL AND text_value IS NOT NULL)),
+  -- seed 13: month conclusion summed over an outcome group's beat events (parameter = group, text_value = outcome)
+  CHECK (kind <> 'groupOutcome'     OR (cast_id IS NOT NULL AND parameter IS NOT NULL AND text_value IN ('good','same','bad')))
 );
 CREATE UNIQUE INDEX condition_child_order ON condition(parent_id, seq) WHERE parent_id IS NOT NULL;
 

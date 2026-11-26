@@ -22,7 +22,7 @@ def _effect_flag(effect_id, option_id, flag_id, value, cast_id=fx.CAST):
         'effect_id': effect_id, 'option_id': option_id, 'on_complete_event_id': None,
         'seq': 0, 'kind': 'flag', 'scope': 'relationship', 'cast_id': cast_id,
         'amount': None, 'world_flag_id': None, 'relationship_flag_id': flag_id,
-        'clue_id': None, 'value': value,
+        'clue_id': None, 'value': value, 'when_condition_id': None,
     }
 
 

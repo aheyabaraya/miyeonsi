@@ -271,7 +271,8 @@ def run_between_events(policy, target, band, bound, event_data=None):
             if beat['slots'] == ['@focus']:
                 actors = [focus_cast] if focus_cast in present else []
             if beat.get('trapBeat') or beat.get('trapPending'):
-                for cid in actors:
+                # Count only the slots the trap row is placed on (same rule as model.validate).
+                for cid in [c for c in actors if beat['slots'] == ['@focus'] or inverse[c] in beat.get('trapSlots', beat['slots'])]:
                     trap_placements.append({'event': event['eventID'], 'beat': beat['beatID'],
                                             'cast': cid, 'pending': bool(beat.get('trapPending'))})
             if not actors:

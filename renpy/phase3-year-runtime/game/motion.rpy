@@ -86,7 +86,57 @@ init -9 python:
             return list(self.frames.values())
 
     def stage_background():
-        return SCENE_PATHS[active_scene]
+        # Legacy ids keep their hand-picked paths; scene-fill ids (bg.*) come
+        # from the exported catalog (seed scene -> asset revision), not a path table.
+        path = SCENE_PATHS.get(active_scene)
+        if path is None:
+            path = catalog['raw'].get('scenes', {}).get(active_scene)
+        if path is None:
+            raise Exception('No background for scene: ' + str(active_scene))
+        return path
+
+    def portrait_stage(actor_ids):
+        return bool(actor_ids) and all(ACTOR_MANIFESTS[a].get('motionMode') == 'portrait' for a in actor_ids)
+
+    def speaker_color(speaker_id):
+        # Nameplate colour token from data (seed speaker/member name_color -> speakers.*.nameColor).
+        return (catalog['raw'].get('speakers', {}).get(speaker_id) or {}).get('nameColor', '#7896d7')
+
+    def choice_box_layout(node, choices, size):
+        """Compact choice box (Founder 2026-11-26: grow only "조금 더", faces stay visible).
+        The prompt sits in the label above the box; rows are tight; the key hints share the
+        bottom line with the menu. The box top never rises above y=580; extra rows scroll."""
+        import math
+        def lines(text, width):
+            per_line = max(8, int(width / (size * 0.96)))
+            return max(1, int(math.ceil(len(text) / float(per_line))))
+        line_h = int(size * 1.42) + 2          # measured in Ren'Py screenshots (28/34/38)
+        rows = 0
+        for i, row in enumerate(choices):
+            h = lines(display_text(row['option']['text']), 1250) * line_h + 2 * 3 + 6   # row padding + border
+            if not row['enabled']:
+                h += 24
+            if persistent.show_numeric_outcomes:
+                h += 24 * len([e for e in row['option'].get('effects', []) if visual_presentation.effect_text(e, catalog)])
+            rows += h + (4 if i else 0)
+        top, gap, hint_line, bottom = 12, 6, 24, 10
+        fixed = top + gap + hint_line + bottom
+        limit = (870 - 580) - fixed
+        return {'height': fixed + min(rows, limit), 'rows': min(rows, limit), 'scroll': rows > limit, 'top': top}
+
+    def scene_badge_text():
+        # Top-right badge: date · weather · clock · place. Weather/clock/place come
+        # from the event's exported sceneInfo (scene-fill); events without it show the date.
+        node = current_node()
+        event = catalog['events'].get(node.get('eventID')) if node else None
+        info = (event or {}).get('sceneInfo') or {}
+        # A scene may sit on another day than its calendar entry (October: the night before).
+        day = datetime.date.fromisoformat(info.get('date') or narrative_core.date_for(run_state, catalog))
+        parts = ["%d년 %d월 %d일 %s" % (day.year, day.month, day.day, "월화수목금토일"[day.weekday()])]
+        for key in ('weather', 'clock', 'place'):
+            if info.get(key):
+                parts.append(info[key])
+        return " · ".join(parts)
 
     def active_actor_ids():
         return visual_presentation.actors_for_casts(active_cast_ids, catalog)
