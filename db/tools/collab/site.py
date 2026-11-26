@@ -176,7 +176,10 @@ def site_data(game_preview=False):
                 rng = event_ranges.get(cid)
                 voice_ctx[cid] = {'profile': cast['voiceProfile'], 'relation': cast['relation'] or 'peer', 'month': month,
                                   'channel': channel, 'beforeFirstMeeting': before, 'roleMBTI': cast['mbti'],
-                                  'tier': lines_doc['registers'].get(cid),
+                                  'mbti': cast['mbti'],
+                                  # Speech tier the scene's lines were written in (lines file `registers`),
+                                  # as the voice report checks them: check_variants({register: text}).
+                                  'register': lines_doc['registers'].get(cid),
                                   'stages': rng['stages'] if rng else STAGE_APPROX.get(month, [0, 20, 40, 60, 80]),
                                   'stageSource': 'range' if rng else '어림'}
             voice_ctx['player'] = {'profile': 'player.voice.json', 'month': month, 'channel': channel}

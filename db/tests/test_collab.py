@@ -196,6 +196,8 @@ class CollabTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, 'RIGHTS')
         with self.assertRaises(collab.CheckFailure):   # a writing change set cannot carry sound ops
             collab.validate_changeset(self.changeset([good], part='writing'), self.root)
+        removal = {'op': 'art.video', 'scene': 'm03.b1', 'file': None, 'mode': 'background', 'rights': None}
+        self.assertEqual(len(collab.validate_changeset(self.changeset([removal]), self.root)), 1)
         with self.assertRaises(collab.CheckFailure):   # extra key on an op
             collab.validate_changeset(self.changeset([dict(good, extra=1)]), self.root)
 
@@ -248,6 +250,21 @@ class CollabTests(unittest.TestCase):
         self.assertEqual((base / 'lines/ev.2024-03.opening.json').read_bytes(), lines_before)
         self.assertEqual((base / 'scenes.json').read_bytes(), scenes_before)
         sync.assert_not_called()
+
+    def test_changeset_ops_apply_in_array_order(self):
+        """Each pointer refers to the state after the earlier ops: an insert shifts later line indexes."""
+        base = self.scene_fill_root()
+        ops = [{'op': 'line.insert', 'scene': 'm03.b1', 'path': '/lines/0', 'speaker': 'narrator', 'text': '먼저 온 줄.'},
+               {'op': 'scene.set', 'scene': 'm03.b1', 'field': 'clock', 'value': '19:00'},
+               {'op': 'line.set', 'scene': 'm03.b1', 'path': '/lines/1/text', 'value': '밀려난 원래 줄.'},
+               {'op': 'line.insert', 'scene': 'm03.b1', 'path': '/lines/2', 'speaker': 'saeyan', 'text': '끝 줄.'},
+               {'op': 'line.delete', 'scene': 'm03.b1', 'path': '/lines/0'}]
+        with mock.patch.object(collab, 'DIR', base), mock.patch.object(collab, 'scene_context', return_value=self.context()):
+            touched = collab.apply_changeset_ops(self.changeset(ops), ops, self.root)
+        self.assertEqual(touched, ['m03.b1'])
+        lines = collab.read(base / 'lines/ev.2024-03.opening.json')['scenes'][0]['lines']
+        self.assertEqual(lines, [{'speaker': 'saeyan', 'text': '밀려난 원래 줄.'}, {'speaker': 'saeyan', 'text': '끝 줄.'}])
+        self.assertEqual(collab.read(base / 'scenes.json')['events'][0]['scenes'][0]['clock'], '19:00')
 
     def test_voice_off_allowed_only_on_line_items(self):
         with mock.patch.object(collab, 'switchable_codes', return_value={'PUNCT_TILDE', 'EMOTICON_NOT_ALLOWED'}):
