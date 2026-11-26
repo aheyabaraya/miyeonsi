@@ -943,6 +943,7 @@ flowchart LR
   SEED --> EX["yeardb export · check"]
   EX --> YJ["year.json (sceneInfo · audio = T 지문)"]
   YJ --> RP["Ren'Py: 화면 · music · ambience · sound"]
+  YJ --> PVM["장면 미리보기 모드 (개발용)<br/>저장하면 그 장면을 연다"]
   CO --> PV["preview (Pillow) · shot (Ren'Py 한 장)"]
 ```
 
