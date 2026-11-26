@@ -32,7 +32,7 @@ OPTION_FIELDS = ('id', 'next', 'requires', 'effects', 'displayOrder', 'text')
 # These are represented by the expanded graph or by format-5 lookup metadata.
 # The displayed title and scene are restored by content_loader and are compared.
 EVENT_FIELD_IGNORES = frozenset((
-    'lines', 'after', 'choice', 'reasonVariantLines', 'reasonVariants',
+    'lines', 'after', 'choice', 'beatChain', 'reasonVariantLines', 'reasonVariants',
     'graphBinding', 'entryNodeID', 'completionNodeID',
     'start', 'nodes', 'beats', 'titleKey',
 ))
