@@ -4,8 +4,8 @@
 - template_beat.scene_id / extra_json: per-beat background and presentation (sceneInfo, audio, video,
   activeCastIDs).
 - condition kind groupOutcome -> eventOutcome (cast_id, text_value): the conclusion of the live event.
-- relationship_flag.runtime_ready = 1 for the runtime-owned F16 flags (present, dropped, trend.down1,
-  reached20, cut, contender).
+Format only: the runtime-owned F16 flags become exported (runtime_ready) when `seed-scenes` writes
+content that uses them, so a seed without F16 events exports exactly as before.
 """
 import copy
 
@@ -26,7 +26,4 @@ def migrate(tables, ctx):
         if row.get('kind') == 'groupOutcome':
             row['kind'] = 'eventOutcome'
             row['parameter'] = None
-    for row in out.get('relationship_flag', ()):
-        if row['flag_id'] in {'present', 'dropped', 'trend.down1', 'reached20', 'cut', 'contender'}:
-            row['runtime_ready'] = 1
     return out
