@@ -245,6 +245,9 @@ def build():
                     if isinstance(sound.get(channel), dict):
                         sound[channel]['path'] = audio_paths[sound[channel]['audioID']]
                 b.t['event'][-1]['extra_json']['audio'] = sound
+            video = art[sid].get('video')
+            if video:   # collab art.video: background loop or one-time cut-in (game/video/...)
+                b.t['event'][-1]['extra_json']['video'] = {'path': video['path'], 'mode': video['mode']}
             meets.update(present)
             seq = 0
             focus_when = {}

@@ -99,6 +99,8 @@ label scene_preview:
     while True:
         $ preview_event_id = preview_event_for_scene(preview_current_scene)
         $ play_event_audio(preview_event_id)
+        $ last_cutin_event = None
+        $ play_event_cutin(preview_event_id)
         while run_state['mode'] == 'story' and run_state['cursor']['eventID'] == preview_event_id:
             $ scene_node = current_node()
             $ set_node_visuals(scene_node)

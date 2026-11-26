@@ -123,6 +123,8 @@ FIELD_CLASSES = (
     # Scene-fill badge (weather, clock, place): display-only, keeps saves.
     ('events[].sceneInfo', TEXT),
     ('events[].audio', TEXT),
+    # Scene video from the collaboration tool (path, background|cutin): presentation only.
+    ('events[].video', TEXT),
     ('events[].activeCastIDs', TEXT),
     ('events[].stageBinding', TEXT),
     ('events[].displayOrder', TEXT),

@@ -92,6 +92,15 @@ init -10 python:
         else:
             renpy.music.stop(channel='ambience', fadeout=0.5)
 
+    def play_event_cutin(event_id):
+        # A cut-in scene video plays once when its event starts. last_cutin_event is saved,
+        # so loading a save inside the event does not replay it.
+        video = event_video(event_id)
+        if not video or video['mode'] != 'cutin' or store.last_cutin_event == event_id:
+            return
+        store.last_cutin_event = event_id
+        renpy.movie_cutscene(video['path'])
+
     def render_name(text):
         # UI strings that mention a heroine use the same name tokens as dialogue.
         return visual_presentation.render_text(text, None, catalog)
@@ -457,6 +466,7 @@ default persistent.show_numeric_outcomes = False
 default suppress_load_notify = False
 default year_load_status = 'ready'
 default last_audio_event = None
+default last_cutin_event = None
 define config.load_failed_label = "year_load_failed"
 
 define story_character = Character("[active_speaker]", who_color="#25364a", callback=actor_speech_callback)
@@ -513,6 +523,7 @@ label narrative_loop:
             if last_audio_event != run_state['cursor']['eventID']:
                 $ last_audio_event = run_state['cursor']['eventID']
                 $ play_event_audio(last_audio_event)
+                $ play_event_cutin(last_audio_event)
             $ prior_scene = active_scene
             $ set_node_visuals(scene_node)
             if prior_scene != active_scene and not persistent.reduced_motion:

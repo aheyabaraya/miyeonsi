@@ -85,7 +85,24 @@ init -9 python:
         def visit(self):
             return list(self.frames.values())
 
+    def event_video(event_id=None):
+        # Scene video set in the collaboration tool (events[].video: path, background|cutin).
+        if not run_state or gallery_replay:
+            return None
+        if event_id is None:
+            if run_state.get('mode') != 'story':
+                return None
+            event_id = (run_state.get('cursor') or {}).get('eventID')
+        video = (catalog['events'].get(event_id) or {}).get('video') if event_id else None
+        if not video or not renpy.loadable(video.get('path', '')):
+            return None
+        return video
+
     def stage_background():
+        # A background-mode scene video replaces the still image (looping, no sound channel change).
+        video = event_video()
+        if video and video['mode'] == 'background':
+            return Movie(play=video['path'], loop=True)
         # Legacy ids keep their hand-picked paths; scene-fill ids (bg.*) come
         # from the exported catalog (seed scene -> asset revision), not a path table.
         path = SCENE_PATHS.get(active_scene)

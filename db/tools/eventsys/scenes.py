@@ -125,6 +125,8 @@ def check(storage=False, compiled=True):
     if storage:
         root = Path(registry['storageRoot'])
         for bg in registry['backgrounds']:
+            if bg.get('source') == 'collab upload':
+                continue   # uploaded through the collaboration tool: the game copy is the original
             path = root / bg['file']
             if not path.exists():
                 problems.append(f"S007: missing file {bg['file']}")
