@@ -104,6 +104,10 @@ init 20 python:
         state['cursor'] = {'eventID': None, 'nodeID': None, 'occurrenceID': None,
                            'gameCastID': None, 'returnPoint': None}
         narrative_core._enter(state, catalog, event_id, {'mode': 'mandatory', 'index': index})
+        # The synthetic pre-scene state must carry the same command token as new_run/execute produce,
+        # otherwise the first advance is rejected with 'Token mismatch'.
+        state['token'] = narrative_core.token(state)
+        narrative_core.validate_state(state, catalog)
         store.run_state = copy.deepcopy(state)
         store.preview_current_scene = scene_id
         store.scene_preview_mode = True
