@@ -92,7 +92,7 @@ class FieldClassesAndFingerprints(unittest.TestCase):
 
     def test_role_mbti_is_identity_member_is_not(self):
         state = core.new_run(ANNUAL, '검수', 'identity', profile_id='qa.initial.0')
-        self.assertEqual(state['castIdentity'], {'cast.01': 'ENFP', 'cast.04': 'INFP'})
+        self.assertEqual(state['castIdentity'], {'cast.01': 'ENFP', 'cast.04': 'INFP', 'cast.08': 'ISTP'})
         self.assertTrue(core.validate_state(state, MUT_ANNUAL))
 
 

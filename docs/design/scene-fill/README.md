@@ -1,6 +1,6 @@
 # 장면 채우기: 프로토타입 공통 사건 4개 (제작 2단계)
 
-Status: supporting (제작 데이터 초안. 3월 표는 Founder 확인 2026-11-26, 5·7·10월은 PR 검토 대기. 게임 코드·`year.json`·세이브·시드 변경 없음)
+Status: supporting (제작 데이터 초안. 3월 표는 Founder 확인 2026-11-26, 5·7·10월은 PR 검토 대기. 게임 반영은 9절: 3월 b5 한 장면과 화면 디자인)
 Domain: design · Type: spec · Audience: internal
 작성: 2026-11-26, scene-fill 세션 (브랜치 `claude/scene-fill-3d2ed7`)
 
@@ -11,7 +11,7 @@ Founder 지적(2026-11-26, PR #27 검토): 사건 데이터에는 비트마다 �
 | [scenes.json](scenes.json) | 사건 4개 × (도입 + 비트 + 마무리) = 장면 30개. 상황·분위기·자리 역할·시간·날씨·장소·배경·각색 표시 |
 | [backgrounds.json](backgrounds.json) | 배경 26장 등록표(경로·sha256·크기·프롬프트·참고 그림·생성 경로·권리 상태) |
 | [line-agent-input.example.json](line-agent-input.example.json) | 줄 생성 에이전트 입력(장면 맥락 v1) 예: 3월 b5 |
-| [mock/m03-b5.jpg](mock/m03-b5.jpg) | 비트 하나 화면 목업(배경 + 등장 히로인 + 자리 표시 대사) |
+| [mock/m03-b5.jpg](mock/m03-b5.jpg) | 비트 하나 화면 목업(배경 + 등장 히로인 + 자리 표시 대사). 게임 화면의 기준(9절) |
 | `db/tools/eventsys/scenes.py` | 검사(`python3 -m db.tools.eventsys scenes`)와 장면 맥락 만들기(`--block <장면 ID>`) |
 
 점수 쪽 빈칸(5월 b2·b4, 7월 b2·b4, 10월 b4·b5의 `null`)은 계산기 입력 [prototype.events.json](../../../db/tools/eventsys/fixtures/prototype.events.json)에 채웠다(3절).
@@ -180,6 +180,8 @@ R2를 바르게 세려고 계산기 `simulate.py`가 함정 비트의 `trapSlots
 | S007 | (`--storage`) 파일 있음, sha256 일치 |
 | S008 | 상황·분위기 글 있음, `slotRoles` ⊆ `present` |
 | S009 | 계절이 사건 달과 맞음 |
+| S010 | 게임 `year.json` 사건의 `sceneInfo`(날씨·시각·장소)와 배경이 `scenes.json` 장면과 같음 |
+| S011 | 등록표의 게임 사본이 있고 sha256이 같으며, `year.json` `scenes`가 그 사본을 가리킴 |
 
 ## 8. 결정 기록
 
@@ -193,3 +195,28 @@ F28은 마스터 플랜 F표에 있다(PR #28, main `aa3e830`). 아래 이 세�
 | 2026-11-26 | 배경 스타일 통일: 기존 사실풍·평면 배경 쓰지 않고 모두 새로 | Founder(이 세션) |
 | 2026-11-26 | 원본은 git 밖 + 등록표 | Founder(이 세션) |
 | 2026-11-26 | 기획서 속 제3자 VN 배경을 스타일 참고로 계속 사용 | Founder(이 세션) |
+| 2026-11-26 | 게임 화면을 목업과 똑같이 바꾸고, 예시 대사는 「(자리 표시 대사)」를 떼고 시드 → 내보내기로 게임에 넣는다. 설계만 하고 반영하지 않으면 쓸모없다 | Founder(커맨더 전달, PR #29 검토) |
+
+## 9. 게임 반영 (Founder 2026-11-26 PR #29 검토)
+
+Founder: 「게임코드도 지금 목업 디자인과 정확하게 동일하게 변경을 해야함」, 「(자리표시)이거는 떼고 게임코드로 올려야해」, 「설계만 하고 반영안하면 무용지물」. 그래서 이 PR이 게임에 넣은 것:
+
+| 무엇 | 어디 | 근거·경로 |
+|---|---|---|
+| 화면 디자인 = 목업 | `game/screens.rpy` `story_stage`·`say`·`scene_controls`, `game/images/ui/scene-*.png`(둥근 틀 3장, `scripts/make_scene_assets.py`로 만듦) | 오른쪽 위 검은 정보 띠, 파란 이름표, 흰 반투명 둥근 대사 상자(파란 테두리), 어두운 글자, 상자 안 오른쪽 아래 작은 메뉴. 대사 글자 기본 크기 31 → 34(설정 「크게」), 보기 28·34·38 |
+| 정보 띠 「날짜 요일 · 날씨 · 시각 · 장소」 | `game/motion.rpy` `scene_badge_text()` | 날짜는 달력, 날씨·시각·장소는 사건의 `sceneInfo`(시드 `event.extra_json.sceneInfo` → 내보내기 → `year.json`). `sceneInfo`가 없는 옛 51사건은 날짜만 |
+| 초상 세 명 배치 | `game/p4_composition.py`(최종 초상이면 목업 배치: 540×720, 위 240, 가운데 320·800·1280), `game/situational.rpy` | 새얀·루아·나츠 모두 loom PR #29 최종 초상(흰 배경을 뺀 게임 사본 `game/images/portraits/`), 움직임 끔(`motionMode: portrait`). 옛 새얀·루아 눈 깜박임·입 그림은 쓰지 않음(파일은 남김) |
+| 배경 26장 게임 사본 | `game/images/backgrounds/<배경 ID>.jpg`(1600×900) | 시드 `scene`·`asset`·`asset_revision` 26행 → `year.json` `scenes`. 화면은 장면 ID로 찾는다(`stage_background()`: 옛 ID는 기존 표, `bg.*`는 내보낸 `scenes`) |
+| 3월 b5 장면 | 새 사건 `p3.common.opening_gate`(2024-03-29, `p3.saeyan.project` 다음, 필수) | 시드 `event`·`template_beat`·`calendar_slot`·`event_cast_binding`(새얀·루아·나츠)·`event_line` 1줄 → 내보내기 |
+| 예시 대사 | 「오늘 하루 진짜 길었다! …근데, 다들 어느 쪽으로 가?」(새얀) | 「(자리 표시 대사)」를 뗀 원문. 시드 `event_line`에만 넣고 `year.json`은 `yeardb.py export`로 다시 만듦 |
+| 나츠 `cast.08`(ISTP, M08) | 시드 `cast`·`cast_member_assignment`·`speaker`·`actor_layout`·`cast_asset`·QA 시작 호감 0 ×3 | 루트 없는 손님 히로인(루아와 같은 방식). 판 라벨 `annual.pilot.3`, `phase3.provisional.3` |
+
+**가장 작은 바른 길:** 지금 게임은 사건 하나에 비트 하나(b0)만 돌리고(F166), b5의 결정(누구와 걸을까)이 쓰는 기억 플래그는 F16 런타임(P1~P7) 전이라 아직 실행할 수 없다. 그래서 3월 사건 전체가 아니라 **b5 장면 하나를 선택 없는 필수 사건**으로 3/29에 넣었다. 선택·점수·기억은 F16 런타임이 들어온 뒤 같은 사건 ID에 붙인다.
+
+**세이브:** 배역이 하나 늘어 구조 지문이 바뀐다(새얀 `22f92ba4…` → `d23dd102…`, 루아 개발 슬라이스 `532e491b…`/`75b1555d…` → `34438494…`). `save_migrations.json`에 `castChanges: cast.08 add` 이전 3줄. 옛 세이브는 열리고 나츠 호감은 그 세이브의 시작 프로필 값(0)으로 채운다. 이미 3/29를 지난 세이브는 새 사건을 보지 않는다(지난 날짜를 되감지 않음). 루아 개발 슬라이스는 자기 사건 네 개만 돌리므로 3/29의 새 사건을 빼고 만든다(`lua_loader.py`). `sceneInfo`는 T(문장 지문)로 분류했다(`save_contract.py`).
+
+**H8(초상 흰 테두리):** 그대로 둔다. 목업과 같은 방법(가장자리에서 흰색 채우기 + 1.2px 흐림)으로 뺐다. 루아·나츠는 머리색이 흰색에 가까워 더 세게 빼면 머리카락이 깎인다. 작고 안전한 고침이 아니라서 알려진 항목으로 남긴다. 제대로 고치려면 투명 배경 초상을 새로 받아야 한다.
+
+**아직 대사가 없는 장면:** 3월 도입·b1·b2·b3·b4·b6·마무리, 5·7·10월의 도입·비트 전부(b1~b5/b6)·마무리. 즉 30장면 중 b5 한 줄 말고는 대사가 없다. 대사는 다음 단계(대사 생성 에이전트, 장면 맥락 v1 입력)에서 쓴다. 이 단계에서 지어내지 않았다.
+
+**확인하지 못한 것:** Ren'Py 실행·lint·스크린숏은 Founder가 멈춰 둔 상태라 하지 않았다(커맨더가 허락을 묻는 중). 화면이 목업과 같은지는 좌표·색·크기를 목업 그림 코드(`mock/make_mock.py`)에서 그대로 옮긴 것까지만 확인했다.

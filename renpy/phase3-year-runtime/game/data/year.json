@@ -2,9 +2,9 @@
   "scope": "phase3.one-route.annual-development",
   "versions": {
     "schemaVersion": 4,
-    "contentVersion": "annual.pilot.2",
+    "contentVersion": "annual.pilot.3",
     "rulesetVersion": "annual.qa-comparison.1",
-    "castMappingVersion": "phase3.provisional.2",
+    "castMappingVersion": "phase3.provisional.3",
     "buildID": "miyeonsi-annual-0.5.0-private"
   },
   "manifest": {
@@ -63,7 +63,8 @@
       "p3.saeyan.ending.happy",
       "p3.saeyan.ending.hidden",
       "p3.saeyan.ending.bad",
-      "p3.common.ending.early_close"
+      "p3.common.ending.early_close",
+      "p3.common.opening_gate"
     ],
     "contentStatus": "authored-annual-development",
     "officialEndingsComplete": 0,
@@ -115,7 +116,8 @@
     "qa.initial.0": {
       "affection": {
         "cast.01": 0,
-        "cast.04": 0
+        "cast.04": 0,
+        "cast.08": 0
       },
       "bond": 0,
       "developmentOnly": true,
@@ -124,7 +126,8 @@
     "qa.initial.30": {
       "affection": {
         "cast.01": 30,
-        "cast.04": 0
+        "cast.04": 0,
+        "cast.08": 0
       },
       "bond": 0,
       "developmentOnly": true,
@@ -133,7 +136,8 @@
     "qa.initial.40": {
       "affection": {
         "cast.01": 40,
-        "cast.04": 0
+        "cast.04": 0,
+        "cast.08": 0
       },
       "bond": 0,
       "developmentOnly": true,
@@ -165,6 +169,10 @@
     {
       "canonicalMemberID": "M04",
       "canonicalMBTI": "INFP"
+    },
+    {
+      "canonicalMemberID": "M08",
+      "canonicalMBTI": "ISTP"
     }
   ],
   "casts": [
@@ -187,6 +195,16 @@
       "actorID": "actor.lua",
       "assignmentStatus": "pilot_provisional",
       "displayOrder": 4
+    },
+    {
+      "gameCastID": "cast.08",
+      "canonicalMemberID": "M08",
+      "name": "나츠",
+      "roleMBTI": "ISTP",
+      "speakerID": "natsu",
+      "actorID": "actor.natsu",
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 8
     }
   ],
   "routes": [
@@ -257,7 +275,8 @@
       "id": "p3.cal.2024-03-29",
       "date": "2024-03-29",
       "mandatoryEvents": [
-        "p3.saeyan.project"
+        "p3.saeyan.project",
+        "p3.common.opening_gate"
       ],
       "allowActivities": true,
       "activityBudget": 2,
@@ -14516,6 +14535,78 @@
       },
       "entryVariantContract": "prepend exactly one reasonVariantLines list selected by immutable ending.reason; no extra worldflag required",
       "displayOrder": 50
+    },
+    {
+      "id": "p3.common.opening_gate",
+      "title": "개강총회 날 · 정문 노을",
+      "type": "mandatory",
+      "gameCastID": null,
+      "effectTargets": [],
+      "activeCastIDs": [
+        "cast.01",
+        "cast.04",
+        "cast.08"
+      ],
+      "repeatPolicy": "mandatory-once",
+      "scene": "bg.main_gate.spring_sunset",
+      "entryNodeID": null,
+      "completionNodeID": null,
+      "lines": [
+        {
+          "id": "p3.common.opening_gate.line.001",
+          "speaker": "saeyan",
+          "text": "오늘 하루 진짜 길었다! …근데, 다들 어느 쪽으로 가?",
+          "textKey": "p3.common.opening_gate.line.001"
+        }
+      ],
+      "after": [],
+      "purpose": "해가 산등성이에 걸렸다. 2차를 가는 무리는 정문 거리로 내려가고 넷만 정문 앞에 남았다. 셋은 각자 다른 길로 갈 참이다. 플레이어는 한 사람에게 같이 걷자고 말한다.",
+      "beatContract": [
+        "프로토타입 3월 공통 사건 「개강총회 날」 b5만 먼저 연결: 정문 노을, 세 사람이 각자 다른 길로 가기 직전",
+        "새얀 한 줄(장면 채우기 목업 대사)",
+        "선택(누구와 걸을까)·기억 쓰기는 F16 런타임(P1~P7) 뒤"
+      ],
+      "reads": [],
+      "onComplete": [],
+      "availability": {
+        "notBefore": "2024-03-29",
+        "notAfter": "2024-03-29",
+        "requiresIntroduction": false,
+        "prerequisiteEventIDs": [],
+        "requiresSelectedRouteID": null
+      },
+      "activityCost": 0,
+      "returnPoint": "caller.calendar",
+      "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+      "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+      "status": {
+        "structure": "draft_contract",
+        "authored": "single_line_scene_preview",
+        "approval": "unapproved",
+        "runtimeEnabled": false,
+        "contentQA": "static_contract_checked_not_runtime",
+        "engineQA": "NOT_RUN"
+      },
+      "sourceIDs": [
+        "source.original.design",
+        "docs/design/scene-fill/scenes.json#m03.b5"
+      ],
+      "knowledgeDisclosure": [],
+      "callbacks": [],
+      "presentationContract": {
+        "reuseExistingScene": null,
+        "lightingIsClock": true,
+        "clockLabel": "18:50",
+        "doNotWrite": "선택·점수·기억을 대사로 단정",
+        "portraits": "final portraits cast.01·cast.04·cast.08, static"
+      },
+      "displayOrder": 51,
+      "sceneInfo": {
+        "sceneID": "m03.b5",
+        "weather": "맑음",
+        "clock": "18:50",
+        "place": "정문 앞"
+      }
     }
   ],
   "endings": [
@@ -14580,13 +14671,43 @@
     "lua": {
       "name": "루아",
       "actorID": "actor.lua"
+    },
+    "natsu": {
+      "name": "나츠",
+      "actorID": "actor.natsu"
     }
   },
   "scenes": {
     "library_day": "images/scenes/library_day.png",
     "campus_day": "images/scenes/campus_day_mvp_v1.png",
     "lake_evening": "images/scenes/lake_evening_mvp_v1.png",
-    "dorm_evening": "images/scenes/dorm_evening_mvp_v1.png"
+    "dorm_evening": "images/scenes/dorm_evening_mvp_v1.png",
+    "bg.main_gate.spring_sunset": "images/backgrounds/bg.main_gate.spring_sunset.jpg",
+    "bg.business_hall.corridor.spring_day": "images/backgrounds/bg.business_hall.corridor.spring_day.jpg",
+    "bg.business_hall.classroom.spring_day": "images/backgrounds/bg.business_hall.classroom.spring_day.jpg",
+    "bg.business_hall.auditorium.evening": "images/backgrounds/bg.business_hall.auditorium.evening.jpg",
+    "bg.cafeteria.spring_evening": "images/backgrounds/bg.cafeteria.spring_evening.jpg",
+    "bg.student_hall.lobby_booths.spring_dusk": "images/backgrounds/bg.student_hall.lobby_booths.spring_dusk.jpg",
+    "bg.dorm_room.spring_night": "images/backgrounds/bg.dorm_room.spring_night.jpg",
+    "bg.student_hall.festival_tents.may_windy_noon": "images/backgrounds/bg.student_hall.festival_tents.may_windy_noon.jpg",
+    "bg.festival_grounds.may_afternoon": "images/backgrounds/bg.festival_grounds.may_afternoon.jpg",
+    "bg.field.stage_backstage.may_afternoon": "images/backgrounds/bg.field.stage_backstage.may_afternoon.jpg",
+    "bg.festival_grounds.may_cloudy_evening": "images/backgrounds/bg.festival_grounds.may_cloudy_evening.jpg",
+    "bg.field.concert.may_night": "images/backgrounds/bg.field.concert.may_night.jpg",
+    "bg.dorm_room.spring_night_rain": "images/backgrounds/bg.dorm_room.spring_night_rain.jpg",
+    "bg.business_hall.classroom.summer_morning": "images/backgrounds/bg.business_hall.classroom.summer_morning.jpg",
+    "bg.cafeteria.summer_noon": "images/backgrounds/bg.cafeteria.summer_noon.jpg",
+    "bg.gate_street.summer_afternoon": "images/backgrounds/bg.gate_street.summer_afternoon.jpg",
+    "bg.library.reading_room.summer_evening": "images/backgrounds/bg.library.reading_room.summer_evening.jpg",
+    "bg.gate_street.summer_night_rain": "images/backgrounds/bg.gate_street.summer_night_rain.jpg",
+    "bg.dorm_room.summer_night_rain": "images/backgrounds/bg.dorm_room.summer_night_rain.jpg",
+    "bg.library.study_room.autumn_afternoon": "images/backgrounds/bg.library.study_room.autumn_afternoon.jpg",
+    "bg.library.study_room.autumn_night": "images/backgrounds/bg.library.study_room.autumn_night.jpg",
+    "bg.library.reading_room.autumn_night": "images/backgrounds/bg.library.reading_room.autumn_night.jpg",
+    "bg.library.front.autumn_night_windy": "images/backgrounds/bg.library.front.autumn_night_windy.jpg",
+    "bg.dorm_room.autumn_night": "images/backgrounds/bg.dorm_room.autumn_night.jpg",
+    "bg.library.reading_room.autumn_morning": "images/backgrounds/bg.library.reading_room.autumn_morning.jpg",
+    "bg.business_hall.corridor.autumn_morning": "images/backgrounds/bg.business_hall.corridor.autumn_morning.jpg"
   },
   "worldFlags": [
     "current_echo_observed",

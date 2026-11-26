@@ -211,6 +211,10 @@
     {
      "label": "승인 반응",
      "type": "seed"
+    },
+    {
+     "label": "장면 행",
+     "type": "seed"
     }
    ],
    "out": [
@@ -473,7 +477,7 @@
      "type": "game"
     }
    ],
-   "text": "게임은 SQLite를 열지 않는다(Ren'Py 내장 Python에 sqlite3 없음). 시작할 때 `compile_catalog`로 엄격 검사. 한 사건의 효과 대상은 사건 주인과 등장한 히로인 안에서만 허용된다(PR 8, `Cross-cast authored binding`)."
+   "text": "게임은 SQLite를 열지 않는다(Ren'Py 내장 Python에 sqlite3 없음). 시작할 때 `compile_catalog`로 엄격 검사. 한 사건의 효과 대상은 사건 주인과 등장한 히로인 안에서만 허용된다(PR 8, `Cross-cast authored binding`). 장면 채우기(PR #29): 화면이 목업과 같음(정보 띠는 사건 `sceneInfo`, 배경은 장면 ID로 `year.json` `scenes`), 최종 초상 3장(`motionMode: portrait`), 3/29 `p3.common.opening_gate`."
   },
   {
    "id": "verify",
@@ -780,7 +784,7 @@
      "type": "src"
     }
    ],
-   "text": "`docs/design/scene-fill/backgrounds.json`: 경로·sha256·크기·프롬프트·참고·생성 실행·권리 상태(「Founder-commissioned generation, release clearance not yet confirmed」). 원본 PNG는 git 밖 `/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/`. 게임 폴더 연결은 그림 연결 단계."
+   "text": "`docs/design/scene-fill/backgrounds.json`: 경로·sha256·크기·프롬프트·참고·생성 실행·권리 상태(「Founder-commissioned generation, release clearance not yet confirmed」). 원본 PNG는 git 밖 `/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/`. 게임 폴더 연결은 그림 연결 단계. 게임 사본: `renpy/phase3-year-runtime/game/images/backgrounds/<ID>.jpg`(1600×900), 등록표 `gameCopy`에 해시와 원본 해시."
   },
   {
    "id": "scenefill",
@@ -809,7 +813,7 @@
      "type": "agent"
     }
    ],
-   "text": "`docs/design/scene-fill/scenes.json`(시드 전 설계 데이터). 사건 4개 × 도입·비트·마무리마다 시각·계절·날씨·빛·장소·등장·선택 축·상황·자리 역할·분위기·배경·각색. 값은 앞 사건 흐름에서 정함(F28). `--block <장면 ID>`가 줄 생성 에이전트용 장면 맥락 v1을 만든다."
+   "text": "`docs/design/scene-fill/scenes.json`(시드 전 설계 데이터). 사건 4개 × 도입·비트·마무리마다 시각·계절·날씨·빛·장소·등장·선택 축·상황·자리 역할·분위기·배경·각색. 값은 앞 사건 흐름에서 정함(F28). `--block <장면 ID>`가 줄 생성 에이전트용 장면 맥락 v1을 만든다. 게임 반영: 3월 b5 → 시드 사건 `p3.common.opening_gate`(`sceneInfo`, 대사 1줄), 배경 26 → 시드 `scene` 행·게임 사본. S010·S011이 게임 쪽과 대조."
   },
   {
    "id": "scenechk",
@@ -1105,6 +1109,12 @@
    "out": 1,
    "to": "packet",
    "in": 2
+  },
+  {
+   "from": "scenefill",
+   "out": 0,
+   "to": "seed",
+   "in": 3
   }
  ]
 }

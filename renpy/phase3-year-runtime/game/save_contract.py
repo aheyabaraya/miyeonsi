@@ -120,6 +120,8 @@ FIELD_CLASSES = (
     ('farewellEvents', STRUCTURE),
     ('events[].title', TEXT),
     ('events[].scene', TEXT),
+    # Scene-fill badge (weather, clock, place): display-only, keeps saves.
+    ('events[].sceneInfo', TEXT),
     ('events[].activeCastIDs', TEXT),
     ('events[].stageBinding', TEXT),
     ('events[].displayOrder', TEXT),

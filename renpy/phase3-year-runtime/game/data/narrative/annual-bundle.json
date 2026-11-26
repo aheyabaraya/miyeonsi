@@ -50,9 +50,10 @@
     "p3.saeyan.ending.happy",
     "p3.saeyan.ending.hidden",
     "p3.saeyan.ending.bad",
-    "p3.common.ending.early_close"
+    "p3.common.ending.early_close",
+    "p3.common.opening_gate"
   ],
-  "sourceSHA256": "9304e53acc77b516597f73a6f1f7f7389ba9f7f1c5eb590bde80b4f5a57485a9",
+  "sourceSHA256": "685e35adcac72d0cfd9545662c87a05734c0197505e71bbeffb27b6c6abac7c2",
   "bindings": {
     "p3.common.prologue": {
       "templateID": "normalized.p3.common.prologue.v1",
@@ -1718,6 +1719,16 @@
         "node0012": "p3.common.ending.early_close.line.013",
         "node0013": "p3.common.ending.early_close.line.014",
         "node0014": "p3.common.ending.early_close.line.015"
+      },
+      "choiceIDMap": {}
+    },
+    "p3.common.opening_gate": {
+      "templateID": "normalized.p3.common.opening_gate.v1",
+      "characterConfigID": null,
+      "gameCastID": null,
+      "nodeIDMap": {
+        "node0000": "p3.common.opening_gate.complete",
+        "node0001": "p3.common.opening_gate.line.001"
       },
       "choiceIDMap": {}
     }
@@ -15195,6 +15206,27 @@
           "node0012.text": "우리가 지나온 길에는 여전히 수업 안내와 작은 모임의 종이가 붙어 있었다. 누군가의 하루는 내 선택을 기다리지 않고 이어졌다.",
           "node0013.text": "돌아가자. 오늘 방에 들어가서 할 일은 아직 있잖아.",
           "node0014.text": "나는 아직 마치지 않은 이야기와 함께 문을 열었다."
+        }
+      },
+      "normalized.p3.common.opening_gate.v1": {
+        "version": 2,
+        "start": "node0001",
+        "nodes": [
+          {
+            "id": "node0000",
+            "kind": "complete"
+          },
+          {
+            "id": "node0001",
+            "kind": "dialogue",
+            "speaker": "saeyan",
+            "textKey": "node0001.text",
+            "originalTextKey": "p3.common.opening_gate.line.001",
+            "next": "node0000"
+          }
+        ],
+        "text": {
+          "node0001.text": "오늘 하루 진짜 길었다! …근데, 다들 어느 쪽으로 가?"
         }
       }
     }

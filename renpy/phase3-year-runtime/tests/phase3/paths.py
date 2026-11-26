@@ -21,6 +21,10 @@ import p2_core as core
 DRAFT = json.loads((DRAFT_ROOT / 'data/saeyan-year.draft.json').read_text())
 BUDGET = json.loads((DRAFT_ROOT / 'qa/MBTI_BUDGET.json').read_text())
 AUTHORED = {event['id']: event for event in DRAFT['events']}
+# Seed-authored events added after the draft froze (scene-fill p3.common.opening_gate):
+# the oracle reads them from the exported year, which is seed-generated and byte-checked.
+AUTHORED.update({event['id']: event for event in json.loads((ROOT / 'game/data/year.json').read_text())['events']
+                 if event['id'] not in AUTHORED})
 GATE_DATE = '2024-10-25'
 LAST_ACTIVITY_DATE = '2025-01-17'
 FINAL_DATE = '2025-02-14'

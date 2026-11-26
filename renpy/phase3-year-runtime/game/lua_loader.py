@@ -55,6 +55,12 @@ def build_lua_catalog(year_raw, lua_bundle, approved_rules=None):
         event['purpose']='독립 루아 개발 슬라이스; 기존 연간 사건의 서사/보상을 가져오지 않음'
         event['callbacks']=['previous encounter relationship-scoped lua_shared_attempt; current choiceMade after rejoin']
     for entry in raw['calendarEntries'][:3]:
+        # The slice plays only its four encounters; later annual additions on these
+        # dates (e.g. the scene-fill common event on 2024-03-29) stay out of it.
+        dropped=[eid for eid in entry['mandatoryEvents'] if eid not in LUA_EVENT_IDS]
+        entry['mandatoryEvents']=[eid for eid in entry['mandatoryEvents'] if eid in LUA_EVENT_IDS]
+        raw['events']=[event for event in raw['events'] if event['id'] not in dropped]
+        raw['manifest']['enabledEvents']=[eid for eid in raw['manifest']['enabledEvents'] if eid not in dropped]
         entry['allowActivities']=False
         entry['activityBudget']=0
         entry['title']=entry['date']+' · 루아 개발 슬라이스'

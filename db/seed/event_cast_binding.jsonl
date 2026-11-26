@@ -1,3 +1,6 @@
+{"event_id":"p3.common.opening_gate","cast_id":"cast.01","role":"active","seq":0}
+{"event_id":"p3.common.opening_gate","cast_id":"cast.04","role":"active","seq":1}
+{"event_id":"p3.common.opening_gate","cast_id":"cast.08","role":"active","seq":2}
 {"event_id":"p3.saeyan.a01","cast_id":"cast.01","role":"active","seq":0}
 {"event_id":"p3.saeyan.a01","cast_id":"cast.01","role":"effect_target","seq":0}
 {"event_id":"p3.saeyan.a02","cast_id":"cast.01","role":"active","seq":0}

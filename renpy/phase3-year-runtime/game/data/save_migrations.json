@@ -1,9 +1,11 @@
 {
  "inventoryFiles": [
   "22f92ba48e454692c3731984bd674d979fa67fa24f2ccd1817ba3540cb5373b7",
+  "34438494d92691c5edcb1e6b4f540602a7bd18b098ffe7a912bf995436a2da3c",
   "532e491b78c876b5f969da3b09905caa383e900092dc7d6beb137d7db965b61a",
   "75b1555de9c6eae84a60d1f09f7e1f43407b54937dc20acd0bb65182e48b488d",
-  "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3"
+  "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3",
+  "d23dd1028de035a2b4f152e5d9d98e35cf71ad8dc08e748e4f54c5e64df38878"
  ],
  "legacySchema4": {
   "28f2920fcfa976a0d2d19e10c1c4854948c57355b9ff1ac0b784db6ec1e85563": "75b1555de9c6eae84a60d1f09f7e1f43407b54937dc20acd0bb65182e48b488d",
@@ -23,6 +25,48 @@
    "note": "PR 8: cast.04 (Lua, INFP) joins the annual Saeyan year as a guest cast without a route. Old saves gain a cast.04 relationship at the save's initial-profile value (p.14 table). No IDs removed or renamed; new Lua lines and effects are additive.",
    "rulesPolicy": "none",
    "to": "22f92ba48e454692c3731984bd674d979fa67fa24f2ccd1817ba3540cb5373b7"
+  },
+  {
+   "approvedBy": "Founder 2026-11-26 (PR #29 review, relayed by the commander): the scene-fill March b5 beat must run in the game with three heroines; save policy per runtime contract 4.3 (add heroine)",
+   "castChanges": {
+    "cast.08": {
+     "policy": "add"
+    }
+   },
+   "from": "22f92ba48e454692c3731984bd674d979fa67fa24f2ccd1817ba3540cb5373b7",
+   "idMap": {},
+   "kind": "mapped",
+   "note": "Scene-fill: cast.08 (Natsu, ISTP) joins as a present heroine in p3.common.opening_gate (2024-03-29) without a route. Old saves gain a cast.08 relationship at the save's initial-profile value. New event, scenes and lines are additive; no IDs removed or renamed.",
+   "rulesPolicy": "none",
+   "to": "d23dd1028de035a2b4f152e5d9d98e35cf71ad8dc08e748e4f54c5e64df38878"
+  },
+  {
+   "approvedBy": "Founder 2026-11-26 (PR #29 review, relayed by the commander): the scene-fill March b5 beat must run in the game with three heroines; save policy per runtime contract 4.3 (add heroine)",
+   "castChanges": {
+    "cast.08": {
+     "policy": "add"
+    }
+   },
+   "from": "532e491b78c876b5f969da3b09905caa383e900092dc7d6beb137d7db965b61a",
+   "idMap": {},
+   "kind": "mapped",
+   "note": "Scene-fill: cast.08 (Natsu, ISTP) joins as a present heroine in p3.common.opening_gate (2024-03-29) without a route. Old saves gain a cast.08 relationship at the save's initial-profile value. New event, scenes and lines are additive; no IDs removed or renamed. Lua development slice: the new 2024-03-29 event is excluded from the slice schedule.",
+   "rulesPolicy": "none",
+   "to": "34438494d92691c5edcb1e6b4f540602a7bd18b098ffe7a912bf995436a2da3c"
+  },
+  {
+   "approvedBy": "Founder 2026-11-26 (PR #29 review, relayed by the commander): the scene-fill March b5 beat must run in the game with three heroines; save policy per runtime contract 4.3 (add heroine)",
+   "castChanges": {
+    "cast.08": {
+     "policy": "add"
+    }
+   },
+   "from": "75b1555de9c6eae84a60d1f09f7e1f43407b54937dc20acd0bb65182e48b488d",
+   "idMap": {},
+   "kind": "mapped",
+   "note": "Scene-fill: cast.08 (Natsu, ISTP) joins as a present heroine in p3.common.opening_gate (2024-03-29) without a route. Old saves gain a cast.08 relationship at the save's initial-profile value. New event, scenes and lines are additive; no IDs removed or renamed. Lua development slice: the new 2024-03-29 event is excluded from the slice schedule. Released 0.6.1 Lua slice structure; its earlier step to 532e… was additive only.",
+   "rulesPolicy": "none",
+   "to": "34438494d92691c5edcb1e6b4f540602a7bd18b098ffe7a912bf995436a2da3c"
   }
  ],
  "note": "Save compatibility data. Edit through scripts/save_compat.py and reviewed migration entries.",

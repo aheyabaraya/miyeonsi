@@ -4,64 +4,21 @@
   "gameCastID": "cast.04",
   "canonicalMemberID": "M04",
   "canvas": [
-    1024,
-    1536
+    816,
+    1088
   ],
   "displaySize": [
-    666,
-    998
+    540,
+    720
   ],
   "anchor": [
     0.5,
     1.0
   ],
-  "status": "existing Lua sprite composition",
-  "motionMode": "patches",
+  "status": "final portrait (loom PR #29), static",
+  "motionMode": "portrait",
   "frames": {
-    "neutral": "images/lua/lua_base_open.png",
-    "blink": "images/lua/lua_blink.png",
-    "talk": "images/lua/lua_talk.png",
-    "smile": "images/lua/lua_smile.png"
+    "neutral": "images/portraits/M04-portrait.png"
   },
-  "patches": {
-    "smile": {
-      "crop": [
-        450,
-        360,
-        220,
-        160
-      ],
-      "position": [
-        450,
-        360
-      ],
-      "mask": "images/ui/mask-smile.png"
-    },
-    "blink": {
-      "crop": [
-        438,
-        272,
-        270,
-        80
-      ],
-      "position": [
-        438,
-        272
-      ],
-      "mask": "images/ui/mask-eyes.png"
-    },
-    "talk": {
-      "crop": [
-        480,
-        392,
-        156,
-        86
-      ],
-      "position": [
-        480,
-        392
-      ],
-      "mask": "images/ui/mask-mouth.png"
-    }
-  }
+  "patches": {}
 }

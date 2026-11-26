@@ -32,7 +32,7 @@ class AllEventModules(unittest.TestCase):
         if outcome not in self.runs:self.runs[outcome]=annual(CAT,outcome)
         return self.runs[outcome]
     def test_all51_bound_and_all97_choices_preserved(self):
-        self.assertEqual(set(CAT['narrativeBindings']),set(CAT['events']));self.assertEqual(len(CAT['events']),51)
+        self.assertEqual(set(CAT['narrativeBindings']),set(CAT['events']));self.assertEqual(len(CAT['events']),52)  # + scene-fill p3.common.opening_gate
         self.assertEqual(CAT['choiceIDs'],LEGACY['choiceIDs']);self.assertEqual(len(CAT['choiceIDs']),101)
         self.assertEqual(CAT['calendarOrder'],LEGACY['calendarOrder']);self.assertEqual(CAT['boundaries'],LEGACY['boundaries'])
     def test_every_original_node_runtime_fields_preserved(self):

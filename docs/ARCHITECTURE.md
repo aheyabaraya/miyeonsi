@@ -812,7 +812,7 @@ flowchart LR
 ## 장면 채우기 구조 · 제작 2단계
 
 ### 책임
-맡는 것: 프로토타입 사건 장면 데이터(상황·시간·날씨·장소·자리 역할·배경), 정해지지 않은 비트 값(F28), 장면 검사, 줄 생성 에이전트용 장면 맥락 v1, 배경 등록표. 맡지 않는 것: 대사 쓰기·에이전트 실행(다음 단계), 에이전트 묶음 코드(`agentq/packet.py`), 시드·`year.json`·게임 폴더의 그림 연결.
+맡는 것: 프로토타입 사건 장면 데이터(상황·시간·날씨·장소·자리 역할·배경), 정해지지 않은 비트 값(F28), 장면 검사, 줄 생성 에이전트용 장면 맥락 v1, 배경 등록표, 그리고 게임 반영(목업 화면, 정보 띠, 최종 초상 세 장, 배경 26장 게임 사본, 3월 b5 사건, 나츠 배역). 맡지 않는 것: 대사 쓰기·에이전트 실행(다음 단계), 에이전트 묶음 코드(`agentq/packet.py`), F16 런타임(비트 여러 개·결정·기억 쓰기).
 
 ### 구성 요소 그래프
 ```mermaid
@@ -827,6 +827,11 @@ flowchart LR
   BLOCK -. 다음 단계 .-> PKT[agentq 묶음 v3]
   SC --> MOCK[화면 목업]
   STORE --> MOCK
+  SC -. S010 대조 .-> SEED[(db/seed<br/>event · scene · cast.08)]
+  STORE --> COPY[게임 사본<br/>images/backgrounds · portraits]
+  SEED --> EXP[yeardb export] --> YEAR[year.json<br/>sceneInfo · scenes]
+  YEAR --> UI[screens.rpy<br/>정보 띠 · 이름표 · 대사 상자]
+  COPY --> UI
 ```
 
 ### 입력과 출력 계약

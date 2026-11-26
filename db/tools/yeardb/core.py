@@ -767,7 +767,7 @@ def validate_runtime(year, runtime_root=None):
     compile_catalog(year)
 
 
-EXPORT_TOKEN_FILES = ('year.json', 'saeyan_actor.json', 'lua_actor.json', 'actors.json')
+EXPORT_TOKEN_FILES = ('year.json', 'saeyan_actor.json', 'lua_actor.json', 'natsu_actor.json', 'actors.json')
 
 
 def check_export_tokens(year_text, actor_texts):

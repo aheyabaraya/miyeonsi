@@ -37,6 +37,14 @@ style quiet_button is button:
     background None
     hover_background Solid("#f5f4f718")
     padding (12, 7)
+style scene_control_button is button:
+    background None
+    hover_background Solid("#7896d722")
+    padding (9, 4)
+style scene_control_button_text is button_text:
+    size 16
+    color "#5a6688"
+    hover_color "#28283c"
 style quiet_button_text is button_text:
     size 19
     color "#f5f4f7"
@@ -237,54 +245,51 @@ screen story_stage():
     add stage_background() xysize (1600, 900)
     for item in view['actors']:
         add AnimatedActor(item['actorID'], active_pose) xpos item['x'] ypos item['bottom'] xanchor .5 yanchor 1.0 zoom item['zoom']
-    add Solid("#1424378c") xpos 0 ypos 0 xysize (1600, 112)
-    add Solid("#d6a59b") xpos 79 ypos 34 xysize (4, 44)
-    if view['participants']:
-        hbox:
-            xpos 317 ypos 43 spacing 13
-            for participant in view['participants']:
-                frame:
-                    background Solid("#fff9eeed" if participant['active'] else "#27394dca")
-                    padding (16, 7)
-                    xmaximum 310
-                    hbox:
-                        spacing 9
-                        text participant['name'] xmaximum 195 size 19 color ("#25394e" if participant['active'] else "#eff4f8")
-                        if participant['active']:
-                            text "대화 중" size 15 color "#5e7184" yalign .5
+    # Scene-fill mock: top-right info badge "date · weather · clock · place" from the event's sceneInfo.
     if run_state and not gallery_replay:
-        text current_date() xpos 96 ypos 48 size 21 color "#fff6eb"
+        frame:
+            id "scene_badge"
+            background Frame("images/ui/scene-badge.png", 14, 14)
+            xpos 1576 xanchor 1.0 ypos 24 xminimum 536 ysize 46 padding (24, 0)
+            text scene_badge_text() size 22 color "#ffffff" xalign .5 yalign .5
 
 screen scene_controls():
     if gallery_replay:
         textbutton "회상 마치기" id "replay_exit" action EndReplay(confirm=True) style "quiet_button" xpos 1310 ypos 844
     elif run_state and not module_review_mode:
         hbox:
-            xpos 658 ypos 839 spacing 3
-            textbutton "수첩" action ShowMenu("journal") style "quiet_button"
-            textbutton "대화 기록" id "scene_history" action ShowMenu("history") style "quiet_button"
-            textbutton "저장" id "scene_save" action ShowMenu("save") style "quiet_button"
-            textbutton "불러오기" id "scene_load" action ShowMenu("load") style "quiet_button"
-            textbutton "자동" action Preference("auto-forward", "toggle") style "quiet_button"
-            textbutton "건너뛰기" action Skip() sensitive current_node() is not None and current_node().get('id') in persistent.year_read_line_ids style "quiet_button"
-            textbutton "메뉴" id "scene_menu" action ShowMenu("pause_menu") style "quiet_button"
+            xpos 1496 xanchor 1.0 ypos 832 spacing 0
+            textbutton "수첩" action ShowMenu("journal") style "scene_control_button"
+            textbutton "대화 기록" id "scene_history" action ShowMenu("history") style "scene_control_button"
+            textbutton "저장" id "scene_save" action ShowMenu("save") style "scene_control_button"
+            textbutton "불러오기" id "scene_load" action ShowMenu("load") style "scene_control_button"
+            textbutton "자동" action Preference("auto-forward", "toggle") style "scene_control_button"
+            textbutton "건너뛰기" action Skip() sensitive current_node() is not None and current_node().get('id') in persistent.year_read_line_ids style "scene_control_button"
+            textbutton "메뉴" id "scene_menu" action ShowMenu("pause_menu") style "scene_control_button"
 
 screen say(who, what):
-    add Solid("#0c192ac9") xpos 43 ypos 597 xysize (1514, 288)
-    add Solid("#e1b8a7") xpos 44 ypos 597 xysize (1512, 3)
+    # Scene-fill mock (docs/design/scene-fill/mock/m03-b5.jpg): rounded white box,
+    # blue border, blue nameplate above its top-left corner, dark text.
+    frame:
+        id "dialogue_box"
+        background Frame("images/ui/scene-dialogue-box.png", 26, 26)
+        xpos 60 ypos 690 xysize (1480, 180)
     if persistent.high_contrast:
-        add Solid("#101c2af7") xpos 43 ypos 597 xysize (1514, 288)
-    add Solid("#f5e9dd") xpos 88 ypos 615 xysize (254, 48)
-    text (who or "이야기") id "who" style "serif" xpos 105 ypos 621 size 28 color "#25364a" xmaximum 225
+        add Solid("#fffffff5") xpos 64 ypos 694 xysize (1472, 172)
+    frame:
+        id "nameplate"
+        background Frame("images/ui/scene-nameplate.png", 18, 18)
+        xpos 90 ypos 650 xysize (240, 55) padding (12, 0)
+        text (who or "이야기") id "who" size 30 bold True color "#ffffff" xalign .5 yalign .5 xmaximum 216
     window:
         id "window"
         background None
-        xpos 101 ypos 672 xsize 1390 ysize 144 padding (0, 0)
+        xpos 110 ypos 728 xsize 1400 ysize 104 padding (0, 0)
         viewport:
             id "dialogue_text_scroll"
-            xsize 1380 ysize 126 mousewheel True draggable True scrollbars "vertical" arrowkeys True
-            text what id "what" style "serif" size persistent.text_size xsize 1350 line_spacing 10 color "#fff9f0"
-    text "▼" xpos 1473 ypos 790 size 23 color "#e1b8a7"
+            xsize 1390 ysize 104 mousewheel True draggable True scrollbars "vertical" arrowkeys True
+            text what id "what" size persistent.text_size xsize 1360 line_spacing 8 color "#28283c"
+    text "▼" xpos 1508 ypos 836 size 18 color "#7896d7"
     use scene_controls
 
 screen calendar_card(command):
@@ -649,7 +654,7 @@ screen preferences():
             text "글자 크기" size 26
             hbox:
                 spacing 10
-                for size, caption in [(28, "보통"), (31, "크게"), (36, "더 크게")]:
+                for size, caption in [(28, "보통"), (34, "크게"), (38, "더 크게")]:
                     textbutton caption id ("font_" + str(size)) action SetField(persistent, "text_size", size) selected persistent.text_size == size
             text "음악" size 26
             bar value Preference("music volume") xsize 600

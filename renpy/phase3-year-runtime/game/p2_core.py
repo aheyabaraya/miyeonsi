@@ -13,8 +13,8 @@ LABEL_KEYS = save_contract.LABEL_KEYS
 # Content label set that compile_year.py writes into year.json `versions` (class D:
 # never compared). Its schemaVersion 4 is the historical content label; the save
 # schema is SAVE_SCHEMA_VERSION. A catalog's own labels are copied into new runs.
-VERSIONS = {'schemaVersion': 4, 'contentVersion': 'annual.pilot.2',
-            'rulesetVersion': 'annual.qa-comparison.1', 'castMappingVersion': 'phase3.provisional.2',
+VERSIONS = {'schemaVersion': 4, 'contentVersion': 'annual.pilot.3',
+            'rulesetVersion': 'annual.qa-comparison.1', 'castMappingVersion': 'phase3.provisional.3',
             'buildID': 'miyeonsi-annual-0.5.0-private'}
 PROFILE_VERSION = 3
 LEGACY_PROFILE_VERSIONS = (2,)

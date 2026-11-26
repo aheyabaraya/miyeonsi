@@ -73,7 +73,8 @@ class AnnualLegalPaths(unittest.TestCase):
 
     def test_000_immutable_authored_contract_and_explicit_B(self):
         global SOURCE_FIELD_COUNT
-        self.assertEqual(len(self.catalog['events']), 51)
+        # 51 draft events + scene-fill p3.common.opening_gate (seed-authored, 2024-03-29)
+        self.assertEqual(len(self.catalog['events']), 52)
         self.assertEqual(len(self.catalog['choiceIDs']), 101)
         self.assertIn('p3.saeyan.project.choice.sound.lake', self.catalog['choiceIDs'])
         self.assertIn('p3.saeyan.project.choice.sound.library', self.catalog['choiceIDs'])

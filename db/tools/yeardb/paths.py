@@ -22,6 +22,7 @@ SEED_FORMAT_CURRENT = 12
 ACTOR_RUNTIME_FILES = (
     'game/data/saeyan_actor.json',
     'game/data/lua_actor.json',
+    'game/data/natsu_actor.json',
     'game/data/actors.json',
 )
 PROVENANCE_RUNTIME_FILES = (

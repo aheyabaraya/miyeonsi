@@ -86,7 +86,31 @@ init -9 python:
             return list(self.frames.values())
 
     def stage_background():
-        return SCENE_PATHS[active_scene]
+        # Legacy ids keep their hand-picked paths; scene-fill ids (bg.*) come
+        # from the exported catalog (seed scene -> asset revision), not a path table.
+        path = SCENE_PATHS.get(active_scene)
+        if path is None:
+            path = catalog['raw'].get('scenes', {}).get(active_scene)
+        if path is None:
+            raise Exception('No background for scene: ' + str(active_scene))
+        return path
+
+    def portrait_stage(actor_ids):
+        return bool(actor_ids) and all(ACTOR_MANIFESTS[a].get('motionMode') == 'portrait' for a in actor_ids)
+
+    def scene_badge_text():
+        # Top-right badge: date · weather · clock · place. Weather/clock/place come
+        # from the event's exported sceneInfo (scene-fill); events without it show the date.
+        source = run_state
+        day = datetime.date.fromisoformat(narrative_core.date_for(source, catalog))
+        parts = ["%d년 %d월 %d일 %s" % (day.year, day.month, day.day, "월화수목금토일"[day.weekday()])]
+        node = current_node()
+        event = catalog['events'].get(node.get('eventID')) if node else None
+        info = (event or {}).get('sceneInfo') or {}
+        for key in ('weather', 'clock', 'place'):
+            if info.get(key):
+                parts.append(info[key])
+        return " · ".join(parts)
 
     def active_actor_ids():
         return visual_presentation.actors_for_casts(active_cast_ids, catalog)
