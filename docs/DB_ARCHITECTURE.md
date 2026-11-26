@@ -226,6 +226,8 @@ erDiagram
 
 시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 1→14를 돌리고, 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
 
+**출력이 바뀌는 마이그레이션(DB-08, 2026-11-27):** 마이그레이션은 끝날 때 내보낸 파일 전부(`yeardb.py check`와 같은 묶음, 판 5 파일 포함)가 지금 게임 파일과 바이트까지 같아야 한다. 게임 파일을 일부러 바꾸는 마이그레이션은 모듈에 `OUTPUT_CHANGE = True`를 적는다. 그 실행은 바이트 비교를 건너뛰고(빌드·검사·내보내기 생성은 그대로), 보고 행에 `outputChange: true`·`check: output-changed`를 남기고 `OUTPUT_CHANGED run: python3 db/tools/yeardb.py export`를 출력한다. 개발자는 내보내기로 게임 파일을 다시 만들어 같은 PR에 올린다. 판 1 시드 시험의 출력이 바뀌면 `db/tests/fixtures/phase1_runtime/`도 다시 만들고 PR에 적는다. 명세: [MIGRATION_OUTPUT_SPEC.md](../db/MIGRATION_OUTPUT_SPEC.md).
+
 ### 세이브 영향
 
 F16 런타임(판 14, 2026-11-27): 공통 사건 30개가 4개로 합쳐져 구조 지문이 바뀐다(새얀 `f44e7961…`, 루아 슬라이스 `39166ae7…` 그대로). 이전 줄 하나(`96e5b67e…` → `f44e7961…`)의 `eventMerge`가 옛 세이브를 옮긴다(세이브 계약 21절). 결론·이탈 규칙과 런타임 플래그가 내보내지므로 규칙 지문도 바뀐다(`rulesPolicy: applyForward`).
@@ -239,6 +241,8 @@ F16 런타임(판 14, 2026-11-27): 공통 사건 30개가 4개로 합쳐져 구�
 ## 2 플레이 쪽 표 (세이브 거울)
 
 게임은 이 표를 쓰지 않는다. 회차 상태(RunState)는 Ren'Py 세이브 안의 dict이고, 이 표는 그 모양을 적은 계약이다. 검수 때 세이브를 풀어 넣어 조회한다.
+
+> 2026-11-27 주의: 이 표들은 세이브 판 4 시절 모양이다. PR 6 이후 세이브(구조 지문·문장 지문 분리, 판 6의 사건 기록 등)와 어긋나 있고, 세이브를 풀어 넣는 변환기도 없다(검토 DB-09, 남은 일). 지금 세이브의 정확한 모양은 런타임 세이브 계약을 본다.
 
 ```mermaid
 erDiagram

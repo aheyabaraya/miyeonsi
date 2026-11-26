@@ -288,7 +288,7 @@ class ByteCheckTests(unittest.TestCase):
 
     def _assert_m004(self, message):
         with self.assertRaises(CliError) as cm:
-            migrate._year_and_actor_hashes(SEED, RUNTIME, self.year)
+            migrate._export_hashes(SEED, RUNTIME, self.year, compare=True)
         self.assertEqual(cm.exception.code, 'M004')
         self.assertEqual(cm.exception.message, message)
 
@@ -303,7 +303,7 @@ class ByteCheckTests(unittest.TestCase):
         self.assertIn(b'\n', self.orig['saeyan_actor.json'])
         actor.write_bytes(self.orig['saeyan_actor.json'].replace(b'\n', b'\r\n'))
         self._assert_check_fail(actor, 'byte drift only (same JSON values)')
-        self._assert_m004('phase-1 export differs: game/data/saeyan_actor.json')
+        self._assert_m004('phase-1 export differs: saeyan_actor.json')
 
     def test_bom_and_extra_lf(self):
         self.year.write_bytes(b'\xef\xbb\xbf' + self.orig['year.json'])

@@ -54,11 +54,16 @@ def _render(value):
 
 
 def _generated(args):
+    return generated_files(args.seed_dir, args.runtime_root, args.year, args.channel)
+
+
+def generated_files(seed_dir, runtime_root, year_path, channel='development'):
+    """Render the files written by export and compared by check."""
     year_text, actor_texts, warnings = core.export_bundle(
-        args.seed_dir, args.channel, args.runtime_root,
+        seed_dir, channel, runtime_root,
     )
-    runtime = pathlib.Path(args.runtime_root)
-    year_files = {pathlib.Path(args.year): year_text, **{dest: text for dest, text in _actor_paths(args.year, actor_texts).values()}}
+    runtime = pathlib.Path(runtime_root)
+    year_files = {pathlib.Path(year_path): year_text, **{dest: text for dest, text in _actor_paths(year_path, actor_texts).values()}}
     if not core.format5_ready(json.loads(year_text)):
         # Synthetic test catalogs and pre-format-5 seeds (no tier flags) export year + actors only.
         return year_files, warnings
@@ -80,7 +85,7 @@ def _generated(args):
         from narrative_loader import build_annual_catalog
         import save_contract
         catalog = build_annual_catalog(json.loads(year_text), bundle)
-        story, texts, notes = format5.convert(catalog, args.seed_dir, save_contract)
+        story, texts, notes = format5.convert(catalog, seed_dir, save_contract)
     finally:
         sys.path[:] = old_path
         for key in set(sys.modules) - old_modules:
@@ -88,7 +93,7 @@ def _generated(args):
     data = runtime / 'game/data'
     files = {**year_files, narrative / 'annual-bundle.json': bundle_text, data / 'story.json': _render(story),
              data / 'text.ko.json': _render(texts)}
-    if args.channel == 'development':
+    if channel == 'development':
         files[data / 'story.notes.json'] = _render(notes)
     return files, warnings
 
