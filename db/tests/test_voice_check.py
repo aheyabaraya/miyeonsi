@@ -169,6 +169,13 @@ class Variants(unittest.TestCase):
         self.assertIn('VARIANT_MISSING', {i['code'] for i in after['issues']})
         self.assertIn('HON_LEVEL_MISMATCH', codes(check_line('줄 길어.', ISTP, dict(c, affectionStage=[40]))))
 
+    def test_cast_override_layer(self):
+        lua = load_profile(PROFILES_DIR / 'cast.cast.04.voice.json')
+        self.assertEqual(lua['extendsChain'], ['voice.type.INFP', 'voice.global'])
+        self.assertEqual(tier_for(lua, 'senior', 40, '2024-05'), 'casual')   # F42
+        self.assertEqual(tier_for(lua, 'senior', 20, '2024-05'), 'polite')   # >= 40 stays
+        self.assertEqual(tier_for(INFP, 'senior', 40, '2024-05'), 'polite')  # type default unchanged
+
     def test_extra_and_drift(self):
         c = ctx('ENFP', month='2024-05', affectionStage=[20])
         res = check_variants({'polite': '도서관 갈래요?', 'casual': '오늘 호수까지 걸을래?'}, ENFP, c)

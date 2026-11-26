@@ -66,6 +66,16 @@ def _validate(data, where):
         raise VoiceProfileError(f'{where}: status must be draft or approved')
 
 
+def profile_file(profile_id):
+    """File name of a profile ID: voice.global, voice.player, voice.type.<MBTI>, voice.cast.<castID>."""
+    for prefix, fmt in (('voice.type.', 'type.{}.voice.json'), ('voice.cast.', 'cast.{}.voice.json')):
+        if profile_id.startswith(prefix):
+            return fmt.format(profile_id[len(prefix):])
+    if profile_id == 'voice.player':
+        return 'player.voice.json'
+    return f'{profile_id}.json'
+
+
 def resolve(data, *, profiles_dir=None, where='profile', _seen=()):
     """Merge `extends` chains. Returns the merged dict (without `extends`)."""
     _validate(data, where)
@@ -75,7 +85,7 @@ def resolve(data, *, profiles_dir=None, where='profile', _seen=()):
     if not parent_id:
         return copy.deepcopy(data)
     pdir = pathlib.Path(profiles_dir or PROFILES_DIR)
-    parent = _read(pdir / f'{parent_id}.json')
+    parent = _read(pdir / profile_file(parent_id))
     base = resolve(parent, profiles_dir=pdir, where=parent_id, _seen=_seen + (data['profileID'],))
     own = {k: v for k, v in data.items() if k != 'extends'}
     merged = deep_merge(base, own)

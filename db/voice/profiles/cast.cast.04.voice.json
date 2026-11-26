@@ -1,0 +1,12 @@
+{
+  "schema": "miyeonsi.voice_profile.v1",
+  "profileID": "voice.cast.cast.04",
+  "version": "0.1.0",
+  "status": "approved",
+  "mbti": "INFP",
+  "castID": "cast.04",
+  "extends": "voice.type.INFP",
+  "note": "Cast override layer (README 3.4 order: global -> type -> cast -> stage -> emotion; V10). Only values that differ from the type profile.",
+  "changes": ["0.1.0 (2026-11-26): 루아 is the player's senior (F41) and may switch to 반말 from 2024-05 instead of the default 2024-07; affection >= 40 stays (F42)."],
+  "speechTiers": {"rules": {"senior": {"casual": {"minStage": 40, "minMonth": "2024-05"}}}}
+}

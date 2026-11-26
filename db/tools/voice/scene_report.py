@@ -87,7 +87,11 @@ def first_meetings():
 
 
 def run():
-    profiles = {m: load_profile(PROFILES_DIR / f'type.{m}.voice.json') for _, m, _ in HEROINES.values()}
+    # Cast override layer (V10): cast.<castID>.voice.json extends the type profile when present.
+    profiles = {}
+    for cid, m, _ in HEROINES.values():
+        own = PROFILES_DIR / f'cast.{cid}.voice.json'
+        profiles[cid] = load_profile(own if own.is_file() else PROFILES_DIR / f'type.{m}.voice.json')
     player = load_profile(PROFILES_DIR / 'player.voice.json')
     catalog = cast_catalog()
     registers = {mm: json.loads((LINES_DIR / f'{fn}.json').read_text(encoding='utf-8'))['registers']
@@ -117,7 +121,7 @@ def run():
             before = bool(meet) and order.get(r['event_id'], ('9999', 0)) <= order[meet['last']]
             ctx = {**base_ctx, 'roleMBTI': mbti, 'relation': relation_of.get(cid) or RELATION, 'affectionStage': STAGE_RANGE[month],
                    'beforeFirstMeeting': before}
-            res = check_variants({tier: r['text']}, profiles[mbti], ctx, cast_catalog=catalog)
+            res = check_variants({tier: r['text']}, profiles[cid], ctx, cast_catalog=catalog)
             line = res['tiers'][tier]
             issues = line['issues'] + res['issues']
             rows.append({'lineID': r['line_id'], 'scene': scene, 'speaker': sp, 'castID': cid, 'mbti': mbti,
@@ -151,7 +155,7 @@ def run():
                     o['verdict'] = 'warn'
     batches = {}
     for sp, (cid, mbti, _) in HEROINES.items():
-        batches[cid] = check_batch([r['_line'] for r in rows if r.get('castID') == cid], profiles[mbti])
+        batches[cid] = check_batch([r['_line'] for r in rows if r.get('castID') == cid], profiles[cid])
     meta = {
         'schema': 'miyeonsi.voice_scene_report.v1',
         'checkerVersion': CHECKER_VERSION,
