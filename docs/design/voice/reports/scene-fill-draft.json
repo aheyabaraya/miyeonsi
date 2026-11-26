@@ -188,6 +188,7 @@
  "schema": "miyeonsi.voice_scene_report.v1",
  "summary": {
   "cast.01": {
+   "authorException": 0,
    "codes": {
     "LEN_TOO_MANY_SENTENCES:warn": 1,
     "PUNCT_EXCL_OVER:warn": 5
@@ -199,6 +200,7 @@
    "warn": 6
   },
   "cast.04": {
+   "authorException": 0,
    "codes": {
     "LEN_TOO_MANY_SENTENCES:warn": 1
    },
@@ -209,6 +211,7 @@
    "warn": 1
   },
   "cast.08": {
+   "authorException": 0,
    "codes": {},
    "contentTodo": 6,
    "fail": 0,
@@ -217,6 +220,7 @@
    "warn": 0
   },
   "choice": {
+   "authorException": 0,
    "codes": {
     "LEN_TOO_MANY_SENTENCES:warn": 3
    },
@@ -227,6 +231,7 @@
    "warn": 3
   },
   "player": {
+   "authorException": 0,
    "codes": {},
    "contentTodo": 0,
    "fail": 0,

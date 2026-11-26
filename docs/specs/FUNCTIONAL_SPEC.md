@@ -607,3 +607,34 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 - 시험이 다시 쓰는 기존 증거 파일 3개(`PHASE3_LEGAL_PATHS.*`, `phase7/approved-player-paths.json`)는 되돌렸다(이 PR과 무관).
 - 안 함: 옛 세이브 Ren'Py 실기 불러오기·새 세이브 왕복, 10월까지 걷기, 전체 Ren'Py 시험 묶음, `local_verify.sh` 한 번에 전체, Windows·패키지 빌드.
 
+## 협업 도구(웹) · 백엔드 코드 반영 (배포·브라우저 검증 대기)
+
+한 줄 요약: 그림·기획·작가·소리 담당이 공개 웹 페이지(로그인 없음)에서 1년 그래프의 노드를 눌러 장면 데이터를 고친다. 고친 것은 변경 묶음으로 GitHub PR이 되고 `collab apply-changeset`이 같은 검사를 거쳐 게임 데이터까지 반영한다. 쓰기와 규칙은 Python 명령 `db.tools.collab` 한 곳. Unity 설계(FS-UCOL)는 Founder 결정(2026-11-26)으로 폐기되고 이 표로 바뀌었다. 정본: [협업 도구 설계](../design/collab-tool/README.md). 설계도: [`#collab-tool`](../design-book/parts/collab-tool.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-COLW-01 | 파일 하나 = 파트 하나: 기획·작가(`lines/<사건>.json`, `scenes.json` 글 칸), 그림(`art.json`·`backgrounds.json`·게임 그림·영상 사본), 소리(`audio.json`·게임 소리 사본), 만들어짐(시드 장면·자산 행, `year.json`·annual bundle, 보고). 변경 묶음 `part`가 파트이면 그 파트 연산만 | 구현됨 | README 2절 | ADR-0003(제안) |
+| FS-COLW-02 | `collab site --out <dir> [--game]`: 시드 쪽 원본만 읽어 `data/site.json`(`collab.site.v1`: 달·날·사건·장면·선택·선택지·엔딩 그래프, 장면별 기획·그림·소리·줄·단계 범위·말투 문맥 `register` 포함), `assets/`, `py/`(+`manifest.json`), 화면 파일(`api/` 제외). `game/data`를 열지 않는다 | 구현됨 | README 3절, `db/tools/collab/site.py` | Founder 2026-11-26 |
+| FS-COLW-03 | `collab apply-changeset --dir <dir>`: `collab.changeset.v1` 11개 연산을 먼저 모양 검사, 배열 순서대로 적용(각 경로는 앞 연산 뒤 상태), 파트 검사, `sync`. 어디서든 실패하면 건드릴 수 있는 트리를 모두 되돌리고 JSON 실패 | 구현됨 | README 4절 | — |
+| FS-COLW-04 | 올리기: 배경(1600×900 JPEG → 게임 사본·등록표·시드 scene/asset 행, 그 장면에 적용), 초상 새 판(배우 캔버스 크기), 장면 영상(`background`·`cutin`), 소리(ogg → 시드 자산 행). 확장자·파일 머리·크기·그림 크기 확인 | 구현됨 | README 4절 | 자산 표 |
+| FS-COLW-05 | 저장 함수 `/api/propose`: 같은 출처만, 모양 검사, `collab/<part>/<id>` 가지에 `collab/inbox/<id>/` 한 커밋, PR(한국어 본문, `collab` 라벨). 토큰 없으면 503 `NO_TOKEN` → 화면은 zip 내려받기 | 구현됨(배포 검증 대기) | README 5절, `tools/collab-web/api/propose.js` | — |
+| FS-COLW-06 | 작업 흐름 `collab-inbox.yml`: `collab/**` 푸시에서 묶음 반영·커밋·PR 댓글, `VERCEL_TOKEN`이 있을 때만 Ren'Py 웹 빌드 포함 미리보기 배포 | 구현됨(실행 검증 대기) | README 5절 | — |
+| FS-COLW-07 | 작가 예외: 원고 대사 줄의 `voiceOff`, 검사기 `author_exception`(판정 밖), 말투 보고 「작가 예외」 열·표, 규칙 이름표 `db/voice/rule_labels.json`(끌 수 있는지 포함) | 구현됨 | README 6절 | Founder 2026-11-26 |
+| FS-COLW-08 | 게임 웹 빌드 장면 미리보기: `MIYEONSI_COLLAB_BUILD=1` 빌드에만 미리보기 파일, 주소 `?scene=&aff=&mem=`로 그 장면, 없으면 보통 게임 | 구현됨(브라우저 검증 대기) | README 7절 | — |
+| FS-COLW-09 | 장면 영상: `art.json` `video` → `events[].video`(T 지문), 배경 반복은 `Movie(loop)`, 컷인은 사건 시작 한 번(불러오기 뒤 다시 안 틂) | 구현됨(Ren'Py 화면 검증 대기) | README 7절 | 세이브 계약 |
+| FS-COLW-10 | 권리 칸(제작자·출처 종류·이용 조건·증빙·표기·권리 상태). 화면·저장 함수·명령 모두 `unknown`·`private_only`만 | 구현됨 | README 8절 | 자산 표, A003 |
+
+### 동작 흐름
+1. 담당자가 웹 페이지 그래프에서 장면을 고르고 고친다(대사는 Pyodide로 바로 말투 검사).
+2. 「저장」: `/api/propose`가 가지와 PR을 만든다. 열쇠가 없으면 zip을 받아 관리자에게 보낸다.
+3. 작업 흐름이 `apply-changeset`으로 반영해 `year.json`까지 같은 PR에 커밋하고 결과를 댓글로 남긴다(열쇠가 있으면 미리보기 주소도).
+4. Founder가 PR을 하나씩 병합하면 main의 게임이 바뀐다.
+
+### 경계와 예외
+- 화면·저장 함수에 쓰기·판정 사본을 두지 않는다. 판정은 Python 명령만.
+- 선택지 수·점수·등장·흐름은 바꾸지 않는다(사건 설계·계산기 PR).
+- Vercel 함수 요청 본문은 약 4.5MB까지다. 큰 영상·소리는 zip 경로.
+- `cleared_for_release`는 Founder만.
+
+### 확인한 것
+2026-11-26(이 Mac, Python 3.15): `apply-changeset` 11개 연산 성공(약 2.1~2.3초, 되돌림)과 세 번째 연산 실패 시 바이트 복원, `collab site`(0.1초)와 `--game`(약 8초, 118MB), `voice scene-report --check`, `seed-scenes`, `yeardb export`·`check`, `eventsys scenes`, `save_compat check`. 단위 시험은 작성만 했다(검토자가 실행). 브라우저·Vercel·GitHub 저장 길은 실행하지 않았다.

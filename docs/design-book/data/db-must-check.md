@@ -35,6 +35,13 @@
 
 ## 데이터 안전
 
+| 확인 | 경계 | 근거 |
+|---|---|---|
+| 협업 도구 저장은 검사 통과 후에만 게임 콘텐츠 파일(`yeardb.py export` 결과)을 바꾼다 | `collab apply-changeset`: 모양 검사 → 배열 순서대로 적용 → check → sync, 어디서든 실패하면 건드린 트리 전부 이전 바이트로 | 협업 도구 4절 |
+| `art.json`·`audio.json`은 각각 그림·소리 파트 파일 | 변경 묶음 `part`의 연산 제한, `collab check --guard`의 파트 경로 검사 | 협업 도구 2절 |
+| 작가가 끈 말투 규칙(`voiceOff` = 작가 예외)은 말투 보고에 보인다 | `voice scene-report`의 「작가 예외」 열·표, 대사 줄에서만 허용(`LINE_SHAPE`), 끌 수 없는 코드 거절(`VOICE_OFF`) | 협업 도구 6절 |
+| 협업 도구로 올린 그림·영상·소리는 권리 `unknown`·`private_only`만 | 저장 함수 `BAD_CHANGESET`, `apply-changeset` `RIGHTS`, 출시 채널 A003 | 협업 도구 8절 |
+
 - 게임 콘텐츠 파일은 `python3 db/tools/yeardb.py export` 하나로만 만든다(손으로 `year.json`·`story.json`·`text.ko.json`을 고치지 않는다). 내보낸 파일 모두(`year.json`, actor JSON 4, `annual-bundle.json`, `story.json`, `text.ko.json`, 개발 `story.notes.json`)가 게임 파일과 바이트까지 같아야 한다(`yeardb.py check`). 다르면 그 PR은 화면이나 세이브를 바꾼다는 뜻이니 「알아야 할 것」에 적는다.
 - 게임 본편은 판 5(`story.json` + `text.ko.json`)를 읽는다. 사건에 새 칸을 더하면 `save_contract.FIELD_CLASSES`에 분류하고, 칸 안에 화면 글이 있으면 글 표 열쇠로 옮긴다(`format5_event`). 같은 결과 시험(`tests/phase9/test_format5.py`)이 두 카탈로그의 사건 칸을 모두 비교한다.
 - 세이브 영향은 구조가 바뀔 때만 생긴다. 이름·그림·문장만 바뀌면 없음([변경 관리](../../plans/2026-11-25-change-management.md) 2절).
@@ -69,3 +76,4 @@
 - ~~단계 범위: 시드 `stage_split` 0, `agentq` 시드 ID 열쇠~~ → 단계 비트 4개 `stage_split = 1`, `ranges --check`가 0이면 `E_STAGE_SPLIT`, `agentq`는 `game_event_id`·`game_beat_id`로 찾음(2026-11-26 후속). 나츠 관계(EV38) 넣으면 `ranges` 다시.
 - 단계 비트 4개의 단계별 반응 판(EV30·EV31)을 아직 안 씀 → 내보내기 `WARN F168` 4줄(콘텐츠 할 일). 대사 생성 단계에서 씀
 - 단계 범위 위 끝이 5월에 100(새얀·루아): EV16·EV10이 정해지면 좁아진다
+- 협업 도구(웹, 제안 ADR-0003, [설계](../../design/collab-tool/README.md)): 백엔드 코드 반영, 화면은 별도 가지. Vercel 배포·비밀 설정·브라우저 확인 대기. Vercel 함수 본문 약 4.5MB 한도로 큰 영상·소리는 zip 경로. 줄별 효과음은 아직 없음

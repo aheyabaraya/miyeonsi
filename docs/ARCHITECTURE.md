@@ -968,3 +968,47 @@ flowchart LR
 - 말투 규칙을 바꾸면 말투 프로필만 고치고 내보낸다. 게임과 검사기가 같은 값을 읽는다.
 - 다른 언어: 같은 열쇠의 `text.<언어>.json`을 더한다(범위 밖).
 
+## 협업 도구(웹) 구조 · 백엔드 코드 반영 (배포·브라우저 검증 대기)
+
+Unity 편집기 구조는 Founder 결정(2026-11-26: Unity 폐기)으로 이 구조로 바뀌었다. 정본: [협업 도구 설계](design/collab-tool/README.md), 결정: [ADR-0003 (proposed)](adr/0003-web-collab-tool.md).
+
+### 책임
+맡는 것: 공개 웹 편집 화면(그래프·편집·브라우저 안 말투 검사), 사이트 데이터 만들기, 변경 묶음 저장(GitHub PR), 변경 묶음 반영(검사·동기화), 웹 빌드 장면 미리보기, 장면 영상, 권리 칸.
+맡지 않는 것: 계정·권한(없음), 점수·흐름·등장 규칙(사건 설계·계산기), 말투 판정(말투 검사기 그대로), 세이브 지문 계산(`save_contract.py`), 출시 권리 판단(Founder), 병합(Founder).
+
+### 구성 요소 그래프
+
+```mermaid
+flowchart LR
+  SRC["시드 · scene-fill · db/voice"] --> SITEB["collab site<br/>(game/data 안 읽음)"]
+  SITEB --> SJ["data/site.json · assets · py"]
+  SITEB -->|--game| WB["Ren'Py web_build<br/>MIYEONSI_COLLAB_BUILD=1"]
+  SJ --> UI["웹 화면 (tools/collab-web)<br/>Pyodide 말투 검사"]
+  WB --> GP["game/index.html?scene=…"]
+  UI -->|변경 묶음| API["api/propose.js"]
+  API --> GH["GitHub 가지 + PR<br/>collab/inbox/ID"]
+  GH --> WF["collab-inbox.yml"]
+  WF --> AC["collab apply-changeset"]
+  AC --> SRC
+  AC --> SYNC["sync: seed-scenes → 말투 보고 → 범위 →<br/>yeardb export → annual bundle → 검사"]
+  SYNC --> YJ["game/data/year.json<br/>events[].audio · events[].video"]
+  YJ --> RP["Ren'Py: 배경 · Movie · cut-in · 소리"]
+```
+
+### 정본과 다시 만드는 것
+
+| 정보 | 정본 | 다시 만드는 것 | 바뀌면 |
+|---|---|---|---|
+| 대사·작가 예외 | `scene-fill/lines/<사건>.json`(`voiceOff`) | 시드 `event_line`·`choice_option`, 말투 보고(작가 예외 표) | `collab sync` |
+| 장면 기획 칸 | `scene-fill/scenes.json` | 시드 사건 `sceneInfo`·제목, 범위 CSV | `collab sync` |
+| 장면 배경·영상 | `scene-fill/art.json` | 시드 `event.scene_id`·`extra_json.video`, `year.json` | `collab sync` |
+| 올린 배경 | `backgrounds.json` + 게임 사본 | 시드 `scene`·`asset`·`asset_revision` | `apply-changeset`(쓰기 시점) |
+| 장면 소리 | `scene-fill/audio.json` | `extra_json.audio`, `year.json events[].audio` | `collab sync` |
+| 사이트 데이터 | 위 원본 전부 | `data/site.json` | `collab site` |
+
+`sync`의 `export_game_data`가 내보내기 한 곳이다: `yeardb export` 뒤 `build_annual_module.py`(annual bundle은 `year.json`의 sha256을 담아 함께 바뀌어야 게임이 연다).
+
+### 확장할 때
+- 연산을 더하면 `CHANGESET_OPS`(Python)와 `OPS`(저장 함수)를 함께 고치고 계약 표(설계 4절)와 시험을 늘린다.
+- 말투 검사 코드가 늘면 `db/voice/rule_labels.json`과 시험이 같이 바뀐다.
+- 큰 파일을 올리려면 Vercel 함수 본문 한도(약 4.5MB) 밖의 직접 올리기 길이 필요하다.

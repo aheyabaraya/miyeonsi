@@ -8,7 +8,9 @@ Founder 지적(2026-11-26, PR #27 검토): 사건 데이터에는 비트마다 �
 
 | 파일 | 내용 |
 |---|---|
-| [scenes.json](scenes.json) | 사건 4개 × (도입 + 비트 + 마무리) = 장면 30개. 상황·분위기·자리 역할·시간·날씨·장소·배경·각색 표시 |
+| [scenes.json](scenes.json) | 사건 4개 × (도입 + 비트 + 마무리) = 장면 30개. 상황·분위기·자리 역할·시간·날씨·장소·각색 표시 |
+| [art.json](art.json) | 장면 ID별 배경 ID. 그림 파트가 수정 |
+| [audio.json](audio.json) | 장면 ID별 BGM·환경음. 소리 파트가 수정 |
 | [backgrounds.json](backgrounds.json) | 배경 26장 등록표(경로·sha256·크기·프롬프트·참고 그림·생성 경로·권리 상태) |
 | [line-agent-input.example.json](line-agent-input.example.json) | 줄 생성 에이전트 입력(장면 맥락 v1) 예: 3월 b5 |
 | [mock/m03-b5.jpg](mock/m03-b5.jpg) | 비트 하나 화면 목업(배경 + 등장 히로인 + 자리 표시 대사). 게임 화면의 기준(9절) |
@@ -32,7 +34,7 @@ Founder 지적(2026-11-26, PR #27 검토): 사건 데이터에는 비트마다 �
 | `situationKo` | 글 | 무슨 일이 일어나는지. 이름은 자리 토큰 `{slot:@main}` |
 | `slotRoles` | 자리 → 글 | 그 자리 사람이 이 장면에서 **하고 있는 동작**. 성격 근거가 아니다(F14). 그 자리가 등장하지 않으면 쓰지 않는다 |
 | `moodKo` | 글 | 분위기 |
-| `background` | `bg.*` | 배경 등록표의 ID |
+| `art.json`의 `background` | `bg.*` | 배경 등록표의 ID. `scenes.json`에는 두지 않음 |
 | `dialogueChannel` | spoken · message (없으면 spoken) | 이 장면 대사가 나오는 화면. `message`는 문자·단체방(지금 10월 b5). 말투 검사 ctx `channel`(F40) |
 | `adaptation` | 목록 | 기획서에 없는 것(각색). 바꿀 수 있다 |
 | `sourceNote` | 글 | 근거 쪽수·문서 |
@@ -140,7 +142,7 @@ R2를 바르게 세려고 계산기 `simulate.py`가 함정 비트의 `trapSlots
 | `earlierInEvent` | 같은 사건 앞 장면의 상황 글 | 한 갈래 본문의 앞 맥락. 플레이어가 고른 것은 들어가지 않는다 |
 | `eventFlowBasis` | 사건 | 왜 이 날씨·등장인지(앞 사건 흐름) |
 | `adaptation` | 장면 | 바꿀 수 있는 각색 목록 |
-| `background` | 장면 | 배경 ID(작가 참고) |
+| `background` | `art.json`의 장면 ID 칸 | 배경 ID(작가 참고) |
 | `writerRules` | 고정 6줄 | 아래 |
 
 쓰기 규칙(`writerRules`, 영어로 묶음에 들어감):
@@ -177,11 +179,11 @@ R2를 바르게 세려고 계산기 `simulate.py`가 함정 비트의 `trapSlots
 | S003 | 비트 장면의 `present` = 비트 자리 |
 | S004 | `choiceAxis` = 계산기 데이터(극 축, 상황 태그, 꺼내는 기억) |
 | S005 | 장소 ID 모양, 계산기 장소 이름과 맞음 |
-| S006 | 배경 ID가 등록표에 있고, 등록표에 안 쓰는 배경이 없음 |
+| S006 | 장면이 가리키는 배경 ID가 등록표에 있음. 교체 뒤 미사용 등록 배경은 허용 |
 | S007 | (`--storage`) 파일 있음, sha256 일치 |
 | S008 | 상황·분위기 글 있음, `slotRoles` ⊆ `present` |
 | S009 | 계절이 사건 달과 맞음 |
-| S010 | 게임 `year.json` 사건의 `sceneInfo`(날씨·시각·장소)와 배경이 `scenes.json` 장면과 같음 |
+| S010 | 게임 `year.json` 사건의 `sceneInfo`(날씨·시각·장소)는 `scenes.json`, 배경은 `art.json`의 장면과 같음 |
 | S011 | 등록표의 게임 사본이 있고 sha256이 같으며, `year.json` `scenes`가 그 사본을 가리킴 |
 
 ## 8. 결정 기록
