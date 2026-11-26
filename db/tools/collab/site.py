@@ -1,15 +1,6 @@
-"""collab site: assemble the deployable web collaboration folder (contract collab.site.v1).
-
-Reads only seed-side sources: db/seed, docs/design/scene-fill, db/voice, and the stage-range CSV that
-`collab sync` keeps current (docs/design/event-system/data/stage_ranges_prototype.csv). It never opens
-renpy/phase3-year-runtime/game/data (the exported game data); media are copied from their game copies.
-
-    python3 -m db.tools.collab site --out build/collab-site [--game]
-
-Output: data/site.json, assets/<path under game/>, py/ (voice checker for Pyodide), the UI files of
-tools/collab-web (including api/ and vercel.json; the output folder is the Vercel project root), and with --game the Ren'Py web build in game/.
-"""
+"""Build the display-only collaboration site (collab.site.v2)."""
 import csv
+import base64
 import datetime
 import json
 import os
@@ -22,12 +13,12 @@ import time
 from db.tools.collab.common import CAST_NAMES, CheckFailure, text_rows
 from db.tools.eventsys.model import ROOT
 
-SCHEMA = 'collab.site.v1'
+SCHEMA = 'collab.site.v2'
 GAME_DIR = 'renpy/phase3-year-runtime'
 SCENE_DIR = 'docs/design/scene-fill'
 RANGE_CSV = 'docs/design/event-system/data/stage_ranges_prototype.csv'
-WEB_DIR = 'tools/collab-web'
-UI_FILES = ('index.html', 'app.js', 'graph.js', 'editors.js', 'voice.js', 'styles.css')
+WEB_DIR = 'tools/collab-site'
+UI_FILES = ('index.html', 'app.js', 'styles.css')
 SLOT_CAST = {'@main': 'cast.01', '@a': 'cast.04', '@b': 'cast.08'}
 HEROINES = ('cast.01', 'cast.04', 'cast.08')
 MONTH_PREFIX = {'ev.2024-03.opening': ('m03', 'p3.cal.2024-03-29'), 'ev.2024-05.festival': ('m05', 'p3.cal.2024-05-24'),
@@ -35,7 +26,6 @@ MONTH_PREFIX = {'ev.2024-03.opening': ('m03', 'p3.cal.2024-03-29'), 'ev.2024-05.
 # Month table used by the voice report when a scene has no calculator range (scene_report.STAGE_RANGE).
 STAGE_APPROX = {'2024-03': [0, 20, 40, 60, 80], '2024-05': [20, 40, 60, 80], '2024-07': [40, 60, 80], '2024-10': [60, 80]}
 WEEKDAY = '월화수목금토일'
-DEFAULT_SDK = '/Users/yuminseog/tooling/renpy-8.5.3-sdkarm'
 MARKER = '.collab-site'
 
 
@@ -369,17 +359,76 @@ def git_commit():
 def asset_files(data):
     """Every site asset path (assets/...) the site references, mapped to its game copy."""
     paths = set()
-    for scene in data['scenes'].values():
-        for item in (scene['art']['background'], scene['art']['video']):
+    for chapter in data['chapters']:
+      for scene in chapter['scenes']:
+        for item in (scene['background'], scene['video']):
             if item:
-                paths.add(item['path'])
-    for item in data['backgrounds'] + data['audioAssets']:
+                paths.add(item['path'] if isinstance(item, dict) else item)
+    for item in data['backgrounds'] + data['audio']:
         paths.add(item['path'])
     for cast in data['casts']:
         if cast['portrait']:
             paths.add(cast['portrait'])
     game = ROOT / GAME_DIR / 'game'
     return {p: game / p[len('assets/'):] for p in sorted(paths)}
+
+
+def public_data():
+    """Project source data to a small display allow-list; omit all rule and scoring context."""
+    source = site_data()
+    design = _json(SCENE_DIR + '/scenes.json')
+    chapters = []
+    for event in design['events']:
+        scenes = []
+        for item in event['scenes']:
+            old = source['scenes'][item['sceneID']]
+            scenes.append({
+                'id': old['sceneID'], 'kind': old['kind'], 'title': old['location']['spot'] or old['location']['nameKo'],
+                'date': old['date'], 'clock': old['clock'], 'weather': old['weather'],
+                'timeOfDay': old['timeOfDay'], 'place': old['location']['nameKo'],
+                'present': [p['castID'] for p in old['present'] if p['castID']],
+                'background': old['art']['background'], 'video': old['art']['video'], 'audio': old['audio'],
+                'rows': [{k: row[k] for k in ('path','group','speaker','speakerPath','text','lineArray')}
+                         for row in old['rows']],
+                'planning': old['planning']})
+        chapters.append({'id': event['eventID'], 'title': event['title'], 'scenes': scenes})
+    return {'schema': SCHEMA, 'commit': git_commit(), 'chapters': chapters,
+            'speakers': [{k: s[k] for k in ('id','nameKo','color')} for s in source['speakers']],
+            'casts': [{k: c[k] for k in ('castID','nameKo','portrait')} for c in source['casts']],
+            'backgrounds': [{k: b[k] for k in ('id','labelKo','path')} for b in source['backgrounds']],
+            'audio': [{k: a[k] for k in ('id','labelKo','path','kind')} for a in source['audioAssets']],
+            'allowed': {'weather': source['allowed']['weather'], 'timeOfDay': source['allowed']['timeOfDay'],
+                        'rightsStatus': ['unknown','private_only'], 'sourceKind': source['allowed']['sourceKind']}}
+
+
+def _service_jwt(value):
+    try:
+        payload = value.split('.')[1]
+        decoded = base64.urlsafe_b64decode(payload + '=' * (-len(payload) % 4))
+        return json.loads(decoded).get('role') == 'service_role'
+    except (IndexError, ValueError, TypeError):
+        return False
+
+
+def public_config():
+    """Read only public configuration; never inspect or interpolate the service key."""
+    values = {'SUPABASE_URL': os.environ.get('COLLAB_SUPABASE_URL', ''),
+              'SUPABASE_ANON_KEY': os.environ.get('COLLAB_SUPABASE_ANON_KEY', '')}
+    if not all(values.values()):
+        path = ROOT / '.env.local'
+        if path.is_file():
+            try:
+                for line in path.read_text(encoding='utf-8').splitlines():
+                    key, sep, value = line.partition('=')
+                    if sep and key.strip() in values and not values[key.strip()]:
+                        values[key.strip()] = value.strip().strip('"\'')
+            except (OSError, UnicodeError):
+                raise CheckFailure('SITE_CONFIG', '공개 설정을 읽지 못했습니다: ***') from None
+    if _service_jwt(values['SUPABASE_ANON_KEY']) or _service_jwt(values['SUPABASE_URL']):
+        raise CheckFailure('SITE_KEY', '공개 설정에 서비스 역할 키가 들어갔습니다: ***')
+    if values['SUPABASE_URL'] and not values['SUPABASE_URL'].startswith('https://'):
+        raise CheckFailure('SITE_CONFIG', 'Supabase URL은 https 주소여야 합니다: ***')
+    return 'window.COLLAB_CONFIG = ' + json.dumps(values, ensure_ascii=False) + ';\n'
 
 
 def safe_out(out):
@@ -394,7 +443,7 @@ def safe_out(out):
     return out
 
 
-def build(out, game=False):
+def build(out):
     started = time.monotonic()
     out = safe_out(out)
     if out.exists():
@@ -403,71 +452,33 @@ def build(out, game=False):
     (out / MARKER).write_text('Generated by python3 -m db.tools.collab site; the whole folder is replaced on rebuild.\n')
     messages = []
     timings = {}
-    data = site_data(game_preview=game)
+    data = public_data()
     for site_path, source in asset_files(data).items():
-        if not source.is_file():
+        if not source.is_file() or source.is_symlink():
             raise CheckFailure('SITE_ASSET', '게임 사본이 없습니다: ' + str(source.relative_to(ROOT)))
         dest = out / site_path
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, dest)
-    py = out / 'py'
-    py.mkdir()
-    files = []
-    for source in sorted((ROOT / 'db/tools/voice').glob('*.py')) + sorted((ROOT / 'db/voice/profiles').glob('*.json')):
-        shutil.copyfile(source, py / source.name)
-        files.append(source.name)
-    (py / 'manifest.json').write_text(json.dumps({'package': 'voice', 'files': files,
-                                                  'note': 'db/tools/voice/*.py and db/voice/profiles/*.json, flat. '
-                                                          'Mount the .py files as package "voice"; profiles load with '
-                                                          'load_profile(path, profiles_dir=<same folder>).'},
-                                                 ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     web = ROOT / WEB_DIR
     missing = [name for name in UI_FILES if not (web / name).is_file()]
     if missing:
         messages.append('화면 파일이 아직 없습니다(data·assets만 만듦): ' + ', '.join(missing))
-    if web.is_dir():
-        for item in sorted(web.iterdir()):
-            # api/ ships with the site: the deployed folder is the Vercel project root.
-            if item.name.startswith('.'):
-                continue
-            dest = out / item.name
-            if item.is_dir():
-                shutil.copytree(item, dest, dirs_exist_ok=True)
-            else:
-                shutil.copyfile(item, dest)
-    if game:
-        t = time.monotonic()
-        web_build(out / 'game')
-        timings['game'] = round((time.monotonic() - t) * 1000)
+    for name in UI_FILES:
+        shutil.copyfile(web / name, out / name)
+    (out / 'config.js').write_text(public_config(), encoding='utf-8')
     data_dir = out / 'data'
     data_dir.mkdir(exist_ok=True)
     (data_dir / 'site.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     size = sum(p.stat().st_size for p in out.rglob('*') if p.is_file())
     timings['total'] = round((time.monotonic() - started) * 1000)
-    return {'out': str(out), 'scenes': len(data['scenes']), 'nodes': len(data['graph']['nodes']),
-            'edges': len(data['graph']['edges']), 'assets': len(asset_files(data)), 'bytes': size,
+    from db.tools.collab.site_guard import guard
+    report = guard(out)
+    if not report['ok']:
+        raise CheckFailure('SITE_GUARD', '공개 산출물 검사 실패: ' + ', '.join(report['errors']))
+    return {'out': str(out), 'scenes': sum(len(c['scenes']) for c in data['chapters']),
+            'assets': len(asset_files(data)), 'bytes': size, 'guard': report,
             'messages': messages or ['사이트 폴더를 만들었습니다.'], 'siteTimingsMs': timings}
 
 
-def web_build(destination):
-    """Ren'Py web build of the year runtime with the scene preview kept (MIYEONSI_COLLAB_BUILD=1)."""
-    sdk = Path(os.environ.get('RENPY_SDK', DEFAULT_SDK))
-    launcher = sdk / ('renpy.sh' if os.name != 'nt' else 'renpy.exe')
-    if not launcher.exists() or not (sdk / 'web').is_dir():
-        raise CheckFailure('SDK_MISSING', 'Ren\'Py SDK 또는 웹 추가 기능이 없습니다: ' + str(sdk))
-    env = os.environ.copy()
-    env['MIYEONSI_COLLAB_BUILD'] = '1'
-    log_dir = ROOT / 'build/collab'
-    log_dir.mkdir(parents=True, exist_ok=True)
-    with (log_dir / 'web-build.log').open('wb') as log:
-        result = subprocess.run([str(launcher), str(sdk / 'launcher'), 'web_build', str(ROOT / GAME_DIR),
-                                 '--destination', str(destination)], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
-    zipped = Path(str(destination) + '.zip')    # the launcher also zips the folder; the site serves the folder
-    if zipped.exists():
-        zipped.unlink()
-    if result.returncode or not (destination / 'index.html').is_file():
-        raise CheckFailure('WEB_BUILD', 'Ren\'Py 웹 빌드 실패(build/collab/web-build.log 참고), 종료 코드 ' + str(result.returncode))
-
-
 if __name__ == '__main__':
-    sys.exit('Use: python3 -m db.tools.collab site --out <dir> [--game]')
+    sys.exit('Use: python3 -m db.tools.collab site --out <dir>')

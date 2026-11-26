@@ -18,7 +18,8 @@
 
 | ADR-0001 | [Ren’Py PC 데모 선택](0001-renpy-pc-demo.md) | accepted | 2026-10-10 | P02 엔진 미선정 상태 |
 | ADR-0002 | [Unity는 협업 편집기로](0002-unity-collab-editor.md) | rejected | 2026-11-26 | ADR-0003이 이어받음 |
-| ADR-0003 | [협업 도구는 공개 웹 페이지로](0003-web-collab-tool.md) | proposed | — | ADR-0002 대체 |
+| ADR-0003 | [협업 도구는 공개 웹 페이지로](0003-web-collab-tool.md) | superseded | 2026-11-26 | ADR-0004가 저장·공개 범위 대체 |
+| ADR-0004 | [Supabase 협업 변경함](0004-supabase-collab-change-store.md) | accepted | 2026-11-26 | 장별 공개 시제품·변경만 운송 |
 
 다음 번호는 `0004`다. 실행·배포 검증은 개발 일지에서 별도로 확인한다.
 
@@ -26,4 +27,5 @@
 
 - [ADR-0001: Ren’Py PC 데모 선택](0001-renpy-pc-demo.md), 2026-10-10, accepted. 실행·배포 검증 상태는 개발 일지에서 별도 확인.
 - [ADR-0002: Unity는 게임이 아니라 협업 편집기로 쓴다](0002-unity-collab-editor.md), 2026-11-26 작성, rejected(Founder 2026-11-26: Unity 폐기).
-- [ADR-0003: 협업 도구는 공개 웹 페이지로, 저장은 GitHub PR로](0003-web-collab-tool.md), 2026-11-26 작성, proposed. Founder 결정 전.
+- [ADR-0003: 협업 도구는 공개 웹 페이지로, 저장은 GitHub PR로](0003-web-collab-tool.md), 2026-11-26 작성, ADR-0004가 대체.
+- [ADR-0004: 공개 협업 사이트는 표시용 데이터와 Supabase 변경함을 쓴다](0004-supabase-collab-change-store.md), 2026-11-26 Founder 요청.

@@ -1,93 +1,128 @@
-# 협업 도구 (웹)
+# 협업 사이트
 
 ## 한눈에
 
-**웹 페이지에서 고친 것이 같은 검사를 지나 게임이 된다.** Founder 결정(2026-11-26): Unity는 쓰지 않는다. 협업 도구는 Vercel에 올린 공개 웹 페이지이고 로그인·권한 체계가 없다. 1년 전체(달·날·사건·장면·선택·선택지·엔딩)가 한 그래프에 보이고, 노드를 누르면 대사·그림·기획·소리를 고친다. 고친 것은 변경 묶음으로 GitHub PR이 되고, 저장소 작업 흐름이 `collab apply-changeset`으로 검사·반영해 `year.json`까지 같은 PR에 올린다. 병합은 Founder만 한다(제안 ADR-0003, ADR-0002는 rejected).
+로그인 없이 장(시범 사건 4개)을 고르고 장면마다 대사·그림·장면·소리를 고쳐 **제안**하는 단순한 웹 시제품이다(Founder 2026-11-26). 공개 화면은 정적 장면 미리보기(배경·초상·대사 상자)만 보여 주고, **코드·규칙·게임 빌드는 내보내지 않는다.** 고친 것은 Supabase 변경함에 **변경으로만** 쌓이고, 개발자가 `collab pull`로 가져와 로컬 검사를 지나야 원고·시드·게임 자료가 된다. 게임 정본은 시드로 남는다.
 
-**주소: https://miyeonsi-collab.vercel.app** (공개, 로그인 없음). 기준: 브랜치 `claude/unity-collab-6d1b32`(판 5 #39 병합 뒤). 확인: 바깥에서 열기, 1년 전체 그래프, 3월 b5 대사를 「난 너가 너무 죠아 ~~! ♡」로 바꿔 두 규칙을 작가 예외로 끄기, 같은 변경 묶음 반영 4.3초, 진짜 웹 게임에서 그 장면이 고친 줄로 열림. 저장 열쇠(`GITHUB_TOKEN`)는 아직 없어서 「제안 보내기」는 「변경 묶음 내려받기」로 안내한다.
+기준: 브랜치 `claude/collab-supabase`, main `0b7f638`. **상태: 운영 중** — 공개 주소 https://miyeonsi-collab.vercel.app (v2, `deploy.sh`로 배포), Supabase 프로젝트 `iitnyafglfkvfmvreoxq`(서울, 무료, 다른 계정 「ab luna」). 공개 사이트 → 변경함 → `collab pull` → 게임 자료 왕복을 3월 b5 한 줄로 확인했다.
 
 ```mermaid
 flowchart LR
-  SRC["시드 · scene-fill · db/voice"] -->|"collab site --game"| SITE["data/site.json · assets · py · game/"]
-  SITE --> WEB["웹 페이지<br/>그래프 · 편집 · Pyodide 말투 검사"]
-  WEB -->|"변경 묶음"| API["/api/propose"]
-  WEB -. 열쇠 없음 .-> ZIP["zip 내려받기 → 관리자"]
-  API --> BR["collab/파트/ID 가지 + PR<br/>collab/inbox/ID/"]
-  BR --> WF["collab-inbox 작업 흐름"]
-  ZIP --> AC
-  WF --> AC["collab apply-changeset<br/>검사 → 반영 → sync"]
-  AC --> YJ["year.json · annual-bundle.json"]
-  AC --> CM["PR 댓글 · 미리보기 주소"]
-  CM --> F["Founder 병합"]
+  subgraph PUB["공개 (Vercel, 로그인 없음)"]
+    W["장별 웹 편집<br/>정적 장면 미리보기"]
+  end
+  subgraph SB["Supabase 변경함"]
+    C["collab_changes<br/>한 줄 = 한 변경"]
+    U["collab_uploads + Storage<br/>그림·영상·소리"]
+  end
+  subgraph DEV["개발자 로컬 (코드·규칙은 여기만)"]
+    P["collab pull<br/>서비스 키는 .env.local"]
+    A["apply-changeset<br/>형식 → 말투 → 점수 규칙 → 장면 → sync"]
+    G["원고 · 시드 · story.json · text.ko.json"]
+  end
+  W -->|"익명: 넣기·읽기만"| C
+  W -->|"익명: 올리기만"| U
+  C --> P
+  U --> P
+  P --> A --> G
+  A -->|"성공한 묶음만"| D["delivered 표시"]
+  D --> C
 ```
 
-## 고친 것이 게임까지 가는 길
+## 장 지도
 
-| 단계 | 무엇 |
-|---|---|
-| 화면 | 노드를 고르면 대사·그림·기획·소리 탭. 대사는 고칠 때마다 저장소와 같은 말투 검사기(Pyodide) |
-| 변경 묶음 | `collab.changeset.v1`. 연산은 배열 순서대로, 각 경로는 앞 연산 뒤 상태 기준 |
-| 저장 | `/api/propose` → 가지 `collab/<파트>/<ID>`, `collab/inbox/<ID>/` 한 커밋, PR. 열쇠가 없으면 zip |
-| 반영 | `apply-changeset`: 모양 검사 → 적용 → 파트 검사 → `sync`(시드 → 말투 보고 → 범위 → export → annual bundle → 두 검사). 실패면 전부 되돌림 |
-| 게임 | 웹 빌드 `game/index.html?scene=…&aff=…&mem=…`이 진짜 진행 엔진으로 그 장면을 연다(저장·해금 없음) |
+```mermaid
+flowchart TB
+  CH3["3월 개강총회 날<br/>8장면"] --- CH5["5월 축제<br/>7장면"] --- CH7["7월 계절학기 종강 날<br/>7장면"] --- CH10["10월 시험 전<br/>8장면"]
+  CH3 --> S3["도입 → 비트 1~6 → 마무리"]
+  CH5 --> S5["도입 → 비트 1~5 → 마무리"]
+  CH7 --> S7["도입 → 비트 1~5 → 마무리"]
+  CH10 --> S10["도입 → 비트 1~6 → 마무리"]
+```
 
-| 파트 | 되는 것 | 안 되는 것 |
+| 장 | 장면 | 대사 줄 (편집 행) | 질문 · 선택지 문구 | 고칠 수 있는 것 | 상태 |
+|---|---|---|---|---|---|
+| 3월 개강총회 날 | 8 | 83 (125) | 6 · 27 | 대사·화자·줄 넣기/빼기·작가 예외 요청, 배경 고르기/올리기·영상·초상, 상황·분위기·시각·날씨·때·자리, 음악·환경음 | 운영 중 · 대사 왕복 확인(b5) |
+| 5월 축제 | 7 | 66 (98) | 5 · 18 | 같음 | 운영 중 |
+| 7월 계절학기 종강 날 | 7 | 69 (101) | 5 · 18 | 같음 | 운영 중 |
+| 10월 시험 전 | 8 | 78 (114) | 6 · 21 | 같음 | 운영 중 |
+
+장의 지원이 바뀌면 같은 PR에서 이 표와 그 장 블록을 고친다([정본](docs/design/collab-tool/README.md)).
+
+## 3월 개강총회 날
+
+도입(2층 전공 강의실 앞 복도) → 비트 1~6 → 마무리, 8장면. 비트 6은 같이 걸은 사람에 따라 대사가 갈리는 장면(`linesByFocus`·`textByFocus`)이라 편집 행이 많다. 원고는 시범 초안이고 말투 검사는 개발자 쪽에서 한다.
+
+## 5월 축제
+
+도입(학생회관 앞 과 부스 천막) → 비트 1~5 → 마무리, 7장면. 비트 2는 기억 비트(`memoryLines`). 같은 편집 범위.
+
+## 7월 계절학기 종강 날
+
+도입(계절학기 마지막 수업) → 비트 1~5 → 마무리, 7장면. 같은 편집 범위.
+
+## 10월 시험 전
+
+도입(도서관 스터디룸) → 비트 1~6 → 마무리, 8장면. 비트 5는 문자·단체방 장면(`dialogueChannel = message`). 같은 편집 범위.
+
+## 개발자 가져오기
+
+```mermaid
+flowchart LR
+  N["status = new 행<br/>(+ 올린 파일)"] --> B["묶음(batch)마다<br/>collab.changeset.v1"]
+  B --> F["올린 원본 → git 밖 저장소<br/>등록표 · 게임 사본 (권리 unknown·private_only)"]
+  B --> X["작가 예외 요청 → 그 줄에서<br/>지금 실패하는 끌 수 있는 규칙 = voiceOff"]
+  F --> AP["apply-changeset (전부 아니면 없음)"]
+  X --> AP
+  AP -- 성공 --> OK["delivered + 가지·PR (선택)"]
+  AP -- 실패 --> KEEP["new로 둠 · --reject-failed면 rejected"]
+```
+
+`python3 -m db.tools.collab pull [--since …] [--chapter …] [--batch …] [--dry-run] [--no-apply] [--branch] [--pr] [--reject-failed]`. 서비스 키는 환경 변수나 저장소 루트 `.env.local`(git 무시)에서만 읽고, 오류에 나오면 `***`로 가린다. `--dry-run`·`--no-apply`는 Supabase 상태를 바꾸지 않는다.
+
+## 공개 범위 (노출 검사)
+
+`collab site`는 끝에서 `collab guard`를 돌린다. 금지: `.py .pyc .rpy .rpyc .rpa .rpyb .map .jsonl .sql .zip .wasm .sh .env`, 이름에 `seed`·`rule`·`profile`·`voice`·`.env`, `py/`·`game/`·`api/`·`dev/` 아래 파일, `site.json`의 허용 밖 키, 서비스 역할 JWT, 심볼릭 링크.
+
+| 공개되는 것 (2026-11-26 guard 결과) | 수 | 크기 |
 |---|---|---|
-| 기획·작가 | 줄 고치기·끼우기·지우기·화자, 줄별 말투 규칙 끄기, 상황·분위기·자리 역할·시각·날씨·때·자리 이름 | 선택지 수·점수·등장·흐름 |
-| 그림 | 배경 고르기·올리기(1600×900 JPEG), 장면 영상(배경 반복·컷인), 초상 새 판(816×1088 PNG) | 장면마다 표정·자세 |
-| 소리 | 장면 음악·환경음·음량, ogg 올리기 | 줄별 효과음 |
+| 화면 `index.html`·`app.js`·`styles.css`·`config.js`(Supabase 주소·익명 키만) | 4 | 약 25KB |
+| 표시 자료 `data/site.json`(`collab.site.v2`: 장·장면·편집 행·화자·초상·배경·소리 목록) | 1 | 약 165KB |
+| 배경 그림(권리 「release clearance not yet confirmed」) | 26 | 약 10MB |
+| 초상 | 3 | 약 3.7MB |
+| 음악 `quiet-pages.ogg` | 1 | 약 0.1MB |
+| 표시 파일 `.collab-site` | 1 | — |
+| **합계** | **36** | **약 14.5MB** |
 
-## 파일 하나, 파트 하나 (유지)
+공개되지 않는 것: Python·Ren'Py 스크립트와 웹 게임, 시드, 말투 규칙·프로필, 호감 범위·점수·선택 축, 서비스 키.
 
-| 파트 | 쓰는 파일 |
+## Supabase 한도
+
+| 무엇 | 한도 |
 |---|---|
-| 기획·작가 | `lines/<사건>.json`(줄별 `voiceOff` 포함), `scenes.json` 글 칸 |
-| 그림 | `art.json`(배경·영상), `backgrounds.json`, `game/images/backgrounds`·`portraits`, `game/video` |
-| 소리 | `audio.json`, `game/audio` |
-| 만들어짐 | 시드 장면·자산 행, `year.json`·actor JSON·annual bundle, 말투 보고, 범위 CSV |
-
-## 작가 예외 (말투 규칙 끄기)
-
-작가는 「난 너가 너무 죠아 ~~! ♡」처럼 쓰고 그 줄에서 공통 규칙을 끌 수 있다. 원고 줄의 `voiceOff`에 든 코드의 지적은 검사기에서 `author_exception`으로 남고 판정에 들어가지 않는다. 말투 보고에 「작가 예외」 열과 표가 따로 보인다. 깨진 글·토큰·문맥 코드와 콘텐츠 할 일은 끌 수 없다. 규칙 이름은 `db/voice/rule_labels.json`.
-
-## 권리 칸
-
-`creator`, `sourceKind`, `licenseTerms`, `licenseProof`, `attribution`, `rightsStatus`. **도구는 `unknown`·`private_only`만 받는다.** `cleared_for_release`는 Founder.
-
-## 잰 것
-
-| 무엇 | 결과 |
-|---|---|
-| 11개 연산 변경 묶음 반영 | 약 2.1~2.3초 |
-| 사이트(게임 없이) | 0.1초, 노드 201·선 303 |
-| 사이트 + 게임 웹 빌드 | 약 8초, 118MB(게임 99MB) |
+| 익명 권한 | 넣기·읽기만. 고치기·지우기 없음(RLS). 넣을 때 `status = new`만 |
+| 한 변경 | 새 값 8KB, 작성자 1~40자, 메모 500자, 연산 이름·경로 모양 검사 |
+| 하루 | 변경 2,000줄, 올리기 200개(UTC 하루) |
+| 한 묶음 | 변경 300줄 |
+| 올리기 | 그림 4MB, 영상 40MB, 소리 15MB, 형식 jpeg·png·webp·webm·mp4·ogg, 권리 `unknown`·`private_only`만 |
+| 경로 | `uploads/<날짜>/<uuid>.<확장자>`만 |
 
 ## 이번에 바뀐 점
 
-- Unity 설계를 웹 도구로 바꿨다(장 이름 `unity-collab` → `collab-tool`, 설계 폴더도 같이). ADR-0002는 rejected, ADR-0003(proposed) 새로.
-- 코드: `collab site`, `collab apply-changeset`, `/api/propose`, `vercel.json`, `collab-inbox.yml`, 웹 빌드 장면 미리보기, 장면 영상(`events[].video`, T 지문), 줄별 말투 예외. `sync`가 annual bundle도 다시 만든다.
-- 플레이어에게 보이는 변화: 장면 영상이 있는 사건만(지금 데이터에는 없음).
-- 제작 지도 노드 `unity` → `collabweb`(「협업 도구 (웹)」).
+- v1(1년 그래프·Pyodide 말투 검사·GitHub 저장 함수·웹 게임)을 **장별 정적 시제품 + Supabase 변경함 + 개발자 pull**로 바꿨다. `tools/collab-web/` → `tools/collab-site/`, `collab-inbox.yml` 삭제.
+- 작가는 말투 규칙을 직접 보지 않고 「일부러 말투 규칙을 벗어난 줄 (작가 예외 요청)」만 표시한다. 어떤 규칙을 끌지는 개발자 쪽 검사가 정한다.
+- 공개 주소에서 코드(`py/`·`game/`)를 먼저 뺐다(새 Founder 지시 직후, v1 화면 그대로).
 
 ## 검토할 것
 
-1. ADR-0003 채택.
-2. 큰 파일: Vercel 함수 본문 약 4.5MB 한도. 지금은 zip 경로. 직접 올리는 길을 만들지.
-3. 공개 저장 남용(스팸 PR·용량) 제한을 둘지.
-4. 비밀 설정: `GITHUB_TOKEN`(Vercel), `VERCEL_TOKEN`·`VERCEL_ORG_ID`·`VERCEL_PROJECT_ID`(GitHub).
-
-## 결정 (커맨더 번호)
-
-- Founder 2026-11-26: Unity 폐기, 공개·무로그인 웹 협업 도구.
-- 제안 ADR-0003: 쓰기·규칙은 `db.tools.collab` 한 곳, 화면·저장 함수는 미리 거르기만.
-- 변경 묶음 연산은 배열 순서대로 적용, 전부 아니면 전무.
-- 작가 예외 `voiceOff`는 대사 줄에만, 판정 밖·보고에는 보임.
-- 권리 값은 `unknown`·`private_only`만.
+1. ~~Supabase 프로젝트~~ → 만듦(ref `iitnyafglfkvfmvreoxq`, 다른 계정 「ab luna」, 무료). 그림·영상·소리 올리기의 실제 왕복은 아직 확인하지 않았다.
+2. 공개 배경 26장과 초상은 출시 권리 미확인이다. 공개 사이트에 그대로 둘지.
+3. 익명 넣기 남용: 하루 2,000줄 한도로 충분한지.
 
 ## 문서
 
-- [협업 도구 설계](docs/design/collab-tool/README.md)
-- [ADR-0003 (proposed)](docs/adr/0003-web-collab-tool.md) · [ADR-0002 (rejected)](docs/adr/0002-unity-collab-editor.md) · [ADR-0001](docs/adr/0001-renpy-pc-demo.md)
-- [위키: 파일 하나 파트 하나](docs/wiki/rules/part-ownership.md)
-- [장면 채우기](docs/design/scene-fill/README.md) · [세이브 계약](docs/design/runtime-save-contract/README.md)
+- [협업 사이트 정본](docs/design/collab-tool/README.md)
+- [변경함 위키](docs/wiki/data/collab-change-store.md)
 - [기능명세](docs/specs/FUNCTIONAL_SPEC.md) · [요구사항](docs/specs/REQUIREMENTS.md) · [아키텍처](docs/ARCHITECTURE.md)
+- [DB 아키텍처](docs/DB_ARCHITECTURE.md) · [설계 검토](docs/process/DESIGN_REVIEW_PROCESS.md)
+- 코드: [사이트 만들기](db/tools/collab/site.py), [노출 검사](db/tools/collab/site_guard.py), [가져오기](db/tools/collab/pull.py), [마이그레이션](tools/collab-site/supabase/migrations/20261126000000_collab_changes.sql)
