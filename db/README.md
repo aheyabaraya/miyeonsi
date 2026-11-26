@@ -20,6 +20,7 @@ python3 db/tools/agentq.py ingest --run-id R --packet DIR/packet.json [--stage-r
 python3 db/tools/agentq.py review list|show|approve|reject|edit-tag|propose-trap|export-trap-proposals|verify|stale|revert
 python3 db/tools/agentq.py review edit ID --tier polite|casual --text TEXT
 python3 -m db.tools.eventsys validate|count|budget [--json]  # 사건 설계 검증·대사 칸·80점 예산 R1~R8 (계산기, 읽기만)
+python3 -m db.tools.eventsys ranges [--check|--json]  # 장면 × 히로인 단계 범위 → build/eventsys/stage_ranges.jsonl + data/stage_ranges_prototype.csv
 python3 -m db.tools.voice check --profile db/voice/profiles/type.ENFP.voice.json --input L.jsonl  # 말투 검사(한 줄·변형)
 python3 -m db.tools.voice scene-report [--check]  # 장면 채우기 대사 말투 보고 (docs/design/voice/reports/)
 ```

@@ -15,7 +15,7 @@
 | 말투 | 해요체·반말 두 단계뿐. 변형은 말만 바뀌고 점수·꼬리표·흐름은 그대로 | `line_variant` CHECK, L001~L003 | F20, F22 |
 | 말투 검사 | 히로인 대사는 배역 MBTI 말투 프로필로 검사한다(멤버 설정·기존 대사는 근거 아님). 실패 줄은 콘텐츠로 못 올린다. 대사·프로필·검사기를 바꾸면 보고를 다시 쓴다. 문턱은 「넘으면」 | `python3 -m db.tools.voice scene-report --check`, ingest 말투 단계(기본 검사기), `test_voice_check` | F14, F11, README 12절 |
 | 닿는 말투 수준마다 변형 | 같은 줄이 해요체·반말 수준 둘 다에서 보이면 두 변형이 있어야 한다(관계·달·호감 단계로 계산). 없으면 도구 실패가 아니라 「콘텐츠 할 일: 판 필요」 | `VARIANT_MISSING`(보고는 할 일로 분리, `--check`는 막지 않음) | F20, F22, F43 |
-| 단계 근거 | 닿는 호감 단계는 계산기 단계 범위 파일에서 읽는다. 없으면 달별 표로 보고 결과에 「어림」. 검사 통과를 위해 히로인별 숫자를 두지 않는다 | `scene_report.load_stage_ranges`, `stageSource` | F43 |
+| 단계 근거 | 닿는 호감 단계는 계산기 단계 범위(`ranges.rows()`, 실행 안에서 계산, `build/` 파일에 기대지 않음)에서 얻는다. 범위 줄이 없는 장면만 달별 표로 보고 결과에 「어림」. 검사 통과를 위해 히로인별 숫자를 두지 않는다 | `scene_report.load_stage_ranges`, `stageSource`, `stageRangesInputHash` | F43 |
 | 화면별 말투 | 줄임말 같은 예외는 문자·단체방 화면(장면 `dialogueChannel = message`)에서 그 유형이 허용할 때만. 말에서는 실패 | 프로필 `forbiddenExceptions`, 검사 S001 | F40 |
 | 첫 만남까지 해요체 | 히로인의 `introduced`를 켜는 사건이 끝날 때까지는 해요체만. 그 뒤 관계 규칙 | 프로필 `speechTiers.firstMeeting`, 보고 `first_meetings` | F39 |
 | 이름 | 대사에 이름을 글자로 쓰지 않고 `{cast:cast.01\|은}` 토큰. 홀로 쓴 「야」는 부름, 서술은 「이야」로 쓴다 | T001~T003 | C2 |
@@ -24,6 +24,7 @@
 | 점수 대상 | 한 사건의 효과 대상은 사건 주인 + 등장한 히로인(`event_cast_binding` active)뿐. 무대에 없는 히로인의 호감은 바꾸지 못한다 | `p2_core.compile_catalog` `Cross-cast authored binding` | PR 8, Founder 승인 2026-11-25 |
 | 점수 규칙은 한 곳 | 선택 하나의 점수(극·관계 품질·함정·기억·편들기·달래기·감정 이동·꼬리표)는 `db/tools/eventsys/rules.py`만 계산한다. 규칙 값은 시드에서 읽는다. 사건 끝(결론·이탈·점검)은 런타임 `p2_core`와 같은 결과 | `test_eventsys_rules`, `test_eventsys_parity` | formulas 5절, 계산기 |
 | 80점 예산 | 사건·비트·문턱을 바꾸면 `python3 -m db.tools.eventsys budget`을 다시 돌려 R1~R8을 본다. 미정 값은 비관·낙관 두 번. 여러 명이 함께 80은 괜찮고, 동시에 100이면 실패(배드). 점검 탈락도 관계가 끝나는 길 | `budget.py` | formulas 4절, F26, F27 |
+| 단계 범위 | 사건·비트·문턱·달력·배역 관계·말투 프로필을 바꾸면 `python3 -m db.tools.eventsys ranges`로 다시 만든다. `ranges --check`가 CSV(와 `build/`의 jsonl)가 최신인지 본다. 말투 검사·대사 생성의 호감 단계는 이 파일에서만(달별 어림표 금지). 관계가 비면 말투 수준은 둘 다 | `ranges --check`, `test_eventsys_ranges` | formulas 5.2½, F43 |
 | 장면에 맞는 대사 | 비트마다 시각·계절·날씨·장소·상황이 있고, 대사는 그것과 어긋나지 않는다. 등장하지 않은 자리는 말하지 않는다. 자리 역할은 동작일 뿐 성격 근거가 아니다(성격·말투는 유형 문서만). 기억·결론·점수를 사실처럼 말하지 않는다 | `python3 -m db.tools.eventsys scenes`(S001~S009), 장면 맥락 쓰기 규칙 R1~R6 | F14, F16, F28 |
 | 장면은 흐름에서 | 날씨·시간·등장·빈값은 비트 하나씩이 아니라 앞 사건(같은 날 본편, 앞 공통 사건의 기억·결론, 등장 표)에서 정한다. 사건마다 `flowBasis` | 문서 검토 | F28 |
 | 게임 화면 = 장면 데이터 | 게임 사건의 `sceneInfo`(날씨·시각·장소)와 배경은 `scenes.json` 장면과 같아야 한다. 배경 게임 사본은 등록표 해시와 같고 `year.json` `scenes`가 그 사본을 가리킨다. 정보 띠·배경을 화면 코드에 글자로 박지 않는다 | `scenes` 검사 S010·S011 | Founder 2026-11-26, F30 |
@@ -62,4 +63,6 @@
 - 서술·나인기 말투 프로필 없음(검사 안 함)
 - 단순화: 5·7·10월 등장 고정(세 사람), 감정 이동 없음, 단계별 반응 없음, 3월 b6 초상 없음, 셋 동점이면 나츠 침묵
 - 달 단위 결론 규칙(경고·이탈)을 장면 사건 묶음에 붙이기
-- 계산기: 단계 범위 `ranges.py`. 엔딩(동시 100 = 실패, F26)은 계산하지 않고 참고 줄만
+- 계산기: 단계 맞춤 뒤 칸 수(`count`). 엔딩(동시 100 = 실패, F26)은 계산하지 않고 참고 줄만
+- 단계 범위: 시드 `template_beat.stage_split`이 단계 비트 4개(3월 b5·5·7월 b5·10월 b6)도 0 — `seed-scenes`가 옮기지 않음. `agentq` 묶음은 범위를 시드 ID로 찾는다 → `game_event_id`·`game_beat_id`로 찾게 바꿀 일. 나츠 관계(EV38) 넣으면 `ranges` 다시.
+- 단계 범위 위 끝이 5월에 100(새얀·루아): EV16·EV10이 정해지면 좁아진다

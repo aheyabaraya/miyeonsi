@@ -728,7 +728,7 @@ flowchart LR
 | 시드 JSONL | 사람·마이그레이션·`review approve --write-seed` | `yeardb.py` | 표별 JSONL, 시드 판 12 |
 | `year.json` | `yeardb.py export` | `p2_core`, `build_annual_module.py` | schemaVersion 4, 바이트 일치 |
 | actor JSON | `yeardb.py export` | Ren'Py 화면 | `miyeonsi.actor_asset.v1`, 바이트 일치 |
-| 범위 산출물 `build/eventsys/stage_ranges.jsonl` | event-system 계산기 | `agentq.py packet` | `eventsys.ranges.v1`(stages, speech_tiers, event_month, relation, input_hash) |
+| 범위 산출물 `build/eventsys/stage_ranges.jsonl` (같은 줄을 `ranges.rows()`로도) | event-system 계산기 `ranges.py` | 말투 검사기(`ranges.rows()`, 파일 안 읽음), `agentq.py packet`(파일) | `eventsys.ranges.v1`(열쇠: 설계 사건 ID·장면 ID·배역, 게임 사건·틀 비트 ID, stages, speech_tiers, event_month, relation, input_hash). `agentq`는 아직 (사건, 틀 비트) 시드 ID로 찾는다 → `game_event_id`·`game_beat_id`로 찾게 바꿀 일이 남음 |
 | mbti 등록부 | mbti-criteria | migration 010, `sync-registry` | situation_tags v1, type_traps(커밋·sha256 기록) |
 | 말투 검사 결과 | voice-rules 검사기 | `agentq.py ingest` | `miyeonsi.voice_check_result.v1` |
 | 에이전트 출력 | 히로인 에이전트 | `agentq.py ingest` | 출력 판 3 |
@@ -777,7 +777,7 @@ flowchart LR
 ## 계산기·예산 검사 구조 · 제작 1단계
 
 ### 책임
-맡는 것: 사건 설계 데이터 검증, 선택 하나의 점수 규칙(유일한 구현), 사건 끝 처리의 런타임 대조, 대사 칸·실행 수, 80점 예산 R1~R8. 맡지 않는 것: 게임 실행 중 계산(런타임 `p2_core`), 시드 쓰기, 단계 범위 파일(`ranges.py`, 다음), 펼치기 미리보기(`expand.py`, 2단계), 말투 검사(PR 4 제작).
+맡는 것: 사건 설계 데이터 검증, 선택 하나의 점수 규칙(유일한 구현), 사건 끝 처리의 런타임 대조, 대사 칸·실행 수, 80점 예산 R1~R8, 장면 × 히로인 단계 범위 파일(`ranges.py`, F43). 맡지 않는 것: 게임 실행 중 계산(런타임 `p2_core`), 시드 쓰기, 펼치기 미리보기(`expand.py`, 2단계), 말투 검사와 말투 수준 규칙(말투 검사기 몫. 범위 파일의 말투 수준은 관계가 있으면 그 규칙을 불러 쓴다).
 
 ### 구성 요소 그래프
 ```mermaid
@@ -792,6 +792,11 @@ flowchart LR
   SIM --> CONC[conclude.py]
   SIM --> OPEN[open.py]
   SIM --> BUD[budget.py]
+  SIM -->|사건 시작 호감 opt·min| RNG[ranges.py]
+  RULES -->|비트마다 최소·최대 점수| RNG
+  SCN[scenes.json 장면 ID<br/>시드 사건 sourceIDs] --> RNG
+  VOICE[말투 검사기 tier_for<br/>관계가 있을 때만] -.-> RNG
+  RNG --> OUT[build/eventsys/stage_ranges.jsonl<br/>data/stage_ranges_prototype.csv]
   CONC -. 같은 결과 시험 .- CORE[p2_core.py]
 ```
 
@@ -802,9 +807,10 @@ flowchart LR
 | 규칙 값 | 시드 `rule_pole_affection`·`emotion`·`type_trap`·`rule_event_outcome`·`rule_dropout`·`initial_profile_affection` | `rules`·`conclude` | 시드 판 12 |
 | count 보고 | `count.calculate()` | 제작 계획, PR | JSON(정렬 키) |
 | budget 보고 | `budget.calculate()` | Founder 검토, 대사 생성 전 점검 | JSON(정렬 키), R1~R8 × 묶음 0·10·20·30·40 |
+| 단계 범위 | `ranges.calculate()` / `python3 -m db.tools.eventsys ranges` | 말투 검사기 `scene-report`, `agentq.py packet` | `eventsys.ranges.v1` jsonl(장면 × 히로인, formulas 5.2½) + 사람용 CSV |
 
 ### 정본과 다시 만드는 것
-정본: 시드 규칙 행, `docs/design/event-system/*`, `year.json`(시드에서 내보낸 것). 이 도구의 출력은 모두 다시 만드는 산출물이며 저장소에 넣지 않는다. 5·7·10월 fixture는 설계 표를 옮긴 사본이다. 사건이 시드로 들어가면 fixture 대신 시드를 읽게 바꾼다.
+정본: 시드 규칙 행, `docs/design/event-system/*`, `year.json`(시드에서 내보낸 것). 이 도구의 출력은 모두 다시 만드는 산출물이다. 단계 범위의 사람용 CSV만 저장소에 넣고(`ranges --check`로 최신인지 본다) jsonl은 `build/`(git 밖)에 만든다. 달력 실행은 장면 채우기가 `year.json`에 넣은 공통 사건 사본(`p3.common.m03.*` 등)을 건너뛰고 설계 데이터로 한 번만 센다. 5·7·10월 fixture는 설계 표를 옮긴 사본이다. 사건이 시드로 들어가면 fixture 대신 시드를 읽게 바꾼다.
 
 ### 확장할 때
 히로인·사건이 늘면 fixture(나중엔 시드)에 사건을 더하면 된다. 배역 MBTI는 `cast.jsonl`에서, A·B는 자리 `@a`·`@b`에서 읽는다. 규칙 값은 시드 행만 바꾼다. 점수 규칙을 바꿀 때는 `rules.py`만 고치고 `test_eventsys_rules`를 늘린다.
@@ -884,4 +890,4 @@ flowchart LR
 ### 확장할 때
 - 유형 추가: 유형 말투 문서 + `type.<MBTI>.voice.json` + 등록부 한 줄. 코드는 그대로.
 - 형태소 분석기(V8)를 넣으면 `korean.classify`만 바꾼다. 결과 JSON은 그대로.
-- 단계 범위 파일이 생기면 `scene_report.STAGE_RANGE` 근사표 대신 그 파일을 읽는다.
+- 단계 범위는 `ranges.rows()`로 실행 안에서 얻는다(`build/` 파일 아님). `scene_report.STAGE_RANGE` 근사표는 범위 줄이 없는 장면에만 쓴다.
