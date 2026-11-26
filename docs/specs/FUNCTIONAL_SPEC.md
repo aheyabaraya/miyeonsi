@@ -575,19 +575,19 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 | 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
 |---|---|---|---|---|
 | FS-UCOL-01 | 파일 하나 = 파트 하나: 그림(`art.json`·배경 등록표 항목 파일·게임 그림 사본), 기획(`lines/<사건>.json`·`scenes.json` 글 칸), 소리(`audio.json`·소리 등록표·게임 소리 사본), 읽기만(등장·선택 축·선택지 수·점수), 만들어짐(시드 장면 행·`year.json`·보고) | 일부 구현 | README 3절 | Founder 질문, 제안 ADR-0002 |
-| FS-UCOL-02 | `collab` 명령: 파트별 쓰기(`art set-background`·`add-background`, `writing apply`, `sound set-scene`·`add-cue`·`add-audio`), `check --part`(파트 범위 밖 파일이면 실패), `sync`, `preview`, `shot` | 일부 구현 | README 4절 | — |
-| FS-UCOL-03 | 반영 길: 원고 → 형식 → 말투 → 점수 규칙 → `scenes` → `ranges --check` → `seed-scenes` → `yeardb export` → `yeardb check`·`save_compat check` → Ren'Py | 일부 구현 | README 4절 | 장면 채우기 10절 |
+| FS-UCOL-02 | `collab` 명령: `list`의 모든 편집 문자열 `rows`, 원본 장면에 적용하는 `writing patch`(문장·화자·대사 줄 추가/삭제), `apply --part writing --patch`, `art set-background`, `sound set-scene`, 선택적 `check --guard`, `sync`, `play`. 새 자산 등록·정지 합성·스크린숏 명령은 다음 단계 | 일부 구현 | README 4.2절 | — |
+| FS-UCOL-03 | 반영 길: 원본 장면에 텍스트 패치 → 중첩 모양·선택지 열쇠·화자·토큰·말투·장면 검사 → `seed-scenes`·말투 보고·필요할 때 범위 → `yeardb export` 한 번 → `yeardb check`·`save_compat check` → Ren'Py. 실패 시 `game/data/`·`db/seed/`·보고·범위 CSV를 새 파일까지 포함해 복원 | 일부 구현 | README 4.2절 | 장면 채우기 10절 |
 | FS-UCOL-04 | 미리보기 네 단계: Unity 창 대략 합성, Pillow 정지 합성(목업 방식, 게임 사본 초상), Ren'Py 장면 하나 스크린숏, 소리 이어 듣기 | 일부 구현 | README 5절 | 목업 `make_mock.py` |
 | FS-UCOL-05 | 소리 칸 `scenefill.audio.v1`: 장면마다 `bgm`(없음·keep 유지, null 끔), `ambience`(없음 끔), `cues[]`(대사 줄 열쇠 + 효과음 + 글자 안내) | 일부 구현 | README 6.1 | — |
 | FS-UCOL-06 | Ren'Py 재생: `music`·새 `ambience`·`sound` 채널, 사건 시작·줄 표시 때 재생, 소리는 상태가 아님, 불러오면 음악·환경음만 다시 계산, `events[].audio`는 문장 지문(T) | 일부 구현 | README 6.3 | 세이브 계약, 공통 원칙 「표시와 복원은 보상이 아님」 |
 | FS-UCOL-07 | 권리 칸(제작자·출처 종류·이용 조건·증빙·표기·생성 기록·참고·파생·권리 상태). 명령은 `unknown`·`private_only`만 쓴다 | 설계 | README 8절 | 자산 표, A003 |
-| FS-UCOL-08 | Unity 프로젝트 `tools/unity-editor/`(에디터 전용, 저장소 데이터를 가져오지 않고 읽기만, 게임 빌드 밖) | 구현됨(실행 검증 대기) | README 9절 | ADR-0001 |
-| FS-UCOL-09 | 저장하면 게임에: Unity 저장 → 파트 검사 → 통과면 자동 `sync`(`seed-scenes` → `yeardb export` → `game/data/year.json`) → 개발용 장면 미리보기 모드(`module_review` 방식, 같은 진행 엔진, 저장·해금 없음, 출시 빌드 제외)가 그 장면을 연다. 호감 값·앞 기억을 골라 변형 확인. 실패면 게임 파일 그대로 | 구현됨(실행 검증 대기) | README 4.1절 | Founder 보충 2026-11-26 |
+| FS-UCOL-08 | Unity 프로젝트 `tools/unity-editor/`(에디터 전용, 저장소 데이터를 자산으로 가져오지 않음). 필요한 내장 모듈만 manifest에 명시, Python 3.10 이상·SDK 경로를 EditorPrefs에서 지정, 저장 중 진행 표시 | 구현됨(실행 검증 대기) | README 9절 | ADR-0001 |
+| FS-UCOL-09 | 저장하면 게임에: Unity 텍스트 패치 → 파트 검사 → 자동 `sync`(포맷 5 내보내기 한 번, 전체 게임 데이터 실패 복원) → 기존 미리보기 프로세스 그룹 종료 후 개발용 Ren'Py 장면 미리보기. 호감 값·앞 기억을 골라 변형 확인. 실패면 게임 데이터 이전 바이트 유지 | 구현됨(실행 검증 대기) | README 4.1절 | Founder 보충 2026-11-26 |
 
 ### 동작 흐름
 1. 담당자가 Unity 창에서 장면을 고르고 고친다(배경·대사·소리).
-2. 창은 `collab` 명령으로 원고·등록표에 쓰고 그 파트의 검사를 돌려 결과를 사유 코드 그대로 보여 준다.
-3. 통과하면 `collab sync`가 시드·`game/data/year.json`을 다시 만들고, 장면 미리보기 모드가 그 장면을 진짜 게임으로 연다(FS-UCOL-09). PR에는 미리보기 ②·③을 붙인다.
+2. 대사 창은 `rows`에서 바뀐 문자열과 대사 줄 추가·삭제만 패치로 보내고, `collab`의 검사 결과를 사유 코드 그대로 보여 준다.
+3. 통과하면 `collab sync`가 시드와 내보내기 소유 게임 데이터를 다시 만들고, 장면 미리보기 모드가 그 장면을 연다(FS-UCOL-09). 실제 Unity·Ren'Py 실행 검증은 남아 있다.
 4. 담당자가 파트 브랜치로 PR을 열고 Founder가 하나씩 병합한다.
 
 ### 경계와 예외
