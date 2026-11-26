@@ -7,7 +7,7 @@ renpy/phase3-year-runtime/game/data (the exported game data); media are copied f
     python3 -m db.tools.collab site --out build/collab-site [--game]
 
 Output: data/site.json, assets/<path under game/>, py/ (voice checker for Pyodide), the UI files of
-tools/collab-web (except api/), and with --game the Ren'Py web build in game/.
+tools/collab-web (including api/ and vercel.json; the output folder is the Vercel project root), and with --game the Ren'Py web build in game/.
 """
 import csv
 import datetime
@@ -426,7 +426,8 @@ def build(out, game=False):
         messages.append('화면 파일이 아직 없습니다(data·assets만 만듦): ' + ', '.join(missing))
     if web.is_dir():
         for item in sorted(web.iterdir()):
-            if item.name in ('api',) or item.name.startswith('.'):
+            # api/ ships with the site: the deployed folder is the Vercel project root.
+            if item.name.startswith('.'):
                 continue
             dest = out / item.name
             if item.is_dir():
