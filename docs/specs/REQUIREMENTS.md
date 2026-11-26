@@ -216,7 +216,7 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | FR-CALC-03 | 사건 데이터의 구조 위반(선택지 수·기억·등장·함정·열림 조건)을 막는다 | formulas 5절 | FS-CALC-01 | 충족 | `test_eventsys_model_count` 실패 사례 5종 |
 | FR-CALC-04 | 정해지지 않은 값을 지어내지 않고 범위로 판정한다 | AGENTS.md(빈칸은 빈칸으로), F16 | FS-CALC-07 | 충족 | `test_eventsys_budget` 합성 사건 |
 | FR-CALC-05 | 히로인이 말하는 장면 × 히로인마다 선택 직전에 닿을 수 있는 호감 범위·단계를 실제 규칙(궁합표 시작 호감, 점수 규칙, 등장 하한, 점검, 사건 순서)으로 계산해 파일로 낸다. 말투 검사·대사 생성은 달별 어림표 대신 이 파일을 읽는다 | F43, formulas 5.2½, stage-matching 2절 | FS-CALC-08, `ranges.py` | 충족 | `test_eventsys_ranges` |
-| FR-CALC-06 | 범위 파일의 말투 수준은 관계가 없으면 둘 다, 관계가 있으면 말투 검사기 규칙으로 정한다(계산기에 말투 규칙 사본 없음) | F20·F22·F39·F42, formulas 5.2½ | FS-CALC-08 `speech_rule` | 부분(관계가 모두 비어 있는 지금은 둘 다. 관계 경로는 말투 검사기 #31과 합친 임시 사본에서만 확인) | `test_eventsys_ranges` 연결 시험 |
+| FR-CALC-06 | 범위 파일의 말투 수준은 관계가 없으면 둘 다, 관계가 있으면 말투 검사기 규칙으로 정한다(계산기에 말투 규칙 사본 없음) | F20·F22·F39·F42, formulas 5.2½ | FS-CALC-08 `speech_rule` | 충족(새얀 동기·루아 선배는 말투 검사기 규칙, 관계가 빈 나츠는 둘 다) | `test_eventsys_ranges`, `ranges` 실행 |
 | NFR-CALC-01 | 점수 규칙은 `rules.py` 한 곳에만 있다. 규칙 값은 시드에서 읽는다 | formulas 5절, 정본 하나 원칙 | FS-CALC-02 | 충족 | 코드 검토, `test_eventsys_rules` |
 | NFR-CALC-02 | 사건 끝 처리는 런타임 `p2_core.py`와 같은 결과를 낸다 | F16, 런타임·세이브 계약 | FS-CALC-03 | 충족 | `test_eventsys_parity` |
 | NFR-CALC-03 | 같은 입력이면 같은 바이트를 낸다 | formulas 5절 | `__main__.py --json`, `ranges --json` | 충족 | `test_eventsys_cli`, `test_eventsys_budget`, `test_eventsys_ranges` |

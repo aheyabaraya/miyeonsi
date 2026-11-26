@@ -35,7 +35,7 @@
   },
   "stageRangesFile": "build/eventsys/stage_ranges.jsonl",
   "stageSources": {
-   "어림": 193
+   "range": 193
   },
   "tiers": "lines/*.json registers (one variant per line)"
  },
@@ -199,7 +199,7 @@
    "codes": {
     "LEN_TOO_MANY_SENTENCES:warn": 1
    },
-   "contentTodo": 20,
+   "contentTodo": 35,
    "fail": 0,
    "lines": 77,
    "pass": 76,
@@ -207,7 +207,7 @@
   },
   "cast.08": {
    "codes": {},
-   "contentTodo": 0,
+   "contentTodo": 6,
    "fail": 0,
    "lines": 25,
    "pass": 25,
