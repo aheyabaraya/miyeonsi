@@ -1,0 +1,151 @@
+import copy
+import importlib.util
+import json
+import subprocess
+import sys
+import unittest
+from unittest.mock import patch
+
+from db.tools.eventsys import ranges, scene_seed, simulate
+from db.tools.eventsys.model import cast_data, events
+
+FLOORS = {'2024-03': 0, '2024-05': 20, '2024-07': 40, '2024-10': 75}
+
+
+class StageRangeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.result = ranges.calculate()
+        cls.rows = cls.result['rows']
+
+    def test_stage_of_value(self):
+        self.assertEqual([ranges.stage(v) for v in (0, 19, 20, 59, 60, 79, 80, 100)], [0, 0, 20, 40, 60, 60, 80, 80])
+        self.assertEqual(ranges.stages_between(15, 85), [0, 20, 40, 60, 80])
+
+    def test_row_shape_and_invariants(self):
+        keys = ['event_id', 'beat_id', 'game_cast_id', 'game_event_id', 'game_beat_id', 'scene_kind',
+                'min_affection', 'max_affection', 'stages', 'stage_split', 'cells', 'event_month',
+                'speech_tiers', 'relation', 'input_hash', 'calc_version']
+        for row in self.rows:
+            with self.subTest(row=(row['beat_id'], row['game_cast_id'])):
+                self.assertEqual(list(row), keys)
+                self.assertTrue(0 <= row['min_affection'] <= row['max_affection'] <= 100)
+                self.assertEqual(row['stages'], ranges.stages_between(row['min_affection'], row['max_affection']))
+                per_stage = len(row['stages']) if row['stage_split'] else 1
+                self.assertEqual(row['cells'], (3 if row['scene_kind'] == 'beat' else 1) * per_stage)
+                self.assertEqual(row['calc_version'], 'eventsys.ranges.v1')
+                self.assertRegex(row['input_hash'], r'^sha256:[0-9a-f]{64}$')
+                self.assertEqual(row['game_beat_id'], row['game_event_id'] + '.b0')
+                suffix = 'entry' if row['scene_kind'] == 'entry' else row['beat_id'].split('.')[1]
+                self.assertEqual(row['game_event_id'], f"p3.common.m{row['event_month'][5:]}.{suffix}")
+                if row['relation'] is None:
+                    self.assertEqual(row['speech_tiers'], ['polite', 'casual'])
+
+    def test_entry_and_stage_beats(self):
+        kinds = {(row['event_id'], row['scene_kind']) for row in self.rows}
+        self.assertEqual({kind for _, kind in kinds}, {'entry', 'beat'})
+        self.assertEqual(len({event for event, kind in kinds if kind == 'entry'}), 4)
+        split = sorted({row['beat_id'] for row in self.rows if row['stage_split']})
+        self.assertEqual(split, ['m03.b5', 'm05.b5', 'm07.b5', 'm10.b6'])
+
+    def test_speech_rule_seam(self):
+        seen = []
+        def fake(cid, mbti, relation, stages, month, game_event):
+            seen.append((cid, mbti, relation, tuple(stages), month, game_event))
+            return ['casual']
+        result = ranges.calculate(tier_rule=fake)
+        self.assertEqual(len(seen), len(result['rows']))
+        self.assertTrue(all(row['speech_tiers'] == ['casual'] for row in result['rows']))
+        by_key = {(r['game_cast_id'], r['game_event_id']): r for r in result['rows']}
+        for cid, _, relation, stages, month, game_event in seen:
+            self.assertEqual(list(stages), by_key[(cid, game_event)]['stages'])
+            self.assertEqual(month, by_key[(cid, game_event)]['event_month'])
+        rule = ranges.speech_rule({'cast.01': None, 'cast.04': None})
+        self.assertEqual(rule('cast.01', 'ENFP', None, [0], '2024-03', 'x'), ['polite', 'casual'])
+
+    @unittest.skipIf(importlib.util.find_spec('db.tools.voice') is not None, 'voice checker installed')
+    def test_set_relation_without_voice_checker_fails_loudly(self):
+        with self.assertRaisesRegex(ValueError, 'E_SPEECH_RULES'):
+            ranges.speech_rule({'cast.04': 'senior'})
+
+    def test_sorted_and_deterministic(self):
+        order = [(r['event_id'], r['beat_id'], r['game_cast_id']) for r in self.rows]
+        self.assertEqual(order, sorted(order))
+        self.assertEqual(len(order), len(set(order)))
+        self.assertEqual(ranges.render_jsonl(self.rows), ranges.render_jsonl(ranges.calculate()['rows']))
+
+    def test_presence_floor_and_slots(self):
+        firsts = {}
+        for row in self.rows:
+            firsts.setdefault((row['event_id'], row['game_cast_id']), row)
+        for row in firsts.values():
+            self.assertGreaterEqual(row['min_affection'], FLOORS[row['event_month']])
+        m03_b1 = [row['game_cast_id'] for row in self.rows if row['beat_id'] == 'm03.b1']
+        self.assertEqual(m03_b1, [cast_data()['slots']['@main']])
+        self.assertEqual({row['event_month'] for row in self.rows}, set(FLOORS))
+
+    def test_entry_ends_come_from_calendar_runs(self):
+        entry = self.result['summary']['entry']
+        firsts = {}
+        for row in self.rows:
+            firsts.setdefault((row['event_id'], row['game_cast_id']), row)
+        for (event_id, cid), row in firsts.items():
+            run = entry[cid]['events'][event_id]
+            self.assertEqual(row['max_affection'], run['high']['affection'])
+            low = run['low']['affection'] if run['low'] else 0
+            self.assertEqual(row['min_affection'], max(FLOORS[row['event_month']], low))
+
+    def test_beat_deltas_use_score_rule(self):
+        beat = {'beatID': 'synthetic', 'slots': ['@main'],
+                'options': [{'key': 'a', 'family': 'personality', 'appeal': 'E'},
+                            {'key': 'b', 'family': 'personality', 'appeal': 'I'},
+                            {'key': 'c', 'family': 'personality', 'appeal': None}]}
+        self.assertEqual(ranges.beat_deltas(beat, '@main', 'ENFP', set()), (-5, 5))
+        gaps = set()
+        undecided = {'beatID': 'synthetic.null', 'slots': ['@main'],
+                     'options': [{'key': k, 'family': 'authored', 'authored': {'@main': None}} for k in 'abc']}
+        self.assertEqual(ranges.beat_deltas(undecided, '@main', 'ENFP', gaps), (-5, 5))
+        self.assertTrue(gaps)
+
+    def test_heroine_absent_in_upper_run_has_no_rows(self):
+        original = ranges._entries
+        natsu = cast_data()['slots']['@b']
+        def entries(policy, target, band, bound, event_data):
+            seen = original(policy, target, band, bound, event_data)
+            if target == natsu and policy == 'opt':
+                seen['ev.2024-07.summer'] = dict(seen['ev.2024-07.summer'], present=False)
+            return seen
+        with patch.object(ranges, '_entries', entries):
+            result = ranges.calculate()
+        before = {row['event_month'] for row in self.rows if row['game_cast_id'] == natsu}
+        after = {row['event_month'] for row in result['rows'] if row['game_cast_id'] == natsu}
+        self.assertEqual(after, before - {'2024-07'})
+        self.assertIn('2024-03', after)
+
+    def test_input_hash_tracks_inputs(self):
+        data = events()
+        changed = copy.deepcopy(data)
+        changed[1]['beats'][0]['options'][0]['appeal'] = 'N' if changed[1]['beats'][0]['options'][0].get('appeal') == 'S' else 'S'
+        self.assertNotEqual(ranges.input_hash(data), ranges.input_hash(changed))
+        self.assertEqual(ranges.input_hash(data), ranges.input_hash(copy.deepcopy(data)))
+
+    def test_scene_seed_copies_are_not_counted_twice(self):
+        self.assertTrue(scene_seed.owned_event('p3.common.m05.b1'))
+        self.assertFalse(scene_seed.owned_event('p3.saeyan.meet'))
+        seen = []
+        main = cast_data()['slots']['@main']
+        simulate.run_between_events('opt', main, 40, 'optimistic',
+                                    observe=lambda event, date, affection, present: seen.append(event['eventID']))
+        self.assertEqual(seen, [event['eventID'] for event in events()])
+
+    def test_committed_csv_is_current(self):
+        self.assertEqual([p for p in ranges.check(self.result) if 'stage_ranges_prototype.csv' in p], [])
+
+    def test_cli_json_matches_rows(self):
+        output = subprocess.check_output([sys.executable, '-m', 'db.tools.eventsys', 'ranges', '--json'])
+        lines = [json.loads(line) for line in output.decode('utf-8').splitlines()]
+        self.assertEqual(lines, self.rows)
+
+
+if __name__ == '__main__':
+    unittest.main()

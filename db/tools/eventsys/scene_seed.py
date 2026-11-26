@@ -57,6 +57,9 @@ def _owned_event(eid):
     return eid is not None and eid.startswith(OWNED_PREFIXES)
 
 
+owned_event = _owned_event   # public: simulate.py skips these year.json copies (fixture plays them)
+
+
 class Builder:
     def __init__(self):
         self.t = {n: _load(n) for n in ('event', 'template_beat', 'calendar_slot', 'event_cast_binding', 'event_line',

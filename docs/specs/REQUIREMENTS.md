@@ -132,7 +132,7 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | FR-EVT-10 | MBTI 글자만 보고 집중하는 플레이어도 10월 경계에서 80에 닿는다 | 기획서 14쪽 5번, F6 | FS-EVT-10 | 미충족(설계) | 예산 검사 R1·R8 |
 | NFR-EVT-01 | 대사 칸은 경로 수가 아니라 히로인·비트 수에 1차로만 는다 | F16 | FS-EVT-10 | 충족(설계 계산) | `formulas.md` 2절, `data/cell_counts.csv` |
 | NFR-EVT-02 | 정본 한 곳: 점수 규칙·감정·함정·결론 값은 각자 한 표에서만 고친다 | 정본 지도 | event-system `backend-review.md` 2절 | 부분 | 검토 G2(유형 반응표) 해결 전까지 부분 |
-| NFR-EVT-03 | 히로인·비트를 늘려도 단계 범위·대사 칸·예산을 계산기가 다시 낸다 | EV37 | FS-EVT-10 | 미충족 | 계산기 구현 뒤 |
+| NFR-EVT-03 | 히로인·비트를 늘려도 단계 범위·대사 칸·예산을 계산기가 다시 낸다 | EV37 | FS-EVT-10 | 부분(단계 범위 `ranges`·기본 칸 `count`·예산 `budget`. 단계 맞춤 뒤 칸 수는 아직) | `test_eventsys_ranges` 등 |
 | NFR-EVT-04 | 점수는 시드에 저장하지 않는다 | 변경 관리 R4 | FS-EVT-03 | 미충족(설계) | 내보내기 검사 |
 
 ## 런타임·세이브 (PR 6)
@@ -215,9 +215,12 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | FR-CALC-02 | 80점 예산 R1~R8을 시작 호감 묶음마다 판정한다 | formulas 4.2, 기획서 14쪽 5·6번, 15쪽 10번 | FS-CALC-07, `budget.py` | 부분(R3은 EV10 미정. 나머지 7개 PASS, F26·F27 반영) | `test_eventsys_budget` |
 | FR-CALC-03 | 사건 데이터의 구조 위반(선택지 수·기억·등장·함정·열림 조건)을 막는다 | formulas 5절 | FS-CALC-01 | 충족 | `test_eventsys_model_count` 실패 사례 5종 |
 | FR-CALC-04 | 정해지지 않은 값을 지어내지 않고 범위로 판정한다 | AGENTS.md(빈칸은 빈칸으로), F16 | FS-CALC-07 | 충족 | `test_eventsys_budget` 합성 사건 |
+| FR-CALC-05 | 히로인이 말하는 장면 × 히로인마다 선택 직전에 닿을 수 있는 호감 범위·단계를 실제 규칙(궁합표 시작 호감, 점수 규칙, 등장 하한, 점검, 사건 순서)으로 계산해 파일로 낸다. 말투 검사·대사 생성은 달별 어림표 대신 이 파일을 읽는다 | F43, formulas 5.2½, stage-matching 2절 | FS-CALC-08, `ranges.py` | 충족 | `test_eventsys_ranges` |
+| FR-CALC-06 | 범위 파일의 말투 수준은 관계가 없으면 둘 다, 관계가 있으면 말투 검사기 규칙으로 정한다(계산기에 말투 규칙 사본 없음) | F20·F22·F39·F42, formulas 5.2½ | FS-CALC-08 `speech_rule` | 충족(새얀 동기·루아 선배는 말투 검사기 규칙, 관계가 빈 나츠는 둘 다) | `test_eventsys_ranges`, `ranges` 실행 |
 | NFR-CALC-01 | 점수 규칙은 `rules.py` 한 곳에만 있다. 규칙 값은 시드에서 읽는다 | formulas 5절, 정본 하나 원칙 | FS-CALC-02 | 충족 | 코드 검토, `test_eventsys_rules` |
 | NFR-CALC-02 | 사건 끝 처리는 런타임 `p2_core.py`와 같은 결과를 낸다 | F16, 런타임·세이브 계약 | FS-CALC-03 | 충족 | `test_eventsys_parity` |
-| NFR-CALC-03 | 같은 입력이면 같은 바이트를 낸다 | formulas 5절 | `__main__.py --json` | 충족 | `test_eventsys_cli`, `test_eventsys_budget` |
+| NFR-CALC-03 | 같은 입력이면 같은 바이트를 낸다 | formulas 5절 | `__main__.py --json`, `ranges --json` | 충족 | `test_eventsys_cli`, `test_eventsys_budget`, `test_eventsys_ranges` |
+| NFR-CALC-04 | 범위 파일은 입력이 바뀌면 다시 만들어야 한다고 알린다(대사 글만 바뀌면 그대로) | formulas 5.2½ `input_hash` | `ranges --check` | 충족 | `test_eventsys_ranges` |
 
 ## 장면 채우기 · 제작 2단계
 
@@ -255,5 +258,5 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | FR-VCHK-06 | 현재 초안 대사 전부의 결과를 히로인·코드별로 세고 고쳐 쓸 줄 목록을 낸다(대사는 고치지 않음) | 과제 3번 | FS-VCHK-08 | 충족 | `scene-report --check` |
 | FR-VCHK-07 | 히로인은 첫 만남 사건이 끝날 때까지 플레이어에게 해요체만 쓴다. 첫 만남은 사건 데이터(`introduced`)에서 읽는다(달·배역 특례 없음) | F39 | FS-VCHK-10 | 충족 | `test_first_meeting_is_polite_only`, 보고 「가정」 표 |
 | FR-VCHK-08 | 줄임말은 문자·단체방 화면에서만 유형이 허용할 때 쓴다. 화면은 장면 데이터에서 읽는다 | F40 | FS-VCHK-11 | 충족 | `test_istp_chat_abbreviation_only_on_message_screen` |
-| FR-VCHK-09 | 닿는 호감 단계는 계산기 범위 파일에서 읽고, 근사값을 쓴 결과는 「어림」으로 표시한다. 판 없음은 콘텐츠 할 일로, 말투 실패와 나눈다 | F43 | FS-VCHK-12 | 충족(범위 파일은 계산기 PR) | `SceneReportF43` 시험, 보고 「콘텐츠 할 일」 표 |
+| FR-VCHK-09 | 닿는 호감 단계는 계산기 범위(실행 안에서 계산, 새 사본에서도 따로 할 일 없음)에서 얻고, 근사값을 쓴 결과는 「어림」으로 표시한다. 판 없음은 콘텐츠 할 일로, 말투 실패와 나눈다 | F43 | FS-VCHK-12 | 충족 | `SceneReportF43` 시험(기본값이 `build/` 파일이 아닌 `ranges.rows()`인지 포함), 보고 「콘텐츠 할 일」 표 |
 | NFR-VCHK-01 | 표준 라이브러리만, 같은 입력·프로필·판이면 같은 결과, 게임 실행에 안 들어감 | README 6.1 | `db/tools/voice/` | 충족 | `test_deterministic`, 보고 `--check` |

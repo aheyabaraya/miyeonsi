@@ -7,9 +7,10 @@ Input: seed rows `event_line` / `choice_option` of events `p3.common.m03|m05|m07
 Context assumptions (reported in the output, README §7 "ctx decides the verdict"):
 - addressee = player for every heroine line (draft lines carry no addressee tag);
 - relation = peer for all three heroines (cast.relation is null; V4/P2 undecided);
-- reachable affection stages per beat x heroine come from the calculator range file
-  `build/eventsys/stage_ranges.jsonl` (formulas.md 5.2 1/2) when it has a row; otherwise from the month
-  table STAGE_RANGE (approximation: March from 0, then the F18 appearance floors May 20 / July 40 /
+- reachable affection stages per scene x heroine come from the calculator ranges, computed in-process
+  with `db.tools.eventsys.ranges.rows()` (formulas.md 5.2 1/2, same rows as the git-ignored
+  `build/eventsys/stage_ranges.jsonl`, so a fresh checkout needs no build step); a scene without a row
+  falls back to the month table STAGE_RANGE (approximation: March from 0, then the F18 appearance floors May 20 / July 40 /
   October 75 -> stage 60). Every result that used the month table is marked stageSource "어림" (F43).
 
 Content to-dos (F43): VARIANT_MISSING / VARIANT_EXTRA mean a speech-tier variant is not written yet.
@@ -36,17 +37,22 @@ CONTENT_TODO_CODES = ('VARIANT_MISSING', 'VARIANT_EXTRA')
 SOURCE_RANGE, SOURCE_APPROX = 'range', '어림'
 
 
-def load_stage_ranges(path=STAGE_RANGES_FILE):
-    """{(design event ID, design beat ID, castID): stages} from the calculator output, {} if absent."""
+def stage_range_rows(path=None):
+    """Calculator range rows (eventsys.ranges.v1). Default: computed in-process from the repository inputs,
+    never read from build/ (a missing or stale build file must not change the report). path: read that file."""
+    if path is None:
+        from ..eventsys import ranges
+        return ranges.rows()
     path = pathlib.Path(path)
     if not path.is_file():
-        return {}
-    out = {}
-    for line in path.read_text(encoding='utf-8').splitlines():
-        if line.strip():
-            row = json.loads(line)
-            out[(row['event_id'], row['beat_id'], row['game_cast_id'])] = list(row['stages'])
-    return out
+        return []
+    return [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines() if line.strip()]
+
+
+def load_stage_ranges(path=None, rows=None):
+    """{(design event ID, design beat ID, castID): stages}; see stage_range_rows for path."""
+    rows = stage_range_rows(path) if rows is None else rows
+    return {(row['event_id'], row['beat_id'], row['game_cast_id']): list(row['stages']) for row in rows}
 
 
 def _scene_ref(ev_row):
@@ -138,7 +144,8 @@ def run():
     channel_of = {s['sceneID']: s.get('dialogueChannel', 'spoken') for e in scenes['events'] for s in e['scenes']}
     scene_event = {s['sceneID']: e['eventID'] for e in scenes['events'] for s in e['scenes']}
     seed_events = {r['event_id']: r for r in _jsonl('event.jsonl')}
-    ranges = load_stage_ranges()
+    range_rows = stage_range_rows()
+    ranges = load_stage_ranges(rows=range_rows)
     sources = Counter()
     rows = []
     skipped = Counter()
@@ -212,7 +219,9 @@ def run():
         'assumptions': {'addressee': 'player', 'relation': {c: relation_of.get(c) or f'{RELATION} (default, seed null)'
                                                             for c, _, _ in sorted(HEROINES.values())},
                         'stageRange': STAGE_RANGE,
-                        'stageRangesFile': str(STAGE_RANGES_FILE.relative_to(ROOT)),
+                        'stageRangesSource': 'db.tools.eventsys.ranges.rows() (same rows as '
+                                             + str(STAGE_RANGES_FILE.relative_to(ROOT)) + ')',
+                        'stageRangesInputHash': sorted({r['input_hash'] for r in range_rows}),
                         'stageSources': dict(sorted(sources.items())),
                         'messageScenes': sorted(k for k, v in channel_of.items() if v == 'message'),
                         'tiers': 'lines/*.json registers (one variant per line)'},
@@ -264,10 +273,12 @@ def render_md(data):
            '| 상대 | 플레이어 | 초안 줄에 상대 표시가 없다 |',
            '| 관계 | ' + ' · '.join(f"{LABEL[c].split(' (')[0]}: `{v}`" for c, v in data['assumptions']['relation'].items()) +
            ' | 시드 `cast.relation`. 비어 있으면 동기로 본다 |',
-           '| 닿는 호감 단계 | 계산기 단계 범위 파일 `' + data['assumptions']['stageRangesFile'] + '`(비트 × 히로인)이 있으면 그 값, 없으면 달별 표 「어림」: ' +
+           '| 닿는 호감 단계 | 계산기 단계 범위(`ranges.rows()`를 이 실행 안에서 계산, `build/` 파일은 읽지 않음, 입력 해시 `' +
+           ', '.join(h.split(':')[-1][:12] for h in data['assumptions']['stageRangesInputHash']) +
+           '`). 범위 줄이 없는 장면만 달별 표 「어림」: ' +
            ' · '.join(f"{m}: {','.join(map(str, s))}" for m, s in data['assumptions']['stageRange'].items()) +
            ' | 이번 실행: ' + ', '.join(f'{k} {v}줄' for k, v in data['assumptions']['stageSources'].items()) +
-           '. 「어림」 줄의 판정과 할 일은 범위 파일이 생기면 바뀔 수 있다(F43) |',
+           '. 범위 입력(사건·문턱·달력·관계)이 바뀌면 해시가 바뀌어 `--check`가 오래됨으로 잡는다(F43) |',
            '| 말투 수준 | 원고 파일 `registers`의 한 변형 | 원고는 줄마다 한 변형만 썼다 |',
            '| 화면 | `scenes.json` 장면의 `dialogueChannel`(없으면 말 `spoken`). 지금 `message`: ' +
            (', '.join(sorted(data['assumptions'].get('messageScenes', []))) or '없음') + ' | 문자·단체방 화면 규칙(F40) |',
@@ -300,7 +311,7 @@ def render_md(data):
     todo = [r for r in data['lines'] if r.get('contentTodo')]
     out += ['', '## 콘텐츠 할 일: 판 필요', '',
             f'{len(todo)}줄. 그 줄이 보일 수 있는 호감 단계에서 원고에 없는 말투 수준 변형이 필요하다(또는 닿지 않는 변형이 있다). '
-            '도구 실패가 아니라 쓸 일이다. 단계 근거가 「어림」이면 단계 범위 파일이 생긴 뒤 다시 본다.', '',
+            '도구 실패가 아니라 쓸 일이다. 단계 근거가 「어림」이면 그 장면의 계산 범위가 생긴 뒤 다시 본다.', '',
             '| 줄 ID | 있는 판 | 필요한 판 (단계) | 단계 근거 | 문장 |', '|---|---|---|---|---|']
     for r in sorted(todo, key=lambda r: r['lineID']):
         need = '; '.join(f"{'없음 ' if i['code'] == 'VARIANT_MISSING' else '닿지 않음 '}{','.join(map(str, i['expected']))}"
