@@ -48,6 +48,7 @@ python3 tests/phase9/test_event_flow.py
 python3 tests/phase9/test_speech_tiers.py
 python3 tests/phase9/test_format5.py
 python3 tests/phase9/test_scene_fill_flow.py
+python3 tests/phase9/test_event_merge.py
 if [[ "$LINT" == 1 ]]; then
   : "${RENPY_SDK:?Set RENPY_SDK to an extracted RenPy 8.5.3 SDK directory}"
   if [[ ! -x "$RENPY_SDK/renpy.sh" ]]; then
