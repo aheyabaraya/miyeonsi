@@ -12,6 +12,13 @@ from voice.scene_report import RELATION
 
 SCHEMA = paths.SCHEMA
 GAME_SCOPE = 'phase3.one-route.annual-development'  # the game's annual catalog (format 5 export, runtime compile)
+
+
+def format5_ready(year):
+    """Format 5 is written for the game's annual catalog once the seed registers the runtime speech-tier
+    flags (the 2026-11-26 format-5 seed). Older seeds (frozen migration fixtures) export year + actors only."""
+    flags = set(year.get('relationshipFlags') or ())
+    return year.get('scope') == GAME_SCOPE and {'tier.casual', 'tier.close'} <= flags
 SEED = paths.SEED
 PENDING = paths.PENDING
 RUNTIME = paths.RUNTIME

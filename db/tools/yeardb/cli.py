@@ -59,8 +59,8 @@ def _generated(args):
     )
     runtime = pathlib.Path(args.runtime_root)
     year_files = {pathlib.Path(args.year): year_text, **{dest: text for dest, text in _actor_paths(args.year, actor_texts).values()}}
-    if json.loads(year_text).get('scope') != core.GAME_SCOPE:
-        # Format 5 is the game's annual catalog; other scopes (synthetic test catalogs) export year + actors only.
+    if not core.format5_ready(json.loads(year_text)):
+        # Synthetic test catalogs and pre-format-5 seeds (no tier flags) export year + actors only.
         return year_files, warnings
     narrative = runtime / 'game/data/narrative'
     config = json.loads((narrative / 'annual-config.json').read_text(encoding='utf-8'))

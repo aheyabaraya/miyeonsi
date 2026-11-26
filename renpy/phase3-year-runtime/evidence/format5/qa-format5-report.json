@@ -1,0 +1,22 @@
+{
+ "date": "2024-03-29",
+ "mode": "night",
+ "events": [],
+ "badges": {},
+ "lines": 0,
+ "choices": 0,
+ "rejected": 0,
+ "agendaRestByReducer": 2,
+ "natsuIntroduced": true,
+ "tierFlags": {
+  "cast.01": {
+   "tier.casual": true
+  },
+  "cast.04": {},
+  "cast.08": {
+   "tier.casual": true
+  }
+ },
+ "structureFingerprint": "96e5b67ec9c7d8bfd43d6f3753b46c75d9d198ae1d928dc37be1b1933a1ba15d",
+ "storyFormat": 5
+}

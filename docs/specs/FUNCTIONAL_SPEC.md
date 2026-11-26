@@ -596,5 +596,14 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 - `events[].audio`(Unity 협업 #37)의 분류는 그 PR이 정한다. 이 PR은 자막을 글 표로 옮기는 자리만 둔다.
 
 ### 확인한 것
-<!-- FILL -->
+러너: Codex Luna(`gpt-6-luna`, medium, 실행 `eb3fce2f`, 커밋 `8c72afd`)로 첫 회 → Codex 사용 한도(21:06까지)로 막힌 뒤 **Founder 허가로 Haiku 하위 에이전트**(runner: Haiku subagent)가 커밋 `8e54115`(+ 마지막 `format5_ready` 고침)에서 실행. 명령마다 종료 코드 기록.
+- `python3 -m unittest discover -s db/tests` — 234건 OK(건너뜀 1). 첫 회 21건 실패(마이그레이션 시험 자료에 말투 플래그 없음, 합성·phase-1 런타임에 판 5 재료 없음) → 고친 뒤 OK
+- `yeardb.py check` — 9파일 바이트 일치(`WARN A101` 31·`A102` 15·`F168` 4는 기존 경고) · `export --list` 9줄 · `test_format5_export` 4건 OK
+- `migrate.py --check` OK(판 13) · `eventsys ranges --check` OK(76줄) · `voice scene-report --check` OK(진짜 말투 실패 0) · `eventsys validate` OK · 설계도 JSON 2개 OK
+- 인벤토리 검사(읽기만): main 새얀 `fc91d2b5…`·`149614a0…` → 새 새얀 `96e5b67e…` 추가형, main 루아 `34438494…` → 새 루아 `39166ae7…` 추가형
+- `build_annual_module.py --check` OK · `save_compat.py check` OK(인벤토리 9, 출시 2, 옛 판 4 2, 이전 줄 5)
+- 런타임 시험: `test_format5` 19 · `test_save_contract` 40 · `test_event_flow` 29 · `test_speech_tiers` 10 · `test_scene_fill_flow` 4 · phase3 `test_presentation` 25 · `test_year_paths` 11 · `test_annual_continuity` 3 · phase7 `test_all_event_modules` 16 · `test_approved_player_paths` 1 · phase8 `test_pr12_ui_contract` 6 · `test_casanova_eye` 12 · `test_name_colors` 3 — 모두 OK
+- Ren'Py 8.5.3(SDK, 한 번에 하나, 직접 실행): lint 오류 없음(본편 판 5 카탈로그가 Ren'Py Python에서 컴파일됨). 3/29 걷기 PASS(단언 13): 판 5 상태로 3/29 달력에서 시작해 실제 화면 클릭으로 새얀 사건 + 장면 채우기 3월 8사건(`m03.entry`~`m03.end`)을 지나 밤 요약까지(선택지 7번 클릭, 대사는 화면 진행). 저녁 일정 「혼자 쉬기」 두 번만 처리기 명령으로 넘김(클릭이 시험 도구에서 잡히지 않음). 화면 2장: 3월 선택지 화면(정보 띠 「맑음 · 15:40 · 경영학관」이 글 표에서), 3/29 밤 요약(새얀·루아·나츠). 3/29 밤 상태: 나츠 `introduced`, 새얀·나츠 `tier.casual`, 구조 지문 `96e5b67e…`. 증거 `renpy/phase3-year-runtime/evidence/format5/`. 걷기 시작 상태(명령 61개)는 엔진 밖에서 같은 `p2_core`로 만들었다. 걷기 스크립트를 고치느라 4번 다시 돌렸다(시험 도구 쪽 문제, 게임 오류 없음).
+- 시험이 다시 쓰는 기존 증거 파일 3개(`PHASE3_LEGAL_PATHS.*`, `phase7/approved-player-paths.json`)는 되돌렸다(이 PR과 무관).
+- 안 함: 옛 세이브 Ren'Py 실기 불러오기·새 세이브 왕복, 10월까지 걷기, 전체 Ren'Py 시험 묶음, `local_verify.sh` 한 번에 전체, Windows·패키지 빌드.
 

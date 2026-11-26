@@ -102,15 +102,45 @@ flowchart LR
   MIG --> RUN["다음 명령에서<br/>말투 수준 플래그를 올림"]
 ```
 
-<!-- FILL: fingerprints, test results -->
+- 새 구조 지문: 새얀 `96e5b67e…`, 루아 개발 슬라이스 `39166ae7…`. main의 새얀 `fc91d2b5…`(그 앞 `149614a0…`는 기존 이전 줄을 거쳐)와 루아 `34438494…`에서 추가형 자동 이전. 새 이전 줄 없음.
+- 세이브 판(6)은 그대로다. 바뀐 것은 콘텐츠 파일 모양이다.
+
+## 확인
+
+러너: Codex Luna(`gpt-6-luna`, medium, 실행 `eb3fce2f`, 커밋 `8c72afd`)로 첫 회 → Codex 사용 한도(21:06까지)로 막힌 뒤 **Founder 허가로 Haiku 하위 에이전트**(runner: Haiku subagent)가 커밋 `8e54115`(+ 마지막 `format5_ready` 고침)에서 실행. 명령마다 종료 코드 기록.
+- `python3 -m unittest discover -s db/tests` — 234건 OK(건너뜀 1). 첫 회 21건 실패(마이그레이션 시험 자료에 말투 플래그 없음, 합성·phase-1 런타임에 판 5 재료 없음) → 고친 뒤 OK
+- `yeardb.py check` — 9파일 바이트 일치(`WARN A101` 31·`A102` 15·`F168` 4는 기존 경고) · `export --list` 9줄 · `test_format5_export` 4건 OK
+- `migrate.py --check` OK(판 13) · `eventsys ranges --check` OK(76줄) · `voice scene-report --check` OK(진짜 말투 실패 0) · `eventsys validate` OK · 설계도 JSON 2개 OK
+- 인벤토리 검사(읽기만): main 새얀 `fc91d2b5…`·`149614a0…` → 새 새얀 `96e5b67e…` 추가형, main 루아 `34438494…` → 새 루아 `39166ae7…` 추가형
+- `build_annual_module.py --check` OK · `save_compat.py check` OK(인벤토리 9, 출시 2, 옛 판 4 2, 이전 줄 5)
+- 런타임 시험: `test_format5` 19 · `test_save_contract` 40 · `test_event_flow` 29 · `test_speech_tiers` 10 · `test_scene_fill_flow` 4 · phase3 `test_presentation` 25 · `test_year_paths` 11 · `test_annual_continuity` 3 · phase7 `test_all_event_modules` 16 · `test_approved_player_paths` 1 · phase8 `test_pr12_ui_contract` 6 · `test_casanova_eye` 12 · `test_name_colors` 3 — 모두 OK
+- Ren'Py 8.5.3(SDK, 한 번에 하나, 직접 실행): lint 오류 없음(본편 판 5 카탈로그가 Ren'Py Python에서 컴파일됨). 3/29 걷기 PASS(단언 13): 판 5 상태로 3/29 달력에서 시작해 실제 화면 클릭으로 새얀 사건 + 장면 채우기 3월 8사건(`m03.entry`~`m03.end`)을 지나 밤 요약까지(선택지 7번 클릭, 대사는 화면 진행). 저녁 일정 「혼자 쉬기」 두 번만 처리기 명령으로 넘김(클릭이 시험 도구에서 잡히지 않음). 화면 2장: 3월 선택지 화면(정보 띠 「맑음 · 15:40 · 경영학관」이 글 표에서), 3/29 밤 요약(새얀·루아·나츠). 3/29 밤 상태: 나츠 `introduced`, 새얀·나츠 `tier.casual`, 구조 지문 `96e5b67e…`. 증거 `renpy/phase3-year-runtime/evidence/format5/`. 걷기 시작 상태(명령 61개)는 엔진 밖에서 같은 `p2_core`로 만들었다. 걷기 스크립트를 고치느라 4번 다시 돌렸다(시험 도구 쪽 문제, 게임 오류 없음).
+- 시험이 다시 쓰는 기존 증거 파일 3개(`PHASE3_LEGAL_PATHS.*`, `phase7/approved-player-paths.json`)는 되돌렸다(이 PR과 무관).
+- 안 함: 옛 세이브 Ren'Py 실기 불러오기·새 세이브 왕복, 10월까지 걷기, 전체 Ren'Py 시험 묶음, `local_verify.sh` 한 번에 전체, Windows·패키지 빌드.
+
+![3월 선택지 화면 · 정보 띠는 글 표에서](renpy/phase3-year-runtime/evidence/format5/f5-m03-choice.png)
+
+![3/29 밤 요약](renpy/phase3-year-runtime/evidence/format5/f5-night-0329.png)
 
 ## 이번에 바뀐 점
 
-- 새 장.
+- 새 장. 내보내기 하나(`yeardb.py export`)가 판 5 파일까지 쓰고, 게임 본편이 판 5를 읽는다.
+- 발견해서 고침: PR 6 시험 변환기는 정보 띠 `sceneInfo`를 버렸고 같은 결과 시험이 사건 칸을 비교하지 않았다. 이제 사건의 S·T 칸을 모두 옮기고 모두 비교한다.
+- `year.json` 배역에도 `relation`·`speechTiers`가 들어간다(같은 값).
 
 ## 검토할 것
 
-<!-- FILL -->
+1. 나츠 말투 수준을 관계가 정해질 때까지 동기 기본값(첫 만남 뒤 20)으로 계산해도 되나? 지금은 변형이 없어 화면 변화는 없다. 추천: 예.
+2. 옛 생성기(`compile_year.py`, `build_annual_module.py` 독립 실행)와 게임 폴더의 `annual-bundle.json`을 지금 지울까, 루아가 본편에 들어갈 때(RC23)까지 둘까? 추천: 루아 때까지 둠.
+
+## 결정 (커맨더 번호 필요)
+
+- 게임 콘텐츠 파일의 공식 입구는 `yeardb.py export` 하나(모두 아니면 없음). 다른 도구는 이 명령을 부른다.
+- 배역 `relation`·`speechTiers`는 말투 프로필 + 시드 관계에서, `year.json`·`story.json` 둘 다에. 관계가 비면 검사기 기본값(동기).
+- 판 5 사건은 그래프가 대체하는 칸 말고 S·T 칸을 모두 옮기고 화면 글은 글 표로. 같은 결과 시험이 사건 칸을 모두 비교.
+- `year.json`은 개발용 루아 슬라이스·모듈 검토·변환 재료로 남기고, 본편은 판 5만.
+- 말투 수준 플래그 두 행은 마이그레이션 없이 시드 값으로. 플래그 없는 옛 시드는 말투 자료·판 5를 내보내지 않는다.
+- 판 5 전환에 새 세이브 이전 줄 없음.
 
 ## 문서
 
