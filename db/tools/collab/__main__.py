@@ -15,7 +15,9 @@ from db.tools.voice import scene_report
 
 DIR = ROOT / 'docs/design/scene-fill'
 GAME = ROOT / 'renpy/phase3-year-runtime'
-GENERATED = ('db/seed/', 'docs/design/voice/reports/scene-fill-draft.',
+GENERATED_DIRS = ('db/seed/',)
+GENERATED_FILES = ('docs/design/voice/reports/scene-fill-draft.md',
+             'docs/design/voice/reports/scene-fill-draft.json',
              'docs/design/event-system/data/stage_ranges_prototype.csv',
              'renpy/phase3-year-runtime/game/data/year.json',
              'renpy/phase3-year-runtime/game/data/saeyan_actor.json',
@@ -204,13 +206,14 @@ def sound_set(scene_id, bgm=None, ambience=None, volume=None):
 def guard(part):
     result = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=all'], cwd=ROOT, capture_output=True, text=True)
     if result.returncode: raise CheckFailure('GIT_STATUS', 'Git 상태를 읽을 수 없습니다.')
-    allowed = {'writing': ('docs/design/scene-fill/lines/', 'docs/design/scene-fill/scenes.json'),
-               'art': ('docs/design/scene-fill/art.json', 'docs/design/scene-fill/backgrounds/', 'renpy/phase3-year-runtime/game/images/backgrounds/', 'renpy/phase3-year-runtime/game/images/portraits/'),
-               'sound': ('docs/design/scene-fill/audio.json', 'docs/design/scene-fill/audio-registry/', 'renpy/phase3-year-runtime/game/audio/')}[part]
+    allowed = {'writing': (('docs/design/scene-fill/lines/',), ('docs/design/scene-fill/scenes.json',)),
+               'art': (('docs/design/scene-fill/backgrounds/', 'renpy/phase3-year-runtime/game/images/backgrounds/', 'renpy/phase3-year-runtime/game/images/portraits/'), ('docs/design/scene-fill/art.json',)),
+               'sound': (('docs/design/scene-fill/audio-registry/', 'renpy/phase3-year-runtime/game/audio/'), ('docs/design/scene-fill/audio.json',))}[part]
     bad = []
     for row in result.stdout.splitlines():
         path = row[3:].split(' -> ')[-1]
-        if not path.startswith(allowed + GENERATED): bad.append(path)
+        dirs, files = allowed
+        if path not in files + GENERATED_FILES and not path.startswith(dirs + GENERATED_DIRS): bad.append(path)
     if bad: raise CheckFailure('PART_PATH', '파트 밖에서 바뀐 파일: ' + ', '.join(bad))
 
 
