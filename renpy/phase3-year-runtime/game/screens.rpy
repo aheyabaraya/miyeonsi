@@ -105,7 +105,7 @@ style scene_choice_row is button:
     hover_background Frame("images/ui/scene-choice-row-focus.png", 14, 14)
     selected_background Frame("images/ui/scene-choice-row-focus.png", 14, 14)
     insensitive_background Frame("images/ui/scene-choice-row-off.png", 14, 14)
-    padding (20, 8)
+    padding (20, 3)
 style p12_soft_button is button:
     background Solid("#f7f3e8e8")
     hover_background Solid("#ffffff")
@@ -318,20 +318,20 @@ screen route_choice(node, choices):
     # Scene-fill choice (Founder 2026-11-26): the dialogue box grows upward (same x, width and
     # bottom edge as the say box) and the options are picked inside it; portraits stay as in dialogue.
     $ box = choice_box_layout(node, choices, persistent.text_size)
+    $ asker = active_speaker_id not in (None, "narrator")
     frame:
         id "choice_box"
         background (Solid("#fffffff8") if persistent.high_contrast else Frame("images/ui/scene-dialogue-box.png", 26, 26))
         xpos 60 ypos 870 yanchor 1.0 xsize 1480 ysize box['height']
-        padding (50, box['top'], 50, 20)
+        padding (50, box['top'], 50, 10)
         vbox:
-            spacing 12
-            text display_text(node['prompt']) substitute False size persistent.text_size xsize 1380 line_spacing 6 color "#28283c"
+            spacing 6
             viewport:
                 id "choice_scroll"
                 xsize 1380 ysize box['rows'] mousewheel True draggable True arrowkeys True
                 scrollbars ("vertical" if box['scroll'] else None)
                 vbox:
-                    spacing 8
+                    spacing 4
                     for i, row in enumerate(choices):
                         if row['enabled'] and i < 9 and choice_ready:
                             key str(i + 1) action Return(row['command'])
@@ -347,21 +347,30 @@ screen route_choice(node, choices):
                                 spacing 18
                                 text ("%d" % (i + 1)) size persistent.text_size bold True xsize 34 color ("#4a6cc9" if row['enabled'] else "#a3a9b8")
                                 vbox:
-                                    spacing 4
-                                    text display_text(row['option']['text']) substitute False size persistent.text_size xsize (1250 if box['scroll'] else 1274) line_spacing 6 color ("#28283c" if row['enabled'] else "#8a8fa0")
+                                    spacing 2
+                                    text display_text(row['option']['text']) substitute False size persistent.text_size xsize (1250 if box['scroll'] else 1274) line_spacing 4 color ("#28283c" if row['enabled'] else "#8a8fa0")
                                     if not row['enabled']:
                                         text "이전 선택에 따라 지금은 고를 수 없습니다." size 18 color "#8a8fa0"
                                     if persistent.show_numeric_outcomes:
                                         for effect in row['option'].get('effects', []):
                                             if visual_presentation.effect_text(effect, catalog):
                                                 text visual_presentation.effect_text(effect, catalog) size 18 color "#5a6688"
+            # Key hints share the bottom line with the menu buttons (scene_controls, right side).
             text "방향키 / Tab 이동  ·  Enter 선택  ·  숫자 1–9" size 16 color "#6b7590"
-    if active_speaker_id not in (None, "narrator"):
+    # The prompt sits where the nameplate goes, on one line just above the box.
+    hbox:
+        xpos 90 ypos (870 - box['height'] + 15) yanchor 1.0 spacing 10
+        if asker:
+            frame:
+                id "choice_nameplate"
+                background Frame(Transform("images/ui/scene-nameplate.png", matrixcolor=TintMatrix(speaker_color(active_speaker_id))), 18, 18)
+                xysize (240, 55) padding (12, 0)
+                text speaker_name(active_speaker_id) size 30 bold True color "#ffffff" xalign .5 yalign .5 xmaximum 216
         frame:
-            id "choice_nameplate"
-            background Frame(Transform("images/ui/scene-nameplate.png", matrixcolor=TintMatrix(speaker_color(active_speaker_id))), 18, 18)
-            xpos 90 ypos (870 - box['height'] - 40) xysize (240, 55) padding (12, 0)
-            text speaker_name(active_speaker_id) size 30 bold True color "#ffffff" xalign .5 yalign .5 xmaximum 216
+            id "choice_prompt"
+            background Frame("images/ui/scene-choice-row-focus.png", 14, 14)
+            ysize 55 padding (22, 0) xmaximum (1180 if asker else 1420)
+            text display_text(node['prompt']) substitute False size min(persistent.text_size, 32) color "#28283c" yalign .5 layout "nobreak"
     use scene_controls
 
 screen agenda(activities, rest_command):

@@ -103,25 +103,25 @@ init -9 python:
         return (catalog['raw'].get('speakers', {}).get(speaker_id) or {}).get('nameColor', '#7896d7')
 
     def choice_box_layout(node, choices, size):
-        """Height of the grown choice box from the prompt and option lengths (bottom edge 870,
-        top never above y=40). Rows scroll only when they cannot fit."""
+        """Compact choice box (Founder 2026-11-26: grow only "조금 더", faces stay visible).
+        The prompt sits in the label above the box; rows are tight; the key hints share the
+        bottom line with the menu. The box top never rises above y=580; extra rows scroll."""
         import math
         def lines(text, width):
             per_line = max(8, int(width / (size * 0.96)))
             return max(1, int(math.ceil(len(text) / float(per_line))))
-        line_h = int(size * 1.45) + 6          # measured: the text style draws ~1.45x its size per line
-        prompt_h = lines(display_text(node['prompt']), 1380) * line_h
+        line_h = int(size * 1.42) + 2          # measured in Ren'Py screenshots (28/34/38)
         rows = 0
         for i, row in enumerate(choices):
-            h = lines(display_text(row['option']['text']), 1250) * line_h + 2 * 8 + 6   # padding + border
+            h = lines(display_text(row['option']['text']), 1250) * line_h + 2 * 3 + 6   # row padding + border
             if not row['enabled']:
-                h += 26
+                h += 24
             if persistent.show_numeric_outcomes:
-                h += 26 * len([e for e in row['option'].get('effects', []) if visual_presentation.effect_text(e, catalog)])
-            rows += h + (8 if i else 0)
-        top = 28
-        fixed = top + prompt_h + 12 + 12 + 22 + 20 + 18   # padding, prompt, spacing, hints, bottom padding, menu row
-        limit = 830 - fixed
+                h += 24 * len([e for e in row['option'].get('effects', []) if visual_presentation.effect_text(e, catalog)])
+            rows += h + (4 if i else 0)
+        top, gap, hint_line, bottom = 12, 6, 24, 10
+        fixed = top + gap + hint_line + bottom
+        limit = (870 - 580) - fixed
         return {'height': fixed + min(rows, limit), 'rows': min(rows, limit), 'scroll': rows > limit, 'top': top}
 
     def scene_badge_text():
