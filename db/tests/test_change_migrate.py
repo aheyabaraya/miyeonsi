@@ -87,7 +87,7 @@ class MigrateTests(unittest.TestCase):
 
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'MIGRATED 1 -> 13 steps=001,002,003,004,005,006,007,008,009,010,011,012\n')
+        self.assertEqual(stdout, 'MIGRATED 1 -> 14 steps=001,002,003,004,005,006,007,008,009,010,011,012,013\n')
         self.assertEqual(yeardb.seed_format_version(self.seed), 14)
         after = fx.snapshot_jsonl(self.seed)
         report = (self.migrations / 'report.jsonl').read_bytes()
@@ -107,7 +107,7 @@ class MigrateTests(unittest.TestCase):
         pending_before = fx.PENDING.read_bytes()
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'MIGRATED 1 -> 13 steps=001,002,003,004,005,006,007,008,009,010,011,012\n')
+        self.assertEqual(stdout, 'MIGRATED 1 -> 14 steps=001,002,003,004,005,006,007,008,009,010,011,012,013\n')
         with fx.highlight_env(self.highlight):
             code, stdout, err = fx.run_yeardb([
                 'check', '--seed-dir', str(self.seed),
