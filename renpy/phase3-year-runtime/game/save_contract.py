@@ -122,6 +122,7 @@ FIELD_CLASSES = (
     ('events[].scene', TEXT),
     # Scene-fill badge (weather, clock, place): display-only, keeps saves.
     ('events[].sceneInfo', TEXT),
+    ('events[].audio', TEXT),
     ('events[].activeCastIDs', TEXT),
     ('events[].stageBinding', TEXT),
     ('events[].displayOrder', TEXT),
