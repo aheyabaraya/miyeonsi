@@ -272,7 +272,7 @@
      "type": "check"
     }
    ],
-   "text": "migrate·change·F16·F20·F23·agentq·CSV 시험."
+   "text": "migrate·change·F16·F20·F23·agentq·CSV·eventsys(계산기) 시험."
   },
   {
    "id": "build",
@@ -522,16 +522,29 @@
    "col": 2,
    "y": 480,
    "title": "event-system 계산기",
-   "sub": "stage_ranges.jsonl",
-   "kind": "src",
-   "in": [],
-   "out": [
+   "sub": "db/tools/eventsys · 모듈 7",
+   "kind": "check",
+   "in": [
     {
-     "label": "단계 범위",
+     "label": "설계 사건·문턱",
      "type": "src"
+    },
+    {
+     "label": "시드 규칙 행",
+     "type": "seed"
     }
    ],
-   "text": "`build/eventsys/stage_ranges.jsonl`: 그 사건에서 닿는 호감 단계, 말투 단계, 달, 관계, input_hash."
+   "out": [
+    {
+     "label": "단계 범위 (예정)",
+     "type": "src"
+    },
+    {
+     "label": "칸·예산 보고",
+     "type": "check"
+    }
+   ],
+   "text": "`python3 -m db.tools.eventsys validate|count|budget`. 3월 `first-month.event.json`과 5·7·10월 `fixtures/prototype.events.json`을 읽고, 점수 규칙은 `rules.py` 한 곳(시드 `rule_pole_affection`·`emotion`·`type_trap`), 사건 끝은 `conclude.py`(`p2_core`와 같은 결과 시험). 새얀 51사건과 달력은 `year.json`에서 읽는다. 단계 범위 파일 `build/eventsys/stage_ranges.jsonl`(`ranges.py`)은 아직 없다."
   },
   {
    "id": "voice",
@@ -702,6 +715,27 @@
     }
    ],
    "text": "저장소 시드에 쓰려면 권한 변수 필요(R004). `content_provenance`에 실행·입력 해시를 남긴다."
+  },
+  {
+   "id": "evrep",
+   "col": 3,
+   "y": 580,
+   "title": "count · budget 보고",
+   "sub": "R1~R8 · 360칸 · 90실행",
+   "kind": "check",
+   "in": [
+    {
+     "label": "칸·예산 보고",
+     "type": "check"
+    }
+   ],
+   "out": [
+    {
+     "label": "Founder 검토",
+     "type": "check"
+    }
+   ],
+   "text": "`count`: 대사 칸 360, 히로인 실행 79, 실행 90, 경로 729/243/243/729. `budget`: 정책 opt·letter·min·slip1 × 시작 호감 0·10·20·30·40으로 10월 경계까지, 미정 값은 비관·낙관 두 번, 궁합표에 없는 묶음은 N/A. 결과(2026-11-26): R3만 UNKNOWN(EV10), 나머지 PASS. 새얀 이른 80은 알려진 항목(F26), R5는 탈락도 셈(F27). `--json`은 같은 입력이면 같은 바이트. 저장소에 넣지 않는 산출물."
   }
  ],
  "links": [
@@ -913,6 +947,24 @@
    "from": "review",
    "out": 0,
    "to": "wseed",
+   "in": 0
+  },
+  {
+   "from": "plan",
+   "out": 0,
+   "to": "evsys",
+   "in": 0
+  },
+  {
+   "from": "seed",
+   "out": 0,
+   "to": "evsys",
+   "in": 1
+  },
+  {
+   "from": "evsys",
+   "out": 1,
+   "to": "evrep",
    "in": 0
   }
  ]
