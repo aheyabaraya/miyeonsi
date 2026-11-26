@@ -122,6 +122,10 @@ FIELD_CLASSES = (
     ('events[].scene', TEXT),
     # Scene-fill badge (weather, clock, place): display-only, keeps saves.
     ('events[].sceneInfo', TEXT),
+    ('events[].sceneInfo.weatherKey', TEXT),
+    ('events[].sceneInfo.clockKey', TEXT),
+    ('events[].sceneInfo.placeKey', TEXT),
+    # events[].audio (scene sound, Unity collaboration PR #37) is classified by that PR (T).
     ('events[].activeCastIDs', TEXT),
     ('events[].stageBinding', TEXT),
     ('events[].displayOrder', TEXT),

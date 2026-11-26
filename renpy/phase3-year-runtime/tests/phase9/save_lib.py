@@ -7,7 +7,7 @@ for extra in (GAME, ROOT / 'tests/phase3'):
         sys.path.insert(0, str(extra))
 import p2_core as core  # noqa: E402
 import save_contract  # noqa: E402
-import narrative_loader, lua_loader  # noqa: E402
+import narrative_loader, lua_loader, content_loader  # noqa: E402
 
 FIXTURES = ROOT / 'tests/save-fixtures'
 
@@ -33,6 +33,11 @@ def annual(year=None, bundle=None):
     bundle = copy.deepcopy(bundle or BUNDLE)
     bundle['sourceSHA256'] = hashlib.sha256(json.dumps(year, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest()
     return with_compat(narrative_loader.build_annual_catalog(year, bundle))
+
+
+def format5(story=None, texts=None):
+    return with_compat(content_loader.build_catalog(story or load(GAME / 'data/story.json'),
+                                                    texts or load(GAME / 'data/text.ko.json')))
 
 
 def lua(year=None, slice_bundle=None):

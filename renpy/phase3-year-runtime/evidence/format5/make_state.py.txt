@@ -1,0 +1,25 @@
+"""Build the 2024-03-29 calendar-card state with the format-5 game catalog (same p2_core commands)."""
+import json, sys, pathlib
+G = pathlib.Path(sys.argv[1]); out = pathlib.Path(sys.argv[2])
+sys.path.insert(0, str(G))
+import p2_core as core, content_loader
+cat = content_loader.build_catalog(json.loads((G/'data/story.json').read_text()), json.loads((G/'data/text.ko.json').read_text()))
+state = core.new_run(cat, '검수', 'qa-format5', 'ENTJ', profile_id='approved.mbti', comparison='gte')
+n = 0
+while not (state['mode'] == 'calendar' and core.date_for(state, cat) == '2024-03-29'):
+    m = state['mode']
+    if m == 'calendar': c = core.command_for(state, 'begin')
+    elif m == 'night': c = core.command_for(state, 'next_day')
+    elif m == 'agenda': c = core.command_for(state, 'rest')
+    elif m == 'story':
+        node = core.current_node(state, cat)
+        if node['kind'] == 'choice':
+            opts = sorted([o for o in node['options'] if core.evaluate(o.get('requires'), state, cat)], key=lambda o: o.get('displayOrder', 0))
+            c = core.command_for(state, 'choose', opts[0]['id'])
+        else: c = core.command_for(state, 'advance')
+    else: raise SystemExit('stuck ' + m)
+    state, status = core.execute(state, cat, c); n += 1
+    assert status == 'Committed', status
+entry = cat['calendar'][state['cursor']['entryID']] if state['cursor'].get('entryID') else None
+print(n, 'commands; mandatory on 3/29:', entry and entry.get('mandatoryEvents'))
+out.write_text(json.dumps(state, ensure_ascii=False))

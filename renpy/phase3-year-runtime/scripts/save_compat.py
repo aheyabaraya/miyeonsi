@@ -16,7 +16,7 @@ import argparse, json, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 GAME = ROOT / 'game'
 sys.path.insert(0, str(GAME))
-import p2_core, save_contract, narrative_loader, lua_loader  # noqa: E402
+import p2_core, save_contract, content_loader, lua_loader  # noqa: E402
 
 COMPAT = GAME / 'data/save_migrations.json'
 STRUCTURES = GAME / 'data/save_structures'
@@ -28,7 +28,7 @@ def load(path):
 
 def catalogs():
     year = load(GAME / 'data/year.json')
-    annual = narrative_loader.build_annual_catalog(year, load(GAME / 'data/narrative/annual-bundle.json'))
+    annual = content_loader.build_catalog(load(GAME / 'data/story.json'), load(GAME / 'data/text.ko.json'))
     lua = lua_loader.build_lua_catalog(year, load(GAME / 'data/narrative/lua-slice.json'),
                                        load(GAME / 'data/narrative/approved-rules.json'))
     return {'saeyan': annual, 'lua': lua}
