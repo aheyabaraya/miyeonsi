@@ -204,7 +204,7 @@ class RecipientScreenTests(unittest.TestCase):
         self.assertIn('get_screen("notify")', play)
         self.assertIn("assert toast is None", play)
         ending = screen_block(source, "ending_result")
-        self.assertIn("qa_mark=False", ending)
+        self.assertIn("player_ending_title(ending)", ending)
         self.assertNotIn("DEVELOPMENT QA", ending)
         print("RECIPIENT_SCREENS", ",".join(RECIPIENT_SCREENS))
 

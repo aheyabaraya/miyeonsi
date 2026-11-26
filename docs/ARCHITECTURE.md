@@ -1015,3 +1015,34 @@ flowchart LR
 `db.tools.collab.site`는 원본과 시드를 읽어 공개 표시 데이터 `collab.site.v2`와 정적 자산만 만든다. `site_guard.py`가 산출물의 파일·JSON 키·서비스 역할 JWT를 검사한다. 브라우저는 변경 연산과 업로드를 Supabase에 보낼 뿐 게임 규칙을 계산하지 않는다. `supabase_client.py`는 서비스 키를 로컬에서만 읽고 `pull.py`가 행을 배치별 변경 묶음으로 변환한다. 기존 `apply-changeset`이 검사·쓰기·동기화의 유일한 경계다. 성공한 배치만 전달 상태로 표시한다. 시드와 게임 데이터의 생성 방향은 유지한다.
 
 v1 공개 번들의 Pyodide, Python 검사기, 말투 자료, GitHub `/api/propose`, `collab-inbox.yml`, Ren'Py 웹 게임 미리보기는 v2에서 사용하지 않는다. 사이트는 정적 HTML 미리보기다. Supabase와 Vercel 실제 운영 연결은 아직 검증하지 않았다. 상세 계약은 [협업 사이트 설계](design/collab-tool/README.md)와 [변경함 위키](wiki/data/collab-change-store.md)다.
+
+## 화면 디자인 구조 · 화면 정리 (2026-11-27)
+
+### 책임
+맡는 것: 플레이어 화면의 색·판·버튼·글 색을 한 곳(UI 토큰)에서 정하고, 모든 화면이 기본 스타일로 그 토큰을 쓰게 한다. 개발 정보를 `config.developer` 뒤에 둔다.
+맡지 않는 것: 진행 규칙·저장·콘텐츠 글(달력 제목 등 자리표시는 화면이 숨길 뿐), 초상·표정, 모바일 배치.
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  IMG["images/ui/<br/>scene-dialogue-box · scene-choice-row(-focus/-off)<br/>scene-nameplate · scene-badge"] --> TOK["UI 토큰<br/>screens.rpy init -2"]
+  TOK --> STY["기본 스타일<br/>default · button · primary_button · frame · bar · slider"]
+  STY --> PLAYER["플레이어 화면<br/>screens.rpy · reading_ux.rpy"]
+  STY --> OLD["옛 스타일 이름<br/>p12_* · p4_* · shell_*<br/>(같은 토큰을 가리킴)"]
+  TOK --> DEV["개발 화면<br/>module_review · route_catalogs · shell_screens"]
+  DEVFLAG{"config.developer"} -.-> DEV
+  DEVFLAG -.-> INFO["개발 정보 줄<br/>검수 옵션 · 안내 · 루아 칸 · 오류 원문"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| UI 토큰 | `screens.rpy` `init -2 python` | 모든 `.rpy` 화면·스타일 | 글 색 문자열, 판은 `Frame` |
+| `ui_message(message)` | `screens.rpy` | 오류 창 | 개발 빌드는 전문, 아니면 첫 줄 |
+| `calendar_title(entry)` | `screens.rpy` | 달력 카드·수첩 | 자리표시면 빈 글 |
+| `player_ending_title(ending)` | `screens.rpy` | 결말 화면 | 「<히로인> · <결말 종류>」 |
+
+### 확장할 때
+- 새 화면은 `frame`·`button`·`primary_button`과 `UI_*` 글 색만 쓴다. 판 색을 직접 쓰지 않는다.
+- 디자인을 바꾸려면 토큰과 `images/ui/` 그림만 바꾼다.
+- 개발용 정보를 더하면 `if config.developer:` 뒤에 둔다.
