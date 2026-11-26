@@ -1,0 +1,3508 @@
+{
+ "schema": "collab.site.v1",
+ "builtFrom": {
+  "commit": "9a9d7865d49225dd5bc500041ed945401900177d",
+  "builtAt": "2026-11-26T10:04:03Z",
+  "note": "dev fixture: 2 months, 6 events, ev.2024-03.opening expanded from the real March lines and scenes files"
+ },
+ "repo": {
+  "owner": "aheyabaraya",
+  "name": "miyeonsi",
+  "base": "main"
+ },
+ "speakers": [
+  {
+   "id": "narrator",
+   "nameKo": "서술",
+   "castID": null,
+   "color": "#be7f55"
+  },
+  {
+   "id": "player",
+   "nameKo": "나",
+   "castID": null,
+   "color": "#6f532a"
+  },
+  {
+   "id": "naingi",
+   "nameKo": "나인기",
+   "castID": null,
+   "color": "#2e5c7a"
+  },
+  {
+   "id": "saeyan",
+   "nameKo": "새얀",
+   "castID": "cast.01",
+   "color": "#e0246f"
+  },
+  {
+   "id": "lua",
+   "nameKo": "루아",
+   "castID": "cast.04",
+   "color": "#199aae"
+  },
+  {
+   "id": "natsu",
+   "nameKo": "나츠",
+   "castID": "cast.08",
+   "color": "#683fa6"
+  },
+  {
+   "id": "intruder",
+   "nameKo": "침입한 목소리",
+   "castID": null,
+   "color": "#9b3b3b"
+  }
+ ],
+ "casts": [
+  {
+   "castID": "cast.01",
+   "nameKo": "새얀",
+   "mbti": "ENFP",
+   "portrait": "../../renpy/phase3-year-runtime/game/images/portraits/M01-portrait.png",
+   "voiceProfile": "type.ENFP.voice.json"
+  },
+  {
+   "castID": "cast.04",
+   "nameKo": "루아",
+   "mbti": "INFP",
+   "portrait": "../../renpy/phase3-year-runtime/game/images/portraits/M04-portrait.png",
+   "voiceProfile": "cast.cast.04.voice.json"
+  },
+  {
+   "castID": "cast.08",
+   "nameKo": "나츠",
+   "mbti": "ISTP",
+   "portrait": "../../renpy/phase3-year-runtime/game/images/portraits/M08-portrait.png",
+   "voiceProfile": "type.ISTP.voice.json"
+  }
+ ],
+ "graph": {
+  "nodes": [
+   {
+    "id": "month.2024-03",
+    "kind": "month",
+    "title": "3월",
+    "sub": "2024-03",
+    "parent": null,
+    "data": {
+     "month": "2024-03"
+    }
+   },
+   {
+    "id": "month.2024-04",
+    "kind": "month",
+    "title": "4월",
+    "sub": "2024-04",
+    "parent": null,
+    "data": {
+     "month": "2024-04"
+    }
+   },
+   {
+    "id": "p3.cal.2024-03-08",
+    "kind": "day",
+    "title": "3월 8일 (금)",
+    "sub": "p3.cal.2024-03-08",
+    "parent": "month.2024-03",
+    "data": {
+     "date": "2024-03-08",
+     "weekday": "금",
+     "activityBudget": 2,
+     "gapText": "다음 날 OT를 지나 수업 준비가 이어졌다. 모든 날을 따로 플레이한 것은 아니다."
+    }
+   },
+   {
+    "id": "p3.common.orientation",
+    "kind": "event",
+    "title": "OT 이후 · 길을 찾는 법",
+    "sub": "p3.common.orientation",
+    "parent": "p3.cal.2024-03-08",
+    "data": {
+     "eventID": "p3.common.orientation",
+     "date": "2024-03-08",
+     "type": "mandatory",
+     "castID": null,
+     "purpose": "OT는 생략 구간에서 이미 지났음을 명시하고 새 캠퍼스 생활을 행동으로 보여 준다.",
+     "sceneFill": false
+    }
+   },
+   {
+    "id": "p3.saeyan.meet",
+    "kind": "event",
+    "title": "신발이 나온 하늘",
+    "sub": "p3.saeyan.meet",
+    "parent": "p3.cal.2024-03-08",
+    "data": {
+     "eventID": "p3.saeyan.meet",
+     "date": "2024-03-08",
+     "type": "mandatory",
+     "castID": "cast.01",
+     "purpose": "웃음에서 구체적인 첫 약속으로",
+     "sceneFill": false
+    }
+   },
+   {
+    "id": "p3.cal.2024-03-29",
+    "kind": "day",
+    "title": "3월 29일 (금)",
+    "sub": "p3.cal.2024-03-29",
+    "parent": "month.2024-03",
+    "data": {
+     "date": "2024-03-29",
+     "weekday": "금",
+     "activityBudget": 2,
+     "gapText": "강의실을 잘못 찾는 날이 줄고, 캠퍼스에 머무는 시간이 길어졌다."
+    }
+   },
+   {
+    "id": "p3.saeyan.project",
+    "kind": "event",
+    "title": "열두 번째 칸은 빈칸",
+    "sub": "p3.saeyan.project",
+    "parent": "p3.cal.2024-03-29",
+    "data": {
+     "eventID": "p3.saeyan.project",
+     "date": "2024-03-29",
+     "type": "mandatory",
+     "castID": "cast.01",
+     "purpose": "떠올린 일에서 나눠 맡은 일로",
+     "sceneFill": false
+    }
+   },
+   {
+    "id": "ev.2024-03.opening",
+    "kind": "event",
+    "title": "개강총회 날",
+    "sub": "ev.2024-03.opening",
+    "parent": "p3.cal.2024-03-29",
+    "data": {
+     "eventID": "ev.2024-03.opening",
+     "date": "2024-03-29",
+     "type": "scene-fill",
+     "sceneFill": true,
+     "gameEventIDs": [
+      "p3.common.m03.entry",
+      "p3.common.m03.b1",
+      "p3.common.m03.b2",
+      "p3.common.m03.b3",
+      "p3.common.m03.b4",
+      "p3.common.m03.b5",
+      "p3.common.m03.b6",
+      "p3.common.m03.end"
+     ],
+     "sceneIDs": [
+      "ev.2024-03.opening.entry",
+      "m03.b1",
+      "m03.b2",
+      "m03.b3",
+      "m03.b4",
+      "m03.b5",
+      "m03.b6",
+      "ev.2024-03.opening.ending"
+     ],
+     "flowBasis": [
+      "3/8 「신발이 나온 하늘」(p3.saeyan.meet)에서 새얀과 루아(@a 임시)를 이미 만났다(PR 8, F25). @a에게는 두 번째 만남, @b는 첫 만남이다.",
+      "3/8은 비 갠 날(웅덩이 하늘). 3주 뒤 3/29는 맑고 쌀쌀한 강원도 산골의 늦은 3월로 둔다. 벚꽃은 아직(강원도 산간은 4월 중순).",
+      "앞 사건 결론·기억이 없는 첫 공통 사건이다. 점수 흐름은 14쪽 시작 호감 + 3/8 선택 결과뿐이다."
+     ]
+    }
+   },
+   {
+    "id": "p3.cal.2024-04-19",
+    "kind": "day",
+    "title": "4월 19일 (금)",
+    "sub": "p3.cal.2024-04-19",
+    "parent": "month.2024-04",
+    "data": {
+     "date": "2024-04-19",
+     "weekday": "금",
+     "activityBudget": 2,
+     "gapText": "수업과 과제가 쌓였고 시험 안내가 게시판을 채웠다."
+    }
+   },
+   {
+    "id": "p3.common.spring_exam",
+    "kind": "event",
+    "title": "봄 시험 · 비어 있는 오후",
+    "sub": "p3.common.spring_exam",
+    "parent": "p3.cal.2024-04-19",
+    "data": {
+     "eventID": "p3.common.spring_exam",
+     "date": "2024-04-19",
+     "type": "mandatory",
+     "castID": null,
+     "purpose": "시험을 마친 대학생활과 관계 만남의 맥락.",
+     "sceneFill": false
+    }
+   },
+   {
+    "id": "p3.saeyan.overbook",
+    "kind": "event",
+    "title": "두 번 적힌 약속",
+    "sub": "p3.saeyan.overbook",
+    "parent": "p3.cal.2024-04-19",
+    "data": {
+     "eventID": "p3.saeyan.overbook",
+     "date": "2024-04-19",
+     "type": "mandatory",
+     "castID": "cast.01",
+     "purpose": "신나는 계획에서 감당할 규모로",
+     "sceneFill": false
+    }
+   },
+   {
+    "id": "ev.2024-03.opening.entry",
+    "kind": "scene",
+    "title": "도입 — 2층 전공 강의실 앞 복도",
+    "sub": "도입 · 15:00 · 경영학관",
+    "parent": "ev.2024-03.opening",
+    "data": {
+     "sceneID": "ev.2024-03.opening.entry",
+     "gameEventID": "p3.common.m03.entry",
+     "sceneKind": "entry",
+     "clock": "15:00",
+     "lineCount": 6,
+     "background": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.business_hall.corridor.spring_day.jpg"
+    }
+   },
+   {
+    "id": "m03.b1",
+    "kind": "scene",
+    "title": "B1 — 2층 전공 강의실, 창가 자리",
+    "sub": "비트 · 15:40 · 경영학관",
+    "parent": "ev.2024-03.opening",
+    "data": {
+     "sceneID": "m03.b1",
+     "gameEventID": "p3.common.m03.b1",
+     "sceneKind": "beat",
+     "clock": "15:40",
+     "lineCount": 13,
+     "background": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.business_hall.classroom.spring_day.jpg"
+    }
+   },
+   {
+    "id": "m03.b1.choice",
+    "kind": "choice",
+    "title": "어디에 앉을까?",
+    "sub": "선택 · relationship",
+    "parent": "m03.b1",
+    "data": {
+     "prompt": "어디에 앉을까?",
+     "axis": {
+      "kind": "relationship",
+      "situationTag": "after_crowd_peak",
+      "trapFor": "ENFP"
+     }
+    }
+   },
+   {
+    "id": "m03.b1.opt.a",
+    "kind": "option",
+    "title": "a. 같이 앞줄 가서 앉자.",
+    "sub": "선택지",
+    "parent": "m03.b1.choice",
+    "data": {
+     "key": "a",
+     "text": "같이 앞줄 가서 앉자.",
+     "next": "m03.b2"
+    }
+   },
+   {
+    "id": "m03.b1.opt.b",
+    "kind": "option",
+    "title": "b. (말없이 옆자리에 앉는다.)",
+    "sub": "선택지",
+    "parent": "m03.b1.choice",
+    "data": {
+     "key": "b",
+     "text": "(말없이 옆자리에 앉는다.)",
+     "next": "m03.b2"
+    }
+   },
+   {
+    "id": "m03.b1.opt.c",
+    "kind": "option",
+    "title": "c. (뒤쪽 빈자리에 따로 앉는다.)",
+    "sub": "선택지",
+    "parent": "m03.b1.choice",
+    "data": {
+     "key": "c",
+     "text": "(뒤쪽 빈자리에 따로 앉는다.)",
+     "next": "m03.b2"
+    }
+   },
+   {
+    "id": "m03.b2",
+    "kind": "scene",
+    "title": "B2 — 1층 대강의실(개강총회장)",
+    "sub": "비트 · 17:00 · 경영학관",
+    "parent": "ev.2024-03.opening",
+    "data": {
+     "sceneID": "m03.b2",
+     "gameEventID": "p3.common.m03.b2",
+     "sceneKind": "beat",
+     "clock": "17:00",
+     "lineCount": 16,
+     "background": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.business_hall.auditorium.evening.jpg"
+    }
+   },
+   {
+    "id": "m03.b2.choice",
+    "kind": "choice",
+    "title": "손을 들까?",
+    "sub": "선택 · personality",
+    "parent": "m03.b2",
+    "data": {
+     "prompt": "손을 들까?",
+     "axis": {
+      "kind": "personality",
+      "axis": "J/P"
+     }
+    }
+   },
+   {
+    "id": "m03.b2.opt.a",
+    "kind": "option",
+    "title": "a. 무슨 일을 언제 하는지 먼저 알려 주세요.",
+    "sub": "선택지",
+    "parent": "m03.b2.choice",
+    "data": {
+     "key": "a",
+     "text": "무슨 일을 언제 하는지 먼저 알려 주세요.",
+     "next": "m03.b3"
+    }
+   },
+   {
+    "id": "m03.b2.opt.b",
+    "kind": "option",
+    "title": "b. 저요. 일단 하면서 맞춰 볼게요.",
+    "sub": "선택지",
+    "parent": "m03.b2.choice",
+    "data": {
+     "key": "b",
+     "text": "저요. 일단 하면서 맞춰 볼게요.",
+     "next": "m03.b3"
+    }
+   },
+   {
+    "id": "m03.b2.opt.c",
+    "kind": "option",
+    "title": "c. (박수만 치며 지켜본다.)",
+    "sub": "선택지",
+    "parent": "m03.b2.choice",
+    "data": {
+     "key": "c",
+     "text": "(박수만 치며 지켜본다.)",
+     "next": "m03.b3"
+    }
+   },
+   {
+    "id": "m03.b3",
+    "kind": "scene",
+    "title": "B3 — 메뉴판 앞 줄",
+    "sub": "비트 · 18:00 · 학생식당",
+    "parent": "ev.2024-03.opening",
+    "data": {
+     "sceneID": "m03.b3",
+     "gameEventID": "p3.common.m03.b3",
+     "sceneKind": "beat",
+     "clock": "18:00",
+     "lineCount": 16,
+     "background": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.cafeteria.spring_evening.jpg"
+    }
+   },
+   {
+    "id": "m03.b3.choice",
+    "kind": "choice",
+    "title": "누가 먼저 고를까?",
+    "sub": "선택 · personality",
+    "parent": "m03.b3",
+    "data": {
+     "prompt": "누가 먼저 고를까?",
+     "axis": {
+      "kind": "personality",
+      "axis": "T/F"
+     }
+    }
+   },
+   {
+    "id": "m03.b3.opt.a",
+    "kind": "option",
+    "title": "a. 싸고 빨리 나오는 순으로 골라요.",
+    "sub": "선택지",
+    "parent": "m03.b3.choice",
+    "data": {
+     "key": "a",
+     "text": "싸고 빨리 나오는 순으로 골라요.",
+     "next": "m03.b4"
+    }
+   },
+   {
+    "id": "m03.b3.opt.b",
+    "kind": "option",
+    "title": "b. 오늘 기분에 맞는 걸로 골라요.",
+    "sub": "선택지",
+    "parent": "m03.b3.choice",
+    "data": {
+     "key": "b",
+     "text": "오늘 기분에 맞는 걸로 골라요.",
+     "next": "m03.b4"
+    }
+   },
+   {
+    "id": "m03.b3.opt.c",
+    "kind": "option",
+    "title": "c. (내 메뉴만 골라 먼저 주문한다.)",
+    "sub": "선택지",
+    "parent": "m03.b3.choice",
+    "data": {
+     "key": "c",
+     "text": "(내 메뉴만 골라 먼저 주문한다.)",
+     "next": "m03.b4"
+    }
+   },
+   {
+    "id": "m03.b4",
+    "kind": "scene",
+    "title": "B4 — 1층 로비 동아리 부스",
+    "sub": "비트 · 18:30 · 학생회관",
+    "parent": "ev.2024-03.opening",
+    "data": {
+     "sceneID": "m03.b4",
+     "gameEventID": "p3.common.m03.b4",
+     "sceneKind": "beat",
+     "clock": "18:30",
+     "lineCount": 16,
+     "background": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.student_hall.lobby_booths.spring_dusk.jpg"
+    }
+   },
+   {
+    "id": "m03.b4.choice",
+    "kind": "choice",
+    "title": "선배에게 뭘 물어볼까?",
+    "sub": "선택 · personality",
+    "parent": "m03.b4",
+    "data": {
+     "prompt": "선배에게 뭘 물어볼까?",
+     "axis": {
+      "kind": "personality",
+      "axis": "S/N"
+     }
+    }
+   },
+   {
+    "id": "m03.b4.opt.a",
+    "kind": "option",
+    "title": "a. 실제 활동 일정부터 볼 수 있을까요?",
+    "sub": "선택지",
+    "parent": "m03.b4.choice",
+    "data": {
+     "key": "a",
+     "text": "실제 활동 일정부터 볼 수 있을까요?",
+     "next": "m03.b5"
+    }
+   },
+   {
+    "id": "m03.b4.opt.b",
+    "kind": "option",
+    "title": "b. 여기서 1년 동안 뭘 만들 수 있을까요?",
+    "sub": "선택지",
+    "parent": "m03.b4.choice",
+    "data": {
+     "key": "b",
+     "text": "여기서 1년 동안 뭘 만들 수 있을까요?",
+     "next": "m03.b5"
+    }
+   },
+   {
+    "id": "m03.b4.opt.c",
+    "kind": "option",
+    "title": "c. (안내지만 받아 가방에 넣는다.)",
+    "sub": "선택지",
+    "parent": "m03.b4.choice",
+    "data": {
+     "key": "c",
+     "text": "(안내지만 받아 가방에 넣는다.)",
+     "next": "m03.b5"
+    }
+   },
+   {
+    "id": "m03.b5",
+    "kind": "scene",
+    "title": "B5 — 정문 앞 광장",
+    "sub": "비트 · 18:50 · 정문",
+    "parent": "ev.2024-03.opening",
+    "data": {
+     "sceneID": "m03.b5",
+     "gameEventID": "p3.common.m03.b5",
+     "sceneKind": "beat",
+     "clock": "18:50",
+     "lineCount": 15,
+     "background": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.main_gate.spring_sunset.jpg"
+    }
+   },
+   {
+    "id": "m03.b5.choice",
+    "kind": "choice",
+    "title": "누구와 같이 걸을까?",
+    "sub": "선택 · favor",
+    "parent": "m03.b5",
+    "data": {
+     "prompt": "누구와 같이 걸을까?",
+     "axis": {
+      "kind": "favor",
+      "stageBeat": true,
+      "writes": "mem.m03_walk"
+     }
+    }
+   },
+   {
+    "id": "m03.b5.opt.a",
+    "kind": "option",
+    "title": "a. {cast:cast.01|야}, 나랑 같이 걸을래?",
+    "sub": "선택지",
+    "parent": "m03.b5.choice",
+    "data": {
+     "key": "a",
+     "text": "{cast:cast.01|야}, 나랑 같이 걸을래?",
+     "next": "m03.b6"
+    }
+   },
+   {
+    "id": "m03.b5.opt.b",
+    "kind": "option",
+    "title": "b. 도서관 쪽이면 같이 걸어도 돼요?",
+    "sub": "선택지",
+    "parent": "m03.b5.choice",
+    "data": {
+     "key": "b",
+     "text": "도서관 쪽이면 같이 걸어도 돼요?",
+     "next": "m03.b6"
+    }
+   },
+   {
+    "id": "m03.b5.opt.c",
+    "kind": "option",
+    "title": "c. 기숙사 쪽이면 같이 가요.",
+    "sub": "선택지",
+    "parent": "m03.b5.choice",
+    "data": {
+     "key": "c",
+     "text": "기숙사 쪽이면 같이 가요.",
+     "next": "m03.b6"
+    }
+   },
+   {
+    "id": "m03.b6",
+    "kind": "scene",
+    "title": "B6 — 정문 앞에서 갈림길 쪽으로 몇 걸음",
+    "sub": "비트 · 19:00 · 정문",
+    "parent": "ev.2024-03.opening",
+    "data": {
+     "sceneID": "m03.b6",
+     "gameEventID": "p3.common.m03.b6",
+     "sceneKind": "beat",
+     "clock": "19:00",
+     "lineCount": 31,
+     "background": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.main_gate.spring_sunset.jpg"
+    }
+   },
+   {
+    "id": "m03.b6.choice",
+    "kind": "choice",
+    "title": "어디 가자고 해 볼까?",
+    "sub": "선택 · personality",
+    "parent": "m03.b6",
+    "data": {
+     "prompt": "어디 가자고 해 볼까?",
+     "axis": {
+      "kind": "personality",
+      "axis": "E/I",
+      "flow": "next_if_positive",
+      "writes": "mem.m03_date"
+     }
+    }
+   },
+   {
+    "id": "m03.b6.opt.a",
+    "kind": "option",
+    "title": "a. 학교 호수 산책할래?",
+    "sub": "선택지",
+    "parent": "m03.b6.choice",
+    "data": {
+     "key": "a",
+     "text": "학교 호수 산책할래?",
+     "next": "ev.2024-03.opening.ending"
+    }
+   },
+   {
+    "id": "m03.b6.opt.b",
+    "kind": "option",
+    "title": "b. 도서관에서 같이 책 읽을래?",
+    "sub": "선택지",
+    "parent": "m03.b6.choice",
+    "data": {
+     "key": "b",
+     "text": "도서관에서 같이 책 읽을래?",
+     "next": "ev.2024-03.opening.ending"
+    }
+   },
+   {
+    "id": "m03.b6.opt.c",
+    "kind": "option",
+    "title": "c. 잘 가, 다음에 봐!",
+    "sub": "선택지",
+    "parent": "m03.b6.choice",
+    "data": {
+     "key": "c",
+     "text": "잘 가, 다음에 봐!",
+     "next": "ev.2024-03.opening.ending"
+    }
+   },
+   {
+    "id": "ev.2024-03.opening.ending",
+    "kind": "ending",
+    "title": "마무리 — 플레이어 1인실",
+    "sub": "마무리 · 22:30 · 기숙사 방",
+    "parent": "ev.2024-03.opening",
+    "data": {
+     "sceneID": "ev.2024-03.opening.ending",
+     "gameEventID": "p3.common.m03.end",
+     "sceneKind": "ending",
+     "clock": "22:30",
+     "lineCount": 12,
+     "background": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.dorm_room.spring_night.jpg"
+    }
+   }
+  ],
+  "edges": [
+   {
+    "from": "month.2024-03",
+    "to": "p3.cal.2024-03-08",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "p3.cal.2024-03-08",
+    "to": "p3.common.orientation",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "p3.cal.2024-03-08",
+    "to": "p3.saeyan.meet",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "p3.common.orientation",
+    "to": "p3.saeyan.meet",
+    "kind": "next",
+    "label": ""
+   },
+   {
+    "from": "month.2024-03",
+    "to": "p3.cal.2024-03-29",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "p3.cal.2024-03-08",
+    "to": "p3.cal.2024-03-29",
+    "kind": "next",
+    "label": ""
+   },
+   {
+    "from": "p3.cal.2024-03-29",
+    "to": "p3.saeyan.project",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "p3.cal.2024-03-29",
+    "to": "ev.2024-03.opening",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "p3.saeyan.project",
+    "to": "ev.2024-03.opening",
+    "kind": "next",
+    "label": ""
+   },
+   {
+    "from": "month.2024-04",
+    "to": "p3.cal.2024-04-19",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "p3.cal.2024-04-19",
+    "to": "p3.common.spring_exam",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "p3.cal.2024-04-19",
+    "to": "p3.saeyan.overbook",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "p3.common.spring_exam",
+    "to": "p3.saeyan.overbook",
+    "kind": "next",
+    "label": ""
+   },
+   {
+    "from": "ev.2024-03.opening",
+    "to": "ev.2024-03.opening.entry",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "ev.2024-03.opening.entry",
+    "to": "m03.b1",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "ev.2024-03.opening",
+    "to": "m03.b1",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b1",
+    "to": "m03.b1.choice",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b1.choice",
+    "to": "m03.b1.opt.a",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b1.opt.a",
+    "to": "m03.b2",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "m03.b1.choice",
+    "to": "m03.b1.opt.b",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b1.opt.b",
+    "to": "m03.b2",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "m03.b1.choice",
+    "to": "m03.b1.opt.c",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b1.opt.c",
+    "to": "m03.b2",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "ev.2024-03.opening",
+    "to": "m03.b2",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b2",
+    "to": "m03.b2.choice",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b2.choice",
+    "to": "m03.b2.opt.a",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b2.opt.a",
+    "to": "m03.b3",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "m03.b2.choice",
+    "to": "m03.b2.opt.b",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b2.opt.b",
+    "to": "m03.b3",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "m03.b2.choice",
+    "to": "m03.b2.opt.c",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b2.opt.c",
+    "to": "m03.b3",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "ev.2024-03.opening",
+    "to": "m03.b3",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b3",
+    "to": "m03.b3.choice",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b3.choice",
+    "to": "m03.b3.opt.a",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b3.opt.a",
+    "to": "m03.b4",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "m03.b3.choice",
+    "to": "m03.b3.opt.b",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b3.opt.b",
+    "to": "m03.b4",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "m03.b3.choice",
+    "to": "m03.b3.opt.c",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b3.opt.c",
+    "to": "m03.b4",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "ev.2024-03.opening",
+    "to": "m03.b4",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b4",
+    "to": "m03.b4.choice",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b4.choice",
+    "to": "m03.b4.opt.a",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b4.opt.a",
+    "to": "m03.b5",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "m03.b4.choice",
+    "to": "m03.b4.opt.b",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b4.opt.b",
+    "to": "m03.b5",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "m03.b4.choice",
+    "to": "m03.b4.opt.c",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b4.opt.c",
+    "to": "m03.b5",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "ev.2024-03.opening",
+    "to": "m03.b5",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b5",
+    "to": "m03.b5.choice",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b5.choice",
+    "to": "m03.b5.opt.a",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b5.opt.a",
+    "to": "m03.b6",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "m03.b5.choice",
+    "to": "m03.b5.opt.b",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b5.opt.b",
+    "to": "m03.b6",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "m03.b5.choice",
+    "to": "m03.b5.opt.c",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b5.opt.c",
+    "to": "m03.b6",
+    "kind": "flow",
+    "label": ""
+   },
+   {
+    "from": "ev.2024-03.opening",
+    "to": "m03.b6",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b6",
+    "to": "m03.b6.choice",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b6.choice",
+    "to": "m03.b6.opt.a",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b6.opt.a",
+    "to": "ev.2024-03.opening.ending",
+    "kind": "flow",
+    "label": "긍정이면 다음"
+   },
+   {
+    "from": "m03.b6.choice",
+    "to": "m03.b6.opt.b",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b6.opt.b",
+    "to": "ev.2024-03.opening.ending",
+    "kind": "flow",
+    "label": "긍정이면 다음"
+   },
+   {
+    "from": "m03.b6.choice",
+    "to": "m03.b6.opt.c",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "m03.b6.opt.c",
+    "to": "ev.2024-03.opening.ending",
+    "kind": "flow",
+    "label": "긍정이면 다음"
+   },
+   {
+    "from": "ev.2024-03.opening",
+    "to": "ev.2024-03.opening.ending",
+    "kind": "contains",
+    "label": ""
+   },
+   {
+    "from": "p3.saeyan.meet",
+    "to": "p3.saeyan.project",
+    "kind": "opens",
+    "label": "첫 약속 → 나눠 맡기"
+   },
+   {
+    "from": "ev.2024-03.opening",
+    "to": "p3.common.spring_exam",
+    "kind": "next",
+    "label": "다음 날짜"
+   }
+  ]
+ },
+ "scenes": {
+  "ev.2024-03.opening.entry": {
+   "sceneID": "ev.2024-03.opening.entry",
+   "eventID": "ev.2024-03.opening",
+   "gameEventID": "p3.common.m03.entry",
+   "kind": "entry",
+   "date": "2024-03-29",
+   "clock": "15:00",
+   "season": "spring",
+   "weather": "clear",
+   "timeOfDay": "afternoon",
+   "location": {
+    "id": "loc.business_hall",
+    "nameKo": "경영학관",
+    "spot": "2층 전공 강의실 앞 복도"
+   },
+   "present": [
+    {
+     "slot": "@main",
+     "castID": "cast.01"
+    },
+    {
+     "slot": "@a",
+     "castID": "cast.04"
+    },
+    {
+     "slot": "@b",
+     "castID": "cast.08"
+    }
+   ],
+   "planning": {
+    "situationKo": "금요일 오후. 오늘 저녁 개강총회 포스터가 복도 게시판마다 붙어 있다. 수업을 기다리는 새내기들 사이에서 세 사람과 마주친다.",
+    "moodKo": "새 학기 3주째. 설렘과 어색함이 반씩. 오늘 하루가 길어질 것 같은 예감",
+    "slotRoles": {
+     "@main": "멀리서 먼저 손을 흔들며 다가온다",
+     "@a": "3월 8일 도서관 쪽 길에서 마주쳤던 사이(임시 배역 루아, PR 8). 조금 떨어져서 고개만 꾸벅 인사한다",
+     "@b": "처음 보는 얼굴. 창틀에 기대 휴대폰 충전기 선을 감고 있다(첫 만남)"
+    },
+    "clock": "15:00",
+    "weather": "clear",
+    "timeOfDay": "afternoon",
+    "spot": "2층 전공 강의실 앞 복도",
+    "choiceAxis": null,
+    "adaptation": [
+     "개강총회가 3/29 금요일 저녁이라는 날짜",
+     "@a가 3/8에 이미 만난 사이라는 연결(PR 8 각색 그대로)",
+     "@b의 첫 등장 모습"
+    ],
+    "sourceNote": "개강총회 3쪽, 경영학관 5쪽"
+   },
+   "art": {
+    "background": {
+     "id": "bg.business_hall.corridor.spring_day",
+     "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.business_hall.corridor.spring_day.jpg"
+    },
+    "video": null
+   },
+   "audio": {
+    "bgm": "keep",
+    "ambience": null
+   },
+   "rows": [
+    {
+     "path": "/lines/0/text",
+     "group": "본문",
+     "speaker": "narrator",
+     "speakerPath": "/lines/0/speaker",
+     "text": "3월 29일 금요일 오후. 경영학관 2층 복도는 게시판마다 오늘 저녁 개강총회 포스터였다.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/1/text",
+     "group": "본문",
+     "speaker": "narrator",
+     "speakerPath": "/lines/1/speaker",
+     "text": "볕은 맑은데 바람은 아직 쌀쌀했다. 수업을 기다리는 새내기들 너머로 누가 손을 흔들었다.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/2/text",
+     "group": "본문",
+     "speaker": "saeyan",
+     "speakerPath": "/lines/2/speaker",
+     "text": "야, 여기, 여기! 오늘 개강총회 가지?",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/3/text",
+     "group": "본문",
+     "speaker": "lua",
+     "speakerPath": "/lines/3/speaker",
+     "text": "아, 안녕하세요. …또 뵙네요.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/4/text",
+     "group": "본문",
+     "speaker": "narrator",
+     "speakerPath": "/lines/4/speaker",
+     "text": "창틀에는 처음 보는 얼굴 하나가 기대서 충전기 선을 감고 있었다.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/5/text",
+     "group": "본문",
+     "speaker": "natsu",
+     "speakerPath": "/lines/5/speaker",
+     "text": "아, 안녕하세요. 선이 좀 꼬여서요.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    }
+   ],
+   "stageRanges": [
+    {
+     "castID": "cast.01",
+     "min": 0,
+     "max": 60,
+     "stages": [
+      0,
+      20,
+      40,
+      60
+     ],
+     "speechTiers": [
+      "casual"
+     ]
+    },
+    {
+     "castID": "cast.04",
+     "min": 0,
+     "max": 65,
+     "stages": [
+      0,
+      20,
+      40,
+      60
+     ],
+     "speechTiers": [
+      "polite"
+     ]
+    },
+    {
+     "castID": "cast.08",
+     "min": 0,
+     "max": 40,
+     "stages": [
+      0,
+      20,
+      40
+     ],
+     "speechTiers": [
+      "polite",
+      "casual"
+     ]
+    }
+   ],
+   "voiceCtx": {
+    "cast.01": {
+     "profile": "type.ENFP.voice.json",
+     "relation": "peer",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": false,
+     "mbti": "ENFP",
+     "register": "casual"
+    },
+    "cast.04": {
+     "profile": "cast.cast.04.voice.json",
+     "relation": "senior",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": false,
+     "mbti": "INFP",
+     "register": "polite"
+    },
+    "cast.08": {
+     "profile": "type.ISTP.voice.json",
+     "relation": "peer",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": true,
+     "mbti": "ISTP",
+     "register": "polite"
+    },
+    "player": {
+     "profile": "player.voice.json",
+     "month": "2024-03",
+     "channel": "spoken"
+    }
+   }
+  },
+  "m03.b1": {
+   "sceneID": "m03.b1",
+   "eventID": "ev.2024-03.opening",
+   "gameEventID": "p3.common.m03.b1",
+   "kind": "beat",
+   "date": "2024-03-29",
+   "clock": "15:40",
+   "season": "spring",
+   "weather": "clear",
+   "timeOfDay": "afternoon",
+   "location": {
+    "id": "loc.business_hall",
+    "nameKo": "경영학관",
+    "spot": "2층 전공 강의실, 창가 자리"
+   },
+   "present": [
+    {
+     "slot": "@main",
+     "castID": "cast.01"
+    }
+   ],
+   "planning": {
+    "situationKo": "전공 기초 수업 직전. OT부터 3주 내내 사람들 사이를 돌던 {slot:@main}이 오늘도 점심을 여러 무리와 연달아 먹고 와서 창가 자리에 혼자 앉아 숨을 고른다. 앞줄 동기들이 {slot:@main}을 부른다. 플레이어는 어디에 앉을지 정한다.",
+    "moodKo": "봄볕이 드는 조용한 창가",
+    "slotRoles": {
+     "@main": "웃고 있지만 살짝 지친 기색으로 창밖을 본다"
+    },
+    "clock": "15:40",
+    "weather": "clear",
+    "timeOfDay": "afternoon",
+    "spot": "2층 전공 강의실, 창가 자리",
+    "choiceAxis": {
+     "kind": "relationship",
+     "situationTag": "after_crowd_peak",
+     "trapFor": "ENFP"
+    },
+    "adaptation": [
+     "점심을 여러 무리와 먹고 왔다는 상황(after_crowd_peak 태그를 장면으로 옮김)"
+    ],
+    "sourceNote": "상황 태그 after_crowd_peak, 함정 근거 ENFP.md 7.5(F14), first-month.md b1"
+   },
+   "art": {
+    "background": {
+     "id": "bg.business_hall.classroom.spring_day",
+     "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.business_hall.classroom.spring_day.jpg"
+    },
+    "video": null
+   },
+   "audio": {
+    "bgm": "keep",
+    "ambience": null
+   },
+   "rows": [
+    {
+     "path": "/lines/0/text",
+     "group": "본문",
+     "speaker": "narrator",
+     "speakerPath": "/lines/0/speaker",
+     "text": "수업 시작 직전. 봄볕이 드는 창가 자리에 {cast:cast.01|이} 혼자 앉아 있었다.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/1/text",
+     "group": "본문",
+     "speaker": "narrator",
+     "speakerPath": "/lines/1/speaker",
+     "text": "점심을 여러 무리와 연달아 먹고 왔다더니, 웃는 얼굴이 조금 지쳐 보였다.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/2/text",
+     "group": "본문",
+     "speaker": "narrator",
+     "speakerPath": "/lines/2/speaker",
+     "text": "앞줄 동기들이 손짓하며 {cast:cast.01|을} 불렀다.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/3/text",
+     "group": "본문",
+     "speaker": "saeyan",
+     "speakerPath": "/lines/3/speaker",
+     "text": "어, 잠깐만! …너는 어디 앉을 거야?",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/prompt",
+     "group": "질문",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "어디에 앉을까?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/text",
+     "group": "선택지 a",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "같이 앞줄 가서 앉자.",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactions/0/text",
+     "group": "선택지 a 반응",
+     "speaker": "narrator",
+     "speakerPath": "/options/0/reactions/0/speaker",
+     "text": "{cast:cast.01|은} 웃으며 일어섰지만, 가방을 드는 손이 느렸다.",
+     "lineArray": "/options/0/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactions/1/text",
+     "group": "선택지 a 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/0/reactions/1/speaker",
+     "text": "어? 아, 응… 그래, 가자.",
+     "lineArray": "/options/0/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/text",
+     "group": "선택지 b",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "(말없이 옆자리에 앉는다.)",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactions/0/text",
+     "group": "선택지 b 반응",
+     "speaker": "narrator",
+     "speakerPath": "/options/1/reactions/0/speaker",
+     "text": "{cast:cast.01|의} 어깨가 조금 내려갔다.",
+     "lineArray": "/options/1/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactions/1/text",
+     "group": "선택지 b 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/1/reactions/1/speaker",
+     "text": "…고마워. 사실 잠깐만 이렇게 있고 싶었어.",
+     "lineArray": "/options/1/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/text",
+     "group": "선택지 c",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "(뒤쪽 빈자리에 따로 앉는다.)",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/reactions/0/text",
+     "group": "선택지 c 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/2/reactions/0/speaker",
+     "text": "어, 뒤에 앉게? 그럼 이따 개강총회에서 봐!",
+     "lineArray": "/options/2/reactions",
+     "voiceOff": []
+    }
+   ],
+   "stageRanges": [
+    {
+     "castID": "cast.01",
+     "min": 0,
+     "max": 60,
+     "stages": [
+      0,
+      20,
+      40,
+      60
+     ],
+     "speechTiers": [
+      "casual"
+     ]
+    }
+   ],
+   "voiceCtx": {
+    "cast.01": {
+     "profile": "type.ENFP.voice.json",
+     "relation": "peer",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": false,
+     "mbti": "ENFP",
+     "register": "casual"
+    },
+    "player": {
+     "profile": "player.voice.json",
+     "month": "2024-03",
+     "channel": "spoken"
+    }
+   }
+  },
+  "m03.b2": {
+   "sceneID": "m03.b2",
+   "eventID": "ev.2024-03.opening",
+   "gameEventID": "p3.common.m03.b2",
+   "kind": "beat",
+   "date": "2024-03-29",
+   "clock": "17:00",
+   "season": "spring",
+   "weather": "clear",
+   "timeOfDay": "evening",
+   "location": {
+    "id": "loc.business_hall",
+    "nameKo": "경영학관",
+    "spot": "1층 대강의실(개강총회장)"
+   },
+   "present": [
+    {
+     "slot": "@main",
+     "castID": "cast.01"
+    },
+    {
+     "slot": "@a",
+     "castID": "cast.04"
+    },
+    {
+     "slot": "@b",
+     "castID": "cast.08"
+    }
+   ],
+   "planning": {
+    "situationKo": "개강총회. 계단식 대강의실이 새내기와 선배로 꽉 찼다. 학생회장이 다음 달 MT 준비를 도울 신입생 도우미를 찾는다. 세 사람이 플레이어 쪽을 한 번씩 본다.",
+    "moodKo": "왁자지껄. 박수와 웃음. 형광등 아래 창밖은 아직 밝다",
+    "slotRoles": {
+     "@main": "이미 손을 반쯤 들고 들썩인다",
+     "@a": "맨 끝 줄 통로 쪽 자리",
+     "@b": "마이크 선이 꼬인 단상 옆에 서 있다"
+    },
+    "clock": "17:00",
+    "weather": "clear",
+    "timeOfDay": "evening",
+    "spot": "1층 대강의실(개강총회장)",
+    "choiceAxis": {
+     "kind": "personality",
+     "axis": "J/P"
+    },
+    "adaptation": [
+     "개강총회에서 MT 도우미를 뽑는 장면(3쪽 개강총회·MT를 이어 붙임)",
+     "세 사람이 선 자리"
+    ],
+    "sourceNote": "개강총회·MT 3쪽"
+   },
+   "art": {
+    "background": {
+     "id": "bg.business_hall.auditorium.evening",
+     "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.business_hall.auditorium.evening.jpg"
+    },
+    "video": null
+   },
+   "audio": {
+    "bgm": "keep",
+    "ambience": null
+   },
+   "rows": [
+    {
+     "path": "/lines/0/text",
+     "group": "본문",
+     "speaker": "narrator",
+     "speakerPath": "/lines/0/speaker",
+     "text": "1층 대강의실 계단마다 새내기와 선배가 빽빽했다. 형광등 너머 창밖은 아직 환했다.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/1/text",
+     "group": "본문",
+     "speaker": "narrator",
+     "speakerPath": "/lines/1/speaker",
+     "text": "학생회장이 다음 달 MT 준비를 도울 신입생 도우미를 찾는다고 했다.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/2/text",
+     "group": "본문",
+     "speaker": "saeyan",
+     "speakerPath": "/lines/2/speaker",
+     "text": "도우미래! 손 들까, 말까?",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/3/text",
+     "group": "본문",
+     "speaker": "narrator",
+     "speakerPath": "/lines/3/speaker",
+     "text": "맨 끝 줄의 {cast:cast.04|과}, 단상 옆에서 마이크 선을 보던 {cast:cast.08|도} 한 번씩 이쪽을 봤다.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/prompt",
+     "group": "질문",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "손을 들까?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/text",
+     "group": "선택지 a",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "무슨 일을 언제 하는지 먼저 알려 주세요.",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactions/0/text",
+     "group": "선택지 a 반응",
+     "speaker": "narrator",
+     "speakerPath": "/options/0/reactions/0/speaker",
+     "text": "학생회장이 일정표를 뒤적이는 사이, 들썩이던 분위기가 조금 식었다.",
+     "lineArray": "/options/0/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactions/1/text",
+     "group": "선택지 a 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/0/reactions/1/speaker",
+     "text": "아, 그것부터 묻는구나. 난 그냥 해 보고 싶었는데.",
+     "lineArray": "/options/0/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactions/2/text",
+     "group": "선택지 a 반응",
+     "speaker": "lua",
+     "speakerPath": "/options/0/reactions/2/speaker",
+     "text": "시작도 전에 시간표부터 생기는 기분이네요.",
+     "lineArray": "/options/0/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/text",
+     "group": "선택지 b",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "저요. 일단 하면서 맞춰 볼게요.",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactions/0/text",
+     "group": "선택지 b 반응",
+     "speaker": "narrator",
+     "speakerPath": "/options/1/reactions/0/speaker",
+     "text": "내가 손을 들자 {cast:cast.01|도} 기다렸다는 듯 손을 번쩍 들었다.",
+     "lineArray": "/options/1/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactions/1/text",
+     "group": "선택지 b 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/1/reactions/1/speaker",
+     "text": "좋아, 바로 그거야! 하면서 맞춰 가면 되지.",
+     "lineArray": "/options/1/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactions/2/text",
+     "group": "선택지 b 반응",
+     "speaker": "lua",
+     "speakerPath": "/options/1/reactions/2/speaker",
+     "text": "정해진 것 없이 시작하는 거, 저는 좋아요.",
+     "lineArray": "/options/1/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/text",
+     "group": "선택지 c",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "(박수만 치며 지켜본다.)",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/reactions/0/text",
+     "group": "선택지 c 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/2/reactions/0/speaker",
+     "text": "박수 부대도 필요하긴 하지. 근데 진짜 안 할 거야?",
+     "lineArray": "/options/2/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/reactions/1/text",
+     "group": "선택지 c 반응",
+     "speaker": "lua",
+     "speakerPath": "/options/2/reactions/1/speaker",
+     "text": "박수 소리가 꽤 크네요.",
+     "lineArray": "/options/2/reactions",
+     "voiceOff": []
+    }
+   ],
+   "stageRanges": [
+    {
+     "castID": "cast.01",
+     "min": 0,
+     "max": 65,
+     "stages": [
+      0,
+      20,
+      40,
+      60
+     ],
+     "speechTiers": [
+      "casual"
+     ]
+    },
+    {
+     "castID": "cast.04",
+     "min": 0,
+     "max": 65,
+     "stages": [
+      0,
+      20,
+      40,
+      60
+     ],
+     "speechTiers": [
+      "polite"
+     ]
+    },
+    {
+     "castID": "cast.08",
+     "min": 0,
+     "max": 40,
+     "stages": [
+      0,
+      20,
+      40
+     ],
+     "speechTiers": [
+      "polite",
+      "casual"
+     ]
+    }
+   ],
+   "voiceCtx": {
+    "cast.01": {
+     "profile": "type.ENFP.voice.json",
+     "relation": "peer",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": false,
+     "mbti": "ENFP",
+     "register": "casual"
+    },
+    "cast.04": {
+     "profile": "cast.cast.04.voice.json",
+     "relation": "senior",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": false,
+     "mbti": "INFP",
+     "register": "polite"
+    },
+    "cast.08": {
+     "profile": "type.ISTP.voice.json",
+     "relation": "peer",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": true,
+     "mbti": "ISTP",
+     "register": "polite"
+    },
+    "player": {
+     "profile": "player.voice.json",
+     "month": "2024-03",
+     "channel": "spoken"
+    }
+   }
+  },
+  "m03.b3": {
+   "sceneID": "m03.b3",
+   "eventID": "ev.2024-03.opening",
+   "gameEventID": "p3.common.m03.b3",
+   "kind": "beat",
+   "date": "2024-03-29",
+   "clock": "18:00",
+   "season": "spring",
+   "weather": "clear",
+   "timeOfDay": "evening",
+   "location": {
+    "id": "loc.cafeteria",
+    "nameKo": "학생식당",
+    "spot": "메뉴판 앞 줄"
+   },
+   "present": [
+    {
+     "slot": "@main",
+     "castID": "cast.01"
+    },
+    {
+     "slot": "@a",
+     "castID": "cast.04"
+    },
+    {
+     "slot": "@b",
+     "castID": "cast.08"
+    }
+   ],
+   "planning": {
+    "situationKo": "개강총회가 끝나고 과 사람들이 학생식당으로 뒤풀이를 간다. 벽 한 면을 채운 메뉴 36가지 앞에서 줄이 멈췄다. 세 사람이 플레이어 바로 뒤에 섰고 누가 먼저 고를지 아무도 못 정한다.",
+    "moodKo": "배고프고 시끄럽다. 선택 장애의 작은 소동",
+    "slotRoles": {
+     "@main": "메뉴판을 처음부터 다시 훑는다",
+     "@a": "쟁반을 두 손으로 들고 기다린다",
+     "@b": "줄 옆으로 비켜서 가격표를 본다"
+    },
+    "clock": "18:00",
+    "weather": "clear",
+    "timeOfDay": "evening",
+    "spot": "메뉴판 앞 줄",
+    "choiceAxis": {
+     "kind": "personality",
+     "axis": "T/F"
+    },
+    "adaptation": [
+     "뒤풀이를 학생식당에서 한다는 설정"
+    ],
+    "sourceNote": "식당 메뉴 36가지 5쪽 공간 5번"
+   },
+   "art": {
+    "background": {
+     "id": "bg.cafeteria.spring_evening",
+     "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.cafeteria.spring_evening.jpg"
+    },
+    "video": null
+   },
+   "audio": {
+    "bgm": "keep",
+    "ambience": null
+   },
+   "rows": [
+    {
+     "path": "/lines/0/text",
+     "group": "본문",
+     "speaker": "narrator",
+     "speakerPath": "/lines/0/speaker",
+     "text": "개강총회가 끝나고 과 사람들은 학생식당으로 몰려갔다. 메뉴 서른여섯 가지 앞에서 줄이 멈췄다.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/1/text",
+     "group": "본문",
+     "speaker": "saeyan",
+     "speakerPath": "/lines/1/speaker",
+     "text": "잠깐, 처음부터 다시 볼게. 다 맛있어 보이잖아!",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/2/text",
+     "group": "본문",
+     "speaker": "lua",
+     "speakerPath": "/lines/2/speaker",
+     "text": "…먼저 고르셔도 돼요.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/3/text",
+     "group": "본문",
+     "speaker": "natsu",
+     "speakerPath": "/lines/3/speaker",
+     "text": "뒤에 줄 길어요.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/prompt",
+     "group": "질문",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "누가 먼저 고를까?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/text",
+     "group": "선택지 a",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "싸고 빨리 나오는 순으로 골라요.",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactions/0/text",
+     "group": "선택지 a 반응",
+     "speaker": "narrator",
+     "speakerPath": "/options/0/reactions/0/speaker",
+     "text": "가격표를 보던 {cast:cast.08|이} 작게 고개를 끄덕였다.",
+     "lineArray": "/options/0/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactions/1/text",
+     "group": "선택지 a 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/0/reactions/1/speaker",
+     "text": "효율은 최고네. …근데 좀 재미는 없다.",
+     "lineArray": "/options/0/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactions/2/text",
+     "group": "선택지 a 반응",
+     "speaker": "lua",
+     "speakerPath": "/options/0/reactions/2/speaker",
+     "text": "아, 네… 그게 빠르긴 하겠네요.",
+     "lineArray": "/options/0/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/text",
+     "group": "선택지 b",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "오늘 기분에 맞는 걸로 골라요.",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactions/0/text",
+     "group": "선택지 b 반응",
+     "speaker": "narrator",
+     "speakerPath": "/options/1/reactions/0/speaker",
+     "text": "{cast:cast.08|은} 가격표에서 눈을 떼지 않았다.",
+     "lineArray": "/options/1/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactions/1/text",
+     "group": "선택지 b 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/1/reactions/1/speaker",
+     "text": "기분? 오늘은 축하하는 기분! 그럼 제일 화려한 걸로.",
+     "lineArray": "/options/1/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactions/2/text",
+     "group": "선택지 b 반응",
+     "speaker": "lua",
+     "speakerPath": "/options/1/reactions/2/speaker",
+     "text": "기분으로 고르는 거, 좋네요. 저는… 따뜻한 거요.",
+     "lineArray": "/options/1/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/text",
+     "group": "선택지 c",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "(내 메뉴만 골라 먼저 주문한다.)",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/reactions/0/text",
+     "group": "선택지 c 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/2/reactions/0/speaker",
+     "text": "어, 벌써 골랐어? 나도 빨리 골라야겠다.",
+     "lineArray": "/options/2/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/reactions/1/text",
+     "group": "선택지 c 반응",
+     "speaker": "lua",
+     "speakerPath": "/options/2/reactions/1/speaker",
+     "text": "그럼 저도… 그 옆에 거로 할게요.",
+     "lineArray": "/options/2/reactions",
+     "voiceOff": []
+    }
+   ],
+   "stageRanges": [
+    {
+     "castID": "cast.01",
+     "min": 0,
+     "max": 70,
+     "stages": [
+      0,
+      20,
+      40,
+      60
+     ],
+     "speechTiers": [
+      "casual"
+     ]
+    },
+    {
+     "castID": "cast.04",
+     "min": 0,
+     "max": 70,
+     "stages": [
+      0,
+      20,
+      40,
+      60
+     ],
+     "speechTiers": [
+      "polite"
+     ]
+    },
+    {
+     "castID": "cast.08",
+     "min": 0,
+     "max": 45,
+     "stages": [
+      0,
+      20,
+      40
+     ],
+     "speechTiers": [
+      "polite",
+      "casual"
+     ]
+    }
+   ],
+   "voiceCtx": {
+    "cast.01": {
+     "profile": "type.ENFP.voice.json",
+     "relation": "peer",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": false,
+     "mbti": "ENFP",
+     "register": "casual"
+    },
+    "cast.04": {
+     "profile": "cast.cast.04.voice.json",
+     "relation": "senior",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": false,
+     "mbti": "INFP",
+     "register": "polite"
+    },
+    "cast.08": {
+     "profile": "type.ISTP.voice.json",
+     "relation": "peer",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": true,
+     "mbti": "ISTP",
+     "register": "polite"
+    },
+    "player": {
+     "profile": "player.voice.json",
+     "month": "2024-03",
+     "channel": "spoken"
+    }
+   }
+  },
+  "m03.b4": {
+   "sceneID": "m03.b4",
+   "eventID": "ev.2024-03.opening",
+   "gameEventID": "p3.common.m03.b4",
+   "kind": "beat",
+   "date": "2024-03-29",
+   "clock": "18:30",
+   "season": "spring",
+   "weather": "clear",
+   "timeOfDay": "evening",
+   "location": {
+    "id": "loc.student_hall",
+    "nameKo": "학생회관",
+    "spot": "1층 로비 동아리 부스"
+   },
+   "present": [
+    {
+     "slot": "@main",
+     "castID": "cast.01"
+    },
+    {
+     "slot": "@a",
+     "castID": "cast.04"
+    },
+    {
+     "slot": "@b",
+     "castID": "cast.08"
+    }
+   ],
+   "planning": {
+    "situationKo": "식당에서 나오는 길에 학생회관 로비를 지난다. 동아리 모집 마지막 날이라 부스들이 하나둘 정리 중이다. 남은 부스의 선배가 넷을 붙잡고 가입 안내지와 지난해 활동 사진첩을 내민다.",
+    "moodKo": "정리 중인 부스의 어수선함. 창밖 하늘이 주황으로 물들기 시작",
+    "slotRoles": {
+     "@main": "사진첩을 먼저 받아 넘긴다",
+     "@a": "안내지 그림을 오래 본다",
+     "@b": "접이식 부스 다리를 대신 접어 준다"
+    },
+    "clock": "18:30",
+    "weather": "clear",
+    "timeOfDay": "evening",
+    "spot": "1층 로비 동아리 부스",
+    "choiceAxis": {
+     "kind": "personality",
+     "axis": "S/N"
+    },
+    "adaptation": [
+     "동아리 모집 마지막 날이라는 설정"
+    ],
+    "sourceNote": "동아리 3쪽, 학생회관 5쪽"
+   },
+   "art": {
+    "background": {
+     "id": "bg.student_hall.lobby_booths.spring_dusk",
+     "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.student_hall.lobby_booths.spring_dusk.jpg"
+    },
+    "video": null
+   },
+   "audio": {
+    "bgm": "keep",
+    "ambience": null
+   },
+   "rows": [
+    {
+     "path": "/lines/0/text",
+     "group": "본문",
+     "speaker": "narrator",
+     "speakerPath": "/lines/0/speaker",
+     "text": "학생회관 로비는 동아리 모집 마지막 날이라 부스 정리가 한창이었다. 창밖 하늘이 주황빛으로 물들기 시작했다.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/1/text",
+     "group": "본문",
+     "speaker": "narrator",
+     "speakerPath": "/lines/1/speaker",
+     "text": "남은 부스의 선배가 우리를 붙잡고 가입 안내지와 지난해 사진첩을 내밀었다.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/2/text",
+     "group": "본문",
+     "speaker": "saeyan",
+     "speakerPath": "/lines/2/speaker",
+     "text": "와, 사진 진짜 많다!",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/3/text",
+     "group": "본문",
+     "speaker": "narrator",
+     "speakerPath": "/lines/3/speaker",
+     "text": "{cast:cast.04|은} 안내지 그림을 오래 봤고, {cast:cast.08|은} 부스 다리를 대신 접고 있었다.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/prompt",
+     "group": "질문",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "선배에게 뭘 물어볼까?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/text",
+     "group": "선택지 a",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "실제 활동 일정부터 볼 수 있을까요?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactions/0/text",
+     "group": "선택지 a 반응",
+     "speaker": "narrator",
+     "speakerPath": "/options/0/reactions/0/speaker",
+     "text": "부스 다리를 접던 {cast:cast.08|이} 손을 멈추고 일정표를 같이 들여다봤다.",
+     "lineArray": "/options/0/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactions/1/text",
+     "group": "선택지 a 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/0/reactions/1/speaker",
+     "text": "일정표부터…? 난 사진 속 얘기가 더 궁금했는데.",
+     "lineArray": "/options/0/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactions/2/text",
+     "group": "선택지 a 반응",
+     "speaker": "lua",
+     "speakerPath": "/options/0/reactions/2/speaker",
+     "text": "숫자만 보니까, 그림이 갑자기 작아 보이네요.",
+     "lineArray": "/options/0/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/text",
+     "group": "선택지 b",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "여기서 1년 동안 뭘 만들 수 있을까요?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactions/0/text",
+     "group": "선택지 b 반응",
+     "speaker": "narrator",
+     "speakerPath": "/options/1/reactions/0/speaker",
+     "text": "{cast:cast.08|은} 말없이 남은 부스 다리를 마저 접었다.",
+     "lineArray": "/options/1/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactions/1/text",
+     "group": "선택지 b 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/1/reactions/1/speaker",
+     "text": "그거야! 1년 뒤 사진첩엔 어떤 장면이 들어갈까?",
+     "lineArray": "/options/1/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactions/2/text",
+     "group": "선택지 b 반응",
+     "speaker": "lua",
+     "speakerPath": "/options/1/reactions/2/speaker",
+     "text": "이 그림처럼, 아직 없는 장면을 상상하게 되네요.",
+     "lineArray": "/options/1/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/text",
+     "group": "선택지 c",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "(안내지만 받아 가방에 넣는다.)",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/reactions/0/text",
+     "group": "선택지 c 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/2/reactions/0/speaker",
+     "text": "안내지만? 사진 한 장만 더 보고 가자.",
+     "lineArray": "/options/2/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/reactions/1/text",
+     "group": "선택지 c 반응",
+     "speaker": "lua",
+     "speakerPath": "/options/2/reactions/1/speaker",
+     "text": "저도 한 장 받아 둘게요.",
+     "lineArray": "/options/2/reactions",
+     "voiceOff": []
+    }
+   ],
+   "stageRanges": [
+    {
+     "castID": "cast.01",
+     "min": 0,
+     "max": 75,
+     "stages": [
+      0,
+      20,
+      40,
+      60
+     ],
+     "speechTiers": [
+      "casual"
+     ]
+    },
+    {
+     "castID": "cast.04",
+     "min": 0,
+     "max": 75,
+     "stages": [
+      0,
+      20,
+      40,
+      60
+     ],
+     "speechTiers": [
+      "polite"
+     ]
+    },
+    {
+     "castID": "cast.08",
+     "min": 0,
+     "max": 50,
+     "stages": [
+      0,
+      20,
+      40
+     ],
+     "speechTiers": [
+      "polite",
+      "casual"
+     ]
+    }
+   ],
+   "voiceCtx": {
+    "cast.01": {
+     "profile": "type.ENFP.voice.json",
+     "relation": "peer",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": false,
+     "mbti": "ENFP",
+     "register": "casual"
+    },
+    "cast.04": {
+     "profile": "cast.cast.04.voice.json",
+     "relation": "senior",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": false,
+     "mbti": "INFP",
+     "register": "polite"
+    },
+    "cast.08": {
+     "profile": "type.ISTP.voice.json",
+     "relation": "peer",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": true,
+     "mbti": "ISTP",
+     "register": "polite"
+    },
+    "player": {
+     "profile": "player.voice.json",
+     "month": "2024-03",
+     "channel": "spoken"
+    }
+   }
+  },
+  "m03.b5": {
+   "sceneID": "m03.b5",
+   "eventID": "ev.2024-03.opening",
+   "gameEventID": "p3.common.m03.b5",
+   "kind": "beat",
+   "date": "2024-03-29",
+   "clock": "18:50",
+   "season": "spring",
+   "weather": "clear",
+   "timeOfDay": "sunset",
+   "location": {
+    "id": "loc.main_gate",
+    "nameKo": "정문",
+    "spot": "정문 앞 광장"
+   },
+   "present": [
+    {
+     "slot": "@main",
+     "castID": "cast.01"
+    },
+    {
+     "slot": "@a",
+     "castID": "cast.04"
+    },
+    {
+     "slot": "@b",
+     "castID": "cast.08"
+    }
+   ],
+   "planning": {
+    "situationKo": "해가 산등성이에 걸렸다. 2차를 가는 무리는 정문 거리로 내려가고 넷만 정문 앞에 남았다. 셋은 각자 다른 길로 갈 참이다. 플레이어는 한 사람에게 같이 걷자고 말한다.",
+    "moodKo": "노을. 하루가 끝나 가는 아쉬움과 살짝 긴장된 공기",
+    "slotRoles": {
+     "@main": "호수 쪽으로 간다",
+     "@a": "도서관 쪽으로 간다",
+     "@b": "기숙사 쪽으로 간다"
+    },
+    "clock": "18:50",
+    "weather": "clear",
+    "timeOfDay": "sunset",
+    "spot": "정문 앞 광장",
+    "choiceAxis": {
+     "kind": "favor",
+     "stageBeat": true,
+     "writes": "mem.m03_walk"
+    },
+    "adaptation": [
+     "세 사람이 가는 방향(호수·도서관·기숙사)은 15쪽 데이트 장소와 기숙사에 맞춘 각색"
+    ],
+    "sourceNote": "15쪽 3번 데이트 상대 선택, 정문 거리 5쪽 공간 3번"
+   },
+   "art": {
+    "background": {
+     "id": "bg.main_gate.spring_sunset",
+     "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.main_gate.spring_sunset.jpg"
+    },
+    "video": null
+   },
+   "audio": {
+    "bgm": "keep",
+    "ambience": null
+   },
+   "rows": [
+    {
+     "path": "/lines/0/text",
+     "group": "본문",
+     "speaker": "narrator",
+     "speakerPath": "/lines/0/speaker",
+     "text": "해가 산등성이에 걸렸다. 2차를 가는 무리가 정문 거리로 내려가고 정문 앞에는 넷만 남았다.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/1/text",
+     "group": "본문",
+     "speaker": "saeyan",
+     "speakerPath": "/lines/1/speaker",
+     "text": "오늘 하루 진짜 길었다! …근데, 다들 어느 쪽으로 가?",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/2/text",
+     "group": "본문",
+     "speaker": "lua",
+     "speakerPath": "/lines/2/speaker",
+     "text": "저는 도서관 쪽이요.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/3/text",
+     "group": "본문",
+     "speaker": "natsu",
+     "speakerPath": "/lines/3/speaker",
+     "text": "기숙사요.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/prompt",
+     "group": "질문",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "누구와 같이 걸을까?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/text",
+     "group": "선택지 a",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "{cast:cast.01|야}, 나랑 같이 걸을래?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactions/0/text",
+     "group": "선택지 a 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/0/reactions/0/speaker",
+     "text": "좋아! 난 호수 쪽인데, 같이 가자.",
+     "lineArray": "/options/0/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactions/1/text",
+     "group": "선택지 a 반응",
+     "speaker": "lua",
+     "speakerPath": "/options/0/reactions/1/speaker",
+     "text": "그럼 두 분, 조심히 들어가세요.",
+     "lineArray": "/options/0/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/text",
+     "group": "선택지 b",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "도서관 쪽이면 같이 걸어도 돼요?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactions/0/text",
+     "group": "선택지 b 반응",
+     "speaker": "lua",
+     "speakerPath": "/options/1/reactions/0/speaker",
+     "text": "아… 네. 혼자 걷는 것보다 좋을 것 같아요.",
+     "lineArray": "/options/1/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactions/1/text",
+     "group": "선택지 b 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/1/reactions/1/speaker",
+     "text": "오, 그럼 난 호수 쪽! 다들 잘 가!",
+     "lineArray": "/options/1/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/text",
+     "group": "선택지 c",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "기숙사 쪽이면 같이 가요.",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/reactions/0/text",
+     "group": "선택지 c 반응",
+     "speaker": "narrator",
+     "speakerPath": "/options/2/reactions/0/speaker",
+     "text": "{cast:cast.08|이} 감던 충전기 선을 주머니에 넣고 고개를 끄덕였다.",
+     "lineArray": "/options/2/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/reactions/1/text",
+     "group": "선택지 c 반응",
+     "speaker": "natsu",
+     "speakerPath": "/options/2/reactions/1/speaker",
+     "text": "좋아요. 같이 가요.",
+     "lineArray": "/options/2/reactions",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/reactions/2/text",
+     "group": "선택지 c 반응",
+     "speaker": "saeyan",
+     "speakerPath": "/options/2/reactions/2/speaker",
+     "text": "오, 기숙사 팀이네. 난 호수 쪽! 잘 가!",
+     "lineArray": "/options/2/reactions",
+     "voiceOff": []
+    }
+   ],
+   "stageRanges": [
+    {
+     "castID": "cast.01",
+     "min": 0,
+     "max": 80,
+     "stages": [
+      0,
+      20,
+      40,
+      60,
+      80
+     ],
+     "speechTiers": [
+      "casual"
+     ]
+    },
+    {
+     "castID": "cast.04",
+     "min": 0,
+     "max": 80,
+     "stages": [
+      0,
+      20,
+      40,
+      60,
+      80
+     ],
+     "speechTiers": [
+      "polite"
+     ]
+    },
+    {
+     "castID": "cast.08",
+     "min": 0,
+     "max": 55,
+     "stages": [
+      0,
+      20,
+      40
+     ],
+     "speechTiers": [
+      "polite",
+      "casual"
+     ]
+    }
+   ],
+   "voiceCtx": {
+    "cast.01": {
+     "profile": "type.ENFP.voice.json",
+     "relation": "peer",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": false,
+     "mbti": "ENFP",
+     "register": "casual"
+    },
+    "cast.04": {
+     "profile": "cast.cast.04.voice.json",
+     "relation": "senior",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": false,
+     "mbti": "INFP",
+     "register": "polite"
+    },
+    "cast.08": {
+     "profile": "type.ISTP.voice.json",
+     "relation": "peer",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": true,
+     "mbti": "ISTP",
+     "register": "polite"
+    },
+    "player": {
+     "profile": "player.voice.json",
+     "month": "2024-03",
+     "channel": "spoken"
+    }
+   }
+  },
+  "m03.b6": {
+   "sceneID": "m03.b6",
+   "eventID": "ev.2024-03.opening",
+   "gameEventID": "p3.common.m03.b6",
+   "kind": "beat",
+   "date": "2024-03-29",
+   "clock": "19:00",
+   "season": "spring",
+   "weather": "clear",
+   "timeOfDay": "sunset",
+   "location": {
+    "id": "loc.main_gate",
+    "nameKo": "정문",
+    "spot": "정문 앞에서 갈림길 쪽으로 몇 걸음"
+   },
+   "present": [
+    {
+     "slot": "@focus",
+     "castID": null
+    }
+   ],
+   "planning": {
+    "situationKo": "다른 둘과 헤어지고 둘만 남았다. 가로등이 하나씩 켜진다. 플레이어가 데이트를 권한다: 학교 호수 산책할래? / 도서관에서 같이 책 읽을래? / 잘 가, 다음에 봐.",
+    "moodKo": "둘만 남은 조용함. 노을 끝자락",
+    "slotRoles": {
+     "@focus": "b5에서 같이 걷기로 한 사람"
+    },
+    "clock": "19:00",
+    "weather": "clear",
+    "timeOfDay": "sunset",
+    "spot": "정문 앞에서 갈림길 쪽으로 몇 걸음",
+    "choiceAxis": {
+     "kind": "personality",
+     "axis": "E/I",
+     "flow": "next_if_positive",
+     "writes": "mem.m03_date"
+    },
+    "adaptation": [],
+    "sourceNote": "15쪽 데이트 권유 예시 그대로"
+   },
+   "art": {
+    "background": {
+     "id": "bg.main_gate.spring_sunset",
+     "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.main_gate.spring_sunset.jpg"
+    },
+    "video": null
+   },
+   "audio": {
+    "bgm": "keep",
+    "ambience": null
+   },
+   "rows": [
+    {
+     "path": "/linesByFocus/cast.01/0/text",
+     "group": "초점 줄(새얀)",
+     "speaker": "narrator",
+     "speakerPath": "/linesByFocus/cast.01/0/speaker",
+     "text": "다른 둘과 헤어지고 {cast:cast.01|과} 둘만 남았다. 가로등이 하나씩 켜졌다.",
+     "lineArray": "/linesByFocus/cast.01",
+     "voiceOff": []
+    },
+    {
+     "path": "/linesByFocus/cast.01/1/text",
+     "group": "초점 줄(새얀)",
+     "speaker": "narrator",
+     "speakerPath": "/linesByFocus/cast.01/1/speaker",
+     "text": "노을 끝자락이 갈림길 위에 걸려 있었다.",
+     "lineArray": "/linesByFocus/cast.01",
+     "voiceOff": []
+    },
+    {
+     "path": "/linesByFocus/cast.01/2/text",
+     "group": "초점 줄(새얀)",
+     "speaker": "saeyan",
+     "speakerPath": "/linesByFocus/cast.01/2/speaker",
+     "text": "와, 가로등 켜지는 것 좀 봐. 꼭 우리 보라고 켜 주는 것 같다.",
+     "lineArray": "/linesByFocus/cast.01",
+     "voiceOff": []
+    },
+    {
+     "path": "/linesByFocus/cast.04/0/text",
+     "group": "초점 줄(루아)",
+     "speaker": "narrator",
+     "speakerPath": "/linesByFocus/cast.04/0/speaker",
+     "text": "다른 둘과 헤어지고 {cast:cast.04|과} 둘만 남았다. 가로등이 하나씩 켜졌다.",
+     "lineArray": "/linesByFocus/cast.04",
+     "voiceOff": []
+    },
+    {
+     "path": "/linesByFocus/cast.04/1/text",
+     "group": "초점 줄(루아)",
+     "speaker": "narrator",
+     "speakerPath": "/linesByFocus/cast.04/1/speaker",
+     "text": "노을 끝자락이 갈림길 위에 걸려 있었다.",
+     "lineArray": "/linesByFocus/cast.04",
+     "voiceOff": []
+    },
+    {
+     "path": "/linesByFocus/cast.04/2/text",
+     "group": "초점 줄(루아)",
+     "speaker": "lua",
+     "speakerPath": "/linesByFocus/cast.04/2/speaker",
+     "text": "불이 하나씩 켜지니까, 길이 이어지는 것 같아요.",
+     "lineArray": "/linesByFocus/cast.04",
+     "voiceOff": []
+    },
+    {
+     "path": "/linesByFocus/cast.08/0/text",
+     "group": "초점 줄(나츠)",
+     "speaker": "narrator",
+     "speakerPath": "/linesByFocus/cast.08/0/speaker",
+     "text": "다른 둘과 헤어지고 {cast:cast.08|과} 둘만 남았다. 가로등이 하나씩 켜졌다.",
+     "lineArray": "/linesByFocus/cast.08",
+     "voiceOff": []
+    },
+    {
+     "path": "/linesByFocus/cast.08/1/text",
+     "group": "초점 줄(나츠)",
+     "speaker": "narrator",
+     "speakerPath": "/linesByFocus/cast.08/1/speaker",
+     "text": "노을 끝자락이 갈림길 위에 걸려 있었다.",
+     "lineArray": "/linesByFocus/cast.08",
+     "voiceOff": []
+    },
+    {
+     "path": "/linesByFocus/cast.08/2/text",
+     "group": "초점 줄(나츠)",
+     "speaker": "natsu",
+     "speakerPath": "/linesByFocus/cast.08/2/speaker",
+     "text": "저기 가로등 하나, 깜빡거리네요.",
+     "lineArray": "/linesByFocus/cast.08",
+     "voiceOff": []
+    },
+    {
+     "path": "/prompt",
+     "group": "질문",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "어디 가자고 해 볼까?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/text",
+     "group": "선택지 a",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "학교 호수 산책할래?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/textByFocus/cast.01",
+     "group": "선택지 a 초점 글(새얀)",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "학교 호수 산책할래?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/textByFocus/cast.04",
+     "group": "선택지 a 초점 글(루아)",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "학교 호수 산책할래요?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/textByFocus/cast.08",
+     "group": "선택지 a 초점 글(나츠)",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "학교 호수 산책할래요?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactionsByFocus/cast.01/0/text",
+     "group": "선택지 a 초점 반응(새얀)",
+     "speaker": "saeyan",
+     "speakerPath": "/options/0/reactionsByFocus/cast.01/0/speaker",
+     "text": "좋아! 지금 가면 노을 끝물이라 딱이야.",
+     "lineArray": "/options/0/reactionsByFocus/cast.01",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactionsByFocus/cast.04/0/text",
+     "group": "선택지 a 초점 반응(루아)",
+     "speaker": "lua",
+     "speakerPath": "/options/0/reactionsByFocus/cast.04/0/speaker",
+     "text": "아… 오늘은 좀 지쳐서요. 다음에… 같이 가요.",
+     "lineArray": "/options/0/reactionsByFocus/cast.04",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/0/reactionsByFocus/cast.08/0/text",
+     "group": "선택지 a 초점 반응(나츠)",
+     "speaker": "natsu",
+     "speakerPath": "/options/0/reactionsByFocus/cast.08/0/speaker",
+     "text": "오늘은 그냥 들어갈게요. 다음에요.",
+     "lineArray": "/options/0/reactionsByFocus/cast.08",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/text",
+     "group": "선택지 b",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "도서관에서 같이 책 읽을래?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/textByFocus/cast.01",
+     "group": "선택지 b 초점 글(새얀)",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "도서관에서 같이 책 읽을래?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/textByFocus/cast.04",
+     "group": "선택지 b 초점 글(루아)",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "도서관에서 같이 책 읽을래요?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/textByFocus/cast.08",
+     "group": "선택지 b 초점 글(나츠)",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "도서관에서 같이 책 읽을래요?",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactionsByFocus/cast.01/0/text",
+     "group": "선택지 b 초점 반응(새얀)",
+     "speaker": "saeyan",
+     "speakerPath": "/options/1/reactionsByFocus/cast.01/0/speaker",
+     "text": "도서관? 음… 오늘은 좀. 다음에 가자!",
+     "lineArray": "/options/1/reactionsByFocus/cast.01",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactionsByFocus/cast.04/0/text",
+     "group": "선택지 b 초점 반응(루아)",
+     "speaker": "lua",
+     "speakerPath": "/options/1/reactionsByFocus/cast.04/0/speaker",
+     "text": "좋아요. 창가 자리가 아직 비어 있으면 좋겠네요.",
+     "lineArray": "/options/1/reactionsByFocus/cast.04",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/1/reactionsByFocus/cast.08/0/text",
+     "group": "선택지 b 초점 반응(나츠)",
+     "speaker": "natsu",
+     "speakerPath": "/options/1/reactionsByFocus/cast.08/0/speaker",
+     "text": "좋아요. 조용한 데면 괜찮아요.",
+     "lineArray": "/options/1/reactionsByFocus/cast.08",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/text",
+     "group": "선택지 c",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "잘 가, 다음에 봐!",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/textByFocus/cast.01",
+     "group": "선택지 c 초점 글(새얀)",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "잘 가, 다음에 봐!",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/textByFocus/cast.04",
+     "group": "선택지 c 초점 글(루아)",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "잘 가요, 다음에 봐요!",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/textByFocus/cast.08",
+     "group": "선택지 c 초점 글(나츠)",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "잘 가요, 다음에 봐요!",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/reactionsByFocus/cast.01/0/text",
+     "group": "선택지 c 초점 반응(새얀)",
+     "speaker": "saeyan",
+     "speakerPath": "/options/2/reactionsByFocus/cast.01/0/speaker",
+     "text": "응, 너도 잘 가! 오늘 재밌었어.",
+     "lineArray": "/options/2/reactionsByFocus/cast.01",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/reactionsByFocus/cast.04/0/text",
+     "group": "선택지 c 초점 반응(루아)",
+     "speaker": "lua",
+     "speakerPath": "/options/2/reactionsByFocus/cast.04/0/speaker",
+     "text": "네, 조심히 들어가세요.",
+     "lineArray": "/options/2/reactionsByFocus/cast.04",
+     "voiceOff": []
+    },
+    {
+     "path": "/options/2/reactionsByFocus/cast.08/0/text",
+     "group": "선택지 c 초점 반응(나츠)",
+     "speaker": "natsu",
+     "speakerPath": "/options/2/reactionsByFocus/cast.08/0/speaker",
+     "text": "네. 들어가세요.",
+     "lineArray": "/options/2/reactionsByFocus/cast.08",
+     "voiceOff": []
+    }
+   ],
+   "stageRanges": [
+    {
+     "castID": "cast.01",
+     "min": 0,
+     "max": 85,
+     "stages": [
+      0,
+      20,
+      40,
+      60,
+      80
+     ],
+     "speechTiers": [
+      "casual"
+     ]
+    },
+    {
+     "castID": "cast.04",
+     "min": 0,
+     "max": 85,
+     "stages": [
+      0,
+      20,
+      40,
+      60,
+      80
+     ],
+     "speechTiers": [
+      "polite"
+     ]
+    },
+    {
+     "castID": "cast.08",
+     "min": 0,
+     "max": 60,
+     "stages": [
+      0,
+      20,
+      40,
+      60
+     ],
+     "speechTiers": [
+      "polite",
+      "casual"
+     ]
+    }
+   ],
+   "voiceCtx": {
+    "cast.01": {
+     "profile": "type.ENFP.voice.json",
+     "relation": "peer",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": false,
+     "mbti": "ENFP",
+     "register": "casual"
+    },
+    "cast.04": {
+     "profile": "cast.cast.04.voice.json",
+     "relation": "senior",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": false,
+     "mbti": "INFP",
+     "register": "polite"
+    },
+    "cast.08": {
+     "profile": "type.ISTP.voice.json",
+     "relation": "peer",
+     "month": "2024-03",
+     "channel": "spoken",
+     "beforeFirstMeeting": true,
+     "mbti": "ISTP",
+     "register": "polite"
+    },
+    "player": {
+     "profile": "player.voice.json",
+     "month": "2024-03",
+     "channel": "spoken"
+    }
+   }
+  },
+  "ev.2024-03.opening.ending": {
+   "sceneID": "ev.2024-03.opening.ending",
+   "eventID": "ev.2024-03.opening",
+   "gameEventID": "p3.common.m03.end",
+   "kind": "ending",
+   "date": "2024-03-29",
+   "clock": "22:30",
+   "season": "spring",
+   "weather": "clear",
+   "timeOfDay": "night",
+   "location": {
+    "id": "loc.dorm_room",
+    "nameKo": "기숙사 방",
+    "spot": "플레이어 1인실"
+   },
+   "present": [],
+   "planning": {
+    "situationKo": "기숙사 방. 나인기가 오늘 만난 세 사람을 하나씩 짚으며 하루를 정리한다. 히로인마다 결론(좋음·보통·나쁨) 한 줄.",
+    "moodKo": "평화롭고 안전한 방(12쪽). 창밖은 아직 앙상한 나뭇가지와 별",
+    "slotRoles": {},
+    "clock": "22:30",
+    "weather": "clear",
+    "timeOfDay": "night",
+    "spot": "플레이어 1인실",
+    "choiceAxis": null,
+    "adaptation": [],
+    "sourceNote": "기숙사에서 하루 정리 5쪽 법칙 4, 방 11쪽, 창밖 계절 12쪽"
+   },
+   "art": {
+    "background": {
+     "id": "bg.dorm_room.spring_night",
+     "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.dorm_room.spring_night.jpg"
+    },
+    "video": null
+   },
+   "audio": {
+    "bgm": "keep",
+    "ambience": null
+   },
+   "rows": [
+    {
+     "path": "/lines/0/text",
+     "group": "본문",
+     "speaker": "naingi",
+     "speakerPath": "/lines/0/speaker",
+     "text": "왔냐. 개강총회 날은 원래 길어. 나 새내기 땐 이 시간부터가 시작이었지만.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/1/text",
+     "group": "본문",
+     "speaker": "player",
+     "speakerPath": "/lines/1/speaker",
+     "text": "피곤해. 오늘 사람을 너무 많이 만났어.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/lines/2/text",
+     "group": "본문",
+     "speaker": "naingi",
+     "speakerPath": "/lines/2/speaker",
+     "text": "창밖 나뭇가지 아직 앙상하지? 봄은 이제부터야. 오늘 본 셋, 내가 하나씩 짚어 줄게.",
+     "lineArray": "/lines",
+     "voiceOff": []
+    },
+    {
+     "path": "/conclusions/cast.01/good",
+     "group": "결론(새얀)·좋음",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "{cast:cast.01|은} 오늘 꽤 즐거웠던 얼굴이더라. 내일도 멀리서 먼저 손 흔들걸.",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/conclusions/cast.01/same",
+     "group": "결론(새얀)·보통",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "{cast:cast.01|은} 여느 날처럼 웃고 갔어. 아직은 반가운 동기 중 하나쯤이겠지.",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/conclusions/cast.01/bad",
+     "group": "결론(새얀)·나쁨",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "{cast:cast.01|은} 웃긴 했는데 눈이 안 웃더라. 걔 마음, 너무 쉽게 보지 마.",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/conclusions/cast.04/good",
+     "group": "결론(루아)·좋음",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "{cast:cast.04|은} 말수는 적어도, 오늘은 너한테 마음을 조금 연 것 같아.",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/conclusions/cast.04/same",
+     "group": "결론(루아)·보통",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "{cast:cast.04|은} 아직 조심스러워. 천천히 다가가는 게 맞아.",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/conclusions/cast.04/bad",
+     "group": "결론(루아)·나쁨",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "{cast:cast.04|은} 오늘 한 발 물러선 것 같던데. 그런 애는 소리 없이 멀어진다, 조심해.",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/conclusions/cast.08/good",
+     "group": "결론(나츠)·좋음",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "{cast:cast.08|은} 표정은 그대로인데 너한테는 말을 좀 더 하더라. 그게 큰 거야.",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/conclusions/cast.08/same",
+     "group": "결론(나츠)·보통",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "{cast:cast.08|은} 아직 너를 그냥 같은 과 사람쯤으로 보는 것 같아.",
+     "lineArray": null,
+     "voiceOff": []
+    },
+    {
+     "path": "/conclusions/cast.08/bad",
+     "group": "결론(나츠)·나쁨",
+     "speaker": null,
+     "speakerPath": null,
+     "text": "{cast:cast.08|은} 오늘 너 쪽을 잘 안 보더라. 억지로 맞추려 하면 더 멀어져.",
+     "lineArray": null,
+     "voiceOff": []
+    }
+   ],
+   "stageRanges": [],
+   "voiceCtx": {
+    "player": {
+     "profile": "player.voice.json",
+     "month": "2024-03",
+     "channel": "spoken"
+    }
+   }
+  }
+ },
+ "backgrounds": [
+  {
+   "id": "bg.business_hall.auditorium.evening",
+   "labelKo": "경영학관 대강의실(개강총회장), 저녁",
+   "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.business_hall.auditorium.evening.jpg",
+   "season": null,
+   "timeOfDay": "evening"
+  },
+  {
+   "id": "bg.business_hall.classroom.spring_day",
+   "labelKo": "경영학관 강의실 창가, 봄 오후",
+   "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.business_hall.classroom.spring_day.jpg",
+   "season": "spring",
+   "timeOfDay": "day"
+  },
+  {
+   "id": "bg.business_hall.corridor.spring_day",
+   "labelKo": "경영학관 2층 복도, 봄 오후",
+   "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.business_hall.corridor.spring_day.jpg",
+   "season": "spring",
+   "timeOfDay": "day"
+  },
+  {
+   "id": "bg.cafeteria.spring_evening",
+   "labelKo": "학생식당, 봄 저녁",
+   "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.cafeteria.spring_evening.jpg",
+   "season": "spring",
+   "timeOfDay": "evening"
+  },
+  {
+   "id": "bg.dorm_room.spring_night",
+   "labelKo": "기숙사 방, 봄 밤",
+   "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.dorm_room.spring_night.jpg",
+   "season": "spring",
+   "timeOfDay": "night"
+  },
+  {
+   "id": "bg.library.reading_room.summer_evening",
+   "labelKo": "도서관 2층 열람실 창가, 여름 저녁",
+   "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.library.reading_room.summer_evening.jpg",
+   "season": "summer",
+   "timeOfDay": "evening"
+  },
+  {
+   "id": "bg.main_gate.spring_sunset",
+   "labelKo": "정문 앞 광장, 봄 해 질 무렵",
+   "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.main_gate.spring_sunset.jpg",
+   "season": "spring",
+   "timeOfDay": "sunset"
+  },
+  {
+   "id": "bg.student_hall.lobby_booths.spring_dusk",
+   "labelKo": "학생회관 1층 로비 동아리 부스, 봄 해질녘",
+   "path": "../../renpy/phase3-year-runtime/game/images/backgrounds/bg.student_hall.lobby_booths.spring_dusk.jpg",
+   "season": "spring",
+   "timeOfDay": "dusk"
+  }
+ ],
+ "audioAssets": [
+  {
+   "id": "asset.audio.quiet_pages",
+   "labelKo": "조용한 책장",
+   "path": "../../renpy/phase3-year-runtime/game/audio/quiet-pages.ogg",
+   "kind": "bgm"
+  }
+ ],
+ "voiceRules": [
+  {
+   "code": "TEXT_EMPTY",
+   "labelKo": "빈 대사",
+   "family": "맥락"
+  },
+  {
+   "code": "TEXT_NOT_NFC",
+   "labelKo": "정규화 안 된 한글",
+   "family": "맥락"
+  },
+  {
+   "code": "CTX_PROFILE_MISMATCH",
+   "labelKo": "말투 프로필과 MBTI가 다름",
+   "family": "맥락"
+  },
+  {
+   "code": "CTX_STAGE_INVALID",
+   "labelKo": "호감 단계 값이 없음",
+   "family": "맥락"
+  },
+  {
+   "code": "CTX_TIER_INVALID",
+   "labelKo": "말투 수준을 정할 수 없음(달·관계 없음)",
+   "family": "맥락"
+  },
+  {
+   "code": "EMOTION_UNKNOWN",
+   "labelKo": "모르는 감정 꼬리표",
+   "family": "맥락"
+  },
+  {
+   "code": "TOKEN_MALFORMED",
+   "labelKo": "{ } 토큰 문법 오류",
+   "family": "토큰·이름"
+  },
+  {
+   "code": "TOKEN_UNKNOWN_CAST",
+   "labelKo": "없는 배역 ID",
+   "family": "토큰·이름"
+  },
+  {
+   "code": "TOKEN_JOSA_LITERAL",
+   "labelKo": "토큰 뒤 조사를 글자로 붙임",
+   "family": "토큰·이름"
+  },
+  {
+   "code": "NAME_LITERAL",
+   "labelKo": "이름을 토큰 대신 글자로 씀",
+   "family": "토큰·이름"
+  },
+  {
+   "code": "VOICE_PLAYER_TOKEN",
+   "labelKo": "음성 대사에 {player}",
+   "family": "토큰·이름"
+  },
+  {
+   "code": "HON_LEVEL_MISMATCH",
+   "labelKo": "높임 수준이 맞지 않음",
+   "family": "높임·말투"
+  },
+  {
+   "code": "HON_MIXED",
+   "labelKo": "반말과 존댓말이 섞임",
+   "family": "높임·말투"
+  },
+  {
+   "code": "HON_PLAY_UNTAGGED",
+   "labelKo": "장난 흉내 높임(표시 없음)",
+   "family": "높임·말투"
+  },
+  {
+   "code": "HON_PLAY_FORBIDDEN_EMOTION",
+   "labelKo": "이 감정에서 장난 흉내 금지",
+   "family": "높임·말투"
+  },
+  {
+   "code": "END_FORBIDDEN",
+   "labelKo": "금지 어미",
+   "family": "높임·말투"
+  },
+  {
+   "code": "PUNCT_EXCL_OVER",
+   "labelKo": "느낌표가 많음",
+   "family": "문장부호"
+  },
+  {
+   "code": "PUNCT_QUESTION_OVER",
+   "labelKo": "물음표가 많음",
+   "family": "문장부호"
+  },
+  {
+   "code": "PUNCT_ELLIPSIS_OVER",
+   "labelKo": "말줄임이 많음",
+   "family": "문장부호"
+  },
+  {
+   "code": "PUNCT_ASCII_ELLIPSIS",
+   "labelKo": "... 대신 … 사용",
+   "family": "문장부호"
+  },
+  {
+   "code": "PUNCT_TILDE",
+   "labelKo": "물결표(~) 금지",
+   "family": "문장부호"
+  },
+  {
+   "code": "PUNCT_MULTI",
+   "labelKo": "!! ?! ?? 겹친 부호",
+   "family": "문장부호"
+  },
+  {
+   "code": "EMOTICON_NOT_ALLOWED",
+   "labelKo": "이모지·이모티콘 허용치 초과",
+   "family": "꾸밈·친밀"
+  },
+  {
+   "code": "CUTE_FORBIDDEN",
+   "labelKo": "애교 꾸밈 금지 자리",
+   "family": "꾸밈·친밀"
+  },
+  {
+   "code": "STAGE_TOO_INTIMATE",
+   "labelKo": "이 단계엔 너무 친밀함",
+   "family": "꾸밈·친밀"
+  },
+  {
+   "code": "LEN_SENTENCE_LONG",
+   "labelKo": "문장이 김",
+   "family": "길이"
+  },
+  {
+   "code": "LEN_LINE_LONG",
+   "labelKo": "줄이 김",
+   "family": "길이"
+  },
+  {
+   "code": "LEN_TOO_MANY_SENTENCES",
+   "labelKo": "문장 수가 많음",
+   "family": "길이"
+  },
+  {
+   "code": "REF_SELF_MISMATCH",
+   "labelKo": "겸양 자기지칭(저·제)",
+   "family": "호칭"
+  },
+  {
+   "code": "REF_ADDRESS_FORBIDDEN",
+   "labelKo": "금지 호칭",
+   "family": "호칭"
+  },
+  {
+   "code": "REF_STAGE_MISMATCH",
+   "labelKo": "이 단계에 맞지 않는 호칭",
+   "family": "호칭"
+  },
+  {
+   "code": "REF_RELATION_MISMATCH",
+   "labelKo": "관계에 맞지 않는 호칭",
+   "family": "호칭"
+  },
+  {
+   "code": "STYLE_WRITTEN",
+   "labelKo": "문어체 표지",
+   "family": "문체"
+  },
+  {
+   "code": "STYLE_LATIN",
+   "labelKo": "로마자 두 글자 이상",
+   "family": "문체"
+  },
+  {
+   "code": "FORBID_AEGYO",
+   "labelKo": "지나친 애교 표현",
+   "family": "금지 표현"
+  },
+  {
+   "code": "FORBID_PROFANITY",
+   "labelKo": "욕설·비하어",
+   "family": "금지 표현"
+  },
+  {
+   "code": "FORBID_SEXUAL",
+   "labelKo": "노골적 성적 표현",
+   "family": "금지 표현"
+  },
+  {
+   "code": "FORBID_SLANG",
+   "labelKo": "인터넷 줄임말·신조어",
+   "family": "금지 표현"
+  },
+  {
+   "code": "FORBID_META",
+   "labelKo": "게임 시스템 말",
+   "family": "금지 표현"
+  },
+  {
+   "code": "FORBID_REAL_PERSON",
+   "labelKo": "실존 인물 이름",
+   "family": "금지 표현"
+  },
+  {
+   "code": "CHOICE_LENGTH_SKEW",
+   "labelKo": "선택지 길이 차이가 큼",
+   "family": "길이"
+  },
+  {
+   "code": "VARIANT_MISSING",
+   "labelKo": "말투 수준 판이 아직 없음(콘텐츠 할 일)",
+   "family": "콘텐츠 할 일"
+  },
+  {
+   "code": "VARIANT_EXTRA",
+   "labelKo": "닿지 않는 말투 판(콘텐츠 할 일)",
+   "family": "콘텐츠 할 일"
+  },
+  {
+   "code": "VARIANT_TIER_LEVEL",
+   "labelKo": "판의 높임 수준이 맞지 않음",
+   "family": "높임·말투"
+  }
+ ],
+ "allowed": {
+  "rightsStatus": [
+   "unknown",
+   "private_only"
+  ],
+  "sourceKind": [
+   "generated",
+   "commissioned",
+   "procedural",
+   "member_reference",
+   "third_party"
+  ],
+  "weather": [
+   "clear",
+   "cloudy",
+   "windy",
+   "rain",
+   "after_rain",
+   "snow"
+  ],
+  "timeOfDay": [
+   "morning",
+   "noon",
+   "afternoon",
+   "sunset",
+   "evening",
+   "night"
+  ]
+ },
+ "gamePreview": null
+}
