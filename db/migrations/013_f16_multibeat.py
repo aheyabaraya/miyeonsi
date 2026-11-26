@@ -11,6 +11,9 @@ import copy
 
 FROM_VERSION = 13
 TO_VERSION = 14
+# DB-08: the groupOutcome -> eventOutcome rewrite changes the exported game files of a seed that
+# holds scene-fill rows; run `seed-scenes` and `yeardb.py export` and commit the files (same PR).
+OUTPUT_CHANGE = True
 
 
 def migrate(tables, ctx):
