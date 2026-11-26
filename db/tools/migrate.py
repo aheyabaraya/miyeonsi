@@ -8,6 +8,7 @@ if str(TOOLS) not in sys.path:
 import yeardb  # noqa: E402
 from yeardb.errors import CliError, ExportError  # noqa: E402
 from yeardb.paths import DB_DIR, MIGRATIONS, REPO, RUNTIME, SEED, same_bytes  # noqa: E402
+from yeardb.cli import generated_files  # noqa: E402
 
 BACKUP_NAME = '.migrate-backup'
 NEW_NAME = '.migrate-new'
@@ -199,18 +200,26 @@ def apply_in_memory(tables, mods, current, ctx_factory):
     return working, steps, reviews_all
 
 
-def _year_and_actor_hashes(seed_dir, runtime_root, year_path):
-    year_text, actor_texts, _warnings = yeardb.export_bundle(seed_dir, 'development', runtime_root)
+def _export_hashes(seed_dir, runtime_root, year_path, compare):
+    files, _warnings = generated_files(seed_dir, runtime_root, year_path)
     year_path = pathlib.Path(year_path)
-    if not same_bytes(year_path, year_text):
-        raise CliError('M004', f'phase-1 export differs: {year_path.name}')
-    hashes = {'yearSHA256': hashlib.sha256(year_text.encode('utf-8')).hexdigest()}
-    for rel in sorted(actor_texts):
-        dest = year_path.parent / pathlib.Path(rel).name
-        text = actor_texts[rel]
-        if not same_bytes(dest, text):
-            raise CliError('M004', f'phase-1 export differs: {rel}')
-        hashes[rel] = hashlib.sha256(text.encode('utf-8')).hexdigest()
+    runtime_root = pathlib.Path(runtime_root)
+    hashes = {'exportSHA256': {}}
+    for dest in sorted(files):
+        text = files[dest]
+        if compare and not same_bytes(dest, text):
+            raise CliError('M004', f'phase-1 export differs: {dest.name}')
+        digest = hashlib.sha256(text.encode('utf-8')).hexdigest()
+        try:
+            rel = dest.relative_to(runtime_root).as_posix()
+        except ValueError:
+            # --year may point outside the runtime root (the byte-check fixture does).
+            rel = 'game/data/year.json' if dest == year_path else 'game/data/' + dest.name
+        hashes['exportSHA256'][rel] = digest
+        if dest == year_path:
+            hashes['yearSHA256'] = digest
+        elif rel in yeardb.paths.ACTOR_RUNTIME_FILES:
+            hashes[rel] = digest
     return hashes
 
 
@@ -246,6 +255,8 @@ def run_migrate(
         sys.stdout.write(f'NOOP seed_format_version={schema_v}\n')
         return 0
 
+    output_change = any(getattr(mod, 'OUTPUT_CHANGE', False) is True for _n, _s, mod in pending)
+
     if current not in [m.FROM_VERSION for _n, _s, m in mods] and current != schema_v:
         # unknown version: not 1 and not a FROM of any module and not current schema
         known = {1} | {m.FROM_VERSION for _n, _s, m in mods} | {m.TO_VERSION for _n, _s, m in mods}
@@ -273,7 +284,7 @@ def run_migrate(
     new_dir.mkdir(parents=True)
     try:
         yeardb.write_seed(result, new_dir)
-        hashes = _year_and_actor_hashes(new_dir, runtime_root, year_path)
+        hashes = _export_hashes(new_dir, runtime_root, year_path, compare=not output_change)
         conn = yeardb.build(':memory:', new_dir)
         try:
             yeardb.check_rules(conn)
@@ -293,7 +304,8 @@ def run_migrate(
     for s in steps:
         row = dict(s)
         row.update(hashes)
-        row['check'] = 'passed'
+        row['outputChange'] = output_change
+        row['check'] = 'output-changed' if output_change else 'passed'
         report_rows.append(row)
     review_bytes = {}
     if '003_review.jsonl' in reviews:
@@ -344,7 +356,7 @@ def run_migrate(
             yeardb.check_rules(conn)
         finally:
             conn.close()
-        _year_and_actor_hashes(seed_dir, runtime_root, year_path)
+        _export_hashes(seed_dir, runtime_root, year_path, compare=not output_change)
     except Exception as e:
         _restore_map(seed_dir, old_seed, [p.name for p in seed_dir.glob('*.jsonl')])
         for name in ('003_review.jsonl', REPORT_NAME):
@@ -367,6 +379,8 @@ def run_migrate(
     to_v = steps[-1]['toVersion']
     step_s = ','.join(s['step'] for s in steps)
     sys.stdout.write(f'MIGRATED {from_v} -> {to_v} steps={step_s}\n')
+    if output_change:
+        sys.stdout.write('OUTPUT_CHANGED run: python3 db/tools/yeardb.py export\n')
     return 0
 
 
