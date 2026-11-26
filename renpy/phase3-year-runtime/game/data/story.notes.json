@@ -1,0 +1,3083 @@
+{
+ "events": {
+  "p3.common.archive_context": {
+   "beatContract": [
+    "조사1완료일때만 과거가해자를 이름으로설명",
+    "그밖엔 기록을찾을수있는행동목표제시",
+    "현재관찰의후속기록을지금시작;2월까지 기다리라는 지시 없음"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "김집착의 과거와 현재 개입의 미확인을 명확히 분리.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.deadline": {
+   "beatContract": [
+    "오늘이 gate전 마지막자유활동일임을명시",
+    "10월25일시험후 후보재평가/한명도직접확인",
+    "조사3은 현재개입후열리고1월17일이마지막활동일"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "기회가 남을 때 gate와 조사 일정 안내를 필수 노출.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.departure": {
+   "beatContract": [
+    "내일부터의일정을정리",
+    "기록물완성과연애성공을자동가정하지않음",
+    "최종장면의안전한상황과선택중단권확인"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "플레이어 입대 전과 나인기 제한을 종장 맥락으로 잇는다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.echo": {
+   "beatContract": [
+    "플레이어가 나인기와 다른 발화를 듣는다",
+    "녹음 유무와 관계없이 관찰사실만남김",
+    "일단 위험한 장소에서 벗어나기; 범인 확정은 하지 않음"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "과거 자료와 현재 개입을 분리할 첫 현재 관찰.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.ending.early_close": {
+   "beatContract": [
+    "reasonCode별공통도입",
+    "이번구간의마무리",
+    "미스터리미해결과연간본편중도종료명시",
+    "회상/새회차로복귀"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "endingID": "draft.common.early_close",
+   "entryNodeID": null,
+   "entryVariantContract": "prepend exactly one reasonVariantLines list selected by immutable ending.reason; no extra worldflag required",
+   "knowledgeDisclosure": [],
+   "minimumDialogueLines": 12,
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "후보0/자발적거절을나누는공통조기종료;특정인물연애결말자동생성금지.",
+   "reads": [],
+   "returnPoint": "postrun",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.evidence_review": {
+   "beatContract": [
+    "조사3있으면 현재개입의유력지목을이미한상태회수",
+    "미완료면자료별남은행동과4슬롯(오늘+1월)안내",
+    "이장면은새로운단서를무상획득시키지않음"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "자료별 증명 범위와 한계를 검토하고 가능한 대응은 즉시 한다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.exam": {
+   "beatContract": [
+    "답안제출과 시험장퇴실",
+    "잠금전인상태에서 자유활동을 끼워넣지않음",
+    "후보조회는연애확정이아님"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "시험이 실제로 끝나고 공통 사건효과를 확정한 뒤에만 route boundary.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.identity_check": {
+   "beatContract": [
+    "현재까지의 독립기록대조",
+    "남은필수조사수와오늘2슬롯을정직하게비교",
+    "오늘이후조사/관계활동없음;말로추가시간생성금지"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "이미 낸 판단의 근거 확인; 조사 완료와 지목 결정을 구별.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m03.b1": {
+   "beatContract": [
+    "scene-fill m03.b1 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "15:40",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "전공 기초 수업 직전. OT부터 3주 내내 사람들 사이를 돌던 새얀이 오늘도 점심을 여러 무리와 연달아 먹고 와서 창가 자리에 혼자 앉아 숨을 고른다. 앞줄 동기들이 새얀을 부른다. 플레이어는 어디에 앉을지 정한다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m03.b1",
+    "docs/design/scene-fill/lines/ev.2024-03.opening.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m03.b2": {
+   "beatContract": [
+    "scene-fill m03.b2 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "17:00",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "개강총회. 계단식 대강의실이 새내기와 선배로 꽉 찼다. 학생회장이 다음 달 MT 준비를 도울 신입생 도우미를 찾는다. 세 사람이 플레이어 쪽을 한 번씩 본다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m03.b2",
+    "docs/design/scene-fill/lines/ev.2024-03.opening.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m03.b3": {
+   "beatContract": [
+    "scene-fill m03.b3 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "18:00",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "개강총회가 끝나고 과 사람들이 학생식당으로 뒤풀이를 간다. 벽 한 면을 채운 메뉴 36가지 앞에서 줄이 멈췄다. 세 사람이 플레이어 바로 뒤에 섰고 누가 먼저 고를지 아무도 못 정한다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m03.b3",
+    "docs/design/scene-fill/lines/ev.2024-03.opening.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m03.b4": {
+   "beatContract": [
+    "scene-fill m03.b4 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "18:30",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "식당에서 나오는 길에 학생회관 로비를 지난다. 동아리 모집 마지막 날이라 부스들이 하나둘 정리 중이다. 남은 부스의 선배가 넷을 붙잡고 가입 안내지와 지난해 활동 사진첩을 내민다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m03.b4",
+    "docs/design/scene-fill/lines/ev.2024-03.opening.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m03.b5": {
+   "beatContract": [
+    "scene-fill m03.b5 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "18:50",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "해가 산등성이에 걸렸다. 2차를 가는 무리는 정문 거리로 내려가고 넷만 정문 앞에 남았다. 셋은 각자 다른 길로 갈 참이다. 플레이어는 한 사람에게 같이 걷자고 말한다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m03.b5",
+    "docs/design/scene-fill/lines/ev.2024-03.opening.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m03.b6": {
+   "beatContract": [
+    "scene-fill m03.b6 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "19:00",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "다른 둘과 헤어지고 둘만 남았다. 가로등이 하나씩 켜진다. 플레이어가 데이트를 권한다: 학교 호수 산책할래? / 도서관에서 같이 책 읽을래? / 잘 가, 다음에 봐.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m03.b6",
+    "docs/design/scene-fill/lines/ev.2024-03.opening.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m03.end": {
+   "beatContract": [
+    "scene-fill ev.2024-03.opening.ending (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "22:30",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "기숙사 방. 나인기가 오늘 만난 세 사람을 하나씩 짚으며 하루를 정리한다. 히로인마다 결론(좋음·보통·나쁨) 한 줄.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#ev.2024-03.opening.ending",
+    "docs/design/scene-fill/lines/ev.2024-03.opening.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m03.entry": {
+   "beatContract": [
+    "scene-fill ev.2024-03.opening.entry (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "15:00",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "금요일 오후. 오늘 저녁 개강총회 포스터가 복도 게시판마다 붙어 있다. 수업을 기다리는 새내기들 사이에서 세 사람과 마주친다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#ev.2024-03.opening.entry",
+    "docs/design/scene-fill/lines/ev.2024-03.opening.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m05.b1": {
+   "beatContract": [
+    "scene-fill m05.b1 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "13:00",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "과 부스는 오늘 저녁까지 음료와 사진 엽서를 판다. 진열을 어떻게 할지 아직 정하지 못했다. 재료와 가격표가 상자째 쌓여 있다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m05.b1",
+    "docs/design/scene-fill/lines/ev.2024-05.festival.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m05.b2": {
+   "beatContract": [
+    "scene-fill m05.b2 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "14:30",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "교대 시간. 부스 거리 끝 벤치에 잠깐 앉는다. 3월 이후 각자 지낸 이야기가 나오고, 플레이어는 지난 일을 꺼낼지, 지금 이야기만 할지, 딴청을 부릴지 고른다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m05.b2",
+    "docs/design/scene-fill/lines/ev.2024-05.festival.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m05.b3": {
+   "beatContract": [
+    "scene-fill m05.b3 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "16:00",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "저녁 공연 무대 뒤. 바람에 소품 상자가 넘어져 현수막 고리와 조명 젤이 흩어졌다. 공연 동아리가 도와 달라고 부른다. 무엇부터 할지 말이 엇갈린다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m05.b3",
+    "docs/design/scene-fill/lines/ev.2024-05.festival.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m05.b4": {
+   "beatContract": [
+    "scene-fill m05.b4 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "17:30",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "하늘이 빠르게 흐려지고 휴대폰마다 밤 비 예보 알림이 뜬다. 학생회가 부스마다 철수 시간을 정해 달라고 한다. 줄 선 손님에게 안내하고 학생회와 시간을 맞출 사람, 뒤에서 짐을 쌀 사람을 나눠야 한다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m05.b4",
+    "docs/design/scene-fill/lines/ev.2024-05.festival.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m05.b5": {
+   "beatContract": [
+    "scene-fill m05.b5 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "19:30",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "비는 아직이다. 철수를 마친 사람들이 운동장 무대 앞으로 모인다. 바람은 잦아들고 무대 조명이 켜졌다. 플레이어는 공연을 누구 옆에서 볼지 정한다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m05.b5",
+    "docs/design/scene-fill/lines/ev.2024-05.festival.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m05.end": {
+   "beatContract": [
+    "scene-fill ev.2024-05.festival.ending (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "23:00",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "기숙사 방. 예보대로 밤비가 창을 두드린다. 나인기가 축제 하루를 정리한다. 히로인마다 결론 한 줄.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#ev.2024-05.festival.ending",
+    "docs/design/scene-fill/lines/ev.2024-05.festival.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m05.entry": {
+   "beatContract": [
+    "scene-fill ev.2024-05.festival.entry (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "12:30",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "봄 축제 첫날 점심. 학생회관 앞 광장에 과마다 흰 천막이 줄지어 섰다. 오전에 새얀의 작은 사진 공개가 바람에 날린 제목 종이 소동으로 끝났고(본편 「바람이 편집한 전시」), 바람은 아직 그치지 않았다. 과 부스를 지키러 온 사람들과 다시 만난다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#ev.2024-05.festival.entry",
+    "docs/design/scene-fill/lines/ev.2024-05.festival.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m07.b1": {
+   "beatContract": [
+    "scene-fill m07.b1 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "11:00",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "수업이 끝나자 남은 방학을 어떻게 보낼지 이야기가 나온다. 누군가 달력 앱을 열고, 누군가는 아직 아무것도 안 정했다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m07.b1",
+    "docs/design/scene-fill/lines/ev.2024-07.summer.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m07.b2": {
+   "beatContract": [
+    "scene-fill m07.b2 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "12:30",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "학생식당. 방학이라 메뉴 36가지 중 절반만 연다. 창가 자리에 앉아 지난 축제와 그 뒤 이야기가 나온다. 지난 일을 꺼낼지, 지금 이야기만 할지, 딴청을 부릴지 고른다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m07.b2",
+    "docs/design/scene-fill/lines/ev.2024-07.summer.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m07.b3": {
+   "beatContract": [
+    "scene-fill m07.b3 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "15:00",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "계절학기 종강 모임. 수강생들이 정문 거리 노래방에 간다는데, 골목 앞에서 갈지 말지 머뭇거린다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m07.b3",
+    "docs/design/scene-fill/lines/ev.2024-07.summer.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m07.b4": {
+   "beatContract": [
+    "scene-fill m07.b4 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "18:30",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "모임에서 빠져나와 도서관. 새얀이 3월부터 모은 캠퍼스 사진 열두 칸을 여름 공모전에 내 보고 싶다며, 이번에는 진짜로 해 보겠다고 한다(본편 「열두 번째 칸은 빈칸」에서 이어짐). 마감은 8월 말. 어떻게 시작할지 정한다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m07.b4",
+    "docs/design/scene-fill/lines/ev.2024-07.summer.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m07.b5": {
+   "beatContract": [
+    "scene-fill m07.b5 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "21:30",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "도서관 마감 뒤 정문 거리에서 늦은 저녁을 먹고 나오자 소나기가 쏟아진다. 우산은 하나. 플레이어는 어떻게 돌아갈지 정한다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m07.b5",
+    "docs/design/scene-fill/lines/ev.2024-07.summer.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m07.end": {
+   "beatContract": [
+    "scene-fill ev.2024-07.summer.ending (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "23:30",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "기숙사 방. 젖은 우산이 문 옆에 기대 있다. 빗소리 사이로 매미가 가끔 운다. 나인기가 오늘을 정리한다. 히로인마다 결론 한 줄. 7월 끝 점검(40 미만 탈락·60 이상 유력)이 여기서 정해진다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#ev.2024-07.summer.ending",
+    "docs/design/scene-fill/lines/ev.2024-07.summer.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m07.entry": {
+   "beatContract": [
+    "scene-fill ev.2024-07.summer.entry (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "10:30",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "여름 계절학기 마지막 수업 날. 정규 학기는 끝났고 캠퍼스는 한산하다(본편 「아무도 없는 축제」와 같은 날). 계절학기를 듣는 몇 사람만 강의실에 남았다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#ev.2024-07.summer.entry",
+    "docs/design/scene-fill/lines/ev.2024-07.summer.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m10.b1": {
+   "beatContract": [
+    "scene-fill m10.b1 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "15:30",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "그룹 스터디룸을 두 시간 빌렸다. 범위는 넓고 시간은 없다. 어떻게 공부할지부터 정한다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m10.b1",
+    "docs/design/scene-fill/lines/ev.2024-10.exam.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m10.b2": {
+   "beatContract": [
+    "scene-fill m10.b2 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "20:00",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "저녁. 한 사람이 모의 문제를 크게 틀리고 표정이 굳는다. 밤샘을 할지, 어떻게 말을 건넬지 공기가 무겁다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m10.b2",
+    "docs/design/scene-fill/lines/ev.2024-10.exam.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m10.b3": {
+   "beatContract": [
+    "scene-fill m10.b3 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "22:00",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "스터디룸 예약이 끝나 24시간 열람실로 옮긴다. 빈자리가 띄엄띄엄뿐이다. 다 같이 붙어 앉을 수 있는 곳을 찾을지, 흩어져 앉을지 정한다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m10.b3",
+    "docs/design/scene-fill/lines/ev.2024-10.exam.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m10.b4": {
+   "beatContract": [
+    "scene-fill m10.b4 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "23:50",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "자정 직전, 바람 쐬러 도서관 앞 계단에 나왔다. 낙엽이 바람에 굴러간다. 3월부터 지금까지의 이야기가 나오고, 지난 일을 꺼낼지, 지금 이야기만 할지, 딴청을 부릴지 고른다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m10.b4",
+    "docs/design/scene-fill/lines/ev.2024-10.exam.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m10.b5": {
+   "beatContract": [
+    "scene-fill m10.b5 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "01:00",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "기숙사로 돌아왔다. 넷이 만든 단체방에 「내일 시험장에서 봐」가 올라온다. 며칠째 혼자 방에서 공부한다며 답이 없던 사람이 한 명 있다. 먼저 연락하거나 찾아갈지, 짧게 안부만 남길지, 그냥 둘지 정한다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m10.b5",
+    "docs/design/scene-fill/lines/ev.2024-10.exam.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m10.b6": {
+   "beatContract": [
+    "scene-fill m10.b6 (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "07:30",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "시험 날(10/25 금) 아침. 시험까지 한 시간 반. 일찍 도서관에 나온 사람들이 마지막 복습을 한다. 플레이어는 누구와 마지막 30분을 같이 볼지 정한다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#m10.b6",
+    "docs/design/scene-fill/lines/ev.2024-10.exam.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m10.end": {
+   "beatContract": [
+    "scene-fill ev.2024-10.exam.ending (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "08:40",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "경영학관 시험장 앞 복도. 나인기가 지난 일곱 달을 짧게 짚고 플레이어를 시험장으로 들여보낸다. 히로인마다 결론 한 줄. 이어서 본편 「가을 시험 · 마지막 답안」과 10월 경계(80)로 간다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#ev.2024-10.exam.ending",
+    "docs/design/scene-fill/lines/ev.2024-10.exam.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.m10.entry": {
+   "beatContract": [
+    "scene-fill ev.2024-10.exam.entry (situation text: purpose)"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "15:00",
+    "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+    "lightingIsClock": true,
+    "portraits": "final portraits, static",
+    "reuseExistingScene": null
+   },
+   "purpose": "중간고사 전날(10/24 목). 도서관은 자리 맡기 경쟁으로 북적인다. 창밖 산은 단풍이 한창이다. 예약해 둔 그룹 스터디룸 앞에서 아는 얼굴들과 마주친다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.original.design",
+    "docs/design/scene-fill/scenes.json#ev.2024-10.exam.entry",
+    "docs/design/scene-fill/lines/ev.2024-10.exam.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "draft_lines_voice_check_pending",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.memory_review": {
+   "beatContract": [
+    "과거자료보유시 이미 아는 사실을 반복 설명하지 않음",
+    "현재 기억과 추정에 각기 이름붙임",
+    "모르는 부분을 억지로 고백시키지 않음"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "미스터리의 피해자가 오늘도 장난치고 원하는 것이 있는 인물임을 보여 줌.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.orientation": {
+   "beatContract": [
+    "강의실을 잘못 찾아 돌아오는 짧은 일상",
+    "새얀을 모르는 상태 보존",
+    "필수 일정 뒤 공통2슬롯 안내"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "OT는 생략 구간에서 이미 지났음을 명시하고 새 캠퍼스 생활을 행동으로 보여 준다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.possession": {
+   "beatContract": [
+    "selected cast의목소리와침입발화를화자ID로분리",
+    "보호행동은모든branch공통",
+    "장면직후안전한자리에서각자관찰을독립기록",
+    "과거단서가있어도새얀에게 자동지식전파 없음"
+   ],
+   "bindingContract": {
+    "noRelationshipEffects": true,
+    "notCanonicalMemberID": true,
+    "selectedGameCastID": "route.chosenGameCastID"
+   },
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [
+    "present target can know observed interruption only; no automatic archive/Naingi knowledge"
+   ],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "선택된 루트의 인물에게 현재 침입이 발생한 공통 줄기; 대상은 확정한 cast.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.prologue": {
+   "beatContract": [
+    "입학 짐 정리 중 나인기와 만나 소동",
+    "현재 관찰과 과거 기억을 구별",
+    "10월 시험 완료 뒤 단일 루트 선택과 최종 활동일 안내"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "도착일 · 실내",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "나인기와 협력, 카사노바의 눈, 1년 제한. 숫자는 마음과 동의의 증명이 아님.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.common.spring_exam": {
+   "beatContract": [
+    "필기 묶음을 돌려받고 시험 종료",
+    "성적/전공/학년을 새얀 설정으로 확정하지 않음"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "시험을 마친 대학생활과 관계 만남의 맥락.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.investigate.archive": {
+   "beatContract": [
+    "자료의출처와시점을구분",
+    "보유기록을현재의문에연결",
+    "사실/추론/아직모르는것을별도기록"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "library_day"
+   },
+   "purpose": "과거사건의김집착과나인기,거절을통제로바꾼가해행위를출처와확인. 현재개입입증아님.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.investigate.current": {
+   "beatContract": [
+    "자료의출처와시점을구분",
+    "보유기록을현재의문에연결",
+    "사실/추론/아직모르는것을별도기록"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "library_day"
+   },
+   "purpose": "11월사건후각자먼저쓴기록을비교;기억오염/유도가능성을줄임. 절대초자연증명아님.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.investigate.recording": {
+   "beatContract": [
+    "자료의출처와시점을구분",
+    "보유기록을현재의문에연결",
+    "사실/추론/아직모르는것을별도기록"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "library_day"
+   },
+   "purpose": "과거음성기록의화자/전후맥락/비공개교정을확인;목소리닮음단독증거금지.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.naingi.b01": {
+   "beatContract": [
+    "현재의일상질문",
+    "서로다르게답하는선택",
+    "정체단서획득과분리된작은관계완결"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "나인기가플레이어의짐놓는법에참견했다가서로의생활규칙을정함",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.naingi.b02": {
+   "beatContract": [
+    "현재의일상질문",
+    "서로다르게답하는선택",
+    "정체단서획득과분리된작은관계완결"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "죽은이의과거대신지금만든나쁜광고를둘이연기",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.naingi.b03": {
+   "beatContract": [
+    "현재의일상질문",
+    "서로다르게답하는선택",
+    "정체단서획득과분리된작은관계완결"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "나인기의연애예측이빗나가고캐릭터관점을수정",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.naingi.b04": {
+   "beatContract": [
+    "현재의일상질문",
+    "서로다르게답하는선택",
+    "정체단서획득과분리된작은관계완결"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "가해책임을피해자에게돌리지않고기억과지금감정을구분",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.naingi.b05": {
+   "beatContract": [
+    "현재의일상질문",
+    "서로다르게답하는선택",
+    "정체단서획득과분리된작은관계완결"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "냄새와기억이다름을웃으며설명;실제맛보기성공을가정하지않음",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.naingi.b06": {
+   "beatContract": [
+    "현재의일상질문",
+    "서로다르게답하는선택",
+    "정체단서획득과분리된작은관계완결"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "정체규명성과와무관한현재취향하나를들음",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.naingi.b07": {
+   "beatContract": [
+    "현재의일상질문",
+    "서로다르게답하는선택",
+    "정체단서획득과분리된작은관계완결"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "나인기가자기소개의첫문장을지금작성;미방문이면엔딩에서없다고분기",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.original.design"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.a01": {
+   "beatContract": [
+    "새소품/현재상황으로독립진입",
+    "함께할구체행동결정",
+    "짧지만완결된놀이/작업과개별반응"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "손가락으로 상하를 바꿔 보며 같은사진에다른제목을붙이는완결놀이",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.a02": {
+   "beatContract": [
+    "새소품/현재상황으로독립진입",
+    "함께할구체행동결정",
+    "짧지만완결된놀이/작업과개별반응"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "함께기다리며종이시간표와실제도착의차이를맞히는소소한실패",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.a03": {
+   "beatContract": [
+    "새소품/현재상황으로독립진입",
+    "함께할구체행동결정",
+    "짧지만완결된놀이/작업과개별반응"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "감상평대신사진한장의세가지쓰임을실제만들기",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.a04": {
+   "beatContract": [
+    "새소품/현재상황으로독립진입",
+    "함께할구체행동결정",
+    "짧지만완결된놀이/작업과개별반응"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "팔찌를마법단서로쓰지않고떨어진구슬하나찾기의몸동작/웃음",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.a05": {
+   "beatContract": [
+    "새소품/현재상황으로독립진입",
+    "함께할구체행동결정",
+    "짧지만완결된놀이/작업과개별반응"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "실패작을살릴지버릴지취향이갈릴수있는편집",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.a06": {
+   "beatContract": [
+    "새소품/현재상황으로독립진입",
+    "함께할구체행동결정",
+    "짧지만완결된놀이/작업과개별반응"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "소박한철수와뒷정리;원본에없는음식취향확정금지",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.a07": {
+   "beatContract": [
+    "새소품/현재상황으로독립진입",
+    "함께할구체행동결정",
+    "짧지만완결된놀이/작업과개별반응"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "library_day"
+   },
+   "purpose": "첫권유거절과다른상황;이번엔새얀이조용한편집장소를원함",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.a08": {
+   "beatContract": [
+    "새소품/현재상황으로독립진입",
+    "함께할구체행동결정",
+    "짧지만완결된놀이/작업과개별반응"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "녹음할수없는소리를몸짓/제목으로내는즉흥협동",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.a09": {
+   "beatContract": [
+    "새소품/현재상황으로독립진입",
+    "함께할구체행동결정",
+    "짧지만완결된놀이/작업과개별반응"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "새얀의잘못된길안내를같이바로잡되캐릭터무능고정관념없음",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.a10": {
+   "beatContract": [
+    "새소품/현재상황으로독립진입",
+    "함께할구체행동결정",
+    "짧지만완결된놀이/작업과개별반응"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "library_day"
+   },
+   "purpose": "공동편집의결과를서로다른버전으로볼수있는활동",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.a11": {
+   "beatContract": [
+    "새소품/현재상황으로독립진입",
+    "함께할구체행동결정",
+    "짧지만완결된놀이/작업과개별반응"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "새얀의기록취미와플레이어연락방식의차이를구체화",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.a12": {
+   "beatContract": [
+    "새소품/현재상황으로독립진입",
+    "함께할구체행동결정",
+    "짧지만완결된놀이/작업과개별반응"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "전부채우는목표를조정하되완성포기=성장도식피하기",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.aftermath": {
+   "beatContract": [
+    "시작감정과작업상황제시",
+    "두사람의실제행동이갈라지는결정",
+    "선택에따른별도반응과작은완료"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "위기 뒤 당사자가 현재를 정하는 시간",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.edit": {
+   "beatContract": [
+    "시작감정과작업상황제시",
+    "두사람의실제행동이갈라지는결정",
+    "선택에따른별도반응과작은완료"
+   ],
+   "callbacks": [
+    {
+     "callbackID": "p3.saeyan.edit.callback.sound_role",
+     "condition": {
+      "gameCastID": "cast.01",
+      "id": "sound_role",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
+     },
+     "runtimeForm": "paired conditional dialogue lines with condition and logical not; no mutation",
+     "whenFalse": "이번장면에서플레이어가새로보탠세초라고도입;미방문작업을회상하지않음",
+     "whenTrue": "맡겨둔소리세초를잘랐다고정확히말함"
+    }
+   ],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "library_day"
+   },
+   "purpose": "공동작업의 속도 충돌에서 서로의 결정권으로",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.ending.bad": {
+   "beatContract": [
+    "affection100+미규명+유대부족에서는연애와다음약속을유지하고나인기/미스터리미완료를마무리",
+    "affection<100에서는가을의연애시작을보존하고현재의속도/다음약속을다시논의",
+    "낮은호감가지의실제갈등만회수하고무방문배신발명금지",
+    "정체성공여부는관계결말과분리"
+   ],
+   "callbacks": [
+    {
+     "callbackID": "p3.saeyan.ending.bad.callback.voice",
+     "condition": {
+      "gameCastID": "cast.01",
+      "id": "voice_reply",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
+     },
+     "runtimeForm": "paired conditional dialogue lines with condition and logical not; no mutation",
+     "whenFalse": "현재장면에서말을주고받음;과거메모교환기억금지",
+     "whenTrue": "서로주고받은짧은음성답장을회수"
+    },
+    {
+     "callbackID": "p3.saeyan.ending.bad.callback.future",
+     "condition": {
+      "gameCastID": "cast.01",
+      "id": "future_list",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
+     },
+     "runtimeForm": "paired conditional dialogue lines with condition and logical not; no mutation",
+     "whenFalse": "지금새약속을고르거나현재동행만끝냄",
+     "whenTrue": "1월의실제남긴작업목록중한가지회수"
+    },
+    {
+     "callbackID": "p3.saeyan.ending.bad.callback.conflict",
+     "condition": {
+      "conditions": [
+       {
+        "gameCastID": "cast.01",
+        "id": "left_work",
+        "kind": "flag",
+        "scope": "relationship",
+        "value": true
+       },
+       {
+        "gameCastID": "cast.01",
+        "id": "retaliated_edit",
+        "kind": "flag",
+        "scope": "relationship",
+        "value": true
+       },
+       {
+        "gameCastID": "cast.01",
+        "id": "overwrote_account",
+        "kind": "flag",
+        "scope": "relationship",
+        "value": true
+       },
+       {
+        "gameCastID": "cast.01",
+        "id": "priority_demand",
+        "kind": "flag",
+        "scope": "relationship",
+        "value": true
+       }
+      ],
+      "kind": "any"
+     },
+     "runtimeForm": "paired conditional dialogue lines with condition and logical not; no mutation",
+     "whenFalse": "함께한시간과뜻의부족으로설명;없던무례/배신을발명하지않음",
+     "whenTrue": "발생한갈등한개만정확히언급"
+    }
+   ],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "endingID": "draft.route.01.bad",
+   "entryNodeID": null,
+   "knowledgeDisclosure": [
+    "p3.saeyan.repair is a mandatory prerequisite in every selected annual route and explicitly explains Naingi before completion. No hidden/partial disclosure branches are claimed.",
+    "Ending dialogue relays Naingi speech through player; Saeyan does not claim to hear him directly."
+   ],
+   "minimumDialogueLines": 26,
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "lake_evening"
+   },
+   "purpose": "비교B의그외조합. affection<100이면성립한연애는보존하며현재속도/다음약속불일치, affection100+미규명+유대부족이면연애계속의약속은보존하고나인기/미스터리미완료로결말을분기.",
+   "reads": [],
+   "requiredReasonVariants": [
+    "affection_below_100",
+    "affection_100_unresolved_identity_low_bond"
+   ],
+   "returnPoint": "postrun",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.ending.happy": {
+   "beatContract": [
+    "현재침입에대한판단/대응정리",
+    "새얀이이번회차에서자기몫을다시택한장면회수",
+    "나인기가자기말로작별",
+    "현재또는미래의구체적동행약속"
+   ],
+   "callbacks": [
+    {
+     "callbackID": "p3.saeyan.ending.happy.callback.photo",
+     "condition": {
+      "gameCastID": "cast.01",
+      "id": "photo_title",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
+     },
+     "runtimeForm": "paired conditional dialogue lines with condition and logical not; no mutation",
+     "whenFalse": "지금처음보여주는사진에새제목을붙임;같이지었다고하지않음",
+     "whenTrue": "둘이붙인거꾸로사진제목을회수"
+    },
+    {
+     "callbackID": "p3.saeyan.ending.happy.callback.voice",
+     "condition": {
+      "gameCastID": "cast.01",
+      "id": "voice_reply",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
+     },
+     "runtimeForm": "paired conditional dialogue lines with condition and logical not; no mutation",
+     "whenFalse": "현재장면에서말을주고받음;과거메모교환기억금지",
+     "whenTrue": "서로주고받은짧은음성답장을회수"
+    },
+    {
+     "callbackID": "p3.saeyan.ending.happy.callback.future",
+     "condition": {
+      "gameCastID": "cast.01",
+      "id": "future_list",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
+     },
+     "runtimeForm": "paired conditional dialogue lines with condition and logical not; no mutation",
+     "whenFalse": "지금새약속을고르거나현재동행만끝냄",
+     "whenTrue": "1월의실제남긴작업목록중한가지회수"
+    }
+   ],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "endingID": "draft.route.01.happy",
+   "entryNodeID": null,
+   "knowledgeDisclosure": [
+    "p3.saeyan.repair is a mandatory prerequisite in every selected annual route and explicitly explains Naingi before completion. No hidden/partial disclosure branches are claimed.",
+    "Ending dialogue relays Naingi speech through player; Saeyan does not claim to hear him directly."
+   ],
+   "minimumDialogueLines": 26,
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "lake_evening"
+   },
+   "purpose": "관계100과현재개입지목이비교조건. 기록물완성이아닌두사람의다음행동을결말로.",
+   "reads": [],
+   "returnPoint": "postrun",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.ending.hidden": {
+   "beatContract": [
+    "미규명과현재안전대응분리",
+    "나인기의사건밖생활회수",
+    "새얀과불확실성속에서도계속할작은약속",
+    "나인기의행선지/성불을확정했다고말하지않음"
+   ],
+   "callbacks": [
+    {
+     "callbackID": "p3.saeyan.ending.hidden.callback.voice",
+     "condition": {
+      "gameCastID": "cast.01",
+      "id": "voice_reply",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
+     },
+     "runtimeForm": "paired conditional dialogue lines with condition and logical not; no mutation",
+     "whenFalse": "현재장면에서말을주고받음;과거메모교환기억금지",
+     "whenTrue": "서로주고받은짧은음성답장을회수"
+    },
+    {
+     "callbackID": "p3.saeyan.ending.hidden.callback.future",
+     "condition": {
+      "gameCastID": "cast.01",
+      "id": "future_list",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
+     },
+     "runtimeForm": "paired conditional dialogue lines with condition and logical not; no mutation",
+     "whenFalse": "지금새약속을고르거나현재동행만끝냄",
+     "whenTrue": "1월의실제남긴작업목록중한가지회수"
+    },
+    {
+     "callbackID": "p3.saeyan.ending.hidden.callback.intro",
+     "condition": {
+      "id": "naingi_b07_shared",
+      "kind": "flag",
+      "scope": "world"
+     },
+     "runtimeForm": "paired conditional dialogue lines with condition and logical not; no mutation",
+     "whenFalse": "이장면에서처음소개첫줄을지음",
+     "whenTrue": "실제로함께쓴소개문이있음"
+    }
+   ],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "endingID": "draft.route.01.hidden",
+   "entryNodeID": null,
+   "knowledgeDisclosure": [
+    "p3.saeyan.repair is a mandatory prerequisite in every selected annual route and explicitly explains Naingi before completion. No hidden/partial disclosure branches are claimed.",
+    "Ending dialogue relays Naingi speech through player; Saeyan does not claim to hear him directly."
+   ],
+   "minimumDialogueLines": 26,
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "lake_evening"
+   },
+   "purpose": "관계100+유대100+미규명 비교조건. 미해결을더나은정답으로격상하지않음.",
+   "reads": [],
+   "returnPoint": "postrun",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.entry": {
+   "beatContract": [
+    "시작감정과작업상황제시",
+    "두사람의실제행동이갈라지는결정",
+    "선택에따른별도반응과작은완료"
+   ],
+   "callbacks": [
+    {
+     "callbackID": "p3.saeyan.entry.callback.intent",
+     "condition": {
+      "gameCastID": "cast.01",
+      "id": "autumn_intent",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
+     },
+     "runtimeForm": "paired conditional dialogue lines with condition and logical not; no mutation",
+     "whenFalse": "친구로남자고했으면지금바뀐뜻을직접설명;그외처음연애뜻을확인",
+     "whenTrue": "9월에말했던서로의속도를회수"
+    }
+   ],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "직접 route 확인 뒤의 연애 시작",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.finale": {
+   "beatContract": [
+    "현재안전및당사자의참여의사확인",
+    "보유한자료별추론과한계를복기",
+    "최종판정은이사건complete뒤한번만"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [
+    "identity decision is an explicit evidential attribution, not a new supernatural exclusivity law"
+   ],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "lake_evening"
+   },
+   "purpose": "현재의안전대응을먼저확보한뒤근거있는지목/미규명/거절을고른다.",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.future": {
+   "beatContract": [
+    "시작감정과작업상황제시",
+    "두사람의실제행동이갈라지는결정",
+    "선택에따른별도반응과작은완료"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "완성의 압박에서 계속할 의사를 남기기",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.intent": {
+   "beatContract": [
+    "시작감정과작업상황제시",
+    "두사람의실제행동이갈라지는결정",
+    "선택에따른별도반응과작은완료"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "함께 만든 일을 넘어 관계 의사를 말하기",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.meet": {
+   "beatContract": [
+    "시작감정과작업상황제시",
+    "두사람의실제행동이갈라지는결정",
+    "선택에따른별도반응과작은완료"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "웃음에서 구체적인 첫 약속으로",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.overbook": {
+   "beatContract": [
+    "시작감정과작업상황제시",
+    "두사람의실제행동이갈라지는결정",
+    "선택에따른별도반응과작은완료"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "신나는 계획에서 감당할 규모로",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.project": {
+   "beatContract": [
+    "시작감정과작업상황제시",
+    "두사람의실제행동이갈라지는결정",
+    "선택에따른별도반응과작은완료"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "떠올린 일에서 나눠 맡은 일로",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.rain": {
+   "beatContract": [
+    "시작감정과작업상황제시",
+    "두사람의실제행동이갈라지는결정",
+    "선택에따른별도반응과작은완료"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "놓친 순간의 아쉬움에서 다른 즐거움으로",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.repair": {
+   "beatContract": [
+    "시작감정과작업상황제시",
+    "두사람의실제행동이갈라지는결정",
+    "선택에따른별도반응과작은완료",
+    "선택응답후모든가지에서현재안전에필요한나인기설명을실제로한다. 이전거짓설명있으면먼저인정하고사과/현재정보정정;이장면을완료해야naingi_explained를설정한다."
+   ],
+   "callbacks": [
+    {
+     "callbackID": "p3.saeyan.repair.callback.credit",
+     "condition": {
+      "gameCastID": "cast.01",
+      "id": "hid_credit",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
+     },
+     "runtimeForm": "single conditional line; common disclosure always happens after all responses",
+     "whenFalse": "그런거짓말의기억을추가하지않음",
+     "whenTrue": "여름의나인기제목을자신의아이디어라했던실제선택을인정하고사과"
+    }
+   ],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "한꺼번에 정상으로 복귀하려는 무리에서 선택 가능한 회복으로",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.showing": {
+   "beatContract": [
+    "시작감정과작업상황제시",
+    "두사람의실제행동이갈라지는결정",
+    "선택에따른별도반응과작은완료"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "보여주기에서 함께 수습하기로",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  },
+  "p3.saeyan.summer": {
+   "beatContract": [
+    "시작감정과작업상황제시",
+    "두사람의실제행동이갈라지는결정",
+    "선택에따른별도반응과작은완료"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "campus_day"
+   },
+   "purpose": "즐겁게 이기는 관계에서 편히 지는 관계로",
+   "reads": [],
+   "returnPoint": "caller.calendar",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "source.year.graph",
+    "source.phase2.core",
+    "source.m01.registry"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract"
+   }
+  }
+ },
+ "format": 1
+}

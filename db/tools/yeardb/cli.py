@@ -1,7 +1,7 @@
 """yeardb CLI: import/build/export/check/impact."""
-import argparse, json, pathlib, sys
+import argparse, importlib.util, json, os, pathlib, sys, tempfile
 from .errors import CliError, ExportError
-from . import core, csv_export, impact as impactmod, paths, registry
+from . import core, csv_export, format5, impact as impactmod, paths, registry
 
 
 def _print_warnings(warnings):
@@ -37,35 +37,103 @@ def cmd_build(args):
     return 0
 
 
-def cmd_export(args):
+def _targets(args):
+    year_path = pathlib.Path(args.year)
+    data = pathlib.Path(args.runtime_root) / 'game/data'
+    out = {year_path: None}
+    out.update((dest, None) for dest, _ in _actor_paths(year_path, {rel: '' for rel in paths.ACTOR_RUNTIME_FILES}).values())
+    for rel in ('narrative/annual-bundle.json', 'story.json', 'text.ko.json'):
+        out[data / rel] = None
+    if args.channel == 'development':
+        out[data / 'story.notes.json'] = None
+    return out
+
+
+def _render(value):
+    return json.dumps(value, ensure_ascii=False, indent=1, sort_keys=True) + '\n'
+
+
+def _generated(args):
     year_text, actor_texts, warnings = core.export_bundle(
         args.seed_dir, args.channel, args.runtime_root,
     )
+    runtime = pathlib.Path(args.runtime_root)
+    narrative = runtime / 'game/data/narrative'
+    config = json.loads((narrative / 'annual-config.json').read_text(encoding='utf-8'))
+    rules = json.loads((narrative / 'approved-rules.json').read_text(encoding='utf-8'))
+    game_dir = str(runtime / 'game')
+    script = runtime / 'scripts/build_annual_module.py'
+    old_path = list(sys.path)
+    old_modules = set(sys.modules)
+    try:
+        sys.path.insert(0, game_dir)
+        spec = importlib.util.spec_from_file_location('_yeardb_annual_builder', script)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        bundle = module.build_bundle(year_text, config, rules)
+        bundle_text = module.render_bundle(bundle)
+        from narrative_loader import build_annual_catalog
+        import save_contract
+        catalog = build_annual_catalog(json.loads(year_text), bundle)
+        story, texts, notes = format5.convert(catalog, args.seed_dir, save_contract)
+    finally:
+        sys.path[:] = old_path
+        for key in set(sys.modules) - old_modules:
+            del sys.modules[key]
+    data = runtime / 'game/data'
+    files = {pathlib.Path(args.year): year_text, **{dest: text for dest, text in _actor_paths(args.year, actor_texts).values()},
+             narrative / 'annual-bundle.json': bundle_text, data / 'story.json': _render(story),
+             data / 'text.ko.json': _render(texts)}
+    if args.channel == 'development':
+        files[data / 'story.notes.json'] = _render(notes)
+    return files, warnings
+
+
+def _write_all(files):
+    staged, previous, replaced = {}, {}, []
+    try:
+        for dest, content in files.items():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=dest.parent, prefix='.' + dest.name + '.', delete=False) as stream:
+                staged[dest] = pathlib.Path(stream.name)
+                stream.write(content)
+            previous[dest] = dest.read_bytes() if dest.exists() else None
+        for dest, temp in staged.items():
+            os.replace(temp, dest)
+            replaced.append(dest)
+    except Exception:
+        for dest in reversed(replaced):
+            old = previous[dest]
+            if old is None:
+                dest.unlink(missing_ok=True)
+            else:
+                with tempfile.NamedTemporaryFile(dir=dest.parent, prefix='.' + dest.name + '.', delete=False) as stream:
+                    stream.write(old)
+                    restore = stream.name
+                os.replace(restore, dest)
+        raise
+    finally:
+        for temp in staged.values():
+            temp.unlink(missing_ok=True)
+
+
+def cmd_export(args):
+    if args.list:
+        for path in _targets(args):
+            print(pathlib.Path(os.path.relpath(path, paths.REPO)))
+        return 0
+    files, warnings = _generated(args)
+    _write_all(files)
     _print_warnings(warnings)
-    pathlib.Path(args.year).parent.mkdir(parents=True, exist_ok=True)
-    pathlib.Path(args.year).write_text(year_text, encoding='utf-8')
-    for _rel, (dest, text) in sorted(_actor_paths(args.year, actor_texts).items()):
-        dest.write_text(text, encoding='utf-8')
     print(f'exported: {args.year}')
     return 0
 
 
 def cmd_check(args):
-    year_text, actor_texts, warnings = core.export_bundle(
-        args.seed_dir, args.channel, args.runtime_root,
-    )
-    year_path = pathlib.Path(args.year)
+    files, warnings = _generated(args)
     failed = False
-    if not paths.same_bytes(year_path, year_text):
-        if year_path.is_file():
-            current = year_path.read_bytes().decode('utf-8', errors='replace')
-        else:
-            current = ''
-        _compare_fail(year_path, current, year_text)
-        failed = True
-    actor_ok = []
-    for rel in sorted(actor_texts):
-        dest, text = _actor_paths(year_path, {rel: actor_texts[rel]})[rel]
+    for dest, text in files.items():
         if not paths.same_bytes(dest, text):
             if dest.is_file():
                 got = dest.read_bytes().decode('utf-8', errors='replace')
@@ -74,13 +142,10 @@ def cmd_check(args):
             _compare_fail(dest, got, text)
             failed = True
         else:
-            actor_ok.append(dest)
+            print(f'OK: seed export is byte-identical to {dest}')
     if failed:
         return 1
     _print_warnings(warnings)
-    print(f'OK: seed export is byte-identical to {year_path}')
-    for dest in sorted(actor_ok, key=lambda p: str(p)):
-        print(f'OK: seed export is byte-identical to {dest}')
     return 0
 
 
@@ -137,6 +202,7 @@ def build_parser():
     ap.add_argument('--json', action='store_true')
     ap.add_argument('--dir', type=pathlib.Path, default=None)
     ap.add_argument('--check', action='store_true')
+    ap.add_argument('--list', action='store_true', help='List export destinations without writing')
     ap.add_argument('--source-commit', default=None)
     return ap
 
@@ -165,5 +231,8 @@ def main(argv=None):
         sys.stderr.write(f'ERROR {e.code}: {e.message}\n')
         return 1
     except ExportError as e:
+        sys.stderr.write(f'FAIL: {e}\n')
+        return 1
+    except Exception as e:
         sys.stderr.write(f'FAIL: {e}\n')
         return 1

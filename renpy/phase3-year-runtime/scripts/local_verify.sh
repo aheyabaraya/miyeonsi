@@ -30,6 +30,7 @@ echo "[1] Verify deterministic authored year and annual module (no rewrite)"
 # the SHA-locked draft no longer reproduces year.json once the seed is edited (PR 8).
 python3 ../../db/tools/yeardb.py check   # db/seed -> SQLite -> year.json must be byte-identical
 python3 scripts/build_annual_module.py --check
+python3 ../../db/tests/test_format5_export.py
 echo "[2] Python: presenter and existing annual / module contracts"
 python3 tests/phase3/test_presentation.py
 python3 tests/phase3/test_year_paths.py

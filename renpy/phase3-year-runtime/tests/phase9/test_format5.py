@@ -16,6 +16,9 @@ from v5_convert import convert
 V4 = L.annual()
 STORY, TEXTS = convert(V4)
 V5 = L.with_compat(content_loader.build_catalog(STORY, TEXTS))
+EXPORTED_STORY = L.load(L.GAME / 'data/story.json')
+EXPORTED_TEXTS = L.load(L.GAME / 'data/text.ko.json')
+EXPORTED = L.format5(EXPORTED_STORY, EXPORTED_TEXTS)
 NODE_FIELDS = ('eventID', 'kind', 'next', 'condition', 'speaker', 'text', 'prompt', 'cases', 'otherwise',
                'scene', 'activeCastIDs', 'pose', 'stageBinding', 'reactionOf')
 OPTION_FIELDS = ('id', 'next', 'requires', 'effects', 'displayOrder', 'text')
@@ -133,6 +136,62 @@ class TextTable(unittest.TestCase):
         texts = copy.deepcopy(TEXTS)
         texts['text']['cast.cast.01.name']['base'] = '루미'
         self.assertEqual(content_loader.build_catalog(STORY, texts)['casts']['cast.01']['name'], '루미')
+
+
+class ExportedSameGame(unittest.TestCase):
+    def test_nodes_starts_and_inventory(self):
+        self.assertEqual(set(EXPORTED['nodes']), set(V4['nodes']))
+        for nid, node in V4['nodes'].items():
+            other = EXPORTED['nodes'][nid]
+            for field in NODE_FIELDS:
+                self.assertEqual(other.get(field), node.get(field), (nid, field))
+            self.assertEqual([{k: o.get(k) for k in OPTION_FIELDS} for o in other.get('options', [])],
+                             [{k: o.get(k) for k in OPTION_FIELDS} for o in node.get('options', [])], nid)
+        self.assertEqual({e: v['start'] for e, v in EXPORTED['events'].items()},
+                         {e: v['start'] for e, v in V4['events'].items()})
+        a, b = dict(V4['inventory']), dict(EXPORTED['inventory'])
+        a.pop('structureFingerprint'); b.pop('structureFingerprint')
+        self.assertEqual(a, b)
+        self.assertTrue(save_contract.additive_compatible(V4['inventory'], EXPORTED['inventory']))
+
+    def test_legal_witness_paths(self):
+        for outcome, schedule, policy in (('happy', P.schedule_for(P.witness(0, 'gt')), 'positive'), ('bad', {}, 'neutral')):
+            old = P.LegalRun(V4, 'export-' + outcome, 0, 'gt', schedule, outcome, policy, policy)
+            new = P.LegalRun(EXPORTED, 'export-' + outcome, 0, 'gt', schedule, outcome, policy, policy)
+            old.finish(); new.finish()
+            self.assertEqual(old.commands, new.commands)
+            self.assertEqual(strip(old.state), strip(new.state))
+
+    def test_old_and_current_saves(self):
+        checked = 0
+        for folder in L.fixture_sets():
+            for row in L.load(folder / 'manifest.json')['saves']:
+                data = L.save_json(folder / row['file'])
+                if data.get('narrative_route_key', 'saeyan') != 'saeyan':
+                    continue
+                status, state, reason = core.prepare_load(data['year_state_preflight'], EXPORTED)
+                self.assertEqual(status, save_contract.MIGRATED, row['file'] + ': ' + reason)
+                self.assertEqual((state['mode'], state['cursor']['nodeID'], state['revision']),
+                                 (row['mode'], row['nodeID'], row['revision']))
+                checked += 1
+        self.assertGreater(checked, 0)
+        run = P.LegalRun(V4, 'export-mid', 0, 'gt', P.schedule_for(P.witness(0, 'gt')), 'happy')
+        old = run.run_until(lambda s: s['mode'] == 'boundary')
+        status, loaded, reason = core.prepare_load(json.loads(json.dumps(old)), EXPORTED)
+        self.assertEqual(status, save_contract.MIGRATED, reason)
+        self.assertEqual(strip(loaded), strip(old))
+
+    def test_gallery_and_text_table(self):
+        run = P.LegalRun(V4, 'export-replay', 0, 'gt', P.schedule_for(P.witness(0, 'gt')), 'happy')
+        state = run.finish()
+        profile = core.profile_unlock(core.new_profile(), state, V4)
+        replay = core.get_ending_replay(state['ending']['endingID'], profile, EXPORTED)
+        self.assertTrue(replay['event']['lines'])
+        self.assertEqual(content_loader.build_catalog(EXPORTED_STORY, EXPORTED_TEXTS)['structureFingerprint'],
+                         EXPORTED['structureFingerprint'])
+        self.assertFalse(any(save_contract.classify('events[].' + field) == 'D'
+                             for event in EXPORTED_STORY['events'] for field in event
+                             if field in ('purpose', 'beatContract', 'presentationContract', 'status', 'callbacks')))
 
 
 if __name__ == '__main__':

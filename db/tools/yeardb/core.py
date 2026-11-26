@@ -5,6 +5,10 @@ from . import assets as assetsmod
 from . import names as namesmod
 from . import paths
 from .tokens import TOKEN_FIELDS, find_leftover_export_token, find_unexpanded_slot, resolve_text
+if str(paths.TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(paths.TOOLS_DIR))
+from voice.tiers import profile_for_cast, runtime_speech_tiers
+from voice.scene_report import RELATION
 
 SCHEMA = paths.SCHEMA
 SEED = paths.SEED
@@ -700,6 +704,8 @@ def db_to_year(conn):
         o = {
             'gameCastID': cid, 'canonicalMemberID': current[cid], 'name': full,
             'roleMBTI': r['role_mbti'], 'speakerID': r['speaker_id'], 'actorID': r['actor_id'],
+            'relation': r['relation'],
+            'speechTiers': runtime_speech_tiers(profile_for_cast(cid, r['role_mbti']), r['relation'] or RELATION),
         }
         if r['assignment_kind'] is not None:
             o['assignmentKind'] = r['assignment_kind']
@@ -801,9 +807,13 @@ def validate_runtime(year, runtime_root=None):
     if year.get('scope') != 'phase3.one-route.annual-development':
         return
     root = pathlib.Path(runtime_root or RUNTIME)
-    sys.path.insert(0, str(root / 'game'))
-    from p2_core import compile_catalog
-    compile_catalog(year)
+    old_path = list(sys.path)
+    try:
+        sys.path.insert(0, str(root / 'game'))
+        from p2_core import compile_catalog
+        compile_catalog(year)
+    finally:
+        sys.path[:] = old_path
 
 
 EXPORT_TOKEN_FILES = ('year.json', 'saeyan_actor.json', 'lua_actor.json', 'natsu_actor.json', 'actors.json')

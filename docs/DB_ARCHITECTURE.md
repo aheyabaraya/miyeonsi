@@ -18,7 +18,7 @@ flowchart LR
   reg["db/imports<br/>mbti 등록부·초상"] -->|migration 004·010| seed
 ```
 
-- **바이트 일치(K1):** `yeardb.py check`가 시드에서 `year.json`과 actor JSON 3개(`saeyan_actor.json`, `lua_actor.json`, `actors.json`)를 다시 만들어 지금 파일과 바이트까지 같은지 본다. `scripts/local_verify.sh`가 돌린다.
+- **바이트 일치(K1):** `yeardb.py check`가 시드에서 `year.json`, actor JSON, `annual-bundle.json`, `story.json`, `text.ko.json`, 개발 채널의 `story.notes.json`을 다시 만들어 바이트까지 비교한다. `scripts/local_verify.sh`가 돌린다.
 - **점수는 저장하지 않는다(R4):** 결론·이탈·탈락·유력·감정 결과는 규칙 행으로 계산한다. 승인 점수는 언제나 규칙 점수다.
 
 ## 1 제작 DB 표 · 시드 판 13 · 기준 커밋 3656d08 (+ 장면 채우기 012)
