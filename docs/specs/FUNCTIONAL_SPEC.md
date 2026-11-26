@@ -108,7 +108,7 @@ PR #7은 `140ce52`로 main에 병합됐다. 이 문서는 그 규칙 문장을 `
 
 | 기능 | 상태 | 있는 곳 | 코드 |
 |---|---|---|---|
-| 세이브 호환·사건 흐름·말투 수준·판 5 읽기 | 구현됨(브랜치) | `claude/runtime-contract-ee66ec` | 아래 「런타임·세이브 · PR 6」 절이 정본 |
+| 세이브 호환·사건 흐름·말투 수준·판 5 읽기 | 본편 판 5 전환 구현, 실기 검증 대기 | `format5` | `yeardb.py export`가 구조·글 표를 만들고 본편 `script.rpy`가 읽음. 아래 「런타임·세이브 · PR 6」 절과 설계 18절 참고 |
 | 수동 6, 자동 3(`auto-night`, `auto-ending`, `auto-lua-complete`), 퀵 4. 자동 칸은 저장 버튼 대상이 아님 | 부분 | `main`. 칸은 있고 저장 정책 승인은 없다 | `reading_ux.rpy` `reading_save_slots`. 결정 ID D06 |
 | 불러오기 실패 시 복구 슬롯 | 구현됨 | `main` | `script.rpy` `recover_failed_load` |
 | 껍데기 칸 `shell-saeyan-1`은 연간 칸과 분리 | 구현됨 | 칸 이름은 PR #4부터. 51칸 목록과 재개 조건의 현재 코드는 `e9dff13`과 `000d25f` | `shell_frame.SHELL_SLOT`, `year_save_resumes_year` |
