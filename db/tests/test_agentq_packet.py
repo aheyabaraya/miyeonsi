@@ -98,7 +98,8 @@ class PacketTests(unittest.TestCase):
 
         path = self.h.root / 'bool.jsonl'
         path.write_text(json.dumps({
-            'event_id': fx.SPLIT_EVENT, 'beat_id': fx.SPLIT_BEAT, 'game_cast_id': fx.CAST,
+            'event_id': 'ev.design', 'beat_id': 'scene', 'game_event_id': fx.SPLIT_EVENT,
+            'game_beat_id': fx.SPLIT_BEAT, 'game_cast_id': fx.CAST,
             'stages': True, 'input_hash': fx.RANGE_HASH, 'calc_version': fx.CALC_VERSION,
         }) + '\n', encoding='utf-8')
         code, stdout, err = self.h.packet(
@@ -193,6 +194,34 @@ class PacketTests(unittest.TestCase):
         path = self.h.root / 'p015-no-tiers.jsonl'
         fx.write_stage_ranges(path, fx.EVENT, fx.BEAT, fx.CAST, [20, 40], speech_tiers=False)
         code, stdout, err = self.h.packet(out=dest, stage_ranges=path)
+        self.assertEqual(code, 1)
+        self.assertEqual(err, f'ERROR P015: no speech tiers/month for {fx.BEAT} {fx.CAST}\n')
+
+    def test_range_rows_keyed_by_game_ids(self):
+        # eventsys.ranges.v1 (F44): event_id/beat_id are design IDs; agentq looks up by the seed IDs
+        # stored in game_event_id/game_beat_id (followups 2026-11-26).
+        dest = self.h.root / 'keys'
+        dest.mkdir()
+        path = self.h.root / 'keys.jsonl'
+        row = {'event_id': 'ev.2024-05.festival', 'beat_id': 'm05.b3', 'game_event_id': fx.EVENT,
+               'game_beat_id': fx.BEAT, 'game_cast_id': fx.CAST, 'stages': [20, 40],
+               'speech_tiers': ['polite', 'casual'], 'event_month': '2024-05',
+               'input_hash': fx.RANGE_HASH, 'calc_version': fx.CALC_VERSION}
+        path.write_text(json.dumps(row) + '\n', encoding='utf-8')
+        code, stdout, err = self.h.packet(out=dest, stage_ranges=path)
+        self.assertEqual(code, 0, err)
+        packet = json.loads((dest / 'packet.json').read_text(encoding='utf-8'))['bundle']['packet']
+        self.assertEqual(packet['affectionStage'], [20, 40])
+        self.assertEqual(packet['speechTiers'], ['polite', 'casual'])
+        self.assertEqual(packet['month'], '2024-05')
+
+        old = self.h.root / 'keys-old.jsonl'
+        old.write_text(json.dumps(dict({k: v for k, v in row.items() if not k.startswith('game_')},
+                                       event_id=fx.EVENT, beat_id=fx.BEAT, game_cast_id=fx.CAST)) + '\n',
+                       encoding='utf-8')
+        dest2 = self.h.root / 'keys-old'
+        dest2.mkdir()
+        code, stdout, err = self.h.packet(out=dest2, stage_ranges=old)
         self.assertEqual(code, 1)
         self.assertEqual(err, f'ERROR P015: no speech tiers/month for {fx.BEAT} {fx.CAST}\n')
 

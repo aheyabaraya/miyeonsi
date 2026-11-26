@@ -48,6 +48,33 @@ class StageRangeTests(unittest.TestCase):
         split = sorted({row['beat_id'] for row in self.rows if row['stage_split']})
         self.assertEqual(split, ['m03.b5', 'm05.b5', 'm07.b5', 'm10.b6'])
 
+    def test_seed_stage_split_matches_fixture(self):
+        self.assertEqual(self.result['summary']['seedStageSplitMismatch'], [])
+        self.assertFalse(any(p.startswith('E_STAGE_SPLIT') for p in ranges.check(self.result)))
+        seeded = sorted(row['beat_id'] for row in ranges.jsonl('template_beat') if row['stage_split'])
+        self.assertEqual(seeded, ['p3.common.m03.b5.b0', 'p3.common.m05.b5.b0', 'p3.common.m07.b5.b0', 'p3.common.m10.b6.b0'])
+
+    def test_stage_beat_left_at_zero_fails_check(self):
+        original = ranges.jsonl
+        def jsonl(name):
+            rows = original(name)
+            if name == 'template_beat':
+                rows = [dict(row, stage_split=0) if row['beat_id'] == 'p3.common.m05.b5.b0' else row for row in rows]
+            return rows
+        with patch.object(ranges, 'jsonl', jsonl):
+            result = ranges.calculate()
+        self.assertEqual(result['summary']['seedStageSplitMismatch'], ['p3.common.m05.b5.b0'])
+        self.assertTrue(any(p.startswith('E_STAGE_SPLIT') and 'p3.common.m05.b5.b0' in p for p in ranges.check(result)))
+
+    def test_natsu_introduced_at_march_wrap_up(self):
+        rows = [row for row in ranges.jsonl('effect')
+                if row['kind'] == 'flag' and row['relationship_flag_id'] == 'introduced' and row['value'] == 1]
+        by_cast = {}
+        for row in rows:
+            by_cast.setdefault(row['cast_id'], set()).add(row['on_complete_event_id'])
+        self.assertEqual(by_cast['cast.08'], {'p3.common.m03.end'})
+        self.assertNotIn('p3.common.m03.end', by_cast['cast.01'] | by_cast['cast.04'])
+
     def test_speech_rule_seam(self):
         seen = []
         def fake(cid, mbti, relation, stages, month, game_event):

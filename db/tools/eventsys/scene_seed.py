@@ -7,7 +7,11 @@ wrap-up lines read the F16 conclusion of that group (condition `groupOutcome`, s
 
 Scores are the rule values from the calculator fixtures (pole letters, authored values, type traps).
 Memory reads and "the heroine you walked with" use effect `when` guards (seed 13) on
-`choiceMade` / `completedEvent`. Known simplifications (documented in the scene-fill README §10):
+`choiceMade` / `completedEvent`. Stage beats (`stageBeat` in the calculator fixture, EV30/EV31: one per
+event) get `template_beat.stage_split = 1`. A heroine present in a prototype event who is not yet
+`introduced` by an earlier seed event (p3.saeyan.meet introduces cast.01 and cast.04 on 3/8) gets the
+relationship flag `introduced` when that event's wrap-up scene completes (F39: the first meeting ends
+with the event; 나츠 cast.08 on 3/29). Known simplifications (documented in the scene-fill README §10):
 all three heroines present in every scene listed with them (no ladder presence), no emotion shifts.
 
 Rerunnable: rows it owns are removed first (event IDs `p3.common.m03|m05|m07|m10.*`, the earlier
@@ -134,7 +138,25 @@ class Builder:
                                      'base_tier': None, 'emotion_tag': None, 'stage': None, 'text_key': lid,
                                      'condition_id': self.cond(when)})
 
-    def event(self, eid, title, scene, month_event, active, targets, group, kind):
+    def introduce(self, event_id, cast):
+        """Relationship flag `introduced` when `event_id` completes (first meeting, F39)."""
+        self.t['effect'].append({'effect_id': self.next_effect, 'option_id': None, 'on_complete_event_id': event_id,
+                                 'seq': len([e for e in self.t['effect'] if e['on_complete_event_id'] == event_id]),
+                                 'kind': 'flag', 'scope': 'relationship', 'cast_id': cast, 'amount': None,
+                                 'world_flag_id': None, 'relationship_flag_id': 'introduced', 'clue_id': None,
+                                 'value': 1, 'when_condition_id': None})
+        self.next_effect += 1
+
+    def introduced_before(self, date):
+        """Casts made `introduced` by a seed event (not owned here) on a calendar day before `date`."""
+        dates = {r['entry_id']: r['date'] for r in self.t['calendar_entry']}
+        day = {r['event_id']: dates[r['entry_id']] for r in self.t['calendar_slot'] if r['event_id']}
+        return {r['cast_id'] for r in self.t['effect']
+                if r['kind'] == 'flag' and r['relationship_flag_id'] == 'introduced' and r['value'] == 1
+                and r['on_complete_event_id'] and not _owned_event(r['on_complete_event_id'])
+                and day.get(r['on_complete_event_id'], '9999') < date}
+
+    def event(self, eid, title, scene, month_event, active, targets, group, kind, stage_split=0):
         extra = json.loads(json.dumps(self.template_extra))
         extra['beatContract'] = ['scene-fill ' + scene['sceneID'] + ' (situation text: purpose)']
         extra['status']['authored'] = 'draft_lines_voice_check_pending'
@@ -156,7 +178,7 @@ class Builder:
                                 'resolved_ending_id': None, 'activity_cost': None, 'extra_json': extra})
         self.display += 1
         self.t['template_beat'].append({'beat_id': eid + '.b0', 'event_id': eid, 'order_key': 0, 'title': scene['location']['spot'],
-                                        'stage_split': 0,  # stage-split reaction variants (EV30) not drafted yet
+                                        'stage_split': stage_split,  # fixture stageBeat (EV30/EV31)
                                         'location_id': None, 'season': scene['season'], 'weather': scene['weather'],
                                         'time_of_day': scene['timeOfDay'], 'situation_tag_id': None,
                                         'focus_from_beat_id': None, 'note': 'scene-fill ' + kind + ' ' + scene['sceneID'] + (
@@ -188,12 +210,14 @@ def build():
     b = Builder()
     slots = {}
     favor = {}          # 'm03.b5' -> {cast: option_id}
+    first_meetings = []  # (date, wrap-up event, present heroines) per prototype event
     for ev in scenes['events']:
         prefix, entry_id, where = MONTH[ev['eventID']]
         lines = {s['sceneID']: s for s in json.loads((SCENE_DIR / 'lines' / (ev['eventID'] + '.json')).read_text())['scenes']}
         beats = {r['beatID']: r for r in table[ev['eventID']]}
         group = 'p3.common.' + prefix
         order = []
+        meets = set()       # heroines present in any scene of this event
         for scene in ev['scenes']:
             sid = scene['sceneID']
             kind = scene['kind']
@@ -208,7 +232,10 @@ def build():
                 active, targets = [], ['cast.01', 'cast.04', 'cast.08']
             else:
                 active, targets = present, (present if kind == 'beat' else [])
-            b.event(eid, title, scene, ev, active, targets, group if kind == 'beat' else None, kind)
+            fixture_beat = next(x for x in _fixture_beats(ev['eventID']) if x['beatID'] == sid) if kind == 'beat' else None
+            b.event(eid, title, scene, ev, active, targets, group if kind == 'beat' else None, kind,
+                    stage_split=1 if fixture_beat and fixture_beat.get('stageBeat') else 0)
+            meets.update(present)
             seq = 0
             focus_when = {}
             if 'linesByFocus' in src:
@@ -226,7 +253,6 @@ def build():
             if kind != 'beat':
                 continue
             beat = beats[sid]
-            fixture_beat = next(x for x in _fixture_beats(ev['eventID']) if x['beatID'] == sid)
             b.t['choice'].append({'event_id': eid, 'beat_id': eid + '.b0', 'choice_id': eid + '.decision',
                                   'prompt': src['prompt'], 'choice_family': fixture_beat['options'][0].get('family', 'personality')
                                   if fixture_beat['options'][0].get('family') in ('personality', 'authored', 'memory') else 'authored'})
@@ -290,6 +316,8 @@ def build():
                     if cid not in used and spec:
                         speaker = {v: k for k, v in SPEAKER_CAST.items()}[cid]
                         b.line(eid, 'response', oid, rseq, speaker, text, when=spec); rseq += 1
+        end_event = next(e for e in order if e.endswith('.end'))
+        first_meetings.append((MONTH[ev['eventID']][1][-10:], end_event, meets))
         # calendar placement
         slots_today = [r for r in b.t['calendar_slot'] if r['entry_id'] == entry_id]
         others = [r for r in b.t['calendar_slot'] if r['entry_id'] != entry_id]
@@ -299,6 +327,12 @@ def build():
         for i, r in enumerate(merged):
             r['seq'] = i
         b.t['calendar_slot'] = others + merged
+    # First meetings last, so the earlier generated effect IDs keep their numbers.
+    met = set()
+    for date, end_event, present in sorted(first_meetings):
+        for cid in sorted(present - met - b.introduced_before(date)):
+            b.introduce(end_event, cid)
+        met |= present
     keys = {'calendar_entry': lambda r: r['entry_id'], 'event': lambda r: r['event_id'], 'template_beat': lambda r: r['beat_id'],
             'calendar_slot': lambda r: (r['entry_id'], r['seq']), 'event_cast_binding': lambda r: (r['event_id'], r['role'], r['cast_id']),
             'event_line': lambda r: r['line_id'], 'choice': lambda r: (r['event_id'], r['beat_id']),

@@ -1,6 +1,6 @@
 {
  "_about": "Node graph of the production-DB flow shown by docs/design-book/db-graph.html. Update in the same PR whenever a tool, file, check code or data path changes (docs/process/DESIGN_REVIEW_PROCESS.md). text is Markdown.",
- "asOf": "2026-11-26 · seed format 13 · 말투 검사기(제작 3단계)",
+ "asOf": "2026-11-26 · seed format 13 · 후속 정리(나츠 첫 만남·단계 비트·범위 열쇠)",
  "columns": [
   20,
   270,
@@ -334,7 +334,7 @@
      "type": "check"
     }
    ],
-   "text": "N001·N002 이름·멤버, A001~A004·A101~A105 자산·권리(출시 채널), F160~F168 진행(선택지 3개, 기억 ≤2/≤3, 준비 안 된 플래그), F169~F172 함정(이길 길·예상과 반대·상한·근거), T002·T003 토큰."
+   "text": "N001·N002 이름·멤버, A001~A004·A101~A105 자산·권리(출시 채널), F160~F168 진행(선택지 3개, 기억 ≤2/≤3, 준비 안 된 플래그. 단계 비트 반응이 모두 단계 없음이면 `WARN F168` 콘텐츠 할 일, 2026-11-26), F169~F172 함정(이길 길·예상과 반대·상한·근거), T002·T003 토큰."
   },
   {
    "id": "csv",
@@ -481,7 +481,7 @@
      "type": "game"
     }
    ],
-   "text": "게임은 SQLite를 열지 않는다(Ren'Py 내장 Python에 sqlite3 없음). 시작할 때 `compile_catalog`로 엄격 검사. 한 사건의 효과 대상은 사건 주인과 등장한 히로인 안에서만 허용된다(PR 8, `Cross-cast authored binding`). 장면 채우기(PR #29): 화면이 목업과 같음(정보 띠는 사건 `sceneInfo`, 배경은 장면 ID로 `year.json` `scenes`), 최종 초상 3장(`motionMode: portrait`), 3/29 `p3.common.opening_gate`. 2차: 4개 사건 30장면이 게임 사건 30개(10월은 새 날 10/24), 이름표 색 토큰(`speakers.*.nameColor`)."
+   "text": "게임은 SQLite를 열지 않는다(Ren'Py 내장 Python에 sqlite3 없음). 시작할 때 `compile_catalog`로 엄격 검사. 한 사건의 효과 대상은 사건 주인과 등장한 히로인 안에서만 허용된다(PR 8, `Cross-cast authored binding`). 장면 채우기(PR #29): 화면이 목업과 같음(정보 띠는 사건 `sceneInfo`, 배경은 장면 ID로 `year.json` `scenes`), 최종 초상 3장(`motionMode: portrait`), 3/29 `p3.common.opening_gate`. 2차: 4개 사건 30장면이 게임 사건 30개(10월은 새 날 10/24), 이름표 색 토큰(`speakers.*.nameColor`). 후속(2026-11-26): 3/29 마무리 `p3.common.m03.end`가 나츠 `introduced`를 켠다 → 카사노바의 눈·점검·이탈이 나츠도 본다. 구조 지문 `fc91d2b5…`, 이전 줄 `flagBackfill`."
   },
   {
    "id": "verify",
@@ -556,7 +556,7 @@
      "type": "check"
     }
    ],
-   "text": "`python3 -m db.tools.eventsys validate|count|budget|scenes|ranges`. 3월 `first-month.event.json`과 5·7·10월 `fixtures/prototype.events.json`을 읽고, 점수 규칙은 `rules.py` 한 곳(시드 `rule_pole_affection`·`emotion`·`type_trap`), 사건 끝은 `conclude.py`(`p2_core`와 같은 결과 시험). 새얀 51사건과 달력은 `year.json`에서 읽는다. `ranges`(F43): 장면(도입·비트) × 히로인 76줄의 선택 직전 호감 최소·최대·단계·칸·말투 수준을 `build/eventsys/stage_ranges.jsonl`(git 밖)과 `data/stage_ranges_prototype.csv`로 낸다. 사건 시작은 달력 실행(`opt` 가장 높은 시작 / `min` 가장 낮은 시작 + 등장 하한), 사건 안은 비트마다 `rules.score` 최소·최대. 말투 검사기와 `agentq` 묶음이 읽는다. 말투 수준은 관계가 비면 둘 다, 있으면 말투 검사기 `tier_for`. 달력 실행은 장면 채우기 게임 사본(`p3.common.m03.*` 등)을 건너뛴다(두 번 세지 않음). 5·7·10월 빈값(5월 b2·b4, 7월 b2·b4, 10월 b4·b5)은 장면 채우기에서 채워 미정 입력 0. 함정 수는 `trapSlots` 자리만 센다."
+   "text": "`python3 -m db.tools.eventsys validate|count|budget|scenes|ranges`. 3월 `first-month.event.json`과 5·7·10월 `fixtures/prototype.events.json`을 읽고, 점수 규칙은 `rules.py` 한 곳(시드 `rule_pole_affection`·`emotion`·`type_trap`), 사건 끝은 `conclude.py`(`p2_core`와 같은 결과 시험). 새얀 51사건과 달력은 `year.json`에서 읽는다. `ranges`(F43): 장면(도입·비트) × 히로인 76줄의 선택 직전 호감 최소·최대·단계·칸·말투 수준을 `build/eventsys/stage_ranges.jsonl`(git 밖)과 `data/stage_ranges_prototype.csv`로 낸다. 사건 시작은 달력 실행(`opt` 가장 높은 시작 / `min` 가장 낮은 시작 + 등장 하한), 사건 안은 비트마다 `rules.score` 최소·최대. 말투 검사기와 `agentq` 묶음이 읽는다(`agentq`는 `game_event_id`·`game_beat_id`·`game_cast_id`로). `ranges --check`는 시드 `stage_split`이 단계 비트(`stageBeat`)와 다르면 `E_STAGE_SPLIT`으로 실패한다. `seed-scenes`는 단계 비트에 `stage_split = 1`, 사건에 처음 나온 히로인(앞 사건이 `introduced`를 안 켠 사람, 지금 나츠)에게 마무리 장면 완료 `introduced`를 단다. 말투 수준은 관계가 비면 둘 다, 있으면 말투 검사기 `tier_for`. 달력 실행은 장면 채우기 게임 사본(`p3.common.m03.*` 등)을 건너뛴다(두 번 세지 않음). 5·7·10월 빈값(5월 b2·b4, 7월 b2·b4, 10월 b4·b5)은 장면 채우기에서 채워 미정 입력 0. 함정 수는 `trapSlots` 자리만 센다."
   },
   {
    "id": "voice",
@@ -605,7 +605,7 @@
      "type": "agent"
     }
    ],
-   "text": "사건·비트·선택지·등장 히로인·단계·말투 단계에 더해 비트의 상황 태그·장소, 선택지의 하는 일, mbti 등록부 커밋·sha256을 묶은 패킷(판 2). 이 값이 바뀌면 입력 해시가 바뀐다. 검사 P001~P016, 옛 판 1은 I301. 다음 단계: 묶음 v3에 장면 맥락 v1(`sceneContext`)을 더하고 `situation`을 비트 장면 글로 바꾼다(지금 v2는 사건 목적 글뿐)."
+   "text": "사건·비트·선택지·등장 히로인·단계·말투 단계에 더해 비트의 상황 태그·장소, 선택지의 하는 일, mbti 등록부 커밋·sha256을 묶은 패킷(판 2). 이 값이 바뀌면 입력 해시가 바뀐다. 검사 P001~P016, 옛 판 1은 I301. 단계 범위 줄은 (`game_event_id`, `game_beat_id`, `game_cast_id`)로 찾는다(F44, 2026-11-26). 다음 단계: 묶음 v3에 장면 맥락 v1(`sceneContext`)을 더하고 `situation`을 비트 장면 글로 바꾼다(지금 v2는 사건 목적 글뿐)."
   },
   {
    "id": "run",

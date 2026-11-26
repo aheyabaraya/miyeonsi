@@ -16420,7 +16420,15 @@
         "scene-fill ev.2024-03.opening.ending (situation text: purpose)"
       ],
       "reads": [],
-      "onComplete": [],
+      "onComplete": [
+        {
+          "kind": "flag",
+          "scope": "relationship",
+          "gameCastID": "cast.08",
+          "id": "introduced",
+          "value": true
+        }
+      ],
       "availability": {
         "notBefore": "2024-03-29",
         "notAfter": "2024-03-29",

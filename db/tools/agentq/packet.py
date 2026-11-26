@@ -143,12 +143,15 @@ def load_stage_ranges(path):
             raise AgentqError('P013', f'invalid stages for beat line {n}') from e
         if not isinstance(row, dict):
             raise AgentqError('P013', f'invalid stages for beat line {n}')
-        key = (row.get('event_id'), row.get('beat_id'), row.get('game_cast_id'))
+        # eventsys.ranges.v1 (formulas 5.2½, F44): event_id/beat_id are the design event and scene-fill
+        # scene IDs; the seed IDs agentq works with are game_event_id/game_beat_id.
+        key = (row.get('game_event_id'), row.get('game_beat_id'), row.get('game_cast_id'))
         out[key] = row
     return out
 
 
 def stage_range_row(ctx, event_id, beat_id, cast_id):
+    """Range row for seed event/beat IDs and a cast (keys game_event_id, game_beat_id, game_cast_id)."""
     return load_stage_ranges(stage_ranges_path(ctx)).get((event_id, beat_id, cast_id))
 
 

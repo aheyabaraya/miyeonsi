@@ -328,9 +328,12 @@ def write_stage_ranges(
 ):
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    # eventsys.ranges.v1 shape: design event / scene IDs in event_id/beat_id, seed IDs in game_*.
     row = {
-        'event_id': event_id,
-        'beat_id': beat_id,
+        'event_id': 'ev.design.' + event_id,
+        'beat_id': 'scene.' + beat_id,
+        'game_event_id': event_id,
+        'game_beat_id': beat_id,
         'game_cast_id': cast_id,
         'min_affection': min(stages) if stages else None,
         'max_affection': max(stages) if stages else None,

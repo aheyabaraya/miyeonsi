@@ -417,8 +417,8 @@ screen night_summary(command):
                             spacing 30
                             text ("%s 호감  %d / 100" % (row['name'], row['affection'])) size 28 xsize 420
                             bar value row['affection'] range 100 xsize 700 yalign .5
-                        text visual_presentation.eye_stage_text(row['affectionStage']) size 20 color "#c6c9ed"
-                        text ("MBTI " + (row['mbti'] or "미정")) size 20 color "#c6c9ed"
+                        # one line for stage + MBTI so three heroines fit the frame (followups 2026-11-26)
+                        text (visual_presentation.eye_stage_text(row['affectionStage']) + "   ·   MBTI " + (row['mbti'] or "미정")) size 20 color "#c6c9ed"
                 else:
                     vbox:
                         spacing 4
@@ -491,7 +491,11 @@ screen candidate_details(candidate):
             text cast['name'] style "serif" size 52
             text ("배역 %s · 원본 %s" % (cast['gameCastID'], cast['canonicalMemberID'])) size 22 color "#c6c9ed"
             if eye['visible']:
-                text ("호감 %d / 100" % eye['affection']) size 30
+                vbox:
+                    spacing 6
+                    text ("호감 %d / 100" % eye['affection']) size 30
+                    bar value eye['affection'] range 100 xsize 700
+                    text visual_presentation.eye_stage_text(eye['affectionStage']) size 22 color "#c6c9ed"
                 text ("MBTI (카사노바의 눈): " + (eye['mbti'] or "미정")) size 25
             else:
                 text visual_presentation.eye_lock_text(eye['lockReason']) size 25
@@ -621,8 +625,7 @@ screen journal():
                             if row['visible']:
                                 text ("호감 %d / 100" % row['affection']) size 27 color "#c6c9ed"
                                 bar value row['affection'] range 100 xsize 530
-                                text visual_presentation.eye_stage_text(row['affectionStage']) size 20 color "#c6c9ed"
-                                text ("MBTI " + (row['mbti'] or "미정")) size 20 color "#c6c9ed"
+                                text (visual_presentation.eye_stage_text(row['affectionStage']) + "   ·   MBTI " + (row['mbti'] or "미정")) size 20 color "#c6c9ed"
                             else:
                                 text visual_presentation.eye_lock_text(row['lockReason']) size 20 color "#c6c9ed"
                         text ("함께할 사람: " + route_name()) size 25 xsize 540 color "#c6c9ed"
