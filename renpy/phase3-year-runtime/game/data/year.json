@@ -14993,6 +14993,25 @@
               "id": "p3.common.m03.b2.line.004",
               "speaker": "narrator",
               "text": "맨 끝 줄의 루아와, 단상 옆에서 마이크 선을 보던 나츠도 한 번씩 이쪽을 봤다.",
+              "condition": {
+                "kind": "all",
+                "conditions": [
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.04",
+                    "id": "present",
+                    "value": true
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.08",
+                    "id": "present",
+                    "value": true
+                  }
+                ]
+              },
               "textKey": "p3.common.m03.b2.line.004"
             }
           ],
@@ -15544,6 +15563,25 @@
               "id": "p3.common.m03.b4.line.004",
               "speaker": "narrator",
               "text": "루아는 안내지 그림을 오래 봤고, 나츠는 부스 다리를 대신 접고 있었다.",
+              "condition": {
+                "kind": "all",
+                "conditions": [
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.04",
+                    "id": "present",
+                    "value": true
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.08",
+                    "id": "present",
+                    "value": true
+                  }
+                ]
+              },
               "textKey": "p3.common.m03.b4.line.004"
             }
           ],
@@ -18544,6 +18582,25 @@
               "id": "p3.common.m05.b5.line.004",
               "speaker": "narrator",
               "text": "뒤쪽 잔디 끝에는 루아가 앉아 있었고, 그 옆 조명 탑 아래에 나츠가 서 있었다.",
+              "condition": {
+                "kind": "all",
+                "conditions": [
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.04",
+                    "id": "present",
+                    "value": true
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.08",
+                    "id": "present",
+                    "value": true
+                  }
+                ]
+              },
               "textKey": "p3.common.m05.b5.line.004"
             }
           ],
@@ -20389,6 +20446,25 @@
               "id": "p3.common.m07.b2.line.003",
               "speaker": "narrator",
               "text": "루아는 창밖 운동장을 보고, 나츠는 물컵에 얼음을 더 넣었다.",
+              "condition": {
+                "kind": "all",
+                "conditions": [
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.04",
+                    "id": "present",
+                    "value": true
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.08",
+                    "id": "present",
+                    "value": true
+                  }
+                ]
+              },
               "textKey": "p3.common.m07.b2.line.003"
             },
             {
@@ -20809,6 +20885,25 @@
               "id": "p3.common.m07.b3.line.003",
               "speaker": "narrator",
               "text": "루아는 그늘진 쪽에 서 있었고, 나츠는 볼링장 입구 쪽을 보고 있었다.",
+              "condition": {
+                "kind": "all",
+                "conditions": [
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.04",
+                    "id": "present",
+                    "value": true
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.08",
+                    "id": "present",
+                    "value": true
+                  }
+                ]
+              },
               "textKey": "p3.common.m07.b3.line.003"
             },
             {
@@ -21088,6 +21183,25 @@
               "id": "p3.common.m07.b4.line.003",
               "speaker": "narrator",
               "text": "나츠가 외장하드를 노트북에 꽂아 주었다. 루아는 공모전 안내문을 조용히 읽었다.",
+              "condition": {
+                "kind": "all",
+                "conditions": [
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.04",
+                    "id": "present",
+                    "value": true
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.08",
+                    "id": "present",
+                    "value": true
+                  }
+                ]
+              },
               "textKey": "p3.common.m07.b4.line.003"
             },
             {
@@ -21385,6 +21499,25 @@
               "id": "p3.common.m07.b5.line.004",
               "speaker": "narrator",
               "text": "루아는 가게 처마 밑에 서 있었고, 나츠는 편의점 쪽으로 뛰어갈 채비를 했다.",
+              "condition": {
+                "kind": "all",
+                "conditions": [
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.04",
+                    "id": "present",
+                    "value": true
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.08",
+                    "id": "present",
+                    "value": true
+                  }
+                ]
+              },
               "textKey": "p3.common.m07.b5.line.004"
             }
           ],
@@ -23000,6 +23133,25 @@
               "id": "p3.common.m10.b1.line.002",
               "speaker": "narrator",
               "text": "새얀은 화이트보드에 마인드맵을 그리기 시작했고, 루아는 기출문제 묶음을 넘겼다.",
+              "condition": {
+                "kind": "all",
+                "conditions": [
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.01",
+                    "id": "present",
+                    "value": true
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.04",
+                    "id": "present",
+                    "value": true
+                  }
+                ]
+              },
               "textKey": "p3.common.m10.b1.line.002"
             },
             {
@@ -23266,6 +23418,25 @@
               "id": "p3.common.m10.b2.line.002",
               "speaker": "narrator",
               "text": "나츠가 채점표를 내려놓았다. 루아는 크게 틀린 모의 문제만 오래 보고 있었다.",
+              "condition": {
+                "kind": "all",
+                "conditions": [
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.04",
+                    "id": "present",
+                    "value": true
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.08",
+                    "id": "present",
+                    "value": true
+                  }
+                ]
+              },
               "textKey": "p3.common.m10.b2.line.002"
             },
             {
@@ -23545,6 +23716,25 @@
               "id": "p3.common.m10.b3.line.003",
               "speaker": "narrator",
               "text": "루아는 창가 1인석 쪽을 보고, 나츠는 콘센트 있는 자리를 찾고 있었다.",
+              "condition": {
+                "kind": "all",
+                "conditions": [
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.04",
+                    "id": "present",
+                    "value": true
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.08",
+                    "id": "present",
+                    "value": true
+                  }
+                ]
+              },
               "textKey": "p3.common.m10.b3.line.003"
             }
           ],
@@ -23798,6 +23988,25 @@
               "id": "p3.common.m10.b4.line.002",
               "speaker": "narrator",
               "text": "루아는 계단 끝에 앉아 무릎을 끌어안았고, 나츠는 가로등에 기대섰다.",
+              "condition": {
+                "kind": "all",
+                "conditions": [
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.04",
+                    "id": "present",
+                    "value": true
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.08",
+                    "id": "present",
+                    "value": true
+                  }
+                ]
+              },
               "textKey": "p3.common.m10.b4.line.002"
             },
             {
@@ -24516,6 +24725,25 @@
               "id": "p3.common.m10.b6.line.002",
               "speaker": "narrator",
               "text": "루아는 창가에서 문제를 넘기고, 그 옆에서 나츠가 보온병 커피를 따랐다.",
+              "condition": {
+                "kind": "all",
+                "conditions": [
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.04",
+                    "id": "present",
+                    "value": true
+                  },
+                  {
+                    "kind": "flag",
+                    "scope": "relationship",
+                    "gameCastID": "cast.08",
+                    "id": "present",
+                    "value": true
+                  }
+                ]
+              },
               "textKey": "p3.common.m10.b6.line.002"
             },
             {

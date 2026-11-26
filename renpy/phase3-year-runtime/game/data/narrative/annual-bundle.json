@@ -56,7 +56,7 @@
     "p3.common.m07",
     "p3.common.m10"
   ],
-  "sourceSHA256": "8517e6c2c78076baa91d6b0f84966105abce89729e4b65713c1e433476491ae8",
+  "sourceSHA256": "3f585ecdec45772048ab5afc6297adf2f2aee5315ff9cefbe3ebb7dc27f8d69c",
   "bindings": {
     "p3.common.prologue": {
       "templateID": "normalized.p3.common.prologue.v1",
@@ -16092,7 +16092,26 @@
             "speaker": "narrator",
             "textKey": "node0022.text",
             "originalTextKey": "p3.common.m03.b2.line.004",
-            "next": "node0018"
+            "next": "node0018",
+            "condition": {
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.04",
+                  "id": "present",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.08",
+                  "id": "present",
+                  "value": true
+                }
+              ]
+            }
           },
           {
             "id": "node0023",
@@ -16604,7 +16623,26 @@
             "speaker": "narrator",
             "textKey": "node0048.text",
             "originalTextKey": "p3.common.m03.b4.line.004",
-            "next": "node0044"
+            "next": "node0044",
+            "condition": {
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.04",
+                  "id": "present",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.08",
+                  "id": "present",
+                  "value": true
+                }
+              ]
+            }
           },
           {
             "id": "node0049",
@@ -19495,7 +19533,26 @@
             "speaker": "narrator",
             "textKey": "node0065.text",
             "originalTextKey": "p3.common.m05.b5.line.004",
-            "next": "node0061"
+            "next": "node0061",
+            "condition": {
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.04",
+                  "id": "present",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.08",
+                  "id": "present",
+                  "value": true
+                }
+              ]
+            }
           },
           {
             "id": "node0066",
@@ -20566,7 +20623,26 @@
             "speaker": "narrator",
             "textKey": "node0027.text",
             "originalTextKey": "p3.common.m07.b2.line.003",
-            "next": "node0028"
+            "next": "node0028",
+            "condition": {
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.04",
+                  "id": "present",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.08",
+                  "id": "present",
+                  "value": true
+                }
+              ]
+            }
           },
           {
             "id": "node0028",
@@ -20822,7 +20898,26 @@
             "speaker": "narrator",
             "textKey": "node0040.text",
             "originalTextKey": "p3.common.m07.b3.line.003",
-            "next": "node0041"
+            "next": "node0041",
+            "condition": {
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.04",
+                  "id": "present",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.08",
+                  "id": "present",
+                  "value": true
+                }
+              ]
+            }
           },
           {
             "id": "node0041",
@@ -21090,7 +21185,26 @@
             "speaker": "narrator",
             "textKey": "node0053.text",
             "originalTextKey": "p3.common.m07.b4.line.003",
-            "next": "node0054"
+            "next": "node0054",
+            "condition": {
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.04",
+                  "id": "present",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.08",
+                  "id": "present",
+                  "value": true
+                }
+              ]
+            }
           },
           {
             "id": "node0054",
@@ -21366,7 +21480,26 @@
             "speaker": "narrator",
             "textKey": "node0067.text",
             "originalTextKey": "p3.common.m07.b5.line.004",
-            "next": "node0063"
+            "next": "node0063",
+            "condition": {
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.04",
+                  "id": "present",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.08",
+                  "id": "present",
+                  "value": true
+                }
+              ]
+            }
           },
           {
             "id": "node0068",
@@ -22023,7 +22156,26 @@
             "speaker": "narrator",
             "textKey": "node0010.text",
             "originalTextKey": "p3.common.m10.b1.line.002",
-            "next": "node0011"
+            "next": "node0011",
+            "condition": {
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.01",
+                  "id": "present",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.04",
+                  "id": "present",
+                  "value": true
+                }
+              ]
+            }
           },
           {
             "id": "node0011",
@@ -22264,7 +22416,26 @@
             "speaker": "narrator",
             "textKey": "node0022.text",
             "originalTextKey": "p3.common.m10.b2.line.002",
-            "next": "node0023"
+            "next": "node0023",
+            "condition": {
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.04",
+                  "id": "present",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.08",
+                  "id": "present",
+                  "value": true
+                }
+              ]
+            }
           },
           {
             "id": "node0023",
@@ -22520,7 +22691,26 @@
             "speaker": "narrator",
             "textKey": "node0035.text",
             "originalTextKey": "p3.common.m10.b3.line.003",
-            "next": "node0032"
+            "next": "node0032",
+            "condition": {
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.04",
+                  "id": "present",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.08",
+                  "id": "present",
+                  "value": true
+                }
+              ]
+            }
           },
           {
             "id": "node0036",
@@ -22909,7 +23099,26 @@
             "speaker": "narrator",
             "textKey": "node0049.text",
             "originalTextKey": "p3.common.m10.b4.line.002",
-            "next": "node0050"
+            "next": "node0050",
+            "condition": {
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.04",
+                  "id": "present",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.08",
+                  "id": "present",
+                  "value": true
+                }
+              ]
+            }
           },
           {
             "id": "node0050",
@@ -23406,7 +23615,26 @@
             "speaker": "narrator",
             "textKey": "node0075.text",
             "originalTextKey": "p3.common.m10.b6.line.002",
-            "next": "node0076"
+            "next": "node0076",
+            "condition": {
+              "kind": "all",
+              "conditions": [
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.04",
+                  "id": "present",
+                  "value": true
+                },
+                {
+                  "kind": "flag",
+                  "scope": "relationship",
+                  "gameCastID": "cast.08",
+                  "id": "present",
+                  "value": true
+                }
+              ]
+            }
           },
           {
             "id": "node0076",
