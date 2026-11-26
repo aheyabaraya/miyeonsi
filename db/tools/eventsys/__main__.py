@@ -40,9 +40,9 @@ def render(command, result):
             lines.append('  ' + cast + ': ' + ', '.join(
                 f'{band}={result["R4"]["bands"][band]["targets"][cast]["bounds"]["pessimistic"]}/'
                 f'{result["R4"]["bands"][band]["targets"][cast]["bounds"]["optimistic"]}' for band in bands))
-        lines.append('R5 min dropped casts by band (pessimistic/optimistic): ' + ', '.join(
-            f'{band}={result["R5"]["bands"][band]["dropped"]["pessimistic"]}/'
-            f'{result["R5"]["bands"][band]["dropped"]["optimistic"]}' for band in bands))
+        lines.append('R5 (F27) min relationship ended by band (pessimistic/optimistic): ' + ', '.join(
+            f'{band}={result["R5"]["bands"][band]["ended"]["pessimistic"]}/'
+            f'{result["R5"]["bands"][band]["ended"]["optimistic"]}' for band in bands))
         lines.append('R6 ladder rungs completed by October (pessimistic/optimistic):')
         for cast in result['R6']['bands']['0']['targets']:
             lines.append('  ' + cast + ': ' + ', '.join(
@@ -60,6 +60,15 @@ def render(command, result):
         lines.append('Representative player MBTI by target/band:')
         for cast, mapping in result['representatives'].items():
             lines.append('  ' + cast + ': ' + ', '.join(f'{band}={value or "none"}' for band, value in mapping.items()))
+        known = result['knownItems'][0]
+        lines.append('Known (F26): Saeyan opt first 80 accepted; fix with EV16: ' + ', '.join(
+            f'{band}={known["first80ByBand"][band]["pessimistic"] or "none"}/'
+            f'{known["first80ByBand"][band]["optimistic"] or "none"}' for band in bands))
+        simultaneous = result['simultaneous100AtBoundary']['byPolicyBand']
+        groups = [f'{policy}:{band}=' + ','.join(sorted({'+'.join(item['heroines']) for item in items}))
+                  for policy, by_band in simultaneous.items() for band, items in by_band.items() if items]
+        lines.append('Simultaneous 100 at boundary (informational; endings after route lock): ' +
+                     (', '.join(groups) if groups else 'none'))
         lines.append('Unresolved inputs: ' + ', '.join(dict.fromkeys(x['beat'] for x in result['declaredGaps'])))
         lines.append('Ladder assumption: ' + result['ladderAssumption'])
         return '\n'.join(lines)

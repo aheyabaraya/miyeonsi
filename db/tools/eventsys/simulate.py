@@ -425,9 +425,9 @@ def run_between_events(policy, target, band, bound, event_data=None):
             'boundary': {cid: availability.boundary(row) for cid, row in relationships.items()}}
 
 
-def between_event_probes():
+def between_event_probes(event_data=None):
     slots = cast_data()['slots']
-    return {policy: {target: {str(band): {bound: run_between_events(policy, target, band, bound)
+    return {policy: {target: {str(band): {bound: run_between_events(policy, target, band, bound, event_data)
                                           for bound in ('pessimistic', 'optimistic')}
                              for band in (0, 10, 20, 30, 40)} for target in slots.values()}
             for policy in ('opt', 'letter', 'min', 'slip1')}

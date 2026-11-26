@@ -49,18 +49,26 @@ def cast_data(event=None):
     return {'slots': slots, 'mbti': types}
 
 
-def events():
+def trap_caps():
+    rules = json.loads((DESIGN / 'first-month.event.json').read_text())['rules']
+    caps = rules['trapCaps']
+    return {'perBeat': caps['perBeat'], 'perEventPerHeroine': caps['perEventPerHeroine'],
+            'beforeOctoberPerHeroine': caps['perHeroineBeforeBoundary']}
+
+
+def events(check_trap_caps=True):
     march = json.loads((DESIGN / 'first-month.event.json').read_text())['event']
     others = prototype_data()
     for beat in march['beats']:
         beat.update(others.get('beatFlags', {}).get(beat['beatID'], {}))
     result = [march] + others['events']
-    validate(result)
+    validate(result, check_trap_caps=check_trap_caps)
     return result
 
 
-def validate(events_to_check):
+def validate(events_to_check, check_trap_caps=True):
     trap_counts = {}
+    caps = trap_caps()
     allowed_tags = {row['emotion_id']: set(json.loads(row['allowed_deltas'])) for row in jsonl('emotion')}
     allowed_tags.update(flustered={-5, 0, 5}, anger={-5})
     for event in events_to_check:
@@ -69,7 +77,7 @@ def validate(events_to_check):
         if len({x['cast'] for rows in candidates.values() for x in rows}) > 5 or event.get('maxPresent', 5) > 5:
             raise ModelError('E_PRESENT', event['eventID'])
         writes = set()
-        event_traps = set()
+        event_traps = {}
         for beat in event['beats']:
             slots = beat.get('slots', [])
             if not set(slots) <= allowed:
@@ -95,19 +103,19 @@ def validate(events_to_check):
                         raise ModelError('E_EMOTION_DELTA', beat['beatID'])
                 writes.update(option.get('writes', []))
                 writes.update(option.get('writesOnPositive', []))
-            if beat.get('trapBeat'):
+            if beat.get('trapBeat') and check_trap_caps:
                 trap_slots = set(beat.get('trapSlots', slots))
-                if len(trap_slots) > 1:
+                if len(trap_slots) > caps['perBeat']:
                     raise ModelError('E_TRAP_BEAT', beat['beatID'])
                 for slot in trap_slots:
                     for row in candidates.get(slot, []):
                         cast = row['cast']
-                        if cast in event_traps:
+                        event_traps[cast] = event_traps.get(cast, 0) + 1
+                        if event_traps[cast] > caps['perEventPerHeroine']:
                             raise ModelError('E_TRAP_EVENT', cast)
-                        event_traps.add(cast)
                         if event['monthKey'] < '2024-10':
                             trap_counts[cast] = trap_counts.get(cast, 0) + 1
-                            if trap_counts[cast] > 2:
+                            if trap_counts[cast] > caps['beforeOctoberPerHeroine']:
                                 raise ModelError('E_TRAP_BOUNDARY', cast)
         if len(writes) > 3:
             raise ModelError('E_MEMORY_WRITE', event['eventID'])

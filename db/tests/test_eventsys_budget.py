@@ -1,5 +1,7 @@
 import unittest
 import copy
+import json
+from unittest.mock import patch
 
 from db.tools.eventsys import budget, simulate
 from db.tools.eventsys.model import cast_data, events
@@ -30,4 +32,27 @@ class BudgetTests(unittest.TestCase):
         report = budget.calculate()
         self.assertEqual(set(report['R1']['bands']), {'0', '10', '20', '30', '40'})
         self.assertIsNone(report['representatives']['cast.01']['10'])
+        self.assertEqual(report['R1']['bands']['10']['status'], 'N/A')
         self.assertEqual(report['R2']['bands']['0']['caps']['beforeOctoberPerHeroine']['includingPending'], 2)
+
+    def test_na_cells_are_excluded_from_aggregation(self):
+        self.assertEqual(budget._aggregate({'a': {'status': 'N/A'}, 'b': {'status': 'PASS'}}), 'PASS')
+        self.assertEqual(budget._aggregate({'a': {'status': 'N/A'}}), 'N/A')
+
+    def test_trap_caps_from_fixture_rules(self):
+        with patch.object(budget.model, 'trap_caps', return_value={
+                'perBeat': 0, 'perEventPerHeroine': 1, 'beforeOctoberPerHeroine': 2}):
+            result = budget.calculate()
+        self.assertEqual(result['R2']['bands']['0']['caps']['perBeat']['status'], 'FAIL')
+        self.assertEqual(result['R2']['status'], 'FAIL')
+
+    def test_f27_cut_counts_and_f26_known_item_is_stable(self):
+        first = budget.calculate()
+        second = budget.calculate()
+        self.assertEqual(json.dumps(first, sort_keys=True), json.dumps(second, sort_keys=True))
+        self.assertEqual(first['R5']['decision'], 'F27')
+        self.assertEqual(first['R5']['bands']['10']['status'], 'PASS')
+        self.assertEqual(first['R5']['bands']['10']['ended']['pessimistic']['cast.08'], ['cut'])
+        self.assertEqual(first['knownItems'][0]['decision'], 'F26')
+        self.assertEqual(first['knownItems'][0]['fixWith'], 'EV16')
+        self.assertIn('byPolicyBand', first['simultaneous100AtBoundary'])
