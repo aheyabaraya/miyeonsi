@@ -483,7 +483,7 @@ CREATE TABLE template_beat (
   order_key         INTEGER NOT NULL CHECK (order_key >= 0 AND order_key % 100 = 0),
   title             TEXT,
   scene_id          TEXT REFERENCES scene(scene_id),
-  extra_json        TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(extra_json)),
+  extra_json        TEXT CHECK (extra_json IS NULL OR json_valid(extra_json)),  -- F16 beat presentation (sceneInfo, audio, video, activeCastIDs); NULL = none
   stage_split       INTEGER NOT NULL DEFAULT 0 CHECK (stage_split IN (0, 1)),
   location_id       TEXT REFERENCES location(location_id) DEFERRABLE INITIALLY DEFERRED,
   season            TEXT,
