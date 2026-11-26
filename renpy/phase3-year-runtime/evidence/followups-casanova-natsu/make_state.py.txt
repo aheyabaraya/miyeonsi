@@ -1,0 +1,27 @@
+import json, sys, time, pathlib
+G = pathlib.Path(sys.argv[1]); out = pathlib.Path(sys.argv[2])
+sys.path.insert(0, str(G))
+import p2_core as core, narrative_loader
+year = json.loads((G/'data/year.json').read_text()); bundle = json.loads((G/'data/narrative/annual-bundle.json').read_text())
+cat = narrative_loader.build_annual_catalog(year, bundle)
+def pick(node, state):
+    gain = lambda o: sum(e.get('amount', 0) for e in o.get('effects', []) if e.get('kind') == 'affection' and e.get('gameCastID') == 'cast.08')
+    opts = [o for o in node['options'] if core.evaluate(o.get('requires'), state, cat)]
+    return max(opts, key=lambda o: (gain(o), -o.get('displayOrder', 0)))['id']
+state = core.new_run(cat, '검수', 'qa-followups', 'ENTJ', profile_id='approved.mbti', comparison='gte')
+t = time.time(); n = 0
+while not (state['mode'] == 'night' and core.date_for(state, cat) == '2024-03-29'):
+    m = state['mode']
+    if m == 'calendar': c = core.command_for(state, 'begin')
+    elif m == 'night': c = core.command_for(state, 'next_day')
+    elif m == 'agenda': c = core.command_for(state, 'rest')
+    elif m == 'story':
+        node = core.current_node(state, cat)
+        c = core.command_for(state, 'choose', pick(node, state)) if node['kind'] == 'choice' else core.command_for(state, 'advance')
+    else: raise SystemExit('stuck ' + m)
+    state, status = core.execute(state, cat, c); n += 1
+    assert status == 'Committed', status
+print(n, 'commands', round(time.time() - t, 2), 's')
+for cid in ('cast.01', 'cast.04', 'cast.08'):
+    print(cid, core.casanova_eye(state, cat, cid))
+out.write_text(json.dumps(state, ensure_ascii=False))

@@ -310,9 +310,13 @@ For CSV, create only synthetic `stage_meaning`, `expression_stage`, `relationshi
 - §1/§3 now agree with §9: `emotion` is created and seeded in 007; `ladder_template` stays empty.
 - Column name stays `emotion.read_shift`; §8's `score_shift` wording means that column.
 - `ladder_template.beat_count` CHECK is 0–3 (event-system e0ea4a6; meet 0, stages 2, special 0). Rows wait for EV26.
+- F168 (2026-11-26 followups): a `stage_split=1` beat whose response lines all have `stage` NULL (stage variants not
+  drafted yet) is `WARN F168: stage beat <beat_id>: stage variants not drafted (stage-neutral responses)`, not an error.
+  Mixed NULL/staged lines or a missing interior stage stay `ERROR F168`.
 - Packet `stages` for split beats comes verbatim from the event-system range artifact `build/eventsys/stage_ranges.jsonl`
   (formulas.md 5.2½): one line per beat × heroine sorted by event_id, beat_id, game_cast_id, fields event_id, beat_id,
-  game_cast_id, min_affection, max_affection, stages (ascending; line absent if empty), stage_split, cells, input_hash,
+  game_cast_id, game_event_id, game_beat_id (agentq looks lines up by game_event_id, game_beat_id, game_cast_id: the seed IDs;
+  event_id/beat_id are the design event and scene IDs, F44), min_affection, max_affection, stages (ascending; line absent if empty), stage_split, cells, input_hash,
   calc_version `eventsys.ranges.v1`. `packet --stage-ranges PATH` reads it; a split beat without a matching line is
   `ERROR P013: no stage range for <beat_id> <cast_id>`; the line's `input_hash` and `calc_version` are copied into the packet
   so R1 `review stale` can report a changed range. The artifact is not seed and is never committed by these tools.

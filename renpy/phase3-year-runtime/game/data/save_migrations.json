@@ -5,7 +5,8 @@
   "34438494d92691c5edcb1e6b4f540602a7bd18b098ffe7a912bf995436a2da3c",
   "532e491b78c876b5f969da3b09905caa383e900092dc7d6beb137d7db965b61a",
   "75b1555de9c6eae84a60d1f09f7e1f43407b54937dc20acd0bb65182e48b488d",
-  "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3"
+  "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3",
+  "fc91d2b552f71cdb9f465ba26fbf3b00641fbafa45182b34f7a7af4ee65cd108"
  ],
  "legacySchema4": {
   "28f2920fcfa976a0d2d19e10c1c4854948c57355b9ff1ac0b784db6ec1e85563": "75b1555de9c6eae84a60d1f09f7e1f43407b54937dc20acd0bb65182e48b488d",
@@ -67,6 +68,34 @@
    "note": "Scene-fill: cast.08 (Natsu, ISTP) joins as a present heroine without a route; 30 new common events (one per scene of the 4 prototype events) on 2024-03-29, 05-24, 07-19 and a new calendar day 2024-10-24. Old saves gain a cast.08 relationship at the save's initial-profile value. New events, scenes, lines and conditional effects are additive; no IDs removed or renamed. A save already past one of those dates does not replay it. Released 0.6.1 Lua slice structure; its earlier step to 532e… was additive only.",
    "rulesPolicy": "none",
    "to": "34438494d92691c5edcb1e6b4f540602a7bd18b098ffe7a912bf995436a2da3c"
+  },
+  {
+   "approvedBy": "Founder 2026-11-26 follow-up request (relayed by the commander): record meeting Natsu so Casanova's Eye opens, with a migration so old saves open; backfill policy in PR followups-casanova-natsu for review",
+   "castChanges": {},
+   "flagBackfill": [
+    {
+     "flag": "introduced",
+     "gameCastID": "cast.08",
+     "scope": "relationship",
+     "value": true,
+     "whenCompletedEvent": "p3.common.m03.end"
+    }
+   ],
+   "from": "149614a0bb23d86d7acc199a1972415aac0dc542667ec5a5c51c9e536a687c0d",
+   "idMap": {
+    "boundary": {},
+    "calendar": {},
+    "choice": {},
+    "clue": {},
+    "event": {},
+    "flag": {},
+    "node": {},
+    "route": {}
+   },
+   "kind": "mapped",
+   "note": "Followups: p3.common.m03.end (March prototype wrap-up, 2024-03-29) now sets relationship flag introduced for cast.08 (Natsu) on completion (F39 first meeting). Additive otherwise. A save that already completed p3.common.m03.end gets the flag on load (flagBackfill); no score, checkpoint, cut or conclusion is replayed. A save before or inside the March event gets it when the wrap-up completes.",
+   "rulesPolicy": "none",
+   "to": "fc91d2b552f71cdb9f465ba26fbf3b00641fbafa45182b34f7a7af4ee65cd108"
   }
  ],
  "note": "Save compatibility data. Edit through scripts/save_compat.py and reviewed migration entries.",

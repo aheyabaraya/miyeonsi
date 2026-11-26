@@ -567,7 +567,32 @@ def _apply_step(state, step, catalog):
             state['relationships'].pop(cid, None)
         elif policy != 'keepAffection':
             raise ContractError('Unknown cast change policy')
+    for row in step.get('flagBackfill', []):
+        _backfill_flag(state, row, catalog)
     state['structureFingerprint'] = step['to']
+
+
+def _backfill_flag(state, row, catalog):
+    """A new completion effect cannot run for an event the save already completed: set its flag here.
+
+    Row: {"scope": "relationship", "gameCastID", "flag", "value": true, "whenCompletedEvent"}
+    or {"scope": "world", "flag", "value": true, "whenCompletedEvent"}. Only a flag; no score,
+    checkpoint or conclusion is replayed (judgments already made stay, design 4.3)."""
+    if row.get('whenCompletedEvent') not in state['completedEvents']:
+        return
+    if type(row.get('value')) is not bool:
+        raise ContractError('Invalid backfill value')
+    if row.get('scope') == 'relationship':
+        cid = row.get('gameCastID')
+        if cid not in state['relationships'] or row.get('flag') not in catalog['raw']['relationshipFlags']:
+            raise ContractError('Invalid relationship flag backfill')
+        state['relationships'][cid]['flags'][row['flag']] = row['value']
+    elif row.get('scope') == 'world':
+        if row.get('flag') not in catalog['raw']['worldFlags']:
+            raise ContractError('Invalid world flag backfill')
+        state['flags'][row['flag']] = row['value']
+    else:
+        raise ContractError('Invalid backfill scope')
 
 
 def _choice_made_in_current_event(state, old_inventory):
@@ -655,6 +680,9 @@ def load_compat(raw_compat, raw_inventories):
     for step in raw_compat['migrations']:
         if not {'from', 'to', 'kind'} <= set(step) or step['kind'] not in ('mapped', 'auto-additive'):
             raise ContractError('Invalid migration entry')
+        for row in step.get('flagBackfill', []):
+            if not isinstance(row, dict) or not {'scope', 'flag', 'value', 'whenCompletedEvent'} <= set(row):
+                raise ContractError('Invalid flag backfill entry')
     for fp, inv in raw_inventories.items():
         if inv.get('structureFingerprint') != fp:
             raise ContractError('Inventory key mismatch')

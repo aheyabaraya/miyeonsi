@@ -172,6 +172,7 @@ Owner: runtime-contract 세션.
 
 - **auto-additive:** 옛 판의 S ID가 새 판에 모두 남아 있고 노드 종류가 바뀌지 않았으면 도구가 자동으로 만든다(대사 줄·비트·선택지·사건·플래그 **추가**). 사람 손이 필요 없다.
 - **mapped:** 무엇인가 지워지거나 이름이 바뀌었다. event-system의 C8 대응표(옛 ID → 새 ID, 지운 것은 `null`)를 이 모양으로 받는다.
+- **`flagBackfill` (2026-11-26 후속):** 새로 더한 사건 완료 효과는 이미 그 사건을 마친 세이브에서는 돌지 않는다. 그런 플래그는 이전 줄에 `{"scope": "relationship", "gameCastID": "cast.08", "flag": "introduced", "value": true, "whenCompletedEvent": "p3.common.m03.end"}`처럼 적는다. 불러올 때 `whenCompletedEvent`가 완료 목록에 있으면 그 플래그만 켠다(`save_contract._backfill_flag`). 점수·점검·탈락·결론은 다시 돌리지 않는다(이미 내린 판정은 그대로, 4.3 「점수·문턱 규칙 변경」과 같은 원칙). 첫 사용: 나츠 첫 만남(`149614a0…` → `fc91d2b5…`).
 - **출시 관문:** `game/data/released_structures.json`에 출시한 빌드의 구조 지문을 모두 적는다. 출시 검사는 **출시한 모든 지문에서 지금 지문까지 길이 있는지** 확인한다. 길이 없으면 빌드 실패. 일부러 끊으려면 그 지문에 `unsupported`와 Founder 승인 근거를 적어야 한다.
 
 ### 4.3 ID 종류별 규칙
