@@ -251,7 +251,7 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 | FS-EVT-07 | 점검·탈락·유력·이탈: 5월 끝 20, 7월 끝 40·60, 나쁨 2번 연속 또는 20→0 | 미구현(설계) | README 5절, `relationship_checkpoint`, `rule_dropout` | F17, EV21 |
 | FS-EVT-08 | 단계 맞춤: 단계 비트만 호감 단계별 반응, 나머지는 단계 중립 + 단계 한마디, 표정 = 단계 + 감정 | 미구현(설계) | `stage-matching.md` | EV30~EV33, F19 |
 | FS-EVT-09 | 말투 변형: 해요체·반말 둘만, 그 사건에서 닿는 수준만 | 미구현(설계) | `stage-matching.md` 8절 | F20·F22, EV39(검토) |
-| FS-EVT-10 | 계산기: 단계 범위·대사 칸·예산(R1~R8)·시험 경로 Q1~Q12 | 부분 구현: 대사 칸·실행 수·R1~R8은 FS-CALC(계산기 절). 단계 범위(`ranges.py`)·Q1~Q12는 아직 | `formulas.md` 4·5절, `db/tools/eventsys/` | — |
+| FS-EVT-10 | 계산기: 단계 범위·대사 칸·예산(R1~R8)·시험 경로 Q1~Q12 | 부분 구현: 대사 칸·실행 수·R1~R8·단계 범위(`ranges.py`)는 FS-CALC(계산기 절). Q1~Q12는 아직 | `formulas.md` 4·5절, `db/tools/eventsys/` | — |
 
 ### 동작 흐름
 1. 날짜가 오면 열림 조건으로 열린 사건을 고른다(설계도 그래프 3).
@@ -429,7 +429,9 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 | FS-CALC-05 | 사건 하나 안 경로 펼치기, 사건 사이 정책(opt·letter·min·slip1) × 시작 호감 0·10·20·30·40 × 대상 히로인으로 10월 경계까지 | 구현됨 | `db/tools/eventsys/simulate.py` | formulas 4.1 |
 | FS-CALC-06 | 대사 칸 360·히로인 실행 79·실행 90·본문 초안까지 127, 비트×등장 64, 경로 729/243/243/729 | 구현됨 | `db/tools/eventsys/count.py` | formulas 3.1 |
 | FS-CALC-07 | R1~R8 판정. 미정 값은 비관(−5)·낙관(+5) 두 번 돌려 PASS·FAIL·UNKNOWN, 궁합표에 없는 묶음은 N/A. 함정 상한은 데이터에서 읽음 | 구현됨 | `db/tools/eventsys/budget.py` | formulas 4.2, F26, F27 |
-| FS-CALC-08 | 단계 맞춤·말투 변형 뒤 칸(270, 약 585)과 단계 범위 파일 | 미구현 | `ranges.py`(다음) | formulas 5.2½ |
+| FS-CALC-08 | 단계 범위 파일: 히로인이 말하는 장면(도입·비트) × 히로인마다 선택 직전 호감 최소·최대, 단계, 칸 수, 달, 관계, 말투 수준, 입력 해시. `ranges`(쓰기)·`--check`·`--json` | 구현됨 | `db/tools/eventsys/ranges.py`, `build/eventsys/stage_ranges.jsonl`, `docs/design/event-system/data/stage_ranges_prototype.csv` | formulas 5.2½, stage-matching 2절, F43 |
+| FS-CALC-09 | 단계 맞춤·말투 변형 뒤 칸 수(270, 약 585)를 `count`에 넣기 | 미구현(범위 파일의 `cells`로 셀 수 있음) | `count.py`(다음) | formulas 3.2½ |
+| FS-CALC-10 | 달력 실행에서 장면 채우기 게임 사본(`p3.common.m03.*`·`m05`·`m07`·`m10` 사건)은 건너뛴다. 같은 비트를 설계 데이터로 한 번만 센다 | 구현됨 | `simulate.run_between_events`, `scene_seed.owned_event` | 장면 채우기 README 10절 |
 
 ### 동작 흐름
 1. `python3 -m db.tools.eventsys validate`가 3월 `first-month.event.json`과 5·7·10월 `fixtures/prototype.events.json`을 읽고 검증한다.

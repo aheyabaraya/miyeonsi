@@ -14,10 +14,10 @@ Founder 요청으로 설계 값과 계산 결과를 CSV로 관리한다. 엑셀�
 | `emotions.csv` | 감정 7개: 꼬리표가 붙는 반응, 허용 점수, 점수 이동, 유지 범위, 풀어 주는 선택 | 정본은 mbti-criteria 04 문서. 이 표는 요약 |
 | `checkpoints.csv` | 월별 등장 하한, 탈락 문턱, 유력 문턱, 10월 경계 | 설계 대장(EV29·EV32). 시드 `relationship_checkpoint`로 옮겨짐 |
 | `events_prototype.csv` | 프로토타입 공통 사건 4개 × 비트: 날짜, 끼우는 곳, 장소, 자리, 선택 종류, 상황 태그, 흐름, 기억 읽기·쓰기, 핵심 비트 | 설계 대장. 시드 템플릿 표로 옮겨짐 |
-| `stage_ranges_prototype.csv` | 비트 × 히로인이 될 수 있는 호감 범위·단계, 반응 칸 수 | **계산 결과**. 정본 아님. 지금 값은 이 세션의 임시 구간 계산이고, 계산기(`db/tools/eventsys/ranges.py`) 구현 뒤 그 출력으로 바꾼다 |
+| `stage_ranges_prototype.csv` | 장면(도입·비트) × 히로인이 될 수 있는 호감 범위·단계, 칸 수, 관계, 말투 수준 | **계산 결과**. 정본 아님. 계산기 `python3 -m db.tools.eventsys ranges`가 `build/eventsys/stage_ranges.jsonl`과 함께 만든다. `ranges --check`로 최신인지 본다 |
 | `cell_counts.csv` | 대사 칸·에이전트 실행 수: F16판, 단계 맞춤(섞기·전부 나누기), 참고값 | 계산 결과(어림). 계산기 구현 뒤 그 출력으로 바꾼다 |
 | `scenarios.csv` | 프로토타입 검증 시나리오 Q1~Q12: 플레이어 MBTI, 시작 호감, 선택 방침, 보여야 하는 것 | 시험 자료의 설계. 기대 숫자는 계산기 구현 때 채운다 |
-| `speech_tiers_prototype.csv` | 사건 × 히로인이 닿을 수 있는 말투 수준(해요체·반말·애교), 관계는 가정 | 계산 결과. 관계 배정(EV38) 뒤 계산기 출력으로 바꾼다 |
+| `speech_tiers_prototype.csv` | 사건 × 히로인이 닿을 수 있는 말투 수준(해요체·반말·애교), 관계는 가정 | 손 계산 기록(EV42 전). 장면별 말투 수준은 이제 `stage_ranges_prototype.csv`의 `speech_tiers` 칸(계산기 출력)이 대신한다 |
 | `gaps.csv` | 백엔드 검토에서 찾은 문제 G1~G12: 제안, 담당, 상태 | 검토 대장([backend-review.md](../backend-review.md)) |
 
 ## 관리 규칙 (EV37, Founder 승인)
