@@ -17,7 +17,7 @@ PR #7이 이 경로를 규칙에 적었고 `140ce52`로 main에 들어왔다. �
 
 | ID | 요구 | 출처 | 대응 코드 | 상태 |
 |---|---|---|---|---|
-| FR-01 | 약 1년의 대학 생활과 나인기 줄기를 한 카탈로그로 진행한다 | [DECISIONS.md](../DECISIONS.md) 「원본에서 가져온 규칙」. 원고 [01_STORY_ARC.md](../../renpy/phase3-saeyan-year/docs/01_STORY_ARC.md) | `story.json` + `text.ko.json`의 본편 사건 51. `p2_core.execute` | 본편 판 5 전환 구현, 실행 검증 대기. 날짜는 ADAPT-TIME으로 열려 있다 |
+| FR-01 | 약 1년의 대학 생활과 나인기 줄기를 한 카탈로그로 진행한다 | [DECISIONS.md](../DECISIONS.md) 「원본에서 가져온 규칙」. 원고 [01_STORY_ARC.md](../../renpy/phase3-saeyan-year/docs/01_STORY_ARC.md) | `story.json` + `text.ko.json`의 본편 사건 51. `p2_core.execute`; 사건 `sceneInfo`의 날씨·시각·장소 복원 | 본편 판 5 전환 구현, 실행 검증 대기. 날짜는 ADAPT-TIME으로 열려 있다 |
 | FR-02 | 호감은 0에서 100, 선택 변화는 +5, 0, -5 | 같은 절. 기획 인덱스 [10-design-proposal-index.md](../internal/10-design-proposal-index.md) | `p2_core.apply_effect`, `affectionDeltas` | 충족. `main` |
 | FR-03 | 초기 호감은 플레이어 MBTI 행, 상대 MBTI 열의 256칸 | D「궁합표 축과 256칸」. `approved-rules.json` | `narrative_rules.affinity`. 로더가 `approved.mbti.<유형>`을 만든다 | 충족. `main`. 셀을 새 창작 수치로 다시 승인한 기록은 결정 문서가 범위 밖이라고 적는다 |
 | FR-04 | 10월 후보는 호감 80 이상. 한 명을 고른 뒤에 루트가 잠긴다 | D01. 경계는 시험 사건 다음 | `query_route_candidates`, `lock_route`. 경계 ID `p3.boundary.exam.completed` | 충족. `main`. 실행 루트는 `route.01` 하나 |
