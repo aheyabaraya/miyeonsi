@@ -144,7 +144,11 @@ function validateRequest(body) {
     if (changeset.part !== 'mixed' && part !== changeset.part) throw bad(where + ' ' + op.op + '은 ' + changeset.part + ' 묶음에 넣을 수 없습니다(mixed 사용).');
     if ('scene' in op && !isString(op.scene)) throw bad(where + ' scene은 장면 ID 글자여야 합니다.');
     if ('path' in op && (!isString(op.path) || !op.path.startsWith('/'))) throw bad(where + ' path는 JSON pointer입니다.');
-    if ('rights' in op) validateRights(op.rights, where);
+    if (op.op === 'art.video' && op.file === null) {
+      if (op.rights !== undefined && op.rights !== null) throw bad(where + ' 영상 지우기에는 권리 칸을 넣지 않습니다(null).');
+    } else if ('rights' in op) {
+      validateRights(op.rights, where);
+    }
     if (op.op === 'art.video' && op.file !== null && (!['background', 'cutin'].includes(op.mode) || !('rights' in op))) {
       throw bad(where + ' 영상에는 mode(background|cutin)와 권리 칸이 필요합니다.');
     }

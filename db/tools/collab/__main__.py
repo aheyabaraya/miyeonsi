@@ -641,6 +641,8 @@ def validate_changeset(changeset, directory):
         if name == 'art.video':
             if op['file'] is not None and (op.get('mode') not in VIDEO_MODES or 'rights' not in op):
                 raise bad(where + ' 영상에는 mode(background|cutin)와 권리 칸이 필요합니다.')
+            if op['file'] is None and op.get('rights') is not None:
+                raise bad(where + ' 영상 지우기에는 권리 칸을 넣지 않습니다(null).')
         if name == 'sound.scene':
             for key in ('bgm', 'ambience'):
                 if key in op and not isinstance(op[key], str):
@@ -651,7 +653,7 @@ def validate_changeset(changeset, directory):
                 raise bad(where + ' 환경음 끄기는 none입니다.')
             if 'volume' in op and (isinstance(op['volume'], bool) or not isinstance(op['volume'], (int, float)) or not 0 <= op['volume'] <= 1):
                 raise CheckFailure('VOLUME', where + ' 음량은 0부터 1까지입니다.')
-        if 'rights' in op:
+        if 'rights' in op and not (name == 'art.video' and op['file'] is None):
             validate_rights(op['rights'], where)
         if 'file' in op and op['file'] is not None:
             if not isinstance(op['file'], str) or not UPLOAD_PATH.match(op['file']):
@@ -883,25 +885,34 @@ def changeset_restore(snapshot):
             target.write_bytes(content)
 
 
+def line_patch(op):
+    return {'line.set': {'op': 'set', 'path': op['path'], 'value': op.get('value')},
+            'line.insert': {'op': 'insert', 'path': op['path'], 'speaker': op.get('speaker'), 'text': op.get('text')},
+            'line.delete': {'op': 'delete', 'path': op['path']},
+            'line.voiceOff': {'op': 'voiceOff', 'path': op['path'], 'codes': op.get('codes')}}[op['op']]
+
+
 def apply_changeset_ops(changeset, ops, directory):
-    """Apply validated ops in order. Line ops of one scene are applied together at the first one's position."""
+    """Apply validated ops strictly in array order; each JSON pointer refers to the state after the earlier ops.
+
+    A run of consecutive line ops on the same scene is applied as one patch (still in order) and validated
+    once, so an intermediate state (for example a speaker change before the text change) is not checked alone.
+    """
     directory = Path(directory)
-    line_ops = {}
-    for op in ops:
-        if op['op'].startswith('line.'):
-            patch = {'line.set': {'op': 'set', 'path': op['path'], 'value': op.get('value')},
-                     'line.insert': {'op': 'insert', 'path': op['path'], 'speaker': op.get('speaker'), 'text': op.get('text')},
-                     'line.delete': {'op': 'delete', 'path': op['path']},
-                     'line.voiceOff': {'op': 'voiceOff', 'path': op['path'], 'codes': op.get('codes')}}[op['op']]
-            line_ops.setdefault(op['scene'], []).append(patch)
-    done_scenes = set()
-    for index, op in enumerate(ops):
+    line_scenes = set()
+    index = 0
+    while index < len(ops):
+        op = ops[index]
         name = op['op']
         try:
             if name.startswith('line.'):
-                if op['scene'] not in done_scenes:
-                    writing_ops(op['scene'], line_ops[op['scene']])
-                    done_scenes.add(op['scene'])
+                end = index
+                while end < len(ops) and ops[end]['op'].startswith('line.') and ops[end]['scene'] == op['scene']:
+                    end += 1
+                writing_ops(op['scene'], [line_patch(item) for item in ops[index:end]])
+                line_scenes.add(op['scene'])
+                index = end
+                continue
             elif name == 'scene.set':
                 scene_set(op['scene'], op['field'], op['value'])
             elif name == 'art.background':
@@ -918,7 +929,8 @@ def apply_changeset_ops(changeset, ops, directory):
                 sound_upload(op['id'], op['kind'], op['labelKo'], directory / op['file'], op['rights'], changeset)
         except CheckFailure as exc:
             raise CheckFailure(exc.code, 'ops[' + str(index) + '] ' + name + ': ' + exc.message) from exc
-    return sorted(done_scenes)
+        index += 1
+    return sorted(line_scenes)
 
 
 def apply_changeset(directory, step_runner=None):
