@@ -76,7 +76,6 @@
       "@b": "처음 보는 얼굴. 창틀에 기대 휴대폰 충전기 선을 감고 있다(첫 만남)"
      },
      "moodKo": "새 학기 3주째. 설렘과 어색함이 반씩. 오늘 하루가 길어질 것 같은 예감",
-     "background": "bg.business_hall.corridor.spring_day",
      "adaptation": [
       "개강총회가 3/29 금요일 저녁이라는 날짜",
       "@a가 3/8에 이미 만난 사이라는 연결(PR 8 각색 그대로)",
@@ -110,7 +109,6 @@
       "@main": "웃고 있지만 살짝 지친 기색으로 창밖을 본다"
      },
      "moodKo": "봄볕이 드는 조용한 창가",
-     "background": "bg.business_hall.classroom.spring_day",
      "adaptation": [
       "점심을 여러 무리와 먹고 왔다는 상황(after_crowd_peak 태그를 장면으로 옮김)"
      ],
@@ -145,7 +143,6 @@
       "@b": "마이크 선이 꼬인 단상 옆에 서 있다"
      },
      "moodKo": "왁자지껄. 박수와 웃음. 형광등 아래 창밖은 아직 밝다",
-     "background": "bg.business_hall.auditorium.evening",
      "adaptation": [
       "개강총회에서 MT 도우미를 뽑는 장면(3쪽 개강총회·MT를 이어 붙임)",
       "세 사람이 선 자리"
@@ -181,7 +178,6 @@
       "@b": "줄 옆으로 비켜서 가격표를 본다"
      },
      "moodKo": "배고프고 시끄럽다. 선택 장애의 작은 소동",
-     "background": "bg.cafeteria.spring_evening",
      "adaptation": [
       "뒤풀이를 학생식당에서 한다는 설정"
      ],
@@ -216,7 +212,6 @@
       "@b": "접이식 부스 다리를 대신 접어 준다"
      },
      "moodKo": "정리 중인 부스의 어수선함. 창밖 하늘이 주황으로 물들기 시작",
-     "background": "bg.student_hall.lobby_booths.spring_dusk",
      "adaptation": [
       "동아리 모집 마지막 날이라는 설정"
      ],
@@ -252,7 +247,6 @@
       "@b": "기숙사 쪽으로 간다"
      },
      "moodKo": "노을. 하루가 끝나 가는 아쉬움과 살짝 긴장된 공기",
-     "background": "bg.main_gate.spring_sunset",
      "adaptation": [
       "세 사람이 가는 방향(호수·도서관·기숙사)은 15쪽 데이트 장소와 기숙사에 맞춘 각색"
      ],
@@ -285,7 +279,6 @@
       "@focus": "b5에서 같이 걷기로 한 사람"
      },
      "moodKo": "둘만 남은 조용함. 노을 끝자락",
-     "background": "bg.main_gate.spring_sunset",
      "adaptation": [],
      "sourceNote": "15쪽 데이트 권유 예시 그대로"
     },
@@ -307,7 +300,6 @@
      "situationKo": "기숙사 방. 나인기가 오늘 만난 세 사람을 하나씩 짚으며 하루를 정리한다. 히로인마다 결론(좋음·보통·나쁨) 한 줄.",
      "slotRoles": {},
      "moodKo": "평화롭고 안전한 방(12쪽). 창밖은 아직 앙상한 나뭇가지와 별",
-     "background": "bg.dorm_room.spring_night",
      "adaptation": [],
      "sourceNote": "기숙사에서 하루 정리 5쪽 법칙 4, 방 11쪽, 창밖 계절 12쪽",
      "speaker": "naingi"
@@ -353,7 +345,6 @@
       "@b": "바람에 들뜬 천막 다리에 모래주머니를 올린다"
      },
      "moodKo": "축제 첫날의 들뜸 + 오전 소동의 여운. 강한 바람",
-     "background": "bg.student_hall.festival_tents.may_windy_noon",
      "adaptation": [
       "5월 사건을 축제로 둔 것(prototype.md 확장, 체육대회로 바꿀 수 있음)",
       "같은 날 오전 본편 showing과 이어지는 바람"
@@ -389,7 +380,6 @@
       "@b": "상자 수를 세고 테이블 높이를 맞춘다"
      },
      "moodKo": "분주하지만 즐거운 준비. 천막이 펄럭인다",
-     "background": "bg.student_hall.festival_tents.may_windy_noon",
      "adaptation": [
       "과 부스에서 음료·사진 엽서를 판다는 설정"
      ],
@@ -427,7 +417,6 @@
       "@b": "벤치 끝에 걸터앉아 부스 쪽을 본다"
      },
      "moodKo": "소란에서 한 발 물러난 쉬는 틈",
-     "background": "bg.festival_grounds.may_afternoon",
      "adaptation": [
       "축제장을 학생회관과 운동장 사이 부스 거리로 둔 것"
      ],
@@ -462,7 +451,6 @@
       "@b": "넘어진 상자의 경첩부터 본다"
      },
      "moodKo": "어수선함. 공연 시간이 다가오는 조급함",
-     "background": "bg.field.stage_backstage.may_afternoon",
      "adaptation": [
       "무대 뒤 소품 정리를 돕는 장면"
      ],
@@ -498,7 +486,6 @@
       "@b": "학생회 무전 내용을 이미 듣고 있다"
      },
      "moodKo": "축제의 들뜸 위로 내려앉는 흐린 하늘. 서둘러야 하는 실무",
-     "background": "bg.festival_grounds.may_cloudy_evening",
      "adaptation": [
       "비 예보와 부스 철수(본편 바람에 이은 날씨 흐름)"
      ],
@@ -534,7 +521,6 @@
       "@b": "조명 탑 근처에 서 있다"
      },
      "moodKo": "흐린 밤하늘 아래 무대 조명. 비 오기 전의 눅눅한 공기",
-     "background": "bg.field.concert.may_night",
      "adaptation": [
       "저녁 공연(축제 확장)"
      ],
@@ -558,7 +544,6 @@
      "situationKo": "기숙사 방. 예보대로 밤비가 창을 두드린다. 나인기가 축제 하루를 정리한다. 히로인마다 결론 한 줄.",
      "slotRoles": {},
      "moodKo": "빗소리와 젖은 창. 하루를 마친 피곤함",
-     "background": "bg.dorm_room.spring_night_rain",
      "adaptation": [],
      "sourceNote": "5쪽 법칙 4, 11·12쪽",
      "speaker": "naingi"
@@ -604,7 +589,6 @@
       "@b": "고장 난 블라인드 줄을 만지고 있다"
      },
      "moodKo": "한산한 여름 오전. 매미 소리, 덥고 밝은 빛",
-     "background": "bg.business_hall.classroom.summer_morning",
      "adaptation": [
       "7/19를 「계절학기 마지막 날」로 둔 것(본편은 이미 방학 캠퍼스. 사건 이름 「방학 전」과 어긋남, 3.4)"
      ],
@@ -639,7 +623,6 @@
       "@b": "블라인드를 고쳐 놓고 돌아앉는다"
      },
      "moodKo": "느슨한 여름 오전",
-     "background": "bg.business_hall.classroom.summer_morning",
      "adaptation": [
       "방학 계획 대화"
      ],
@@ -677,7 +660,6 @@
       "@b": "물컵에 얼음을 더 넣는다"
      },
      "moodKo": "냉방이 약한 식당, 햇빛 쏟아지는 창",
-     "background": "bg.cafeteria.summer_noon",
      "adaptation": [
       "방학이라 메뉴 절반만 연다는 설정"
      ],
@@ -712,7 +694,6 @@
       "@b": "볼링장 입구 쪽을 본다"
      },
      "moodKo": "뜨거운 오후, 아스팔트 열기",
-     "background": "bg.gate_street.summer_afternoon",
      "adaptation": [
       "종강 모임을 계절학기 수강생 모임으로 둔 것"
      ],
@@ -748,7 +729,6 @@
       "@b": "외장하드 연결을 도와준다"
      },
      "moodKo": "창밖으로 먹구름이 몰려온다. 시원한 열람실",
-     "background": "bg.library.reading_room.summer_evening",
      "adaptation": [
       "「과제 마감」을 새얀의 공모전 출품 시작으로 바꾼 것(F28: 본편 project·edit 흐름, own_passion_project 함정)"
      ],
@@ -784,7 +764,6 @@
       "@b": "편의점 쪽으로 뛰어갈 채비를 한다"
      },
      "moodKo": "장마철 밤 소나기, 젖은 네온, 우산 하나",
-     "background": "bg.gate_street.summer_night_rain",
      "adaptation": [
       "비 오는 귀갓길(장마)"
      ],
@@ -808,7 +787,6 @@
      "situationKo": "기숙사 방. 젖은 우산이 문 옆에 기대 있다. 빗소리 사이로 매미가 가끔 운다. 나인기가 오늘을 정리한다. 히로인마다 결론 한 줄. 7월 끝 점검(40 미만 탈락·60 이상 유력)이 여기서 정해진다.",
      "slotRoles": {},
      "moodKo": "눅눅한 여름밤, 빗소리",
-     "background": "bg.dorm_room.summer_night_rain",
      "adaptation": [],
      "sourceNote": "5쪽 법칙 4, 11·12쪽, 점검 F17",
      "speaker": "naingi"
@@ -855,7 +833,6 @@
       "@b": "출입 게이트 옆 자판기 앞에 있다"
      },
      "moodKo": "시험 전날의 긴장. 맑고 서늘한 가을 오후",
-     "background": "bg.library.study_room.autumn_afternoon",
      "adaptation": [
       "사건 전체를 시험 전날(10/24)부터 시험 날 아침(10/25)까지로 둔 것"
      ],
@@ -891,7 +868,6 @@
       "@b": "타이머를 맞춘다"
      },
      "moodKo": "햇빛 드는 스터디룸, 마커 냄새",
-     "background": "bg.library.study_room.autumn_afternoon",
      "adaptation": [
       "그룹 스터디"
      ],
@@ -927,7 +903,6 @@
       "@b": "채점표를 내려놓는다"
      },
      "moodKo": "형광등, 창밖은 깜깜. 피곤이 쌓인다",
-     "background": "bg.library.study_room.autumn_night",
      "adaptation": [
       "모의 문제 장면"
      ],
@@ -963,7 +938,6 @@
       "@b": "콘센트 있는 자리를 찾는다"
      },
      "moodKo": "조용한 열람실, 스탠드 불빛",
-     "background": "bg.library.reading_room.autumn_night",
      "adaptation": [
       "자리 다툼을 빈자리 찾기로 둔 것"
      ],
@@ -1002,7 +976,6 @@
       "@b": "가로등에 기대 선다"
      },
      "moodKo": "찬 바람, 낙엽, 가로등. 시험 전날 밤의 고요",
-     "background": "bg.library.front.autumn_night_windy",
      "adaptation": [],
      "sourceNote": "가을 바람 12쪽, prototype.md 2절 b4",
      "date": "2024-10-24"
@@ -1037,7 +1010,6 @@
       "@b": "「ㅇㅋ」 한 글자 답장"
      },
      "moodKo": "늦은 밤 방 안, 휴대폰 불빛",
-     "background": "bg.dorm_room.autumn_night",
      "adaptation": [
       "시험 전날 연락을 단체방 장면으로 둔 것",
       "혼자 지낸 사람을 @a로 둔 것(INFP 함정 자리)"
@@ -1076,7 +1048,6 @@
       "@b": "보온병 커피를 따른다"
      },
      "moodKo": "맑고 찬 아침 햇빛. 결전 전의 고요",
-     "background": "bg.library.reading_room.autumn_morning",
      "adaptation": [
       "시험 날 아침 마지막 복습"
      ],
@@ -1101,7 +1072,6 @@
      "situationKo": "경영학관 시험장 앞 복도. 나인기가 지난 일곱 달을 짧게 짚고 플레이어를 시험장으로 들여보낸다. 히로인마다 결론 한 줄. 이어서 본편 「가을 시험 · 마지막 답안」과 10월 경계(80)로 간다.",
      "slotRoles": {},
      "moodKo": "긴장된 아침, 복도 창으로 단풍",
-     "background": "bg.business_hall.corridor.autumn_morning",
      "adaptation": [
       "마무리를 기숙사가 아니라 시험장 앞에서 하는 것(사건이 시험 직전에 끝나서. 나인기는 학교 안 지박령 5쪽 법칙 3)"
      ],
