@@ -131,7 +131,12 @@ class AnnualLegalPaths(unittest.TestCase):
                             shown = run.event_transcripts['p3.saeyan.ending.bad']
                             self.assertIn('p3.saeyan.ending.bad.high_relationship.001', shown)
                             self.assertNotIn('p3.saeyan.ending.bad.line.005', shown)
-                        if outcome == 'early_close':
+                        if outcome == 'early_close' and run.state['ending']['reason'] == 'all_departed':
+                            # F16 runtime: the neutral walk leaves 새얀 under the May/July checkpoint (cut).
+                            self.assertIsNone(run.gate_state)
+                            self.assertTrue(run.state['relationships'][p.CAST]['flags'].get('cut') or
+                                            run.state['relationships'][p.CAST]['flags'].get('dropped'))
+                        elif outcome == 'early_close':
                             self.assertEqual(core.affection(run.gate_state, p.CAST), initial)
                             self.assertEqual(run.state['ending']['reason'], 'no_eligible_routes')
         worst = self.primary(0, 'gt', 'happy')
@@ -193,8 +198,12 @@ class AnnualLegalPaths(unittest.TestCase):
                                          decline=variant == 'explicit_decline')
                         run.finish()
                         if variant == 'negative_early':
-                            self.assertEqual(core.affection(run.state, p.CAST), 0)
-                            self.assertEqual(run.state['ending']['reason'], 'no_eligible_routes')
+                            # F16 runtime: low choices now end the year at a departure (bad twice in a
+                            # row, or the May/July checkpoint) before the gate.
+                            self.assertEqual(run.state['ending']['reason'], 'all_departed')
+                            flags = run.state['relationships'][p.CAST]['flags']
+                            self.assertTrue(flags.get('cut') or flags.get('dropped'))
+                            self.assertLess(core.date_for(run.state, self.catalog), p.GATE_DATE)
                         elif variant == 'negative_postgate':
                             self.assertLess(core.affection(run.state, p.CAST), 100)
                             self.assertEqual(run.state['ending']['eventID'], 'p3.saeyan.ending.bad')

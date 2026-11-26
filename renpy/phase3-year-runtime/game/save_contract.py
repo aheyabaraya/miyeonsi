@@ -591,7 +591,10 @@ def _event_merge(state, mapping, catalog, core):
         old_rows = [(oid, row) for oid, row in state['occurrences'].items()
                     if row.get('eventID') in part_set]
         cursor = state['cursor']
-        inside = cursor.get('eventID') in part_set
+        # Inside = the live story position is in an unfinished part (after the day the cursor still
+        # names the last completed part until next_day).
+        live = state['occurrences'].get(cursor.get('occurrenceID')) if cursor.get('occurrenceID') else None
+        inside = state.get('mode') == 'story' and cursor.get('eventID') in part_set and bool(live) and not live['completed']
         if not old_rows and not inside:
             continue
         entry_id = old_rows[0][1]['entryID'] if old_rows else state['calendar']['entryID']
@@ -650,6 +653,12 @@ def _event_merge(state, mapping, catalog, core):
             else:
                 occurrences[oid] = row
         state['occurrences'] = occurrences
+        if cursor.get('eventID') in part_set:
+            # A save after the day keeps naming the last part: point it at the merged completion.
+            cursor['eventID'] = merged
+            cursor['occurrenceID'] = new_oid
+            cursor['nodeID'] = next(nid for nid, node in catalog['nodes'].items()
+                                    if node['eventID'] == merged and node['kind'] == 'complete')
         state['completedEvents'] = _merge_history(state['completedEvents'], part_set, merged)
         state['completedOccurrences'] = _merge_history(state['completedOccurrences'], old_ids, new_oid)
         state['calendar']['completedOccurrencesToday'] = _merge_history(

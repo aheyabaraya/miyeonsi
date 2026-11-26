@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """F16 runtime: main-build saves taken inside or after the 30 scene events open in the merged game.
 
-The states in tests/save-fixtures/f16-main-df2e682 were made by playing the main build (df2e682) with
+The states in tests/phase9/f16-main-saves were made by playing the main build (df2e682) with
 tests/phase9/make_f16_main_saves.py (see its docstring). Policy (save contract 21.2, RC2):
 - the whole day done -> history merged into one completed event, nothing re-judged;
 - inside a merged event before any choice in it -> back to the event start (rewound), no effect twice;
@@ -9,11 +9,11 @@ tests/phase9/make_f16_main_saves.py (see its docstring). Policy (save contract 2
   the latest good save of the same run);
 - the original save object is never changed.
 """
-import copy, json, unittest
+import copy, json, pathlib, unittest
 import save_lib as L
 from save_lib import core, save_contract
 
-FIX = L.FIXTURES / 'f16-main-df2e682'
+FIX = pathlib.Path(__file__).parent / 'f16-main-saves'
 NEW = L.format5()
 MAIN_SAEYAN = '96e5b67ec9c7d8bfd43d6f3753b46c75d9d198ae1d928dc37be1b1933a1ba15d'
 

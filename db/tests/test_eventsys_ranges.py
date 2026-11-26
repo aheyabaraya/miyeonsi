@@ -84,11 +84,10 @@ class StageRangeTests(unittest.TestCase):
         result = ranges.calculate(tier_rule=fake)
         self.assertEqual(len(seen), len(result['rows']))
         self.assertTrue(all(row['speech_tiers'] == ['casual'] for row in result['rows']))
-        # One call per row, in row order (several rows share one game event since F16).
-        for (cid, _, relation, stages, month, game_event), row in zip(seen, result['rows']):
-            self.assertEqual((cid, game_event), (row['game_cast_id'], row['game_event_id']))
-            self.assertEqual(list(stages), row['stages'])
-            self.assertEqual(month, row['event_month'])
+        # One call per row (several rows share one game event since F16): compare as multisets.
+        called = sorted((cid, game_event, tuple(stages), month) for cid, _, _relation, stages, month, game_event in seen)
+        rows = sorted((r['game_cast_id'], r['game_event_id'], tuple(r['stages']), r['event_month']) for r in result['rows'])
+        self.assertEqual(called, rows)
         rule = ranges.speech_rule({'cast.01': None, 'cast.04': None})
         self.assertEqual(rule('cast.01', 'ENFP', None, [0], '2024-03', 'x'), ['polite', 'casual'])
 

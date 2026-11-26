@@ -2,7 +2,7 @@
 """Runtime/save contract tests: R5 fingerprints, C9 migration, C10 old saves,
 M2 guarded effects, C2 name tokens. Design: docs/design/runtime-save-contract/README.md
 """
-import copy, json, unittest
+import copy, json, pathlib, unittest
 import save_lib as L
 from save_lib import core, save_contract
 import paths as P
@@ -266,7 +266,7 @@ class LoadPreparation(unittest.TestCase):
         # F16 runtime: the states are real main-build saves (old scene-event IDs, see test_event_merge),
         # relabeled to that earlier structure, so the whole chain runs: backfill -> additive -> eventMerge.
         previous = '149614a0bb23d86d7acc199a1972415aac0dc542667ec5a5c51c9e536a687c0d'
-        fixtures = L.FIXTURES / 'f16-main-df2e682'
+        fixtures = pathlib.Path(__file__).parent / 'f16-main-saves'
         night = json.loads((fixtures / 'march-night.json').read_text(encoding='utf-8'))
         self.assertIn('p3.common.m03.end', night['completedEvents'])
         old = copy.deepcopy(night)

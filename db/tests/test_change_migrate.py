@@ -82,7 +82,7 @@ class MigrateTests(unittest.TestCase):
 
         code, stdout, err = self._run_migrate('--check')
         self.assertEqual(code, 1)
-        self.assertEqual(err, 'ERROR M001: pending seed migrations: 001,002,003,004,005,006,007,008,009,010,011,012\n')
+        self.assertEqual(err, 'ERROR M001: pending seed migrations: 001,002,003,004,005,006,007,008,009,010,011,012,013\n')
         self.assertEqual(stdout, '')
 
         code, stdout, err = self._run_migrate()

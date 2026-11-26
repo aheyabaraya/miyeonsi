@@ -54,7 +54,7 @@ def first_on(date):
 
 class TierRise(unittest.TestCase):
     def test_senior_needs_affection_and_july_and_never_drops(self):
-        cat = build(start={'cast.01': 0, 'cast.02': 45, 'cast.03': 10}, extra=no_departures(with_tiers(tiers())))
+        cat = build(start={'cast.01': 0, 'cast.02': 45, 'cast.03': 10}, farewell=(), extra=no_departures(with_tiers(tiers())))
         s = step(run(cat), cat, 'begin')
         self.assertEqual(tier(s), 'polite')                       # 45 but February
         s = until(s, cat, lambda x: core.date_for(x, cat) >= JULY and x['mode'] == 'story')

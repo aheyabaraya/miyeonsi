@@ -6,7 +6,7 @@ groupOutcome), and the current runtime can no longer compile that content. So th
 against a checkout of that build and only writes JSON:
 
     python3 tests/phase9/make_f16_main_saves.py <main checkout>/renpy/phase3-year-runtime \
-        tests/save-fixtures/f16-main-df2e682
+        tests/phase9/f16-main-saves
 
 Each file is the reducer state (what script.rpy keeps as the JSON preflight of a save) at one position,
 reached with real commands: begin / advance / the first available option / rest / next_day.
