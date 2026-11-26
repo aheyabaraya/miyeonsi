@@ -148,6 +148,16 @@ flowchart LR
 | 보고 입력 해시 | `8f08e11584e9` | `193ed8f016cc` (시드가 바뀌어서) |
 | 내보내기 경고 | — | `WARN F168` 4줄(단계 비트 4개의 단계별 반응 아직 없음) |
 
+## 확인
+
+- Codex Luna(`gpt-6-luna`, medium, `bin/loom-agent`, 경로 확인 실행 `ea450085`), 커밋 `499bb3a`에서 실행 `c580b5e1`(앞 커밋 `9e70a11`에서 `3488b3a9`도 모두 통과):
+  - `python3 -m unittest discover -s db/tests` — 230건 OK(건너뜀 1)
+  - `eventsys ranges --check` OK(76줄) · `voice scene-report --check` OK(진짜 말투 실패 0) · `yeardb.py check` 바이트 일치(`WARN F168` 4줄) · `eventsys validate`·`scenes`·`migrate.py --check` OK · 설계도 JSON 2개 OK
+  - `scripts/save_compat.py check` OK(구조 7, 출시 2, 이전 줄 5)
+  - `tests/phase8/test_casanova_eye.py` 12 · `test_pr12_ui_contract.py` 6 · `tests/phase9/test_scene_fill_flow.py` 4 · `test_speech_tiers.py` 10 · `test_save_contract.py` 40 — 모두 OK
+- Ren'Py 8.5.3(SDK, 한 번에 하나): 최종 `screens.rpy`로 lint 오류 없음. 화면 캡처 `followups_capture` PASS(단언 4) — 밤 요약·수첩·인물 상세(나츠) 세 장 + 제안 그림 1장, `renpy/phase3-year-runtime/evidence/followups-casanova-natsu/`. 3/29 밤 상태는 엔진 밖에서 같은 `p2_core` 명령 145개로 만들어 불러왔다(엔진 안에서 3/29까지 걷지 않음). 첫 시도는 테스트 고리(`native_common.rpy`)를 빠뜨려 화면이 진행되지 않아 4분 30초 뒤 직접 멈췄다(원인 확인 후 다시 실행).
+- 안 함: 전체 Ren'Py 시험 묶음, `local_verify.sh` 전체, 10월까지 실제로 걸어 인물 상세 열기, 수첩 스크롤한 화면.
+
 ## 결정 (커맨더가 F 번호를 붙일 것)
 
 - **(a)** 장면 채우기 사건에 처음 나오는 히로인은, 앞 사건이 `introduced`를 켜지 않았으면 그 사건 **마무리 장면이 끝날 때** `introduced`가 켜진다(나츠 3/29). F39 경계와 같다.
