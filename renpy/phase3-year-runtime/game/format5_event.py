@@ -5,7 +5,7 @@ import copy
 GRAPH_FIELDS = frozenset((
     'title', 'scene', 'lines', 'after', 'choice', 'reasonVariantLines',
     'reasonVariants', 'entryNodeID', 'completionNodeID', 'graphBinding',
-    'start', 'nodes', 'beats',
+    'start', 'nodes', 'beats', 'beatChain',
 ))
 
 

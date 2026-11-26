@@ -620,7 +620,7 @@ def db_to_year(conn):
             chain = []
             for bid in bids:
                 beat = beat_by_id[bid]
-                extra_beat = json.loads(beat['extra_json'] or '{}')
+                extra_beat = json.loads(beat['extra_json'] or 'null') or {}
                 item = {'id': bid, 'order': beat['order_key'], 'title': beat['title'],
                         'scene': beat['scene_id'] or e['scene_id'], **extra_beat,
                         'lines': lines.get((eid, bid, 'body', None), []),
@@ -782,11 +782,14 @@ def db_to_year(conn):
         'identityPrerequisiteFlags': [r['flag_id'] for r in q('SELECT * FROM ruleset_identity_flag ORDER BY seq')],
         'commonCloseEndingID': rules['common_close_ending_id'],
     }
-    event_outcome = q('SELECT * FROM rule_event_outcome WHERE id=1')
+    # F16 flow rules are exported only when the content uses F16 flow (presence or checkpoints),
+    # so seeds without such events (frozen migration fixtures) export exactly as before.
+    f16_flow = bool(q('SELECT 1 FROM event_presence_rule LIMIT 1') or q('SELECT 1 FROM relationship_checkpoint LIMIT 1'))
+    event_outcome = q('SELECT * FROM rule_event_outcome WHERE id=1') if f16_flow else []
     if event_outcome:
         r = event_outcome[0]
         rule_obj['eventOutcome'] = {'goodMinSum': r['good_min_sum'], 'badMaxSum': r['bad_max_sum']}
-    dropout = q('SELECT * FROM rule_dropout WHERE id=1')
+    dropout = q('SELECT * FROM rule_dropout WHERE id=1') if f16_flow else []
     if dropout:
         r = dropout[0]
         rule_obj['dropout'] = {'consecutiveBad': r['consecutive_bad'],

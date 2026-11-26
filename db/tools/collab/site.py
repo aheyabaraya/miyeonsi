@@ -54,7 +54,9 @@ def stage_ranges():
     with (ROOT / RANGE_CSV).open(encoding='utf-8-sig', newline='') as stream:
         for row in csv.DictReader(stream):
             out.setdefault(row['game_event_id'], []).append({
-                'beatID': row['game_beat_id'], 'castID': row['game_cast_id'],
+                # The CSV keys rows by scene ID (`beat_id`): entry scenes end in `.entry`.
+                'beatID': row['game_event_id'] + '.' + ('entry' if row['beat_id'].endswith('.entry') else row['beat_id'].split('.')[1]),
+                'castID': row['game_cast_id'],
                 'min': int(row['min_affection']), 'max': int(row['max_affection']),
                 'stages': [int(x) for x in row['stages'].split(';') if x != ''],
                 'speechTiers': [x for x in row['speech_tiers'].split(';') if x]})

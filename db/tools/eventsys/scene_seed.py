@@ -25,6 +25,7 @@ SEED = ROOT / 'db/seed'
 SCENE_DIR = ROOT / 'docs/design/scene-fill'
 OWNED_PREFIXES = ('p3.common.m03', 'p3.common.m05', 'p3.common.m07', 'p3.common.m10', 'p3.common.opening_gate')
 ID_BASE = 10000
+RUNTIME_FLAGS = ('present', 'dropped', 'trend.down1', 'reached20', 'cut', 'contender')
 SLOT_CAST = {'@main': 'cast.01', '@a': 'cast.04', '@b': 'cast.08'}
 SPEAKER_CAST = {'saeyan': 'cast.01', 'lua': 'cast.04', 'natsu': 'cast.08'}
 WEATHER_KO = {'clear': '맑음', 'cloudy': '흐림', 'windy': '바람', 'rain': '비', 'after_rain': '비 갠 뒤', 'snow': '눈'}
@@ -102,6 +103,10 @@ class Builder:
         self.t['condition'] = [r for r in self.t['condition'] if r['condition_id'] < ID_BASE]
         self.t['relationship_flag'] = [r for r in self.t['relationship_flag']
                                        if not r['flag_id'].startswith('concl.p3.common.m')]
+        # The merged events use the runtime-owned F16 flags, so they become exported (runtime_ready).
+        for r in self.t['relationship_flag']:
+            if r['flag_id'] in RUNTIME_FLAGS:
+                r['runtime_ready'] = 1
         for row in self.t['template_beat']:
             row.setdefault('scene_id', None)
             row.setdefault('extra_json', {})

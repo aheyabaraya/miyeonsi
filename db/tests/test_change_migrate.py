@@ -77,7 +77,7 @@ class MigrateTests(unittest.TestCase):
             'build', '--seed-dir', str(self.seed), '--db', str(self.root / 'content.db'),
         ])
         self.assertEqual(code, 1)
-        self.assertEqual(err, 'ERROR S001: seed format 1, schema expects 13; run db/tools/migrate.py\n')
+        self.assertEqual(err, 'ERROR S001: seed format 1, schema expects 14; run db/tools/migrate.py\n')
         self.assertEqual(stdout, '')
 
         code, stdout, err = self._run_migrate('--check')

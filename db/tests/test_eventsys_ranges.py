@@ -35,9 +35,10 @@ class StageRangeTests(unittest.TestCase):
                 self.assertEqual(row['cells'], (3 if row['scene_kind'] == 'beat' else 1) * per_stage)
                 self.assertEqual(row['calc_version'], 'eventsys.ranges.v1')
                 self.assertRegex(row['input_hash'], r'^sha256:[0-9a-f]{64}$')
-                self.assertEqual(row['game_beat_id'], row['game_event_id'] + '.b0')
+                # F16 runtime: one game event per month, one game beat per scene.
                 suffix = 'entry' if row['scene_kind'] == 'entry' else row['beat_id'].split('.')[1]
-                self.assertEqual(row['game_event_id'], f"p3.common.m{row['event_month'][5:]}.{suffix}")
+                self.assertEqual(row['game_event_id'], f"p3.common.m{row['event_month'][5:]}")
+                self.assertEqual(row['game_beat_id'], row['game_event_id'] + '.' + suffix)
                 if row['relation'] is None:
                     self.assertEqual(row['speech_tiers'], ['polite', 'casual'])
 
@@ -83,10 +84,11 @@ class StageRangeTests(unittest.TestCase):
         result = ranges.calculate(tier_rule=fake)
         self.assertEqual(len(seen), len(result['rows']))
         self.assertTrue(all(row['speech_tiers'] == ['casual'] for row in result['rows']))
-        by_key = {(r['game_cast_id'], r['game_event_id']): r for r in result['rows']}
-        for cid, _, relation, stages, month, game_event in seen:
-            self.assertEqual(list(stages), by_key[(cid, game_event)]['stages'])
-            self.assertEqual(month, by_key[(cid, game_event)]['event_month'])
+        # One call per row, in row order (several rows share one game event since F16).
+        for (cid, _, relation, stages, month, game_event), row in zip(seen, result['rows']):
+            self.assertEqual((cid, game_event), (row['game_cast_id'], row['game_event_id']))
+            self.assertEqual(list(stages), row['stages'])
+            self.assertEqual(month, row['event_month'])
         rule = ranges.speech_rule({'cast.01': None, 'cast.04': None})
         self.assertEqual(rule('cast.01', 'ENFP', None, [0], '2024-03', 'x'), ['polite', 'casual'])
 
