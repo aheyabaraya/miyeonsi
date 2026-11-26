@@ -305,3 +305,15 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | NFR-COLW-03 | 사이트 만들기는 시드 쪽 원본을 읽어 표시용 `collab.site.v2`만 만든다. `game/data`는 열지 않는다 | 화면 계약 | FS-COLW-02 | 로컬 구현 | `collab site` 스모크 |
 | FR-COLW-08 | 개발자 가져오기는 배치별 변경 묶음을 쓰고, 검사 성공 뒤에만 delivered로 바꾼다 | Founder 2026-11-26 | FS-COLW-06 | 로컬 구현·원격 검증 전 | 가짜 HTTP 단위 시험·실연결 확인 |
 | FR-COLW-09 | 한 장의 지원이 바뀌면 설계도의 해당 장 블록도 같은 PR에서 고친다 | Founder 2026-11-26 | FS-COLW-02 | 문서 반영 | 장별 건수와 현황 대조 |
+
+## F16 사건 런타임 · 여러 비트 사건
+
+| ID | 요구 | 출처 | 기능 | 상태 | 확인 |
+|---|---|---|---|---|---|
+| FR-F16R-01 | 프로토타입 공통 사건은 게임에서 사건 하나(도입 → 비트 → 마무리)로 돈다. 우회(장면 사건 30, `groupOutcome`)가 없다 | Founder 2026-11-26 「f16 우회하지 않게」 | FS-F16R-01·02 | 충족 | `test_scene_fill_flow`, `test_format5` |
+| FR-F16R-02 | 사건 끝 결론(히로인별 합)이 결론 플래그·이탈·점검·다음 등장을 정한다 | F16, 사건 시스템 3~5절 | FS-F16R-03·04·05 | 충족 | `test_scene_fill_flow` 결론·점검·7월 부재 |
+| FR-F16R-03 | main 빌드 세이브가 열린다. 사건 안 세이브는 RC2대로(고르기 전 사건 처음부터, 고른 뒤 안전한 세이브) | 세이브 계약 4절, RC2 | FS-F16R-07 | 충족 | `test_event_merge`, `save_compat.py check` |
+| FR-F16R-04 | 공통 사건마다 새얀 +5 기회는 2개이고, 점수는 계산기 자료 → 규칙 → 점수 표 → 시드 길로만 바뀐다 | EV16, 커맨더 2026-11-27, R4 | FS-F16R-08 | 충족 | `score-table --check`, `budget` |
+| FR-F16R-05 | 나츠 관계는 동기 | EV38 | FS-F16R-09 | 충족 | 내보내기, `ranges --check`, 말투 장면 보고 |
+| NFR-F16R-01 | 비트 하나짜리 옛 사건의 내보내기는 바이트 그대로다 | K1 | FS-F16R-01 | 충족 | `yeardb.py check`, `test_format5` |
+| NFR-F16R-02 | 비트·선택·대사 ID는 안정(옛 장면 사건 ID = 새 비트 ID) | 11.3 C8 | FS-F16R-02 | 충족 | `test_event_merge` |
