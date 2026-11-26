@@ -69,10 +69,18 @@ class CollabTests(unittest.TestCase):
         context = ({'eventID': 'ev.2024-03.opening'}, {'sceneID': 'm03.b6', 'present': ['@focus']})
         with mock.patch.object(collab, 'DIR', self.root), mock.patch.object(collab, 'scene_context', return_value=context):
             collab.writing_patch('m03.b6', patch)
-        old_json = json.dumps(old_text, ensure_ascii=False).encode()
-        new_json = json.dumps('검토용 선택지.', ensure_ascii=False).encode()
-        self.assertEqual(before.count(old_json), 1)
-        self.assertEqual(self.path.read_bytes(), before.replace(old_json, new_json, 1))
+        # The same choice text can appear in several scenes, so compare structurally:
+        # only the patched field changes, and exactly one line of the file differs.
+        expected = json.loads(before)
+        scene = next(s for s in expected['scenes'] if s['sceneID'] == 'm03.b6')
+        self.assertEqual(scene['options'][0]['textByFocus']['cast.04'], old_text)
+        scene['options'][0]['textByFocus']['cast.04'] = '검토용 선택지.'
+        after = self.path.read_bytes()
+        self.assertEqual(json.loads(after), expected)
+        changed = [(a, b) for a, b in zip(before.splitlines(), after.splitlines()) if a != b]
+        self.assertEqual(len(before.splitlines()), len(after.splitlines()))
+        self.assertEqual(len(changed), 1)
+        self.assertIn(json.dumps('검토용 선택지.', ensure_ascii=False).encode(), changed[0][1])
         inserted = collab.apply_patch_ops(self.scene, [{'op': 'insert', 'path': '/lines/1', 'speaker': 'saeyan', 'text': '추가 줄.'}])
         self.assertEqual(len(inserted['lines']), 2)
         deleted = collab.apply_patch_ops(inserted, [{'op': 'delete', 'path': '/lines/1'}])
