@@ -530,7 +530,7 @@
    "col": 2,
    "y": 480,
    "title": "event-system 계산기",
-   "sub": "db/tools/eventsys · 모듈 7",
+   "sub": "db/tools/eventsys · 모듈 8",
    "kind": "check",
    "in": [
     {
@@ -544,7 +544,7 @@
    ],
    "out": [
     {
-     "label": "단계 범위 (예정)",
+     "label": "단계 범위",
      "type": "src"
     },
     {
@@ -556,7 +556,7 @@
      "type": "check"
     }
    ],
-   "text": "`python3 -m db.tools.eventsys validate|count|budget|scenes`. 3월 `first-month.event.json`과 5·7·10월 `fixtures/prototype.events.json`을 읽고, 점수 규칙은 `rules.py` 한 곳(시드 `rule_pole_affection`·`emotion`·`type_trap`), 사건 끝은 `conclude.py`(`p2_core`와 같은 결과 시험). 새얀 51사건과 달력은 `year.json`에서 읽는다. 단계 범위 파일 `build/eventsys/stage_ranges.jsonl`(`ranges.py`)은 아직 없다. 5·7·10월 빈값(5월 b2·b4, 7월 b2·b4, 10월 b4·b5)은 장면 채우기에서 채워 미정 입력 0. 함정 수는 `trapSlots` 자리만 센다."
+   "text": "`python3 -m db.tools.eventsys validate|count|budget|scenes|ranges`. 3월 `first-month.event.json`과 5·7·10월 `fixtures/prototype.events.json`을 읽고, 점수 규칙은 `rules.py` 한 곳(시드 `rule_pole_affection`·`emotion`·`type_trap`), 사건 끝은 `conclude.py`(`p2_core`와 같은 결과 시험). 새얀 51사건과 달력은 `year.json`에서 읽는다. `ranges`(F43): 장면(도입·비트) × 히로인 76줄의 선택 직전 호감 최소·최대·단계·칸·말투 수준을 `build/eventsys/stage_ranges.jsonl`(git 밖)과 `data/stage_ranges_prototype.csv`로 낸다. 사건 시작은 달력 실행(`opt` 가장 높은 시작 / `min` 가장 낮은 시작 + 등장 하한), 사건 안은 비트마다 `rules.score` 최소·최대. 말투 검사기와 `agentq` 묶음이 읽는다. 말투 수준은 관계가 비면 둘 다, 있으면 말투 검사기 `tier_for`. 달력 실행은 장면 채우기 게임 사본(`p3.common.m03.*` 등)을 건너뛴다(두 번 세지 않음). 5·7·10월 빈값(5월 b2·b4, 7월 b2·b4, 10월 b4·b5)은 장면 채우기에서 채워 미정 입력 0. 함정 수는 `trapSlots` 자리만 센다."
   },
   {
    "id": "voice",

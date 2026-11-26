@@ -194,9 +194,14 @@ def score_bound(option, beat, slot, mbti, state, bound, gaps):
     return rules.score(choice, beat, slot, mbti, state)
 
 
-def run_between_events(policy, target, band, bound, event_data=None):
-    """One calendar run through the October boundary; no year-wide path expansion."""
+def run_between_events(policy, target, band, bound, event_data=None, observe=None):
+    """One calendar run through the October boundary; no year-wide path expansion.
+
+    observe(event, date, affection, present) is called when a common event starts, with every
+    cast's affection at that moment (ranges.py reads event-entry values through it).
+    """
     from . import open as availability
+    from .scene_seed import owned_event
     player, initial = representative_profile(target, band)
     if player is None:
         return {'status': 'UNRESOLVED', 'gap': f'No player MBTI gives {target} starting band {band}',
@@ -259,9 +264,11 @@ def run_between_events(policy, target, band, bound, event_data=None):
         nonlocal slipped
         month = {'2024-03': '3월', '2024-05': '5월', '2024-07': '7월', '2024-10': '10월'}[event['monthKey']]
         present = list(slots.values()) if month == '3월' else availability.presence(relationships, ladder_done, month)
+        if observe:
+            observe(event, date, {cid: row['affection'] for cid, row in relationships.items()}, list(present))
         for cid in present:
             relationships[cid]['flags']['introduced'] = True
-        drift = [cid for cid in present if cid in (slots['@a'], slots['@b'])]
+        drift =[cid for cid in present if cid in (slots['@a'], slots['@b'])]
         drift_cast = drift[0] if len(drift) == 1 else availability.focus(relationships, ladder_done) if drift else None
         active_emotions = {cid: None for cid in present}
         delta = {cid: 0 for cid in present}
@@ -400,6 +407,10 @@ def run_between_events(policy, target, band, bound, event_data=None):
             break
         for event_id in day['mandatoryEvents']:
             if event_id.startswith('@selected.'):
+                continue
+            if owned_event(event_id):
+                # Scene-fill game copies of the four common events (scene_seed); common() below plays
+                # the same beats from the design fixture, so applying year.json effects too would count twice.
                 continue
             if date == '2024-10-25' and event_id == 'p3.common.exam':
                 common(by_month['2024-10'], date)

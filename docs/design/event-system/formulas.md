@@ -138,35 +138,46 @@ Founder 확인 뒤 Codex(Sol, 노력 medium)가 구현한다. 넘길 때 이 문
 | `simulate.py` | 사건 하나 전체 경로 펼치기, 사건 사이 정책 따라가기 |
 | `count.py` | 3절 대사 칸·실행 수 |
 | `budget.py` | 4절 R1~R8 |
-| `ranges.py` | 비트 × 히로인이 될 수 있는 호감 범위와 단계(stage-matching 2절). 출력 모양은 아래 5.2½ |
+| `ranges.py` | 장면 × 히로인이 될 수 있는 호감 범위와 단계(stage-matching 2절). 출력 모양은 아래 5.2½. **구현됨** |
 | `expand.py` (2단계) | 조건 붙은 효과로 펼치기 미리보기. `rules.py`를 그대로 씀 |
 
-### 5.2½ `ranges.py` 출력 모양 (db-schema 패킷 `stages`가 읽음)
+### 5.2½ `ranges.py` 출력 모양 (말투 검사기·db-schema 패킷이 읽음) — 구현됨 (`eventsys.ranges.v1`)
 
-산출물이다. 시드 정본이 아니고, 템플릿·문턱·시작 호감 표·등장 하한이 바뀌면 다시 만든다.
+산출물이다. 시드 정본이 아니고, 사건 비트·문턱·시작 호감 표·등장 하한·달력·배역 관계·말투 프로필이 바뀌면 다시 만든다. 결정 F43(2026-11-26): 말투 수준 검사의 호감 단계는 달별 어림표가 아니라 이 파일에서 온다.
 
-- 파일: `build/eventsys/stage_ranges.jsonl` (한 줄 = 비트 × 히로인, `event_id`·`beat_id`·`game_cast_id` 순 정렬, 같은 입력이면 같은 바이트). 사람이 볼 CSV `docs/design/event-system/data/stage_ranges_prototype.csv`는 이 파일에서 만든다.
+- 만들기: `python3 -m db.tools.eventsys ranges`(파일 둘 다 씀) · `--check`(CSV와, 있으면 jsonl이 최신인지. 아무것도 안 씀) · `--json`(jsonl을 화면에만). 코드 안에서는 `db.tools.eventsys.ranges.rows()`.
+- 파일: `build/eventsys/stage_ranges.jsonl`(git 밖 `build/`). 한 줄 = **히로인이 말하는 장면 × 히로인**: 사건 도입 장면과 그 히로인이 설 수 있는 비트. `event_id`·`beat_id`·`game_cast_id` 순 정렬, 같은 입력이면 같은 바이트. 사람이 볼 CSV `docs/design/event-system/data/stage_ranges_prototype.csv`(저장소에 있음)는 같은 줄에서 만든다.
 - 한 줄:
 
 ```json
 {"event_id":"ev.2024-05.festival","beat_id":"m05.b3","game_cast_id":"cast.04",
- "min_affection":20,"max_affection":85,"stages":[20,40,60,80],
- "stage_split":true,"cells":12,
- "event_month":"2024-05","speech_tiers":["casual"],"relation":"peer",
+ "game_event_id":"p3.common.m05.b3","game_beat_id":"p3.common.m05.b3.b0","scene_kind":"beat",
+ "min_affection":20,"max_affection":100,"stages":[20,40,60,80],
+ "stage_split":false,"cells":3,"event_month":"2024-05",
+ "speech_tiers":["polite","casual"],"relation":null,
  "input_hash":"sha256:…","calc_version":"eventsys.ranges.v1"}
 ```
 
 | 칸 | 뜻 |
 |---|---|
-| `min_affection`, `max_affection` | 그 비트의 선택 **직전** 가능한 호감(플레이어 MBTI 16개 합집합, 등장 하한·점검 반영, 0~100) |
-| `stages` | 걸리는 단계(0/20/40/60/80) 오름차순. 비어 있으면 그 히로인은 그 비트에 설 수 없음(줄을 내지 않음) |
-| `stage_split` | `template_beat.stage_split` 값을 그대로 옮김. 참이면 패킷이 `stages`마다 반응을 받고, 거짓이면 공통 한 벌 |
-| `cells` | 그 줄의 반응 칸 수(`stage_split`이면 3 × 단계 수, 아니면 3) |
-| `event_month` | 그 펼친 사건이 열리는 달 "YYYY-MM". 사건 날짜가 기간이면 **도입 날짜**(공통 사건은 끼우는 날짜, 사다리·화해 사건은 열릴 수 있는 가장 이른 날짜)의 달 |
-| `relation` | 배역 관계 `peer`/`senior`/`ta` 또는 `null`(EV38 배정 전) |
-| `speech_tiers` | 그 비트·배역에서 닿을 수 있는 말투 단계, `polite`·`casual` 오름차순(F20·F22: 둘만). 관계·달·호감 범위로 정한다(stage-matching 8절). **`relation`이 `null`이면 `["polite","casual"]`**(둘 다 쓰게 해 빠지는 변형이 없게 함). 관계가 배정되면 `input_hash`가 바뀌어 그 칸이 오래됨으로 잡히고 필요 없는 변형은 `VARIANT_EXTRA` 경고로 정리한다 |
-| `input_hash` | 템플릿 비트·선택지 태그, 등장 규칙, 점검·하한 값, 궁합표, 시작 호감 표, **사건 달, 배역 관계, 말투 단계 규칙(voice 프로필 판)**의 해시. R1 「오래됨」 판정에 씀 |
+| `event_id`, `beat_id` | 설계 사건 ID와 **장면 채우기 장면 ID**(`docs/design/scene-fill/scenes.json`의 `sceneID`): 비트는 `m05.b3`, 도입은 `ev.2024-05.festival.entry`. 마무리 장면(나인기·플레이어만 말함)은 줄이 없다 |
+| `game_event_id`, `game_beat_id` | 같은 장면의 시드·게임 사건 ID와 틀 비트 ID(`p3.common.m05.b3`, `p3.common.m05.b3.b0`). 시드 사건의 `sourceIDs`(`scenes.json#<장면>`)로 찾는다. 시드에 없으면 계산을 멈춘다(`seed-scenes`를 먼저) |
+| `scene_kind` | `entry`(도입: 사건에 들어온 순간의 범위) 또는 `beat` |
+| `min_affection`, `max_affection` | 그 장면의 선택 **직전**(도입은 사건 시작) 가능한 호감. 플레이어 MBTI 16개 합집합, 등장 하한 반영, 0~100. 계산법은 아래 |
+| `stages` | 걸리는 단계(0/20/40/60/80) 오름차순, 최소~최대 사이 전부. 100은 80 얼굴. 그 사건에 설 수 없는 히로인은 줄이 없다 |
+| `stage_split` | 단계 비트 표시. 계산기 비트 데이터의 `stageBeat`(3월 b5·5월 b5·7월 b5·10월 b6)를 옮김. 시드 `template_beat.stage_split`과 다르면 `ranges` 출력에 적는다(지금 시드는 이 4개도 0이라 출력에 4개가 나온다. 시드를 맞추는 일은 `seed-scenes` 후속) |
+| `cells` | 그 줄의 칸 수: 비트는 3(선택지마다 반응 하나), 도입은 1(첫마디). `stage_split`이면 × 단계 수 |
+| `event_month` | 그 사건이 열리는 달 "YYYY-MM"(사건 데이터 `monthKey`) |
+| `relation` | 시드 `cast.relation`(`peer`/`senior`/`ta`) 그대로, 배정 전이면 `null`. db-schema 패킷은 이 값과 `cast.relation`이 다르면 P016으로 멈춘다 |
+| `speech_tiers` | 그 장면·배역에서 닿을 수 있는 말투 수준, `polite`·`casual` 오름차순(F20·F22). **`relation`이 `null`이면 `["polite","casual"]`**. 관계가 있으면 **말투 검사기의 규칙으로** 정한다: `stages`의 단계마다 `db.tools.voice.check.tier_for`(배역 프로필 → 유형 프로필, 첫 만남 F39, 선배 시작 달 F42 등)를 불러 나온 수준을 모은다. 계산기에는 말투 규칙 사본을 두지 않는다. 관계가 있는데 말투 검사기가 없으면 `E_SPEECH_RULES`로 멈춘다 |
+| `input_hash` | 사건 비트·선택지, 3월 규칙(함정 상한·질투 하한), 사다리 문턱, 점검·등장 하한, 궁합표, 배역 MBTI, 점수 시드 표, 유형 꼬리표, `year.json` 중 달력·점수 부분(대사 글은 빼서 문장만 고치면 그대로), 장면 ID 대응, **배역 관계, 말투 프로필 파일 해시**의 sha256. R1 「오래됨」 판정에 쓴다 |
 
-계산법: 구간 계산(선택·일정 칸마다 ±5, 0~100 자름). 1년 경로를 펼치지 않는다.
+**계산법**(1년 경로를 펼치지 않는다):
+
+1. 사건에 들어온 순간의 위 끝: 계산기 달력 실행(`simulate.run_between_events`)을 그 히로인 대상 `opt` 정책, 궁합표에서 그 히로인의 **가장 높은** 시작 호감, 낙관 값으로 돌려 사건 시작 때 호감을 읽는다. 본편 사건·일정 칸·사다리·화해·앞 공통 사건이 모두 실제 규칙대로 들어간다. 이 실행에서 그 히로인이 등장하지 않으면 그 사건에는 줄이 없다.
+2. 아래 끝: 같은 실행을 `min` 정책, **가장 낮은** 시작 호감, 비관 값으로 돌린 값. 그 달 등장 하한(5월 20·7월 40·10월 75)보다 낮으면 하한으로 올린다(하한 아래면 등장하지 않으므로).
+3. 사건 안: 비트마다 그 히로인이 받을 수 있는 가장 작은·큰 점수를 `rules.score`로 구해(선택지 3개 × 켜져 있을 수 있는 감정 × 기억 있음·없음 × D 초점) 두 끝에 더하고 0~100으로 자른다. 초점 비트(3월 b6)는 초점이 아닐 수도 있어 0도 넣는다. 다음 장면의 범위는 앞 비트까지 더한 값이다.
+
+이 값은 **겉 범위**다: 닿는 값은 모두 들어 있고, 실제로 닿지 않는 끝값이 섞일 수 있다(감정·기억 조합을 모두 허용하므로). 말투·단계 변형 칸이 빠지지 않는 쪽으로 넓다.
 
 시험(프로토타입 고정 기대값): 기본 대사 칸 360(3.1), 단계 맞춤·말투 변형 뒤 값은 [prototype.md](prototype.md) 5절, 히로인 실행 79, 실행 합계 90. 사건 하나 경로 수(3월: 결정 6비트 → 729, 대화 선택은 효과가 없어 경로 수에 넣지 않음). 실패 사례: 선택지 2개, 기억 읽기 3개, 등장 6명, 함정 상한 초과, 열림 조건이 다른 사건의 선택(`choiceMade`)을 직접 읽음. 같은 입력 두 번 → 같은 바이트.

@@ -1,7 +1,7 @@
 """CLI for prototype event counts, budget checks and validation."""
 import argparse
 import json
-from . import budget, count, scenes, scene_seed
+from . import budget, count, ranges, scenes, scene_seed
 from .model import events, unresolved
 
 
@@ -78,11 +78,24 @@ def render(command, result):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=('count', 'budget', 'validate', 'scenes', 'seed-scenes'))
+    parser.add_argument('command', choices=('count', 'budget', 'validate', 'scenes', 'seed-scenes', 'ranges'))
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--storage', action='store_true', help='scenes: also hash the background files outside git')
     parser.add_argument('--block', help='scenes: print the line-agent scene context for one scene ID')
+    parser.add_argument('--check', action='store_true', help='ranges: exit 1 if the generated files are stale; write nothing')
     args = parser.parse_args(argv)
+    if args.command == 'ranges':
+        result = ranges.calculate()
+        if args.json:
+            print(ranges.render_jsonl(result['rows']), end='')
+            return
+        if args.check:
+            problems = ranges.check(result)
+            print('\n'.join(problems) if problems else f"RANGES OK: {result['summary']['rows']} rows current")
+            raise SystemExit(1 if problems else 0)
+        ranges.write(result)
+        print(ranges.render_summary(result))
+        return
     if args.command == 'seed-scenes':
         print('SEEDED scene-fill events: ' + json.dumps(scene_seed.build(), sort_keys=True))
         return
