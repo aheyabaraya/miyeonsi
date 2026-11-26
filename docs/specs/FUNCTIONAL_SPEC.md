@@ -517,7 +517,7 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 | FS-VCHK-08 | 장면 채우기 대사 검사 보고(JSON + 한국어 표), `--check`로 최신인지 확인 | 구현됨 | `python3 -m db.tools.voice scene-report`, `docs/design/voice/reports/scene-fill-draft.*` | 과제 3번 |
 | FS-VCHK-09 | 한 줄 CLI: JSONL 입력 → 결과 JSONL, 종료 코드 0/1/2 | 구현됨 | `python3 -m db.tools.voice check` | README 6.2 |
 | FS-VCHK-11 | 화면별 금지 예외: 장면 `dialogueChannel` → ctx `channel`, 프로필 `forbiddenExceptions`(ISTP 문자 화면 「ㅇㅋ·ㅇㅇ·ㄱㄱ」). ENFP 느낌표 줄 비율 50%. 세 유형 프로필 0.2.0 승인 | 구현됨 | `check._stage_issues`, `scenes.json`, `db/voice/profiles/` | F40 |
-| FS-VCHK-12 | 단계 근거: 계산기 단계 범위 파일(비트 × 히로인)을 읽고, 없으면 달별 표 + 「어림」 표시. `VARIANT_MISSING`·`VARIANT_EXTRA`는 「콘텐츠 할 일: 판 필요」로 분리, `--check`는 진짜 말투 실패·낡은 보고에만 실패. 루아 배역 덮어쓰기는 달만 | 구현됨 | `scene_report.load_stage_ranges`·`_split_todo`, `cast.cast.04.voice.json` | F42 수정, F43 |
+| FS-VCHK-12 | 단계 근거: 계산기 단계 범위(`ranges.rows()`, 실행 안에서 계산, `build/` 파일에 기대지 않음, 입력 해시를 보고에 적음)를 쓰고, 범위 줄이 없는 장면만 달별 표 + 「어림」 표시. `VARIANT_MISSING`·`VARIANT_EXTRA`는 「콘텐츠 할 일: 판 필요」로 분리, `--check`는 진짜 말투 실패·낡은 보고에만 실패. 루아 배역 덮어쓰기는 달만 | 구현됨 | `scene_report.load_stage_ranges`·`_split_todo`, `cast.cast.04.voice.json` | F42 수정, F43 |
 | FS-VCHK-10 | 첫 만남 전은 해요체만 닿음: 프로필 `speechTiers.firstMeeting`, ctx `beforeFirstMeeting`. 보고는 시드의 `introduced` 효과(없으면 첫 active 등장)로 첫 만남 사건을 찾는다 | 구현됨 | `check.tier_for`, `scene_report.first_meetings` | F39 |
 
 ### 동작 흐름

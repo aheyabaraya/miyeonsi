@@ -31,7 +31,7 @@ flowchart LR
   BEAT --> ROW
   ROW --> JL["build/eventsys/stage_ranges.jsonl"]
   ROW --> CSV["data/stage_ranges_prototype.csv"]
-  JL --> VC["말투 검사기 (PR #31)"]
+  ROW -->|ranges.rows| VC["말투 검사기 (PR #31)"]
   JL --> AQ["agentq 묶음 (대사 생성)"]
 ```
 
@@ -126,7 +126,7 @@ flowchart LR
 
 늘어난 21줄은 위 표의 「둘 다」 장면과 정확히 같다: 7월 b2부터 루아의 아래 끝이 40 밑으로, 5월 b2부터 나츠의 아래 끝이 20 밑으로 내려가서 해요체 판이 필요해진 줄이다.
 
-**주의:** 말투 검사기는 범위를 `build/`(git 밖)의 jsonl에서 읽는다. 그래서 새 사본에서는 `python3 -m db.tools.eventsys ranges`를 먼저 돌려야 `scene-report --check`가 저장소의 보고와 같은 값을 낸다(안 돌리면 어림으로 계산해 「오래됨」). 말투 검사기가 `db.tools.eventsys.ranges.rows()`를 직접 부르면 이 순서가 필요 없다(말투 검사기 쪽 후속).
+**`build/` 파일에 기대지 않는다:** 말투 검사기는 범위를 `db.tools.eventsys.ranges.rows()`로 실행 안에서 계산해 쓴다(jsonl과 같은 줄). 그래서 `build/`가 없는 새 사본에서도 `scene-report --check`가 바로 통과하고, 오래된 jsonl이 남아 있어도 보고는 바뀌지 않는다. 보고 JSON의 `stageRangesInputHash`가 범위 입력을 고정해, 사건·문턱·달력·관계가 바뀌면 `--check`가 낡은 보고로 잡는다.
 
 ## 열쇠와 다른 도구
 
@@ -157,12 +157,18 @@ flowchart LR
 - `data/stage_ranges_prototype.csv`를 손 계산(A·B, 4비트판)에서 계산기 출력으로 바꿨다.
 - 게임 코드·시드·`year.json`·세이브 변경 없음. 플레이어에게 보이는 변화 없음.
 
-## 검토할 것
+## 결정 (커맨더 번호 F44~F47)
 
-1. **열쇠(결정 필요):** 범위 파일의 `event_id`·`beat_id`를 설계 ID·장면 ID로 두고 시드 ID는 `game_*` 칸에 둔다(말투 검사기와 같은 열쇠). `agentq`는 나중에 `game_*`로 찾게 고친다.
-2. **도입 장면 줄(결정 필요):** 도입 첫마디도 말투 검사 대상이라 도입 장면 줄을 더했다(`scene_kind: entry`, 칸 1).
-3. **말투 수준은 말투 검사기 규칙으로(결정 필요):** 관계가 있으면 계산기는 말투 검사기의 `tier_for`를 부른다. 계산기에 말투 규칙 사본을 두지 않는다.
-4. **시드 `stage_split`이 모두 0:** 단계 비트 4개(3월 b5·5월 b5·7월 b5·10월 b6)가 시드에는 0이다. 범위 파일은 계산기 비트 데이터의 `stageBeat`를 따른다. 시드를 맞추는 일은 `seed-scenes` 후속.
+- **F44** 한 줄 = 히로인이 말하는 장면 × 히로인(도입 장면 포함, 칸 1. 마무리 제외). 열쇠는 설계 사건 ID + 장면 채우기 장면 ID, 시드 ID는 `game_event_id`·`game_beat_id`.
+- **F45** 계산법: 사건 시작은 달력 실행(`opt`·가장 높은 시작 / `min`·가장 낮은 시작 + 등장 하한), 사건 안은 비트마다 `rules.score` 최소·최대. 겉 범위.
+- **F46** 말투 수준: 관계가 비면 둘 다, 있으면 말투 검사기 `tier_for`. 계산기에 말투 규칙 사본 없음.
+- **F47** 계산기 달력 실행은 장면 채우기 게임 사본을 건너뛰고 설계 데이터로 한 번만 센다.
+
+## 남은 일
+
+1. `agentq` 묶음은 아직 범위 줄을 시드 ID(사건, 틀 비트)로 찾아 못 찾는다(P015) → `game_event_id`·`game_beat_id`로 찾게 바꾼다(대사 생성 단계 전).
+2. 시드 `template_beat.stage_split`이 단계 비트 4개(3월 b5·5월 b5·7월 b5·10월 b6)도 0이다(`seed-scenes`가 옮기지 않음). 범위 파일은 계산기 비트 데이터의 `stageBeat`를 따른다.
+3. 위 끝이 5월에 100(새얀·루아): EV16·EV10이 정해지면 `ranges`를 다시 돌린다.
 
 ## 문서
 

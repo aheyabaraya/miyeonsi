@@ -258,5 +258,5 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | FR-VCHK-06 | 현재 초안 대사 전부의 결과를 히로인·코드별로 세고 고쳐 쓸 줄 목록을 낸다(대사는 고치지 않음) | 과제 3번 | FS-VCHK-08 | 충족 | `scene-report --check` |
 | FR-VCHK-07 | 히로인은 첫 만남 사건이 끝날 때까지 플레이어에게 해요체만 쓴다. 첫 만남은 사건 데이터(`introduced`)에서 읽는다(달·배역 특례 없음) | F39 | FS-VCHK-10 | 충족 | `test_first_meeting_is_polite_only`, 보고 「가정」 표 |
 | FR-VCHK-08 | 줄임말은 문자·단체방 화면에서만 유형이 허용할 때 쓴다. 화면은 장면 데이터에서 읽는다 | F40 | FS-VCHK-11 | 충족 | `test_istp_chat_abbreviation_only_on_message_screen` |
-| FR-VCHK-09 | 닿는 호감 단계는 계산기 범위 파일에서 읽고, 근사값을 쓴 결과는 「어림」으로 표시한다. 판 없음은 콘텐츠 할 일로, 말투 실패와 나눈다 | F43 | FS-VCHK-12 | 충족(범위 파일은 계산기 PR) | `SceneReportF43` 시험, 보고 「콘텐츠 할 일」 표 |
+| FR-VCHK-09 | 닿는 호감 단계는 계산기 범위(실행 안에서 계산, 새 사본에서도 따로 할 일 없음)에서 얻고, 근사값을 쓴 결과는 「어림」으로 표시한다. 판 없음은 콘텐츠 할 일로, 말투 실패와 나눈다 | F43 | FS-VCHK-12 | 충족 | `SceneReportF43` 시험(기본값이 `build/` 파일이 아닌 `ranges.rows()`인지 포함), 보고 「콘텐츠 할 일」 표 |
 | NFR-VCHK-01 | 표준 라이브러리만, 같은 입력·프로필·판이면 같은 결과, 게임 실행에 안 들어감 | README 6.1 | `db/tools/voice/` | 충족 | `test_deterministic`, 보고 `--check` |

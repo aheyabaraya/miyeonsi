@@ -233,6 +233,15 @@ class SceneReportF43(unittest.TestCase):
                                         'stages': [40, 60]}) + '\n', encoding='utf-8')
             self.assertEqual(sr.load_stage_ranges(path), {('ev.2024-05.festival', 'm05.b3', 'cast.04'): [40, 60]})
 
+    def test_stage_ranges_default_is_in_process_not_build_file(self):
+        from unittest import mock
+        from db.tools.voice import scene_report as sr
+        fake = [{'event_id': 'ev.2024-05.festival', 'beat_id': 'm05.b3', 'game_cast_id': 'cast.04', 'stages': [20, 40]}]
+        with mock.patch('db.tools.eventsys.ranges.rows', return_value=fake) as rows, \
+             mock.patch.object(sr, 'STAGE_RANGES_FILE', pathlib.Path('/nonexistent/stage_ranges.jsonl')):
+            self.assertEqual(sr.load_stage_ranges(), {('ev.2024-05.festival', 'm05.b3', 'cast.04'): [20, 40]})
+        rows.assert_called_once_with()
+
     def test_variant_todo_is_not_a_voice_failure(self):
         from db.tools.voice import scene_report as sr
         issues = [{'code': 'VARIANT_MISSING', 'severity': 'fail'}, {'code': 'PUNCT_EXCL_OVER', 'severity': 'warn'}]

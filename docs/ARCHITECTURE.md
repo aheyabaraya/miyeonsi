@@ -728,7 +728,7 @@ flowchart LR
 | 시드 JSONL | 사람·마이그레이션·`review approve --write-seed` | `yeardb.py` | 표별 JSONL, 시드 판 12 |
 | `year.json` | `yeardb.py export` | `p2_core`, `build_annual_module.py` | schemaVersion 4, 바이트 일치 |
 | actor JSON | `yeardb.py export` | Ren'Py 화면 | `miyeonsi.actor_asset.v1`, 바이트 일치 |
-| 범위 산출물 `build/eventsys/stage_ranges.jsonl` | event-system 계산기 `ranges.py` | 말투 검사기, `agentq.py packet` | `eventsys.ranges.v1`(열쇠: 설계 사건 ID·장면 ID·배역, 게임 사건·틀 비트 ID, stages, speech_tiers, event_month, relation, input_hash). `agentq`는 아직 (사건, 틀 비트) 시드 ID로 찾는다 → `game_event_id`·`game_beat_id`로 찾게 바꿀 일이 남음 |
+| 범위 산출물 `build/eventsys/stage_ranges.jsonl` (같은 줄을 `ranges.rows()`로도) | event-system 계산기 `ranges.py` | 말투 검사기(`ranges.rows()`, 파일 안 읽음), `agentq.py packet`(파일) | `eventsys.ranges.v1`(열쇠: 설계 사건 ID·장면 ID·배역, 게임 사건·틀 비트 ID, stages, speech_tiers, event_month, relation, input_hash). `agentq`는 아직 (사건, 틀 비트) 시드 ID로 찾는다 → `game_event_id`·`game_beat_id`로 찾게 바꿀 일이 남음 |
 | mbti 등록부 | mbti-criteria | migration 010, `sync-registry` | situation_tags v1, type_traps(커밋·sha256 기록) |
 | 말투 검사 결과 | voice-rules 검사기 | `agentq.py ingest` | `miyeonsi.voice_check_result.v1` |
 | 에이전트 출력 | 히로인 에이전트 | `agentq.py ingest` | 출력 판 3 |
@@ -890,4 +890,4 @@ flowchart LR
 ### 확장할 때
 - 유형 추가: 유형 말투 문서 + `type.<MBTI>.voice.json` + 등록부 한 줄. 코드는 그대로.
 - 형태소 분석기(V8)를 넣으면 `korean.classify`만 바꾼다. 결과 JSON은 그대로.
-- 단계 범위 파일이 생기면 `scene_report.STAGE_RANGE` 근사표 대신 그 파일을 읽는다.
+- 단계 범위는 `ranges.rows()`로 실행 안에서 얻는다(`build/` 파일 아님). `scene_report.STAGE_RANGE` 근사표는 범위 줄이 없는 장면에만 쓴다.
