@@ -1,0 +1,95 @@
+{
+  "schema": "scenefill.art.v1",
+  "scenes": {
+    "ev.2024-03.opening.entry": {
+      "background": "bg.business_hall.corridor.spring_day"
+    },
+    "m03.b1": {
+      "background": "bg.business_hall.classroom.spring_day"
+    },
+    "m03.b2": {
+      "background": "bg.business_hall.auditorium.evening"
+    },
+    "m03.b3": {
+      "background": "bg.cafeteria.spring_evening"
+    },
+    "m03.b4": {
+      "background": "bg.student_hall.lobby_booths.spring_dusk"
+    },
+    "m03.b5": {
+      "background": "bg.main_gate.spring_sunset"
+    },
+    "m03.b6": {
+      "background": "bg.main_gate.spring_sunset"
+    },
+    "ev.2024-03.opening.ending": {
+      "background": "bg.dorm_room.spring_night"
+    },
+    "ev.2024-05.festival.entry": {
+      "background": "bg.student_hall.festival_tents.may_windy_noon"
+    },
+    "m05.b1": {
+      "background": "bg.student_hall.festival_tents.may_windy_noon"
+    },
+    "m05.b2": {
+      "background": "bg.festival_grounds.may_afternoon"
+    },
+    "m05.b3": {
+      "background": "bg.field.stage_backstage.may_afternoon"
+    },
+    "m05.b4": {
+      "background": "bg.festival_grounds.may_cloudy_evening"
+    },
+    "m05.b5": {
+      "background": "bg.field.concert.may_night"
+    },
+    "ev.2024-05.festival.ending": {
+      "background": "bg.dorm_room.spring_night_rain"
+    },
+    "ev.2024-07.summer.entry": {
+      "background": "bg.business_hall.classroom.summer_morning"
+    },
+    "m07.b1": {
+      "background": "bg.business_hall.classroom.summer_morning"
+    },
+    "m07.b2": {
+      "background": "bg.cafeteria.summer_noon"
+    },
+    "m07.b3": {
+      "background": "bg.gate_street.summer_afternoon"
+    },
+    "m07.b4": {
+      "background": "bg.library.reading_room.summer_evening"
+    },
+    "m07.b5": {
+      "background": "bg.gate_street.summer_night_rain"
+    },
+    "ev.2024-07.summer.ending": {
+      "background": "bg.dorm_room.summer_night_rain"
+    },
+    "ev.2024-10.exam.entry": {
+      "background": "bg.library.study_room.autumn_afternoon"
+    },
+    "m10.b1": {
+      "background": "bg.library.study_room.autumn_afternoon"
+    },
+    "m10.b2": {
+      "background": "bg.library.study_room.autumn_night"
+    },
+    "m10.b3": {
+      "background": "bg.library.reading_room.autumn_night"
+    },
+    "m10.b4": {
+      "background": "bg.library.front.autumn_night_windy"
+    },
+    "m10.b5": {
+      "background": "bg.dorm_room.autumn_night"
+    },
+    "m10.b6": {
+      "background": "bg.library.reading_room.autumn_morning"
+    },
+    "ev.2024-10.exam.ending": {
+      "background": "bg.business_hall.corridor.autumn_morning"
+    }
+  }
+}

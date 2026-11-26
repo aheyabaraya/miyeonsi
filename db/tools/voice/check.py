@@ -16,7 +16,13 @@ RESULT_SCHEMA = 'miyeonsi.voice_check_result.v1'
 VARIANTS_SCHEMA = 'miyeonsi.voice_variants_result.v1'
 BATCH_SCHEMA = 'miyeonsi.voice_batch_result.v1'
 STAGES = (0, 20, 40, 60, 80)
-RANK = {'pass': 0, 'warn': 1, 'fail': 2}
+RANK = {'pass': 0, 'author_exception': 0, 'warn': 1, 'fail': 2}
+AUTHOR_EXCEPTION = 'author_exception'
+# Codes a writer may not switch off per line: they describe broken text or context, not voice.
+NOT_SWITCHABLE = frozenset(('TEXT_EMPTY', 'TEXT_NOT_NFC', 'TOKEN_MALFORMED', 'TOKEN_UNKNOWN_CAST',
+                            'TOKEN_JOSA_LITERAL', 'CTX_PROFILE_MISMATCH', 'CTX_STAGE_INVALID', 'CTX_STAGE_BEAT',
+                            'CTX_SHIFT_MISMATCH', 'CTX_TIER_INVALID', 'EMOTION_UNKNOWN',
+                            'VARIANT_MISSING', 'VARIANT_EXTRA'))
 EMOTIONS = ('sulk', 'jealousy', 'hurt', 'disappointment', 'wariness', 'flutter', 'moved', 'flustered', 'anger')
 SHIFT_OF = {'sulk': 'capPositive', 'hurt': 'capPositive', 'disappointment': 'capPositive',
             'jealousy': 'neutralToNegative', 'flutter': 'negativeToNeutral', 'moved': 'negativeToNeutral'}
@@ -47,6 +53,21 @@ def _worst(verdicts):
 
 def _verdict(issues):
     return _worst(i['severity'] for i in issues) if issues else 'pass'
+
+
+def off_codes_of(ctx, off_codes=None):
+    """Per-line author exceptions: ctx `voiceOff` plus the off_codes argument (lines file `voiceOff`)."""
+    codes = set((ctx or {}).get('voiceOff') or ()) | set(off_codes or ())
+    return frozenset(c for c in codes if isinstance(c, str) and c not in NOT_SWITCHABLE)
+
+
+def mark_author_exceptions(issues, off):
+    """Issues whose code the writer switched off on this line stay reported as `author_exception`."""
+    for issue in issues:
+        if issue['code'] in off and issue['severity'] != AUTHOR_EXCEPTION:
+            issue['offSeverity'] = issue['severity']
+            issue['severity'] = AUTHOR_EXCEPTION
+    return issues
 
 
 def _limit(code, count, lim, *, evidence='', sentence=None):
@@ -430,9 +451,14 @@ def _stages_of(profile, ctx):
     return [None] if profile.get('kind') == 'player' else []
 
 
-def check_line(text, profile, ctx, *, cast_catalog=None):
-    """One line (README §4.1). Never raises for content problems; returns result JSON (README §6.3)."""
+def check_line(text, profile, ctx, *, cast_catalog=None, off_codes=None):
+    """One line (README §4.1). Never raises for content problems; returns result JSON (README §6.3).
+
+    off_codes (or ctx `voiceOff`): codes the writer switched off on this line. Matching issues are
+    returned with severity `author_exception` and do not count toward the verdict.
+    """
     ctx = dict(ctx or {})
+    off = off_codes_of(ctx, off_codes)
     base = {
         'schema': RESULT_SCHEMA, 'lineID': ctx.get('lineID'), 'speakerID': ctx.get('speakerID'),
         'roleMBTI': ctx.get('roleMBTI'), 'profileID': profile.get('profileID'),
@@ -450,6 +476,7 @@ def check_line(text, profile, ctx, *, cast_catalog=None):
     common = _ctx_issues(profile, ctx)
     analysed, tok_issues, info = resolve_tokens(text, profile, cast_catalog)
     common += tok_issues
+    mark_author_exceptions(common, off)
     sentences, metrics = analyse(analysed, profile)
     by_stage = {}
     merged = {}
@@ -468,6 +495,7 @@ def check_line(text, profile, ctx, *, cast_catalog=None):
                 stage_issues.append(_issue('CTX_TIER_INVALID', 'fail', stage=stage,
                                            found={'month': ctx.get('month'), 'relation': ctx.get('relation')}))
         stage_issues += _stage_issues(prof, ctx, tier, sentences, metrics, analysed, info, stage)
+        mark_author_exceptions(stage_issues, off)
         by_stage['-' if stage is None else str(stage)] = _verdict(common + stage_issues)
         for i in stage_issues:
             key = (i['code'], i['severity'], i['sentenceIndex'], str(i['evidence']), str(i['found']))
@@ -497,9 +525,15 @@ def _content_words(text):
     return out
 
 
-def check_variants(variants, profile, ctx, *, cast_catalog=None):
-    """Speech-tier variant set (README §3.8). variants = {"polite": text, "casual": text}."""
+def check_variants(variants, profile, ctx, *, cast_catalog=None, off_codes=None):
+    """Speech-tier variant set (README §3.8). variants = {"polite": text, "casual": text}.
+
+    off_codes (or ctx `voiceOff`): per-line author exceptions, as in check_line.
+    """
     ctx = dict(ctx or {})
+    off = off_codes_of(ctx, off_codes)
+    if off:
+        ctx['voiceOff'] = sorted(off)
     issues = []
     stages = ctx.get('affectionStage') if isinstance(ctx.get('affectionStage'), list) else []
     tier_of = {}
@@ -523,6 +557,7 @@ def check_variants(variants, profile, ctx, *, cast_catalog=None):
             if bad:
                 res['issues'].append(_issue('VARIANT_TIER_LEVEL', 'fail', sentence=s['index'], evidence=s['text'],
                                             expected=['haeyo' if tier == 'polite' else 'banmal'], found=s['level']))
+        mark_author_exceptions(res['issues'], off)
         res['verdict'] = _worst([res['verdict'], _verdict(res['issues'])])
         tiers_result[tier] = res
     for t in reachable:
@@ -543,6 +578,7 @@ def check_variants(variants, profile, ctx, *, cast_catalog=None):
                     issues.append(_issue('VARIANT_CONTENT_DRIFT', 'fail', found=round(overlap, 2), expected=['>= 0.7']))
                 elif overlap < 0.7:
                     issues.append(_issue('VARIANT_CONTENT_DRIFT', 'warn', found=round(overlap, 2), expected=['>= 0.7']))
+    mark_author_exceptions(issues, off)
     verdict = _worst([_verdict(issues)] + [r['verdict'] for r in tiers_result.values()])
     return {'schema': VARIANTS_SCHEMA, 'lineID': ctx.get('lineID'), 'profileID': profile.get('profileID'),
             'profileSHA256': profile.get('_sha256'), 'checkerVersion': CHECKER_VERSION,
@@ -579,7 +615,8 @@ def check_batch(results, profile):
         cap = ((profile.get('punctuation') or {}).get('exclaim') or {}).get('batchLineShareMax')
         if cap is not None and excl / len(lines) > cap:
             issues.append(_issue('BATCH_EXCL_RATE', 'warn', expected=[cap], found=round(excl / len(lines), 3)))
-        play = sum(1 for r in lines if any(i['code'] == 'HON_PLAY_UNTAGGED' for i in r.get('issues', [])))
+        play = sum(1 for r in lines if any(i['code'] == 'HON_PLAY_UNTAGGED' and i['severity'] != AUTHOR_EXCEPTION
+                                           for i in r.get('issues', [])))
         pcap = ((profile.get('speechLevel') or {}).get('playRegister') or {})
         pcap = pcap.get('batchShareMax') if isinstance(pcap, dict) else None
         if pcap is not None and play / len(lines) > pcap:
