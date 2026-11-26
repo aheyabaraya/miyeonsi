@@ -36,7 +36,7 @@ class CollabTests(unittest.TestCase):
     def test_rejects_option_keys_heroine_and_token_without_write(self):
         for mutate in (
             lambda d: d['options'][0].update(key='b'),
-            lambda d: d['lines'][0].update(speaker='narrator'),
+            lambda d: (d['lines'][0].update(speaker='narrator'), d['options'][0]['reactions'][0].update(speaker='narrator')),
             lambda d: d['lines'][0].update(text='안녕 {cast:bad}'),
         ):
             candidate = json.loads(json.dumps(self.scene))
