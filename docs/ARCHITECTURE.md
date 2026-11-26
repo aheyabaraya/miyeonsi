@@ -773,3 +773,39 @@ flowchart LR
 
 ### 확장할 때
 히로인을 더 등장시키려면 시드에 배역·배정·그림 행과 사건의 `event_cast_binding` 두 줄(active, effect_target), 선택지별 `effect` 행을 더한다. 검사·화면 배치(최대 3명)·시작 호감은 자동으로 따라온다. 배역이 늘면 구조 지문이 바뀌므로 `scripts/save_compat.py snapshot` 뒤 `save_migrations.json`에 `castChanges add` 한 줄을 검토해 넣는다(추가만이면 자동 이전이 안 됨: 배역 집합이 같아야 자동). 줄 단위 등장·퇴장은 아직 없다(시드 열 필요, PR 5 소관).
+
+## 계산기·예산 검사 구조 · 제작 1단계
+
+### 책임
+맡는 것: 사건 설계 데이터 검증, 선택 하나의 점수 규칙(유일한 구현), 사건 끝 처리의 런타임 대조, 대사 칸·실행 수, 80점 예산 R1~R8. 맡지 않는 것: 게임 실행 중 계산(런타임 `p2_core`), 시드 쓰기, 단계 범위 파일(`ranges.py`, 다음), 펼치기 미리보기(`expand.py`, 2단계), 말투 검사(PR 4 제작).
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  FX[3월 first-month.event.json<br/>5·7·10월 fixtures/prototype.events.json] --> MODEL[model.py]
+  SEED[db/seed 규칙 행] --> RULES[rules.py]
+  TYPES[유형 문서 7절] --> RULES
+  MODEL --> COUNT[count.py]
+  MODEL --> SIM[simulate.py]
+  RULES --> SIM
+  YEAR[year.json 달력·새얀 51사건] --> SIM
+  SIM --> CONC[conclude.py]
+  SIM --> OPEN[open.py]
+  SIM --> BUD[budget.py]
+  CONC -. 같은 결과 시험 .- CORE[p2_core.py]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 사건 설계 데이터 | event-system 설계(3월), 이 도구의 fixture(5·7·10월) | `model.events()` | `eventsys.design.v1`, `developmentOnly` |
+| 규칙 값 | 시드 `rule_pole_affection`·`emotion`·`type_trap`·`rule_event_outcome`·`rule_dropout`·`initial_profile_affection` | `rules`·`conclude` | 시드 판 12 |
+| count 보고 | `count.calculate()` | 제작 계획, PR | JSON(정렬 키) |
+| budget 보고 | `budget.calculate()` | Founder 검토, 대사 생성 전 점검 | JSON(정렬 키), R1~R8 × 묶음 0·10·20·30·40 |
+
+### 정본과 다시 만드는 것
+정본: 시드 규칙 행, `docs/design/event-system/*`, `year.json`(시드에서 내보낸 것). 이 도구의 출력은 모두 다시 만드는 산출물이며 저장소에 넣지 않는다. 5·7·10월 fixture는 설계 표를 옮긴 사본이다. 사건이 시드로 들어가면 fixture 대신 시드를 읽게 바꾼다.
+
+### 확장할 때
+히로인·사건이 늘면 fixture(나중엔 시드)에 사건을 더하면 된다. 배역 MBTI는 `cast.jsonl`에서, A·B는 자리 `@a`·`@b`에서 읽는다. 규칙 값은 시드 행만 바꾼다. 점수 규칙을 바꿀 때는 `rules.py`만 고치고 `test_eventsys_rules`를 늘린다.
+

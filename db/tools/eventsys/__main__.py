@@ -1,0 +1,90 @@
+"""CLI for prototype event counts, budget checks and validation."""
+import argparse
+import json
+from . import budget, count
+from .model import events, unresolved
+
+
+def render(command, result):
+    if command == 'count':
+        lines = [f'Base line cells: {result["base_cells"]}',
+                 f'Heroine runs: {result["heroine_runs"]}',
+                 f'Total runs: {result["total_runs"]}',
+                 f'With beat-body drafts: {result["with_body_drafts"]}',
+                 f'Beat x present heroines: {result["beat_present"]}']
+        lines += [f'  {event}: {value}' for event, value in result['per_event_beat_present'].items()]
+        lines += [f'  paths {event}: sequences={value["decision_sequences"]}, played={value["distinct_played_paths"]}'
+                  for event, value in result['path_counts'].items()]
+        lines += [f'  {key}: {value}' for key, value in result['blocks'].items()]
+        lines += [f'Stage-split cells: UNKNOWN ({result["stage_split_reason"]})']
+        return '\n'.join(lines)
+    if command == 'budget':
+        bands = ('0', '10', '20', '30', '40')
+        lines = ['Rule | 0 | 10 | 20 | 30 | 40 | Overall']
+        for name in (f'R{i}' for i in range(1, 9)):
+            row = result[name]
+            lines.append(' | '.join([name] + [row['bands'][band]['status'] for band in bands] + [row['status']]))
+        lines.append('R1 cast.01 letter final affection (pessimistic/optimistic): ' + ', '.join(
+            f'{band}={result["R1"]["bands"][band]["bounds"]["pessimistic"]}/'
+            f'{result["R1"]["bands"][band]["bounds"]["optimistic"]}' for band in bands))
+        lines.append('R2 caps known/including-pending/cap: ' + ', '.join(
+            f'{name}={item["known"]}/{item["includingPending"]}/{item["cap"]}'
+            for name, item in result['R2']['bands']['0']['caps'].items()))
+        lines.append('R3: UNKNOWN (EV10 undecided); opt first 80 by target and band (pessimistic/optimistic):')
+        for cast in result['representatives']:
+            lines.append('  ' + cast + ': ' + ', '.join(
+                f'{band}={result["R3"]["bands"][band]["first80"][cast]["pessimistic"] or "none"}/'
+                f'{result["R3"]["bands"][band]["first80"][cast]["optimistic"] or "none"}' for band in bands))
+        lines.append('R4 letter/slip1 safe from dropout by target/band (pessimistic/optimistic):')
+        for cast in result['representatives']:
+            lines.append('  ' + cast + ': ' + ', '.join(
+                f'{band}={result["R4"]["bands"][band]["targets"][cast]["bounds"]["pessimistic"]}/'
+                f'{result["R4"]["bands"][band]["targets"][cast]["bounds"]["optimistic"]}' for band in bands))
+        lines.append('R5 (F27) min relationship ended by band (pessimistic/optimistic): ' + ', '.join(
+            f'{band}={result["R5"]["bands"][band]["ended"]["pessimistic"]}/'
+            f'{result["R5"]["bands"][band]["ended"]["optimistic"]}' for band in bands))
+        lines.append('R6 ladder rungs completed by October (pessimistic/optimistic):')
+        for cast in result['R6']['bands']['0']['targets']:
+            lines.append('  ' + cast + ': ' + ', '.join(
+                f'{band}={result["R6"]["bands"][band]["targets"][cast]["bounds"]["pessimistic"]}/'
+                f'{result["R6"]["bands"][band]["targets"][cast]["bounds"]["optimistic"]}' for band in bands))
+        lines.append('R7 eligible casts by band (pessimistic/optimistic): ' + ', '.join(
+            f'{band}={result["R7"]["bands"][band]["eligible"]["pessimistic"]}/'
+            f'{result["R7"]["bands"][band]["eligible"]["optimistic"]}' for band in bands))
+        lines.append('R8 May/July/October affection by target/band (pessimistic/optimistic):')
+        for cast in result['representatives']:
+            lines.append('  ' + cast + ': ' + ', '.join(
+                f'{band}=' + '/'.join(str(result['R8']['bands'][band]['targets'][cast]['bounds'][which][month])
+                                     for month in ('5월', '7월', '10월') for which in ('pessimistic', 'optimistic'))
+                for band in bands))
+        lines.append('Representative player MBTI by target/band:')
+        for cast, mapping in result['representatives'].items():
+            lines.append('  ' + cast + ': ' + ', '.join(f'{band}={value or "none"}' for band, value in mapping.items()))
+        known = result['knownItems'][0]
+        lines.append('Known (F26): Saeyan opt first 80 accepted; fix with EV16: ' + ', '.join(
+            f'{band}={known["first80ByBand"][band]["pessimistic"] or "none"}/'
+            f'{known["first80ByBand"][band]["optimistic"] or "none"}' for band in bands))
+        simultaneous = result['simultaneous100AtBoundary']['byPolicyBand']
+        groups = [f'{policy}:{band}=' + ','.join(sorted({'+'.join(item['heroines']) for item in items}))
+                  for policy, by_band in simultaneous.items() for band, items in by_band.items() if items]
+        lines.append('Simultaneous 100 at boundary (informational; endings after route lock): ' +
+                     (', '.join(groups) if groups else 'none'))
+        lines.append('Unresolved inputs: ' + ', '.join(dict.fromkeys(x['beat'] for x in result['declaredGaps'])))
+        lines.append('Ladder assumption: ' + result['ladderAssumption'])
+        return '\n'.join(lines)
+    return f'VALID: four design events; {len(result["unresolved"])} unresolved inputs: ' + ', '.join(
+        dict.fromkeys(x['beat'] for x in result['unresolved']))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument('command', choices=('count', 'budget', 'validate'))
+    parser.add_argument('--json', action='store_true')
+    args = parser.parse_args(argv)
+    result = count.calculate() if args.command == 'count' else budget.calculate() if args.command == 'budget' else {
+        'valid': True, 'unresolved': unresolved(events())}
+    print(json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(',', ':')) if args.json else render(args.command, result))
+
+
+if __name__ == '__main__':
+    main()

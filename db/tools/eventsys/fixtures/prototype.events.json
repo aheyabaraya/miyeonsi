@@ -1,0 +1,769 @@
+{
+  "schema": "eventsys.design.v1",
+  "developmentOnly": true,
+  "status": "design-candidate-unapproved",
+  "ladder": {
+    "thresholds": [20, 40, 60],
+    "beatsPerRung": 2,
+    "source": "docs/design/event-system/README.md 4.1; EV26"
+  },
+  "beatFlags": {
+    "m03.b6": {"highExpectation": true, "source": "docs/design/event-system/first-month.md 4 b6; 15 page date invitation"}
+  },
+  "events": [
+    {
+      "eventID": "ev.2024-05.festival",
+      "templateID": "tpl.monthly.v1",
+      "monthKey": "2024-05",
+      "date": "2024-05-24",
+      "insertAfter": "p3.saeyan.showing",
+      "derivedSlots": {
+        "@d": "prototype.md 4.3 focus D"
+      },
+      "slotCandidates": {
+        "@main": [
+          {
+            "cast": "cast.01",
+            "mbti": "ENFP"
+          }
+        ],
+        "@a": [
+          {
+            "cast": "cast.04",
+            "mbti": "INFP"
+          }
+        ],
+        "@b": [
+          {
+            "cast": "cast.08",
+            "mbti": "ISTP"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "beatID": "m05.b1",
+          "order": 100,
+          "place": "학생회관",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "S/N",
+          "options": [
+            {
+              "key": "a",
+              "family": "personality",
+              "appeal": "S"
+            },
+            {
+              "key": "b",
+              "family": "personality",
+              "appeal": "N"
+            },
+            {
+              "key": "c",
+              "family": "personality",
+              "appeal": null
+            }
+          ],
+          "flow": "next_beat",
+          "situation": null
+        },
+        {
+          "beatID": "m05.b2",
+          "order": 200,
+          "place": "축제장",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "memory",
+          "memoryRead": [
+            "mem.m03_walk",
+            null
+          ],
+          "options": [
+            {
+              "key": "a",
+              "family": "memory",
+              "recall": [
+                "mem.m03_walk",
+                null
+              ]
+            },
+            {
+              "key": "b",
+              "family": "authored",
+              "authored": {
+                "@main": 0,
+                "@a": 0,
+                "@b": 0
+              }
+            },
+            {
+              "key": "c",
+              "family": "authored",
+              "authored": {
+                "@main": -5,
+                "@a": -5,
+                "@b": -5
+              }
+            }
+          ],
+          "flow": "next_beat",
+          "situation": null,
+          "unresolvedMemoryRead": "activity time key not authored"
+        },
+        {
+          "beatID": "m05.b3",
+          "order": 300,
+          "place": "운동장",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "T/F",
+          "options": [
+            {
+              "key": "a",
+              "family": "personality",
+              "appeal": "T"
+            },
+            {
+              "key": "b",
+              "family": "personality",
+              "appeal": "F"
+            },
+            {
+              "key": "c",
+              "family": "personality",
+              "appeal": null
+            }
+          ],
+          "flow": "next_beat",
+          "situation": null
+        },
+        {
+          "beatID": "m05.b4",
+          "order": 400,
+          "place": "축제장",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "relationship",
+          "situation": null,
+          "trapPending": "A and B values after approval",
+          "options": [
+            {
+              "key": "a",
+              "family": "authored",
+              "authored": {
+                "@main": null,
+                "@a": null,
+                "@b": null
+              }
+            },
+            {
+              "key": "b",
+              "family": "authored",
+              "authored": {
+                "@main": null,
+                "@a": null,
+                "@b": null
+              }
+            },
+            {
+              "key": "c",
+              "family": "authored",
+              "authored": {
+                "@main": null,
+                "@a": null,
+                "@b": null
+              }
+            }
+          ],
+          "flow": "next_beat"
+        },
+        {
+          "beatID": "m05.b5",
+          "order": 500,
+          "place": "운동장",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "favor",
+          "stageBeat": true,
+          "flow": "end_event",
+          "memoryWrite": "mem.m05_concert",
+          "options": [
+            {
+              "key": "a",
+              "family": "authored",
+              "authored": {
+                "@main": 5,
+                "@a": 0,
+                "@b": 0
+              },
+              "favors": "@main",
+              "writes": [
+                "mem.m05_concert"
+              ]
+            },
+            {
+              "key": "b",
+              "family": "authored",
+              "authored": {
+                "@main": 0,
+                "@a": 5,
+                "@b": 5
+              },
+              "favors": "@d",
+              "writes": [
+                "mem.m05_concert"
+              ]
+            },
+            {
+              "key": "c",
+              "family": "authored",
+              "authored": {
+                "@main": 0,
+                "@a": 0,
+                "@b": 0
+              }
+            }
+          ],
+          "situation": null
+        }
+      ],
+      "memoryFlags": [
+        {
+          "id": "mem.m05_concert",
+          "scope": "relationship"
+        }
+      ],
+      "ending": {
+        "conclusionLines": {
+          "perCast": [
+            "good",
+            "same",
+            "bad"
+          ]
+        },
+        "clears": [
+          "present"
+        ]
+      },
+      "opens": []
+    },
+    {
+      "eventID": "ev.2024-07.summer",
+      "templateID": "tpl.monthly.v1",
+      "monthKey": "2024-07",
+      "date": "2024-07-19",
+      "insertAfter": "p3.saeyan.summer",
+      "slotCandidates": {
+        "@main": [
+          {
+            "cast": "cast.01",
+            "mbti": "ENFP"
+          }
+        ],
+        "@a": [
+          {
+            "cast": "cast.04",
+            "mbti": "INFP"
+          }
+        ],
+        "@b": [
+          {
+            "cast": "cast.08",
+            "mbti": "ISTP"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "beatID": "m07.b1",
+          "order": 100,
+          "place": "경영학관",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "J/P",
+          "options": [
+            {
+              "key": "a",
+              "family": "personality",
+              "appeal": "J"
+            },
+            {
+              "key": "b",
+              "family": "personality",
+              "appeal": "P"
+            },
+            {
+              "key": "c",
+              "family": "personality",
+              "appeal": null
+            }
+          ],
+          "flow": "next_beat",
+          "situation": null
+        },
+        {
+          "beatID": "m07.b2",
+          "order": 200,
+          "place": "식당",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "memory",
+          "memoryRead": [
+            "mem.m05_concert",
+            null
+          ],
+          "options": [
+            {
+              "key": "a",
+              "family": "memory",
+              "recall": [
+                "mem.m05_concert",
+                null
+              ]
+            },
+            {
+              "key": "b",
+              "family": "authored",
+              "authored": {
+                "@main": 0,
+                "@a": 0,
+                "@b": 0
+              }
+            },
+            {
+              "key": "c",
+              "family": "authored",
+              "authored": {
+                "@main": null,
+                "@a": null,
+                "@b": null
+              }
+            }
+          ],
+          "flow": "next_beat",
+          "situation": null,
+          "unresolvedMemoryRead": "activity time key not authored"
+        },
+        {
+          "beatID": "m07.b3",
+          "order": 300,
+          "place": "정문 거리",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "E/I",
+          "options": [
+            {
+              "key": "a",
+              "family": "personality",
+              "appeal": "E"
+            },
+            {
+              "key": "b",
+              "family": "personality",
+              "appeal": "I"
+            },
+            {
+              "key": "c",
+              "family": "personality",
+              "appeal": null
+            }
+          ],
+          "flow": "next_beat",
+          "situation": null
+        },
+        {
+          "beatID": "m07.b4",
+          "order": 400,
+          "place": "도서관",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "relationship",
+          "options": [
+            {
+              "key": "a",
+              "family": "authored",
+              "authored": {
+                "@main": null,
+                "@a": null,
+                "@b": null
+              }
+            },
+            {
+              "key": "b",
+              "family": "authored",
+              "authored": {
+                "@main": null,
+                "@a": null,
+                "@b": null
+              }
+            },
+            {
+              "key": "c",
+              "family": "authored",
+              "authored": {
+                "@main": null,
+                "@a": null,
+                "@b": null
+              }
+            }
+          ],
+          "flow": "next_beat",
+          "situation": null
+        },
+        {
+          "beatID": "m07.b5",
+          "order": 500,
+          "place": "정문 거리",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "E/I",
+          "stageBeat": true,
+          "flow": "end_event",
+          "options": [
+            {
+              "key": "a",
+              "family": "personality",
+              "appeal": "E"
+            },
+            {
+              "key": "b",
+              "family": "personality",
+              "appeal": "I"
+            },
+            {
+              "key": "c",
+              "family": "personality",
+              "appeal": null
+            }
+          ],
+          "situation": null
+        }
+      ],
+      "memoryFlags": [],
+      "ending": {
+        "conclusionLines": {
+          "perCast": [
+            "good",
+            "same",
+            "bad"
+          ]
+        },
+        "clears": [
+          "present"
+        ]
+      },
+      "opens": []
+    },
+    {
+      "eventID": "ev.2024-10.exam",
+      "templateID": "tpl.monthly.v1",
+      "monthKey": "2024-10",
+      "date": "2024-10-25",
+      "insertBefore": "p3.common.exam",
+      "derivedSlots": {
+        "@d": "prototype.md 4.3 focus D"
+      },
+      "slotCandidates": {
+        "@main": [
+          {
+            "cast": "cast.01",
+            "mbti": "ENFP"
+          }
+        ],
+        "@a": [
+          {
+            "cast": "cast.04",
+            "mbti": "INFP"
+          }
+        ],
+        "@b": [
+          {
+            "cast": "cast.08",
+            "mbti": "ISTP"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "beatID": "m10.b1",
+          "order": 100,
+          "place": "도서관",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "S/N",
+          "options": [
+            {
+              "key": "a",
+              "family": "personality",
+              "appeal": "S"
+            },
+            {
+              "key": "b",
+              "family": "personality",
+              "appeal": "N"
+            },
+            {
+              "key": "c",
+              "family": "personality",
+              "appeal": null
+            }
+          ],
+          "flow": "next_beat",
+          "situation": null
+        },
+        {
+          "beatID": "m10.b2",
+          "order": 200,
+          "place": "도서관",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "T/F",
+          "options": [
+            {
+              "key": "a",
+              "family": "personality",
+              "appeal": "T"
+            },
+            {
+              "key": "b",
+              "family": "personality",
+              "appeal": "F"
+            },
+            {
+              "key": "c",
+              "family": "personality",
+              "appeal": null
+            }
+          ],
+          "flow": "next_beat",
+          "situation": null
+        },
+        {
+          "beatID": "m10.b3",
+          "order": 300,
+          "place": "도서관",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "E/I",
+          "options": [
+            {
+              "key": "a",
+              "family": "personality",
+              "appeal": "E"
+            },
+            {
+              "key": "b",
+              "family": "personality",
+              "appeal": "I"
+            },
+            {
+              "key": "c",
+              "family": "personality",
+              "appeal": null
+            }
+          ],
+          "flow": "next_beat",
+          "situation": null
+        },
+        {
+          "beatID": "m10.b4",
+          "order": 400,
+          "place": "도서관 앞",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "memory",
+          "memoryRead": [
+            "mem.m03_walk",
+            "mem.m05_concert"
+          ],
+          "options": [
+            {
+              "key": "a",
+              "family": "memory",
+              "recall": [
+                "mem.m03_walk",
+                "mem.m05_concert"
+              ]
+            },
+            {
+              "key": "b",
+              "family": "authored",
+              "authored": {
+                "@main": 0,
+                "@a": 0,
+                "@b": 0
+              }
+            },
+            {
+              "key": "c",
+              "family": "authored",
+              "authored": {
+                "@main": null,
+                "@a": null,
+                "@b": null
+              }
+            }
+          ],
+          "flow": "next_beat",
+          "situation": null
+        },
+        {
+          "beatID": "m10.b5",
+          "order": 500,
+          "place": "기숙사",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "relationship",
+          "options": [
+            {
+              "key": "a",
+              "family": "authored",
+              "authored": {
+                "@main": null,
+                "@a": null,
+                "@b": null
+              }
+            },
+            {
+              "key": "b",
+              "family": "authored",
+              "authored": {
+                "@main": null,
+                "@a": null,
+                "@b": null
+              }
+            },
+            {
+              "key": "c",
+              "family": "authored",
+              "authored": {
+                "@main": null,
+                "@a": null,
+                "@b": null
+              }
+            }
+          ],
+          "flow": "next_beat",
+          "situation": null
+        },
+        {
+          "beatID": "m10.b6",
+          "order": 600,
+          "place": "도서관",
+          "slots": [
+            "@main",
+            "@a",
+            "@b"
+          ],
+          "choiceKind": "favor",
+          "stageBeat": true,
+          "flow": "end_event",
+          "memoryWrite": "mem.m10_study",
+          "options": [
+            {
+              "key": "a",
+              "family": "authored",
+              "authored": {
+                "@main": 5,
+                "@a": 0,
+                "@b": 0
+              },
+              "favors": "@main",
+              "writes": [
+                "mem.m10_study"
+              ]
+            },
+            {
+              "key": "b",
+              "family": "authored",
+              "authored": {
+                "@main": 0,
+                "@a": 5,
+                "@b": 5
+              },
+              "favors": "@d",
+              "writes": [
+                "mem.m10_study"
+              ]
+            },
+            {
+              "key": "c",
+              "family": "authored",
+              "authored": {
+                "@main": 0,
+                "@a": 0,
+                "@b": 0
+              }
+            }
+          ],
+          "situation": null
+        }
+      ],
+      "memoryFlags": [
+        {
+          "id": "mem.m10_study",
+          "scope": "relationship"
+        }
+      ],
+      "ending": {
+        "conclusionLines": {
+          "perCast": [
+            "good",
+            "same",
+            "bad"
+          ]
+        },
+        "clears": [
+          "present"
+        ]
+      },
+      "opens": []
+    }
+  ]
+}
