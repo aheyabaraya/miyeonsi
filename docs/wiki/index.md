@@ -61,6 +61,7 @@ Status: 뼈대 · 2026-11-25
 협업 도구(웹, 제안 ADR-0003):
 
 - [파일 하나 파트 하나](rules/part-ownership.md) — 그림·기획·작가·소리 담당이 각자 자기 파일만 쓰고, 시드·year.json은 명령이 다시 만든다 (협업 도구)
+- [협업 변경함](data/collab-change-store.md) — Supabase 운송함의 행·상태·권한과 개발자 가져오기 (협업 사이트 v2)
 
 제작 DB(PR 5):
 
