@@ -165,7 +165,7 @@ Founder 확인 뒤 Codex(Sol, 노력 medium)가 구현한다. 넘길 때 이 문
 | `scene_kind` | `entry`(도입: 사건에 들어온 순간의 범위) 또는 `beat` |
 | `min_affection`, `max_affection` | 그 장면의 선택 **직전**(도입은 사건 시작) 가능한 호감. 플레이어 MBTI 16개 합집합, 등장 하한 반영, 0~100. 계산법은 아래 |
 | `stages` | 걸리는 단계(0/20/40/60/80) 오름차순, 최소~최대 사이 전부. 100은 80 얼굴. 그 사건에 설 수 없는 히로인은 줄이 없다 |
-| `stage_split` | 단계 비트 표시. 계산기 비트 데이터의 `stageBeat`(3월 b5·5월 b5·7월 b5·10월 b6)를 옮김. 시드 `template_beat.stage_split`과 다르면 `ranges` 출력에 적는다(지금 시드는 이 4개도 0이라 출력에 4개가 나온다. 시드를 맞추는 일은 `seed-scenes` 후속) |
+| `stage_split` | 단계 비트 표시. 계산기 비트 데이터의 `stageBeat`(3월 b5·5월 b5·7월 b5·10월 b6)를 옮김. 시드 `template_beat.stage_split`도 `seed-scenes`가 같은 값(1)으로 쓴다. 다르면 `ranges` 출력에 적고 `ranges --check`가 `E_STAGE_SPLIT`으로 실패한다(2026-11-26 후속) |
 | `cells` | 그 줄의 칸 수: 비트는 3(선택지마다 반응 하나), 도입은 1(첫마디). `stage_split`이면 × 단계 수 |
 | `event_month` | 그 사건이 열리는 달 "YYYY-MM"(사건 데이터 `monthKey`) |
 | `relation` | 시드 `cast.relation`(`peer`/`senior`/`ta`) 그대로, 배정 전이면 `null`. db-schema 패킷은 이 값과 `cast.relation`이 다르면 P016으로 멈춘다 |

@@ -728,7 +728,7 @@ flowchart LR
 | 시드 JSONL | 사람·마이그레이션·`review approve --write-seed` | `yeardb.py` | 표별 JSONL, 시드 판 12 |
 | `year.json` | `yeardb.py export` | `p2_core`, `build_annual_module.py` | schemaVersion 4, 바이트 일치 |
 | actor JSON | `yeardb.py export` | Ren'Py 화면 | `miyeonsi.actor_asset.v1`, 바이트 일치 |
-| 범위 산출물 `build/eventsys/stage_ranges.jsonl` (같은 줄을 `ranges.rows()`로도) | event-system 계산기 `ranges.py` | 말투 검사기(`ranges.rows()`, 파일 안 읽음), `agentq.py packet`(파일) | `eventsys.ranges.v1`(열쇠: 설계 사건 ID·장면 ID·배역, 게임 사건·틀 비트 ID, stages, speech_tiers, event_month, relation, input_hash). `agentq`는 아직 (사건, 틀 비트) 시드 ID로 찾는다 → `game_event_id`·`game_beat_id`로 찾게 바꿀 일이 남음 |
+| 범위 산출물 `build/eventsys/stage_ranges.jsonl` (같은 줄을 `ranges.rows()`로도) | event-system 계산기 `ranges.py` | 말투 검사기(`ranges.rows()`, 파일 안 읽음), `agentq.py packet`(파일) | `eventsys.ranges.v1`(열쇠: 설계 사건 ID·장면 ID·배역, 게임 사건·틀 비트 ID, stages, speech_tiers, event_month, relation, input_hash). `agentq`는 (`game_event_id`, `game_beat_id`, `game_cast_id`)로 찾는다(2026-11-26 후속) |
 | mbti 등록부 | mbti-criteria | migration 010, `sync-registry` | situation_tags v1, type_traps(커밋·sha256 기록) |
 | 말투 검사 결과 | voice-rules 검사기 | `agentq.py ingest` | `miyeonsi.voice_check_result.v1` |
 | 에이전트 출력 | 히로인 에이전트 | `agentq.py ingest` | 출력 판 3 |
@@ -891,3 +891,36 @@ flowchart LR
 - 유형 추가: 유형 말투 문서 + `type.<MBTI>.voice.json` + 등록부 한 줄. 코드는 그대로.
 - 형태소 분석기(V8)를 넣으면 `korean.classify`만 바꾼다. 결과 JSON은 그대로.
 - 단계 범위는 `ranges.rows()`로 실행 안에서 얻는다(`build/` 파일 아님). `scene_report.STAGE_RANGE` 근사표는 범위 줄이 없는 장면에만 쓴다.
+
+## 후속 정리 구조 · 나츠 첫 만남 · 단계 비트 · 범위 열쇠 (2026-11-26)
+
+### 책임
+맡는 것: 장면 채우기 사건의 첫 만남 효과(시드 생성), 단계 비트 표시, 그 표시를 지키는 검사, 옛 세이브의 플래그 채우기, `agentq` 범위 열쇠.
+맡지 않는 것: 단계별 반응 대사(대사 생성 단계), 나츠 관계(EV38), 판 5 내보내기.
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  SC["scenes.json 등장<br/>+ 계산기 stageBeat"] --> SS["seed-scenes<br/>scene_seed.py"]
+  PRE["앞 시드 효과<br/>p3.saeyan.meet: 새얀·루아"] --> SS
+  SS --> EF["effect 10117<br/>m03.end → 나츠 introduced"]
+  SS --> TB["template_beat.stage_split = 1<br/>단계 비트 4개"]
+  EF --> EX["yeardb.py export<br/>year.json onComplete"]
+  TB --> F168["check_f16_export<br/>모두 단계 없음 → WARN F168"]
+  TB --> RC["ranges --check<br/>E_STAGE_SPLIT"]
+  EX --> RT["p2_core 효과 → 카사노바의 눈"]
+  EX --> SV["save_compat snapshot<br/>fc91d2b5…"]
+  SV --> MG["이전 줄 + flagBackfill<br/>149614a0… → fc91d2b5…"]
+  RNG["stage_ranges.jsonl"] -->|game_event_id · game_beat_id · game_cast_id| AQ["agentq packet · review"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| 이전 줄 `flagBackfill` | 사람(검토한 이전 줄) | `save_contract._apply_step` | `[{scope: relationship\|world, gameCastID?, flag, value: bool, whenCompletedEvent}]`. 그 사건이 완료 목록에 있으면 플래그만 켠다 |
+| `WARN F168` | `yeardb` 내보내기 | 사람(콘텐츠 할 일) | `stage beat <beat_id>: stage variants not drafted` |
+| `E_STAGE_SPLIT` | `ranges --check` | 사람·검증 | 시드 `stage_split`이 계산기 `stageBeat`와 다르면 실패 |
+
+### 확장할 때
+- 히로인을 더해 장면 채우기 사건에 처음 세우면, 앞 사건에 `introduced` 효과가 없을 때 `seed-scenes`가 그 사건 마무리에 자동으로 단다. 구조 지문이 바뀌므로 이전 줄을 하나 더한다(이미 그 사건을 지난 세이브는 `flagBackfill`).
+

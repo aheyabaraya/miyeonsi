@@ -417,8 +417,8 @@ screen night_summary(command):
                             spacing 30
                             text ("%s 호감  %d / 100" % (row['name'], row['affection'])) size 28 xsize 420
                             bar value row['affection'] range 100 xsize 700 yalign .5
-                        text visual_presentation.eye_stage_text(row['affectionStage']) size 20 color "#c6c9ed"
-                        text ("MBTI " + (row['mbti'] or "미정")) size 20 color "#c6c9ed"
+                        # one line for stage + MBTI so three heroines fit the frame (followups 2026-11-26)
+                        text (visual_presentation.eye_stage_text(row['affectionStage']) + "   ·   MBTI " + (row['mbti'] or "미정")) size 20 color "#c6c9ed"
                 else:
                     vbox:
                         spacing 4
@@ -625,8 +625,7 @@ screen journal():
                             if row['visible']:
                                 text ("호감 %d / 100" % row['affection']) size 27 color "#c6c9ed"
                                 bar value row['affection'] range 100 xsize 530
-                                text visual_presentation.eye_stage_text(row['affectionStage']) size 20 color "#c6c9ed"
-                                text ("MBTI " + (row['mbti'] or "미정")) size 20 color "#c6c9ed"
+                                text (visual_presentation.eye_stage_text(row['affectionStage']) + "   ·   MBTI " + (row['mbti'] or "미정")) size 20 color "#c6c9ed"
                             else:
                                 text visual_presentation.eye_lock_text(row['lockReason']) size 20 color "#c6c9ed"
                         text ("함께할 사람: " + route_name()) size 25 xsize 540 color "#c6c9ed"

@@ -260,3 +260,16 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | FR-VCHK-08 | 줄임말은 문자·단체방 화면에서만 유형이 허용할 때 쓴다. 화면은 장면 데이터에서 읽는다 | F40 | FS-VCHK-11 | 충족 | `test_istp_chat_abbreviation_only_on_message_screen` |
 | FR-VCHK-09 | 닿는 호감 단계는 계산기 범위(실행 안에서 계산, 새 사본에서도 따로 할 일 없음)에서 얻고, 근사값을 쓴 결과는 「어림」으로 표시한다. 판 없음은 콘텐츠 할 일로, 말투 실패와 나눈다 | F43 | FS-VCHK-12 | 충족 | `SceneReportF43` 시험(기본값이 `build/` 파일이 아닌 `ranges.rows()`인지 포함), 보고 「콘텐츠 할 일」 표 |
 | NFR-VCHK-01 | 표준 라이브러리만, 같은 입력·프로필·판이면 같은 결과, 게임 실행에 안 들어감 | README 6.1 | `db/tools/voice/` | 충족 | `test_deterministic`, 보고 `--check` |
+
+## 후속 정리 · 나츠 첫 만남 · 단계 비트 · 범위 열쇠 (2026-11-26)
+
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-FU-01 | 게임이 나츠를 만난 것을 기록하고, 카사노바의 눈이 그 뒤 나츠의 호감·단계·MBTI를 연다 | Founder 2026-11-26, 기획서 6쪽 | FS-FU-01 | 충족 | `test_scene_fill_flow` `test_casanova_eye_opens_for_natsu_after_march_wrap_up`, Ren'Py 화면 |
+| FR-FU-02 | 만난 히로인마다 밤 요약·수첩·인물 상세에 호감 숫자·막대·호감 단계 이름·MBTI가 보인다(새얀·루아·나츠) | Founder 2026-11-26, 카사노바의 눈 설계 | FS-EYE-02·05, FS-FU-02 | 충족 | `test_casanova_eye` `test_candidate_details_reads_snapshot_eye`, Ren'Py 화면 세 장 |
+| FR-FU-03 | 효과를 더한 구조 변경에도 옛 세이브가 열리고, 이미 첫 만남을 지난 세이브는 만남이 기록된다 | 런타임·세이브 계약 4.2·4.3 | FS-FU-03 | 충족 | `test_save_contract` `test_natsu_introduced_backfill_on_load`, `save_compat.py check` |
+| FR-FU-04 | 단계 비트의 `stage_split`은 계산기 값을 따르고 0으로 남을 수 없다 | EV30·EV31, Founder 2026-11-26 | FS-FU-04·05 | 충족 | `test_eventsys_ranges` `test_seed_stage_split_matches_fixture`·`test_stage_beat_left_at_zero_fails_check` |
+| FR-FU-05 | 대사 묶음 도구가 범위 파일의 바른 열쇠(시드 ID 칸)로 줄을 찾는다 | F44 | FS-FU-07 | 충족 | `test_agentq_packet` `test_range_rows_keyed_by_game_ids` |
+| NFR-FU-01 | 시드에서만 고친다(시드 → 내보내기). `year.json`을 손으로 고치지 않는다 | AGENTS.md, F2 | `seed-scenes` → `yeardb.py export` | 충족 | `yeardb.py check` 바이트 일치 |
+| NFR-FU-02 | 이전 줄은 플래그만 채운다. 이미 내린 판정(점수·점검·결론)은 다시 계산하지 않는다 | 런타임·세이브 계약 4.3 「규칙 변경」과 같은 원칙 | `_backfill_flag` | 충족 | 같은 시험(다른 상태 칸이 그대로) |
+
