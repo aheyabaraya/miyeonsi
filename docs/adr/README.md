@@ -17,9 +17,11 @@
 |---|---|---|---|---|
 
 | ADR-0001 | [Ren’Py PC 데모 선택](0001-renpy-pc-demo.md) | accepted | 2026-10-10 | P02 엔진 미선정 상태 |
+| ADR-0002 | [Unity는 협업 편집기로](0002-unity-collab-editor.md) | proposed | — | 없음(ADR-0001 유지) |
 
-다음 번호는 `0002`다. 실행·배포 검증은 개발 일지에서 별도로 확인한다.
+다음 번호는 `0003`다. 실행·배포 검증은 개발 일지에서 별도로 확인한다.
 
 ## 등록된 결정
 
 - [ADR-0001: Ren’Py PC 데모 선택](0001-renpy-pc-demo.md), 2026-10-10, accepted. 실행·배포 검증 상태는 개발 일지에서 별도 확인.
+- [ADR-0002: Unity는 게임이 아니라 협업 편집기로 쓴다](0002-unity-collab-editor.md), 2026-11-26 작성, proposed. Founder 결정 전.

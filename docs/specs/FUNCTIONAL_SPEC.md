@@ -534,3 +534,33 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 
 ### 확인한 것
 2026-11-26, macOS, Python 3.14: `python3 -m unittest discover -s db/tests` 전부 통과(새 `test_voice_check` 포함), `yeardb.py check` 바이트 일치, `eventsys scenes`·`validate` 통과, `voice scene-report --check` 최신. Ren'Py 실행 안 함(게임 코드 안 바뀜).
+
+## Unity 협업 편집기 · 설계 1단계 (제안) · 브랜치 `claude/unity-collab-6d1b32`
+
+한 줄 요약: 그림·기획·소리 담당이 Unity 에디터 창으로 같은 장면 데이터를 나눠 고치게 하는 설계. Unity는 편집기이고 게임은 Ren'Py다. 쓰기와 규칙은 Python 명령 `db.tools.collab` 한 곳. **이 PR은 설계만 하고 아래 기능은 모두 미구현이다.** 설계 정본: [docs/design/unity-collab/README.md](../design/unity-collab/README.md). 설계도: [`#unity-collab`](../design-book/parts/unity-collab.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-UCOL-01 | 파일 하나 = 파트 하나: 그림(`art.json`·배경 등록표 항목 파일·게임 그림 사본), 기획(`lines/<사건>.json`·`scenes.json` 글 칸), 소리(`audio.json`·소리 등록표·게임 소리 사본), 읽기만(등장·선택 축·선택지 수·점수), 만들어짐(시드 장면 행·`year.json`·보고) | 설계 | README 3절 | Founder 질문, 제안 ADR-0002 |
+| FS-UCOL-02 | `collab` 명령: 파트별 쓰기(`art set-background`·`add-background`, `writing apply`, `sound set-scene`·`add-cue`·`add-audio`), `check --part`(파트 범위 밖 파일이면 실패), `sync`, `preview`, `shot` | 설계 | README 4절 | — |
+| FS-UCOL-03 | 반영 길: 원고 → 형식 → 말투 → 점수 규칙 → `scenes` → `ranges --check` → `seed-scenes` → `yeardb export` → `yeardb check`·`save_compat check` → Ren'Py | 설계(지금 명령들은 있음) | README 4절 | 장면 채우기 10절 |
+| FS-UCOL-04 | 미리보기 네 단계: Unity 창 대략 합성, Pillow 정지 합성(목업 방식, 게임 사본 초상), Ren'Py 장면 하나 스크린숏, 소리 이어 듣기 | 설계 | README 5절 | 목업 `make_mock.py` |
+| FS-UCOL-05 | 소리 칸 `scenefill.audio.v1`: 장면마다 `bgm`(없음·keep 유지, null 끔), `ambience`(없음 끔), `cues[]`(대사 줄 열쇠 + 효과음 + 글자 안내) | 제안 | README 6.1 | — |
+| FS-UCOL-06 | Ren'Py 재생: `music`·새 `ambience`·`sound` 채널, 사건 시작·줄 표시 때 재생, 소리는 상태가 아님, 불러오면 음악·환경음만 다시 계산, `events[].audio`는 문장 지문(T) | 제안 | README 6.3 | 세이브 계약, 공통 원칙 「표시와 복원은 보상이 아님」 |
+| FS-UCOL-07 | 권리 칸(제작자·출처 종류·이용 조건·증빙·표기·생성 기록·참고·파생·권리 상태). 명령은 `unknown`·`private_only`만 쓴다 | 설계 | README 8절 | 자산 표, A003 |
+| FS-UCOL-08 | Unity 프로젝트 `tools/unity-editor/`(에디터 전용, 저장소 데이터를 가져오지 않고 읽기만, 게임 빌드 밖) | 설계 | README 9절 | ADR-0001 |
+
+### 동작 흐름
+1. 담당자가 Unity 창에서 장면을 고르고 고친다(배경·대사·소리).
+2. 창은 `collab` 명령으로 원고·등록표에 쓰고 그 파트의 검사를 돌려 결과를 사유 코드 그대로 보여 준다.
+3. 통과하면 `collab sync`가 시드·`year.json`을 다시 만들고, 미리보기 ②·③을 PR에 붙인다.
+4. 담당자가 파트 브랜치로 PR을 열고 Founder가 하나씩 병합한다.
+
+### 경계와 예외
+- Unity 안에 JSON 쓰기·검사 사본을 두지 않는다. 판정은 Python 명령만.
+- 선택지 수·점수·등장·흐름은 Unity에서 바꾸지 않는다(사건 설계·계산기 PR).
+- 장면마다 표정·자세(그림 `portraits` 칸)는 자리만 두고 런타임 일은 따로.
+- `cleared_for_release`는 Founder만.
+
+### 확인한 것
+2026-11-26: 이 Mac에 Unity Hub·에디터 없음(읽기만 확인, 남은 디스크 11 GiB). 코드·데이터를 바꾸지 않아 시험·Ren'Py 실행 안 함.

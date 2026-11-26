@@ -260,3 +260,15 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | FR-VCHK-08 | 줄임말은 문자·단체방 화면에서만 유형이 허용할 때 쓴다. 화면은 장면 데이터에서 읽는다 | F40 | FS-VCHK-11 | 충족 | `test_istp_chat_abbreviation_only_on_message_screen` |
 | FR-VCHK-09 | 닿는 호감 단계는 계산기 범위(실행 안에서 계산, 새 사본에서도 따로 할 일 없음)에서 얻고, 근사값을 쓴 결과는 「어림」으로 표시한다. 판 없음은 콘텐츠 할 일로, 말투 실패와 나눈다 | F43 | FS-VCHK-12 | 충족 | `SceneReportF43` 시험(기본값이 `build/` 파일이 아닌 `ranges.rows()`인지 포함), 보고 「콘텐츠 할 일」 표 |
 | NFR-VCHK-01 | 표준 라이브러리만, 같은 입력·프로필·판이면 같은 결과, 게임 실행에 안 들어감 | README 6.1 | `db/tools/voice/` | 충족 | `test_deterministic`, 보고 `--check` |
+
+## Unity 협업 편집기 · 설계 1단계 (제안)
+
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-UCOL-01 | 그림·기획·소리 담당이 서로의 파일을 건드리지 않고 동시에 일한다(원고·등록표 파일 하나 = 파트 하나) | Founder 질문 2026-11-26 | FS-UCOL-01·02 | 설계 | 2단계 `collab check --part` 시험 |
+| FR-UCOL-02 | 고친 것은 이미 있는 검사(형식 → 말투 → 점수 규칙, 장면, 범위, 내보내기, 세이브)를 거쳐서만 게임에 들어간다 | 장면 채우기 10절, 공통 원칙 | FS-UCOL-03 | 설계 | 2단계 시험 |
+| FR-UCOL-03 | 담당자는 게임을 돌리지 않고도 장면 미리보기를 보고, 필요하면 Ren'Py 장면 하나 스크린숏을 얻는다 | 과제 | FS-UCOL-04 | 설계 | 2단계 |
+| FR-UCOL-04 | 장면마다 음악·환경음·효과음을 붙이고 게임에서 들린다. 소리는 진행 상태·세이브 구조를 바꾸지 않는다 | 과제, 세이브 계약 | FS-UCOL-05·06 | 제안 | 2단계 Ren'Py 장면 하나 + `save_compat check` |
+| FR-UCOL-05 | 모든 새 그림·소리에 출처와 권리 상태가 남고, 출시 허가는 Founder만 준다 | AGENTS 자산 규칙 | FS-UCOL-07 | 설계 | 2단계 명령 시험 |
+| NFR-UCOL-01 | 게임 런타임은 Ren'Py로 유지하고 Unity 파일은 게임 빌드에 들어가지 않는다 | ADR-0001 | FS-UCOL-08 | 설계 | 빌드 목록 확인(2단계) |
+| NFR-UCOL-02 | 규칙과 쓰기는 한 곳(Python 명령). Unity를 브라우저 편집기로 바꿔도 같은 계약 | 공통 원칙 「규칙의 정본은 하나」 | FS-UCOL-02 | 설계 | 문서 검토 |
