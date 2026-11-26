@@ -830,7 +830,10 @@ flowchart LR
   SC -. S010 대조 .-> SEED[(db/seed<br/>event · scene · cast.08)]
   STORE --> COPY[게임 사본<br/>images/backgrounds · portraits]
   SEED --> EXP[yeardb export] --> YEAR[year.json<br/>sceneInfo · scenes]
-  YEAR --> UI[screens.rpy<br/>정보 띠 · 이름표 · 대사 상자]
+  YEAR --> UI[screens.rpy<br/>정보 띠 · 이름표 색 · 대사 상자]
+  LINES[lines/*.json<br/>대사 원고 4] --> SEEDGEN[seed-scenes<br/>장면 하나 = 게임 사건 하나]
+  SEEDGEN --> SEED
+  YEAR --> CORE[p2_core<br/>when 효과 · groupOutcome]
   COPY --> UI
 ```
 

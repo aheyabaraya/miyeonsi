@@ -21,7 +21,7 @@ flowchart LR
 - **바이트 일치(K1):** `yeardb.py check`가 시드에서 `year.json`과 actor JSON 3개(`saeyan_actor.json`, `lua_actor.json`, `actors.json`)를 다시 만들어 지금 파일과 바이트까지 같은지 본다. `scripts/local_verify.sh`가 돌린다.
 - **점수는 저장하지 않는다(R4):** 결론·이탈·탈락·유력·감정 결과는 규칙 행으로 계산한다. 승인 점수는 언제나 규칙 점수다.
 
-## 1 제작 DB 표 · 시드 판 12 · 기준 커밋 3656d08
+## 1 제작 DB 표 · 시드 판 13 · 기준 커밋 3656d08 (+ 장면 채우기 012)
 
 ### 관계 그림 (이야기 뼈대)
 
@@ -88,7 +88,7 @@ erDiagram
 | `personality_pole` | 극 태그 8개와 반대 극 | pole | — | 시드 | mbti 03 |
 | `emotion` | 감정 7개: 점수 이동, 지속, 허용 점수 | emotion_id | — | 시드 | 04 1.2, F17, J6 |
 | `scene` | 배경 그림(경로는 자산 판에서) | scene_id | asset | 시드 | year.json scenes |
-| `speaker` | 말하는 사람 | speaker_id | — | 시드 | year.json speakers |
+| `speaker` | 말하는 사람. 판 13: `name_color`(이름표 색 토큰, 비우면 그 배역 멤버의 색) | speaker_id | — | 시드 | year.json speakers(`nameColor`) |
 | `world_flag` | 세계 플래그 목록 | flag_id | — | 시드 | year.json |
 | `relationship_flag` | 관계 플래그 목록(runtime_ready=0이면 내보내지 않음) | flag_id | — | 시드 | year.json, F16 |
 | `clue` | 정체 단서 목록 | clue_id | — | 시드 | 기획서 8–9쪽 |
@@ -119,7 +119,7 @@ erDiagram
 
 | 표 | 한 줄 뜻 | 기본 키 | 부모(FK) | 정본 | 근거 |
 |---|---|---|---|---|---|
-| `member` | 멤버 M01–M16(identity 코드) | member_id | mbti_type | 시드 | H5 |
+| `member` | 멤버 M01–M16(identity 코드). 판 13: `name_color`(히로인 16명 이름표 색 토큰) | member_id | mbti_type | 시드 | H5, 장면 채우기 |
 | `member_name` | 멤버 이름(본명·짧은 이름·애칭) | member_id, kind, locale | member | 시드 | H1, H6 |
 | `cast` | 배역(자리·MBTI·관계). 이름·멤버는 계산 | cast_id | mbti_type, speaker | 시드 | 기획서 5–6쪽, C3 |
 | `cast_member_assignment` | 배역에 앉힌 멤버 이력 | cast_id, seq | cast, member | 시드 | C3 |
@@ -150,8 +150,8 @@ erDiagram
 | `event_line` | 대사(본문·후일담·반응·엔딩 이유). 감정 꼬리표·단계·기준 말투 | line_id | choice_option, condition, emotion, event, speaker | 시드 | F15, J4, J6 |
 | `line_variant` | 대사의 말투 변형(해요체·반말) | line_id, speech_tier | — | 시드 | F20, J6a |
 | `event_callback` | 앞선 선택을 기억하는 대사 | callback_id | condition, event | 시드 | year.json |
-| `effect` | 상태 변화(호감·유대·플래그·단서) | effect_id | cast, choice_option, clue, event, relationship_flag, world_flag | 시드 | 기획서 14쪽 |
-| `condition` | 조건 나무(all/any/not + 잎) | condition_id | cast, choice_option, clue, event, relationship_flag, world_flag | 시드 | AGENTS.md |
+| `effect` | 상태 변화(호감·유대·플래그·단서). 판 13: `when_condition_id`(선택 직전 상태에서 참일 때만 적용 — 기억 읽기·같이 걸은 사람) | effect_id | cast, choice_option, clue, condition, event, relationship_flag, world_flag | 시드 | 기획서 14쪽, F16 P1 |
+| `condition` | 조건 나무(all/any/not + 잎). 판 13: 잎 `groupOutcome`(한 달 비트 사건들의 호감 합 결론 좋음·보통·나쁨, `parameter` = 묶음) | condition_id | cast, choice_option, clue, event, relationship_flag, world_flag | 시드 | AGENTS.md, F16 결론 |
 | `boundary` | 10월 경계와 루트 피날레 | boundary_id | ending, event, route | 시드 | 기획서 14쪽 |
 | `boundary_route` | 경계의 후보 루트 | boundary_id, route_id | boundary, route | 시드 | year.json |
 | `ending` | 엔딩(해피·히든·배드·조기 종료·이탈) | ending_id | cast, event, route | 시드 | 기획서 14쪽, F16 |
@@ -217,10 +217,13 @@ erDiagram
 | 009 | 9→10 | 관계 플래그 `runtime_ready`, 진행 플래그 14개(준비 안 됨) |
 | 010 | 10→11 | 상황 태그·하는 일·함정(mbti 3bb1736), 등록부 출처 |
 | 011 | 11→12 | 말투 변형, 기준 말투, 배역 관계(비움), 감정 허용 점수, 앞 비트 칸 |
+| 012 | 12→13 | 효과 `when_condition_id`, 조건 잎 `groupOutcome`, 멤버·말하는 사람 `name_color`(장면 채우기, 2026-11-26). 기존 행은 빈 칸만 더함 |
 
-시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 1→12를 돌리고, 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
+시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 1→13을 돌리고, 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
 
 ### 세이브 영향
+
+장면 채우기(판 13): 사건 30개·나츠 배역이 더해져 구조 지문이 바뀌고 `save_migrations.json` 이전 3줄로 옛 세이브가 열린다(장면 채우기 README 10절). 아래는 판 12까지의 기록.
 
 **없음.** `year.json`과 actor JSON이 바이트까지 같다. 새 관계 플래그는 `runtime_ready=0`이라 내보내지 않는다. 게임이 새 표를 읽는 일(비트, 결론, 등장, 말투 변형 글 표, `year.json` 판 5)은 runtime-contract 몫이다([year.json 검토](../db/YEAR_JSON_REVIEW.md)).
 

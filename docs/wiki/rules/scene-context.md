@@ -18,3 +18,6 @@
 - [비트](beat.md)
 - [등장](presence.md)
 - [함정](trap.md)
+
+## 게임에서 (2차)
+장면 하나가 필수 게임 사건 하나다. 대사 원고(`lines/*.json`)에서 `seed-scenes`로 시드를 만든다. 달 결론은 조건 `groupOutcome`, 기억·같이 걸은 사람 점수는 조건 효과(`when`).
