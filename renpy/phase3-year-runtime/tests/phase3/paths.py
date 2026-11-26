@@ -55,6 +55,19 @@ def load_catalog():
     return core.compile_catalog(json.loads((ROOT / 'game/data/year.json').read_text()))
 
 
+def without_departures(raw):
+    """Catalog with the F16 departure rules off (no dropout, no checkpoints).
+
+    For tests about something else (memory callbacks, speech tiers, save backfill) whose scripted
+    choices would otherwise end the year early by design (two bad conclusions in a row, May/July
+    checkpoints). Conclusions (rules.eventOutcome) stay on."""
+    raw = copy.deepcopy(raw)
+    raw['rules'].pop('dropout', None)
+    for event in raw['events']:
+        event.pop('checkpoint', None)
+    return core.compile_catalog(raw)
+
+
 def activity_id(action):
     if action.startswith('a') and action[1:].isdigit():
         return 'p3.saeyan.' + action
@@ -283,7 +296,8 @@ class LegalRun:
             if event_id not in self.event_start_states:
                 self.event_start_states[event_id] = state
             if node['kind'] == 'choice' and self.choice_states is not None:
-                self.choice_states.setdefault(event_id, state)
+                # F16 multi-beat events hold one choice per beat: key those by choice node ID.
+                self.choice_states.setdefault(node['id'] if node.get('beat') and node['beat'] != 'b0' else event_id, state)
             if node['kind'] == 'choice' and event_id == 'p3.saeyan.finale':
                 self.finale_state = state
             if node['kind'] == 'complete':
@@ -357,7 +371,16 @@ class LegalRun:
         check(state['endingSeen'] is True, self.label + ': reached ending completion')
         ending_event = state['ending']['eventID']
         if ending_event == 'p3.common.ending.early_close':
-            check(core.date_for(state, catalog) == GATE_DATE, self.label + ': early close date')
+            if state['ending']['reason'] == 'all_departed':
+                # F16 runtime (RC12): every route heroine was dropped or cut at an event completion
+                # (dropout or the May/July checkpoint), so the year closes before the gate.
+                check(core.date_for(state, catalog) <= GATE_DATE, self.label + ': departure close before gate')
+                check(all(state['relationships'][r['gameCastID']]['flags'].get('dropped') or
+                          state['relationships'][r['gameCastID']]['flags'].get('cut')
+                          for r in catalog['routes'].values() if r.get('runtimeEnabled')),
+                      self.label + ': departure close needs every route heroine gone')
+            else:
+                check(core.date_for(state, catalog) == GATE_DATE, self.label + ': early close date')
             check(state['route']['chosenRouteID'] is None, self.label + ': early close no route')
             check('p3.saeyan.finale' not in state['completedEvents'], self.label + ': early close no finale')
         else:

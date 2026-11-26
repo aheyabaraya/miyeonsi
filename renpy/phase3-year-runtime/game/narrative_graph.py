@@ -94,14 +94,20 @@ def install(catalog, require, effect_valid):
                 effect_valid(effect,catalog,event)
             return rows
         old_ids={nid for nid,n in catalog['nodes'].items() if n['eventID']==eid}
+        old_nodes={}
         for nid in old_ids:
-            node=catalog['nodes'].pop(nid)
+            node=catalog['nodes'].pop(nid); old_nodes[nid]=node
             if node['kind']=='choice': replaced_choice_ids.update(o['id'] for o in node['options'])
         base={'eventID':eid,'scene':event['scene'],'activeCastIDs':list(event['activeCastIDs']), 'pose':'neutral','stageBinding':event.get('stageBinding')}
         adjacency={k:[] for k in local}
         new_choices=set()
         for lid, source in local.items():
             kind=source.get('kind'); node=dict(base,id=node_id(lid),kind=kind)
+            # F16 multi-beat events: a node that keeps its ID keeps its beat presentation
+            # (beat, background, actors on stage) from the compiled event.
+            kept=old_nodes.get(node['id'])
+            if kept is not None and kept.get('beat') is not None:
+                node.update(beat=kept['beat'],scene=kept['scene'],activeCastIDs=list(kept['activeCastIDs']))
             require(node['id'] not in catalog['nodes'], 'Graph node ID collision')
             if kind=='dialogue':
                 require({'id','kind','speaker','textKey','next'} <= set(source) <= {'id','kind','speaker','textKey','next','condition','originalTextKey','reactionOf','emotionTag'}, 'Invalid dialogue node fields')

@@ -281,8 +281,9 @@ class AnnualLegalPaths(unittest.TestCase):
             SPECIAL['hidden-memory-' + '-'.join(omitted)] = run
 
     def cover_enabled_choice_suffixes(self, run, seen):
-        for event_id, checkpoint in run.choice_states.items():
+        for _key, checkpoint in run.choice_states.items():
             node = core.current_node(checkpoint, self.catalog)
+            event_id = node['eventID']
             for option in node['options']:
                 if not core.evaluate(option.get('requires'), checkpoint, self.catalog):
                     continue

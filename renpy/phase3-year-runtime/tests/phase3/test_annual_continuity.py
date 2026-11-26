@@ -48,6 +48,9 @@ class AnnualContinuityTests(unittest.TestCase):
         cls.raw = json.loads((ROOT / "game/data/year.json").read_text())
         cls.bundle = json.loads((ROOT / "game/data/narrative/annual-bundle.json").read_text())
         cls.catalog = core.compile_catalog(cls.raw)
+        # Memory/follow-up walkers pick deliberately bad options (e.g. library + all), which under the
+        # F16 rules drop 새얀 after two bad conclusions in a row; they test callbacks, not departure.
+        cls.memory_catalog = p.without_departures(cls.raw)
 
     def test_all_51_events_and_choice_references(self):
         events = self.raw["events"]
@@ -57,11 +60,20 @@ class AnnualContinuityTests(unittest.TestCase):
         self.assertEqual(len(self.catalog["choiceIDs"]), 101 + 66)
         self.assertEqual(len(self.raw["calendarEntries"]), 15)  # + scene-fill 2024-10-24
         self.assertEqual(set(self.bundle["sourceEventIDs"]), {e["id"] for e in events})
-        ids = {option["id"] for e in events for option in (e.get("choice") or {}).get("options", [])}
+        def choices(event):
+            # F16 multi-beat events hold one choice per beat (beatChain).
+            found = [event["choice"]] if event.get("choice") else []
+            return found + [beat["choice"] for beat in event.get("beatChain", []) if beat.get("choice")]
+        ids = {option["id"] for e in events for c in choices(e) for option in c["options"]}
         self.assertEqual(ids, self.catalog["choiceIDs"])
         for event in events:
             items = list(event.get("lines", [])) + list(event.get("after", []))
-            items += list((event.get("choice") or {}).get("options", []))
+            for beat in event.get("beatChain", []):
+                items += list(beat.get("lines", [])) + list(beat.get("after", []))
+                for option in (beat.get("choice") or {}).get("options", []):
+                    items += list(option.get("response", []))
+            for c in choices(event):
+                items += list(c["options"])
             for lines in event.get("reasonVariantLines", {}).values():
                 items.extend(lines)
             for item in items:
@@ -69,7 +81,7 @@ class AnnualContinuityTests(unittest.TestCase):
                 for ref in choice_requirements(condition):
                     with self.subTest(event=event["id"], condition=ref):
                         self.assertIn(ref, ids)
-            for option in (event.get("choice") or {}).get("options", []):
+            for option in (o for c in choices(event) for o in c["options"]):
                 for effect in option.get("effects", []):
                     if effect["kind"] == "affection":
                         self.assertIn(effect["amount"], (-5, 0, 5))
@@ -83,7 +95,7 @@ class AnnualContinuityTests(unittest.TestCase):
                         PROJECT + ".choice." + second + "." + first
                     )
                     run = p.LegalRun(
-                        self.catalog, "continuity-" + first + "-" + second,
+                        self.memory_catalog, "continuity-" + first + "-" + second,
                         initial=40, comparison="gte", schedule={},
                         outcome="bad", overrides={
                             MEET: PREF + first,
@@ -98,10 +110,10 @@ class AnnualContinuityTests(unittest.TestCase):
                     second_state = run.choice_states[PROJECT]
                     after_first = second_state["relationships"]["cast.01"]["affection"]
                     self.assertEqual(after_first, 40 + first_delta)
-                    node = core.current_node(second_state, self.catalog)
+                    node = core.current_node(second_state, self.memory_catalog)
                     available = {
                         opt["id"] for opt in node["options"]
-                        if core.evaluate(opt.get("requires"), second_state, self.catalog)
+                        if core.evaluate(opt.get("requires"), second_state, self.memory_catalog)
                     }
                     expected = {
                         PROJECT + ".choice.all",

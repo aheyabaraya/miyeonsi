@@ -200,10 +200,18 @@ class MultiBeatEvents(unittest.TestCase):
             self.assertEqual(beat['scene'], ART[scene['sceneID']]['background'])
             self.assertIn(beat['scene'], L.YEAR['scenes'])
             self.assertEqual(set(beat['sceneInfo']), {'sceneID', 'date', 'weather', 'clock', 'place'})
-        for node in CAT['nodes'].values():
-            if node['eventID'] in MERGED:
-                beat = next(b for b in beats if b['id'] == node['beat'])
-                self.assertEqual(node['scene'], beat['scene'], node['id'])
+        # The shipped game catalog (format 5, built through the annual bundle) keeps every node's beat:
+        # same beat, background and actors as the year.json compile.
+        game = L.format5()
+        for catalog in (CAT, game):
+            for node in catalog['nodes'].values():
+                if node['eventID'] in MERGED:
+                    beat = next(b for b in beats if b['id'] == node['beat'])
+                    self.assertEqual(node['scene'], beat['scene'], node['id'])
+                    self.assertEqual(node['activeCastIDs'], beat['activeCastIDs'], node['id'])
+        for eid in MERGED:
+            self.assertEqual({n['beat'] for n in game['nodes'].values() if n['eventID'] == eid},
+                             {b['id'] for e in L.YEAR['events'] if e['id'] == eid for b in e['beatChain']})
 
 
 if __name__ == '__main__':
