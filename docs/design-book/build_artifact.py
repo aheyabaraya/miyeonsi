@@ -61,6 +61,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
     ap.add_argument('--branch', action='append', default=[])
+    ap.add_argument('--override', action='append', default=[],
+                    help='PART=REF: take this existing part (and its linked docs) from REF instead of the working tree')
     a = ap.parse_args()
     out = pathlib.Path(a.out)
     (out / 'parts').mkdir(parents=True, exist_ok=True)
@@ -68,6 +70,12 @@ def main():
     sources = {}  # part id -> (bytes, ref or None)
     for f in sorted((BOOK / 'parts').glob('*.md')):
         sources[f.stem] = (f.read_bytes(), None)
+    for spec in a.override:
+        pid, ref = spec.split('=', 1)
+        data = git_show(ref, f'docs/design-book/parts/{pid}.md')
+        if data is None:
+            sys.exit(f'--override: {pid} not found on {ref}')
+        sources[pid] = (data, ref)
     for ref in a.branch:
         for p in git_ls(ref, 'docs/design-book/parts'):
             pid = pathlib.PurePosixPath(p).stem
