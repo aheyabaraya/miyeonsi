@@ -32,6 +32,7 @@ init -10 python:
     def dismiss_load_toast():
         if isinstance(run_state, dict):
             run_state["lastChanges"] = []
+        store.last_audio_event = None
         renpy.hide_screen("notify", immediately=True)
 
     def clear_suppress_load_notify():
@@ -75,14 +76,20 @@ init -10 python:
         if bgm is None:
             renpy.music.stop(channel='music', fadeout=0.5)
         elif isinstance(bgm, dict):
-            renpy.music.play(bgm['path'], channel='music', loop=True, if_changed=True,
-                             fadein=bgm.get('fadeInMs', 0) / 1000.0)
-            renpy.music.set_volume(bgm.get('volume', 1.0), channel='music')
+            try:
+                renpy.music.play(bgm['path'], channel='music', loop=True, if_changed=True,
+                                 fadein=bgm.get('fadeInMs', 0) / 1000.0)
+                renpy.music.set_volume(bgm.get('volume', 1.0), channel='music')
+            except Exception as error:
+                renpy.log('scene audio bgm unavailable: %s' % error)
         ambience = audio.get('ambience')
         if isinstance(ambience, dict):
-            renpy.music.play(ambience['path'], channel='ambience', loop=True, if_changed=True)
-            renpy.music.set_volume(ambience.get('volume', 1.0), channel='ambience')
-        elif 'ambience' in audio:
+            try:
+                renpy.music.play(ambience['path'], channel='ambience', loop=True, if_changed=True)
+                renpy.music.set_volume(ambience.get('volume', 1.0), channel='ambience')
+            except Exception as error:
+                renpy.log('scene audio ambience unavailable: %s' % error)
+        else:
             renpy.music.stop(channel='ambience', fadeout=0.5)
 
     def render_name(text):
