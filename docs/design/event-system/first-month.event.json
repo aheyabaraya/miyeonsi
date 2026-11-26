@@ -141,6 +141,7 @@
     "beats": [
       {
         "beatID": "m03.b1",
+        "capSlots": ["@main"],
         "order": 100,
         "place": "loc.business_hall",
         "slots": [

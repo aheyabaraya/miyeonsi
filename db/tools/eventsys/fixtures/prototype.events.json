@@ -8,6 +8,7 @@
     "source": "docs/design/event-system/README.md 4.1; EV26"
   },
   "beatFlags": {
+    "m03.b1": {"capSlots": ["@main"]},
     "m03.b2": {"capSlots": ["@main"]},
     "m03.b3": {"capSlots": ["@main"]},
     "m03.b4": {"capSlots": ["@main"]},

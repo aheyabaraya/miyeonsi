@@ -8,6 +8,7 @@
   "75b1555de9c6eae84a60d1f09f7e1f43407b54937dc20acd0bb65182e48b488d",
   "96e5b67ec9c7d8bfd43d6f3753b46c75d9d198ae1d928dc37be1b1933a1ba15d",
   "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3",
+  "f44e79617a21878ed7db8ebfdc89b2a39e21eb421654af5acdf2a28acd88985e",
   "fc91d2b552f71cdb9f465ba26fbf3b00641fbafa45182b34f7a7af4ee65cd108"
  ],
  "legacySchema4": {
@@ -98,6 +99,32 @@
    "note": "Followups: p3.common.m03.end (March prototype wrap-up, 2024-03-29) now sets relationship flag introduced for cast.08 (Natsu) on completion (F39 first meeting). Additive otherwise. A save that already completed p3.common.m03.end gets the flag on load (flagBackfill); no score, checkpoint, cut or conclusion is replayed. A save before or inside the March event gets it when the wrap-up completes.",
    "rulesPolicy": "none",
    "to": "fc91d2b552f71cdb9f465ba26fbf3b00641fbafa45182b34f7a7af4ee65cd108"
+  },
+  {
+   "approvedBy": "F16 production step: connect the format-5 main inventory to the current pre-merge structure",
+   "castChanges": {},
+   "from": "fc91d2b552f71cdb9f465ba26fbf3b00641fbafa45182b34f7a7af4ee65cd108",
+   "idMap": {},
+   "kind": "auto-additive",
+   "note": "The two speech-tier relationship flags are additive; event and node IDs are unchanged.",
+   "rulesPolicy": "none",
+   "to": "96e5b67ec9c7d8bfd43d6f3753b46c75d9d198ae1d928dc37be1b1933a1ba15d"
+  },
+  {
+   "approvedBy": "F16 production step and reviewer 2026-11-27: merge the four prototype events without replaying past judgments",
+   "castChanges": {},
+   "eventMerge": {
+    "p3.common.m03": ["p3.common.m03.entry", "p3.common.m03.b1", "p3.common.m03.b2", "p3.common.m03.b3", "p3.common.m03.b4", "p3.common.m03.b5", "p3.common.m03.b6", "p3.common.m03.end"],
+    "p3.common.m05": ["p3.common.m05.entry", "p3.common.m05.b1", "p3.common.m05.b2", "p3.common.m05.b3", "p3.common.m05.b4", "p3.common.m05.b5", "p3.common.m05.end"],
+    "p3.common.m07": ["p3.common.m07.entry", "p3.common.m07.b1", "p3.common.m07.b2", "p3.common.m07.b3", "p3.common.m07.b4", "p3.common.m07.b5", "p3.common.m07.end"],
+    "p3.common.m10": ["p3.common.m10.entry", "p3.common.m10.b1", "p3.common.m10.b2", "p3.common.m10.b3", "p3.common.m10.b4", "p3.common.m10.b5", "p3.common.m10.b6", "p3.common.m10.end"]
+   },
+   "from": "96e5b67ec9c7d8bfd43d6f3753b46c75d9d198ae1d928dc37be1b1933a1ba15d",
+   "idMap": {},
+   "kind": "mapped",
+   "note": "F16: old scene event histories become one completed event per month. Choice-free positions inside a part re-enter the merged event; positions after a choice require the same-run safe point. October remains on 2024-10-24.",
+   "rulesPolicy": "applyForward",
+   "to": "f44e79617a21878ed7db8ebfdc89b2a39e21eb421654af5acdf2a28acd88985e"
   }
  ],
  "note": "Save compatibility data. Edit through scripts/save_compat.py and reviewed migration entries.",

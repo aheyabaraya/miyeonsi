@@ -23,7 +23,7 @@ from .model import ROOT
 
 SEED = ROOT / 'db/seed'
 SCENE_DIR = ROOT / 'docs/design/scene-fill'
-OWNED_PREFIXES = ('p3.common.m03.', 'p3.common.m05.', 'p3.common.m07.', 'p3.common.m10.', 'p3.common.opening_gate')
+OWNED_PREFIXES = ('p3.common.m03', 'p3.common.m05', 'p3.common.m07', 'p3.common.m10', 'p3.common.opening_gate')
 ID_BASE = 10000
 SLOT_CAST = {'@main': 'cast.01', '@a': 'cast.04', '@b': 'cast.08'}
 SPEAKER_CAST = {'saeyan': 'cast.01', 'lua': 'cast.04', 'natsu': 'cast.08'}
@@ -67,10 +67,13 @@ owned_event = _owned_event   # public: simulate.py skips these year.json copies 
 class Builder:
     def __init__(self):
         self.t = {n: _load(n) for n in ('event', 'template_beat', 'calendar_slot', 'event_cast_binding', 'event_line',
-                                         'choice', 'choice_option', 'effect', 'condition', 'calendar_entry')}
+                                         'choice', 'choice_option', 'effect', 'condition', 'calendar_entry',
+                                         'event_presence_rule', 'event_slot_candidate', 'relationship_checkpoint',
+                                         'relationship_flag')}
         self.t['calendar_entry'] = [r for r in self.t['calendar_entry'] if r['entry_id'] != OWNED_ENTRY['entry_id']] + [dict(OWNED_ENTRY)]
         opts = {r['option_id'] for r in self.t['choice_option'] if _owned_event(r['event_id'])}
-        for name in ('event', 'template_beat', 'event_cast_binding', 'event_line', 'choice', 'choice_option'):
+        for name in ('event', 'template_beat', 'event_cast_binding', 'event_line', 'choice', 'choice_option',
+                     'event_presence_rule', 'event_slot_candidate', 'relationship_checkpoint'):
             self.t[name] = [r for r in self.t[name] if not _owned_event(r['event_id'])]
         self.t['calendar_slot'] = [r for r in self.t['calendar_slot'] if not _owned_event(r['event_id'])]
         by_entry = {}
@@ -81,6 +84,14 @@ class Builder:
                 r['seq'] = i
         self.t['effect'] = [r for r in self.t['effect'] if r['effect_id'] < ID_BASE and r['option_id'] not in opts]
         self.t['condition'] = [r for r in self.t['condition'] if r['condition_id'] < ID_BASE]
+        self.t['relationship_flag'] = [r for r in self.t['relationship_flag']
+                                       if not r['flag_id'].startswith('concl.p3.common.m')]
+        for row in self.t['template_beat']:
+            row.setdefault('scene_id', None)
+            row.setdefault('extra_json', {})
+        for row in self.t['event_line']:
+            row.setdefault('beat_id', None)
+        self.gates = {'effects': 0, 'lines': 0, 'options': 0}
         self.next_cond = ID_BASE
         self.next_effect = ID_BASE
         self.display = max(r['display_order'] for r in self.t['event']) + 1
@@ -98,7 +109,7 @@ class Builder:
         return row['condition_id']
 
     def cond(self, spec):
-        """spec: ('choice', option) | ('done', event) | ('any', [specs]) | ('group', cast, group, outcome)."""
+        """Build an ordinary runtime predicate tree."""
         if spec is None:
             return None
         return self._cond(spec, None, 0)
@@ -109,13 +120,25 @@ class Builder:
             return self._cond_row('choiceMade', parent, seq, option_id=spec[1], bool_value=1)
         if kind == 'done':
             return self._cond_row('completedEvent', parent, seq, event_id=spec[1], bool_value=1)
-        if kind == 'group':
-            return self._cond_row('groupOutcome', parent, seq, cast_id=spec[1], parameter=spec[2], text_value=spec[3])
-        if kind == 'any':
+        if kind == 'outcome':
+            return self._cond_row('eventOutcome', parent, seq, cast_id=spec[1], text_value=spec[2])
+        if kind == 'present':
+            return self._cond_row('flag', parent, seq, scope='relationship', cast_id=spec[1],
+                                  relationship_flag_id='present', bool_value=1)
+        if kind == 'flag':
+            return self._cond_row('flag', parent, seq, scope='relationship', cast_id=spec[1],
+                                  relationship_flag_id=spec[2], bool_value=1)
+        if kind == 'aff':
+            return self._cond_row('affectionAtLeast', parent, seq, cast_id=spec[1], int_value=spec[2])
+        if kind == 'not':
+            cid = self._cond_row('not', parent, seq)
+            self._cond(spec[1], cid, 0)
+            return cid
+        if kind in ('any', 'all'):
             kids = spec[1]
             if len(kids) == 1:
                 return self._cond(kids[0], parent, seq)
-            cid = self._cond_row('any', parent, seq)
+            cid = self._cond_row(kind, parent, seq)
             for i, kid in enumerate(kids):
                 self._cond(kid, cid, i)
             return cid
@@ -123,6 +146,8 @@ class Builder:
 
     # rows -----------------------------------------------------------------------------------------
     def effect(self, option_id, cast, amount, when=None):
+        when = ('all', [when, ('present', cast)]) if when else ('present', cast)
+        self.gates['effects'] += 1
         self.t['effect'].append({'effect_id': self.next_effect, 'option_id': option_id, 'on_complete_event_id': None,
                                  'seq': len([e for e in self.t['effect'] if e['option_id'] == option_id]),
                                  'kind': 'affection', 'scope': None, 'cast_id': cast, 'amount': amount,
@@ -130,10 +155,19 @@ class Builder:
                                  'when_condition_id': self.cond(when)})
         self.next_effect += 1
 
-    def line(self, eid, section, option_id, seq, speaker, text, when=None, suffix=None):
-        base = option_id if option_id else eid
+    def line(self, eid, beat_id, section, option_id, seq, speaker, text, when=None, about=None):
+        base = option_id if option_id else beat_id or eid
         lid = f'{base}.line.{seq + 1:03d}'
+        casts = [about or SPEAKER_CAST[speaker]] if about or speaker in SPEAKER_CAST else []
+        if speaker in ('narrator', 'player'):
+            casts.extend(cid for cid in SLOT_CAST.values() if '{cast:' + cid in _cast_tokens(text))
+        casts = list(dict.fromkeys(casts))
+        if casts:
+            guards = [('present', cast) for cast in casts]
+            when = ('all', ([when] if when else []) + guards) if when or len(guards) > 1 else guards[0]
+            self.gates['lines'] += 1
         self.t['event_line'].append({'line_id': lid, 'event_id': eid, 'section': section, 'option_id': option_id,
+                                     'beat_id': beat_id if section != 'response' else None,
                                      'reason_variant': None, 'seq': seq, 'speaker_id': speaker, 'text': text,
                                      'base_tier': None, 'emotion_tag': None, 'stage': None, 'text_key': lid,
                                      'condition_id': self.cond(when)})
@@ -156,7 +190,7 @@ class Builder:
                 and r['on_complete_event_id'] and not _owned_event(r['on_complete_event_id'])
                 and day.get(r['on_complete_event_id'], '9999') < date}
 
-    def event(self, eid, title, scene, month_event, active, targets, group, kind, stage_split=0):
+    def event(self, eid, title, scene, month_event, active, targets):
         extra = json.loads(json.dumps(self.template_extra))
         extra['beatContract'] = ['scene-fill ' + scene['sceneID'] + ' (situation text: purpose)']
         extra['status']['authored'] = 'draft_lines_voice_check_pending'
@@ -167,8 +201,6 @@ class Builder:
         place = scene['location']['nameKo'] + (' 앞' if scene['location']['nameKo'] == '정문' else '')
         extra['sceneInfo'] = {'sceneID': scene['sceneID'], 'date': scene.get('date', month_event['date']),
                               'weather': WEATHER_KO[scene['weather']], 'clock': scene['clock'], 'place': place}
-        if group:
-            extra['outcomeGroup'] = group
         date = MONTH[month_event['eventID']][1][-10:]
         self.t['event'].append({'event_id': eid, 'title': title, 'type': 'mandatory', 'cast_id': None,
                                 'repeat_policy': 'mandatory-once', 'scene_id': scene['background'],
@@ -177,19 +209,21 @@ class Builder:
                                 'requires_world_flag_id': None, 'requires_selected_route_id': None, 'open_condition_id': None,
                                 'resolved_ending_id': None, 'activity_cost': None, 'extra_json': extra})
         self.display += 1
-        self.t['template_beat'].append({'beat_id': eid + '.b0', 'event_id': eid, 'order_key': 0, 'title': scene['location']['spot'],
-                                        'stage_split': stage_split,  # fixture stageBeat (EV30/EV31)
+        for seq, cid in enumerate(active):
+            self.t['event_cast_binding'].append({'event_id': eid, 'cast_id': cid, 'role': 'active', 'seq': seq})
+        for seq, cid in enumerate(targets):
+            self.t['event_cast_binding'].append({'event_id': eid, 'cast_id': cid, 'role': 'effect_target', 'seq': seq})
+
+    def beat(self, eid, bid, order, scene, kind, stage_split, extra):
+        self.t['template_beat'].append({'beat_id': bid, 'event_id': eid, 'order_key': order,
+                                        'title': scene['location']['spot'], 'scene_id': scene['background'],
+                                        'extra_json': extra, 'stage_split': stage_split,
                                         'location_id': None, 'season': scene['season'], 'weather': scene['weather'],
                                         'time_of_day': scene['timeOfDay'], 'situation_tag_id': None,
                                         'focus_from_beat_id': None, 'note': 'scene-fill ' + kind + ' ' + scene['sceneID'] + (
                                             ' trap ' + (scene.get('choiceAxis') or {}).get('situationTag') + ' baked into effects (type_trap)'
                                             if (scene.get('choiceAxis') or {}).get('situationTag') else ''),
                                         'source': 'docs/design/scene-fill/scenes.json'})
-        seq = 0
-        for cid in active:
-            self.t['event_cast_binding'].append({'event_id': eid, 'cast_id': cid, 'role': 'active', 'seq': seq}); seq += 1
-        for i, cid in enumerate(targets):
-            self.t['event_cast_binding'].append({'event_id': eid, 'cast_id': cid, 'role': 'effect_target', 'seq': i})
 
 
 def memory_spec(recall, cast, month_choice):
@@ -204,6 +238,51 @@ def memory_spec(recall, cast, month_choice):
     return ('any', specs) if specs else None
 
 
+def _eligible(cid, floor):
+    return ('all', [('aff', cid, floor), ('not', ('flag', cid, 'dropped')),
+                    ('not', ('flag', cid, 'cut'))])
+
+
+def _at_least_as_much(left, right):
+    return ('all', [('any', [('not', ('aff', right, value)), ('aff', left, value)])
+                    for value in range(5, 101, 5)])
+
+
+def _presence(builder, eid, prefix):
+    from .open import checkpoint
+    floor = checkpoint(str(int(prefix[1:])) + '월')['presenceFloor'] or 0
+    builder.t['event_presence_rule'].append({'event_id': eid, 'min_affection': floor,
+        'max_present': 5, 'rank_by': 'affection', 'note': 'F16 no-ladder presence',
+        'source': 'docs/design/event-system/data/checkpoints.csv'})
+    a, b = SLOT_CAST['@a'], SLOT_CAST['@b']
+    eligible_a, eligible_b = _eligible(a, floor), _eligible(b, floor)
+    both_high = ('all', [('aff', a, 40), ('aff', b, 40)])
+    for priority, (slot, cid) in enumerate(SLOT_CAST.items()):
+        spec = None
+        if floor:
+            spec = ('aff', cid, floor)
+            if cid == a:
+                spec = ('all', [eligible_a, ('any', [('not', eligible_b), both_high,
+                                                    _at_least_as_much(a, b)])])
+            elif cid == b:
+                spec = ('all', [eligible_b, ('any', [('not', eligible_a), both_high,
+                                                    ('not', _at_least_as_much(a, b))])])
+        builder.t['event_slot_candidate'].append({'event_id': eid, 'slot': slot,
+            'priority': priority, 'cast_id': cid, 'condition_id': builder.cond(spec)})
+    if prefix in ('m05', 'm07'):
+        limits = {'m05': (20, None), 'm07': (40, 60)}[prefix]
+        builder.t['relationship_checkpoint'].append({'event_id': eid, 'keep_min': limits[0],
+            'contender_min': limits[1], 'note': 'F16 checkpoint',
+            'source': 'docs/design/event-system/data/checkpoints.csv'})
+
+
+def _conclusion_flags(builder, eid):
+    for outcome in ('good', 'bad'):
+        builder.t['relationship_flag'].append({'flag_id': 'concl.' + eid + '.' + outcome,
+            'sort_order': max(r['sort_order'] for r in builder.t['relationship_flag']) + 1,
+            'runtime_ready': 1})
+
+
 def build():
     scenes = json.loads((SCENE_DIR / 'scenes.json').read_text())
     art = json.loads((SCENE_DIR / 'art.json').read_text())['scenes']
@@ -211,43 +290,55 @@ def build():
     audio_paths = {r['asset_id']: r['path'] for r in _load('asset_revision') if r['asset_id'].startswith('asset.audio.')}
     table = json.loads((SCENE_DIR / 'lines/score-table.json').read_text())
     b = Builder()
-    slots = {}
     favor = {}          # 'm03.b5' -> {cast: option_id}
     first_meetings = []  # (date, wrap-up event, present heroines) per prototype event
+    gated_options = []
     for ev in scenes['events']:
         prefix, entry_id, where = MONTH[ev['eventID']]
         lines = {s['sceneID']: s for s in json.loads((SCENE_DIR / 'lines' / (ev['eventID'] + '.json')).read_text())['scenes']}
         beats = {r['beatID']: r for r in table[ev['eventID']]}
         group = 'p3.common.' + prefix
-        order = []
+        date = MONTH[ev['eventID']][1][-10:]
+        introduced_before = b.introduced_before(date)
+        for prior_date, _, prior_casts in first_meetings:
+            if prior_date < date:
+                introduced_before.update(prior_casts)
+        entry_scene = ev['scenes'][0]
+        entry_scene['background'] = art[entry_scene['sceneID']]['background']
+        union = list(dict.fromkeys(SLOT_CAST[slot] for scene in ev['scenes'] for slot in scene['present'] if slot in SLOT_CAST))
+        b.event(group, ev['title'], entry_scene, ev, union, list(SLOT_CAST.values()))
+        b.t['event'][-1]['extra_json']['conclusion'] = True
+        _presence(b, group, prefix)
+        _conclusion_flags(b, group)
         meets = set()       # heroines present in any scene of this event
-        for scene in ev['scenes']:
+        for scene_order, scene in enumerate(ev['scenes']):
             sid = scene['sceneID']
             scene['background'] = art[sid]['background']
             kind = scene['kind']
-            eid = f'p3.common.{prefix}.' + ('entry' if kind == 'entry' else 'end' if kind == 'ending' else sid.split('.')[1])
-            order.append(eid)
+            bid = f'p3.common.{prefix}.' + ('entry' if kind == 'entry' else 'end' if kind == 'ending' else sid.split('.')[1])
+            eid = group
             src = lines[sid]
             present = [SLOT_CAST[s] for s in scene['present'] if s in SLOT_CAST]
             title = ev['title'] + ' · ' + scene['location']['spot']
-            if kind == 'beat' and scene['present'] == ['@focus']:
-                active, targets = [], ['cast.01', 'cast.04', 'cast.08']
-            elif kind == 'ending':
-                active, targets = [], ['cast.01', 'cast.04', 'cast.08']
-            else:
-                active, targets = present, (present if kind == 'beat' else [])
+            active, targets = present, list(SLOT_CAST.values())
             fixture_beat = next(x for x in _fixture_beats(ev['eventID']) if x['beatID'] == sid) if kind == 'beat' else None
-            b.event(eid, title, scene, ev, active, targets, group if kind == 'beat' else None, kind,
-                    stage_split=1 if fixture_beat and fixture_beat.get('stageBeat') else 0)
+            place = scene['location']['nameKo'] + (' 앞' if scene['location']['nameKo'] == '정문' else '')
+            beat_extra = {'sceneInfo': {'sceneID': sid, 'date': scene.get('date', ev['date']),
+                          'weather': WEATHER_KO[scene['weather']], 'clock': scene['clock'], 'place': place},
+                          'activeCastIDs': active}
             if sid in audio:
                 sound = json.loads(json.dumps(audio[sid]))
                 for channel in ('bgm', 'ambience'):
                     if isinstance(sound.get(channel), dict):
                         sound[channel]['path'] = audio_paths[sound[channel]['audioID']]
-                b.t['event'][-1]['extra_json']['audio'] = sound
+                beat_extra['audio'] = sound
             video = art[sid].get('video')
             if video:   # collab art.video: background loop or one-time cut-in (game/video/...)
-                b.t['event'][-1]['extra_json']['video'] = {'path': video['path'], 'mode': video['mode']}
+                beat_extra['video'] = {'path': video['path'], 'mode': video['mode']}
+            if kind == 'entry':
+                b.t['event'][-1]['extra_json'].update({k: beat_extra[k] for k in ('audio', 'video') if k in beat_extra})
+            b.beat(eid, bid, scene_order * 100, scene, kind,
+                   1 if fixture_beat and fixture_beat.get('stageBeat') else 0, beat_extra)
             meets.update(present)
             seq = 0
             focus_when = {}
@@ -255,37 +346,46 @@ def build():
                 focus_when = {c: ('choice', favor['m03.b5'][c]) for c in src['linesByFocus']}
                 for cid, rows in src['linesByFocus'].items():
                     for r in rows:
-                        b.line(eid, 'body', None, seq, r['speaker'], r['text'], when=focus_when[cid]); seq += 1
+                        b.line(eid, bid, 'body', None, seq, r['speaker'], r['text'], when=focus_when[cid]); seq += 1
             for r in src.get('lines', []):
-                b.line(eid, 'body', None, seq, r['speaker'], r['text']); seq += 1
+                b.line(eid, bid, 'body', None, seq, r['speaker'], r['text']); seq += 1
             if kind == 'ending':
                 for cid, outcomes in src['conclusions'].items():
                     for outcome in ('good', 'same', 'bad'):
-                        b.line(eid, 'body', None, seq, 'naingi', outcomes[outcome], when=('group', cid, group, outcome)); seq += 1
+                        b.line(eid, bid, 'body', None, seq, 'naingi', outcomes[outcome],
+                               when=('outcome', cid, outcome), about=cid); seq += 1
                 continue
             if kind != 'beat':
                 continue
             beat = beats[sid]
-            b.t['choice'].append({'event_id': eid, 'beat_id': eid + '.b0', 'choice_id': eid + '.decision',
+            b.t['choice'].append({'event_id': eid, 'beat_id': bid, 'choice_id': bid + '.decision',
                                   'prompt': src['prompt'], 'choice_family': fixture_beat['options'][0].get('family', 'personality')
                                   if fixture_beat['options'][0].get('family') in ('personality', 'authored', 'memory') else 'authored'})
             favor[sid] = {}
             for i, (opt, score, fopt) in enumerate(zip(src['options'], beat['options'], fixture_beat['options'])):
-                oid = f'{eid}.choice.{opt["key"]}'
+                oid = f'{bid}.choice.{opt["key"]}'
                 label = opt['text'] if 'textByFocus' not in opt else B6_LABEL[opt['key']]
                 intent = fopt.get('intent')
                 if intent and fixture_beat.get('situation') and (fixture_beat['situation'] + '.' + intent) not in KNOWN_INTENTS:
                     intent = None   # not in the imported intent registry (mbti-criteria owns it); no trap row either
+                favored = SLOT_CAST.get(fopt.get('favors'))
+                requires_presence = favored is not None and favored in introduced_before
                 b.t['choice_option'].append({
-                    'option_id': oid, 'event_id': eid, 'beat_id': eid + '.b0', 'display_order': i,
+                    'option_id': oid, 'event_id': eid, 'beat_id': bid, 'display_order': i,
                     'appeal': fopt.get('appeal'), 'intent_id': None,  # trap values are baked into effects; see template_beat.note
                     'favors_slot': fopt.get('favors') if fopt.get('favors') in ('@main', '@a', '@b') else None,
-                    'soothe_for_emotion': None, 'flow': 'end_event', 'text': label, 'text_key': oid + '.label',
-                    'requires_condition_id': None, 'visible_when_condition_id': None, 'enabled_when_condition_id': None,
+                    'soothe_for_emotion': None, 'flow': (fixture_beat.get('flow') or
+                        ('end_event' if scene_order == len(ev['scenes']) - 2 else 'next_beat')),
+                    'text': label, 'text_key': oid + '.label',
+                    'requires_condition_id': b.cond(('present', favored)) if requires_presence else None,
+                    'visible_when_condition_id': None, 'enabled_when_condition_id': None,
                     'response_contract': None,
-                    'extra_json': {'nextContract': 'event.after then event.complete',
+                    'extra_json': {'nextContract': 'next beat or event wrap-up',
                                    'effectApplication': 'choose transaction exactly once; re-render/load/replay do not apply',
                                    'authoredDialogueStatus': 'draft_lines_voice_check_pending'}})
+                if requires_presence:
+                    b.gates['options'] += 1
+                    gated_options.append(oid)
                 for slot_name, slot_cast in SLOT_CAST.items():
                     if fopt.get('favors') == slot_name or (fopt.get('favors') == '@d' and slot_name in ('@a', '@b')):
                         favor[sid][slot_cast] = oid
@@ -309,10 +409,10 @@ def build():
                 rseq = 0
                 if 'textByFocus' in opt:
                     for cid, text in opt['textByFocus'].items():
-                        b.line(eid, 'response', oid, rseq, 'player', text, when=focus_when[cid]); rseq += 1
+                        b.line(eid, None, 'response', oid, rseq, 'player', text, when=focus_when[cid], about=cid); rseq += 1
                     for cid, rows in opt['reactionsByFocus'].items():
                         for r in rows:
-                            b.line(eid, 'response', oid, rseq, r['speaker'], r['text'], when=focus_when[cid]); rseq += 1
+                            b.line(eid, None, 'response', oid, rseq, r['speaker'], r['text'], when=focus_when[cid]); rseq += 1
                     continue
                 mem = opt.get('memoryLines') or {}
                 used = set()
@@ -321,21 +421,20 @@ def build():
                     if cid in mem and cid not in used:
                         spec = memory_spec(fopt.get('recall') or [], cid, favor)
                         if spec:
-                            b.line(eid, 'response', oid, rseq, r['speaker'], mem[cid], when=spec); rseq += 1
+                            b.line(eid, None, 'response', oid, rseq, r['speaker'], mem[cid], when=spec); rseq += 1
                         used.add(cid)
-                    b.line(eid, 'response', oid, rseq, r['speaker'], r['text']); rseq += 1
+                    b.line(eid, None, 'response', oid, rseq, r['speaker'], r['text']); rseq += 1
                 for cid, text in mem.items():
                     spec = memory_spec(fopt.get('recall') or [], cid, favor)
                     if cid not in used and spec:
                         speaker = {v: k for k, v in SPEAKER_CAST.items()}[cid]
-                        b.line(eid, 'response', oid, rseq, speaker, text, when=spec); rseq += 1
-        end_event = next(e for e in order if e.endswith('.end'))
-        first_meetings.append((MONTH[ev['eventID']][1][-10:], end_event, meets))
+                        b.line(eid, None, 'response', oid, rseq, speaker, text, when=spec); rseq += 1
+        first_meetings.append((date, group, meets))
         # calendar placement
         slots_today = [r for r in b.t['calendar_slot'] if r['entry_id'] == entry_id]
         others = [r for r in b.t['calendar_slot'] if r['entry_id'] != entry_id]
         existing = [r for r in sorted(slots_today, key=lambda r: r['seq'])]
-        new = [{'entry_id': entry_id, 'seq': 0, 'event_id': e, 'milestone_key': None} for e in order]
+        new = [{'entry_id': entry_id, 'seq': 0, 'event_id': group, 'milestone_key': None}]
         merged = (existing + new) if where == 'after' else (new + existing)
         for i, r in enumerate(merged):
             r['seq'] = i
@@ -346,16 +445,28 @@ def build():
         for cid in sorted(present - met - b.introduced_before(date)):
             b.introduce(end_event, cid)
         met |= present
+    for choice in b.t['choice']:
+        if not _owned_event(choice['event_id']):
+            continue
+        options = [r for r in b.t['choice_option'] if r['event_id'] == choice['event_id']
+                   and r['beat_id'] == choice['beat_id']]
+        if options and all(r['requires_condition_id'] is not None for r in options):
+            raise ValueError('No unconditional option: ' + choice['choice_id'])
     keys = {'calendar_entry': lambda r: r['entry_id'], 'event': lambda r: r['event_id'], 'template_beat': lambda r: r['beat_id'],
             'calendar_slot': lambda r: (r['entry_id'], r['seq']), 'event_cast_binding': lambda r: (r['event_id'], r['role'], r['cast_id']),
             'event_line': lambda r: r['line_id'], 'choice': lambda r: (r['event_id'], r['beat_id']),
             'choice_option': lambda r: r['option_id'], 'effect': lambda r: r['effect_id'], 'condition': lambda r: r['condition_id']}
+    keys.update({'event_presence_rule': lambda r: r['event_id'],
+                 'event_slot_candidate': lambda r: (r['event_id'], r['slot'], r['priority']),
+                 'relationship_checkpoint': lambda r: r['event_id'],
+                 'relationship_flag': lambda r: r['flag_id']})
     for name, key in keys.items():
         _save(name, b.t[name], key)
     return {'events': sum(1 for r in b.t['event'] if _owned_event(r['event_id'])),
             'lines': sum(1 for r in b.t['event_line'] if _owned_event(r['event_id'])),
             'options': sum(1 for r in b.t['choice_option'] if _owned_event(r['event_id'])),
-            'effects': b.next_effect - ID_BASE, 'conditions': b.next_cond - ID_BASE}
+            'effects': b.next_effect - ID_BASE, 'conditions': b.next_cond - ID_BASE,
+            'gates': b.gates, 'gatedOptions': gated_options}
 
 
 KNOWN_INTENTS = {json.loads(l)['intent_id'] for l in (SEED / 'option_intent.jsonl').read_text().splitlines() if l.strip()}

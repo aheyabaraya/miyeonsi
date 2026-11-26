@@ -120,15 +120,18 @@ def _entries(policy, target, band, bound, event_data):
 
 
 def _game_ids():
-    """Design scene ID -> (seed event ID, seed template beat ID), from the seed events' `sourceIDs`."""
-    beats = {}
-    for row in jsonl('template_beat'):
-        beats.setdefault(row['event_id'], row['beat_id'])
+    """Design scene ID -> (seed event ID, seed beat ID)."""
     out = {}
+    for row in jsonl('template_beat'):
+        info = (row.get('extra_json') or {}).get('sceneInfo') or {}
+        if info.get('sceneID'):
+            out[info['sceneID']] = (row['event_id'], row['beat_id'])
     for row in jsonl('event'):
+        if row['event_id'] in {eid for eid, _ in out.values()}:
+            continue
         for source in (row.get('extra_json') or {}).get('sourceIDs') or ():
             if 'scenes.json#' in source:
-                out[source.split('#', 1)[1]] = (row['event_id'], beats.get(row['event_id']))
+                out[source.split('#', 1)[1]] = (row['event_id'], row['event_id'] + '.b0')
     return out
 
 

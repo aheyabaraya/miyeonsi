@@ -1,28 +1,28 @@
 {"event_id":"p3.common.archive_context","beat_id":"p3.common.archive_context.b0","choice_id":"p3.common.archive_context.decision","prompt":"지금 무엇부터 할까?","choice_family":"authored"}
 {"event_id":"p3.common.echo","beat_id":"p3.common.echo.b0","choice_id":"p3.common.echo.decision","prompt":"지금 무엇부터 할까?","choice_family":"authored"}
 {"event_id":"p3.common.identity_check","beat_id":"p3.common.identity_check.b0","choice_id":"p3.common.identity_check.decision","prompt":"지금 무엇부터 할까?","choice_family":"authored"}
-{"event_id":"p3.common.m03.b1","beat_id":"p3.common.m03.b1.b0","choice_id":"p3.common.m03.b1.decision","prompt":"어디에 앉을까?","choice_family":"authored"}
-{"event_id":"p3.common.m03.b2","beat_id":"p3.common.m03.b2.b0","choice_id":"p3.common.m03.b2.decision","prompt":"손을 들까?","choice_family":"personality"}
-{"event_id":"p3.common.m03.b3","beat_id":"p3.common.m03.b3.b0","choice_id":"p3.common.m03.b3.decision","prompt":"누가 먼저 고를까?","choice_family":"personality"}
-{"event_id":"p3.common.m03.b4","beat_id":"p3.common.m03.b4.b0","choice_id":"p3.common.m03.b4.decision","prompt":"선배에게 뭘 물어볼까?","choice_family":"personality"}
-{"event_id":"p3.common.m03.b5","beat_id":"p3.common.m03.b5.b0","choice_id":"p3.common.m03.b5.decision","prompt":"누구와 같이 걸을까?","choice_family":"authored"}
-{"event_id":"p3.common.m03.b6","beat_id":"p3.common.m03.b6.b0","choice_id":"p3.common.m03.b6.decision","prompt":"어디 가자고 해 볼까?","choice_family":"personality"}
-{"event_id":"p3.common.m05.b1","beat_id":"p3.common.m05.b1.b0","choice_id":"p3.common.m05.b1.decision","prompt":"진열을 어떻게 할까?","choice_family":"personality"}
-{"event_id":"p3.common.m05.b2","beat_id":"p3.common.m05.b2.b0","choice_id":"p3.common.m05.b2.decision","prompt":"무슨 이야기를 할까?","choice_family":"memory"}
-{"event_id":"p3.common.m05.b3","beat_id":"p3.common.m05.b3.b0","choice_id":"p3.common.m05.b3.decision","prompt":"무엇부터 하자고 할까?","choice_family":"personality"}
-{"event_id":"p3.common.m05.b4","beat_id":"p3.common.m05.b4.b0","choice_id":"p3.common.m05.b4.decision","prompt":"철수 일을 어떻게 나눌까?","choice_family":"authored"}
-{"event_id":"p3.common.m05.b5","beat_id":"p3.common.m05.b5.b0","choice_id":"p3.common.m05.b5.decision","prompt":"누구 옆에서 공연을 볼까?","choice_family":"authored"}
-{"event_id":"p3.common.m07.b1","beat_id":"p3.common.m07.b1.b0","choice_id":"p3.common.m07.b1.decision","prompt":"방학은 어떻게 보내자고 할까?","choice_family":"personality"}
-{"event_id":"p3.common.m07.b2","beat_id":"p3.common.m07.b2.b0","choice_id":"p3.common.m07.b2.decision","prompt":"무슨 이야기를 할까?","choice_family":"memory"}
-{"event_id":"p3.common.m07.b3","beat_id":"p3.common.m07.b3.b0","choice_id":"p3.common.m07.b3.decision","prompt":"같이 들어갈까?","choice_family":"personality"}
-{"event_id":"p3.common.m07.b4","beat_id":"p3.common.m07.b4.b0","choice_id":"p3.common.m07.b4.decision","prompt":"어떻게 시작하자고 할까?","choice_family":"authored"}
-{"event_id":"p3.common.m07.b5","beat_id":"p3.common.m07.b5.b0","choice_id":"p3.common.m07.b5.decision","prompt":"어떻게 돌아갈까?","choice_family":"personality"}
-{"event_id":"p3.common.m10.b1","beat_id":"p3.common.m10.b1.b0","choice_id":"p3.common.m10.b1.decision","prompt":"어떻게 공부할까?","choice_family":"personality"}
-{"event_id":"p3.common.m10.b2","beat_id":"p3.common.m10.b2.b0","choice_id":"p3.common.m10.b2.decision","prompt":"뭐라고 말을 건넬까?","choice_family":"personality"}
-{"event_id":"p3.common.m10.b3","beat_id":"p3.common.m10.b3.b0","choice_id":"p3.common.m10.b3.decision","prompt":"어디에 앉을까?","choice_family":"personality"}
-{"event_id":"p3.common.m10.b4","beat_id":"p3.common.m10.b4.b0","choice_id":"p3.common.m10.b4.decision","prompt":"무슨 이야기를 할까?","choice_family":"memory"}
-{"event_id":"p3.common.m10.b5","beat_id":"p3.common.m10.b5.b0","choice_id":"p3.common.m10.b5.decision","prompt":"답이 없는 {cast:cast.04|에게} 어떻게 할까?","choice_family":"authored"}
-{"event_id":"p3.common.m10.b6","beat_id":"p3.common.m10.b6.b0","choice_id":"p3.common.m10.b6.decision","prompt":"마지막 30분, 누구와 볼까?","choice_family":"authored"}
+{"event_id":"p3.common.m03","beat_id":"p3.common.m03.b1","choice_id":"p3.common.m03.b1.decision","prompt":"어디에 앉을까?","choice_family":"authored"}
+{"event_id":"p3.common.m03","beat_id":"p3.common.m03.b2","choice_id":"p3.common.m03.b2.decision","prompt":"손을 들까?","choice_family":"personality"}
+{"event_id":"p3.common.m03","beat_id":"p3.common.m03.b3","choice_id":"p3.common.m03.b3.decision","prompt":"누가 먼저 고를까?","choice_family":"personality"}
+{"event_id":"p3.common.m03","beat_id":"p3.common.m03.b4","choice_id":"p3.common.m03.b4.decision","prompt":"선배에게 뭘 물어볼까?","choice_family":"personality"}
+{"event_id":"p3.common.m03","beat_id":"p3.common.m03.b5","choice_id":"p3.common.m03.b5.decision","prompt":"누구와 같이 걸을까?","choice_family":"authored"}
+{"event_id":"p3.common.m03","beat_id":"p3.common.m03.b6","choice_id":"p3.common.m03.b6.decision","prompt":"어디 가자고 해 볼까?","choice_family":"personality"}
+{"event_id":"p3.common.m05","beat_id":"p3.common.m05.b1","choice_id":"p3.common.m05.b1.decision","prompt":"진열을 어떻게 할까?","choice_family":"personality"}
+{"event_id":"p3.common.m05","beat_id":"p3.common.m05.b2","choice_id":"p3.common.m05.b2.decision","prompt":"무슨 이야기를 할까?","choice_family":"memory"}
+{"event_id":"p3.common.m05","beat_id":"p3.common.m05.b3","choice_id":"p3.common.m05.b3.decision","prompt":"무엇부터 하자고 할까?","choice_family":"personality"}
+{"event_id":"p3.common.m05","beat_id":"p3.common.m05.b4","choice_id":"p3.common.m05.b4.decision","prompt":"철수 일을 어떻게 나눌까?","choice_family":"authored"}
+{"event_id":"p3.common.m05","beat_id":"p3.common.m05.b5","choice_id":"p3.common.m05.b5.decision","prompt":"누구 옆에서 공연을 볼까?","choice_family":"authored"}
+{"event_id":"p3.common.m07","beat_id":"p3.common.m07.b1","choice_id":"p3.common.m07.b1.decision","prompt":"방학은 어떻게 보내자고 할까?","choice_family":"personality"}
+{"event_id":"p3.common.m07","beat_id":"p3.common.m07.b2","choice_id":"p3.common.m07.b2.decision","prompt":"무슨 이야기를 할까?","choice_family":"memory"}
+{"event_id":"p3.common.m07","beat_id":"p3.common.m07.b3","choice_id":"p3.common.m07.b3.decision","prompt":"같이 들어갈까?","choice_family":"personality"}
+{"event_id":"p3.common.m07","beat_id":"p3.common.m07.b4","choice_id":"p3.common.m07.b4.decision","prompt":"어떻게 시작하자고 할까?","choice_family":"authored"}
+{"event_id":"p3.common.m07","beat_id":"p3.common.m07.b5","choice_id":"p3.common.m07.b5.decision","prompt":"어떻게 돌아갈까?","choice_family":"personality"}
+{"event_id":"p3.common.m10","beat_id":"p3.common.m10.b1","choice_id":"p3.common.m10.b1.decision","prompt":"어떻게 공부할까?","choice_family":"personality"}
+{"event_id":"p3.common.m10","beat_id":"p3.common.m10.b2","choice_id":"p3.common.m10.b2.decision","prompt":"뭐라고 말을 건넬까?","choice_family":"personality"}
+{"event_id":"p3.common.m10","beat_id":"p3.common.m10.b3","choice_id":"p3.common.m10.b3.decision","prompt":"어디에 앉을까?","choice_family":"personality"}
+{"event_id":"p3.common.m10","beat_id":"p3.common.m10.b4","choice_id":"p3.common.m10.b4.decision","prompt":"무슨 이야기를 할까?","choice_family":"memory"}
+{"event_id":"p3.common.m10","beat_id":"p3.common.m10.b5","choice_id":"p3.common.m10.b5.decision","prompt":"답이 없는 {cast:cast.04|에게} 어떻게 할까?","choice_family":"authored"}
+{"event_id":"p3.common.m10","beat_id":"p3.common.m10.b6","choice_id":"p3.common.m10.b6.decision","prompt":"마지막 30분, 누구와 볼까?","choice_family":"authored"}
 {"event_id":"p3.common.memory_review","beat_id":"p3.common.memory_review.b0","choice_id":"p3.common.memory_review.decision","prompt":"지금 무엇부터 할까?","choice_family":"authored"}
 {"event_id":"p3.common.prologue","beat_id":"p3.common.prologue.b0","choice_id":"p3.common.prologue.decision","prompt":"지금 무엇부터 할까?","choice_family":"authored"}
 {"event_id":"p3.investigate.archive","beat_id":"p3.investigate.archive.b0","choice_id":"p3.investigate.archive.decision","prompt":"무엇을 남길까?","choice_family":"authored"}
