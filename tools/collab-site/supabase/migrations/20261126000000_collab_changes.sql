@@ -3,7 +3,8 @@ create table public.collab_changes (
   created_at timestamptz not null default now(),
   batch_id uuid not null,
   chapter text not null check (chapter ~ '^ev[.]2024-(03|05|07|10)[.][a-z]+$' and char_length(chapter) <= 40),
-  scene_id text not null check (scene_id ~ '^ev[.]2024-(03|05|07|10)[.][a-z]+[.][a-z0-9]+$' and char_length(scene_id) <= 80),
+  -- Scene IDs are either the chapter's entry/ending (ev.2024-03.opening.entry) or a beat (m03.b5).
+  scene_id text not null check (scene_id ~ '^(ev[.]2024-(03|05|07|10)[.][a-z]+[.](entry|ending)|m(03|05|07|10)[.]b[0-9]{1,2})$' and char_length(scene_id) <= 80),
   op text not null check (op in ('line.set','line.insert','line.delete','line.voiceOff','line.voiceException','scene.set','art.background','art.uploadBackground','art.video','art.portrait','sound.scene','sound.upload')),
   field_path text check (field_path is null or (char_length(field_path) <= 200 and field_path ~ '^(/[A-Za-z0-9_@.-]+)+$')),
   old_value jsonb,
@@ -13,7 +14,8 @@ create table public.collab_changes (
   status text not null default 'new' check (status in ('new','delivered','rejected')),
   delivered_at timestamptz,
   delivered_ref text,
-  check (scene_id like chapter || '.%')
+  -- The scene belongs to the chapter: same event prefix (entry/ending) or same month (beats).
+  check (scene_id like chapter || '.%' or substr(scene_id, 2, 2) = substr(chapter, 9, 2))
 );
 create index collab_changes_new_id on public.collab_changes (id) where status = 'new';
 create index collab_changes_chapter_created on public.collab_changes (chapter, created_at desc);
@@ -65,6 +67,6 @@ create trigger collab_uploads_cap before insert on public.collab_uploads for eac
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('collab-uploads','collab-uploads',true,41943040,array['image/jpeg','image/png','image/webp','video/webm','video/mp4','audio/ogg'])
 on conflict (id) do update set public=excluded.public, file_size_limit=excluded.file_size_limit, allowed_mime_types=excluded.allowed_mime_types;
-alter table storage.objects enable row level security;
+-- storage.objects already has RLS enabled on hosted Supabase (and is not owned by the migration role).
 create policy collab_upload_object_insert on storage.objects for insert to anon
 with check (bucket_id='collab-uploads' and name ~ '^uploads/[0-9]{4}-[0-9]{2}-[0-9]{2}/[0-9a-f-]{36}[.](jpg|jpeg|png|webp|webm|mp4|ogg)$');
