@@ -1,0 +1,78 @@
+{
+ "sceneContextVersion": 1,
+ "eventID": "ev.2024-03.opening",
+ "eventTitle": "개강총회 날",
+ "sceneID": "m03.b5",
+ "sceneKind": "beat",
+ "date": "2024-03-29",
+ "weekday": "금",
+ "clock": "18:50",
+ "season": "spring",
+ "weather": "clear",
+ "timeOfDay": "sunset",
+ "location": {
+  "id": "loc.main_gate",
+  "nameKo": "정문",
+  "spot": "정문 앞 광장"
+ },
+ "situationKo": "해가 산등성이에 걸렸다. 2차를 가는 무리는 정문 거리로 내려가고 넷만 정문 앞에 남았다. 셋은 각자 다른 길로 갈 참이다. 플레이어는 한 사람에게 같이 걷자고 말한다.",
+ "moodKo": "노을. 하루가 끝나 가는 아쉬움과 살짝 긴장된 공기",
+ "present": [
+  {
+   "slot": "@main",
+   "role": "호수 쪽으로 간다"
+  },
+  {
+   "slot": "@a",
+   "role": "도서관 쪽으로 간다"
+  },
+  {
+   "slot": "@b",
+   "role": "기숙사 쪽으로 간다"
+  }
+ ],
+ "choiceAxis": {
+  "kind": "favor",
+  "stageBeat": true,
+  "writes": "mem.m03_walk"
+ },
+ "earlierInEvent": [
+  {
+   "sceneID": "ev.2024-03.opening.entry",
+   "situationKo": "금요일 오후. 오늘 저녁 개강총회 포스터가 복도 게시판마다 붙어 있다. 수업을 기다리는 새내기들 사이에서 세 사람과 마주친다."
+  },
+  {
+   "sceneID": "m03.b1",
+   "situationKo": "전공 기초 수업 직전. OT부터 3주 내내 사람들 사이를 돌던 {slot:@main}이 오늘도 점심을 여러 무리와 연달아 먹고 와서 창가 자리에 혼자 앉아 숨을 고른다. 앞줄 동기들이 {slot:@main}을 부른다. 플레이어는 어디에 앉을지 정한다."
+  },
+  {
+   "sceneID": "m03.b2",
+   "situationKo": "개강총회. 계단식 대강의실이 새내기와 선배로 꽉 찼다. 학생회장이 다음 달 MT 준비를 도울 신입생 도우미를 찾는다. 세 사람이 플레이어 쪽을 한 번씩 본다."
+  },
+  {
+   "sceneID": "m03.b3",
+   "situationKo": "개강총회가 끝나고 과 사람들이 학생식당으로 뒤풀이를 간다. 벽 한 면을 채운 메뉴 36가지 앞에서 줄이 멈췄다. 세 사람이 플레이어 바로 뒤에 섰고 누가 먼저 고를지 아무도 못 정한다."
+  },
+  {
+   "sceneID": "m03.b4",
+   "situationKo": "식당에서 나오는 길에 학생회관 로비를 지난다. 동아리 모집 마지막 날이라 부스들이 하나둘 정리 중이다. 남은 부스의 선배가 넷을 붙잡고 가입 안내지와 지난해 활동 사진첩을 내민다."
+  }
+ ],
+ "eventFlowBasis": [
+  "3/8 「신발이 나온 하늘」(p3.saeyan.meet)에서 새얀과 루아(@a 임시)를 이미 만났다(PR 8, F25). @a에게는 두 번째 만남, @b는 첫 만남이다.",
+  "3/8은 비 갠 날(웅덩이 하늘). 3주 뒤 3/29는 맑고 쌀쌀한 강원도 산골의 늦은 3월로 둔다. 벚꽃은 아직(강원도 산간은 4월 중순).",
+  "앞 사건 결론·기억이 없는 첫 공통 사건이다. 점수 흐름은 14쪽 시작 호감 + 3/8 선택 결과뿐이다."
+ ],
+ "adaptation": [
+  "세 사람이 가는 방향(호수·도서관·기숙사)은 15쪽 데이트 장소와 기숙사에 맞춘 각색"
+ ],
+ "background": "bg.main_gate.spring_sunset",
+ "writerRules": [
+  "R1 place/time/weather: write nothing that contradicts location, clock, season, weather or timeOfDay.",
+  "R2 presence: speak only for heroines in present; slotRoles apply only when that slot is present.",
+  "R3 persona (F14): personality and voice come only from the role MBTI type doc and voice profile; slotRoles are stage actions, not personality.",
+  "R4 single track (F16): do not state memories, earlier conclusions or scores as facts in the body or reactions; memory/emotion show only through insert lines.",
+  "R5 adaptation: items in adaptation are revisable game adaptation; do not extend them into new canon (names, relations, past events).",
+  "R6 choice: reactions follow choiceAxis and the packet options; do not invent a fourth option or change flow."
+ ]
+}
