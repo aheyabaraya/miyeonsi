@@ -9,9 +9,11 @@ init -10 python:
     import p2_presentation as visual_presentation
     with renpy.file("data/year.json") as f:
         year_raw = json.load(f)
-    import narrative_loader
-    with renpy.file("data/narrative/annual-bundle.json") as f:
-        annual_bundle = json.load(f)
+    import content_loader
+    with renpy.file("data/story.json") as f:
+        story_raw = json.load(f)
+    with renpy.file("data/text.ko.json") as f:
+        text_raw = json.load(f)
     import save_contract
     with renpy.file("data/save_migrations.json") as f:
         save_compat_raw = json.load(f)
@@ -19,7 +21,7 @@ init -10 python:
     for _fp in save_compat_raw.get('inventoryFiles', []):
         with renpy.file("data/save_structures/" + _fp + ".json") as f:
             save_inventories_raw[_fp] = json.load(f)
-    catalog = narrative_core.attach_save_compat(narrative_loader.build_annual_catalog(year_raw, annual_bundle), save_compat_raw, save_inventories_raw)
+    catalog = narrative_core.attach_save_compat(content_loader.build_catalog(story_raw, text_raw), save_compat_raw, save_inventories_raw)
     SCENE_PATHS = visual_presentation.SCENE_PATHS
     MBTI_TYPES = visual_presentation.MBTI_TYPES
     QA_INITIAL_PROFILES = visual_presentation.QA_INITIAL_PROFILES

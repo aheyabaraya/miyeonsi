@@ -212,6 +212,20 @@
       "roleMBTI": "ENFP",
       "speakerID": "saeyan",
       "actorID": "actor.saeyan",
+      "relation": "peer",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 0,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
       "assignmentStatus": "pilot_provisional",
       "displayOrder": 1
     },
@@ -222,6 +236,20 @@
       "roleMBTI": "INFP",
       "speakerID": "lua",
       "actorID": "actor.lua",
+      "relation": "senior",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 40,
+          "notBefore": "2024-05-01",
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
       "assignmentStatus": "pilot_provisional",
       "displayOrder": 4
     },
@@ -232,6 +260,20 @@
       "roleMBTI": "ISTP",
       "speakerID": "natsu",
       "actorID": "actor.natsu",
+      "relation": null,
+      "speechTiers": {
+        "casual": {
+          "minAffection": 20,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
       "assignmentStatus": "pilot_provisional",
       "displayOrder": 8
     }
@@ -21372,7 +21414,9 @@
     "two_versions",
     "vague_commitment",
     "voice_reply",
-    "withdrew_sound"
+    "withdrew_sound",
+    "tier.casual",
+    "tier.close"
   ],
   "clues": [
     "clue.ledger",

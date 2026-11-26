@@ -1,0 +1,184 @@
+# Temporary QA walk for the format-5 switch (scratch copy only, not committed).
+# Loads the 2024-03-29 calendar state, then plays the March scene-fill events through the real
+# narrative_loop screens until the 3/29 night summary.
+init 140 python:
+    class QAStep(Action):
+        """Answer the current interaction once per committed revision."""
+        def __call__(self):
+            import sys
+            sys.stdout.write('QASTEP %s %s %s %s\n' % (run_state['mode'], run_state['revision'], run_state['cursor'].get('nodeID'), store.command_result)); sys.stdout.flush()
+            if store.command_result == 'rejected':
+                store.qa_rejected += 1
+                store.command_result = None
+                renpy.hide_screen('operation_error')
+                store.qa_fired = None
+            if store.qa_fired == (run_state['revision'], run_state['mode'], run_state['cursor'].get('nodeID')):
+                return None
+            store.qa_fired = (run_state['revision'], run_state['mode'], run_state['cursor'].get('nodeID'))
+            mode = run_state['mode']
+            if mode == 'story':
+                node = narrative_core.current_node(run_state, catalog)
+                ev = node['eventID']
+                if ev not in store.qa_events:
+                    store.qa_events.append(ev)
+                    info = catalog['events'][ev].get('sceneInfo') or {}
+                    store.qa_badges[ev] = scene_badge_text() if info else None
+                if node['kind'] == 'choice':
+                    rows = [r for r in pending_choices if r['enabled']]
+                    rows.sort(key=lambda r: r['option'].get('displayOrder', 0))
+                    store.qa_choices += 1
+                    return captured_command('choose', rows[0]['option']['id'])
+                store.qa_lines += 1
+                return True
+            return captured_command({'calendar': 'begin', 'night': 'next_day', 'agenda': 'rest'}[mode])
+    class QAJump(Action):
+        def __call__(self):
+            value = QAStep()()
+            if value is None:
+                return None
+            mode = run_state['mode']
+            if mode == 'story' and narrative_core.current_node(run_state, catalog)['kind'] == 'dialogue':
+                value = captured_command('advance')
+            status = commit_captured(value)
+            if status != 'Committed':
+                store.qa_rejected += 1
+            renpy.jump('narrative_loop')
+    qa_fired = None
+    qa_rejected = 0
+    qa_rest = 0
+    qa_drive = False
+    
+    qa_events = []
+    qa_badges = {}
+    qa_lines = 0
+    qa_choices = 0
+
+    def qa_inject():
+        with open(config.basedir + '/game/qa-state-0329.json', encoding='utf-8') as stream:
+            state = json.load(stream)
+        narrative_core.validate_state(state, catalog)
+        store.run_state = state
+
+    def qa_report():
+        data = {'date': narrative_core.date_for(run_state, catalog), 'mode': run_state['mode'],
+                'events': qa_events, 'badges': qa_badges, 'lines': qa_lines, 'choices': qa_choices, 'rejected': qa_rejected, 'agendaRestByReducer': qa_rest,
+                'natsuIntroduced': run_state['relationships']['cast.08']['flags'].get('introduced'),
+                'tierFlags': {c: {k: v for k, v in r['flags'].items() if k.startswith('tier.')} for c, r in run_state['relationships'].items()},
+                'structureFingerprint': catalog['structureFingerprint'],
+                'storyFormat': catalog['raw'].get('format')}
+        with open(config.basedir + '/qa-format5-report.json', 'w', encoding='utf-8') as stream:
+            json.dump(data, stream, ensure_ascii=False, indent=1)
+
+testcase format5_walk:
+    $ _test.timeout = 240.0
+    click id "start_game"
+    $ setup_name = "검수"
+    click id "setup_begin"
+    assert screen 'calendar_card' timeout 10.0
+    $ qa_inject()
+    run Jump('narrative_loop')
+    pause 1.0
+    assert eval run_state["revision"] == 61 timeout 10.0
+    click id "calendar_begin"
+    assert eval run_state["revision"] >= 62 timeout 10.0
+    advance until eval run_state["revision"] >= 63
+    advance until eval run_state["revision"] >= 64
+    advance until eval run_state["revision"] >= 65
+    advance until eval run_state["revision"] >= 66
+    advance until eval run_state["revision"] >= 67
+    advance until eval run_state["revision"] >= 68
+    advance until eval run_state["revision"] >= 69
+    advance until eval run_state["revision"] >= 70
+    pause 0.6
+    click id "p3.saeyan.project.choice.sound.library"
+    assert eval run_state["revision"] >= 71 timeout 10.0
+    advance until eval run_state["revision"] >= 72
+    advance until eval run_state["revision"] >= 73
+    advance until eval run_state["revision"] >= 74
+    advance until eval run_state["revision"] >= 75
+    advance until eval run_state["revision"] >= 76
+    advance until eval run_state["revision"] >= 77
+    advance until eval run_state["revision"] >= 79
+    advance until eval run_state["revision"] >= 80
+    advance until eval run_state["revision"] >= 81
+    advance until eval run_state["revision"] >= 82
+    advance until eval run_state["revision"] >= 83
+    advance until eval run_state["revision"] >= 84
+    advance until eval run_state["revision"] >= 86
+    advance until eval run_state["revision"] >= 87
+    advance until eval run_state["revision"] >= 88
+    advance until eval run_state["revision"] >= 89
+    pause 0.8
+    screenshot 'f5-m03-choice.png'
+    pause 0.6
+    click id "p3.common.m03.b1.choice.a"
+    assert eval run_state["revision"] >= 90 timeout 10.0
+    advance until eval run_state["revision"] >= 91
+    advance until eval run_state["revision"] >= 92
+    advance until eval run_state["revision"] >= 94
+    advance until eval run_state["revision"] >= 95
+    advance until eval run_state["revision"] >= 96
+    advance until eval run_state["revision"] >= 97
+    pause 0.6
+    click id "p3.common.m03.b2.choice.a"
+    assert eval run_state["revision"] >= 98 timeout 10.0
+    advance until eval run_state["revision"] >= 99
+    advance until eval run_state["revision"] >= 100
+    advance until eval run_state["revision"] >= 101
+    advance until eval run_state["revision"] >= 103
+    advance until eval run_state["revision"] >= 104
+    advance until eval run_state["revision"] >= 105
+    advance until eval run_state["revision"] >= 106
+    pause 0.6
+    click id "p3.common.m03.b3.choice.a"
+    assert eval run_state["revision"] >= 107 timeout 10.0
+    advance until eval run_state["revision"] >= 108
+    advance until eval run_state["revision"] >= 109
+    advance until eval run_state["revision"] >= 110
+    advance until eval run_state["revision"] >= 112
+    advance until eval run_state["revision"] >= 113
+    advance until eval run_state["revision"] >= 114
+    advance until eval run_state["revision"] >= 115
+    pause 0.6
+    click id "p3.common.m03.b4.choice.a"
+    assert eval run_state["revision"] >= 116 timeout 10.0
+    advance until eval run_state["revision"] >= 117
+    advance until eval run_state["revision"] >= 118
+    advance until eval run_state["revision"] >= 119
+    advance until eval run_state["revision"] >= 121
+    advance until eval run_state["revision"] >= 122
+    advance until eval run_state["revision"] >= 123
+    advance until eval run_state["revision"] >= 124
+    pause 0.6
+    click id "p3.common.m03.b5.choice.a"
+    assert eval run_state["revision"] >= 125 timeout 10.0
+    advance until eval run_state["revision"] >= 126
+    advance until eval run_state["revision"] >= 127
+    advance until eval run_state["revision"] >= 129
+    advance until eval run_state["revision"] >= 130
+    advance until eval run_state["revision"] >= 131
+    pause 0.6
+    click id "p3.common.m03.b6.choice.a"
+    assert eval run_state["revision"] >= 132 timeout 10.0
+    advance until eval run_state["revision"] >= 133
+    advance until eval run_state["revision"] >= 134
+    advance until eval run_state["revision"] >= 136
+    advance until eval run_state["revision"] >= 137
+    advance until eval run_state["revision"] >= 138
+    advance until eval run_state["revision"] >= 139
+    advance until eval run_state["revision"] >= 140
+    advance until eval run_state["revision"] >= 141
+    $ store.qa_rest += 1
+    $ store.run_state = narrative_core.execute(copy.deepcopy(run_state), catalog, narrative_core.command_for(run_state, 'rest'))[0]
+    run Jump('narrative_loop')
+    pause 0.5
+    assert eval run_state["revision"] >= 143 timeout 10.0
+    $ store.qa_rest += 1
+    $ store.run_state = narrative_core.execute(copy.deepcopy(run_state), catalog, narrative_core.command_for(run_state, 'rest'))[0]
+    run Jump('narrative_loop')
+    pause 0.5
+    assert eval run_state["revision"] >= 144 timeout 10.0
+    assert screen 'night_summary' timeout 10.0
+    pause 0.8
+    screenshot 'f5-night-0329.png'
+    $ qa_report()

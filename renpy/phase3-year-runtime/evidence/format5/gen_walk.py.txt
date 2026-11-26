@@ -1,0 +1,35 @@
+"""From the 3/29 calendar state, emit a native click-through testcase to the 3/29 night (format-5 catalog)."""
+import json, sys, pathlib
+G = pathlib.Path(sys.argv[1]); out = pathlib.Path(sys.argv[2])
+sys.path.insert(0, str(G))
+import p2_core as core, content_loader
+cat = content_loader.build_catalog(json.loads((G/'data/story.json').read_text()), json.loads((G/'data/text.ko.json').read_text()))
+state = json.loads((G/'qa-state-0329.json').read_text())
+steps, events, shot = [], [], False
+while state['mode'] != 'night':
+    m = state['mode']
+    if m == 'calendar':
+        c = core.command_for(state, 'begin'); steps.append('    click id "calendar_begin"')
+    elif m == 'agenda':
+        c = core.command_for(state, 'rest'); steps.append('    click id "agenda_rest"')
+    elif m == 'story':
+        node = core.current_node(state, cat)
+        if node['eventID'] not in events: events.append(node['eventID'])
+        if node['kind'] == 'choice':
+            opts = sorted([o for o in node['options'] if core.evaluate(o.get('requires'), state, cat)], key=lambda o: o.get('displayOrder', 0))
+            c = core.command_for(state, 'choose', opts[0]['id'])
+            if not shot and node['eventID'].startswith('p3.common.m03'):
+                steps.append("    pause 0.8\n    screenshot 'f5-m03-choice.png'"); shot = True
+            steps.append('    click id "%s"' % opts[0]['id'])
+        elif node['kind'] == 'dialogue':
+            c = core.command_for(state, 'advance')
+        else:
+            c = core.command_for(state, 'advance'); state, st = core.execute(state, cat, c); continue
+    else: raise SystemExit(m)
+    state, st = core.execute(state, cat, c); assert st == 'Committed'
+    if m == 'story' and node['kind'] == 'dialogue':
+        steps.append('    advance until eval run_state["revision"] >= %d' % state['revision'])
+    else:
+        steps.append('    assert eval run_state["revision"] >= %d timeout 10.0' % state['revision'])
+print(len(steps), 'steps; events:', ' '.join(events))
+out.write_text("\n".join(steps) + "\n")
