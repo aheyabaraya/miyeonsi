@@ -76,6 +76,25 @@ class SceneFillFlow(unittest.TestCase):
             self.assertEqual(core.group_outcome(state, CAT, 'p3.common.m03', node['condition']['gameCastID']), node['condition']['outcome'])
         self.assertEqual(core.group_outcome(state, CAT, 'p3.common.m03', 'cast.04'), 'good')
 
+    def test_casanova_eye_opens_for_natsu_after_march_wrap_up(self):
+        # followups 2026-11-26: 나츠 (cast.08) is met on 3/29; the eye shows her from the wrap-up on.
+        import p2_presentation as presentation
+        state = core.new_run(CAT, '검수', 'eye-natsu', profile_id='qa.initial.0', comparison='gt')
+        state = play_until(state, lambda s: s['cursor'].get('eventID') == 'p3.common.m03.entry', neutral)
+        rows = {row['gameCastID']: row for row in presentation.eye_rows(state, CAT)}
+        self.assertEqual(sorted(rows), ['cast.01', 'cast.04', 'cast.08'])
+        self.assertTrue(rows['cast.01']['visible'] and rows['cast.04']['visible'])   # met on 3/8
+        self.assertEqual((rows['cast.08']['visible'], rows['cast.08']['lockReason']), (False, 'not_introduced'))
+        state = play_until(state, lambda s: s['cursor'].get('eventID') == 'p3.common.m03.end', neutral)
+        self.assertFalse(core.casanova_eye(state, CAT, 'cast.08')['visible'])     # F39: met when the event ends
+        state = play_until(state, lambda s: 'p3.common.m03.end' in s['completedEvents'], neutral)
+        for cid, mbti in (('cast.01', 'ENFP'), ('cast.04', 'INFP'), ('cast.08', 'ISTP')):
+            eye = core.casanova_eye(state, CAT, cid)
+            self.assertTrue(eye['visible'], cid)
+            self.assertEqual(eye['affection'], core.affection(state, cid))
+            self.assertEqual(eye['affectionStage'], min(80, core.affection(state, cid) // 20 * 20))
+            self.assertEqual(eye['mbti'], mbti)
+
     def test_may_memory_option_rewards_only_the_walk_partner(self):
         picks = {'p3.common.m03.b5': 'p3.common.m03.b5.choice.b', 'p3.common.m05.b2': 'p3.common.m05.b2.choice.a'}
         choose = lambda node, state: picks.get(node['eventID']) or neutral(node, state)

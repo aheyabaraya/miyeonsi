@@ -1,0 +1,43 @@
+# Temporary QA capture for PR followups-casanova-natsu (not committed).
+# Builds the 2024-03-29 night with real reducer commands (core.execute), then shows the three
+# Casanova's Eye screens: night summary, journal, candidate details (나츠).
+init 140 python:
+    def qa_fu_pick(node, state):
+        """Enabled option that raises 나츠 (cast.08) most; ties by display order."""
+        def gain(option):
+            return sum(e.get('amount', 0) for e in option.get('effects', [])
+                       if e.get('kind') == 'affection' and e.get('gameCastID') == 'cast.08')
+        options = [o for o in node['options'] if narrative_core.evaluate(o.get('requires'), state, catalog)]
+        return max(options, key=lambda o: (gain(o), -o.get('displayOrder', 0)))['id']
+
+    def qa_fu_to_night():
+        # State built outside the engine with the same p2_core commands (145 commands, see make_state.py).
+        with open(config.basedir + '/qa-state-0329.json', encoding='utf-8') as stream:
+            state = json.load(stream)
+        narrative_core.validate_state(state, catalog)
+        assert state['relationships']['cast.08']['flags'].get('introduced') is True
+        store.run_state = state
+
+testcase followups_capture:
+    $ _test.timeout = 90.0
+    click id "start_game"
+    $ setup_name = "검수"
+    click id "setup_begin"
+    assert screen 'calendar_card'
+    $ qa_fu_to_night()
+    run Jump('narrative_loop')
+    assert screen 'night_summary' timeout 8.0
+    pause 0.5
+    screenshot 'fu-night-0329.png'
+    click "수첩 펼치기"
+    pause 0.5
+    screenshot 'fu-journal-0329.png'
+    keysym 'game_menu'
+    pause 0.5
+    assert screen 'night_summary'
+    run Show('candidate_details', candidate={'gameCastID': 'cast.08', 'snapshot': copy.deepcopy(run_state)})
+    assert screen 'candidate_details' timeout 5.0
+    pause 0.8
+    screenshot 'fu-detail-natsu-0329.png'
+    run Hide('candidate_details')
+    pause 0.3

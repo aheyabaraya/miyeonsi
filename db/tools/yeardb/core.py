@@ -360,9 +360,11 @@ def check_f16_export(conn, pending=None):
     if row:
         raise CliError('F167', f'memory flag is not mem.*: {row[0]}')
 
+    warnings = []
     for beat_id, event_id in conn.execute(
         'SELECT beat_id, event_id FROM template_beat WHERE stage_split=1 ORDER BY beat_id',
-    ):
+    ).fetchall():
+        undrafted = False
         for (option_id,) in conn.execute(
             'SELECT option_id FROM choice_option WHERE event_id=? AND beat_id=? ORDER BY option_id',
             (event_id, beat_id),
@@ -375,6 +377,11 @@ def check_f16_export(conn, pending=None):
             ]
             if not stages:
                 continue
+            if all(s is None for s in stages):
+                # Stage beat whose stage variants are not written yet (EV30/EV31): the stage-neutral
+                # draft plays for every stage. A content to-do, not a broken split (followups 2026-11-26).
+                undrafted = True
+                continue
             if any(s is None for s in stages):
                 raise CliError('F168', f'split response missing interior 20-step stage: {beat_id}')
             present = {s for s in stages if s is not None}
@@ -382,6 +389,9 @@ def check_f16_export(conn, pending=None):
             needed = [s for s in STAGES if lo <= s <= hi]
             if any(s not in present for s in needed):
                 raise CliError('F168', f'split response missing interior 20-step stage: {beat_id}')
+        if undrafted:
+            warnings.append(('F168', beat_id, f'stage beat {beat_id}: stage variants not drafted (stage-neutral responses)'))
+    return warnings
 
 
 def check_emotion_allowed_deltas(conn):
@@ -449,9 +459,9 @@ def check_rules(conn):
             problems.append(f'{view}: {x} is fixed; remove it from {pending_path.name}')
     if problems:
         raise ExportError('Rule check failed:\n  ' + '\n  '.join(problems))
-    check_f16_export(conn, pending)
+    f16_warnings = check_f16_export(conn, pending)
     from . import rules as rulesmod
-    return rulesmod.check_f23_traps(conn)
+    return f16_warnings + (rulesmod.check_f23_traps(conn) or [])
 
 
 def _resolve_field(value, names, table, pk, field):
