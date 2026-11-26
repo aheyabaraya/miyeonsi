@@ -15868,7 +15868,7 @@
    "id": "p3.common.m03",
    "nodes": [
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -15879,12 +15879,12 @@
      "id": "p3.common.m03.b1.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b1.choice.a.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.classroom.spring_day",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b1.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -15895,12 +15895,12 @@
      "id": "p3.common.m03.b1.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.classroom.spring_day",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b1.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -15911,12 +15911,12 @@
      "id": "p3.common.m03.b1.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b1.choice.b.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.classroom.spring_day",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b1.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -15927,12 +15927,12 @@
      "id": "p3.common.m03.b1.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.classroom.spring_day",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b1.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -15943,12 +15943,12 @@
      "id": "p3.common.m03.b1.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.classroom.spring_day",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b1.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b1",
      "id": "p3.common.m03.b1.decision",
      "kind": "choice",
      "options": [
@@ -15991,10 +15991,10 @@
       }
      ],
      "promptKey": "prompt.p3.common.m03.b1.decision",
-     "scene": "bg.business_hall.corridor.spring_day"
+     "scene": "bg.business_hall.classroom.spring_day"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16005,21 +16005,21 @@
      "id": "p3.common.m03.b1.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b1.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.classroom.spring_day",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b1.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b1",
      "id": "p3.common.m03.b1.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b1.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.classroom.spring_day",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b1.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16030,12 +16030,12 @@
      "id": "p3.common.m03.b1.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b1.line.004",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.classroom.spring_day",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b1.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16046,21 +16046,21 @@
      "id": "p3.common.m03.b1.line.004",
      "kind": "dialogue",
      "next": "p3.common.m03.b1.decision",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.classroom.spring_day",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b1.line.004"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b2",
      "id": "p3.common.m03.b2.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.choice.a.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.auditorium.evening",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b2.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16071,12 +16071,12 @@
      "id": "p3.common.m03.b2.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.choice.a.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.auditorium.evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b2.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b2",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -16087,12 +16087,12 @@
      "id": "p3.common.m03.b2.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.auditorium.evening",
      "speaker": "lua",
      "textKey": "p3.common.m03.b2.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16103,12 +16103,12 @@
      "id": "p3.common.m03.b2.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.choice.b.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.auditorium.evening",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b2.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16119,12 +16119,12 @@
      "id": "p3.common.m03.b2.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.choice.b.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.auditorium.evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b2.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b2",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -16135,12 +16135,12 @@
      "id": "p3.common.m03.b2.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.auditorium.evening",
      "speaker": "lua",
      "textKey": "p3.common.m03.b2.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16151,12 +16151,12 @@
      "id": "p3.common.m03.b2.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.choice.c.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.auditorium.evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b2.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b2",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -16167,12 +16167,12 @@
      "id": "p3.common.m03.b2.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.auditorium.evening",
      "speaker": "lua",
      "textKey": "p3.common.m03.b2.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b2",
      "id": "p3.common.m03.b2.decision",
      "kind": "choice",
      "options": [
@@ -16264,28 +16264,28 @@
       }
      ],
      "promptKey": "prompt.p3.common.m03.b2.decision",
-     "scene": "bg.business_hall.corridor.spring_day"
+     "scene": "bg.business_hall.auditorium.evening"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b2",
      "id": "p3.common.m03.b2.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.auditorium.evening",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b2.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b2",
      "id": "p3.common.m03.b2.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.auditorium.evening",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b2.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16296,12 +16296,12 @@
      "id": "p3.common.m03.b2.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.line.004",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.auditorium.evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b2.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b2",
      "condition": {
       "conditions": [
        {
@@ -16324,12 +16324,12 @@
      "id": "p3.common.m03.b2.line.004",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.decision",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.business_hall.auditorium.evening",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b2.line.004"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b3",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -16340,12 +16340,12 @@
      "id": "p3.common.m03.b3.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.choice.a.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.cafeteria.spring_evening",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b3.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16356,12 +16356,12 @@
      "id": "p3.common.m03.b3.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.choice.a.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.cafeteria.spring_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b3.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -16372,12 +16372,12 @@
      "id": "p3.common.m03.b3.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.cafeteria.spring_evening",
      "speaker": "lua",
      "textKey": "p3.common.m03.b3.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b3",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -16388,12 +16388,12 @@
      "id": "p3.common.m03.b3.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.choice.b.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.cafeteria.spring_evening",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b3.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16404,12 +16404,12 @@
      "id": "p3.common.m03.b3.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.choice.b.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.cafeteria.spring_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b3.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -16420,12 +16420,12 @@
      "id": "p3.common.m03.b3.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.cafeteria.spring_evening",
      "speaker": "lua",
      "textKey": "p3.common.m03.b3.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16436,12 +16436,12 @@
      "id": "p3.common.m03.b3.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.choice.c.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.cafeteria.spring_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b3.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -16452,12 +16452,12 @@
      "id": "p3.common.m03.b3.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.cafeteria.spring_evening",
      "speaker": "lua",
      "textKey": "p3.common.m03.b3.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b3",
      "id": "p3.common.m03.b3.decision",
      "kind": "choice",
      "options": [
@@ -16549,19 +16549,19 @@
       }
      ],
      "promptKey": "prompt.p3.common.m03.b3.decision",
-     "scene": "bg.business_hall.corridor.spring_day"
+     "scene": "bg.cafeteria.spring_evening"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b3",
      "id": "p3.common.m03.b3.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.cafeteria.spring_evening",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b3.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16572,12 +16572,12 @@
      "id": "p3.common.m03.b3.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.cafeteria.spring_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b3.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -16588,12 +16588,12 @@
      "id": "p3.common.m03.b3.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.line.004",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.cafeteria.spring_evening",
      "speaker": "lua",
      "textKey": "p3.common.m03.b3.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b3",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -16604,12 +16604,12 @@
      "id": "p3.common.m03.b3.line.004",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.decision",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.cafeteria.spring_evening",
      "speaker": "natsu",
      "textKey": "p3.common.m03.b3.line.004"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b4",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -16620,12 +16620,12 @@
      "id": "p3.common.m03.b4.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.choice.a.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b4.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16636,12 +16636,12 @@
      "id": "p3.common.m03.b4.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.choice.a.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b4.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b4",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -16652,12 +16652,12 @@
      "id": "p3.common.m03.b4.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "lua",
      "textKey": "p3.common.m03.b4.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b4",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -16668,12 +16668,12 @@
      "id": "p3.common.m03.b4.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.choice.b.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b4.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16684,12 +16684,12 @@
      "id": "p3.common.m03.b4.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.choice.b.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b4.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b4",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -16700,12 +16700,12 @@
      "id": "p3.common.m03.b4.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "lua",
      "textKey": "p3.common.m03.b4.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16716,12 +16716,12 @@
      "id": "p3.common.m03.b4.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.choice.c.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b4.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b4",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -16732,12 +16732,12 @@
      "id": "p3.common.m03.b4.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "lua",
      "textKey": "p3.common.m03.b4.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b4",
      "id": "p3.common.m03.b4.decision",
      "kind": "choice",
      "options": [
@@ -16829,28 +16829,28 @@
       }
      ],
      "promptKey": "prompt.p3.common.m03.b4.decision",
-     "scene": "bg.business_hall.corridor.spring_day"
+     "scene": "bg.student_hall.lobby_booths.spring_dusk"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b4",
      "id": "p3.common.m03.b4.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b4.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b4",
      "id": "p3.common.m03.b4.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b4.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16861,12 +16861,12 @@
      "id": "p3.common.m03.b4.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.line.004",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b4.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b4",
      "condition": {
       "conditions": [
        {
@@ -16889,12 +16889,12 @@
      "id": "p3.common.m03.b4.line.004",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.decision",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b4.line.004"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16905,12 +16905,12 @@
      "id": "p3.common.m03.b5.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.choice.a.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b5.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -16921,12 +16921,12 @@
      "id": "p3.common.m03.b5.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "lua",
      "textKey": "p3.common.m03.b5.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -16937,12 +16937,12 @@
      "id": "p3.common.m03.b5.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.choice.b.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "lua",
      "textKey": "p3.common.m03.b5.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -16953,12 +16953,12 @@
      "id": "p3.common.m03.b5.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b5.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b5",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -16969,12 +16969,12 @@
      "id": "p3.common.m03.b5.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.choice.c.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b5.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b5",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -16985,12 +16985,12 @@
      "id": "p3.common.m03.b5.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.choice.c.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "natsu",
      "textKey": "p3.common.m03.b5.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -17001,12 +17001,12 @@
      "id": "p3.common.m03.b5.choice.c.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b5.choice.c.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b5",
      "id": "p3.common.m03.b5.decision",
      "kind": "choice",
      "options": [
@@ -17087,19 +17087,19 @@
       }
      ],
      "promptKey": "prompt.p3.common.m03.b5.decision",
-     "scene": "bg.business_hall.corridor.spring_day"
+     "scene": "bg.main_gate.spring_sunset"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b5",
      "id": "p3.common.m03.b5.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b5.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -17110,12 +17110,12 @@
      "id": "p3.common.m03.b5.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b5.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -17126,12 +17126,12 @@
      "id": "p3.common.m03.b5.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.line.004",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "lua",
      "textKey": "p3.common.m03.b5.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b5",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -17142,12 +17142,12 @@
      "id": "p3.common.m03.b5.line.004",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.decision",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "natsu",
      "textKey": "p3.common.m03.b5.line.004"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17168,12 +17168,12 @@
      "id": "p3.common.m03.b6.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.a.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "player",
      "textKey": "p3.common.m03.b6.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17194,12 +17194,12 @@
      "id": "p3.common.m03.b6.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.a.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "player",
      "textKey": "p3.common.m03.b6.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17220,12 +17220,12 @@
      "id": "p3.common.m03.b6.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.a.line.004",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "player",
      "textKey": "p3.common.m03.b6.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17246,12 +17246,12 @@
      "id": "p3.common.m03.b6.choice.a.line.004",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.a.line.005",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b6.choice.a.line.004"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17272,12 +17272,12 @@
      "id": "p3.common.m03.b6.choice.a.line.005",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.a.line.006",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "lua",
      "textKey": "p3.common.m03.b6.choice.a.line.005"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17298,12 +17298,12 @@
      "id": "p3.common.m03.b6.choice.a.line.006",
      "kind": "dialogue",
      "next": "p3.common.m03.end.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "natsu",
      "textKey": "p3.common.m03.b6.choice.a.line.006"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17324,12 +17324,12 @@
      "id": "p3.common.m03.b6.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.b.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "player",
      "textKey": "p3.common.m03.b6.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17350,12 +17350,12 @@
      "id": "p3.common.m03.b6.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.b.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "player",
      "textKey": "p3.common.m03.b6.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17376,12 +17376,12 @@
      "id": "p3.common.m03.b6.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.b.line.004",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "player",
      "textKey": "p3.common.m03.b6.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17402,12 +17402,12 @@
      "id": "p3.common.m03.b6.choice.b.line.004",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.b.line.005",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b6.choice.b.line.004"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17428,12 +17428,12 @@
      "id": "p3.common.m03.b6.choice.b.line.005",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.b.line.006",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "lua",
      "textKey": "p3.common.m03.b6.choice.b.line.005"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17454,12 +17454,12 @@
      "id": "p3.common.m03.b6.choice.b.line.006",
      "kind": "dialogue",
      "next": "p3.common.m03.end.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "natsu",
      "textKey": "p3.common.m03.b6.choice.b.line.006"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17480,12 +17480,12 @@
      "id": "p3.common.m03.b6.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.c.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "player",
      "textKey": "p3.common.m03.b6.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17506,12 +17506,12 @@
      "id": "p3.common.m03.b6.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.c.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "player",
      "textKey": "p3.common.m03.b6.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17532,12 +17532,12 @@
      "id": "p3.common.m03.b6.choice.c.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.c.line.004",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "player",
      "textKey": "p3.common.m03.b6.choice.c.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17558,12 +17558,12 @@
      "id": "p3.common.m03.b6.choice.c.line.004",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.c.line.005",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b6.choice.c.line.004"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17584,12 +17584,12 @@
      "id": "p3.common.m03.b6.choice.c.line.005",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.choice.c.line.006",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "lua",
      "textKey": "p3.common.m03.b6.choice.c.line.005"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17610,12 +17610,12 @@
      "id": "p3.common.m03.b6.choice.c.line.006",
      "kind": "dialogue",
      "next": "p3.common.m03.end.line.001",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "natsu",
      "textKey": "p3.common.m03.b6.choice.c.line.006"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "id": "p3.common.m03.b6.decision",
      "kind": "choice",
      "options": [
@@ -17779,10 +17779,10 @@
       }
      ],
      "promptKey": "prompt.p3.common.m03.b6.decision",
-     "scene": "bg.business_hall.corridor.spring_day"
+     "scene": "bg.main_gate.spring_sunset"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17803,12 +17803,12 @@
      "id": "p3.common.m03.b6.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b6.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "id": "p3.common.m03.b5.choice.a",
       "kind": "choiceMade",
@@ -17817,12 +17817,12 @@
      "id": "p3.common.m03.b6.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b6.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17843,12 +17843,12 @@
      "id": "p3.common.m03.b6.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.line.004",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b6.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17869,12 +17869,12 @@
      "id": "p3.common.m03.b6.line.004",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.line.005",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b6.line.004"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "id": "p3.common.m03.b5.choice.b",
       "kind": "choiceMade",
@@ -17883,12 +17883,12 @@
      "id": "p3.common.m03.b6.line.005",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.line.006",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b6.line.005"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17909,12 +17909,12 @@
      "id": "p3.common.m03.b6.line.006",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.line.007",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "lua",
      "textKey": "p3.common.m03.b6.line.006"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17935,12 +17935,12 @@
      "id": "p3.common.m03.b6.line.007",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.line.008",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b6.line.007"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "id": "p3.common.m03.b5.choice.c",
       "kind": "choiceMade",
@@ -17949,12 +17949,12 @@
      "id": "p3.common.m03.b6.line.008",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.line.009",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "narrator",
      "textKey": "p3.common.m03.b6.line.008"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.b6",
      "condition": {
       "conditions": [
        {
@@ -17975,45 +17975,45 @@
      "id": "p3.common.m03.b6.line.009",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.decision",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.main_gate.spring_sunset",
      "speaker": "natsu",
      "textKey": "p3.common.m03.b6.line.009"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.end",
      "id": "p3.common.m03.complete",
      "kind": "complete",
-     "scene": "bg.business_hall.corridor.spring_day"
+     "scene": "bg.dorm_room.spring_night"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.end",
      "id": "p3.common.m03.end.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.end.line.002",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.dorm_room.spring_night",
      "speaker": "naingi",
      "textKey": "p3.common.m03.end.line.001"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.end",
      "id": "p3.common.m03.end.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.end.line.003",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.dorm_room.spring_night",
      "speaker": "player",
      "textKey": "p3.common.m03.end.line.002"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.end",
      "id": "p3.common.m03.end.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.end.line.004",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.dorm_room.spring_night",
      "speaker": "naingi",
      "textKey": "p3.common.m03.end.line.003"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.end",
      "condition": {
       "conditions": [
        {
@@ -18034,12 +18034,12 @@
      "id": "p3.common.m03.end.line.004",
      "kind": "dialogue",
      "next": "p3.common.m03.end.line.005",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.dorm_room.spring_night",
      "speaker": "naingi",
      "textKey": "p3.common.m03.end.line.004"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.end",
      "condition": {
       "conditions": [
        {
@@ -18060,12 +18060,12 @@
      "id": "p3.common.m03.end.line.005",
      "kind": "dialogue",
      "next": "p3.common.m03.end.line.006",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.dorm_room.spring_night",
      "speaker": "naingi",
      "textKey": "p3.common.m03.end.line.005"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.end",
      "condition": {
       "conditions": [
        {
@@ -18086,12 +18086,12 @@
      "id": "p3.common.m03.end.line.006",
      "kind": "dialogue",
      "next": "p3.common.m03.end.line.007",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.dorm_room.spring_night",
      "speaker": "naingi",
      "textKey": "p3.common.m03.end.line.006"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.end",
      "condition": {
       "conditions": [
        {
@@ -18112,12 +18112,12 @@
      "id": "p3.common.m03.end.line.007",
      "kind": "dialogue",
      "next": "p3.common.m03.end.line.008",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.dorm_room.spring_night",
      "speaker": "naingi",
      "textKey": "p3.common.m03.end.line.007"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.end",
      "condition": {
       "conditions": [
        {
@@ -18138,12 +18138,12 @@
      "id": "p3.common.m03.end.line.008",
      "kind": "dialogue",
      "next": "p3.common.m03.end.line.009",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.dorm_room.spring_night",
      "speaker": "naingi",
      "textKey": "p3.common.m03.end.line.008"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.end",
      "condition": {
       "conditions": [
        {
@@ -18164,12 +18164,12 @@
      "id": "p3.common.m03.end.line.009",
      "kind": "dialogue",
      "next": "p3.common.m03.end.line.010",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.dorm_room.spring_night",
      "speaker": "naingi",
      "textKey": "p3.common.m03.end.line.009"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.end",
      "condition": {
       "conditions": [
        {
@@ -18190,12 +18190,12 @@
      "id": "p3.common.m03.end.line.010",
      "kind": "dialogue",
      "next": "p3.common.m03.end.line.011",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.dorm_room.spring_night",
      "speaker": "naingi",
      "textKey": "p3.common.m03.end.line.010"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.end",
      "condition": {
       "conditions": [
        {
@@ -18216,12 +18216,12 @@
      "id": "p3.common.m03.end.line.011",
      "kind": "dialogue",
      "next": "p3.common.m03.end.line.012",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.dorm_room.spring_night",
      "speaker": "naingi",
      "textKey": "p3.common.m03.end.line.011"
     },
     {
-     "beat": "p3.common.m03.entry",
+     "beat": "p3.common.m03.end",
      "condition": {
       "conditions": [
        {
@@ -18242,7 +18242,7 @@
      "id": "p3.common.m03.end.line.012",
      "kind": "dialogue",
      "next": "p3.common.m03.complete",
-     "scene": "bg.business_hall.corridor.spring_day",
+     "scene": "bg.dorm_room.spring_night",
      "speaker": "naingi",
      "textKey": "p3.common.m03.end.line.012"
     },
@@ -18509,7 +18509,7 @@
    "id": "p3.common.m05",
    "nodes": [
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b1",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -18525,7 +18525,7 @@
      "textKey": "p3.common.m05.b1.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -18541,7 +18541,7 @@
      "textKey": "p3.common.m05.b1.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b1",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -18557,7 +18557,7 @@
      "textKey": "p3.common.m05.b1.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b1",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -18573,7 +18573,7 @@
      "textKey": "p3.common.m05.b1.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -18589,7 +18589,7 @@
      "textKey": "p3.common.m05.b1.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b1",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -18605,7 +18605,7 @@
      "textKey": "p3.common.m05.b1.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -18621,7 +18621,7 @@
      "textKey": "p3.common.m05.b1.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b1",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -18637,7 +18637,7 @@
      "textKey": "p3.common.m05.b1.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b1",
      "id": "p3.common.m05.b1.decision",
      "kind": "choice",
      "options": [
@@ -18732,7 +18732,7 @@
      "scene": "bg.student_hall.festival_tents.may_windy_noon"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b1",
      "id": "p3.common.m05.b1.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b1.line.002",
@@ -18741,7 +18741,7 @@
      "textKey": "p3.common.m05.b1.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -18757,7 +18757,7 @@
      "textKey": "p3.common.m05.b1.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b1",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -18773,7 +18773,7 @@
      "textKey": "p3.common.m05.b1.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b1",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -18789,7 +18789,7 @@
      "textKey": "p3.common.m05.b1.line.004"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "condition": {
       "conditions": [
        {
@@ -18830,12 +18830,12 @@
      "id": "p3.common.m05.b2.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.choice.a.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b2.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -18846,12 +18846,12 @@
      "id": "p3.common.m05.b2.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.choice.a.line.003",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b2.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "condition": {
       "conditions": [
        {
@@ -18872,12 +18872,12 @@
      "id": "p3.common.m05.b2.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.choice.a.line.004",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b2.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -18888,12 +18888,12 @@
      "id": "p3.common.m05.b2.choice.a.line.004",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.choice.a.line.005",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b2.choice.a.line.004"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "condition": {
       "conditions": [
        {
@@ -18914,12 +18914,12 @@
      "id": "p3.common.m05.b2.choice.a.line.005",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.line.001",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "natsu",
      "textKey": "p3.common.m05.b2.choice.a.line.005"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -18930,12 +18930,12 @@
      "id": "p3.common.m05.b2.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.choice.b.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b2.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -18946,12 +18946,12 @@
      "id": "p3.common.m05.b2.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.line.001",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b2.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -18962,12 +18962,12 @@
      "id": "p3.common.m05.b2.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.choice.c.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "narrator",
      "textKey": "p3.common.m05.b2.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -18978,12 +18978,12 @@
      "id": "p3.common.m05.b2.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.choice.c.line.003",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b2.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -18994,12 +18994,12 @@
      "id": "p3.common.m05.b2.choice.c.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.line.001",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b2.choice.c.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "id": "p3.common.m05.b2.decision",
      "kind": "choice",
      "options": [
@@ -19153,19 +19153,19 @@
       }
      ],
      "promptKey": "prompt.p3.common.m05.b2.decision",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon"
+     "scene": "bg.festival_grounds.may_afternoon"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "id": "p3.common.m05.b2.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "narrator",
      "textKey": "p3.common.m05.b2.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -19176,12 +19176,12 @@
      "id": "p3.common.m05.b2.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.line.003",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b2.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -19192,12 +19192,12 @@
      "id": "p3.common.m05.b2.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.line.004",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b2.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b2",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -19208,12 +19208,12 @@
      "id": "p3.common.m05.b2.line.004",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.decision",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "natsu",
      "textKey": "p3.common.m05.b2.line.004"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b3",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -19224,12 +19224,12 @@
      "id": "p3.common.m05.b3.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.choice.a.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "narrator",
      "textKey": "p3.common.m05.b3.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -19240,12 +19240,12 @@
      "id": "p3.common.m05.b3.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.choice.a.line.003",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b3.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -19256,12 +19256,12 @@
      "id": "p3.common.m05.b3.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.line.001",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b3.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b3",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -19272,12 +19272,12 @@
      "id": "p3.common.m05.b3.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.choice.b.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "narrator",
      "textKey": "p3.common.m05.b3.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -19288,12 +19288,12 @@
      "id": "p3.common.m05.b3.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.choice.b.line.003",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b3.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -19304,12 +19304,12 @@
      "id": "p3.common.m05.b3.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.line.001",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b3.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -19320,12 +19320,12 @@
      "id": "p3.common.m05.b3.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.choice.c.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b3.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -19336,12 +19336,12 @@
      "id": "p3.common.m05.b3.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.line.001",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b3.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b3",
      "id": "p3.common.m05.b3.decision",
      "kind": "choice",
      "options": [
@@ -19433,19 +19433,19 @@
       }
      ],
      "promptKey": "prompt.p3.common.m05.b3.decision",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon"
+     "scene": "bg.field.stage_backstage.may_afternoon"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b3",
      "id": "p3.common.m05.b3.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "narrator",
      "textKey": "p3.common.m05.b3.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -19456,12 +19456,12 @@
      "id": "p3.common.m05.b3.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.line.003",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b3.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -19472,12 +19472,12 @@
      "id": "p3.common.m05.b3.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.line.004",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b3.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b3",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -19488,12 +19488,12 @@
      "id": "p3.common.m05.b3.line.004",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.decision",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "natsu",
      "textKey": "p3.common.m05.b3.line.004"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b4",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -19504,12 +19504,12 @@
      "id": "p3.common.m05.b4.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.choice.a.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "narrator",
      "textKey": "p3.common.m05.b4.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -19520,12 +19520,12 @@
      "id": "p3.common.m05.b4.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.choice.a.line.003",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b4.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b4",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -19536,12 +19536,12 @@
      "id": "p3.common.m05.b4.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.line.001",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "lua",
      "textKey": "p3.common.m05.b4.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b4",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -19552,12 +19552,12 @@
      "id": "p3.common.m05.b4.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.choice.b.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "narrator",
      "textKey": "p3.common.m05.b4.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b4",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -19568,12 +19568,12 @@
      "id": "p3.common.m05.b4.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.choice.b.line.003",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "lua",
      "textKey": "p3.common.m05.b4.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b4",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -19584,12 +19584,12 @@
      "id": "p3.common.m05.b4.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.line.001",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "natsu",
      "textKey": "p3.common.m05.b4.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -19600,12 +19600,12 @@
      "id": "p3.common.m05.b4.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.choice.c.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b4.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b4",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -19616,12 +19616,12 @@
      "id": "p3.common.m05.b4.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.line.001",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "lua",
      "textKey": "p3.common.m05.b4.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b4",
      "id": "p3.common.m05.b4.decision",
      "kind": "choice",
      "options": [
@@ -19701,19 +19701,19 @@
       }
      ],
      "promptKey": "prompt.p3.common.m05.b4.decision",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon"
+     "scene": "bg.festival_grounds.may_cloudy_evening"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b4",
      "id": "p3.common.m05.b4.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "narrator",
      "textKey": "p3.common.m05.b4.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -19724,12 +19724,12 @@
      "id": "p3.common.m05.b4.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.line.003",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b4.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b4",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -19740,12 +19740,12 @@
      "id": "p3.common.m05.b4.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.line.004",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "lua",
      "textKey": "p3.common.m05.b4.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b4",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -19756,12 +19756,12 @@
      "id": "p3.common.m05.b4.line.004",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.decision",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "natsu",
      "textKey": "p3.common.m05.b4.line.004"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -19772,12 +19772,12 @@
      "id": "p3.common.m05.b5.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.choice.a.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.concert.may_night",
      "speaker": "narrator",
      "textKey": "p3.common.m05.b5.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -19788,12 +19788,12 @@
      "id": "p3.common.m05.b5.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.001",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.concert.may_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b5.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -19804,12 +19804,12 @@
      "id": "p3.common.m05.b5.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.choice.b.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.concert.may_night",
      "speaker": "narrator",
      "textKey": "p3.common.m05.b5.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -19820,12 +19820,12 @@
      "id": "p3.common.m05.b5.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.choice.b.line.003",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.concert.may_night",
      "speaker": "lua",
      "textKey": "p3.common.m05.b5.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b5",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -19836,12 +19836,12 @@
      "id": "p3.common.m05.b5.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.001",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.concert.may_night",
      "speaker": "natsu",
      "textKey": "p3.common.m05.b5.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -19852,12 +19852,12 @@
      "id": "p3.common.m05.b5.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.choice.c.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.concert.may_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b5.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -19868,12 +19868,12 @@
      "id": "p3.common.m05.b5.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.001",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.concert.may_night",
      "speaker": "lua",
      "textKey": "p3.common.m05.b5.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b5",
      "id": "p3.common.m05.b5.decision",
      "kind": "choice",
      "options": [
@@ -19947,28 +19947,28 @@
       }
      ],
      "promptKey": "prompt.p3.common.m05.b5.decision",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon"
+     "scene": "bg.field.concert.may_night"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b5",
      "id": "p3.common.m05.b5.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.concert.may_night",
      "speaker": "narrator",
      "textKey": "p3.common.m05.b5.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b5",
      "id": "p3.common.m05.b5.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.line.003",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.concert.may_night",
      "speaker": "narrator",
      "textKey": "p3.common.m05.b5.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -19979,12 +19979,12 @@
      "id": "p3.common.m05.b5.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.line.004",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.concert.may_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b5.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.b5",
      "condition": {
       "conditions": [
        {
@@ -20007,45 +20007,45 @@
      "id": "p3.common.m05.b5.line.004",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.decision",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.field.concert.may_night",
      "speaker": "narrator",
      "textKey": "p3.common.m05.b5.line.004"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.end",
      "id": "p3.common.m05.complete",
      "kind": "complete",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon"
+     "scene": "bg.dorm_room.spring_night_rain"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.end",
      "id": "p3.common.m05.end.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.002",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.dorm_room.spring_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m05.end.line.001"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.end",
      "id": "p3.common.m05.end.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.003",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.dorm_room.spring_night_rain",
      "speaker": "player",
      "textKey": "p3.common.m05.end.line.002"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.end",
      "id": "p3.common.m05.end.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.004",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.dorm_room.spring_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m05.end.line.003"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.end",
      "condition": {
       "conditions": [
        {
@@ -20066,12 +20066,12 @@
      "id": "p3.common.m05.end.line.004",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.005",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.dorm_room.spring_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m05.end.line.004"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.end",
      "condition": {
       "conditions": [
        {
@@ -20092,12 +20092,12 @@
      "id": "p3.common.m05.end.line.005",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.006",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.dorm_room.spring_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m05.end.line.005"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.end",
      "condition": {
       "conditions": [
        {
@@ -20118,12 +20118,12 @@
      "id": "p3.common.m05.end.line.006",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.007",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.dorm_room.spring_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m05.end.line.006"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.end",
      "condition": {
       "conditions": [
        {
@@ -20144,12 +20144,12 @@
      "id": "p3.common.m05.end.line.007",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.008",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.dorm_room.spring_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m05.end.line.007"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.end",
      "condition": {
       "conditions": [
        {
@@ -20170,12 +20170,12 @@
      "id": "p3.common.m05.end.line.008",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.009",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.dorm_room.spring_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m05.end.line.008"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.end",
      "condition": {
       "conditions": [
        {
@@ -20196,12 +20196,12 @@
      "id": "p3.common.m05.end.line.009",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.010",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.dorm_room.spring_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m05.end.line.009"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.end",
      "condition": {
       "conditions": [
        {
@@ -20222,12 +20222,12 @@
      "id": "p3.common.m05.end.line.010",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.011",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.dorm_room.spring_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m05.end.line.010"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.end",
      "condition": {
       "conditions": [
        {
@@ -20248,12 +20248,12 @@
      "id": "p3.common.m05.end.line.011",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.012",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.dorm_room.spring_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m05.end.line.011"
     },
     {
-     "beat": "p3.common.m05.entry",
+     "beat": "p3.common.m05.end",
      "condition": {
       "conditions": [
        {
@@ -20274,7 +20274,7 @@
      "id": "p3.common.m05.end.line.012",
      "kind": "dialogue",
      "next": "p3.common.m05.complete",
-     "scene": "bg.student_hall.festival_tents.may_windy_noon",
+     "scene": "bg.dorm_room.spring_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m05.end.line.012"
     },
@@ -21438,7 +21438,7 @@
    "id": "p3.common.m07",
    "nodes": [
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b1",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -21454,7 +21454,7 @@
      "textKey": "p3.common.m07.b1.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -21470,7 +21470,7 @@
      "textKey": "p3.common.m07.b1.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b1",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -21486,7 +21486,7 @@
      "textKey": "p3.common.m07.b1.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b1",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -21502,7 +21502,7 @@
      "textKey": "p3.common.m07.b1.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -21518,7 +21518,7 @@
      "textKey": "p3.common.m07.b1.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b1",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -21534,7 +21534,7 @@
      "textKey": "p3.common.m07.b1.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -21550,7 +21550,7 @@
      "textKey": "p3.common.m07.b1.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b1",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -21566,7 +21566,7 @@
      "textKey": "p3.common.m07.b1.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b1",
      "id": "p3.common.m07.b1.decision",
      "kind": "choice",
      "options": [
@@ -21661,7 +21661,7 @@
      "scene": "bg.business_hall.classroom.summer_morning"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b1",
      "id": "p3.common.m07.b1.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b1.line.002",
@@ -21670,7 +21670,7 @@
      "textKey": "p3.common.m07.b1.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -21686,7 +21686,7 @@
      "textKey": "p3.common.m07.b1.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b1",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -21702,7 +21702,7 @@
      "textKey": "p3.common.m07.b1.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b1",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -21718,7 +21718,7 @@
      "textKey": "p3.common.m07.b1.line.004"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -21729,12 +21729,12 @@
      "id": "p3.common.m07.b2.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.choice.a.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b2.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "condition": {
       "conditions": [
        {
@@ -21770,12 +21770,12 @@
      "id": "p3.common.m07.b2.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.choice.a.line.003",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b2.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -21786,12 +21786,12 @@
      "id": "p3.common.m07.b2.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.choice.a.line.004",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b2.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "condition": {
       "conditions": [
        {
@@ -21812,12 +21812,12 @@
      "id": "p3.common.m07.b2.choice.a.line.004",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.choice.a.line.005",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "lua",
      "textKey": "p3.common.m07.b2.choice.a.line.004"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -21828,12 +21828,12 @@
      "id": "p3.common.m07.b2.choice.a.line.005",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.choice.a.line.006",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "lua",
      "textKey": "p3.common.m07.b2.choice.a.line.005"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "condition": {
       "conditions": [
        {
@@ -21854,12 +21854,12 @@
      "id": "p3.common.m07.b2.choice.a.line.006",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.line.001",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "natsu",
      "textKey": "p3.common.m07.b2.choice.a.line.006"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -21870,12 +21870,12 @@
      "id": "p3.common.m07.b2.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.choice.b.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b2.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -21886,12 +21886,12 @@
      "id": "p3.common.m07.b2.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.line.001",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "lua",
      "textKey": "p3.common.m07.b2.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -21902,12 +21902,12 @@
      "id": "p3.common.m07.b2.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.choice.c.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b2.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -21918,12 +21918,12 @@
      "id": "p3.common.m07.b2.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.choice.c.line.003",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b2.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -21934,12 +21934,12 @@
      "id": "p3.common.m07.b2.choice.c.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.line.001",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "lua",
      "textKey": "p3.common.m07.b2.choice.c.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "id": "p3.common.m07.b2.decision",
      "kind": "choice",
      "options": [
@@ -22088,19 +22088,19 @@
       }
      ],
      "promptKey": "prompt.p3.common.m07.b2.decision",
-     "scene": "bg.business_hall.classroom.summer_morning"
+     "scene": "bg.cafeteria.summer_noon"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "id": "p3.common.m07.b2.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b2.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -22111,12 +22111,12 @@
      "id": "p3.common.m07.b2.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.line.003",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b2.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "condition": {
       "conditions": [
        {
@@ -22139,12 +22139,12 @@
      "id": "p3.common.m07.b2.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.line.004",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b2.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b2",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -22155,12 +22155,12 @@
      "id": "p3.common.m07.b2.line.004",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.decision",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.cafeteria.summer_noon",
      "speaker": "lua",
      "textKey": "p3.common.m07.b2.line.004"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b3",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -22171,12 +22171,12 @@
      "id": "p3.common.m07.b3.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.choice.a.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_afternoon",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b3.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -22187,12 +22187,12 @@
      "id": "p3.common.m07.b3.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.choice.a.line.003",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b3.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -22203,12 +22203,12 @@
      "id": "p3.common.m07.b3.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.line.001",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m07.b3.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b3",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -22219,12 +22219,12 @@
      "id": "p3.common.m07.b3.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.choice.b.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_afternoon",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b3.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -22235,12 +22235,12 @@
      "id": "p3.common.m07.b3.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.choice.b.line.003",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b3.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -22251,12 +22251,12 @@
      "id": "p3.common.m07.b3.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.line.001",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m07.b3.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -22267,12 +22267,12 @@
      "id": "p3.common.m07.b3.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.choice.c.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b3.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -22283,12 +22283,12 @@
      "id": "p3.common.m07.b3.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.line.001",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m07.b3.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b3",
      "id": "p3.common.m07.b3.decision",
      "kind": "choice",
      "options": [
@@ -22380,19 +22380,19 @@
       }
      ],
      "promptKey": "prompt.p3.common.m07.b3.decision",
-     "scene": "bg.business_hall.classroom.summer_morning"
+     "scene": "bg.gate_street.summer_afternoon"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b3",
      "id": "p3.common.m07.b3.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_afternoon",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b3.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -22403,12 +22403,12 @@
      "id": "p3.common.m07.b3.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.line.003",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b3.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b3",
      "condition": {
       "conditions": [
        {
@@ -22431,12 +22431,12 @@
      "id": "p3.common.m07.b3.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.line.004",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_afternoon",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b3.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b3",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -22447,12 +22447,12 @@
      "id": "p3.common.m07.b3.line.004",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.decision",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_afternoon",
      "speaker": "natsu",
      "textKey": "p3.common.m07.b3.line.004"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b4",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -22463,12 +22463,12 @@
      "id": "p3.common.m07.b4.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.choice.a.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.library.reading_room.summer_evening",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b4.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -22479,12 +22479,12 @@
      "id": "p3.common.m07.b4.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.choice.a.line.003",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.library.reading_room.summer_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b4.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b4",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -22495,12 +22495,12 @@
      "id": "p3.common.m07.b4.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.line.001",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.library.reading_room.summer_evening",
      "speaker": "lua",
      "textKey": "p3.common.m07.b4.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b4",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -22511,12 +22511,12 @@
      "id": "p3.common.m07.b4.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.choice.b.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.library.reading_room.summer_evening",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b4.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -22527,12 +22527,12 @@
      "id": "p3.common.m07.b4.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.choice.b.line.003",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.library.reading_room.summer_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b4.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b4",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -22543,12 +22543,12 @@
      "id": "p3.common.m07.b4.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.line.001",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.library.reading_room.summer_evening",
      "speaker": "lua",
      "textKey": "p3.common.m07.b4.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -22559,12 +22559,12 @@
      "id": "p3.common.m07.b4.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.choice.c.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.library.reading_room.summer_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b4.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b4",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -22575,12 +22575,12 @@
      "id": "p3.common.m07.b4.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.line.001",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.library.reading_room.summer_evening",
      "speaker": "lua",
      "textKey": "p3.common.m07.b4.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b4",
      "id": "p3.common.m07.b4.decision",
      "kind": "choice",
      "options": [
@@ -22684,19 +22684,19 @@
       }
      ],
      "promptKey": "prompt.p3.common.m07.b4.decision",
-     "scene": "bg.business_hall.classroom.summer_morning"
+     "scene": "bg.library.reading_room.summer_evening"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b4",
      "id": "p3.common.m07.b4.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.library.reading_room.summer_evening",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b4.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -22707,12 +22707,12 @@
      "id": "p3.common.m07.b4.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.line.003",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.library.reading_room.summer_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b4.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b4",
      "condition": {
       "conditions": [
        {
@@ -22735,12 +22735,12 @@
      "id": "p3.common.m07.b4.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.line.004",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.library.reading_room.summer_evening",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b4.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b4",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -22751,12 +22751,12 @@
      "id": "p3.common.m07.b4.line.004",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.decision",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.library.reading_room.summer_evening",
      "speaker": "lua",
      "textKey": "p3.common.m07.b4.line.004"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b5",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -22767,12 +22767,12 @@
      "id": "p3.common.m07.b5.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.choice.a.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_night_rain",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b5.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -22783,12 +22783,12 @@
      "id": "p3.common.m07.b5.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.choice.a.line.003",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_night_rain",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b5.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -22799,12 +22799,12 @@
      "id": "p3.common.m07.b5.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.001",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_night_rain",
      "speaker": "lua",
      "textKey": "p3.common.m07.b5.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b5",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -22815,12 +22815,12 @@
      "id": "p3.common.m07.b5.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.choice.b.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_night_rain",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b5.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -22831,12 +22831,12 @@
      "id": "p3.common.m07.b5.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.choice.b.line.003",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_night_rain",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b5.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -22847,12 +22847,12 @@
      "id": "p3.common.m07.b5.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.001",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_night_rain",
      "speaker": "lua",
      "textKey": "p3.common.m07.b5.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -22863,12 +22863,12 @@
      "id": "p3.common.m07.b5.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.choice.c.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_night_rain",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b5.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -22879,12 +22879,12 @@
      "id": "p3.common.m07.b5.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.001",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_night_rain",
      "speaker": "lua",
      "textKey": "p3.common.m07.b5.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b5",
      "id": "p3.common.m07.b5.decision",
      "kind": "choice",
      "options": [
@@ -22988,28 +22988,28 @@
       }
      ],
      "promptKey": "prompt.p3.common.m07.b5.decision",
-     "scene": "bg.business_hall.classroom.summer_morning"
+     "scene": "bg.gate_street.summer_night_rain"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b5",
      "id": "p3.common.m07.b5.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_night_rain",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b5.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b5",
      "id": "p3.common.m07.b5.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.line.003",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_night_rain",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b5.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -23020,12 +23020,12 @@
      "id": "p3.common.m07.b5.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.line.004",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_night_rain",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b5.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.b5",
      "condition": {
       "conditions": [
        {
@@ -23048,54 +23048,54 @@
      "id": "p3.common.m07.b5.line.004",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.decision",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.gate_street.summer_night_rain",
      "speaker": "narrator",
      "textKey": "p3.common.m07.b5.line.004"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.end",
      "id": "p3.common.m07.complete",
      "kind": "complete",
-     "scene": "bg.business_hall.classroom.summer_morning"
+     "scene": "bg.dorm_room.summer_night_rain"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.end",
      "id": "p3.common.m07.end.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.002",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.dorm_room.summer_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m07.end.line.001"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.end",
      "id": "p3.common.m07.end.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.003",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.dorm_room.summer_night_rain",
      "speaker": "player",
      "textKey": "p3.common.m07.end.line.002"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.end",
      "id": "p3.common.m07.end.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.004",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.dorm_room.summer_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m07.end.line.003"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.end",
      "id": "p3.common.m07.end.line.004",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.005",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.dorm_room.summer_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m07.end.line.004"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.end",
      "condition": {
       "conditions": [
        {
@@ -23116,12 +23116,12 @@
      "id": "p3.common.m07.end.line.005",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.006",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.dorm_room.summer_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m07.end.line.005"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.end",
      "condition": {
       "conditions": [
        {
@@ -23142,12 +23142,12 @@
      "id": "p3.common.m07.end.line.006",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.007",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.dorm_room.summer_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m07.end.line.006"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.end",
      "condition": {
       "conditions": [
        {
@@ -23168,12 +23168,12 @@
      "id": "p3.common.m07.end.line.007",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.008",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.dorm_room.summer_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m07.end.line.007"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.end",
      "condition": {
       "conditions": [
        {
@@ -23194,12 +23194,12 @@
      "id": "p3.common.m07.end.line.008",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.009",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.dorm_room.summer_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m07.end.line.008"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.end",
      "condition": {
       "conditions": [
        {
@@ -23220,12 +23220,12 @@
      "id": "p3.common.m07.end.line.009",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.010",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.dorm_room.summer_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m07.end.line.009"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.end",
      "condition": {
       "conditions": [
        {
@@ -23246,12 +23246,12 @@
      "id": "p3.common.m07.end.line.010",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.011",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.dorm_room.summer_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m07.end.line.010"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.end",
      "condition": {
       "conditions": [
        {
@@ -23272,12 +23272,12 @@
      "id": "p3.common.m07.end.line.011",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.012",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.dorm_room.summer_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m07.end.line.011"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.end",
      "condition": {
       "conditions": [
        {
@@ -23298,12 +23298,12 @@
      "id": "p3.common.m07.end.line.012",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.013",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.dorm_room.summer_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m07.end.line.012"
     },
     {
-     "beat": "p3.common.m07.entry",
+     "beat": "p3.common.m07.end",
      "condition": {
       "conditions": [
        {
@@ -23324,7 +23324,7 @@
      "id": "p3.common.m07.end.line.013",
      "kind": "dialogue",
      "next": "p3.common.m07.complete",
-     "scene": "bg.business_hall.classroom.summer_morning",
+     "scene": "bg.dorm_room.summer_night_rain",
      "speaker": "naingi",
      "textKey": "p3.common.m07.end.line.013"
     },
@@ -24501,7 +24501,7 @@
    "id": "p3.common.m10",
    "nodes": [
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b1",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -24517,7 +24517,7 @@
      "textKey": "p3.common.m10.b1.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -24533,7 +24533,7 @@
      "textKey": "p3.common.m10.b1.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b1",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -24549,7 +24549,7 @@
      "textKey": "p3.common.m10.b1.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b1",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -24565,7 +24565,7 @@
      "textKey": "p3.common.m10.b1.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -24581,7 +24581,7 @@
      "textKey": "p3.common.m10.b1.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b1",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -24597,7 +24597,7 @@
      "textKey": "p3.common.m10.b1.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b1",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -24613,7 +24613,7 @@
      "textKey": "p3.common.m10.b1.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b1",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -24629,7 +24629,7 @@
      "textKey": "p3.common.m10.b1.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b1",
      "id": "p3.common.m10.b1.decision",
      "kind": "choice",
      "options": [
@@ -24724,7 +24724,7 @@
      "scene": "bg.library.study_room.autumn_afternoon"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b1",
      "id": "p3.common.m10.b1.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b1.line.002",
@@ -24733,7 +24733,7 @@
      "textKey": "p3.common.m10.b1.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b1",
      "condition": {
       "conditions": [
        {
@@ -24761,7 +24761,7 @@
      "textKey": "p3.common.m10.b1.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b1",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -24777,7 +24777,7 @@
      "textKey": "p3.common.m10.b1.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b2",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -24788,12 +24788,12 @@
      "id": "p3.common.m10.b2.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b2.choice.a.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.study_room.autumn_night",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b2.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -24804,12 +24804,12 @@
      "id": "p3.common.m10.b2.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b2.choice.a.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.study_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b2.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b2",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -24820,12 +24820,12 @@
      "id": "p3.common.m10.b2.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.study_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b2.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b2",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -24836,12 +24836,12 @@
      "id": "p3.common.m10.b2.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b2.choice.b.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.study_room.autumn_night",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b2.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -24852,12 +24852,12 @@
      "id": "p3.common.m10.b2.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b2.choice.b.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.study_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b2.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b2",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -24868,12 +24868,12 @@
      "id": "p3.common.m10.b2.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.study_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b2.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -24884,12 +24884,12 @@
      "id": "p3.common.m10.b2.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b2.choice.c.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.study_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b2.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b2",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -24900,12 +24900,12 @@
      "id": "p3.common.m10.b2.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.study_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b2.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b2",
      "id": "p3.common.m10.b2.decision",
      "kind": "choice",
      "options": [
@@ -24997,19 +24997,19 @@
       }
      ],
      "promptKey": "prompt.p3.common.m10.b2.decision",
-     "scene": "bg.library.study_room.autumn_afternoon"
+     "scene": "bg.library.study_room.autumn_night"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b2",
      "id": "p3.common.m10.b2.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b2.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.study_room.autumn_night",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b2.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b2",
      "condition": {
       "conditions": [
        {
@@ -25032,12 +25032,12 @@
      "id": "p3.common.m10.b2.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b2.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.study_room.autumn_night",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b2.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b2",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -25048,12 +25048,12 @@
      "id": "p3.common.m10.b2.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b2.decision",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.study_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b2.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -25064,12 +25064,12 @@
      "id": "p3.common.m10.b3.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.choice.a.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_night",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b3.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -25080,12 +25080,12 @@
      "id": "p3.common.m10.b3.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.choice.a.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b3.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -25096,12 +25096,12 @@
      "id": "p3.common.m10.b3.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b3.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b3",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -25112,12 +25112,12 @@
      "id": "p3.common.m10.b3.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.choice.b.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_night",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b3.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -25128,12 +25128,12 @@
      "id": "p3.common.m10.b3.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.choice.b.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b3.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -25144,12 +25144,12 @@
      "id": "p3.common.m10.b3.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b3.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -25160,12 +25160,12 @@
      "id": "p3.common.m10.b3.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.choice.c.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b3.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b3",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -25176,12 +25176,12 @@
      "id": "p3.common.m10.b3.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b3.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b3",
      "id": "p3.common.m10.b3.decision",
      "kind": "choice",
      "options": [
@@ -25273,19 +25273,19 @@
       }
      ],
      "promptKey": "prompt.p3.common.m10.b3.decision",
-     "scene": "bg.library.study_room.autumn_afternoon"
+     "scene": "bg.library.reading_room.autumn_night"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b3",
      "id": "p3.common.m10.b3.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_night",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b3.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b3",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -25296,12 +25296,12 @@
      "id": "p3.common.m10.b3.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b3.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b3",
      "condition": {
       "conditions": [
        {
@@ -25324,21 +25324,21 @@
      "id": "p3.common.m10.b3.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.decision",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_night",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b3.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "id": "p3.common.m10.b4.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.choice.a.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.front.autumn_night_windy",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b4.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "condition": {
       "conditions": [
        {
@@ -25369,12 +25369,12 @@
      "id": "p3.common.m10.b4.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.choice.a.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.front.autumn_night_windy",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b4.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -25385,12 +25385,12 @@
      "id": "p3.common.m10.b4.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.choice.a.line.004",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.front.autumn_night_windy",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b4.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "condition": {
       "conditions": [
        {
@@ -25421,12 +25421,12 @@
      "id": "p3.common.m10.b4.choice.a.line.004",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.choice.a.line.005",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.front.autumn_night_windy",
      "speaker": "lua",
      "textKey": "p3.common.m10.b4.choice.a.line.004"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -25437,12 +25437,12 @@
      "id": "p3.common.m10.b4.choice.a.line.005",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.choice.a.line.006",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.front.autumn_night_windy",
      "speaker": "lua",
      "textKey": "p3.common.m10.b4.choice.a.line.005"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "condition": {
       "conditions": [
        {
@@ -25473,12 +25473,12 @@
      "id": "p3.common.m10.b4.choice.a.line.006",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.front.autumn_night_windy",
      "speaker": "natsu",
      "textKey": "p3.common.m10.b4.choice.a.line.006"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -25489,12 +25489,12 @@
      "id": "p3.common.m10.b4.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.choice.b.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.front.autumn_night_windy",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b4.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -25505,21 +25505,21 @@
      "id": "p3.common.m10.b4.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.front.autumn_night_windy",
      "speaker": "lua",
      "textKey": "p3.common.m10.b4.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "id": "p3.common.m10.b4.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.choice.c.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.front.autumn_night_windy",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b4.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -25530,12 +25530,12 @@
      "id": "p3.common.m10.b4.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.choice.c.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.front.autumn_night_windy",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b4.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -25546,12 +25546,12 @@
      "id": "p3.common.m10.b4.choice.c.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.front.autumn_night_windy",
      "speaker": "lua",
      "textKey": "p3.common.m10.b4.choice.c.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "id": "p3.common.m10.b4.decision",
      "kind": "choice",
      "options": [
@@ -25715,19 +25715,19 @@
       }
      ],
      "promptKey": "prompt.p3.common.m10.b4.decision",
-     "scene": "bg.library.study_room.autumn_afternoon"
+     "scene": "bg.library.front.autumn_night_windy"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "id": "p3.common.m10.b4.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.front.autumn_night_windy",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b4.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "condition": {
       "conditions": [
        {
@@ -25750,12 +25750,12 @@
      "id": "p3.common.m10.b4.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.front.autumn_night_windy",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b4.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b4",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -25766,12 +25766,12 @@
      "id": "p3.common.m10.b4.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.decision",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.front.autumn_night_windy",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b4.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -25782,12 +25782,12 @@
      "id": "p3.common.m10.b5.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.choice.a.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.dorm_room.autumn_night",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b5.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -25798,12 +25798,12 @@
      "id": "p3.common.m10.b5.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.choice.a.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.dorm_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b5.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -25814,12 +25814,12 @@
      "id": "p3.common.m10.b5.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.dorm_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b5.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -25830,12 +25830,12 @@
      "id": "p3.common.m10.b5.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.choice.b.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.dorm_room.autumn_night",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b5.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -25846,12 +25846,12 @@
      "id": "p3.common.m10.b5.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.choice.b.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.dorm_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b5.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b5",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -25862,12 +25862,12 @@
      "id": "p3.common.m10.b5.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.dorm_room.autumn_night",
      "speaker": "natsu",
      "textKey": "p3.common.m10.b5.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -25878,12 +25878,12 @@
      "id": "p3.common.m10.b5.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.choice.c.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.dorm_room.autumn_night",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b5.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -25894,12 +25894,12 @@
      "id": "p3.common.m10.b5.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.choice.c.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.dorm_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b5.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -25910,12 +25910,12 @@
      "id": "p3.common.m10.b5.choice.c.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.dorm_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b5.choice.c.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b5",
      "id": "p3.common.m10.b5.decision",
      "kind": "choice",
      "options": [
@@ -25996,10 +25996,10 @@
       }
      ],
      "promptKey": "prompt.p3.common.m10.b5.decision",
-     "scene": "bg.library.study_room.autumn_afternoon"
+     "scene": "bg.dorm_room.autumn_night"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -26010,12 +26010,12 @@
      "id": "p3.common.m10.b5.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.dorm_room.autumn_night",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b5.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b5",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -26026,12 +26026,12 @@
      "id": "p3.common.m10.b5.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.dorm_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b5.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b5",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -26042,12 +26042,12 @@
      "id": "p3.common.m10.b5.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.line.004",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.dorm_room.autumn_night",
      "speaker": "natsu",
      "textKey": "p3.common.m10.b5.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b5",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -26058,12 +26058,12 @@
      "id": "p3.common.m10.b5.line.004",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.decision",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.dorm_room.autumn_night",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b5.line.004"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b6",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -26074,12 +26074,12 @@
      "id": "p3.common.m10.b6.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.choice.a.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b6.choice.a.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b6",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -26090,12 +26090,12 @@
      "id": "p3.common.m10.b6.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.choice.a.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b6.choice.a.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b6",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -26106,12 +26106,12 @@
      "id": "p3.common.m10.b6.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "lua",
      "textKey": "p3.common.m10.b6.choice.a.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b6",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -26122,12 +26122,12 @@
      "id": "p3.common.m10.b6.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.choice.b.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b6.choice.b.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b6",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -26138,12 +26138,12 @@
      "id": "p3.common.m10.b6.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.choice.b.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "lua",
      "textKey": "p3.common.m10.b6.choice.b.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b6",
      "condition": {
       "gameCastID": "cast.08",
       "id": "present",
@@ -26154,12 +26154,12 @@
      "id": "p3.common.m10.b6.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "natsu",
      "textKey": "p3.common.m10.b6.choice.b.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b6",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -26170,12 +26170,12 @@
      "id": "p3.common.m10.b6.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.choice.c.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b6.choice.c.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b6",
      "condition": {
       "gameCastID": "cast.04",
       "id": "present",
@@ -26186,12 +26186,12 @@
      "id": "p3.common.m10.b6.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.001",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "lua",
      "textKey": "p3.common.m10.b6.choice.c.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b6",
      "id": "p3.common.m10.b6.decision",
      "kind": "choice",
      "options": [
@@ -26265,19 +26265,19 @@
       }
      ],
      "promptKey": "prompt.p3.common.m10.b6.decision",
-     "scene": "bg.library.study_room.autumn_afternoon"
+     "scene": "bg.library.reading_room.autumn_morning"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b6",
      "id": "p3.common.m10.b6.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b6.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b6",
      "condition": {
       "conditions": [
        {
@@ -26300,12 +26300,12 @@
      "id": "p3.common.m10.b6.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "narrator",
      "textKey": "p3.common.m10.b6.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.b6",
      "condition": {
       "gameCastID": "cast.01",
       "id": "present",
@@ -26316,54 +26316,54 @@
      "id": "p3.common.m10.b6.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.decision",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b6.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.end",
      "id": "p3.common.m10.complete",
      "kind": "complete",
-     "scene": "bg.library.study_room.autumn_afternoon"
+     "scene": "bg.business_hall.corridor.autumn_morning"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.end",
      "id": "p3.common.m10.end.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.002",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.business_hall.corridor.autumn_morning",
      "speaker": "naingi",
      "textKey": "p3.common.m10.end.line.001"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.end",
      "id": "p3.common.m10.end.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.003",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.business_hall.corridor.autumn_morning",
      "speaker": "naingi",
      "textKey": "p3.common.m10.end.line.002"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.end",
      "id": "p3.common.m10.end.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.004",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.business_hall.corridor.autumn_morning",
      "speaker": "player",
      "textKey": "p3.common.m10.end.line.003"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.end",
      "id": "p3.common.m10.end.line.004",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.005",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.business_hall.corridor.autumn_morning",
      "speaker": "naingi",
      "textKey": "p3.common.m10.end.line.004"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.end",
      "condition": {
       "conditions": [
        {
@@ -26384,12 +26384,12 @@
      "id": "p3.common.m10.end.line.005",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.006",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.business_hall.corridor.autumn_morning",
      "speaker": "naingi",
      "textKey": "p3.common.m10.end.line.005"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.end",
      "condition": {
       "conditions": [
        {
@@ -26410,12 +26410,12 @@
      "id": "p3.common.m10.end.line.006",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.007",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.business_hall.corridor.autumn_morning",
      "speaker": "naingi",
      "textKey": "p3.common.m10.end.line.006"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.end",
      "condition": {
       "conditions": [
        {
@@ -26436,12 +26436,12 @@
      "id": "p3.common.m10.end.line.007",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.008",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.business_hall.corridor.autumn_morning",
      "speaker": "naingi",
      "textKey": "p3.common.m10.end.line.007"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.end",
      "condition": {
       "conditions": [
        {
@@ -26462,12 +26462,12 @@
      "id": "p3.common.m10.end.line.008",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.009",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.business_hall.corridor.autumn_morning",
      "speaker": "naingi",
      "textKey": "p3.common.m10.end.line.008"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.end",
      "condition": {
       "conditions": [
        {
@@ -26488,12 +26488,12 @@
      "id": "p3.common.m10.end.line.009",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.010",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.business_hall.corridor.autumn_morning",
      "speaker": "naingi",
      "textKey": "p3.common.m10.end.line.009"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.end",
      "condition": {
       "conditions": [
        {
@@ -26514,12 +26514,12 @@
      "id": "p3.common.m10.end.line.010",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.011",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.business_hall.corridor.autumn_morning",
      "speaker": "naingi",
      "textKey": "p3.common.m10.end.line.010"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.end",
      "condition": {
       "conditions": [
        {
@@ -26540,12 +26540,12 @@
      "id": "p3.common.m10.end.line.011",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.012",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.business_hall.corridor.autumn_morning",
      "speaker": "naingi",
      "textKey": "p3.common.m10.end.line.011"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.end",
      "condition": {
       "conditions": [
        {
@@ -26566,12 +26566,12 @@
      "id": "p3.common.m10.end.line.012",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.013",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.business_hall.corridor.autumn_morning",
      "speaker": "naingi",
      "textKey": "p3.common.m10.end.line.012"
     },
     {
-     "beat": "p3.common.m10.entry",
+     "beat": "p3.common.m10.end",
      "condition": {
       "conditions": [
        {
@@ -26592,7 +26592,7 @@
      "id": "p3.common.m10.end.line.013",
      "kind": "dialogue",
      "next": "p3.common.m10.complete",
-     "scene": "bg.library.study_room.autumn_afternoon",
+     "scene": "bg.business_hall.corridor.autumn_morning",
      "speaker": "naingi",
      "textKey": "p3.common.m10.end.line.013"
     },
