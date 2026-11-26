@@ -4,7 +4,7 @@
 
 **편집·검사·정지 미리보기는 Unity 하나로 연결된다. 게임 속 실제 모습과 플레이 확인은 Ren'Py가 한다.** Unity는 게임이 아니라 같은 데이터를 고치는 편집기다(제안 ADR-0002). 고치는 일과 규칙은 저장소의 Python 명령(`db.tools.collab`, 2단계에서 만듦) 한 곳에 두고, Unity 창은 그 명령을 부르는 버튼과 미리보기다. 파일 하나는 한 파트만 쓴다.
 
-기준: 브랜치 `claude/unity-collab-6d1b32`, main `70b25f2`. 이 PR은 설계와 설치 확인만 한다. **이 Mac에는 Unity Hub·에디터가 없다**(읽기만 확인, 남은 디스크 11 GiB). 설치하지 않았다.
+기준: 브랜치 `claude/unity-collab-6d1b32`, main `50397e6`(#35·#36 병합 뒤). 이 PR은 설계와 설치 확인만 한다. **이 Mac에는 Unity Hub·에디터가 없다**(읽기만 확인, 남은 디스크 11 GiB). 설치하지 않았다.
 
 ```mermaid
 flowchart LR
