@@ -15,11 +15,15 @@ Context assumptions (reported in the output, README §7 "ctx decides the verdict
 
 Content to-dos (F43): VARIANT_MISSING / VARIANT_EXTRA mean a speech-tier variant is not written yet.
 They are listed as 「콘텐츠 할 일: 판 필요」, kept out of the voice verdict, and do not fail `--check`.
+Author exceptions: a `{speaker, text}` line item in the lines file may carry `voiceOff: [codes]` (the writer
+switched those rules off for that line). Matching issues are reported as 「작가 예외」, counted separately and
+kept out of the verdict. The seed has no column for it, so the report reads it from the lines files and matches
+seed rows by (scene, speaker, text).
 `--check` fails on a stale report or on any real voice failure.
 """
 import json, pathlib, re
 from collections import Counter, defaultdict
-from .check import CHECKER_VERSION, check_batch, check_line, check_variants, choice_skew, RANK
+from .check import AUTHOR_EXCEPTION, CHECKER_VERSION, check_batch, check_line, check_variants, choice_skew, RANK
 from .profile import PROFILES_DIR, load_profile
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -65,9 +69,47 @@ def _scene_ref(ev_row):
 
 def _split_todo(issues):
     todo = [i for i in issues if i['code'] in CONTENT_TODO_CODES]
-    real = [i for i in issues if i['code'] not in CONTENT_TODO_CODES]
+    real = [i for i in issues if i['code'] not in CONTENT_TODO_CODES and i['severity'] != AUTHOR_EXCEPTION]
     verdict = max([i['severity'] for i in real] + ['pass'], key=lambda v: RANK[v])
     return real, todo, verdict
+
+
+def _exceptions(issues):
+    """Author exceptions of one line, one entry per code (stage duplicates folded)."""
+    seen = {}
+    for i in issues:
+        if i['severity'] == AUTHOR_EXCEPTION and i['code'] not in seen:
+            seen[i['code']] = {'code': i['code'], 'offSeverity': i.get('offSeverity'), 'evidence': i.get('evidence')}
+    return [seen[c] for c in sorted(seen)]
+
+
+def _report_scene(scene_id):
+    """Report scene key (m03.entry, m03.b5, m03.end) of a lines-file scene ID."""
+    for mm, event_id in EVENT_FILE.items():
+        if scene_id == event_id + '.entry':
+            return f'm{mm}.entry'
+        if scene_id == event_id + '.ending':
+            return f'm{mm}.end'
+    return scene_id
+
+
+def voice_off_map(lines_dir=None):
+    """{(report scene, speaker, text): set(codes)} from `voiceOff` on line items in the lines files."""
+    out = defaultdict(set)
+    def walk(value, scene):
+        if isinstance(value, dict):
+            if isinstance(value.get('voiceOff'), list) and isinstance(value.get('text'), str):
+                out[(scene, value.get('speaker'), value['text'])].update(c for c in value['voiceOff'] if isinstance(c, str))
+            for item in value.values():
+                walk(item, scene)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item, scene)
+    for fn in EVENT_FILE.values():
+        path = pathlib.Path(lines_dir or LINES_DIR) / f'{fn}.json'
+        for scene in json.loads(path.read_text(encoding='utf-8'))['scenes']:
+            walk(scene, _report_scene(scene['sceneID']))
+    return dict(out)
 
 
 def _jsonl(name):
@@ -146,6 +188,7 @@ def run():
     seed_events = {r['event_id']: r for r in _jsonl('event.jsonl')}
     range_rows = stage_range_rows()
     ranges = load_stage_ranges(rows=range_rows)
+    voice_off = voice_off_map()
     sources = Counter()
     rows = []
     skipped = Counter()
@@ -161,6 +204,9 @@ def run():
         base_ctx = {'lineID': r['line_id'], 'speakerID': sp, 'month': month, 'addressee': 'player', 'channel': channel,
                     'lineKind': 'response' if r['section'] == 'response' else 'beat_body', 'emotion': r.get('emotion_tag'),
                     'voiced': False}
+        off = sorted(voice_off.get((scene, sp, r['text']), ()))
+        if off:
+            base_ctx['voiceOff'] = off
         if sp in HEROINES:
             cid, mbti, name = HEROINES[sp]
             tier = registers[mm][cid]
@@ -178,15 +224,24 @@ def run():
             res = check_variants({tier: r['text']}, profiles[cid], ctx, cast_catalog=catalog)
             line = res['tiers'][tier]
             real, todo, verdict = _split_todo(line['issues'] + res['issues'])
-            rows.append({'lineID': r['line_id'], 'scene': scene, 'speaker': sp, 'castID': cid, 'mbti': mbti,
-                         'kind': 'heroine', 'tier': tier, 'text': r['text'], 'verdict': verdict,
-                         'checkerVerdict': res['verdict'], 'verdictByStage': line['verdictByStage'], 'issues': real,
-                         'contentTodo': todo, 'stages': stages, 'stageSource': source,
-                         'reachableTiers': res['reachableTiers'], '_line': line})
+            row = {'lineID': r['line_id'], 'scene': scene, 'speaker': sp, 'castID': cid, 'mbti': mbti,
+                   'kind': 'heroine', 'tier': tier, 'text': r['text'], 'verdict': verdict,
+                   'checkerVerdict': res['verdict'], 'verdictByStage': line['verdictByStage'], 'issues': real,
+                   'contentTodo': todo, 'stages': stages, 'stageSource': source,
+                   'reachableTiers': res['reachableTiers'], '_line': line}
+            exceptions = _exceptions(line['issues'] + res['issues'])
+            if exceptions:
+                row['authorExceptions'] = exceptions
+            rows.append(row)
         elif sp == 'player':
             res = check_line(r['text'], player, base_ctx, cast_catalog=catalog)
-            rows.append({'lineID': r['line_id'], 'scene': scene, 'speaker': 'player', 'kind': 'player',
-                         'text': r['text'], 'verdict': res['verdict'], 'issues': res['issues'], '_line': res})
+            row = {'lineID': r['line_id'], 'scene': scene, 'speaker': 'player', 'kind': 'player',
+                   'text': r['text'], 'verdict': res['verdict'],
+                   'issues': [i for i in res['issues'] if i['severity'] != AUTHOR_EXCEPTION], '_line': res}
+            exceptions = _exceptions(res['issues'])
+            if exceptions:
+                row['authorExceptions'] = exceptions
+            rows.append(row)
         else:
             skipped[sp] += 1
     options = defaultdict(list)
@@ -237,13 +292,15 @@ def _public(row):
 
 
 def summarise(rows):
-    groups = defaultdict(lambda: {'lines': 0, 'pass': 0, 'warn': 0, 'fail': 0, 'contentTodo': 0, 'codes': Counter()})
+    groups = defaultdict(lambda: {'lines': 0, 'pass': 0, 'warn': 0, 'fail': 0, 'contentTodo': 0, 'authorException': 0,
+                                  'codes': Counter()})
     for r in rows:
         key = r.get('castID') or r['kind']
         g = groups[key]
         g['lines'] += 1
         g[r['verdict']] += 1
         g['contentTodo'] += 1 if r.get('contentTodo') else 0
+        g['authorException'] += 1 if r.get('authorExceptions') else 0
         for code in {i['code'] + ':' + i['severity'] for i in r['issues']}:
             g['codes'][code] += 1
     return {k: {**v, 'codes': dict(sorted(v['codes'].items()))} for k, v in sorted(groups.items())}
@@ -289,10 +346,12 @@ def render_md(data):
            '| 검사하지 않음 | ' + ', '.join(f'{k} {v}줄' for k, v in data['notChecked'].items()) + ' | 서술·나인기 말투 프로필이 없다 |', '',
            '## 판정 수', '',
            '「실패」는 진짜 말투 실패(높임 어긋남, 금지 표현 등)만 센다. 말투 수준 변형이 아직 없는 것(`VARIANT_MISSING`·`VARIANT_EXTRA`)은 '
-           '「콘텐츠 할 일」로 따로 센다(F43). 할 일이 있는 줄도 말투 판정은 통과·경고일 수 있다.', '',
-           '| 누구 | 줄 | 통과 | 경고 | 실패 | 콘텐츠 할 일 |', '|---|---:|---:|---:|---:|---:|']
+           '「콘텐츠 할 일」로 따로 센다(F43). 할 일이 있는 줄도 말투 판정은 통과·경고일 수 있다. '
+           '작가가 원고 줄의 `voiceOff`로 끈 규칙은 「작가 예외」로 따로 센다(판정에 넣지 않는다).', '',
+           '| 누구 | 줄 | 통과 | 경고 | 실패 | 콘텐츠 할 일 | 작가 예외 |', '|---|---:|---:|---:|---:|---:|---:|']
     for key, s in data['summary'].items():
-        out.append(f"| {LABEL.get(key, key)} | {s['lines']} | {s['pass']} | {s['warn']} | {s['fail']} | {s['contentTodo']} |")
+        out.append(f"| {LABEL.get(key, key)} | {s['lines']} | {s['pass']} | {s['warn']} | {s['fail']} | {s['contentTodo']} "
+                   f"| {s.get('authorException', 0)} |")
     out += ['', '## 사유 코드별 줄 수', '', '| 누구 | 코드 | 심각도 | 줄 |', '|---|---|---|---:|']
     for key, s in data['summary'].items():
         for code, n in s['codes'].items():
@@ -318,6 +377,14 @@ def render_md(data):
                          + (f" ({','.join(map(str, i.get('stages') or []))})" if i.get('stages') else '')
                          for i in r['contentTodo'])
         out.append(f"| `{r['lineID']}` | {r.get('tier')} | {need} | {r.get('stageSource')} | {_cell(r['text'])} |")
+    excepted = [r for r in data['lines'] if r.get('authorExceptions')]
+    out += ['', '## 작가 예외 (줄별로 끈 규칙)', '',
+            f'{len(excepted)}줄. 원고 줄의 `voiceOff`로 작가가 끈 규칙이다. 검사기는 찾은 내용을 그대로 보이고 판정에는 넣지 않는다.', '']
+    if excepted:
+        out += ['| 줄 ID | 끈 규칙 (원래 심각도) | 문장 |', '|---|---|---|']
+        for r in sorted(excepted, key=lambda r: r['lineID']):
+            codes = ', '.join(f"`{i['code']}`({i.get('offSeverity')})" for i in r['authorExceptions'])
+            out.append(f"| `{r['lineID']}` | {codes} | {_cell(r['text'])} |")
     bad = [r for r in data['lines'] if r['verdict'] != 'pass']
     bad.sort(key=lambda r: (-RANK[r['verdict']], -sum(1 for i in r['issues'] if i['severity'] == 'fail'), r['lineID']))
     out += ['', '## 고쳐 써야 할 줄 (사람 또는 에이전트, Founder 결정)', '',

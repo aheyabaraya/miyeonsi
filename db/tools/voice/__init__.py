@@ -37,7 +37,7 @@ def check_variants_ingest(variants, profile, ctx):
             r['verdict'] = 'warn' if r['verdict'] == 'pass' else r['verdict']
         r = dict(r)
         r['issues'] = list(r['issues']) + [dict(i, variantLevel=True) for i in res['issues']]
-        rank = {'pass': 0, 'warn': 1, 'fail': 2}
+        rank = {'pass': 0, 'author_exception': 0, 'warn': 1, 'fail': 2}
         worst = max([r['verdict']] + [i['severity'] for i in res['issues']], key=lambda v: rank[v])
         r['verdict'] = worst
         out[tier] = r
