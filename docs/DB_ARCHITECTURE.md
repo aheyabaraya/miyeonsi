@@ -284,7 +284,19 @@ erDiagram
 
 검사 코드: 패킷 P001~P016, 출력 형식 F001~F020, 실행·업그레이드 I001~I008·I301(옛 패킷 판 1)·I303(패킷 맥락이 콘텐츠와 다름), 검토 R001~R013·R101·R102·R302(승인 직전 다시 계산한 규칙 점수·함정·꼬리표가 다름)·R304(지금 규칙 결과 없음). 장면 패킷은 판 2: 비트의 상황 태그·장소, 선택지의 하는 일, mbti 등록부 커밋·sha256을 담아 입력 해시에 들어간다. 흐름은 [INGEST_DESIGN.md](../db/INGEST_DESIGN.md), 명세는 [INGEST_SPEC.md](../db/INGEST_SPEC.md).
 
-## 4 결정
+## 4 협업 도구(웹) 입력과 내보내기
+
+| 입력 | 소유 | 시드·게임 출력 |
+|---|---|---|
+| `docs/design/scene-fill/lines/<eventID>.json` | 기획·작가 | `event_line`·`choice_option` → `year.json` 대사·선택지. 줄의 `voiceOff`는 시드에 들어가지 않고 말투 보고만 읽는다 |
+| `docs/design/scene-fill/scenes.json` 글 칸 | 기획 | 사건 `sceneInfo`·제목·`template_beat` |
+| `docs/design/scene-fill/art.json` | 그림 | `background` → `event.scene_id` → 사건 `scene`; `video` → `event.extra_json.video` → 사건 `video` |
+| `docs/design/scene-fill/audio.json` | 소리 | `bgm`·`ambience` → `event.extra_json.audio` → 사건 `audio` |
+| 올린 배경·초상·소리 | 그림·소리 | `apply-changeset`이 `scene`·`asset`·`asset_revision`(권리 열, `generator_json.collab`)과 초상이면 `actor_layout.base_revision`을 쓴다 |
+
+`events[].audio`·`events[].video`는 세이브 문장 지문(T)이며 진행 상태에 저장하지 않는다. 검사를 통과한 뒤 `seed-scenes` → `yeardb export` → `build_annual_module.py`가 게임 입력을 다시 만든다. 실패한 반영은 장면 데이터·`db/seed/`·`game/data/`·게임 그림·소리·영상 폴더·말투 보고·범위 CSV를 모두 복원한다. 줄별 소리 신호는 이번 단계 밖이다.
+
+## 5 결정
 
 | ID | 내용 | 기록 |
 |---|---|---|
@@ -292,7 +304,7 @@ erDiagram
 | H1~H8 | 이름·그림은 멤버가, 조사 토큰, 출시 빌드만 권리 게이트, 초상 16장, 미루·단아·모아, 표정 대체 | [CHANGE_MGMT_DESIGN.md](../db/CHANGE_MGMT_DESIGN.md) |
 | J1~J7b | F16 표, 확장 규칙 값, F17 점검·서운함, 단계 맞춤, CSV, 말투 변형 두 단계, 함정 표 | [F16_SCHEMA_DESIGN.md](../db/F16_SCHEMA_DESIGN.md) |
 
-## 5 문서
+## 6 문서
 
 - 사용법: [db/README.md](../db/README.md)
 - 명세: [INGEST_SPEC](../db/INGEST_SPEC.md), [CHANGE_MGMT_SPEC](../db/CHANGE_MGMT_SPEC.md), [F16_SCHEMA_SPEC](../db/F16_SCHEMA_SPEC.md), [F23_TRAP_SPEC](../db/F23_TRAP_SPEC.md), [F20_VARIANT_SPEC](../db/F20_VARIANT_SPEC.md)
