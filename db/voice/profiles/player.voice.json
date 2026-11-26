@@ -1,0 +1,21 @@
+{
+  "schema": "miyeonsi.voice_profile.v1",
+  "profileID": "voice.player",
+  "version": "0.1.0",
+  "status": "draft",
+  "kind": "player",
+  "extends": "voice.global",
+  "voiceDoc": "docs/design/voice/player.md",
+  "sources": [{"kind": "player_style_doc", "ref": "docs/design/voice/player.md"}],
+  "basis": {"all": "draft (player.md 3.1-3.2; planning PDF pp. 12, 15)"},
+  "note": "Player lines and choice labels. The addressee is not tagged in the draft lines, so both banmal and haeyo pass (player.md 3.3 needs the heroine relation, V4/P2).",
+  "endings": {"forbidden": ["hao", "hage"]},
+  "punctuation": {"exclaim": {"perLineWarn": 1, "perLineFail": 2}, "question": {"perLineWarn": 1, "perLineFail": 2}, "ellipsis": {"perLineWarn": 1, "perLineFail": 2}},
+  "length": {"sentenceChars": {"warn": 40, "fail": 55}, "lineChars": {"warn": 72, "fail": 90}, "sentencesPerLine": {"warn": 3, "fail": 4}},
+  "choice": {
+    "length": {"sentenceChars": {"warn": 25, "fail": 35}, "lineChars": {"warn": 25, "fail": 35}, "sentencesPerLine": {"warn": 1, "fail": 2}},
+    "punctuation": {"exclaim": {"perLineWarn": 1, "perLineFail": 1}}
+  },
+  "cute": {"allowedKinds": []},
+  "habits": ["Plain, considerate freshman; exaggerated exclamations only where the scene needs a laugh (player.md 3.2)."]
+}

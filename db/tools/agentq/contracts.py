@@ -91,7 +91,27 @@ def resolve_voice(voice_fn=None, voice_stub_flag=False):
     spec = os.environ.get('MIYEONSI_VOICE_VALIDATOR')
     if spec:
         return _load_spec(spec, 'voice validator')
-    raise AgentqError('C001', 'voice validator missing (set MIYEONSI_VOICE_VALIDATOR or --voice-stub)')
+    return default_voice()
+
+
+def default_voice():
+    """The repository voice checker (db/tools/voice), loaded by path like agentq itself."""
+    import importlib.util, pathlib, sys
+    init = pathlib.Path(__file__).resolve().parents[1] / 'voice' / '__init__.py'
+    name = 'miyeonsi_voice'
+    mod = sys.modules.get(name)
+    if mod is None:
+        if not init.is_file():
+            raise AgentqError('C001', 'voice validator missing (set MIYEONSI_VOICE_VALIDATOR or --voice-stub)')
+        spec = importlib.util.spec_from_file_location(name, init, submodule_search_locations=[str(init.parent)])
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        try:
+            spec.loader.exec_module(mod)
+        except Exception as e:
+            sys.modules.pop(name, None)
+            raise AgentqError('C001', f'voice validator not loadable: {e}') from e
+    return mod.check_variants_ingest
 
 
 def resolve_rule(rule_fn=None):
