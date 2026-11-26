@@ -11,6 +11,7 @@ raw['textTable'] for wording variants. Pure and standard-library only.
 """
 import copy
 import p2_core
+import format5_event
 
 STORY_FORMAT = 5
 TEXT_FORMAT = 1
@@ -50,7 +51,8 @@ def build_raw(story, texts):
         if entry.get('gapKey'):
             entry['gapFromPrevious'] = {'textDraft': text(entry['gapKey'], allow_empty=True)}
     for event in raw['events']:
-        event['title'] = text(event['titleKey'])
+        event['title'] = text(event.pop('titleKey'))
+        format5_event.decode_display(event, text)
         beats = {b['id']: b for b in event.get('beats', [])}
         require(beats and len(beats) == len(event['beats']), 'Event needs uniquely named beats: ' + event['id'])
         first = min(event['beats'], key=lambda b: (b['order'], b['id']))

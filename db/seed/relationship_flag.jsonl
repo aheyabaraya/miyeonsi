@@ -60,3 +60,5 @@
 {"flag_id":"vague_commitment","sort_order":45,"runtime_ready":1}
 {"flag_id":"voice_reply","sort_order":46,"runtime_ready":1}
 {"flag_id":"withdrew_sound","sort_order":47,"runtime_ready":1}
+{"flag_id":"tier.casual","sort_order":62,"runtime_ready":1}
+{"flag_id":"tier.close","sort_order":63,"runtime_ready":1}
