@@ -273,15 +273,19 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | NFR-FU-01 | 시드에서만 고친다(시드 → 내보내기). `year.json`을 손으로 고치지 않는다 | AGENTS.md, F2 | `seed-scenes` → `yeardb.py export` | 충족 | `yeardb.py check` 바이트 일치 |
 | NFR-FU-02 | 이전 줄은 플래그만 채운다. 이미 내린 판정(점수·점검·결론)은 다시 계산하지 않는다 | 런타임·세이브 계약 4.3 「규칙 변경」과 같은 원칙 | `_backfill_flag` | 충족 | 같은 시험(다른 상태 칸이 그대로) |
 
-## Unity 협업 편집기 · 2a·2b 코드 반영 (실행 검증 대기)
+## 협업 도구(웹) · 백엔드 코드 반영 (배포·브라우저 검증 대기)
+
+Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표로 바뀌었다.
 
 | ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
 |---|---|---|---|---|---|
-| FR-UCOL-01 | 그림·기획·소리 담당이 서로의 파일을 건드리지 않고 동시에 일한다(원고·등록표 파일 하나 = 파트 하나) | Founder 질문 2026-11-26 | FS-UCOL-01·02 | 일부 구현 | 2단계 `collab check --part` 시험 |
-| FR-UCOL-02 | 고친 것은 이미 있는 검사(형식 → 말투 → 점수 규칙, 장면, 범위, 내보내기, 세이브)를 거쳐서만 게임에 들어간다 | 장면 채우기 10절, 공통 원칙 | FS-UCOL-03 | 일부 구현 | 2단계 시험 |
-| FR-UCOL-03 | 담당자는 게임을 돌리지 않고도 장면 미리보기를 보고, 필요하면 Ren'Py 장면 하나 스크린숏을 얻는다 | 과제 | FS-UCOL-04 | 일부 구현 | 2단계 |
-| FR-UCOL-04 | 장면마다 음악·환경음·효과음을 붙이고 게임에서 들린다. 소리는 진행 상태·세이브 구조를 바꾸지 않는다 | 과제, 세이브 계약 | FS-UCOL-05·06 | 일부 구현 | 2단계 Ren'Py 장면 하나 + `save_compat check` |
-| FR-UCOL-05 | 모든 새 그림·소리에 출처와 권리 상태가 남고, 출시 허가는 Founder만 준다 | AGENTS 자산 규칙 | FS-UCOL-07 | 설계 | 2단계 명령 시험 |
-| FR-UCOL-06 | Unity에서 고쳐 저장한 대사·그림·소리는 검사를 통과하면 손으로 명령을 치지 않고 그 컴퓨터의 게임(진짜 진행 엔진)에 바로 들어가고, 병합되면 main의 게임에 들어간다. 실패한 고침은 게임 파일을 바꾸지 않는다 | Founder 보충 2026-11-26 | FS-UCOL-09 | 구현됨(실행 검증 대기) | 2a: 저장 → 장면 열림 시간 측정, 실패 시 `year.json` 해시 그대로 |
-| NFR-UCOL-01 | 게임 런타임은 Ren'Py로 유지하고 Unity 파일은 게임 빌드에 들어가지 않는다 | ADR-0001 | FS-UCOL-08 | 구현됨(실행 검증 대기) | 빌드 목록 확인(2단계) |
-| NFR-UCOL-02 | 규칙과 쓰기는 한 곳(Python 명령). Unity를 브라우저 편집기로 바꿔도 같은 계약 | 공통 원칙 「규칙의 정본은 하나」 | FS-UCOL-02 | 구현됨 | 문서 검토 |
+| FR-COLW-01 | 그림·기획·작가·소리 담당이 설치·계정 없이 각자 브라우저에서 고친다 | Founder 2026-11-26 | FS-COLW-02·05 | 일부 구현(화면 별도 가지) | 배포 뒤 브라우저 확인 |
+| FR-COLW-02 | 파트끼리 서로의 파일을 쓰지 않는다(파일 하나 = 파트 하나) | Unity 설계 유지 | FS-COLW-01 | 구현됨 | `test_collab` 변경 묶음 파트 시험 |
+| FR-COLW-03 | 고친 것은 이미 있는 검사(원고 모양, 말투, 장면, 범위, 내보내기, 세이브)를 거쳐서만 게임에 들어가고, 실패하면 아무 파일도 바뀌지 않는다 | 공통 원칙 | FS-COLW-03 | 구현됨 | `test_changeset_all_or_nothing_restores_when_third_op_fails`, 실행 확인 |
+| FR-COLW-04 | 변경 묶음 연산은 배열 순서대로 적용한다(앞 연산 뒤 상태 기준) | 화면 계약 | FS-COLW-03 | 구현됨 | `test_changeset_ops_apply_in_array_order` |
+| FR-COLW-05 | 작가는 대사 줄마다 공통 말투 규칙을 끌 수 있고, 끈 규칙은 보고에 「작가 예외」로 보인다 | Founder 2026-11-26 | FS-COLW-07 | 구현됨 | `test_voice_author_exception_severity`, `voice scene-report --check` |
+| FR-COLW-06 | 고친 장면을 진짜 진행 엔진으로 웹에서 바로 연다 | Founder 2026-11-26 | FS-COLW-08 | 구현됨(브라우저 검증 대기) | 웹 빌드 패키지에 미리보기 파일 포함 확인 |
+| FR-COLW-07 | 모든 올린 그림·영상·소리에 출처와 권리 상태가 남고, 출시 허가는 Founder만 준다 | AGENTS 자산 규칙 | FS-COLW-04·10 | 구현됨 | `test_changeset_validation_refuses_unknown_op_bad_path_and_release_rights` |
+| NFR-COLW-01 | 규칙과 쓰기는 한 곳(Python 명령). 화면·저장 함수는 미리 거르기만 | 공통 원칙 「규칙의 정본은 하나」 | FS-COLW-03·05 | 구현됨 | 문서 검토 |
+| NFR-COLW-02 | 공개 저장은 `collab/inbox/<id>/` 밖을 쓰지 않고, 병합 전 사람이 본다. 비밀 값은 코드·로그에 없다 | 보안 | FS-COLW-05·06 | 구현됨(배포 검증 대기) | 코드 검토 |
+| NFR-COLW-03 | 사이트 만들기는 시드 쪽 원본만 읽고 `game/data`를 열지 않는다 | 화면 계약 | FS-COLW-02 | 구현됨 | `test_site_builder_schema_and_never_opens_game_data` |
