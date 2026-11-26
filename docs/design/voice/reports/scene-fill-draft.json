@@ -33,6 +33,10 @@
     80
    ]
   },
+  "stageRangesFile": "build/eventsys/stage_ranges.jsonl",
+  "stageSources": {
+   "어림": 193
+  },
   "tiers": "lines/*.json registers (one variant per line)"
  },
  "batch": {
@@ -93,7 +97,7 @@
    ],
    "lineCount": 77,
    "profileID": "voice.cast.cast.04",
-   "profileSHA256": "3132c50aac1acdcf69afb2a924999a298b4e02fcb1a46ddd2e388538c897342e",
+   "profileSHA256": "0b9bd009e123bf98487706d1267331423e25b5fb84ccaa6ef426724523dfae48",
    "schema": "miyeonsi.voice_batch_result.v1",
    "sentenceCount": 115,
    "verdict": "warn"
@@ -159,8 +163,8 @@
  "profiles": {
   "voice.cast.cast.04": {
    "checkSha256": "62338cc43c13d6de7eaa27b77682698bf62267fb5c7d9adfd27a38bec937b027",
-   "sha256": "3132c50aac1acdcf69afb2a924999a298b4e02fcb1a46ddd2e388538c897342e",
-   "version": "0.1.0"
+   "sha256": "0b9bd009e123bf98487706d1267331423e25b5fb84ccaa6ef426724523dfae48",
+   "version": "0.2.0"
   },
   "voice.player": {
    "checkSha256": "abd1167efea60807402cebc08a14a85d1781b73412bf6dc26047671f4135378b",
@@ -185,6 +189,7 @@
     "LEN_TOO_MANY_SENTENCES:warn": 1,
     "PUNCT_EXCL_OVER:warn": 5
    },
+   "contentTodo": 0,
    "fail": 0,
    "lines": 91,
    "pass": 85,
@@ -192,16 +197,17 @@
   },
   "cast.04": {
    "codes": {
-    "LEN_TOO_MANY_SENTENCES:warn": 1,
-    "VARIANT_MISSING:fail": 20
+    "LEN_TOO_MANY_SENTENCES:warn": 1
    },
-   "fail": 20,
+   "contentTodo": 20,
+   "fail": 0,
    "lines": 77,
-   "pass": 56,
+   "pass": 76,
    "warn": 1
   },
   "cast.08": {
    "codes": {},
+   "contentTodo": 0,
    "fail": 0,
    "lines": 25,
    "pass": 25,
@@ -211,6 +217,7 @@
    "codes": {
     "LEN_TOO_MANY_SENTENCES:warn": 3
    },
+   "contentTodo": 0,
    "fail": 0,
    "lines": 66,
    "pass": 63,
@@ -218,6 +225,7 @@
   },
   "player": {
    "codes": {},
+   "contentTodo": 0,
    "fail": 0,
    "lines": 13,
    "pass": 13,
