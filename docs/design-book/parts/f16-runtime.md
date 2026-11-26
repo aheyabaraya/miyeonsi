@@ -4,7 +4,7 @@
 
 프로토타입 공통 사건 4개(3·5·7·10월)가 게임에서 **사건 하나 = 도입 → 비트 → 마무리**로 돈다. 장면 채우기(#29)는 런타임이 사건 하나에 결정 하나만 받았기 때문에 장면 30개를 각각 필수 사건으로 쪼개고, 달 결론을 묶음 조건(`groupOutcome`)으로 따로 셌다. 이 우회를 없앴다. 이제 사건이 끝날 때 히로인마다 그 사건에서 받은 점수 합이 결론(좋음·보통·나쁨)이 되고, 그 결론이 설계대로 **결론 플래그·이탈·점검(탈락·유력)·다음 사건 등장**을 정한다(F16, Founder 2026-11-26 「f16 우회하지 않게」).
 
-기준: 브랜치 `claude/f16-multibeat-1d4a0b`, main `df2e682`. 근거: [사건 시스템](docs/design/event-system/README.md) 2~5절·9.1·11.3, [prototype.md](docs/design/event-system/prototype.md) 4.3, [checkpoints.csv](docs/design/event-system/data/checkpoints.csv), [런타임·세이브 계약](docs/design/runtime-save-contract/README.md) 4·15·18·21절. 구현: Codex Sol(`gpt-6-sol`, medium) + 검토 고침(Claude). 실행·시험: Haiku 하위 에이전트(Codex 사용 한도).
+기준: 브랜치 `claude/f16-multibeat-1d4a0b`, main `df2e682`. 근거: [사건 시스템](docs/design/event-system/README.md) 2~5절·9.1·11.3, [prototype.md](docs/design/event-system/prototype.md) 4.3, [checkpoints.csv](docs/design/event-system/data/checkpoints.csv), [런타임·세이브 계약](docs/design/runtime-save-contract/README.md) 4·15·18·21절. 구현: Codex Sol(`gpt-6-sol`, medium) + 검토 고침(Claude). 실행·시험: Haiku 하위 에이전트. Codex 사용 한도 뒤 Founder 지시(2026-11-27)로 남은 일은 Claude가 직접 했다.
 
 ```mermaid
 flowchart LR
@@ -100,7 +100,8 @@ flowchart TD
 
 - 지난 판정은 다시 하지 않는다(F49·RC3): 옮긴 세이브의 지난 달에는 결론·이탈·점검 플래그를 채우지 않는다. 다음 사건부터 새 규칙이 돈다.
 - 그날의 필수 사건 칸 위치(`mandatoryIndex`, 복귀 지점)는 칸이 줄어든 만큼 다시 맞춘다.
-- 이전 사슬: 옛 빌드 `bd270f7d…` → `22f92ba4…` → `149614a0…` → `fc91d2b5…` → `96e5b67e…`(추가형, 이번에 줄로 적음) → `1b49f6ac…`. 루아 개발 슬라이스 구조 `39166ae7…`는 그대로(슬라이스는 F16 규칙·플래그를 빼고 만든다).
+- 이전 사슬: 옛 빌드 `bd270f7d…` → `22f92ba4…` → `149614a0…` → `fc91d2b5…` → `96e5b67e…`(추가형, 이번에 줄로 적음) → `1b49f6ac…`.
+- 검토에서 잡은 결함: ① 판 5 게임 파일에서 3월 사건 108노드가 모두 도입 배경이었다(연간 묶음이 노드를 다시 만들며 비트를 잃음) → 같은 ID 노드는 비트 화면 값을 유지, 게임 카탈로그 시험 추가. ② 그날 밤 세이브를 「사건 안」으로 봐 옮기지 않았다(밤에도 커서가 마지막 장면을 가리킴) → 진행 중인 발생 기록만 「안」으로, 커서를 합친 사건 완료 노드로. 루아 개발 슬라이스 구조 `39166ae7…`는 그대로(슬라이스는 F16 규칙·플래그를 빼고 만든다).
 
 ## 10월 날짜
 
@@ -132,6 +133,20 @@ flowchart TD
 ## 나츠 관계 = 동기
 
 시드 `cast.08` 관계를 `peer`(동기, EV38)로 정해 내보냈다. 지금까지 관계가 비어 검사기 기본값(동기)으로 계산했으므로 말투 수준 규칙은 같다. 범위 다시 계산(`ranges --check` 통과, 76줄)과 말투 장면 보고를 다시 돌렸다: 콘텐츠 할 일 루아 35 · 나츠 6 → **그대로**, 진짜 말투 실패 0.
+
+## 확인
+
+러너: Haiku 하위 에이전트(Founder 지시 2026-11-27 「코덱스 말고 바로」. Codex Sol 1·2회차 구현 뒤 사용 한도). 커밋 `a28f8bc`, 명령마다 종료 코드 기록.
+- `python3 -m unittest discover -s db/tests` — 262건 OK(건너뜀 1)
+- `yeardb.py check` — 9파일 바이트 일치 · `migrate.py --check` OK(판 14) · `eventsys score-table --check`·`ranges --check`(76줄) OK · `build_annual_module.py --check` OK · `save_compat.py check` OK(인벤토리 10, 출시 2, 옛 판 4 2, 이전 줄 7)
+- 런타임: phase3 `test_year_paths`(11)·`test_annual_continuity`(3) · phase7 `test_all_event_modules`(16)·`test_approved_player_paths`(1) · phase8 `test_pr12_ui_contract`(6)·`test_casanova_eye`(12)·`test_name_colors`(3) · phase9 `test_save_contract`(40)·`test_event_flow`(29)·`test_speech_tiers`(10)·`test_format5`(19)·`test_scene_fill_flow`(6)·`test_event_merge`(5) · `test_format5_export`(4) — 모두 OK
+- phase3 `test_presentation` 25건 중 15건 오류는 **main(`df2e682`)에서도 같다**(`FakeRenpy`에 `music` 없음, #37 소리 뒤). 이 PR과 무관해 고치지 않음
+- main 빌드 세이브 5개(3월 도입·b1 선택 전·b2·3/29 밤·10/24 밤)는 main 체크아웃에서 실제 명령으로 만들었다(`tests/phase9/make_f16_main_saves.py`)
+- Ren'Py 8.5.3(SDK, 한 번에 하나): lint 오류 없음. 3/29 걷기 PASS(단언 12): 판 5 게임으로 3/29 달력에서 새얀 사건 → 3월 사건 하나(도입 → b1~b6 → 마무리) → 밤 요약, 선택지는 화면 클릭(b5는 루아와 걷기). 화면 4장 `renpy/phase3-year-runtime/evidence/f16/`: b1 선택(정보 띠 「15:40 · 경영학관」, 강의실, 새얀만), b5 선택(「18:50 · 정문 앞」, 노을, 셋), 마무리(「22:30 · 기숙사 방」, 나인기), 밤 요약. 끝 상태: `completedEvents`에 `p3.common.m03` 하나, `concl.p3.common.m03.*` 켜짐, 나츠 `introduced`, 구조 지문 `1b49f6ac…`. 저녁 일정 「혼자 쉬기」 두 번은 처리기 명령(앞 판과 같음)
+- 시험이 다시 쓰는 기존 증거 파일(`PHASE3_LEGAL_PATHS.*`, `phase7/approved-player-paths.json`)은 되돌렸다
+- 안 함: 5·7·10월 Ren'Py 걷기, 옛 세이브의 Ren'Py 실기 불러오기·새 세이브 왕복, 전체 Ren'Py 시험 묶음, `local_verify.sh` 한 번에 전체, Windows·패키지 빌드
+
+화면: [b1 선택](renpy/phase3-year-runtime/evidence/f16/f16-m03-b1-choice.jpg) · [b5 선택](renpy/phase3-year-runtime/evidence/f16/f16-m03-b5-choice.jpg) · [마무리](renpy/phase3-year-runtime/evidence/f16/f16-m03-end.jpg) · [밤 요약](renpy/phase3-year-runtime/evidence/f16/f16-night-0329.jpg)
 
 ## 이번에 바뀐 점
 
