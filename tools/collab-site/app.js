@@ -30,6 +30,21 @@ async function fileGet(id) {
 function save() { localStorage.setItem(pendingKey, JSON.stringify(pending)); renderPending(); }
 function applyVisual(op) {
   const sc=site.chapters.flatMap(c=>c.scenes).find(s=>s.id===op.scene); if(!sc)return;
+  if(op.op==='line.insert'||op.op==='line.delete'){
+    const parent=op.path.slice(0,op.path.lastIndexOf('/')),at=Number(op.path.slice(op.path.lastIndexOf('/')+1));
+    if(op.op==='line.delete'){
+      const pos=sc.rows.findIndex(r=>r.lineArray===parent&&r.path.startsWith(`${parent}/${at}/`));if(pos>=0)sc.rows.splice(pos,1);
+    }
+    for(const row of sc.rows.filter(r=>r.lineArray===parent))for(const key of ['path','speakerPath']){
+      const value=row[key];if(!value)continue;const match=value.match(new RegExp(`^${parent.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}/(\\d+)/`));
+      if(match&&Number(match[1])>=(op.op==='line.insert'?at:at+1))row[key]=`${parent}/${Number(match[1])+(op.op==='line.insert'?1:-1)}/${value.slice(match[0].length)}`;
+    }
+    if(op.op==='line.insert'){
+      const row={path:`${parent}/${at}/text`,group:'본문',speaker:op.speaker,speakerPath:`${parent}/${at}/speaker`,text:op.text,lineArray:parent};
+      const next=sc.rows.findIndex(r=>r.lineArray===parent&&Number(r.path.split('/').at(-2))>=at);
+      sc.rows.splice(next<0?sc.rows.length:next,0,row);
+    }
+  }
   if(op.op==='line.set'){const row=sc.rows.find(r=>r.path===op.path||r.speakerPath===op.path);if(row){if(row.path===op.path)row.text=op.value;else row.speaker=op.value;}}
   if(op.op==='line.voiceException'){const row=sc.rows.find(r=>r.path===op.path+'/text');if(row)row.exception=op.value;}
   if(op.op==='scene.set'){if(op.field.startsWith('slotRoles.'))sc.planning.slotRoles[op.field.slice(10)]=op.value;else sc.planning[op.field]=op.value;}
@@ -40,6 +55,7 @@ function rebuildVisual(){const chapterId=chapter?.id,sceneId=scene?.id;site=stru
   chapter=site.chapters.find(c=>c.id===chapterId)||site.chapters[0];scene=chapter.scenes.find(s=>s.id===sceneId)||chapter.scenes[0];preview();renderEditor();}
 function add(op, description, fileId) {
   pending.push({op, chapter: chapter.id, sceneId: scene.id, description, fileId: fileId || null}); save();
+  if(op.op==='line.insert'||op.op==='line.delete'){applyVisual(op);selected=Math.min(selected,scene.rows.length-1);preview();renderEditor();}
   $('status').textContent = '변경을 보낼 목록에 넣었습니다.';
 }
 function make(tag, text, parent, className) { const el = document.createElement(tag); if (text != null) el.textContent = text; if (className) el.className = className; parent.append(el); return el; }
@@ -93,6 +109,8 @@ function upload(label, accept, kind, buildOp) {
   const getRights = rights();
   button('파일을 변경 목록에 추가', async () => {
     const file = input.files[0]; if (!file) return;
+    const max={image:4,video:40,audio:15}[kind]*1024*1024;
+    if(file.size>max){$('status').textContent=`파일 크기는 ${max/1024/1024}MB 이하로 해 주세요.`;return;}
     if (!getRights().creator.trim()) { $('status').textContent='만든 사람을 적어 주세요.'; return; }
     const id = crypto.randomUUID(); await filePut(id,file);
     add(buildOp(file,getRights()), `${label}: ${file.name}`,id);
@@ -122,7 +140,8 @@ function renderEditor() {
       add({op:'art.background',scene:scene.id,id},'배경 변경'); scene.background=site.backgrounds.find(b=>b.id===id); preview();
     });
     upload('배경 올리기 (1600×900 JPEG)', '.jpg,.jpeg','image',(file,rights)=>({op:'art.uploadBackground',scene:scene.id,id:`bg.collab.${crypto.randomUUID().slice(0,8)}`,labelKo:file.name,file:'',rights}));
-    upload('장면 영상 올리기', '.webm,.mp4','video',(file,rights)=>({op:'art.video',scene:scene.id,file:'',mode:'background',rights}));
+    const videoMode=select('영상 방식',[['background','배경 반복'],['cutin','장면 시작 컷인']],'background',()=>{});
+    upload('장면 영상 올리기', '.webm,.mp4','video',(file,rights)=>({op:'art.video',scene:scene.id,file:'',mode:videoMode.value,rights}));
     for(const castId of scene.present) upload(`${site.casts.find(c=>c.castID===castId)?.nameKo||castId} 초상 올리기 (PNG)`,'.png','image',(file,rights)=>({op:'art.portrait',castID:castId,file:'',rights}));
   } else if (tab==='plan') {
     for(const [key,label] of [['situationKo','상황'],['moodKo','분위기'],['clock','시각'],['spot','자리 이름']])
@@ -134,7 +153,8 @@ function renderEditor() {
     const options=kind=>[['keep','그대로'],['stop','끄기'],...site.audio.filter(a=>a.kind===kind).map(a=>[a.id,a.labelKo])];
     select('배경 음악',options('bgm'),scene.audio.bgm,value=>add({op:'sound.scene',scene:scene.id,bgm:value},'배경 음악 변경'));
     select('환경음',[['none','없음'],...site.audio.filter(a=>a.kind==='ambience').map(a=>[a.id,a.labelKo])],scene.audio.ambience||'none',value=>add({op:'sound.scene',scene:scene.id,ambience:value},'환경음 변경'));
-    upload('소리 올리기 (OGG)','.ogg','audio',(file,rights)=>({op:'sound.upload',id:`asset.audio.collab_${crypto.randomUUID().slice(0,8)}`,kind:'bgm',labelKo:file.name,file:'',rights}));
+    const audioKind=select('올릴 소리 종류',[['bgm','배경 음악'],['ambience','환경음']],'bgm',()=>{});
+    upload('소리 올리기 (OGG)','.ogg','audio',(file,rights)=>({op:'sound.upload',id:`asset.audio.collab_${crypto.randomUUID().slice(0,8)}`,kind:audioKind.value,labelKo:file.name,file:'',rights}));
   }
 }
 function renderPending(){ const root=$('pending');root.replaceChildren();if(!pending.length)make('p','아직 변경이 없습니다.',root,'hint');pending.forEach((entry,index)=>{

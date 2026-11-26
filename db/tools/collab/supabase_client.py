@@ -14,10 +14,13 @@ def credentials():
     if not all(values.values()):
         path = ROOT / '.env.local'
         if path.is_file():
-            for line in path.read_text(encoding='utf-8').splitlines():
-                key, sep, value = line.partition('=')
-                if sep and key.strip() in values and not values[key.strip()]:
-                    values[key.strip()] = value.strip().strip('"\'')
+            try:
+                for line in path.read_text(encoding='utf-8').splitlines():
+                    key, sep, value = line.partition('=')
+                    if sep and key.strip() in values and not values[key.strip()]:
+                        values[key.strip()] = value.strip().strip('"\'')
+            except (OSError, UnicodeError):
+                raise ValueError('Supabase 설정을 읽지 못했습니다: ***') from None
     if not all(values.values()):
         raise ValueError('Supabase URL 또는 서비스 키가 없습니다: ***')
     if not values['SUPABASE_URL'].startswith('https://'):

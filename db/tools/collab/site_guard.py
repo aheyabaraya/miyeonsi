@@ -57,9 +57,12 @@ def guard(directory):
     files, errors = [], []
     if not root.is_dir():
         return {'ok': False, 'files': [], 'errors': ['site directory missing']}
-    for path in sorted(p for p in root.rglob('*') if p.is_file()):
+    for path in sorted(p for p in root.rglob('*') if p.is_file() or p.is_symlink()):
         rel = path.relative_to(root)
-        files.append({'path': rel.as_posix(), 'bytes': path.stat().st_size})
+        files.append({'path': rel.as_posix(), 'bytes': path.lstat().st_size if path.is_symlink() else path.stat().st_size})
+        if path.is_symlink():
+            errors.append(rel.as_posix() + ': symlink forbidden')
+            continue
         lower = rel.name.lower()
         if path.suffix.lower() in FORBIDDEN_SUFFIX or any(word in lower for word in FORBIDDEN_NAMES) or any(part.lower() in FORBIDDEN_PARTS for part in rel.parts[:-1]):
             errors.append(rel.as_posix() + ': forbidden file')
