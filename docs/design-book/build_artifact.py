@@ -16,7 +16,8 @@ import argparse, json, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BOOK = ROOT / 'docs' / 'design-book'
-TEXT = ('.md', '.sql', '.json', '.jsonl', '.csv', '.py', '.rpy', '.txt', '.yaml', '.yml')
+TEXT = ('.md', '.sql', '.json', '.jsonl', '.csv', '.py', '.rpy', '.txt', '.yaml', '.yml',
+        '.jpg', '.jpeg', '.png', '.webp')  # images linked from parts are shipped too (opened as pictures)
 LINK = re.compile(r'\]\(([^)\s#]+)\)')
 
 
@@ -149,7 +150,7 @@ def main():
     page = page.replace('href="docs/process/DESIGN_REVIEW_PROCESS.md"', f'href="{page_footer_doc}"')
     (out / 'index.html').write_text(head.strip() + '\n' + page.strip() + '\n', encoding='utf-8')
     (out / 'files.json').write_text(json.dumps(files, ensure_ascii=False, indent=1), encoding='utf-8')
-    served = ('.md', '.json', '.csv', '.txt', '.html', '.css', '.js', '.svg', '.png')
+    served = ('.md', '.json', '.csv', '.txt', '.html', '.css', '.js', '.svg', '.png', '.jpg', '.jpeg', '.webp')
     publish = [{'path': k} if k.endswith(served) else {'path': k, 'contentType': 'text/plain'} for k in sorted(files)]
     (out.parent / (out.name + '.publish.json')).write_text(json.dumps(publish, ensure_ascii=False), encoding='utf-8')
     print(f'parts={len(sources)} files={len(files)} -> {out}')

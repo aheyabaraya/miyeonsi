@@ -135,7 +135,7 @@ const LANES = [
   {title:'제작', nodes:[
     {id:'db', title:'제작 DB', note:'SQLite · 시드 · ingest · 변경 관리', pr:'PR 5 · #23', status:'ok'},
     {id:'calculator', title:'계산기', note:'대사 칸 · 실행 수 · 예산 검사', pr:'제작 1 · #27', status:'ok'},
-    {id:'scene-fill', title:'장면 채우기', note:'상황 · 시간·날씨 · 배경 그림', pr:'제작 2', status:'todo'}]},
+    {id:'scene-fill', title:'장면 채우기', note:'상황 · 시간·날씨 · 배경 그림', pr:'제작 2 · #29', status:'ok'}]},
   {title:'게임', nodes:[
     {id:'runtime', title:'런타임·세이브', note:'처리기 · 사건 흐름 · 세이브 지문', pr:'PR 6 · #17', status:'ok'},
     {id:'casanova', title:'카사노바의 눈', note:'호감·MBTI 표시', pr:'PR 7 · #21', status:'ok'},
@@ -235,6 +235,7 @@ async function openDoc(path){
   $('#mpath').textContent=path; const mb=$('#mbody'); mb.innerHTML='<p class="placeholder">불러오는 중…</p>';
   $('#modal').showModal();
   try{
+    if (/\.(jpe?g|png|webp)$/i.test(path)){ mb.innerHTML=''; const img=document.createElement('img'); img.src=root+path; img.alt=path; img.style.maxWidth='100%'; mb.append(img); return; }
     const text=await fetchText(root+path);
     if (/\.md$/i.test(path)){
       mb.innerHTML=marked.parse(text);
