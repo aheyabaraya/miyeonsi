@@ -428,7 +428,7 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 | FS-CALC-04 | 열림: 사다리 20·40·60(3월 `walk` 기억이면 1층 0에서), 화해, 경고, 등장(prototype 4.3 + 하한), 10월 경계 | 구현됨 | `db/tools/eventsys/open.py` | prototype 3·4절, checkpoints.csv |
 | FS-CALC-05 | 사건 하나 안 경로 펼치기, 사건 사이 정책(opt·letter·min·slip1) × 시작 호감 0·10·20·30·40 × 대상 히로인으로 10월 경계까지 | 구현됨 | `db/tools/eventsys/simulate.py` | formulas 4.1 |
 | FS-CALC-06 | 대사 칸 360·히로인 실행 79·실행 90·본문 초안까지 127, 비트×등장 64, 경로 729/243/243/729 | 구현됨 | `db/tools/eventsys/count.py` | formulas 3.1 |
-| FS-CALC-07 | R1~R8 판정. 미정 값은 비관(−5)·낙관(+5) 두 번 돌려 PASS·FAIL·UNKNOWN | 구현됨 | `db/tools/eventsys/budget.py` | formulas 4.2 |
+| FS-CALC-07 | R1~R8 판정. 미정 값은 비관(−5)·낙관(+5) 두 번 돌려 PASS·FAIL·UNKNOWN, 궁합표에 없는 묶음은 N/A. 함정 상한은 데이터에서 읽음 | 구현됨 | `db/tools/eventsys/budget.py` | formulas 4.2, F26, F27 |
 | FS-CALC-08 | 단계 맞춤·말투 변형 뒤 칸(270, 약 585)과 단계 범위 파일 | 미구현 | `ranges.py`(다음) | formulas 5.2½ |
 
 ### 동작 흐름
@@ -439,13 +439,15 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 
 ### 경계와 예외
 - 표가 정하지 않은 값(5월 b2·b4, 7월 b2·b4, 10월 b4·b5)은 `null`이다. 비관·낙관 두 번의 판정이 다르면 UNKNOWN이다.
-- 그 시작 묶음을 주는 플레이어 유형이 궁합표에 없으면(새얀·루아 10·20, 나츠 30) 그 칸도 UNKNOWN으로 나온다. 「해당 없음」 분리는 다음 실행에서 고친다.
+- 그 시작 묶음을 주는 플레이어 유형이 궁합표에 없으면(새얀·루아 10·20, 나츠 30) 그 칸은 「해당 없음」(N/A)이고 판정에서 뺀다.
+- R5는 이탈 또는 점검 탈락을 관계가 끝나는 길로 센다(F27). 새얀이 최적 플레이로 3/29·5/24에 80이 되는 것은 알려진 항목(F26, EV16 적용 때 고침)으로 따로 낸다.
+- 엔딩은 계산하지 않는다(10월 경계에서 멈춤). 여러 히로인이 동시에 100인 경우는 F26(실패)을 참고 줄로만 적는다.
 - A·B 사다리 사건은 아직 쓰이지 않아 층마다 「추상 결정 2개(−5/0/+5)」로 본다. 출력에 이 가정을 적는다.
 - 런타임 `year.json`에는 아직 결론·이탈 규칙이 켜져 있지 않다. 계산기는 프로토타입이 켜졌을 때의 규칙(시드 `rule_event_outcome`·`rule_dropout`)으로 계산한다.
 
 ### 확인한 것
 2026-11-25, macOS arm64, 이 브랜치(main `68160ee` 위).
-- `python3 -m unittest discover -s db/tests -p 'test_eventsys*.py'`: 36건 통과.
-- `python3 -m unittest discover -s db/tests`: 172건 통과.
+- `python3 -m unittest discover -s db/tests -p 'test_eventsys*.py'`: 39건 통과(2026-11-26).
+- `python3 -m unittest discover -s db/tests`: 전부 통과.
 - `budget --json` 두 번 실행: 같은 sha256.
 - Ren'Py 실행·lint·플레이 시험: 안 함(Founder 지시로 중지).
