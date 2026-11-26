@@ -34,6 +34,12 @@
 
 ## 데이터 안전
 
+| 확인 | 경계 | 근거 |
+|---|---|---|
+| Unity/collab 저장은 검사 통과 후에만 `year.json`을 바꾼다 | `collab apply`의 check → sync, 실패 시 이전 바이트 복원 | Unity 협업 4.1절 |
+| `art.json`·`audio.json`은 각각 그림·소리 파트 파일 | `collab check --guard`의 파트 경로 검사 | Unity 협업 3.1절 |
+
+
 - 내보낸 `year.json`과 actor JSON 3개가 게임 파일과 바이트까지 같아야 한다(`yeardb.py check`). 다르면 그 PR은 화면이나 세이브를 바꾼다는 뜻이니 「알아야 할 것」에 적는다.
 - 세이브 영향은 구조가 바뀔 때만 생긴다. 이름·그림·문장만 바뀌면 없음([변경 관리](../../plans/2026-11-25-change-management.md) 2절).
 - 배역(히로인)이 늘면 구조 지문이 바뀐다. `save_compat.py snapshot` 뒤 `save_migrations.json`에 `castChanges add` 한 줄을 넣어야 출시 관문이 통과한다. 옛 세이브의 새 히로인 호감은 그 세이브의 시작 프로필 값(PR 8 루아).

@@ -4,7 +4,7 @@
 
 **Unity에서 고쳐 저장하면, 검사를 통과하는 즉시 게임 엔진이 읽는 `game/data/year.json`이 다시 만들어지고 진짜 게임(Ren'Py)이 그 장면을 바로 연다.** 검사에 실패하면 게임 파일은 바뀌지 않는다. Unity는 게임이 아니라 같은 데이터를 고치는 편집기다(제안 ADR-0002). Founder 보충(2026-11-26): 「Unity로 대사를 고치면 바로 게임에 반영되는 협업 구조가 목적. 게임 실행 엔진과 연결돼야 한다.」 고치는 일과 규칙은 저장소의 Python 명령(`db.tools.collab`, 2단계에서 만듦) 한 곳에 두고, Unity 창은 그 명령을 부르는 버튼과 미리보기다. 파일 하나는 한 파트만 쓴다.
 
-기준: 브랜치 `claude/unity-collab-6d1b32`, main `50397e6`(#35·#36 병합 뒤). 이 PR은 설계와 설치 확인만 한다. **이 Mac에는 Unity Hub·에디터가 없다**(읽기만 확인, 남은 디스크 11 GiB). 설치하지 않았다.
+기준: `impl/unity-collab-2a`의 2a·2b 코드. Python 명령, Unity 프로젝트, Ren'Py 개발용 미리보기, `art.json`·`audio.json`을 반영했다. Unity·Ren'Py 실제 실행 검증은 아직 하지 않았다. 아래 도표의 항목별 배경 등록 파일, 줄 열쇠, 줄별 효과음, S012는 다음 단계 제안이다.
 
 ```mermaid
 flowchart LR

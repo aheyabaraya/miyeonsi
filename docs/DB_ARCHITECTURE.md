@@ -279,7 +279,17 @@ erDiagram
 
 검사 코드: 패킷 P001~P016, 출력 형식 F001~F020, 실행·업그레이드 I001~I008·I301(옛 패킷 판 1)·I303(패킷 맥락이 콘텐츠와 다름), 검토 R001~R013·R101·R102·R302(승인 직전 다시 계산한 규칙 점수·함정·꼬리표가 다름)·R304(지금 규칙 결과 없음). 장면 패킷은 판 2: 비트의 상황 태그·장소, 선택지의 하는 일, mbti 등록부 커밋·sha256을 담아 입력 해시에 들어간다. 흐름은 [INGEST_DESIGN.md](../db/INGEST_DESIGN.md), 명세는 [INGEST_SPEC.md](../db/INGEST_SPEC.md).
 
-## 4 결정
+## 4 Unity 협업 입력과 내보내기 (2a·2b 코드)
+
+| 입력 | 소유 | 시드·게임 출력 |
+|---|---|---|
+| `docs/design/scene-fill/lines/<eventID>.json` | 기획 | `event_line`·`choice_option` → `year.json` 대사·선택지 |
+| `docs/design/scene-fill/art.json` | 그림 | 장면 ID별 `background` → `event.scene_id` → `year.json` 사건 `scene` |
+| `docs/design/scene-fill/audio.json` | 소리 | 장면 ID별 `bgm`·`ambience` → `event.extra_json.audio` → `year.json` 사건 `audio` |
+
+소리 ID는 현재 시드 `asset.kind=audio` 행에서 읽는다. `events[].audio`는 세이브 문장 지문(T)이며 진행 상태에 저장하지 않는다. 검사를 통과한 뒤 `seed-scenes`와 `yeardb export`가 게임 입력을 다시 만든다. 실패한 동기화는 기존 `year.json`과 시드 행 바이트를 복원한다. 줄별 소리 신호와 새 자산 등록 표는 이번 단계 밖이다.
+
+## 5 결정
 
 | ID | 내용 | 기록 |
 |---|---|---|
@@ -287,7 +297,7 @@ erDiagram
 | H1~H8 | 이름·그림은 멤버가, 조사 토큰, 출시 빌드만 권리 게이트, 초상 16장, 미루·단아·모아, 표정 대체 | [CHANGE_MGMT_DESIGN.md](../db/CHANGE_MGMT_DESIGN.md) |
 | J1~J7b | F16 표, 확장 규칙 값, F17 점검·서운함, 단계 맞춤, CSV, 말투 변형 두 단계, 함정 표 | [F16_SCHEMA_DESIGN.md](../db/F16_SCHEMA_DESIGN.md) |
 
-## 5 문서
+## 6 문서
 
 - 사용법: [db/README.md](../db/README.md)
 - 명세: [INGEST_SPEC](../db/INGEST_SPEC.md), [CHANGE_MGMT_SPEC](../db/CHANGE_MGMT_SPEC.md), [F16_SCHEMA_SPEC](../db/F16_SCHEMA_SPEC.md), [F23_TRAP_SPEC](../db/F23_TRAP_SPEC.md), [F20_VARIANT_SPEC](../db/F20_VARIANT_SPEC.md)
