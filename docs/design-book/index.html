@@ -235,6 +235,7 @@ async function openDoc(path){
   $('#mpath').textContent=path; const mb=$('#mbody'); mb.innerHTML='<p class="placeholder">불러오는 중…</p>';
   $('#modal').showModal();
   try{
+    if (/\.(jpe?g|png|webp)$/i.test(path)){ mb.innerHTML=''; const img=document.createElement('img'); img.src=root+path; img.alt=path; img.style.maxWidth='100%'; mb.append(img); return; }
     const text=await fetchText(root+path);
     if (/\.md$/i.test(path)){
       mb.innerHTML=marked.parse(text);
