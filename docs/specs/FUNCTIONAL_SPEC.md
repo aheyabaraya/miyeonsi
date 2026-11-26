@@ -358,7 +358,7 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 | 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
 |---|---|---|---|---|
 | FS-db-01 | 시드 → content.db → year.json·actor JSON 내보내기와 바이트 일치 검사 | 구현됨 | `db/tools/yeardb.py`, `yeardb/core.py`, `scripts/local_verify.sh` | Founder 2026-11-24(DB 두기), F2 |
-| FS-db-02 | 시드 판과 마이그레이션(판 1→12), 실패하면 되돌림 | 구현됨 | `db/tools/migrate.py`, `db/migrations/001~011` | M3 |
+| FS-db-02 | 시드 판과 마이그레이션, 실패하면 되돌림. 끝날 때 내보낸 파일 전부를 바이트 비교하고, 게임 파일을 일부러 바꾸는 마이그레이션은 `OUTPUT_CHANGE`로 표시(DB-08) | 구현됨 | `db/tools/migrate.py`, `db/migrations/001~011` | M3 |
 | FS-db-03 | 이름·그림은 멤버가 가짐, 배역에 앉힌 이력, 조사 토큰 `{cast:…\|은}` | 구현됨 | `cast_member_assignment`, `member_name`, `yeardb/tokens.py` | H1~H3, C2·C3 |
 | FS-db-04 | 자산 등록표(판·sha256·권리), 초상 16장, 출시 채널 권리 게이트 | 구현됨 | `asset`, `asset_revision`, `cast_asset`, `actor_layout` | C1, H4~H8 |
 | FS-db-05 | 비트·비트별 선택·흐름, 결론·이탈·점검·사다리·등장 표(행은 데이터 단계에서) | 구현됨(표) / 미구현(게임이 읽기) | `template_beat`, `choice`, `rule_*`, `event_presence_rule` 등 | F16, F17, J1~J4 |
