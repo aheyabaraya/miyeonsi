@@ -34,7 +34,7 @@
    ]
   },
   "stageRangesInputHash": [
-   "sha256:8f08e11584e974f4f64203d11bf1e604f0aff6d5e04ee6d8a9bedb45a4ca4396"
+   "sha256:193ed8f016cc9918890cc89e4366dd384fa0d09d8c05b1ce62b4e08781ecade7"
   ],
   "stageRangesSource": "db.tools.eventsys.ranges.rows() (same rows as build/eventsys/stage_ranges.jsonl)",
   "stageSources": {
@@ -155,7 +155,7 @@
    "date": "2024-03-29",
    "designEvent": "ev.2024-03.opening",
    "endsWith": "p3.common.m03.end",
-   "via": "first active binding (no introduced flag in seed)"
+   "via": "introduced flag"
   }
  },
  "linesFile": "scene-fill-draft.lines.jsonl",

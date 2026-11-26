@@ -47,12 +47,13 @@ flowchart LR
 | 80–100 | 80 | 홍조 | 기획서 15쪽. 100은 80 단계(용어 사전) |
 
 ## 세이브 영향
-없다. 새 저장 필드가 없고 `schemaVersion` 4 그대로다. 기존 세이브가 그대로 열린다. 읽는 값은 이미 있는 것뿐이다: `flags.naingi_introduced`, `relationships[배역].flags.introduced`, `relationships[배역].affection`, 배역의 `roleMBTI`. DB 스키마에 공개 상태 전용 필드는 필요 없다.
+(PR 7 당시) 없다. 새 저장 필드가 없고 `schemaVersion` 4 그대로다. 기존 세이브가 그대로 열린다. 읽는 값은 이미 있는 것뿐이다: `flags.naingi_introduced`, `relationships[배역].flags.introduced`, `relationships[배역].affection`, 배역의 `roleMBTI`. DB 스키마에 공개 상태 전용 필드는 필요 없다.
 
 ## 이번에 바뀐 점
 - 밤 요약·수첩: 조건 없이 보이던 호감 숫자·막대를 카사노바의 눈 뒤로 옮겼다. 호감 단계 이름과 MBTI를 더했다.
 - 인물 상세: 조건 없이 보이던 「자기소개 표시용 MBTI」와 호감을 같은 조건으로 제한했다.
 - 2026-11-25: 호감 단계를 용어 사전대로 다섯 단계로 맞췄다(100은 80 단계).
+- 2026-11-26 후속([장](docs/design-book/parts/followups-casanova-natsu.md)): 나츠(`cast.08`)의 첫 만남을 3/29 3월 공통 사건 마무리 끝으로 기록해 눈이 나츠도 연다. 인물 상세에 막대와 호감 단계 이름을 더해 밤 요약·수첩과 같은 네 가지를 보인다. 구조가 바뀌어 세이브 이전 줄(`flagBackfill`)을 더했다.
 
 ## 검토할 것
 1. 「그 히로인과 인사한 뒤」라는 히로인별 조건은 기획서에 없는 확장이다. 이대로 둘까?
