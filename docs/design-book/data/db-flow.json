@@ -1,6 +1,6 @@
 {
  "_about": "Node graph of the production-DB flow shown by docs/design-book/db-graph.html. Update in the same PR whenever a tool, file, check code or data path changes (docs/process/DESIGN_REVIEW_PROCESS.md). text is Markdown.",
- "asOf": "2026-11-26 · seed format 13 · 장면 채우기(대사 전부·게임 연결)",
+ "asOf": "2026-11-26 · seed format 13 · 말투 검사기(제작 3단계)",
  "columns": [
   20,
   270,
@@ -562,9 +562,9 @@
    "id": "voice",
    "col": 2,
    "y": 600,
-   "title": "voice-rules 검사기",
-   "sub": "voice_check_result.v1",
-   "kind": "src",
+   "title": "말투 검사기",
+   "sub": "db/tools/voice · 프로필 5",
+   "kind": "tool",
    "in": [],
    "out": [
     {
@@ -572,7 +572,7 @@
      "type": "src"
     }
    ],
-   "text": "배역 MBTI 말투 프로필로 한 줄·변형·배치를 판정. 프로필 해시를 같이 준다(R1 오래됨 판정)."
+   "text": "`db/tools/voice/`(제작 3단계): 배역 MBTI 말투 프로필(`db/voice/profiles/` 공통·ENFP·INFP·ISTP·플레이어, 초안)로 한 줄·해요체/반말 변형·호감 단계·배치를 판정해 `voice_check_result.v1`과 프로필 해시를 준다. ingest는 따로 지정하지 않으면 이 검사기를 쓴다(형식 → 말투 → 점수). `python3 -m db.tools.voice scene-report`가 장면 채우기 대사 결과를 `docs/design/voice/reports/scene-fill-draft.md`에 쓴다. 대사는 고치지 않는다."
   },
   {
    "id": "packet",
@@ -853,7 +853,7 @@
    "col": 0,
    "y": 690,
    "title": "대사 원고",
-   "sub": "lines/*.json · 350줄 초안",
+   "sub": "lines/*.json · 350줄 초안 · 말투 검사됨",
    "kind": "src",
    "in": [],
    "out": [
@@ -862,7 +862,7 @@
      "type": "src"
     }
    ],
-   "text": "`docs/design/scene-fill/lines/`: 4개 사건의 도입·본문·선택지·반응·결론(초안, 말투 검사 전). `python3 -m db.tools.eventsys seed-scenes`가 장면 하나 = 게임 사건 하나로 시드 행을 다시 만든다(조건 효과 `when`, 결론 `groupOutcome`)."
+   "text": "`docs/design/scene-fill/lines/`: 4개 사건의 도입·본문·선택지·반응·결론(초안). `python3 -m db.tools.eventsys seed-scenes`가 장면 하나 = 게임 사건 하나로 시드 행을 다시 만든다(조건 효과 `when`, 결론 `groupOutcome`). 말투 검사(2026-11-26): 히로인 193줄 중 실패 27 — 3월 루아·나츠 해요체 줄에 반말 변형 없음 26, 나츠 단체방 「ㅇㅋ」 1. 새얀은 실패 0. 고쳐 쓰기는 Founder 결정 뒤."
   }
  ],
  "links": [
