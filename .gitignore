@@ -29,3 +29,6 @@ db/.migrate-backup/
 
 # Written by the Ren'Py web build (collab site --game); default rules, not project data
 renpy/phase3-year-runtime/progressive_download.txt
+
+# Supabase CLI link state (project ref, pooler URL); local only
+tools/collab-site/supabase/.temp/

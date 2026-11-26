@@ -32,3 +32,17 @@ Supabase 마이그레이션은 `tools/collab-site/supabase/migrations/`에 있�
 ## 검증 경계
 
 로컬 `site`와 `guard`가 통과해도 Vercel 공개 경로, Supabase RLS·Storage 권한, 실제 브라우저 송신·개발자 가져오기 성공을 증명하지는 않는다. 운영 연결 전 익명 삽입·조회와 실패 후 재시도, 파일 권리, 외부 저장 경로를 별도로 확인한다.
+
+## 운영 연결 (2026-11-26)
+
+| 무엇 | 값 |
+|---|---|
+| 공개 주소 | https://miyeonsi-collab.vercel.app (Vercel 프로젝트 `miyeonsi-collab`, 로그인 없음) |
+| Supabase | 프로젝트 `miyeonsi-collab`, ref `iitnyafglfkvfmvreoxq`, 서울(`ap-northeast-2`), 무료 플랜. 기존 계정과 **다른 Supabase 계정**(조직 「ab luna」)에 있다. 그 계정의 다른 두 프로젝트는 멈춤 상태라 무료 한도 안 |
+| 비밀 값 | 저장소 루트 `.env.local`(git 무시)에만: `SUPABASE_ACCESS_TOKEN`(Founder가 넣음), `SUPABASE_DB_PASSWORD`(무작위 생성), `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`(CLI에서 바로 파일로). 화면·로그·git에 내지 않는다. 공개 `config.js`에는 주소와 익명 키만 |
+| 마이그레이션 | `tools/collab-site`에서 `supabase link --project-ref iitnyafglfkvfmvreoxq` 뒤 `supabase db push`(비밀번호·토큰은 `.env.local`에서 환경 변수로) |
+| 배포 | 저장소 루트에서 `bash tools/collab-site/deploy.sh`(사이트 만들기 → `collab guard` → 배포 → 공개 주소 확인, 실패하면 되돌림) |
+| 가져오기 | 저장소 루트에서 `python3 -m db.tools.collab pull --dry-run` 뒤 `pull`(필요하면 `--branch`·`--pr`) |
+
+확인한 것(같은 날): 익명 넣기 201, `status`를 `delivered`로 넣기 401, 익명 고치기·지우기는 0행, 장과 장면 달이 다르면 400, 허용 밖 Storage 경로 400. 공개 사이트에서 3월 b5 대사를 「난 너가 너무 죠아 ~~! ♡」로 고치고 작가 예외 요청 → 변경함 2행 → `pull`(저장소 사본) 2.6초: 원고 줄 + `voiceOff`(`EMOTICON_NOT_ALLOWED`·`PUNCT_TILDE`), `text.ko.json`·`year.json`·말투 보고 다시 만듦, 두 행 `delivered`. 공개 사이트 「보낸 변경」에 두 행이 `delivered`로 보임.
+
