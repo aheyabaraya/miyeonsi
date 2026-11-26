@@ -620,7 +620,7 @@ def db_to_year(conn):
             chain = []
             for bid in bids:
                 beat = beat_by_id[bid]
-                extra_beat = json.loads(beat['extra_json'])
+                extra_beat = json.loads(beat['extra_json'] or '{}')
                 item = {'id': bid, 'order': beat['order_key'], 'title': beat['title'],
                         'scene': beat['scene_id'] or e['scene_id'], **extra_beat,
                         'lines': lines.get((eid, bid, 'body', None), []),

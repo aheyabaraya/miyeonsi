@@ -141,13 +141,15 @@ def independent_condition(condition, state):
         # The transcript keeps a recent window only; choicesMade keeps every chosen option ID.
         made = any(row['id'] == condition['id'] for row in state['transcript']) or condition['id'] in state.get('choicesMade', [])
         return made == condition.get('value', True)
-    if kind == 'groupOutcome':
-        # Scene-fill (seed 13): F16 conclusion over one month's beat events, from the
-        # per-occurrence records and the exported thresholds (not the reducer's helper).
-        group = YEAR_RAW['outcomeGroups'][condition['group']]
-        total = sum(o['track'][condition['gameCastID']]['deltaSum'] for o in state['occurrences'].values()
-                    if o['eventID'] in group['events'] and condition['gameCastID'] in o.get('track', {}))
-        outcome = 'good' if total >= group['goodMinSum'] else 'bad' if total <= group['badMaxSum'] else 'same'
+    if kind == 'eventOutcome':
+        # F16: running total of the live event for that heroine, thresholds from the exported rules
+        # (independent of the reducer's helper).
+        oid = (state.get('cursor') or {}).get('occurrenceID')
+        occurrence = state['occurrences'].get(oid) if oid else None
+        row = (occurrence or {}).get('track', {}).get(condition['gameCastID']) if occurrence and not occurrence['completed'] else None
+        total = row['deltaSum'] if row else 0
+        rule = YEAR_RAW['rules']['eventOutcome']
+        outcome = 'good' if total >= rule['goodMinSum'] else 'bad' if total <= rule['badMaxSum'] else 'same'
         return outcome == condition['outcome']
     if kind == 'affectionAtLeast':
         return state['relationships'][condition['gameCastID']]['affection'] >= condition['value']

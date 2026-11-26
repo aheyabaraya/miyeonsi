@@ -52,19 +52,19 @@ class StageRangeTests(unittest.TestCase):
         self.assertEqual(self.result['summary']['seedStageSplitMismatch'], [])
         self.assertFalse(any(p.startswith('E_STAGE_SPLIT') for p in ranges.check(self.result)))
         seeded = sorted(row['beat_id'] for row in ranges.jsonl('template_beat') if row['stage_split'])
-        self.assertEqual(seeded, ['p3.common.m03.b5.b0', 'p3.common.m05.b5.b0', 'p3.common.m07.b5.b0', 'p3.common.m10.b6.b0'])
+        self.assertEqual(seeded, ['p3.common.m03.b5', 'p3.common.m05.b5', 'p3.common.m07.b5', 'p3.common.m10.b6'])
 
     def test_stage_beat_left_at_zero_fails_check(self):
         original = ranges.jsonl
         def jsonl(name):
             rows = original(name)
             if name == 'template_beat':
-                rows = [dict(row, stage_split=0) if row['beat_id'] == 'p3.common.m05.b5.b0' else row for row in rows]
+                rows = [dict(row, stage_split=0) if row['beat_id'] == 'p3.common.m05.b5' else row for row in rows]
             return rows
         with patch.object(ranges, 'jsonl', jsonl):
             result = ranges.calculate()
-        self.assertEqual(result['summary']['seedStageSplitMismatch'], ['p3.common.m05.b5.b0'])
-        self.assertTrue(any(p.startswith('E_STAGE_SPLIT') and 'p3.common.m05.b5.b0' in p for p in ranges.check(result)))
+        self.assertEqual(result['summary']['seedStageSplitMismatch'], ['p3.common.m05.b5'])
+        self.assertTrue(any(p.startswith('E_STAGE_SPLIT') and 'p3.common.m05.b5' in p for p in ranges.check(result)))
 
     def test_natsu_introduced_at_march_wrap_up(self):
         rows = [row for row in ranges.jsonl('effect')
@@ -72,8 +72,8 @@ class StageRangeTests(unittest.TestCase):
         by_cast = {}
         for row in rows:
             by_cast.setdefault(row['cast_id'], set()).add(row['on_complete_event_id'])
-        self.assertEqual(by_cast['cast.08'], {'p3.common.m03.end'})
-        self.assertNotIn('p3.common.m03.end', by_cast['cast.01'] | by_cast['cast.04'])
+        self.assertEqual(by_cast['cast.08'], {'p3.common.m03'})  # F16: the merged March event
+        self.assertNotIn('p3.common.m03', by_cast['cast.01'] | by_cast['cast.04'])
 
     def test_speech_rule_seam(self):
         seen = []
@@ -157,7 +157,8 @@ class StageRangeTests(unittest.TestCase):
         self.assertEqual(ranges.input_hash(data), ranges.input_hash(copy.deepcopy(data)))
 
     def test_scene_seed_copies_are_not_counted_twice(self):
-        self.assertTrue(scene_seed.owned_event('p3.common.m05.b1'))
+        self.assertTrue(scene_seed.owned_event('p3.common.m05'))
+        self.assertTrue(scene_seed.owned_event('p3.common.m05.b1'))  # pre-F16 per-scene ID, still owned
         self.assertFalse(scene_seed.owned_event('p3.saeyan.meet'))
         seen = []
         main = cast_data()['slots']['@main']

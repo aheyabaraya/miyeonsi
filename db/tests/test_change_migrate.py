@@ -88,19 +88,19 @@ class MigrateTests(unittest.TestCase):
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
         self.assertEqual(stdout, 'MIGRATED 1 -> 13 steps=001,002,003,004,005,006,007,008,009,010,011,012\n')
-        self.assertEqual(yeardb.seed_format_version(self.seed), 13)
+        self.assertEqual(yeardb.seed_format_version(self.seed), 14)
         after = fx.snapshot_jsonl(self.seed)
         report = (self.migrations / 'report.jsonl').read_bytes()
 
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'NOOP seed_format_version=13\n')
+        self.assertEqual(stdout, 'NOOP seed_format_version=14\n')
         self.assertEqual(fx.snapshot_jsonl(self.seed), after)
         self.assertEqual((self.migrations / 'report.jsonl').read_bytes(), report)
 
         code, stdout, err = self._run_migrate('--check')
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'OK migration: seed_format_version=13 pending=0\n')
+        self.assertEqual(stdout, 'OK migration: seed_format_version=14 pending=0\n')
 
     def test_2_golden_migration_byte_identical(self):
         captured = {rel: hashlib.sha256((fx.RUNTIME / rel).read_bytes()).hexdigest() for rel in ACTOR_FILES}

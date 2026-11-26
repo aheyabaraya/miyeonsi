@@ -46,9 +46,25 @@ def _load(name):
     return [json.loads(l) for l in (SEED / (name + '.jsonl')).read_text().splitlines() if l.strip()]
 
 
+def _schema_columns(name):
+    """Column order of `name` in db/schema.sql, so rewritten seed rows match yeardb.write_seed."""
+    import sqlite3
+    conn = sqlite3.connect(':memory:')
+    try:
+        conn.executescript((ROOT / 'db/schema.sql').read_text(encoding='utf-8'))
+        return [r[1] for r in conn.execute(f'PRAGMA table_info("{name}")')]
+    finally:
+        conn.close()
+
+
 def _save(name, rows, key):
     rows = sorted(rows, key=key)
-    (SEED / (name + '.jsonl')).write_text(''.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) + '\n' for r in rows))
+    cols = _schema_columns(name)
+    for r in rows:
+        if set(r) != set(cols):
+            raise ValueError(f'{name}: seed row columns differ from schema: {sorted(set(r) ^ set(cols))}')
+    (SEED / (name + '.jsonl')).write_text(''.join(
+        json.dumps({c: r[c] for c in cols}, ensure_ascii=False, separators=(',', ':')) + '\n' for r in rows))
 
 
 def _cast_tokens(text):
