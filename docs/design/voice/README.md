@@ -905,9 +905,13 @@ Founder 답(검토 질문 1, 2026-11-26): 「첫 만남까지는 해요체」. �
 
 시드 `cast.relation`: `cast.01` peer(새얀, F35), `cast.04` senior(루아, F41), `cast.08` 비움(나츠, 미정 → 보고는 동기로 봄). agentq 묶음(`packet.relation`)과 말투 보고가 이 칸을 읽는다. `year.json`에는 아직 나가지 않는다: 런타임 말투 수준 규칙은 관계가 아니라 `casts[].speechTiers`(세이브 구조 칸)를 읽는데, 그것도 아직 내보내지 않는다(판 5 내보내기 단계). 그래서 이번 변경은 세이브·게임에 영향이 없다. 세이브 계약상 `casts[].relation`은 문장 칸(TEXT)이라 나중에 내보내도 구조 지문은 바뀌지 않는다.
 
-### 12.5 루아 5월부터 반말 (F42) · 배역 덮어쓰기 층
+### 12.5 루아 5월부터 반말 (F42 수정) · 배역 덮어쓰기 층 · 단계 근거와 콘텐츠 할 일 (F43)
 
-Founder: 루아(선배)는 2024-05부터 반말 가능, 호감 40 이상 조건은 그대로. 배역 덮어쓰기 층(V10, 3.4의 순서 「공통 → 유형 → **배역** → 단계 → 감정」)으로 넣었다: `db/voice/profiles/cast.cast.04.voice.json`(`voice.cast.cast.04`, `extends: voice.type.INFP`)에 `speechTiers.rules.senior.casual = {minStage: 40, minMonth: 2024-05}`만 적는다. 다른 INFP 선배에게는 적용되지 않는다. 프로필 파일 이름: `voice.type.X` → `type.X.voice.json`, `voice.cast.C` → `cast.C.voice.json`. 보고와 agentq 등록부(`cast.04`)가 배역 프로필이 있으면 그것을 쓴다.
+Founder: 루아(선배)는 2024-05부터 반말 가능. 배역 덮어쓰기 층(V10, 3.4의 순서 「공통 → 유형 → **배역** → 단계 → 감정」)으로 넣되 **달만** 옮긴다: `db/voice/profiles/cast.cast.04.voice.json`(`voice.cast.cast.04` 0.2.0, `extends: voice.type.INFP`)에 `speechTiers.rules.senior.casual.minMonth = 2024-05`만 적고, 호감 조건은 선배 기본(40)을 상속한다. 검사를 통과시키려고 히로인별 숫자를 두지 않는다(F43). 다른 INFP 선배에는 적용되지 않는다. 프로필 파일 이름: `voice.type.X` → `type.X.voice.json`, `voice.cast.C` → `cast.C.voice.json`. 보고와 agentq 등록부(`cast.04`)가 배역 프로필이 있으면 그것을 쓴다.
+
+**단계 근거(F43).** 보고는 줄마다 닿는 호감 단계를 계산기 단계 범위 파일 `build/eventsys/stage_ranges.jsonl`(formulas 5.2½, 키 = 설계 사건 · 설계 비트 · 배역)에서 읽는다. 그 줄이 없으면(파일 없음, 도입·마무리 장면) 달별 표를 쓰고 결과에 `stageSource: 어림`을 단다. 범위 파일은 계산기 쪽이 만든다(이 도구는 읽기만).
+
+**콘텐츠 할 일(F43).** `VARIANT_MISSING`·`VARIANT_EXTRA`는 말투 수준 판이 아직 안 쓰였다는 뜻이라 도구 실패가 아니다. 보고는 이를 `contentTodo`로 따로 모으고 「콘텐츠 할 일: 판 필요」 표(줄 ID, 필요한 판, 단계, 단계 근거)에 싣는다. 말투 판정(`verdict`)은 나머지 사유 코드로만 정한다(원래 판정은 `checkerVerdict`). `scene-report --check`는 보고가 낡았거나 진짜 말투 실패가 있을 때만 실패한다. 검사기 함수(`check_variants`)의 심각도는 그대로다(ingest에서는 판이 빠진 에이전트 출력을 계속 막는다).
 
 ### 12.6 하지 않은 것
 
