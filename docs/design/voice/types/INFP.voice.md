@@ -1,12 +1,12 @@
 # INFP 말투
 
 ```
-Version: 0.1.0
-Changed: 2026-11-26 · 첫 판 (말투 검사기 단계, voice-checker 세션)
+Version: 0.2.0
+Changed: 2026-11-26 · Founder 확인(F40), 값 변화 없음 · 0.1.0 첫 판
 Type doc: docs/research/mbti/types/INFP.md @ version 9
 ```
 
-Status: **초안 · Founder 검토 대기**. 틀: [TEMPLATE.md](TEMPLATE.md) · 규칙: [README](../README.md) · 기계용 프로필: [type.INFP.voice.json](../../../../db/voice/profiles/type.INFP.voice.json)
+Status: **Founder 확인(F40, 2026-11-26)** — 수치는 초안으로 잡은 값 그대로 채택. 「[초안]」 표시는 근거 출처(조사 자료 없음)를 뜻한다. 틀: [TEMPLATE.md](TEMPLATE.md) · 규칙: [README](../README.md) · 기계용 프로필: [type.INFP.voice.json](../../../../db/voice/profiles/type.INFP.voice.json)
 
 근거는 유형 문서 하나뿐이다(F14). **[조사]** = 유형 문서 10절. **[초안]** = 성격 특징·기획서 배경으로 정함. 10절에 어미·문장부호·이모티콘 조사 자료가 없으므로 수치는 모두 [초안]이다.
 
@@ -132,7 +132,7 @@ Status: **초안 · Founder 검토 대기**. 틀: [TEMPLATE.md](TEMPLATE.md) · 
 
 ## 10. 기계용 프로필
 
-[`db/voice/profiles/type.INFP.voice.json`](../../../../db/voice/profiles/type.INFP.voice.json) (`voice.type.INFP` 0.1.0).
+[`db/voice/profiles/type.INFP.voice.json`](../../../../db/voice/profiles/type.INFP.voice.json) (`voice.type.INFP` 0.2.0).
 
 ## 11. 기존 대사 검사 결과
 

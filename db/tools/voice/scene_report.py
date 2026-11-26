@@ -93,6 +93,8 @@ def run():
     registers = {mm: json.loads((LINES_DIR / f'{fn}.json').read_text(encoding='utf-8'))['registers']
                  for mm, fn in EVENT_FILE.items()}
     meetings, order = first_meetings()
+    scenes = json.loads((LINES_DIR.parent / 'scenes.json').read_text(encoding='utf-8'))
+    channel_of = {s['sceneID']: s.get('dialogueChannel', 'spoken') for e in scenes['events'] for s in e['scenes']}
     rows = []
     skipped = Counter()
     for r in _jsonl('event_line.jsonl'):
@@ -103,7 +105,8 @@ def run():
         month = f'2024-{mm}'
         sp = r['speaker_id']
         scene = f'm{mm}.{m.group(2)}'
-        base_ctx = {'lineID': r['line_id'], 'speakerID': sp, 'month': month, 'addressee': 'player', 'channel': 'spoken',
+        channel = channel_of.get(scene, 'spoken')   # scenes.json dialogueChannel (screen of the lines)
+        base_ctx = {'lineID': r['line_id'], 'speakerID': sp, 'month': month, 'addressee': 'player', 'channel': channel,
                     'lineKind': 'response' if r['section'] == 'response' else 'beat_body', 'emotion': r.get('emotion_tag'),
                     'voiced': False}
         if sp in HEROINES:
@@ -154,6 +157,7 @@ def run():
         'profiles': {p['profileID']: {'version': p['version'], 'sha256': p['_sha256'], 'checkSha256': p['_checkSha256']}
                      for p in list(profiles.values()) + [player]},
         'assumptions': {'addressee': 'player', 'relation': RELATION, 'stageRange': STAGE_RANGE,
+                        'messageScenes': sorted(k for k, v in channel_of.items() if v == 'message'),
                         'tiers': 'lines/*.json registers (one variant per line)'},
         'notChecked': dict(sorted(skipped.items())),
         'firstMeeting': {cid: {'designEvent': m['designEvent'], 'date': m['date'], 'endsWith': m['last'], 'via': m['via']}
@@ -204,6 +208,8 @@ def render_md(data):
            '| 닿는 호감 단계 | ' + ' · '.join(f"{m}: {','.join(map(str, s))}" for m, s in data['assumptions']['stageRange'].items()) +
            ' | 3월은 0부터, 이후는 등장 하한(F18 5월 20·7월 40·10월 75)의 근사. 단계 범위 파일은 아직 없다 |',
            '| 말투 수준 | 원고 파일 `registers`의 한 변형 | 원고는 줄마다 한 변형만 썼다 |',
+           '| 화면 | `scenes.json` 장면의 `dialogueChannel`(없으면 말 `spoken`). 지금 `message`: ' +
+           (', '.join(sorted(data['assumptions'].get('messageScenes', []))) or '없음') + ' | 문자·단체방 화면 규칙(F40) |',
            '| 첫 만남 (F39) | ' + ' · '.join(f"{LABEL[c].split(' (')[0]}: {m['designEvent']} ({m['date']}) 끝까지 해요체"
                                          + ('' if m['via'] == 'introduced flag' else ' ⚠ 시드에 `introduced` 효과 없음, 첫 등장 사건으로 봄')
                                          for c, m in data['firstMeeting'].items()) +

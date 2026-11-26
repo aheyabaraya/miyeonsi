@@ -59,6 +59,8 @@ def check(storage=False):
             for field, values in (('season', 'season'), ('weather', 'weather'), ('timeOfDay', 'timeOfDay'), ('kind', 'sceneKind')):
                 if scene.get(field) not in enums[values]:
                     problems.append(f"S001: {sid} {field}={scene.get(field)!r}")
+            if 'dialogueChannel' in scene and scene['dialogueChannel'] not in enums.get('dialogueChannel', ()):
+                problems.append(f"S001: {sid} dialogueChannel={scene.get('dialogueChannel')!r}")
             if scene.get('season') != SEASON_BY_MONTH[month]:
                 problems.append(f"S009: {sid} season {scene.get('season')} does not fit month {month}")
             if not str(scene.get('situationKo', '')).strip() or not str(scene.get('moodKo', '')).strip():

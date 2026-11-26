@@ -115,6 +115,12 @@ class StageAndCute(unittest.TestCase):
         self.assertIn('CUTE_FORBIDDEN', codes(check_line('같이 갈랭?', ISTP, ctx('ISTP', affectionStage=[80]))))
         self.assertIn('CUTE_FORBIDDEN', codes(check_line('같이 갈랭?', ENFP, ctx(affectionStage=[80], emotion='anger'))))
 
+    def test_istp_chat_abbreviation_only_on_message_screen(self):
+        self.assertEqual(check_line('ㅇㅋ', ISTP, ctx('ISTP', channel='message'))['verdict'], 'pass')
+        self.assertIn('FORBID_SLANG', codes(check_line('ㅇㅋ', ISTP, ctx('ISTP'))))
+        self.assertIn('FORBID_SLANG', codes(check_line('ㅇㅋ', ENFP, ctx(channel='message'))))
+        self.assertIn('FORBID_SLANG', codes(check_line('킹받네.', ISTP, ctx('ISTP', channel='message'))))
+
     def test_aegyo_and_meta_forbidden(self):
         self.assertIn('FORBID_AEGYO', codes(check_line('좋아용.', ENFP, ctx())))
         self.assertNotIn('FORBID_AEGYO', codes(check_line('학생식당.', ENFP, ctx())))

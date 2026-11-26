@@ -1,7 +1,7 @@
 {
   "schema": "miyeonsi.voice_profile.v1",
   "profileID": "voice.global",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "draft",
   "kind": "heroine",
   "note": "Shared base for every heroine profile (voice README §3.2). All values are 「초안」 except the rules quoted from the planning PDF (pp. 3, 12, 15). Threshold convention: a limit triggers when the count is greater than the value.",

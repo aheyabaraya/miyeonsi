@@ -1,12 +1,12 @@
 # ENFP 말투
 
 ```
-Version: 0.1.0
-Changed: 2026-11-26 · 첫 판 (말투 검사기 단계, voice-checker 세션)
+Version: 0.2.0
+Changed: 2026-11-26 · Founder 확인(F40), 느낌표 줄 비율 상한 40% → 50% · 0.1.0 첫 판
 Type doc: docs/research/mbti/types/ENFP.md @ version 10
 ```
 
-Status: **초안 · Founder 검토 대기**. 틀: [TEMPLATE.md](TEMPLATE.md) · 규칙: [README](../README.md) · 기계용 프로필: [type.ENFP.voice.json](../../../../db/voice/profiles/type.ENFP.voice.json)
+Status: **Founder 확인(F40, 2026-11-26)** — 수치는 초안으로 잡은 값 그대로 채택. 「[초안]」 표시는 근거 출처(조사 자료 없음)를 뜻한다. 틀: [TEMPLATE.md](TEMPLATE.md) · 규칙: [README](../README.md) · 기계용 프로필: [type.ENFP.voice.json](../../../../db/voice/profiles/type.ENFP.voice.json)
 
 근거는 유형 문서 하나뿐이다(F14). **[조사]** = 유형 문서 10절 「조사된 말투 정보」에서 옴. **[초안]** = 조사 자료가 없어 성격 특징·기획서 배경으로 이 세션이 정함. 유형 문서 10절은 「어미, 문장부호, 이모티콘에 관한 조사 자료는 없다」고 적는다. 그래서 수치는 모두 [초안]이다.
 
@@ -70,7 +70,7 @@ Status: **초안 · Founder 검토 대기**. 틀: [TEMPLATE.md](TEMPLATE.md) · 
 
 | 부호 | 줄당 경고 / 실패 | 메모 |
 |---|---|---|
-| ! | 2개 경고 · 3개 실패 | 배치: 느낌표 줄 비율 40% 넘으면 `BATCH_EXCL_RATE` |
+| ! | 2개 경고 · 3개 실패 | 배치: 느낌표 줄 비율 50% 넘으면 `BATCH_EXCL_RATE` (0.2.0에서 40% → 50%, Founder 검토 4번) |
 | ? | 3개 경고 · 4개 실패 | 질문을 쏟아낸다(10절) |
 | … | 2묶음 경고 · 3묶음 실패 | |
 | ~ | 1개부터 실패 | 공통 |
@@ -142,14 +142,14 @@ Status: **초안 · Founder 검토 대기**. 틀: [TEMPLATE.md](TEMPLATE.md) · 
 
 ## 10. 기계용 프로필
 
-[`db/voice/profiles/type.ENFP.voice.json`](../../../../db/voice/profiles/type.ENFP.voice.json) (`voice.type.ENFP` 0.1.0, `extends: voice.global`). `basis`에 항목별 근거.
+[`db/voice/profiles/type.ENFP.voice.json`](../../../../db/voice/profiles/type.ENFP.voice.json) (`voice.type.ENFP` 0.2.0, `extends: voice.global`). `basis`에 항목별 근거.
 
 ## 11. 기존 대사 검사 결과
 
-장면 채우기 초안(새얀 91줄): 통과 85, 경고 6, 실패 0. 경고는 느낌표 2개 5줄, 문장 4개 1줄. 배치: 느낌표 줄 비율 46%(기준 40%). 줄 목록은 [검사 결과](../reports/scene-fill-draft.md). 옛 본편 대사(`year.json` 새얀 51사건)는 이번 범위가 아니다. **대사는 고치지 않았다.**
+장면 채우기 초안(새얀 91줄): 통과 85, 경고 6, 실패 0. 경고는 느낌표 2개 5줄, 문장 4개 1줄. 배치: 느낌표 줄 비율 46%(기준 50%, 통과). 줄 목록은 [검사 결과](../reports/scene-fill-draft.md). 옛 본편 대사(`year.json` 새얀 51사건)는 이번 범위가 아니다. **대사는 고치지 않았다.**
 
 ## 12. 열린 것
 
-- 동기 반말 0부터: 기본값(20)보다 빠르다. Founder 확인.
-- 느낌표 배치 기준 40%: 초안 46%가 넘는다. 기준을 올릴지, 대사를 줄일지.
+- ~~동기 반말 0부터~~ → Founder 확인(F35). 첫 만남 뒤부터(F39).
+- ~~느낌표 배치 기준~~ → 50%로 올림(Founder 검토 4번).
 - 이모티콘 문자 화면 규칙(V5).

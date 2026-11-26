@@ -31,6 +31,10 @@
    "entry",
    "beat",
    "ending"
+  ],
+  "dialogueChannel": [
+   "spoken",
+   "message"
   ]
  },
  "events": [
@@ -1039,7 +1043,8 @@
       "혼자 지낸 사람을 @a로 둔 것(INFP 함정 자리)"
      ],
      "sourceNote": "상황 태그 long_alone, 함정 근거 INFP.md 7.5·9절 1번(F14)",
-     "date": "2024-10-25"
+     "date": "2024-10-25",
+     "dialogueChannel": "message"
     },
     {
      "sceneID": "m10.b6",

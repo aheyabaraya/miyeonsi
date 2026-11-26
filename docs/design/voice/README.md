@@ -890,7 +890,18 @@ Founder 답(검토 질문 1, 2026-11-26): 「첫 만남까지는 해요체」. �
 - 첫 만남 사건 찾기(`scene_report.first_meetings`): ① 시드 효과 중 그 배역의 관계 플래그 `introduced`를 켜는 사건(달력 순 첫 번째). ② 그런 효과가 없으면 그 배역이 `active`로 처음 묶인 사건(데이터 빈칸으로 보고). 장면 채우기 사건의 한 장면이면 그 설계 사건 전체(마무리까지)를 첫 만남으로 본다(`sourceIDs`의 `scenes.json#…`).
 - 지금 데이터: 새얀·루아는 3/8 `p3.saeyan.meet`가 `introduced`를 켠다. 나츠는 `introduced` 효과가 시드에 없어 첫 등장 사건 3월 개강총회 날(마무리 `p3.common.m03.end`까지)로 본다.
 
-### 12.3 하지 않은 것
+### 12.3 Founder 검토 2~5번 (F35, F40)
+
+| 질문 | 답 | 넣은 곳 |
+|---|---|---|
+| 새얀 동기 반말 0부터 | 허용(F35) | ENFP `speechTiers.rules.peer.casual.minStage = 0` (첫 만남 뒤, F39) |
+| 나츠 「ㅇㅋ」 | 문자·단체방 화면에서만 허용 | 장면 데이터 `scenes.json` `dialogueChannel`(`spoken`·`message`, 검사 S001) → ctx `channel`. ISTP 프로필 `forbiddenExceptions = [{code: FORBID_SLANG, channels: [message], pattern: ㅇㅋ\|ㅇㅇ\|ㄱㄱ}]`. 말에서는 계속 실패 |
+| 새얀 느낌표 줄 비율 | 상한 40% → 50% | ENFP `punctuation.exclaim.batchLineShareMax` |
+| 세 유형 수치 | 그대로 채택 | 세 프로필 0.2.0 `status: approved`. `basis`의 draft는 근거 출처(조사 자료 없음) 표시로 남음 |
+
+`forbiddenExceptions`는 그 화면(ctx `channel`)에서 그 코드의 **그 모양만** 푼다. 공통 금지 목록 자체는 그대로 합쳐진다(3.2).
+
+### 12.4 하지 않은 것
 
 - `REF_RELATION_MISMATCH`(동기를 「선배」로 등): 배역 관계(`cast.relation`)가 비어 있어 검사하지 않는다. V4 결정 뒤.
 - `FORBID_SEXUAL`·`FORBID_REAL_PERSON`: 목록이 없다(Steam 등급·실존 인물 목록 결정 뒤).

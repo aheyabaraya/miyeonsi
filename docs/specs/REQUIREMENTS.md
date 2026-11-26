@@ -254,4 +254,5 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | FR-VCHK-05 | ingest가 형식 → 말투 → 점수 순으로 검사기를 부르고 기존 검사를 깨지 않는다 | INGEST_SPEC, 과제 2번 | FS-VCHK-07 | 충족 | db 시험 전부 통과, `test_agentq_defaults_to_repo_checker` |
 | FR-VCHK-06 | 현재 초안 대사 전부의 결과를 히로인·코드별로 세고 고쳐 쓸 줄 목록을 낸다(대사는 고치지 않음) | 과제 3번 | FS-VCHK-08 | 충족 | `scene-report --check` |
 | FR-VCHK-07 | 히로인은 첫 만남 사건이 끝날 때까지 플레이어에게 해요체만 쓴다. 첫 만남은 사건 데이터(`introduced`)에서 읽는다(달·배역 특례 없음) | F39 | FS-VCHK-10 | 충족 | `test_first_meeting_is_polite_only`, 보고 「가정」 표 |
+| FR-VCHK-08 | 줄임말은 문자·단체방 화면에서만 유형이 허용할 때 쓴다. 화면은 장면 데이터에서 읽는다 | F40 | FS-VCHK-11 | 충족 | `test_istp_chat_abbreviation_only_on_message_screen` |
 | NFR-VCHK-01 | 표준 라이브러리만, 같은 입력·프로필·판이면 같은 결과, 게임 실행에 안 들어감 | README 6.1 | `db/tools/voice/` | 충족 | `test_deterministic`, 보고 `--check` |

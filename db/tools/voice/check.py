@@ -355,10 +355,14 @@ def _stage_issues(prof, ctx, tier, sentences, metrics, analysed, info, stage):
             out.append(_issue('CUTE_FORBIDDEN', 'fail', evidence=','.join(w for _, w in cute), found='; '.join(reasons)))
 
     # 8. forbidden expressions and style
+    exceptions = [x for x in prof.get('forbiddenExceptions') or () if channel in (x.get('channels') or ())]
     for item in prof.get('forbidden') or ():
-        m = re.search(item['pattern'], analysed)
-        if m:
+        allowed_here = [x['pattern'] for x in exceptions if x.get('code') == item['code']]
+        for m in re.finditer(item['pattern'], analysed):
+            if any(re.fullmatch(pat, m.group(0)) for pat in allowed_here):
+                continue   # type allows this form on this screen (e.g. ISTP chat 「ㅇㅋ」, F40)
             out.append(_issue(item['code'], item.get('severity', 'fail'), evidence=m.group(0)))
+            break
     style = prof.get('style') or {}
     for pat in style.get('written') or ():
         m = re.search(pat, analysed)
