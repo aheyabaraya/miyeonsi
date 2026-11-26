@@ -1,0 +1,217 @@
+// Display-only scene editor. Validation and game writes remain in the local developer command.
+// Korean labels for weather and time-of-day codes (display only; the stored value stays the code).
+const KO={clear:'맑음',cloudy:'흐림',windy:'바람',rain:'비',after_rain:'비 갠 뒤',snow:'눈',morning:'아침',noon:'낮',afternoon:'오후',sunset:'해 질 녘',evening:'저녁',night:'밤'};
+const $ = id => document.getElementById(id);
+const config = window.COLLAB_CONFIG || {};
+const pendingKey = 'miyeonsi.collab.pending.v2';
+const authorKey = 'miyeonsi.collab.author';
+let site, baseSite, chapter, scene, selected = 0, tab = 'lines';
+let pending = JSON.parse(localStorage.getItem(pendingKey) || '[]');
+const files = new Map();
+
+function fileDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('miyeonsi-collab-files', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('files');
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(Error('브라우저 파일 저장소를 열지 못했습니다.'));
+  });
+}
+async function filePut(id, file) {
+  files.set(id, file);
+  const db = await fileDB();
+  await new Promise((resolve, reject) => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put(file, id); tx.oncomplete = resolve; tx.onerror = reject; });
+  db.close();
+}
+async function fileGet(id) {
+  if (files.has(id)) return files.get(id);
+  const db = await fileDB();
+  const value = await new Promise((resolve, reject) => { const tx = db.transaction('files'); const req = tx.objectStore('files').get(id); req.onsuccess = () => resolve(req.result); req.onerror = reject; });
+  db.close(); return value;
+}
+function save() { localStorage.setItem(pendingKey, JSON.stringify(pending)); renderPending(); }
+function applyVisual(op) {
+  const sc=site.chapters.flatMap(c=>c.scenes).find(s=>s.id===op.scene); if(!sc)return;
+  if(op.op==='line.insert'||op.op==='line.delete'){
+    const parent=op.path.slice(0,op.path.lastIndexOf('/')),at=Number(op.path.slice(op.path.lastIndexOf('/')+1));
+    if(op.op==='line.delete'){
+      const pos=sc.rows.findIndex(r=>r.lineArray===parent&&r.path.startsWith(`${parent}/${at}/`));if(pos>=0)sc.rows.splice(pos,1);
+    }
+    for(const row of sc.rows.filter(r=>r.lineArray===parent))for(const key of ['path','speakerPath']){
+      const value=row[key];if(!value)continue;const match=value.match(new RegExp(`^${parent.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}/(\\d+)/`));
+      if(match&&Number(match[1])>=(op.op==='line.insert'?at:at+1))row[key]=`${parent}/${Number(match[1])+(op.op==='line.insert'?1:-1)}/${value.slice(match[0].length)}`;
+    }
+    if(op.op==='line.insert'){
+      const row={path:`${parent}/${at}/text`,group:'본문',speaker:op.speaker,speakerPath:`${parent}/${at}/speaker`,text:op.text,lineArray:parent};
+      const next=sc.rows.findIndex(r=>r.lineArray===parent&&Number(r.path.split('/').at(-2))>=at);
+      sc.rows.splice(next<0?sc.rows.length:next,0,row);
+    }
+  }
+  if(op.op==='line.set'){const row=sc.rows.find(r=>r.path===op.path||r.speakerPath===op.path);if(row){if(row.path===op.path)row.text=op.value;else row.speaker=op.value;}}
+  if(op.op==='line.voiceException'){const row=sc.rows.find(r=>r.path===op.path+'/text');if(row)row.exception=op.value;}
+  if(op.op==='scene.set'){if(op.field.startsWith('slotRoles.'))sc.planning.slotRoles[op.field.slice(10)]=op.value;else sc.planning[op.field]=op.value;}
+  if(op.op==='art.background')sc.background=site.backgrounds.find(b=>b.id===op.id);
+  if(op.op==='sound.scene')Object.assign(sc.audio,Object.fromEntries(Object.entries(op).filter(([k])=>['bgm','ambience','volume'].includes(k))));
+}
+function rebuildVisual(){const chapterId=chapter?.id,sceneId=scene?.id;site=structuredClone(baseSite);pending.forEach(p=>applyVisual(p.op));
+  chapter=site.chapters.find(c=>c.id===chapterId)||site.chapters[0];scene=chapter.scenes.find(s=>s.id===sceneId)||chapter.scenes[0];preview();renderEditor();}
+function add(op, description, fileId) {
+  pending.push({op, chapter: chapter.id, sceneId: scene.id, description, fileId: fileId || null}); save();
+  if(op.op==='line.insert'||op.op==='line.delete'){applyVisual(op);selected=Math.min(selected,scene.rows.length-1);preview();renderEditor();}
+  $('status').textContent = '변경을 보낼 목록에 넣었습니다.';
+}
+function make(tag, text, parent, className) { const el = document.createElement(tag); if (text != null) el.textContent = text; if (className) el.className = className; parent.append(el); return el; }
+function field(label, value, onChange, multiline=false) {
+  const wrap = make('label', label, $('editor'), 'field');
+  const control = make(multiline ? 'textarea' : 'input', null, wrap);
+  control.value = value ?? ''; control.onchange = () => onChange(control.value); return control;
+}
+function select(label, options, value, onChange) {
+  const wrap = make('label', label, $('editor'), 'field');
+  const box = make('select', null, wrap);
+  for (const [id, title] of options) { const option = make('option', title, box); option.value = id; }
+  box.value = value ?? ''; box.onchange = () => onChange(box.value); return box;
+}
+function button(label, action) { make('button', label, $('editor')).onclick = action; }
+function currentRows() { return scene.rows; }
+function scale() { $('stage').style.transform = `scale(${$('stage').parentElement.clientWidth / 1600})`; }
+function preview() {
+  scale(); $('sceneTitle').textContent = `${chapter.title} · ${scene.title}`;
+  $('badge').textContent = `${scene.date} ${scene.clock} · ${KO[scene.weather]||scene.weather} · ${scene.place}`;
+  $('bg').src = scene.background?.path || '';
+  $('portraits').replaceChildren();
+  const present = scene.present.filter(id => site.casts.some(c => c.castID === id && c.portrait));
+  const centers = {1:[800],2:[528,1072],3:[320,800,1280]}[Math.min(present.length,3)] || [];
+  present.slice(0,3).forEach((id,index) => {
+    const cast = site.casts.find(c => c.castID === id); const img = make('img', null, $('portraits'));
+    img.src = cast.portrait; img.alt = cast.nameKo; img.style.left = `${centers[index]}px`;
+  });
+  const row = currentRows()[selected];
+  const speaker = site.speakers.find(s => s.id === row?.speaker);
+  $('speaker').textContent = speaker?.nameKo || row?.speaker || '서술';
+  $('speaker').style.color = speaker?.color || '#3154a5'; $('spoken').textContent = row?.text || '';
+  $('lineList').replaceChildren();
+  currentRows().forEach((item,index) => {
+    const b = make('button', `${index+1}. ${item.text}`, $('lineList'), 'linepick' + (index===selected?' selected':''));
+    b.onclick = () => { selected=index; preview(); renderEditor(); };
+  });
+}
+function rights() {
+  const box = $('editor'); make('p','올린 파일은 개발자가 권리를 확인한 뒤 반영합니다.',box,'hint');
+  const creator = field('만든 사람', $('author').value || '', () => {});
+  const source = select('출처', site.allowed.sourceKind.map(v=>[v,v]), 'generated', () => {});
+  const terms = field('이용 조건', '', () => {});
+  const proof = field('권리 근거', '', () => {});
+  const credit = field('표기할 이름', '', () => {});
+  const status = select('권리 상태', [['unknown','확인 전'],['private_only','비공개 전용']], 'unknown', () => {});
+  return () => ({creator:creator.value,sourceKind:source.value,licenseTerms:terms.value,licenseProof:proof.value,attribution:credit.value,rightsStatus:status.value});
+}
+function upload(label, accept, kind, buildOp) {
+  const wrap = make('label', label, $('editor'), 'field'); const input = make('input', null, wrap); input.type='file'; input.accept=accept;
+  const getRights = rights();
+  button('파일을 변경 목록에 추가', async () => {
+    const file = input.files[0]; if (!file) return;
+    const max={image:4,video:40,audio:15}[kind]*1024*1024;
+    if(file.size>max){$('status').textContent=`파일 크기는 ${max/1024/1024}MB 이하로 해 주세요.`;return;}
+    if (!getRights().creator.trim()) { $('status').textContent='만든 사람을 적어 주세요.'; return; }
+    const id = crypto.randomUUID(); await filePut(id,file);
+    add(buildOp(file,getRights()), `${label}: ${file.name}`,id);
+  });
+}
+function renderEditor() {
+  $('editor').replaceChildren();
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab===tab));
+  const row = currentRows()[selected];
+  if (tab==='lines') {
+    if (!row) return;
+    field('대사 또는 선택지 문구',row.text,value=>{ add({op:'line.set',scene:scene.id,path:row.path,value},'대사 수정'); row.text=value; preview(); },true);
+    if (row.speakerPath) select('말하는 사람',site.speakers.map(s=>[s.id,s.nameKo]),row.speaker,value=>{
+      add({op:'line.set',scene:scene.id,path:row.speakerPath,value},'화자 변경'); row.speaker=value; preview();
+    });
+    if (row.lineArray) {
+      const box=make('label','일부러 말투 규칙을 벗어난 줄 (작가 예외 요청)',$('editor'),'field');
+      const input=make('input',null,box); input.type='checkbox'; input.checked=!!row.exception;
+      input.onchange=()=>{ row.exception=input.checked; add({op:'line.voiceException',scene:scene.id,path:row.path.replace(/\/text$/,''),value:input.checked},'작가 예외 요청'); };
+      button('이 줄 뒤에 한 줄 추가',()=>{ const path=row.path.replace(/\/text$/,''); const index=Number(path.split('/').pop())+1;
+        add({op:'line.insert',scene:scene.id,path:`${row.lineArray}/${index}`,speaker:row.speaker||'narrator',text:'새 대사'},'대사 추가');
+      });
+      button('이 줄 삭제',()=>add({op:'line.delete',scene:scene.id,path:row.path.replace(/\/text$/,'')},'대사 삭제'));
+    }
+  } else if (tab==='art') {
+    select('배경 고르기',site.backgrounds.map(b=>[b.id,b.labelKo]),scene.background?.id,id=>{
+      add({op:'art.background',scene:scene.id,id},'배경 변경'); scene.background=site.backgrounds.find(b=>b.id===id); preview();
+    });
+    upload('배경 올리기 (1600×900 JPEG)', '.jpg,.jpeg','image',(file,rights)=>({op:'art.uploadBackground',scene:scene.id,id:`bg.collab.${crypto.randomUUID().slice(0,8)}`,labelKo:file.name,file:'',rights}));
+    const videoMode=select('영상 방식',[['background','배경 반복'],['cutin','장면 시작 컷인']],'background',()=>{});
+    upload('장면 영상 올리기', '.webm,.mp4','video',(file,rights)=>({op:'art.video',scene:scene.id,file:'',mode:videoMode.value,rights}));
+    for(const castId of scene.present) upload(`${site.casts.find(c=>c.castID===castId)?.nameKo||castId} 초상 올리기 (PNG)`,'.png','image',(file,rights)=>({op:'art.portrait',castID:castId,file:'',rights}));
+  } else if (tab==='plan') {
+    for(const [key,label] of [['situationKo','상황'],['moodKo','분위기'],['clock','시각'],['spot','자리 이름']])
+      field(label,scene.planning[key],value=>{add({op:'scene.set',scene:scene.id,field:key,value},`${label} 변경`);scene.planning[key]=value;preview();},key==='situationKo'||key==='moodKo');
+    for(const [key,label] of [['weather','날씨'],['timeOfDay','때']])
+      select(label,site.allowed[key].map(v=>[v,KO[v]||v]),scene.planning[key],value=>{add({op:'scene.set',scene:scene.id,field:key,value},`${label} 변경`);scene.planning[key]=value;preview();});
+    for(const [slot,value] of Object.entries(scene.planning.slotRoles||{})) field(`${slot} 역할`,value,v=>add({op:'scene.set',scene:scene.id,field:`slotRoles.${slot}`,value:v},'자리 역할 변경'));
+  } else {
+    const options=kind=>[['keep','그대로'],['stop','끄기'],...site.audio.filter(a=>a.kind===kind).map(a=>[a.id,a.labelKo])];
+    select('배경 음악',options('bgm'),scene.audio.bgm,value=>add({op:'sound.scene',scene:scene.id,bgm:value},'배경 음악 변경'));
+    select('환경음',[['none','없음'],...site.audio.filter(a=>a.kind==='ambience').map(a=>[a.id,a.labelKo])],scene.audio.ambience||'none',value=>add({op:'sound.scene',scene:scene.id,ambience:value},'환경음 변경'));
+    const audioKind=select('올릴 소리 종류',[['bgm','배경 음악'],['ambience','환경음']],'bgm',()=>{});
+    upload('소리 올리기 (OGG)','.ogg','audio',(file,rights)=>({op:'sound.upload',id:`asset.audio.collab_${crypto.randomUUID().slice(0,8)}`,kind:audioKind.value,labelKo:file.name,file:'',rights}));
+  }
+}
+function renderPending(){ const root=$('pending');root.replaceChildren();if(!pending.length)make('p','아직 변경이 없습니다.',root,'hint');pending.forEach((entry,index)=>{
+  const line=make('div',`${entry.description} · ${entry.sceneId}`,root);make('button','취소',line).onclick=()=>{pending.splice(index,1);save();rebuildVisual();};
+});}
+function choose(ch,sc){chapter=ch;scene=sc;selected=0;preview();renderEditor();refreshSent();}
+function renderChapters(){const root=$('chapters');site.chapters.forEach((ch,i)=>{const group=make('details',null,root);group.open=i===0;make('summary',ch.title,group);
+  ch.scenes.forEach((sc,j)=>{const b=make('button',`${j===0?'도입':j===ch.scenes.length-1?'마무리':`비트 ${j}`} · ${sc.title}`,group);b.onclick=()=>choose(ch,sc);});});}
+function headers(){return {'apikey':config.SUPABASE_ANON_KEY,'Authorization':`Bearer ${config.SUPABASE_ANON_KEY}`};}
+function endpoint(path){return config.SUPABASE_URL.replace(/\/$/,'')+path;}
+async function request(path,options={}){const response=await fetch(endpoint(path),{...options,headers:{...headers(),...(options.headers||{})}});
+  if(!response.ok)throw Error(`서버 요청 실패 (${response.status})`);const body=await response.text();return body?JSON.parse(body):null;}
+async function refreshSent(){const root=$('sent');root.replaceChildren();if(!config.SUPABASE_URL||!config.SUPABASE_ANON_KEY){root.textContent='서버 설정이 없습니다.';return;}
+  try{const rows=await request(`/rest/v1/collab_changes?chapter=eq.${encodeURIComponent(chapter.id)}&select=created_at,author,op,status,note&order=created_at.desc&limit=30`);
+    rows.forEach(r=>make('div',`${new Date(r.created_at).toLocaleString('ko-KR')} · ${r.author} · ${r.op} · ${r.status}${r.note?' · '+r.note:''}`,root));
+  }catch{root.textContent='보낸 변경을 불러오지 못했습니다.';}}
+function batchId(){return new Date().toISOString().replace(/[-:]/g,'').replace(/\..*/,'')+'-'+crypto.randomUUID().slice(0,6);}
+function clean(op){const {scene:unused,...rest}=op;return {...rest,...(op.scene?{scene:op.scene}:{})};}
+async function prepare(entries,batch,remote){const ops=[],uploads=[];
+  for(const item of entries){const op=clean(item.op);
+    if(item.fileId){const file=await fileGet(item.fileId);if(!file)throw Error('올린 파일을 찾지 못했습니다. 다시 선택해 주세요.');
+      const ext=file.name.split('.').pop().toLowerCase();const id=crypto.randomUUID();const path=`uploads/${new Date().toISOString().slice(0,10)}/${id}.${ext}`;
+      if(remote){await request(`/storage/v1/object/collab-uploads/${path}`,{method:'POST',headers:{'Content-Type':file.type||'application/octet-stream'},body:file});
+        uploads.push({id,batch_id:batch,kind:op.op==='sound.upload'?'audio':op.op==='art.video'?'video':'image',storage_path:path,bytes:file.size,mime:file.type,author:$('author').value.trim(),rights:op.rights});}
+      op.file=`uploads/${id}.${ext}`;op.upload_id=id;op.storage_path=path;
+    }ops.push(op);
+  }return {ops,uploads};}
+async function send(){const author=$('author').value.trim(),note=$('note').value.trim();if(!author||!pending.length){$('status').textContent='이름과 변경을 확인해 주세요.';return;}
+  if(!config.SUPABASE_URL||!config.SUPABASE_ANON_KEY){$('status').textContent='서버 설정이 없습니다. 변경 묶음을 내려받아 주세요.';return;}
+  const chapterIds=[...new Set(pending.map(x=>x.chapter))];if(chapterIds.length!==1){$('status').textContent='한 장의 변경만 한 번에 보내 주세요.';return;}
+  $('send').disabled=true;try{const batch=crypto.randomUUID();const {ops,uploads}=await prepare(pending,batch,true);
+    if(uploads.length)await request('/rest/v1/collab_uploads',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(uploads)});
+    const rows=ops.map((op,i)=>({batch_id:batch,chapter:pending[i].chapter,scene_id:pending[i].sceneId,op:op.op,field_path:op.path||null,
+      old_value:null,new_value:op,author,note,status:'new'}));
+    await request('/rest/v1/collab_changes',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(rows)});
+    pending=[];save();$('status').textContent='보냈습니다 · 개발자가 가져가면 게임에 들어갑니다';refreshSent();
+  }catch(e){$('status').textContent=`${e.message} · 변경은 남아 있습니다. 변경 묶음을 내려받을 수 있습니다.`;}finally{$('send').disabled=false;}}
+
+// Small store-only ZIP writer for the offline changeset route.
+const encoder=new TextEncoder();const le16=n=>[n&255,n>>>8&255],le32=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24&255];
+function crc(bytes){let c=-1;for(const b of bytes){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^-1)>>>0;}
+function zip(entries){const parts=[],central=[];let offset=0;entries.forEach(([name,body])=>{const n=encoder.encode(name),d=body instanceof Uint8Array?body:encoder.encode(body),sum=crc(d);
+  const local=new Uint8Array([80,75,3,4,20,0,0,0,0,0,0,0,0,0,...le32(sum),...le32(d.length),...le32(d.length),...le16(n.length),0,0,...n]);
+  const head=new Uint8Array([80,75,1,2,20,0,20,0,0,0,0,0,0,0,...le32(sum),...le32(d.length),...le32(d.length),...le16(n.length),0,0,0,0,0,0,0,0,0,0,...le32(offset),...n]);
+  parts.push(local,d);central.push(head);offset+=local.length+d.length;});const size=central.reduce((n,x)=>n+x.length,0);
+  return new Blob([...parts,...central,new Uint8Array([80,75,5,6,0,0,0,0,...le16(entries.length),...le16(entries.length),...le32(size),...le32(offset),0,0])],{type:'application/zip'});}
+async function download(){try{if(!pending.length||!$('author').value.trim())throw Error('이름과 변경을 확인해 주세요.');
+  const batch=batchId(),entries=[['changeset.json','']],ops=[],parts=new Set();
+  for(const item of pending){const op=clean(item.op);parts.add(op.op.split('.')[0]);if(item.fileId){const file=await fileGet(item.fileId);if(!file)throw Error('올린 파일을 찾지 못했습니다.');op.file=`uploads/${item.fileId}.${file.name.split('.').pop().toLowerCase()}`;entries.push([op.file,new Uint8Array(await file.arrayBuffer())]);}ops.push(op);}
+  const part=parts.size===1?({line:'writing',scene:'planning',art:'art',sound:'sound'}[[...parts][0]]||'mixed'):'mixed';
+  entries[0][1]=JSON.stringify({schema:'collab.changeset.v1',id:batch,part,author:$('author').value.trim(),note:$('note').value.trim(),ops},null,2);
+  const url=URL.createObjectURL(zip(entries)),a=document.createElement('a');a.href=url;a.download=`collab-${batch}.zip`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').textContent='변경 묶음을 내려받았습니다.';
+}catch(e){$('status').textContent=e.message;}}
+async function init(){try{site=await(await fetch('data/site.json')).json();if(site.schema!=='collab.site.v2')throw Error('사이트 자료 형식이 다릅니다.');baseSite=structuredClone(site);pending.forEach(p=>applyVisual(p.op));
+  $('author').value=localStorage.getItem(authorKey)||'';$('author').onchange=()=>localStorage.setItem(authorKey,$('author').value);
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderEditor();});
+  $('send').onclick=send;$('download').onclick=download;window.addEventListener('resize',scale);renderChapters();renderPending();choose(site.chapters[0],site.chapters[0].scenes[0]);
+}catch(e){$('status').textContent=`사이트를 열지 못했습니다: ${e.message}`;}}init();

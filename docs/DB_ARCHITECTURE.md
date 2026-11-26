@@ -309,3 +309,6 @@ erDiagram
 - 사용법: [db/README.md](../db/README.md)
 - 명세: [INGEST_SPEC](../db/INGEST_SPEC.md), [CHANGE_MGMT_SPEC](../db/CHANGE_MGMT_SPEC.md), [F16_SCHEMA_SPEC](../db/F16_SCHEMA_SPEC.md), [F23_TRAP_SPEC](../db/F23_TRAP_SPEC.md), [F20_VARIANT_SPEC](../db/F20_VARIANT_SPEC.md)
 - 검토: [year.json 구조 검토](../db/YEAR_JSON_REVIEW.md)
+# Supabase 협업 변경함 · 2026-11-26
+
+`public.collab_changes`와 `public.collab_uploads`, Storage `collab-uploads`는 웹 협업 제안의 **운송용 받은함**이다. 게임의 정본 DB가 아니다. 로컬 `db/seed/**`와 scene-fill 원고가 정본이고 `collab pull`은 `apply-changeset` 성공 뒤에만 받은 행을 `delivered`로 바꾼다. 익명 역할은 새 행 삽입·조회만 허용한다. 권리 상태는 `unknown`·`private_only`만 받는다. 자세한 행·RLS·용량 제한은 [마이그레이션](../tools/collab-site/supabase/migrations/20261126000000_collab_changes.sql)과 [위키](wiki/data/collab-change-store.md)를 따른다. 실서비스 RLS 검증은 아직 없다.
