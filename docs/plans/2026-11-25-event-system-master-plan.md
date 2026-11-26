@@ -56,11 +56,11 @@ Date: 2026-11-25
 | F50 | (#35) 단계 비트의 반응이 모두 「단계 없음」이면 F168 검사는 경고(콘텐츠 할 일), 섞이거나 사이 단계가 빠지면 오류. | 확인됨 2026-11-26 (Founder, #35 병합 · 검토 1~3 추천안) · #35 검토 2 |
 | F51 | (#35) 시드 `stage_split`의 정본은 계산기 `stageBeat`이고 `ranges --check`가 지킨다. | 확인됨 2026-11-26 (Founder, #35 병합 · 검토 1~3 추천안) |
 | F52 | (#35) 인물 상세도 밤 요약·수첩과 같이 호감 숫자·막대·단계 이름·MBTI 네 가지를 보인다(카사노바의 눈 열린 뒤). | 확인됨 2026-11-26 (Founder, #35 병합 · 검토 1~3 추천안) |
-| F53 | (#37, Founder 지시) Unity는 쓰지 않는다(ADR-0002 rejected). 협업은 **웹 협업 도구**(ADR-0003 proposed, Vercel `miyeonsi-collab`)로 하고, 공개·무로그인으로 둔다. | collab 세션 제안 · PR #37 병합 시 확정 · #37 검토 1·2 |
-| F54 | (#37) 변경 묶음 `collab.changeset.v1`, 사이트 데이터 `collab.site.v1`. 저장 = GitHub PR이고 병합은 Founder만 한다. | collab 세션 제안 · PR #37 병합 시 확정 |
-| F55 | (#37) 줄별 말투 예외 `voiceOff` = 작가 예외(판정에서 빼고 보고에 표시). 끌 수 없는 규칙: 깨진 글·토큰·맥락·변형 없음. | collab 세션 제안 · PR #37 병합 시 확정 |
-| F56 | (#37) 장면 배경은 `art.json`(그림 파트), 소리는 `audio.json`(소리 파트), 영상 칸 `events[].video`는 T(세이브에 영향 없음). | collab 세션 제안 · PR #37 병합 시 확정 |
-| F57 | (#37) 업로드 권리 값은 `unknown`·`private_only`만 쓴다. `cleared_for_release`는 Founder만 정한다. | collab 세션 제안 · PR #37 병합 시 확정 |
+| F53 | (#37, Founder 지시) Unity는 쓰지 않는다(ADR-0002 rejected). 협업은 **웹 협업 도구**(ADR-0003 proposed, Vercel `miyeonsi-collab`)로 하고, 공개·무로그인으로 둔다. | 확인됨 2026-11-26 (Founder, #37 병합) · #37 검토 1·2 |
+| F54 | (#37) 변경 묶음 `collab.changeset.v1`, 사이트 데이터 `collab.site.v1`. 저장 = GitHub PR이고 병합은 Founder만 한다. | 확인됨 2026-11-26 (Founder, #37 병합) |
+| F55 | (#37) 줄별 말투 예외 `voiceOff` = 작가 예외(판정에서 빼고 보고에 표시). 끌 수 없는 규칙: 깨진 글·토큰·맥락·변형 없음. | 확인됨 2026-11-26 (Founder, #37 병합) |
+| F56 | (#37) 장면 배경은 `art.json`(그림 파트), 소리는 `audio.json`(소리 파트), 영상 칸 `events[].video`는 T(세이브에 영향 없음). | 확인됨 2026-11-26 (Founder, #37 병합) |
+| F57 | (#37) 업로드 권리 값은 `unknown`·`private_only`만 쓴다. `cleared_for_release`는 Founder만 정한다. | 확인됨 2026-11-26 (Founder, #37 병합) |
 | F58 | (#37 몫으로 예약, 비어 있음) | 예약 |
 | F59 | (#39) 게임 콘텐츠 파일의 공식 입구는 `yeardb.py export` 하나다. 모두 계산한 뒤에만 쓰고, 실패하면 아무것도 바꾸지 않는다. 다른 도구(Unity 등)는 이 명령을 부른다. | 확인됨 2026-11-26 (Founder, #39 병합 · 검토 1·2 추천안) |
 | F60 | (#39) 배역 `relation`·`speechTiers`는 말투 프로필과 시드 관계에서 만들어 `year.json`·`story.json` 둘 다에 넣는다(말투 검사기와 같은 값). 관계가 비면 검사기 기본값(동기)이고 `relation: null`. | 확인됨 2026-11-26 (Founder, #39 병합 · 검토 1·2 추천안) · #39 검토 1 |
