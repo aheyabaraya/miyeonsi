@@ -926,3 +926,45 @@ flowchart LR
 ### 확장할 때
 - 히로인을 더해 장면 채우기 사건에 처음 세우면, 앞 사건에 `introduced` 효과가 없을 때 `seed-scenes`가 그 사건 마무리에 자동으로 단다. 구조 지문이 바뀌므로 이전 줄을 하나 더한다(이미 그 사건을 지난 세이브는 `flagBackfill`).
 
+## 판 5 내보내기·게임 연결 구조 · 제작 5단계 (2026-11-26)
+
+### 책임
+맡는 것: 게임 콘텐츠 파일을 만드는 하나의 입구(`yeardb.py export`·`check`), 연간 카탈로그 → 판 5(구조 파일·글 표·메모) 변환, 말투 프로필 → 런타임 `speechTiers` 변환, 게임 본편 전환, 같은 결과 시험.
+맡지 않는 것: 말투 변형 대사 쓰기(대사 생성 단계), 나츠 관계(EV38), 옛 생성기 지우기(커맨더 결정), `events[].audio` 분류(Unity 협업 #37), 여러 비트 사건을 시드 비트에서 바로 내보내기(지금은 번들 그래프를 옮김).
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  SEED[(db/seed)] --> CORE["yeardb core<br/>db_to_year"]
+  VP["db/voice/profiles"] --> TIERS["voice/tiers.py<br/>runtime_speech_tiers"]
+  TIERS --> CORE
+  CORE --> YEAR["year.json"]
+  YEAR --> BB["build_annual_module<br/>build_bundle"]
+  BB --> BUN["annual-bundle.json"]
+  YEAR --> NL["narrative_loader<br/>연간 카탈로그"]
+  BUN --> NL
+  NL --> F5["yeardb/format5.py<br/>+ game/format5_event.py"]
+  F5 --> STORY["story.json"]
+  F5 --> TEXT["text.ko.json"]
+  F5 -.개발만.-> NOTES["story.notes.json"]
+  STORY --> CL["content_loader"]
+  TEXT --> CL
+  CL --> GAME["script.rpy 본편 catalog"]
+  YEAR --> LUA["route_catalogs.rpy 루아 슬라이스<br/>module_review.rpy"]
+  CHECK["voice/check.py tier_for"] --- VP
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| 공식 입구 | `yeardb.py export [--channel] [--list]` | 사람, Unity 협업 맞춤(#37) | 종료 0 = 모두 씀, 1 = 아무것도 안 씀(`FAIL:`/`ERROR <코드>:`) |
+| `story.json` | `format5.convert` | `content_loader` | 설계 18.2 + 사건 S·T 칸 전부(`sceneInfo.*Key`), 배역 `relation`·`speechTiers` |
+| `text.ko.json` | `format5.convert` | `content_loader`, `p2_presentation.line_text` | `{format:1, language:"ko", text:{열쇠:{base, baseTier?, variants?}}}` |
+| `story.notes.json` | `format5.convert`(개발 채널) | 사람만 | `{format:1, events:{사건 ID:{D 칸}}}` |
+| `speechTiers` | `voice/tiers.py` | `p2_core._raise_speech_tiers` | `{casual:{minAffection, notBefore, afterIntroduced}, close:{…}, politeInClass}` |
+
+### 확장할 때
+- 사건에 새 칸을 더하면 `save_contract.FIELD_CLASSES`에 분류를 넣는다. D가 아니면 판 5로 자동으로 옮겨지고, 같은 결과 시험이 두 카탈로그의 값을 비교한다. 칸 안에 화면 글이 있으면 `format5_event.encode_display`/`decode_display`에 열쇠 자리를 더한다.
+- 말투 규칙을 바꾸면 말투 프로필만 고치고 내보낸다. 게임과 검사기가 같은 값을 읽는다.
+- 다른 언어: 같은 열쇠의 `text.<언어>.json`을 더한다(범위 밖).
+

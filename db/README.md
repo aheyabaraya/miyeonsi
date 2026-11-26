@@ -9,8 +9,9 @@
 ```bash
 python3 db/tools/migrate.py --check   # 남은 시드 이동이 있으면 실패, 없으면 OK
 python3 db/tools/migrate.py           # 시드 형식 1→12. 시드 JSONL만 다시 씀
-python3 db/tools/yeardb.py check      # 시드 → year.json·actor JSON 바이트 일치
-python3 db/tools/yeardb.py export     # 시드에서 year.json과 actor JSON을 다시 씀
+python3 db/tools/yeardb.py check      # 시드 → 게임 콘텐츠 파일 모두 바이트 일치(쓰지 않음)
+python3 db/tools/yeardb.py export     # 게임 콘텐츠 파일의 공식 입구 하나: year.json·actor JSON·annual-bundle.json·story.json·text.ko.json·(개발만) story.notes.json. 모두 계산한 뒤에만 쓰고, 실패하면 아무것도 안 바꾸고 1
+python3 db/tools/yeardb.py export --list  # 쓸 파일 목록만
 python3 db/tools/yeardb.py export-csv # 감정/함정/단계/점검/사건 목록 CSV와 README
 python3 db/tools/yeardb.py sync-registry --dir db/imports/mbti-registry [--check] [--source-commit COMMIT]
 python3 db/tools/yeardb.py build      # db/content.db를 만들어 SQL로 조회 (커밋 금지)
@@ -34,16 +35,18 @@ python3 -m db.tools.voice scene-report [--check]  # 장면 채우기 대사 말�
 ## 1 무엇을 어디에 두나
 
 ```text
-제작 단계 (개발 Mac)
-  db/seed/*.jsonl  ──load──▶  content.db (SQLite, 매번 재생성)  ──export──▶  game/data/year.json
-   (git 정본)                  schema.sql + FK·CHECK 검사                     (지금과 같은 형식)
-                                                                                  │
-                                                       build_annual_module.py ◀───┘  (변경 없음)
+제작 단계 (개발 Mac) — `yeardb.py export` 한 번 (2026-11-26 판 5 전환)
+  db/seed/*.jsonl ─load→ content.db ─→ year.json ─(같은 실행)→ annual-bundle.json ─→ 연간 카탈로그
+  db/voice/profiles ─(말투 수준 규칙)─┘                                          │ format5.py
+   (git 정본)                                          story.json · text.ko.json · story.notes.json(개발만)
 
 게임 실행 (플레이어 PC)
-  year.json ─읽기→ p2_core ─명령→ RunState(dict) ─저장→ Ren'Py 세이브
+  story.json + text.ko.json ─content_loader→ p2_core ─명령→ RunState(dict) ─저장→ Ren'Py 세이브
+  year.json ─→ 개발용 루아 슬라이스 · 모듈 검토만 (출시 경로 아님)
                                          └─ QA 때만 ─▶ SQLite로 풀어 조회 (Part B 테이블)
 ```
+
+판 5 내보내기(설계 [18절](../docs/design/runtime-save-contract/README.md)): 사건은 펼친 노드 그래프, 모든 글은 열쇠로 글 표에 있다. 대화 글 열쇠는 시드 `text_key`(있으면)이고, `base_tier`·`line_variant`가 같은 열쇠에 붙는다. 배역 `relation`과 런타임 `speechTiers`는 시드 `cast.relation`과 말투 프로필(`db/tools/voice/tiers.py`)에서 만들어 `year.json`·`story.json` 모두에 넣는다(시드가 `tier.casual`·`tier.close` 관계 플래그를 등록했을 때만). 말투 검사기 `tier_for`와 같은 프로필을 읽는다.
 
 - **게임은 SQLite를 열지 않는다.** 이 Mac의 Ren'Py 8.5.3 SDK Python 3.12에는 `sqlite3` 모듈이 없다(`No module named 'sqlite3'`). 실행 중 외부 DB는 Ren'Py 세이브·롤백과 함께 되돌아가지도 않는다.
 - 제작 도구는 시스템 Python의 `sqlite3`(이 Mac에서 SQLite 3.53.4 확인)를 쓴다.

@@ -17,7 +17,7 @@ PR #7이 이 경로를 규칙에 적었고 `140ce52`로 main에 들어왔다. �
 
 | ID | 요구 | 출처 | 대응 코드 | 상태 |
 |---|---|---|---|---|
-| FR-01 | 약 1년의 대학 생활과 나인기 줄기를 한 카탈로그로 진행한다 | [DECISIONS.md](../DECISIONS.md) 「원본에서 가져온 규칙」. 원고 [01_STORY_ARC.md](../../renpy/phase3-saeyan-year/docs/01_STORY_ARC.md) | `story.json` + `text.ko.json`의 본편 사건 51. `p2_core.execute`; 사건 `sceneInfo`의 날씨·시각·장소 복원 | 본편 판 5 전환 구현, 실행 검증 대기. 날짜는 ADAPT-TIME으로 열려 있다 |
+| FR-01 | 약 1년의 대학 생활과 나인기 줄기를 한 카탈로그로 진행한다 | [DECISIONS.md](../DECISIONS.md) 「원본에서 가져온 규칙」. 원고 [01_STORY_ARC.md](../../renpy/phase3-saeyan-year/docs/01_STORY_ARC.md) | 본편 `story.json` + `text.ko.json`(2026-11-26 판 5 전환, 사건 81). `p2_core.execute` | 부분. 동작은 `main`에 있다. 날짜는 ADAPT-TIME으로 열려 있다 |
 | FR-02 | 호감은 0에서 100, 선택 변화는 +5, 0, -5 | 같은 절. 기획 인덱스 [10-design-proposal-index.md](../internal/10-design-proposal-index.md) | `p2_core.apply_effect`, `affectionDeltas` | 충족. `main` |
 | FR-03 | 초기 호감은 플레이어 MBTI 행, 상대 MBTI 열의 256칸 | D「궁합표 축과 256칸」. `approved-rules.json` | `narrative_rules.affinity`. 로더가 `approved.mbti.<유형>`을 만든다 | 충족. `main`. 셀을 새 창작 수치로 다시 승인한 기록은 결정 문서가 범위 밖이라고 적는다 |
 | FR-04 | 10월 후보는 호감 80 이상. 한 명을 고른 뒤에 루트가 잠긴다 | D01. 경계는 시험 사건 다음 | `query_route_candidates`, `lock_route`. 경계 ID `p3.boundary.exam.completed` | 충족. `main`. 실행 루트는 `route.01` 하나 |
@@ -148,8 +148,8 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | NFR-RT-03 | 출시한 구조의 세이브는 다음 빌드에서 옮길 길이 있어야 빌드가 나간다 | 설계 4.2절 | FS-RT-05 | 충족 | `scripts/save_compat.py check` |
 | NFR-RT-04 | 스크립트가 바뀌어도 불러온 진행이 옛 체크포인트로 되돌아가지 않는다 | K10(구현 중 발견) | FS-RT-04 | 충족 | Ren'Py 실기 `p9_native_old_saves` |
 | NFR-RT-05 | 회차 안 사건별 호감 기록(사건, 히로인, 시작·점수 합·끝·결론)이 세이브에 남는다 | 커맨더 요청, RC9·RC10 | FS-RT-07 | 충족 | `test_event_flow.py` ConclusionAndRecord, Schema5To6 |
-| NFR-RT-06 | 대사는 한 곳(글 표)에만 있고 출시판에 집필 메모가 없다 | year.json 검토 2·3, RC20·RC21 | FS-RT-11 | 부분(내보내기·전환 대기) | `tests/phase9/test_format5.py` |
-| NFR-RT-07 | 콘텐츠 형식을 바꿀 때 두 형식이 같은 결과를 내야만 전환하고 세이브는 자동으로 옮긴다 | RC22 | FS-RT-11 | 부분(관문 시험 있음, 전환 전) | `test_format5.py` SameGame |
+| NFR-RT-06 | 대사는 한 곳(글 표)에만 있고 출시판에 집필 메모가 없다 | year.json 검토 2·3, RC20·RC21 | FS-RT-11 | 충족(본편, 2026-11-26 FS-F5) | `tests/phase9/test_format5.py` |
+| NFR-RT-07 | 콘텐츠 형식을 바꿀 때 두 형식이 같은 결과를 내야만 전환하고 세이브는 자동으로 옮긴다 | RC22 | FS-RT-11 | 충족(내보낸 파일로 관문 통과 뒤 전환, FS-F5-07) | `test_format5.py` SameGame |
 | NFR-RT-08 | 이전 빌드의 실제 세이브를 시험 자료로 보관하고 매 검사에서 불러온다 | C10 | FS-RT-13 | 충족 | `test_save_contract.py` OldBuildFixtures |
 | NFR-RT-09 | 이름 토큰 문법은 제작 DB와 하나 | 용어 사전, db-schema CHANGE_MGMT_SPEC 4절 | FS-RT-10 | 충족 | `test_save_contract.py` NameTokens |
 | NFR-RT-10 | 1년 내내 플레이해도 세이브의 회차 상태가 명령 수에 비례해 끝없이 자라지 않는다(처리 기록 64개·대화 기록 200줄 상한) | Founder PR 6 검토, RC24·RC25 | FS-RT-14 | 충족(Python 실측 378 KB → 76 KB, Ren'Py 파일 크기 미측정) | `test_save_contract.py` BoundedHistory |
@@ -272,4 +272,18 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | FR-FU-05 | 대사 묶음 도구가 범위 파일의 바른 열쇠(시드 ID 칸)로 줄을 찾는다 | F44 | FS-FU-07 | 충족 | `test_agentq_packet` `test_range_rows_keyed_by_game_ids` |
 | NFR-FU-01 | 시드에서만 고친다(시드 → 내보내기). `year.json`을 손으로 고치지 않는다 | AGENTS.md, F2 | `seed-scenes` → `yeardb.py export` | 충족 | `yeardb.py check` 바이트 일치 |
 | NFR-FU-02 | 이전 줄은 플래그만 채운다. 이미 내린 판정(점수·점검·결론)은 다시 계산하지 않는다 | 런타임·세이브 계약 4.3 「규칙 변경」과 같은 원칙 | `_backfill_flag` | 충족 | 같은 시험(다른 상태 칸이 그대로) |
+
+## 판 5 내보내기·게임 연결 · 제작 5단계
+
+| ID | 요구 | 출처 | 기능 | 상태 | 확인 |
+|---|---|---|---|---|---|
+| FR-F5-01 | 게임 콘텐츠 파일을 만드는 곳은 제작 DB 내보내기 하나다. 다른 도구(Unity 협업 맞춤 등)는 이 명령을 부른다 | RC20, 설계 18.2 | FS-F5-01·02 | 충족 | `test_format5_export`, `yeardb.py check` |
+| FR-F5-02 | 구조 파일에 대사가 없고, 모든 글은 글 표 한 곳에 있다. 쓰지 않는 열쇠·빠진 열쇠가 없다 | RC20, year.json 검토 2 | FS-F5-03 | 충족 | `test_format5` TextTable, `content_loader` 검사 |
+| FR-F5-03 | 출시판에는 집필 메모가 없다 | RC21 | FS-F5-04 | 충족 | `test_format5_export` release 채널 |
+| FR-F5-04 | 게임과 말투 검사기는 같은 말투 수준 규칙(관계·호감·달·첫 만남)을 읽는다 | F20, F43, 이번 작업 목표 | FS-F5-05 | 충족 | `test_format5_export` 말투 수준 같음(히로인 × 단계 × 달) |
+| FR-F5-05 | 같은 결과 시험을 내보낸 파일로 통과한 뒤에만 게임이 판 5를 읽는다 | RC22 | FS-F5-06·07 | 충족 | `test_format5` ExportedSameGame |
+| FR-F5-06 | main 빌드 세이브와 이전 빌드 세이브가 새 게임에서 열린다(자동 이전) | RC22, 설계 18.4 | FS-F5-07 | 충족 | `test_main_build_saves_open_in_game`, 옛 세이브 시험 자료 |
+| NFR-F5-01 | 내보내기는 전부 쓰거나 아무것도 안 쓴다 | Unity 협업 「실패하면 게임 그대로」 | FS-F5-01 | 충족 | `test_format5_export` 실패 주입 |
+| NFR-F5-02 | 내보내기는 결정적이다(두 번 돌려 같은 바이트) | K1 | FS-F5-02 | 충족 | `test_format5_export` |
+| NFR-F5-03 | 플레이어에게 보이는 것은 바뀌지 않는다(정보 띠 포함) | RC22 | FS-F5-03·07 | 충족 | 사건 S·T 칸 비교, Ren'Py 화면 |
 

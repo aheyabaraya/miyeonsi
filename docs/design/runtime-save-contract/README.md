@@ -702,7 +702,7 @@ Status: **Founder 승인 2026-11-25 (RC16~RC19 추천안)** · 이 브랜치에�
 
 ## 18. 게임이 읽는 콘텐츠 형식 판 5: 구조 파일 + 글 표 (year.json 검토 2·3·4)
 
-Status: **Founder 승인 2026-11-25 (RC20~RC23 추천안)** · 18.5의 1~3단계를 `format5` 브랜치에서 구현. 판 5 파일 생성·스냅샷 완료, Ren'Py 실기와 테스트 실행은 별도 검증 대기. 17절(F20)과 한 묶음.
+Status: **Founder 승인 2026-11-25 (RC20~RC23 추천안)** · 18.5의 1단계(2026-11-25), 2·3단계(2026-11-26, 제작 「판 5 내보내기·게임 연결」, 18.8) 구현. 17절(F20)과 한 묶음.
 근거: db-schema `81e3a9a`의 `db/YEAR_JSON_REVIEW.md`(고칠 곳 1~4, 1은 이 문서 1~4절로 이미 고침), `db/F16_SCHEMA_DESIGN.md` J6(`line_variant`, `base_tier`, `relation`), 15·16·17절.
 
 ### 18.0 플레이어 입장에서 무엇이 달라지나
@@ -801,9 +801,19 @@ Status: **Founder 승인 2026-11-25 (RC20~RC23 추천안)** · 18.5의 1~3단계
 ### 18.7 구현 기록 (2026-11-25, 18.5의 1단계)
 
 - 코드: 새 `game/content_loader.py`(글 표 검사: 빠진 열쇠·쓰이지 않는 열쇠·변형 단계 이름, 이름·제목·대사·선택지 글 채우기), `p2_core.py`(`_install_v5_event`: 노드 그래프를 그대로 받고 칸·연결·순환·도달 검사, `narrativeProfiles`, `is_graph_event`로 회상·활동 상한이 판 5 그래프를 읽음), `save_contract.py`(판 5 경로 분류), `p2_presentation.line_text`(글 표의 말투 변형).
-- 이 문단은 2026-11-25 1단계 당시 기록이다. 현재 본편은 `story.json`과 `text.ko.json`을 읽으며, `year.json`은 루아 개발 슬라이스와 모듈 검토용으로 남는다.
+- 게임은 아직 지금 파일(`year.json` + 번들)을 읽는다. db-schema 판 5 내보내기가 오면 18.5의 3단계로 넘어간다. (2026-11-26 전환됨: 18.8)
 - 같은 결과 시험(`tests/phase9/test_format5.py` 12건): 시험 안 변환기(`v5_convert.py`)가 지금 카탈로그를 판 5 두 파일로 바꾸고, 노드 1,100여 개의 종류·연결·조건·효과·글, 사건 시작점, ID 목록·규칙 해시, 증인 경로(해피·조기 종료) 상태가 모두 같음을 확인했다. 이전 빌드 세이브(새얀 9개)와 10월 경계 세이브가 판 5로 자동 이전(`migrated`)되고, 책장 회상도 판 5 그래프로 열린다. 구조 파일 사건 칸에 대사 글이 남지 않음도 확인한다.
 - 루아 슬라이스는 RC23대로 지금 형식이다(그 세이브 1개는 판 5 시험에서 뺀다).
+
+### 18.8 구현 기록 (2026-11-26, 18.5의 2·3단계: 내보내기와 전환)
+
+- **내보내기 하나:** `python3 db/tools/yeardb.py export`가 `year.json`·actor JSON·`annual-bundle.json`·`story.json`·`text.ko.json`·(개발 채널만) `story.notes.json`을 쓴다. 모두 계산한 뒤 임시 파일 → 교체로 쓰고, 하나라도 실패하면 아무 파일도 바꾸지 않는다. `check`는 이 파일들을 모두 바이트 비교한다. 번들은 `build_annual_module.build_bundle`을 같은 실행에서 불러 다시 만든다(따로 돌릴 필요 없음, 스크립트 `--check`는 남김). 판 5 단계는 게임 연간 범위(`scope = phase3.one-route.annual-development`)에서만 돈다.
+- **만드는 법:** 연간 카탈로그(`year.json` + 번들, 지금 게임과 같은 컴파일)를 `db/tools/yeardb/format5.py`가 판 5로 옮긴다. 시험 변환기(18.7)와 같은 모양이고, 다른 점은 셋: ① 대화 글 열쇠는 시드 `text_key`(없으면 `line.<노드 ID>`), 같은 열쇠는 같은 문장이어야 함, `baseTier`·`variants`는 시드 `base_tier`·`line_variant`에서. ② 비트는 (장면, 수업 장면) 묶음마다 하나. ③ 사건은 노드 그래프가 대체하는 칸(`lines`·`after`·`choice`·`graphBinding` 등)을 뺀 S·T 칸을 모두 옮긴다(`game/format5_event.py`, 시험 변환기와 공유). `sceneInfo`의 날씨·시각·장소는 글 표 열쇠(`event.<ID>.scene.weather|clock|place`)로, 소리 자막 `captionKo`가 생기면 `captionKey`로 옮기고 `content_loader`가 되돌린다. D 칸은 `story.notes.json`에만.
+- **발견:** 시험 변환기(18.7)는 사건 칸을 정해진 목록으로만 옮겨 `sceneInfo`(장면 채우기 #29의 정보 띠)를 버렸다. 같은 결과 시험은 사건 칸을 비교하지 않아 통과했다. 그대로 전환했다면 정보 띠에서 날씨·시각·장소가 사라졌다. 이제 시험이 두 카탈로그의 사건마다 S·T 칸을 모두 비교한다.
+- **말투 수준 값 한 곳:** 배역 `relation`(시드 `cast.relation`)과 `speechTiers`를 `year.json`·`story.json` 배역에 넣는다. `speechTiers`는 말투 프로필(전체 → 유형 → 배역 덮어쓰기, 말투 검사기와 같은 파일 선택)에서 `db/tools/voice/tiers.py`가 만든다: `rules[관계].casual.minStage → minAffection`, `minMonth → notBefore(1일)`, `firstMeeting.until = introduced → afterIntroduced`, `outsideClass → politeInClass`, `cute.minStage → close.minAffection`. 관계가 빈 배역(나츠)은 검사기 기본값(동기)으로 계산하고 `relation: null`로 둔다. 관계 플래그 `tier.casual`·`tier.close`를 시드에 등록했다(게임 소유, 콘텐츠는 못 씀). 플래그가 없는 옛 시드(마이그레이션 시험 자료)는 예전처럼 둘 다 내보내지 않는다.
+- **전환:** `script.rpy`가 본편 카탈로그를 `content_loader.build_catalog(story.json, text.ko.json)`로 만든다. `annual-bundle.json`은 게임이 읽지 않는다(내보내기 재료·시험). `year.json`은 남는다: 개발용 루아 슬라이스(`route_catalogs.rpy`, RC23)와 모듈 검토(`module_review.rpy`)가 읽는다. `save_compat.py`의 본편 카탈로그도 판 5다.
+- **세이브:** 구조 지문 새얀 `96e5b67e…`, 루아 슬라이스 `39166ae7…`(`save_compat.py snapshot`). main(`50397e6`)의 게임 구조 새얀 `fc91d2b5…`·루아 `34438494…`에서 추가형 판정으로 자동 이전된다(ID 모두 남음, 규칙 지문 같음, 새 플래그 두 개). 그보다 앞 `149614a0…`는 기존 `flagBackfill` 줄을 거쳐 같은 길로 온다. 새 이전 줄은 없다. 말투 수준 플래그는 불러온 뒤 다음 명령에서 올라간다(한 방향, 17.3).
+- **플레이어에게 보이는 것:** 없음. 지금 시드에는 말투 변형(`line_variant`)이 없어서 어느 수준이든 기준 문장을 보인다.
 
 ---
 
