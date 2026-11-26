@@ -235,7 +235,7 @@ erDiagram
 ## 6 가져오기 · 내보내기 · 왕복 검증 (구현: [tools/yeardb.py](tools/yeardb.py), [tools/migrate.py](tools/migrate.py))
 
 1. **최초 1회 가져오기 (2026-11-25 실행, `import`는 은퇴):** 지금 게임이 쓰는 `game/data/year.json`에서 시드 파일을 만들었다. 원고 `phase3-saeyan-year/data/saeyan-year.draft.json`과 overlay는 SHA로 잠긴 출처로 남기고 지우지 않는다.
-2. **시드 형식 이동 (`migrate.py`):** `db/migrations/001`–`010`이 시드 형식 1을 11로 옮긴다. 이름 토큰, 배역↔멤버, 자산·초상, 묘비, 비트, 감정, 진행 규칙, `runtime_ready` 플래그, 함정 등록부를 넣는다. 이동 뒤 `year.json`과 actor JSON 바이트가 지금 파일과 같아야 한다. 실패하면 시드 파일을 원래 바이트로 되돌린다.
+2. **시드 형식 이동 (`migrate.py`):** 기본적으로 이동 뒤 개발 채널에서 생성되는 모든 파일이 현재 런타임 파일과 바이트까지 같아야 한다. 실패하면 시드 파일을 원래 바이트로 되돌린다. 게임 출력 변경을 의도한 이동 모듈은 `OUTPUT_CHANGE = True`를 선언한다. 이 경우에도 빌드·규칙 검사·모든 파일 생성은 수행하지만 현재 런타임 파일과 비교하지 않는다. 성공하면 `OUTPUT_CHANGED run: python3 db/tools/yeardb.py export`가 출력된다. 개발자는 같은 PR에서 이 명령으로 런타임 파일을 재생성해 커밋하고 `yeardb.py check`와 `scripts/local_verify.sh`를 실행한다. v1 이동 체인의 출력까지 바뀌는 경우에만 `db/tests/fixtures/phase1_runtime/`를 재생성하고 PR에 그 사실을 적는다.
 3. **적재 (`build`):** schema.sql을 실행하고 시드를 한 트랜잭션으로 넣는다. 시드 형식이 스키마와 다르면 `S001`로 멈추고 migrate를 안내한다. `PRAGMA defer_foreign_keys`로 순환 참조(사건↔경로, 조건↔선택지)를 커밋 직전에 한꺼번에 검사하고, 실패하면 어느 표의 몇 번째 행인지 알려 준다.
 4. **내보내기 (`export`):** 레코드 종류마다 키 순서표를 두고 `extra_json` 키를 원래 자리에 끼워 넣는다. 이름 토큰은 이 단계에서 글자로 풀어 쓴다. `compile_year.py`와 같은 형식(`json.dumps(ensure_ascii=False, indent=2)+'\n'`)으로 `year.json`과 actor JSON을 쓴다. 쓰기 전에 다음을 검사한다.
    - `foreign_key_check` 결과가 비어 있어야 한다.
