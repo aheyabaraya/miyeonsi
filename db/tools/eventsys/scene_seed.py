@@ -206,6 +206,9 @@ def memory_spec(recall, cast, month_choice):
 
 def build():
     scenes = json.loads((SCENE_DIR / 'scenes.json').read_text())
+    art = json.loads((SCENE_DIR / 'art.json').read_text())['scenes']
+    audio = json.loads((SCENE_DIR / 'audio.json').read_text())['scenes']
+    audio_paths = {r['asset_id']: r['path'] for r in _load('asset_revision') if r['asset_id'].startswith('asset.audio.')}
     table = json.loads((SCENE_DIR / 'lines/score-table.json').read_text())
     b = Builder()
     slots = {}
@@ -220,6 +223,7 @@ def build():
         meets = set()       # heroines present in any scene of this event
         for scene in ev['scenes']:
             sid = scene['sceneID']
+            scene['background'] = art[sid]['background']
             kind = scene['kind']
             eid = f'p3.common.{prefix}.' + ('entry' if kind == 'entry' else 'end' if kind == 'ending' else sid.split('.')[1])
             order.append(eid)
@@ -235,6 +239,12 @@ def build():
             fixture_beat = next(x for x in _fixture_beats(ev['eventID']) if x['beatID'] == sid) if kind == 'beat' else None
             b.event(eid, title, scene, ev, active, targets, group if kind == 'beat' else None, kind,
                     stage_split=1 if fixture_beat and fixture_beat.get('stageBeat') else 0)
+            if sid in audio:
+                sound = json.loads(json.dumps(audio[sid]))
+                for channel in ('bgm', 'ambience'):
+                    if isinstance(sound.get(channel), dict):
+                        sound[channel]['path'] = audio_paths[sound[channel]['audioID']]
+                b.t['event'][-1]['extra_json']['audio'] = sound
             meets.update(present)
             seq = 0
             focus_when = {}
