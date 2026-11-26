@@ -353,7 +353,7 @@ class CollabTests(unittest.TestCase):
             return real_path_open(self, *args, **kwargs)
         with mock.patch('builtins.open', guarded_open), mock.patch.object(Path, 'read_text', read_text), \
                 mock.patch.object(Path, 'read_bytes', read_bytes), mock.patch.object(Path, 'open', path_open):
-            data = site.site_data()
+            data = site.public_data()
         self.assertTrue(opened)
         self.assertEqual([p for p in opened if p and (p == game_data or game_data in p.parents)], [])
         # collab.site.v2: display data only (no rules, voice context, stage ranges or scores).
