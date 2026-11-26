@@ -125,7 +125,9 @@ FIELD_CLASSES = (
     ('events[].sceneInfo.weatherKey', TEXT),
     ('events[].sceneInfo.clockKey', TEXT),
     ('events[].sceneInfo.placeKey', TEXT),
-    # events[].audio (scene sound, Unity collaboration PR #37) is classified by that PR (T).
+    ('events[].audio', TEXT),
+    # Scene video from the collaboration tool (path, background|cutin): presentation only.
+    ('events[].video', TEXT),
     ('events[].activeCastIDs', TEXT),
     ('events[].stageBinding', TEXT),
     ('events[].displayOrder', TEXT),

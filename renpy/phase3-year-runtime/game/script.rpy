@@ -34,6 +34,7 @@ init -10 python:
     def dismiss_load_toast():
         if isinstance(run_state, dict):
             run_state["lastChanges"] = []
+        store.last_audio_event = None
         renpy.hide_screen("notify", immediately=True)
 
     def clear_suppress_load_notify():
@@ -68,6 +69,39 @@ init -10 python:
         source = state if state is not None else run_state
         tier = narrative_core.speech_tier_for(source, catalog, node) if source else None
         return display_text(visual_presentation.line_text(node, tier, catalog), source)
+
+    renpy.music.register_channel('ambience', mixer='sfx', loop=True)
+
+    def play_event_audio(event_id):
+        audio = catalog['events'][event_id].get('audio') or {}
+        bgm = audio.get('bgm', 'keep')
+        if bgm is None:
+            renpy.music.stop(channel='music', fadeout=0.5)
+        elif isinstance(bgm, dict):
+            try:
+                renpy.music.play(bgm['path'], channel='music', loop=True, if_changed=True,
+                                 fadein=bgm.get('fadeInMs', 0) / 1000.0)
+                renpy.music.set_volume(bgm.get('volume', 1.0), channel='music')
+            except Exception as error:
+                renpy.log('scene audio bgm unavailable: %s' % error)
+        ambience = audio.get('ambience')
+        if isinstance(ambience, dict):
+            try:
+                renpy.music.play(ambience['path'], channel='ambience', loop=True, if_changed=True)
+                renpy.music.set_volume(ambience.get('volume', 1.0), channel='ambience')
+            except Exception as error:
+                renpy.log('scene audio ambience unavailable: %s' % error)
+        else:
+            renpy.music.stop(channel='ambience', fadeout=0.5)
+
+    def play_event_cutin(event_id):
+        # A cut-in scene video plays once when its event starts. last_cutin_event is saved,
+        # so loading a save inside the event does not replay it.
+        video = event_video(event_id)
+        if not video or video['mode'] != 'cutin' or store.last_cutin_event == event_id:
+            return
+        store.last_cutin_event = event_id
+        renpy.movie_cutscene(video['path'])
 
     def render_name(text):
         # UI strings that mention a heroine use the same name tokens as dialogue.
@@ -433,6 +467,8 @@ default persistent.high_contrast = False
 default persistent.show_numeric_outcomes = False
 default suppress_load_notify = False
 default year_load_status = 'ready'
+default last_audio_event = None
+default last_cutin_event = None
 define config.load_failed_label = "year_load_failed"
 
 define story_character = Character("[active_speaker]", who_color="#25364a", callback=actor_speech_callback)
@@ -486,6 +522,10 @@ label narrative_loop:
             $ commit_captured(_return)
         elif run_state['mode'] == 'story':
             $ scene_node = current_node()
+            if last_audio_event != run_state['cursor']['eventID']:
+                $ last_audio_event = run_state['cursor']['eventID']
+                $ play_event_audio(last_audio_event)
+                $ play_event_cutin(last_audio_event)
             $ prior_scene = active_scene
             $ set_node_visuals(scene_node)
             if prior_scene != active_scene and not persistent.reduced_motion:

@@ -799,6 +799,10 @@
     {
      "label": "배경 원본",
      "type": "src"
+    },
+    {
+     "label": "협업 도구 올리기",
+     "type": "src"
     }
    ],
    "out": [
@@ -823,6 +827,10 @@
     },
     {
      "label": "배경 ID",
+     "type": "src"
+    },
+    {
+     "label": "협업 도구 편집",
      "type": "src"
     }
    ],
@@ -874,7 +882,12 @@
    "title": "대사 원고",
    "sub": "lines/*.json · 350줄 초안 · 말투 검사됨",
    "kind": "src",
-   "in": [],
+   "in": [
+    {
+     "label": "협업 도구 편집",
+     "type": "src"
+    }
+   ],
    "out": [
     {
      "label": "대사",
@@ -882,6 +895,30 @@
     }
    ],
    "text": "`docs/design/scene-fill/lines/`: 4개 사건의 도입·본문·선택지·반응·결론(초안). `python3 -m db.tools.eventsys seed-scenes`가 장면 하나 = 게임 사건 하나로 시드 행을 다시 만든다(조건 효과 `when`, 결론 `groupOutcome`). 말투 검사(2026-11-26): 히로인 193줄 중 진짜 말투 실패 0. 콘텐츠 할 일 20 — 5월 루아 반말 줄의 호감 20 단계 해요체 판(단계 근거 「어림」, F43)."
+  },
+  {
+   "id": "collabweb",
+   "col": 1,
+   "y": 600,
+   "title": "협업 도구 (웹)",
+   "sub": "백엔드 코드 반영 · 배포 검증 대기",
+   "kind": "tool",
+   "in": [],
+   "out": [
+    {
+     "label": "장면 글·배경 선택",
+     "type": "src"
+    },
+    {
+     "label": "대사",
+     "type": "src"
+    },
+    {
+     "label": "배경 등록",
+     "type": "src"
+    }
+   ],
+   "text": "공개·무로그인 웹 페이지(`tools/collab-web`, Vercel). `python3 -m db.tools.collab site`가 시드 쪽 원본만 읽어 `data/site.json`(1년 그래프·장면별 기획·그림·소리·대사 줄·말투 문맥)을 만든다. 고친 것은 변경 묶음(`collab.changeset.v1`)으로 `/api/propose`가 GitHub 가지·PR을 만들고, `collab-inbox` 작업 흐름이 `collab apply-changeset`(배열 순서대로 적용 → 검사 → sync, 실패면 전부 되돌림)으로 `year.json`까지 반영한다. 작가는 대사 줄마다 말투 규칙을 끌 수 있다(`voiceOff` = 작가 예외). 올린 그림·영상·소리는 권리 `unknown`·`private_only`만. 게임 미리보기는 Ren'Py 웹 빌드 `game/index.html?scene=…`."
   }
  ],
  "links": [
@@ -1142,6 +1179,24 @@
    "out": 0,
    "to": "seed",
    "in": 4
+  },
+  {
+   "from": "collabweb",
+   "out": 0,
+   "to": "scenefill",
+   "in": 2
+  },
+  {
+   "from": "collabweb",
+   "out": 1,
+   "to": "lines",
+   "in": 0
+  },
+  {
+   "from": "collabweb",
+   "out": 2,
+   "to": "bgreg",
+   "in": 1
   },
   {
    "from": "export",

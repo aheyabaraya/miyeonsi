@@ -14,6 +14,10 @@ AXIS_BY_KIND = {'E/I': 'E/I', 'S/N': 'S/N', 'T/F': 'T/F', 'J/P': 'J/P'}
 def load():
     scenes = json.loads((SCENE_DIR / 'scenes.json').read_text())
     registry = json.loads((SCENE_DIR / 'backgrounds.json').read_text())
+    art = json.loads((SCENE_DIR / 'art.json').read_text())['scenes']
+    for event in scenes['events']:
+        for scene in event['scenes']:
+            scene['background'] = art.get(scene['sceneID'], {}).get('background')
     return scenes, registry
 
 
@@ -30,14 +34,13 @@ def _axis(beat):
     return 'relationship', None
 
 
-def check(storage=False):
+def check(storage=False, compiled=True):
     """Return a list of 'Sxxx: detail' problems (empty = OK) and a summary dict."""
     scenes, registry = load()
     problems = []
     enums = scenes['enums']
     fixture = {e['eventID']: e for e in events()}
     bg_ids = {b['backgroundID'] for b in registry['backgrounds']}
-    used = set()
     total = 0
     for event in scenes['events']:
         source = fixture.get(event['eventID'])
@@ -71,7 +74,6 @@ def check(storage=False):
                 problems.append(f"S005: {sid} location id")
             if scene.get('background') not in bg_ids:
                 problems.append(f"S006: {sid} background {scene.get('background')} not in registry")
-            used.add(scene.get('background'))
             if scene['kind'] == 'beat':
                 beat = beats[sid]
                 if scene['present'] != beat.get('slots'):
@@ -95,7 +97,7 @@ def check(storage=False):
     # S010/S011: what the game ships must match the scene data (scene-fill in game, Founder 2026-11-26).
     year = json.loads((ROOT / 'renpy/phase3-year-runtime/game/data/year.json').read_text())
     by_scene = {s['sceneID']: s for e in scenes['events'] for s in e['scenes']}
-    for ev in year['events']:
+    for ev in year['events'] if compiled else []:
         info = ev.get('sceneInfo')
         if not info:
             continue
@@ -116,13 +118,15 @@ def check(storage=False):
         path = ROOT / copy['path']
         if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != copy['sha256']:
             problems.append(f"S011: game copy missing or changed for {bg['backgroundID']}")
-        if year['scenes'].get(bg['backgroundID']) != copy['path'].split('game/', 1)[1]:
+        if compiled and year['scenes'].get(bg['backgroundID']) != copy['path'].split('game/', 1)[1]:
             problems.append(f"S011: year.json scene {bg['backgroundID']} does not map to its game copy")
-    for unused in sorted(bg_ids - used):
-        problems.append(f"S006: background {unused} not used by any scene")
+    # Registered backgrounds may remain unused after an art reassignment.
+    # S006 still rejects references to IDs absent from the registry.
     if storage:
         root = Path(registry['storageRoot'])
         for bg in registry['backgrounds']:
+            if bg.get('source') == 'collab upload':
+                continue   # uploaded through the collaboration tool: the game copy is the original
             path = root / bg['file']
             if not path.exists():
                 problems.append(f"S007: missing file {bg['file']}")

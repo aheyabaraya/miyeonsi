@@ -14,6 +14,7 @@ from save_lib import core
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCENES = json.loads((ROOT.parents[1] / 'docs/design/scene-fill/scenes.json').read_text())
+ART = json.loads((ROOT.parents[1] / 'docs/design/scene-fill/art.json').read_text())['scenes']
 CAT = core.compile_catalog(L.YEAR)
 
 
@@ -111,7 +112,7 @@ class SceneFillFlow(unittest.TestCase):
         self.assertEqual(len(events), 30)
         for event in events:
             scene = ids[event['sceneInfo']['sceneID']]
-            self.assertEqual(event['scene'], scene['background'])
+            self.assertEqual(event['scene'], ART[scene['sceneID']]['background'])
             self.assertIn(event['scene'], L.YEAR['scenes'])
             self.assertEqual(set(event['sceneInfo']), {'sceneID', 'date', 'weather', 'clock', 'place'})
 

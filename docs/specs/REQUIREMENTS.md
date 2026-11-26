@@ -287,3 +287,19 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | NFR-F5-02 | 내보내기는 결정적이다(두 번 돌려 같은 바이트) | K1 | FS-F5-02 | 충족 | `test_format5_export` |
 | NFR-F5-03 | 플레이어에게 보이는 것은 바뀌지 않는다(정보 띠 포함) | RC22 | FS-F5-03·07 | 충족 | 사건 S·T 칸 비교, Ren'Py 화면 |
 
+## 협업 도구(웹) · 백엔드 코드 반영 (배포·브라우저 검증 대기)
+
+Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표로 바뀌었다.
+
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-COLW-01 | 그림·기획·작가·소리 담당이 설치·계정 없이 각자 브라우저에서 고친다 | Founder 2026-11-26 | FS-COLW-02·05 | 일부 구현(화면 별도 가지) | 배포 뒤 브라우저 확인 |
+| FR-COLW-02 | 파트끼리 서로의 파일을 쓰지 않는다(파일 하나 = 파트 하나) | Unity 설계 유지 | FS-COLW-01 | 구현됨 | `test_collab` 변경 묶음 파트 시험 |
+| FR-COLW-03 | 고친 것은 이미 있는 검사(원고 모양, 말투, 장면, 범위, 내보내기, 세이브)를 거쳐서만 게임에 들어가고, 실패하면 아무 파일도 바뀌지 않는다 | 공통 원칙 | FS-COLW-03 | 구현됨 | `test_changeset_all_or_nothing_restores_when_third_op_fails`, 실행 확인 |
+| FR-COLW-04 | 변경 묶음 연산은 배열 순서대로 적용한다(앞 연산 뒤 상태 기준) | 화면 계약 | FS-COLW-03 | 구현됨 | `test_changeset_ops_apply_in_array_order` |
+| FR-COLW-05 | 작가는 대사 줄마다 공통 말투 규칙을 끌 수 있고, 끈 규칙은 보고에 「작가 예외」로 보인다 | Founder 2026-11-26 | FS-COLW-07 | 구현됨 | `test_voice_author_exception_severity`, `voice scene-report --check` |
+| FR-COLW-06 | 고친 장면을 진짜 진행 엔진으로 웹에서 바로 연다 | Founder 2026-11-26 | FS-COLW-08 | 구현됨(브라우저 검증 대기) | 웹 빌드 패키지에 미리보기 파일 포함 확인 |
+| FR-COLW-07 | 모든 올린 그림·영상·소리에 출처와 권리 상태가 남고, 출시 허가는 Founder만 준다 | AGENTS 자산 규칙 | FS-COLW-04·10 | 구현됨 | `test_changeset_validation_refuses_unknown_op_bad_path_and_release_rights` |
+| NFR-COLW-01 | 규칙과 쓰기는 한 곳(Python 명령). 화면·저장 함수는 미리 거르기만 | 공통 원칙 「규칙의 정본은 하나」 | FS-COLW-03·05 | 구현됨 | 문서 검토 |
+| NFR-COLW-02 | 공개 저장은 `collab/inbox/<id>/` 밖을 쓰지 않고, 병합 전 사람이 본다. 비밀 값은 코드·로그에 없다 | 보안 | FS-COLW-05·06 | 구현됨(배포 검증 대기) | 코드 검토 |
+| NFR-COLW-03 | 사이트 만들기는 시드 쪽 원본만 읽고 `game/data`를 열지 않는다 | 화면 계약 | FS-COLW-02 | 구현됨 | `test_site_builder_schema_and_never_opens_game_data` |

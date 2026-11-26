@@ -1,0 +1,349 @@
+{
+ "schema": "miyeonsi.voice_rule_labels.v1",
+ "note": "Every issue code the voice checker can emit (db/tools/voice) and every profile forbidden[].code, with a Korean label and family for the collaboration tool. switchable=false codes cannot be turned off per line (voiceOff); batch codes are not per line.",
+ "families": [
+  "문장부호",
+  "높임·말투",
+  "길이",
+  "귀여운 말",
+  "이모티콘",
+  "금지어",
+  "호칭",
+  "토큰",
+  "문체",
+  "변형",
+  "기타"
+ ],
+ "rules": [
+  {
+   "code": "PUNCT_TILDE",
+   "labelKo": "물결표(~) 금지",
+   "family": "문장부호",
+   "switchable": true
+  },
+  {
+   "code": "PUNCT_EXCL_OVER",
+   "labelKo": "느낌표(!)가 너무 많음",
+   "family": "문장부호",
+   "switchable": true
+  },
+  {
+   "code": "PUNCT_QUESTION_OVER",
+   "labelKo": "물음표(?)가 너무 많음",
+   "family": "문장부호",
+   "switchable": true
+  },
+  {
+   "code": "PUNCT_ELLIPSIS_OVER",
+   "labelKo": "말줄임표(…)가 너무 많음",
+   "family": "문장부호",
+   "switchable": true
+  },
+  {
+   "code": "PUNCT_ASCII_ELLIPSIS",
+   "labelKo": "마침표 세 개(...) 대신 말줄임표(…)",
+   "family": "문장부호",
+   "switchable": true
+  },
+  {
+   "code": "PUNCT_MULTI",
+   "labelKo": "부호 겹쳐 쓰기(!!, ?!) 금지",
+   "family": "문장부호",
+   "switchable": true
+  },
+  {
+   "code": "CHOICE_END_MARK",
+   "labelKo": "선택지 끝 부호(. ? …) 없음",
+   "family": "문장부호",
+   "switchable": true
+  },
+  {
+   "code": "HON_LEVEL_MISMATCH",
+   "labelKo": "높임 수준이 관계·단계와 다름",
+   "family": "높임·말투",
+   "switchable": true
+  },
+  {
+   "code": "HON_MIXED",
+   "labelKo": "반말과 존댓말이 한 줄에 섞임",
+   "family": "높임·말투",
+   "switchable": true
+  },
+  {
+   "code": "HON_PLAY_UNTAGGED",
+   "labelKo": "장난 말투(합쇼체)에 표시 없음",
+   "family": "높임·말투",
+   "switchable": true
+  },
+  {
+   "code": "HON_PLAY_FORBIDDEN_EMOTION",
+   "labelKo": "이 감정에서는 장난 말투 금지",
+   "family": "높임·말투",
+   "switchable": true
+  },
+  {
+   "code": "END_FORBIDDEN",
+   "labelKo": "이 유형에 금지된 어미",
+   "family": "높임·말투",
+   "switchable": true
+  },
+  {
+   "code": "LEN_SENTENCE_LONG",
+   "labelKo": "문장이 김",
+   "family": "길이",
+   "switchable": true
+  },
+  {
+   "code": "LEN_LINE_LONG",
+   "labelKo": "줄이 김",
+   "family": "길이",
+   "switchable": true
+  },
+  {
+   "code": "LEN_TOO_MANY_SENTENCES",
+   "labelKo": "한 줄에 문장이 너무 많음",
+   "family": "길이",
+   "switchable": true
+  },
+  {
+   "code": "SHIFT_PAIR_TOO_LONG",
+   "labelKo": "감정 변화 줄과 짝 줄을 합치면 김",
+   "family": "길이",
+   "switchable": true
+  },
+  {
+   "code": "CHOICE_LENGTH_SKEW",
+   "labelKo": "선택지끼리 길이 차이가 큼",
+   "family": "길이",
+   "switchable": true
+  },
+  {
+   "code": "CUTE_FORBIDDEN",
+   "labelKo": "귀여운 말 장식이 이 단계·감정·유형에 맞지 않음",
+   "family": "귀여운 말",
+   "switchable": true
+  },
+  {
+   "code": "FORBID_AEGYO",
+   "labelKo": "애교 표현(헤헤, 꺄, 해용 등) 금지",
+   "family": "귀여운 말",
+   "switchable": true
+  },
+  {
+   "code": "EMOTICON_NOT_ALLOWED",
+   "labelKo": "이모티콘·하트(♡)·ㅋㅋ 금지",
+   "family": "이모티콘",
+   "switchable": true
+  },
+  {
+   "code": "FORBID_PROFANITY",
+   "labelKo": "욕설 금지",
+   "family": "금지어",
+   "switchable": true
+  },
+  {
+   "code": "FORBID_SLANG",
+   "labelKo": "줄임말·은어 금지",
+   "family": "금지어",
+   "switchable": true
+  },
+  {
+   "code": "FORBID_META",
+   "labelKo": "게임 밖 말(호감도, 선택지, 세이브 등) 금지",
+   "family": "금지어",
+   "switchable": true
+  },
+  {
+   "code": "SHIFT_SCORE_TALK",
+   "labelKo": "감정 변화 줄에 점수 이야기 금지",
+   "family": "금지어",
+   "switchable": true
+  },
+  {
+   "code": "REF_SELF_MISMATCH",
+   "labelKo": "자기를 부르는 말이 말투와 다름",
+   "family": "호칭",
+   "switchable": true
+  },
+  {
+   "code": "REF_ADDRESS_FORBIDDEN",
+   "labelKo": "금지된 호칭",
+   "family": "호칭",
+   "switchable": true
+  },
+  {
+   "code": "REF_STAGE_MISMATCH",
+   "labelKo": "플레이어를 부르는 말이 관계와 다름",
+   "family": "호칭",
+   "switchable": true
+  },
+  {
+   "code": "NAME_LITERAL",
+   "labelKo": "이름을 토큰 대신 글자로 씀",
+   "family": "호칭",
+   "switchable": true
+  },
+  {
+   "code": "SHIFT_NAMES_OTHER",
+   "labelKo": "감정 변화 줄에 다른 사람 이름",
+   "family": "호칭",
+   "switchable": true
+  },
+  {
+   "code": "TOKEN_MALFORMED",
+   "labelKo": "인물·자리 토큰 형식 오류",
+   "family": "토큰",
+   "switchable": false
+  },
+  {
+   "code": "TOKEN_UNKNOWN_CAST",
+   "labelKo": "없는 배역 토큰",
+   "family": "토큰",
+   "switchable": false
+  },
+  {
+   "code": "TOKEN_JOSA_LITERAL",
+   "labelKo": "토큰 뒤 조사를 글자로 붙임(토큰 조사 칸 사용)",
+   "family": "토큰",
+   "switchable": false
+  },
+  {
+   "code": "VOICE_PLAYER_TOKEN",
+   "labelKo": "음성 줄에 플레이어 이름 토큰",
+   "family": "토큰",
+   "switchable": true
+  },
+  {
+   "code": "STYLE_WRITTEN",
+   "labelKo": "글말 투(말로 하기 어색함)",
+   "family": "문체",
+   "switchable": true
+  },
+  {
+   "code": "STYLE_LATIN",
+   "labelKo": "로마자 단어",
+   "family": "문체",
+   "switchable": true
+  },
+  {
+   "code": "STAGE_TOO_INTIMATE",
+   "labelKo": "이 호감 단계에 너무 친밀한 말",
+   "family": "문체",
+   "switchable": true
+  },
+  {
+   "code": "SHIFT_PAIR_TONE",
+   "labelKo": "감정 변화 줄과 짝 줄의 분위기가 어긋남",
+   "family": "문체",
+   "switchable": true
+  },
+  {
+   "code": "VARIANT_TIER_LEVEL",
+   "labelKo": "말투 수준 판(존댓말/반말)과 문장 높임이 다름",
+   "family": "변형",
+   "switchable": true
+  },
+  {
+   "code": "VARIANT_MISSING",
+   "labelKo": "닿는 말투 수준 판이 없음(콘텐츠 할 일)",
+   "family": "변형",
+   "switchable": false
+  },
+  {
+   "code": "VARIANT_EXTRA",
+   "labelKo": "닿지 않는 말투 수준 판(콘텐츠 할 일)",
+   "family": "변형",
+   "switchable": false
+  },
+  {
+   "code": "VARIANT_IDENTICAL",
+   "labelKo": "존댓말 판과 반말 판이 똑같음",
+   "family": "변형",
+   "switchable": true
+  },
+  {
+   "code": "VARIANT_CONTENT_DRIFT",
+   "labelKo": "존댓말 판과 반말 판의 내용이 다름",
+   "family": "변형",
+   "switchable": true
+  },
+  {
+   "code": "TEXT_EMPTY",
+   "labelKo": "빈 문장",
+   "family": "기타",
+   "switchable": false
+  },
+  {
+   "code": "TEXT_NOT_NFC",
+   "labelKo": "한글 조합 형식(NFC) 아님",
+   "family": "기타",
+   "switchable": false
+  },
+  {
+   "code": "CTX_PROFILE_MISMATCH",
+   "labelKo": "배역 유형과 말투 프로필이 다름",
+   "family": "기타",
+   "switchable": false
+  },
+  {
+   "code": "CTX_STAGE_INVALID",
+   "labelKo": "호감 단계 정보 오류",
+   "family": "기타",
+   "switchable": false
+  },
+  {
+   "code": "CTX_STAGE_BEAT",
+   "labelKo": "단계 장면에 단계가 여러 개",
+   "family": "기타",
+   "switchable": false
+  },
+  {
+   "code": "CTX_SHIFT_MISMATCH",
+   "labelKo": "감정 변화 종류가 감정과 맞지 않음",
+   "family": "기타",
+   "switchable": false
+  },
+  {
+   "code": "CTX_TIER_INVALID",
+   "labelKo": "말투 수준을 정할 정보(달·관계) 없음",
+   "family": "기타",
+   "switchable": false
+  },
+  {
+   "code": "EMOTION_UNKNOWN",
+   "labelKo": "모르는 감정 표시",
+   "family": "기타",
+   "switchable": false
+  },
+  {
+   "code": "BATCH_END_DRIFT",
+   "labelKo": "묶음: 한 어미가 너무 잦음",
+   "family": "기타",
+   "switchable": false
+  },
+  {
+   "code": "BATCH_END_RARE",
+   "labelKo": "묶음: 드문 어미 비율이 높음",
+   "family": "기타",
+   "switchable": false
+  },
+  {
+   "code": "BATCH_REPEAT_OPENING",
+   "labelKo": "묶음: 같은 첫 낱말 반복",
+   "family": "기타",
+   "switchable": false
+  },
+  {
+   "code": "BATCH_EXCL_RATE",
+   "labelKo": "묶음: 느낌표 줄 비율이 높음",
+   "family": "기타",
+   "switchable": false
+  },
+  {
+   "code": "BATCH_PLAY_RATE",
+   "labelKo": "묶음: 장난 말투 줄 비율이 높음",
+   "family": "기타",
+   "switchable": false
+  }
+ ]
+}

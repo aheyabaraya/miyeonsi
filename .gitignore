@@ -26,3 +26,6 @@ db/seed.migrate-new/
 db/.migrate-backup/
 # C10 old-save fixtures are intentional test inputs (never player saves).
 !renpy/phase3-year-runtime/tests/save-fixtures/**/*.save
+
+# Written by the Ren'Py web build (collab site --game); default rules, not project data
+renpy/phase3-year-runtime/progressive_download.txt
