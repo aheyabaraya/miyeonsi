@@ -905,7 +905,11 @@ Founder 답(검토 질문 1, 2026-11-26): 「첫 만남까지는 해요체」. �
 
 시드 `cast.relation`: `cast.01` peer(새얀, F35), `cast.04` senior(루아, F41), `cast.08` 비움(나츠, 미정 → 보고는 동기로 봄). agentq 묶음(`packet.relation`)과 말투 보고가 이 칸을 읽는다. `year.json`에는 아직 나가지 않는다: 런타임 말투 수준 규칙은 관계가 아니라 `casts[].speechTiers`(세이브 구조 칸)를 읽는데, 그것도 아직 내보내지 않는다(판 5 내보내기 단계). 그래서 이번 변경은 세이브·게임에 영향이 없다. 세이브 계약상 `casts[].relation`은 문장 칸(TEXT)이라 나중에 내보내도 구조 지문은 바뀌지 않는다.
 
-### 12.5 하지 않은 것
+### 12.5 루아 5월부터 반말 (F42) · 배역 덮어쓰기 층
+
+Founder: 루아(선배)는 2024-05부터 반말 가능, 호감 40 이상 조건은 그대로. 배역 덮어쓰기 층(V10, 3.4의 순서 「공통 → 유형 → **배역** → 단계 → 감정」)으로 넣었다: `db/voice/profiles/cast.cast.04.voice.json`(`voice.cast.cast.04`, `extends: voice.type.INFP`)에 `speechTiers.rules.senior.casual = {minStage: 40, minMonth: 2024-05}`만 적는다. 다른 INFP 선배에게는 적용되지 않는다. 프로필 파일 이름: `voice.type.X` → `type.X.voice.json`, `voice.cast.C` → `cast.C.voice.json`. 보고와 agentq 등록부(`cast.04`)가 배역 프로필이 있으면 그것을 쓴다.
+
+### 12.6 하지 않은 것
 
 - `REF_RELATION_MISMATCH`(동기를 「선배」로 등): 배역 관계(`cast.relation`)가 비어 있어 검사하지 않는다. V4 결정 뒤.
 - `FORBID_SEXUAL`·`FORBID_REAL_PERSON`: 목록이 없다(Steam 등급·실존 인물 목록 결정 뒤).

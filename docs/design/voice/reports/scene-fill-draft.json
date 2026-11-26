@@ -92,8 +92,8 @@
     }
    ],
    "lineCount": 77,
-   "profileID": "voice.type.INFP",
-   "profileSHA256": "4888b49fb642b2e0d4a65004be2fa12f8b3caaaf31da0bcec154046fef217ea8",
+   "profileID": "voice.cast.cast.04",
+   "profileSHA256": "3132c50aac1acdcf69afb2a924999a298b4e02fcb1a46ddd2e388538c897342e",
    "schema": "miyeonsi.voice_batch_result.v1",
    "sentenceCount": 115,
    "verdict": "warn"
@@ -157,6 +157,11 @@
   "narrator": 98
  },
  "profiles": {
+  "voice.cast.cast.04": {
+   "checkSha256": "62338cc43c13d6de7eaa27b77682698bf62267fb5c7d9adfd27a38bec937b027",
+   "sha256": "3132c50aac1acdcf69afb2a924999a298b4e02fcb1a46ddd2e388538c897342e",
+   "version": "0.1.0"
+  },
   "voice.player": {
    "checkSha256": "abd1167efea60807402cebc08a14a85d1781b73412bf6dc26047671f4135378b",
    "sha256": "c6d74a95b245ff1505727445693f07a534120626e52597bfb5a8dd7d9b255137",
@@ -165,11 +170,6 @@
   "voice.type.ENFP": {
    "checkSha256": "4bd12333b93284ed0b91b31ca105d0f411c3ca5a537a231280d7028c11eaf502",
    "sha256": "262e9d4a049c5f25d464120eb27b75b6759ee1e2762e4fcb1e7885d3d9fc31d1",
-   "version": "0.2.0"
-  },
-  "voice.type.INFP": {
-   "checkSha256": "02aa5f22e866d7ec95ba504af12c05a4a98bca3336017534f7d9d72579cf26ce",
-   "sha256": "4888b49fb642b2e0d4a65004be2fa12f8b3caaaf31da0bcec154046fef217ea8",
    "version": "0.2.0"
   },
   "voice.type.ISTP": {
@@ -193,7 +193,6 @@
   "cast.04": {
    "codes": {
     "LEN_TOO_MANY_SENTENCES:warn": 1,
-    "VARIANT_EXTRA:warn": 20,
     "VARIANT_MISSING:fail": 20
    },
    "fail": 20,
