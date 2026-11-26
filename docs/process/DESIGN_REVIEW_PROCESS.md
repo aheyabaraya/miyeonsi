@@ -56,6 +56,7 @@ PR을 여는 것은 Founder 지시(2026-11-25)에 따른다. 병합은 PR마다 
 | 1 | 계산기·예산 검사 (`db/tools/eventsys/`, Codex Sol medium 구현) | `claude/calculator-e50929` | 병합 #27 |
 | 2 | 장면 채우기: 프로토타입 사건 4개의 비트마다 상황 설명·계절·날씨·시간·배경, 대사 에이전트 입력 계약, 배경 그림 생성(Codex gpt-6-luna medium. 기존 게임 배경은 쓰지 않고 기획서 VN 배경 그림체로 모두 새로 만든다, F29·F31) | `claude/scene-fill-3d2ed7` | 병합 #29 (게임 화면·대사 350줄·배경 26장·선택지 창 포함) |
 | 3 | 말투 검사기(`db/tools/voice/`, 프로필 `db/voice/profiles/`, ENFP·INFP·ISTP 말투 문서), 대사 350줄 검사 보고 | `claude/voice-checker-041541` | 병합 #31 (실제 말투 실패 0, 콘텐츠 할 일 20: 판 필요) |
+| 4 | 호감 범위: 계산기 `ranges.py`(비트 × 히로인이 될 수 있는 호감 범위, F43), 말투 검사기가 읽음 | `claude/stage-ranges-247463` | PR #33 검토 대기 |
 
 ## 4. 바꿀 때 지킬 것
 
