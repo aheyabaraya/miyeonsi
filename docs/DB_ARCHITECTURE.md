@@ -10,7 +10,7 @@ Owner: db-schema 세션. 정본은 [db/schema.sql](../db/schema.sql)(콘텐츠·
 ```mermaid
 flowchart LR
   seed["db/seed/*.jsonl<br/>시드(정본, git)"] -->|build| cdb["content.db<br/>FK·CHECK·검사"]
-  mig["db/migrations<br/>001~011"] -->|시드 판 1→12| seed
+  mig["db/migrations<br/>001~013"] -->|시드 판 1→14| seed
   cdb -->|export| year["year.json<br/>actor JSON"]
   voice["db/voice/profiles<br/>말투 프로필"] -->|speechTiers| year
   year -->|같은 export 실행<br/>번들 → format5.py| f5["story.json · text.ko.json<br/>(개발만) story.notes.json"]
@@ -24,7 +24,7 @@ flowchart LR
 - **바이트 일치(K1):** `yeardb.py check`가 시드에서 `year.json`, actor JSON, `annual-bundle.json`, `story.json`, `text.ko.json`, 개발 채널의 `story.notes.json`을 다시 만들어 바이트까지 비교한다. `scripts/local_verify.sh`가 돌린다.
 - **점수는 저장하지 않는다(R4):** 결론·이탈·탈락·유력·감정 결과는 규칙 행으로 계산한다. 승인 점수는 언제나 규칙 점수다.
 
-## 1 제작 DB 표 · 시드 판 13 · 기준 커밋 3656d08 (+ 장면 채우기 012)
+## 1 제작 DB 표 · 시드 판 14 · 기준 커밋 3656d08 (+ 장면 채우기 012, F16 런타임 013)
 
 ### 관계 그림 (이야기 뼈대)
 
@@ -43,6 +43,7 @@ erDiagram
   choice_option ||--o{ effect : "고르면"
   choice_option ||--o{ event_line : "반응"
   event ||--|{ event_line : "본문·마무리"
+  template_beat ||--o{ event_line : "비트 본문 (판 14)"
   event_line ||--o{ line_variant : "말투 변형"
   condition ||--o{ condition : "all/any/not"
   event ||--o| boundary : "10월 경계·피날레"
@@ -145,16 +146,16 @@ erDiagram
 | `event` | 사건과 열림 조건 | event_id | calendar_entry, cast, condition, ending, route, scene, world_flag | 시드 | 기획서 8–9·15쪽 |
 | `event_prerequisite` | 먼저 끝내야 하는 사건 | event_id, required_event_id | event | 시드 | year.json |
 | `event_cast_binding` | 사건의 고정 배역(효과 대상·무대) | event_id, role, cast_id | cast, event | 시드 | year.json |
-| `template_beat` | 비트(옛 사건은 b0): 장소·계절·날씨·시간대·상황 태그 | beat_id | event, location, situation_tag | 시드 | F16 M1 |
+| `template_beat` | 비트(옛 사건은 b0): 장소·계절·날씨·시간대·상황 태그. 판 14: `scene_id`(비트 배경), `extra_json`(정보 띠·소리·영상·서 있는 사람) | beat_id | event, location, scene, situation_tag | 시드 | F16 M1, F16 런타임 |
 | `choice` | 비트의 선택(비트당 0~1) | event_id, beat_id | event, template_beat | 시드 | 기획서 14쪽 |
 | `choice_option` | 선택지: 극 태그·하는 일·흐름·달래기 | option_id | choice, condition, emotion, option_intent, personality_pole | 시드 | F16, F23 |
 | `beat_option_authored` | 자리별 관계 품질 기본값 | option_id, slot | choice_option | 시드 | F16, F23 |
 | `beat_option_memory` | 선택지의 기억 쓰기·읽기 | option_id, relationship_flag_id, mode | choice_option, relationship_flag | 시드 | F16 |
-| `event_line` | 대사(본문·후일담·반응·엔딩 이유). 감정 꼬리표·단계·기준 말투 | line_id | choice_option, condition, emotion, event, speaker | 시드 | F15, J4, J6 |
+| `event_line` | 대사(본문·후일담·반응·엔딩 이유). 감정 꼬리표·단계·기준 말투. 판 14: `beat_id`(비트 본문·후일담, NULL = 사건 단위, DB-01) | line_id | choice_option, condition, emotion, event, speaker, template_beat | 시드 | F15, J4, J6, DB-01 |
 | `line_variant` | 대사의 말투 변형(해요체·반말) | line_id, speech_tier | — | 시드 | F20, J6a |
 | `event_callback` | 앞선 선택을 기억하는 대사 | callback_id | condition, event | 시드 | year.json |
 | `effect` | 상태 변화(호감·유대·플래그·단서). 판 13: `when_condition_id`(선택 직전 상태에서 참일 때만 적용 — 기억 읽기·같이 걸은 사람) | effect_id | cast, choice_option, clue, condition, event, relationship_flag, world_flag | 시드 | 기획서 14쪽, F16 P1 |
-| `condition` | 조건 나무(all/any/not + 잎). 판 13: 잎 `groupOutcome`(한 달 비트 사건들의 호감 합 결론 좋음·보통·나쁨, `parameter` = 묶음) | condition_id | cast, choice_option, clue, event, relationship_flag, world_flag | 시드 | AGENTS.md, F16 결론 |
+| `condition` | 조건 나무(all/any/not + 잎). 판 14: 잎 `eventOutcome`(살아 있는 사건의 그 히로인 합 결론 좋음·보통·나쁨). 판 13의 `groupOutcome`은 없앰 | condition_id | cast, choice_option, clue, event, relationship_flag, world_flag | 시드 | AGENTS.md, F16 결론 |
 | `boundary` | 10월 경계와 루트 피날레 | boundary_id | ending, event, route | 시드 | 기획서 14쪽 |
 | `boundary_route` | 경계의 후보 루트 | boundary_id, route_id | boundary, route | 시드 | year.json |
 | `ending` | 엔딩(해피·히든·배드·조기 종료·이탈) | ending_id | cast, event, route | 시드 | 기획서 14쪽, F16 |
@@ -221,10 +222,13 @@ erDiagram
 | 010 | 10→11 | 상황 태그·하는 일·함정(mbti 3bb1736), 등록부 출처 |
 | 011 | 11→12 | 말투 변형, 기준 말투, 배역 관계(비움), 감정 허용 점수, 앞 비트 칸 |
 | 012 | 12→13 | 효과 `when_condition_id`, 조건 잎 `groupOutcome`, 멤버·말하는 사람 `name_color`(장면 채우기, 2026-11-26). 기존 행은 빈 칸만 더함 |
+| 013 | 13→14 | F16 런타임(2026-11-27): `event_line.beat_id`(DB-01), `template_beat.scene_id`·`extra_json`(비트 화면 값), 조건 `groupOutcome` → `eventOutcome`(그 행은 그대로 바꾸고 `seed-scenes`가 다시 만든다), 런타임 플래그 6개(`present`·`dropped`·`trend.down1`·`reached20`·`cut`·`contender`) `runtime_ready=1` |
 
-시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 1→13을 돌리고, 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
+시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 1→14를 돌리고, 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
 
 ### 세이브 영향
+
+F16 런타임(판 14, 2026-11-27): 공통 사건 30개가 4개로 합쳐져 구조 지문이 바뀐다(새얀 `f44e7961…`, 루아 슬라이스 `39166ae7…` 그대로). 이전 줄 하나(`96e5b67e…` → `f44e7961…`)의 `eventMerge`가 옛 세이브를 옮긴다(세이브 계약 21절). 결론·이탈 규칙과 런타임 플래그가 내보내지므로 규칙 지문도 바뀐다(`rulesPolicy: applyForward`).
 
 판 5 내보내기·게임 연결(2026-11-26, 시드 판 13 그대로): 관계 플래그 `tier.casual`·`tier.close` 두 행(`runtime_ready=1`)을 더했고 배역에 `relation`·`speechTiers`가 내보내진다. 게임은 판 5 파일을 읽어 구조 지문이 바뀐다(새얀 `96e5b67e…`, 루아 슬라이스 `39166ae7…`). main 구조에서 추가형으로 자동 이전되며 새 이전 줄은 없다(설계 18.8). 두 행은 표 모양이 아니라 값이라 마이그레이션을 두지 않았다. 플래그가 없는 시드(마이그레이션 시험 자료)는 말투 자료를 내보내지 않아 얼린 판 1 결과와 바이트가 같다.
 

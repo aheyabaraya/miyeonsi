@@ -1015,3 +1015,38 @@ flowchart LR
 `db.tools.collab.site`는 원본과 시드를 읽어 공개 표시 데이터 `collab.site.v2`와 정적 자산만 만든다. `site_guard.py`가 산출물의 파일·JSON 키·서비스 역할 JWT를 검사한다. 브라우저는 변경 연산과 업로드를 Supabase에 보낼 뿐 게임 규칙을 계산하지 않는다. `supabase_client.py`는 서비스 키를 로컬에서만 읽고 `pull.py`가 행을 배치별 변경 묶음으로 변환한다. 기존 `apply-changeset`이 검사·쓰기·동기화의 유일한 경계다. 성공한 배치만 전달 상태로 표시한다. 시드와 게임 데이터의 생성 방향은 유지한다.
 
 v1 공개 번들의 Pyodide, Python 검사기, 말투 자료, GitHub `/api/propose`, `collab-inbox.yml`, Ren'Py 웹 게임 미리보기는 v2에서 사용하지 않는다. 사이트는 정적 HTML 미리보기다. Supabase와 Vercel 실제 운영 연결은 아직 검증하지 않았다. 상세 계약은 [협업 사이트 설계](design/collab-tool/README.md)와 [변경함 위키](wiki/data/collab-change-store.md)다.
+
+## F16 사건 런타임 구조 · 여러 비트 사건 (2026-11-27)
+
+### 책임
+맡는 것: 여러 비트 사건의 시드 모양(DB-01 `event_line.beat_id`, `template_beat` 화면 칸), 내보내기(`beatChain`, 판 5 `beats[]`, 결론·이탈·점검·등장 규칙), 런타임 펼치기, 비트 화면 값 읽기, 사건 합치기 세이브 이전, EV16 점수 표 생성.
+맡지 않는 것: 사다리·화해·이른 판 장면 사건(콘텐츠 없음), 경고 한마디 대사, 화면 모양(`screens.rpy`·스타일은 UI 정리 세션), EV10 상한.
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  FX["계산기 자료<br/>first-month · prototype<br/>capSlots"] --> SC["eventsys score-table"]
+  SC --> ST["score-table.json"]
+  ST --> SS["eventsys seed-scenes"]
+  LN["lines/*.json · scenes · art · audio"] --> SS
+  CK["checkpoints.csv"] --> SS
+  SS --> SEED[(db/seed 판 14)]
+  SEED --> EXP["yeardb export"]
+  EXP --> YEAR["year.json<br/>beatChain · rules"]
+  YEAR --> F5["format5.py"] --> STORY["story.json<br/>beats[] · node.beat"]
+  STORY --> CORE["p2_core<br/>노드 · 결론 · 이탈 · 점검 · 등장"]
+  CORE --> META["beat_meta / beat_marker"] --> UI["motion.rpy 정보 띠·영상<br/>script.rpy 소리·컷인"]
+  MIG["save_migrations.json<br/>eventMerge"] --> SAVE["save_contract._event_merge"] --> CORE
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| `events[].beatChain` (S) | `yeardb/core.py` | `p2_core.compile_catalog`, `format5.py` | `[{id, order, title, scene, sceneInfo?, audio?, video?, activeCastIDs, lines, choice?, after}]` |
+| 판 5 `beats[]` (T) | `format5.py` | `content_loader`, `p2_core.beat_meta` | `{id, order, scene, sceneInfo?(열쇠), audio?, video?, activeCastIDs?}` |
+| `eventMerge` | 이전 줄(사람 검토) | `save_contract._event_merge` | `{새 사건: [옛 사건, …]}` |
+| `capSlots` | 계산기 자료 | `rules.score` | 비트의 자리 목록: 그 자리 +점수 → 0 |
+
+### 확장할 때
+- 공통 사건을 더하면 원고·장면을 넣고 `seed-scenes` → `export`. 등장 하한·점검은 `checkpoints.csv`.
+- 사건 구조를 다시 바꾸면 세이브 계약 4절대로 이전 줄을 더한다. 여러 사건을 하나로 합치면 `eventMerge`.

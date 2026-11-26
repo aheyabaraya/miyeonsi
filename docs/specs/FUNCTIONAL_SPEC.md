@@ -639,3 +639,34 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 
 ### 확인한 것
 v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--game` 웹 빌드, 말투 보고·시드·내보내기 검사. v2 로컬 확인: `collab site`(30장면, 가드 통과), `collab guard`, `py_compile`, `node --check`, 단일 변환 스모크. v2 단위 시험은 작성만 했고 다른 검토자가 실행한다. 브라우저·Vercel·Supabase 실연결은 확인하지 않았다.
+
+## F16 사건 런타임 · 여러 비트 사건 · 브랜치 `claude/f16-multibeat-1d4a0b`
+
+한 줄 요약: 프로토타입 공통 사건 4개가 게임에서 사건 하나(도입 → 비트 → 마무리)로 돌고, 사건 끝 결론이 결론 플래그·이탈·점검·다음 등장을 정한다. 장면 채우기의 「장면 하나 = 사건 하나」 우회와 `groupOutcome`을 없앴다. 설계 정본: [런타임·세이브 계약](../design/runtime-save-contract/README.md) 15·21절, [사건 시스템](../design/event-system/README.md) 2~5절. 설계도: [`#f16-runtime`](../design-book/parts/f16-runtime.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-F16R-01 | 사건 하나가 여러 비트를 가진다: 비트마다 본문 → 결정 1개(선택지 3) → 반응, 마지막 비트 뒤 마무리. 노드마다 비트의 배경·서 있는 사람 | 구현됨 | `p2_core.compile_catalog`(`beatChain`), `_install_v5_event`, `yeardb/core.py`, `yeardb/format5.py` | F16, 사건 시스템 2.1·9.1 |
+| FS-F16R-02 | 공통 사건 4개 `p3.common.m03`·`m05`·`m07`·`m10`(비트 30). 비트·선택·선택지·대사 ID는 장면 채우기 것 그대로 | 구현됨 | `eventsys/scene_seed.py` | 11.3 C8 |
+| FS-F16R-03 | 마무리 결론 줄은 이 사건의 히로인 합(`eventOutcome`)으로 골라진다. 사건 끝에 `concl.<사건>.good/.bad` | 구현됨 | 시드 조건, `p2_core._apply_conclusion_rules` | F16, 15절 |
+| FS-F16R-04 | 결론·이탈 규칙(`rules.eventOutcome`, `rules.dropout`)을 내보내 모든 흐름 사건에 켠다. 5월 점검 20, 7월 점검 40·유력 60 | 구현됨 | `yeardb/core.py`, 시드 `relationship_checkpoint` | F16, F27, 5.1 |
+| FS-F16R-05 | 공통 사건 등장: 계산기 `open.presence`와 같은 조건(하한 0·20·40·75, 루아·나츠 짝 규칙). 등장 안 한 히로인의 대사·점수·결론 줄·그 사람을 고르는 선택지는 빠진다 | 구현됨 | 시드 `event_presence_rule`·`event_slot_candidate`·조건 | prototype.md 4.3, checkpoints.csv |
+| FS-F16R-06 | 정보 띠·배경 영상·소리는 비트 값을 읽고, 비트가 바뀔 때 소리·컷인을 부른다 | 구현됨 | `p2_core.beat_meta`·`beat_marker`, `motion.rpy`, `script.rpy` | 장면 채우기 |
+| FS-F16R-07 | 세이브 이전 `eventMerge`: 그날을 지난 세이브는 기록을 합치고, 사건 안 고르기 전은 사건 처음부터, 고른 뒤는 같은 회차 최근 정상 세이브 | 구현됨 | `save_contract._event_merge`, `save_migrations.json` | RC2, RC3, RC27, F49 |
+| FS-F16R-08 | EV16: 공통 사건마다 새얀 +5 기회 2개. 점수 표는 계산기 명령이 만든다 | 구현됨 | `eventsys/rules.py`(`capSlots`), `eventsys/score_table.py`, 계산기 자료 | EV16, 커맨더 2026-11-27 |
+| FS-F16R-09 | 나츠(`cast.08`) 관계 = 동기 | 구현됨 | 시드 `cast.relation` | EV38 |
+
+### 동작 흐름
+1. `seed-scenes`가 원고·장면·점수 표·점검 표에서 사건 4개, 비트 30개, 등장·점검 행, 조건(등장 가리기 포함)을 만든다.
+2. `yeardb.py export`가 `year.json`(비트 사슬, 규칙)과 판 5(`beats[]` 비트 화면 값, 노드 `beat`)를 쓴다.
+3. 사건 시작: 등장을 정하고 시작 기록을 남긴다. 비트마다 결정 → 반응·점수(등장한 사람만) → 다음 비트. 마무리에서 결론 줄. 사건 끝: 결론 플래그 → 이탈 → 점검 → 완료 효과(첫 만남) → 등장 표시 지움.
+4. 옛 세이브를 열면 `eventMerge` 이전을 거친다.
+
+### 경계와 예외
+- 선택마다 조건 없는 선택지가 하나 이상 남아야 한다. 3월 b5의 나츠 선택지는 나츠가 그 사건에서 처음 만나 탈락·이탈일 수 없으므로 조건 없이 둔다.
+- 사다리 사건이 아직 없어 등장 순위의 사다리 칸 수는 0으로 본다.
+- 10월 사건 날은 10/24 그대로(다녀간 날짜 삭제 금지).
+- 지난 달의 결론은 옮긴 세이브에서 다시 판정하지 않는다.
+
+### 확인한 것
+{{CHECKS}}
