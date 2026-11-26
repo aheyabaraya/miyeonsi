@@ -63,24 +63,33 @@ def row_group(parts):
 
 
 def text_rows(scene):
+    """Every editable string of a lines-file scene object (not sceneID, key, speaker or voiceOff).
+
+    lineArray: pointer of the line array when the row is the text of a {speaker, text} line item, else None.
+    voiceOff: that line item's per-line voice rule exceptions.
+    """
     rows = []
     option_keys = [o.get('key', str(i)) for i, o in enumerate(scene.get('options', []))]
-    def walk(value, parts=(), speaker=None, speaker_path=None):
+    def walk(value, parts=(), speaker=None, speaker_path=None, line_item=None):
         if isinstance(value, dict):
             if isinstance(value.get('speaker'), str):
                 speaker = value['speaker']
                 speaker_path = pointer(parts + ('speaker',))
             for key, item in value.items():
-                if key in ('sceneID', 'key', 'speaker'): continue
-                walk(item, parts + (key,), speaker, speaker_path)
+                if key in ('sceneID', 'key', 'speaker', 'voiceOff'): continue
+                walk(item, parts + (key,), speaker, speaker_path, value if key == 'text' and line_item is value else None)
         elif isinstance(value, list):
-            for index, item in enumerate(value): walk(item, parts + (index,), speaker, speaker_path)
+            items = line_array(value, parts)
+            for index, item in enumerate(value):
+                walk(item, parts + (index,), speaker, speaker_path, item if items else None)
         elif isinstance(value, str):
             display = list(parts)
             if len(display) > 1 and display[0] == 'options' and isinstance(display[1], int):
                 display[1] = option_keys[display[1]]
             rows.append({'path': pointer(parts), 'group': row_group(display), 'speaker': speaker,
-                         'speakerPath': speaker_path, 'text': value})
+                         'speakerPath': speaker_path, 'text': value,
+                         'lineArray': pointer(parts[:-2]) if line_item is not None else None,
+                         'voiceOff': list(line_item.get('voiceOff', [])) if line_item is not None else []})
     walk(scene)
     return rows
 
@@ -171,6 +180,29 @@ def list_data():
             'audioAssets': audio_assets(), 'allowedSpeakers': sorted(SPEAKERS)}
 
 
+LINE_KEYS = ({'speaker', 'text'}, {'speaker', 'text', 'voiceOff'})
+
+
+def rule_labels():
+    return read(ROOT / 'db/voice/rule_labels.json')
+
+
+def switchable_codes():
+    return {r['code'] for r in rule_labels()['rules'] if r.get('switchable')}
+
+
+def line_item(item):
+    return isinstance(item, dict) and set(item) in LINE_KEYS
+
+
+def validate_voice_off(codes, where):
+    if not isinstance(codes, list) or not codes or len(set(codes)) != len(codes):
+        raise CheckFailure('VOICE_OFF', '말투 예외는 겹치지 않는 코드 목록이어야 합니다: ' + where)
+    unknown = [c for c in codes if c not in switchable_codes()]
+    if unknown:
+        raise CheckFailure('VOICE_OFF', '끌 수 없는 말투 규칙입니다: ' + ', '.join(map(str, unknown)))
+
+
 def validate_lines(candidate, old, present):
     if not isinstance(candidate, dict) or candidate.get('sceneID') != old['sceneID']:
         raise CheckFailure('LINE_SHAPE', '장면 ID나 원고 형식이 다릅니다.')
@@ -188,10 +220,15 @@ def validate_lines(candidate, old, present):
             if not isinstance(new, list):
                 raise CheckFailure('LINE_SHAPE', '원고 배열 형식이 바뀌었습니다: ' + pointer(parts))
             if line_array(prior, parts):
+                # Line arrays may grow or shrink; each item is {speaker, text} plus optional voiceOff.
                 for index, item in enumerate(new):
-                    if not isinstance(item, dict) or set(item) != {'speaker', 'text'}:
-                        raise CheckFailure('LINE_SHAPE', '대사 줄 형식이 바뀌었습니다: ' + pointer(parts + (index,)))
-            elif len(new) != len(prior):
+                    where = pointer(parts + (index,))
+                    if not line_item(item) or not isinstance(item['speaker'], str) or not isinstance(item['text'], str):
+                        raise CheckFailure('LINE_SHAPE', '대사 줄 형식이 바뀌었습니다: ' + where)
+                    if 'voiceOff' in item:
+                        validate_voice_off(item['voiceOff'], where)
+                return
+            if len(new) != len(prior):
                 raise CheckFailure('LINE_SHAPE', '원고 배열 길이가 바뀌었습니다: ' + pointer(parts))
             for index, (a, b) in enumerate(zip(new, prior)):
                 shape(a, b, parts + (index,))
@@ -232,7 +269,7 @@ def validate_lines(candidate, old, present):
 def line_array(value, parts):
     if not isinstance(value, list): return False
     if value:
-        return all(isinstance(item, dict) and set(item) == {'speaker', 'text'} for item in value)
+        return all(line_item(item) for item in value)
     return bool(parts) and (parts[-1] in ('lines', 'reactions') or
                             any(part in ('linesByFocus', 'reactionsByFocus') for part in parts))
 
@@ -255,12 +292,24 @@ def apply_patch_ops(original, ops):
         raise CheckFailure('PATCH_PATH', '패치 연산 배열이 필요합니다.')
     result = copy.deepcopy(original)
     for operation in ops:
-        if not isinstance(operation, dict) or operation.get('op') not in ('set', 'insert', 'delete'):
+        if not isinstance(operation, dict) or operation.get('op') not in ('set', 'insert', 'delete', 'voiceOff'):
             raise CheckFailure('PATCH_PATH', '지원하지 않는 패치 연산입니다.')
         path = operation.get('path')
         parent, key, parts = pointer_parent(result, path)
+        if operation['op'] == 'voiceOff':
+            # Path names the line item; an empty code list removes the key.
+            item = parent[int(key)] if isinstance(parent, list) and key.isdecimal() and int(key) < len(parent) else None
+            if not line_item(item) or not line_array(parent, parts[:-1]):
+                raise CheckFailure('PATCH_PATH', '말투 예외는 대사 줄에만 둘 수 있습니다: ' + str(path))
+            codes = operation.get('codes')
+            if codes == []:
+                item.pop('voiceOff', None)
+            else:
+                validate_voice_off(codes, path)
+                item['voiceOff'] = list(codes)
+            continue
         if operation['op'] == 'set':
-            if key in ('sceneID', 'key') or not isinstance(operation.get('value'), str):
+            if key in ('sceneID', 'key', 'voiceOff') or not isinstance(operation.get('value'), str):
                 raise CheckFailure('PATCH_PATH', '문장 또는 화자만 바꿀 수 있습니다: ' + path)
             if isinstance(parent, dict) and key in parent and isinstance(parent[key], str):
                 parent[key] = operation['value']
