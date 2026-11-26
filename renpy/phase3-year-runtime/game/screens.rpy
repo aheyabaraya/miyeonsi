@@ -491,7 +491,11 @@ screen candidate_details(candidate):
             text cast['name'] style "serif" size 52
             text ("배역 %s · 원본 %s" % (cast['gameCastID'], cast['canonicalMemberID'])) size 22 color "#c6c9ed"
             if eye['visible']:
-                text ("호감 %d / 100" % eye['affection']) size 30
+                vbox:
+                    spacing 6
+                    text ("호감 %d / 100" % eye['affection']) size 30
+                    bar value eye['affection'] range 100 xsize 700
+                    text visual_presentation.eye_stage_text(eye['affectionStage']) size 22 color "#c6c9ed"
                 text ("MBTI (카사노바의 눈): " + (eye['mbti'] or "미정")) size 25
             else:
                 text visual_presentation.eye_lock_text(eye['lockReason']) size 25

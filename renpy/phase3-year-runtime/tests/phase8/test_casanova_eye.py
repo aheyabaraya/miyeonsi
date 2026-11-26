@@ -178,6 +178,10 @@ class CasanovaEyeScreenContractTests(unittest.TestCase):
         details = screen("candidate_details")
         self.assertIn("narrative_core.casanova_eye(snapshot, catalog, candidate['gameCastID'])", details)
         self.assertIn("MBTI (카사노바의 눈):", details)
+        # same three pieces as night summary and journal (design: number + bar, stage name, MBTI)
+        visible = details.split("if eye['visible']:", 1)[1].split("else:", 1)[0]
+        self.assertIn("bar value eye['affection'] range 100", visible)
+        self.assertIn("eye_stage_text(eye['affectionStage'])", visible)
         self.assertIn("id \"candidate_cancel\"", details)
 
 

@@ -272,8 +272,12 @@ def write(result):
 
 
 def check(result):
-    """Problems if the committed CSV, or a jsonl already in build/, differs from a fresh calculation."""
+    """Problems if the committed CSV, or a jsonl already in build/, differs from a fresh calculation,
+    or a seed stage beat does not carry the fixture `stageBeat` (EV30/EV31: a stage beat can't keep 0)."""
     problems = []
+    for beat_id in result['summary']['seedStageSplitMismatch']:
+        problems.append(f'E_STAGE_SPLIT seed template_beat {beat_id}.stage_split differs from fixture stageBeat '
+                        '(run: python3 -m db.tools.eventsys seed-scenes)')
     if not CSV_PATH.exists() or CSV_PATH.read_text(encoding='utf-8') != render_csv(result['rows']):
         problems.append(f'STALE {CSV_PATH.relative_to(ROOT)} (run: python3 -m db.tools.eventsys ranges)')
     if JSONL_PATH.exists() and JSONL_PATH.read_text(encoding='utf-8') != render_jsonl(result['rows']):
