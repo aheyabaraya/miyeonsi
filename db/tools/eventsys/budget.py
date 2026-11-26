@@ -1,10 +1,14 @@
-"""R1-R8 checks over bounded calendar runs."""
+"""R1-R9 checks over bounded calendar runs, plus the October +5 slot check (F83)."""
 from collections import Counter
-from . import model, open as availability, simulate
+from . import model, open as availability, rules, simulate
 from .model import cast_data, events, prototype_data, unresolved
 
 BANDS = (0, 10, 20, 30, 40)
 BOUNDS = ('pessimistic', 'optimistic')
+POLICIES = ('opt', 'letter', 'min', 'slip1')
+# R9: every heroine reaches 80 by the October boundary on at least one policy x band (F83).
+REACH_BY = '2024-10-25'
+REACH_AT = 80
 
 
 def _status(lower, upper):
@@ -46,6 +50,46 @@ def _cap_counts(run, pending):
             'beforeOctoberPerHeroine': max(before_count.values(), default=0)}
 
 
+def _too_early(run):
+    """F83: casts whose first 80 in this run comes before their cap release date."""
+    if run['status'] != 'COMPLETE':
+        return None
+    return sorted(cid for cid, date in run['first80'].items()
+                  if date is not None and run['release'].get(cid) and date < run['release'][cid])
+
+
+def october_plus5(fixture):
+    """Each heroine who can be present in the October common event has a beat where some option
+    gives her +5 after traps and capSlots (rules.score; undecided values count as -5)."""
+    event = next(item for item in fixture if item['monthKey'] == '2024-10')
+    mbti = cast_data(event)['mbti']
+    heroines = {}
+    gaps = set()
+    for slot, rows in sorted(event['slotCandidates'].items()):
+        for row in rows:
+            cid = row['cast']
+            beats = []
+            for beat in event['beats']:
+                if beat.get('kind', 'decision') != 'decision':
+                    continue
+                if beat['slots'] == ['@focus']:
+                    scored_slot = '@focus'
+                elif slot in beat['slots']:
+                    scored_slot = slot
+                else:
+                    continue
+                recalled = [key for option in beat['options'] for key in option.get('recall', []) if key]
+                state = {'affection': 50, 'emotion': None, 'memories': recalled, 'firstReaction': False,
+                         'driftSlot': slot if slot in ('@a', '@b') else '@a'}
+                given = [simulate.score_bound(option, beat, scored_slot, mbti[cid], state, 'pessimistic', gaps)['given']
+                         for option in beat['options']]
+                if 5 in given:
+                    beats.append(beat['beatID'])
+            heroines[cid] = {'slot': slot, 'beats': beats, 'status': 'PASS' if beats else 'FAIL'}
+    return {'status': 'PASS' if all(row['beats'] for row in heroines.values()) else 'FAIL',
+            'event': event['eventID'], 'heroines': heroines, 'gaps': sorted(gaps)}
+
+
 def calculate():
     fixture = events(check_trap_caps=False)
     runs = simulate.between_event_probes(fixture)
@@ -57,7 +101,8 @@ def calculate():
     july = availability.checkpoint('7월')
     october = availability.checkpoint('10월')
     caps = model.trap_caps()
-    bands_by_rule = {f'R{i}': {} for i in range(1, 9)}
+    bands_by_rule = {f'R{i}': {} for i in range(1, 10)}
+    affection_rule = rules.cap_rule()
 
     def pair(policy, cast, band):
         return runs[policy][cast][str(band)]
@@ -87,12 +132,36 @@ def calculate():
 
         first80 = {cast: {which: pair('opt', cast, band)[which].get('first80', {}).get(cast)
                           for which in BOUNDS} for cast in casts}
-        opt_runs = [pair('opt', cast, band)[which] for cast in casts for which in BOUNDS]
-        bands_by_rule['R3'][key] = {'status': 'N/A' if all(run['status'] == 'UNRESOLVED' for run in opt_runs) else 'UNKNOWN',
-                                    'first80': first80,
+        band_runs = [pair(policy, cast, band)[which] for policy in POLICIES for cast in casts for which in BOUNDS]
+        early = {which: [item for policy in POLICIES for cast in casts
+                         for item in (_too_early(pair(policy, cast, band)[which]) or [])] for which in BOUNDS}
+        complete = {which: all(pair(policy, cast, band)[which]['status'] != 'COMPLETE' or
+                               _too_early(pair(policy, cast, band)[which]) is not None
+                               for policy in POLICIES for cast in casts) for which in BOUNDS}
+        bands_by_rule['R3'][key] = {'status': 'N/A' if all(run['status'] == 'UNRESOLVED' for run in band_runs) else
+                                    'N/A' if affection_rule is None else
+                                    _status(not early['pessimistic'] if complete['pessimistic'] else None,
+                                            not early['optimistic'] if complete['optimistic'] else None),
+                                    'first80': first80, 'tooEarly': {which: sorted(set(early[which])) for which in BOUNDS},
                                     'players': {cast: pair('opt', cast, band)['pessimistic']['playerMBTI'] for cast in casts},
-                                    'gaps': sorted({'EV10 undecided'} | set(_gaps(*(pair('opt', cast, band)[which]
-                                                                                  for cast in casts for which in BOUNDS))))}
+                                    'gaps': _gaps(*band_runs)}
+
+        reach = {}
+        for cast in casts:
+            if pair('opt', cast, band)['pessimistic']['status'] == 'UNRESOLVED':
+                reach[cast] = {'status': 'N/A', 'earliest': {which: None for which in BOUNDS}, 'gaps': []}
+                continue
+            earliest, policy_of = {}, {}
+            for which in BOUNDS:
+                found = [(run['first80'][cast], policy) for policy in POLICIES
+                         if (run := pair(policy, cast, band)[which])['status'] == 'COMPLETE'
+                         and run['first80'].get(cast) and run['first80'][cast] <= REACH_BY]
+                earliest[which], policy_of[which] = min(found) if found else (None, None)
+            reach[cast] = {'status': _status(earliest['pessimistic'] is not None, earliest['optimistic'] is not None),
+                           'earliest': earliest, 'policy': policy_of,
+                           'gaps': _gaps(*(pair(policy, cast, band)[which] for policy in POLICIES for which in BOUNDS))}
+        bands_by_rule['R9'][key] = {'status': _aggregate(reach), 'targets': reach,
+                                    'gaps': sorted({gap for row in reach.values() for gap in row['gaps']})}
 
         safety = {}
         for cast in casts:
@@ -164,8 +233,23 @@ def calculate():
                                     'gaps': sorted({gap for row in checkpoints.values() for gap in row['gaps']})}
 
     result = {name: _result(bands) for name, bands in bands_by_rule.items()}
-    result['R3']['status'] = 'UNKNOWN'
-    result['R3']['reason'] = 'EV10 undecided'
+    result['R3'].update(decision='F83', rule=affection_rule,
+                        meaning='No first 80 before the heroine\'s cap release date, in any policy, target or bound')
+    # R9 is per heroine over all bands: a heroine passes when at least one policy x band that exists
+    # for her reaches 80 by the October boundary. Band cells above are stricter (every heroine there).
+    per_heroine = {}
+    for cast in casts:
+        cells = [bands_by_rule['R9'][str(band)]['targets'][cast] for band in BANDS]
+        cells = [cell for cell in cells if cell['status'] != 'N/A']
+        earliest = {which: min((cell['earliest'][which] for cell in cells if cell['earliest'][which]), default=None)
+                    for which in BOUNDS}
+        per_heroine[cast] = {'status': 'N/A' if not cells else _status(earliest['pessimistic'] is not None,
+                                                                         earliest['optimistic'] is not None),
+                             'earliest': earliest,
+                             'byBand': {str(band): bands_by_rule['R9'][str(band)]['targets'][cast]['earliest']
+                                        for band in BANDS}}
+    result['R9'].update(decision='F83', threshold=REACH_AT, by=REACH_BY, policies=list(POLICIES),
+                        heroines=per_heroine, status=_aggregate(per_heroine))
     result['R1'].update(policy='letter', heroine=main, threshold=80)
     result['R2'].update(caps=caps, pending='m05.b4 trap mapping and values undecided')
     result['R4']['policies'] = ['letter', 'slip1']
@@ -181,10 +265,22 @@ def calculate():
     result['declaredGaps'] = unresolved(fixture)
     result['ladderAssumption'] = 'Two abstract -5/0/+5 decisions per A/B rung; policy chooses letter match or minimum'
     result['R5']['decision'] = 'F27'
-    result['knownItems'] = [{'decision': 'F26', 'status': 'accepted-known', 'fixWith': 'EV16',
+    releases = {}
+    for policy in POLICIES:
+        for target in casts:
+            for band in BANDS:
+                for which in BOUNDS:
+                    run = runs[policy][target][str(band)][which]
+                    for cid, date in (run.get('release') or {}).items():
+                        if date:
+                            releases.setdefault(cid, set()).add(date)
+    # F83 replaces F26 ("Saeyan opt early 80 accepted") and EV10: the cap is now a rule, not a known item.
+    result['knownItems'] = [{'decision': 'F83', 'status': 'rule', 'replaces': ['F26', 'EV10'], 'rule': affection_rule,
+                             'releaseDates': {cid: sorted(dates) for cid, dates in sorted(releases.items())},
                              'heroine': main, 'policy': 'opt',
                              'first80ByBand': {str(band): bands_by_rule['R3'][str(band)]['first80'][main]
                                                for band in BANDS}}]
+    result['octoberPlus5'] = october_plus5(fixture)
     simultaneous = {}
     for policy, targets in runs.items():
         simultaneous[policy] = {}

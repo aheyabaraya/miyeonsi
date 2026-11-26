@@ -217,6 +217,9 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
     reacted = {cid: False for cid in relationships}
     ladder_done = {cid: 0 for cid in relationships}
     first80 = {cid: None for cid in relationships}
+    # F83: first-met date (the day `introduced` becomes true) and the shared cap rule.
+    met_on = {cid: None for cid in relationships}
+    cap = rules.cap_rule()
     checkpoints = {}
     gaps = set()
     trap_placements = []
@@ -229,9 +232,17 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
     by_id = {event['id']: event for event in year['events']}
 
     def set_affection(cid, amount, date):
-        relationships[cid]['affection'] = max(0, min(100, relationships[cid]['affection'] + amount))
+        old = relationships[cid]['affection']
+        upper = rules.upper_bound(old, met_on[cid], date, cap) if cap else 100
+        relationships[cid]['affection'] = max(0, min(upper, old + amount))
         if first80[cid] is None and relationships[cid]['affection'] >= 80:
             first80[cid] = date
+
+    def introduce(cid, date):
+        # Same moment as the runtime: the effect that turns `introduced` on records metOn.
+        relationships[cid]['flags']['introduced'] = True
+        if met_on[cid] is None:
+            met_on[cid] = date
 
     def settle(event_id, tracked, checkpoint=None):
         result = conclude.settle(relationships, event_id, tracked, checkpoint)
@@ -255,7 +266,10 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
                 settle(event['id'], {cid: given[cid] for cid in event['effectTargets'] if cid in relationships})
         for effect in event.get('onComplete', []):
             if effect['kind'] == 'flag' and effect.get('scope') == 'relationship' and effect['gameCastID'] in relationships:
-                relationships[effect['gameCastID']]['flags'][effect['id']] = effect['value']
+                if effect['id'] == 'introduced' and effect['value'] is True:
+                    introduce(effect['gameCastID'], date)
+                else:
+                    relationships[effect['gameCastID']]['flags'][effect['id']] = effect['value']
             elif effect['kind'] == 'affection' and effect['gameCastID'] in relationships:
                 set_affection(effect['gameCastID'], effect['amount'], date)
         completed.add(event['id'])
@@ -267,7 +281,7 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
         if observe:
             observe(event, date, {cid: row['affection'] for cid, row in relationships.items()}, list(present))
         for cid in present:
-            relationships[cid]['flags']['introduced'] = True
+            introduce(cid, date)
         drift =[cid for cid in present if cid in (slots['@a'], slots['@b'])]
         drift_cast = drift[0] if len(drift) == 1 else availability.focus(relationships, ladder_done) if drift else None
         active_emotions = {cid: None for cid in present}
@@ -431,7 +445,9 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
             'startingBand': band, 'playerMBTI': player, 'initialAffection': initial,
             'affection': {cid: row['affection'] for cid, row in relationships.items()},
             'flags': {cid: row['flags'] for cid, row in relationships.items()},
-            'first80': first80, 'ladderDone': ladder_done, 'checkpoints': checkpoints,
+            'first80': first80, 'metOn': met_on,
+            'release': {cid: rules.release_date(met_on[cid], cap) if cap else None for cid in relationships},
+            'ladderDone': ladder_done, 'checkpoints': checkpoints,
             'droppedEver': sorted(dropped_ever), 'traps': trap_placements,
             'gaps': sorted(gaps), 'events': event_log,
             'boundary': {cid: availability.boundary(row) for cid, row in relationships.items()}}

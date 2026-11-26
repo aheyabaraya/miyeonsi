@@ -21,7 +21,7 @@ def render(command, result):
     if command == 'budget':
         bands = ('0', '10', '20', '30', '40')
         lines = ['Rule | 0 | 10 | 20 | 30 | 40 | Overall']
-        for name in (f'R{i}' for i in range(1, 9)):
+        for name in (f'R{i}' for i in range(1, 10)):
             row = result[name]
             lines.append(' | '.join([name] + [row['bands'][band]['status'] for band in bands] + [row['status']]))
         lines.append('R1 cast.01 letter final affection (pessimistic/optimistic): ' + ', '.join(
@@ -30,7 +30,7 @@ def render(command, result):
         lines.append('R2 caps known/including-pending/cap: ' + ', '.join(
             f'{name}={item["known"]}/{item["includingPending"]}/{item["cap"]}'
             for name, item in result['R2']['bands']['0']['caps'].items()))
-        lines.append('R3: UNKNOWN (EV10 undecided); opt first 80 by target and band (pessimistic/optimistic):')
+        lines.append('R3 (F83) no first 80 before the cap release; opt first 80 by target and band (pessimistic/optimistic):')
         for cast in result['representatives']:
             lines.append('  ' + cast + ': ' + ', '.join(
                 f'{band}={result["R3"]["bands"][band]["first80"][cast]["pessimistic"] or "none"}/'
@@ -57,11 +57,24 @@ def render(command, result):
                 f'{band}=' + '/'.join(str(result['R8']['bands'][band]['targets'][cast]['bounds'][which][month])
                                      for month in ('5월', '7월', '10월') for which in ('pessimistic', 'optimistic'))
                 for band in bands))
+        lines.append('R9 (F83) earliest first 80 by %s on any policy, by heroine/band (pessimistic/optimistic):' % result['R9']['by'])
+        for cast, row in result['R9']['heroines'].items():
+            lines.append('  ' + cast + ' ' + row['status'] + ' earliest ' + (row['earliest']['pessimistic'] or 'none') + '/' +
+                         (row['earliest']['optimistic'] or 'none') + ': ' + ', '.join(
+                f'{band}={(found["pessimistic"] or "none")}/{(found["optimistic"] or "none")}'
+                for band, found in row['byBand'].items()))
+        october = result['octoberPlus5']
+        lines.append(f'October +5 slots ({october["event"]}): {october["status"]}: ' + ', '.join(
+            f'{cast}={"+".join(row["beats"]) or "none"}' for cast, row in october['heroines'].items()))
         lines.append('Representative player MBTI by target/band:')
         for cast, mapping in result['representatives'].items():
             lines.append('  ' + cast + ': ' + ', '.join(f'{band}={value or "none"}' for band, value in mapping.items()))
         known = result['knownItems'][0]
-        lines.append('Known (F26): Saeyan opt first 80 accepted; fix with EV16: ' + ', '.join(
+        rule = known['rule'] or {}
+        lines.append(f'F83 cap (replaces F26/EV10): affection <= {rule.get("value")} until {rule.get("months")} months after '
+                     f'first meeting, released by {rule.get("releaseBy")}; release dates: ' + ', '.join(
+                         f'{cid}={"/".join(dates)}' for cid, dates in known['releaseDates'].items()))
+        lines.append('Saeyan opt first 80 under F83: ' + ', '.join(
             f'{band}={known["first80ByBand"][band]["pessimistic"] or "none"}/'
             f'{known["first80ByBand"][band]["optimistic"] or "none"}' for band in bands))
         simultaneous = result['simultaneous100AtBoundary']['byPolicyBand']
