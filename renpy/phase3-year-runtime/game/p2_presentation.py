@@ -6,7 +6,7 @@ cast registry; translated display names never select an actor or animation.
 import copy
 import math
 
-from p2_core import casanova_eye
+from p2_core import affection_capped, casanova_eye
 
 # Transient native-load controller. This module is not part of the Ren'Py store,
 # so loading a save cannot roll back the recovery arm. It is neither RunState nor
@@ -265,6 +265,8 @@ def eye_rows(state, catalog):
             continue
         row = dict(casanova_eye(state, catalog, cast_id))
         row["name"] = cast["name"]
+        # F83: a visible heroine at the affection cap gets a one-line hint on the night summary.
+        row["capped"] = bool(row["visible"]) and affection_capped(state, catalog, cast_id)
         rows.append(row)
     return rows
 
