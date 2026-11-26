@@ -282,5 +282,6 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | FR-UCOL-03 | 담당자는 게임을 돌리지 않고도 장면 미리보기를 보고, 필요하면 Ren'Py 장면 하나 스크린숏을 얻는다 | 과제 | FS-UCOL-04 | 설계 | 2단계 |
 | FR-UCOL-04 | 장면마다 음악·환경음·효과음을 붙이고 게임에서 들린다. 소리는 진행 상태·세이브 구조를 바꾸지 않는다 | 과제, 세이브 계약 | FS-UCOL-05·06 | 제안 | 2단계 Ren'Py 장면 하나 + `save_compat check` |
 | FR-UCOL-05 | 모든 새 그림·소리에 출처와 권리 상태가 남고, 출시 허가는 Founder만 준다 | AGENTS 자산 규칙 | FS-UCOL-07 | 설계 | 2단계 명령 시험 |
+| FR-UCOL-06 | Unity에서 고쳐 저장한 대사·그림·소리는 검사를 통과하면 손으로 명령을 치지 않고 그 컴퓨터의 게임(진짜 진행 엔진)에 바로 들어가고, 병합되면 main의 게임에 들어간다. 실패한 고침은 게임 파일을 바꾸지 않는다 | Founder 보충 2026-11-26 | FS-UCOL-09 | 설계 | 2a: 저장 → 장면 열림 시간 측정, 실패 시 `year.json` 해시 그대로 |
 | NFR-UCOL-01 | 게임 런타임은 Ren'Py로 유지하고 Unity 파일은 게임 빌드에 들어가지 않는다 | ADR-0001 | FS-UCOL-08 | 설계 | 빌드 목록 확인(2단계) |
 | NFR-UCOL-02 | 규칙과 쓰기는 한 곳(Python 명령). Unity를 브라우저 편집기로 바꿔도 같은 계약 | 공통 원칙 「규칙의 정본은 하나」 | FS-UCOL-02 | 설계 | 문서 검토 |

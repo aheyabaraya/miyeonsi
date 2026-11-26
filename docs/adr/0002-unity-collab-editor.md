@@ -25,6 +25,8 @@
 
 (제안) Unity는 `tools/unity-editor/`의 에디터 전용 프로젝트로만 쓴다. 창은 저장소 파일을 읽어 보여 주고, 쓰기·검사·반영은 `python3 -m db.tools.collab` 명령을 부른다. 파일 종류마다 쓰는 파트는 하나다. 게임 런타임은 Ren'Py로 유지한다.
 
+**Unity 저장은 게임 엔진 입력까지 이어진다**(Founder 보충 2026-11-26: 「고치면 바로 게임에 반영되는 협업 구조, 게임 실행 엔진과 연결」): 저장 → 검사 → `seed-scenes` → `yeardb export`로 `game/data/year.json`을 다시 쓰고, 개발용 장면 미리보기 모드(`module_review`와 같은 방식, 저장·해금 없음)가 실제 진행 엔진으로 그 장면을 연다. 검사 실패면 게임 파일은 바뀌지 않는다.
+
 ## 결과와 호환성
 
 - 영향: 장면 원고 파일 모양(`background`를 `art.json`으로, 등록표 항목 파일, 대사 줄 열쇠), 새 소리 칸(`audio.json`, `year.json` `events[].audio`), Ren'Py 소리 재생.
