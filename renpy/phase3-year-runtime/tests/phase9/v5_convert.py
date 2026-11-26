@@ -5,10 +5,9 @@ This converter exists so the runtime can prove, before that export lands,
 that a format-5 catalog plays exactly like today's catalog.
 """
 import copy
+import format5_event
+import save_contract
 
-KEEP_EVENT = ('id', 'type', 'gameCastID', 'effectTargets', 'activeCastIDs', 'repeatPolicy', 'stageBinding',
-              'displayOrder', 'availability', 'activity', 'activityCost', 'onComplete', 'onEnter',
-              'presence', 'conclusion', 'checkpoint', 'ladder')
 DROP_TOP = ('events', 'narrativeModule', 'speakers', 'casts', 'calendarEntries')
 
 
@@ -44,8 +43,9 @@ def convert(catalog):
         story['calendarEntries'].append(row)
     story['events'] = []
     for eid, event in catalog['events'].items():
-        row = {k: copy.deepcopy(event[k]) for k in KEEP_EVENT if k in event}
+        row = format5_event.copy_fields(event, save_contract.classify, save_contract.ContractError)
         row['titleKey'] = put('event.%s.title' % eid, event['title'])
+        format5_event.encode_display(row, eid, put)
         row['beats'] = [{'id': 'b0', 'order': 100, 'scene': event['scene']}]
         row['start'] = event['start']
         row['nodes'] = []

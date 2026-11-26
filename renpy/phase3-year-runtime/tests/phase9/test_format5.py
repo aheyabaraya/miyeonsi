@@ -22,6 +22,13 @@ EXPORTED = L.format5(EXPORTED_STORY, EXPORTED_TEXTS)
 NODE_FIELDS = ('eventID', 'kind', 'next', 'condition', 'speaker', 'text', 'prompt', 'cases', 'otherwise',
                'scene', 'activeCastIDs', 'pose', 'stageBinding', 'reactionOf')
 OPTION_FIELDS = ('id', 'next', 'requires', 'effects', 'displayOrder', 'text')
+# These are represented by the expanded graph or by format-5 lookup metadata.
+# The displayed title and scene are restored by content_loader and are compared.
+EVENT_FIELD_IGNORES = frozenset((
+    'lines', 'after', 'choice', 'reasonVariantLines', 'reasonVariants',
+    'graphBinding', 'entryNodeID', 'completionNodeID',
+    'start', 'nodes', 'beats', 'titleKey',
+))
 
 
 def strip(state):
@@ -31,8 +38,25 @@ def strip(state):
     return result
 
 
+def assert_same_event_fields(case, converted):
+    case.assertEqual(set(V4['events']), set(converted['events']))
+    for eid, original in V4['events'].items():
+        other = converted['events'][eid]
+        for field in set(original) | set(other):
+            if field in EVENT_FIELD_IGNORES:
+                continue
+            kind = save_contract.classify('events[].' + field)
+            if kind in ('S', 'T'):
+                case.assertIn(field, original, (eid, field))
+                case.assertIn(field, other, (eid, field))
+                case.assertEqual(other[field], original[field], (eid, field))
+    case.assertTrue(any(all((event.get('sceneInfo') or {}).get(k) for k in ('weather', 'clock', 'place'))
+                        for event in converted['events'].values()))
+
+
 class SameGame(unittest.TestCase):
     def test_same_nodes_and_starts(self):
+        assert_same_event_fields(self, V5)
         self.assertEqual(set(V5['nodes']), set(V4['nodes']))
         for nid, node in V4['nodes'].items():
             other = V5['nodes'][nid]
@@ -137,9 +161,28 @@ class TextTable(unittest.TestCase):
         texts['text']['cast.cast.01.name']['base'] = '루미'
         self.assertEqual(content_loader.build_catalog(STORY, texts)['casts']['cast.01']['name'], '루미')
 
+    def test_scene_badge_comes_from_table(self):
+        story, texts = copy.deepcopy(STORY), copy.deepcopy(TEXTS)
+        event = next(e for e in story['events'] if e.get('sceneInfo', {}).get('weatherKey'))
+        key = event['sceneInfo']['weatherKey']
+        texts['text'][key]['base'] = '비'
+        converted = content_loader.build_catalog(story, texts)['events'][event['id']]
+        self.assertEqual(converted['sceneInfo']['weather'], '비')
+        self.assertNotIn('weatherKey', converted['sceneInfo'])
+
+    def test_audio_caption_comes_from_table(self):
+        story, texts = copy.deepcopy(STORY), copy.deepcopy(TEXTS)
+        event = story['events'][0]
+        key = 'event.%s.audio.0.caption' % event['id']
+        event['audio'] = {'cues': [{'id': 'opening', 'captionKey': key}]}
+        texts['text'][key] = {'base': '문이 열린다'}
+        converted = content_loader.build_catalog(story, texts)['events'][event['id']]
+        self.assertEqual(converted['audio']['cues'][0], {'id': 'opening', 'captionKo': '문이 열린다'})
+
 
 class ExportedSameGame(unittest.TestCase):
     def test_nodes_starts_and_inventory(self):
+        assert_same_event_fields(self, EXPORTED)
         self.assertEqual(set(EXPORTED['nodes']), set(V4['nodes']))
         for nid, node in V4['nodes'].items():
             other = EXPORTED['nodes'][nid]

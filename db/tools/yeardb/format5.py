@@ -3,13 +3,11 @@ import copy
 import json
 import pathlib
 
-KEEP_EVENT = ('id', 'type', 'gameCastID', 'effectTargets', 'activeCastIDs', 'repeatPolicy', 'stageBinding',
-              'displayOrder', 'availability', 'activity', 'activityCost', 'onComplete', 'onEnter',
-              'presence', 'conclusion', 'checkpoint', 'ladder')
 DROP_TOP = ('events', 'narrativeModule', 'speakers', 'casts', 'calendarEntries')
 
 
 def convert(catalog, seed_dir, save_contract):
+    import format5_event
     raw = catalog['raw']
     texts = {}
     seed_dir = pathlib.Path(seed_dir)
@@ -67,7 +65,7 @@ def convert(catalog, seed_dir, save_contract):
     story['events'] = []
     notes = {'format': 1, 'events': {}}
     for eid, event in catalog['events'].items():
-        row = {k: copy.deepcopy(event[k]) for k in KEEP_EVENT if k in event}
+        row = format5_event.copy_fields(event, save_contract.classify, save_contract.ContractError)
         original = next(e for e in raw['events'] if e['id'] == eid)
         def is_doc(field):
             try:
@@ -77,6 +75,7 @@ def convert(catalog, seed_dir, save_contract):
         memo = {k: copy.deepcopy(v) for k, v in original.items() if is_doc(k)}
         notes['events'][eid] = memo
         row['titleKey'] = put('event.%s.title' % eid, event['title'])
+        format5_event.encode_display(row, eid, put)
         row['beats'] = []
         beat_ids = {}
         row['start'] = event['start']

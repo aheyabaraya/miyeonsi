@@ -641,6 +641,8 @@ flowchart LR
 | 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
 |---|---|---|---|
 | 콘텐츠 파일 | `yeardb.py export` 한 번 | 본편 `content_loader`; 루아 개발 슬라이스와 모듈 검토는 `year.json` | 판 5 `story.json` + `text.ko.json`; 개발 메모 `story.notes.json`은 게임에서 읽지 않음(설계 18절) |
+
+판 5 내보내기는 사건의 S/T 필드 중 노드 그래프가 대체하지 않는 값을 유지한다. `sceneInfo.weather/clock/place`와 오디오 큐 `captionKo`는 글 표 열쇠로 내보내고 `content_loader`가 기존 카탈로그 필드로 복원한다.
 | 필드 분류(S 구조/T 표시/D 설명) | `save_contract.FIELD_CLASSES` | 컴파일, 제작 DB 영향 명령(C5) | 분류 안 된 필드는 컴파일 실패 |
 | RunState | 처리기 | 화면, 세이브 | 세이브 판 6(사건별 기록 `track`, 반응 기록, 말투 수준 플래그, 처리 기록 64·대화 기록 200 상한 + `receiptBase`·`choicesMade`) |
 | 세이브 JSON 사본 | `script.rpy` `save_metadata` | 슬롯 검사, 불러오기 | `year_state_preflight`, 구조·문장 지문 |

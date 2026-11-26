@@ -15830,6 +15830,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m03.entry.scene.clock",
+    "date": "2024-03-29",
+    "placeKey": "event.p3.common.m03.entry.scene.place",
+    "sceneID": "ev.2024-03.opening.entry",
+    "weatherKey": "event.p3.common.m03.entry.scene.weather"
+   },
    "start": "p3.common.m03.entry.line.001",
    "titleKey": "event.p3.common.m03.entry.title",
    "type": "mandatory"
@@ -15995,6 +16002,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m03.b1.scene.clock",
+    "date": "2024-03-29",
+    "placeKey": "event.p3.common.m03.b1.scene.place",
+    "sceneID": "m03.b1",
+    "weatherKey": "event.p3.common.m03.b1.scene.weather"
+   },
    "start": "p3.common.m03.b1.line.001",
    "titleKey": "event.p3.common.m03.b1.title",
    "type": "mandatory"
@@ -16211,6 +16225,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m03.b2.scene.clock",
+    "date": "2024-03-29",
+    "placeKey": "event.p3.common.m03.b2.scene.place",
+    "sceneID": "m03.b2",
+    "weatherKey": "event.p3.common.m03.b2.scene.weather"
+   },
    "start": "p3.common.m03.b2.line.001",
    "titleKey": "event.p3.common.m03.b2.title",
    "type": "mandatory"
@@ -16427,6 +16448,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m03.b3.scene.clock",
+    "date": "2024-03-29",
+    "placeKey": "event.p3.common.m03.b3.scene.place",
+    "sceneID": "m03.b3",
+    "weatherKey": "event.p3.common.m03.b3.scene.weather"
+   },
    "start": "p3.common.m03.b3.line.001",
    "titleKey": "event.p3.common.m03.b3.title",
    "type": "mandatory"
@@ -16643,6 +16671,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m03.b4.scene.clock",
+    "date": "2024-03-29",
+    "placeKey": "event.p3.common.m03.b4.scene.place",
+    "sceneID": "m03.b4",
+    "weatherKey": "event.p3.common.m03.b4.scene.weather"
+   },
    "start": "p3.common.m03.b4.line.001",
    "titleKey": "event.p3.common.m03.b4.title",
    "type": "mandatory"
@@ -16836,6 +16871,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m03.b5.scene.clock",
+    "date": "2024-03-29",
+    "placeKey": "event.p3.common.m03.b5.scene.place",
+    "sceneID": "m03.b5",
+    "weatherKey": "event.p3.common.m03.b5.scene.weather"
+   },
    "start": "p3.common.m03.b5.line.001",
    "titleKey": "event.p3.common.m03.b5.title",
    "type": "mandatory"
@@ -17348,6 +17390,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m03.b6.scene.clock",
+    "date": "2024-03-29",
+    "placeKey": "event.p3.common.m03.b6.scene.place",
+    "sceneID": "m03.b6",
+    "weatherKey": "event.p3.common.m03.b6.scene.weather"
+   },
    "start": "p3.common.m03.b6.line.001",
    "titleKey": "event.p3.common.m03.b6.title",
    "type": "mandatory"
@@ -17557,6 +17606,13 @@
     }
    ],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m03.end.scene.clock",
+    "date": "2024-03-29",
+    "placeKey": "event.p3.common.m03.end.scene.place",
+    "sceneID": "ev.2024-03.opening.ending",
+    "weatherKey": "event.p3.common.m03.end.scene.weather"
+   },
    "start": "p3.common.m03.end.line.001",
    "titleKey": "event.p3.common.m03.end.title",
    "type": "mandatory"
@@ -17641,6 +17697,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m05.entry.scene.clock",
+    "date": "2024-05-24",
+    "placeKey": "event.p3.common.m05.entry.scene.place",
+    "sceneID": "ev.2024-05.festival.entry",
+    "weatherKey": "event.p3.common.m05.entry.scene.weather"
+   },
    "start": "p3.common.m05.entry.line.001",
    "titleKey": "event.p3.common.m05.entry.title",
    "type": "mandatory"
@@ -17857,6 +17920,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m05.b1.scene.clock",
+    "date": "2024-05-24",
+    "placeKey": "event.p3.common.m05.b1.scene.place",
+    "sceneID": "m05.b1",
+    "weatherKey": "event.p3.common.m05.b1.scene.weather"
+   },
    "start": "p3.common.m05.b1.line.001",
    "titleKey": "event.p3.common.m05.b1.title",
    "type": "mandatory"
@@ -18161,6 +18231,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m05.b2.scene.clock",
+    "date": "2024-05-24",
+    "placeKey": "event.p3.common.m05.b2.scene.place",
+    "sceneID": "m05.b2",
+    "weatherKey": "event.p3.common.m05.b2.scene.weather"
+   },
    "start": "p3.common.m05.b2.line.001",
    "titleKey": "event.p3.common.m05.b2.title",
    "type": "mandatory"
@@ -18377,6 +18454,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m05.b3.scene.clock",
+    "date": "2024-05-24",
+    "placeKey": "event.p3.common.m05.b3.scene.place",
+    "sceneID": "m05.b3",
+    "weatherKey": "event.p3.common.m05.b3.scene.weather"
+   },
    "start": "p3.common.m05.b3.line.001",
    "titleKey": "event.p3.common.m05.b3.title",
    "type": "mandatory"
@@ -18588,6 +18672,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m05.b4.scene.clock",
+    "date": "2024-05-24",
+    "placeKey": "event.p3.common.m05.b4.scene.place",
+    "sceneID": "m05.b4",
+    "weatherKey": "event.p3.common.m05.b4.scene.weather"
+   },
    "start": "p3.common.m05.b4.line.001",
    "titleKey": "event.p3.common.m05.b4.title",
    "type": "mandatory"
@@ -18780,6 +18871,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m05.b5.scene.clock",
+    "date": "2024-05-24",
+    "placeKey": "event.p3.common.m05.b5.scene.place",
+    "sceneID": "m05.b5",
+    "weatherKey": "event.p3.common.m05.b5.scene.weather"
+   },
    "start": "p3.common.m05.b5.line.001",
    "titleKey": "event.p3.common.m05.b5.title",
    "type": "mandatory"
@@ -18981,6 +19079,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m05.end.scene.clock",
+    "date": "2024-05-24",
+    "placeKey": "event.p3.common.m05.end.scene.place",
+    "sceneID": "ev.2024-05.festival.ending",
+    "weatherKey": "event.p3.common.m05.end.scene.weather"
+   },
    "start": "p3.common.m05.end.line.001",
    "titleKey": "event.p3.common.m05.end.title",
    "type": "mandatory"
@@ -19065,6 +19170,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m07.entry.scene.clock",
+    "date": "2024-07-19",
+    "placeKey": "event.p3.common.m07.entry.scene.place",
+    "sceneID": "ev.2024-07.summer.entry",
+    "weatherKey": "event.p3.common.m07.entry.scene.weather"
+   },
    "start": "p3.common.m07.entry.line.001",
    "titleKey": "event.p3.common.m07.entry.title",
    "type": "mandatory"
@@ -19281,6 +19393,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m07.b1.scene.clock",
+    "date": "2024-07-19",
+    "placeKey": "event.p3.common.m07.b1.scene.place",
+    "sceneID": "m07.b1",
+    "weatherKey": "event.p3.common.m07.b1.scene.weather"
+   },
    "start": "p3.common.m07.b1.line.001",
    "titleKey": "event.p3.common.m07.b1.title",
    "type": "mandatory"
@@ -19584,6 +19703,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m07.b2.scene.clock",
+    "date": "2024-07-19",
+    "placeKey": "event.p3.common.m07.b2.scene.place",
+    "sceneID": "m07.b2",
+    "weatherKey": "event.p3.common.m07.b2.scene.weather"
+   },
    "start": "p3.common.m07.b2.line.001",
    "titleKey": "event.p3.common.m07.b2.title",
    "type": "mandatory"
@@ -19800,6 +19926,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m07.b3.scene.clock",
+    "date": "2024-07-19",
+    "placeKey": "event.p3.common.m07.b3.scene.place",
+    "sceneID": "m07.b3",
+    "weatherKey": "event.p3.common.m07.b3.scene.weather"
+   },
    "start": "p3.common.m07.b3.line.001",
    "titleKey": "event.p3.common.m07.b3.title",
    "type": "mandatory"
@@ -20016,6 +20149,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m07.b4.scene.clock",
+    "date": "2024-07-19",
+    "placeKey": "event.p3.common.m07.b4.scene.place",
+    "sceneID": "m07.b4",
+    "weatherKey": "event.p3.common.m07.b4.scene.weather"
+   },
    "start": "p3.common.m07.b4.line.001",
    "titleKey": "event.p3.common.m07.b4.title",
    "type": "mandatory"
@@ -20232,6 +20372,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m07.b5.scene.clock",
+    "date": "2024-07-19",
+    "placeKey": "event.p3.common.m07.b5.scene.place",
+    "sceneID": "m07.b5",
+    "weatherKey": "event.p3.common.m07.b5.scene.weather"
+   },
    "start": "p3.common.m07.b5.line.001",
    "titleKey": "event.p3.common.m07.b5.title",
    "type": "mandatory"
@@ -20442,6 +20589,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m07.end.scene.clock",
+    "date": "2024-07-19",
+    "placeKey": "event.p3.common.m07.end.scene.place",
+    "sceneID": "ev.2024-07.summer.ending",
+    "weatherKey": "event.p3.common.m07.end.scene.weather"
+   },
    "start": "p3.common.m07.end.line.001",
    "titleKey": "event.p3.common.m07.end.title",
    "type": "mandatory"
@@ -20535,6 +20689,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m10.entry.scene.clock",
+    "date": "2024-10-24",
+    "placeKey": "event.p3.common.m10.entry.scene.place",
+    "sceneID": "ev.2024-10.exam.entry",
+    "weatherKey": "event.p3.common.m10.entry.scene.weather"
+   },
    "start": "p3.common.m10.entry.line.001",
    "titleKey": "event.p3.common.m10.entry.title",
    "type": "mandatory"
@@ -20742,6 +20903,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m10.b1.scene.clock",
+    "date": "2024-10-24",
+    "placeKey": "event.p3.common.m10.b1.scene.place",
+    "sceneID": "m10.b1",
+    "weatherKey": "event.p3.common.m10.b1.scene.weather"
+   },
    "start": "p3.common.m10.b1.line.001",
    "titleKey": "event.p3.common.m10.b1.title",
    "type": "mandatory"
@@ -20949,6 +21117,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m10.b2.scene.clock",
+    "date": "2024-10-24",
+    "placeKey": "event.p3.common.m10.b2.scene.place",
+    "sceneID": "m10.b2",
+    "weatherKey": "event.p3.common.m10.b2.scene.weather"
+   },
    "start": "p3.common.m10.b2.line.001",
    "titleKey": "event.p3.common.m10.b2.title",
    "type": "mandatory"
@@ -21156,6 +21331,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m10.b3.scene.clock",
+    "date": "2024-10-24",
+    "placeKey": "event.p3.common.m10.b3.scene.place",
+    "sceneID": "m10.b3",
+    "weatherKey": "event.p3.common.m10.b3.scene.weather"
+   },
    "start": "p3.common.m10.b3.line.001",
    "titleKey": "event.p3.common.m10.b3.title",
    "type": "mandatory"
@@ -21480,6 +21662,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m10.b4.scene.clock",
+    "date": "2024-10-24",
+    "placeKey": "event.p3.common.m10.b4.scene.place",
+    "sceneID": "m10.b4",
+    "weatherKey": "event.p3.common.m10.b4.scene.weather"
+   },
    "start": "p3.common.m10.b4.line.001",
    "titleKey": "event.p3.common.m10.b4.title",
    "type": "mandatory"
@@ -21701,6 +21890,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m10.b5.scene.clock",
+    "date": "2024-10-25",
+    "placeKey": "event.p3.common.m10.b5.scene.place",
+    "sceneID": "m10.b5",
+    "weatherKey": "event.p3.common.m10.b5.scene.weather"
+   },
    "start": "p3.common.m10.b5.line.001",
    "titleKey": "event.p3.common.m10.b5.title",
    "type": "mandatory"
@@ -21893,6 +22089,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m10.b6.scene.clock",
+    "date": "2024-10-25",
+    "placeKey": "event.p3.common.m10.b6.scene.place",
+    "sceneID": "m10.b6",
+    "weatherKey": "event.p3.common.m10.b6.scene.weather"
+   },
    "start": "p3.common.m10.b6.line.001",
    "titleKey": "event.p3.common.m10.b6.title",
    "type": "mandatory"
@@ -22103,6 +22306,13 @@
    ],
    "onComplete": [],
    "repeatPolicy": "mandatory-once",
+   "sceneInfo": {
+    "clockKey": "event.p3.common.m10.end.scene.clock",
+    "date": "2024-10-25",
+    "placeKey": "event.p3.common.m10.end.scene.place",
+    "sceneID": "ev.2024-10.exam.ending",
+    "weatherKey": "event.p3.common.m10.end.scene.weather"
+   },
    "start": "p3.common.m10.end.line.001",
    "titleKey": "event.p3.common.m10.end.title",
    "type": "mandatory"
