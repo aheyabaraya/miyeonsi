@@ -7,9 +7,14 @@ Input: seed rows `event_line` / `choice_option` of events `p3.common.m03|m05|m07
 Context assumptions (reported in the output, README §7 "ctx decides the verdict"):
 - addressee = player for every heroine line (draft lines carry no addressee tag);
 - relation = peer for all three heroines (cast.relation is null; V4/P2 undecided);
-- reachable affection stages per month = STAGE_RANGE below (approximation: March from 0, then the
-  F18 appearance floors May 20 / July 40 / October 75 → stage 60). The real per-beat ranges file
-  (`build/eventsys/stage_ranges.jsonl`, agentq) has no producer yet.
+- reachable affection stages per beat x heroine come from the calculator range file
+  `build/eventsys/stage_ranges.jsonl` (formulas.md 5.2 1/2) when it has a row; otherwise from the month
+  table STAGE_RANGE (approximation: March from 0, then the F18 appearance floors May 20 / July 40 /
+  October 75 -> stage 60). Every result that used the month table is marked stageSource "어림" (F43).
+
+Content to-dos (F43): VARIANT_MISSING / VARIANT_EXTRA mean a speech-tier variant is not written yet.
+They are listed as 「콘텐츠 할 일: 판 필요」, kept out of the voice verdict, and do not fail `--check`.
+`--check` fails on a stale report or on any real voice failure.
 """
 import json, pathlib, re
 from collections import Counter, defaultdict
@@ -26,6 +31,37 @@ EVENT_FILE = {'03': 'ev.2024-03.opening', '05': 'ev.2024-05.festival', '07': 'ev
 STAGE_RANGE = {'2024-03': [0, 20, 40, 60, 80], '2024-05': [20, 40, 60, 80], '2024-07': [40, 60, 80], '2024-10': [60, 80]}
 HEROINES = {'saeyan': ('cast.01', 'ENFP', '새얀'), 'lua': ('cast.04', 'INFP', '루아'), 'natsu': ('cast.08', 'ISTP', '나츠')}
 RELATION = 'peer'
+STAGE_RANGES_FILE = ROOT / 'build' / 'eventsys' / 'stage_ranges.jsonl'
+CONTENT_TODO_CODES = ('VARIANT_MISSING', 'VARIANT_EXTRA')
+SOURCE_RANGE, SOURCE_APPROX = 'range', '어림'
+
+
+def load_stage_ranges(path=STAGE_RANGES_FILE):
+    """{(design event ID, design beat ID, castID): stages} from the calculator output, {} if absent."""
+    path = pathlib.Path(path)
+    if not path.is_file():
+        return {}
+    out = {}
+    for line in path.read_text(encoding='utf-8').splitlines():
+        if line.strip():
+            row = json.loads(line)
+            out[(row['event_id'], row['beat_id'], row['game_cast_id'])] = list(row['stages'])
+    return out
+
+
+def _scene_ref(ev_row):
+    """Design scene ID from the seed event's `sourceIDs` (`docs/design/scene-fill/scenes.json#<scene>`)."""
+    for sid in (ev_row.get('extra_json') or {}).get('sourceIDs') or ():
+        if 'scenes.json#' in sid:
+            return sid.split('#', 1)[1]
+    return None
+
+
+def _split_todo(issues):
+    todo = [i for i in issues if i['code'] in CONTENT_TODO_CODES]
+    real = [i for i in issues if i['code'] not in CONTENT_TODO_CODES]
+    verdict = max([i['severity'] for i in real] + ['pass'], key=lambda v: RANK[v])
+    return real, todo, verdict
 
 
 def _jsonl(name):
@@ -100,6 +136,10 @@ def run():
     relation_of = {r['cast_id']: r.get('relation') for r in _jsonl('cast.jsonl')}   # seed cast.relation; null -> RELATION
     scenes = json.loads((LINES_DIR.parent / 'scenes.json').read_text(encoding='utf-8'))
     channel_of = {s['sceneID']: s.get('dialogueChannel', 'spoken') for e in scenes['events'] for s in e['scenes']}
+    scene_event = {s['sceneID']: e['eventID'] for e in scenes['events'] for s in e['scenes']}
+    seed_events = {r['event_id']: r for r in _jsonl('event.jsonl')}
+    ranges = load_stage_ranges()
+    sources = Counter()
     rows = []
     skipped = Counter()
     for r in _jsonl('event_line.jsonl'):
@@ -119,14 +159,22 @@ def run():
             tier = registers[mm][cid]
             meet = meetings.get(cid)
             before = bool(meet) and order.get(r['event_id'], ('9999', 0)) <= order[meet['last']]
-            ctx = {**base_ctx, 'roleMBTI': mbti, 'relation': relation_of.get(cid) or RELATION, 'affectionStage': STAGE_RANGE[month],
+            ref = _scene_ref(seed_events.get(r['event_id'], {}))
+            key = (scene_event.get(ref), ref, cid)
+            if key in ranges:
+                stages, source = ranges[key], SOURCE_RANGE
+            else:
+                stages, source = STAGE_RANGE[month], SOURCE_APPROX
+            sources[source] += 1
+            ctx = {**base_ctx, 'roleMBTI': mbti, 'relation': relation_of.get(cid) or RELATION, 'affectionStage': stages,
                    'beforeFirstMeeting': before}
             res = check_variants({tier: r['text']}, profiles[cid], ctx, cast_catalog=catalog)
             line = res['tiers'][tier]
-            issues = line['issues'] + res['issues']
+            real, todo, verdict = _split_todo(line['issues'] + res['issues'])
             rows.append({'lineID': r['line_id'], 'scene': scene, 'speaker': sp, 'castID': cid, 'mbti': mbti,
-                         'kind': 'heroine', 'tier': tier, 'text': r['text'], 'verdict': res['verdict'],
-                         'verdictByStage': line['verdictByStage'], 'issues': issues,
+                         'kind': 'heroine', 'tier': tier, 'text': r['text'], 'verdict': verdict,
+                         'checkerVerdict': res['verdict'], 'verdictByStage': line['verdictByStage'], 'issues': real,
+                         'contentTodo': todo, 'stages': stages, 'stageSource': source,
                          'reachableTiers': res['reachableTiers'], '_line': line})
         elif sp == 'player':
             res = check_line(r['text'], player, base_ctx, cast_catalog=catalog)
@@ -164,6 +212,8 @@ def run():
         'assumptions': {'addressee': 'player', 'relation': {c: relation_of.get(c) or f'{RELATION} (default, seed null)'
                                                             for c, _, _ in sorted(HEROINES.values())},
                         'stageRange': STAGE_RANGE,
+                        'stageRangesFile': str(STAGE_RANGES_FILE.relative_to(ROOT)),
+                        'stageSources': dict(sorted(sources.items())),
                         'messageScenes': sorted(k for k, v in channel_of.items() if v == 'message'),
                         'tiers': 'lines/*.json registers (one variant per line)'},
         'notChecked': dict(sorted(skipped.items())),
@@ -178,12 +228,13 @@ def _public(row):
 
 
 def summarise(rows):
-    groups = defaultdict(lambda: {'lines': 0, 'pass': 0, 'warn': 0, 'fail': 0, 'codes': Counter()})
+    groups = defaultdict(lambda: {'lines': 0, 'pass': 0, 'warn': 0, 'fail': 0, 'contentTodo': 0, 'codes': Counter()})
     for r in rows:
         key = r.get('castID') or r['kind']
         g = groups[key]
         g['lines'] += 1
         g[r['verdict']] += 1
+        g['contentTodo'] += 1 if r.get('contentTodo') else 0
         for code in {i['code'] + ':' + i['severity'] for i in r['issues']}:
             g['codes'][code] += 1
     return {k: {**v, 'codes': dict(sorted(v['codes'].items()))} for k, v in sorted(groups.items())}
@@ -213,8 +264,10 @@ def render_md(data):
            '| 상대 | 플레이어 | 초안 줄에 상대 표시가 없다 |',
            '| 관계 | ' + ' · '.join(f"{LABEL[c].split(' (')[0]}: `{v}`" for c, v in data['assumptions']['relation'].items()) +
            ' | 시드 `cast.relation`. 비어 있으면 동기로 본다 |',
-           '| 닿는 호감 단계 | ' + ' · '.join(f"{m}: {','.join(map(str, s))}" for m, s in data['assumptions']['stageRange'].items()) +
-           ' | 3월은 0부터, 이후는 등장 하한(F18 5월 20·7월 40·10월 75)의 근사. 단계 범위 파일은 아직 없다 |',
+           '| 닿는 호감 단계 | 계산기 단계 범위 파일 `' + data['assumptions']['stageRangesFile'] + '`(비트 × 히로인)이 있으면 그 값, 없으면 달별 표 「어림」: ' +
+           ' · '.join(f"{m}: {','.join(map(str, s))}" for m, s in data['assumptions']['stageRange'].items()) +
+           ' | 이번 실행: ' + ', '.join(f'{k} {v}줄' for k, v in data['assumptions']['stageSources'].items()) +
+           '. 「어림」 줄의 판정과 할 일은 범위 파일이 생기면 바뀔 수 있다(F43) |',
            '| 말투 수준 | 원고 파일 `registers`의 한 변형 | 원고는 줄마다 한 변형만 썼다 |',
            '| 화면 | `scenes.json` 장면의 `dialogueChannel`(없으면 말 `spoken`). 지금 `message`: ' +
            (', '.join(sorted(data['assumptions'].get('messageScenes', []))) or '없음') + ' | 문자·단체방 화면 규칙(F40) |',
@@ -223,9 +276,12 @@ def render_md(data):
                                          for c, m in data['firstMeeting'].items()) +
            ' | 그 히로인의 `introduced`를 켜는 사건이 끝날 때까지는 해요체만 닿는다(프로필 `speechTiers.firstMeeting`) |',
            '| 검사하지 않음 | ' + ', '.join(f'{k} {v}줄' for k, v in data['notChecked'].items()) + ' | 서술·나인기 말투 프로필이 없다 |', '',
-           '## 판정 수', '', '| 누구 | 줄 | 통과 | 경고 | 실패 |', '|---|---:|---:|---:|---:|']
+           '## 판정 수', '',
+           '「실패」는 진짜 말투 실패(높임 어긋남, 금지 표현 등)만 센다. 말투 수준 변형이 아직 없는 것(`VARIANT_MISSING`·`VARIANT_EXTRA`)은 '
+           '「콘텐츠 할 일」로 따로 센다(F43). 할 일이 있는 줄도 말투 판정은 통과·경고일 수 있다.', '',
+           '| 누구 | 줄 | 통과 | 경고 | 실패 | 콘텐츠 할 일 |', '|---|---:|---:|---:|---:|---:|']
     for key, s in data['summary'].items():
-        out.append(f"| {LABEL.get(key, key)} | {s['lines']} | {s['pass']} | {s['warn']} | {s['fail']} |")
+        out.append(f"| {LABEL.get(key, key)} | {s['lines']} | {s['pass']} | {s['warn']} | {s['fail']} | {s['contentTodo']} |")
     out += ['', '## 사유 코드별 줄 수', '', '| 누구 | 코드 | 심각도 | 줄 |', '|---|---|---|---:|']
     for key, s in data['summary'].items():
         for code, n in s['codes'].items():
@@ -241,15 +297,25 @@ def render_md(data):
     for cid, b in data['batch'].items():
         top = sorted(b['endingShare'].items(), key=lambda kv: -kv[1])[:6]
         out.append(f"- {LABEL[cid]}: " + ', '.join(f'`{k}` {v}' for k, v in top))
+    todo = [r for r in data['lines'] if r.get('contentTodo')]
+    out += ['', '## 콘텐츠 할 일: 판 필요', '',
+            f'{len(todo)}줄. 그 줄이 보일 수 있는 호감 단계에서 원고에 없는 말투 수준 변형이 필요하다(또는 닿지 않는 변형이 있다). '
+            '도구 실패가 아니라 쓸 일이다. 단계 근거가 「어림」이면 단계 범위 파일이 생긴 뒤 다시 본다.', '',
+            '| 줄 ID | 있는 판 | 필요한 판 (단계) | 단계 근거 | 문장 |', '|---|---|---|---|---|']
+    for r in sorted(todo, key=lambda r: r['lineID']):
+        need = '; '.join(f"{'없음 ' if i['code'] == 'VARIANT_MISSING' else '닿지 않음 '}{','.join(map(str, i['expected']))}"
+                         + (f" ({','.join(map(str, i.get('stages') or []))})" if i.get('stages') else '')
+                         for i in r['contentTodo'])
+        out.append(f"| `{r['lineID']}` | {r.get('tier')} | {need} | {r.get('stageSource')} | {_cell(r['text'])} |")
     bad = [r for r in data['lines'] if r['verdict'] != 'pass']
     bad.sort(key=lambda r: (-RANK[r['verdict']], -sum(1 for i in r['issues'] if i['severity'] == 'fail'), r['lineID']))
     out += ['', '## 고쳐 써야 할 줄 (사람 또는 에이전트, Founder 결정)', '',
             '실패와 경고 줄 전부. 위에서부터 나쁜 순. 기계적으로 고칠 수 있는 토큰·조사 오류(`TOKEN_*`): '
             f"{sum(1 for r in bad for i in r['issues'] if i['code'].startswith('TOKEN_'))}건.", '',
-            '| 판정 | 줄 ID | 말투 | 문장 | 사유 |', '|---|---|---|---|---|']
+            '| 판정 | 줄 ID | 말투 | 단계 근거 | 문장 | 사유 |', '|---|---|---|---|---|---|']
     for r in bad:
         why = '; '.join(sorted({f"{i['code']}({i['severity']})" for i in r['issues']}))
-        out.append(f"| {r['verdict']} | `{r['lineID']}` | {r.get('tier') or r['kind']} | {_cell(r['text'])} | {why} |")
+        out.append(f"| {r['verdict']} | `{r['lineID']}` | {r.get('tier') or r['kind']} | {r.get('stageSource') or '-'} | {_cell(r['text'])} | {why} |")
     return '\n'.join(out) + '\n'
 
 
@@ -274,5 +340,7 @@ def write(out_dir=REPORT_DIR):
 
 
 def check_written(out_dir=REPORT_DIR):
-    _, files = _texts()
-    return all((out_dir / n).is_file() and (out_dir / n).read_text(encoding='utf-8') == t for n, t in files.items())
+    """(report files current?, number of real voice failures). Content to-dos do not count (F43)."""
+    data, files = _texts()
+    fresh = all((out_dir / n).is_file() and (out_dir / n).read_text(encoding='utf-8') == t for n, t in files.items())
+    return fresh, sum(s['fail'] for s in data['summary'].values())

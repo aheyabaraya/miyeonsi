@@ -222,6 +222,30 @@ class IngestWiring(unittest.TestCase):
         self.assertIn('HON_LEVEL_MISMATCH', {i['code'] for i in findings['casual']})
 
 
+class SceneReportF43(unittest.TestCase):
+    def test_stage_ranges_file_read_and_absent(self):
+        import tempfile
+        from db.tools.voice import scene_report as sr
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / 'stage_ranges.jsonl'
+            self.assertEqual(sr.load_stage_ranges(path), {})
+            path.write_text(json.dumps({'event_id': 'ev.2024-05.festival', 'beat_id': 'm05.b3', 'game_cast_id': 'cast.04',
+                                        'stages': [40, 60]}) + '\n', encoding='utf-8')
+            self.assertEqual(sr.load_stage_ranges(path), {('ev.2024-05.festival', 'm05.b3', 'cast.04'): [40, 60]})
+
+    def test_variant_todo_is_not_a_voice_failure(self):
+        from db.tools.voice import scene_report as sr
+        issues = [{'code': 'VARIANT_MISSING', 'severity': 'fail'}, {'code': 'PUNCT_EXCL_OVER', 'severity': 'warn'}]
+        real, todo, verdict = sr._split_todo(issues)
+        self.assertEqual(([i['code'] for i in real], [i['code'] for i in todo], verdict),
+                         (['PUNCT_EXCL_OVER'], ['VARIANT_MISSING'], 'warn'))
+        self.assertEqual(sr._split_todo([{'code': 'HON_LEVEL_MISMATCH', 'severity': 'fail'}])[2], 'fail')
+
+    def test_lua_override_moves_only_the_month(self):
+        lua = load_profile(PROFILES_DIR / 'cast.cast.04.voice.json')
+        self.assertEqual(lua['speechTiers']['rules']['senior']['casual'], {'minStage': 40, 'minMonth': '2024-05'})
+
+
 class Batch(unittest.TestCase):
     def test_drift_warns(self):
         results = [check_line('알았어요.', ENFP, ctx(register='play')) for _ in range(31)]
