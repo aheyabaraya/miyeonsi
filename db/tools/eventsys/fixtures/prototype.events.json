@@ -8,6 +8,9 @@
     "source": "docs/design/event-system/README.md 4.1; EV26"
   },
   "beatFlags": {
+    "m03.b2": {"capSlots": ["@main"]},
+    "m03.b3": {"capSlots": ["@main"]},
+    "m03.b4": {"capSlots": ["@main"]},
     "m03.b6": {"highExpectation": true, "source": "docs/design/event-system/first-month.md 4 b6; 15 page date invitation"}
   },
   "events": [
@@ -43,6 +46,7 @@
       "beats": [
         {
           "beatID": "m05.b1",
+          "capSlots": ["@main"],
           "order": 100,
           "place": "학생회관",
           "slots": [
@@ -119,6 +123,7 @@
         },
         {
           "beatID": "m05.b3",
+          "capSlots": ["@main"],
           "order": 300,
           "place": "운동장",
           "slots": [
@@ -149,6 +154,7 @@
         },
         {
           "beatID": "m05.b4",
+          "capSlots": ["@main"],
           "order": 400,
           "place": "축제장",
           "slots": [
@@ -299,6 +305,7 @@
       "beats": [
         {
           "beatID": "m07.b1",
+          "capSlots": ["@main"],
           "order": 100,
           "place": "경영학관",
           "slots": [
@@ -329,6 +336,7 @@
         },
         {
           "beatID": "m07.b2",
+          "capSlots": ["@main"],
           "order": 200,
           "place": "식당",
           "slots": [
@@ -375,6 +383,7 @@
         },
         {
           "beatID": "m07.b3",
+          "capSlots": ["@main"],
           "order": 300,
           "place": "정문 거리",
           "slots": [
@@ -532,6 +541,7 @@
       "beats": [
         {
           "beatID": "m10.b1",
+          "capSlots": ["@main"],
           "order": 100,
           "place": "도서관",
           "slots": [
@@ -562,6 +572,7 @@
         },
         {
           "beatID": "m10.b2",
+          "capSlots": ["@main"],
           "order": 200,
           "place": "도서관",
           "slots": [
@@ -592,6 +603,7 @@
         },
         {
           "beatID": "m10.b3",
+          "capSlots": ["@main"],
           "order": 300,
           "place": "도서관",
           "slots": [
@@ -668,6 +680,7 @@
         },
         {
           "beatID": "m10.b5",
+          "capSlots": ["@main"],
           "order": 500,
           "place": "기숙사",
           "slots": [

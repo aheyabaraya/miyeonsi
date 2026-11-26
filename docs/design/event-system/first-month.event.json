@@ -177,6 +177,7 @@
       },
       {
         "beatID": "m03.b2",
+        "capSlots": ["@main"],
         "order": 200,
         "place": "loc.business_hall",
         "slots": [
@@ -205,6 +206,7 @@
       },
       {
         "beatID": "m03.b3",
+        "capSlots": ["@main"],
         "order": 300,
         "place": "loc.cafeteria",
         "slots": [
@@ -233,6 +235,7 @@
       },
       {
         "beatID": "m03.b4",
+        "capSlots": ["@main"],
         "order": 400,
         "place": "loc.student_hall",
         "slots": [
