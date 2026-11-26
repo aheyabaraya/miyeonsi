@@ -33,7 +33,10 @@
     80
    ]
   },
-  "stageRangesFile": "build/eventsys/stage_ranges.jsonl",
+  "stageRangesInputHash": [
+   "sha256:8f08e11584e974f4f64203d11bf1e604f0aff6d5e04ee6d8a9bedb45a4ca4396"
+  ],
+  "stageRangesSource": "db.tools.eventsys.ranges.rows() (same rows as build/eventsys/stage_ranges.jsonl)",
   "stageSources": {
    "range": 193
   },
