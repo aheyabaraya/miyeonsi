@@ -219,3 +219,16 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | NFR-CALC-02 | 사건 끝 처리는 런타임 `p2_core.py`와 같은 결과를 낸다 | F16, 런타임·세이브 계약 | FS-CALC-03 | 충족 | `test_eventsys_parity` |
 | NFR-CALC-03 | 같은 입력이면 같은 바이트를 낸다 | formulas 5절 | `__main__.py --json` | 충족 | `test_eventsys_cli`, `test_eventsys_budget` |
 
+## 장면 채우기 · 제작 2단계
+
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
+|---|---|---|---|---|---|
+| FR-SCN-01 | 프로토타입 사건의 모든 비트(와 도입·마무리)에 상황·시각·계절·날씨·장소·등장·배경이 있다 | Founder 2026-11-26(PR #27 검토), F15 (6) | FS-SCN-01 | 충족(초안) | `scenes` 검사 S002·S006·S008, `test_eventsys_scenes` |
+| FR-SCN-02 | 장면과 빈값은 비트 하나씩이 아니라 앞 사건 흐름에서 정한다 | F28 | FS-SCN-01·02, 사건별 `flowBasis` | 충족 | README 2.1·3절 검토 |
+| FR-SCN-03 | 기획서에 없는 것은 각색으로 표시하고, 성격은 MBTI 유형 문서에서만 가져온다 | AGENTS.md, F14 | 장면 `adaptation`, 쓰기 규칙 R3·R5 | 충족 | 문서 검토 |
+| FR-SCN-04 | 줄 생성 에이전트가 장면에 맞는 대사를 쓰도록 장면 맥락을 데이터로 넘긴다 | Founder 2026-11-26 | FS-SCN-04 | 부분(계약·함수. 묶음 연결은 대사 생성 단계) | `test_eventsys_scenes` `test_scene_block_contract` |
+| FR-SCN-05 | 배경은 하나의 스타일로 통일하고 사건(계절·시각·날씨)에 맞춘다 | Founder 2026-11-26 | FS-SCN-05, 26장 | 충족(Founder 화면 확인 전) | 등록표, 목업 |
+| NFR-SCN-01 | 새 그림마다 경로·sha256·크기·프롬프트·참고·생성기/모델/노력·권리 상태를 남긴다 | AGENTS.md 자산 이력, 과제 3번 | FS-SCN-05 | 충족 | `scenes --storage`(S007) |
+| NFR-SCN-02 | 큰 생성 원본은 git 밖에 둔다 | Founder 2026-11-26, loom 초상 방식 | `storageRoot` | 충족 | 등록표 `storageRoot` |
+| NFR-SCN-03 | 장면 데이터는 계산기 비트 데이터와 어긋나지 않는다(비트·자리·선택 축·장소) | 정본 하나 원칙 | FS-SCN-03 | 충족 | `scenes` 검사 S002~S005 |
+

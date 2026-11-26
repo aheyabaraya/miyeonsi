@@ -438,7 +438,8 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 4. 10월 경계에서 R1~R8을 판정한다. `--json`은 같은 입력이면 같은 바이트.
 
 ### 경계와 예외
-- 표가 정하지 않은 값(5월 b2·b4, 7월 b2·b4, 10월 b4·b5)은 `null`이다. 비관·낙관 두 번의 판정이 다르면 UNKNOWN이다.
+- 표가 정하지 않은 값은 `null`로 두고 비관·낙관 두 번의 판정이 다르면 UNKNOWN이다. 5월 b2·b4, 7월 b2·b4, 10월 b4·b5의 `null`은 제작 2단계(장면 채우기, F28)에서 채워 지금은 미정 입력이 없다.
+- 함정 비트의 함정 수는 `trapSlots`에 적힌 자리만 센다(검증 `model.py`와 같음, 장면 채우기에서 맞춤).
 - 그 시작 묶음을 주는 플레이어 유형이 궁합표에 없으면(새얀·루아 10·20, 나츠 30) 그 칸은 「해당 없음」(N/A)이고 판정에서 뺀다.
 - R5는 이탈 또는 점검 탈락을 관계가 끝나는 길로 센다(F27). 새얀이 최적 플레이로 3/29·5/24에 80이 되는 것은 알려진 항목(F26, EV16 적용 때 고침)으로 따로 낸다.
 - 엔딩은 계산하지 않는다(10월 경계에서 멈춤). 여러 히로인이 동시에 100인 경우는 F26(실패)을 참고 줄로만 적는다.
@@ -451,3 +452,35 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 - `python3 -m unittest discover -s db/tests`: 전부 통과.
 - `budget --json` 두 번 실행: 같은 sha256.
 - Ren'Py 실행·lint·플레이 시험: 안 함(Founder 지시로 중지).
+
+## 장면 채우기 · 제작 2단계 · 브랜치 `claude/scene-fill-3d2ed7`
+
+한 줄 요약: 프로토타입 공통 사건 4개의 도입·비트·마무리 30장면에 상황·시각·계절·날씨·장소·자리 역할·배경을 채우고, 줄 생성 에이전트에 넘길 장면 맥락(v1)을 정한다. 배경 26장을 기획서 VN 스타일로 새로 만들었다(원본은 git 밖). 게임 코드·시드·세이브는 바꾸지 않는다. 설계도는 [design-book 장 scene-fill](../design-book/parts/scene-fill.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-SCN-01 | 장면 데이터: 사건마다 도입·비트·마무리, 칸은 시각·계절·날씨·빛·장소·등장·선택 축·상황·자리 역할·분위기·배경·각색·근거. 사건마다 앞 사건 흐름 근거 | 구현됨(초안) | `docs/design/scene-fill/scenes.json` | Founder 2026-11-26, F15 (6), F28 |
+| FS-SCN-02 | 정해지지 않은 비트 값(5월 b2·b4, 7월 b2·b4, 10월 b4·b5)을 앞 사건 흐름으로 정함: 함정 3곳(ISTP·ENFP·INFP), 기억 열쇠 `act.since.*`, 딴청 −5 | 구현됨 | `db/tools/eventsys/fixtures/prototype.events.json` | F28, traps.md, 유형 문서 7.5 |
+| FS-SCN-03 | 장면 검사 S001~S009(열거값, 계산기 비트와 일치, 등장, 선택 축, 장소, 배경 등록, 파일 해시, 글, 계절) | 구현됨 | `db/tools/eventsys/scenes.py`, `python3 -m db.tools.eventsys scenes [--storage]` | README 7절 |
+| FS-SCN-04 | 줄 생성 에이전트 입력 계약: 장면 맥락 v1과 쓰기 규칙 6줄. `--block <장면 ID>`로 만든다 | 구현됨(계약·함수). 묶음(packet) 연결은 미구현 | `scenes.scene_block`, `line-agent-input.example.json` | README 4절, F14, F16 |
+| FS-SCN-05 | 배경 등록표: 경로·sha256·크기·프롬프트·참고 그림·생성 경로·권리 상태 | 구현됨 | `docs/design/scene-fill/backgrounds.json`, 원본 `/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/` | Founder 2026-11-26 |
+| FS-SCN-06 | 비트 하나 화면 목업(배경 + 등장 히로인 + 자리 표시 대사) | 구현됨(정지 그림) | `docs/design/scene-fill/mock/m03-b5.jpg` | 과제 4번 |
+
+### 동작 흐름
+1. 작가(이 세션)가 앞 사건 흐름(본편 같은 날 사건, 앞 공통 사건의 기억·결론, 등장 규칙)을 읽고 `scenes.json`을 쓴다.
+2. 비트마다 배경 ID를 정하고, 없는 배경은 Codex `gpt-6-luna`(medium)로 만들어 git 밖에 두고 등록표에 해시를 적는다.
+3. `python3 -m db.tools.eventsys scenes`가 장면을 계산기 비트·자리·선택 축과 대조한다. `--storage`는 파일 해시까지 본다.
+4. 다음 단계에서 묶음 만들기가 `scenes.scene_block()`의 장면 맥락을 에이전트 묶음에 넣는다.
+
+### 경계와 예외
+- 5·7·10월의 `@a`·`@b`는 도입에서 정하는 등장이라 0~2명이다. 상황 글은 자리 중립, 사람별 동작은 `slotRoles`. 등장하지 않은 자리는 쓰지 않는다.
+- 장면 맥락에는 플레이어가 고른 것·점수·기억 상태를 넣지 않는다(F16 한 갈래). 기억은 꽂는 한마디로만.
+- 7월 사건 이름 「방학 전」과 본편 7/19(이미 방학)가 어긋난다. 장면은 계절학기 마지막 날로 두고 Founder 결정을 기다린다.
+- 배경 권리: 「Founder-commissioned generation, release clearance not yet confirmed」. 게임 폴더에는 아직 넣지 않는다.
+
+### 확인한 것
+2026-11-26, macOS arm64, 이 브랜치(main `2daa393` 위).
+- `python3 -m db.tools.eventsys scenes --storage`: 결과는 PR 「확인」 절.
+- `python3 -m db.tools.eventsys budget`: R1·R2·R4~R8 PASS, R3 UNKNOWN(EV10), 미정 입력 0.
+- `python3 -m unittest discover -s db/tests -p 'test_eventsys*.py'`: 결과는 PR 「확인」 절.
+- Ren'Py 실행·lint·플레이 시험: 안 함(Founder 지시). 목업은 Pillow 합성.

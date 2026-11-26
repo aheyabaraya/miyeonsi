@@ -1,6 +1,6 @@
 {
  "_about": "Node graph of the production-DB flow shown by docs/design-book/db-graph.html. Update in the same PR whenever a tool, file, check code or data path changes (docs/process/DESIGN_REVIEW_PROCESS.md). text is Markdown.",
- "asOf": "2026-11-25 · seed format 12",
+ "asOf": "2026-11-26 · seed format 12 · 장면 채우기(제작 2단계)",
  "columns": [
   20,
   270,
@@ -272,7 +272,7 @@
      "type": "check"
     }
    ],
-   "text": "migrate·change·F16·F20·F23·agentq·CSV·eventsys(계산기) 시험."
+   "text": "migrate·change·F16·F20·F23·agentq·CSV·eventsys(계산기·장면) 시험."
   },
   {
    "id": "build",
@@ -542,9 +542,13 @@
     {
      "label": "칸·예산 보고",
      "type": "check"
+    },
+    {
+     "label": "계산기 비트",
+     "type": "check"
     }
    ],
-   "text": "`python3 -m db.tools.eventsys validate|count|budget`. 3월 `first-month.event.json`과 5·7·10월 `fixtures/prototype.events.json`을 읽고, 점수 규칙은 `rules.py` 한 곳(시드 `rule_pole_affection`·`emotion`·`type_trap`), 사건 끝은 `conclude.py`(`p2_core`와 같은 결과 시험). 새얀 51사건과 달력은 `year.json`에서 읽는다. 단계 범위 파일 `build/eventsys/stage_ranges.jsonl`(`ranges.py`)은 아직 없다."
+   "text": "`python3 -m db.tools.eventsys validate|count|budget|scenes`. 3월 `first-month.event.json`과 5·7·10월 `fixtures/prototype.events.json`을 읽고, 점수 규칙은 `rules.py` 한 곳(시드 `rule_pole_affection`·`emotion`·`type_trap`), 사건 끝은 `conclude.py`(`p2_core`와 같은 결과 시험). 새얀 51사건과 달력은 `year.json`에서 읽는다. 단계 범위 파일 `build/eventsys/stage_ranges.jsonl`(`ranges.py`)은 아직 없다. 5·7·10월 빈값(5월 b2·b4, 7월 b2·b4, 10월 b4·b5)은 장면 채우기에서 채워 미정 입력 0. 함정 수는 `trapSlots` 자리만 센다."
   },
   {
    "id": "voice",
@@ -577,6 +581,10 @@
     {
      "label": "단계 범위",
      "type": "src"
+    },
+    {
+     "label": "장면 맥락 (예정)",
+     "type": "agent"
     }
    ],
    "out": [
@@ -589,7 +597,7 @@
      "type": "agent"
     }
    ],
-   "text": "사건·비트·선택지·등장 히로인·단계·말투 단계에 더해 비트의 상황 태그·장소, 선택지의 하는 일, mbti 등록부 커밋·sha256을 묶은 패킷(판 2). 이 값이 바뀌면 입력 해시가 바뀐다. 검사 P001~P016, 옛 판 1은 I301."
+   "text": "사건·비트·선택지·등장 히로인·단계·말투 단계에 더해 비트의 상황 태그·장소, 선택지의 하는 일, mbti 등록부 커밋·sha256을 묶은 패킷(판 2). 이 값이 바뀌면 입력 해시가 바뀐다. 검사 P001~P016, 옛 판 1은 I301. 다음 단계: 묶음 v3에 장면 맥락 v1(`sceneContext`)을 더하고 `situation`을 비트 장면 글로 바꾼다(지금 v2는 사건 목적 글뿐)."
   },
   {
    "id": "run",
@@ -736,6 +744,101 @@
     }
    ],
    "text": "`count`: 대사 칸 360, 히로인 실행 79, 실행 90, 경로 729/243/243/729. `budget`: 정책 opt·letter·min·slip1 × 시작 호감 0·10·20·30·40으로 10월 경계까지, 미정 값은 비관·낙관 두 번, 궁합표에 없는 묶음은 N/A. 결과(2026-11-26): R3만 UNKNOWN(EV10), 나머지 PASS. 새얀 이른 80은 알려진 항목(F26), R5는 탈락도 셈(F27). `--json`은 같은 입력이면 같은 바이트. 저장소에 넣지 않는 산출물."
+  },
+  {
+   "id": "bggen",
+   "col": 0,
+   "y": 470,
+   "title": "배경 생성",
+   "sub": "Codex gpt-6-luna · medium",
+   "kind": "agent",
+   "in": [],
+   "out": [
+    {
+     "label": "배경 원본",
+     "type": "src"
+    }
+   ],
+   "text": "`bin/loom-agent run --profile codex --model gpt-6-luna --effort medium`(Founder 지시 2026-11-26). 참고 그림 3장(기획서 VN 거리 배경, 기획서 11쪽 기숙사 사진, 첫 생성 정문 노을)은 렌더링만 참고. 첫 장으로 경로를 확인한 뒤 25장을 만들었다."
+  },
+  {
+   "id": "bgreg",
+   "col": 0,
+   "y": 580,
+   "title": "배경 등록표",
+   "sub": "backgrounds.json · 26장",
+   "kind": "src",
+   "in": [
+    {
+     "label": "배경 원본",
+     "type": "src"
+    }
+   ],
+   "out": [
+    {
+     "label": "배경 ID·해시",
+     "type": "src"
+    }
+   ],
+   "text": "`docs/design/scene-fill/backgrounds.json`: 경로·sha256·크기·프롬프트·참고·생성 실행·권리 상태(「Founder-commissioned generation, release clearance not yet confirmed」). 원본 PNG는 git 밖 `/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/`. 게임 폴더 연결은 그림 연결 단계."
+  },
+  {
+   "id": "scenefill",
+   "col": 1,
+   "y": 480,
+   "title": "장면 데이터",
+   "sub": "scenes.json · 30장면",
+   "kind": "seed",
+   "in": [
+    {
+     "label": "앞 사건 흐름",
+     "type": "src"
+    },
+    {
+     "label": "배경 ID",
+     "type": "src"
+    }
+   ],
+   "out": [
+    {
+     "label": "장면",
+     "type": "seed"
+    },
+    {
+     "label": "장면 맥락 v1",
+     "type": "agent"
+    }
+   ],
+   "text": "`docs/design/scene-fill/scenes.json`(시드 전 설계 데이터). 사건 4개 × 도입·비트·마무리마다 시각·계절·날씨·빛·장소·등장·선택 축·상황·자리 역할·분위기·배경·각색. 값은 앞 사건 흐름에서 정함(F28). `--block <장면 ID>`가 줄 생성 에이전트용 장면 맥락 v1을 만든다."
+  },
+  {
+   "id": "scenechk",
+   "col": 3,
+   "y": 700,
+   "title": "scenes 검사",
+   "sub": "S001~S009",
+   "kind": "check",
+   "in": [
+    {
+     "label": "장면",
+     "type": "seed"
+    },
+    {
+     "label": "계산기 비트",
+     "type": "check"
+    },
+    {
+     "label": "배경 ID·해시",
+     "type": "src"
+    }
+   ],
+   "out": [
+    {
+     "label": "통과 / S 코드",
+     "type": "check"
+    }
+   ],
+   "text": "`python3 -m db.tools.eventsys scenes [--storage]`. 열거값, 계산기 비트와 같은 비트·자리·선택 축·장소, 배경 등록, (`--storage`) 파일 sha256, 글, 계절과 달."
   }
  ],
  "links": [
@@ -966,6 +1069,42 @@
    "out": 1,
    "to": "evrep",
    "in": 0
+  },
+  {
+   "from": "bggen",
+   "out": 0,
+   "to": "bgreg",
+   "in": 0
+  },
+  {
+   "from": "bgreg",
+   "out": 0,
+   "to": "scenefill",
+   "in": 1
+  },
+  {
+   "from": "bgreg",
+   "out": 0,
+   "to": "scenechk",
+   "in": 2
+  },
+  {
+   "from": "scenefill",
+   "out": 0,
+   "to": "scenechk",
+   "in": 0
+  },
+  {
+   "from": "evsys",
+   "out": 2,
+   "to": "scenechk",
+   "in": 1
+  },
+  {
+   "from": "scenefill",
+   "out": 1,
+   "to": "packet",
+   "in": 2
   }
  ]
 }
