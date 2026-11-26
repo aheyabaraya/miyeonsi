@@ -669,4 +669,12 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 - 지난 달의 결론은 옮긴 세이브에서 다시 판정하지 않는다.
 
 ### 확인한 것
-{{CHECKS}}
+러너: Haiku 하위 에이전트(Founder 지시 2026-11-27 「코덱스 말고 바로」. Codex Sol 1·2회차 구현 뒤 사용 한도). 커밋 `a28f8bc`, 명령마다 종료 코드 기록.
+- `python3 -m unittest discover -s db/tests` — 262건 OK(건너뜀 1)
+- `yeardb.py check` — 9파일 바이트 일치 · `migrate.py --check` OK(판 14) · `eventsys score-table --check`·`ranges --check`(76줄) OK · `build_annual_module.py --check` OK · `save_compat.py check` OK(인벤토리 10, 출시 2, 옛 판 4 2, 이전 줄 7)
+- 런타임: phase3 `test_year_paths`(11)·`test_annual_continuity`(3) · phase7 `test_all_event_modules`(16)·`test_approved_player_paths`(1) · phase8 `test_pr12_ui_contract`(6)·`test_casanova_eye`(12)·`test_name_colors`(3) · phase9 `test_save_contract`(40)·`test_event_flow`(29)·`test_speech_tiers`(10)·`test_format5`(19)·`test_scene_fill_flow`(6)·`test_event_merge`(5) · `test_format5_export`(4) — 모두 OK
+- phase3 `test_presentation` 25건 중 15건 오류는 **main(`df2e682`)에서도 같다**(`FakeRenpy`에 `music` 없음, #37 소리 뒤). 이 PR과 무관해 고치지 않음
+- main 빌드 세이브 5개(3월 도입·b1 선택 전·b2·3/29 밤·10/24 밤)는 main 체크아웃에서 실제 명령으로 만들었다(`tests/phase9/make_f16_main_saves.py`)
+- Ren'Py 8.5.3(SDK, 한 번에 하나): lint 오류 없음. 3/29 걷기 PASS(단언 12): 판 5 게임으로 3/29 달력에서 새얀 사건 → 3월 사건 하나(도입 → b1~b6 → 마무리) → 밤 요약, 선택지는 화면 클릭(b5는 루아와 걷기). 화면 4장 `renpy/phase3-year-runtime/evidence/f16/`: b1 선택(정보 띠 「15:40 · 경영학관」, 강의실, 새얀만), b5 선택(「18:50 · 정문 앞」, 노을, 셋), 마무리(「22:30 · 기숙사 방」, 나인기), 밤 요약. 끝 상태: `completedEvents`에 `p3.common.m03` 하나, `concl.p3.common.m03.*` 켜짐, 나츠 `introduced`, 구조 지문 `1b49f6ac…`. 저녁 일정 「혼자 쉬기」 두 번은 처리기 명령(앞 판과 같음)
+- 시험이 다시 쓰는 기존 증거 파일(`PHASE3_LEGAL_PATHS.*`, `phase7/approved-player-paths.json`)은 되돌렸다
+- 안 함: 5·7·10월 Ren'Py 걷기, 옛 세이브의 Ren'Py 실기 불러오기·새 세이브 왕복, 전체 Ren'Py 시험 묶음, `local_verify.sh` 한 번에 전체, Windows·패키지 빌드
