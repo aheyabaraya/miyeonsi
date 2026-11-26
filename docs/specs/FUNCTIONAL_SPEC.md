@@ -176,17 +176,17 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 
 | 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
 |---|---|---|---|---|
-| FS-VOICE-01 | 말투 프로필 `miyeonsi.voice_profile.v1`: MBTI 유형마다 JSON 하나, 공통 → 유형 → 배역 → 호감 단계 → 감정 꼬리표 순 덮어쓰기 | 미구현(설계) | README 3절, `voice/profiles/type.<MBTI>.voice.json` 예정 | F7·F11·F14·F15 |
-| FS-VOICE-02 | 한 줄 검사 `check_line`: 문장 분리 → 종결어미 → 높임 수준 → 문장부호·이모티콘 → 길이 → 호칭 → 금지 표현 → 통과/경고/실패 | 미구현(설계) | README 2·4절, `tools/voice/voice_check.py` 예정 | F7 |
-| FS-VOICE-03 | 말투 수준 변형 검사 `check_variants`: 해요체·반말 변형이 닿는 수준마다 있고 핵심 내용이 같은지 | 미구현(설계) | README 3.7·3.8 | F20·F22 |
-| FS-VOICE-04 | 애교 꾸밈: 호감 80 이상 반말 대사의 선택 꾸밈, 금지 자리만 검사 | 미구현(설계) | README 3.9 | F22 |
-| FS-VOICE-05 | 한마디(감정·기억·단계·감정 이동) 검사 기본값 | 미구현(설계) | README 3.5·3.6 | F16·F19·F21 |
-| FS-VOICE-06 | 호감 단계 검사: 단계 비트는 단계 하나, 그 밖은 닿는 단계 전부에서 맞아야 함 | 미구현(설계) | README 3.4 | F16·F21 T-A |
-| FS-VOICE-07 | 이름 토큰 `{cast:…\|조사}`·`{player}`·`{addr:player}` 이해, 호칭은 관계로 | 미구현(설계) | README 9.1 | 변경 관리 C2 |
-| FS-VOICE-08 | 배치 검사 `check_batch`: 어미 쏠림·느낌표·장난 흉내 비율 | 미구현(설계) | README 4.4 | F7 |
-| FS-VOICE-09 | 판·해시 `profile_fingerprint`를 오래된 칸 찾기(R1)에 넘김 | 미구현(설계) | README 9.2 | 변경 관리 R1 |
+| FS-VOICE-01 | 말투 프로필 `miyeonsi.voice_profile.v1`: MBTI 유형마다 JSON 하나, 공통 → 유형 → 배역 → 호감 단계 → 감정 꼬리표 순 덮어쓰기 | 구현됨(제작 3단계) | README 3절, `voice/profiles/type.<MBTI>.voice.json` 예정 | F7·F11·F14·F15 |
+| FS-VOICE-02 | 한 줄 검사 `check_line`: 문장 분리 → 종결어미 → 높임 수준 → 문장부호·이모티콘 → 길이 → 호칭 → 금지 표현 → 통과/경고/실패 | 구현됨(제작 3단계) | README 2·4절, `tools/voice/voice_check.py` 예정 | F7 |
+| FS-VOICE-03 | 말투 수준 변형 검사 `check_variants`: 해요체·반말 변형이 닿는 수준마다 있고 핵심 내용이 같은지 | 구현됨(제작 3단계) | README 3.7·3.8 | F20·F22 |
+| FS-VOICE-04 | 애교 꾸밈: 호감 80 이상 반말 대사의 선택 꾸밈, 금지 자리만 검사 | 구현됨(제작 3단계) | README 3.9 | F22 |
+| FS-VOICE-05 | 한마디(감정·기억·단계·감정 이동) 검사 기본값 | 구현됨(제작 3단계, 한마디 대사 없음) | README 3.5·3.6 | F16·F19·F21 |
+| FS-VOICE-06 | 호감 단계 검사: 단계 비트는 단계 하나, 그 밖은 닿는 단계 전부에서 맞아야 함 | 구현됨(제작 3단계) | README 3.4 | F16·F21 T-A |
+| FS-VOICE-07 | 이름 토큰 `{cast:…\|조사}`·`{player}`·`{addr:player}` 이해, 호칭은 관계로 | 구현됨(제작 3단계) | README 9.1 | 변경 관리 C2 |
+| FS-VOICE-08 | 배치 검사 `check_batch`: 어미 쏠림·느낌표·장난 흉내 비율 | 구현됨(제작 3단계) | README 4.4 | F7 |
+| FS-VOICE-09 | 판·해시 `profile_fingerprint`를 오래된 칸 찾기(R1)에 넘김 | 구현됨(함수. R1 연결은 db 쪽) | README 9.2 | 변경 관리 R1 |
 | FS-VOICE-10 | 음성 자산의 「문장이 바뀌면 음성 낡음」 칸 | 미구현(설계) | README 9.3 | 변경 관리 C1 |
-| FS-VOICE-11 | 유형 말투 문서 틀(조사 근거/초안 표시) | 문서 있음 | [types/TEMPLATE.md](../design/voice/types/TEMPLATE.md) | F14 |
+| FS-VOICE-11 | 유형 말투 문서 틀(조사 근거/초안 표시) | 문서 있음 · ENFP·INFP·ISTP 초안(제작 3단계) | [types/TEMPLATE.md](../design/voice/types/TEMPLATE.md) | F14 |
 | FS-VOICE-12 | 플레이어 선택지·대사 문체 | 초안 | [player.md](../design/voice/player.md) | 기획서 12·15쪽 |
 
 ### 동작 흐름
@@ -500,3 +500,37 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 - `python3 -m unittest discover -s db/tests -p 'test_eventsys*.py'`: 결과는 PR 「확인」 절.
 - `bash renpy/phase3-year-runtime/scripts/local_verify.sh`(Python만): 통과. 세이브 호환 6 inventories, 4 migrations. 새 시험 `test_scene_fill_flow`, `test_name_colors`.
 - Ren'Py(Founder 허락, 필요한 부분만): lint exit 0, 3월 길 한 번 + 스크린숏 5장(README 10.6). 전체 자동 플레이는 안 함.
+
+## 말투 검사기 · 제작 3단계
+
+한 줄 요약: PR 4 설계대로 말투 검사기를 제작 도구로 만들고(게임 실행에는 안 들어감), 프로토타입 세 유형(ENFP·INFP·ISTP)과 공통·플레이어 말투 프로필을 쓰고, 장면 채우기 초안 대사에 돌려 결과 보고를 냈다. 대사는 고치지 않았다. 설계 정본: [docs/design/voice/README.md](../design/voice/README.md) 12절. 설계도: [`#voice-checker`](../design-book/parts/voice-checker.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-VCHK-01 | 말투 프로필 5개: 공통 `voice.global`, 유형 `voice.type.ENFP`·`INFP`·`ISTP`, 플레이어 `voice.player`. `extends`로 상속, `forbidden`은 합침 | 구현됨(초안) | `db/voice/profiles/*.json` | F14, README 3절 |
+| FS-VCHK-02 | 유형 말투 문서 3개([조사]/[초안] 표시, 예시 대사는 검사기 통과) | 초안 | `docs/design/voice/types/{ENFP,INFP,ISTP}.voice.md` | F14, TEMPLATE |
+| FS-VCHK-03 | `check_line`·`check_variants`·`check_batch`·`profile_fingerprint`, 결과 `voice_check_result.v1` | 구현됨 | `db/tools/voice/` | README 4·6절 |
+| FS-VCHK-04 | 호감 단계 목록 검사: 단계마다 덮어쓴 프로필로 돌고 `verdictByStage`와 가장 나쁜 판정 | 구현됨 | `check.py` `check_line` | README 3.4 |
+| FS-VCHK-05 | 말투 수준 변형 검사: 닿는 수준 계산(관계·달·단계), `VARIANT_MISSING/EXTRA/TIER_LEVEL/CONTENT_DRIFT/IDENTICAL` | 구현됨 | `check.py` `check_variants`, `tier_for` | F20·F22, README 3.8 |
+| FS-VCHK-06 | 플레이어 대사·선택지 검사(선택지 길이·문장 수·끝 부호, 세 선택지 길이 차) | 구현됨(초안 규칙) | `player.voice.json`, `choice_skew` | player.md 3.1·3.2 |
+| FS-VCHK-07 | ingest 연결: 형식 → 말투 → 점수. `MIYEONSI_VOICE_VALIDATOR`가 없으면 저장소 검사기를 쓴다. 등록부에 세 배역 말투 프로필 | 구현됨 | `agentq/contracts.py` `default_voice`, `db/agent_registry.json` | INGEST_SPEC, F20_VARIANT_SPEC |
+| FS-VCHK-08 | 장면 채우기 대사 검사 보고(JSON + 한국어 표), `--check`로 최신인지 확인 | 구현됨 | `python3 -m db.tools.voice scene-report`, `docs/design/voice/reports/scene-fill-draft.*` | 과제 3번 |
+| FS-VCHK-09 | 한 줄 CLI: JSONL 입력 → 결과 JSONL, 종료 코드 0/1/2 | 구현됨 | `python3 -m db.tools.voice check` | README 6.2 |
+| FS-VCHK-11 | 화면별 금지 예외: 장면 `dialogueChannel` → ctx `channel`, 프로필 `forbiddenExceptions`(ISTP 문자 화면 「ㅇㅋ·ㅇㅇ·ㄱㄱ」). ENFP 느낌표 줄 비율 50%. 세 유형 프로필 0.2.0 승인 | 구현됨 | `check._stage_issues`, `scenes.json`, `db/voice/profiles/` | F40 |
+| FS-VCHK-12 | 단계 근거: 계산기 단계 범위 파일(비트 × 히로인)을 읽고, 없으면 달별 표 + 「어림」 표시. `VARIANT_MISSING`·`VARIANT_EXTRA`는 「콘텐츠 할 일: 판 필요」로 분리, `--check`는 진짜 말투 실패·낡은 보고에만 실패. 루아 배역 덮어쓰기는 달만 | 구현됨 | `scene_report.load_stage_ranges`·`_split_todo`, `cast.cast.04.voice.json` | F42 수정, F43 |
+| FS-VCHK-10 | 첫 만남 전은 해요체만 닿음: 프로필 `speechTiers.firstMeeting`, ctx `beforeFirstMeeting`. 보고는 시드의 `introduced` 효과(없으면 첫 active 등장)로 첫 만남 사건을 찾는다 | 구현됨 | `check.tier_for`, `scene_report.first_meetings` | F39 |
+
+### 동작 흐름
+1. `scene-report`가 시드 `event_line`·`choice_option`에서 프로토타입 사건 4개(`p3.common.m03|m05|m07|m10.*`)의 줄을 읽는다.
+2. 히로인 줄은 배역 MBTI 프로필로 `check_variants({원고 말투 수준: 문장})`, 플레이어 줄·선택지는 플레이어 프로필로 `check_line`. 서술·나인기 줄은 프로필이 없어 세기만 한다.
+3. ctx 가정: 상대 플레이어, 관계 동기, 닿는 단계 = 달별 근사표(3월 0~80, 5월 20~, 7월 40~, 10월 60~).
+4. 히로인별 `check_batch`, 선택지 묶음별 길이 차를 더해 JSON과 표를 쓴다.
+
+### 경계와 예외
+- 검사기는 판정만 한다. 대사 수정은 Founder 결정 뒤 다른 단계에서 한다.
+- 규칙 통과는 그 히로인다움의 보증이 아니다(README 7절). 사람 검토가 남는다.
+- 상대·관계·단계가 다르면 판정이 바뀐다. 지금 값은 가정이다(보고서 「가정」 표).
+- 문턱은 모두 「넘으면」이다(`> 값`). 설계서의 「4개 경고」 같은 표현은 `warn: 3`으로 적었다.
+
+### 확인한 것
+2026-11-26, macOS, Python 3.14: `python3 -m unittest discover -s db/tests` 전부 통과(새 `test_voice_check` 포함), `yeardb.py check` 바이트 일치, `eventsys scenes`·`validate` 통과, `voice scene-report --check` 최신. Ren'Py 실행 안 함(게임 코드 안 바뀜).
