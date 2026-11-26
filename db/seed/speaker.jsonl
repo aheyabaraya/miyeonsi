@@ -1,6 +1,7 @@
-{"speaker_id":"intruder","name":"침입한 목소리","actor_id":null,"sort_order":4}
-{"speaker_id":"lua","name":"루아","actor_id":"actor.lua","sort_order":5}
-{"speaker_id":"naingi","name":"나인기","actor_id":null,"sort_order":3}
-{"speaker_id":"narrator","name":"","actor_id":null,"sort_order":0}
-{"speaker_id":"player","name":"나","actor_id":null,"sort_order":1}
-{"speaker_id":"saeyan","name":"새얀","actor_id":"actor.saeyan","sort_order":2}
+{"speaker_id":"intruder","name":"침입한 목소리","actor_id":null,"sort_order":4,"name_color":"#9b3b3b"}
+{"speaker_id":"lua","name":"루아","actor_id":"actor.lua","sort_order":5,"name_color":null}
+{"speaker_id":"naingi","name":"나인기","actor_id":null,"sort_order":3,"name_color":"#2e5c7a"}
+{"speaker_id":"narrator","name":"","actor_id":null,"sort_order":0,"name_color":"#be7f55"}
+{"speaker_id":"natsu","name":"나츠","actor_id":"actor.natsu","sort_order":6,"name_color":null}
+{"speaker_id":"player","name":"나","actor_id":null,"sort_order":1,"name_color":"#6f532a"}
+{"speaker_id":"saeyan","name":"새얀","actor_id":"actor.saeyan","sort_order":2,"name_color":null}

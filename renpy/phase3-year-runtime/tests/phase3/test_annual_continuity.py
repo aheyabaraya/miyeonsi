@@ -51,10 +51,11 @@ class AnnualContinuityTests(unittest.TestCase):
 
     def test_all_51_events_and_choice_references(self):
         events = self.raw["events"]
-        self.assertEqual(len(events), 51)
-        self.assertEqual(len({e["id"] for e in events}), 51)
-        self.assertEqual(len(self.catalog["choiceIDs"]), 101)
-        self.assertEqual(len(self.raw["calendarEntries"]), 14)
+        # 51 draft events + 30 scene-fill events (22 beat choices x 3 options)
+        self.assertEqual(len(events), 81)
+        self.assertEqual(len({e["id"] for e in events}), 81)
+        self.assertEqual(len(self.catalog["choiceIDs"]), 101 + 66)
+        self.assertEqual(len(self.raw["calendarEntries"]), 15)  # + scene-fill 2024-10-24
         self.assertEqual(set(self.bundle["sourceEventIDs"]), {e["id"] for e in events})
         ids = {option["id"] for e in events for option in (e.get("choice") or {}).get("options", [])}
         self.assertEqual(ids, self.catalog["choiceIDs"])
@@ -141,7 +142,7 @@ class AnnualContinuityTests(unittest.TestCase):
                 self.assertEqual(state["ending"]["eventID"], ending)
                 self.assertTrue(state["endingSeen"])
                 if outcome != "early_close":
-                    self.assertEqual(len(run.entered_dates), 14)
+                    self.assertEqual(len(run.entered_dates), 15)  # + scene-fill 2024-10-24
 
 
 if __name__ == "__main__":

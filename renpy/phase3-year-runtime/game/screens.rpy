@@ -37,6 +37,14 @@ style quiet_button is button:
     background None
     hover_background Solid("#f5f4f718")
     padding (12, 7)
+style scene_control_button is button:
+    background None
+    hover_background Solid("#7896d722")
+    padding (9, 4)
+style scene_control_button_text is button_text:
+    size 16
+    color "#5a6688"
+    hover_color "#28283c"
 style quiet_button_text is button_text:
     size 19
     color "#f5f4f7"
@@ -92,17 +100,12 @@ style p12_title_link_text is button_text:
     color "#293b51"
     hover_color "#172a3f"
     insensitive_color "#8b929a"
-style p12_choice_card is button:
-    background Solid("#f7f3eaf4")
-    hover_background Solid("#fff8ec")
-    selected_background Solid("#fff8ec")
-    insensitive_background Solid("#bbbcc7cc")
-    padding (22, 19)
-style p12_choice_card_text is button_text:
-    size 25
-    color "#1b2a3d"
-    hover_color "#142235"
-    insensitive_color "#646a78"
+style scene_choice_row is button:
+    background Frame("images/ui/scene-choice-row.png", 14, 14)
+    hover_background Frame("images/ui/scene-choice-row-focus.png", 14, 14)
+    selected_background Frame("images/ui/scene-choice-row-focus.png", 14, 14)
+    insensitive_background Frame("images/ui/scene-choice-row-off.png", 14, 14)
+    padding (20, 3)
 style p12_soft_button is button:
     background Solid("#f7f3e8e8")
     hover_background Solid("#ffffff")
@@ -237,54 +240,51 @@ screen story_stage():
     add stage_background() xysize (1600, 900)
     for item in view['actors']:
         add AnimatedActor(item['actorID'], active_pose) xpos item['x'] ypos item['bottom'] xanchor .5 yanchor 1.0 zoom item['zoom']
-    add Solid("#1424378c") xpos 0 ypos 0 xysize (1600, 112)
-    add Solid("#d6a59b") xpos 79 ypos 34 xysize (4, 44)
-    if view['participants']:
-        hbox:
-            xpos 317 ypos 43 spacing 13
-            for participant in view['participants']:
-                frame:
-                    background Solid("#fff9eeed" if participant['active'] else "#27394dca")
-                    padding (16, 7)
-                    xmaximum 310
-                    hbox:
-                        spacing 9
-                        text participant['name'] xmaximum 195 size 19 color ("#25394e" if participant['active'] else "#eff4f8")
-                        if participant['active']:
-                            text "대화 중" size 15 color "#5e7184" yalign .5
+    # Scene-fill mock: top-right info badge "date · weather · clock · place" from the event's sceneInfo.
     if run_state and not gallery_replay:
-        text current_date() xpos 96 ypos 48 size 21 color "#fff6eb"
+        frame:
+            id "scene_badge"
+            background Frame("images/ui/scene-badge.png", 14, 14)
+            xpos 1576 xanchor 1.0 ypos 24 xminimum 536 ysize 46 padding (24, 0)
+            text scene_badge_text() size 22 color "#ffffff" xalign .5 yalign .5
 
 screen scene_controls():
     if gallery_replay:
         textbutton "회상 마치기" id "replay_exit" action EndReplay(confirm=True) style "quiet_button" xpos 1310 ypos 844
     elif run_state and not module_review_mode:
         hbox:
-            xpos 658 ypos 839 spacing 3
-            textbutton "수첩" action ShowMenu("journal") style "quiet_button"
-            textbutton "대화 기록" id "scene_history" action ShowMenu("history") style "quiet_button"
-            textbutton "저장" id "scene_save" action ShowMenu("save") style "quiet_button"
-            textbutton "불러오기" id "scene_load" action ShowMenu("load") style "quiet_button"
-            textbutton "자동" action Preference("auto-forward", "toggle") style "quiet_button"
-            textbutton "건너뛰기" action Skip() sensitive current_node() is not None and current_node().get('id') in persistent.year_read_line_ids style "quiet_button"
-            textbutton "메뉴" id "scene_menu" action ShowMenu("pause_menu") style "quiet_button"
+            xpos 1496 xanchor 1.0 ypos 832 spacing 0
+            textbutton "수첩" action ShowMenu("journal") style "scene_control_button"
+            textbutton "대화 기록" id "scene_history" action ShowMenu("history") style "scene_control_button"
+            textbutton "저장" id "scene_save" action ShowMenu("save") style "scene_control_button"
+            textbutton "불러오기" id "scene_load" action ShowMenu("load") style "scene_control_button"
+            textbutton "자동" action Preference("auto-forward", "toggle") style "scene_control_button"
+            textbutton "건너뛰기" action Skip() sensitive current_node() is not None and current_node().get('id') in persistent.year_read_line_ids style "scene_control_button"
+            textbutton "메뉴" id "scene_menu" action ShowMenu("pause_menu") style "scene_control_button"
 
 screen say(who, what):
-    add Solid("#0c192ac9") xpos 43 ypos 597 xysize (1514, 288)
-    add Solid("#e1b8a7") xpos 44 ypos 597 xysize (1512, 3)
+    # Scene-fill mock (docs/design/scene-fill/mock/m03-b5.jpg): rounded white box,
+    # blue border, blue nameplate above its top-left corner, dark text.
+    frame:
+        id "dialogue_box"
+        background Frame("images/ui/scene-dialogue-box.png", 26, 26)
+        xpos 60 ypos 690 xysize (1480, 180)
     if persistent.high_contrast:
-        add Solid("#101c2af7") xpos 43 ypos 597 xysize (1514, 288)
-    add Solid("#f5e9dd") xpos 88 ypos 615 xysize (254, 48)
-    text (who or "이야기") id "who" style "serif" xpos 105 ypos 621 size 28 color "#25364a" xmaximum 225
+        add Solid("#fffffff5") xpos 64 ypos 694 xysize (1472, 172)
+    frame:
+        id "nameplate"
+        background Frame(Transform("images/ui/scene-nameplate.png", matrixcolor=TintMatrix(speaker_color(active_speaker_id))), 18, 18)
+        xpos 90 ypos 650 xysize (240, 55) padding (12, 0)
+        text (who or "이야기") id "who" size 30 bold True color "#ffffff" xalign .5 yalign .5 xmaximum 216
     window:
         id "window"
         background None
-        xpos 101 ypos 672 xsize 1390 ysize 144 padding (0, 0)
+        xpos 110 ypos 728 xsize 1400 ysize 104 padding (0, 0)
         viewport:
             id "dialogue_text_scroll"
-            xsize 1380 ysize 126 mousewheel True draggable True scrollbars "vertical" arrowkeys True
-            text what id "what" style "serif" size persistent.text_size xsize 1350 line_spacing 10 color "#fff9f0"
-    text "▼" xpos 1473 ypos 790 size 23 color "#e1b8a7"
+            xsize 1390 ysize 104 mousewheel True draggable True scrollbars "vertical" arrowkeys True
+            text what id "what" size persistent.text_size xsize 1360 line_spacing 8 color "#28283c"
+    text "▼" xpos 1508 ypos 836 size 18 color "#7896d7"
     use scene_controls
 
 screen calendar_card(command):
@@ -315,20 +315,23 @@ screen route_choice(node, choices):
     key "repeat_K_RETURN" action NullAction()
     key "repeat_K_KP_ENTER" action NullAction()
     key "repeat_K_SPACE" action NullAction()
-    add Solid("#08172791")
-    add Solid("#e1b8a7") xpos 843 ypos 116 xysize (4, 661)
+    # Scene-fill choice (Founder 2026-11-26): the dialogue box grows upward (same x, width and
+    # bottom edge as the say box) and the options are picked inside it; portraits stay as in dialogue.
+    $ box = choice_box_layout(node, choices, persistent.text_size)
+    $ asker = active_speaker_id not in (None, "narrator")
     frame:
-        background Solid("#1a2a3df1")
-        xpos 854 ypos 116 xsize 670 ysize 662 padding (23, 26)
+        id "choice_box"
+        background (Solid("#fffffff8") if persistent.high_contrast else Frame("images/ui/scene-dialogue-box.png", 26, 26))
+        xpos 60 ypos 870 yanchor 1.0 xsize 1480 ysize box['height']
+        padding (50, box['top'], 50, 10)
         vbox:
-            spacing 18
-            text "CHOICE  /  당신의 선택" size 21 color "#e9c0af" kerning 1
-            text display_text(node['prompt']) substitute False style "serif" size 30 xsize 616 line_spacing 9 color "#fff9f0"
-            add Solid("#e1b8a780") xysize (616, 1)
+            spacing 6
             viewport:
-                xsize 620 ysize 465 mousewheel True draggable True scrollbars "vertical" arrowkeys True
+                id "choice_scroll"
+                xsize 1380 ysize box['rows'] mousewheel True draggable True arrowkeys True
+                scrollbars ("vertical" if box['scroll'] else None)
                 vbox:
-                    spacing 13
+                    spacing 4
                     for i, row in enumerate(choices):
                         if row['enabled'] and i < 9 and choice_ready:
                             key str(i + 1) action Return(row['command'])
@@ -336,23 +339,38 @@ screen route_choice(node, choices):
                             id row['option']['id']
                             action Return(row['command'])
                             sensitive row['enabled'] and choice_ready
-                            style "p12_choice_card"
+                            style "scene_choice_row"
                             hovered SetScreenVariable("focused_choice", row['option']['id'])
                             unhovered SetScreenVariable("focused_choice", None)
-                            xsize 605
+                            xsize (1356 if box['scroll'] else 1380)
                             hbox:
-                                spacing 17
-                                text (">" if focused_choice == row['option']['id'] else "%02d" % (i + 1)) size 21 color "#91695d" yoffset 5 xsize 37
+                                spacing 18
+                                text ("%d" % (i + 1)) size persistent.text_size bold True xsize 34 color ("#4a6cc9" if row['enabled'] else "#a3a9b8")
                                 vbox:
-                                    spacing 9
-                                    text display_text(row['option']['text']) substitute False size 24 xsize 506 line_spacing 7 color ("#25364a" if row['enabled'] else "#6e7781")
+                                    spacing 2
+                                    text display_text(row['option']['text']) substitute False size persistent.text_size xsize (1250 if box['scroll'] else 1274) line_spacing 4 color ("#28283c" if row['enabled'] else "#8a8fa0")
                                     if not row['enabled']:
-                                        text "이전 선택에 따라 지금은 고를 수 없습니다." size 18 color "#586579"
+                                        text "이전 선택에 따라 지금은 고를 수 없습니다." size 18 color "#8a8fa0"
                                     if persistent.show_numeric_outcomes:
                                         for effect in row['option'].get('effects', []):
                                             if visual_presentation.effect_text(effect, catalog):
-                                                text visual_presentation.effect_text(effect, catalog) size 18 color "#586579"
-            text "방향키 / Tab 이동  ·  Enter 선택  ·  숫자 1–9" size 18 color "#c4d0dc"
+                                                text visual_presentation.effect_text(effect, catalog) size 18 color "#5a6688"
+            # Key hints share the bottom line with the menu buttons (scene_controls, right side).
+            text "방향키 / Tab 이동  ·  Enter 선택  ·  숫자 1–9" size 16 color "#6b7590"
+    # The prompt sits where the nameplate goes, on one line just above the box.
+    hbox:
+        xpos 90 ypos (870 - box['height'] + 15) yanchor 1.0 spacing 10
+        if asker:
+            frame:
+                id "choice_nameplate"
+                background Frame(Transform("images/ui/scene-nameplate.png", matrixcolor=TintMatrix(speaker_color(active_speaker_id))), 18, 18)
+                xysize (240, 55) padding (12, 0)
+                text speaker_name(active_speaker_id) size 30 bold True color "#ffffff" xalign .5 yalign .5 xmaximum 216
+        frame:
+            id "choice_prompt"
+            background Frame("images/ui/scene-choice-row-focus.png", 14, 14)
+            ysize 55 padding (22, 0) xmaximum (1180 if asker else 1420)
+            text display_text(node['prompt']) substitute False size min(persistent.text_size, 32) color "#28283c" yalign .5 layout "nobreak"
     use scene_controls
 
 screen agenda(activities, rest_command):
@@ -649,7 +667,7 @@ screen preferences():
             text "글자 크기" size 26
             hbox:
                 spacing 10
-                for size, caption in [(28, "보통"), (31, "크게"), (36, "더 크게")]:
+                for size, caption in [(28, "보통"), (34, "크게"), (38, "더 크게")]:
                     textbutton caption id ("font_" + str(size)) action SetField(persistent, "text_size", size) selected persistent.text_size == size
             text "음악" size 26
             bar value Preference("music volume") xsize 600

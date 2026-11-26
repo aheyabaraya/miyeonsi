@@ -809,3 +809,45 @@ flowchart LR
 ### 확장할 때
 히로인·사건이 늘면 fixture(나중엔 시드)에 사건을 더하면 된다. 배역 MBTI는 `cast.jsonl`에서, A·B는 자리 `@a`·`@b`에서 읽는다. 규칙 값은 시드 행만 바꾼다. 점수 규칙을 바꿀 때는 `rules.py`만 고치고 `test_eventsys_rules`를 늘린다.
 
+## 장면 채우기 구조 · 제작 2단계
+
+### 책임
+맡는 것: 프로토타입 사건 장면 데이터(상황·시간·날씨·장소·자리 역할·배경), 정해지지 않은 비트 값(F28), 장면 검사, 줄 생성 에이전트용 장면 맥락 v1, 배경 등록표, 그리고 게임 반영(목업 화면, 정보 띠, 최종 초상 세 장, 배경 26장 게임 사본, 3월 b5 사건, 나츠 배역). 맡지 않는 것: 대사 쓰기·에이전트 실행(다음 단계), 에이전트 묶음 코드(`agentq/packet.py`), F16 런타임(비트 여러 개·결정·기억 쓰기).
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  FLOW[앞 사건 흐름<br/>year.json 본편 · 결론 · 기억 · 등장 표] --> SC[scenes.json<br/>장면 30]
+  FX[계산기 비트<br/>first-month · prototype fixture] --> CHK[scenes.py check<br/>S001~S009]
+  SC --> CHK
+  REG[backgrounds.json<br/>등록표 26] --> CHK
+  GEN[Codex gpt-6-luna medium<br/>loom-agent] --> STORE[(git 밖 storage/miyeonsi/backgrounds)]
+  STORE --> REG
+  SC --> BLOCK[scene_block<br/>장면 맥락 v1]
+  BLOCK -. 다음 단계 .-> PKT[agentq 묶음 v3]
+  SC --> MOCK[화면 목업]
+  STORE --> MOCK
+  SC -. S010 대조 .-> SEED[(db/seed<br/>event · scene · cast.08)]
+  STORE --> COPY[게임 사본<br/>images/backgrounds · portraits]
+  SEED --> EXP[yeardb export] --> YEAR[year.json<br/>sceneInfo · scenes]
+  YEAR --> UI[screens.rpy<br/>정보 띠 · 이름표 색 · 대사 상자]
+  LINES[lines/*.json<br/>대사 원고 4] --> SEEDGEN[seed-scenes<br/>장면 하나 = 게임 사건 하나]
+  SEEDGEN --> SEED
+  YEAR --> CORE[p2_core<br/>when 효과 · groupOutcome]
+  COPY --> UI
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 장면 데이터 | 장면 채우기(작가) | 검사, 장면 맥락, 목업, 이후 시드 | `scenefill.v1` |
+| 배경 등록표 | 장면 채우기 + 생성 실행 기록 | 검사(`--storage`), 그림 연결 단계 | `scenefill.backgrounds.v1` |
+| 장면 맥락 | `scenes.scene_block()` | 줄 생성 에이전트 묶음(다음 단계) | `sceneContextVersion` 1 |
+| 계산기 비트 값 | fixture(장면 채우기가 빈값을 채움) | 계산기 `budget`·`count` | `eventsys.design.v1` |
+
+### 정본과 다시 만드는 것
+정본: `scenes.json`, `backgrounds.json`, git 밖 배경 원본(해시로 고정). 다시 만드는 것: `line-agent-input.example.json`(`--block m03.b5`), 목업. 장면이 시드로 들어가면(`template_beat` 열 + 새 장면 표) 시드가 정본이 되고 이 JSON은 시드에서 다시 만든다.
+
+### 확장할 때
+사건을 더하면 `scenes.json`에 사건 하나(도입·비트·마무리)를 더하고 `scenes` 검사를 돌린다. 새 장소·시간이면 등록표에 배경 한 줄과 프롬프트를 더해 같은 경로(Codex `gpt-6-luna` medium, 같은 참고 그림 3장)로 만든다. 장면 맥락 칸을 바꾸면 `sceneContextVersion`을 올린다.
+

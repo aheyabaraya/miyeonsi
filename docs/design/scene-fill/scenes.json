@@ -1,0 +1,1110 @@
+{
+ "schema": "scenefill.v1",
+ "status": "draft — Founder reviewed March 2026-11-26, other months pending",
+ "developmentOnly": true,
+ "note": "Scene data for the 4 prototype common events (production step 2). Authored context for the line-generation agent and the screen, not game lines. Spec: README.md in this folder.",
+ "slotNote": "5·7·10월의 @a·@b는 도입에서 정한 등장(prototype.md 4.3)이다. 등장하지 않은 자리의 문장은 본문에서 빠진다.",
+ "enums": {
+  "season": [
+   "spring",
+   "summer",
+   "autumn",
+   "winter"
+  ],
+  "weather": [
+   "clear",
+   "cloudy",
+   "windy",
+   "rain",
+   "after_rain",
+   "snow"
+  ],
+  "timeOfDay": [
+   "morning",
+   "noon",
+   "afternoon",
+   "sunset",
+   "evening",
+   "night"
+  ],
+  "sceneKind": [
+   "entry",
+   "beat",
+   "ending"
+  ]
+ },
+ "events": [
+  {
+   "eventID": "ev.2024-03.opening",
+   "title": "개강총회 날",
+   "date": "2024-03-29",
+   "weekday": "금",
+   "insertAfter": "p3.saeyan.project",
+   "flowBasis": [
+    "3/8 「신발이 나온 하늘」(p3.saeyan.meet)에서 새얀과 루아(@a 임시)를 이미 만났다(PR 8, F25). @a에게는 두 번째 만남, @b는 첫 만남이다.",
+    "3/8은 비 갠 날(웅덩이 하늘). 3주 뒤 3/29는 맑고 쌀쌀한 강원도 산골의 늦은 3월로 둔다. 벚꽃은 아직(강원도 산간은 4월 중순).",
+    "앞 사건 결론·기억이 없는 첫 공통 사건이다. 점수 흐름은 14쪽 시작 호감 + 3/8 선택 결과뿐이다."
+   ],
+   "scenes": [
+    {
+     "sceneID": "ev.2024-03.opening.entry",
+     "kind": "entry",
+     "clock": "15:00",
+     "season": "spring",
+     "weather": "clear",
+     "timeOfDay": "afternoon",
+     "location": {
+      "id": "loc.business_hall",
+      "nameKo": "경영학관",
+      "spot": "2층 전공 강의실 앞 복도",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": null,
+     "situationKo": "금요일 오후. 오늘 저녁 개강총회 포스터가 복도 게시판마다 붙어 있다. 수업을 기다리는 새내기들 사이에서 세 사람과 마주친다.",
+     "slotRoles": {
+      "@main": "멀리서 먼저 손을 흔들며 다가온다",
+      "@a": "3월 8일 도서관 쪽 길에서 마주쳤던 사이(임시 배역 루아, PR 8). 조금 떨어져서 고개만 꾸벅 인사한다",
+      "@b": "처음 보는 얼굴. 창틀에 기대 휴대폰 충전기 선을 감고 있다(첫 만남)"
+     },
+     "moodKo": "새 학기 3주째. 설렘과 어색함이 반씩. 오늘 하루가 길어질 것 같은 예감",
+     "background": "bg.business_hall.corridor.spring_day",
+     "adaptation": [
+      "개강총회가 3/29 금요일 저녁이라는 날짜",
+      "@a가 3/8에 이미 만난 사이라는 연결(PR 8 각색 그대로)",
+      "@b의 첫 등장 모습"
+     ],
+     "sourceNote": "개강총회 3쪽, 경영학관 5쪽"
+    },
+    {
+     "sceneID": "m03.b1",
+     "kind": "beat",
+     "clock": "15:40",
+     "season": "spring",
+     "weather": "clear",
+     "timeOfDay": "afternoon",
+     "location": {
+      "id": "loc.business_hall",
+      "nameKo": "경영학관",
+      "spot": "2층 전공 강의실, 창가 자리",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main"
+     ],
+     "choiceAxis": {
+      "kind": "relationship",
+      "situationTag": "after_crowd_peak",
+      "trapFor": "ENFP"
+     },
+     "situationKo": "전공 기초 수업 직전. OT부터 3주 내내 사람들 사이를 돌던 {slot:@main}이 오늘도 점심을 여러 무리와 연달아 먹고 와서 창가 자리에 혼자 앉아 숨을 고른다. 앞줄 동기들이 {slot:@main}을 부른다. 플레이어는 어디에 앉을지 정한다.",
+     "slotRoles": {
+      "@main": "웃고 있지만 살짝 지친 기색으로 창밖을 본다"
+     },
+     "moodKo": "봄볕이 드는 조용한 창가",
+     "background": "bg.business_hall.classroom.spring_day",
+     "adaptation": [
+      "점심을 여러 무리와 먹고 왔다는 상황(after_crowd_peak 태그를 장면으로 옮김)"
+     ],
+     "sourceNote": "상황 태그 after_crowd_peak, 함정 근거 ENFP.md 7.5(F14), first-month.md b1"
+    },
+    {
+     "sceneID": "m03.b2",
+     "kind": "beat",
+     "clock": "17:00",
+     "season": "spring",
+     "weather": "clear",
+     "timeOfDay": "evening",
+     "location": {
+      "id": "loc.business_hall",
+      "nameKo": "경영학관",
+      "spot": "1층 대강의실(개강총회장)",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "personality",
+      "axis": "J/P"
+     },
+     "situationKo": "개강총회. 계단식 대강의실이 새내기와 선배로 꽉 찼다. 학생회장이 다음 달 MT 준비를 도울 신입생 도우미를 찾는다. 세 사람이 플레이어 쪽을 한 번씩 본다.",
+     "slotRoles": {
+      "@main": "이미 손을 반쯤 들고 들썩인다",
+      "@a": "맨 끝 줄 통로 쪽 자리",
+      "@b": "마이크 선이 꼬인 단상 옆에 서 있다"
+     },
+     "moodKo": "왁자지껄. 박수와 웃음. 형광등 아래 창밖은 아직 밝다",
+     "background": "bg.business_hall.auditorium.evening",
+     "adaptation": [
+      "개강총회에서 MT 도우미를 뽑는 장면(3쪽 개강총회·MT를 이어 붙임)",
+      "세 사람이 선 자리"
+     ],
+     "sourceNote": "개강총회·MT 3쪽"
+    },
+    {
+     "sceneID": "m03.b3",
+     "kind": "beat",
+     "clock": "18:00",
+     "season": "spring",
+     "weather": "clear",
+     "timeOfDay": "evening",
+     "location": {
+      "id": "loc.cafeteria",
+      "nameKo": "학생식당",
+      "spot": "메뉴판 앞 줄",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "personality",
+      "axis": "T/F"
+     },
+     "situationKo": "개강총회가 끝나고 과 사람들이 학생식당으로 뒤풀이를 간다. 벽 한 면을 채운 메뉴 36가지 앞에서 줄이 멈췄다. 세 사람이 플레이어 바로 뒤에 섰고 누가 먼저 고를지 아무도 못 정한다.",
+     "slotRoles": {
+      "@main": "메뉴판을 처음부터 다시 훑는다",
+      "@a": "쟁반을 두 손으로 들고 기다린다",
+      "@b": "줄 옆으로 비켜서 가격표를 본다"
+     },
+     "moodKo": "배고프고 시끄럽다. 선택 장애의 작은 소동",
+     "background": "bg.cafeteria.spring_evening",
+     "adaptation": [
+      "뒤풀이를 학생식당에서 한다는 설정"
+     ],
+     "sourceNote": "식당 메뉴 36가지 5쪽 공간 5번"
+    },
+    {
+     "sceneID": "m03.b4",
+     "kind": "beat",
+     "clock": "18:30",
+     "season": "spring",
+     "weather": "clear",
+     "timeOfDay": "evening",
+     "location": {
+      "id": "loc.student_hall",
+      "nameKo": "학생회관",
+      "spot": "1층 로비 동아리 부스",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "personality",
+      "axis": "S/N"
+     },
+     "situationKo": "식당에서 나오는 길에 학생회관 로비를 지난다. 동아리 모집 마지막 날이라 부스들이 하나둘 정리 중이다. 남은 부스의 선배가 넷을 붙잡고 가입 안내지와 지난해 활동 사진첩을 내민다.",
+     "slotRoles": {
+      "@main": "사진첩을 먼저 받아 넘긴다",
+      "@a": "안내지 그림을 오래 본다",
+      "@b": "접이식 부스 다리를 대신 접어 준다"
+     },
+     "moodKo": "정리 중인 부스의 어수선함. 창밖 하늘이 주황으로 물들기 시작",
+     "background": "bg.student_hall.lobby_booths.spring_dusk",
+     "adaptation": [
+      "동아리 모집 마지막 날이라는 설정"
+     ],
+     "sourceNote": "동아리 3쪽, 학생회관 5쪽"
+    },
+    {
+     "sceneID": "m03.b5",
+     "kind": "beat",
+     "clock": "18:50",
+     "season": "spring",
+     "weather": "clear",
+     "timeOfDay": "sunset",
+     "location": {
+      "id": "loc.main_gate",
+      "nameKo": "정문",
+      "spot": "정문 앞 광장",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "favor",
+      "stageBeat": true,
+      "writes": "mem.m03_walk"
+     },
+     "situationKo": "해가 산등성이에 걸렸다. 2차를 가는 무리는 정문 거리로 내려가고 넷만 정문 앞에 남았다. 셋은 각자 다른 길로 갈 참이다. 플레이어는 한 사람에게 같이 걷자고 말한다.",
+     "slotRoles": {
+      "@main": "호수 쪽으로 간다",
+      "@a": "도서관 쪽으로 간다",
+      "@b": "기숙사 쪽으로 간다"
+     },
+     "moodKo": "노을. 하루가 끝나 가는 아쉬움과 살짝 긴장된 공기",
+     "background": "bg.main_gate.spring_sunset",
+     "adaptation": [
+      "세 사람이 가는 방향(호수·도서관·기숙사)은 15쪽 데이트 장소와 기숙사에 맞춘 각색"
+     ],
+     "sourceNote": "15쪽 3번 데이트 상대 선택, 정문 거리 5쪽 공간 3번"
+    },
+    {
+     "sceneID": "m03.b6",
+     "kind": "beat",
+     "clock": "19:00",
+     "season": "spring",
+     "weather": "clear",
+     "timeOfDay": "sunset",
+     "location": {
+      "id": "loc.main_gate",
+      "nameKo": "정문",
+      "spot": "정문 앞에서 갈림길 쪽으로 몇 걸음",
+      "sourcePage": 5
+     },
+     "present": [
+      "@focus"
+     ],
+     "choiceAxis": {
+      "kind": "personality",
+      "axis": "E/I",
+      "flow": "next_if_positive",
+      "writes": "mem.m03_date"
+     },
+     "situationKo": "다른 둘과 헤어지고 둘만 남았다. 가로등이 하나씩 켜진다. 플레이어가 데이트를 권한다: 학교 호수 산책할래? / 도서관에서 같이 책 읽을래? / 잘 가, 다음에 봐.",
+     "slotRoles": {
+      "@focus": "b5에서 같이 걷기로 한 사람"
+     },
+     "moodKo": "둘만 남은 조용함. 노을 끝자락",
+     "background": "bg.main_gate.spring_sunset",
+     "adaptation": [],
+     "sourceNote": "15쪽 데이트 권유 예시 그대로"
+    },
+    {
+     "sceneID": "ev.2024-03.opening.ending",
+     "kind": "ending",
+     "clock": "22:30",
+     "season": "spring",
+     "weather": "clear",
+     "timeOfDay": "night",
+     "location": {
+      "id": "loc.dorm_room",
+      "nameKo": "기숙사 방",
+      "spot": "플레이어 1인실",
+      "sourcePage": 11
+     },
+     "present": [],
+     "choiceAxis": null,
+     "situationKo": "기숙사 방. 나인기가 오늘 만난 세 사람을 하나씩 짚으며 하루를 정리한다. 히로인마다 결론(좋음·보통·나쁨) 한 줄.",
+     "slotRoles": {},
+     "moodKo": "평화롭고 안전한 방(12쪽). 창밖은 아직 앙상한 나뭇가지와 별",
+     "background": "bg.dorm_room.spring_night",
+     "adaptation": [],
+     "sourceNote": "기숙사에서 하루 정리 5쪽 법칙 4, 방 11쪽, 창밖 계절 12쪽",
+     "speaker": "naingi"
+    }
+   ]
+  },
+  {
+   "eventID": "ev.2024-05.festival",
+   "title": "5월 축제",
+   "date": "2024-05-24",
+   "weekday": "금",
+   "insertAfter": "p3.saeyan.showing",
+   "flowBasis": [
+    "같은 날 오전 본편 「바람이 편집한 전시」에서 바람이 새얀의 제목 종이를 날렸다 → 오후 내내 바람, 저녁에 흐려지고 밤비(b4 비 예보와 이어짐).",
+    "4/19 「두 번 적힌 약속」에 루아(@a 임시)가 함께 있었다. 3월 결론이 나쁨이었던 히로인은 이 사건 도입에 흔들림 경고 한마디가 붙는다(README 4절).",
+    "등장은 4.3 등장 표(사다리 칸 수). 3월 b5에서 걷지 않은 쪽도 사다리 1칸을 했으면 등장한다.",
+    "5월 끝 점검: 호감 20 미만은 탈락(F17). b4 함정은 아직 함정을 안 쓴 @b(ISTP) 몫으로 둔다(사건·히로인당 1, 10월 전 2)."
+   ],
+   "scenes": [
+    {
+     "sceneID": "ev.2024-05.festival.entry",
+     "kind": "entry",
+     "clock": "12:30",
+     "season": "spring",
+     "weather": "windy",
+     "timeOfDay": "noon",
+     "location": {
+      "id": "loc.student_hall",
+      "nameKo": "학생회관",
+      "spot": "학생회관 앞 광장, 과 부스 천막",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": null,
+     "situationKo": "봄 축제 첫날 점심. 학생회관 앞 광장에 과마다 흰 천막이 줄지어 섰다. 오전에 {slot:@main}의 작은 사진 공개가 바람에 날린 제목 종이 소동으로 끝났고(본편 「바람이 편집한 전시」), 바람은 아직 그치지 않았다. 과 부스를 지키러 온 사람들과 다시 만난다.",
+     "slotRoles": {
+      "@main": "오전 일을 웃어넘기며 천막 끈을 다시 묶는다",
+      "@a": "부스 안쪽 그늘에서 가격표를 쓰고 있다",
+      "@b": "바람에 들뜬 천막 다리에 모래주머니를 올린다"
+     },
+     "moodKo": "축제 첫날의 들뜸 + 오전 소동의 여운. 강한 바람",
+     "background": "bg.student_hall.festival_tents.may_windy_noon",
+     "adaptation": [
+      "5월 사건을 축제로 둔 것(prototype.md 확장, 체육대회로 바꿀 수 있음)",
+      "같은 날 오전 본편 showing과 이어지는 바람"
+     ],
+     "sourceNote": "학생회관 5쪽, 축제 3쪽 목록 밖(확장). 바람은 p3.saeyan.showing"
+    },
+    {
+     "sceneID": "m05.b1",
+     "kind": "beat",
+     "clock": "13:00",
+     "season": "spring",
+     "weather": "windy",
+     "timeOfDay": "afternoon",
+     "location": {
+      "id": "loc.student_hall",
+      "nameKo": "학생회관",
+      "spot": "과 부스 천막 안",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "personality",
+      "axis": "S/N"
+     },
+     "situationKo": "과 부스는 오늘 저녁까지 음료와 사진 엽서를 판다. 진열을 어떻게 할지 아직 정하지 못했다. 재료와 가격표가 상자째 쌓여 있다.",
+     "slotRoles": {
+      "@main": "엽서를 바람에 날리지 않게 집게로 집는다",
+      "@a": "엽서 뒷면 문구를 고른다",
+      "@b": "상자 수를 세고 테이블 높이를 맞춘다"
+     },
+     "moodKo": "분주하지만 즐거운 준비. 천막이 펄럭인다",
+     "background": "bg.student_hall.festival_tents.may_windy_noon",
+     "adaptation": [
+      "과 부스에서 음료·사진 엽서를 판다는 설정"
+     ],
+     "sourceNote": "prototype.md 2절 b1 부스 준비"
+    },
+    {
+     "sceneID": "m05.b2",
+     "kind": "beat",
+     "clock": "14:30",
+     "season": "spring",
+     "weather": "windy",
+     "timeOfDay": "afternoon",
+     "location": {
+      "id": "loc.festival_grounds",
+      "nameKo": "축제장",
+      "spot": "부스 거리 끝 벤치",
+      "sourcePage": null
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "memory",
+      "recall": [
+       "mem.m03_walk",
+       "act.since.m03"
+      ]
+     },
+     "situationKo": "교대 시간. 부스 거리 끝 벤치에 잠깐 앉는다. 3월 이후 각자 지낸 이야기가 나오고, 플레이어는 지난 일을 꺼낼지, 지금 이야기만 할지, 딴청을 부릴지 고른다.",
+     "slotRoles": {
+      "@main": "솜사탕을 반으로 나눈다",
+      "@a": "바람에 머리카락을 귀 뒤로 넘긴다",
+      "@b": "벤치 끝에 걸터앉아 부스 쪽을 본다"
+     },
+     "moodKo": "소란에서 한 발 물러난 쉬는 틈",
+     "background": "bg.festival_grounds.may_afternoon",
+     "adaptation": [
+      "축제장을 학생회관과 운동장 사이 부스 거리로 둔 것"
+     ],
+     "sourceNote": "prototype.md 2절 b2. 기억 열쇠는 이 문서 3.2"
+    },
+    {
+     "sceneID": "m05.b3",
+     "kind": "beat",
+     "clock": "16:00",
+     "season": "spring",
+     "weather": "windy",
+     "timeOfDay": "afternoon",
+     "location": {
+      "id": "loc.field",
+      "nameKo": "운동장",
+      "spot": "야외 무대 뒤 천막",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "personality",
+      "axis": "T/F"
+     },
+     "situationKo": "저녁 공연 무대 뒤. 바람에 소품 상자가 넘어져 현수막 고리와 조명 젤이 흩어졌다. 공연 동아리가 도와 달라고 부른다. 무엇부터 할지 말이 엇갈린다.",
+     "slotRoles": {
+      "@main": "흩어진 젤을 색깔별로 줍는다",
+      "@a": "찢어진 종이 장식을 보고 멈춰 선다",
+      "@b": "넘어진 상자의 경첩부터 본다"
+     },
+     "moodKo": "어수선함. 공연 시간이 다가오는 조급함",
+     "background": "bg.field.stage_backstage.may_afternoon",
+     "adaptation": [
+      "무대 뒤 소품 정리를 돕는 장면"
+     ],
+     "sourceNote": "운동장 5쪽, prototype.md 2절 b3"
+    },
+    {
+     "sceneID": "m05.b4",
+     "kind": "beat",
+     "clock": "17:30",
+     "season": "spring",
+     "weather": "cloudy",
+     "timeOfDay": "evening",
+     "location": {
+      "id": "loc.festival_grounds",
+      "nameKo": "축제장",
+      "spot": "부스 거리",
+      "sourcePage": null
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "relationship",
+      "situationTag": "practical_social_task",
+      "trapFor": "ISTP"
+     },
+     "situationKo": "하늘이 빠르게 흐려지고 휴대폰마다 밤 비 예보 알림이 뜬다. 학생회가 부스마다 철수 시간을 정해 달라고 한다. 줄 선 손님에게 안내하고 학생회와 시간을 맞출 사람, 뒤에서 짐을 쌀 사람을 나눠야 한다.",
+     "slotRoles": {
+      "@main": "손님 줄을 돌아보며 아쉬워한다",
+      "@a": "엽서 상자를 비닐로 싸기 시작한다",
+      "@b": "학생회 무전 내용을 이미 듣고 있다"
+     },
+     "moodKo": "축제의 들뜸 위로 내려앉는 흐린 하늘. 서둘러야 하는 실무",
+     "background": "bg.festival_grounds.may_cloudy_evening",
+     "adaptation": [
+      "비 예보와 부스 철수(본편 바람에 이은 날씨 흐름)"
+     ],
+     "sourceNote": "상황 태그 practical_social_task, 함정 근거 ISTP.md 7.5(F14)"
+    },
+    {
+     "sceneID": "m05.b5",
+     "kind": "beat",
+     "clock": "19:30",
+     "season": "spring",
+     "weather": "cloudy",
+     "timeOfDay": "evening",
+     "location": {
+      "id": "loc.field",
+      "nameKo": "운동장",
+      "spot": "야외 무대 앞 잔디",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "favor",
+      "stageBeat": true,
+      "writes": "mem.m05_concert"
+     },
+     "situationKo": "비는 아직이다. 철수를 마친 사람들이 운동장 무대 앞으로 모인다. 바람은 잦아들고 무대 조명이 켜졌다. 플레이어는 공연을 누구 옆에서 볼지 정한다.",
+     "slotRoles": {
+      "@main": "앞쪽 자리에서 손짓한다",
+      "@a": "뒤쪽 잔디 끝에 앉아 있다",
+      "@b": "조명 탑 근처에 서 있다"
+     },
+     "moodKo": "흐린 밤하늘 아래 무대 조명. 비 오기 전의 눅눅한 공기",
+     "background": "bg.field.concert.may_night",
+     "adaptation": [
+      "저녁 공연(축제 확장)"
+     ],
+     "sourceNote": "운동장 5쪽, prototype.md 2절 b5"
+    },
+    {
+     "sceneID": "ev.2024-05.festival.ending",
+     "kind": "ending",
+     "clock": "23:00",
+     "season": "spring",
+     "weather": "rain",
+     "timeOfDay": "night",
+     "location": {
+      "id": "loc.dorm_room",
+      "nameKo": "기숙사 방",
+      "spot": "플레이어 1인실",
+      "sourcePage": 11
+     },
+     "present": [],
+     "choiceAxis": null,
+     "situationKo": "기숙사 방. 예보대로 밤비가 창을 두드린다. 나인기가 축제 하루를 정리한다. 히로인마다 결론 한 줄.",
+     "slotRoles": {},
+     "moodKo": "빗소리와 젖은 창. 하루를 마친 피곤함",
+     "background": "bg.dorm_room.spring_night_rain",
+     "adaptation": [],
+     "sourceNote": "5쪽 법칙 4, 11·12쪽",
+     "speaker": "naingi"
+    }
+   ]
+  },
+  {
+   "eventID": "ev.2024-07.summer",
+   "title": "계절학기 종강 날",
+   "date": "2024-07-19",
+   "weekday": "금",
+   "insertAfter": "p3.saeyan.summer",
+   "flowBasis": [
+    "같은 날 본편 「아무도 없는 축제」·공통 「나인기의 오늘」이 이미 방학의 한산한 캠퍼스, 햇빛과 그늘을 그린다 → 사건을 계절학기 마지막 날로 두고 맑고 더운 낮, 밤 장마 소나기로.",
+    "6/21 본편 「촬영하지 않은 비」에서 갑자기 쏟아진 비 → 여름 비 흐름을 b5 소나기로 잇는다.",
+    "5월 공연 기억(mem.m05_concert)을 b2가 읽는다. b4는 새얀의 캠퍼스 사진 프로젝트(3/29 project → 8/23 edit 사이)를 이어 ENFP 두 번째 함정(own_passion_project)으로 둔다.",
+    "7월 끝 점검: 40 미만 탈락, 60 이상 유력(F17)."
+   ],
+   "scenes": [
+    {
+     "sceneID": "ev.2024-07.summer.entry",
+     "kind": "entry",
+     "clock": "10:30",
+     "season": "summer",
+     "weather": "clear",
+     "timeOfDay": "morning",
+     "location": {
+      "id": "loc.business_hall",
+      "nameKo": "경영학관",
+      "spot": "2층 강의실",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": null,
+     "situationKo": "여름 계절학기 마지막 수업 날. 정규 학기는 끝났고 캠퍼스는 한산하다(본편 「아무도 없는 축제」와 같은 날). 계절학기를 듣는 몇 사람만 강의실에 남았다.",
+     "slotRoles": {
+      "@main": "오늘이 마지막이라며 칠판 사진을 찍는다",
+      "@a": "창가에서 매미 소리를 듣고 있다",
+      "@b": "고장 난 블라인드 줄을 만지고 있다"
+     },
+     "moodKo": "한산한 여름 오전. 매미 소리, 덥고 밝은 빛",
+     "background": "bg.business_hall.classroom.summer_morning",
+     "adaptation": [
+      "7/19를 「계절학기 마지막 날」로 둔 것(본편은 이미 방학 캠퍼스. 사건 이름 「방학 전」과 어긋남, 3.4)"
+     ],
+     "sourceNote": "계절 변화 5쪽 시간 4번, 매미 12쪽"
+    },
+    {
+     "sceneID": "m07.b1",
+     "kind": "beat",
+     "clock": "11:00",
+     "season": "summer",
+     "weather": "clear",
+     "timeOfDay": "morning",
+     "location": {
+      "id": "loc.business_hall",
+      "nameKo": "경영학관",
+      "spot": "2층 강의실",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "personality",
+      "axis": "J/P"
+     },
+     "situationKo": "수업이 끝나자 남은 방학을 어떻게 보낼지 이야기가 나온다. 누군가 달력 앱을 열고, 누군가는 아직 아무것도 안 정했다.",
+     "slotRoles": {
+      "@main": "하고 싶은 것 목록을 소리 내 읽는다",
+      "@a": "달력 앱의 빈칸을 본다",
+      "@b": "블라인드를 고쳐 놓고 돌아앉는다"
+     },
+     "moodKo": "느슨한 여름 오전",
+     "background": "bg.business_hall.classroom.summer_morning",
+     "adaptation": [
+      "방학 계획 대화"
+     ],
+     "sourceNote": "prototype.md 2절 b1"
+    },
+    {
+     "sceneID": "m07.b2",
+     "kind": "beat",
+     "clock": "12:30",
+     "season": "summer",
+     "weather": "clear",
+     "timeOfDay": "noon",
+     "location": {
+      "id": "loc.cafeteria",
+      "nameKo": "학생식당",
+      "spot": "창가 자리",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "memory",
+      "recall": [
+       "mem.m05_concert",
+       "act.since.m05"
+      ]
+     },
+     "situationKo": "학생식당. 방학이라 메뉴 36가지 중 절반만 연다. 창가 자리에 앉아 지난 축제와 그 뒤 이야기가 나온다. 지난 일을 꺼낼지, 지금 이야기만 할지, 딴청을 부릴지 고른다.",
+     "slotRoles": {
+      "@main": "냉면 그릇을 사진부터 찍는다",
+      "@a": "창밖 운동장을 본다",
+      "@b": "물컵에 얼음을 더 넣는다"
+     },
+     "moodKo": "냉방이 약한 식당, 햇빛 쏟아지는 창",
+     "background": "bg.cafeteria.summer_noon",
+     "adaptation": [
+      "방학이라 메뉴 절반만 연다는 설정"
+     ],
+     "sourceNote": "식당 5쪽 공간 5번, prototype.md 2절 b2"
+    },
+    {
+     "sceneID": "m07.b3",
+     "kind": "beat",
+     "clock": "15:00",
+     "season": "summer",
+     "weather": "clear",
+     "timeOfDay": "afternoon",
+     "location": {
+      "id": "loc.gate_street",
+      "nameKo": "정문 거리",
+      "spot": "노래방·볼링장 골목",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "personality",
+      "axis": "E/I"
+     },
+     "situationKo": "계절학기 종강 모임. 수강생들이 정문 거리 노래방에 간다는데, 골목 앞에서 갈지 말지 머뭇거린다.",
+     "slotRoles": {
+      "@main": "노래방 간판을 가리킨다",
+      "@a": "그늘진 쪽에 서 있다",
+      "@b": "볼링장 입구 쪽을 본다"
+     },
+     "moodKo": "뜨거운 오후, 아스팔트 열기",
+     "background": "bg.gate_street.summer_afternoon",
+     "adaptation": [
+      "종강 모임을 계절학기 수강생 모임으로 둔 것"
+     ],
+     "sourceNote": "정문 거리 노래방·볼링장 5쪽 공간 3번"
+    },
+    {
+     "sceneID": "m07.b4",
+     "kind": "beat",
+     "clock": "18:30",
+     "season": "summer",
+     "weather": "cloudy",
+     "timeOfDay": "evening",
+     "location": {
+      "id": "loc.library",
+      "nameKo": "도서관",
+      "spot": "2층 열람실 창가",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "relationship",
+      "situationTag": "own_passion_project",
+      "trapFor": "ENFP"
+     },
+     "situationKo": "모임에서 빠져나와 도서관. {slot:@main}이 3월부터 모은 캠퍼스 사진 열두 칸을 여름 공모전에 내 보고 싶다며, 이번에는 진짜로 해 보겠다고 한다(본편 「열두 번째 칸은 빈칸」에서 이어짐). 마감은 8월 말. 어떻게 시작할지 정한다.",
+     "slotRoles": {
+      "@main": "노트북에 사진 폴더를 연다",
+      "@a": "공모전 안내문을 소리 없이 읽는다",
+      "@b": "외장하드 연결을 도와준다"
+     },
+     "moodKo": "창밖으로 먹구름이 몰려온다. 시원한 열람실",
+     "background": "bg.library.reading_room.summer_evening",
+     "adaptation": [
+      "「과제 마감」을 새얀의 공모전 출품 시작으로 바꾼 것(F28: 본편 project·edit 흐름, own_passion_project 함정)"
+     ],
+     "sourceNote": "상황 태그 own_passion_project, 함정 근거 ENFP.md 7.5·9절 4번(F14)"
+    },
+    {
+     "sceneID": "m07.b5",
+     "kind": "beat",
+     "clock": "21:30",
+     "season": "summer",
+     "weather": "rain",
+     "timeOfDay": "night",
+     "location": {
+      "id": "loc.gate_street",
+      "nameKo": "정문 거리",
+      "spot": "정문 거리 버스 정류장 앞",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "personality",
+      "axis": "E/I",
+      "stageBeat": true
+     },
+     "situationKo": "도서관 마감 뒤 정문 거리에서 늦은 저녁을 먹고 나오자 소나기가 쏟아진다. 우산은 하나. 플레이어는 어떻게 돌아갈지 정한다.",
+     "slotRoles": {
+      "@main": "비를 맞으며 웃는다",
+      "@a": "가게 처마 밑에 서 있다",
+      "@b": "편의점 쪽으로 뛰어갈 채비를 한다"
+     },
+     "moodKo": "장마철 밤 소나기, 젖은 네온, 우산 하나",
+     "background": "bg.gate_street.summer_night_rain",
+     "adaptation": [
+      "비 오는 귀갓길(장마)"
+     ],
+     "sourceNote": "여름 비 12쪽, 정문 거리 5쪽"
+    },
+    {
+     "sceneID": "ev.2024-07.summer.ending",
+     "kind": "ending",
+     "clock": "23:30",
+     "season": "summer",
+     "weather": "rain",
+     "timeOfDay": "night",
+     "location": {
+      "id": "loc.dorm_room",
+      "nameKo": "기숙사 방",
+      "spot": "플레이어 1인실",
+      "sourcePage": 11
+     },
+     "present": [],
+     "choiceAxis": null,
+     "situationKo": "기숙사 방. 젖은 우산이 문 옆에 기대 있다. 빗소리 사이로 매미가 가끔 운다. 나인기가 오늘을 정리한다. 히로인마다 결론 한 줄. 7월 끝 점검(40 미만 탈락·60 이상 유력)이 여기서 정해진다.",
+     "slotRoles": {},
+     "moodKo": "눅눅한 여름밤, 빗소리",
+     "background": "bg.dorm_room.summer_night_rain",
+     "adaptation": [],
+     "sourceNote": "5쪽 법칙 4, 11·12쪽, 점검 F17",
+     "speaker": "naingi"
+    }
+   ],
+   "titleNote": "각색(F28, 2026-11-26 Founder가 결정을 맡김): 프로토타입 표의 「7월 방학 전」은 본편 7/19가 이미 방학이라 어긋난다. 날짜는 그대로 두고 사건 이름을 「계절학기 종강 날」로 바꿨다(가장 작은 고침: 달력·본편·점수 그대로)."
+  },
+  {
+   "eventID": "ev.2024-10.exam",
+   "title": "10월 시험 전",
+   "date": "2024-10-25",
+   "weekday": "금",
+   "insertBefore": "p3.common.exam",
+   "flowBasis": [
+    "본편 10/25는 「가을 시험 · 마지막 답안」 뒤 10월 경계(80, 14쪽 5·6번). 사건을 전날 오후부터 시험 날 아침까지로 둔다.",
+    "8월·9월 본편(edit·intent)은 새얀과 공동작업·관계 의사로 이어진다. 그 사이 사다리를 많이 끝낸 쪽이 @a·@b로 등장한다(4.3).",
+    "b4는 3월 walk·5월 concert 기억을 함께 읽는다. b5 함정은 @a(INFP)의 첫 함정(long_alone)이다. 3·5·7월에 @a 함정은 없었다(사건·히로인당 1, 10월 전 2 상한 안).",
+    "가을 바람(12쪽)과 단풍. 시험 전날 밤 b4만 바람."
+   ],
+   "scenes": [
+    {
+     "sceneID": "ev.2024-10.exam.entry",
+     "kind": "entry",
+     "clock": "15:00",
+     "season": "autumn",
+     "weather": "clear",
+     "timeOfDay": "afternoon",
+     "location": {
+      "id": "loc.library",
+      "nameKo": "도서관",
+      "spot": "3층 그룹 스터디룸 앞",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": null,
+     "situationKo": "중간고사 전날(10/24 목). 도서관은 자리 맡기 경쟁으로 북적인다. 창밖 산은 단풍이 한창이다. 예약해 둔 그룹 스터디룸 앞에서 아는 얼굴들과 마주친다.",
+     "slotRoles": {
+      "@main": "두꺼운 요약 노트를 흔든다",
+      "@a": "이미 사흘째 도서관에 나온 얼굴이다",
+      "@b": "출입 게이트 옆 자판기 앞에 있다"
+     },
+     "moodKo": "시험 전날의 긴장. 맑고 서늘한 가을 오후",
+     "background": "bg.library.study_room.autumn_afternoon",
+     "adaptation": [
+      "사건 전체를 시험 전날(10/24)부터 시험 날 아침(10/25)까지로 둔 것"
+     ],
+     "sourceNote": "중간고사 3쪽, 도서관 5쪽",
+     "date": "2024-10-24"
+    },
+    {
+     "sceneID": "m10.b1",
+     "kind": "beat",
+     "clock": "15:30",
+     "season": "autumn",
+     "weather": "clear",
+     "timeOfDay": "afternoon",
+     "location": {
+      "id": "loc.library",
+      "nameKo": "도서관",
+      "spot": "3층 그룹 스터디룸",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "personality",
+      "axis": "S/N"
+     },
+     "situationKo": "그룹 스터디룸을 두 시간 빌렸다. 범위는 넓고 시간은 없다. 어떻게 공부할지부터 정한다.",
+     "slotRoles": {
+      "@main": "화이트보드에 마인드맵을 그리기 시작한다",
+      "@a": "기출문제 묶음을 넘긴다",
+      "@b": "타이머를 맞춘다"
+     },
+     "moodKo": "햇빛 드는 스터디룸, 마커 냄새",
+     "background": "bg.library.study_room.autumn_afternoon",
+     "adaptation": [
+      "그룹 스터디"
+     ],
+     "sourceNote": "prototype.md 2절 b1",
+     "date": "2024-10-24"
+    },
+    {
+     "sceneID": "m10.b2",
+     "kind": "beat",
+     "clock": "20:00",
+     "season": "autumn",
+     "weather": "clear",
+     "timeOfDay": "evening",
+     "location": {
+      "id": "loc.library",
+      "nameKo": "도서관",
+      "spot": "3층 그룹 스터디룸",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "personality",
+      "axis": "T/F"
+     },
+     "situationKo": "저녁. 한 사람이 모의 문제를 크게 틀리고 표정이 굳는다. 밤샘을 할지, 어떻게 말을 건넬지 공기가 무겁다.",
+     "slotRoles": {
+      "@main": "괜히 과자 봉지를 뜯는다",
+      "@a": "틀린 문제를 오래 본다",
+      "@b": "채점표를 내려놓는다"
+     },
+     "moodKo": "형광등, 창밖은 깜깜. 피곤이 쌓인다",
+     "background": "bg.library.study_room.autumn_night",
+     "adaptation": [
+      "모의 문제 장면"
+     ],
+     "sourceNote": "prototype.md 2절 b2 밤샘",
+     "date": "2024-10-24"
+    },
+    {
+     "sceneID": "m10.b3",
+     "kind": "beat",
+     "clock": "22:00",
+     "season": "autumn",
+     "weather": "clear",
+     "timeOfDay": "night",
+     "location": {
+      "id": "loc.library",
+      "nameKo": "도서관",
+      "spot": "2층 24시간 열람실",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "personality",
+      "axis": "E/I"
+     },
+     "situationKo": "스터디룸 예약이 끝나 24시간 열람실로 옮긴다. 빈자리가 띄엄띄엄뿐이다. 다 같이 붙어 앉을 수 있는 곳을 찾을지, 흩어져 앉을지 정한다.",
+     "slotRoles": {
+      "@main": "멀리 네 자리 붙은 곳을 손짓한다",
+      "@a": "창가 1인석 쪽을 본다",
+      "@b": "콘센트 있는 자리를 찾는다"
+     },
+     "moodKo": "조용한 열람실, 스탠드 불빛",
+     "background": "bg.library.reading_room.autumn_night",
+     "adaptation": [
+      "자리 다툼을 빈자리 찾기로 둔 것"
+     ],
+     "sourceNote": "prototype.md 2절 b3",
+     "date": "2024-10-24"
+    },
+    {
+     "sceneID": "m10.b4",
+     "kind": "beat",
+     "clock": "23:50",
+     "season": "autumn",
+     "weather": "windy",
+     "timeOfDay": "night",
+     "location": {
+      "id": "loc.library",
+      "nameKo": "도서관",
+      "spot": "도서관 앞 계단, 가로등 아래",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "memory",
+      "recall": [
+       "mem.m03_walk",
+       "mem.m05_concert"
+      ]
+     },
+     "situationKo": "자정 직전, 바람 쐬러 도서관 앞 계단에 나왔다. 낙엽이 바람에 굴러간다. 3월부터 지금까지의 이야기가 나오고, 지난 일을 꺼낼지, 지금 이야기만 할지, 딴청을 부릴지 고른다.",
+     "slotRoles": {
+      "@main": "자판기 코코아를 건넨다",
+      "@a": "계단 끝에 앉아 무릎을 끌어안는다",
+      "@b": "가로등에 기대 선다"
+     },
+     "moodKo": "찬 바람, 낙엽, 가로등. 시험 전날 밤의 고요",
+     "background": "bg.library.front.autumn_night_windy",
+     "adaptation": [],
+     "sourceNote": "가을 바람 12쪽, prototype.md 2절 b4",
+     "date": "2024-10-24"
+    },
+    {
+     "sceneID": "m10.b5",
+     "kind": "beat",
+     "clock": "01:00",
+     "season": "autumn",
+     "weather": "clear",
+     "timeOfDay": "night",
+     "location": {
+      "id": "loc.dorm_room",
+      "nameKo": "기숙사 방",
+      "spot": "플레이어 1인실, 휴대폰 단체방",
+      "sourcePage": 11
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "relationship",
+      "situationTag": "long_alone",
+      "trapFor": "INFP"
+     },
+     "situationKo": "기숙사로 돌아왔다. 넷이 만든 단체방에 「내일 시험장에서 봐」가 올라온다. 며칠째 혼자 방에서 공부한다며 답이 없던 사람이 한 명 있다. 먼저 연락하거나 찾아갈지, 짧게 안부만 남길지, 그냥 둘지 정한다.",
+     "slotRoles": {
+      "@main": "단체방에 응원 이모티콘을 잔뜩 보낸다",
+      "@a": "며칠째 혼자 공부하며 단체방 답이 없다(임시 배역 루아 기준 long_alone)",
+      "@b": "「ㅇㅋ」 한 글자 답장"
+     },
+     "moodKo": "늦은 밤 방 안, 휴대폰 불빛",
+     "background": "bg.dorm_room.autumn_night",
+     "adaptation": [
+      "시험 전날 연락을 단체방 장면으로 둔 것",
+      "혼자 지낸 사람을 @a로 둔 것(INFP 함정 자리)"
+     ],
+     "sourceNote": "상황 태그 long_alone, 함정 근거 INFP.md 7.5·9절 1번(F14)",
+     "date": "2024-10-25"
+    },
+    {
+     "sceneID": "m10.b6",
+     "kind": "beat",
+     "clock": "07:30",
+     "season": "autumn",
+     "weather": "clear",
+     "timeOfDay": "morning",
+     "location": {
+      "id": "loc.library",
+      "nameKo": "도서관",
+      "spot": "2층 열람실 창가",
+      "sourcePage": 5
+     },
+     "present": [
+      "@main",
+      "@a",
+      "@b"
+     ],
+     "choiceAxis": {
+      "kind": "favor",
+      "stageBeat": true,
+      "writes": "mem.m10_study"
+     },
+     "situationKo": "시험 날(10/25 금) 아침. 시험까지 한 시간 반. 일찍 도서관에 나온 사람들이 마지막 복습을 한다. 플레이어는 누구와 마지막 30분을 같이 볼지 정한다.",
+     "slotRoles": {
+      "@main": "요약 노트를 두 권 들고 있다",
+      "@a": "창가에서 아침 햇빛을 받으며 문제를 넘긴다",
+      "@b": "보온병 커피를 따른다"
+     },
+     "moodKo": "맑고 찬 아침 햇빛. 결전 전의 고요",
+     "background": "bg.library.reading_room.autumn_morning",
+     "adaptation": [
+      "시험 날 아침 마지막 복습"
+     ],
+     "sourceNote": "prototype.md 2절 b6",
+     "date": "2024-10-25"
+    },
+    {
+     "sceneID": "ev.2024-10.exam.ending",
+     "kind": "ending",
+     "clock": "08:40",
+     "season": "autumn",
+     "weather": "clear",
+     "timeOfDay": "morning",
+     "location": {
+      "id": "loc.business_hall",
+      "nameKo": "경영학관",
+      "spot": "시험장 앞 복도",
+      "sourcePage": 5
+     },
+     "present": [],
+     "choiceAxis": null,
+     "situationKo": "경영학관 시험장 앞 복도. 나인기가 지난 일곱 달을 짧게 짚고 플레이어를 시험장으로 들여보낸다. 히로인마다 결론 한 줄. 이어서 본편 「가을 시험 · 마지막 답안」과 10월 경계(80)로 간다.",
+     "slotRoles": {},
+     "moodKo": "긴장된 아침, 복도 창으로 단풍",
+     "background": "bg.business_hall.corridor.autumn_morning",
+     "adaptation": [
+      "마무리를 기숙사가 아니라 시험장 앞에서 하는 것(사건이 시험 직전에 끝나서. 나인기는 학교 안 지박령 5쪽 법칙 3)"
+     ],
+     "sourceNote": "5쪽 법칙 3, 14쪽 5번(10월 80)",
+     "speaker": "naingi",
+     "date": "2024-10-25"
+    }
+   ]
+  }
+ ]
+}

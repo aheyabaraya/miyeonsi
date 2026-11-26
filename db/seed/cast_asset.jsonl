@@ -1,8 +1,3 @@
-{"cast_id":"cast.01","use":"base","affection_stage":-1,"emotion_id":"","asset_id":"asset.member.M01.actor.neutral"}
-{"cast_id":"cast.01","use":"blink","affection_stage":-1,"emotion_id":"","asset_id":"asset.member.M01.actor.blink"}
-{"cast_id":"cast.01","use":"smile","affection_stage":-1,"emotion_id":"","asset_id":"asset.member.M01.actor.smile"}
-{"cast_id":"cast.01","use":"talk","affection_stage":-1,"emotion_id":"","asset_id":"asset.member.M01.actor.talk"}
-{"cast_id":"cast.04","use":"base","affection_stage":-1,"emotion_id":"","asset_id":"asset.member.M04.actor.neutral"}
-{"cast_id":"cast.04","use":"blink","affection_stage":-1,"emotion_id":"","asset_id":"asset.member.M04.actor.blink"}
-{"cast_id":"cast.04","use":"smile","affection_stage":-1,"emotion_id":"","asset_id":"asset.member.M04.actor.smile"}
-{"cast_id":"cast.04","use":"talk","affection_stage":-1,"emotion_id":"","asset_id":"asset.member.M04.actor.talk"}
+{"cast_id":"cast.01","use":"base","affection_stage":-1,"emotion_id":"","asset_id":"asset.member.M01.portrait"}
+{"cast_id":"cast.04","use":"base","affection_stage":-1,"emotion_id":"","asset_id":"asset.member.M04.portrait"}
+{"cast_id":"cast.08","use":"base","affection_stage":-1,"emotion_id":"","asset_id":"asset.member.M08.portrait"}

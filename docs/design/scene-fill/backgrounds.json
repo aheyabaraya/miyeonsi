@@ -1,0 +1,1021 @@
+{
+ "schema": "scenefill.backgrounds.v1",
+ "status": "generated 2026-11-26; game copies in renpy/phase3-year-runtime/game/images/backgrounds; Founder visual review pending",
+ "storageRoot": "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds",
+ "storageNote": "Originals stay outside git (Founder 2026-11-26). Same pattern as loom highlight portraits.",
+ "generator": {
+  "host": "codex",
+  "route": "bin/loom-agent run --profile codex",
+  "model_requested": "gpt-6-luna",
+  "effort": "medium",
+  "tool": "Codex built-in image tool (pixel model not exposed)",
+  "instruction": "Founder 2026-11-26"
+ },
+ "rightsStatus": "Founder-commissioned generation, release clearance not yet confirmed",
+ "references": [
+  {
+   "path": "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p00-obj80-street.jpg",
+   "sha256": "ec1176261e8920aab450c90a906ebba10c40b6ecaa059d28c9e76fc5085e9411",
+   "use": "기획서 속 VN 배경(거리, 제3자 자료. loom 초상 작업의 vn-background-ref와 같은 그림). 렌더링만 참고"
+  },
+  {
+   "path": "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+   "sha256": "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+   "use": "기획서 11쪽 기숙사 방 참고 사진(제3자 자료, 출처 ruliweb). 렌더링·색 테마만 참고"
+  },
+  {
+   "path": "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png",
+   "sha256": "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018",
+   "use": "이 작업의 첫 생성 bg.main_gate.spring_sunset(집안 스타일 기준). 팔레트·선 굵기·밀도"
+  }
+ ],
+ "backgrounds": [
+  {
+   "backgroundID": "bg.main_gate.spring_sunset",
+   "labelKo": "정문 앞 광장, 봄 해 질 무렵",
+   "file": "bg.main_gate.spring_sunset.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p00-obj80-street.jpg"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style reference: clean 2D anime background art, crisp thin outlines on buildings, flat-to-soft cel shading, bright clear colours, painted sky with soft clouds. Take nothing else from it: not its street, houses, layout or objects.\nScene: the main gate of a large Korean university campus in a deep mountain valley in Gangwon-do, late March, about 6:50 pm, sunset. A wide paved plaza in front of a simple modern stone-and-steel gate with an empty name plaque (no readable text). Beyond the gate a gentle downhill road leads toward a small college street with low shops whose signs are blank coloured panels. Bare trees with the first tiny green buds, no blossoms yet. Forested mountain ridges behind, cool blue shadows, warm orange-pink sunset glow low in the sky, a few street lamps just turning on. Calm, slightly wistful early-spring mood. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no watermark.",
+   "sha256": "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018",
+   "bytes": 2792291,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "5c193d1f-4fd6-4294-870b-2d612a79ef01",
+    "native_session_id": "01a215a2-52c9-7ed1-b010-95ed50c308be",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 66.176,
+    "ended_at": "2026-11-26T02:15:54Z"
+   },
+   "referencesSha256": [
+    "ec1176261e8920aab450c90a906ebba10c40b6ecaa059d28c9e76fc5085e9411"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.main_gate.spring_sunset.jpg",
+    "sha256": "e7a04526fc851f0b68751b7696c3cd2976d2bbfc2acdc10191d6237c4a6252d3",
+    "bytes": 465866,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018",
+    "assetID": "asset.scene.bg.main_gate.spring_sunset"
+   }
+  },
+  {
+   "backgroundID": "bg.business_hall.corridor.spring_day",
+   "labelKo": "경영학관 2층 복도, 봄 오후",
+   "file": "bg.business_hall.corridor.spring_day.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: the second-floor corridor of the business school building of a large Korean university campus in a deep forested mountain valley in Gangwon-do, late March, 3 pm, clear. Long bright corridor, tall windows on the left showing bare trees with tiny green buds and mountains, classroom doors on the right, a notice board covered with colourful blank posters, polished floor reflecting soft afternoon light. Fresh, a little chilly early-spring mood. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "acb8110d7de320e83b4a2e42859671c7e683749e8f148eb73e415ef6317d3bcf",
+   "bytes": 2511619,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "48c77b6d-855e-4d7f-8420-d0892e0008a9",
+    "native_session_id": "01a215ab-6cc7-7e32-85f0-af4d1d74af40",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 73.718,
+    "ended_at": "2026-11-26T02:25:57Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.business_hall.corridor.spring_day.jpg",
+    "sha256": "27eb57460f36e714fd178a6e50aab73986a2a3c9b38748342378709a6cb4139f",
+    "bytes": 413059,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "acb8110d7de320e83b4a2e42859671c7e683749e8f148eb73e415ef6317d3bcf",
+    "assetID": "asset.scene.bg.business_hall.corridor.spring_day"
+   }
+  },
+  {
+   "backgroundID": "bg.business_hall.classroom.spring_day",
+   "labelKo": "경영학관 강의실 창가, 봄 오후",
+   "file": "bg.business_hall.classroom.spring_day.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: a mid-sized lecture classroom in the business school building of a large Korean university campus in a deep forested mountain valley in Gangwon-do, late March, 3:40 pm, clear. Rows of desks with attached chairs, a whiteboard at the front, a big window row on one side with spring sunlight falling across the window seats, bare trees with first buds and forested mountains outside. Quiet, gentle afternoon light. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "d0008b1898acb0f3ac591a17e96181c7870e1ddabd5e8a8e79c06270dae45f6a",
+   "bytes": 2087004,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "45b6f0b7-45de-42cf-aa88-3bc1a57beed5",
+    "native_session_id": "01a215ab-6ccc-7a13-8601-49f3868e5cda",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 73.716,
+    "ended_at": "2026-11-26T02:25:57Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.business_hall.classroom.spring_day.jpg",
+    "sha256": "f31566298e74c796ce949647dc7aadda5fc8fdf03cde2aa62df51aa069d3420d",
+    "bytes": 304716,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "d0008b1898acb0f3ac591a17e96181c7870e1ddabd5e8a8e79c06270dae45f6a",
+    "assetID": "asset.scene.bg.business_hall.classroom.spring_day"
+   }
+  },
+  {
+   "backgroundID": "bg.business_hall.auditorium.evening",
+   "labelKo": "경영학관 대강의실(개강총회장), 저녁",
+   "file": "bg.business_hall.auditorium.evening.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: a large tiered lecture hall in the business school building of a large Korean university campus in a deep forested mountain valley in Gangwon-do, 5 pm in late March, lights on. Curved rows of seats rising up, a small stage with a lectern, a microphone stand and a projector screen showing a plain colourful slide with no text, balloons tied to the lectern for a welcome party, windows high on the side still showing a bright evening sky. Lively, festive welcome-party mood. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "7abdae86434b5e62dbd073d44c9eaa270ba3a25b4c570893e4bef809df13913d",
+   "bytes": 2275120,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "c5a72b97-0802-4041-9560-17b9403f5999",
+    "native_session_id": "01a215ab-6cbb-7111-9a7d-6003c59544d3",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 80.047,
+    "ended_at": "2026-11-26T02:26:03Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.business_hall.auditorium.evening.jpg",
+    "sha256": "acd494580a60ec518b9d50350f185d32b08633432948cef67d6f3a52d9a53527",
+    "bytes": 382450,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "7abdae86434b5e62dbd073d44c9eaa270ba3a25b4c570893e4bef809df13913d",
+    "assetID": "asset.scene.bg.business_hall.auditorium.evening"
+   }
+  },
+  {
+   "backgroundID": "bg.cafeteria.spring_evening",
+   "labelKo": "학생식당, 봄 저녁",
+   "file": "bg.cafeteria.spring_evening.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: a big, bright university student cafeteria of a large Korean university campus in a deep forested mountain valley in Gangwon-do, 6 pm in late March. A long serving counter, and one whole wall is a huge menu board with thirty-six small coloured menu cards with food pictures and no readable text, trays stacked, long tables and chairs, windows showing a pale evening sky. Busy, cheerful dinner-time mood. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "54c25ac0a5d2531bb9fcbfe5057c1233f54b552d591316c57c9199871a16fb61",
+   "bytes": 2577228,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "6cb247c1-3e6c-4d3b-a5b7-3acc587de4eb",
+    "native_session_id": "01a215ac-9ec4-7013-bed2-dcb83f4727a9",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 110.689,
+    "ended_at": "2026-11-26T02:27:49Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.cafeteria.spring_evening.jpg",
+    "sha256": "edec765ae53e1444ef9488434179b482d038cc2fe6a78d355f2a08dbb5a0c605",
+    "bytes": 423056,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "54c25ac0a5d2531bb9fcbfe5057c1233f54b552d591316c57c9199871a16fb61",
+    "assetID": "asset.scene.bg.cafeteria.spring_evening"
+   }
+  },
+  {
+   "backgroundID": "bg.student_hall.lobby_booths.spring_dusk",
+   "labelKo": "학생회관 1층 로비 동아리 부스, 봄 해질녘",
+   "file": "bg.student_hall.lobby_booths.spring_dusk.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: the ground-floor lobby of the student union building of a large Korean university campus in a deep forested mountain valley in Gangwon-do, 6:30 pm in late March. Club recruitment booths with folding tables, half of them being packed up, rolled banners, boxes of flyers, a photo album on a table, glass doors and windows showing an orange dusk sky. Slightly messy end-of-day mood. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "df71e0ab9ff99a62b4627b27b4591a38275b4c6140138cde9d44e6bf3e9cd9d5",
+   "bytes": 2202096,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "6e8e30eb-f9a8-4867-b604-1bc58b935c16",
+    "native_session_id": "01a215ac-9ebe-76e3-9af7-c0ae2de5396f",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 99.972,
+    "ended_at": "2026-11-26T02:27:38Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.student_hall.lobby_booths.spring_dusk.jpg",
+    "sha256": "77bcc1f04ae27b199a94e0c714f560551c2d1a71df056ebc7b807f67c7d5e9d7",
+    "bytes": 335790,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "df71e0ab9ff99a62b4627b27b4591a38275b4c6140138cde9d44e6bf3e9cd9d5",
+    "assetID": "asset.scene.bg.student_hall.lobby_booths.spring_dusk"
+   }
+  },
+  {
+   "backgroundID": "bg.dorm_room.spring_night",
+   "labelKo": "기숙사 방, 봄 밤",
+   "file": "bg.dorm_room.spring_night.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: a small single room in a men's university dormitory, as seen by the player sitting in it: bed with a plain sky-blue checked cover, desk with a lamp and a laptop, wall shelf with a few books, air conditioner, curtains, one large window. Colour theme white, light grey and sky blue, an ordinary tidy male student's room, peaceful and safe. Late March, 10:30 pm. Desk lamp on, warm small light; outside the window bare tree branches with tiny buds, and stars in a clear night sky. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "a9aa85e1fba195da91f34545c3a5707311de2076e905a06be91751a0898e31d5",
+   "bytes": 2072530,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "bbbcbaf0-fb9f-4a3a-b84d-a5ece10c848b",
+    "native_session_id": "01a215ac-c88b-7b82-8b5b-880dce0d1ed3",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 89.506,
+    "ended_at": "2026-11-26T02:27:35Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.dorm_room.spring_night.jpg",
+    "sha256": "1b40c754c3da6ca2064aa4e86a46c1b8179837d4d9b55ec1f21a3c7edba89d23",
+    "bytes": 283094,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "a9aa85e1fba195da91f34545c3a5707311de2076e905a06be91751a0898e31d5",
+    "assetID": "asset.scene.bg.dorm_room.spring_night"
+   }
+  },
+  {
+   "backgroundID": "bg.student_hall.festival_tents.may_windy_noon",
+   "labelKo": "학생회관 앞 광장 축제 천막, 5월 바람 부는 낮",
+   "file": "bg.student_hall.festival_tents.may_windy_noon.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p00-obj80-street.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: the open plaza in front of the student union building of a large Korean university campus in a deep forested mountain valley in Gangwon-do on the first day of the spring festival, late May, 12:30 pm, sunny but very windy. Rows of white festival tents with colourful bunting flags, tent sides flapping, paper flyers lifting in the wind, folding tables with drinks and postcards, fresh green trees and mountains. Bright, breezy, excited festival mood. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "7e0ed6efc7fe29af088fc072aff5ab485a32cbaac67a408c9d70f5fda10db297",
+   "bytes": 3155725,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "182314ba-ba2e-4ae4-80b2-868a8768b344",
+    "native_session_id": "01a215ae-090a-7200-9a77-b376b411bbc5",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 71.781,
+    "ended_at": "2026-11-26T02:28:47Z"
+   },
+   "referencesSha256": [
+    "ec1176261e8920aab450c90a906ebba10c40b6ecaa059d28c9e76fc5085e9411",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.student_hall.festival_tents.may_windy_noon.jpg",
+    "sha256": "b896761b66e444453a34af34f2d6139a74bdf3607a0fc386fddf49edbf2744bc",
+    "bytes": 582483,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "7e0ed6efc7fe29af088fc072aff5ab485a32cbaac67a408c9d70f5fda10db297",
+    "assetID": "asset.scene.bg.student_hall.festival_tents.may_windy_noon"
+   }
+  },
+  {
+   "backgroundID": "bg.festival_grounds.may_afternoon",
+   "labelKo": "축제장 부스 거리 끝 벤치, 5월 오후",
+   "file": "bg.festival_grounds.may_afternoon.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p00-obj80-street.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: the end of the festival booth street on a large Korean university campus in a deep forested mountain valley in Gangwon-do, late May, 2:30 pm, sunny and windy. A row of food and game booths with striped awnings and blank coloured banners behind, a wooden bench under a fresh green tree in the foreground, cotton-candy stall, scattered petals and paper streamers blowing. A short quiet break away from the crowd. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "bd359dae07d5f4373522bee50d05daef7db7ae021f76b472400681db87e0a906",
+   "bytes": 2964063,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "179281c0-1477-441f-aed9-ac77c0dbc0bb",
+    "native_session_id": "01a215ae-1424-7cd0-aabd-9c5ecfc32c7a",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 57.704,
+    "ended_at": "2026-11-26T02:28:36Z"
+   },
+   "referencesSha256": [
+    "ec1176261e8920aab450c90a906ebba10c40b6ecaa059d28c9e76fc5085e9411",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.festival_grounds.may_afternoon.jpg",
+    "sha256": "e375a96eab9faf219ccf138470a7238ec9fb7a3f5d8d8b4f77ff67e834f76f64",
+    "bytes": 541366,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "bd359dae07d5f4373522bee50d05daef7db7ae021f76b472400681db87e0a906",
+    "assetID": "asset.scene.bg.festival_grounds.may_afternoon"
+   }
+  },
+  {
+   "backgroundID": "bg.field.stage_backstage.may_afternoon",
+   "labelKo": "운동장 야외 무대 뒤, 5월 오후",
+   "file": "bg.field.stage_backstage.may_afternoon.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p00-obj80-street.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: behind an outdoor festival stage set up on the sports field of a large Korean university campus in a deep forested mountain valley in Gangwon-do, late May, 4 pm, windy. Black stage scaffolding and the back of a banner, an overturned prop box with spilled coloured lighting gels and banner hooks, cables, equipment cases, the field and mountains beyond. Busy, a little chaotic backstage mood. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "2ecf0491ae479e8980dd84781c967e5ce577dc7c8528e39160fb935ec03631a2",
+   "bytes": 2766534,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "bd23191a-f3a3-401a-85de-cdc60efeda21",
+    "native_session_id": "01a215ae-3ced-7381-ad13-fbdb361ad54b",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 75.017,
+    "ended_at": "2026-11-26T02:29:04Z"
+   },
+   "referencesSha256": [
+    "ec1176261e8920aab450c90a906ebba10c40b6ecaa059d28c9e76fc5085e9411",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.field.stage_backstage.may_afternoon.jpg",
+    "sha256": "63e6a034a9b0c504281135be6a06b962a86b10374489e2533e6fa62a397bf458",
+    "bytes": 466810,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "2ecf0491ae479e8980dd84781c967e5ce577dc7c8528e39160fb935ec03631a2",
+    "assetID": "asset.scene.bg.field.stage_backstage.may_afternoon"
+   }
+  },
+  {
+   "backgroundID": "bg.festival_grounds.may_cloudy_evening",
+   "labelKo": "축제장 부스 거리, 5월 흐린 저녁",
+   "file": "bg.festival_grounds.may_cloudy_evening.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p00-obj80-street.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: the festival booth street on a large Korean university campus in a deep forested mountain valley in Gangwon-do, late May, 5:30 pm. The sky is quickly clouding over with heavy grey clouds, the light has gone flat and cool, festival tents with bunting, some booths covering tables with plastic sheets and stacking boxes, puddle-free dry ground. A rain-is-coming, hurry-up mood. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "08622f204dac3fd7953e07d1f453f703a3b2489a5128a8b0bf6e41f4200de63d",
+   "bytes": 2844811,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "fb817564-9672-4f1e-9245-6cc8213d96be",
+    "native_session_id": "01a215ae-f9c2-76c1-8ff2-0b7a2ca3d6bb",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 77.215,
+    "ended_at": "2026-11-26T02:29:54Z"
+   },
+   "referencesSha256": [
+    "ec1176261e8920aab450c90a906ebba10c40b6ecaa059d28c9e76fc5085e9411",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.festival_grounds.may_cloudy_evening.jpg",
+    "sha256": "05d63344198f632928c43f9456536f6b3478c65921da06d021d71169484e5aaa",
+    "bytes": 470923,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "08622f204dac3fd7953e07d1f453f703a3b2489a5128a8b0bf6e41f4200de63d",
+    "assetID": "asset.scene.bg.festival_grounds.may_cloudy_evening"
+   }
+  },
+  {
+   "backgroundID": "bg.field.concert.may_night",
+   "labelKo": "운동장 야외 무대 앞, 5월 흐린 밤",
+   "file": "bg.field.concert.may_night.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p00-obj80-street.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: the lawn in front of an outdoor festival concert stage on the sports field of a large Korean university campus in a deep forested mountain valley in Gangwon-do, late May, 7:30 pm, overcast dark sky, no rain yet. Stage lights in pink, blue and gold, string lights over the field, glow sticks scattered, silhouettes of mountains. Warm, slightly humid festival night mood. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "3f13738dc02b0841dbb80fe8c31881c059f2fa40d52a5c79a36ae447ae2984c3",
+   "bytes": 2660246,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "0e1f5597-9477-41fe-95d8-736e66602ca3",
+    "native_session_id": "01a215af-260f-7441-90d2-8f63724d8299",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 79.542,
+    "ended_at": "2026-11-26T02:30:07Z"
+   },
+   "referencesSha256": [
+    "ec1176261e8920aab450c90a906ebba10c40b6ecaa059d28c9e76fc5085e9411",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.field.concert.may_night.jpg",
+    "sha256": "74402d0259ef4284f1127854604b229b4b1f018e45b320f28ecbbcf83fc5f2a9",
+    "bytes": 419934,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "3f13738dc02b0841dbb80fe8c31881c059f2fa40d52a5c79a36ae447ae2984c3",
+    "assetID": "asset.scene.bg.field.concert.may_night"
+   }
+  },
+  {
+   "backgroundID": "bg.dorm_room.spring_night_rain",
+   "labelKo": "기숙사 방, 5월 비 오는 밤",
+   "file": "bg.dorm_room.spring_night_rain.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: a small single room in a men's university dormitory, as seen by the player sitting in it: bed with a plain sky-blue checked cover, desk with a lamp and a laptop, wall shelf with a few books, air conditioner, curtains, one large window. Colour theme white, light grey and sky blue, an ordinary tidy male student's room, peaceful and safe. Late May, 11 pm, rain at night: raindrops streaming on the window glass, fresh green leaves outside glistening under a street lamp. Desk lamp on, cosy. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "3c723ab879a217031eaf733cb9c3b3926308358118c0739b691cf1905941fbdf",
+   "bytes": 2112900,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "a48348a3-dbaa-4e14-a555-fcc588aa9df8",
+    "native_session_id": "01a215af-79b4-70d2-a407-ba7c1c6878d0",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 65.253,
+    "ended_at": "2026-11-26T02:30:12Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.dorm_room.spring_night_rain.jpg",
+    "sha256": "9d99a48e347c0ffece694f36daff10053c0c8ad6d9ee3fef3dd79c4e6787d34b",
+    "bytes": 296958,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "3c723ab879a217031eaf733cb9c3b3926308358118c0739b691cf1905941fbdf",
+    "assetID": "asset.scene.bg.dorm_room.spring_night_rain"
+   }
+  },
+  {
+   "backgroundID": "bg.business_hall.classroom.summer_morning",
+   "labelKo": "경영학관 강의실, 여름 오전",
+   "file": "bg.business_hall.classroom.summer_morning.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: a mid-sized lecture classroom in the business school building of a large Korean university campus in a deep forested mountain valley in Gangwon-do, mid July, 10:30 am, hot clear summer day. Mostly empty desks, a whiteboard with a few coloured marker lines, window blinds half down, bright sunlight and deep green trees with a vivid blue sky and white cumulus clouds outside. Quiet, lazy summer-term mood. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "496a6a4f699e32746d9096ae45c303b3fdf2c7b2917f81e173d15b65180de29b",
+   "bytes": 2357084,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "832b5c67-d2cc-4063-962b-c6709399bd8f",
+    "native_session_id": "01a215b0-2850-7c51-aeb4-433aecd4355b",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 55.123,
+    "ended_at": "2026-11-26T02:30:49Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.business_hall.classroom.summer_morning.jpg",
+    "sha256": "d71c9074a1848a834b3a46ee259d5a519c084780e6058964352bf41989af2a10",
+    "bytes": 339616,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "496a6a4f699e32746d9096ae45c303b3fdf2c7b2917f81e173d15b65180de29b",
+    "assetID": "asset.scene.bg.business_hall.classroom.summer_morning"
+   }
+  },
+  {
+   "backgroundID": "bg.cafeteria.summer_noon",
+   "labelKo": "학생식당 창가, 여름 점심",
+   "file": "bg.cafeteria.summer_noon.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: the student cafeteria of a large Korean university campus in a deep forested mountain valley in Gangwon-do, mid July, 12:30 pm, summer vacation so half empty. The huge menu board on the wall with thirty-six small menu cards, half of them covered with plain 'closed' coloured tags (no text), long tables, a window seat with strong summer sunlight, deep green trees and blue sky outside, a ceiling fan. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "f8d7c7d51b7c93640f674c25fbc08f6929c3bd0eedb50f8acd4a6dce7180213b",
+   "bytes": 2315648,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "f01df621-f538-42c5-af21-f065c7b8c7ba",
+    "native_session_id": "01a215b0-5f4a-7c70-87e3-86c6927769ec",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 82.44,
+    "ended_at": "2026-11-26T02:31:31Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.cafeteria.summer_noon.jpg",
+    "sha256": "dd3dde8363ca5e6d5025154677cdd8ae355150dc5e2184238ba52251cabe4073",
+    "bytes": 398295,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "f8d7c7d51b7c93640f674c25fbc08f6929c3bd0eedb50f8acd4a6dce7180213b",
+    "assetID": "asset.scene.bg.cafeteria.summer_noon"
+   }
+  },
+  {
+   "backgroundID": "bg.gate_street.summer_afternoon",
+   "labelKo": "정문 거리 노래방·볼링장 골목, 여름 오후",
+   "file": "bg.gate_street.summer_afternoon.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p00-obj80-street.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: the college street just outside the main gate of a large Korean university campus in a deep forested mountain valley in Gangwon-do, mid July, 3 pm, very hot and bright. Low shop buildings including a karaoke place and a bowling alley shown only by shapes and blank coloured sign panels, a cinema marquee with no text, bright awnings, heat shimmer on the asphalt, mountains behind. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "2a7be25f6e7e691a7ebe0d2f1959126f003c9e07eb7d5b94dd5b37d18ffefded",
+   "bytes": 2854458,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "57e1a9cc-27a5-476d-85f1-b614091cce67",
+    "native_session_id": "01a215b0-6ee5-7842-9afb-50b42c93daf7",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 56.755,
+    "ended_at": "2026-11-26T02:31:09Z"
+   },
+   "referencesSha256": [
+    "ec1176261e8920aab450c90a906ebba10c40b6ecaa059d28c9e76fc5085e9411",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.gate_street.summer_afternoon.jpg",
+    "sha256": "e57406347637c095784dab8810b6c0ad05e4b24aebc24cfbfbfd150e1b25d7d6",
+    "bytes": 501110,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "2a7be25f6e7e691a7ebe0d2f1959126f003c9e07eb7d5b94dd5b37d18ffefded",
+    "assetID": "asset.scene.bg.gate_street.summer_afternoon"
+   }
+  },
+  {
+   "backgroundID": "bg.library.reading_room.summer_evening",
+   "labelKo": "도서관 2층 열람실 창가, 여름 저녁",
+   "file": "bg.library.reading_room.summer_evening.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: a second-floor reading room of the university library of a large Korean university campus in a deep forested mountain valley in Gangwon-do, mid July, 6:30 pm. Long wooden reading desks with small lamps, bookshelves, a large window wall where dark storm clouds are gathering over green mountains, cool air-conditioned interior light. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "27d80532f9d60565d69232d69f8df2d48ce6387b157df4fae7c6a409c0169dfe",
+   "bytes": 2418850,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "28dc3550-edd4-47d7-a9ef-4eec8b6c143c",
+    "native_session_id": "01a215b0-fff9-7611-a9f5-f1894ae1054f",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 84.473,
+    "ended_at": "2026-11-26T02:32:14Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.library.reading_room.summer_evening.jpg",
+    "sha256": "dad1cae2bef4544aca460f092deaf97f7823f2ea0f9a60e80680af8840b3e784",
+    "bytes": 378805,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "27d80532f9d60565d69232d69f8df2d48ce6387b157df4fae7c6a409c0169dfe",
+    "assetID": "asset.scene.bg.library.reading_room.summer_evening"
+   }
+  },
+  {
+   "backgroundID": "bg.gate_street.summer_night_rain",
+   "labelKo": "정문 거리 버스 정류장, 여름 밤 소나기",
+   "file": "bg.gate_street.summer_night_rain.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p00-obj80-street.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: the college street outside the main gate of a large Korean university campus in a deep forested mountain valley in Gangwon-do, mid July, 9:30 pm, a heavy summer downpour at night. A bus stop shelter, glowing shop windows and blank neon sign panels reflected in wet asphalt, rain streaks, shop awnings dripping, a convenience store glow. Wet, romantic monsoon-night mood. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "7e30c3c9b4fd359c73f2535488cd7f4bc48b4c62f757162e8092317413b989f8",
+   "bytes": 3369933,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "1e084b23-cf18-4ef8-915c-66441d64d18d",
+    "native_session_id": "01a215b1-5dfc-7180-954c-da7a501de084",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 84.995,
+    "ended_at": "2026-11-26T02:32:35Z"
+   },
+   "referencesSha256": [
+    "ec1176261e8920aab450c90a906ebba10c40b6ecaa059d28c9e76fc5085e9411",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.gate_street.summer_night_rain.jpg",
+    "sha256": "59e6fec8c794758ff5661610fdc32fdcda267c10a44b353db6758e7f0476d12c",
+    "bytes": 591861,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "7e30c3c9b4fd359c73f2535488cd7f4bc48b4c62f757162e8092317413b989f8",
+    "assetID": "asset.scene.bg.gate_street.summer_night_rain"
+   }
+  },
+  {
+   "backgroundID": "bg.dorm_room.summer_night_rain",
+   "labelKo": "기숙사 방, 여름 비 오는 밤",
+   "file": "bg.dorm_room.summer_night_rain.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: a small single room in a men's university dormitory, as seen by the player sitting in it: bed with a plain sky-blue checked cover, desk with a lamp and a laptop, wall shelf with a few books, air conditioner, curtains, one large window. Colour theme white, light grey and sky blue, an ordinary tidy male student's room, peaceful and safe. Mid July, 11:30 pm, summer rain: rain on the window, deep green summer trees outside, a wet umbrella leaning by the door, a small electric fan on the desk. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "5b1b0b41c6bd1420de6da471d39dd92b38fb26ba04f2db02fb7918031f5a7ff8",
+   "bytes": 1960757,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "e3dd88fb-116d-4b09-b7bf-f6ed46d09f6a",
+    "native_session_id": "01a215b1-ac34-7af0-8acb-4511eb6e4aa0",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 70.115,
+    "ended_at": "2026-11-26T02:32:42Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.dorm_room.summer_night_rain.jpg",
+    "sha256": "609d38d69048c3c442881ab870e684395fa4ae864934bf5dc90c343ce977e425",
+    "bytes": 264188,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "5b1b0b41c6bd1420de6da471d39dd92b38fb26ba04f2db02fb7918031f5a7ff8",
+    "assetID": "asset.scene.bg.dorm_room.summer_night_rain"
+   }
+  },
+  {
+   "backgroundID": "bg.library.study_room.autumn_afternoon",
+   "labelKo": "도서관 그룹 스터디룸, 가을 오후",
+   "file": "bg.library.study_room.autumn_afternoon.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: a small group study room in the university library of a large Korean university campus in a deep forested mountain valley in Gangwon-do, late October, 3:30 pm, clear. A round table with four chairs, a whiteboard, glass door, a window showing mountains in full red and yellow autumn foliage and a clear blue sky, warm golden afternoon light. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "40b241812561b554d648b76c567d452e2b6d4135e171ffdb16471ad8b338464d",
+   "bytes": 2619614,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "2956de3f-6679-48ee-9af5-a06b517f17a4",
+    "native_session_id": "01a215b2-4e40-7613-8dd9-1622660f46e3",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 84.606,
+    "ended_at": "2026-11-26T02:33:40Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.library.study_room.autumn_afternoon.jpg",
+    "sha256": "faa4f6488b1294b0d00a4a9654d7944924aeea3a5427f790ac8af66219abf1b2",
+    "bytes": 402383,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "40b241812561b554d648b76c567d452e2b6d4135e171ffdb16471ad8b338464d",
+    "assetID": "asset.scene.bg.library.study_room.autumn_afternoon"
+   }
+  },
+  {
+   "backgroundID": "bg.library.study_room.autumn_night",
+   "labelKo": "도서관 그룹 스터디룸, 가을 밤",
+   "file": "bg.library.study_room.autumn_night.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: the same kind of small group study room in the university library of a large Korean university campus in a deep forested mountain valley in Gangwon-do, late October, 8 pm. Fluorescent ceiling light, a round table with scattered printouts and snack wrappers, a whiteboard with messy coloured diagrams and no readable text, the window dark with only a few campus lights. Tired, heavy pre-exam night mood. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "8d0b918df8f5c1beedcaa0dd86d96ad1185c82ac0029fa85ab1734b165251ca2",
+   "bytes": 2268827,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "0f5893d4-8b13-4033-bb75-0b37cb4f8bf5",
+    "native_session_id": "01a215b2-a3ab-7e72-92c3-d71229d52bf7",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 100.088,
+    "ended_at": "2026-11-26T02:34:17Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.library.study_room.autumn_night.jpg",
+    "sha256": "7345d2e25cd9d6217fc6f1b183dc072bc2425648161fe137aade782c7601c393",
+    "bytes": 333132,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "8d0b918df8f5c1beedcaa0dd86d96ad1185c82ac0029fa85ab1734b165251ca2",
+    "assetID": "asset.scene.bg.library.study_room.autumn_night"
+   }
+  },
+  {
+   "backgroundID": "bg.library.reading_room.autumn_night",
+   "labelKo": "도서관 24시간 열람실, 가을 밤",
+   "file": "bg.library.reading_room.autumn_night.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: a large 24-hour reading room in the university library of a large Korean university campus in a deep forested mountain valley in Gangwon-do, late October, 10 pm. Long rows of desks with partitions and small desk lamps, most seats taken by bags and books but empty of people, a few empty seats scattered, dark windows. Hushed, focused exam-season night. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "59e6a732e7aff53b9a27ca889f72199f0e23463835f99fb6c641fad624e0e58b",
+   "bytes": 2183861,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "7a1fd37a-c296-4fa5-801d-2b17597d97b6",
+    "native_session_id": "01a215b2-e169-79a2-b637-63b6ba868f6e",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 99.426,
+    "ended_at": "2026-11-26T02:34:25Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.library.reading_room.autumn_night.jpg",
+    "sha256": "0562bd71bf22253b92cbcdbbee090698969bc89137173118f369bdb71a5c951a",
+    "bytes": 325290,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "59e6a732e7aff53b9a27ca889f72199f0e23463835f99fb6c641fad624e0e58b",
+    "assetID": "asset.scene.bg.library.reading_room.autumn_night"
+   }
+  },
+  {
+   "backgroundID": "bg.library.front.autumn_night_windy",
+   "labelKo": "도서관 앞 계단, 가을 바람 부는 밤",
+   "file": "bg.library.front.autumn_night_windy.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p00-obj80-street.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: the wide front steps of the university library of a large Korean university campus in a deep forested mountain valley in Gangwon-do, late October, near midnight, windy and cold. Warm street lamps, fallen red and yellow leaves blowing across the steps, a drink vending machine glowing at the side, the library's lit windows behind, dark mountains and stars. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "7dd8e40798840079edcd346588ab5d7a9276f267489bcbee376c35958bc1c797",
+   "bytes": 2852306,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "f2400cda-a751-4cfd-8c97-fee9e2217f75",
+    "native_session_id": "01a215b3-a253-7803-a959-d514d7380766",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 97.465,
+    "ended_at": "2026-11-26T02:35:18Z"
+   },
+   "referencesSha256": [
+    "ec1176261e8920aab450c90a906ebba10c40b6ecaa059d28c9e76fc5085e9411",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.library.front.autumn_night_windy.jpg",
+    "sha256": "50da71b5cb63306589e59b0b84cbcf615ea620b229af5a818a537d36ba83f8f5",
+    "bytes": 519481,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "7dd8e40798840079edcd346588ab5d7a9276f267489bcbee376c35958bc1c797",
+    "assetID": "asset.scene.bg.library.front.autumn_night_windy"
+   }
+  },
+  {
+   "backgroundID": "bg.dorm_room.autumn_night",
+   "labelKo": "기숙사 방, 가을 밤",
+   "file": "bg.dorm_room.autumn_night.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: a small single room in a men's university dormitory, as seen by the player sitting in it: bed with a plain sky-blue checked cover, desk with a lamp and a laptop, wall shelf with a few books, air conditioner, curtains, one large window. Colour theme white, light grey and sky blue, an ordinary tidy male student's room, peaceful and safe. Late October, 1 am. Only the desk lamp and a phone screen glow, an open textbook, outside the window an autumn tree with red leaves under a street lamp and a cold clear night sky. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "4dacd7f4675189ffc448fdeb3e9adb53d7cf401bf8026ef98e23b2a57beb7426",
+   "bytes": 1955688,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "10a21313-237c-4705-9379-f1d5d23ea7f5",
+    "native_session_id": "01a215b4-2b85-71b1-bc6c-caf09d276418",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 54.143,
+    "ended_at": "2026-11-26T02:35:11Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.dorm_room.autumn_night.jpg",
+    "sha256": "672c8908552a07279bd373450911c750bfadb118b8b77a8f6e86d3507732928e",
+    "bytes": 252408,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "4dacd7f4675189ffc448fdeb3e9adb53d7cf401bf8026ef98e23b2a57beb7426",
+    "assetID": "asset.scene.bg.dorm_room.autumn_night"
+   }
+  },
+  {
+   "backgroundID": "bg.library.reading_room.autumn_morning",
+   "labelKo": "도서관 열람실 창가, 가을 아침",
+   "file": "bg.library.reading_room.autumn_morning.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: a second-floor reading room of the university library of a large Korean university campus in a deep forested mountain valley in Gangwon-do, late October, 7:30 am, clear and cold. Long wooden desks, bookshelves, a large window wall with low, clear morning sunlight streaming in long beams, autumn mountains in red and gold outside, a little mist in the valley. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "c21735905a8603d8e7f79bf02f3bbdabb150907d3db4321be40fd3817ce4546e",
+   "bytes": 2310052,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "e1234be0-d2c8-4a54-a450-0fad46b80bab",
+    "native_session_id": "01a215b4-4ade-7d90-b835-3ec642d76934",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 71.736,
+    "ended_at": "2026-11-26T02:35:37Z",
+    "note": "Codex reply named exec-829e0b1a-…png; the only file in the session folder was exec-829e0b55-5a5b-449c-b49b-732a3d73d789.png, copied by hand."
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.library.reading_room.autumn_morning.jpg",
+    "sha256": "45caf0382c32d8a49f3c14090d88bc905c846a1f1c5cdbec4dcb71244b491b90",
+    "bytes": 414639,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "c21735905a8603d8e7f79bf02f3bbdabb150907d3db4321be40fd3817ce4546e",
+    "assetID": "asset.scene.bg.library.reading_room.autumn_morning"
+   }
+  },
+  {
+   "backgroundID": "bg.business_hall.corridor.autumn_morning",
+   "labelKo": "경영학관 시험장 앞 복도, 가을 아침",
+   "file": "bg.business_hall.corridor.autumn_morning.png",
+   "references": [
+    "/Users/yuminseog/loom_hq/.work/miyeonsi-scene-fill/refs/gdd-p11-obj92-dorm.jpg",
+    "/Users/yuminseog/loom_hq/storage/miyeonsi/backgrounds/bg.main_gate.spring_sunset.png"
+   ],
+   "prompt": "A visual-novel background painting, wide 16:9, no people. Take only the rendering from the style references: clean 2D anime background art, crisp thin outlines, soft cel shading, bright clear colours, painted sky and light. Match the house-style reference's palette, line weight and level of detail so this image belongs to the same set. Take nothing else from the references: not their layouts, buildings, rooms or objects. Scene: the second-floor corridor of the business school building of a large Korean university campus in a deep forested mountain valley in Gangwon-do, late October, 8:40 am, exam day. Classroom doors with blank paper notices taped on them, tall windows showing red and yellow autumn trees and clear blue sky, cool morning light on the polished floor. Tense, quiet exam-morning mood. Leave the lower centre open as a stage for standing characters. Eye-level camera. No text, no letters, no logos, no readable signs, no watermark.",
+   "sha256": "f227c1825af1d6c63bb1ca49a6b46f7c2c69bf3349783ac16bf0cd7400e2726e",
+   "bytes": 2546793,
+   "width": 1672,
+   "height": 941,
+   "generator": {
+    "run_id": "6db19687-1464-4097-93cf-332ebd2f4fc7",
+    "native_session_id": "01a215b5-0156-7742-a89b-49e3d9abc8d9",
+    "status": "provider_completed",
+    "exit_code": 0,
+    "model_requested": "gpt-6-luna",
+    "effort": "medium",
+    "model_identity": "unverified",
+    "elapsed_seconds": 79.74,
+    "ended_at": "2026-11-26T02:36:31Z"
+   },
+   "referencesSha256": [
+    "2e63d2862fc71bcded4bb895ab9235fa100df0550ebcfff91ec5d837c40895db",
+    "59829b3617b12eab350c0a2aefec64349ff5f1675a4ff28917e0e434a0088018"
+   ],
+   "gameCopy": {
+    "path": "renpy/phase3-year-runtime/game/images/backgrounds/bg.business_hall.corridor.autumn_morning.jpg",
+    "sha256": "71d20d0f5a59378d4703358c554cfa5b006fc5c02535c788813f92cf62000306",
+    "bytes": 426409,
+    "width": 1600,
+    "height": 900,
+    "sourceSha256": "f227c1825af1d6c63bb1ca49a6b46f7c2c69bf3349783ac16bf0cd7400e2726e",
+    "assetID": "asset.scene.bg.business_hall.corridor.autumn_morning"
+   }
+  }
+ ]
+}
