@@ -14,9 +14,10 @@ import hashlib
 import json
 import re
 
-SAVE_SCHEMA_VERSION = 6
+SAVE_SCHEMA_VERSION = 7
 LEGACY_SCHEMA_VERSION = 4
 TRACKLESS_SCHEMA_VERSION = 5  # schema 5: before per-event records (design 15.8)
+UNMET_SCHEMA_VERSION = 6  # schema 6: before relationships[cid].metOn (F83 affection cap)
 LABEL_KEYS = ('contentVersion', 'rulesetVersion', 'castMappingVersion', 'buildID')
 STRUCTURE, TEXT, DOC = 'S', 'T', 'D'
 
@@ -39,6 +40,8 @@ FIELD_CLASSES = (
     ('rules', STRUCTURE),
     ('rules.approvalStatus', DOC),
     ('rules.candidateComparisonsUnderReview', DOC),
+    # F83 "too-early 80" cap {value, months, releaseBy}: a score rule, so a structure field.
+    ('rules.affectionCap', STRUCTURE),
     ('initialProfiles.*.affection', STRUCTURE),
     ('initialProfiles.*.bond', STRUCTURE),
     ('initialProfiles.*.developmentOnly', DOC),
@@ -476,7 +479,7 @@ def _convert_v5(state, catalog):
     score total is exact when those effects (and onEnter effects) carry no
     `when`. Otherwise, or when 0/100 clamping hides the start value, the row
     starts from the current affection and is marked partial."""
-    state['schemaVersion'] = SAVE_SCHEMA_VERSION
+    state['schemaVersion'] = UNMET_SCHEMA_VERSION
     for occurrence in state['occurrences'].values():
         if occurrence['eventID'] is not None:  # rest receipts carry no record
             occurrence.setdefault('track', {})
@@ -500,6 +503,33 @@ def _convert_v5(state, catalog):
             occurrence['track'][cid] = {'start': start, 'deltaSum': total}
         else:
             occurrence['track'][cid] = {'start': current, 'deltaSum': 0, 'partial': True}
+
+
+def _convert_v6(state, catalog):
+    """Schema 6 -> 7: add relationships[cid].metOn, the first-met date of the F83 affection cap.
+
+    For every introduced heroine without one: the calendar date of the earliest completed
+    occurrence of an event whose (unconditional) onComplete sets her `introduced` true; else the
+    earliest occurrence date where she has a per-event record; else the save's current date.
+    Affection is never changed (past values stay, rulesPolicy applyForward)."""
+    state['schemaVersion'] = SAVE_SCHEMA_VERSION
+    dates = {oid: catalog['calendar'][row['entryID']]['date'] for oid, row in state['occurrences'].items()}
+    current = catalog['calendar'][state['calendar']['entryID']]['date']
+
+    def introduces(event_id, cid):
+        event = catalog['events'].get(event_id) or {}
+        return any(e.get('kind') == 'flag' and e.get('scope') == 'relationship' and e.get('id') == 'introduced'
+                   and e.get('gameCastID') == cid and e.get('value') is True and 'when' not in e
+                   for e in event.get('onComplete', []))
+
+    for cid, rel in sorted(state['relationships'].items()):
+        if rel['flags'].get('introduced') is not True or rel.get('metOn') is not None:
+            continue
+        met = [dates[oid] for oid, row in state['occurrences'].items()
+               if row['completed'] and row.get('eventID') and introduces(row['eventID'], cid)]
+        if not met:
+            met = [dates[oid] for oid, row in state['occurrences'].items() if cid in row.get('track', {})]
+        rel['metOn'] = min(met) if met else current
 
 
 def _rename(state, kind, mapping):
@@ -736,7 +766,7 @@ def prepare_load(state, catalog, compat, inventories, core):
         if version == LEGACY_SCHEMA_VERSION:
             work = _convert_v4(work, compat, inventories)
             status = CONVERTED
-        elif version == TRACKLESS_SCHEMA_VERSION:
+        elif version in (TRACKLESS_SCHEMA_VERSION, UNMET_SCHEMA_VERSION):
             status = CONVERTED
         elif version != SAVE_SCHEMA_VERSION:
             return INCOMPATIBLE, None, 'Unsupported save schema; original save retained'
@@ -771,6 +801,8 @@ def prepare_load(state, catalog, compat, inventories, core):
                 status = REWOUND
         if work['schemaVersion'] == TRACKLESS_SCHEMA_VERSION:
             _convert_v5(work, catalog)
+        if work['schemaVersion'] == UNMET_SCHEMA_VERSION:
+            _convert_v6(work, catalog)
         core.compact_history(work, catalog)  # design 20: bounded receipts/transcript
         work['textFingerprint'] = catalog['textFingerprint']
         if status in (MIGRATED, REWOUND):

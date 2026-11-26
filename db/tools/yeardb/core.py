@@ -33,7 +33,7 @@ CONTENT_TABLES = [
     'registry_import', 'situation_tag', 'option_intent', 'type_trap',
     'scene', 'speaker', 'world_flag', 'relationship_flag', 'clue',
     'catalog_meta', 'ruleset', 'ruleset_identity_clue', 'ruleset_identity_flag', 'rule_pole_affection',
-    'rule_event_outcome', 'rule_dropout',
+    'rule_event_outcome', 'rule_dropout', 'rule_affection_cap',
     'mbti_affinity', 'initial_profile', 'initial_profile_affection',
     'member', 'member_name', 'cast', 'cast_member_assignment', 'cast_name_override', 'expression_stage',
     'asset', 'asset_revision', 'cast_asset', 'actor_layout', 'retired_id',
@@ -69,7 +69,7 @@ ORDER = {
                  'independentNarrativeQA'],
     'rules': ['candidateThreshold', 'candidateComparison', 'candidateComparisonsUnderReview', 'approvalStatus',
               'endingPolicy', 'activityBudget', 'affectionDeltas', 'bondDeltas', 'identityRequiredClues',
-              'identityPrerequisiteFlags', 'commonCloseEndingID', 'eventOutcome', 'dropout'],
+              'identityPrerequisiteFlags', 'commonCloseEndingID', 'eventOutcome', 'dropout', 'affectionCap'],
     'event': ['id', 'title', 'type', 'gameCastID', 'effectTargets', 'activeCastIDs', 'repeatPolicy', 'scene',
               'entryNodeID', 'completionNodeID', 'lines', 'after', 'purpose', 'beatContract', 'reads', 'onComplete',
               'availability', 'activityCost', 'returnPoint', 'saveBoundary', 'completionContract', 'status',
@@ -794,6 +794,11 @@ def db_to_year(conn):
         r = dropout[0]
         rule_obj['dropout'] = {'consecutiveBad': r['consecutive_bad'],
                                'floorAfterReached': r['floor_after_reached']}
+    # F83: exported only when the seed holds the rule row (seed format 15 adds the table empty).
+    cap = q('SELECT * FROM rule_affection_cap WHERE id=1')
+    if cap:
+        r = cap[0]
+        rule_obj['affectionCap'] = {'value': r['cap_value'], 'months': r['months'], 'releaseBy': r['release_by']}
     rule_obj.update(json.loads(rules['extra_json']))
     col = lambda sql, c: [r[c] for r in q(sql)]
     scenes = assetsmod.scene_path_map(conn)

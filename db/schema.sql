@@ -1,4 +1,4 @@
--- seed_format_version: 14
+-- seed_format_version: 15
 -- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
 --
 -- Status: design candidate, 2026-11-25. Seed format 12 (F16/F17/F23 + F20 speech-tier variants).
@@ -205,6 +205,17 @@ CREATE TABLE rule_dropout (
   consecutive_bad       INTEGER NOT NULL CHECK (consecutive_bad >= 1),
   floor_after_reached   INTEGER NOT NULL CHECK (floor_after_reached BETWEEN 0 AND 100),
   reversible            INTEGER NOT NULL CHECK (reversible IN (0, 1))
+);
+
+-- At most one row: "too-early 80" affection cap · F83 (Founder 2026-11-27, replaces EV10).
+-- Affection cannot rise above cap_value until `months` calendar months after the date the
+-- heroine was first met (relationship flag `introduced`), and no later than release_by.
+-- Exported as rules.affectionCap only when the row exists (seed format 15 adds the empty table).
+CREATE TABLE rule_affection_cap (
+  id           INTEGER PRIMARY KEY CHECK (id = 1),
+  cap_value    INTEGER NOT NULL CHECK (cap_value BETWEEN 0 AND 100),
+  months       INTEGER NOT NULL CHECK (months >= 0),
+  release_by   TEXT NOT NULL CHECK (release_by = date(release_by))
 );
 
 -- Starting affection by player MBTI × heroine MBTI (16×16 = 256 rows) · 기획서 p.14 colour chart

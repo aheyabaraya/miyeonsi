@@ -31,9 +31,11 @@ def build_lua_catalog(year_raw, lua_bundle, approved_rules=None):
         return value
     raw=remap(copy.deepcopy(year_raw))
     # The isolated Lua slice has no F16 common events. Keep its shipped rules and
-    # runtime flag inventory stable while the annual catalog gains F16 flow rules.
+    # runtime flag inventory stable while the annual catalog gains F16 flow rules
+    # and the F83 affection cap (its three dates never reach the cap).
     raw['rules'].pop('eventOutcome', None)
     raw['rules'].pop('dropout', None)
+    raw['rules'].pop('affectionCap', None)
     f16_flags = {'present', 'dropped', 'trend.down1', 'reached20', 'cut', 'contender'}
     raw['relationshipFlags'] = [flag for flag in raw['relationshipFlags']
                                 if flag not in f16_flags and not flag.startswith('concl.p3.common.m')]

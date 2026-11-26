@@ -13,7 +13,7 @@ ASSET_TABLES = {
     'asset', 'asset_revision', 'cast_asset', 'actor_layout', 'scene', 'expression_stage',
 }
 RULE_TABLES = {
-    'rule_pole_affection', 'rule_event_outcome', 'rule_dropout', 'emotion',
+    'rule_pole_affection', 'rule_event_outcome', 'rule_dropout', 'rule_affection_cap', 'emotion',
     'mbti_affinity', 'ruleset', 'effect', 'condition',
     'registry_import', 'situation_tag', 'option_intent', 'type_trap',
 }
