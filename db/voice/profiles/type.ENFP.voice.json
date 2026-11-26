@@ -1,0 +1,34 @@
+{
+  "schema": "miyeonsi.voice_profile.v1",
+  "profileID": "voice.type.ENFP",
+  "version": "0.1.0",
+  "status": "draft",
+  "mbti": "ENFP",
+  "extends": "voice.global",
+  "voiceDoc": "docs/design/voice/types/ENFP.voice.md",
+  "sources": [
+    {"kind": "mbti_type_doc", "ref": "docs/research/mbti/types/ENFP.md", "docVersion": 10, "sha256": "d880729ec7f0991236baae5c21168605e7da3b7ec2a9e8f0d092012f4ebf178f"}
+  ],
+  "basis": {"speechLevel": "draft", "speechTiers": "draft (type doc §10 talks easily, §1)", "endings": "draft", "punctuation": "draft (type doc §10 good reactions, many questions)", "length": "draft (type doc §10 stories)", "cute": "draft (README 3.9 starting value)"},
+  "speechTiers": {"rules": {"peer": {"casual": {"minStage": 0}}}},
+  "endings": {
+    "reference": {"hae.eo": 0.26, "haera.da": 0.1, "hae.ne": 0.08, "haera.ja": 0.07, "hae.ji": 0.06, "hae.conn": 0.06, "hae.neunde": 0.05,
+                  "hae.lkka": 0.05, "hae.ya": 0.05, "hae.jana": 0.04, "hae.lge": 0.03, "hae.guna": 0.03, "hae.geodeun": 0.03,
+                  "hae.llae": 0.02, "hae.geol": 0.01, "haeyo.yo": 0.02}
+  },
+  "punctuation": {
+    "exclaim": {"perLineWarn": 1, "perLineFail": 2, "batchLineShareMax": 0.4},
+    "question": {"perLineWarn": 2, "perLineFail": 3},
+    "ellipsis": {"perLineWarn": 1, "perLineFail": 2}
+  },
+  "length": {"sentenceChars": {"warn": 40, "fail": 55}, "lineChars": {"warn": 72, "fail": 90}, "sentencesPerLine": {"warn": 3, "fail": 4}},
+  "cute": {"allowedKinds": ["resp", "ng", "stretch", "emoticon"]},
+  "habits": [
+    "Opens with a reaction word before the content (와, 어, 잠깐) — type doc §10 good reactions.",
+    "Turns small things into a short story with a punchline — §10 anecdotes.",
+    "Asks several questions in a row, then jumps topic — §10.",
+    "Proposes the next plan first (-자, -ㄹ까?) — §7.6 stage 60.",
+    "Feelings show at once: sulk = short answers; hurt = forced brightness — §7.4."
+  ],
+  "forbidden": []
+}

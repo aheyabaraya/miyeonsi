@@ -1,0 +1,209 @@
+"""Run the voice checker over the scene-fill draft lines in the seed (4 prototype events).
+
+Input: seed rows `event_line` / `choice_option` of events `p3.common.m03|m05|m07|m10.*` (written by
+`python3 -m db.tools.eventsys seed-scenes` from docs/design/scene-fill/lines/*.json) plus each line file's
+`registers` (the one speech tier the draft used per heroine). Lines are not changed.
+
+Context assumptions (reported in the output, README §7 "ctx decides the verdict"):
+- addressee = player for every heroine line (draft lines carry no addressee tag);
+- relation = peer for all three heroines (cast.relation is null; V4/P2 undecided);
+- reachable affection stages per month = STAGE_RANGE below (approximation: March from 0, then the
+  F18 appearance floors May 20 / July 40 / October 75 → stage 60). The real per-beat ranges file
+  (`build/eventsys/stage_ranges.jsonl`, agentq) has no producer yet.
+"""
+import json, pathlib, re
+from collections import Counter, defaultdict
+from .check import CHECKER_VERSION, check_batch, check_line, check_variants, choice_skew, RANK
+from .profile import PROFILES_DIR, load_profile
+
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+SEED = ROOT / 'db' / 'seed'
+LINES_DIR = ROOT / 'docs' / 'design' / 'scene-fill' / 'lines'
+REPORT_DIR = ROOT / 'docs' / 'design' / 'voice' / 'reports'
+REPORT_NAME = 'scene-fill-draft'
+EVENT_RE = re.compile(r'^p3\.common\.m(03|05|07|10)\.(entry|end|b\d)$')
+EVENT_FILE = {'03': 'ev.2024-03.opening', '05': 'ev.2024-05.festival', '07': 'ev.2024-07.summer', '10': 'ev.2024-10.exam'}
+STAGE_RANGE = {'2024-03': [0, 20, 40, 60, 80], '2024-05': [20, 40, 60, 80], '2024-07': [40, 60, 80], '2024-10': [60, 80]}
+HEROINES = {'saeyan': ('cast.01', 'ENFP', '새얀'), 'lua': ('cast.04', 'INFP', '루아'), 'natsu': ('cast.08', 'ISTP', '나츠')}
+RELATION = 'peer'
+
+
+def _jsonl(name):
+    return [json.loads(x) for x in (SEED / name).read_text(encoding='utf-8').splitlines() if x.strip()]
+
+
+def cast_catalog():
+    names = {(r['member_id']): r['text'] for r in _jsonl('member_name.jsonl') if r['kind'] == 'full' and r['locale'] == 'ko'}
+    current = {}
+    for r in sorted(_jsonl('cast_member_assignment.jsonl'), key=lambda r: (r['cast_id'], r['seq'])):
+        if r.get('status') == 'approved':
+            current[r['cast_id']] = names.get(r['member_id'])
+    return {cid: {'name': n} for cid, n in current.items() if n}
+
+
+def run():
+    profiles = {m: load_profile(PROFILES_DIR / f'type.{m}.voice.json') for _, m, _ in HEROINES.values()}
+    player = load_profile(PROFILES_DIR / 'player.voice.json')
+    catalog = cast_catalog()
+    registers = {mm: json.loads((LINES_DIR / f'{fn}.json').read_text(encoding='utf-8'))['registers']
+                 for mm, fn in EVENT_FILE.items()}
+    rows = []
+    skipped = Counter()
+    for r in _jsonl('event_line.jsonl'):
+        m = EVENT_RE.match(r['event_id'])
+        if not m:
+            continue
+        mm = m.group(1)
+        month = f'2024-{mm}'
+        sp = r['speaker_id']
+        scene = f'm{mm}.{m.group(2)}'
+        base_ctx = {'lineID': r['line_id'], 'speakerID': sp, 'month': month, 'addressee': 'player', 'channel': 'spoken',
+                    'lineKind': 'response' if r['section'] == 'response' else 'beat_body', 'emotion': r.get('emotion_tag'),
+                    'voiced': False}
+        if sp in HEROINES:
+            cid, mbti, name = HEROINES[sp]
+            tier = registers[mm][cid]
+            ctx = {**base_ctx, 'roleMBTI': mbti, 'relation': RELATION, 'affectionStage': STAGE_RANGE[month]}
+            res = check_variants({tier: r['text']}, profiles[mbti], ctx, cast_catalog=catalog)
+            line = res['tiers'][tier]
+            issues = line['issues'] + res['issues']
+            rows.append({'lineID': r['line_id'], 'scene': scene, 'speaker': sp, 'castID': cid, 'mbti': mbti,
+                         'kind': 'heroine', 'tier': tier, 'text': r['text'], 'verdict': res['verdict'],
+                         'verdictByStage': line['verdictByStage'], 'issues': issues,
+                         'reachableTiers': res['reachableTiers'], '_line': line})
+        elif sp == 'player':
+            res = check_line(r['text'], player, base_ctx, cast_catalog=catalog)
+            rows.append({'lineID': r['line_id'], 'scene': scene, 'speaker': 'player', 'kind': 'player',
+                         'text': r['text'], 'verdict': res['verdict'], 'issues': res['issues'], '_line': res})
+        else:
+            skipped[sp] += 1
+    options = defaultdict(list)
+    for r in _jsonl('choice_option.jsonl'):
+        m = EVENT_RE.match(r['event_id'])
+        if not m:
+            continue
+        ctx = {'lineID': r['option_id'], 'speakerID': 'player', 'channel': 'choice', 'addressee': 'player',
+               'month': f'2024-{m.group(1)}'}
+        res = check_line(r['text'], player, ctx, cast_catalog=catalog)
+        row = {'lineID': r['option_id'], 'scene': f'm{m.group(1)}.{m.group(2)}', 'speaker': 'player', 'kind': 'choice',
+               'text': r['text'], 'verdict': res['verdict'], 'issues': res['issues'], '_line': res}
+        options[r['event_id']].append(row)
+        rows.append(row)
+    for eid, opts in options.items():
+        skew = choice_skew([o['text'] for o in opts])
+        if skew:
+            for o in opts:
+                o['issues'].append(dict(skew, evidence=eid))
+                if RANK[o['verdict']] < RANK['warn']:
+                    o['verdict'] = 'warn'
+    batches = {}
+    for sp, (cid, mbti, _) in HEROINES.items():
+        batches[cid] = check_batch([r['_line'] for r in rows if r.get('castID') == cid], profiles[mbti])
+    meta = {
+        'schema': 'miyeonsi.voice_scene_report.v1',
+        'checkerVersion': CHECKER_VERSION,
+        'profiles': {p['profileID']: {'version': p['version'], 'sha256': p['_sha256'], 'checkSha256': p['_checkSha256']}
+                     for p in list(profiles.values()) + [player]},
+        'assumptions': {'addressee': 'player', 'relation': RELATION, 'stageRange': STAGE_RANGE,
+                        'tiers': 'lines/*.json registers (one variant per line)'},
+        'notChecked': dict(sorted(skipped.items())),
+    }
+    return meta, rows, batches
+
+
+def _public(row):
+    return {k: v for k, v in row.items() if not k.startswith('_')}
+
+
+def summarise(rows):
+    groups = defaultdict(lambda: {'lines': 0, 'pass': 0, 'warn': 0, 'fail': 0, 'codes': Counter()})
+    for r in rows:
+        key = r.get('castID') or r['kind']
+        g = groups[key]
+        g['lines'] += 1
+        g[r['verdict']] += 1
+        for code in {i['code'] + ':' + i['severity'] for i in r['issues']}:
+            g['codes'][code] += 1
+    return {k: {**v, 'codes': dict(sorted(v['codes'].items()))} for k, v in sorted(groups.items())}
+
+
+def build_json(meta, rows, batches):
+    return {**meta, 'summary': summarise(rows), 'batch': batches, 'lines': [_public(r) for r in rows]}
+
+
+LABEL = {'cast.01': '새얀 cast.01 (ENFP)', 'cast.04': '루아 cast.04 (INFP)', 'cast.08': '나츠 cast.08 (ISTP)',
+         'player': '플레이어 대사', 'choice': '선택지 글'}
+
+
+def _cell(text):
+    return str(text).replace('|', '\\|').replace('\n', ' ')
+
+
+def render_md(data):
+    """Korean report for the Founder (same data as the JSON; regenerated by scene-report)."""
+    out = ['# 말투 검사 결과: 장면 채우기 대사 초안', '',
+           '자동 생성 파일이다. 고치지 말고 `python3 -m db.tools.voice scene-report`로 다시 만든다. '
+           '대사는 고치지 않았다(판정만).', '',
+           f"검사기 {data['checkerVersion']} · 프로필 " +
+           ', '.join(f"`{k}` {v['version']} `{v['sha256'][:12]}`" for k, v in sorted(data['profiles'].items())), '',
+           '## 가정 (ctx)', '',
+           '| 칸 | 값 | 이유 |', '|---|---|---|',
+           '| 상대 | 플레이어 | 초안 줄에 상대 표시가 없다 |',
+           '| 관계 | 세 사람 모두 동기 `peer` | `cast.relation`이 비어 있다(V4·P2 미정) |',
+           '| 닿는 호감 단계 | ' + ' · '.join(f"{m}: {','.join(map(str, s))}" for m, s in data['assumptions']['stageRange'].items()) +
+           ' | 3월은 0부터, 이후는 등장 하한(F18 5월 20·7월 40·10월 75)의 근사. 단계 범위 파일은 아직 없다 |',
+           '| 말투 수준 | 원고 파일 `registers`의 한 변형 | 원고는 줄마다 한 변형만 썼다 |',
+           '| 검사하지 않음 | ' + ', '.join(f'{k} {v}줄' for k, v in data['notChecked'].items()) + ' | 서술·나인기 말투 프로필이 없다 |', '',
+           '## 판정 수', '', '| 누구 | 줄 | 통과 | 경고 | 실패 |', '|---|---:|---:|---:|---:|']
+    for key, s in data['summary'].items():
+        out.append(f"| {LABEL.get(key, key)} | {s['lines']} | {s['pass']} | {s['warn']} | {s['fail']} |")
+    out += ['', '## 사유 코드별 줄 수', '', '| 누구 | 코드 | 심각도 | 줄 |', '|---|---|---|---:|']
+    for key, s in data['summary'].items():
+        for code, n in s['codes'].items():
+            c, sev = code.split(':')
+            out.append(f'| {LABEL.get(key, key)} | `{c}` | {sev} | {n} |')
+    out += ['', '## 배치 검사 (히로인별, 경고만)', '', '| 누구 | 코드 | 값 | 기준 |', '|---|---|---|---|']
+    for cid, b in data['batch'].items():
+        if not b['issues']:
+            out.append(f'| {LABEL[cid]} | 없음 | | |')
+        for i in b['issues']:
+            out.append(f"| {LABEL[cid]} | `{i['code']}` {i['evidence']} | {i['found']} | {i['expected']} |")
+    out += ['', '어미 비율(중립 문장 제외):', '']
+    for cid, b in data['batch'].items():
+        top = sorted(b['endingShare'].items(), key=lambda kv: -kv[1])[:6]
+        out.append(f"- {LABEL[cid]}: " + ', '.join(f'`{k}` {v}' for k, v in top))
+    bad = [r for r in data['lines'] if r['verdict'] != 'pass']
+    bad.sort(key=lambda r: (-RANK[r['verdict']], -sum(1 for i in r['issues'] if i['severity'] == 'fail'), r['lineID']))
+    out += ['', '## 고쳐 써야 할 줄 (사람 또는 에이전트, Founder 결정)', '',
+            '실패와 경고 줄 전부. 위에서부터 나쁜 순. 기계적으로 고칠 수 있는 토큰·조사 오류(`TOKEN_*`): '
+            f"{sum(1 for r in bad for i in r['issues'] if i['code'].startswith('TOKEN_'))}건.", '',
+            '| 판정 | 줄 ID | 말투 | 문장 | 사유 |', '|---|---|---|---|---|']
+    for r in bad:
+        why = '; '.join(sorted({f"{i['code']}({i['severity']})" for i in r['issues']}))
+        out.append(f"| {r['verdict']} | `{r['lineID']}` | {r.get('tier') or r['kind']} | {_cell(r['text'])} | {why} |")
+    return '\n'.join(out) + '\n'
+
+
+def _texts():
+    """{file name: text}: summary JSON, one-line-per-row JSONL of line results, Korean table."""
+    meta, rows, batches = run()
+    data = build_json(meta, rows, batches)
+    head = {k: v for k, v in data.items() if k != 'lines'}
+    head['linesFile'] = f'{REPORT_NAME}.lines.jsonl'
+    lines = ''.join(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n' for r in data['lines'])
+    return data, {f'{REPORT_NAME}.json': json.dumps(head, ensure_ascii=False, indent=1, sort_keys=True) + '\n',
+                  f'{REPORT_NAME}.lines.jsonl': lines,
+                  f'{REPORT_NAME}.md': render_md(data)}
+
+
+def write(out_dir=REPORT_DIR):
+    data, files = _texts()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, text in files.items():
+        (out_dir / name).write_text(text, encoding='utf-8')
+    return out_dir / f'{REPORT_NAME}.md', data
+
+
+def check_written(out_dir=REPORT_DIR):
+    _, files = _texts()
+    return all((out_dir / n).is_file() and (out_dir / n).read_text(encoding='utf-8') == t for n, t in files.items())

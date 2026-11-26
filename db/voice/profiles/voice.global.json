@@ -1,0 +1,377 @@
+{
+  "schema": "miyeonsi.voice_profile.v1",
+  "profileID": "voice.global",
+  "version": "0.1.0",
+  "status": "draft",
+  "kind": "heroine",
+  "note": "Shared base for every heroine profile (voice README §3.2). All values are 「초안」 except the rules quoted from the planning PDF (pp. 3, 12, 15). Threshold convention: a limit triggers when the count is greater than the value.",
+  "basis": {
+    "speechLevel": "draft",
+    "endings": "draft",
+    "punctuation": "draft",
+    "length": "draft",
+    "forbidden": "draft",
+    "speechTiers": "draft (F22 table, README 3.7)",
+    "cute": "Founder F22 list"
+  },
+  "speechLevel": {
+    "byAddressee": {
+      "peer": "banmal",
+      "naingi": "banmal",
+      "senior": "haeyo",
+      "ta": "haeyo",
+      "elder": "haeyo",
+      "stranger": "haeyo",
+      "otherHeroine": "pending",
+      "group": "any",
+      "self": "any",
+      "object": "any"
+    },
+    "playRegister": {
+      "allowedLevels": [
+        "haeyo",
+        "hapsho"
+      ],
+      "batchShareMax": 0.05,
+      "forbiddenEmotions": [
+        "sulk",
+        "jealousy",
+        "hurt",
+        "disappointment",
+        "anger"
+      ]
+    }
+  },
+  "speechTiers": {
+    "rules": {
+      "senior": {
+        "casual": {
+          "minStage": 40,
+          "minMonth": "2024-07"
+        }
+      },
+      "peer": {
+        "casual": {
+          "minStage": 20
+        }
+      },
+      "ta": {
+        "casual": {
+          "minStage": 60,
+          "minMonth": "2024-07",
+          "outsideClass": true
+        }
+      }
+    }
+  },
+  "endings": {
+    "reference": {},
+    "forbidden": [
+      "haera.imp",
+      "haera.nya",
+      "hao",
+      "hage"
+    ],
+    "driftFactor": 2.0,
+    "minBatchSentences": 30
+  },
+  "punctuation": {
+    "exclaim": {
+      "perLineWarn": 1,
+      "perLineFail": 2,
+      "batchLineShareMax": 0.25
+    },
+    "question": {
+      "perLineWarn": 2,
+      "perLineFail": 3
+    },
+    "ellipsis": {
+      "perLineWarn": 1,
+      "perLineFail": 2
+    },
+    "tilde": {
+      "perLineFail": 0
+    },
+    "multiMark": false
+  },
+  "emoticon": {
+    "spoken": {
+      "max": 0
+    },
+    "message": {
+      "max": 0
+    }
+  },
+  "length": {
+    "sentenceChars": {
+      "warn": 45,
+      "fail": 60
+    },
+    "lineChars": {
+      "warn": 72,
+      "fail": 90
+    },
+    "sentencesPerLine": {
+      "warn": 3,
+      "fail": 4
+    },
+    "nameChars": 4
+  },
+  "aside": {
+    "emotion": {
+      "sentenceChars": {
+        "warn": 25,
+        "fail": 35
+      },
+      "sentencesPerLine": {
+        "warn": 1,
+        "fail": 1
+      }
+    },
+    "memory": {
+      "sentenceChars": {
+        "warn": 25,
+        "fail": 35
+      },
+      "sentencesPerLine": {
+        "warn": 1,
+        "fail": 1
+      }
+    },
+    "stage": {
+      "sentenceChars": {
+        "warn": 25,
+        "fail": 35
+      },
+      "sentencesPerLine": {
+        "warn": 1,
+        "fail": 1
+      }
+    },
+    "emotionShift": {
+      "sentenceChars": {
+        "warn": 20,
+        "fail": 30
+      },
+      "sentencesPerLine": {
+        "warn": 1,
+        "fail": 1
+      }
+    }
+  },
+  "reference": {
+    "self": [
+      "나",
+      "난",
+      "내",
+      "내가",
+      "나도",
+      "나한테",
+      "날"
+    ],
+    "selfHumble": [
+      "저는",
+      "제가",
+      "저도",
+      "저를",
+      "저한테",
+      "저랑",
+      "제",
+      "전"
+    ],
+    "addressForbidden": [
+      "오빠",
+      "자기야",
+      "당신"
+    ],
+    "addressByRelation": {
+      "player": []
+    },
+    "playerName": {
+      "eventKinds": [
+        "personal"
+      ],
+      "maxPerEvent": 1
+    }
+  },
+  "interjections": [
+    "응",
+    "어",
+    "아",
+    "앗",
+    "와",
+    "오",
+    "음",
+    "흠",
+    "헉",
+    "에이",
+    "아니",
+    "잠깐",
+    "저기",
+    "글쎄",
+    "그럼",
+    "뭐",
+    "왜",
+    "우와",
+    "아하",
+    "어머",
+    "야",
+    "자",
+    "엥"
+  ],
+  "stages": {
+    "0": {
+      "intimacy.maxLevel": 0
+    },
+    "20": {
+      "intimacy.maxLevel": 1
+    },
+    "40": {
+      "intimacy.maxLevel": 1
+    },
+    "60": {
+      "intimacy.maxLevel": 2,
+      "reference.addressByRelation.player": [
+        "{player}",
+        "{player|아}"
+      ]
+    },
+    "80": {
+      "intimacy.maxLevel": 3,
+      "reference.addressByRelation.player": [
+        "{player}",
+        "{player|아}"
+      ]
+    }
+  },
+  "intimacy": {
+    "maxLevel": 3,
+    "lexicon": [
+      {
+        "level": 1,
+        "pattern": "(?<![아어여해봐와워가] )보고 싶었|같이 있으면 좋|네 생각"
+      },
+      {
+        "level": 2,
+        "pattern": "(너를?|네가) ?(정말 |많이 |진짜 )?좋아해|설레|두근"
+      },
+      {
+        "level": 3,
+        "pattern": "사랑해|사귀자|내 거"
+      }
+    ]
+  },
+  "cute": {
+    "minStage": 80,
+    "allowedKinds": [],
+    "forbiddenEmotions": [
+      "anger",
+      "wariness",
+      "disappointment"
+    ],
+    "perLineMax": 1,
+    "lists": {
+      "resp": [
+        "웅",
+        "엉",
+        "아닝",
+        "응응"
+      ],
+      "ng": [
+        "갈랭",
+        "했엉",
+        "좋앙",
+        "몰랑"
+      ],
+      "stretch": [
+        "아니이",
+        "좋아아",
+        "몰라아"
+      ],
+      "emoticon": [
+        "ㅠㅠ",
+        "ㅜㅜ",
+        "ㅎㅎ"
+      ]
+    }
+  },
+  "emotions": {
+    "sulk": {
+      "punctuation.exclaim.perLineWarn": 0,
+      "punctuation.exclaim.perLineFail": 0,
+      "speechLevel.playRegister": "forbidden"
+    },
+    "jealousy": {
+      "speechLevel.playRegister": "forbidden"
+    },
+    "hurt": {
+      "punctuation.exclaim.perLineWarn": 0,
+      "punctuation.exclaim.perLineFail": 0,
+      "speechLevel.playRegister": "forbidden"
+    },
+    "disappointment": {
+      "speechLevel.playRegister": "forbidden",
+      "length.sentencesPerLine": {
+        "warn": 2,
+        "fail": 3
+      }
+    },
+    "wariness": {
+      "intimacy.maxLevel": 0
+    },
+    "flutter": {
+      "punctuation.ellipsis.perLineWarn": 2,
+      "punctuation.ellipsis.perLineFail": 3
+    },
+    "moved": {
+      "punctuation.ellipsis.perLineWarn": 2,
+      "punctuation.ellipsis.perLineFail": 3,
+      "punctuation.exclaim.perLineWarn": 2,
+      "punctuation.exclaim.perLineFail": 3
+    },
+    "flustered": {
+      "punctuation.ellipsis.perLineWarn": 2,
+      "punctuation.ellipsis.perLineFail": 3
+    },
+    "anger": {
+      "speechLevel.playRegister": "forbidden",
+      "punctuation.exclaim.perLineWarn": 1,
+      "punctuation.exclaim.perLineFail": 1
+    }
+  },
+  "forbidden": [
+    {
+      "code": "FORBID_PROFANITY",
+      "severity": "fail",
+      "pattern": "씨발|시발|존나|개새|병신|좆|닥쳐|미친놈|미친년"
+    },
+    {
+      "code": "FORBID_SLANG",
+      "severity": "fail",
+      "pattern": "ㄹㅇ|ㅇㅈ|ㅇㅋ|ㄱㄱ|킹받|레전드|존맛|개웃|갓생|인싸|아싸"
+    },
+    {
+      "code": "FORBID_META",
+      "severity": "fail",
+      "pattern": "호감도|선택지|세이브|엔딩|플레이어|MBTI|(?<![A-Za-z])AI(?![A-Za-z])|언어 ?모델"
+    },
+    {
+      "code": "FORBID_AEGYO",
+      "severity": "fail",
+      "pattern": "헤헤|꺄|히잉|뿌잉|해용(?=[.!?~…\\s]|$)|(아|어|았|었|했|좋|싫|몰라|갈|할|볼|줄|있|없|맞|그렇|아니|돼|줘|봐|와|워)(용|당)(?=[.!?~…\\s]|$)"
+    }
+  ],
+  "style": {
+    "written": [
+      "따라서",
+      "그러므로",
+      "하였다",
+      "이며[ ,]",
+      "수립",
+      "판단은",
+      "근거가 충분",
+      "에 의하면"
+    ],
+    "latinWarn": true
+  }
+}

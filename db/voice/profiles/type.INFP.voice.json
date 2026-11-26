@@ -1,0 +1,33 @@
+{
+  "schema": "miyeonsi.voice_profile.v1",
+  "profileID": "voice.type.INFP",
+  "version": "0.1.0",
+  "status": "draft",
+  "mbti": "INFP",
+  "extends": "voice.global",
+  "voiceDoc": "docs/design/voice/types/INFP.voice.md",
+  "sources": [
+    {"kind": "mbti_type_doc", "ref": "docs/research/mbti/types/INFP.md", "docVersion": 9, "sha256": "9f6b247ab8238bbf0e826063f4ea0af6eb988905df54b3241feae5c1d304e425"}
+  ],
+  "basis": {"speechLevel": "draft", "speechTiers": "draft (default peer 20; type doc §3 approach slowly)", "endings": "draft", "punctuation": "draft (type doc §10 hides feelings, thoughtful and gentle)", "length": "draft", "cute": "draft (type doc §10 writing over speech)"},
+  "endings": {
+    "reference": {"hae.eo": 0.24, "hae.neunde": 0.12, "hae.conn": 0.08, "hae.ne": 0.07, "haera.da": 0.06, "hae.lkka": 0.06, "hae.geodeun": 0.06,
+                  "hae.ji": 0.05, "hae.ya": 0.05, "hae.guna": 0.04, "haeyo.yo": 0.04, "hae.lge": 0.03, "haera.ja": 0.03,
+                  "hae.jana": 0.02, "hae.llae": 0.02, "hae.geol": 0.02}
+  },
+  "punctuation": {
+    "exclaim": {"perLineWarn": 0, "perLineFail": 1, "batchLineShareMax": 0.1},
+    "question": {"perLineWarn": 1, "perLineFail": 2},
+    "ellipsis": {"perLineWarn": 2, "perLineFail": 3}
+  },
+  "length": {"sentenceChars": {"warn": 45, "fail": 60}, "lineChars": {"warn": 72, "fail": 90}, "sentencesPerLine": {"warn": 3, "fail": 4}},
+  "cute": {"allowedKinds": ["resp", "emoticon"]},
+  "habits": [
+    "Speaks gently and with care; trails off rather than refusing outright — type doc §10.",
+    "Says it indirectly first; a metaphor or a line from something she read — §10, §7.4 flutter.",
+    "Talks more only with people who understand her; otherwise short — §10.",
+    "Does not decorate feelings; when a value is at stake the line becomes plain and firm — §10 (Fi).",
+    "Hurt or sulk shows as fewer words, not louder ones — §7.4."
+  ],
+  "forbidden": []
+}

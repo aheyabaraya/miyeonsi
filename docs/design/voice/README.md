@@ -1,6 +1,6 @@
 # 히로인 말투(voice) 규칙 — 스키마와 검증 규칙
 
-Status: **설계 초안 · Founder 승인 대기** (2026-11-25, voice-rules 세션)
+Status: **설계 병합됨(PR #19) · 검사기 구현됨(제작 3단계, 2026-11-26) · 프로필 값은 초안** — 구현 내용과 설계와 다른 점은 [12절](#12-구현-제작-3단계-2026-11-26)
 Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확정 뒤 결정은 커맨더가 `docs/DECISIONS.md`에 옮긴다.
 관련: [유형 말투 문서 틀](types/TEMPLATE.md) · [플레이어 문체 초안](player.md) · [사건 시스템 마스터 플랜](../../plans/2026-11-25-event-system-master-plan.md)(커맨더 체크아웃, 미커밋) F3·F7·F11·F13·**F14**, 6-1절
 
@@ -10,7 +10,7 @@ Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확�
 2. **검사기**: 대사 한 줄이 그 유형의 말투에 맞는지 규칙으로 판정하는 단계, 통과·경고·실패 기준, 사유 코드.
 3. **`ingest.py`와의 계약**: db-schema 세션의 `ingest.py`가 검사기를 부르는 함수와 결과 JSON.
 
-검사기 코드는 **아직 없다.** 승인 뒤에 만든다.
+검사기 코드는 제작 3단계에서 만들었다(`db/tools/voice/`, 12절). 아래 6절의 `tools/voice/`·`voice/profiles/` 위치는 설계 당시 제안이다.
 
 > **2026-11-25 정정 (F14).** 첫 초안은 원본 멤버 설정과 기존 새얀 대사에서 말투 수치를 뽑았다. Founder 결정 F14로 그 방향은 버렸다. 말투의 근거는 MBTI 유형 문서뿐이다. 멤버 자산은 그림과 이름만 쓰고, 기존 새얀 대사는 근거가 아니라 **검사 대상**이다. 스키마·검사 순서·사유 코드·계약(2~4절, 6절)은 근거와 상관없는 틀이라 그대로 둔다.
 
@@ -844,3 +844,46 @@ R1이 현재 지문과 비교해 내는 오래됨 사유:
 
 말투 검사와 음성 판정은 서로 독립이다. 말투 프로필이 바뀌어도 음성은 낡지 않는다. 음성은 문장이 바뀔 때만 낡는다.
 
+
+---
+
+## 12. 구현 (제작 3단계, 2026-11-26)
+
+voice-checker 세션(Claude Opus, 규칙은 F11대로 이 세션이 정함). Python도 이 세션이 썼다.
+
+| 무엇 | 어디 |
+|---|---|
+| 검사기 | `db/tools/voice/` — `korean.py`(문장 분리·어미 표), `profile.py`(상속·덮어쓰기·해시), `check.py`(한 줄·변형·배치), `scene_report.py`(장면 채우기 보고), `__main__.py`(CLI) |
+| 프로필 | `db/voice/profiles/` — `voice.global.json`, `type.ENFP|INFP|ISTP.voice.json`, `player.voice.json` |
+| 유형 말투 문서 | [types/ENFP.voice.md](types/ENFP.voice.md) · [INFP](types/INFP.voice.md) · [ISTP](types/ISTP.voice.md) |
+| 검사 결과 | [reports/scene-fill-draft.md](reports/scene-fill-draft.md)(표) · `.json`(요약) · `.lines.jsonl`(줄마다 결과) |
+| ingest 연결 | `db/tools/agentq/contracts.py` `default_voice()` → `check_variants_ingest`. `db/agent_registry.json` `voice`에 세 배역 |
+| 시험 | `db/tests/test_voice_check.py` |
+
+```bash
+python3 -m db.tools.voice check --profile db/voice/profiles/type.ENFP.voice.json --input lines.jsonl
+python3 -m db.tools.voice scene-report          # 보고 다시 쓰기
+python3 -m db.tools.voice scene-report --check  # 최신인지 확인(종료 1이면 다시 써야 함)
+```
+
+### 12.1 설계와 다른 점 (결정 후보로 올림)
+
+| 설계 | 구현 | 이유 |
+|---|---|---|
+| 위치 `tools/voice/`, `voice/profiles/` (V3) | `db/tools/voice/`, `db/voice/profiles/` | 다른 제작 도구(`yeardb`·`agentq`·`eventsys`) 옆. 등록부 경로가 저장소 상대 경로 |
+| 토큰 조사 쌍 `{cast:ID\|이/가}` (V12) | 조사 하나 `{cast:ID\|이}` | 변경 관리 C2 구현(`yeardb/tokens.py`)이 조사 하나를 받아 받침으로 고른다. 대사 원고도 그 모양 |
+| 문턱 「4개 경고」와 「초과」가 섞임 | 모든 문턱은 「넘으면」(`> 값`) | 한 가지 규칙. 「4개 경고」는 `warn: 3` |
+| `profileSHA256` 두 정의(6.2 / 9.2) | 9.2: 상속을 푼 프로필 정규 JSON의 sha256 | R1 계약 쪽을 따름 |
+| 어미 표 | `interj.polite`(「네.」「예.」 = 해요체) 추가, `frag.quote`(「 」로 끝남) | 「네.」를 중립으로 두면 반말 수준 줄의 존댓말 대답을 놓친다 |
+| 코드 표 | `CHOICE_END_MARK`(warn, 선택지가 `?`·`.`로 안 끝남), `CHOICE_LENGTH_SKEW`(player.md) 추가 | player.md 3.1 규칙을 검사로 옮김 |
+| 레거시 줄(`register` 없음) | 하십시오체 문장만 `HON_PLAY_UNTAGGED` 경고, 해요체는 그대로 `HON_LEVEL_MISMATCH` | 해요체까지 경고로 내리면 실제 어긋남을 숨긴다 |
+| ingest 검사기 없으면 C001 | `MIYEONSI_VOICE_VALIDATOR`가 없으면 저장소 검사기 | 「형식 → 말투 → 점수」를 기본으로. `--voice-stub`과 환경 변수는 그대로 |
+| 하게체 「-게, -나?」 | `-하게나·-하시게·-는가·-던가`만 | 「-ㄹ게」, 「-나?」(해체 혼잣말)와 겹쳐 오판이 많다 |
+
+### 12.2 하지 않은 것
+
+- `REF_RELATION_MISMATCH`(동기를 「선배」로 등): 배역 관계(`cast.relation`)가 비어 있어 검사하지 않는다. V4 결정 뒤.
+- `FORBID_SEXUAL`·`FORBID_REAL_PERSON`: 목록이 없다(Steam 등급·실존 인물 목록 결정 뒤).
+- 플레이어 이름 사건당 횟수(`playerName.maxPerEvent`), 「어디부터」 같은 자리 판단: 값만 두고 검사 안 함.
+- 서술·나인기 말투: 프로필이 없다(보고서에서 세기만).
+- 단계 범위 파일: 없음. 보고서는 달별 근사표를 쓴다.
