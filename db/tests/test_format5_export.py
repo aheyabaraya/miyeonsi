@@ -64,6 +64,10 @@ class Format5Export(unittest.TestCase):
             relation = cast['relation'] or RELATION
             profile = profile_for_cast(cast['gameCastID'], cast['roleMBTI'])
             rule = cast['speechTiers']['casual']
+            # F39: polite until the first-meeting event ends == runtime afterIntroduced.
+            self.assertTrue(rule['afterIntroduced'])
+            self.assertEqual(tier_for(profile, relation, 80, '2024-12', before_meeting=True), 'polite')
+            self.assertEqual(cast['speechTiers']['close']['minAffection'], profile['cute']['minStage'])
             for year, month in ((2024, m) for m in range(3, 13)):
                 for stage in (0, 20, 40, 60, 80):
                     current = f'{year}-{month:02d}'

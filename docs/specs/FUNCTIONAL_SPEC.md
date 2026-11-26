@@ -108,7 +108,7 @@ PR #7은 `140ce52`로 main에 병합됐다. 이 문서는 그 규칙 문장을 `
 
 | 기능 | 상태 | 있는 곳 | 코드 |
 |---|---|---|---|
-| 세이브 호환·사건 흐름·말투 수준·판 5 읽기 | 본편 판 5 전환 구현, 실기 검증 대기 | `format5` | `yeardb.py export`가 구조·글 표를 만들고 본편 `script.rpy`가 읽음. 사건 `sceneInfo`의 날씨·시각·장소와 오디오 자막은 글 표에서 복원. 아래 「런타임·세이브 · PR 6」 절과 설계 18절 참고 |
+| 세이브 호환·사건 흐름·말투 수준·판 5 읽기 | 구현됨. 본편은 판 5를 읽음(2026-11-26) | `claude/runtime-contract-ee66ec`, `claude/format5-export-50085d` | 아래 「런타임·세이브 · PR 6」 절과 「판 5 내보내기·게임 연결」 절이 정본 |
 | 수동 6, 자동 3(`auto-night`, `auto-ending`, `auto-lua-complete`), 퀵 4. 자동 칸은 저장 버튼 대상이 아님 | 부분 | `main`. 칸은 있고 저장 정책 승인은 없다 | `reading_ux.rpy` `reading_save_slots`. 결정 ID D06 |
 | 불러오기 실패 시 복구 슬롯 | 구현됨 | `main` | `script.rpy` `recover_failed_load` |
 | 껍데기 칸 `shell-saeyan-1`은 연간 칸과 분리 | 구현됨 | 칸 이름은 PR #4부터. 51칸 목록과 재개 조건의 현재 코드는 `e9dff13`과 `000d25f` | `shell_frame.SHELL_SLOT`, `year_save_resumes_year` |
@@ -567,4 +567,34 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
   - `tests/phase8/test_casanova_eye.py` 12 · `test_pr12_ui_contract.py` 6 · `tests/phase9/test_scene_fill_flow.py` 4 · `test_speech_tiers.py` 10 · `test_save_contract.py` 40 — 모두 OK
 - Ren'Py 8.5.3(SDK, 한 번에 하나): 최종 `screens.rpy`로 lint 오류 없음. 화면 캡처 `followups_capture` PASS(단언 4) — 밤 요약·수첩·인물 상세(나츠) 세 장 + 제안 그림 1장, `renpy/phase3-year-runtime/evidence/followups-casanova-natsu/`. 3/29 밤 상태는 엔진 밖에서 같은 `p2_core` 명령 145개로 만들어 불러왔다(엔진 안에서 3/29까지 걷지 않음). 첫 시도는 테스트 고리(`native_common.rpy`)를 빠뜨려 화면이 진행되지 않아 4분 30초 뒤 직접 멈췄다(원인 확인 후 다시 실행).
 - 안 함: 전체 Ren'Py 시험 묶음, `local_verify.sh` 전체, 10월까지 실제로 걸어 인물 상세 열기, 수첩 스크롤한 화면.
+
+## 판 5 내보내기·게임 연결 · 제작 5단계 · 브랜치 `claude/format5-export-50085d`
+
+한 줄 요약: 제작 DB 내보내기 하나가 게임 콘텐츠 파일을 모두 쓰고(구조 파일 `story.json`, 글 표 `text.ko.json`, 개발판 메모 `story.notes.json` 포함), 게임 본편은 「같은 결과 시험」을 통과한 판 5 파일을 읽는다. 플레이어에게 보이는 것은 같고 기존 세이브는 자동으로 옮겨진다. 설계 정본: [런타임·세이브 계약](../design/runtime-save-contract/README.md) 18절(18.8). 설계도: [`#format5`](../design-book/parts/format5.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-F5-01 | `yeardb.py export` 한 번이 `year.json`·actor JSON·`annual-bundle.json`·`story.json`·`text.ko.json`·(개발 채널만) `story.notes.json`을 쓴다. 모두 계산한 뒤에만 쓰고, 실패하면 아무것도 바꾸지 않고 1로 끝난다. `--list`는 목록만 | 구현됨 | `yeardb/cli.py` `_generated`·`_write_all` | RC20, Unity 협업(#37) 맞춤 고리 |
+| FS-F5-02 | `yeardb.py check`가 위 파일을 모두 시드 내보내기와 바이트 비교한다 | 구현됨 | `yeardb/cli.py` `cmd_check` | K1 |
+| FS-F5-03 | 판 5 변환: 사건 = 펼친 노드 그래프(노드·선택지·사건 ID는 지금 게임 것 그대로), 모든 글은 열쇠. 대화 열쇠는 시드 `text_key`, 변형은 `base_tier`·`line_variant`. 사건의 S·T 칸은 그래프가 대체하는 칸 말고 모두 옮기고 `sceneInfo` 글은 글 표로 | 구현됨 | `yeardb/format5.py`, `game/format5_event.py` | 설계 18.2, 18.8 |
+| FS-F5-04 | 출시·시험 채널은 집필 메모를 쓰지 않는다. 구조 파일에 D 칸이 없다 | 구현됨 | `cli._generated`, `format5.convert` | RC21 |
+| FS-F5-05 | 배역 `relation`·`speechTiers`를 `year.json`·`story.json`에 넣는다. 값은 말투 프로필과 시드 관계에서 `voice/tiers.py`가 만든다(말투 검사기와 같은 출처). 관계가 비면 검사기 기본값(동기)으로 계산 | 구현됨 | `voice/tiers.py`, `yeardb/core.py` `cast()` | F20, F35, F39, F41~F43 |
+| FS-F5-06 | 게임 본편 카탈로그는 `content_loader.build_catalog(story.json, text.ko.json)`. 루아 개발 슬라이스와 모듈 검토는 `year.json` | 구현됨 | `script.rpy`, `route_catalogs.rpy`, `module_review.rpy` | RC22, RC23 |
+| FS-F5-07 | 같은 결과 시험을 내보낸 파일로 돌린다: 노드 칸, 사건 시작점, 사건 S·T 칸, ID 목록·규칙 지문, 증인 경로, 옛 빌드 세이브, main 빌드 세이브, 회상 | 구현됨 | `tests/phase9/test_format5.py` `ExportedSameGame` | RC22 |
+
+### 동작 흐름
+1. 사람이 시드를 고친다(또는 Unity 협업 맞춤 고리가 `seed-scenes` 뒤 부른다).
+2. `yeardb.py export`: 시드 → SQLite → `year.json`(배역에 말투 수준 규칙) → 같은 실행에서 번들 → 지금과 같은 연간 카탈로그 컴파일 → `format5.py`가 구조 파일·글 표·메모로 옮김 → 모두 성공하면 한꺼번에 씀.
+3. 게임 시작: `story.json` + `text.ko.json`을 읽어 열쇠 검사(빠진 열쇠·안 쓴 열쇠) 뒤 카탈로그를 만들고 지문을 계산한다.
+4. 세이브를 불러오면 구조 지문이 다르므로 추가형 판정으로 옮긴다. 말투 수준 플래그는 다음 명령에서 오른다.
+
+### 경계와 예외
+- 같은 글 열쇠를 두 노드가 쓰는데 문장이 다르면 내보내기 실패.
+- 합성 시험 카탈로그(게임 연간 범위가 아님)는 판 5 단계를 건너뛰고 `year.json`·actor만 쓴다.
+- 시드가 `tier.casual`·`tier.close`를 등록하지 않았으면 `relation`·`speechTiers`를 내보내지 않는다(옛 시드).
+- 말투 프로필의 `never` 규칙은 게임이 표현하지 못하므로 내보내기 실패.
+- `events[].audio`(Unity 협업 #37)의 분류는 그 PR이 정한다. 이 PR은 자막을 글 표로 옮기는 자리만 둔다.
+
+### 확인한 것
+<!-- FILL -->
 

@@ -5,15 +5,18 @@ Owner: db-schema 세션. 정본은 [db/schema.sql](../db/schema.sql)(콘텐츠·
 
 ## 0 한눈에
 
-시드(git의 표별 JSONL)가 정본이다. `content.db`는 시드에서 매번 다시 만들고, 게임은 SQLite를 열지 않는다. 내보내기가 만든 `year.json`과 actor JSON을 읽는다. 이 Mac의 Ren'Py 8.5.3 Python에는 `sqlite3`가 없다.
+시드(git의 표별 JSONL)가 정본이다. `content.db`는 시드에서 매번 다시 만들고, 게임은 SQLite를 열지 않는다. 게임 본편은 내보내기가 만든 판 5 `story.json`·`text.ko.json`과 actor JSON을 읽는다(2026-11-26). `year.json`은 같은 내보내기가 계속 만들고, 개발용 루아 슬라이스·모듈 검토와 판 5 변환의 재료로 쓴다. 이 Mac의 Ren'Py 8.5.3 Python에는 `sqlite3`가 없다.
 
 ```mermaid
 flowchart LR
   seed["db/seed/*.jsonl<br/>시드(정본, git)"] -->|build| cdb["content.db<br/>FK·CHECK·검사"]
   mig["db/migrations<br/>001~011"] -->|시드 판 1→12| seed
   cdb -->|export| year["year.json<br/>actor JSON"]
+  voice["db/voice/profiles<br/>말투 프로필"] -->|speechTiers| year
+  year -->|같은 export 실행<br/>번들 → format5.py| f5["story.json · text.ko.json<br/>(개발만) story.notes.json"]
   cdb -->|export-csv| csv["설계 CSV<br/>(Founder용)"]
-  year --> game["Ren'Py 게임"]
+  f5 --> game["Ren'Py 게임(본편)"]
+  year -.개발용 루아 슬라이스·모듈 검토.-> game
   agent["agent.db<br/>(git 밖 대기열)"] -->|review approve<br/>--write-seed| seed
   reg["db/imports<br/>mbti 등록부·초상"] -->|migration 004·010| seed
 ```
@@ -222,6 +225,8 @@ erDiagram
 시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 1→13을 돌리고, 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
 
 ### 세이브 영향
+
+판 5 내보내기·게임 연결(2026-11-26, 시드 판 13 그대로): 관계 플래그 `tier.casual`·`tier.close` 두 행(`runtime_ready=1`)을 더했고 배역에 `relation`·`speechTiers`가 내보내진다. 게임은 판 5 파일을 읽어 구조 지문이 바뀐다(새얀 `96e5b67e…`, 루아 슬라이스 `39166ae7…`). main 구조에서 추가형으로 자동 이전되며 새 이전 줄은 없다(설계 18.8). 두 행은 표 모양이 아니라 값이라 마이그레이션을 두지 않았다. 플래그가 없는 시드(마이그레이션 시험 자료)는 말투 자료를 내보내지 않아 얼린 판 1 결과와 바이트가 같다.
 
 장면 채우기(판 13): 사건 30개·나츠 배역이 더해져 구조 지문이 바뀌고 `save_migrations.json` 이전 3줄로 옛 세이브가 열린다(장면 채우기 README 10절). 아래는 판 12까지의 기록.
 
