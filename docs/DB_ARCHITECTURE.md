@@ -287,7 +287,7 @@ erDiagram
 | `docs/design/scene-fill/art.json` | 그림 | 장면 ID별 `background` → `event.scene_id` → `year.json` 사건 `scene` |
 | `docs/design/scene-fill/audio.json` | 소리 | 장면 ID별 `bgm`·`ambience` → `event.extra_json.audio` → `year.json` 사건 `audio` |
 
-소리 ID는 현재 시드 `asset.kind=audio` 행에서 읽는다. `events[].audio`는 세이브 문장 지문(T)이며 진행 상태에 저장하지 않는다. 검사를 통과한 뒤 `seed-scenes`와 `yeardb export`가 게임 입력을 다시 만든다. 실패한 동기화는 기존 `year.json`과 시드 행 바이트를 복원한다. 줄별 소리 신호와 새 자산 등록 표는 이번 단계 밖이다.
+소리 ID는 현재 시드 `asset.kind=audio` 행에서 읽는다. `events[].audio`는 세이브 문장 지문(T)이며 진행 상태에 저장하지 않는다. 검사를 통과한 뒤 `seed-scenes`와 `yeardb export` 한 번이 게임 입력을 다시 만든다. 내보내기 소유 파일은 포맷 5에서 늘 수 있다. 실패한 동기화는 `game/data/`·`db/seed/` 전체와 말투 보고·범위 CSV를 복원하고 새 파일은 제거한다. 줄별 소리 신호와 새 자산 등록 표는 이번 단계 밖이다.
 
 ## 5 결정
 

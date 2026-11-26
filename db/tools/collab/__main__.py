@@ -1,13 +1,20 @@
 """JSON-only CLI for scene-fill editing and the Ren'Py preview."""
 import argparse
+import copy
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import signal
 import subprocess
 import sys
 import time
+
+if sys.version_info < (3, 10):
+    print(json.dumps({'ok': False, 'codes': ['PYTHON_VERSION'],
+                      'messages': ['Python 3.10 이상이 필요합니다. Unity 설정에서 Python 경로를 확인해 주세요.']} , ensure_ascii=False))
+    sys.exit(2)
 
 from db.tools.eventsys import scenes, ranges, scene_seed
 from db.tools.eventsys.model import ROOT
@@ -15,19 +22,67 @@ from db.tools.voice import scene_report
 
 DIR = ROOT / 'docs/design/scene-fill'
 GAME = ROOT / 'renpy/phase3-year-runtime'
-GENERATED_DIRS = ('db/seed/',)
+GENERATED_DIRS = ('db/seed/', 'renpy/phase3-year-runtime/game/data/')
 GENERATED_FILES = ('docs/design/voice/reports/scene-fill-draft.md',
              'docs/design/voice/reports/scene-fill-draft.json',
-             'docs/design/event-system/data/stage_ranges_prototype.csv',
-             'renpy/phase3-year-runtime/game/data/year.json',
-             'renpy/phase3-year-runtime/game/data/saeyan_actor.json',
-             'renpy/phase3-year-runtime/game/data/lua_actor.json',
-             'renpy/phase3-year-runtime/game/data/natsu_actor.json',
-             'renpy/phase3-year-runtime/game/data/actors.json')
+             'docs/design/event-system/data/stage_ranges_prototype.csv')
 SPEAKERS = {'narrator', 'player', 'naingi', 'saeyan', 'lua', 'natsu', 'intruder'}
 HEROINE = {'saeyan', 'lua', 'natsu'}
 TOKEN = re.compile(r'\{(cast|slot):([^{}|]+)(?:\|[^{}]+)?\}')
 ANY_TOKEN = re.compile(r'\{(?:cast|slot):[^{}]*\}')
+CAST_NAMES = {'cast.01': '새얀', 'cast.04': '루아', 'cast.08': '나츠'}
+
+
+def pointer(parts):
+    return '/' + '/'.join(str(part).replace('~', '~0').replace('/', '~1') for part in parts)
+
+
+def pointer_parts(value):
+    if not isinstance(value, str) or not value.startswith('/') or value == '/':
+        raise CheckFailure('PATCH_PATH', 'JSON pointer가 올바르지 않습니다: ' + str(value))
+    parts = value[1:].split('/')
+    if any(re.search(r'~(?![01])', part) for part in parts):
+        raise CheckFailure('PATCH_PATH', 'JSON pointer 이스케이프가 올바르지 않습니다: ' + value)
+    return [part.replace('~1', '/').replace('~0', '~') for part in parts]
+
+
+def row_group(parts):
+    label = {'lines': '본문', 'linesByFocus': '초점 줄', 'conclusions': '결론',
+             'prompt': '질문'}.get(parts[0], parts[0])
+    if parts[0] == 'options' and len(parts) >= 2:
+        label = '선택지 ' + str(parts[1])
+        if 'reactions' in parts: label += ' 반응'
+        if 'memoryLines' in parts: label += ' 기억 줄'
+        if 'reactionsByFocus' in parts: label += ' 초점 반응'
+        if 'textByFocus' in parts: label += ' 초점 글'
+    for part in parts:
+        if part in CAST_NAMES: label += '(' + CAST_NAMES[part] + ')'
+    if parts[0] == 'conclusions' and parts[-1] in ('good', 'same', 'bad'):
+        label += '·' + {'good': '좋음', 'same': '보통', 'bad': '나쁨'}[parts[-1]]
+    return label
+
+
+def text_rows(scene):
+    rows = []
+    option_keys = [o.get('key', str(i)) for i, o in enumerate(scene.get('options', []))]
+    def walk(value, parts=(), speaker=None, speaker_path=None):
+        if isinstance(value, dict):
+            if isinstance(value.get('speaker'), str):
+                speaker = value['speaker']
+                speaker_path = pointer(parts + ('speaker',))
+            for key, item in value.items():
+                if key in ('sceneID', 'key', 'speaker'): continue
+                walk(item, parts + (key,), speaker, speaker_path)
+        elif isinstance(value, list):
+            for index, item in enumerate(value): walk(item, parts + (index,), speaker, speaker_path)
+        elif isinstance(value, str):
+            display = list(parts)
+            if len(display) > 1 and display[0] == 'options' and isinstance(display[1], int):
+                display[1] = option_keys[display[1]]
+            rows.append({'path': pointer(parts), 'group': row_group(display), 'speaker': speaker,
+                         'speakerPath': speaker_path, 'text': value})
+    walk(scene)
+    return rows
 
 
 class CheckFailure(Exception):
@@ -109,9 +164,7 @@ def list_data():
                           'bgmSelection': sound.get('bgm', 'keep').get('audioID') if isinstance(sound.get('bgm'), dict) else ('stop' if 'bgm' in sound and sound['bgm'] is None else 'keep'),
                           'ambienceSelection': sound.get('ambience', {}).get('audioID') if isinstance(sound.get('ambience'), dict) else 'none',
                           'volume': next((sound[k]['volume'] for k in ('bgm','ambience') if isinstance(sound.get(k), dict) and 'volume' in sound[k]), .6),
-                          'lines': lines[sid],
-                          'focusGroups': [{'castID': cid, 'lines': rows} for cid, rows in lines[sid].get('linesByFocus', {}).items()],
-                          'conclusionGroups': [{'castID': cid, **row} for cid, row in lines[sid].get('conclusions', {}).items()]})
+                          'lines': lines[sid], 'rows': text_rows(lines[sid])})
     return {'scenes': items, 'backgrounds': [{'backgroundID': b['backgroundID'],
                                              'labelKo': b.get('labelKo', b['backgroundID']),
                                              'path': b['gameCopy']['path']} for b in registry['backgrounds']],
@@ -121,10 +174,30 @@ def list_data():
 def validate_lines(candidate, old, present):
     if not isinstance(candidate, dict) or candidate.get('sceneID') != old['sceneID']:
         raise CheckFailure('LINE_SHAPE', '장면 ID나 원고 형식이 다릅니다.')
-    if set(candidate) != set(old):
-        raise CheckFailure('LINE_SHAPE', '원고의 칸 구성이 바뀌었습니다.')
-    if [o.get('key') for o in candidate.get('options', [])] != [o.get('key') for o in old.get('options', [])]:
+    options = candidate.get('options', [])
+    if not isinstance(options, list) or not all(isinstance(option, dict) for option in options):
+        raise CheckFailure('LINE_SHAPE', '선택지 배열 형식이 바뀌었습니다.')
+    if [o.get('key') for o in options] != [o.get('key') for o in old.get('options', [])]:
         raise CheckFailure('OPTION_KEYS', '선택지 열쇠와 순서를 바꿀 수 없습니다.')
+    def shape(new, prior, parts=()):
+        if isinstance(prior, dict):
+            if not isinstance(new, dict) or set(new) != set(prior):
+                raise CheckFailure('LINE_SHAPE', '원고의 칸 구성이 바뀌었습니다: ' + pointer(parts))
+            for key in prior: shape(new[key], prior[key], parts + (key,))
+        elif isinstance(prior, list):
+            if not isinstance(new, list):
+                raise CheckFailure('LINE_SHAPE', '원고 배열 형식이 바뀌었습니다: ' + pointer(parts))
+            if line_array(prior, parts):
+                for index, item in enumerate(new):
+                    if not isinstance(item, dict) or set(item) != {'speaker', 'text'}:
+                        raise CheckFailure('LINE_SHAPE', '대사 줄 형식이 바뀌었습니다: ' + pointer(parts + (index,)))
+            elif len(new) != len(prior):
+                raise CheckFailure('LINE_SHAPE', '원고 배열 길이가 바뀌었습니다: ' + pointer(parts))
+            for index, (a, b) in enumerate(zip(new, prior)):
+                shape(a, b, parts + (index,))
+        elif type(new) is not type(prior):
+            raise CheckFailure('LINE_SHAPE', '원고 값 형식이 바뀌었습니다: ' + pointer(parts))
+    shape(candidate, old)
     texts = []
     speakers = []
     def visit(value):
@@ -156,6 +229,58 @@ def validate_lines(candidate, old, present):
         raise CheckFailure('SPEAKER_ABSENT', '장면에 등장하지 않는 히로인이 말합니다.')
 
 
+def line_array(value, parts):
+    if not isinstance(value, list): return False
+    if value:
+        return all(isinstance(item, dict) and set(item) == {'speaker', 'text'} for item in value)
+    return bool(parts) and (parts[-1] in ('lines', 'reactions') or
+                            any(part in ('linesByFocus', 'reactionsByFocus') for part in parts))
+
+
+def pointer_parent(root, path):
+    parts = pointer_parts(path)
+    current = root
+    for part in parts[:-1]:
+        if isinstance(current, dict) and part in current:
+            current = current[part]
+        elif isinstance(current, list) and part.isdecimal() and int(part) < len(current):
+            current = current[int(part)]
+        else:
+            raise CheckFailure('PATCH_PATH', '존재하지 않는 경로입니다: ' + path)
+    return current, parts[-1], parts
+
+
+def apply_patch_ops(original, ops):
+    if not isinstance(ops, list):
+        raise CheckFailure('PATCH_PATH', '패치 연산 배열이 필요합니다.')
+    result = copy.deepcopy(original)
+    for operation in ops:
+        if not isinstance(operation, dict) or operation.get('op') not in ('set', 'insert', 'delete'):
+            raise CheckFailure('PATCH_PATH', '지원하지 않는 패치 연산입니다.')
+        path = operation.get('path')
+        parent, key, parts = pointer_parent(result, path)
+        if operation['op'] == 'set':
+            if key in ('sceneID', 'key') or not isinstance(operation.get('value'), str):
+                raise CheckFailure('PATCH_PATH', '문장 또는 화자만 바꿀 수 있습니다: ' + path)
+            if isinstance(parent, dict) and key in parent and isinstance(parent[key], str):
+                parent[key] = operation['value']
+            else:
+                raise CheckFailure('PATCH_PATH', '문자열 경로가 아닙니다: ' + path)
+            continue
+        if not isinstance(parent, list) or not key.isdecimal() or not line_array(parent, parts[:-1]):
+            raise CheckFailure('PATCH_PATH', '대사 줄 배열에서만 추가·삭제할 수 있습니다: ' + str(path))
+        index = int(key)
+        if operation['op'] == 'insert':
+            if index > len(parent) or not isinstance(operation.get('speaker'), str) or not isinstance(operation.get('text'), str):
+                raise CheckFailure('PATCH_PATH', '추가할 줄의 위치·화자·문장을 확인해 주세요.')
+            parent.insert(index, {'speaker': operation['speaker'], 'text': operation['text']})
+        else:
+            if index >= len(parent):
+                raise CheckFailure('PATCH_PATH', '삭제할 줄이 없습니다: ' + path)
+            parent.pop(index)
+    return result
+
+
 def writing_apply(scene_id, path):
     event, scene = scene_context(scene_id)
     target = line_file(event['eventID'])
@@ -165,6 +290,24 @@ def writing_apply(scene_id, path):
         candidate = read(Path(path))
     except (OSError, json.JSONDecodeError) as exc:
         raise CheckFailure('LINE_JSON', '원고 JSON을 읽을 수 없습니다: ' + str(exc)) from exc
+    validate_lines(candidate, data['scenes'][index], scene['present'])
+    data['scenes'][index] = candidate
+    write_like(target, data)
+    return target
+
+
+def writing_patch(scene_id, path):
+    event, scene = scene_context(scene_id)
+    target = line_file(event['eventID'])
+    data = read(target)
+    index = next(i for i, s in enumerate(data['scenes']) if s['sceneID'] == scene_id)
+    try:
+        patch = read(Path(path))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise CheckFailure('PATCH_JSON', '패치 JSON을 읽을 수 없습니다: ' + str(exc)) from exc
+    if not isinstance(patch, dict) or patch.get('sceneID') != scene_id or set(patch) != {'sceneID', 'ops'}:
+        raise CheckFailure('PATCH_SHAPE', '패치 장면 ID나 형식이 다릅니다.')
+    candidate = apply_patch_ops(data['scenes'][index], patch['ops'])
     validate_lines(candidate, data['scenes'][index], scene['present'])
     data['scenes'][index] = candidate
     write_like(target, data)
@@ -264,9 +407,36 @@ def check(part, scene_id=None, use_guard=False):
     return messages
 
 
+def export_game_data(runner):
+    """The single format-5 export entry point; the exporter owns its output list."""
+    runner('export', [sys.executable, 'db/tools/yeardb.py', 'export'])
+
+
+def snapshot_tree(root):
+    if not root.exists(): return None
+    return ({p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()},
+            [p.relative_to(root) for p in root.rglob('*') if p.is_dir()])
+
+
+def restore_tree(root, snapshot):
+    if root.exists(): shutil.rmtree(root)
+    if snapshot is None: return
+    files, directories = snapshot
+    root.mkdir(parents=True)
+    for relative in directories: (root / relative).mkdir(parents=True, exist_ok=True)
+    for relative, content in files.items():
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+
+
 def sync(step_runner=None):
-    paths = [ROOT / 'renpy/phase3-year-runtime/game/data/year.json', *sorted((ROOT / 'db/seed').glob('*.jsonl'))]
-    before = {p: p.read_bytes() if p.exists() else None for p in paths}
+    tree_roots = [ROOT / 'renpy/phase3-year-runtime/game/data', ROOT / 'db/seed']
+    before_trees = {path: snapshot_tree(path) for path in tree_roots}
+    report_dir = ROOT / 'docs/design/voice/reports'
+    report_files = tuple(report_dir.glob('scene-fill-draft.*'))
+    range_file = ROOT / 'docs/design/event-system/data/stage_ranges_prototype.csv'
+    before_files = {p: p.read_bytes() if p.exists() else None for p in (*report_files, range_file)}
     def command(name, args):
         result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
         if result.returncode: raise CheckFailure('SYNC_' + name.upper(), name + ' 실패: ' + (result.stdout + result.stderr)[-1500:])
@@ -276,14 +446,19 @@ def sync(step_runner=None):
         runner('scene-report', [sys.executable, '-m', 'db.tools.voice', 'scene-report'])
         stale = subprocess.run([sys.executable, '-m', 'db.tools.eventsys', 'ranges', '--check'], cwd=ROOT, capture_output=True)
         if stale.returncode: runner('ranges', [sys.executable, '-m', 'db.tools.eventsys', 'ranges'])
-        runner('export', [sys.executable, 'db/tools/yeardb.py', 'export'])
+        export_game_data(runner)
         runner('yeardb-check', [sys.executable, 'db/tools/yeardb.py', 'check'])
         runner('save-check', [sys.executable, 'renpy/phase3-year-runtime/scripts/save_compat.py', 'check'])
     except Exception:
-        for path, content in before.items():
+        for path, snapshot in before_trees.items(): restore_tree(path, snapshot)
+        for path in report_dir.glob('scene-fill-draft.*'):
+            if path not in before_files: path.unlink()
+        for path, content in before_files.items():
             if content is None:
                 if path.exists(): path.unlink()
-            else: path.write_bytes(content)
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
         raise
 
 
@@ -305,13 +480,15 @@ def play(scene_id, affection=None, memory=None):
     if pidfile.exists():
         try:
             pid = int(pidfile.read_text())
-            os.kill(pid, signal.SIGTERM)
+            group = os.getpgid(pid)
+            if group != pid: raise ProcessLookupError
+            os.killpg(group, signal.SIGTERM)
             deadline = time.monotonic() + 2
             while time.monotonic() < deadline:
-                try: os.kill(pid, 0)
+                try: os.killpg(group, 0)
                 except ProcessLookupError: break
                 time.sleep(.05)
-            else: os.kill(pid, signal.SIGKILL)
+            else: os.killpg(group, signal.SIGKILL)
         except (ValueError, ProcessLookupError): pass
     defaults = {}
     _, scene = scene_context(scene_id)
@@ -345,8 +522,12 @@ def parser():
         if name == 'art': q.add_argument('--bg', required=True)
         if name == 'sound':
             q.add_argument('--bgm'); q.add_argument('--ambience'); q.add_argument('--volume', type=float)
+        if name == 'writing':
+            patch = group.add_parser('patch')
+            patch.add_argument('--scene', required=True)
+            patch.add_argument('--file', required=True)
     q = sub.add_parser('check'); q.add_argument('--part', choices=('writing','art','sound'), required=True); q.add_argument('--scene'); q.add_argument('--guard', action='store_true')
-    q = sub.add_parser('apply'); q.add_argument('--part', choices=('writing','art','sound'), required=True); q.add_argument('--scene', required=True); q.add_argument('--file'); q.add_argument('--bg'); q.add_argument('--bgm'); q.add_argument('--ambience'); q.add_argument('--volume', type=float); q.add_argument('--no-play', action='store_true')
+    q = sub.add_parser('apply'); q.add_argument('--part', choices=('writing','art','sound'), required=True); q.add_argument('--scene', required=True); q.add_argument('--file'); q.add_argument('--patch'); q.add_argument('--bg'); q.add_argument('--bgm'); q.add_argument('--ambience'); q.add_argument('--volume', type=float); q.add_argument('--no-play', action='store_true')
     q = sub.add_parser('play'); q.add_argument('--scene', required=True); q.add_argument('--affection'); q.add_argument('--memory')
     return p
 
@@ -364,7 +545,13 @@ def main(argv=None):
         else:
             part = args.part if args.command == 'apply' else args.command
             t = time.monotonic()
-            if part == 'writing': writing_apply(args.scene, args.file)
+            if part == 'writing':
+                if args.command == 'writing' and args.action == 'patch': writing_patch(args.scene, args.file)
+                elif args.command == 'apply' and args.patch:
+                    if args.file: raise CheckFailure('USAGE', '--patch와 --file은 함께 쓸 수 없습니다.')
+                    writing_patch(args.scene, args.patch)
+                elif args.file: writing_apply(args.scene, args.file)
+                else: raise CheckFailure('USAGE', '기획 저장에는 --patch 또는 --file이 필요합니다.')
             elif part == 'art': art_set(args.scene, args.bg)
             else: sound_set(args.scene, args.bgm, args.ambience, args.volume)
             timings['write'] = round((time.monotonic()-t)*1000)

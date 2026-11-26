@@ -934,20 +934,22 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  UE["Unity 에디터 창<br/>tools/unity-editor (빌드 밖)"] -->|명령| CO["db.tools.collab<br/>쓰기 · 파트 범위"]
+  UE["Unity 에디터 창<br/>rows → 텍스트 패치"] -->|apply --patch| CO["db.tools.collab<br/>원본 적용 · 검사"]
   CO --> SRC["원고 · 등록표<br/>art.json · lines · scenes 글 · audio.json"]
   SRC --> VC["voice scene-report"]
   SRC --> SC["eventsys scenes · ranges --check"]
   SRC --> SS["eventsys seed-scenes"]
   SS --> SEED["db/seed 장면 사건 행"]
   SEED --> EX["yeardb export · check"]
-  EX --> YJ["year.json (sceneInfo · audio = T 지문)"]
+  EX --> YJ["game/data 전체<br/>현재 year.json; 포맷 5 확장 가능"]
   YJ --> RP["Ren'Py: 화면 · music · ambience · sound"]
   YJ --> PVM["장면 미리보기 모드 (개발용)<br/>저장하면 그 장면을 연다"]
   CO --> PV["play: 개발용 Ren'Py 장면 미리보기"]
 ```
 
 ### 정본과 다시 만드는 것
+
+`collab sync`는 내보내기 파일 이름을 따로 열거하지 않는다. 실행 전에 `game/data/`·`db/seed/` 전체와 말투 보고·범위 CSV를 보관하고, 어느 단계든 실패하면 새 파일을 제거한 뒤 이전 바이트를 복원한다. Unity 대사 창은 중첩 원고 JSON을 재구성하지 않고 `list.rows`의 JSON pointer 패치만 보낸다.
 | 정보 | 정본 | 다시 만드는 것 | 바뀌면 |
 |---|---|---|---|
 | 장면 배경 선택 | (제안) `scene-fill/art.json` | 시드 `event.scene_id`, `year.json` | `collab sync` |

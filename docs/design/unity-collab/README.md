@@ -107,11 +107,11 @@ flowchart LR
 
 ### 4.1 저장하면 게임에 들어간다 (중심 고리)
 
-지금 게임은 시작할 때 `game/data/year.json`을 한 번 읽어 진행 엔진의 카탈로그를 만든다(`script.rpy` init, `narrative_loader.build_annual_catalog`). 그래서 **연결점은 이 파일 하나다.** Unity 저장이 검사를 거쳐 이 파일을 다시 만들고, 게임이 그것을 다시 읽어 그 장면을 열면 된다.
+지금 게임은 시작할 때 `game/data/year.json`을 읽어 진행 엔진의 카탈로그를 만든다(`script.rpy` init, `narrative_loader.build_annual_catalog`). Unity 저장은 원고의 원본 장면에 텍스트 패치만 적용하고, 검사를 거쳐 내보내기를 한 번 호출한다. 내보내기 소유 파일은 포맷 5 확장에 따라 늘 수 있으므로 `collab sync`는 `game/data/` 전체를 이전 정상본으로 보관·복원한다.
 
 ```mermaid
 flowchart LR
-  E["Unity 대사 창<br/>저장 (Ctrl+S)"] --> AP["collab writing apply<br/>원고 파일에 씀"]
+  E["Unity 대사 창<br/>저장"] --> AP["collab apply --part writing --patch<br/>원본 장면의 텍스트만 고침"]
   AP --> CK{"검사<br/>형식 → 말투 → 점수 규칙 → 장면"}
   CK -- 실패 --> ER["Unity에 사유 코드<br/>게임 파일은 그대로 (마지막 통과 판)"]
   CK -- 통과 --> SY["collab sync (자동)<br/>seed-scenes → yeardb export"]
@@ -124,11 +124,11 @@ flowchart LR
 
 | 단계 | 무엇 | 있나 |
 |---|---|---|
-| 저장 | Unity 창이 `collab writing apply`(그림은 `art …`, 소리는 `sound …`)를 부른다 | 2a에서 만듦 |
+| 저장 | Unity는 `list`의 `rows`로 모든 문장을 보여 주고, 바뀐 줄만 `apply --part writing --patch`로 보낸다. 그림·소리도 `apply --part …`를 부른다 | 코드 반영, Unity 실행 검증 대기 |
 | 검사 | 그 파트 검사. 실패면 원고는 저장되지만 `sync`를 하지 않아 게임 파일이 바뀌지 않는다 | 검사들은 있음(`voice scene-report`, `eventsys scenes`·`ranges --check`) |
-| 반영 | `seed-scenes` → `yeardb.py export`가 `game/data/year.json`을 다시 쓴다. `yeardb.py check`·`save_compat.py check`가 바이트·세이브 지문을 본다 | 있음(지금 손으로 치는 명령, 장면 채우기 10절) |
+| 반영 | `seed-scenes` → `yeardb.py export` 한 번 → `yeardb.py check`·`save_compat.py check`. 실패하면 `game/data/` 전체, `db/seed/`, 말투 보고·범위 CSV를 이전 바이트로 복원한다 | 코드 반영, 포맷 5 확장과 함께 검증 필요 |
 | 게임에서 열기 | **장면 미리보기 모드(새, 개발용)**: 지금 있는 개발용 「서사 모듈 검토」(`module_review.rpy`)와 같은 방식이다 — 같은 진행 엔진(`p2_core`)을 쓰고, 저장·엔딩 해금을 만들지 않으며, 끝나면 개발 메뉴로 돌아간다. 다른 점은 사건 하나를 Unity가 고른 장면 ID로 바로 연다는 것 | 2a에서 만듦 |
-| 다시 읽기 | 게임이 이미 열려 있으면 Ren'Py 개발 모드의 스크립트 다시 읽기(init을 다시 돌려 `year.json`을 새로 읽음)로 새 카탈로그를 만들고 같은 장면을 처음부터 연다. 게임이 닫혀 있으면 그 장면으로 바로 띄운다 | 2a에서 만들고 실제로 확인(아래 「모르는 것」) |
+| 다시 읽기 | 기존 미리보기 프로세스 그룹을 종료하고 새 프로세스로 같은 장면을 연다. 열린 게임 안에서 스크립트를 다시 읽는 경로는 사용하지 않는다 | 코드 반영, 실제 실행 검증 대기 |
 
 **장면 미리보기 모드에서 고를 수 있는 것(개발용 상태, 진짜 세이브 아님):**
 
@@ -168,14 +168,16 @@ flowchart LR
 |---|---|---|
 | `collab art set-background --scene <장면 ID> --bg <배경 ID>` | `art.json` 한 칸 | — |
 | `collab art add-background --file <원본> --id <배경 ID> …권리 칸` | 원본 해시 기록, 1600×900 게임 사본, 등록표 항목. 원본은 git에 넣지 않음 | `make_scene_assets.py`와 같은 크기·방식 |
-| `collab writing apply --event <사건 ID> --scene <장면 ID> --file <장면 대사 JSON>` | 장면 하나의 대사를 통째로 바꿈, 새 줄에 열쇠 | — |
+| `collab list` | 장면 원본의 모든 편집 가능 문자열을 JSON pointer `rows`로 제공(그룹·화자·화자 경로 포함). 새 중첩 칸도 자동 포함 | `lines/*.json` |
+| `collab writing patch --scene <ID> --file <patch.json>` | 원본 장면에 문자열·화자 변경, 대사 줄 배열 추가·삭제만 적용. 경로·중첩 모양·선택지 열쇠 검사 뒤 기록 | `lines/*.json` |
+| `collab apply --part writing --scene <ID> --patch <patch.json>` | Unity 저장 호출: 패치 → 검사 → 동기화 → 게임 장면. `--file`의 전체 장면 입력도 중첩 모양이 같아야 함 | `writing patch`, `voice scene-report`, `seed-scenes` |
 | `collab sound set-scene` · `add-cue` · `add-audio` | `audio.json`·소리 등록표·게임 사본 | — |
-| `collab check --part art\|writing\|sound` | 그 파트에 맞는 검사만 + **파트 범위 밖 파일이 바뀌었으면 실패** | `eventsys scenes`, `voice scene-report`, `eventsys ranges --check`, `yeardb.py check` |
-| `collab sync` | 만들어지는 파일 다시 만들기 | `eventsys seed-scenes` → `yeardb.py export` → `yeardb.py check` → `save_compat.py check` |
+| `collab check --part art\|writing\|sound [--guard]` | 그 파트 검사. `--guard`를 켜면 파트 범위 밖 수정 파일도 실패 | `eventsys scenes`, `voice scene-report` |
+| `collab sync` | 생성 파일 재생성. 실패하면 새로 생긴 파일을 지우고 보관한 전체 디렉터리·보고를 복원 | `eventsys seed-scenes` → 말투 보고 → 필요할 때 범위 → `yeardb.py export` 한 번 → 두 검사 |
 | `collab preview --scene <장면 ID>` | 정지 합성 그림(5절) | `mock/make_mock.py`의 합성 방식 |
 | `collab shot --scene <장면 ID>` | Ren'Py 스크린숏 한 장(5절) | Ren'Py SDK |
 
-검사 결과는 Unity 창에 사유 코드와 함께 그대로 보인다(Unity가 다시 판정하지 않음). 실패면 파일은 고쳐진 채 남고 `sync`는 하지 않는다 — 고쳐서 다시 검사한다.
+검사 결과는 Unity 창에 사유 코드와 함께 그대로 보인다(Unity가 다시 판정하지 않음). 실패면 원고는 고쳐진 채 남고 `sync`는 하지 않는다 — 고쳐서 다시 검사한다. Unity는 저장 중 진행 표시를 띄우며, Python 3.10 이상과 SDK 경로를 에디터 설정에서 지정할 수 있다.
 
 ## 5. 파트별 미리보기
 
@@ -312,6 +314,7 @@ tools/unity-editor/
 | `art.json` 분리, 장면 BGM·환경음 칸, 내보내기 | 코드 반영 |
 | Ren'Py 개발용 장면 미리보기·일반 사건 소리 재생 | 코드 반영, 실제 화면·오디오 검증 대기 |
 | Unity 6.3 에디터 창 4개와 batch self test | 프로젝트 코드 반영, Unity 실행 검증 대기 |
+| 중첩 원고 필드 보존, Python 경로 설정, 포맷 5 출력 전체 복원 | 리뷰 1차 수정 코드 반영, 실행 검증 대기 |
 | 줄별 소리 신호·줄 열쇠·배경 등록표 항목별 파일·S012 빛 꼬리표 | 이번 단계 밖 |
 
 이 표가 현재 범위다. 앞 절의 줄별 신호·등록표 분할·캡처 명령 설명은 다음 단계 제안이며 이번 구현 기능으로 해석하지 않는다.
