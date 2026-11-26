@@ -941,6 +941,18 @@ def apply_changeset(directory, step_runner=None):
         changeset = read(directory / 'changeset.json')
     except (OSError, json.JSONDecodeError) as exc:
         raise bad('changeset.json을 읽을 수 없습니다: ' + str(exc)) from exc
+    if any(isinstance(op, dict) and op.get('op') == 'line.voiceException' for op in changeset.get('ops', [])):
+        from db.tools.collab.pull import convert
+        batch = str(__import__('uuid').uuid4())
+        first_scene = next((op.get('scene') for op in changeset['ops'] if op.get('scene')), None)
+        if first_scene is None:
+            raise bad('작가 예외의 장면이 없습니다.')
+        rows = [{'id': i, 'batch_id': batch, 'chapter': first_scene.rsplit('.',1)[0],
+                 'scene_id': op.get('scene',first_scene), 'op': op.get('op'), 'new_value': op,
+                 'author': changeset.get('author'), 'note': changeset.get('note')}
+                for i, op in enumerate(changeset['ops'])]
+        converted, _ = convert(rows)
+        changeset['ops'] = converted['ops']
     t = time.monotonic()
     ops = validate_changeset(changeset, directory)
     timings['validate'] = round((time.monotonic() - t) * 1000)
@@ -989,7 +1001,13 @@ def parser():
     q = sub.add_parser('apply'); q.add_argument('--part', choices=('writing','art','sound'), required=True); q.add_argument('--scene', required=True); q.add_argument('--file'); q.add_argument('--patch'); q.add_argument('--bg'); q.add_argument('--bgm'); q.add_argument('--ambience'); q.add_argument('--volume', type=float); q.add_argument('--no-play', action='store_true')
     q = sub.add_parser('play'); q.add_argument('--scene', required=True); q.add_argument('--affection'); q.add_argument('--memory')
     q = sub.add_parser('apply-changeset'); q.add_argument('--dir', required=True)
-    q = sub.add_parser('site'); q.add_argument('--out', required=True); q.add_argument('--game', action='store_true')
+    q = sub.add_parser('site'); q.add_argument('--out', required=True)
+    q = sub.add_parser('guard'); q.add_argument('--dir', required=True)
+    q = sub.add_parser('pull')
+    q.add_argument('--since'); q.add_argument('--chapter'); q.add_argument('--batch')
+    q.add_argument('--dry-run', action='store_true'); q.add_argument('--no-apply', action='store_true')
+    q.add_argument('--branch', action='store_true'); q.add_argument('--pr', action='store_true')
+    q.add_argument('--reject-failed', action='store_true')
     return p
 
 
@@ -1006,7 +1024,20 @@ def main(argv=None):
             timings.update(result.pop('timingsMs'))
         elif args.command == 'site':
             from db.tools.collab import site
-            result = site.build(Path(args.out), game=args.game)
+            result = site.build(Path(args.out))
+        elif args.command == 'guard':
+            from db.tools.collab.site_guard import guard
+            result = guard(args.dir)
+            print(json.dumps(result, ensure_ascii=False))
+            for item in result['files']:
+                print(f"{item['bytes']:>10}  {item['path']}", file=sys.stderr)
+            return 0 if result['ok'] else 1
+        elif args.command == 'pull':
+            from db.tools.collab import pull
+            result = pull.run(args)
+            if not result['ok']:
+                print(json.dumps(result, ensure_ascii=False))
+                return 1
         elif args.command == 'play': result = play(args.scene, args.affection, args.memory)
         elif args.command == 'check': result = {'messages': check(args.part, args.scene, args.guard)}
         else:
