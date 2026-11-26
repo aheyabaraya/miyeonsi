@@ -1,0 +1,70 @@
+"""CLI: python3 -m db.tools.voice check|scene-report  (exit 0 = no fail, 1 = fail found, 2 = usage/profile error)."""
+import argparse, json, sys
+from . import check_line, check_variants, load_profile, VoiceProfileError
+from . import scene_report
+
+
+def _check(args):
+    try:
+        prof = load_profile(args.profile)
+    except VoiceProfileError as e:
+        print(f'ERROR {e}', file=sys.stderr)
+        return 2
+    worst = 0
+    out = open(args.out, 'w', encoding='utf-8') if args.out else sys.stdout
+    with open(args.input, encoding='utf-8') as f:
+        for n, raw in enumerate(f, 1):
+            if not raw.strip():
+                continue
+            try:
+                item = json.loads(raw)
+            except json.JSONDecodeError as e:
+                print(f'ERROR line {n}: {e}', file=sys.stderr)
+                return 2
+            if 'variants' in item:
+                res = check_variants(item['variants'], prof, item.get('ctx') or {})
+            else:
+                res = check_line(item.get('text'), prof, item.get('ctx') or {})
+            worst = max(worst, 1 if res['verdict'] == 'fail' else 0)
+            out.write(json.dumps(res, ensure_ascii=False, sort_keys=True) + '\n')
+    if args.out:
+        out.close()
+    return worst
+
+
+def _scene(args):
+    if args.check:
+        fresh, fails = scene_report.check_written()
+        if not fresh:
+            print('STALE voice scene report (rerun scene-report)')
+            return 1
+        if fails:
+            print(f'FAIL voice scene report: {fails} real voice failure(s) (content to-dos excluded)')
+            return 1
+        print('OK voice scene report up to date, 0 real voice failures')
+        return 0
+    path, data = scene_report.write()
+    for key, s in data['summary'].items():
+        print(f"{key}\tlines={s['lines']}\tpass={s['pass']}\twarn={s['warn']}\tfail={s['fail']}")
+    for key, s in data['summary'].items():
+        if s['contentTodo']:
+            print(f"{key}\tcontentTodo={s['contentTodo']}")
+    print(f'WROTE {path.relative_to(scene_report.ROOT)}')
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog='python3 -m db.tools.voice')
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    c = sub.add_parser('check', help='check JSONL lines {"text"|"variants", "ctx"} against one profile')
+    c.add_argument('--profile', required=True)
+    c.add_argument('--input', required=True)
+    c.add_argument('--out')
+    s = sub.add_parser('scene-report', help='check the scene-fill draft lines in the seed and write the report JSON')
+    s.add_argument('--check', action='store_true', help='only verify that the written report is current')
+    args = ap.parse_args(argv)
+    return _check(args) if args.cmd == 'check' else _scene(args)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

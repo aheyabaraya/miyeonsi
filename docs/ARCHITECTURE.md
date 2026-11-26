@@ -851,3 +851,37 @@ flowchart LR
 ### 확장할 때
 사건을 더하면 `scenes.json`에 사건 하나(도입·비트·마무리)를 더하고 `scenes` 검사를 돌린다. 새 장소·시간이면 등록표에 배경 한 줄과 프롬프트를 더해 같은 경로(Codex `gpt-6-luna` medium, 같은 참고 그림 3장)로 만든다. 장면 맥락 칸을 바꾸면 `sceneContextVersion`을 올린다.
 
+
+## 말투 검사기 구조 · 제작 3단계
+
+### 책임
+맡는 것: 말투 프로필 파일(공통·유형·플레이어), 한국어 어미·높임 규칙 판정, 변형·단계·배치 검사, ingest 기본 검사기, 장면 채우기 대사 보고.
+맡지 않는 것: 대사 고쳐 쓰기(다음 단계), 서술·나인기 말투, 단계 범위 계산(`ranges.py`, 계산기), 대기 테이블 모양(db), 화면에서 변형 고르기(런타임).
+
+### 구성 요소 그래프
+
+```mermaid
+flowchart LR
+  TD["유형 문서<br/>ENFP · INFP · ISTP"] --> VD["유형 말투 문서<br/>types/*.voice.md"]
+  VD --> VP["프로필 JSON<br/>db/voice/profiles/"]
+  G["voice.global.json"] --> VP
+  VP --> PR["profile.py<br/>상속 · 덮어쓰기 · 해시"]
+  PR --> CK["check.py<br/>check_line · check_variants · check_batch"]
+  KO["korean.py<br/>문장 분리 · 어미 표"] --> CK
+  CK --> IN["agentq ingest<br/>(기본 검사기)"]
+  SEED["시드 event_line · choice_option<br/>+ lines registers"] --> SR["scene_report.py"]
+  CK --> SR
+  SR --> REP["reports/scene-fill-draft<br/>.json · .md"]
+```
+
+### 정본과 다시 만드는 것
+| 정보 | 정본 | 다시 만드는 것 | 바뀌면 |
+|---|---|---|---|
+| 말투 규칙 값 | `db/voice/profiles/*.json` | 유형 말투 문서 10절 설명, 보고서 | `scene-report` 다시, 프로필 판 올림 |
+| 어미 분류 | `db/tools/voice/korean.py` | — | `CHECKER_VERSION` 올림, 시험 |
+| 검사 보고 | 생성물 | `python3 -m db.tools.voice scene-report` | 대사·프로필·검사기가 바뀔 때 |
+
+### 확장할 때
+- 유형 추가: 유형 말투 문서 + `type.<MBTI>.voice.json` + 등록부 한 줄. 코드는 그대로.
+- 형태소 분석기(V8)를 넣으면 `korean.classify`만 바꾼다. 결과 JSON은 그대로.
+- 단계 범위 파일이 생기면 `scene_report.STAGE_RANGE` 근사표 대신 그 파일을 읽는다.
