@@ -66,3 +66,4 @@
 - 계산기: 단계 맞춤 뒤 칸 수(`count`). 엔딩(동시 100 = 실패, F26)은 계산하지 않고 참고 줄만
 - 단계 범위: 시드 `template_beat.stage_split`이 단계 비트 4개(3월 b5·5·7월 b5·10월 b6)도 0 — `seed-scenes`가 옮기지 않음. `agentq` 묶음은 범위를 시드 ID로 찾는다 → `game_event_id`·`game_beat_id`로 찾게 바꿀 일. 나츠 관계(EV38) 넣으면 `ranges` 다시.
 - 단계 범위 위 끝이 5월에 100(새얀·루아): EV16·EV10이 정해지면 좁아진다
+- Unity 협업 편집기(제안 ADR-0002, [설계](../../design/unity-collab/README.md)): Unity 미설치. 설치·방향(Unity/브라우저)·담당자 PR의 만들어지는 파일 처리·바깥 원본 넘기기 결정 대기. 장면별 소리(음악·환경음·효과음)는 게임에 아직 없음 — 소리 칸과 Ren'Py 재생 계약은 제안

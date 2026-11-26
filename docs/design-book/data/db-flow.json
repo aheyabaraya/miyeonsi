@@ -780,6 +780,10 @@
     {
      "label": "배경 원본",
      "type": "src"
+    },
+    {
+     "label": "Unity 등록(예정)",
+     "type": "src"
     }
    ],
    "out": [
@@ -804,6 +808,10 @@
     },
     {
      "label": "배경 ID",
+     "type": "src"
+    },
+    {
+     "label": "Unity 편집(예정)",
      "type": "src"
     }
    ],
@@ -855,7 +863,12 @@
    "title": "대사 원고",
    "sub": "lines/*.json · 350줄 초안 · 말투 검사됨",
    "kind": "src",
-   "in": [],
+   "in": [
+    {
+     "label": "Unity 편집(예정)",
+     "type": "src"
+    }
+   ],
    "out": [
     {
      "label": "대사",
@@ -863,6 +876,31 @@
     }
    ],
    "text": "`docs/design/scene-fill/lines/`: 4개 사건의 도입·본문·선택지·반응·결론(초안). `python3 -m db.tools.eventsys seed-scenes`가 장면 하나 = 게임 사건 하나로 시드 행을 다시 만든다(조건 효과 `when`, 결론 `groupOutcome`). 말투 검사(2026-11-26): 히로인 193줄 중 진짜 말투 실패 0. 콘텐츠 할 일 20 — 5월 루아 반말 줄의 호감 20 단계 해요체 판(단계 근거 「어림」, F43)."
+  },
+  {
+   "id": "unity",
+   "col": 1,
+   "y": 600,
+   "title": "Unity 협업 편집기",
+   "sub": "예정 · ADR-0002 제안",
+   "kind": "tool",
+   "in": [],
+   "out": [
+    {
+     "label": "장면 글·배경 선택",
+     "type": "src"
+    },
+    {
+     "label": "대사",
+     "type": "src"
+    },
+    {
+     "label": "배경 등록",
+     "type": "src"
+    }
+   ],
+   "text": "**아직 없음(설계만, Unity 미설치).** 그림·기획·소리 담당이 쓰는 Unity 에디터 창(`tools/unity-editor/`, 게임 빌드 밖). 쓰기·검사는 `python3 -m db.tools.collab`(2단계) 한 곳. 파일 하나 = 파트 하나: 그림 `art.json`·배경 등록표, 기획 `lines/*.json`·`scenes.json` 글 칸, 소리 `audio.json`(새)·소리 등록표(새). 반영: 형식 → 말투 → 점수 규칙 → `scenes` → `ranges --check` → `seed-scenes` → `export`. 소리 재생은 Ren'Py 계약 구현 전에는 게임에 안 들림. 설계: [unity-collab](docs/design/unity-collab/README.md).",
+   "planned": true
   }
  ],
  "links": [
@@ -1141,6 +1179,24 @@
    "out": 0,
    "to": "seed",
    "in": 4
+  },
+  {
+   "from": "unity",
+   "out": 0,
+   "to": "scenefill",
+   "in": 2
+  },
+  {
+   "from": "unity",
+   "out": 1,
+   "to": "lines",
+   "in": 0
+  },
+  {
+   "from": "unity",
+   "out": 2,
+   "to": "bgreg",
+   "in": 1
   }
  ]
 }

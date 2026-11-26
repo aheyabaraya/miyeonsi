@@ -58,6 +58,10 @@ Status: 뼈대 · 2026-11-25
 
 - [장면 맥락](rules/scene-context.md) — 비트마다 시각·날씨·장소·상황·배경, 줄 생성 에이전트에 넘기는 장면 맥락 (장면 채우기)
 
+Unity 협업(설계, 제안):
+
+- [파일 하나 파트 하나](rules/part-ownership.md) — 그림·기획·소리 담당이 각자 자기 파일만 쓰고, 시드·year.json은 명령이 다시 만든다 (Unity 협업)
+
 제작 DB(PR 5):
 
 - [시드](data/seed.md) — 게임 콘텐츠의 정본, 표별 JSONL

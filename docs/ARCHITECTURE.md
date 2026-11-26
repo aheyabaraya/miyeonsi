@@ -891,3 +891,38 @@ flowchart LR
 - 유형 추가: 유형 말투 문서 + `type.<MBTI>.voice.json` + 등록부 한 줄. 코드는 그대로.
 - 형태소 분석기(V8)를 넣으면 `korean.classify`만 바꾼다. 결과 JSON은 그대로.
 - 단계 범위는 `ranges.rows()`로 실행 안에서 얻는다(`build/` 파일 아님). `scene_report.STAGE_RANGE` 근사표는 범위 줄이 없는 장면에만 쓴다.
+
+## Unity 협업 편집기 구조 · 설계 1단계 (제안)
+
+### 책임
+맡는 것: 담당자용 편집 화면(Unity 에디터 창), 파트별 쓰기 범위, 반영 명령 순서, 미리보기, 소리 칸과 재생 계약(제안), 권리 칸.
+맡지 않는 것: 게임 실행(Ren'Py), 점수·흐름·등장 규칙(사건 설계·계산기), 말투 판정(말투 검사기), 세이브 지문 계산(`save_contract.py`), 출시 권리 판단(Founder).
+
+### 구성 요소 그래프
+
+```mermaid
+flowchart LR
+  UE["Unity 에디터 창<br/>tools/unity-editor (빌드 밖)"] -->|명령| CO["db.tools.collab<br/>쓰기 · 파트 범위"]
+  CO --> SRC["원고 · 등록표<br/>art.json · lines · scenes 글 · audio.json"]
+  SRC --> VC["voice scene-report"]
+  SRC --> SC["eventsys scenes · ranges --check"]
+  SRC --> SS["eventsys seed-scenes"]
+  SS --> SEED["db/seed 장면 사건 행"]
+  SEED --> EX["yeardb export · check"]
+  EX --> YJ["year.json (sceneInfo · audio = T 지문)"]
+  YJ --> RP["Ren'Py: 화면 · music · ambience · sound"]
+  CO --> PV["preview (Pillow) · shot (Ren'Py 한 장)"]
+```
+
+### 정본과 다시 만드는 것
+| 정보 | 정본 | 다시 만드는 것 | 바뀌면 |
+|---|---|---|---|
+| 장면 배경 선택 | (제안) `scene-fill/art.json` | 시드 `event.scene_id`, `year.json` | `collab sync` |
+| 대사 | `scene-fill/lines/<사건>.json` | 시드 `event_line`·`choice_option`, 말투 보고 | `collab sync`, `voice scene-report` |
+| 장면 소리 | (제안) `scene-fill/audio.json` + 소리 등록표 | `event.extra_json.audio`, `year.json events[].audio` | `collab sync` |
+| 그림·소리 파일 | git 밖 원본 + 등록표 sha256 | 게임 사본, 시드 `asset`·`asset_revision` | `collab art/sound add-*` |
+
+### 확장할 때
+- 파트를 더하면(예: 연출) 쓰기 범위 표에 한 줄과 그 파트 파일을 더한다. 기존 파트 파일은 그대로.
+- 판 5 내보내기가 생기면 소리 칸을 `extra_json`에서 표로 옮긴다. 원고 칸 모양은 그대로.
+- 브라우저 편집기(C)를 더해도 같은 `collab` 명령을 부른다.
