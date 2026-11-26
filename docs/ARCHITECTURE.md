@@ -924,7 +924,7 @@ flowchart LR
 ### 확장할 때
 - 히로인을 더해 장면 채우기 사건에 처음 세우면, 앞 사건에 `introduced` 효과가 없을 때 `seed-scenes`가 그 사건 마무리에 자동으로 단다. 구조 지문이 바뀌므로 이전 줄을 하나 더한다(이미 그 사건을 지난 세이브는 `flagBackfill`).
 
-## Unity 협업 편집기 구조 · 설계 1단계 (제안)
+## Unity 협업 편집기 구조 · 2a·2b 코드 반영 (실행 검증 대기)
 
 ### 책임
 맡는 것: 담당자용 편집 화면(Unity 에디터 창), 파트별 쓰기 범위, 반영 명령 순서, 미리보기, 소리 칸과 재생 계약(제안), 권리 칸.
@@ -944,7 +944,7 @@ flowchart LR
   EX --> YJ["year.json (sceneInfo · audio = T 지문)"]
   YJ --> RP["Ren'Py: 화면 · music · ambience · sound"]
   YJ --> PVM["장면 미리보기 모드 (개발용)<br/>저장하면 그 장면을 연다"]
-  CO --> PV["preview (Pillow) · shot (Ren'Py 한 장)"]
+  CO --> PV["play: 개발용 Ren'Py 장면 미리보기"]
 ```
 
 ### 정본과 다시 만드는 것

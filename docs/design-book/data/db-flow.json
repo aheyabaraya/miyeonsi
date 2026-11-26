@@ -882,7 +882,7 @@
    "col": 1,
    "y": 600,
    "title": "Unity 협업 편집기",
-   "sub": "예정 · ADR-0002 제안",
+   "sub": "코드 반영 · 실행 검증 대기",
    "kind": "tool",
    "in": [],
    "out": [
@@ -899,8 +899,7 @@
      "type": "src"
     }
    ],
-   "text": "**아직 없음(설계만, Unity 미설치).** 그림·기획·소리 담당이 쓰는 Unity 에디터 창(`tools/unity-editor/`, 게임 빌드 밖). 쓰기·검사는 `python3 -m db.tools.collab`(2단계) 한 곳. 파일 하나 = 파트 하나: 그림 `art.json`·배경 등록표, 기획 `lines/*.json`·`scenes.json` 글 칸, 소리 `audio.json`(새)·소리 등록표(새). **저장하면 게임에:** 형식 → 말투 → 점수 규칙 → `scenes` → `ranges --check` 통과 시 자동 `seed-scenes` → `export`로 `game/data/year.json`을 다시 쓰고, 개발용 장면 미리보기 모드가 진짜 진행 엔진으로 그 장면을 연다(실패면 게임 파일 그대로). 소리 재생은 Ren'Py 계약 구현 전에는 게임에 안 들림. 설계: [unity-collab](docs/design/unity-collab/README.md).",
-   "planned": true
+   "text": "Unity 에디터 창(`tools/unity-editor/`)은 Python `db.tools.collab`에 저장·검사·동기화·게임 미리보기를 맡긴다. 장면 배경은 `art.json`, 장면 소리는 `audio.json`, 대사는 `lines/*.json`에 둔다. 검사 통과 뒤 시드와 `year.json`을 다시 만들고 Ren'Py 개발용 장면 미리보기를 연다. 실패 시 기존 `year.json`을 보존한다. Unity와 Ren'Py 실제 실행 검증은 대기 중이다. 줄별 효과음·줄 열쇠·등록표 항목별 파일·S012는 이번 단계 밖이다."
   }
  ],
  "links": [

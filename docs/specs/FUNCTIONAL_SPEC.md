@@ -568,21 +568,21 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 - Ren'Py 8.5.3(SDK, 한 번에 하나): 최종 `screens.rpy`로 lint 오류 없음. 화면 캡처 `followups_capture` PASS(단언 4) — 밤 요약·수첩·인물 상세(나츠) 세 장 + 제안 그림 1장, `renpy/phase3-year-runtime/evidence/followups-casanova-natsu/`. 3/29 밤 상태는 엔진 밖에서 같은 `p2_core` 명령 145개로 만들어 불러왔다(엔진 안에서 3/29까지 걷지 않음). 첫 시도는 테스트 고리(`native_common.rpy`)를 빠뜨려 화면이 진행되지 않아 4분 30초 뒤 직접 멈췄다(원인 확인 후 다시 실행).
 - 안 함: 전체 Ren'Py 시험 묶음, `local_verify.sh` 전체, 10월까지 실제로 걸어 인물 상세 열기, 수첩 스크롤한 화면.
 
-## Unity 협업 편집기 · 설계 1단계 (제안) · 브랜치 `claude/unity-collab-6d1b32`
+## Unity 협업 편집기 · 2a·2b 코드 반영 (실행 검증 대기)
 
-한 줄 요약: 그림·기획·소리 담당이 Unity 에디터 창으로 같은 장면 데이터를 나눠 고치게 하는 설계. Unity는 편집기이고 게임은 Ren'Py다. 쓰기와 규칙은 Python 명령 `db.tools.collab` 한 곳. **이 PR은 설계만 하고 아래 기능은 모두 미구현이다.** 설계 정본: [docs/design/unity-collab/README.md](../design/unity-collab/README.md). 설계도: [`#unity-collab`](../design-book/parts/unity-collab.md).
+한 줄 요약: 그림·기획·소리 담당이 Unity 에디터 창으로 장면 데이터를 나눠 고친다. Unity는 편집기이고 게임은 Ren'Py다. 쓰기와 규칙은 Python 명령 `db.tools.collab` 한 곳. 이번 구현 범위와 남은 항목은 [설계 정본 10절](../design/unity-collab/README.md)을 따른다. 설계도: [`#unity-collab`](../design-book/parts/unity-collab.md).
 
 | 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
 |---|---|---|---|---|
-| FS-UCOL-01 | 파일 하나 = 파트 하나: 그림(`art.json`·배경 등록표 항목 파일·게임 그림 사본), 기획(`lines/<사건>.json`·`scenes.json` 글 칸), 소리(`audio.json`·소리 등록표·게임 소리 사본), 읽기만(등장·선택 축·선택지 수·점수), 만들어짐(시드 장면 행·`year.json`·보고) | 설계 | README 3절 | Founder 질문, 제안 ADR-0002 |
-| FS-UCOL-02 | `collab` 명령: 파트별 쓰기(`art set-background`·`add-background`, `writing apply`, `sound set-scene`·`add-cue`·`add-audio`), `check --part`(파트 범위 밖 파일이면 실패), `sync`, `preview`, `shot` | 설계 | README 4절 | — |
-| FS-UCOL-03 | 반영 길: 원고 → 형식 → 말투 → 점수 규칙 → `scenes` → `ranges --check` → `seed-scenes` → `yeardb export` → `yeardb check`·`save_compat check` → Ren'Py | 설계(지금 명령들은 있음) | README 4절 | 장면 채우기 10절 |
-| FS-UCOL-04 | 미리보기 네 단계: Unity 창 대략 합성, Pillow 정지 합성(목업 방식, 게임 사본 초상), Ren'Py 장면 하나 스크린숏, 소리 이어 듣기 | 설계 | README 5절 | 목업 `make_mock.py` |
-| FS-UCOL-05 | 소리 칸 `scenefill.audio.v1`: 장면마다 `bgm`(없음·keep 유지, null 끔), `ambience`(없음 끔), `cues[]`(대사 줄 열쇠 + 효과음 + 글자 안내) | 제안 | README 6.1 | — |
-| FS-UCOL-06 | Ren'Py 재생: `music`·새 `ambience`·`sound` 채널, 사건 시작·줄 표시 때 재생, 소리는 상태가 아님, 불러오면 음악·환경음만 다시 계산, `events[].audio`는 문장 지문(T) | 제안 | README 6.3 | 세이브 계약, 공통 원칙 「표시와 복원은 보상이 아님」 |
+| FS-UCOL-01 | 파일 하나 = 파트 하나: 그림(`art.json`·배경 등록표 항목 파일·게임 그림 사본), 기획(`lines/<사건>.json`·`scenes.json` 글 칸), 소리(`audio.json`·소리 등록표·게임 소리 사본), 읽기만(등장·선택 축·선택지 수·점수), 만들어짐(시드 장면 행·`year.json`·보고) | 일부 구현 | README 3절 | Founder 질문, 제안 ADR-0002 |
+| FS-UCOL-02 | `collab` 명령: 파트별 쓰기(`art set-background`·`add-background`, `writing apply`, `sound set-scene`·`add-cue`·`add-audio`), `check --part`(파트 범위 밖 파일이면 실패), `sync`, `preview`, `shot` | 일부 구현 | README 4절 | — |
+| FS-UCOL-03 | 반영 길: 원고 → 형식 → 말투 → 점수 규칙 → `scenes` → `ranges --check` → `seed-scenes` → `yeardb export` → `yeardb check`·`save_compat check` → Ren'Py | 일부 구현 | README 4절 | 장면 채우기 10절 |
+| FS-UCOL-04 | 미리보기 네 단계: Unity 창 대략 합성, Pillow 정지 합성(목업 방식, 게임 사본 초상), Ren'Py 장면 하나 스크린숏, 소리 이어 듣기 | 일부 구현 | README 5절 | 목업 `make_mock.py` |
+| FS-UCOL-05 | 소리 칸 `scenefill.audio.v1`: 장면마다 `bgm`(없음·keep 유지, null 끔), `ambience`(없음 끔), `cues[]`(대사 줄 열쇠 + 효과음 + 글자 안내) | 일부 구현 | README 6.1 | — |
+| FS-UCOL-06 | Ren'Py 재생: `music`·새 `ambience`·`sound` 채널, 사건 시작·줄 표시 때 재생, 소리는 상태가 아님, 불러오면 음악·환경음만 다시 계산, `events[].audio`는 문장 지문(T) | 일부 구현 | README 6.3 | 세이브 계약, 공통 원칙 「표시와 복원은 보상이 아님」 |
 | FS-UCOL-07 | 권리 칸(제작자·출처 종류·이용 조건·증빙·표기·생성 기록·참고·파생·권리 상태). 명령은 `unknown`·`private_only`만 쓴다 | 설계 | README 8절 | 자산 표, A003 |
-| FS-UCOL-08 | Unity 프로젝트 `tools/unity-editor/`(에디터 전용, 저장소 데이터를 가져오지 않고 읽기만, 게임 빌드 밖) | 설계 | README 9절 | ADR-0001 |
-| FS-UCOL-09 | 저장하면 게임에: Unity 저장 → 파트 검사 → 통과면 자동 `sync`(`seed-scenes` → `yeardb export` → `game/data/year.json`) → 개발용 장면 미리보기 모드(`module_review` 방식, 같은 진행 엔진, 저장·해금 없음, 출시 빌드 제외)가 그 장면을 연다. 호감 값·앞 기억을 골라 변형 확인. 실패면 게임 파일 그대로 | 설계 | README 4.1절 | Founder 보충 2026-11-26 |
+| FS-UCOL-08 | Unity 프로젝트 `tools/unity-editor/`(에디터 전용, 저장소 데이터를 가져오지 않고 읽기만, 게임 빌드 밖) | 구현됨(실행 검증 대기) | README 9절 | ADR-0001 |
+| FS-UCOL-09 | 저장하면 게임에: Unity 저장 → 파트 검사 → 통과면 자동 `sync`(`seed-scenes` → `yeardb export` → `game/data/year.json`) → 개발용 장면 미리보기 모드(`module_review` 방식, 같은 진행 엔진, 저장·해금 없음, 출시 빌드 제외)가 그 장면을 연다. 호감 값·앞 기억을 골라 변형 확인. 실패면 게임 파일 그대로 | 구현됨(실행 검증 대기) | README 4.1절 | Founder 보충 2026-11-26 |
 
 ### 동작 흐름
 1. 담당자가 Unity 창에서 장면을 고르고 고친다(배경·대사·소리).
@@ -597,4 +597,4 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 - `cleared_for_release`는 Founder만.
 
 ### 확인한 것
-2026-11-26: 이 Mac에 Unity Hub·에디터 없음(읽기만 확인, 남은 디스크 11 GiB). 코드·데이터를 바꾸지 않아 시험·Ren'Py 실행 안 함.
+2026-11-26: Python 생성 명령 세 개를 실행했다. Unity·Ren'Py 실제 실행과 테스트 스위트는 이번 작업에서 실행하지 않았다.

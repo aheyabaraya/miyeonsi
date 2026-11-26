@@ -1,6 +1,6 @@
 # Unity 협업 편집기: 그림·기획·소리가 같은 데이터를 나눠 고치기 (설계, 1단계)
 
-Status: proposed (설계와 가능성 확인만. 엔진 설치·코드·데이터 변경 없음)
+Status: implementing (2a·2b 코드 반영, Unity·Ren'Py 실제 실행 검증 대기)
 Domain: design · Type: spec · Audience: internal
 작성: 2026-11-26, unity-collab 세션 (브랜치 `claude/unity-collab-6d1b32`)
 결정 기록: [ADR-0002 (proposed)](../../adr/0002-unity-collab-editor.md)
@@ -303,6 +303,18 @@ tools/unity-editor/
 - 담당자 컴퓨터에 필요한 것: Unity 에디터(같은 판), Python 3(+ 미리보기용 Pillow), GitHub Desktop, **Ren'Py SDK 8.5.3**(저장하면 게임 장면이 열리려면 필수. 설치가 아니라 압축을 푸는 SDK지만 담당자 컴퓨터마다 둔다).
 
 ## 10. 단계
+
+### 구현 상태 (2026-11-26)
+
+| 항목 | 상태 |
+|---|---|
+| `collab` 목록·파트 쓰기·검사·동기화·실행 명령 | 코드 반영, 실행 검증 대기 |
+| `art.json` 분리, 장면 BGM·환경음 칸, 내보내기 | 코드 반영 |
+| Ren'Py 개발용 장면 미리보기·일반 사건 소리 재생 | 코드 반영, 실제 화면·오디오 검증 대기 |
+| Unity 6.3 에디터 창 4개와 batch self test | 프로젝트 코드 반영, Unity 실행 검증 대기 |
+| 줄별 소리 신호·줄 열쇠·배경 등록표 항목별 파일·S012 빛 꼬리표 | 이번 단계 밖 |
+
+이 표가 현재 범위다. 앞 절의 줄별 신호·등록표 분할·캡처 명령 설명은 다음 단계 제안이며 이번 구현 기능으로 해석하지 않는다.
 
 | 단계 | 무엇 | 누가 | 필요한 Founder 결정 |
 |---|---|---|---|
