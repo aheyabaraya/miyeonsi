@@ -93,11 +93,16 @@ class PullTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);(root/'data').mkdir();(root/'data/site.json').write_text(json.dumps(minimal))
             self.assertTrue(guard(root)['ok'])
-            for name in ('x.py','x.rpy','x.map','x.jsonl','x.sql','x.zip','x.wasm','x.sh','secret.env','seed.txt','rule.txt','profile.txt','voice.txt','py/a.txt','game/a.txt','api/a.txt','dev/a.txt'):
+            for name in ('x.py','x.pyc','x.rpy','x.rpyc','x.rpa','x.rpyb','x.map','x.jsonl','x.sql','x.zip','x.wasm','x.sh',
+                         'secret.env','seed.txt','rule.txt','profile.txt','voice.txt','.env.local','py/a.txt','game/a.txt','api/a.txt','dev/a.txt'):
                 path=root/name;path.parent.mkdir(exist_ok=True);path.write_text('x')
                 self.assertFalse(guard(root)['ok'],name)
                 path.unlink()
             minimal['voiceCtx']={};(root/'data/site.json').write_text(json.dumps(minimal))
+            self.assertFalse(guard(root)['ok'])
+            minimal.pop('voiceCtx');(root/'data/site.json').write_text(json.dumps(minimal))
+            payload=base64.urlsafe_b64encode(b'{"role":"service_role"}').decode().rstrip('=')
+            (root/'config.js').write_text('const key="eyJh.'+payload+'.signature";')
             self.assertFalse(guard(root)['ok'])
 
 

@@ -18,7 +18,7 @@ GAME_DIR = 'renpy/phase3-year-runtime'
 SCENE_DIR = 'docs/design/scene-fill'
 RANGE_CSV = 'docs/design/event-system/data/stage_ranges_prototype.csv'
 WEB_DIR = 'tools/collab-site'
-UI_FILES = ('index.html', 'app.js', 'graph.js', 'editors.js', 'styles.css')
+UI_FILES = ('index.html', 'app.js', 'styles.css')
 SLOT_CAST = {'@main': 'cast.01', '@a': 'cast.04', '@b': 'cast.08'}
 HEROINES = ('cast.01', 'cast.04', 'cast.08')
 MONTH_PREFIX = {'ev.2024-03.opening': ('m03', 'p3.cal.2024-03-29'), 'ev.2024-05.festival': ('m05', 'p3.cal.2024-05-24'),
@@ -417,10 +417,13 @@ def public_config():
     if not all(values.values()):
         path = ROOT / '.env.local'
         if path.is_file():
-            for line in path.read_text(encoding='utf-8').splitlines():
-                key, sep, value = line.partition('=')
-                if sep and key.strip() in values and not values[key.strip()]:
-                    values[key.strip()] = value.strip().strip('"\'')
+            try:
+                for line in path.read_text(encoding='utf-8').splitlines():
+                    key, sep, value = line.partition('=')
+                    if sep and key.strip() in values and not values[key.strip()]:
+                        values[key.strip()] = value.strip().strip('"\'')
+            except (OSError, UnicodeError):
+                raise CheckFailure('SITE_CONFIG', '공개 설정을 읽지 못했습니다: ***') from None
     if _service_jwt(values['SUPABASE_ANON_KEY']) or _service_jwt(values['SUPABASE_URL']):
         raise CheckFailure('SITE_KEY', '공개 설정에 서비스 역할 키가 들어갔습니다: ***')
     if values['SUPABASE_URL'] and not values['SUPABASE_URL'].startswith('https://'):
@@ -451,7 +454,7 @@ def build(out):
     timings = {}
     data = public_data()
     for site_path, source in asset_files(data).items():
-        if not source.is_file():
+        if not source.is_file() or source.is_symlink():
             raise CheckFailure('SITE_ASSET', '게임 사본이 없습니다: ' + str(source.relative_to(ROOT)))
         dest = out / site_path
         dest.parent.mkdir(parents=True, exist_ok=True)

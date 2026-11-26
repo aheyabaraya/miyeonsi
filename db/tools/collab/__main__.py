@@ -941,7 +941,8 @@ def apply_changeset(directory, step_runner=None):
         changeset = read(directory / 'changeset.json')
     except (OSError, json.JSONDecodeError) as exc:
         raise bad('changeset.json을 읽을 수 없습니다: ' + str(exc)) from exc
-    if any(isinstance(op, dict) and op.get('op') == 'line.voiceException' for op in changeset.get('ops', [])):
+    if isinstance(changeset, dict) and isinstance(changeset.get('ops'), list) and any(
+            isinstance(op, dict) and op.get('op') == 'line.voiceException' for op in changeset['ops']):
         from db.tools.collab.pull import convert
         batch = str(__import__('uuid').uuid4())
         first_scene = next((op.get('scene') for op in changeset['ops'] if op.get('scene')), None)
