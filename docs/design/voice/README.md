@@ -1,6 +1,6 @@
 # 히로인 말투(voice) 규칙 — 스키마와 검증 규칙
 
-Status: **설계 초안 · Founder 승인 대기** (2026-11-25, voice-rules 세션)
+Status: **설계 병합됨(PR #19) · 검사기 구현됨(제작 3단계, 2026-11-26) · 프로필 값은 초안** — 구현 내용과 설계와 다른 점은 [12절](#12-구현-제작-3단계-2026-11-26)
 Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확정 뒤 결정은 커맨더가 `docs/DECISIONS.md`에 옮긴다.
 관련: [유형 말투 문서 틀](types/TEMPLATE.md) · [플레이어 문체 초안](player.md) · [사건 시스템 마스터 플랜](../../plans/2026-11-25-event-system-master-plan.md)(커맨더 체크아웃, 미커밋) F3·F7·F11·F13·**F14**, 6-1절
 
@@ -10,7 +10,7 @@ Owner: voice-rules 세션이 초안을 쓰고, 확정은 Founder가 한다. 확�
 2. **검사기**: 대사 한 줄이 그 유형의 말투에 맞는지 규칙으로 판정하는 단계, 통과·경고·실패 기준, 사유 코드.
 3. **`ingest.py`와의 계약**: db-schema 세션의 `ingest.py`가 검사기를 부르는 함수와 결과 JSON.
 
-검사기 코드는 **아직 없다.** 승인 뒤에 만든다.
+검사기 코드는 제작 3단계에서 만들었다(`db/tools/voice/`, 12절). 아래 6절의 `tools/voice/`·`voice/profiles/` 위치는 설계 당시 제안이다.
 
 > **2026-11-25 정정 (F14).** 첫 초안은 원본 멤버 설정과 기존 새얀 대사에서 말투 수치를 뽑았다. Founder 결정 F14로 그 방향은 버렸다. 말투의 근거는 MBTI 유형 문서뿐이다. 멤버 자산은 그림과 이름만 쓰고, 기존 새얀 대사는 근거가 아니라 **검사 대상**이다. 스키마·검사 순서·사유 코드·계약(2~4절, 6절)은 근거와 상관없는 틀이라 그대로 둔다.
 
@@ -412,6 +412,7 @@ voice.global → type.<MBTI> → (배역 덮어쓰기, V10) → stages[단계] �
 | 조교 | 호감 60 이상 그리고 2024-07 이후, 수업 장면 밖 | 호감 80 이상, 반말 대사, 수업 장면 밖 |
 
 - 유형 말투 문서가 값을 바꿀 수 있다(예: 빨리 말을 놓는 유형은 동기 0부터 `casual`, 조심스러운 유형은 선배 60부터). 프로필 키: `speechTiers.rules[relation]`.
+- **첫 만남 전은 해요체(F39, Founder 2026-11-26).** 그 히로인의 관계 플래그 `introduced`를 켜는 사건이 끝날 때까지는 위 표와 상관없이 `polite`만 닿는다. 그 뒤부터 위 표. 프로필 키 `speechTiers.firstMeeting`, ctx `beforeFirstMeeting`.
 - 말투 수준은 **내려가지 않는다**(한 번 말을 놓으면 다시 존댓말로 돌아가지 않음). 화남·실망 같은 꼬리표는 같은 수준 안에서 결만 바꾼다.
 - **연장자 쪽도 같다.** 선배 히로인도 처음엔 해요체, 가까워지면 반말이다. 플레이어 쪽 높임은 [player.md](player.md) 3.3.
 - 기존 `speechLevel.byAddressee.player`는 말투 수준이 정한다. 히로인끼리·어른·처음 보는 사람에게는 그대로 `byAddressee`.
@@ -844,3 +845,78 @@ R1이 현재 지문과 비교해 내는 오래됨 사유:
 
 말투 검사와 음성 판정은 서로 독립이다. 말투 프로필이 바뀌어도 음성은 낡지 않는다. 음성은 문장이 바뀔 때만 낡는다.
 
+
+---
+
+## 12. 구현 (제작 3단계, 2026-11-26)
+
+voice-checker 세션(Claude Opus, 규칙은 F11대로 이 세션이 정함). Python도 이 세션이 썼다.
+
+| 무엇 | 어디 |
+|---|---|
+| 검사기 | `db/tools/voice/` — `korean.py`(문장 분리·어미 표), `profile.py`(상속·덮어쓰기·해시), `check.py`(한 줄·변형·배치), `scene_report.py`(장면 채우기 보고), `__main__.py`(CLI) |
+| 프로필 | `db/voice/profiles/` — `voice.global.json`, `type.ENFP|INFP|ISTP.voice.json`, `player.voice.json` |
+| 유형 말투 문서 | [types/ENFP.voice.md](types/ENFP.voice.md) · [INFP](types/INFP.voice.md) · [ISTP](types/ISTP.voice.md) |
+| 검사 결과 | [reports/scene-fill-draft.md](reports/scene-fill-draft.md)(표) · `.json`(요약) · `.lines.jsonl`(줄마다 결과) |
+| ingest 연결 | `db/tools/agentq/contracts.py` `default_voice()` → `check_variants_ingest`. `db/agent_registry.json` `voice`에 세 배역 |
+| 시험 | `db/tests/test_voice_check.py` |
+
+```bash
+python3 -m db.tools.voice check --profile db/voice/profiles/type.ENFP.voice.json --input lines.jsonl
+python3 -m db.tools.voice scene-report          # 보고 다시 쓰기
+python3 -m db.tools.voice scene-report --check  # 최신인지 확인(종료 1이면 다시 써야 함)
+```
+
+### 12.1 설계와 다른 점 (결정 후보로 올림)
+
+| 설계 | 구현 | 이유 |
+|---|---|---|
+| 위치 `tools/voice/`, `voice/profiles/` (V3) | `db/tools/voice/`, `db/voice/profiles/` | 다른 제작 도구(`yeardb`·`agentq`·`eventsys`) 옆. 등록부 경로가 저장소 상대 경로 |
+| 토큰 조사 쌍 `{cast:ID\|이/가}` (V12) | 조사 하나 `{cast:ID\|이}` | 변경 관리 C2 구현(`yeardb/tokens.py`)이 조사 하나를 받아 받침으로 고른다. 대사 원고도 그 모양 |
+| 문턱 「4개 경고」와 「초과」가 섞임 | 모든 문턱은 「넘으면」(`> 값`) | 한 가지 규칙. 「4개 경고」는 `warn: 3` |
+| `profileSHA256` 두 정의(6.2 / 9.2) | 9.2: 상속을 푼 프로필 정규 JSON의 sha256 | R1 계약 쪽을 따름 |
+| 어미 표 | `interj.polite`(「네.」「예.」 = 해요체) 추가, `frag.quote`(「 」로 끝남) | 「네.」를 중립으로 두면 반말 수준 줄의 존댓말 대답을 놓친다 |
+| 코드 표 | `CHOICE_END_MARK`(warn, 선택지가 `?`·`.`로 안 끝남), `CHOICE_LENGTH_SKEW`(player.md) 추가 | player.md 3.1 규칙을 검사로 옮김 |
+| 레거시 줄(`register` 없음) | 하십시오체 문장만 `HON_PLAY_UNTAGGED` 경고, 해요체는 그대로 `HON_LEVEL_MISMATCH` | 해요체까지 경고로 내리면 실제 어긋남을 숨긴다 |
+| ingest 검사기 없으면 C001 | `MIYEONSI_VOICE_VALIDATOR`가 없으면 저장소 검사기 | 「형식 → 말투 → 점수」를 기본으로. `--voice-stub`과 환경 변수는 그대로 |
+| 하게체 「-게, -나?」 | `-하게나·-하시게·-는가·-던가`만 | 「-ㄹ게」, 「-나?」(해체 혼잣말)와 겹쳐 오판이 많다 |
+
+### 12.2 첫 만남 규칙 (F39)
+
+Founder 답(검토 질문 1, 2026-11-26): 「첫 만남까지는 해요체」. 규칙 데이터로 넣었다.
+
+- 프로필: `voice.global` `speechTiers.firstMeeting = {"tier": "polite", "until": "introduced"}`. 모든 유형이 상속한다(ENFP의 「동기 0부터 반말」 F35도 첫 만남 뒤부터).
+- 검사기: ctx `beforeFirstMeeting`이 참이면 `tier_for`는 호감 단계·관계와 상관없이 해요체. 그래서 그 줄에는 반말 변형이 없어도 `VARIANT_MISSING`이 나지 않는다.
+- 첫 만남 사건 찾기(`scene_report.first_meetings`): ① 시드 효과 중 그 배역의 관계 플래그 `introduced`를 켜는 사건(달력 순 첫 번째). ② 그런 효과가 없으면 그 배역이 `active`로 처음 묶인 사건(데이터 빈칸으로 보고). 장면 채우기 사건의 한 장면이면 그 설계 사건 전체(마무리까지)를 첫 만남으로 본다(`sourceIDs`의 `scenes.json#…`).
+- 지금 데이터: 새얀·루아는 3/8 `p3.saeyan.meet`가 `introduced`를 켠다. 나츠는 `introduced` 효과가 시드에 없어 첫 등장 사건 3월 개강총회 날(마무리 `p3.common.m03.end`까지)로 본다.
+
+### 12.3 Founder 검토 2~5번 (F35, F40)
+
+| 질문 | 답 | 넣은 곳 |
+|---|---|---|
+| 새얀 동기 반말 0부터 | 허용(F35) | ENFP `speechTiers.rules.peer.casual.minStage = 0` (첫 만남 뒤, F39) |
+| 나츠 「ㅇㅋ」 | 문자·단체방 화면에서만 허용 | 장면 데이터 `scenes.json` `dialogueChannel`(`spoken`·`message`, 검사 S001) → ctx `channel`. ISTP 프로필 `forbiddenExceptions = [{code: FORBID_SLANG, channels: [message], pattern: ㅇㅋ\|ㅇㅇ\|ㄱㄱ}]`. 말에서는 계속 실패 |
+| 새얀 느낌표 줄 비율 | 상한 40% → 50% | ENFP `punctuation.exclaim.batchLineShareMax` |
+| 세 유형 수치 | 그대로 채택 | 세 프로필 0.2.0 `status: approved`. `basis`의 draft는 근거 출처(조사 자료 없음) 표시로 남음 |
+
+`forbiddenExceptions`는 그 화면(ctx `channel`)에서 그 코드의 **그 모양만** 푼다. 공통 금지 목록 자체는 그대로 합쳐진다(3.2).
+
+### 12.4 루아 = 선배 (F41)
+
+시드 `cast.relation`: `cast.01` peer(새얀, F35), `cast.04` senior(루아, F41), `cast.08` 비움(나츠, 미정 → 보고는 동기로 봄). agentq 묶음(`packet.relation`)과 말투 보고가 이 칸을 읽는다. `year.json`에는 아직 나가지 않는다: 런타임 말투 수준 규칙은 관계가 아니라 `casts[].speechTiers`(세이브 구조 칸)를 읽는데, 그것도 아직 내보내지 않는다(판 5 내보내기 단계). 그래서 이번 변경은 세이브·게임에 영향이 없다. 세이브 계약상 `casts[].relation`은 문장 칸(TEXT)이라 나중에 내보내도 구조 지문은 바뀌지 않는다.
+
+### 12.5 루아 5월부터 반말 (F42 수정) · 배역 덮어쓰기 층 · 단계 근거와 콘텐츠 할 일 (F43)
+
+Founder: 루아(선배)는 2024-05부터 반말 가능. 배역 덮어쓰기 층(V10, 3.4의 순서 「공통 → 유형 → **배역** → 단계 → 감정」)으로 넣되 **달만** 옮긴다: `db/voice/profiles/cast.cast.04.voice.json`(`voice.cast.cast.04` 0.2.0, `extends: voice.type.INFP`)에 `speechTiers.rules.senior.casual.minMonth = 2024-05`만 적고, 호감 조건은 선배 기본(40)을 상속한다. 검사를 통과시키려고 히로인별 숫자를 두지 않는다(F43). 다른 INFP 선배에는 적용되지 않는다. 프로필 파일 이름: `voice.type.X` → `type.X.voice.json`, `voice.cast.C` → `cast.C.voice.json`. 보고와 agentq 등록부(`cast.04`)가 배역 프로필이 있으면 그것을 쓴다.
+
+**단계 근거(F43).** 보고는 줄마다 닿는 호감 단계를 계산기 단계 범위 파일 `build/eventsys/stage_ranges.jsonl`(formulas 5.2½, 키 = 설계 사건 · 설계 비트 · 배역)에서 읽는다. 그 줄이 없으면(파일 없음, 도입·마무리 장면) 달별 표를 쓰고 결과에 `stageSource: 어림`을 단다. 범위 파일은 계산기 쪽이 만든다(이 도구는 읽기만).
+
+**콘텐츠 할 일(F43).** `VARIANT_MISSING`·`VARIANT_EXTRA`는 말투 수준 판이 아직 안 쓰였다는 뜻이라 도구 실패가 아니다. 보고는 이를 `contentTodo`로 따로 모으고 「콘텐츠 할 일: 판 필요」 표(줄 ID, 필요한 판, 단계, 단계 근거)에 싣는다. 말투 판정(`verdict`)은 나머지 사유 코드로만 정한다(원래 판정은 `checkerVerdict`). `scene-report --check`는 보고가 낡았거나 진짜 말투 실패가 있을 때만 실패한다. 검사기 함수(`check_variants`)의 심각도는 그대로다(ingest에서는 판이 빠진 에이전트 출력을 계속 막는다).
+
+### 12.6 하지 않은 것
+
+- `REF_RELATION_MISMATCH`(동기를 「선배」로 등): 배역 관계(`cast.relation`)가 비어 있어 검사하지 않는다. V4 결정 뒤.
+- `FORBID_SEXUAL`·`FORBID_REAL_PERSON`: 목록이 없다(Steam 등급·실존 인물 목록 결정 뒤).
+- 플레이어 이름 사건당 횟수(`playerName.maxPerEvent`), 「어디부터」 같은 자리 판단: 값만 두고 검사 안 함.
+- 서술·나인기 말투: 프로필이 없다(보고서에서 세기만).
+- 단계 범위 파일: 없음. 보고서는 달별 근사표를 쓴다.

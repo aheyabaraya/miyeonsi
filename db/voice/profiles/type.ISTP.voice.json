@@ -1,0 +1,100 @@
+{
+  "schema": "miyeonsi.voice_profile.v1",
+  "profileID": "voice.type.ISTP",
+  "version": "0.2.0",
+  "status": "approved",
+  "mbti": "ISTP",
+  "extends": "voice.global",
+  "voiceDoc": "docs/design/voice/types/ISTP.voice.md",
+  "sources": [
+    {
+      "kind": "mbti_type_doc",
+      "ref": "docs/research/mbti/types/ISTP.md",
+      "docVersion": 8,
+      "sha256": "981d3e87bb5e08a17c3cf10f6d81e6cfeb8f4967bfc3da6dceb850dcb6f59756"
+    }
+  ],
+  "basis": {
+    "speechLevel": "draft",
+    "speechTiers": "draft (default peer 20)",
+    "endings": "draft",
+    "punctuation": "draft (type doc §10 reactions are a far keyword)",
+    "length": "research (type doc §10: few words, short answers)",
+    "cute": "draft (README 3.9 starting value)"
+  },
+  "endings": {
+    "reference": {
+      "hae.eo": 0.34,
+      "haera.da": 0.08,
+      "hae.ya": 0.07,
+      "hae.ji": 0.06,
+      "hae.conn": 0.06,
+      "hae.ne": 0.05,
+      "hae.lge": 0.05,
+      "haera.ja": 0.04,
+      "hae.neunde": 0.04,
+      "haeyo.yo": 0.04,
+      "hae.lkka": 0.03,
+      "hae.geodeun": 0.02,
+      "hae.jana": 0.02,
+      "hae.guna": 0.02,
+      "hae.llae": 0.02,
+      "hae.geol": 0.01
+    }
+  },
+  "punctuation": {
+    "exclaim": {
+      "perLineWarn": 0,
+      "perLineFail": 1,
+      "batchLineShareMax": 0.05
+    },
+    "question": {
+      "perLineWarn": 1,
+      "perLineFail": 2
+    },
+    "ellipsis": {
+      "perLineWarn": 1,
+      "perLineFail": 2
+    }
+  },
+  "length": {
+    "sentenceChars": {
+      "warn": 25,
+      "fail": 40
+    },
+    "lineChars": {
+      "warn": 45,
+      "fail": 70
+    },
+    "sentencesPerLine": {
+      "warn": 2,
+      "fail": 3
+    }
+  },
+  "cute": {
+    "allowedKinds": [
+      "resp"
+    ]
+  },
+  "habits": [
+    "Answers only what was asked, in the fewest words — type doc §10.",
+    "Says it straight; no empty comfort to spare feelings — §10.",
+    "Talks longer only about a problem or a mechanism she is taking apart — §10.",
+    "Moods show in hands and amount of talk, not in the face — §7.4.",
+    "Close people get casual bluntness; others get an indifferent short answer — §10."
+  ],
+  "forbidden": [],
+  "forbiddenExceptions": [
+    {
+      "code": "FORBID_SLANG",
+      "channels": [
+        "message"
+      ],
+      "pattern": "ㅇㅋ|ㅇㅇ|ㄱㄱ",
+      "note": "Founder review Q3 (F40): short chat abbreviations only on messenger/group-chat screens (ctx.channel = message). Spoken lines still fail."
+    }
+  ],
+  "changes": [
+    "0.2.0 (2026-11-26): Founder accepted draft numbers (F40). Chat abbreviations allowed on message screens only (Q3)."
+  ]
+}
