@@ -44,8 +44,11 @@ init python:
     build.classify("dist/**", None)
     build.classify("game/testcases.rpy", None)
     build.classify("game/testcases.rpyc", None)
-    build.classify("game/dev_scene_preview.rpy", None)
-    build.classify("game/dev_scene_preview.rpyc", None)
+    # The scene preview ships only in the collaboration web build (collab site --game sets this).
+    import os as collab_build_os
+    if collab_build_os.environ.get("MIYEONSI_COLLAB_BUILD") != "1":
+        build.classify("game/dev_scene_preview.rpy", None)
+        build.classify("game/dev_scene_preview.rpyc", None)
     build.classify("log.txt", None)
     build.classify("traceback.txt", None)
     build.classify("errors.txt", None)

@@ -1,10 +1,59 @@
 # Development-only adapter. The scene uses the annual catalog, reducer and story screens.
+# Active when (developer mode and MIYEONSI_PREVIEW_SCENE) or (web build that contains this file and
+# the page URL has ?scene=...). Normal builds exclude this file (options.rpy); without a scene the
+# collaboration web build behaves like the normal game.
 init 20 python:
     import os
     import json
     import uuid
 
-    preview_requested_scene = os.environ.get('MIYEONSI_PREVIEW_SCENE') if config.developer else None
+    PREVIEW_MEMORY_EVENTS = {'mem.m03_walk': 'p3.common.m03.b5', 'mem.m05_concert': 'p3.common.m05.b5'}
+    PREVIEW_OPTION_LETTER = {'cast.01': 'a', 'cast.04': 'b', 'cast.08': 'c'}
+
+    def preview_web_query():
+        # ?scene=m03.b5&aff=cast.01:40,cast.04:20&mem=mem.m03_walk:cast.04 (collaboration site iframe)
+        if not renpy.emscripten:
+            return {}
+        try:
+            import emscripten
+            from urllib.parse import parse_qs
+            query = emscripten.run_script_string('window.location.search') or ''
+            return {key: values[-1] for key, values in parse_qs(query.lstrip('?')).items() if values}
+        except Exception as error:
+            renpy.log('scene preview query unavailable: %s' % error)
+            return {}
+
+    def preview_pairs(text, separator):
+        pairs = []
+        for item in (text or '').split(','):
+            if separator in item:
+                key, value = item.split(separator, 1)
+                pairs.append((key.strip(), value.strip()))
+        return pairs
+
+    def preview_known_scene(scene_id):
+        return any((event.get('sceneInfo') or {}).get('sceneID') == scene_id for event in catalog['events'].values())
+
+    preview_requested_scene = None
+    preview_affection = {}
+    preview_memory = []
+    if config.developer and os.environ.get('MIYEONSI_PREVIEW_SCENE'):
+        preview_requested_scene = os.environ['MIYEONSI_PREVIEW_SCENE']
+        preview_affection = json.loads(os.environ.get('MIYEONSI_PREVIEW_AFFECTION', '{}'))
+        preview_memory = preview_pairs(os.environ.get('MIYEONSI_PREVIEW_MEMORY', ''), '=')
+    else:
+        preview_query = preview_web_query()
+        if preview_query.get('scene'):
+            preview_requested_scene = preview_query['scene']
+            for cast_id, value in preview_pairs(preview_query.get('aff'), ':'):
+                try:
+                    preview_affection[cast_id] = int(value)
+                except ValueError:
+                    pass
+            preview_memory = preview_pairs(preview_query.get('mem'), ':')
+    if preview_requested_scene and not preview_known_scene(preview_requested_scene):
+        renpy.log('scene preview: unknown scene %s; starting the normal game' % preview_requested_scene)
+        preview_requested_scene = None
     if preview_requested_scene:
         config.label_overrides['splashscreen'] = 'scene_preview'
 
@@ -38,18 +87,12 @@ init 20 python:
         state = copy.deepcopy(carry) if carry else narrative_core.new_run(
             catalog, '검토자', str(uuid.uuid4()), 'ENFP', profile_id='qa.initial.0', comparison='gt')
         if carry is None:
-            values = json.loads(os.environ.get('MIYEONSI_PREVIEW_AFFECTION', '{}'))
-            for cast_id, value in values.items():
+            for cast_id, value in preview_affection.items():
                 if cast_id in state['relationships']:
                     state['relationships'][cast_id]['affection'] = max(0, min(100, int(value)))
-            memory = os.environ.get('MIYEONSI_PREVIEW_MEMORY', '')
-            for pair in memory.split(','):
-                if '=' not in pair:
-                    continue
-                key, cast_id = pair.split('=', 1)
-                prior = {'mem.m03_walk': 'p3.common.m03.b5',
-                         'mem.m05_concert': 'p3.common.m05.b5'}.get(key)
-                letter = {'cast.01': 'a', 'cast.04': 'b', 'cast.08': 'c'}.get(cast_id)
+            for key, cast_id in preview_memory:
+                prior = PREVIEW_MEMORY_EVENTS.get(key)
+                letter = PREVIEW_OPTION_LETTER.get(cast_id)
                 if prior and letter:
                     state['choicesMade'].append(prior + '.choice.' + letter)
         entry_id = next(k for k, entry in catalog['calendar'].items()
@@ -128,4 +171,8 @@ label scene_preview:
             $ scene_preview_mode = False
             $ run_state = None
             hide screen story_stage
+            if renpy.emscripten:
+                # Web page: closing the preview opens the normal title screen instead of quitting.
+                $ config.label_overrides.pop('splashscreen', None)
+                $ renpy.full_restart()
             $ renpy.quit()
