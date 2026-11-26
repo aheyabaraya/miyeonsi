@@ -62,8 +62,15 @@ def _limit(code, count, lim, *, evidence='', sentence=None):
     return None
 
 
-def tier_for(profile, relation, stage, month, *, class_scene=False):
-    """Speech tier toward the player (README §3.7). None when month/relation are missing."""
+def tier_for(profile, relation, stage, month, *, class_scene=False, before_meeting=False):
+    """Speech tier toward the player (README §3.7). None when month/relation are missing.
+
+    before_meeting: the line is shown before the cast's first-meeting event has ended (ctx
+    `beforeFirstMeeting`, F39). Profile `speechTiers.firstMeeting.tier` then decides alone.
+    """
+    first = (profile.get('speechTiers') or {}).get('firstMeeting') or {}
+    if before_meeting and first.get('tier'):
+        return first['tier']
     if not relation or not month:
         return None
     rule = ((profile.get('speechTiers') or {}).get('rules') or {}).get(relation)
@@ -428,7 +435,7 @@ def check_line(text, profile, ctx, *, cast_catalog=None):
         'profileVersion': profile.get('version'), 'profileSHA256': profile.get('_sha256'),
         'checkerVersion': CHECKER_VERSION,
         'ctx': {k: ctx.get(k) for k in ('addressee', 'channel', 'register', 'emotion', 'affectionStage',
-                                         'speechTier', 'month', 'relation', 'lineKind')},
+                                         'speechTier', 'month', 'relation', 'lineKind', 'beforeFirstMeeting')},
     }
     if not isinstance(text, str) or not text.strip():
         issues = [_issue('TEXT_EMPTY', 'fail')]
@@ -451,7 +458,8 @@ def check_line(text, profile, ctx, *, cast_catalog=None):
         tier = ctx.get('speechTier')
         stage_issues = []
         if tier is None and profile.get('kind', 'heroine') == 'heroine' and (ctx.get('addressee') or 'player') == 'player':
-            tier = tier_for(profile, ctx.get('relation'), stage, ctx.get('month'), class_scene=bool(ctx.get('classScene')))
+            tier = tier_for(profile, ctx.get('relation'), stage, ctx.get('month'), class_scene=bool(ctx.get('classScene')),
+                           before_meeting=bool(ctx.get('beforeFirstMeeting')))
             if tier is None:
                 stage_issues.append(_issue('CTX_TIER_INVALID', 'fail', stage=stage,
                                            found={'month': ctx.get('month'), 'relation': ctx.get('relation')}))
@@ -492,7 +500,8 @@ def check_variants(variants, profile, ctx, *, cast_catalog=None):
     stages = ctx.get('affectionStage') if isinstance(ctx.get('affectionStage'), list) else []
     tier_of = {}
     for s in stages:
-        tier_of[s] = tier_for(profile, ctx.get('relation'), s, ctx.get('month'), class_scene=bool(ctx.get('classScene')))
+        tier_of[s] = tier_for(profile, ctx.get('relation'), s, ctx.get('month'), class_scene=bool(ctx.get('classScene')),
+                              before_meeting=bool(ctx.get('beforeFirstMeeting')))
     reachable = [t for t in TIERS if t in tier_of.values()]
     tiers_result = {}
     for tier, text in variants.items():

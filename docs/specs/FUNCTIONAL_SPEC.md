@@ -514,6 +514,7 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 | FS-VCHK-07 | ingest 연결: 형식 → 말투 → 점수. `MIYEONSI_VOICE_VALIDATOR`가 없으면 저장소 검사기를 쓴다. 등록부에 세 배역 말투 프로필 | 구현됨 | `agentq/contracts.py` `default_voice`, `db/agent_registry.json` | INGEST_SPEC, F20_VARIANT_SPEC |
 | FS-VCHK-08 | 장면 채우기 대사 검사 보고(JSON + 한국어 표), `--check`로 최신인지 확인 | 구현됨 | `python3 -m db.tools.voice scene-report`, `docs/design/voice/reports/scene-fill-draft.*` | 과제 3번 |
 | FS-VCHK-09 | 한 줄 CLI: JSONL 입력 → 결과 JSONL, 종료 코드 0/1/2 | 구현됨 | `python3 -m db.tools.voice check` | README 6.2 |
+| FS-VCHK-10 | 첫 만남 전은 해요체만 닿음: 프로필 `speechTiers.firstMeeting`, ctx `beforeFirstMeeting`. 보고는 시드의 `introduced` 효과(없으면 첫 active 등장)로 첫 만남 사건을 찾는다 | 구현됨 | `check.tier_for`, `scene_report.first_meetings` | F39 |
 
 ### 동작 흐름
 1. `scene-report`가 시드 `event_line`·`choice_option`에서 프로토타입 사건 4개(`p3.common.m03|m05|m07|m10.*`)의 줄을 읽는다.

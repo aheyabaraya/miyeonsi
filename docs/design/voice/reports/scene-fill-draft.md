@@ -2,7 +2,7 @@
 
 자동 생성 파일이다. 고치지 말고 `python3 -m db.tools.voice scene-report`로 다시 만든다. 대사는 고치지 않았다(판정만).
 
-검사기 0.1.0 · 프로필 `voice.player` 0.1.0 `be3cc78803d6`, `voice.type.ENFP` 0.1.0 `3f3fbefe4d29`, `voice.type.INFP` 0.1.0 `61966bf24322`, `voice.type.ISTP` 0.1.0 `0a1cb5f6a2a0`
+검사기 0.1.0 · 프로필 `voice.player` 0.1.0 `c6d74a95b245`, `voice.type.ENFP` 0.1.0 `882e575105a3`, `voice.type.INFP` 0.1.0 `975b1d82e454`, `voice.type.ISTP` 0.1.0 `4a4afa3cdc4d`
 
 ## 가정 (ctx)
 
@@ -12,6 +12,7 @@
 | 관계 | 세 사람 모두 동기 `peer` | `cast.relation`이 비어 있다(V4·P2 미정) |
 | 닿는 호감 단계 | 2024-03: 0,20,40,60,80 · 2024-05: 20,40,60,80 · 2024-07: 40,60,80 · 2024-10: 60,80 | 3월은 0부터, 이후는 등장 하한(F18 5월 20·7월 40·10월 75)의 근사. 단계 범위 파일은 아직 없다 |
 | 말투 수준 | 원고 파일 `registers`의 한 변형 | 원고는 줄마다 한 변형만 썼다 |
+| 첫 만남 (F39) | 새얀 cast.01: p3.saeyan.meet (2024-03-08) 끝까지 해요체 · 루아 cast.04: p3.saeyan.meet (2024-03-08) 끝까지 해요체 · 나츠 cast.08: ev.2024-03.opening (2024-03-29) 끝까지 해요체 ⚠ 시드에 `introduced` 효과 없음, 첫 등장 사건으로 봄 | 그 히로인의 `introduced`를 켜는 사건이 끝날 때까지는 해요체만 닿는다(프로필 `speechTiers.firstMeeting`) |
 | 검사하지 않음 | naingi 46줄, narrator 98줄 | 서술·나인기 말투 프로필이 없다 |
 
 ## 판정 수
@@ -20,7 +21,7 @@
 |---|---:|---:|---:|---:|
 | 새얀 cast.01 (ENFP) | 91 | 85 | 6 | 0 |
 | 루아 cast.04 (INFP) | 77 | 59 | 0 | 18 |
-| 나츠 cast.08 (ISTP) | 25 | 16 | 0 | 9 |
+| 나츠 cast.08 (ISTP) | 25 | 24 | 0 | 1 |
 | 선택지 글 | 66 | 63 | 3 | 0 |
 | 플레이어 대사 | 13 | 13 | 0 | 0 |
 
@@ -33,7 +34,6 @@
 | 루아 cast.04 (INFP) | `LEN_TOO_MANY_SENTENCES` | warn | 1 |
 | 루아 cast.04 (INFP) | `VARIANT_MISSING` | fail | 18 |
 | 나츠 cast.08 (ISTP) | `FORBID_SLANG` | fail | 1 |
-| 나츠 cast.08 (ISTP) | `VARIANT_MISSING` | fail | 8 |
 | 선택지 글 | `LEN_TOO_MANY_SENTENCES` | warn | 3 |
 
 ## 배치 검사 (히로인별, 경고만)
@@ -63,25 +63,17 @@
 | fail | `p3.common.m03.b3.choice.b.line.003` | polite | 기분으로 고르는 거, 좋네요. 저는… 따뜻한 거요. | VARIANT_MISSING(fail) |
 | fail | `p3.common.m03.b3.choice.c.line.002` | polite | 그럼 저도… 그 옆에 거로 할게요. | VARIANT_MISSING(fail) |
 | fail | `p3.common.m03.b3.line.003` | polite | …먼저 고르셔도 돼요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b3.line.004` | polite | 뒤에 줄 길어요. | VARIANT_MISSING(fail) |
 | fail | `p3.common.m03.b4.choice.a.line.003` | polite | 숫자만 보니까, 그림이 갑자기 작아 보이네요. | VARIANT_MISSING(fail) |
 | fail | `p3.common.m03.b4.choice.b.line.003` | polite | 이 그림처럼, 아직 없는 장면을 상상하게 되네요. | VARIANT_MISSING(fail) |
 | fail | `p3.common.m03.b4.choice.c.line.002` | polite | 저도 한 장 받아 둘게요. | VARIANT_MISSING(fail) |
 | fail | `p3.common.m03.b5.choice.a.line.002` | polite | 그럼 두 분, 조심히 들어가세요. | VARIANT_MISSING(fail) |
 | fail | `p3.common.m03.b5.choice.b.line.001` | polite | 아… 네. 혼자 걷는 것보다 좋을 것 같아요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b5.choice.c.line.002` | polite | 좋아요. 같이 가요. | VARIANT_MISSING(fail) |
 | fail | `p3.common.m03.b5.line.003` | polite | 저는 도서관 쪽이요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b5.line.004` | polite | 기숙사요. | VARIANT_MISSING(fail) |
 | fail | `p3.common.m03.b6.choice.a.line.005` | polite | 아… 오늘은 좀 지쳐서요. 다음에… 같이 가요. | LEN_TOO_MANY_SENTENCES(warn); VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b6.choice.a.line.006` | polite | 오늘은 그냥 들어갈게요. 다음에요. | VARIANT_MISSING(fail) |
 | fail | `p3.common.m03.b6.choice.b.line.005` | polite | 좋아요. 창가 자리가 아직 비어 있으면 좋겠네요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b6.choice.b.line.006` | polite | 좋아요. 조용한 데면 괜찮아요. | VARIANT_MISSING(fail) |
 | fail | `p3.common.m03.b6.choice.c.line.005` | polite | 네, 조심히 들어가세요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b6.choice.c.line.006` | polite | 네. 들어가세요. | VARIANT_MISSING(fail) |
 | fail | `p3.common.m03.b6.line.006` | polite | 불이 하나씩 켜지니까, 길이 이어지는 것 같아요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b6.line.009` | polite | 저기 가로등 하나, 깜빡거리네요. | VARIANT_MISSING(fail) |
 | fail | `p3.common.m03.entry.line.004` | polite | 아, 안녕하세요. …또 뵙네요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.entry.line.006` | polite | 아, 안녕하세요. 선이 좀 꼬여서요. | VARIANT_MISSING(fail) |
 | fail | `p3.common.m10.b5.line.003` | casual | ㅇㅋ | FORBID_SLANG(fail) |
 | warn | `p3.common.m03.b2.choice.b` | choice | 저요. 일단 하면서 맞춰 볼게요. | LEN_TOO_MANY_SENTENCES(warn) |
 | warn | `p3.common.m03.b5.choice.b.line.002` | casual | 오, 그럼 난 호수 쪽! 다들 잘 가! | PUNCT_EXCL_OVER(warn) |

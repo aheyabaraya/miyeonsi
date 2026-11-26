@@ -41,12 +41,58 @@ def cast_catalog():
     return {cid: {'name': n} for cid, n in current.items() if n}
 
 
+def _design_event(ev_row, scene_event):
+    """Design (scene-fill) event a seed event belongs to, read from its `sourceIDs`; else itself."""
+    for sid in (ev_row.get('extra_json') or {}).get('sourceIDs') or ():
+        if 'scenes.json#' in sid:
+            return scene_event.get(sid.split('#', 1)[1], ev_row['event_id'])
+    return ev_row['event_id']
+
+
+def first_meetings():
+    """F39: per cast, the event whose end makes the cast `introduced`, as a set of seed events.
+
+    1. Earliest (calendar order) event whose completion effect sets relationship flag `introduced`
+       for the cast. 2. If the seed has no such effect, the earliest event where the cast has an
+       `active` binding (reported as a data gap). A seed event that is one scene of a scene-fill
+       design event stands for the whole design event (the meeting ends when that event ends).
+    Returns {castID: {"events": set, "via": str, "designEvent": str, "date": str}} and the event order.
+    """
+    dates = {r['entry_id']: r['date'] for r in _jsonl('calendar_entry.jsonl')}
+    order = {}
+    for r in sorted(_jsonl('calendar_slot.jsonl'), key=lambda r: (dates[r['entry_id']], r['seq'])):
+        if r.get('event_id') and r['event_id'] not in order:
+            order[r['event_id']] = (dates[r['entry_id']], r['seq'])
+    scenes = json.loads((LINES_DIR.parent / 'scenes.json').read_text(encoding='utf-8'))
+    scene_event = {s['sceneID']: e['eventID'] for e in scenes['events'] for s in e['scenes']}
+    events = {r['event_id']: r for r in _jsonl('event.jsonl')}
+    design = {eid: _design_event(r, scene_event) for eid, r in events.items()}
+    found = {}
+    for r in _jsonl('effect.jsonl'):
+        if r.get('kind') == 'flag' and r.get('relationship_flag_id') == 'introduced' and r.get('on_complete_event_id') in order:
+            cid, eid = r['cast_id'], r['on_complete_event_id']
+            if cid not in found or order[eid] < order[found[cid][0]]:
+                found[cid] = (eid, 'introduced flag')
+    for r in _jsonl('event_cast_binding.jsonl'):
+        cid, eid = r['cast_id'], r['event_id']
+        if r['role'] == 'active' and eid in order and (cid not in found or found[cid][1] != 'introduced flag'):
+            if cid not in found or order[eid] < order[found[cid][0]]:
+                found[cid] = (eid, 'first active binding (no introduced flag in seed)')
+    out = {}
+    for cid, (eid, via) in found.items():
+        members = {e for e in events if design[e] == design[eid]} or {eid}
+        out[cid] = {'events': members, 'via': via, 'designEvent': design[eid], 'date': order[eid][0],
+                    'last': max(members, key=lambda e: order.get(e, ('9999', 0)))}
+    return out, order
+
+
 def run():
     profiles = {m: load_profile(PROFILES_DIR / f'type.{m}.voice.json') for _, m, _ in HEROINES.values()}
     player = load_profile(PROFILES_DIR / 'player.voice.json')
     catalog = cast_catalog()
     registers = {mm: json.loads((LINES_DIR / f'{fn}.json').read_text(encoding='utf-8'))['registers']
                  for mm, fn in EVENT_FILE.items()}
+    meetings, order = first_meetings()
     rows = []
     skipped = Counter()
     for r in _jsonl('event_line.jsonl'):
@@ -63,7 +109,10 @@ def run():
         if sp in HEROINES:
             cid, mbti, name = HEROINES[sp]
             tier = registers[mm][cid]
-            ctx = {**base_ctx, 'roleMBTI': mbti, 'relation': RELATION, 'affectionStage': STAGE_RANGE[month]}
+            meet = meetings.get(cid)
+            before = bool(meet) and order.get(r['event_id'], ('9999', 0)) <= order[meet['last']]
+            ctx = {**base_ctx, 'roleMBTI': mbti, 'relation': RELATION, 'affectionStage': STAGE_RANGE[month],
+                   'beforeFirstMeeting': before}
             res = check_variants({tier: r['text']}, profiles[mbti], ctx, cast_catalog=catalog)
             line = res['tiers'][tier]
             issues = line['issues'] + res['issues']
@@ -107,6 +156,8 @@ def run():
         'assumptions': {'addressee': 'player', 'relation': RELATION, 'stageRange': STAGE_RANGE,
                         'tiers': 'lines/*.json registers (one variant per line)'},
         'notChecked': dict(sorted(skipped.items())),
+        'firstMeeting': {cid: {'designEvent': m['designEvent'], 'date': m['date'], 'endsWith': m['last'], 'via': m['via']}
+                         for cid, m in sorted(meetings.items()) if cid in {c for c, _, _ in HEROINES.values()}},
     }
     return meta, rows, batches
 
@@ -153,6 +204,10 @@ def render_md(data):
            '| 닿는 호감 단계 | ' + ' · '.join(f"{m}: {','.join(map(str, s))}" for m, s in data['assumptions']['stageRange'].items()) +
            ' | 3월은 0부터, 이후는 등장 하한(F18 5월 20·7월 40·10월 75)의 근사. 단계 범위 파일은 아직 없다 |',
            '| 말투 수준 | 원고 파일 `registers`의 한 변형 | 원고는 줄마다 한 변형만 썼다 |',
+           '| 첫 만남 (F39) | ' + ' · '.join(f"{LABEL[c].split(' (')[0]}: {m['designEvent']} ({m['date']}) 끝까지 해요체"
+                                         + ('' if m['via'] == 'introduced flag' else ' ⚠ 시드에 `introduced` 효과 없음, 첫 등장 사건으로 봄')
+                                         for c, m in data['firstMeeting'].items()) +
+           ' | 그 히로인의 `introduced`를 켜는 사건이 끝날 때까지는 해요체만 닿는다(프로필 `speechTiers.firstMeeting`) |',
            '| 검사하지 않음 | ' + ', '.join(f'{k} {v}줄' for k, v in data['notChecked'].items()) + ' | 서술·나인기 말투 프로필이 없다 |', '',
            '## 판정 수', '', '| 누구 | 줄 | 통과 | 경고 | 실패 |', '|---|---:|---:|---:|---:|']
     for key, s in data['summary'].items():

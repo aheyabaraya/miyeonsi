@@ -152,6 +152,17 @@ class Variants(unittest.TestCase):
         ok = check_variants({'polite': '영화 보러 같이 갈래요?', 'casual': '영화 보러 같이 갈래?'}, INFP, c)
         self.assertEqual(ok['verdict'], 'pass', ok)
 
+    def test_first_meeting_is_polite_only(self):
+        # F39: before the first-meeting event ends only 해요체 is reachable, whatever the stage.
+        c = ctx('ISTP', month='2024-03', affectionStage=[0, 20, 40, 60, 80], beforeFirstMeeting=True)
+        res = check_variants({'polite': '뒤에 줄 길어요.'}, ISTP, c)
+        self.assertEqual(res['reachableTiers'], ['polite'])
+        self.assertEqual(res['verdict'], 'pass', res)
+        self.assertEqual(tier_for(ENFP, 'peer', 80, '2024-03', before_meeting=True), 'polite')
+        after = check_variants({'polite': '뒤에 줄 길어요.'}, ISTP, dict(c, beforeFirstMeeting=False))
+        self.assertIn('VARIANT_MISSING', {i['code'] for i in after['issues']})
+        self.assertIn('HON_LEVEL_MISMATCH', codes(check_line('줄 길어.', ISTP, dict(c, affectionStage=[40]))))
+
     def test_extra_and_drift(self):
         c = ctx('ENFP', month='2024-05', affectionStage=[20])
         res = check_variants({'polite': '도서관 갈래요?', 'casual': '오늘 호수까지 걸을래?'}, ENFP, c)
