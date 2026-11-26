@@ -231,4 +231,9 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | NFR-SCN-01 | 새 그림마다 경로·sha256·크기·프롬프트·참고·생성기/모델/노력·권리 상태를 남긴다 | AGENTS.md 자산 이력, 과제 3번 | FS-SCN-05 | 충족 | `scenes --storage`(S007) |
 | NFR-SCN-02 | 큰 생성 원본은 git 밖에 둔다 | Founder 2026-11-26, loom 초상 방식 | `storageRoot` | 충족 | 등록표 `storageRoot` |
 | NFR-SCN-03 | 장면 데이터는 계산기 비트 데이터와 어긋나지 않는다(비트·자리·선택 축·장소) | 정본 하나 원칙 | FS-SCN-03 | 충족 | `scenes` 검사 S002~S005 |
+| FR-SCN-06 | 게임 화면이 목업과 같다(정보 띠·이름표·대사 상자·초상 세 명 배치) | Founder 2026-11-26 PR #29 검토 | FS-SCN-07·09 | 부분(코드·좌표 반영. Ren'Py 화면 확인 전) | `tests/phase8/test_pr12_ui_contract.py`, Ren'Py 스크린숏(허락 대기) |
+| FR-SCN-07 | 정보 띠는 장면 데이터를 읽는다(하드코딩 아님) | Founder 2026-11-26 | FS-SCN-08 | 충족 | `scenes` 검사 S010 |
+| FR-SCN-08 | 예시 대사는 「(자리 표시 대사)」 없이 시드 → 내보내기로 게임에 들어간다 | Founder 2026-11-26 | FS-SCN-11 | 충족 | `yeardb.py check`(바이트 일치) |
+| FR-SCN-09 | 배경 게임 사본은 장면 ID로 연결되고 원본은 git 밖이다 | F30 | FS-SCN-10, 등록표 `gameCopy` | 충족 | `scenes` 검사 S011 |
+| NFR-SCN-04 | 배역 추가는 세이브 계약대로: 구조 지문 스냅숏 + 이전 줄, 옛 세이브는 열린다 | 런타임·세이브 계약 4.3 | `save_migrations.json` 이전 3줄 | 충족 | `scripts/save_compat.py check`, `tests/phase9/test_save_contract.py` |
 
