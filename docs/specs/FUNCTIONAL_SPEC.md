@@ -560,5 +560,11 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 - 이전에 지난 점검(5월 등)은 다시 판정하지 않는다. 다음 점검부터 나츠도 대상이다.
 
 ### 확인한 것
-아래 「확인」은 PR 본문과 설계도 장에 적는다(Codex Luna 실행, Ren'Py lint와 화면 세 장).
+- Codex Luna(`gpt-6-luna`, medium, `bin/loom-agent`, 경로 확인 실행 `ea450085`), 커밋 `499bb3a`에서 실행 `c580b5e1`(앞 커밋 `9e70a11`에서 `3488b3a9`도 모두 통과):
+  - `python3 -m unittest discover -s db/tests` — 230건 OK(건너뜀 1)
+  - `eventsys ranges --check` OK(76줄) · `voice scene-report --check` OK(진짜 말투 실패 0) · `yeardb.py check` 바이트 일치(`WARN F168` 4줄) · `eventsys validate`·`scenes`·`migrate.py --check` OK · 설계도 JSON 2개 OK
+  - `scripts/save_compat.py check` OK(구조 7, 출시 2, 이전 줄 5)
+  - `tests/phase8/test_casanova_eye.py` 12 · `test_pr12_ui_contract.py` 6 · `tests/phase9/test_scene_fill_flow.py` 4 · `test_speech_tiers.py` 10 · `test_save_contract.py` 40 — 모두 OK
+- Ren'Py 8.5.3(SDK, 한 번에 하나): 최종 `screens.rpy`로 lint 오류 없음. 화면 캡처 `followups_capture` PASS(단언 4) — 밤 요약·수첩·인물 상세(나츠) 세 장 + 제안 그림 1장, `renpy/phase3-year-runtime/evidence/followups-casanova-natsu/`. 3/29 밤 상태는 엔진 밖에서 같은 `p2_core` 명령 145개로 만들어 불러왔다(엔진 안에서 3/29까지 걷지 않음). 첫 시도는 테스트 고리(`native_common.rpy`)를 빠뜨려 화면이 진행되지 않아 4분 30초 뒤 직접 멈췄다(원인 확인 후 다시 실행).
+- 안 함: 전체 Ren'Py 시험 묶음, `local_verify.sh` 전체, 10월까지 실제로 걸어 인물 상세 열기, 수첩 스크롤한 화면.
 
