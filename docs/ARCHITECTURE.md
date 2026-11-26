@@ -924,40 +924,47 @@ flowchart LR
 ### 확장할 때
 - 히로인을 더해 장면 채우기 사건에 처음 세우면, 앞 사건에 `introduced` 효과가 없을 때 `seed-scenes`가 그 사건 마무리에 자동으로 단다. 구조 지문이 바뀌므로 이전 줄을 하나 더한다(이미 그 사건을 지난 세이브는 `flagBackfill`).
 
-## Unity 협업 편집기 구조 · 2a·2b 코드 반영 (실행 검증 대기)
+## 협업 도구(웹) 구조 · 백엔드 코드 반영 (배포·브라우저 검증 대기)
+
+Unity 편집기 구조는 Founder 결정(2026-11-26: Unity 폐기)으로 이 구조로 바뀌었다. 정본: [협업 도구 설계](design/collab-tool/README.md), 결정: [ADR-0003 (proposed)](adr/0003-web-collab-tool.md).
 
 ### 책임
-맡는 것: 담당자용 편집 화면(Unity 에디터 창), 파트별 쓰기 범위, 반영 명령 순서, 미리보기, 소리 칸과 재생 계약(제안), 권리 칸.
-맡지 않는 것: 게임 실행(Ren'Py), 점수·흐름·등장 규칙(사건 설계·계산기), 말투 판정(말투 검사기), 세이브 지문 계산(`save_contract.py`), 출시 권리 판단(Founder).
+맡는 것: 공개 웹 편집 화면(그래프·편집·브라우저 안 말투 검사), 사이트 데이터 만들기, 변경 묶음 저장(GitHub PR), 변경 묶음 반영(검사·동기화), 웹 빌드 장면 미리보기, 장면 영상, 권리 칸.
+맡지 않는 것: 계정·권한(없음), 점수·흐름·등장 규칙(사건 설계·계산기), 말투 판정(말투 검사기 그대로), 세이브 지문 계산(`save_contract.py`), 출시 권리 판단(Founder), 병합(Founder).
 
 ### 구성 요소 그래프
 
 ```mermaid
 flowchart LR
-  UE["Unity 에디터 창<br/>rows → 텍스트 패치"] -->|apply --patch| CO["db.tools.collab<br/>원본 적용 · 검사"]
-  CO --> SRC["원고 · 등록표<br/>art.json · lines · scenes 글 · audio.json"]
-  SRC --> VC["voice scene-report"]
-  SRC --> SC["eventsys scenes · ranges --check"]
-  SRC --> SS["eventsys seed-scenes"]
-  SS --> SEED["db/seed 장면 사건 행"]
-  SEED --> EX["yeardb export · check"]
-  EX --> YJ["game/data 전체<br/>현재 year.json; 포맷 5 확장 가능"]
-  YJ --> RP["Ren'Py: 화면 · music · ambience · sound"]
-  YJ --> PVM["장면 미리보기 모드 (개발용)<br/>저장하면 그 장면을 연다"]
-  CO --> PV["play: 개발용 Ren'Py 장면 미리보기"]
+  SRC["시드 · scene-fill · db/voice"] --> SITEB["collab site<br/>(game/data 안 읽음)"]
+  SITEB --> SJ["data/site.json · assets · py"]
+  SITEB -->|--game| WB["Ren'Py web_build<br/>MIYEONSI_COLLAB_BUILD=1"]
+  SJ --> UI["웹 화면 (tools/collab-web)<br/>Pyodide 말투 검사"]
+  WB --> GP["game/index.html?scene=…"]
+  UI -->|변경 묶음| API["api/propose.js"]
+  API --> GH["GitHub 가지 + PR<br/>collab/inbox/ID"]
+  GH --> WF["collab-inbox.yml"]
+  WF --> AC["collab apply-changeset"]
+  AC --> SRC
+  AC --> SYNC["sync: seed-scenes → 말투 보고 → 범위 →<br/>yeardb export → annual bundle → 검사"]
+  SYNC --> YJ["game/data/year.json<br/>events[].audio · events[].video"]
+  YJ --> RP["Ren'Py: 배경 · Movie · cut-in · 소리"]
 ```
 
 ### 정본과 다시 만드는 것
 
-`collab sync`는 내보내기 파일 이름을 따로 열거하지 않는다. 실행 전에 `game/data/`·`db/seed/` 전체와 말투 보고·범위 CSV를 보관하고, 어느 단계든 실패하면 새 파일을 제거한 뒤 이전 바이트를 복원한다. Unity 대사 창은 중첩 원고 JSON을 재구성하지 않고 `list.rows`의 JSON pointer 패치만 보낸다.
 | 정보 | 정본 | 다시 만드는 것 | 바뀌면 |
 |---|---|---|---|
-| 장면 배경 선택 | (제안) `scene-fill/art.json` | 시드 `event.scene_id`, `year.json` | `collab sync` |
-| 대사 | `scene-fill/lines/<사건>.json` | 시드 `event_line`·`choice_option`, 말투 보고 | `collab sync`, `voice scene-report` |
-| 장면 소리 | (제안) `scene-fill/audio.json` + 소리 등록표 | `event.extra_json.audio`, `year.json events[].audio` | `collab sync` |
-| 그림·소리 파일 | git 밖 원본 + 등록표 sha256 | 게임 사본, 시드 `asset`·`asset_revision` | `collab art/sound add-*` |
+| 대사·작가 예외 | `scene-fill/lines/<사건>.json`(`voiceOff`) | 시드 `event_line`·`choice_option`, 말투 보고(작가 예외 표) | `collab sync` |
+| 장면 기획 칸 | `scene-fill/scenes.json` | 시드 사건 `sceneInfo`·제목, 범위 CSV | `collab sync` |
+| 장면 배경·영상 | `scene-fill/art.json` | 시드 `event.scene_id`·`extra_json.video`, `year.json` | `collab sync` |
+| 올린 배경 | `backgrounds.json` + 게임 사본 | 시드 `scene`·`asset`·`asset_revision` | `apply-changeset`(쓰기 시점) |
+| 장면 소리 | `scene-fill/audio.json` | `extra_json.audio`, `year.json events[].audio` | `collab sync` |
+| 사이트 데이터 | 위 원본 전부 | `data/site.json` | `collab site` |
+
+`sync`의 `export_game_data`가 내보내기 한 곳이다: `yeardb export` 뒤 `build_annual_module.py`(annual bundle은 `year.json`의 sha256을 담아 함께 바뀌어야 게임이 연다).
 
 ### 확장할 때
-- 파트를 더하면(예: 연출) 쓰기 범위 표에 한 줄과 그 파트 파일을 더한다. 기존 파트 파일은 그대로.
-- 판 5 내보내기가 생기면 소리 칸을 `extra_json`에서 표로 옮긴다. 원고 칸 모양은 그대로.
-- 브라우저 편집기(C)를 더해도 같은 `collab` 명령을 부른다.
+- 연산을 더하면 `CHANGESET_OPS`(Python)와 `OPS`(저장 함수)를 함께 고치고 계약 표(설계 4절)와 시험을 늘린다.
+- 말투 검사 코드가 늘면 `db/voice/rule_labels.json`과 시험이 같이 바뀐다.
+- 큰 파일을 올리려면 Vercel 함수 본문 한도(약 4.5MB) 밖의 직접 올리기 길이 필요하다.

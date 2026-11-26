@@ -1,12 +1,12 @@
 # ADR-0002: Unity는 게임이 아니라 협업 편집기로 쓴다
 
-- 상태: proposed
+- 상태: rejected (Founder 2026-11-26: Unity 폐기)
 - 작성일: 2026-11-26
-- 결정일: (미결정)
+- 결정일: 2026-11-26 (rejected)
 - 제안자 / 결정권자: unity-collab 세션(커맨더 과제) / Founder
-- 결정 근거: Founder 질문 「그림·기획·소리가 Unity로 동시에 일할 수 있나」(커맨더 전달, 2026-11-26), 설계 [docs/design/unity-collab/README.md](../design/unity-collab/README.md)
+- 결정 근거: Founder 질문 「그림·기획·소리가 Unity로 동시에 일할 수 있나」(커맨더 전달, 2026-11-26), 설계 [docs/design/collab-tool/README.md](../design/collab-tool/README.md)(웹 도구로 다시 씀)
 - 대체하는 ADR: 해당 없음 (ADR-0001을 유지한다)
-- 이 ADR을 대체한 ADR: 해당 없음
+- 이 ADR을 대체한 ADR: [ADR-0003 (proposed)](0003-web-collab-tool.md)
 
 ## 배경과 해결할 문제
 
@@ -36,6 +36,10 @@
 
 ## 반영할 문서와 검증
 
-- 정본: [unity-collab 설계](../design/unity-collab/README.md). 채택되면 장면 채우기 README·검사 표·[항상 확인할 것](../design-book/data/db-must-check.md)에 반영.
+- 정본: [협업 도구 설계](../design/collab-tool/README.md)(웹 도구로 다시 씀). 채택되면 장면 채우기 README·검사 표·[항상 확인할 것](../design-book/data/db-must-check.md)에 반영.
 - 검증: 계획만. 2단계에서 명령 시험, 파트 범위 검사, 장면 하나 Ren'Py 스크린숏.
 - 실제 검증 결과: 미실행(설계 단계).
+
+## 변경·대체 기록
+
+- 2026-11-26: Founder가 Unity를 쓰지 않기로 했다. 협업 도구는 공개·무로그인 웹 페이지(Vercel)로 간다. 이 ADR은 rejected. 남는 것(파일 하나 파트 하나, 쓰기·규칙은 `db.tools.collab` 한 곳, 저장 → 검사 → `year.json` → 게임 장면 고리, 권리 칸, 소리 칸)은 [ADR-0003](0003-web-collab-tool.md)이 이어받는다. 2a·2b의 Unity 프로젝트(`tools/unity-editor/`)는 커밋 「Unity 편집기 프로젝트 폐기」로 지웠다. 위 본문은 당시 제안 그대로 둔다.
