@@ -102,6 +102,28 @@ init -9 python:
         # Nameplate colour token from data (seed speaker/member name_color -> speakers.*.nameColor).
         return (catalog['raw'].get('speakers', {}).get(speaker_id) or {}).get('nameColor', '#7896d7')
 
+    def choice_box_layout(node, choices, size):
+        """Height of the grown choice box from the prompt and option lengths (bottom edge 870,
+        top never above y=40). Rows scroll only when they cannot fit."""
+        import math
+        def lines(text, width):
+            per_line = max(8, int(width / (size * 0.96)))
+            return max(1, int(math.ceil(len(text) / float(per_line))))
+        line_h = int(size * 1.45) + 6          # measured: the text style draws ~1.45x its size per line
+        prompt_h = lines(display_text(node['prompt']), 1380) * line_h
+        rows = 0
+        for i, row in enumerate(choices):
+            h = lines(display_text(row['option']['text']), 1250) * line_h + 2 * 8 + 6   # padding + border
+            if not row['enabled']:
+                h += 26
+            if persistent.show_numeric_outcomes:
+                h += 26 * len([e for e in row['option'].get('effects', []) if visual_presentation.effect_text(e, catalog)])
+            rows += h + (8 if i else 0)
+        top = 28
+        fixed = top + prompt_h + 12 + 12 + 22 + 20 + 18   # padding, prompt, spacing, hints, bottom padding, menu row
+        limit = 830 - fixed
+        return {'height': fixed + min(rows, limit), 'rows': min(rows, limit), 'scroll': rows > limit, 'top': top}
+
     def scene_badge_text():
         # Top-right badge: date · weather · clock · place. Weather/clock/place come
         # from the event's exported sceneInfo (scene-fill); events without it show the date.

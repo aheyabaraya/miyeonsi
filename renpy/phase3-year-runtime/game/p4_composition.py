@@ -6,7 +6,6 @@ Supporting voices remain labelled voices, never substituted character portraits.
 # Scene-fill mock (docs/design/scene-fill/mock/m03-b5.jpg): final portraits shown 540x720,
 # tops at y=240 (bottom 960, cropped by the 900 canvas), centres by count.
 PORTRAIT_SAY_X = {1: [800], 2: [528, 1072], 3: [320, 800, 1280]}
-PORTRAIT_CHOICE = {1: ([340], 1.0, 960), 2: ([230, 600], .8, 900), 3: ([160, 400, 640], .6, 860)}
 
 
 def compose(actor_ids, speaker_id, participants, choosing, scene, name_for, speaker_actor=None, portrait=False):
@@ -27,13 +26,11 @@ def compose(actor_ids, speaker_id, participants, choosing, scene, name_for, spea
         zoom = 1.48 if count == 1 and scene != 'dorm_evening' else 1.22 if count == 1 else 1.0 if count < 3 else .78
         bottom = 1320 if zoom >= 1.4 else 1190 if zoom > 1 else 1030
     if portrait and count:
-        if count >= 3 and not choosing:
-            # Scene-fill mock: the event's main heroine (first listed) stands in the centre.
+        # Scene-fill: portraits keep their dialogue places while choosing (the choice box grows
+        # upward inside the dialogue box); the event's main heroine stands in the centre.
+        if count >= 3:
             actors = [actors[1], actors[0]] + actors[2:]
-        if choosing:
-            xs, zoom, bottom = PORTRAIT_CHOICE[min(count, 3)]
-        else:
-            xs, zoom, bottom = PORTRAIT_SAY_X[min(count, 3)], 1.0, 960
+        xs, zoom, bottom = PORTRAIT_SAY_X[min(count, 3)], 1.0, 960
     shown = actors[:len(xs)]
     voices = list(dict.fromkeys(participants))
     if speaker_id not in ('narrator', None) and speaker_id not in voices:

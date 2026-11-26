@@ -100,17 +100,12 @@ style p12_title_link_text is button_text:
     color "#293b51"
     hover_color "#172a3f"
     insensitive_color "#8b929a"
-style p12_choice_card is button:
-    background Solid("#f7f3eaf4")
-    hover_background Solid("#fff8ec")
-    selected_background Solid("#fff8ec")
-    insensitive_background Solid("#bbbcc7cc")
-    padding (22, 19)
-style p12_choice_card_text is button_text:
-    size 25
-    color "#1b2a3d"
-    hover_color "#142235"
-    insensitive_color "#646a78"
+style scene_choice_row is button:
+    background Frame("images/ui/scene-choice-row.png", 14, 14)
+    hover_background Frame("images/ui/scene-choice-row-focus.png", 14, 14)
+    selected_background Frame("images/ui/scene-choice-row-focus.png", 14, 14)
+    insensitive_background Frame("images/ui/scene-choice-row-off.png", 14, 14)
+    padding (20, 8)
 style p12_soft_button is button:
     background Solid("#f7f3e8e8")
     hover_background Solid("#ffffff")
@@ -320,20 +315,23 @@ screen route_choice(node, choices):
     key "repeat_K_RETURN" action NullAction()
     key "repeat_K_KP_ENTER" action NullAction()
     key "repeat_K_SPACE" action NullAction()
-    add Solid("#08172791")
-    add Solid("#e1b8a7") xpos 843 ypos 116 xysize (4, 661)
+    # Scene-fill choice (Founder 2026-11-26): the dialogue box grows upward (same x, width and
+    # bottom edge as the say box) and the options are picked inside it; portraits stay as in dialogue.
+    $ box = choice_box_layout(node, choices, persistent.text_size)
     frame:
-        background Solid("#1a2a3df1")
-        xpos 854 ypos 116 xsize 670 ysize 662 padding (23, 26)
+        id "choice_box"
+        background (Solid("#fffffff8") if persistent.high_contrast else Frame("images/ui/scene-dialogue-box.png", 26, 26))
+        xpos 60 ypos 870 yanchor 1.0 xsize 1480 ysize box['height']
+        padding (50, box['top'], 50, 20)
         vbox:
-            spacing 18
-            text "CHOICE  /  당신의 선택" size 21 color "#e9c0af" kerning 1
-            text display_text(node['prompt']) substitute False style "serif" size 30 xsize 616 line_spacing 9 color "#fff9f0"
-            add Solid("#e1b8a780") xysize (616, 1)
+            spacing 12
+            text display_text(node['prompt']) substitute False size persistent.text_size xsize 1380 line_spacing 6 color "#28283c"
             viewport:
-                xsize 620 ysize 465 mousewheel True draggable True scrollbars "vertical" arrowkeys True
+                id "choice_scroll"
+                xsize 1380 ysize box['rows'] mousewheel True draggable True arrowkeys True
+                scrollbars ("vertical" if box['scroll'] else None)
                 vbox:
-                    spacing 13
+                    spacing 8
                     for i, row in enumerate(choices):
                         if row['enabled'] and i < 9 and choice_ready:
                             key str(i + 1) action Return(row['command'])
@@ -341,23 +339,29 @@ screen route_choice(node, choices):
                             id row['option']['id']
                             action Return(row['command'])
                             sensitive row['enabled'] and choice_ready
-                            style "p12_choice_card"
+                            style "scene_choice_row"
                             hovered SetScreenVariable("focused_choice", row['option']['id'])
                             unhovered SetScreenVariable("focused_choice", None)
-                            xsize 605
+                            xsize (1356 if box['scroll'] else 1380)
                             hbox:
-                                spacing 17
-                                text (">" if focused_choice == row['option']['id'] else "%02d" % (i + 1)) size 21 color "#91695d" yoffset 5 xsize 37
+                                spacing 18
+                                text ("%d" % (i + 1)) size persistent.text_size bold True xsize 34 color ("#4a6cc9" if row['enabled'] else "#a3a9b8")
                                 vbox:
-                                    spacing 9
-                                    text display_text(row['option']['text']) substitute False size 24 xsize 506 line_spacing 7 color ("#25364a" if row['enabled'] else "#6e7781")
+                                    spacing 4
+                                    text display_text(row['option']['text']) substitute False size persistent.text_size xsize (1250 if box['scroll'] else 1274) line_spacing 6 color ("#28283c" if row['enabled'] else "#8a8fa0")
                                     if not row['enabled']:
-                                        text "이전 선택에 따라 지금은 고를 수 없습니다." size 18 color "#586579"
+                                        text "이전 선택에 따라 지금은 고를 수 없습니다." size 18 color "#8a8fa0"
                                     if persistent.show_numeric_outcomes:
                                         for effect in row['option'].get('effects', []):
                                             if visual_presentation.effect_text(effect, catalog):
-                                                text visual_presentation.effect_text(effect, catalog) size 18 color "#586579"
-            text "방향키 / Tab 이동  ·  Enter 선택  ·  숫자 1–9" size 18 color "#c4d0dc"
+                                                text visual_presentation.effect_text(effect, catalog) size 18 color "#5a6688"
+            text "방향키 / Tab 이동  ·  Enter 선택  ·  숫자 1–9" size 16 color "#6b7590"
+    if active_speaker_id not in (None, "narrator"):
+        frame:
+            id "choice_nameplate"
+            background Frame(Transform("images/ui/scene-nameplate.png", matrixcolor=TintMatrix(speaker_color(active_speaker_id))), 18, 18)
+            xpos 90 ypos (870 - box['height'] - 40) xysize (240, 55) padding (12, 0)
+            text speaker_name(active_speaker_id) size 30 bold True color "#ffffff" xalign .5 yalign .5 xmaximum 216
     use scene_controls
 
 screen agenda(activities, rest_command):

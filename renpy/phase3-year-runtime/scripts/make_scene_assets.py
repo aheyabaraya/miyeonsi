@@ -67,6 +67,10 @@ def ui():
     # White plate tinted at runtime with the speaker's nameColor token (speakers.*.nameColor).
     rounded((80, 80), 16, (255, 255, 255, 240)).save(GAME / 'images/ui/scene-nameplate.png')
     rounded((60, 60), 12, (0, 0, 0, 255)).save(GAME / 'images/ui/scene-badge.png')
+    # Choice rows inside the grown dialogue box (idle / hover-focus-selected / unavailable).
+    rounded((60, 60), 12, (242, 245, 252, 235), (201, 212, 238, 255), 2).save(GAME / 'images/ui/scene-choice-row.png')
+    rounded((60, 60), 12, (222, 232, 253, 250), (120, 150, 215, 255), 3).save(GAME / 'images/ui/scene-choice-row-focus.png')
+    rounded((60, 60), 12, (236, 238, 242, 220), (214, 218, 226, 255), 2).save(GAME / 'images/ui/scene-choice-row-off.png')
 
 
 if __name__ == '__main__':

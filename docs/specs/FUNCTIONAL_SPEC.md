@@ -474,6 +474,7 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 | FS-SCN-13 | 기억 읽기·같이 걸은 사람 점수를 조건 효과(`when`)로, 달 결론을 조건 `groupOutcome`(달 비트 사건들의 호감 합)으로 | 구현됨 | 마이그레이션 012(seed 13), `p2_core.group_outcome` | F16 |
 | FS-SCN-14 | 이름표 색 토큰: 히로인 16명(`member.name_color`)·나인기·플레이어·서술·침입한 목소리(`speaker.name_color`) → `speakers.*.nameColor` → 이름표 물들임 | 구현됨 | `screens.rpy` `say`, `motion.rpy` `speaker_color()` | Founder 2026-11-26 |
 | FS-SCN-15 | 3명 등장이면 사건 주인 히로인을 가운데에(목업과 같은 줄) | 구현됨 | `p4_composition.compose(portrait=True)` | 목업 |
+| FS-SCN-16 | 선택 화면 = 위로 커진 대사 상자(같은 x·너비·아래 끝): 질문, 번호 선택지 줄(초점 파랑, 불가 회색), 키 안내. 초상은 대사 자리 그대로. 높이는 글 길이·글자 크기로 계산, 넘치면 선택지만 스크롤. 선택 ID·명령 길 그대로 | 구현됨 | `screens.rpy` `route_choice`, `motion.rpy` `choice_box_layout`, `images/ui/scene-choice-row*.png` | Founder 2026-11-26 |
 
 ### 동작 흐름
 1. 작가(이 세션)가 앞 사건 흐름(본편 같은 날 사건, 앞 공통 사건의 기억·결론, 등장 규칙)을 읽고 `scenes.json`을 쓴다.

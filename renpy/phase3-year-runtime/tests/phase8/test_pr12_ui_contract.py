@@ -82,8 +82,11 @@ class PR12UIContract(unittest.TestCase):
 
     def test_portrait_safe_choice_layout_and_high_contrast(self):
         choice = screen("route_choice")
-        self.assertIn('xpos 854 ypos 116 xsize 670', choice)
-        self.assertIn('xpos 843 ypos 116', choice)
+        # Scene-fill (2026-11-26): choices sit in the dialogue box grown upward; portraits stay put.
+        self.assertIn('xpos 60 ypos 870 yanchor 1.0 xsize 1480', choice)
+        self.assertIn('choice_box_layout(node, choices, persistent.text_size)', choice)
+        self.assertIn('persistent.high_contrast', choice)
+        self.assertNotIn('CHOICE  /', choice)
         say = screen("say")
         self.assertIn('if persistent.high_contrast:', say)
         self.assertIn('persistent.text_size', say)
