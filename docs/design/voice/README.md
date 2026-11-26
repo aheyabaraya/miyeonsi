@@ -412,6 +412,7 @@ voice.global → type.<MBTI> → (배역 덮어쓰기, V10) → stages[단계] �
 | 조교 | 호감 60 이상 그리고 2024-07 이후, 수업 장면 밖 | 호감 80 이상, 반말 대사, 수업 장면 밖 |
 
 - 유형 말투 문서가 값을 바꿀 수 있다(예: 빨리 말을 놓는 유형은 동기 0부터 `casual`, 조심스러운 유형은 선배 60부터). 프로필 키: `speechTiers.rules[relation]`.
+- **첫 만남 전은 해요체(F39, Founder 2026-11-26).** 그 히로인의 관계 플래그 `introduced`를 켜는 사건이 끝날 때까지는 위 표와 상관없이 `polite`만 닿는다. 그 뒤부터 위 표. 프로필 키 `speechTiers.firstMeeting`, ctx `beforeFirstMeeting`.
 - 말투 수준은 **내려가지 않는다**(한 번 말을 놓으면 다시 존댓말로 돌아가지 않음). 화남·실망 같은 꼬리표는 같은 수준 안에서 결만 바꾼다.
 - **연장자 쪽도 같다.** 선배 히로인도 처음엔 해요체, 가까워지면 반말이다. 플레이어 쪽 높임은 [player.md](player.md) 3.3.
 - 기존 `speechLevel.byAddressee.player`는 말투 수준이 정한다. 히로인끼리·어른·처음 보는 사람에게는 그대로 `byAddressee`.
@@ -880,7 +881,16 @@ python3 -m db.tools.voice scene-report --check  # 최신인지 확인(종료 1�
 | ingest 검사기 없으면 C001 | `MIYEONSI_VOICE_VALIDATOR`가 없으면 저장소 검사기 | 「형식 → 말투 → 점수」를 기본으로. `--voice-stub`과 환경 변수는 그대로 |
 | 하게체 「-게, -나?」 | `-하게나·-하시게·-는가·-던가`만 | 「-ㄹ게」, 「-나?」(해체 혼잣말)와 겹쳐 오판이 많다 |
 
-### 12.2 하지 않은 것
+### 12.2 첫 만남 규칙 (F39)
+
+Founder 답(검토 질문 1, 2026-11-26): 「첫 만남까지는 해요체」. 규칙 데이터로 넣었다.
+
+- 프로필: `voice.global` `speechTiers.firstMeeting = {"tier": "polite", "until": "introduced"}`. 모든 유형이 상속한다(ENFP의 「동기 0부터 반말」 F35도 첫 만남 뒤부터).
+- 검사기: ctx `beforeFirstMeeting`이 참이면 `tier_for`는 호감 단계·관계와 상관없이 해요체. 그래서 그 줄에는 반말 변형이 없어도 `VARIANT_MISSING`이 나지 않는다.
+- 첫 만남 사건 찾기(`scene_report.first_meetings`): ① 시드 효과 중 그 배역의 관계 플래그 `introduced`를 켜는 사건(달력 순 첫 번째). ② 그런 효과가 없으면 그 배역이 `active`로 처음 묶인 사건(데이터 빈칸으로 보고). 장면 채우기 사건의 한 장면이면 그 설계 사건 전체(마무리까지)를 첫 만남으로 본다(`sourceIDs`의 `scenes.json#…`).
+- 지금 데이터: 새얀·루아는 3/8 `p3.saeyan.meet`가 `introduced`를 켠다. 나츠는 `introduced` 효과가 시드에 없어 첫 등장 사건 3월 개강총회 날(마무리 `p3.common.m03.end`까지)로 본다.
+
+### 12.3 하지 않은 것
 
 - `REF_RELATION_MISMATCH`(동기를 「선배」로 등): 배역 관계(`cast.relation`)가 비어 있어 검사하지 않는다. V4 결정 뒤.
 - `FORBID_SEXUAL`·`FORBID_REAL_PERSON`: 목록이 없다(Steam 등급·실존 인물 목록 결정 뒤).
