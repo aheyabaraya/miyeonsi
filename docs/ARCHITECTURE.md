@@ -968,27 +968,24 @@ flowchart LR
 - 말투 규칙을 바꾸면 말투 프로필만 고치고 내보낸다. 게임과 검사기가 같은 값을 읽는다.
 - 다른 언어: 같은 열쇠의 `text.<언어>.json`을 더한다(범위 밖).
 
-## 협업 도구(웹) 구조 · 백엔드 코드 반영 (배포·브라우저 검증 대기)
+## 협업 도구(웹) 구조 · v2 로컬 구현 (배포·브라우저 검증 대기)
 
 Unity 편집기 구조는 Founder 결정(2026-11-26: Unity 폐기)으로 이 구조로 바뀌었다. 정본: [협업 도구 설계](design/collab-tool/README.md), 결정: [ADR-0003 (proposed)](adr/0003-web-collab-tool.md).
 
 ### 책임
-맡는 것: 공개 웹 편집 화면(그래프·편집·브라우저 안 말투 검사), 사이트 데이터 만들기, 변경 묶음 저장(GitHub PR), 변경 묶음 반영(검사·동기화), 웹 빌드 장면 미리보기, 장면 영상, 권리 칸.
+맡는 것: 장별 정적 웹 편집 화면, 표시용 사이트 데이터 만들기, Supabase 변경함, 개발자 가져오기와 변경 묶음 반영(검사·동기화), 장면 영상, 권리 칸.
 맡지 않는 것: 계정·권한(없음), 점수·흐름·등장 규칙(사건 설계·계산기), 말투 판정(말투 검사기 그대로), 세이브 지문 계산(`save_contract.py`), 출시 권리 판단(Founder), 병합(Founder).
 
 ### 구성 요소 그래프
 
 ```mermaid
 flowchart LR
-  SRC["시드 · scene-fill · db/voice"] --> SITEB["collab site<br/>(game/data 안 읽음)"]
-  SITEB --> SJ["data/site.json · assets · py"]
-  SITEB -->|--game| WB["Ren'Py web_build<br/>MIYEONSI_COLLAB_BUILD=1"]
-  SJ --> UI["웹 화면 (tools/collab-web)<br/>Pyodide 말투 검사"]
-  WB --> GP["game/index.html?scene=…"]
-  UI -->|변경 묶음| API["api/propose.js"]
-  API --> GH["GitHub 가지 + PR<br/>collab/inbox/ID"]
-  GH --> WF["collab-inbox.yml"]
-  WF --> AC["collab apply-changeset"]
+  SRC["시드 · scene-fill"] --> SITEB["collab site + guard"]
+  SITEB --> SJ["표시용 site.json · assets"]
+  SJ --> UI["장별 정적 웹 화면"]
+  UI -->|"변경 배치"| SUPA["Supabase 운송함"]
+  SUPA --> PULL["collab pull"]
+  PULL --> AC["collab apply-changeset"]
   AC --> SRC
   AC --> SYNC["sync: seed-scenes → 말투 보고 → 범위 →<br/>yeardb export → annual bundle → 검사"]
   SYNC --> YJ["game/data/year.json<br/>events[].audio · events[].video"]
@@ -1009,6 +1006,12 @@ flowchart LR
 `sync`의 `export_game_data`가 내보내기 한 곳이다: `yeardb export` 뒤 `build_annual_module.py`(annual bundle은 `year.json`의 sha256을 담아 함께 바뀌어야 게임이 연다).
 
 ### 확장할 때
-- 연산을 더하면 `CHANGESET_OPS`(Python)와 `OPS`(저장 함수)를 함께 고치고 계약 표(설계 4절)와 시험을 늘린다.
+- 연산을 더하면 `CHANGESET_OPS`(Python), Supabase SQL 허용 목록, 사이트 변경 행 변환을 함께 고친다.
 - 말투 검사 코드가 늘면 `db/voice/rule_labels.json`과 시험이 같이 바뀐다.
-- 큰 파일을 올리려면 Vercel 함수 본문 한도(약 4.5MB) 밖의 직접 올리기 길이 필요하다.
+- 파일 크기를 바꾸면 Storage 버킷과 SQL, 로컬 미디어 검사 제한을 함께 검토한다.
+
+### 협업 사이트 v2 · 2026-11-26
+
+`db.tools.collab.site`는 원본과 시드를 읽어 공개 표시 데이터 `collab.site.v2`와 정적 자산만 만든다. `site_guard.py`가 산출물의 파일·JSON 키·서비스 역할 JWT를 검사한다. 브라우저는 변경 연산과 업로드를 Supabase에 보낼 뿐 게임 규칙을 계산하지 않는다. `supabase_client.py`는 서비스 키를 로컬에서만 읽고 `pull.py`가 행을 배치별 변경 묶음으로 변환한다. 기존 `apply-changeset`이 검사·쓰기·동기화의 유일한 경계다. 성공한 배치만 전달 상태로 표시한다. 시드와 게임 데이터의 생성 방향은 유지한다.
+
+v1 공개 번들의 Pyodide, Python 검사기, 말투 자료, GitHub `/api/propose`, `collab-inbox.yml`, Ren'Py 웹 게임 미리보기는 v2에서 사용하지 않는다. 사이트는 정적 HTML 미리보기다. Supabase와 Vercel 실제 운영 연결은 아직 검증하지 않았다. 상세 계약은 [협업 사이트 설계](design/collab-tool/README.md)와 [변경함 위키](wiki/data/collab-change-store.md)다.
