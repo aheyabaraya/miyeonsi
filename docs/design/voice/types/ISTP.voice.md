@@ -1,12 +1,12 @@
 # ISTP 말투
 
 ```
-Version: 0.1.0
-Changed: 2026-11-26 · 첫 판 (말투 검사기 단계, voice-checker 세션)
+Version: 0.2.0
+Changed: 2026-11-26 · Founder 확인(F40), 문자 화면에서만 「ㅇㅋ·ㅇㅇ·ㄱㄱ」 허용 · 0.1.0 첫 판
 Type doc: docs/research/mbti/types/ISTP.md @ version 8
 ```
 
-Status: **초안 · Founder 검토 대기**. 틀: [TEMPLATE.md](TEMPLATE.md) · 규칙: [README](../README.md) · 기계용 프로필: [type.ISTP.voice.json](../../../../db/voice/profiles/type.ISTP.voice.json)
+Status: **Founder 확인(F40, 2026-11-26)** — 수치는 초안으로 잡은 값 그대로 채택. 「[초안]」 표시는 근거 출처(조사 자료 없음)를 뜻한다. 틀: [TEMPLATE.md](TEMPLATE.md) · 규칙: [README](../README.md) · 기계용 프로필: [type.ISTP.voice.json](../../../../db/voice/profiles/type.ISTP.voice.json)
 
 근거는 유형 문서 하나뿐이다(F14). **[조사]** = 유형 문서 10절. **[초안]** = 성격 특징·기획서 배경으로 정함. 문장 길이만 조사된 서술(「말이 적다」, 「짧게 답한다」)에서 직접 왔다.
 
@@ -120,7 +120,7 @@ Status: **초안 · Founder 검토 대기**. 틀: [TEMPLATE.md](TEMPLATE.md) · 
 
 ## 8. 금지 표현
 
-공통 금지를 상속. 인터넷 줄임말(ㅇㅋ 등)도 공통 금지다. 이 유형에 단체방 단답을 허용하려면 프로필에 명시해야 한다(11절).
+공통 금지를 상속. 인터넷 줄임말은 말(`spoken`)에서는 계속 금지다. **문자·단체방 화면(`channel: message`)에서만** 「ㅇㅋ · ㅇㅇ · ㄱㄱ」을 허용한다(Founder 검토 3번, F40). 프로필 `forbiddenExceptions`. 화면은 장면 데이터 `scenes.json`의 `dialogueChannel`에서 온다(지금 10월 b5 단체방).
 
 ## 9. 예시 대사
 
@@ -128,13 +128,13 @@ Status: **초안 · Founder 검토 대기**. 틀: [TEMPLATE.md](TEMPLATE.md) · 
 
 ## 10. 기계용 프로필
 
-[`db/voice/profiles/type.ISTP.voice.json`](../../../../db/voice/profiles/type.ISTP.voice.json) (`voice.type.ISTP` 0.1.0).
+[`db/voice/profiles/type.ISTP.voice.json`](../../../../db/voice/profiles/type.ISTP.voice.json) (`voice.type.ISTP` 0.2.0).
 
 ## 11. 기존 대사 검사 결과
 
-장면 채우기 초안(나츠 25줄): 통과 24, 경고 0, 실패 1. 3월 해요체 8줄은 첫 판에서 `VARIANT_MISSING`이었으나 F39(첫 만남까지 해요체)로 통과한다. 3월 개강총회 날이 나츠의 첫 만남이다. 다만 시드에 나츠의 `introduced` 효과가 없어 첫 등장 사건으로 봤다(데이터 빈칸). 남은 실패: `FORBID_SLANG` 1줄(10월 b5 단체방 「ㅇㅋ」 — 그 줄은 문자 화면인데 `channel` 표시도 없다). 배치: 해요체 어미 35%(3월 줄 때문). 줄 목록은 [검사 결과](../reports/scene-fill-draft.md). **대사는 고치지 않았다.**
+장면 채우기 초안(나츠 25줄): 통과 25, 경고 0, 실패 0. 3월 해요체 8줄은 F39(첫 만남까지 해요체)로 통과한다. 3월 개강총회 날이 나츠의 첫 만남이다. 다만 시드에 나츠의 `introduced` 효과가 없어 첫 등장 사건으로 봤다(데이터 빈칸). 10월 b5 단체방 「ㅇㅋ」는 문자 화면이라 통과(F40). 배치: 해요체 어미 35%(3월 줄 때문, 경고). 줄 목록은 [검사 결과](../reports/scene-fill-draft.md). **대사는 고치지 않았다.**
 
 ## 12. 열린 것
 
 - ~~3월 첫 만남의 말투~~ → F39로 해결. 시드에 나츠 `introduced` 효과를 넣는 일은 남음(장면 채우기 시드 생성 쪽).
-- 단체방 「ㅇㅋ」: 문자 화면(`channel: message`)에서 이 유형만 허용할지.
+- ~~단체방 「ㅇㅋ」~~ → 문자 화면에서만 허용(F40).
