@@ -3,7 +3,7 @@
 그림·기획·작가·소리 담당이 동시에 일할 때, 원고 파일 하나는 한 파트만 쓴다는 규칙. 협업 도구(웹)의 변경 묶음 `part`가 이 경계를 따른다.
 
 - 코드 이름: 변경 묶음 `part`(`writing`·`art`·`planning`·`sound`·`mixed`), `collab check --part art|writing|sound --guard`
-- 정본 위치: [협업 도구 설계](../../design/collab-tool/README.md) 2절
+- 정본 위치: [협업 도구 설계](../../design/collab-tool/README.md) 「데이터와 권위」
 - 결정: 제안 ADR-0003 (ADR-0002 Unity는 rejected)
 - 쓰지 않는 말: 리소스, 에셋 담당자
 

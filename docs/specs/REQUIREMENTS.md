@@ -293,13 +293,15 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 
 | ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
 |---|---|---|---|---|---|
-| FR-COLW-01 | 그림·기획·작가·소리 담당이 설치·계정 없이 각자 브라우저에서 고친다 | Founder 2026-11-26 | FS-COLW-02·05 | 일부 구현(화면 별도 가지) | 배포 뒤 브라우저 확인 |
+| FR-COLW-01 | 그림·기획·작가·소리 담당이 설치·계정 없이 네 사건을 장별로 고친다 | Founder 2026-11-26 | FS-COLW-02·05 | 로컬 구현·배포 검증 전 | 배포 뒤 브라우저 확인 |
 | FR-COLW-02 | 파트끼리 서로의 파일을 쓰지 않는다(파일 하나 = 파트 하나) | Unity 설계 유지 | FS-COLW-01 | 구현됨 | `test_collab` 변경 묶음 파트 시험 |
 | FR-COLW-03 | 고친 것은 이미 있는 검사(원고 모양, 말투, 장면, 범위, 내보내기, 세이브)를 거쳐서만 게임에 들어가고, 실패하면 아무 파일도 바뀌지 않는다 | 공통 원칙 | FS-COLW-03 | 구현됨 | `test_changeset_all_or_nothing_restores_when_third_op_fails`, 실행 확인 |
 | FR-COLW-04 | 변경 묶음 연산은 배열 순서대로 적용한다(앞 연산 뒤 상태 기준) | 화면 계약 | FS-COLW-03 | 구현됨 | `test_changeset_ops_apply_in_array_order` |
 | FR-COLW-05 | 작가는 대사 줄마다 공통 말투 규칙을 끌 수 있고, 끈 규칙은 보고에 「작가 예외」로 보인다 | Founder 2026-11-26 | FS-COLW-07 | 구현됨 | `test_voice_author_exception_severity`, `voice scene-report --check` |
-| FR-COLW-06 | 고친 장면을 진짜 진행 엔진으로 웹에서 바로 연다 | Founder 2026-11-26 | FS-COLW-08 | 구현됨(브라우저 검증 대기) | 웹 빌드 패키지에 미리보기 파일 포함 확인 |
+| FR-COLW-06 | 선택한 줄을 배경·초상·이름표·글 상자가 있는 정적 장면 화면으로 본다 | Founder 2026-11-26 v2 | FS-COLW-08 | 로컬 구현·브라우저 검증 전 | 1600×900 축소 화면 확인 |
 | FR-COLW-07 | 모든 올린 그림·영상·소리에 출처와 권리 상태가 남고, 출시 허가는 Founder만 준다 | AGENTS 자산 규칙 | FS-COLW-04·10 | 구현됨 | `test_changeset_validation_refuses_unknown_op_bad_path_and_release_rights` |
 | NFR-COLW-01 | 규칙과 쓰기는 한 곳(Python 명령). 화면·저장 함수는 미리 거르기만 | 공통 원칙 「규칙의 정본은 하나」 | FS-COLW-03·05 | 구현됨 | 문서 검토 |
-| NFR-COLW-02 | 공개 저장은 `collab/inbox/<id>/` 밖을 쓰지 않고, 병합 전 사람이 본다. 비밀 값은 코드·로그에 없다 | 보안 | FS-COLW-05·06 | 구현됨(배포 검증 대기) | 코드 검토 |
-| NFR-COLW-03 | 사이트 만들기는 시드 쪽 원본만 읽고 `game/data`를 열지 않는다 | 화면 계약 | FS-COLW-02 | 구현됨 | `test_site_builder_schema_and_never_opens_game_data` |
+| NFR-COLW-02 | 공개 사이트에는 Python·Ren'Py·시드·규칙표·점수·서비스 키가 없고, 익명 사용자는 새 변경 삽입과 보낸 변경 조회만 한다 | 보안 | FS-COLW-02·05·11 | 로컬 가드 통과·DB 실검증 전 | `collab guard`, Supabase RLS 확인 |
+| NFR-COLW-03 | 사이트 만들기는 시드 쪽 원본을 읽어 표시용 `collab.site.v2`만 만든다. `game/data`는 열지 않는다 | 화면 계약 | FS-COLW-02 | 로컬 구현 | `collab site` 스모크 |
+| FR-COLW-08 | 개발자 가져오기는 배치별 변경 묶음을 쓰고, 검사 성공 뒤에만 delivered로 바꾼다 | Founder 2026-11-26 | FS-COLW-06 | 로컬 구현·원격 검증 전 | 가짜 HTTP 단위 시험·실연결 확인 |
+| FR-COLW-09 | 한 장의 지원이 바뀌면 설계도의 해당 장 블록도 같은 PR에서 고친다 | Founder 2026-11-26 | FS-COLW-02 | 문서 반영 | 장별 건수와 현황 대조 |
