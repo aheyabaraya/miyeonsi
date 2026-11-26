@@ -909,7 +909,7 @@ Founder 답(검토 질문 1, 2026-11-26): 「첫 만남까지는 해요체」. �
 
 Founder: 루아(선배)는 2024-05부터 반말 가능. 배역 덮어쓰기 층(V10, 3.4의 순서 「공통 → 유형 → **배역** → 단계 → 감정」)으로 넣되 **달만** 옮긴다: `db/voice/profiles/cast.cast.04.voice.json`(`voice.cast.cast.04` 0.2.0, `extends: voice.type.INFP`)에 `speechTiers.rules.senior.casual.minMonth = 2024-05`만 적고, 호감 조건은 선배 기본(40)을 상속한다. 검사를 통과시키려고 히로인별 숫자를 두지 않는다(F43). 다른 INFP 선배에는 적용되지 않는다. 프로필 파일 이름: `voice.type.X` → `type.X.voice.json`, `voice.cast.C` → `cast.C.voice.json`. 보고와 agentq 등록부(`cast.04`)가 배역 프로필이 있으면 그것을 쓴다.
 
-**단계 근거(F43).** 보고는 줄마다 닿는 호감 단계를 계산기 단계 범위 파일 `build/eventsys/stage_ranges.jsonl`(formulas 5.2½, 키 = 설계 사건 · 설계 비트 · 배역)에서 읽는다. 그 줄이 없으면(파일 없음, 도입·마무리 장면) 달별 표를 쓰고 결과에 `stageSource: 어림`을 단다. 범위 파일은 계산기 쪽이 만든다(이 도구는 읽기만).
+**단계 근거(F43).** 보고는 줄마다 닿는 호감 단계를 계산기 단계 범위(`db.tools.eventsys.ranges.rows()`, 실행 안에서 계산. git 밖 `build/` 파일은 읽지 않아 새 사본에서도 따로 할 일이 없다)에서 얻는다(formulas 5.2½, 키 = 설계 사건 · 장면 · 배역, `build/eventsys/stage_ranges.jsonl`과 같은 줄). 범위 줄이 없는 장면(마무리)만 달별 표를 쓰고 결과에 `stageSource: 어림`을 단다. 보고 JSON에 범위 입력 해시(`stageRangesInputHash`)를 적어, 범위 입력이 바뀌면 `--check`가 낡은 보고로 잡는다.
 
 **콘텐츠 할 일(F43).** `VARIANT_MISSING`·`VARIANT_EXTRA`는 말투 수준 판이 아직 안 쓰였다는 뜻이라 도구 실패가 아니다. 보고는 이를 `contentTodo`로 따로 모으고 「콘텐츠 할 일: 판 필요」 표(줄 ID, 필요한 판, 단계, 단계 근거)에 싣는다. 말투 판정(`verdict`)은 나머지 사유 코드로만 정한다(원래 판정은 `checkerVerdict`). `scene-report --check`는 보고가 낡았거나 진짜 말투 실패가 있을 때만 실패한다. 검사기 함수(`check_variants`)의 심각도는 그대로다(ingest에서는 판이 빠진 에이전트 출력을 계속 막는다).
 
@@ -919,4 +919,3 @@ Founder: 루아(선배)는 2024-05부터 반말 가능. 배역 덮어쓰기 층(
 - `FORBID_SEXUAL`·`FORBID_REAL_PERSON`: 목록이 없다(Steam 등급·실존 인물 목록 결정 뒤).
 - 플레이어 이름 사건당 횟수(`playerName.maxPerEvent`), 「어디부터」 같은 자리 판단: 값만 두고 검사 안 함.
 - 서술·나인기 말투: 프로필이 없다(보고서에서 세기만).
-- 단계 범위 파일: 없음. 보고서는 달별 근사표를 쓴다.
