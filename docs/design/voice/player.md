@@ -89,7 +89,7 @@ Status: **초안 · Founder 승인 대기** (2026-11-25, voice-rules 세션)
 
 ## 4. 검사기에서
 
-`voice/profiles/player.voice.json` 하나를 두고 README의 같은 검사기를 쓴다. 선택지 문장에는 `ctx.channel = "choice"`를 주어 3.1 길이 기준과 `CHOICE_LENGTH_SKEW` 배치 검사를 적용한다. 선택지 세 개는 한 묶음으로 `check_batch`에 넘긴다.
+`db/voice/profiles/player.voice.json`(제작 3단계 구현) 하나를 두고 README의 같은 검사기를 쓴다. 선택지 문장에는 `ctx.channel = "choice"`를 주어 3.1 길이 기준과 `CHOICE_LENGTH_SKEW` 배치 검사를 적용한다. 선택지 세 개는 한 묶음으로 `check_batch`에 넘긴다.
 
 ## 5. 결정 후보
 

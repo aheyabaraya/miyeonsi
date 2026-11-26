@@ -4,8 +4,8 @@ Status: 연결 파일 (2026-11-25, F14 반영)
 
 새얀(`cast.01`)의 말투는 배역 MBTI **ENFP**의 말투 문서 `types/ENFP.voice.md`를 그대로 쓴다. 인물별 말투 규칙은 두지 않는다.
 
-- ENFP 말투 문서는 아직 없다. mbti-criteria 세션의 유형 문서 `docs/research/mbti/types/ENFP.md`를 받은 뒤 [틀](types/TEMPLATE.md)대로 쓴다.
-- 기존 새얀 대사(`year.json`)는 말투의 근거가 아니라 **검사 대상**이다. ENFP 프로필이 나오면 검사기로 돌려 어긋난 줄 목록을 ENFP 문서 11절에 싣는다. 대사 수정은 Founder 결정 뒤에 따로 한다.
+- ENFP 말투 문서: [types/ENFP.voice.md](types/ENFP.voice.md) (2026-11-26 초안, 제작 3단계).
+- 기존 새얀 대사(`year.json`)는 말투의 근거가 아니라 **검사 대상**이다. 장면 채우기 초안 대사 검사 결과는 ENFP 문서 11절과 [검사 결과](reports/scene-fill-draft.md)에 있다. 옛 본편 51사건 대사 검사는 아직 안 했다. 대사 수정은 Founder 결정 뒤에 따로 한다.
 
 ## 이전 초안에 대해
 

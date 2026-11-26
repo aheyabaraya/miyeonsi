@@ -198,6 +198,7 @@ def rule_delta(option_id: str, cast_id: str, beat_id: str, state: dict) -> tuple
     # (final delta after authored default, optional type_trap table value, and emotion shift; type_trap.trap_id that supplied a value, or None) — event-system
 ```
 - Loaded from env `MIYEONSI_VOICE_VALIDATOR=module:function` and `MIYEONSI_RULE_TABLE=module:function`.
+- (2026-11-26, voice checker) Without the env var, ingest uses the repository checker `db/tools/voice` (`contracts.default_voice`, `check_variants_ingest`); C001 now means that package cannot be loaded.
 - Voice validator missing → ingest fails (exit 1) unless `--voice-stub`, which records `voice_status='warn'`
   with one finding `VOICE_STUB`. Rule table missing → `rule_delta=NULL`, `score_status='no_rule'`
   (ingest allowed, approval impossible by schema).
