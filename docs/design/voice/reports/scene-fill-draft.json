@@ -34,7 +34,7 @@
    ]
   },
   "stageRangesInputHash": [
-   "sha256:ac98df5c75c9242fcfe0a0ea6bceffd57d3da1667fb31c407c32f7daa44d50f8"
+   "sha256:a47cfed6f507aeba544eae77fcf7538d9c72654f792eef2eec8303c0dba1e976"
   ],
   "stageRangesSource": "db.tools.eventsys.ranges.rows() (same rows as build/eventsys/stage_ranges.jsonl)",
   "stageSources": {
@@ -154,7 +154,7 @@
   "cast.08": {
    "date": "2024-03-29",
    "designEvent": "ev.2024-03.opening",
-   "endsWith": "p3.common.m03.end",
+   "endsWith": "p3.common.m03",
    "via": "introduced flag"
   }
  },
