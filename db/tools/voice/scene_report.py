@@ -93,6 +93,7 @@ def run():
     registers = {mm: json.loads((LINES_DIR / f'{fn}.json').read_text(encoding='utf-8'))['registers']
                  for mm, fn in EVENT_FILE.items()}
     meetings, order = first_meetings()
+    relation_of = {r['cast_id']: r.get('relation') for r in _jsonl('cast.jsonl')}   # seed cast.relation; null -> RELATION
     scenes = json.loads((LINES_DIR.parent / 'scenes.json').read_text(encoding='utf-8'))
     channel_of = {s['sceneID']: s.get('dialogueChannel', 'spoken') for e in scenes['events'] for s in e['scenes']}
     rows = []
@@ -114,7 +115,7 @@ def run():
             tier = registers[mm][cid]
             meet = meetings.get(cid)
             before = bool(meet) and order.get(r['event_id'], ('9999', 0)) <= order[meet['last']]
-            ctx = {**base_ctx, 'roleMBTI': mbti, 'relation': RELATION, 'affectionStage': STAGE_RANGE[month],
+            ctx = {**base_ctx, 'roleMBTI': mbti, 'relation': relation_of.get(cid) or RELATION, 'affectionStage': STAGE_RANGE[month],
                    'beforeFirstMeeting': before}
             res = check_variants({tier: r['text']}, profiles[mbti], ctx, cast_catalog=catalog)
             line = res['tiers'][tier]
@@ -156,7 +157,9 @@ def run():
         'checkerVersion': CHECKER_VERSION,
         'profiles': {p['profileID']: {'version': p['version'], 'sha256': p['_sha256'], 'checkSha256': p['_checkSha256']}
                      for p in list(profiles.values()) + [player]},
-        'assumptions': {'addressee': 'player', 'relation': RELATION, 'stageRange': STAGE_RANGE,
+        'assumptions': {'addressee': 'player', 'relation': {c: relation_of.get(c) or f'{RELATION} (default, seed null)'
+                                                            for c, _, _ in sorted(HEROINES.values())},
+                        'stageRange': STAGE_RANGE,
                         'messageScenes': sorted(k for k, v in channel_of.items() if v == 'message'),
                         'tiers': 'lines/*.json registers (one variant per line)'},
         'notChecked': dict(sorted(skipped.items())),
@@ -204,7 +207,8 @@ def render_md(data):
            '## 가정 (ctx)', '',
            '| 칸 | 값 | 이유 |', '|---|---|---|',
            '| 상대 | 플레이어 | 초안 줄에 상대 표시가 없다 |',
-           '| 관계 | 세 사람 모두 동기 `peer` | `cast.relation`이 비어 있다(V4·P2 미정) |',
+           '| 관계 | ' + ' · '.join(f"{LABEL[c].split(' (')[0]}: `{v}`" for c, v in data['assumptions']['relation'].items()) +
+           ' | 시드 `cast.relation`. 비어 있으면 동기로 본다 |',
            '| 닿는 호감 단계 | ' + ' · '.join(f"{m}: {','.join(map(str, s))}" for m, s in data['assumptions']['stageRange'].items()) +
            ' | 3월은 0부터, 이후는 등장 하한(F18 5월 20·7월 40·10월 75)의 근사. 단계 범위 파일은 아직 없다 |',
            '| 말투 수준 | 원고 파일 `registers`의 한 변형 | 원고는 줄마다 한 변형만 썼다 |',

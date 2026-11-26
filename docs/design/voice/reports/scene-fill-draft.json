@@ -4,7 +4,11 @@
   "messageScenes": [
    "m10.b5"
   ],
-  "relation": "peer",
+  "relation": {
+   "cast.01": "peer",
+   "cast.04": "senior",
+   "cast.08": "peer (default, seed null)"
+  },
   "stageRange": {
    "2024-03": [
     0,
@@ -189,12 +193,13 @@
   "cast.04": {
    "codes": {
     "LEN_TOO_MANY_SENTENCES:warn": 1,
-    "VARIANT_MISSING:fail": 18
+    "VARIANT_EXTRA:warn": 20,
+    "VARIANT_MISSING:fail": 20
    },
-   "fail": 18,
+   "fail": 20,
    "lines": 77,
-   "pass": 59,
-   "warn": 0
+   "pass": 56,
+   "warn": 1
   },
   "cast.08": {
    "codes": {},

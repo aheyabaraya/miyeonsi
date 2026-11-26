@@ -9,7 +9,7 @@
 | 칸 | 값 | 이유 |
 |---|---|---|
 | 상대 | 플레이어 | 초안 줄에 상대 표시가 없다 |
-| 관계 | 세 사람 모두 동기 `peer` | `cast.relation`이 비어 있다(V4·P2 미정) |
+| 관계 | 새얀 cast.01: `peer` · 루아 cast.04: `senior` · 나츠 cast.08: `peer (default, seed null)` | 시드 `cast.relation`. 비어 있으면 동기로 본다 |
 | 닿는 호감 단계 | 2024-03: 0,20,40,60,80 · 2024-05: 20,40,60,80 · 2024-07: 40,60,80 · 2024-10: 60,80 | 3월은 0부터, 이후는 등장 하한(F18 5월 20·7월 40·10월 75)의 근사. 단계 범위 파일은 아직 없다 |
 | 말투 수준 | 원고 파일 `registers`의 한 변형 | 원고는 줄마다 한 변형만 썼다 |
 | 화면 | `scenes.json` 장면의 `dialogueChannel`(없으면 말 `spoken`). 지금 `message`: m10.b5 | 문자·단체방 화면 규칙(F40) |
@@ -21,7 +21,7 @@
 | 누구 | 줄 | 통과 | 경고 | 실패 |
 |---|---:|---:|---:|---:|
 | 새얀 cast.01 (ENFP) | 91 | 85 | 6 | 0 |
-| 루아 cast.04 (INFP) | 77 | 59 | 0 | 18 |
+| 루아 cast.04 (INFP) | 77 | 56 | 1 | 20 |
 | 나츠 cast.08 (ISTP) | 25 | 25 | 0 | 0 |
 | 선택지 글 | 66 | 63 | 3 | 0 |
 | 플레이어 대사 | 13 | 13 | 0 | 0 |
@@ -33,7 +33,8 @@
 | 새얀 cast.01 (ENFP) | `LEN_TOO_MANY_SENTENCES` | warn | 1 |
 | 새얀 cast.01 (ENFP) | `PUNCT_EXCL_OVER` | warn | 5 |
 | 루아 cast.04 (INFP) | `LEN_TOO_MANY_SENTENCES` | warn | 1 |
-| 루아 cast.04 (INFP) | `VARIANT_MISSING` | fail | 18 |
+| 루아 cast.04 (INFP) | `VARIANT_EXTRA` | warn | 20 |
+| 루아 cast.04 (INFP) | `VARIANT_MISSING` | fail | 20 |
 | 선택지 글 | `LEN_TOO_MANY_SENTENCES` | warn | 3 |
 
 ## 배치 검사 (히로인별, 경고만)
@@ -56,27 +57,30 @@
 
 | 판정 | 줄 ID | 말투 | 문장 | 사유 |
 |---|---|---|---|---|
-| fail | `p3.common.m03.b2.choice.a.line.003` | polite | 시작도 전에 시간표부터 생기는 기분이네요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b2.choice.b.line.003` | polite | 정해진 것 없이 시작하는 거, 저는 좋아요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b2.choice.c.line.002` | polite | 박수 소리가 꽤 크네요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b3.choice.a.line.003` | polite | 아, 네… 그게 빠르긴 하겠네요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b3.choice.b.line.003` | polite | 기분으로 고르는 거, 좋네요. 저는… 따뜻한 거요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b3.choice.c.line.002` | polite | 그럼 저도… 그 옆에 거로 할게요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b3.line.003` | polite | …먼저 고르셔도 돼요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b4.choice.a.line.003` | polite | 숫자만 보니까, 그림이 갑자기 작아 보이네요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b4.choice.b.line.003` | polite | 이 그림처럼, 아직 없는 장면을 상상하게 되네요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b4.choice.c.line.002` | polite | 저도 한 장 받아 둘게요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b5.choice.a.line.002` | polite | 그럼 두 분, 조심히 들어가세요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b5.choice.b.line.001` | polite | 아… 네. 혼자 걷는 것보다 좋을 것 같아요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b5.line.003` | polite | 저는 도서관 쪽이요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b6.choice.a.line.005` | polite | 아… 오늘은 좀 지쳐서요. 다음에… 같이 가요. | LEN_TOO_MANY_SENTENCES(warn); VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b6.choice.b.line.005` | polite | 좋아요. 창가 자리가 아직 비어 있으면 좋겠네요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b6.choice.c.line.005` | polite | 네, 조심히 들어가세요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.b6.line.006` | polite | 불이 하나씩 켜지니까, 길이 이어지는 것 같아요. | VARIANT_MISSING(fail) |
-| fail | `p3.common.m03.entry.line.004` | polite | 아, 안녕하세요. …또 뵙네요. | VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b1.choice.a.line.003` | casual | 그렇게 놓으면 엽서가 다 비슷해 보일 것 같아. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b1.choice.b.line.003` | casual | 그럼 뒷면 문구도 이야기에 맞춰 고를게. 그게 더 잘 어울려. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b1.choice.c.line.002` | casual | 응, 나는 문구만 마저 고를게. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b1.line.003` | casual | 뒷면 문구는 고르고 있어. 어디에 놓느냐에 따라 달라질 것 같아. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b2.choice.a.line.003` | casual | 그때 일, 아직 마음속에 조용히 남아 있어. 꺼내 줘서 고마워. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b2.choice.a.line.004` | casual | 지난 일을 천천히 떠올리는 거, 나는 좋아해. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b2.choice.b.line.002` | casual | 응, 바람 얘기만 해도 충분하겠다. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b2.choice.c.line.003` | casual | 아, 바쁜가 보구나. 나는 그냥 듣고만 있을게. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b2.line.003` | casual | 벌써 5월이네. 다들 3월부터 어떻게 지냈어? | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b3.choice.a.line.003` | casual | 응, 상자가 먼저겠지. 이 장식은 그냥 버려지려나. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b3.choice.b.line.003` | casual | 고마워. 이 장식, 그냥 지나치지 않아 줘서. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b3.choice.c.line.002` | casual | 응, 다녀와. 여기는 우리가 정리하고 있을게. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b3.line.003` | casual | 이 종이 장식, 찢어졌네. 누가 하나하나 오린 걸 텐데. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b4.choice.a.line.003` | casual | 앞에서 사람들한테 말하는 거, 나는 좀 자신 없는데. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b4.choice.b.line.002` | casual | 응, 뒤에서 차분히 싸는 게 나는 편해. 엽서는 맡겨 줘. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b4.choice.c.line.002` | casual | 알았어. 손이 모자라면 불러 줘. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b4.line.003` | casual | 엽서는 젖으면 안 되니까, 비닐부터 씌울게. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b5.choice.b.line.002` | casual | 여기 오길 잘했다. 뒤에서 보면 무대가 한 장의 그림 같아. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.b5.choice.c.line.002` | casual | 거기도 괜찮겠다. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
+| fail | `p3.common.m05.entry.line.004` | casual | 안쪽 그늘은 좀 괜찮아. 가격표를 쓰는데, 종이가 자꾸 들썩여. | VARIANT_EXTRA(warn); VARIANT_MISSING(fail) |
 | warn | `p3.common.m03.b2.choice.b` | choice | 저요. 일단 하면서 맞춰 볼게요. | LEN_TOO_MANY_SENTENCES(warn) |
 | warn | `p3.common.m03.b5.choice.b.line.002` | casual | 오, 그럼 난 호수 쪽! 다들 잘 가! | PUNCT_EXCL_OVER(warn) |
 | warn | `p3.common.m03.b5.choice.c.line.003` | casual | 오, 기숙사 팀이네. 난 호수 쪽! 잘 가! | PUNCT_EXCL_OVER(warn) |
+| warn | `p3.common.m03.b6.choice.a.line.005` | polite | 아… 오늘은 좀 지쳐서요. 다음에… 같이 가요. | LEN_TOO_MANY_SENTENCES(warn) |
 | warn | `p3.common.m03.b6.choice.b.line.004` | casual | 도서관? 음… 오늘은 좀. 다음에 가자! | LEN_TOO_MANY_SENTENCES(warn) |
 | warn | `p3.common.m05.b1.choice.b.line.002` | casual | 좋아! 이건 아침 바람 편, 이건 벚꽃 편. 벌써 재밌다! | PUNCT_EXCL_OVER(warn) |
 | warn | `p3.common.m05.b4.choice.b` | choice | 앞은 내가 할게. 너희는 뒤에서 짐 싸 줘. | LEN_TOO_MANY_SENTENCES(warn) |
