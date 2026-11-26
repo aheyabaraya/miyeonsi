@@ -945,7 +945,7 @@ Status: 구현함 · 브랜치 `claude/f16-multibeat-1d4a0b`. 설계도 [`#f16-r
 옛 사건 여러 개가 새 사건 하나가 될 때(장면 사건 → 여러 비트 사건) 이전 줄에 적는다.
 
 ```json
-{"from": "96e5b67e…", "to": "f44e7961…", "kind": "mapped", "rulesPolicy": "applyForward",
+{"from": "96e5b67e…", "to": "1b49f6ac…", "kind": "mapped", "rulesPolicy": "applyForward",
  "eventMerge": {"p3.common.m03": ["p3.common.m03.entry", "p3.common.m03.b1", "…", "p3.common.m03.end"]}}
 ```
 
