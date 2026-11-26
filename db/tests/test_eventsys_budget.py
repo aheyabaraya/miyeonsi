@@ -52,7 +52,8 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(json.dumps(first, sort_keys=True), json.dumps(second, sort_keys=True))
         self.assertEqual(first['R5']['decision'], 'F27')
         self.assertEqual(first['R5']['bands']['10']['status'], 'PASS')
-        self.assertEqual(first['R5']['bands']['10']['ended']['pessimistic']['cast.08'], ['cut'])
+        # Scene-fill (F28) values: 나츠 under `min` now leaves by dropout (two bad months) before the May cut; both end the relationship (F27).
+        self.assertEqual(first['R5']['bands']['10']['ended']['pessimistic']['cast.08'], ['dropped'])
         self.assertEqual(first['knownItems'][0]['decision'], 'F26')
         self.assertEqual(first['knownItems'][0]['fixWith'], 'EV16')
         self.assertIn('byPolicyBand', first['simultaneous100AtBoundary'])

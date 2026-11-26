@@ -1,0 +1,1219 @@
+{
+ "ev.2024-03.opening": [
+  {
+   "beatID": "m03.b1",
+   "slots": [
+    "@main"
+   ],
+   "situationTag": "after_crowd_peak",
+   "options": [
+    {
+     "key": "a",
+     "family": "authored",
+     "appeal": null,
+     "intent": "join_crowd",
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5
+     }
+    },
+    {
+     "key": "b",
+     "family": "authored",
+     "appeal": null,
+     "intent": "quiet_company",
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5
+     }
+    },
+    {
+     "key": "c",
+     "family": "authored",
+     "appeal": null,
+     "intent": "keep_distance",
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0
+     }
+    }
+   ],
+   "flow": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "beatID": "m03.b2",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "J",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": -5,
+      "cast.08": -5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "P",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": 5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "beatID": "m03.b3",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "T",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": -5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "F",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": 5,
+      "cast.08": -5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "beatID": "m03.b4",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "S",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": -5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "N",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": 5,
+      "cast.08": -5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "beatID": "m03.b5",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": "@main",
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    },
+    {
+     "key": "b",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": "@a",
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 5,
+      "cast.08": 0
+     }
+    },
+    {
+     "key": "c",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": "@b",
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 5
+     }
+    }
+   ],
+   "flow": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "beatID": "m03.b6",
+   "slots": [
+    "@focus"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "E",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": -5,
+      "cast.08": -5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "I",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": 5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    null,
+    null,
+    null
+   ]
+  }
+ ],
+ "ev.2024-05.festival": [
+  {
+   "beatID": "m05.b1",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "S",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": -5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "N",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": 5,
+      "cast.08": -5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m05.b2",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "memory",
+     "appeal": null,
+     "intent": null,
+     "recall": [
+      "mem.m03_walk",
+      "act.since.m03"
+     ],
+     "favors": null,
+     "deltas": {
+      "cast.01": "+5 if memory on else 0",
+      "cast.04": "+5 if memory on else 0",
+      "cast.08": "+5 if memory on else 0"
+     }
+    },
+    {
+     "key": "b",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    },
+    {
+     "key": "c",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": -5,
+      "cast.08": -5
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m05.b3",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "T",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": -5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "F",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": 5,
+      "cast.08": -5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m05.b4",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": "practical_social_task",
+   "options": [
+    {
+     "key": "a",
+     "family": "authored",
+     "appeal": null,
+     "intent": "front_task",
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": -5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "b",
+     "family": "authored",
+     "appeal": null,
+     "intent": "back_task",
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 5,
+      "cast.08": -5
+     }
+    },
+    {
+     "key": "c",
+     "family": "authored",
+     "appeal": null,
+     "intent": "player_takes",
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m05.b5",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": "@main",
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    },
+    {
+     "key": "b",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": "@d",
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "c",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    "end_event",
+    "end_event",
+    "end_event"
+   ]
+  }
+ ],
+ "ev.2024-07.summer": [
+  {
+   "beatID": "m07.b1",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "J",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": -5,
+      "cast.08": -5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "P",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": 5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m07.b2",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "memory",
+     "appeal": null,
+     "intent": null,
+     "recall": [
+      "mem.m05_concert",
+      "act.since.m05"
+     ],
+     "favors": null,
+     "deltas": {
+      "cast.01": "+5 if memory on else 0",
+      "cast.04": "+5 if memory on else 0",
+      "cast.08": "+5 if memory on else 0"
+     }
+    },
+    {
+     "key": "b",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    },
+    {
+     "key": "c",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": -5,
+      "cast.08": -5
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m07.b3",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "E",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": -5,
+      "cast.08": -5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "I",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": 5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m07.b4",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": "own_passion_project",
+   "options": [
+    {
+     "key": "a",
+     "family": "authored",
+     "appeal": null,
+     "intent": "plan_together",
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": -5,
+      "cast.08": -5
+     }
+    },
+    {
+     "key": "b",
+     "family": "authored",
+     "appeal": null,
+     "intent": "improvise",
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": 5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "c",
+     "family": "authored",
+     "appeal": null,
+     "intent": "cheer_only",
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m07.b5",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "E",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": -5,
+      "cast.08": -5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "I",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": 5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    "end_event",
+    "end_event",
+    "end_event"
+   ]
+  }
+ ],
+ "ev.2024-10.exam": [
+  {
+   "beatID": "m10.b1",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "S",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": -5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "N",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": 5,
+      "cast.08": -5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m10.b2",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "T",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": -5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "F",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": 5,
+      "cast.08": -5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m10.b3",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "E",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": -5,
+      "cast.08": -5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "I",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": 5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m10.b4",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "memory",
+     "appeal": null,
+     "intent": null,
+     "recall": [
+      "mem.m03_walk",
+      "mem.m05_concert"
+     ],
+     "favors": null,
+     "deltas": {
+      "cast.01": "+5 if memory on else 0",
+      "cast.04": "+5 if memory on else 0",
+      "cast.08": "+5 if memory on else 0"
+     }
+    },
+    {
+     "key": "b",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    },
+    {
+     "key": "c",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": -5,
+      "cast.08": -5
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m10.b5",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": "long_alone",
+   "options": [
+    {
+     "key": "a",
+     "family": "authored",
+     "appeal": null,
+     "intent": "visit",
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": 5,
+      "cast.08": 0
+     }
+    },
+    {
+     "key": "b",
+     "family": "authored",
+     "appeal": null,
+     "intent": "short_message",
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "c",
+     "family": "authored",
+     "appeal": null,
+     "intent": "leave_alone",
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": -5,
+      "cast.04": -5,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m10.b6",
+   "slots": [
+    "@main",
+    "@a",
+    "@b"
+   ],
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": "@main",
+     "deltas": {
+      "cast.01": 5,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    },
+    {
+     "key": "b",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": "@d",
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 5,
+      "cast.08": 5
+     }
+    },
+    {
+     "key": "c",
+     "family": "authored",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.01": 0,
+      "cast.04": 0,
+      "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    "end_event",
+    "end_event",
+    "end_event"
+   ]
+  }
+ ]
+}

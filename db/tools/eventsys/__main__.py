@@ -1,7 +1,7 @@
 """CLI for prototype event counts, budget checks and validation."""
 import argparse
 import json
-from . import budget, count, scenes
+from . import budget, count, scenes, scene_seed
 from .model import events, unresolved
 
 
@@ -78,11 +78,14 @@ def render(command, result):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=('count', 'budget', 'validate', 'scenes'))
+    parser.add_argument('command', choices=('count', 'budget', 'validate', 'scenes', 'seed-scenes'))
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--storage', action='store_true', help='scenes: also hash the background files outside git')
     parser.add_argument('--block', help='scenes: print the line-agent scene context for one scene ID')
     args = parser.parse_args(argv)
+    if args.command == 'seed-scenes':
+        print('SEEDED scene-fill events: ' + json.dumps(scene_seed.build(), sort_keys=True))
+        return
     if args.command == 'scenes' and args.block:
         print(json.dumps(scenes.scene_block(args.block), ensure_ascii=False, indent=1))
         return

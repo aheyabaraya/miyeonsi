@@ -278,7 +278,7 @@ screen say(who, what):
         add Solid("#fffffff5") xpos 64 ypos 694 xysize (1472, 172)
     frame:
         id "nameplate"
-        background Frame("images/ui/scene-nameplate.png", 18, 18)
+        background Frame(Transform("images/ui/scene-nameplate.png", matrixcolor=TintMatrix(speaker_color(active_speaker_id))), 18, 18)
         xpos 90 ypos 650 xysize (240, 55) padding (12, 0)
         text (who or "이야기") id "who" size 30 bold True color "#ffffff" xalign .5 yalign .5 xmaximum 216
     window:

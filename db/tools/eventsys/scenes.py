@@ -101,7 +101,8 @@ def check(storage=False):
         if scene is None:
             problems.append(f"S010: {ev['id']} sceneInfo.sceneID {info.get('sceneID')} not in scenes.json")
             continue
-        expect = {'weather': WEATHER_KO[scene['weather']], 'clock': scene['clock'],
+        event_date = next(e['date'] for e in scenes['events'] if any(x['sceneID'] == scene['sceneID'] for x in e['scenes']))
+        expect = {'date': scene.get('date', event_date), 'weather': WEATHER_KO.get(scene['weather']), 'clock': scene['clock'],
                   'place': scene['location']['nameKo'] + (' 앞' if scene['location']['nameKo'] == '정문' else '')}
         if any(info.get(k) != v for k, v in expect.items()) or ev.get('scene') != scene['background']:
             problems.append(f"S010: {ev['id']} sceneInfo/scene differ from scenes.json {scene['sceneID']}")

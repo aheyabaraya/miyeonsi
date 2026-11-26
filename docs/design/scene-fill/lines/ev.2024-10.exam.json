@@ -1,0 +1,512 @@
+{
+ "eventID": "ev.2024-10.exam",
+ "status": "draft — voice checker pending (F14, F22)",
+ "writer": "Claude subagent (scene-fill), 2026-11-26",
+ "registers": {
+  "cast.01": "casual",
+  "cast.04": "casual",
+  "cast.08": "casual"
+ },
+ "scenes": [
+  {
+   "sceneID": "ev.2024-10.exam.entry",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "중간고사 전날 오후 세 시. 도서관은 자리 맡기로 북적였고, 창밖 산은 단풍이 한창이었다."
+    },
+    {
+     "speaker": "narrator",
+     "text": "출입 게이트 옆 자판기 앞에 {cast:cast.08|이} 서 있었다."
+    },
+    {
+     "speaker": "natsu",
+     "text": "왔네. 예약한 방, 3층 맞지?"
+    },
+    {
+     "speaker": "narrator",
+     "text": "3층 그룹 스터디룸 앞에서는 {cast:cast.01|이} 두꺼운 요약 노트를 흔들고 있었다."
+    },
+    {
+     "speaker": "saeyan",
+     "text": "왔다! 이거 봐, 내 요약 노트. 두께 장난 아니지?"
+    },
+    {
+     "speaker": "lua",
+     "text": "나 여기 사흘째야. 오늘은 혼자가 아니라서 좀 다행이다."
+    }
+   ]
+  },
+  {
+   "sceneID": "m10.b1",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "스터디룸을 두 시간 빌렸다. 범위는 넓고 시간은 없었다."
+    },
+    {
+     "speaker": "narrator",
+     "text": "{cast:cast.01|은} 화이트보드에 마인드맵을 그리기 시작했고, {cast:cast.04|은} 기출문제 묶음을 넘겼다."
+    },
+    {
+     "speaker": "natsu",
+     "text": "두 시간. 타이머 맞췄어."
+    }
+   ],
+   "prompt": "어떻게 공부할까?",
+   "options": [
+    {
+     "key": "a",
+     "text": "기출부터 순서대로 하나씩 풀자.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|이} 바로 타이머 시작 버튼을 눌렀다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "아, 마인드맵 아직 반밖에 못 그렸는데."
+      },
+      {
+       "speaker": "lua",
+       "text": "응. 근데 문제만 계속 넘기면 머리가 좀 굳더라."
+      }
+     ]
+    },
+    {
+     "key": "b",
+     "text": "전체 흐름부터 그림으로 잡자.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|은} 타이머를 쥔 채 화이트보드를 말없이 봤다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "그치! 이거 다 이어 놓으면 한눈에 보인다니까."
+      },
+      {
+       "speaker": "lua",
+       "text": "좋다. 이야기처럼 이어지면 나는 잘 외워져."
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "text": "일단 범위부터 넷으로 나누자.",
+     "reactions": [
+      {
+       "speaker": "saeyan",
+       "text": "넷으로? 좋아, 그럼 나는 앞부분 할게."
+      },
+      {
+       "speaker": "lua",
+       "text": "응, 나는 아무 데나 괜찮아."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "sceneID": "m10.b2",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "저녁 여덟 시. 창밖은 깜깜해졌고, 형광등 아래로 피곤이 쌓였다."
+    },
+    {
+     "speaker": "narrator",
+     "text": "{cast:cast.08|이} 채점표를 내려놓았다. {cast:cast.04|은} 크게 틀린 모의 문제만 오래 보고 있었다."
+    },
+    {
+     "speaker": "saeyan",
+     "text": "일단 과자부터 먹자. 당 떨어지면 아무것도 안 돼."
+    }
+   ],
+   "prompt": "뭐라고 말을 건넬까?",
+   "options": [
+    {
+     "key": "a",
+     "text": "어디서 틀렸는지 같이 짚어 보자.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|이} 고개를 끄덕이며 채점표를 다시 집었다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "지금 바로? 숨 좀 돌리고 해도 되잖아."
+      },
+      {
+       "speaker": "lua",
+       "text": "응, 알아. 그건 그냥 내가 혼자 볼게."
+      }
+     ]
+    },
+    {
+     "key": "b",
+     "text": "많이 지쳤지? 잠깐 쉬었다 하자.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|은} 말없이 시계를 한 번 봤다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "그치? 자, 과자 먹고 다시 힘내자!"
+      },
+      {
+       "speaker": "lua",
+       "text": "고마워. 사실 좀 울컥했었어."
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "text": "밤샘할지부터 정하고 다시 하자.",
+     "reactions": [
+      {
+       "speaker": "saeyan",
+       "text": "밤샘이라. 나는 할 수 있을 것 같기도 하고."
+      },
+      {
+       "speaker": "lua",
+       "text": "나는 조금만 더 있다가 정할래."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "sceneID": "m10.b3",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "밤 열 시. 스터디룸 예약이 끝나 2층 24시간 열람실로 옮겼다. 빈자리는 띄엄띄엄뿐이었다."
+    },
+    {
+     "speaker": "saeyan",
+     "text": "저기! 저 끝에 네 자리 붙어 있어."
+    },
+    {
+     "speaker": "narrator",
+     "text": "{cast:cast.04|은} 창가 1인석 쪽을 보고, {cast:cast.08|은} 콘센트 있는 자리를 찾고 있었다."
+    }
+   ],
+   "prompt": "어디에 앉을까?",
+   "options": [
+    {
+     "key": "a",
+     "text": "저기 네 자리에 같이 붙어 앉자.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.04|이} 창가 쪽을 한 번 돌아봤다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "역시! 같이 앉아야 안 졸리지."
+      },
+      {
+       "speaker": "lua",
+       "text": "응, 그래. 저기로 가자."
+      }
+     ]
+    },
+    {
+     "key": "b",
+     "text": "각자 편한 자리에 흩어져 앉자.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|은} 고개만 끄덕이고 콘센트 옆자리로 갔다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "흩어져? 혼자 앉으면 나 바로 졸 텐데."
+      },
+      {
+       "speaker": "lua",
+       "text": "고마워. 그 창가 자리, 아까부터 보고 있었어."
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "text": "일단 빈자리부터 하나 잡고 보자.",
+     "reactions": [
+      {
+       "speaker": "saeyan",
+       "text": "그래, 일단 가방부터 내려놓자."
+      },
+      {
+       "speaker": "lua",
+       "text": "응. 어디든 조용하면 괜찮아."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "sceneID": "m10.b4",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "자정 직전, 바람을 쐬러 도서관 앞 계단에 나왔다. 가로등 아래로 낙엽이 굴러갔다."
+    },
+    {
+     "speaker": "narrator",
+     "text": "{cast:cast.04|은} 계단 끝에 앉아 무릎을 끌어안았고, {cast:cast.08|은} 가로등에 기대섰다."
+    },
+    {
+     "speaker": "saeyan",
+     "text": "자, 코코아. 벌써 10월이라니, 3월이 엊그제 같아."
+    }
+   ],
+   "prompt": "무슨 이야기를 할까?",
+   "options": [
+    {
+     "key": "a",
+     "text": "봄에 같이 있었던 날, 기억나?",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "바람에 낙엽 몇 장이 발치로 굴러왔다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "봄 얘기 좋다. 그때는 다들 엄청 어색했잖아."
+      },
+      {
+       "speaker": "lua",
+       "text": "봄이라. 그때랑 지금은 바람 냄새부터 다르네."
+      }
+     ],
+     "memoryLines": {
+      "cast.01": "나는 기억나. 그때 네가 옆에 있어서 되게 든든했어.",
+      "cast.04": "나도 그때 생각 가끔 해. 말은 안 했지만.",
+      "cast.08": "기억나. 그때, 나쁘지 않았어."
+     }
+    },
+    {
+     "key": "b",
+     "text": "내일 시험 끝나면 뭐 할 거야?",
+     "reactions": [
+      {
+       "speaker": "saeyan",
+       "text": "끝나면? 당연히 놀아야지. 뭐 할지는 그때 정하자."
+      },
+      {
+       "speaker": "lua",
+       "text": "일단 푹 자고 싶어. 그다음은 잘 모르겠다."
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "text": "(휴대폰으로 시험 범위만 넘겨 본다.)",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "이야기가 끊기고, 한동안 바람 소리만 났다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "아, 응. 공부해야지. 들어가자."
+      },
+      {
+       "speaker": "lua",
+       "text": "응. 내 얘기는 다음에 해도 돼."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "sceneID": "m10.b5",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "새벽 한 시, 기숙사 방. 넷이 만든 단체방에 {cast:cast.01|이} 응원 이모티콘을 잔뜩 보냈다."
+    },
+    {
+     "speaker": "saeyan",
+     "text": "내일 시험장에서 봐! 다들 진짜 파이팅이야."
+    },
+    {
+     "speaker": "natsu",
+     "text": "ㅇㅋ"
+    },
+    {
+     "speaker": "narrator",
+     "text": "{cast:cast.04|은} 며칠째 혼자 공부한다며 단체방에 답이 없었다."
+    }
+   ],
+   "prompt": "답이 없는 {cast:cast.04|에게} 어떻게 할까?",
+   "options": [
+    {
+     "key": "a",
+     "text": "내일 아침에 기숙사 앞으로 데리러 갈게.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "한참 뒤, {cast:cast.04|의} 답장이 올라왔다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "좋다! 아침엔 다 같이 도서관 가자."
+      },
+      {
+       "speaker": "lua",
+       "text": "응. 사실 좀 외로웠어. 기다릴게, 고마워."
+      }
+     ]
+    },
+    {
+     "key": "b",
+     "text": "무리하지 말고 내일 시험장에서 봐.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.04|의} 답장은 없었지만, 읽음 표시는 금방 사라졌다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "맞아, 다들 이제 자자. 내일 봐."
+      },
+      {
+       "speaker": "natsu",
+       "text": "ㅇㅇ. 너도 자."
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "text": "집중하는 중이면 방해 안 할게.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "한참 뒤, {cast:cast.04|의} 짧은 답장이 올라왔다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "에이, 그렇게 말하면 좀 쓸쓸하잖아."
+      },
+      {
+       "speaker": "lua",
+       "text": "응. 혼자 하는 거 익숙해. 내일 봐."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "sceneID": "m10.b6",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "시험 날 아침 일곱 시 반. 맑고 찬 햇빛이 2층 열람실 창가에 비스듬히 들었다."
+    },
+    {
+     "speaker": "narrator",
+     "text": "{cast:cast.04|은} 창가에서 문제를 넘기고, 그 옆에서 {cast:cast.08|이} 보온병 커피를 따랐다."
+    },
+    {
+     "speaker": "saeyan",
+     "text": "시험까지 한 시간 반! 나 요약 노트 두 권 있는데, 하나 볼래?"
+    }
+   ],
+   "prompt": "마지막 30분, 누구와 볼까?",
+   "options": [
+    {
+     "key": "a",
+     "text": "좋아, 그 노트 같이 보자.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.01|이} 노트 한 권을 내 앞에 활짝 펼쳤다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "좋아! 별표 친 데만 보면 돼, 내가 장담해."
+      },
+      {
+       "speaker": "lua",
+       "text": "응, 둘이 잘 맞춰 봐. 나도 여기 마저 볼게."
+      }
+     ]
+    },
+    {
+     "key": "b",
+     "text": "창가에서 같이 문제 풀어도 돼?",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|이} 말없이 의자를 하나 빼 주었다."
+      },
+      {
+       "speaker": "lua",
+       "text": "응, 앉아. 여기 햇빛 들어서 좋아."
+      },
+      {
+       "speaker": "natsu",
+       "text": "컵 하나 더 있어. 마셔."
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "text": "난 혼자 한 번만 훑어볼게.",
+     "reactions": [
+      {
+       "speaker": "saeyan",
+       "text": "알았어. 끝나고 답 맞춰 보자!"
+      },
+      {
+       "speaker": "lua",
+       "text": "응. 조용히 볼 때 잘 들어오는 날도 있지."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "sceneID": "ev.2024-10.exam.ending",
+   "lines": [
+    {
+     "speaker": "naingi",
+     "text": "드디어 시험장 앞이네. 3월에 쭈뼛대던 새내기가 벌써 중간고사라니."
+    },
+    {
+     "speaker": "naingi",
+     "text": "일곱 달 내내 이 몸이 붙어 다닌 보람이 있지."
+    },
+    {
+     "speaker": "player",
+     "text": "응원이면 짧게 해 줘. 곧 들어가야 돼."
+    },
+    {
+     "speaker": "naingi",
+     "text": "짧게? 내 응원은 원래 길어. 됐고, 들어가서 다 맞히고 와."
+    }
+   ],
+   "conclusions": {
+    "cast.01": {
+     "good": "{cast:cast.01|은} 어젯밤부터 표정이 계속 밝더라. 너랑 있는 게 즐거운가 봐.",
+     "same": "{cast:cast.01|은} 늘 하던 대로였어. 나쁘진 않은데, 아직 딱 그 정도.",
+     "bad": "{cast:cast.01|은} 웃고는 있는데 눈이 안 웃더라. 시험 끝나면 먼저 말 걸어 봐."
+    },
+    "cast.04": {
+     "good": "{cast:cast.04|은} 말은 적어도, 너 볼 때 표정이 많이 풀렸어.",
+     "same": "{cast:cast.04|은} 아직 문을 반쯤만 열어 둔 느낌이야. 천천히 가.",
+     "bad": "{cast:cast.04|이} 조용히 한 발 물러난 것 같더라. 저런 애는 서운한 게 오래가."
+    },
+    "cast.08": {
+     "good": "{cast:cast.08|은} 말 한마디 없어도 네 옆자리는 안 피하더라. 그게 걔 방식이야.",
+     "same": "{cast:cast.08|은} 평소랑 똑같아. 걔 표정 읽으려면 너도 아직 멀었어.",
+     "bad": "{cast:cast.08|이} 핸드폰만 보던데. 괜히 간섭받는다고 느꼈을지도 몰라."
+    }
+   }
+  }
+ ]
+}

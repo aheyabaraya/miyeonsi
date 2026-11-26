@@ -563,7 +563,7 @@
   },
   {
    "eventID": "ev.2024-07.summer",
-   "title": "7월 방학 전",
+   "title": "계절학기 종강 날",
    "date": "2024-07-19",
    "weekday": "금",
    "insertAfter": "p3.saeyan.summer",
@@ -809,7 +809,8 @@
      "sourceNote": "5쪽 법칙 4, 11·12쪽, 점검 F17",
      "speaker": "naingi"
     }
-   ]
+   ],
+   "titleNote": "각색(F28, 2026-11-26 Founder가 결정을 맡김): 프로토타입 표의 「7월 방학 전」은 본편 7/19가 이미 방학이라 어긋난다. 날짜는 그대로 두고 사건 이름을 「계절학기 종강 날」로 바꿨다(가장 작은 고침: 달력·본편·점수 그대로)."
   },
   {
    "eventID": "ev.2024-10.exam",
@@ -854,7 +855,8 @@
      "adaptation": [
       "사건 전체를 시험 전날(10/24)부터 시험 날 아침(10/25)까지로 둔 것"
      ],
-     "sourceNote": "중간고사 3쪽, 도서관 5쪽"
+     "sourceNote": "중간고사 3쪽, 도서관 5쪽",
+     "date": "2024-10-24"
     },
     {
      "sceneID": "m10.b1",
@@ -889,7 +891,8 @@
      "adaptation": [
       "그룹 스터디"
      ],
-     "sourceNote": "prototype.md 2절 b1"
+     "sourceNote": "prototype.md 2절 b1",
+     "date": "2024-10-24"
     },
     {
      "sceneID": "m10.b2",
@@ -924,7 +927,8 @@
      "adaptation": [
       "모의 문제 장면"
      ],
-     "sourceNote": "prototype.md 2절 b2 밤샘"
+     "sourceNote": "prototype.md 2절 b2 밤샘",
+     "date": "2024-10-24"
     },
     {
      "sceneID": "m10.b3",
@@ -959,7 +963,8 @@
      "adaptation": [
       "자리 다툼을 빈자리 찾기로 둔 것"
      ],
-     "sourceNote": "prototype.md 2절 b3"
+     "sourceNote": "prototype.md 2절 b3",
+     "date": "2024-10-24"
     },
     {
      "sceneID": "m10.b4",
@@ -995,7 +1000,8 @@
      "moodKo": "찬 바람, 낙엽, 가로등. 시험 전날 밤의 고요",
      "background": "bg.library.front.autumn_night_windy",
      "adaptation": [],
-     "sourceNote": "가을 바람 12쪽, prototype.md 2절 b4"
+     "sourceNote": "가을 바람 12쪽, prototype.md 2절 b4",
+     "date": "2024-10-24"
     },
     {
      "sceneID": "m10.b5",
@@ -1032,7 +1038,8 @@
       "시험 전날 연락을 단체방 장면으로 둔 것",
       "혼자 지낸 사람을 @a로 둔 것(INFP 함정 자리)"
      ],
-     "sourceNote": "상황 태그 long_alone, 함정 근거 INFP.md 7.5·9절 1번(F14)"
+     "sourceNote": "상황 태그 long_alone, 함정 근거 INFP.md 7.5·9절 1번(F14)",
+     "date": "2024-10-25"
     },
     {
      "sceneID": "m10.b6",
@@ -1068,7 +1075,8 @@
      "adaptation": [
       "시험 날 아침 마지막 복습"
      ],
-     "sourceNote": "prototype.md 2절 b6"
+     "sourceNote": "prototype.md 2절 b6",
+     "date": "2024-10-25"
     },
     {
      "sceneID": "ev.2024-10.exam.ending",
@@ -1093,7 +1101,8 @@
       "마무리를 기숙사가 아니라 시험장 앞에서 하는 것(사건이 시험 직전에 끝나서. 나인기는 학교 안 지박령 5쪽 법칙 3)"
      ],
      "sourceNote": "5쪽 법칙 3, 14쪽 5번(10월 80)",
-     "speaker": "naingi"
+     "speaker": "naingi",
+     "date": "2024-10-25"
     }
    ]
   }

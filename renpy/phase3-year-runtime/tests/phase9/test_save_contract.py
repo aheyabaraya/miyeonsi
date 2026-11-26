@@ -348,7 +348,12 @@ class GuardedEffects(unittest.TestCase):
         option = next(o for n in template['nodes'] for o in n.get('options', []) if o.get('effects'))
         option['effects'][0]['when'] = {'kind': 'affectionAtLeast', 'gameCastID': '@cast', 'value': 0}
         catalog = L.annual(bundle=bundle)
-        guarded = [e for n in catalog['nodes'].values() for o in n.get('options', []) for e in o['effects'] if 'when' in e]
+        # Scene-fill content already carries guarded effects (memory reads, the walk partner);
+        # the injected template guard is the only one added on top of them.
+        seen = lambda cat: [e for n in cat['nodes'].values() for o in n.get('options', []) for e in o['effects'] if 'when' in e]
+        baseline = seen(L.annual())
+        guarded = [e for e in seen(catalog) if e not in baseline]
+        self.assertEqual(len(seen(catalog)), len(baseline) + 1)
         self.assertEqual(len(guarded), 1)
         self.assertEqual(guarded[0]['when']['gameCastID'], 'cast.01')
 

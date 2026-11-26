@@ -98,15 +98,19 @@ init -9 python:
     def portrait_stage(actor_ids):
         return bool(actor_ids) and all(ACTOR_MANIFESTS[a].get('motionMode') == 'portrait' for a in actor_ids)
 
+    def speaker_color(speaker_id):
+        # Nameplate colour token from data (seed speaker/member name_color -> speakers.*.nameColor).
+        return (catalog['raw'].get('speakers', {}).get(speaker_id) or {}).get('nameColor', '#7896d7')
+
     def scene_badge_text():
         # Top-right badge: date · weather · clock · place. Weather/clock/place come
         # from the event's exported sceneInfo (scene-fill); events without it show the date.
-        source = run_state
-        day = datetime.date.fromisoformat(narrative_core.date_for(source, catalog))
-        parts = ["%d년 %d월 %d일 %s" % (day.year, day.month, day.day, "월화수목금토일"[day.weekday()])]
         node = current_node()
         event = catalog['events'].get(node.get('eventID')) if node else None
         info = (event or {}).get('sceneInfo') or {}
+        # A scene may sit on another day than its calendar entry (October: the night before).
+        day = datetime.date.fromisoformat(info.get('date') or narrative_core.date_for(run_state, catalog))
+        parts = ["%d년 %d월 %d일 %s" % (day.year, day.month, day.day, "월화수목금토일"[day.weekday()])]
         for key in ('weather', 'clock', 'place'):
             if info.get(key):
                 parts.append(info[key])

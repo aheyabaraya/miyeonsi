@@ -73,13 +73,13 @@ class AnnualLegalPaths(unittest.TestCase):
 
     def test_000_immutable_authored_contract_and_explicit_B(self):
         global SOURCE_FIELD_COUNT
-        # 51 draft events + scene-fill p3.common.opening_gate (seed-authored, 2024-03-29)
-        self.assertEqual(len(self.catalog['events']), 52)
-        self.assertEqual(len(self.catalog['choiceIDs']), 101)
+        # 51 draft events + 30 scene-fill events (seed-authored: 4 prototype events, one game event per scene)
+        self.assertEqual(len(self.catalog['events']), 81)
+        self.assertEqual(len(self.catalog['choiceIDs']), 101 + 66)
         self.assertIn('p3.saeyan.project.choice.sound.lake', self.catalog['choiceIDs'])
         self.assertIn('p3.saeyan.project.choice.sound.library', self.catalog['choiceIDs'])
         self.assertEqual([self.catalog['calendar'][i]['date'] for i in self.catalog['calendarOrder']],
-                         p.BUDGET['calendarDates'])
+                         p.CALENDAR_DATES)
         self.assertEqual(sum(day['activityBudget'] for day in self.raw['calendarEntries']), 26)
         self.assertEqual(self.raw['calendarEntries'][-1]['activityBudget'], 0)
         self.assertEqual(self.raw['rules']['endingPolicy'], 'comparison-B-development-only')
@@ -164,8 +164,8 @@ class AnnualLegalPaths(unittest.TestCase):
                             day_state = run.state
                         else:
                             # Next date starts after all mandatory/optional work on this date.
-                            index = p.BUDGET['calendarDates'].index(date)
-                            next_date = p.BUDGET['calendarDates'][index + 1]
+                            index = p.CALENDAR_DATES.index(date)
+                            next_date = p.CALENDAR_DATES[index + 1]
                             entry = next(day for day in self.raw['calendarEntries'] if day['date'] == next_date)
                             event_id = entry['mandatoryEvents'][0]
                             if event_id.startswith('@selected.'):
@@ -291,7 +291,7 @@ class AnnualLegalPaths(unittest.TestCase):
                     result, status = core.execute(checkpoint, self.catalog, core.command_for(checkpoint, 'choose', option['id']))
                     self.assertEqual(status, 'Committed')
                     self.assertEqual(p.digest(checkpoint), before_hash)
-                    self.assertEqual(core.affection(result, p.CAST), min(100, max(0, core.affection(checkpoint, p.CAST) + p.affection_delta(option))))
+                    self.assertEqual(core.affection(result, p.CAST), min(100, max(0, core.affection(checkpoint, p.CAST) + p.affection_delta(option, state=checkpoint))))
                     self.assertEqual(result['buddy']['bond'], min(100, max(0, checkpoint['buddy']['bond'] + p.bond_delta(option))))
                     self.assertEqual(result['calendar']['activitySpent'], checkpoint['calendar']['activitySpent'])
                     self.assertNotIn(event_id, result['completedEvents'])

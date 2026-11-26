@@ -469,7 +469,11 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 | FS-SCN-08 | 정보 띠 「날짜 요일 · 날씨 · 시각 · 장소」: 날짜는 달력, 나머지는 사건 `sceneInfo`. 없으면 날짜만 | 구현됨 | `game/motion.rpy` `scene_badge_text()`, 시드 `event.extra_json.sceneInfo` | 기획서 16~17쪽(게임 내 시간·날씨) |
 | FS-SCN-09 | 최종 초상(새얀·루아·나츠) 움직임 없는 한 장, 목업 배치(1명 800 / 2명 528·1072 / 3명 320·800·1280, 540×720). 선택 화면은 왼쪽에 작게 | 구현됨 | `game/p4_composition.py` `portrait=True`, `game/data/*_actor.json`(내보낸 것) | 승인된 초상 교체(PR 8 미룬 일) |
 | FS-SCN-10 | 배경은 장면 ID로 찾는다: 옛 ID는 기존 표, `bg.*`는 내보낸 `year.json` `scenes`(시드 `scene`) | 구현됨 | `game/motion.rpy` `stage_background()` | F30 |
-| FS-SCN-11 | 3월 b5 장면 사건 `p3.common.opening_gate`: 2024-03-29 `p3.saeyan.project` 뒤, 등장 새얀·루아·나츠, 새얀 한 줄, 선택 없음 | 구현됨 | 시드 → `yeardb.py export` → `year.json` | 장면 채우기 README 9절 |
+| FS-SCN-11 | (1차, 대체됨) 3월 b5 한 장면 사건. 2차에서 FS-SCN-12로 바뀜 | 대체됨 | — | README 9절 |
+| FS-SCN-12 | 4개 사건 모든 대사(도입·본문·선택지·반응·결론, 초안 350줄·선택지 66개)를 장면 하나 = 필수 게임 사건 하나로 게임에 넣음. 10월은 새 달력 날 2024-10-24 | 구현됨(말투 검사 전 초안) | `docs/design/scene-fill/lines/*.json` → `python3 -m db.tools.eventsys seed-scenes` → 시드 → 내보내기 | Founder 2026-11-26, README 10절 |
+| FS-SCN-13 | 기억 읽기·같이 걸은 사람 점수를 조건 효과(`when`)로, 달 결론을 조건 `groupOutcome`(달 비트 사건들의 호감 합)으로 | 구현됨 | 마이그레이션 012(seed 13), `p2_core.group_outcome` | F16 |
+| FS-SCN-14 | 이름표 색 토큰: 히로인 16명(`member.name_color`)·나인기·플레이어·서술·침입한 목소리(`speaker.name_color`) → `speakers.*.nameColor` → 이름표 물들임 | 구현됨 | `screens.rpy` `say`, `motion.rpy` `speaker_color()` | Founder 2026-11-26 |
+| FS-SCN-15 | 3명 등장이면 사건 주인 히로인을 가운데에(목업과 같은 줄) | 구현됨 | `p4_composition.compose(portrait=True)` | 목업 |
 
 ### 동작 흐름
 1. 작가(이 세션)가 앞 사건 흐름(본편 같은 날 사건, 앞 공통 사건의 기억·결론, 등장 규칙)을 읽고 `scenes.json`을 쓴다.
@@ -482,7 +486,8 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 - 장면 맥락에는 플레이어가 고른 것·점수·기억 상태를 넣지 않는다(F16 한 갈래). 기억은 꽂는 한마디로만.
 - 7월 사건 이름 「방학 전」과 본편 7/19(이미 방학)가 어긋난다. 장면은 계절학기 마지막 날로 두고 Founder 결정을 기다린다.
 - 배경 권리: 「Founder-commissioned generation, release clearance not yet confirmed」(시드 `rights_status` `unknown`). 개발 빌드에는 들어가지만 출시 채널 검사(A003)는 막는다.
-- 3월 b5는 선택 없는 사건이다. 결정(누구와 걸을까)과 기억 쓰기는 F16 런타임 뒤에 같은 사건 ID에 붙인다. 이미 3/29를 지난 세이브는 이 사건을 보지 않는다.
+- 단순화(README 10.4): 5·7·10월도 세 사람 모두 등장, 감정 이동 없음, 단계별 반응 없음, 3월 b6 초상 없음, 셋 다 같은 점수면 나츠는 서술로만 반응. 이미 그 날짜를 지난 세이브는 새 사건을 보지 않는다.
+- 달 비트 묶음 안 사건은 사건별 결론·이탈 규칙을 돌리지 않는다(달 결론은 `groupOutcome`).
 - 초상 흰 테두리(H8)는 알려진 항목으로 남는다.
 
 ### 확인한 것
@@ -490,5 +495,5 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 - `python3 -m db.tools.eventsys scenes --storage`: 결과는 PR 「확인」 절.
 - `python3 -m db.tools.eventsys budget`: R1·R2·R4~R8 PASS, R3 UNKNOWN(EV10), 미정 입력 0.
 - `python3 -m unittest discover -s db/tests -p 'test_eventsys*.py'`: 결과는 PR 「확인」 절.
-- `bash renpy/phase3-year-runtime/scripts/local_verify.sh`(Python만): 통과. 세이브 호환 6 inventories, 4 migrations.
-- Ren'Py 실행·lint·플레이 시험: 안 함(Founder 지시). 목업은 Pillow 합성.
+- `bash renpy/phase3-year-runtime/scripts/local_verify.sh`(Python만): 통과. 세이브 호환 6 inventories, 4 migrations. 새 시험 `test_scene_fill_flow`, `test_name_colors`.
+- Ren'Py(Founder 허락, 필요한 부분만): lint exit 0, 3월 길 한 번 + 스크린숏 5장(README 10.6). 전체 자동 플레이는 안 함.

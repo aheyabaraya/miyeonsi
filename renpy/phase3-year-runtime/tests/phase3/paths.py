@@ -20,11 +20,15 @@ import p2_core as core
 
 DRAFT = json.loads((DRAFT_ROOT / 'data/saeyan-year.draft.json').read_text())
 BUDGET = json.loads((DRAFT_ROOT / 'qa/MBTI_BUDGET.json').read_text())
+# Scene-fill adds one mandatory-only day (2024-10-24, the October prototype event) to the draft calendar.
+SCENE_FILL_DATES = ['2024-10-24']
+CALENDAR_DATES = sorted(BUDGET['calendarDates'] + SCENE_FILL_DATES)
 AUTHORED = {event['id']: event for event in DRAFT['events']}
 # Seed-authored events added after the draft froze (scene-fill p3.common.opening_gate):
 # the oracle reads them from the exported year, which is seed-generated and byte-checked.
-AUTHORED.update({event['id']: event for event in json.loads((ROOT / 'game/data/year.json').read_text())['events']
-                 if event['id'] not in AUTHORED})
+YEAR_RAW = json.loads((ROOT / 'game/data/year.json').read_text())
+AUTHORED.update({event['id']: event for event in YEAR_RAW['events'] if event['id'] not in AUTHORED})
+SCENE_FILL_EVENTS = {event['id'] for event in YEAR_RAW['events'] if event.get('sceneInfo')}
 GATE_DATE = '2024-10-25'
 LAST_ACTIVITY_DATE = '2025-01-17'
 FINAL_DATE = '2025-02-14'
@@ -70,10 +74,12 @@ def schedule_for(row):
             for day in row['schedule']}
 
 
-def affection_delta(option, cast=CAST):
+def affection_delta(option, cast=CAST, state=None):
     # The planner drives the Saeyan route; guest-heroine (cast.04) affection is not its target.
+    # With a state, guarded effects (scene-fill `when`) count only when the guard holds.
     return sum(effect['amount'] for effect in option.get('effects', [])
-               if effect['kind'] == 'affection' and effect.get('gameCastID', cast) == cast)
+               if effect['kind'] == 'affection' and effect.get('gameCastID', cast) == cast
+               and (state is None or independent_condition(effect.get('when'), state)))
 
 
 def bond_delta(option):
@@ -87,6 +93,11 @@ def pick_option(state, catalog, outcome='happy', main_policy='positive', bond_po
     override = (overrides or {}).get(event_id)
     if override:
         return next(o for o in options if o['id'] == override or o['id'].endswith('.choice.' + override))
+    if event_id in SCENE_FILL_EVENTS:
+        # Scene-fill events (seed-authored) keep the annual Saeyan QA budget unchanged: take the
+        # option that leaves Saeyan's affection alone. Their own paths are walked in
+        # tests/phase9/test_scene_fill_flow.py.
+        return min(options, key=lambda o: (abs(affection_delta(o)), o.get('displayOrder', 0), o['id']))
     if event_id == 'p3.saeyan.finale':
         suffix = 'identify' if outcome == 'happy' else 'unresolved'
         return next(o for o in options if o['id'].endswith('.' + suffix))
@@ -127,7 +138,17 @@ def independent_condition(condition, state):
     if kind == 'completedEvent':
         return (condition['id'] in state['completedEvents']) == condition.get('value', True)
     if kind == 'choiceMade':
-        return any(row['id'] == condition['id'] for row in state['transcript']) == condition.get('value', True)
+        # The transcript keeps a recent window only; choicesMade keeps every chosen option ID.
+        made = any(row['id'] == condition['id'] for row in state['transcript']) or condition['id'] in state.get('choicesMade', [])
+        return made == condition.get('value', True)
+    if kind == 'groupOutcome':
+        # Scene-fill (seed 13): F16 conclusion over one month's beat events, from the
+        # per-occurrence records and the exported thresholds (not the reducer's helper).
+        group = YEAR_RAW['outcomeGroups'][condition['group']]
+        total = sum(o['track'][condition['gameCastID']]['deltaSum'] for o in state['occurrences'].values()
+                    if o['eventID'] in group['events'] and condition['gameCastID'] in o.get('track', {}))
+        outcome = 'good' if total >= group['goodMinSum'] else 'bad' if total <= group['badMaxSum'] else 'same'
+        return outcome == condition['outcome']
     if kind == 'affectionAtLeast':
         return state['relationships'][condition['gameCastID']]['affection'] >= condition['value']
     if kind == 'bondAtLeast':
@@ -343,7 +364,7 @@ class LegalRun:
             check(state['calendar']['activitySpent'] == 0, self.label + ': final zero budget')
             check(core.activity_budget(state, catalog) == 0, self.label + ': actual final budget zero')
             check(core.available_events(state, catalog) == [], self.label + ': final no activities')
-            check(self.entered_dates == BUDGET['calendarDates'], self.label + ': all 14 dates visited')
+            check(self.entered_dates == CALENDAR_DATES, self.label + ': all %d dates visited' % len(CALENDAR_DATES))
             # Policy B is an explicit comparison-only test policy, not production approval.
             aff, bond = core.affection(state, CAST), state['buddy']['bond']
             identity = state['flags'].get('identity_revealed', False)

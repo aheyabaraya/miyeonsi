@@ -64,11 +64,14 @@ def ui():
     # Mock: box (60,690)-(1540,870) r22 white a225, border (150,170,210) 3px; nameplate (90,650)-(330,705) r16 (120,150,215,240);
     # badge (1040,24)-(1576,70) r12 solid black.
     rounded((120, 120), 22, (255, 255, 255, 225), (150, 170, 210, 255), 3).save(GAME / 'images/ui/scene-dialogue-box.png')
-    rounded((80, 80), 16, (120, 150, 215, 240)).save(GAME / 'images/ui/scene-nameplate.png')
+    # White plate tinted at runtime with the speaker's nameColor token (speakers.*.nameColor).
+    rounded((80, 80), 16, (255, 255, 255, 240)).save(GAME / 'images/ui/scene-nameplate.png')
     rounded((60, 60), 12, (0, 0, 0, 255)).save(GAME / 'images/ui/scene-badge.png')
 
 
 if __name__ == '__main__':
-    backgrounds()
-    portraits()
+    import sys
+    if '--ui' not in sys.argv:
+        backgrounds()
+        portraits()
     ui()

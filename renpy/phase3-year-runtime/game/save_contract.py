@@ -193,6 +193,10 @@ FIELD_CLASSES = (
     ('speakers.*.name', TEXT),
     ('speakers.*.actorID', TEXT),
     ('scenes.*', TEXT),
+    # Scene-fill (seed 13): nameplate colour token per speaker (display only).
+    ('speakers.*.nameColor', TEXT),
+    # Scene-fill (seed 13): month conclusion groups decide which wrap-up lines show.
+    ('outcomeGroups.*', STRUCTURE),
     ('worldFlags', STRUCTURE),
     ('relationshipFlags', STRUCTURE),
     ('clues', STRUCTURE),
@@ -253,7 +257,8 @@ FIELD_CLASSES = (
 # Map-valued fields whose keys are data IDs (matched by '*' in patterns).
 MAP_FIELDS = frozenset(('initialProfiles', 'affection', 'speakers', 'scenes', 'milestones', 'endings',
                         'templates', 'text', 'profiles', 'characters', 'parameters', 'voiceOverrides',
-                        'nodeIDMap', 'choiceIDMap', 'reasonVariantLines', 'parameterOverrides'))
+                        'nodeIDMap', 'choiceIDMap', 'reasonVariantLines', 'parameterOverrides',
+                        'outcomeGroups'))
 # Lists whose order carries no meaning: sorted by key inside fingerprints so a
 # reordered export does not look like a structure change.
 UNORDERED = {'events': 'id', 'casts': 'gameCastID', 'routes': 'routeID', 'calendarEntries': 'id',

@@ -13,6 +13,7 @@
   "p3.cal.2024-07-19",
   "p3.cal.2024-08-23",
   "p3.cal.2024-09-20",
+  "p3.cal.2024-10-24",
   "p3.cal.2024-10-25",
   "p3.cal.2024-11-15",
   "p3.cal.2024-12-20",
@@ -31,6 +32,72 @@
   "p3.common.echo.choice.together": "p3.common.echo",
   "p3.common.identity_check.choice.practical": "p3.common.identity_check",
   "p3.common.identity_check.choice.together": "p3.common.identity_check",
+  "p3.common.m03.b1.choice.a": "p3.common.m03.b1",
+  "p3.common.m03.b1.choice.b": "p3.common.m03.b1",
+  "p3.common.m03.b1.choice.c": "p3.common.m03.b1",
+  "p3.common.m03.b2.choice.a": "p3.common.m03.b2",
+  "p3.common.m03.b2.choice.b": "p3.common.m03.b2",
+  "p3.common.m03.b2.choice.c": "p3.common.m03.b2",
+  "p3.common.m03.b3.choice.a": "p3.common.m03.b3",
+  "p3.common.m03.b3.choice.b": "p3.common.m03.b3",
+  "p3.common.m03.b3.choice.c": "p3.common.m03.b3",
+  "p3.common.m03.b4.choice.a": "p3.common.m03.b4",
+  "p3.common.m03.b4.choice.b": "p3.common.m03.b4",
+  "p3.common.m03.b4.choice.c": "p3.common.m03.b4",
+  "p3.common.m03.b5.choice.a": "p3.common.m03.b5",
+  "p3.common.m03.b5.choice.b": "p3.common.m03.b5",
+  "p3.common.m03.b5.choice.c": "p3.common.m03.b5",
+  "p3.common.m03.b6.choice.a": "p3.common.m03.b6",
+  "p3.common.m03.b6.choice.b": "p3.common.m03.b6",
+  "p3.common.m03.b6.choice.c": "p3.common.m03.b6",
+  "p3.common.m05.b1.choice.a": "p3.common.m05.b1",
+  "p3.common.m05.b1.choice.b": "p3.common.m05.b1",
+  "p3.common.m05.b1.choice.c": "p3.common.m05.b1",
+  "p3.common.m05.b2.choice.a": "p3.common.m05.b2",
+  "p3.common.m05.b2.choice.b": "p3.common.m05.b2",
+  "p3.common.m05.b2.choice.c": "p3.common.m05.b2",
+  "p3.common.m05.b3.choice.a": "p3.common.m05.b3",
+  "p3.common.m05.b3.choice.b": "p3.common.m05.b3",
+  "p3.common.m05.b3.choice.c": "p3.common.m05.b3",
+  "p3.common.m05.b4.choice.a": "p3.common.m05.b4",
+  "p3.common.m05.b4.choice.b": "p3.common.m05.b4",
+  "p3.common.m05.b4.choice.c": "p3.common.m05.b4",
+  "p3.common.m05.b5.choice.a": "p3.common.m05.b5",
+  "p3.common.m05.b5.choice.b": "p3.common.m05.b5",
+  "p3.common.m05.b5.choice.c": "p3.common.m05.b5",
+  "p3.common.m07.b1.choice.a": "p3.common.m07.b1",
+  "p3.common.m07.b1.choice.b": "p3.common.m07.b1",
+  "p3.common.m07.b1.choice.c": "p3.common.m07.b1",
+  "p3.common.m07.b2.choice.a": "p3.common.m07.b2",
+  "p3.common.m07.b2.choice.b": "p3.common.m07.b2",
+  "p3.common.m07.b2.choice.c": "p3.common.m07.b2",
+  "p3.common.m07.b3.choice.a": "p3.common.m07.b3",
+  "p3.common.m07.b3.choice.b": "p3.common.m07.b3",
+  "p3.common.m07.b3.choice.c": "p3.common.m07.b3",
+  "p3.common.m07.b4.choice.a": "p3.common.m07.b4",
+  "p3.common.m07.b4.choice.b": "p3.common.m07.b4",
+  "p3.common.m07.b4.choice.c": "p3.common.m07.b4",
+  "p3.common.m07.b5.choice.a": "p3.common.m07.b5",
+  "p3.common.m07.b5.choice.b": "p3.common.m07.b5",
+  "p3.common.m07.b5.choice.c": "p3.common.m07.b5",
+  "p3.common.m10.b1.choice.a": "p3.common.m10.b1",
+  "p3.common.m10.b1.choice.b": "p3.common.m10.b1",
+  "p3.common.m10.b1.choice.c": "p3.common.m10.b1",
+  "p3.common.m10.b2.choice.a": "p3.common.m10.b2",
+  "p3.common.m10.b2.choice.b": "p3.common.m10.b2",
+  "p3.common.m10.b2.choice.c": "p3.common.m10.b2",
+  "p3.common.m10.b3.choice.a": "p3.common.m10.b3",
+  "p3.common.m10.b3.choice.b": "p3.common.m10.b3",
+  "p3.common.m10.b3.choice.c": "p3.common.m10.b3",
+  "p3.common.m10.b4.choice.a": "p3.common.m10.b4",
+  "p3.common.m10.b4.choice.b": "p3.common.m10.b4",
+  "p3.common.m10.b4.choice.c": "p3.common.m10.b4",
+  "p3.common.m10.b5.choice.a": "p3.common.m10.b5",
+  "p3.common.m10.b5.choice.b": "p3.common.m10.b5",
+  "p3.common.m10.b5.choice.c": "p3.common.m10.b5",
+  "p3.common.m10.b6.choice.a": "p3.common.m10.b6",
+  "p3.common.m10.b6.choice.b": "p3.common.m10.b6",
+  "p3.common.m10.b6.choice.c": "p3.common.m10.b6",
   "p3.common.memory_review.choice.practical": "p3.common.memory_review",
   "p3.common.memory_review.choice.together": "p3.common.memory_review",
   "p3.common.prologue.choice.practical": "p3.common.prologue",
@@ -141,8 +208,37 @@
   "p3.common.evidence_review": "mandatory",
   "p3.common.exam": "mandatory",
   "p3.common.identity_check": "mandatory",
+  "p3.common.m03.b1": "mandatory",
+  "p3.common.m03.b2": "mandatory",
+  "p3.common.m03.b3": "mandatory",
+  "p3.common.m03.b4": "mandatory",
+  "p3.common.m03.b5": "mandatory",
+  "p3.common.m03.b6": "mandatory",
+  "p3.common.m03.end": "mandatory",
+  "p3.common.m03.entry": "mandatory",
+  "p3.common.m05.b1": "mandatory",
+  "p3.common.m05.b2": "mandatory",
+  "p3.common.m05.b3": "mandatory",
+  "p3.common.m05.b4": "mandatory",
+  "p3.common.m05.b5": "mandatory",
+  "p3.common.m05.end": "mandatory",
+  "p3.common.m05.entry": "mandatory",
+  "p3.common.m07.b1": "mandatory",
+  "p3.common.m07.b2": "mandatory",
+  "p3.common.m07.b3": "mandatory",
+  "p3.common.m07.b4": "mandatory",
+  "p3.common.m07.b5": "mandatory",
+  "p3.common.m07.end": "mandatory",
+  "p3.common.m07.entry": "mandatory",
+  "p3.common.m10.b1": "mandatory",
+  "p3.common.m10.b2": "mandatory",
+  "p3.common.m10.b3": "mandatory",
+  "p3.common.m10.b4": "mandatory",
+  "p3.common.m10.b5": "mandatory",
+  "p3.common.m10.b6": "mandatory",
+  "p3.common.m10.end": "mandatory",
+  "p3.common.m10.entry": "mandatory",
   "p3.common.memory_review": "mandatory",
-  "p3.common.opening_gate": "mandatory",
   "p3.common.orientation": "mandatory",
   "p3.common.possession": "mandatory",
   "p3.common.prologue": "mandatory",
@@ -692,6 +788,1614 @@
    "dialogue",
    "p3.common.identity_check"
   ],
+  "p3.common.m03.b1.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m03.b1"
+  ],
+  "p3.common.m03.b1.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m03.b1"
+  ],
+  "p3.common.m03.b1.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m03.b1"
+  ],
+  "p3.common.m03.b1.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m03.b1"
+  ],
+  "p3.common.m03.b1.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m03.b1"
+  ],
+  "p3.common.m03.b1.complete": [
+   "complete",
+   "p3.common.m03.b1"
+  ],
+  "p3.common.m03.b1.decision": [
+   "choice",
+   "p3.common.m03.b1"
+  ],
+  "p3.common.m03.b1.line.001": [
+   "dialogue",
+   "p3.common.m03.b1"
+  ],
+  "p3.common.m03.b1.line.002": [
+   "dialogue",
+   "p3.common.m03.b1"
+  ],
+  "p3.common.m03.b1.line.003": [
+   "dialogue",
+   "p3.common.m03.b1"
+  ],
+  "p3.common.m03.b1.line.004": [
+   "dialogue",
+   "p3.common.m03.b1"
+  ],
+  "p3.common.m03.b2.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m03.b2"
+  ],
+  "p3.common.m03.b2.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m03.b2"
+  ],
+  "p3.common.m03.b2.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m03.b2"
+  ],
+  "p3.common.m03.b2.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m03.b2"
+  ],
+  "p3.common.m03.b2.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m03.b2"
+  ],
+  "p3.common.m03.b2.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m03.b2"
+  ],
+  "p3.common.m03.b2.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m03.b2"
+  ],
+  "p3.common.m03.b2.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m03.b2"
+  ],
+  "p3.common.m03.b2.complete": [
+   "complete",
+   "p3.common.m03.b2"
+  ],
+  "p3.common.m03.b2.decision": [
+   "choice",
+   "p3.common.m03.b2"
+  ],
+  "p3.common.m03.b2.line.001": [
+   "dialogue",
+   "p3.common.m03.b2"
+  ],
+  "p3.common.m03.b2.line.002": [
+   "dialogue",
+   "p3.common.m03.b2"
+  ],
+  "p3.common.m03.b2.line.003": [
+   "dialogue",
+   "p3.common.m03.b2"
+  ],
+  "p3.common.m03.b2.line.004": [
+   "dialogue",
+   "p3.common.m03.b2"
+  ],
+  "p3.common.m03.b3.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m03.b3"
+  ],
+  "p3.common.m03.b3.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m03.b3"
+  ],
+  "p3.common.m03.b3.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m03.b3"
+  ],
+  "p3.common.m03.b3.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m03.b3"
+  ],
+  "p3.common.m03.b3.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m03.b3"
+  ],
+  "p3.common.m03.b3.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m03.b3"
+  ],
+  "p3.common.m03.b3.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m03.b3"
+  ],
+  "p3.common.m03.b3.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m03.b3"
+  ],
+  "p3.common.m03.b3.complete": [
+   "complete",
+   "p3.common.m03.b3"
+  ],
+  "p3.common.m03.b3.decision": [
+   "choice",
+   "p3.common.m03.b3"
+  ],
+  "p3.common.m03.b3.line.001": [
+   "dialogue",
+   "p3.common.m03.b3"
+  ],
+  "p3.common.m03.b3.line.002": [
+   "dialogue",
+   "p3.common.m03.b3"
+  ],
+  "p3.common.m03.b3.line.003": [
+   "dialogue",
+   "p3.common.m03.b3"
+  ],
+  "p3.common.m03.b3.line.004": [
+   "dialogue",
+   "p3.common.m03.b3"
+  ],
+  "p3.common.m03.b4.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m03.b4"
+  ],
+  "p3.common.m03.b4.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m03.b4"
+  ],
+  "p3.common.m03.b4.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m03.b4"
+  ],
+  "p3.common.m03.b4.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m03.b4"
+  ],
+  "p3.common.m03.b4.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m03.b4"
+  ],
+  "p3.common.m03.b4.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m03.b4"
+  ],
+  "p3.common.m03.b4.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m03.b4"
+  ],
+  "p3.common.m03.b4.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m03.b4"
+  ],
+  "p3.common.m03.b4.complete": [
+   "complete",
+   "p3.common.m03.b4"
+  ],
+  "p3.common.m03.b4.decision": [
+   "choice",
+   "p3.common.m03.b4"
+  ],
+  "p3.common.m03.b4.line.001": [
+   "dialogue",
+   "p3.common.m03.b4"
+  ],
+  "p3.common.m03.b4.line.002": [
+   "dialogue",
+   "p3.common.m03.b4"
+  ],
+  "p3.common.m03.b4.line.003": [
+   "dialogue",
+   "p3.common.m03.b4"
+  ],
+  "p3.common.m03.b4.line.004": [
+   "dialogue",
+   "p3.common.m03.b4"
+  ],
+  "p3.common.m03.b5.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m03.b5"
+  ],
+  "p3.common.m03.b5.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m03.b5"
+  ],
+  "p3.common.m03.b5.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m03.b5"
+  ],
+  "p3.common.m03.b5.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m03.b5"
+  ],
+  "p3.common.m03.b5.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m03.b5"
+  ],
+  "p3.common.m03.b5.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m03.b5"
+  ],
+  "p3.common.m03.b5.choice.c.line.003": [
+   "dialogue",
+   "p3.common.m03.b5"
+  ],
+  "p3.common.m03.b5.complete": [
+   "complete",
+   "p3.common.m03.b5"
+  ],
+  "p3.common.m03.b5.decision": [
+   "choice",
+   "p3.common.m03.b5"
+  ],
+  "p3.common.m03.b5.line.001": [
+   "dialogue",
+   "p3.common.m03.b5"
+  ],
+  "p3.common.m03.b5.line.002": [
+   "dialogue",
+   "p3.common.m03.b5"
+  ],
+  "p3.common.m03.b5.line.003": [
+   "dialogue",
+   "p3.common.m03.b5"
+  ],
+  "p3.common.m03.b5.line.004": [
+   "dialogue",
+   "p3.common.m03.b5"
+  ],
+  "p3.common.m03.b6.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.a.line.004": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.a.line.005": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.a.line.006": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.b.line.004": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.b.line.005": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.b.line.006": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.c.line.003": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.c.line.004": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.c.line.005": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.choice.c.line.006": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.complete": [
+   "complete",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.decision": [
+   "choice",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.line.001": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.line.002": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.line.003": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.line.004": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.line.005": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.line.006": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.line.007": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.line.008": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.b6.line.009": [
+   "dialogue",
+   "p3.common.m03.b6"
+  ],
+  "p3.common.m03.end.complete": [
+   "complete",
+   "p3.common.m03.end"
+  ],
+  "p3.common.m03.end.line.001": [
+   "dialogue",
+   "p3.common.m03.end"
+  ],
+  "p3.common.m03.end.line.002": [
+   "dialogue",
+   "p3.common.m03.end"
+  ],
+  "p3.common.m03.end.line.003": [
+   "dialogue",
+   "p3.common.m03.end"
+  ],
+  "p3.common.m03.end.line.004": [
+   "dialogue",
+   "p3.common.m03.end"
+  ],
+  "p3.common.m03.end.line.005": [
+   "dialogue",
+   "p3.common.m03.end"
+  ],
+  "p3.common.m03.end.line.006": [
+   "dialogue",
+   "p3.common.m03.end"
+  ],
+  "p3.common.m03.end.line.007": [
+   "dialogue",
+   "p3.common.m03.end"
+  ],
+  "p3.common.m03.end.line.008": [
+   "dialogue",
+   "p3.common.m03.end"
+  ],
+  "p3.common.m03.end.line.009": [
+   "dialogue",
+   "p3.common.m03.end"
+  ],
+  "p3.common.m03.end.line.010": [
+   "dialogue",
+   "p3.common.m03.end"
+  ],
+  "p3.common.m03.end.line.011": [
+   "dialogue",
+   "p3.common.m03.end"
+  ],
+  "p3.common.m03.end.line.012": [
+   "dialogue",
+   "p3.common.m03.end"
+  ],
+  "p3.common.m03.entry.complete": [
+   "complete",
+   "p3.common.m03.entry"
+  ],
+  "p3.common.m03.entry.line.001": [
+   "dialogue",
+   "p3.common.m03.entry"
+  ],
+  "p3.common.m03.entry.line.002": [
+   "dialogue",
+   "p3.common.m03.entry"
+  ],
+  "p3.common.m03.entry.line.003": [
+   "dialogue",
+   "p3.common.m03.entry"
+  ],
+  "p3.common.m03.entry.line.004": [
+   "dialogue",
+   "p3.common.m03.entry"
+  ],
+  "p3.common.m03.entry.line.005": [
+   "dialogue",
+   "p3.common.m03.entry"
+  ],
+  "p3.common.m03.entry.line.006": [
+   "dialogue",
+   "p3.common.m03.entry"
+  ],
+  "p3.common.m05.b1.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m05.b1"
+  ],
+  "p3.common.m05.b1.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m05.b1"
+  ],
+  "p3.common.m05.b1.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m05.b1"
+  ],
+  "p3.common.m05.b1.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m05.b1"
+  ],
+  "p3.common.m05.b1.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m05.b1"
+  ],
+  "p3.common.m05.b1.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m05.b1"
+  ],
+  "p3.common.m05.b1.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m05.b1"
+  ],
+  "p3.common.m05.b1.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m05.b1"
+  ],
+  "p3.common.m05.b1.complete": [
+   "complete",
+   "p3.common.m05.b1"
+  ],
+  "p3.common.m05.b1.decision": [
+   "choice",
+   "p3.common.m05.b1"
+  ],
+  "p3.common.m05.b1.line.001": [
+   "dialogue",
+   "p3.common.m05.b1"
+  ],
+  "p3.common.m05.b1.line.002": [
+   "dialogue",
+   "p3.common.m05.b1"
+  ],
+  "p3.common.m05.b1.line.003": [
+   "dialogue",
+   "p3.common.m05.b1"
+  ],
+  "p3.common.m05.b1.line.004": [
+   "dialogue",
+   "p3.common.m05.b1"
+  ],
+  "p3.common.m05.b2.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.choice.a.line.004": [
+   "dialogue",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.choice.a.line.005": [
+   "dialogue",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.choice.c.line.003": [
+   "dialogue",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.complete": [
+   "complete",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.decision": [
+   "choice",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.line.001": [
+   "dialogue",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.line.002": [
+   "dialogue",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.line.003": [
+   "dialogue",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b2.line.004": [
+   "dialogue",
+   "p3.common.m05.b2"
+  ],
+  "p3.common.m05.b3.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m05.b3"
+  ],
+  "p3.common.m05.b3.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m05.b3"
+  ],
+  "p3.common.m05.b3.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m05.b3"
+  ],
+  "p3.common.m05.b3.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m05.b3"
+  ],
+  "p3.common.m05.b3.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m05.b3"
+  ],
+  "p3.common.m05.b3.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m05.b3"
+  ],
+  "p3.common.m05.b3.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m05.b3"
+  ],
+  "p3.common.m05.b3.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m05.b3"
+  ],
+  "p3.common.m05.b3.complete": [
+   "complete",
+   "p3.common.m05.b3"
+  ],
+  "p3.common.m05.b3.decision": [
+   "choice",
+   "p3.common.m05.b3"
+  ],
+  "p3.common.m05.b3.line.001": [
+   "dialogue",
+   "p3.common.m05.b3"
+  ],
+  "p3.common.m05.b3.line.002": [
+   "dialogue",
+   "p3.common.m05.b3"
+  ],
+  "p3.common.m05.b3.line.003": [
+   "dialogue",
+   "p3.common.m05.b3"
+  ],
+  "p3.common.m05.b3.line.004": [
+   "dialogue",
+   "p3.common.m05.b3"
+  ],
+  "p3.common.m05.b4.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m05.b4"
+  ],
+  "p3.common.m05.b4.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m05.b4"
+  ],
+  "p3.common.m05.b4.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m05.b4"
+  ],
+  "p3.common.m05.b4.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m05.b4"
+  ],
+  "p3.common.m05.b4.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m05.b4"
+  ],
+  "p3.common.m05.b4.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m05.b4"
+  ],
+  "p3.common.m05.b4.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m05.b4"
+  ],
+  "p3.common.m05.b4.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m05.b4"
+  ],
+  "p3.common.m05.b4.complete": [
+   "complete",
+   "p3.common.m05.b4"
+  ],
+  "p3.common.m05.b4.decision": [
+   "choice",
+   "p3.common.m05.b4"
+  ],
+  "p3.common.m05.b4.line.001": [
+   "dialogue",
+   "p3.common.m05.b4"
+  ],
+  "p3.common.m05.b4.line.002": [
+   "dialogue",
+   "p3.common.m05.b4"
+  ],
+  "p3.common.m05.b4.line.003": [
+   "dialogue",
+   "p3.common.m05.b4"
+  ],
+  "p3.common.m05.b4.line.004": [
+   "dialogue",
+   "p3.common.m05.b4"
+  ],
+  "p3.common.m05.b5.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m05.b5"
+  ],
+  "p3.common.m05.b5.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m05.b5"
+  ],
+  "p3.common.m05.b5.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m05.b5"
+  ],
+  "p3.common.m05.b5.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m05.b5"
+  ],
+  "p3.common.m05.b5.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m05.b5"
+  ],
+  "p3.common.m05.b5.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m05.b5"
+  ],
+  "p3.common.m05.b5.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m05.b5"
+  ],
+  "p3.common.m05.b5.complete": [
+   "complete",
+   "p3.common.m05.b5"
+  ],
+  "p3.common.m05.b5.decision": [
+   "choice",
+   "p3.common.m05.b5"
+  ],
+  "p3.common.m05.b5.line.001": [
+   "dialogue",
+   "p3.common.m05.b5"
+  ],
+  "p3.common.m05.b5.line.002": [
+   "dialogue",
+   "p3.common.m05.b5"
+  ],
+  "p3.common.m05.b5.line.003": [
+   "dialogue",
+   "p3.common.m05.b5"
+  ],
+  "p3.common.m05.b5.line.004": [
+   "dialogue",
+   "p3.common.m05.b5"
+  ],
+  "p3.common.m05.end.complete": [
+   "complete",
+   "p3.common.m05.end"
+  ],
+  "p3.common.m05.end.line.001": [
+   "dialogue",
+   "p3.common.m05.end"
+  ],
+  "p3.common.m05.end.line.002": [
+   "dialogue",
+   "p3.common.m05.end"
+  ],
+  "p3.common.m05.end.line.003": [
+   "dialogue",
+   "p3.common.m05.end"
+  ],
+  "p3.common.m05.end.line.004": [
+   "dialogue",
+   "p3.common.m05.end"
+  ],
+  "p3.common.m05.end.line.005": [
+   "dialogue",
+   "p3.common.m05.end"
+  ],
+  "p3.common.m05.end.line.006": [
+   "dialogue",
+   "p3.common.m05.end"
+  ],
+  "p3.common.m05.end.line.007": [
+   "dialogue",
+   "p3.common.m05.end"
+  ],
+  "p3.common.m05.end.line.008": [
+   "dialogue",
+   "p3.common.m05.end"
+  ],
+  "p3.common.m05.end.line.009": [
+   "dialogue",
+   "p3.common.m05.end"
+  ],
+  "p3.common.m05.end.line.010": [
+   "dialogue",
+   "p3.common.m05.end"
+  ],
+  "p3.common.m05.end.line.011": [
+   "dialogue",
+   "p3.common.m05.end"
+  ],
+  "p3.common.m05.end.line.012": [
+   "dialogue",
+   "p3.common.m05.end"
+  ],
+  "p3.common.m05.entry.complete": [
+   "complete",
+   "p3.common.m05.entry"
+  ],
+  "p3.common.m05.entry.line.001": [
+   "dialogue",
+   "p3.common.m05.entry"
+  ],
+  "p3.common.m05.entry.line.002": [
+   "dialogue",
+   "p3.common.m05.entry"
+  ],
+  "p3.common.m05.entry.line.003": [
+   "dialogue",
+   "p3.common.m05.entry"
+  ],
+  "p3.common.m05.entry.line.004": [
+   "dialogue",
+   "p3.common.m05.entry"
+  ],
+  "p3.common.m05.entry.line.005": [
+   "dialogue",
+   "p3.common.m05.entry"
+  ],
+  "p3.common.m07.b1.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m07.b1"
+  ],
+  "p3.common.m07.b1.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m07.b1"
+  ],
+  "p3.common.m07.b1.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m07.b1"
+  ],
+  "p3.common.m07.b1.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m07.b1"
+  ],
+  "p3.common.m07.b1.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m07.b1"
+  ],
+  "p3.common.m07.b1.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m07.b1"
+  ],
+  "p3.common.m07.b1.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m07.b1"
+  ],
+  "p3.common.m07.b1.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m07.b1"
+  ],
+  "p3.common.m07.b1.complete": [
+   "complete",
+   "p3.common.m07.b1"
+  ],
+  "p3.common.m07.b1.decision": [
+   "choice",
+   "p3.common.m07.b1"
+  ],
+  "p3.common.m07.b1.line.001": [
+   "dialogue",
+   "p3.common.m07.b1"
+  ],
+  "p3.common.m07.b1.line.002": [
+   "dialogue",
+   "p3.common.m07.b1"
+  ],
+  "p3.common.m07.b1.line.003": [
+   "dialogue",
+   "p3.common.m07.b1"
+  ],
+  "p3.common.m07.b1.line.004": [
+   "dialogue",
+   "p3.common.m07.b1"
+  ],
+  "p3.common.m07.b2.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.choice.a.line.004": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.choice.a.line.005": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.choice.a.line.006": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.choice.c.line.003": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.complete": [
+   "complete",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.decision": [
+   "choice",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.line.001": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.line.002": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.line.003": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b2.line.004": [
+   "dialogue",
+   "p3.common.m07.b2"
+  ],
+  "p3.common.m07.b3.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m07.b3"
+  ],
+  "p3.common.m07.b3.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m07.b3"
+  ],
+  "p3.common.m07.b3.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m07.b3"
+  ],
+  "p3.common.m07.b3.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m07.b3"
+  ],
+  "p3.common.m07.b3.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m07.b3"
+  ],
+  "p3.common.m07.b3.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m07.b3"
+  ],
+  "p3.common.m07.b3.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m07.b3"
+  ],
+  "p3.common.m07.b3.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m07.b3"
+  ],
+  "p3.common.m07.b3.complete": [
+   "complete",
+   "p3.common.m07.b3"
+  ],
+  "p3.common.m07.b3.decision": [
+   "choice",
+   "p3.common.m07.b3"
+  ],
+  "p3.common.m07.b3.line.001": [
+   "dialogue",
+   "p3.common.m07.b3"
+  ],
+  "p3.common.m07.b3.line.002": [
+   "dialogue",
+   "p3.common.m07.b3"
+  ],
+  "p3.common.m07.b3.line.003": [
+   "dialogue",
+   "p3.common.m07.b3"
+  ],
+  "p3.common.m07.b3.line.004": [
+   "dialogue",
+   "p3.common.m07.b3"
+  ],
+  "p3.common.m07.b4.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m07.b4"
+  ],
+  "p3.common.m07.b4.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m07.b4"
+  ],
+  "p3.common.m07.b4.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m07.b4"
+  ],
+  "p3.common.m07.b4.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m07.b4"
+  ],
+  "p3.common.m07.b4.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m07.b4"
+  ],
+  "p3.common.m07.b4.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m07.b4"
+  ],
+  "p3.common.m07.b4.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m07.b4"
+  ],
+  "p3.common.m07.b4.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m07.b4"
+  ],
+  "p3.common.m07.b4.complete": [
+   "complete",
+   "p3.common.m07.b4"
+  ],
+  "p3.common.m07.b4.decision": [
+   "choice",
+   "p3.common.m07.b4"
+  ],
+  "p3.common.m07.b4.line.001": [
+   "dialogue",
+   "p3.common.m07.b4"
+  ],
+  "p3.common.m07.b4.line.002": [
+   "dialogue",
+   "p3.common.m07.b4"
+  ],
+  "p3.common.m07.b4.line.003": [
+   "dialogue",
+   "p3.common.m07.b4"
+  ],
+  "p3.common.m07.b4.line.004": [
+   "dialogue",
+   "p3.common.m07.b4"
+  ],
+  "p3.common.m07.b5.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m07.b5"
+  ],
+  "p3.common.m07.b5.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m07.b5"
+  ],
+  "p3.common.m07.b5.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m07.b5"
+  ],
+  "p3.common.m07.b5.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m07.b5"
+  ],
+  "p3.common.m07.b5.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m07.b5"
+  ],
+  "p3.common.m07.b5.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m07.b5"
+  ],
+  "p3.common.m07.b5.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m07.b5"
+  ],
+  "p3.common.m07.b5.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m07.b5"
+  ],
+  "p3.common.m07.b5.complete": [
+   "complete",
+   "p3.common.m07.b5"
+  ],
+  "p3.common.m07.b5.decision": [
+   "choice",
+   "p3.common.m07.b5"
+  ],
+  "p3.common.m07.b5.line.001": [
+   "dialogue",
+   "p3.common.m07.b5"
+  ],
+  "p3.common.m07.b5.line.002": [
+   "dialogue",
+   "p3.common.m07.b5"
+  ],
+  "p3.common.m07.b5.line.003": [
+   "dialogue",
+   "p3.common.m07.b5"
+  ],
+  "p3.common.m07.b5.line.004": [
+   "dialogue",
+   "p3.common.m07.b5"
+  ],
+  "p3.common.m07.end.complete": [
+   "complete",
+   "p3.common.m07.end"
+  ],
+  "p3.common.m07.end.line.001": [
+   "dialogue",
+   "p3.common.m07.end"
+  ],
+  "p3.common.m07.end.line.002": [
+   "dialogue",
+   "p3.common.m07.end"
+  ],
+  "p3.common.m07.end.line.003": [
+   "dialogue",
+   "p3.common.m07.end"
+  ],
+  "p3.common.m07.end.line.004": [
+   "dialogue",
+   "p3.common.m07.end"
+  ],
+  "p3.common.m07.end.line.005": [
+   "dialogue",
+   "p3.common.m07.end"
+  ],
+  "p3.common.m07.end.line.006": [
+   "dialogue",
+   "p3.common.m07.end"
+  ],
+  "p3.common.m07.end.line.007": [
+   "dialogue",
+   "p3.common.m07.end"
+  ],
+  "p3.common.m07.end.line.008": [
+   "dialogue",
+   "p3.common.m07.end"
+  ],
+  "p3.common.m07.end.line.009": [
+   "dialogue",
+   "p3.common.m07.end"
+  ],
+  "p3.common.m07.end.line.010": [
+   "dialogue",
+   "p3.common.m07.end"
+  ],
+  "p3.common.m07.end.line.011": [
+   "dialogue",
+   "p3.common.m07.end"
+  ],
+  "p3.common.m07.end.line.012": [
+   "dialogue",
+   "p3.common.m07.end"
+  ],
+  "p3.common.m07.end.line.013": [
+   "dialogue",
+   "p3.common.m07.end"
+  ],
+  "p3.common.m07.entry.complete": [
+   "complete",
+   "p3.common.m07.entry"
+  ],
+  "p3.common.m07.entry.line.001": [
+   "dialogue",
+   "p3.common.m07.entry"
+  ],
+  "p3.common.m07.entry.line.002": [
+   "dialogue",
+   "p3.common.m07.entry"
+  ],
+  "p3.common.m07.entry.line.003": [
+   "dialogue",
+   "p3.common.m07.entry"
+  ],
+  "p3.common.m07.entry.line.004": [
+   "dialogue",
+   "p3.common.m07.entry"
+  ],
+  "p3.common.m07.entry.line.005": [
+   "dialogue",
+   "p3.common.m07.entry"
+  ],
+  "p3.common.m10.b1.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m10.b1"
+  ],
+  "p3.common.m10.b1.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m10.b1"
+  ],
+  "p3.common.m10.b1.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m10.b1"
+  ],
+  "p3.common.m10.b1.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m10.b1"
+  ],
+  "p3.common.m10.b1.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m10.b1"
+  ],
+  "p3.common.m10.b1.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m10.b1"
+  ],
+  "p3.common.m10.b1.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m10.b1"
+  ],
+  "p3.common.m10.b1.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m10.b1"
+  ],
+  "p3.common.m10.b1.complete": [
+   "complete",
+   "p3.common.m10.b1"
+  ],
+  "p3.common.m10.b1.decision": [
+   "choice",
+   "p3.common.m10.b1"
+  ],
+  "p3.common.m10.b1.line.001": [
+   "dialogue",
+   "p3.common.m10.b1"
+  ],
+  "p3.common.m10.b1.line.002": [
+   "dialogue",
+   "p3.common.m10.b1"
+  ],
+  "p3.common.m10.b1.line.003": [
+   "dialogue",
+   "p3.common.m10.b1"
+  ],
+  "p3.common.m10.b2.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m10.b2"
+  ],
+  "p3.common.m10.b2.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m10.b2"
+  ],
+  "p3.common.m10.b2.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m10.b2"
+  ],
+  "p3.common.m10.b2.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m10.b2"
+  ],
+  "p3.common.m10.b2.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m10.b2"
+  ],
+  "p3.common.m10.b2.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m10.b2"
+  ],
+  "p3.common.m10.b2.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m10.b2"
+  ],
+  "p3.common.m10.b2.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m10.b2"
+  ],
+  "p3.common.m10.b2.complete": [
+   "complete",
+   "p3.common.m10.b2"
+  ],
+  "p3.common.m10.b2.decision": [
+   "choice",
+   "p3.common.m10.b2"
+  ],
+  "p3.common.m10.b2.line.001": [
+   "dialogue",
+   "p3.common.m10.b2"
+  ],
+  "p3.common.m10.b2.line.002": [
+   "dialogue",
+   "p3.common.m10.b2"
+  ],
+  "p3.common.m10.b2.line.003": [
+   "dialogue",
+   "p3.common.m10.b2"
+  ],
+  "p3.common.m10.b3.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m10.b3"
+  ],
+  "p3.common.m10.b3.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m10.b3"
+  ],
+  "p3.common.m10.b3.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m10.b3"
+  ],
+  "p3.common.m10.b3.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m10.b3"
+  ],
+  "p3.common.m10.b3.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m10.b3"
+  ],
+  "p3.common.m10.b3.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m10.b3"
+  ],
+  "p3.common.m10.b3.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m10.b3"
+  ],
+  "p3.common.m10.b3.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m10.b3"
+  ],
+  "p3.common.m10.b3.complete": [
+   "complete",
+   "p3.common.m10.b3"
+  ],
+  "p3.common.m10.b3.decision": [
+   "choice",
+   "p3.common.m10.b3"
+  ],
+  "p3.common.m10.b3.line.001": [
+   "dialogue",
+   "p3.common.m10.b3"
+  ],
+  "p3.common.m10.b3.line.002": [
+   "dialogue",
+   "p3.common.m10.b3"
+  ],
+  "p3.common.m10.b3.line.003": [
+   "dialogue",
+   "p3.common.m10.b3"
+  ],
+  "p3.common.m10.b4.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.choice.a.line.004": [
+   "dialogue",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.choice.a.line.005": [
+   "dialogue",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.choice.a.line.006": [
+   "dialogue",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.choice.c.line.003": [
+   "dialogue",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.complete": [
+   "complete",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.decision": [
+   "choice",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.line.001": [
+   "dialogue",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.line.002": [
+   "dialogue",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b4.line.003": [
+   "dialogue",
+   "p3.common.m10.b4"
+  ],
+  "p3.common.m10.b5.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b5.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b5.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b5.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b5.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b5.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b5.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b5.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b5.choice.c.line.003": [
+   "dialogue",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b5.complete": [
+   "complete",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b5.decision": [
+   "choice",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b5.line.001": [
+   "dialogue",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b5.line.002": [
+   "dialogue",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b5.line.003": [
+   "dialogue",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b5.line.004": [
+   "dialogue",
+   "p3.common.m10.b5"
+  ],
+  "p3.common.m10.b6.choice.a.line.001": [
+   "dialogue",
+   "p3.common.m10.b6"
+  ],
+  "p3.common.m10.b6.choice.a.line.002": [
+   "dialogue",
+   "p3.common.m10.b6"
+  ],
+  "p3.common.m10.b6.choice.a.line.003": [
+   "dialogue",
+   "p3.common.m10.b6"
+  ],
+  "p3.common.m10.b6.choice.b.line.001": [
+   "dialogue",
+   "p3.common.m10.b6"
+  ],
+  "p3.common.m10.b6.choice.b.line.002": [
+   "dialogue",
+   "p3.common.m10.b6"
+  ],
+  "p3.common.m10.b6.choice.b.line.003": [
+   "dialogue",
+   "p3.common.m10.b6"
+  ],
+  "p3.common.m10.b6.choice.c.line.001": [
+   "dialogue",
+   "p3.common.m10.b6"
+  ],
+  "p3.common.m10.b6.choice.c.line.002": [
+   "dialogue",
+   "p3.common.m10.b6"
+  ],
+  "p3.common.m10.b6.complete": [
+   "complete",
+   "p3.common.m10.b6"
+  ],
+  "p3.common.m10.b6.decision": [
+   "choice",
+   "p3.common.m10.b6"
+  ],
+  "p3.common.m10.b6.line.001": [
+   "dialogue",
+   "p3.common.m10.b6"
+  ],
+  "p3.common.m10.b6.line.002": [
+   "dialogue",
+   "p3.common.m10.b6"
+  ],
+  "p3.common.m10.b6.line.003": [
+   "dialogue",
+   "p3.common.m10.b6"
+  ],
+  "p3.common.m10.end.complete": [
+   "complete",
+   "p3.common.m10.end"
+  ],
+  "p3.common.m10.end.line.001": [
+   "dialogue",
+   "p3.common.m10.end"
+  ],
+  "p3.common.m10.end.line.002": [
+   "dialogue",
+   "p3.common.m10.end"
+  ],
+  "p3.common.m10.end.line.003": [
+   "dialogue",
+   "p3.common.m10.end"
+  ],
+  "p3.common.m10.end.line.004": [
+   "dialogue",
+   "p3.common.m10.end"
+  ],
+  "p3.common.m10.end.line.005": [
+   "dialogue",
+   "p3.common.m10.end"
+  ],
+  "p3.common.m10.end.line.006": [
+   "dialogue",
+   "p3.common.m10.end"
+  ],
+  "p3.common.m10.end.line.007": [
+   "dialogue",
+   "p3.common.m10.end"
+  ],
+  "p3.common.m10.end.line.008": [
+   "dialogue",
+   "p3.common.m10.end"
+  ],
+  "p3.common.m10.end.line.009": [
+   "dialogue",
+   "p3.common.m10.end"
+  ],
+  "p3.common.m10.end.line.010": [
+   "dialogue",
+   "p3.common.m10.end"
+  ],
+  "p3.common.m10.end.line.011": [
+   "dialogue",
+   "p3.common.m10.end"
+  ],
+  "p3.common.m10.end.line.012": [
+   "dialogue",
+   "p3.common.m10.end"
+  ],
+  "p3.common.m10.end.line.013": [
+   "dialogue",
+   "p3.common.m10.end"
+  ],
+  "p3.common.m10.entry.complete": [
+   "complete",
+   "p3.common.m10.entry"
+  ],
+  "p3.common.m10.entry.line.001": [
+   "dialogue",
+   "p3.common.m10.entry"
+  ],
+  "p3.common.m10.entry.line.002": [
+   "dialogue",
+   "p3.common.m10.entry"
+  ],
+  "p3.common.m10.entry.line.003": [
+   "dialogue",
+   "p3.common.m10.entry"
+  ],
+  "p3.common.m10.entry.line.004": [
+   "dialogue",
+   "p3.common.m10.entry"
+  ],
+  "p3.common.m10.entry.line.005": [
+   "dialogue",
+   "p3.common.m10.entry"
+  ],
+  "p3.common.m10.entry.line.006": [
+   "dialogue",
+   "p3.common.m10.entry"
+  ],
   "p3.common.memory_review.after.line.001": [
    "dialogue",
    "p3.common.memory_review"
@@ -759,14 +2463,6 @@
   "p3.common.memory_review.line.008": [
    "dialogue",
    "p3.common.memory_review"
-  ],
-  "p3.common.opening_gate.complete": [
-   "complete",
-   "p3.common.opening_gate"
-  ],
-  "p3.common.opening_gate.line.001": [
-   "dialogue",
-   "p3.common.opening_gate"
   ],
   "p3.common.orientation.complete": [
    "complete",
@@ -4751,7 +6447,7 @@
   "route.01"
  ],
  "rulesFingerprint": "18d85dc5353b0c6189a89d4d2e255df4064c3e56163ab2fc0695bf4522150515",
- "structureFingerprint": "d23dd1028de035a2b4f152e5d9d98e35cf71ad8dc08e748e4f54c5e64df38878",
+ "structureFingerprint": "149614a0bb23d86d7acc199a1972415aac0dc542667ec5a5c51c9e536a687c0d",
  "worldFlags": [
   "current_echo_observed",
   "current_interference_observed",

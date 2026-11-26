@@ -27,6 +27,9 @@ def compose(actor_ids, speaker_id, participants, choosing, scene, name_for, spea
         zoom = 1.48 if count == 1 and scene != 'dorm_evening' else 1.22 if count == 1 else 1.0 if count < 3 else .78
         bottom = 1320 if zoom >= 1.4 else 1190 if zoom > 1 else 1030
     if portrait and count:
+        if count >= 3 and not choosing:
+            # Scene-fill mock: the event's main heroine (first listed) stands in the centre.
+            actors = [actors[1], actors[0]] + actors[2:]
         if choosing:
             xs, zoom, bottom = PORTRAIT_CHOICE[min(count, 3)]
         else:

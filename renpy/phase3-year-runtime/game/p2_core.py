@@ -67,7 +67,12 @@ def _effect_valid(effect, catalog, event=None, authored=True):
     require(isinstance(effect, dict), 'Effect must be an object')
     if 'when' in effect:
         require(effect['when'] is not None, 'Effect when must be a condition')
-        _condition_valid(effect['when'], catalog, event)
+        if 'choiceIDs' in catalog:
+            _condition_valid(effect['when'], catalog, event)
+        else:
+            # Option effects are checked while choices are still being collected; a guard
+            # naming another choice (scene-fill memory reads) is checked once all exist.
+            catalog.setdefault('_deferredWhen', []).append((effect['when'], event))
         effect = {k: v for k, v in effect.items() if k != 'when'}
     kind = effect.get('kind')
     if authored and kind == 'flag' and effect.get('scope') == 'relationship':
@@ -109,6 +114,12 @@ def _condition_valid(condition, catalog, event=None):
         _target(condition, catalog, event)
         require(set(condition) == {'kind', 'gameCastID', 'outcome'} and condition['outcome'] in OUTCOMES, 'Invalid event outcome condition')
         require(isinstance(catalog['rules'].get('eventOutcome'), dict), 'eventOutcome requires rules.eventOutcome')
+    elif kind == 'groupOutcome':
+        # Scene-fill (seed 13): F16 conclusion summed over the beat events of one month.
+        _target(condition, catalog, event)
+        require(set(condition) == {'kind', 'gameCastID', 'group', 'outcome'} and condition['outcome'] in OUTCOMES, 'Invalid group outcome condition')
+        group = catalog['raw'].get('outcomeGroups', {}).get(condition['group'])
+        require(isinstance(group, dict) and group.get('events') and set(group['events']) <= {e['id'] for e in catalog['raw']['events']}, 'Unknown outcome group')
     elif kind == 'affectionAtLeast':
         _target(condition, catalog, event)
         require(type(condition.get('value')) is int and 0 <= condition['value'] <= 100, 'Invalid affection condition')
@@ -484,6 +495,8 @@ def compile_catalog(raw):
     require(sorted(farewells.values())==sorted(e for e,v in catalog['events'].items() if v['type']=='farewell'), 'Every farewell event needs exactly one heroine')
     require(not farewells or isinstance(rules.get('dropout'), dict), 'Farewell events require rules.dropout')
     catalog.update(nodes=nodes, choiceIDs=choice_ids)
+    for when, owner in catalog.pop('_deferredWhen', []):
+        _condition_valid(when, catalog, owner)
     from narrative_graph import install as install_event_graphs
     install_event_graphs(catalog, require, _effect_valid)
     require(not (catalog['choiceIDs'] & set(nodes)), 'Choice and node identity collision')
@@ -557,10 +570,20 @@ def evaluate(condition, state, catalog):
     if kind == 'personality':
         return catalog['narrativeProfiles'][condition['characterConfigID']]['parameters'][condition['parameter']] == condition['value']
     if kind == 'routeLocked': return bool(state['route']['chosenRouteID']) == condition.get('value',True)
+    if kind == 'groupOutcome':
+        return group_outcome(state, catalog, condition['group'], condition['gameCastID']) == condition['outcome']
     if kind == 'eventOutcome':
         row = (_live_occurrence(state) or {}).get('track', {}).get(condition['gameCastID'])
         return outcome_for(row['deltaSum'] if row else 0, catalog) == condition['outcome']
     raise RuleError('Unknown condition')
+
+def group_outcome(state, catalog, group_id, cid):
+    """Sum of one heroine's per-occurrence deltas over the group's events (read-only)."""
+    group = catalog['raw']['outcomeGroups'][group_id]
+    members = set(group['events'])
+    total = sum(o['track'][cid]['deltaSum'] for o in state['occurrences'].values()
+                if o['eventID'] in members and cid in o.get('track', {}))
+    return 'good' if total >= group['goodMinSum'] else 'bad' if total <= group['badMaxSum'] else 'same'
 
 def outcome_for(delta_sum, catalog):
     rule = catalog['rules']['eventOutcome']
@@ -888,6 +911,9 @@ def _complete_event(state,catalog):
     require(not occurrence['completed'],'Occurrence already completed')
     return_point=copy.deepcopy(cursor['returnPoint'])
     rules=catalog['rules']; flow=event['type'] in FLOW_EVENT_TYPES
+    # Scene-fill beat events are pieces of one month event: their conclusion is the group's
+    # (condition groupOutcome), so per-beat conclusion/dropout rules must not fire on them.
+    if any(event['id'] in group['events'] for group in catalog['raw'].get('outcomeGroups',{}).values()): flow=False
     # 1. Conclusion per tracked heroine, frozen before any completion effect (P5, RC8).
     for row in occurrence['track'].values():
         row['outcome']=outcome_for(row['deltaSum'],catalog) if flow and 'eventOutcome' in rules else None

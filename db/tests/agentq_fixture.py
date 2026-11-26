@@ -229,7 +229,7 @@ def _option_row(option_id, event_id, beat_id, display_order, text, appeal=None):
 
 def _seed_rows():
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
-    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 12}]
+    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 13}]
     rows['registry_import'] = [
         {
             'registry': 'situation_tags',
@@ -273,7 +273,7 @@ def _seed_rows():
     }]
     rows['scene'] = [{'scene_id': 'scene.synthetic', 'asset_id': 'asset.scene.synthetic', 'sort_order': 0}]
     rows['speaker'] = [
-        {'speaker_id': SPEAKER, 'name': 'Synthetic', 'actor_id': 'actor.synthetic', 'sort_order': 0},
+        {'speaker_id': SPEAKER, 'name': 'Synthetic', 'actor_id': 'actor.synthetic', 'sort_order': 0, 'name_color': None},
     ]
     rows['calendar_entry'] = [{
         'entry_id': 'cal.synthetic', 'date': '2024-01-01', 'title': 'Synthetic day',
@@ -311,7 +311,7 @@ def _seed_rows():
     rows['effect'] = [{
         'effect_id': 41, 'option_id': OPTIONS[1], 'on_complete_event_id': None, 'seq': 0,
         'kind': 'bond', 'scope': None, 'cast_id': None, 'amount': 5,
-        'world_flag_id': None, 'relationship_flag_id': None, 'clue_id': None, 'value': None,
+        'world_flag_id': None, 'relationship_flag_id': None, 'clue_id': None, 'value': None, 'when_condition_id': None,
     }]
     rows['event_line'] = [{
         'line_id': f'{OPTIONS[2]}.body.002', 'event_id': EVENT, 'section': 'response',
