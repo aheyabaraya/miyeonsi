@@ -900,8 +900,8 @@
    "id": "collabweb",
    "col": 1,
    "y": 600,
-   "title": "협업 도구 (웹)",
-   "sub": "백엔드 코드 반영 · 배포 검증 대기",
+   "title": "장별 협업 사이트",
+   "sub": "표시용 v2 · 로컬 구현, 배포 검증 전",
    "kind": "tool",
    "in": [],
    "out": [
@@ -916,9 +916,50 @@
     {
      "label": "배경 등록",
      "type": "src"
+    },
+    {
+     "label": "변경 배치",
+     "type": "src"
     }
    ],
-   "text": "공개·무로그인 웹 페이지(`tools/collab-web`, Vercel). `python3 -m db.tools.collab site`가 시드 쪽 원본만 읽어 `data/site.json`(1년 그래프·장면별 기획·그림·소리·대사 줄·말투 문맥)을 만든다. 고친 것은 변경 묶음(`collab.changeset.v1`)으로 `/api/propose`가 GitHub 가지·PR을 만들고, `collab-inbox` 작업 흐름이 `collab apply-changeset`(배열 순서대로 적용 → 검사 → sync, 실패면 전부 되돌림)으로 `year.json`까지 반영한다. 작가는 대사 줄마다 말투 규칙을 끌 수 있다(`voiceOff` = 작가 예외). 올린 그림·영상·소리는 권리 `unknown`·`private_only`만. 게임 미리보기는 Ren'Py 웹 빌드 `game/index.html?scene=…`."
+   "text": "공개·무로그인 정적 시제품. collab site가 네 사건의 표시용 장면·대사·자산만 빌드하고 guard가 코드·시드·규칙·서비스 키 노출을 막는다. 변경은 Supabase 운송함에 보낸다."
+  },
+  {
+   "id": "supa",
+   "col": 2,
+   "y": 600,
+   "title": "Supabase 변경함",
+   "sub": "운송함 · 게임 정본 아님",
+   "kind": "tool",
+   "in": [
+    {
+     "label": "변경 배치",
+     "type": "src"
+    }
+   ],
+   "out": [
+    {
+     "label": "새 배치",
+     "type": "src"
+    }
+   ],
+   "text": "collab_changes·collab_uploads와 Storage. 익명은 새 행 삽입·조회만 허용한다."
+  },
+  {
+   "id": "pull",
+   "col": 3,
+   "y": 600,
+   "title": "collab pull",
+   "sub": "로컬 검사·반영 뒤 전달 표시",
+   "kind": "tool",
+   "in": [
+    {
+     "label": "새 배치",
+     "type": "src"
+    }
+   ],
+   "out": [],
+   "text": "배치별 collab.changeset.v1 작성 → apply-changeset 성공 뒤 delivered. 작가 예외는 로컬 검사로 변환한다."
   }
  ],
  "links": [
@@ -1239,6 +1280,18 @@
    "out": 1,
    "to": "export",
    "in": 1
+  },
+  {
+   "from": "collabweb",
+   "out": 3,
+   "to": "supa",
+   "in": 0
+  },
+  {
+   "from": "supa",
+   "out": 0,
+   "to": "pull",
+   "in": 0
   }
  ]
 }

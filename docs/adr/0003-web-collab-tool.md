@@ -1,12 +1,12 @@
 # ADR-0003: 협업 도구는 공개 웹 페이지로, 저장은 GitHub PR로
 
-- 상태: proposed
+- 상태: superseded (2026-11-26, [ADR-0004](0004-supabase-collab-change-store.md))
 - 작성일: 2026-11-26
 - 결정일: (미결정)
 - 제안자 / 결정권자: 협업 도구 구현 세션 / Founder
 - 결정 근거: Founder 결정 2026-11-26 「Unity 폐기. 웹 페이지(ComfyUI·Unity 그래프처럼 한눈에, 노드를 눌러 고침), Vercel 공개, 로그인·권한 없음. 다른 사람이 자기 컴퓨터에서 쓴다. 고친 것이 같은 검사를 지나 게임이 된다」, 설계 [docs/design/collab-tool/README.md](../design/collab-tool/README.md)
 - 대체하는 ADR: [ADR-0002 (rejected)](0002-unity-collab-editor.md)
-- 이 ADR을 대체한 ADR: 해당 없음
+- 이 ADR을 대체한 ADR: [ADR-0004](0004-supabase-collab-change-store.md)
 
 ## 배경과 해결할 문제
 
