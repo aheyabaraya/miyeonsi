@@ -356,23 +356,27 @@ class CollabTests(unittest.TestCase):
             data = site.site_data()
         self.assertTrue(opened)
         self.assertEqual([p for p in opened if p and (p == game_data or game_data in p.parents)], [])
-        self.assertEqual(set(data), {'schema', 'builtFrom', 'repo', 'speakers', 'casts', 'graph', 'scenes', 'backgrounds',
-                                     'audioAssets', 'voiceRules', 'voiceRuleFamilies', 'allowed', 'gamePreview'})
-        self.assertEqual(data['schema'], 'collab.site.v1')
-        nodes = {n['id']: n for n in data['graph']['nodes']}
-        self.assertEqual(len(nodes), len(data['graph']['nodes']))
-        self.assertTrue({n['kind'] for n in nodes.values()} <= {'month', 'day', 'event', 'scene', 'choice', 'option', 'ending'})
-        for edge in data['graph']['edges']:
-            self.assertIn(edge['from'], nodes)
-            self.assertIn(edge['to'], nodes)
-            self.assertIn(edge['kind'], ('contains', 'next', 'flow', 'opens'))
-        for sid, scene in data['scenes'].items():
-            self.assertEqual(nodes[sid]['kind'], 'scene')
-            self.assertTrue({'sceneID', 'eventID', 'gameEventID', 'kind', 'date', 'clock', 'season', 'weather', 'timeOfDay',
-                             'location', 'present', 'planning', 'art', 'audio', 'rows', 'stageRanges', 'voiceCtx'} <= set(scene))
-            for row in scene['rows']:
-                self.assertTrue({'path', 'group', 'speaker', 'speakerPath', 'text', 'lineArray', 'voiceOff'} <= set(row))
-        self.assertTrue(all(r['path'].startswith('assets/') for r in data['backgrounds'] + data['audioAssets']))
+        # collab.site.v2: display data only (no rules, voice context, stage ranges or scores).
+        self.assertEqual(set(data), {'schema', 'commit', 'chapters', 'speakers', 'casts', 'backgrounds', 'audio', 'allowed'})
+        self.assertEqual(data['schema'], 'collab.site.v2')
+        self.assertEqual(len(data['chapters']), 4)
+        self.assertEqual(sum(len(c['scenes']) for c in data['chapters']), 30)
+        forbidden = {'voiceRules', 'voiceRuleFamilies', 'voiceCtx', 'stageRanges', 'choiceAxis', 'score', 'scores', 'graph'}
+        def walk(value):
+            if isinstance(value, dict):
+                self.assertFalse(forbidden & set(value), forbidden & set(value))
+                for item in value.values():
+                    walk(item)
+            elif isinstance(value, list):
+                for item in value:
+                    walk(item)
+        walk(data)
+        for chapter in data['chapters']:
+            for scene in chapter['scenes']:
+                self.assertTrue({'id', 'kind', 'present', 'background', 'rows', 'planning'} <= set(scene))
+                for row in scene['rows']:
+                    self.assertTrue({'path', 'text'} <= set(row))
+        self.assertTrue(all(r['path'].startswith('assets/') for r in data['backgrounds'] + data['audio']))
         self.assertEqual(data['allowed']['rightsStatus'], ['unknown', 'private_only'])
 
 
