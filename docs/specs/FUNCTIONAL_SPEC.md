@@ -326,14 +326,14 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 | FS-EYE-02 | 공개되면 호감 숫자·막대, 호감 단계, MBTI 네 글자 전부 | 구현됨 | `p2_core.casanova_eye`, `p2_presentation.eye_rows` | 기획서 5·6·15쪽 |
 | FS-EYE-03 | 호감 단계 이름: 0 눈과 고개를 돌림, 20 무표정, 40 살짝 웃음, 80 홍조(100 포함). 60은 이름 없이 구간만 | 구현됨 (글만. 표정 그림 없음) | `p2_presentation.eye_stage_text` | 기획서 15쪽, 용어 사전 「호감 단계」 |
 | FS-EYE-04 | 밤 요약·수첩: 공개 전에는 숫자·막대 대신 「카사노바의 눈: 아직 보이지 않음」과 이유 | 구현됨. 이전에는 조건 없이 숫자·막대가 보였다 | `screens.rpy` `night_summary`, `journal` | Founder 지시 2026-11-24 |
-| FS-EYE-05 | 인물 상세(10월 「자세히 보기」): 호감·MBTI를 같은 공개 조건으로 제한 | 구현됨 | `screens.rpy` `candidate_details` | Founder 지시 「기획서대로」 2026-11-24 |
+| FS-EYE-05 | 인물 상세(10월 「자세히 보기」): 호감·MBTI를 같은 공개 조건으로 제한. 2026-11-26 후속: 밤 요약·수첩과 같이 호감 숫자·막대·호감 단계 이름·MBTI 네 가지를 다 보인다 | 구현됨 | `screens.rpy` `candidate_details` | Founder 지시 「기획서대로」 2026-11-24 |
 | FS-EYE-06 | 대화창에는 숫자를 붙이지 않는다 | 유지 | — | Founder 결정 2026-11-24 |
 | FS-EYE-07 | 방 허브의 「호감이 높으면 더 많은 정보」 | 미구현 | 방 허브 없음 | 기획서 17쪽 |
 
 ### 동작 흐름
 설계도 `#casanova` 「언제 열리나」·「어디에 보이나」 그래프.
 1. 프롤로그가 끝나면 `naingi_introduced`가 켜진다(기존 사건 효과).
-2. 히로인의 첫 만남 사건이 끝나면 그 히로인의 `introduced`가 켜진다(기존 사건 효과).
+2. 히로인의 첫 만남 사건이 끝나면 그 히로인의 `introduced`가 켜진다(사건 효과). 새얀·루아는 3/8 `p3.saeyan.meet`, 나츠는 3/29 3월 공통 사건 마무리 `p3.common.m03.end`(2026-11-26 후속에서 더함).
 3. 화면이 `eye_rows`(또는 인물 상세는 `casanova_eye`)를 부른다. 두 플래그를 읽고 공개 여부와 값을 돌려준다.
 4. 화면은 공개면 숫자·막대·단계·MBTI를, 아니면 잠김 문구를 그린다.
 
@@ -534,3 +534,37 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 
 ### 확인한 것
 2026-11-26, macOS, Python 3.14: `python3 -m unittest discover -s db/tests` 전부 통과(새 `test_voice_check` 포함), `yeardb.py check` 바이트 일치, `eventsys scenes`·`validate` 통과, `voice scene-report --check` 최신. Ren'Py 실행 안 함(게임 코드 안 바뀜).
+
+## 후속 정리 · 나츠 첫 만남 · 단계 비트 · 범위 열쇠 (2026-11-26)
+
+한 줄 요약: 나츠를 만난 것이 게임에 기록되어 카사노바의 눈이 나츠의 호감·단계·MBTI를 연다. 인물 상세도 밤 요약·수첩과 같은 네 가지를 보인다. 단계 비트 4개의 `stage_split`이 계산기 값(1)을 따르고, 대사 묶음 도구(`agentq`)가 범위 줄을 바른 열쇠로 찾는다. 설계도: [`#followups-casanova-natsu`](../design-book/parts/followups-casanova-natsu.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-FU-01 | 장면 채우기 사건에 처음 나오는 히로인은, 그 전에 다른 시드 사건이 `introduced`를 켜지 않았으면 그 사건 마무리 장면이 끝날 때 `introduced`가 켜진다. 지금은 나츠(`cast.08`) 하나: `p3.common.m03.end` | 구현됨 | `scene_seed.Builder.introduce`·`introduced_before`, 시드 `effect` 10117, `year.json` `onComplete` | F39(첫 만남은 사건이 끝날 때) |
+| FS-FU-02 | 인물 상세: 공개면 호감 숫자·막대·호감 단계 이름·MBTI. 밤 요약·수첩은 단계 이름과 MBTI를 한 줄로(세 사람이 다 열려도 밤 요약 틀 안에 들어가게) | 구현됨 | `screens.rpy` `candidate_details`, `night_summary`, `journal` | 카사노바의 눈 설계 「보여주는 것」 |
+| FS-FU-03 | 옛 세이브: 이전 구조(`149614a0…`)에서 이미 `p3.common.m03.end`를 마친 세이브는 불러올 때 나츠 `introduced`를 켠다. 점수·점검·탈락·결론은 다시 돌리지 않는다. 3월 사건 전이나 사건 중 세이브는 마무리가 끝날 때 켜진다 | 구현됨 | `save_migrations.json` 이전 줄 `flagBackfill`, `save_contract._backfill_flag` | 런타임·세이브 계약 4.2·4.3 |
+| FS-FU-04 | 단계 비트(계산기 `stageBeat`: 3월 b5·5월 b5·7월 b5·10월 b6)는 시드 `template_beat.stage_split = 1` | 구현됨 | `scene_seed` → `template_beat.jsonl` | EV30·EV31 |
+| FS-FU-05 | 단계 비트가 0이면 `ranges --check`가 `E_STAGE_SPLIT`으로 실패 | 구현됨 | `ranges.check` | Founder 2026-11-26 「0으로 남지 않게」 |
+| FS-FU-06 | 단계 비트의 반응 줄이 모두 단계 없음(단계별 판을 아직 안 씀)이면 내보내기는 `WARN F168`(콘텐츠 할 일)만 내고 통과. 일부만 단계가 있거나 사이 단계가 빠지면 지금처럼 `ERROR F168` | 구현됨 | `yeardb.core.check_f16_export` | 이번 PR 판단(검토할 것) |
+| FS-FU-07 | `agentq` 묶음·검토는 범위 줄을 (`game_event_id`, `game_beat_id`, `game_cast_id`)로 찾는다 | 구현됨 | `agentq/packet.load_stage_ranges` | F44 |
+
+### 동작 흐름
+1. `seed-scenes`가 사건 4개를 달력 순으로 보고, 그 사건에 등장하는 히로인 중 앞 시드 사건이 아직 `introduced`를 켜지 않은 사람에게 마무리 장면 완료 효과를 단다(효과 ID는 맨 뒤에 붙여 앞 ID가 밀리지 않게).
+2. `yeardb.py export`가 효과를 `year.json` `p3.common.m03.end.onComplete`로 낸다.
+3. 3/29 마무리가 끝나면 `introduced`가 켜지고, 그날 밤 요약부터 카사노바의 눈이 나츠를 보인다. 같은 플래그로 나츠도 5월·7월 점검(탈락)과 이탈 규칙에 들어간다(계산기 `simulate`는 이미 그렇게 셌다).
+
+### 경계와 예외
+- 첫 만남 사건 중간(3/29 도입~b6)에는 아직 잠겨 있다(F39와 같은 경계, 말투도 해요체).
+- 3/29가 지난 옛 세이브라도 그 회차가 3월 장면을 안 거쳤으면(장면 채우기 전 구조에서 이미 3/29를 지남) `p3.common.m03.end`가 완료 목록에 없어서 켜지지 않는다. 실제로 만나지 않았기 때문이다.
+- 이전에 지난 점검(5월 등)은 다시 판정하지 않는다. 다음 점검부터 나츠도 대상이다.
+
+### 확인한 것
+- Codex Luna(`gpt-6-luna`, medium, `bin/loom-agent`, 경로 확인 실행 `ea450085`), 커밋 `499bb3a`에서 실행 `c580b5e1`(앞 커밋 `9e70a11`에서 `3488b3a9`도 모두 통과):
+  - `python3 -m unittest discover -s db/tests` — 230건 OK(건너뜀 1)
+  - `eventsys ranges --check` OK(76줄) · `voice scene-report --check` OK(진짜 말투 실패 0) · `yeardb.py check` 바이트 일치(`WARN F168` 4줄) · `eventsys validate`·`scenes`·`migrate.py --check` OK · 설계도 JSON 2개 OK
+  - `scripts/save_compat.py check` OK(구조 7, 출시 2, 이전 줄 5)
+  - `tests/phase8/test_casanova_eye.py` 12 · `test_pr12_ui_contract.py` 6 · `tests/phase9/test_scene_fill_flow.py` 4 · `test_speech_tiers.py` 10 · `test_save_contract.py` 40 — 모두 OK
+- Ren'Py 8.5.3(SDK, 한 번에 하나): 최종 `screens.rpy`로 lint 오류 없음. 화면 캡처 `followups_capture` PASS(단언 4) — 밤 요약·수첩·인물 상세(나츠) 세 장 + 제안 그림 1장, `renpy/phase3-year-runtime/evidence/followups-casanova-natsu/`. 3/29 밤 상태는 엔진 밖에서 같은 `p2_core` 명령 145개로 만들어 불러왔다(엔진 안에서 3/29까지 걷지 않음). 첫 시도는 테스트 고리(`native_common.rpy`)를 빠뜨려 화면이 진행되지 않아 4분 30초 뒤 직접 멈췄다(원인 확인 후 다시 실행).
+- 안 함: 전체 Ren'Py 시험 묶음, `local_verify.sh` 전체, 10월까지 실제로 걸어 인물 상세 열기, 수첩 스크롤한 화면.
+
