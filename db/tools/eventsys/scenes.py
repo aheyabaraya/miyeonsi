@@ -41,7 +41,6 @@ def check(storage=False, compiled=True):
     enums = scenes['enums']
     fixture = {e['eventID']: e for e in events()}
     bg_ids = {b['backgroundID'] for b in registry['backgrounds']}
-    used = set()
     total = 0
     for event in scenes['events']:
         source = fixture.get(event['eventID'])
@@ -75,7 +74,6 @@ def check(storage=False, compiled=True):
                 problems.append(f"S005: {sid} location id")
             if scene.get('background') not in bg_ids:
                 problems.append(f"S006: {sid} background {scene.get('background')} not in registry")
-            used.add(scene.get('background'))
             if scene['kind'] == 'beat':
                 beat = beats[sid]
                 if scene['present'] != beat.get('slots'):
@@ -122,8 +120,8 @@ def check(storage=False, compiled=True):
             problems.append(f"S011: game copy missing or changed for {bg['backgroundID']}")
         if compiled and year['scenes'].get(bg['backgroundID']) != copy['path'].split('game/', 1)[1]:
             problems.append(f"S011: year.json scene {bg['backgroundID']} does not map to its game copy")
-    for unused in sorted(bg_ids - used):
-        problems.append(f"S006: background {unused} not used by any scene")
+    # Registered backgrounds may remain unused after an art reassignment.
+    # S006 still rejects references to IDs absent from the registry.
     if storage:
         root = Path(registry['storageRoot'])
         for bg in registry['backgrounds']:
