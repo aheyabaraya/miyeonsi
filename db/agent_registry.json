@@ -1,6 +1,25 @@
 {
   "persona": [],
-  "voice": [],
+  "voice": [
+    {
+      "castID": "cast.01",
+      "id": "voice.type.ENFP",
+      "version": "0.2.0",
+      "path": "db/voice/profiles/type.ENFP.voice.json"
+    },
+    {
+      "castID": "cast.04",
+      "id": "voice.cast.cast.04",
+      "version": "0.2.0",
+      "path": "db/voice/profiles/cast.cast.04.voice.json"
+    },
+    {
+      "castID": "cast.08",
+      "id": "voice.type.ISTP",
+      "version": "0.2.0",
+      "path": "db/voice/profiles/type.ISTP.voice.json"
+    }
+  ],
   "execution": {
     "host": "native-grok",
     "provider": "grok",

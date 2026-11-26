@@ -33,6 +33,7 @@ Founder 지적(2026-11-26, PR #27 검토): 사건 데이터에는 비트마다 �
 | `slotRoles` | 자리 → 글 | 그 자리 사람이 이 장면에서 **하고 있는 동작**. 성격 근거가 아니다(F14). 그 자리가 등장하지 않으면 쓰지 않는다 |
 | `moodKo` | 글 | 분위기 |
 | `background` | `bg.*` | 배경 등록표의 ID |
+| `dialogueChannel` | spoken · message (없으면 spoken) | 이 장면 대사가 나오는 화면. `message`는 문자·단체방(지금 10월 b5). 말투 검사 ctx `channel`(F40) |
 | `adaptation` | 목록 | 기획서에 없는 것(각색). 바꿀 수 있다 |
 | `sourceNote` | 글 | 근거 쪽수·문서 |
 
