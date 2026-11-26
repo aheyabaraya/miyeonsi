@@ -238,7 +238,9 @@ class LoadPreparation(unittest.TestCase):
     def test_additive_structure_change_migrates_without_entry(self):
         year = copy.deepcopy(L.YEAR)
         year['relationshipFlags'].append('contract.test.flag')
-        bigger = L.annual(year)
+        # The save's structure (year.json catalog) is not a shipped game structure since format 5;
+        # attach its inventory as a released build would have.
+        bigger = L.with_compat(L.annual(year), inventories=dict(L.INVENTORIES, **{ANNUAL['structureFingerprint']: ANNUAL['inventory']}))
         state = self._story_state()
         status, loaded, reason = core.prepare_load(state, bigger)
         self.assertEqual(status, save_contract.MIGRATED, reason)

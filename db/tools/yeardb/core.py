@@ -11,6 +11,7 @@ from voice.tiers import profile_for_cast, runtime_speech_tiers
 from voice.scene_report import RELATION
 
 SCHEMA = paths.SCHEMA
+GAME_SCOPE = 'phase3.one-route.annual-development'  # the game's annual catalog (format 5 export, runtime compile)
 SEED = paths.SEED
 PENDING = paths.PENDING
 RUNTIME = paths.RUNTIME
@@ -698,15 +699,24 @@ def db_to_year(conn):
             o['canonicalMBTI'] = r['canonical_mbti']
         return o
 
+    # Speech-level data (F20 relation + runtime speechTiers) is exported only once the seed
+    # registers the runtime tier flags; older seeds (migration fixtures) export as before.
+    tier_flags = {r['flag_id'] for r in q(
+        "SELECT flag_id FROM relationship_flag WHERE runtime_ready=1 AND flag_id IN ('tier.casual', 'tier.close')")}
+    speech_ready = tier_flags == {'tier.casual', 'tier.close'}
+
     def cast(r):
         cid = r['cast_id']
         full = (names.get(cid) or {}).get(('full', 'ko'))
         o = {
             'gameCastID': cid, 'canonicalMemberID': current[cid], 'name': full,
             'roleMBTI': r['role_mbti'], 'speakerID': r['speaker_id'], 'actorID': r['actor_id'],
-            'relation': r['relation'],
-            'speechTiers': runtime_speech_tiers(profile_for_cast(cid, r['role_mbti']), r['relation'] or RELATION),
         }
+        if speech_ready:
+            o['relation'] = r['relation']
+            if r['role_mbti'] is not None:
+                # Same profiles and default relation as the voice checker (tier_for).
+                o['speechTiers'] = runtime_speech_tiers(profile_for_cast(cid, r['role_mbti']), r['relation'] or RELATION)
         if r['assignment_kind'] is not None:
             o['assignmentKind'] = r['assignment_kind']
         o.update(assignmentStatus=r['assignment_status'], displayOrder=r['display_order'])
@@ -804,7 +814,7 @@ def render(year):
 
 
 def validate_runtime(year, runtime_root=None):
-    if year.get('scope') != 'phase3.one-route.annual-development':
+    if year.get('scope') != GAME_SCOPE:
         return
     root = pathlib.Path(runtime_root or RUNTIME)
     old_path = list(sys.path)

@@ -125,11 +125,7 @@ FIELD_CLASSES = (
     ('events[].sceneInfo.weatherKey', TEXT),
     ('events[].sceneInfo.clockKey', TEXT),
     ('events[].sceneInfo.placeKey', TEXT),
-    ('events[].audio', STRUCTURE),
-    ('events[].audio[].captionKo', TEXT),
-    ('events[].audio[].captionKey', TEXT),
-    ('events[].audio.cues[].captionKo', TEXT),
-    ('events[].audio.cues[].captionKey', TEXT),
+    # events[].audio (scene sound, Unity collaboration PR #37) is classified by that PR (T).
     ('events[].activeCastIDs', TEXT),
     ('events[].stageBinding', TEXT),
     ('events[].displayOrder', TEXT),

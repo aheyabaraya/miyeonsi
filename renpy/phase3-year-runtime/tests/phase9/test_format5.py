@@ -14,11 +14,18 @@ import p2_presentation as presentation
 from v5_convert import convert
 
 V4 = L.annual()
+# The year.json + bundle catalog is no longer a game structure, so its inventory is not shipped.
+# Tests that load a save "made on that structure" attach it here.
+WITH_V4 = dict(L.INVENTORIES, **{V4['structureFingerprint']: V4['inventory']})
 STORY, TEXTS = convert(V4)
-V5 = L.with_compat(content_loader.build_catalog(STORY, TEXTS))
+V5 = L.with_compat(content_loader.build_catalog(STORY, TEXTS), inventories=WITH_V4)
 EXPORTED_STORY = L.load(L.GAME / 'data/story.json')
 EXPORTED_TEXTS = L.load(L.GAME / 'data/text.ko.json')
-EXPORTED = L.format5(EXPORTED_STORY, EXPORTED_TEXTS)
+EXPORTED = L.with_compat(content_loader.build_catalog(EXPORTED_STORY, EXPORTED_TEXTS), inventories=WITH_V4)
+GAME = L.format5()  # exactly what script.rpy builds (shipped inventories only)
+# Game structures on main 50397e6 (before this switch): Saeyan year and the Lua development slice.
+MAIN_SAEYAN = 'fc91d2b552f71cdb9f465ba26fbf3b00641fbafa45182b34f7a7af4ee65cd108'
+MAIN_LUA = '34438494d92691c5edcb1e6b4f540602a7bd18b098ffe7a912bf995436a2da3c'
 NODE_FIELDS = ('eventID', 'kind', 'next', 'condition', 'speaker', 'text', 'prompt', 'cases', 'otherwise',
                'scene', 'activeCastIDs', 'pose', 'stageBinding', 'reactionOf')
 OPTION_FIELDS = ('id', 'next', 'requires', 'effects', 'displayOrder', 'text')
@@ -171,13 +178,24 @@ class TextTable(unittest.TestCase):
         self.assertNotIn('weatherKey', converted['sceneInfo'])
 
     def test_audio_caption_comes_from_table(self):
-        story, texts = copy.deepcopy(STORY), copy.deepcopy(TEXTS)
-        event = story['events'][0]
-        key = 'event.%s.audio.0.caption' % event['id']
-        event['audio'] = {'cues': [{'id': 'opening', 'captionKey': key}]}
-        texts['text'][key] = {'base': '문이 열린다'}
-        converted = content_loader.build_catalog(story, texts)['events'][event['id']]
-        self.assertEqual(converted['audio']['cues'][0], {'id': 'opening', 'captionKo': '문이 열린다'})
+        # events[].audio is classified by the Unity collaboration PR (#37) as T; stand in for it here.
+        saved = (save_contract._PATTERNS, dict(save_contract._CLASS_CACHE))
+        save_contract._PATTERNS = sorted(save_contract._PATTERNS + [
+            (len('events[].audio'), __import__('re').compile(r'^events\[\]\.audio(?=$|\.|\[)'), 'T', 'events[].audio')],
+            key=lambda r: -r[0])
+        save_contract._CLASS_CACHE.clear()
+        try:
+            story, texts = copy.deepcopy(STORY), copy.deepcopy(TEXTS)
+            event = story['events'][0]
+            key = 'event.%s.audio.0.caption' % event['id']
+            event['audio'] = {'cues': [{'id': 'opening', 'captionKey': key}]}
+            texts['text'][key] = {'base': '문이 열린다'}
+            converted = content_loader.build_catalog(story, texts)['events'][event['id']]
+            self.assertEqual(converted['audio']['cues'][0], {'id': 'opening', 'captionKo': '문이 열린다'})
+        finally:
+            save_contract._PATTERNS = saved[0]
+            save_contract._CLASS_CACHE.clear()
+            save_contract._CLASS_CACHE.update(saved[1])
 
 
 class ExportedSameGame(unittest.TestCase):
@@ -223,6 +241,22 @@ class ExportedSameGame(unittest.TestCase):
         status, loaded, reason = core.prepare_load(json.loads(json.dumps(old)), EXPORTED)
         self.assertEqual(status, save_contract.MIGRATED, reason)
         self.assertEqual(strip(loaded), strip(old))
+
+    def test_main_build_saves_open_in_game(self):
+        # A save made by the main build (structure fc91d2..., or older 149614a0... via its reviewed
+        # flagBackfill entry) auto-migrates into the shipped game catalog: no new migration entry.
+        self.assertTrue(save_contract.additive_compatible(L.INVENTORIES[MAIN_SAEYAN], GAME['inventory']))
+        self.assertTrue(save_contract.additive_compatible(L.INVENTORIES[MAIN_LUA], L.lua()['inventory']))
+        run = P.LegalRun(V4, 'main-mid', 0, 'gt', P.schedule_for(P.witness(0, 'gt')), 'happy')
+        state = run.run_until(lambda s: s['mode'] == 'boundary')
+        for fp in (MAIN_SAEYAN, '149614a0bb23d86d7acc199a1972415aac0dc542667ec5a5c51c9e536a687c0d'):
+            old = json.loads(json.dumps(state))
+            old['structureFingerprint'] = fp
+            status, loaded, reason = core.prepare_load(old, GAME)
+            self.assertEqual(status, save_contract.MIGRATED, fp + ': ' + reason)
+            self.assertEqual(loaded['structureFingerprint'], GAME['structureFingerprint'])
+            self.assertEqual((loaded['mode'], loaded['cursor'], loaded['revision'], loaded['relationships']),
+                             (state['mode'], state['cursor'], state['revision'], state['relationships']))
 
     def test_gallery_and_text_table(self):
         run = P.LegalRun(V4, 'export-replay', 0, 'gt', P.schedule_for(P.witness(0, 'gt')), 'happy')

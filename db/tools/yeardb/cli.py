@@ -58,6 +58,10 @@ def _generated(args):
         args.seed_dir, args.channel, args.runtime_root,
     )
     runtime = pathlib.Path(args.runtime_root)
+    year_files = {pathlib.Path(args.year): year_text, **{dest: text for dest, text in _actor_paths(args.year, actor_texts).values()}}
+    if json.loads(year_text).get('scope') != core.GAME_SCOPE:
+        # Format 5 is the game's annual catalog; other scopes (synthetic test catalogs) export year + actors only.
+        return year_files, warnings
     narrative = runtime / 'game/data/narrative'
     config = json.loads((narrative / 'annual-config.json').read_text(encoding='utf-8'))
     rules = json.loads((narrative / 'approved-rules.json').read_text(encoding='utf-8'))
@@ -82,8 +86,7 @@ def _generated(args):
         for key in set(sys.modules) - old_modules:
             del sys.modules[key]
     data = runtime / 'game/data'
-    files = {pathlib.Path(args.year): year_text, **{dest: text for dest, text in _actor_paths(args.year, actor_texts).values()},
-             narrative / 'annual-bundle.json': bundle_text, data / 'story.json': _render(story),
+    files = {**year_files, narrative / 'annual-bundle.json': bundle_text, data / 'story.json': _render(story),
              data / 'text.ko.json': _render(texts)}
     if args.channel == 'development':
         files[data / 'story.notes.json'] = _render(notes)
