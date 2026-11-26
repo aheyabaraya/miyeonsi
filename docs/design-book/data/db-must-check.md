@@ -1,6 +1,6 @@
 # 항상 확인할 것
 
-기준: 2026-11-26 · 시드 판 13 · 말투 검사기(제작 3단계). 이 장은 PR이 대사·점수·표·검사를 바꿀 때마다 같은 PR에서 고친다([진행 방식](../../process/DESIGN_REVIEW_PROCESS.md) 1절).
+기준: 2026-11-26 · 시드 판 13 · 판 5 내보내기·게임 연결(제작 5단계). 이 장은 PR이 대사·점수·표·검사를 바꿀 때마다 같은 PR에서 고친다([진행 방식](../../process/DESIGN_REVIEW_PROCESS.md) 1절).
 
 ## 대사 규칙
 
@@ -17,6 +17,7 @@
 | 닿는 말투 수준마다 변형 | 같은 줄이 해요체·반말 수준 둘 다에서 보이면 두 변형이 있어야 한다(관계·달·호감 단계로 계산). 없으면 도구 실패가 아니라 「콘텐츠 할 일: 판 필요」 | `VARIANT_MISSING`(보고는 할 일로 분리, `--check`는 막지 않음) | F20, F22, F43 |
 | 단계 근거 | 닿는 호감 단계는 계산기 단계 범위(`ranges.rows()`, 실행 안에서 계산, `build/` 파일에 기대지 않음)에서 얻는다. 범위 줄이 없는 장면만 달별 표로 보고 결과에 「어림」. 검사 통과를 위해 히로인별 숫자를 두지 않는다 | `scene_report.load_stage_ranges`, `stageSource`, `stageRangesInputHash` | F43 |
 | 화면별 말투 | 줄임말 같은 예외는 문자·단체방 화면(장면 `dialogueChannel = message`)에서 그 유형이 허용할 때만. 말에서는 실패 | 프로필 `forbiddenExceptions`, 검사 S001 | F40 |
+| 말투 수준 값 한 곳 | 게임의 `speechTiers`는 말투 프로필 + 시드 `cast.relation`에서 내보내기가 만든다(`voice/tiers.py`). 검사기 `tier_for`와 같은 값. 히로인별 숫자를 게임 쪽에 따로 두지 않는다. 관계가 비면 동기 기본값 | `test_format5_export` 말투 수준 같음 | F20, F43, 제작 5단계 |
 | 첫 만남까지 해요체 | 히로인의 `introduced`를 켜는 사건이 끝날 때까지는 해요체만. 그 뒤 관계 규칙 | 프로필 `speechTiers.firstMeeting`, 보고 `first_meetings` | F39 |
 | 이름 | 대사에 이름을 글자로 쓰지 않고 `{cast:cast.01\|은}` 토큰. 홀로 쓴 「야」는 부름, 서술은 「이야」로 쓴다 | T001~T003 | C2 |
 | 기억 | 선택지 하나가 읽는 기억 ≤2, 사건이 켜는 기억 ≤3 | F162·F163 | F16 |
@@ -36,13 +37,13 @@
 
 | 확인 | 경계 | 근거 |
 |---|---|---|
-| 협업 도구 저장은 검사 통과 후에만 `year.json`을 바꾼다 | `collab apply-changeset`: 모양 검사 → 배열 순서대로 적용 → check → sync, 어디서든 실패하면 건드린 트리 전부 이전 바이트로 | 협업 도구 4절 |
+| 협업 도구 저장은 검사 통과 후에만 게임 콘텐츠 파일(`yeardb.py export` 결과)을 바꾼다 | `collab apply-changeset`: 모양 검사 → 배열 순서대로 적용 → check → sync, 어디서든 실패하면 건드린 트리 전부 이전 바이트로 | 협업 도구 4절 |
 | `art.json`·`audio.json`은 각각 그림·소리 파트 파일 | 변경 묶음 `part`의 연산 제한, `collab check --guard`의 파트 경로 검사 | 협업 도구 2절 |
 | 작가가 끈 말투 규칙(`voiceOff` = 작가 예외)은 말투 보고에 보인다 | `voice scene-report`의 「작가 예외」 열·표, 대사 줄에서만 허용(`LINE_SHAPE`), 끌 수 없는 코드 거절(`VOICE_OFF`) | 협업 도구 6절 |
 | 협업 도구로 올린 그림·영상·소리는 권리 `unknown`·`private_only`만 | 저장 함수 `BAD_CHANGESET`, `apply-changeset` `RIGHTS`, 출시 채널 A003 | 협업 도구 8절 |
 
-
-- 내보낸 `year.json`과 actor JSON 3개가 게임 파일과 바이트까지 같아야 한다(`yeardb.py check`). 다르면 그 PR은 화면이나 세이브를 바꾼다는 뜻이니 「알아야 할 것」에 적는다.
+- 게임 콘텐츠 파일은 `python3 db/tools/yeardb.py export` 하나로만 만든다(손으로 `year.json`·`story.json`·`text.ko.json`을 고치지 않는다). 내보낸 파일 모두(`year.json`, actor JSON 4, `annual-bundle.json`, `story.json`, `text.ko.json`, 개발 `story.notes.json`)가 게임 파일과 바이트까지 같아야 한다(`yeardb.py check`). 다르면 그 PR은 화면이나 세이브를 바꾼다는 뜻이니 「알아야 할 것」에 적는다.
+- 게임 본편은 판 5(`story.json` + `text.ko.json`)를 읽는다. 사건에 새 칸을 더하면 `save_contract.FIELD_CLASSES`에 분류하고, 칸 안에 화면 글이 있으면 글 표 열쇠로 옮긴다(`format5_event`). 같은 결과 시험(`tests/phase9/test_format5.py`)이 두 카탈로그의 사건 칸을 모두 비교한다.
 - 세이브 영향은 구조가 바뀔 때만 생긴다. 이름·그림·문장만 바뀌면 없음([변경 관리](../../plans/2026-11-25-change-management.md) 2절).
 - 배역(히로인)이 늘면 구조 지문이 바뀐다. `save_compat.py snapshot` 뒤 `save_migrations.json`에 `castChanges add` 한 줄을 넣어야 출시 관문이 통과한다. 옛 세이브의 새 히로인 호감은 그 세이브의 시작 프로필 값(PR 8 루아).
 - 표 모양은 마이그레이션으로만 바꾼다. 시드 파일을 손으로 고쳐 모양을 바꾸지 않는다.
@@ -56,7 +57,7 @@
 - 주격·애칭 사람 확인 76줄([003_review.jsonl](../../../db/migrations/003_review.jsonl))
 - 선택지 3개 예외 9건([pending_rule_exceptions.json](../../../db/pending_rule_exceptions.json))
 - 사다리 문턱(EV26)·배역 관계(EV38) 행
-- 판 5 내보내기(구조 파일 + 글 표)와 비트별 대사 연결: 검토 DB-01·DB-02
+- ~~판 5 내보내기(구조 파일 + 글 표)~~ → 제작 5단계에서 내보내기·게임 전환(2026-11-26). 남은 것: 시드 비트에서 바로 여러 비트 사건 내보내기(지금은 번들 그래프를 옮김, DB-02), 옛 생성기(`compile_year.py`·`build_annual_module.py` 독립 실행·`annual-bundle.json` 게임 사본) 지울지 커맨더 결정, 말투 변형 대사(`line_variant`) 0행
 - 템플릿 사건의 승인 시드 쓰기(DB-03), 승인 중단 복구(DB-06), 형식 전환 마이그레이션 기준(DB-08), 플레이 거울 표(DB-09), impact 분류(DB-10)
 - EV10(너무 이른 80 기준 달) 미정 → R3 판정 못 함
 - EV16(공통 사건 새얀 +5 기회 1~2개)이 3월 예시 사건에 아직 안 들어감. 새얀 최적 플레이 3/29(시작 30·40)·5/24(시작 0)에 80 — 알려진 항목(F26), EV16 PR에서 고침
