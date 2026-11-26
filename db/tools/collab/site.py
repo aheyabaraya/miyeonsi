@@ -388,7 +388,8 @@ def safe_out(out):
     if out == root or out in root.parents or any(out == root / d or root / d in out.parents
                                                 for d in ('db', 'docs', 'renpy', 'tools', '.git', 'contracts', 'handbook')):
         raise CheckFailure('SITE_OUT', '사이트 출력 폴더로 쓸 수 없는 곳입니다: ' + str(out))
-    if out.exists() and any(out.iterdir()) and not (out / MARKER).is_file():
+    # Hidden entries (e.g. .vercel, the Vercel project link) do not make the folder 'not empty'.
+    if out.exists() and any(not p.name.startswith('.') for p in out.iterdir()) and not (out / MARKER).is_file():
         raise CheckFailure('SITE_OUT', '비어 있지 않은 폴더입니다(이전 사이트 출력만 덮어씁니다): ' + str(out))
     return out
 
