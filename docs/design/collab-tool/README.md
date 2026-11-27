@@ -25,6 +25,10 @@ Supabase 마이그레이션은 `tools/collab-site/supabase/migrations/`에 있�
 
 `tools/collab-site/deploy.sh`는 새 임시 폴더로 빌드·가드한 뒤 Vercel에 올리고 공개 URL의 허용 경로 200, 옛 코드·게임·API 경로 404를 확인한다. 배포 뒤 실패하면 rollback 한다. 배포와 원격 DB 설정은 이번 로컬 작업의 실행 범위 밖이다. v1의 `/api/propose`, `collab-inbox.yml`, Pyodide, Ren'Py 웹 게임 배포는 제거했다.
 
+## 원고 검토 화면 (2026-11-28)
+
+`python3 db/tools/agentq.py gate export --out <tmp>/review-queue.json` 뒤 `python3 -m db.tools.collab site --out <dir> --review-queue <tmp>/review-queue.json`(배포 스크립트도 같은 순서). `site.json`의 `review`는 후보마다 장·장면·선택지 문장, 지금 원고 줄과 판, 후보 판마다 문장, 규칙 점수(±5·0)와 감정 이름, 관계·말투, 자동 검토(경로·통과/안 됨·점수·메모·표시), 이미 내린 결정만 담는다. 규칙 표·축·프로필은 넣지 않는다. 결정은 `collab_changes`에 `op = review.decision`, `field_path = /candidates/<id>`, `new_value = {op, scene, candidateID, gateKey, decision, lines?, note?}`로 들어간다(검토 결정만 한 묶음). `collab pull`은 이 묶음을 반영하지 않고 목록과 확인 문구만 내며 행을 `new`로 둔다. `collab pull --accept-reviews`(그리고 `MIYEONSI_SEED_AUTHORITY=db-seed`)일 때만 `agentq gate`가 결정을 기록하고 통과·고쳐서 통과를 원고로 승격한다. `gateKey`가 지금 검토와 다르면 낡은 결정으로 거절한다. 원고에 올라간 생성 줄(`generated`)은 화면에서 잠기고 `apply-changeset`은 `PROMOTED_LINE`으로 거절한다. 설계도: [#review-gate](../../design-book/parts/review-gate.md).
+
 ## 장별 문서 유지
 
 한 장의 지원 범위나 장면 수가 바뀌면 같은 PR에서 [설계도의 그 장 블록](../../design-book/parts/collab-tool.md)을 고친다. 장면/대사/선택지 수는 생성한 v2 데이터에서 다시 센다. 원본의 작성 상태와 공개 기능의 구현 상태를 따로 적는다.

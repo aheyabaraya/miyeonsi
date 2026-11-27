@@ -173,6 +173,8 @@ DB-06을 **되돌리기**로 정한 이유: 대기열 커밋이 마지막 단계
 
 ## 이번에 바뀐 점
 
+- 2026-11-28 [원고 검토 관문](docs/design-book/parts/review-gate.md): 승인 원본은 끝 상태가 아니다. 생성 대사는 자동 검토 → 사람 결정(CLI·협업) → `gate promote`로 **원고**에 올라가고, 그 칸은 승인 원본에서 지워진다. 패킷은 관계 원본(`db/voice/relations.json`)의 관계·기본 판을 싣고(프롬프트 `heroine_reaction.v5`), 5월 루아 기본 판은 반말(F42). `--route`로 Grok·Claude 경로를 고를 수 있고 기본 binding은 그대로.
+
 - 처음 만든 장. 공통 사건 대사·장면을 스크립트 + 모델로 만들고 검사·승인·시드·내보내기까지 잇는다.
 - `agent_registry.json`: 페르소나 3개 등록, 실행 binding을 Founder 결정대로 `grok-4.6`·`xhigh`로(첫 시연 실행은 `grok-4.7`, 영수증은 기록으로 남김).
 - 패킷 v3(장면 비트만, 다른 비트는 v2 그대로), 프롬프트 `heroine_reaction.v4`·`scene_draft.v1`·`line_review.v1`.

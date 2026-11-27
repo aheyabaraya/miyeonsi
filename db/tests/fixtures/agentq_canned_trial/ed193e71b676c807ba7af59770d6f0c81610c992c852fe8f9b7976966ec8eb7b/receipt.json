@@ -1,0 +1,31 @@
+{
+ "run_id": "0ad9ed3c-cb99-4abb-88bd-1559a1e047e2",
+ "provider": "claude",
+ "profile": "claude-cli",
+ "model": "claude-opus-5-5",
+ "requested_model": "claude-opus-5-5",
+ "effort": "xhigh",
+ "reported_model_ids": [
+  "claude-opus-5-5"
+ ],
+ "exact_model_match": true,
+ "model_identity": "cli_model_usage",
+ "execution_status": "observed",
+ "status": "provider_completed",
+ "exit_code": 0,
+ "provider_completion": true,
+ "stop_reason": "end_turn",
+ "native_session_id": "1ee9cdf2-e63a-4ef7-bf49-33376bc11152",
+ "started_at": "2026-11-27T15:23:56Z",
+ "ended_at": "2026-11-27T15:24:28Z",
+ "elapsed_seconds": 32.0,
+ "prompt_sha256": "d36771e89decb1e9e9cb6f36b2181809b78f1268cae9d963a693c641b2422e1b",
+ "host": "claude-cli",
+ "cost_usd": 0.27939600000000003,
+ "usage": {
+  "input_tokens": 2,
+  "output_tokens": 3037,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 27331
+ }
+}

@@ -21,7 +21,7 @@ from .hashing import AgentqError, sha256_bytes, utc_now
 JOB_DDL = """
 CREATE TABLE IF NOT EXISTS approval_job (
   job_id        TEXT PRIMARY KEY,
-  kind          TEXT NOT NULL CHECK (kind IN ('scene_lines','scene_draft')),
+  kind          TEXT NOT NULL CHECK (kind IN ('scene_lines','scene_draft','manuscript_promote')),
   candidate_ids TEXT NOT NULL CHECK (json_valid(candidate_ids)),
   state         TEXT NOT NULL CHECK (state IN ('started','files_written','done','rolled_back')),
   manifest_path TEXT NOT NULL,
@@ -33,6 +33,20 @@ OPEN_STATES = ('started', 'files_written')
 
 
 def ensure_table(conn):
+    row = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='approval_job'").fetchone()
+    if row is not None and 'manuscript_promote' not in row[0]:
+        # Review gate PR (2026-11-28): widen the kind CHECK (SQLite cannot alter a CHECK; rebuild, rows kept).
+        conn.execute('BEGIN IMMEDIATE')
+        try:
+            conn.execute('ALTER TABLE approval_job RENAME TO approval_job_old')
+            conn.execute(JOB_DDL.replace('IF NOT EXISTS ', ''))
+            conn.execute('INSERT INTO approval_job SELECT * FROM approval_job_old')
+            conn.execute('DROP TABLE approval_job_old')
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        return
     conn.executescript(JOB_DDL)
 
 

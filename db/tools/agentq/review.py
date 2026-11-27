@@ -9,11 +9,15 @@ from .seedwrite import (
 )
 
 
-def verify_seed(conn, seed_dir, overrides_path=None):
-    """Both seed paths: legacy provenance rows (seedwrite) and scene-fill approved lines (linesonly, DB-03)."""
+def verify_seed(conn, seed_dir, overrides_path=None, lines_dir=None):
+    """Both seed paths: legacy provenance rows (seedwrite) and scene-fill approved lines (linesonly, DB-03), plus
+    the lines promoted into the manuscript by the review gate (gate.verify)."""
     out = verify_legacy_seed(conn, seed_dir)
     if overrides_path is not None:
-        out += linesonly.verify(conn, seed_dir, overrides_path, effective_lines)
+        from . import gate
+        gate_out, promoted = gate.verify(conn, lines_dir)
+        out += gate_out
+        out += linesonly.verify(conn, seed_dir, overrides_path, effective_lines, promoted)
     return out
 
 
@@ -269,7 +273,7 @@ def cmd_approve(ctx, ids, write_seed_flag=False, clean=False, event=None, beat=N
         try:
             if write_seed_flag:
                 _recover(conn)
-                mismatches = verify_seed(conn, ctx.seed_dir, ctx.overrides_path)
+                mismatches = verify_seed(conn, ctx.seed_dir, ctx.overrides_path, ctx.lines_dir)
                 if mismatches:
                     raise AgentqError('R003', 'provenance and queue disagree; run review verify')
             if clean:
@@ -512,6 +516,14 @@ def cmd_edit(ctx, candidate_id, tier, text):
             'id': run['voice_profile_id'] if run else None,
             'version': run['voice_profile_version'] if run else None,
         }
+        try:
+            # The repository checker needs the profile text (as ingest passes it); without it every edit failed
+            # CTX_PROFILE_MISMATCH. Use the registry file of the same profile ID.
+            voice = packetmod.load_cast_assets(ctx, row['cast_id'])['voice']
+            if voice['id'] == profile['id']:
+                profile['text'] = voice['text']
+        except AgentqError:
+            pass
         line_id = contracts.response_line_id(row['option_id'], row['cast_id'], row['stage'])
         reaction = {'emotionTag': row['emotion_tag']}
         content = packetmod.open_content(ctx.content_db)
@@ -587,7 +599,7 @@ def cmd_export_trap_proposals(ctx, out_file):
 def cmd_verify(ctx):
     conn = store.open_agent_db(ctx.agent_db)
     try:
-        mismatches = verify_seed(conn, ctx.seed_dir, ctx.overrides_path)
+        mismatches = verify_seed(conn, ctx.seed_dir, ctx.overrides_path, ctx.lines_dir)
         if mismatches:
             for line in mismatches:
                 print(line)
@@ -749,7 +761,7 @@ def _revert_lines_only(ctx, conn, row, prev, delta, at, write_seed_flag):
         _print_seed_preview(linesonly.preview_rows(ov_rows, staged, [prev['candidate_id']]))
         return 0
     _recover(conn)
-    if verify_seed(conn, ctx.seed_dir, ctx.overrides_path):
+    if verify_seed(conn, ctx.seed_dir, ctx.overrides_path, ctx.lines_dir):
         raise AgentqError('R003', 'provenance and queue disagree; run review verify')
 
     def commit(c):

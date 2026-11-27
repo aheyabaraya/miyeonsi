@@ -96,7 +96,7 @@ def cmd_ingest(ctx, run_id, packet_path):
         raise AgentqError('I003', f'run directory not found: {run_id}')
     receipt = _read_receipt(receipt_path)
     provider = receipt.get('provider')
-    if provider not in ('grok', 'codex'):
+    if provider not in ('grok', 'codex', 'claude'):
         raise AgentqError('I004', f'unsupported provider: {provider}')
     raw = output.extract_agent_text(provider, events_path)
     ingested_at = utc_now()

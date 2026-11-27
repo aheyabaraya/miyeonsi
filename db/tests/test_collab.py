@@ -357,7 +357,9 @@ class CollabTests(unittest.TestCase):
         self.assertTrue(opened)
         self.assertEqual([p for p in opened if p and (p == game_data or game_data in p.parents)], [])
         # collab.site.v2: display data only (no rules, voice context, stage ranges or scores).
-        self.assertEqual(set(data), {'schema', 'commit', 'chapters', 'speakers', 'casts', 'backgrounds', 'audio', 'allowed'})
+        self.assertEqual(set(data), {'schema', 'commit', 'chapters', 'speakers', 'casts', 'backgrounds', 'audio', 'allowed',
+                                     'review'})
+        self.assertEqual(data['review'], [])   # review gate queue only with --review-queue
         self.assertEqual(data['schema'], 'collab.site.v2')
         self.assertEqual(len(data['chapters']), 4)
         self.assertEqual(sum(len(c['scenes']) for c in data['chapters']), 30)

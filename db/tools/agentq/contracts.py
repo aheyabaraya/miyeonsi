@@ -407,6 +407,16 @@ def parse_lines_json(raw):
 
 
 def speech_ctx(packet, cast_row, reaction, line_id, stage_split=False):
+    ctx = _speech_ctx(packet, cast_row, reaction, line_id, stage_split)
+    # Scene packets carry the relation source block (sceneContext.relation): the voice checker then knows the
+    # first-meeting state too (F39), so a polite-only line before the meeting is not checked against casual.
+    rel = ((packet.get('sceneContext') or {}).get('relation') if isinstance(packet, dict) else None) or {}
+    if isinstance(rel, dict) and 'beforeFirstMeeting' in rel:
+        ctx['beforeFirstMeeting'] = bool(rel['beforeFirstMeeting'])
+    return ctx
+
+
+def _speech_ctx(packet, cast_row, reaction, line_id, stage_split=False):
     return {
         'speakerID': cast_row['speaker_id'] if cast_row is not None else None,
         'roleMBTI': cast_row['role_mbti'] if cast_row is not None else None,

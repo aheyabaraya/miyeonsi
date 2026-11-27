@@ -113,12 +113,22 @@ def event_packets(repo):
     return meta, rows, packets
 
 
-def validate_review(text, packet, h):
+GATE_KIND = 'manuscript_gate'
+GATE_AXES = AXES + ('speech',)
+
+
+def validate_review(text, packet, h, kind='line_review'):
+    """Line review (kind line_review, v1) and the manuscript gate (kind manuscript_gate, v2) share one parser.
+
+    The gate adds `verdicts` (one per candidate: pass|fail, score 1-5, note) and the axis `speech` (relation and
+    speech level); its flags may name candidate line IDs only. A verdict is `fail` exactly when the candidate has
+    a `misfit` flag (L011)."""
     obj = output.extract_json_object(text)
-    keys = ('outputSchemaVersion', 'kind', 'packetHash', 'eventID', 'flowNote', 'flags')
+    gate = kind == GATE_KIND
+    keys = ('outputSchemaVersion', 'kind', 'packetHash', 'eventID', 'flowNote', 'flags') + (('verdicts',) if gate else ())
     if set(obj) != set(keys):
         raise FormatError('L002', 'line review shape mismatch')
-    if obj['outputSchemaVersion'] != 1 or obj['kind'] != 'line_review':
+    if obj['outputSchemaVersion'] != (2 if gate else 1) or obj['kind'] != kind:
         raise FormatError('L003', 'unsupported line review version or kind')
     if obj['packetHash'] != h:
         raise FormatError('L004', 'packetHash mismatch')
@@ -126,7 +136,8 @@ def validate_review(text, packet, h):
         raise FormatError('L005', 'eventID mismatch')
     if not isinstance(obj['flowNote'], str) or not obj['flowNote'].strip():
         raise FormatError('L002', 'flowNote must be nonblank text')
-    ids = {i['lineID'] for i in packet['lines']}
+    ids = {i['lineID'] for i in (packet['candidates'] if gate else packet['lines'])}
+    axes = GATE_AXES if gate else AXES
     seen = set()
     if not isinstance(obj['flags'], list):
         raise FormatError('L002', 'flags must be a list')
@@ -135,14 +146,38 @@ def validate_review(text, packet, h):
             raise FormatError('L006', 'flag shape mismatch')
         if f['lineID'] not in ids:
             raise FormatError('L007', f'unknown lineID: {f["lineID"]}')
-        if f['axis'] not in AXES or f['fit'] not in FITS:
+        if f['axis'] not in axes or f['fit'] not in FITS:
             raise FormatError('L008', f'invalid axis/fit for {f["lineID"]}')
         if not isinstance(f['reason'], str) or not f['reason'].strip() or len(f['reason']) > 300:
             raise FormatError('L009', f'reason must be 1-300 characters for {f["lineID"]}')
         if (f['lineID'], f['axis']) in seen:
             raise FormatError('L010', f'duplicate flag {f["lineID"]} {f["axis"]}')
         seen.add((f['lineID'], f['axis']))
+    if gate:
+        _validate_verdicts(obj, ids)
     return obj
+
+
+def _validate_verdicts(obj, ids):
+    verdicts = obj['verdicts']
+    if not isinstance(verdicts, list):
+        raise FormatError('L011', 'verdicts must be a list')
+    got = []
+    misfit = {f['lineID'] for f in obj['flags'] if f['fit'] == 'misfit'}
+    for v in verdicts:
+        if not isinstance(v, dict) or set(v) != {'lineID', 'verdict', 'score', 'note'}:
+            raise FormatError('L011', 'verdict shape mismatch')
+        if v['lineID'] not in ids or v['verdict'] not in ('pass', 'fail'):
+            raise FormatError('L011', f'invalid verdict for {v.get("lineID")}')
+        if type(v['score']) is not int or not 1 <= v['score'] <= 5:
+            raise FormatError('L011', f'score must be an integer 1-5 for {v["lineID"]}')
+        if not isinstance(v['note'], str) or not v['note'].strip() or len(v['note']) > 300:
+            raise FormatError('L009', f'note must be 1-300 characters for {v["lineID"]}')
+        if (v['verdict'] == 'fail') != (v['lineID'] in misfit):
+            raise FormatError('L011', f'verdict and misfit flags disagree for {v["lineID"]}')
+        got.append(v['lineID'])
+    if sorted(got) != sorted(ids):
+        raise FormatError('L011', 'verdicts must cover every candidate exactly once')
 
 
 def cmd_line_review(ctx, canned=None, record_dir=None, no_model=False, timeout=None, out_dir=None, live_missing=False):
@@ -150,7 +185,8 @@ def cmd_line_review(ctx, canned=None, record_dir=None, no_model=False, timeout=N
     repo = pathlib.Path(ctx.repo_root)
     prompt_bytes = pathlib.Path(ctx.prompt_path).with_name(PROMPT_ID + '.md').read_bytes()
     from .packet import load_registry
-    execution = {k: load_registry(ctx.registry_path)['execution'][k] for k in ('host', 'provider', 'model', 'effort')}
+    execution = getattr(ctx, 'execution', None) or \
+        {k: load_registry(ctx.registry_path)['execution'][k] for k in ('host', 'provider', 'model', 'effort')}
     meta, rows, packets = event_packets(repo)
     model = {}
     for ev_id, packet in packets.items():

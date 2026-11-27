@@ -5,7 +5,7 @@ from . import contracts, store
 
 PROMPT_TEMPLATE_ID = 'heroine_reaction.v3'
 # Packet v3 (scene beats, generation pipeline 2026-11-27): v2 + castBinding + sceneContext, rule cell per option.
-SCENE_PROMPT_TEMPLATE_ID = 'heroine_reaction.v4'
+SCENE_PROMPT_TEMPLATE_ID = 'heroine_reaction.v5'   # v5 (review gate PR): relation source block
 SCENE_PACKET_SCHEMA_VERSION = 3
 SCENE_OPTION_KEYS = ('optionID', 'text', 'pole', 'intentID', 'flow', 'ruleDelta', 'ruleTag')
 SLOT_TOKEN = '{slot:'
@@ -502,6 +502,18 @@ def cast_tokens(value, binding):
     return value
 
 
+def relation_source():
+    return contracts.tools_module('voice.relations')
+
+
+def relation_spec(cast_id, month, event_id):
+    rel = relation_source()
+    try:
+        return rel.spec(cast_id, month, rel.before_meeting_for(cast_id, event_id))
+    except rel.RelationGap as e:
+        raise AgentqError('P022', f'relation source gap: {e}') from None
+
+
 def to_scene_packet(conn, packet, beat, cast, scene_id):
     """Packet v2 -> v3: scene context (scene-fill contract v1), slot->cast binding, rule cell per option."""
     event_id, beat_id, cast_id = packet['eventID'], packet['beatID'], packet['castID']
@@ -535,6 +547,11 @@ def to_scene_packet(conn, packet, beat, cast, scene_id):
         o['ruleDelta'], _trap = agent_rule.rule_delta(o['optionID'], cast_id, beat_id, {})
         o['ruleTag'] = agent_rule.rule_tag(o['optionID'], cast_id, beat_id)
     block['otherSpeakersByOption'] = co
+    # Relation source (db/voice/relations.json): the relation, first-meeting state and base tier for this cast
+    # and month. The base tier goes first in speechTiers, so the approved/promoted row's base_tier follows the
+    # relation timeline (5월 루아: casual base, polite variant, F42) instead of the fixed polite-first order.
+    block['relation'] = relation_spec(cast_id, packet['month'], event_id)
+    packet['speechTiers'] = relation_source().order_tiers(packet['speechTiers'], block['relation']['baseTier'])
     block = cast_tokens(block, binding)
     packet['packetSchemaVersion'] = SCENE_PACKET_SCHEMA_VERSION
     packet['situation'] = block['situationKo']
@@ -580,7 +597,10 @@ def check_packet_against_content(ctx, packet):
                 raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
         if rng is None:
             raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
-        if packet.get('speechTiers') != rng.get('speech_tiers'):
+        got_tiers = packet.get('speechTiers')
+        if packet.get('packetSchemaVersion') == SCENE_PACKET_SCHEMA_VERSION and isinstance(got_tiers, list):
+            got_tiers = [t for t in contracts.SPEECH_TIERS if t in got_tiers]   # base-first order (relation source)
+        if got_tiers != rng.get('speech_tiers'):
             raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
         if packet.get('month') != rng.get('event_month'):
             raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
@@ -687,7 +707,7 @@ def prepare_packet(ctx, event_id, beat_id, cast_id, sample, out_dir):
         conn.close()
     assets = load_cast_assets(ctx, cast_id)
     prompt = load_prompt(ctx, prompt_id_for(packet))
-    bundle, h = build_bundle(packet, assets, prompt)
+    bundle, h = build_bundle(packet, assets, prompt, getattr(ctx, 'execution', None))
     agent = store.open_agent_db(ctx.agent_db)
     try:
         hit = store.cached_ok_run(agent, h, sample)

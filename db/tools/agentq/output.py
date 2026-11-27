@@ -87,7 +87,7 @@ def extract_agent_text(provider, events_path):
         raw = events_path.read_text(encoding='utf-8')
     except OSError as e:
         raise AgentqError('I003', f'cannot read events.jsonl: {e}') from e
-    grok_parts, last_codex = [], None
+    grok_parts, last_codex, claude = [], None, None
     for n, line in enumerate(raw.splitlines(), 1):
         if not line.strip():
             continue
@@ -99,6 +99,8 @@ def extract_agent_text(provider, events_path):
             continue
         if provider == 'grok' and ev.get('type') == 'text' and isinstance(ev.get('data'), str):
             grok_parts.append(ev['data'])
+        elif provider == 'claude' and ev.get('type') == 'result' and isinstance(ev.get('result'), str):
+            claude = ev['result']
         elif provider == 'codex' and ev.get('type') == 'item.completed':
             item = ev.get('item')
             if isinstance(item, dict) and item.get('type') == 'agent_message' and isinstance(item.get('text'), str):
@@ -107,6 +109,8 @@ def extract_agent_text(provider, events_path):
         return ''.join(grok_parts)
     if provider == 'codex':
         return last_codex or ''
+    if provider == 'claude':
+        return claude or ''
     raise AgentqError('I004', f'unsupported provider: {provider}')
 
 

@@ -181,7 +181,9 @@ def run():
     registers = {mm: json.loads((LINES_DIR / f'{fn}.json').read_text(encoding='utf-8'))['registers']
                  for mm, fn in EVENT_FILE.items()}
     meetings, order = first_meetings()
-    relation_of = {r['cast_id']: r.get('relation') for r in _jsonl('cast.jsonl')}   # seed cast.relation; null -> RELATION
+    # Relation source (db/voice/relations.json); `voice relations --check` proves the seed cast.relation mirrors it.
+    from .relations import relations_map
+    relation_of = relations_map()
     scenes = json.loads((LINES_DIR.parent / 'scenes.json').read_text(encoding='utf-8'))
     channel_of = {s['sceneID']: s.get('dialogueChannel', 'spoken') for e in scenes['events'] for s in e['scenes']}
     scene_event = {s['sceneID']: e['eventID'] for e in scenes['events'] for s in e['scenes']}
