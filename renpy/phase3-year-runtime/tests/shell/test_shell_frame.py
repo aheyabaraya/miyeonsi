@@ -43,10 +43,25 @@ RECIPIENT_SCREENS = (
 )
 
 
+ANNUAL_EVENT_COUNT = 51
+# F84 (PR #47): the four common events m03/m05/m07/m10 are multi-beat events (they carry a
+# beatChain) appended after the 51 annual events, so year.json lists 51 + 4 = 55 events.
+MERGED_EVENT_IDS = ("p3.common.m03", "p3.common.m05", "p3.common.m07", "p3.common.m10")
+
+
 def year_catalog():
     raw = json.loads(YEAR_PATH.read_text(encoding="utf-8"))
     bundle = json.loads(BUNDLE_PATH.read_text(encoding="utf-8"))
     return narrative_loader.build_annual_catalog(raw, bundle)
+
+
+def annual_events(events):
+    """The Saeyan year's own events: everything except the F84 merged multi-beat events."""
+    return [event for event in events if not event.get("beatChain")]
+
+
+def merged_events(events):
+    return [event for event in events if event.get("beatChain")]
 
 
 def screen_block(source, name):
@@ -57,7 +72,22 @@ def screen_block(source, name):
     return source[start: start + 1 + nxt] if nxt >= 0 else source[start:]
 
 
-def walk_until(state, catalog, predicate, limit=2000, picks=None):
+def saeyan_gain(option):
+    return sum(
+        effect["amount"] for effect in option.get("effects", [])
+        if effect["kind"] == "affection" and effect["gameCastID"] == "cast.01"
+    )
+
+
+def walk_until(state, catalog, predicate, limit=2000, picks=None, keep_route_alive=False):
+    """Walk with legal commands. Default pick = first enabled option by displayOrder.
+
+    keep_route_alive=True picks the enabled option with the best Saeyan gain instead (first on
+    ties). F85 (PR #47) turned the conclusion/departure rules on for every flow event, so
+    first-option picks through the multi-beat events can make Saeyan depart after two bad
+    conclusions and close the year (all_departed). Walks that must reach a later event
+    use this policy.
+    """
     picks = picks or {}
     for _ in range(limit):
         if predicate(state):
@@ -74,10 +104,11 @@ def walk_until(state, catalog, predicate, limit=2000, picks=None):
                     if not core.evaluate(option.get("requires"), state, catalog):
                         raise AssertionError("picked option not enabled: " + option["id"])
                 else:
-                    option = next(
+                    enabled = [
                         row for row in sorted(node["options"], key=lambda item: item.get("displayOrder", 0))
                         if core.evaluate(row.get("requires"), state, catalog)
-                    )
+                    ]
+                    option = max(enabled, key=saeyan_gain) if keep_route_alive else enabled[0]
                 command = core.command_for(state, "choose", option["id"])
             else:
                 command = core.command_for(state, "advance")
@@ -114,8 +145,10 @@ class YearPlayListTests(unittest.TestCase):
         episodes = self.shell["episodes"]
         print("YEAR_EVENTS", len(events), "CATALOG", len(self.catalog["events"]))
         print("SHELL_EPISODES", len(episodes), "FIRST", episodes[0]["id"], episodes[0]["question"]["wording"])
-        self.assertEqual(len(events), 51)
-        self.assertEqual(len(self.catalog["events"]), 51)
+        self.assertEqual(len(annual_events(events)), ANNUAL_EVENT_COUNT)
+        self.assertEqual([event["id"] for event in merged_events(events)], list(MERGED_EVENT_IDS))
+        self.assertEqual(len(events), ANNUAL_EVENT_COUNT + len(MERGED_EVENT_IDS))
+        self.assertEqual(len(self.catalog["events"]), len(events))
         self.assertEqual(events[0]["id"], "p3.common.prologue")
         self.assertEqual(events[0]["title"], "기숙사 · 내일의 안내")
         ids = [event["id"] for event in events]
@@ -134,7 +167,9 @@ class YearPlayListTests(unittest.TestCase):
         self.assertNotIn("shell.ep.", start)
         self.assertNotIn("saeyan-shell-table", start)
         title = screen_block(SCREENS.read_text(encoding="utf-8"), "main_menu")
-        self.assertIn("새얀 1년", title)
+        # The 2026-11-23 title refresh (e967584) renamed the door from 「새얀 1년」 to 「이야기 시작」;
+        # it still starts the Saeyan route through activate_route below.
+        self.assertIn("이야기 시작", title)
         self.assertIn('id "start_game"', title)
         self.assertIn('Function(activate_route, "saeyan")', title)
         self.assertIn('id "continue_game"', title)
@@ -154,14 +189,22 @@ class RecipientScreenTests(unittest.TestCase):
             self.assertNotIn("+= 5", block)
         choice = screen_block(source, "route_choice")
         self.assertIn("Return(row['command'])", choice)
-        self.assertIn("당신의 선택", choice)
-        self.assertIn('%02d" % (i + 1)', choice)
+        # The scene-fill choice box (e93505a, PR #29; one design, F73/F79) dropped the 「당신의 선택」
+        # heading: the prompt is on a plate above the box and options are numbered 1-9 without padding.
+        self.assertIn('id "choice_prompt"', choice)
+        self.assertIn("display_text(node['prompt'])", choice)
+        self.assertIn('"%d" % (i + 1)', choice)
         self.assertIn('key str(i + 1) action Return(row[\'command\'])', choice)
         controls = screen_block(source, "scene_controls")
         for label in ("수첩", "대화 기록", "저장", "불러오기", "자동", "건너뛰기", "메뉴"):
             self.assertIn(label, controls)
         stage = screen_block(source, "story_stage")
-        self.assertIn("current_date()", stage)
+        # Scene-fill (703961a, PR #29): the stage shows the date in the top-right info badge
+        # (date, weather, clock, place); events without sceneInfo fall back to the calendar date.
+        self.assertIn("scene_badge_text()", stage)
+        motion = (ROOT / "game/motion.rpy").read_text(encoding="utf-8")
+        badge = motion.split("def scene_badge_text", 1)[1].split("\n    def ", 1)[0]
+        self.assertIn("narrative_core.date_for(run_state, catalog)", badge)
         history = screen_block(source, "history")
         self.assertIn("yinitial 1.0", history)
         self.assertIn("catalog['choiceIDs']", history)
@@ -182,7 +225,11 @@ class RecipientScreenTests(unittest.TestCase):
         title = screen_block(source, "main_menu")
         self.assertNotIn('id "shell_main_room"', title)
         self.assertIn('id "developer_access"', title)
-        self.assertIn("개발 검수", title)
+        # F80 (#45): the developer door is labelled 「개발 도구」 (was 「개발 검수」) and sits behind
+        # config.developer, so a release build never shows it.
+        developer_part = title.rsplit("if config.developer:", 1)[1]
+        self.assertIn('id "developer_access"', developer_part)
+        self.assertIn("개발 도구", developer_part)
         self.assertIn('font "fonts/GowunBatang-Regular.ttf"', source)
         self.assertIn('font "fonts/GowunDodum-Regular.ttf"', source)
         options = OPTIONS.read_text(encoding="utf-8")
@@ -235,6 +282,8 @@ class AffectionSaveTests(unittest.TestCase):
         node = core.current_node(state, self.catalog)
         option = next(row for row in node["options"] if row["id"] == "p3.saeyan.meet.choice.lake")
         before = core.affection(state, "cast.01")
+        lua_before = core.affection(state, "cast.04")
+        declared = [effect for effect in option["effects"] if effect["kind"] == "affection"]
         cursor_before = copy.deepcopy(state["cursor"])
         calls = []
         original = core.apply_effect
@@ -250,9 +299,16 @@ class AffectionSaveTests(unittest.TestCase):
             affection_calls = [item for item in calls if item.get("kind") == "affection"]
             print("AFFECTION_ONCE", status, before, core.affection(state, "cast.01"), len(affection_calls))
             self.assertEqual(status, "Committed")
-            self.assertEqual(len(affection_calls), 1)
-            self.assertEqual(affection_calls[0]["amount"], 5)
+            # PR #25 (Lua guest appearance, ref-cast.md table): the 3/8 meet choice also scores
+            # Lua (cast.04, lake = -5), so the option declares two affection effects. Each declared
+            # effect applies exactly once; Saeyan (cast.01) gets exactly one +5.
+            self.assertEqual(len(declared), 2)
+            self.assertEqual(affection_calls, declared)
+            saeyan_calls = [item for item in affection_calls if item["gameCastID"] == "cast.01"]
+            self.assertEqual(len(saeyan_calls), 1)
+            self.assertEqual(saeyan_calls[0]["amount"], 5)
             self.assertEqual(core.affection(state, "cast.01"), before + 5)
+            self.assertEqual(core.affection(state, "cast.04"), lua_before - 5)
             self.assertNotEqual(state["cursor"]["nodeID"], cursor_before["nodeID"])
             snapshot = copy.deepcopy(state)
             calls.clear()
@@ -260,6 +316,7 @@ class AffectionSaveTests(unittest.TestCase):
             print("AFFECTION_RETRY", retry_status, core.affection(again, "cast.01"), len(calls))
             self.assertEqual(retry_status, "AlreadyApplied")
             self.assertEqual(core.affection(again, "cast.01"), before + 5)
+            self.assertEqual(core.affection(again, "cast.04"), lua_before - 5)
             self.assertEqual(calls, [])
             self.assertEqual(again["cursor"], snapshot["cursor"])
             self.assertEqual(again["revision"], snapshot["revision"])
@@ -351,7 +408,8 @@ class EndingRuleTests(unittest.TestCase):
         self.assertEqual(kind(100, 0, False), "bad")
         self.assertEqual(kind(80, 100, False), "bad")
         print("ENDING_ORDER", "happy", "hidden", "bad")
-        raw_ids = [event["id"] for event in self.raw["events"]]
+        # The four endings close the annual list; F84 (#47) appends the merged events after them.
+        raw_ids = [event["id"] for event in annual_events(self.raw["events"])]
         self.assertEqual(raw_ids[-4:], [
             "p3.saeyan.ending.happy",
             "p3.saeyan.ending.hidden",
@@ -422,6 +480,13 @@ Q3_LINE = {
 Q1Q2_PAIRS = [
     (q1, q2) for q1, enabled in Q2_ENABLED.items() for q2 in sorted(enabled)
 ]
+# F85 (PR #47) turned the dropout rule on for the 51 annual events: two consecutive bad conclusions
+# make the only route heroine (Saeyan) leave, and with nobody left the year closes
+# (early_close, reason all_departed). A negative Q1 then a negative Q2 is exactly that case, so that
+# pair ends at the end of the project event and never reaches Q3. Derived from the deltas above.
+EARLY_CLOSE_PAIRS = {
+    (q1, q2) for q1, q2 in Q1Q2_PAIRS if Q1_DELTA[q1] < 0 and Q2_DELTA[q2] < 0
+}
 
 
 class Q1Q2MatrixTests(unittest.TestCase):
@@ -438,7 +503,8 @@ class Q1Q2MatrixTests(unittest.TestCase):
     def test_named_split_ids_keep_legal_amounts_and_fallback(self):
         node = self.catalog["nodes"]["p3.saeyan.project.decision"]
         ids = [row["id"] for row in node["options"]]
-        self.assertEqual(len(self.catalog["events"]), 51)
+        self.assertEqual(len(annual_events(self.catalog["events"].values())), ANNUAL_EVENT_COUNT)
+        self.assertTrue(all(event_id in self.catalog["events"] for event_id in MERGED_EVENT_IDS))
         self.assertIn("p3.common.prologue", self.catalog["events"])
         self.assertIn(Q2_SOUND_LAKE, ids)
         self.assertIn(Q2_ONE_LAKE, ids)
@@ -455,30 +521,32 @@ class Q1Q2MatrixTests(unittest.TestCase):
         snippets = []
         self.assertGreaterEqual(len(Q1Q2_PAIRS), 6)
         self.assertLessEqual(len(Q1Q2_PAIRS), 9)
+        self.assertEqual(EARLY_CLOSE_PAIRS, {(Q1_LIBRARY, Q2_ALL)})
         for q1, q2 in Q1Q2_PAIRS:
             with self.subTest(q1=q1, q2=q2):
                 state = self.fresh("q1q2-" + q1.rsplit(".", 1)[-1] + "-" + q2.rsplit(".", 1)[-1])
                 start_aff = core.affection(state, "cast.01")
+                start_lua = core.affection(state, "cast.04")
                 state = walk_until(state, self.catalog, at_choice(self.catalog, "p3.saeyan.meet"))
                 meet = core.current_node(state, self.catalog)
                 lake = next(row for row in meet["options"] if row["id"] == Q1_LAKE)
                 library = next(row for row in meet["options"] if row["id"] == Q1_LIBRARY)
                 later = next(row for row in meet["options"] if row["id"] == Q1_LATER)
-                self.assertEqual(
-                    [effect["amount"] for effect in lake["effects"] if effect["kind"] == "affection"],
-                    [5],
-                )
-                self.assertEqual(
-                    [effect["amount"] for effect in library["effects"] if effect["kind"] == "affection"],
-                    [-5],
-                )
-                self.assertEqual(
-                    [effect["amount"] for effect in later["effects"] if effect["kind"] == "affection"],
-                    [0],
-                )
+                # Saeyan (cast.01) amounts are the original Q1 values. PR #25 adds guest heroine
+                # Lua (cast.04) to this event with the opposite sign (ref-cast.md table), so each
+                # option also declares one cast.04 affection effect.
+                for option, saeyan_amount in ((lake, 5), (library, -5), (later, 0)):
+                    for cast_id, amount in (("cast.01", saeyan_amount), ("cast.04", -saeyan_amount)):
+                        self.assertEqual(
+                            [effect["amount"] for effect in option["effects"]
+                             if effect["kind"] == "affection" and effect["gameCastID"] == cast_id],
+                            [amount],
+                            (option["id"], cast_id),
+                        )
                 state, status = core.execute(state, self.catalog, core.command_for(state, "choose", q1))
                 self.assertEqual(status, "Committed")
                 self.assertEqual(core.affection(state, "cast.01"), start_aff + Q1_DELTA[q1])
+                self.assertEqual(core.affection(state, "cast.04"), start_lua - Q1_DELTA[q1])
                 project_state = walk_until(state, self.catalog, at_choice(self.catalog, "p3.saeyan.project"))
                 project = core.current_node(project_state, self.catalog)
                 enabled = {
@@ -506,7 +574,16 @@ class Q1Q2MatrixTests(unittest.TestCase):
                 retry, retry_status = core.execute(state, self.catalog, command)
                 self.assertEqual(retry_status, "AlreadyApplied")
                 self.assertEqual(core.affection(retry, "cast.01"), before + Q2_DELTA[q2])
-                state = walk_until(retry, self.catalog, at_choice(self.catalog, "p3.saeyan.showing"))
+                if (q1, q2) in EARLY_CLOSE_PAIRS:
+                    state = walk_until(retry, self.catalog, lambda s: s["mode"] == "ending",
+                                       keep_route_alive=True)
+                    self.assertEqual(state["ending"]["kind"], "early_close")
+                    self.assertEqual(state["ending"]["reason"], "all_departed")
+                    self.assertTrue(state["relationships"]["cast.01"]["flags"].get("dropped"))
+                    self.assertNotIn("p3.saeyan.showing", state["completedEvents"])
+                    continue
+                state = walk_until(retry, self.catalog, at_choice(self.catalog, "p3.saeyan.showing"),
+                                   keep_route_alive=True)
                 shown = {row["id"] for row in state["transcript"]}
                 self.assertIn(Q3_LINE[q1], shown)
                 for other_q1, line_id in Q3_LINE.items():

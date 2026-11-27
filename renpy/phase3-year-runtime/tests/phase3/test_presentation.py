@@ -32,6 +32,27 @@ class Store:
         self.namespace[key] = value
 
 
+class FakeMusic:
+    """Records renpy.music calls in its own log, so host.calls ordering checks stay unchanged.
+    The init block registers the 'ambience' channel (PR #37) and plays or stops event audio
+    (PR #37; per-beat audio, PR #47). No real audio runs."""
+
+    def __init__(self):
+        self.calls = []
+
+    def register_channel(self, name, **kwargs):
+        self.calls.append(('music.register_channel', name, kwargs))
+
+    def play(self, path, **kwargs):
+        self.calls.append(('music.play', path, kwargs))
+
+    def stop(self, **kwargs):
+        self.calls.append(('music.stop', kwargs))
+
+    def set_volume(self, volume, **kwargs):
+        self.calls.append(('music.set_volume', volume, kwargs))
+
+
 class FakeRenpy:
     Displayable = object
 
@@ -39,6 +60,7 @@ class FakeRenpy:
         self.config = types.SimpleNamespace(save_json_callbacks=[], after_load_callbacks=[])
         self.slots = {}
         self.calls = []
+        self.music = FakeMusic()
         self.save_error = None
         self.load_error = None
         self.store = None
@@ -187,6 +209,39 @@ class AdapterContractTests(unittest.TestCase):
 
     def tearDown(self):
         presentation.clear_load_recovery()
+
+    def test_event_audio_uses_registered_channels_and_beat_replaces_event(self):
+        # Synthetic audio data on a catalog copy: the shipped catalog has no audio yet.
+        music = self.host.music.calls
+        self.assertEqual(music[0], ('music.register_channel', 'ambience', {'mixer': 'sfx', 'loop': True}))
+        cat = self.ns['catalog']
+        event_id = next(key for key, event in cat['events'].items() if event.get('beats'))
+        event = cat['events'][event_id]
+        beat = event['beats'][0]
+        node = {'eventID': event_id, 'beat': beat['id']}
+        event['audio'] = {'bgm': {'path': 'audio/event.ogg', 'volume': 0.5, 'fadeInMs': 2000},
+                          'ambience': {'path': 'audio/rain.ogg', 'volume': 0.25}}
+        beat['audio'] = {'bgm': None}
+        del music[:]
+        self.ns['play_event_audio'](event_id, node)
+        # The beat's audio replaces the event's audio whole: bgm stops, and with no beat
+        # ambience the event's ambience stops too.
+        self.assertEqual(music, [('music.stop', {'channel': 'music', 'fadeout': 0.5}),
+                                 ('music.stop', {'channel': 'ambience', 'fadeout': 0.5})])
+        del music[:]
+        beat['audio'] = {'bgm': 'keep', 'ambience': {'path': 'audio/rain.ogg', 'volume': 0.25}}
+        self.ns['play_event_audio'](event_id, node)
+        self.assertEqual(music, [('music.play', 'audio/rain.ogg', {'channel': 'ambience', 'loop': True, 'if_changed': True}),
+                                 ('music.set_volume', 0.25, {'channel': 'ambience'})])
+        del music[:]
+        del beat['audio']
+        self.ns['play_event_audio'](event_id, node)
+        self.assertEqual(music[0], ('music.play', 'audio/event.ogg',
+                                    {'channel': 'music', 'loop': True, 'if_changed': True, 'fadein': 2.0}))
+        del music[:]
+        del event['audio']
+        self.ns['play_event_audio'](event_id)
+        self.assertEqual(music, [('music.stop', {'channel': 'ambience', 'fadeout': 0.5})])
 
     def test_dismiss_load_toast_clears_last_changes_and_hides_notify(self):
         self.ns['run_state']['lastChanges'] = [
