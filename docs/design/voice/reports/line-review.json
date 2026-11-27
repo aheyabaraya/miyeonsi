@@ -24,38 +24,68 @@
   }
  },
  "stageRangesInputHash": [
-  "sha256:d0436a095b2aeaf8211fe786a5e771fe3c6f0a034961bb7b39888021e59c3a0a"
+  "sha256:430c846662505ca64e36d2ea8edd11bffdea5b6ddf7301f7f69bf8dca94acb7c"
  ],
  "model": {
   "ev.2024-03.opening": {
-   "inputHash": "abfd6212ab958f354303358dc35e2f90ca538a7c505a0385e7ba2e6ca8f70c83",
+   "inputHash": "69eb1c6a793a81b69dc4aec3640e134bc0d0bbab0a47ee600a95ea11bb399851",
    "status": "ok",
-   "runID": "35414772-8c62-4400-b33c-cfb073f7815e",
+   "runID": "210fea91-3bf6-40f8-8e40-2513a03d3ca3",
    "provider": "grok",
-   "model": "grok-4.7",
+   "model": "grok-4.6",
    "effort": "xhigh",
    "reportedModelIDs": [
-    "grok-4.7-build"
+    "grok-4.6-build"
    ],
    "receiptStatus": "provider_completed",
    "exitCode": 0,
-   "outputSha256": "bf8be937c317b46893a661ed4165c1e453859590d378ed55c45c277bb6fd55f6",
-   "flowNote": "설렘으로 시작한 하루가 창가의 지친 숨과 총회의 소란, 식당의 망설임을 지나 노을의 갈림으로 잦아든 뒤 방에서 정리된다. 장면마다 감정의 높이가 바뀌고, 다음 장면이 앞의 긴장을 미리 풀지 않아 흐름은 대체로 유지된다. 다만 둘만 남는 첫 서술이 함께 걷는 사람을 새얀으로 고정해, 바로 앞에서 갈라 둔 선택을 지운다. 그 작별은 실망 대신 즐거운 하루로 끝나, 노을의 아쉬움과도 어긋난다."
+   "outputSha256": "0be0b896470c87c00e17a6f94783df98b2c6bc0377b040a92b71b5119ee8ba4f",
+   "flowNote": "복도에서 다시 만난 설렘과 어색함이 창가의 지침으로 이어진다. 총회와 식당과 부스 정리에서 사람이 많아졌다가, 노을 진 정문에서 한 사람만 남는다. 가로등이 켜지는 갈림길에서 하루의 긴장이 마지막으로 모인다. 기숙사 방에서 오늘 본 세 사람을 짚으며 하루가 끝난다."
   },
   "ev.2024-05.festival": {
-   "inputHash": "7a8c6d4b0b66f1b04a28bb79369cb30007903931dfd842dae2d5e686b3c91532",
-   "status": "not_run",
-   "error": "G001: no canned output for review.ev.2024-05.festival (input hash 7a8c6d4b0b66f1b04a28bb79369cb30007903931dfd842dae2d5e686b3c91532); run live with --record"
+   "inputHash": "e9aedd5caa311149a3e1d160c9eaa69246089e4a7b12f5328e03a2a0e747db49",
+   "status": "ok",
+   "runID": "221ff1e6-4fb9-4bee-8d4c-e933ac656091",
+   "provider": "grok",
+   "model": "grok-4.6",
+   "effort": "xhigh",
+   "reportedModelIDs": [
+    "grok-4.6-build"
+   ],
+   "receiptStatus": "provider_completed",
+   "exitCode": 0,
+   "outputSha256": "71f7718df2d549a9f510e9ec4e0fd8982d5c673225d8f4de3dc307151e354fc0",
+   "flowNote": "오전 바람이 제목을 날린 일이 점심 만남에 잠깐 남고, 오후 부스 준비로 넘어간다. 쉬는 벤치에서 지난 이야기를 꺼낼 틈이 생겼다가, 무대 뒤 상자 사고로 다시 바빠진다. 저녁에 하늘이 흐려져 철수가 급해지고, 공연 앞에서는 비를 아직 남겨 둔 채 누구 옆에 앉을지만 고른다. 밤 기숙사에 예보대로 비가 오며 하루가 닫히고, 앞 장면이 다음 장면에 필요한 긴장을 미리 끝내지는 않는다."
   },
   "ev.2024-07.summer": {
-   "inputHash": "9a8db1d669ce8269e1931fee5b773cbba70e23e6f00394467064db4c3a82da05",
-   "status": "not_run",
-   "error": "G001: no canned output for review.ev.2024-07.summer (input hash 9a8db1d669ce8269e1931fee5b773cbba70e23e6f00394467064db4c3a82da05); run live with --record"
+   "inputHash": "9dada2ea8de36b9146fb89c298aa5570a35acacca904a881f931f50b33b1fc99",
+   "status": "ok",
+   "runID": "a632ea6c-65b4-42b9-99f9-b6be17e13297",
+   "provider": "grok",
+   "model": "grok-4.6",
+   "effort": "xhigh",
+   "reportedModelIDs": [
+    "grok-4.6-build"
+   ],
+   "receiptStatus": "provider_completed",
+   "exitCode": 0,
+   "outputSha256": "a286ae93f8b2c02d0028783078809d18c5a1363fd49c60936f7fc68bb2e3389a",
+   "flowNote": "한산한 더운 오전이 방학 이야기와 빈 운동장 기억으로 이어지고, 뜨거운 골목에서 같이 갈지가 한 번 갈린다. 도서관에 먹구름이 오며 사진 일을 남겨 두고, 밤 소나기와 우산 하나가 그 하루를 마지막 고르기로 닫는다. 기숙사 점검은 비를 맞은 결과를 말할 뿐 앞 장면의 긴장을 미리 풀어 버리지 않아, 감정 흐름은 유지된다."
   },
   "ev.2024-10.exam": {
-   "inputHash": "49159dc1ead7ec19321f8e0ae3ad8471d70d731dbf78e36e38ad56eb3374c2d3",
-   "status": "not_run",
-   "error": "G001: no canned output for review.ev.2024-10.exam (input hash 49159dc1ead7ec19321f8e0ae3ad8471d70d731dbf78e36e38ad56eb3374c2d3); run live with --record"
+   "inputHash": "638252d66fd8c5b8d43f170f995191c2fe2d284b97e8f4010edcbc5299488a41",
+   "status": "ok",
+   "runID": "ad76c3a5-dec0-43ce-8e17-876758750f96",
+   "provider": "grok",
+   "model": "grok-4.6",
+   "effort": "xhigh",
+   "reportedModelIDs": [
+    "grok-4.6-build"
+   ],
+   "receiptStatus": "provider_completed",
+   "exitCode": 0,
+   "outputSha256": "7d47c11c511560b37924d254250639450359b503edc1dd15fab23367e6b1f9ec",
+   "flowNote": "시험 전날 오후 도서관에서 만나 같이 공부하고, 저녁에 틀린 문제로 무거워졌다가, 열람실 자리를 정하고 자정 바람에 봄 얘기를 꺼내는 순서는 자연스럽다. 새벽 단체방에서 낮에 같이 있던 사람을 며칠째 혼자 공부한 사람으로 적어서 앞 장면과 어긋난다. 시험 날 아침 창가 복습과 시험장 앞 인사는 전날 밤의 기운을 받아 시험 직전으로 넘어간다."
   }
  },
  "summary": {
@@ -63,8 +93,8 @@
   "stageMisfit": 0,
   "stagePartial": 38,
   "moodMisfit": 2,
-  "moodWeak": 0,
-  "moodNotRun": 249,
+  "moodWeak": 7,
+  "moodNotRun": 0,
   "both": 0
  },
  "lines": [
@@ -288,8 +318,15 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "fit",
-   "moodFlags": [],
+   "moodFit": "weak",
+   "moodFlags": [
+    {
+     "lineID": "p3.common.m03.b1.choice.a.line.002",
+     "axis": "tone",
+     "fit": "weak",
+     "reason": "상처 반응인데 놀라다가 따라가겠다는 말에 가깝다."
+    }
+   ],
    "both": false
   },
   {
@@ -1215,8 +1252,15 @@
    "voice": "warn",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "fit",
-   "moodFlags": [],
+   "moodFit": "weak",
+   "moodFlags": [
+    {
+     "lineID": "p3.common.m03.b5.choice.b.line.002",
+     "axis": "tone",
+     "fit": "weak",
+     "reason": "질투 반응인데 호수로 밝게 가겠다는 말만 있다."
+    }
+   ],
    "both": false
   },
   {
@@ -1274,8 +1318,15 @@
    "voice": "warn",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "fit",
-   "moodFlags": [],
+   "moodFit": "weak",
+   "moodFlags": [
+    {
+     "lineID": "p3.common.m03.b5.choice.c.line.003",
+     "axis": "tone",
+     "fit": "weak",
+     "reason": "질투 반응인데 기숙사 팀이라고 넘기며 밝게 보낸다."
+    }
+   ],
    "both": false
   },
   {
@@ -1291,15 +1342,8 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "misfit",
-   "moodFlags": [
-    {
-     "lineID": "p3.common.m03.b6.line.001",
-     "axis": "flow",
-     "fit": "misfit",
-     "reason": "앞 장면에서 같이 걸을 사람이 갈리는데, 이 대사는 항상 새얀과 둘만 남았다고 정해 버린다."
-    }
-   ],
+   "moodFit": "fit",
+   "moodFlags": [],
    "both": false
   },
   {
@@ -1756,7 +1800,7 @@
      "lineID": "p3.common.m03.b6.choice.c.line.004",
      "axis": "tone",
      "fit": "misfit",
-     "reason": "실망으로 찍힌 말인데, 아쉬움 없이 오늘이 재미있었다고 밝게 끝낸다."
+     "reason": "섭섭한 반응인데 오늘이 재밌었다고 밝게 하루를 닫는다."
     }
    ],
    "both": false
@@ -2020,7 +2064,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2037,7 +2081,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2059,7 +2103,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2082,7 +2126,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2103,7 +2147,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2120,7 +2164,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2142,7 +2186,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2165,7 +2209,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2186,7 +2230,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2203,7 +2247,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2225,7 +2269,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2246,7 +2290,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2263,7 +2307,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2285,7 +2329,7 @@
    "voice": "warn",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2306,7 +2350,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2328,7 +2372,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2349,7 +2393,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2366,7 +2410,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2389,7 +2433,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2414,7 +2458,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2438,7 +2482,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2461,7 +2505,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2484,7 +2528,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2509,7 +2553,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2534,7 +2578,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2558,7 +2602,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2581,7 +2625,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2606,7 +2650,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2623,7 +2667,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2646,7 +2690,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2671,7 +2715,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2688,7 +2732,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2711,7 +2755,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2736,7 +2780,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2760,7 +2804,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2777,7 +2821,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2800,7 +2844,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2825,7 +2869,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2842,7 +2886,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2865,7 +2909,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2890,8 +2934,15 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
-   "moodFlags": [],
+   "moodFit": "weak",
+   "moodFlags": [
+    {
+     "lineID": "p3.common.m05.b3.choice.b.line.003",
+     "axis": "tone",
+     "fit": "weak",
+     "reason": "0점인데도 장식을 봐 줘서 고맙다고 분명히 말해, 점수가 올라간 반응에 가깝다."
+    }
+   ],
    "both": false
   },
   {
@@ -2913,7 +2964,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2938,7 +2989,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2955,7 +3006,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2978,7 +3029,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2987,7 +3038,7 @@
    "lineID": "p3.common.m05.b4.line.003",
    "scene": "m05.b4",
    "speaker": "루아",
-   "text": "엽서는 젖으면 안 되니까, 비닐부터 씌울게.",
+   "text": "부스에 내놓은 엽서는 젖으면 안 되니까, 비닐부터 씌울게.",
    "section": "body",
    "ruleDelta": null,
    "tier": "casual",
@@ -3003,7 +3054,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3028,7 +3079,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3045,7 +3096,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3068,7 +3119,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3093,8 +3144,15 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
-   "moodFlags": [],
+   "moodFit": "weak",
+   "moodFlags": [
+    {
+     "lineID": "p3.common.m05.b4.choice.a.line.003",
+     "axis": "tone",
+     "fit": "weak",
+     "reason": "삐침(-5) 반응인데 토라진 기색 없이, 사람들 앞에서 말하기가 부담스럽다는 고백으로만 머문다."
+    }
+   ],
    "both": false
   },
   {
@@ -3110,7 +3168,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3135,7 +3193,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3160,7 +3218,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3183,7 +3241,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3208,7 +3266,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3217,7 +3275,7 @@
    "lineID": "p3.common.m05.b5.line.001",
    "scene": "m05.b5",
    "speaker": "서술",
-   "text": "철수를 마친 사람들이 운동장 무대 앞으로 모였다. 비는 아직이었다.",
+   "text": "비 예보에 부스를 일찍 접은 사람들이 운동장 무대 앞으로 모였다. 비는 아직이었다.",
    "section": "body",
    "ruleDelta": null,
    "tier": null,
@@ -3225,7 +3283,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3242,7 +3300,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3265,7 +3323,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3282,7 +3340,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3299,7 +3357,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3322,7 +3380,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3339,7 +3397,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3364,7 +3422,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3389,7 +3447,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3412,7 +3470,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3437,7 +3495,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3454,7 +3512,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3463,7 +3521,7 @@
    "lineID": "p3.common.m05.end.line.002",
    "scene": "ev.2024-05.festival.ending",
    "speaker": "플레이어",
-   "text": "바람에, 비에, 하루가 엄청 길었어.",
+   "text": "종일 바람 불더니 이제 비까지 오네. 하루가 엄청 길었어.",
    "section": "body",
    "ruleDelta": null,
    "tier": null,
@@ -3471,7 +3529,7 @@
    "voice": "pass",
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3488,7 +3546,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3505,7 +3563,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3522,7 +3580,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3539,7 +3597,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3556,7 +3614,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3573,7 +3631,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3590,7 +3648,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3607,7 +3665,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3624,7 +3682,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3641,7 +3699,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3658,7 +3716,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3675,7 +3733,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3696,7 +3754,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3717,7 +3775,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3738,7 +3796,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3755,7 +3813,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3776,7 +3834,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3797,7 +3855,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3814,7 +3872,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3831,7 +3889,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3852,7 +3910,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3873,7 +3931,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3890,7 +3948,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3911,7 +3969,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3932,7 +3990,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3953,7 +4011,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3974,7 +4032,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -3991,7 +4049,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4013,7 +4071,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4030,7 +4088,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4054,7 +4112,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4071,7 +4129,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4093,7 +4151,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4115,7 +4173,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4139,7 +4197,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4163,7 +4221,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4185,7 +4243,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4207,7 +4265,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4231,7 +4289,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4248,7 +4306,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4270,7 +4328,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4294,7 +4352,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4311,7 +4369,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4333,7 +4391,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4350,7 +4408,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4372,7 +4430,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4389,7 +4447,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4411,8 +4469,15 @@
    "voice": "warn",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
-   "moodFlags": [],
+   "moodFit": "weak",
+   "moodFlags": [
+    {
+     "lineID": "p3.common.m07.b3.choice.a.line.002",
+     "axis": "tone",
+     "fit": "weak",
+     "reason": "+5 flutter인데 설렘보다 노래방에 다 같이 들어가자는 단체 흥이 먼저 나온다."
+    }
+   ],
    "both": false
   },
   {
@@ -4435,7 +4500,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4452,7 +4517,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4474,7 +4539,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4498,7 +4563,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4520,7 +4585,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4544,7 +4609,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4553,7 +4618,7 @@
    "lineID": "p3.common.m07.b4.line.001",
    "scene": "m07.b4",
    "speaker": "서술",
-   "text": "정문 거리를 빠져나와 도서관 2층 열람실로 왔다. 창밖으로 먹구름이 몰려오고 있었다.",
+   "text": "더위를 피해 도서관 2층 열람실로 들어왔다. 창밖으로 먹구름이 몰려오고 있었다.",
    "section": "body",
    "ruleDelta": null,
    "tier": null,
@@ -4561,7 +4626,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4583,7 +4648,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4600,7 +4665,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4624,7 +4689,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4641,7 +4706,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4663,7 +4728,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4687,7 +4752,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4704,7 +4769,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4726,7 +4791,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4750,7 +4815,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4772,7 +4837,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4796,7 +4861,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4805,7 +4870,7 @@
    "lineID": "p3.common.m07.b5.line.001",
    "scene": "m07.b5",
    "speaker": "서술",
-   "text": "도서관이 문을 닫은 뒤 정문 거리에서 늦은 저녁을 먹고 나오자, 소나기가 쏟아졌다.",
+   "text": "해가 진 뒤 정문 거리에서 늦은 저녁을 먹고 나오자, 소나기가 쏟아졌다.",
    "section": "body",
    "ruleDelta": null,
    "tier": null,
@@ -4813,7 +4878,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4830,7 +4895,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4852,7 +4917,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4869,7 +4934,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4886,7 +4951,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4908,7 +4973,7 @@
    "voice": "warn",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4932,7 +4997,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4949,7 +5014,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -4971,8 +5036,15 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
-   "moodFlags": [],
+   "moodFit": "weak",
+   "moodFlags": [
+    {
+     "lineID": "p3.common.m07.b5.choice.b.line.002",
+     "axis": "tone",
+     "fit": "weak",
+     "reason": "hurt(-5)인데 상처받은 기색보다 비를 맞고 뛰고 싶다는 가벼운 투정으로 들린다."
+    }
+   ],
    "both": false
   },
   {
@@ -4995,7 +5067,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5017,7 +5089,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5041,7 +5113,7 @@
    "stageEvidence": [
     "VARIANT_MISSING"
    ],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5050,7 +5122,7 @@
    "lineID": "p3.common.m07.end.line.001",
    "scene": "ev.2024-07.summer.ending",
    "speaker": "나인기",
-   "text": "왔냐. 우산 꼴 보니까 비 제대로 맞았네.",
+   "text": "왔냐. 우산 꼴 보니까 오는 길에 비 제대로 맞았네.",
    "section": "body",
    "ruleDelta": null,
    "tier": null,
@@ -5058,7 +5130,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5075,7 +5147,7 @@
    "voice": "pass",
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5092,7 +5164,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5109,7 +5181,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5126,7 +5198,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5143,7 +5215,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5160,7 +5232,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5177,7 +5249,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5194,7 +5266,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5211,7 +5283,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5228,7 +5300,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5245,7 +5317,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5262,7 +5334,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5279,7 +5351,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5296,7 +5368,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5316,7 +5388,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5333,7 +5405,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5353,7 +5425,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5373,7 +5445,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5390,7 +5462,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5407,7 +5479,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5427,7 +5499,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5444,7 +5516,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5464,7 +5536,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5484,7 +5556,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5501,7 +5573,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5521,7 +5593,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5541,7 +5613,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5561,7 +5633,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5581,7 +5653,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5598,7 +5670,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5615,7 +5687,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5635,7 +5707,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5652,7 +5724,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5672,7 +5744,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5692,7 +5764,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5709,7 +5781,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5729,7 +5801,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5749,7 +5821,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5769,7 +5841,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5789,7 +5861,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5806,7 +5878,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5826,7 +5898,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5843,7 +5915,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5860,7 +5932,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5880,7 +5952,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5900,7 +5972,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5917,7 +5989,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5937,7 +6009,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5957,7 +6029,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5977,7 +6049,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -5997,7 +6069,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6006,7 +6078,7 @@
    "lineID": "p3.common.m10.b4.line.001",
    "scene": "m10.b4",
    "speaker": "서술",
-   "text": "자정 직전, 바람을 쐬러 도서관 앞 계단에 나왔다. 가로등 아래로 낙엽이 굴러갔다.",
+   "text": "자정 직전, 밤늦게까지 이어진 공부를 멈추고 도서관 앞 계단으로 나왔다. 가로등 아래로 낙엽이 굴러갔다.",
    "section": "body",
    "ruleDelta": null,
    "tier": null,
@@ -6014,7 +6086,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6031,7 +6103,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6051,7 +6123,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6068,7 +6140,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6088,7 +6160,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6108,7 +6180,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6128,7 +6200,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6148,7 +6220,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6168,7 +6240,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6188,7 +6260,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6208,7 +6280,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6225,7 +6297,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6245,7 +6317,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6265,7 +6337,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6282,7 +6354,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6303,7 +6375,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6324,7 +6396,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6341,8 +6413,15 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
-   "moodFlags": [],
+   "moodFit": "misfit",
+   "moodFlags": [
+    {
+     "lineID": "p3.common.m10.b5.line.004",
+     "axis": "flow",
+     "fit": "misfit",
+     "reason": "낮부터 자정까지 함께 공부한 직후인데 며칠째 혼자 공부했다고 해서 앞 장면과 어긋난다."
+    }
+   ],
    "both": false
   },
   {
@@ -6358,7 +6437,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6379,7 +6458,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6400,7 +6479,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6417,7 +6496,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6438,7 +6517,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6459,7 +6538,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6476,7 +6555,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6497,7 +6576,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6518,7 +6597,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6535,7 +6614,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6552,7 +6631,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6573,7 +6652,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6590,7 +6669,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6611,7 +6690,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6632,7 +6711,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6649,7 +6728,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6670,7 +6749,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6691,7 +6770,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6712,7 +6791,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6733,7 +6812,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6750,7 +6829,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6767,7 +6846,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6784,7 +6863,7 @@
    "voice": "pass",
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6801,7 +6880,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6818,7 +6897,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6835,7 +6914,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6852,7 +6931,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6869,7 +6948,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6886,7 +6965,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6903,7 +6982,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6920,7 +6999,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6937,7 +7016,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -6954,7 +7033,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   }
