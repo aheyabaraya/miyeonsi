@@ -1,0 +1,157 @@
+# 자동 생성 파이프라인 · 대사와 장면
+
+## 한눈에
+
+Founder 목표(2026-11-27): 프로토타입은 「콘텐츠를 자동으로 만들 수 있는가」를 보는 것이다. 지금까지 공통 사건 4개의 장면과 350줄은 Claude 하위 작업이 지시를 받아 써서 시드 원고에 바로 넣었다. 이 장은 **우리 스크립트 + AI**가 같은 입력으로 만들고, 말투 규칙을 적용하고, 출력을 우리 스키마로 검사하고, 시드 → 내보내기 → 게임까지 가는 길을 한 줄로 이었다. 새 길은 만들지 않았다. 원래 있던 단계(`packet` → `loom-agent run` → `ingest` → `review`)를 이어 붙이고 빈 곳(페르소나, 규칙 점수, 장면 맥락, 승인 시드, 중단 복구, 실행기)을 채웠다.
+
+```mermaid
+flowchart LR
+  subgraph IN["같은 입력 (이미 있던 것)"]
+    SC["scenes.json<br/>상황·분위기·시간·장소·자리 역할"]
+    TPL["계산기 템플릿<br/>비트·자리·선택·scoreFocus"]
+    RULE["rules.py 점수 규칙 하나"]
+    MBTI["MBTI 유형 문서<br/>→ 페르소나 요약 (해시 고정)"]
+    VP["말투 프로필"]
+    RG["eventsys ranges<br/>호감 단계·말투 수준"]
+  end
+  IN --> GEN["agentq generate / scene-gen<br/>패킷 → loom-agent(Grok) → 검사 → 대기열"]
+  GEN --> REV["review approve<br/>(사람 승인)"]
+  REV --> OVR["승인 대사 원본<br/>agent-approved.jsonl"]
+  OVR --> SS["seed-scenes"] --> SEED["db/seed"] --> EXP["yeardb export"] --> GAME["story.json · text.ko.json"]
+```
+
+## 1. 대사 생성 흐름 (히로인 반응)
+
+`python3 db/tools/agentq.py generate --event p3.common.m05 --cast cast.01 [--beats p3.common.m05.b3]`. 비트 × 히로인마다 한 번 돈다. 같은 입력(해시)이 이미 성공했으면 모델을 부르지 않는다(R3 캐시).
+
+```mermaid
+flowchart TB
+  B["yeardb build · eventsys ranges<br/>(기본 경로일 때 새로 만듦)"] --> P
+  P["패킷 v3 (장면 비트)<br/>v2 + sceneContext + castBinding<br/>선택지마다 ruleDelta·ruleTag"] -->|"input_hash<br/>(패킷·페르소나·말투·프롬프트·모델)"| C{"캐시?"}
+  C -- 있음 --> Q
+  C -- 없음 --> R["bin/loom-agent run<br/>grok · grok-4.7 · xhigh<br/>(등록부 binding 그대로)"]
+  R --> F["형식 검사 F001~F021<br/>· 출력 스키마 v3, 해시·ID 일치<br/>· 말투 수준마다 한 줄<br/>· 페르소나 절 인용(#s1…#s11)<br/>· {slot:} 토큰 금지 (F021)"]
+  F -->|실패| FX["실패 실행 기록<br/>후보 없음 · exit 2"]
+  F --> V["말투 검사기<br/>db/tools/voice<br/>pass·warn·fail"]
+  V --> S["점수 규칙 검사<br/>agent_rule → rules.py<br/>match·mismatch·no_rule<br/>꼬리표 ok·conflict"]
+  S --> Q["agent.db 대기열<br/>pending 후보 3개"]
+  Q --> A["review approve<br/>말투 fail·규칙 없음·꼬리표 충돌은 승인 불가"]
+```
+
+| 입력 칸 (패킷 v3) | 어디서 | 메모 |
+|---|---|---|
+| `situation`, `sceneContext.situationKo`·`moodKo`·`clock`·`weather`·`location`·`present[].role` | `scenes.json` (`eventsys scenes --block`과 같은 함수) | 장면 맥락 v1 계약 그대로([README 4절](docs/design/scene-fill/README.md)) |
+| `sceneContext.earlierInEvent` | 같은 사건 앞 장면의 상황 글 | 플레이어가 고른 것은 넣지 않음(한 갈래) |
+| `sceneContext.beatBody`·`choicePrompt`·`otherSpeakersByOption` | content.db(시드) 그 비트의 본문·선택 질문, 같은 선택지의 다른 화자 반응 | 반응이 앞뒤와 맞게. 대상 히로인의 기존 줄은 넣지 않음(새로 씀) |
+| `castBinding`, `present[].castID·name·roleMBTI` | 시드 `event_slot_candidate`, `speaker.name`, `cast.role_mbti` | 이름은 멤버 자산(이름)뿐. 성격은 넣지 않음 |
+| `options[].ruleDelta`·`ruleTag` | `agent_rule` → `rules.score`(`score_table.cell`) | 장면 채우기 작가가 받았던 점수 표와 같은 값. 점수는 여전히 규칙이 정함 |
+| `speechTiers`·`affectionStage`·`relation`·`month` | `eventsys ranges` | 말투 수준마다 한 줄 |
+| 페르소나 | `db/personas/type.<MBTI>.persona.md` | 유형 문서에서 절 12개를 그대로 복사 + 앵커. 원본 sha256 고정(§5) |
+| 말투 프로필 | `db/voice/profiles/*.voice.json` | 등록부 그대로 |
+
+## 2. 장면 생성 흐름
+
+`python3 db/tools/agentq.py scene-gen --event ev.2024-05.festival`. 사건 하나 = 모델 한 번. 모델은 **창작 칸만** 쓴다(제목, 흐름 근거, 장면마다 시각·날씨·빛·장소·자리 역할·상황·분위기·각색). 선택 축(`choiceAxis`)은 템플릿에서 스크립트가 붙인다(지금 25비트 전부 `scenes.json`과 같은 값으로 재현됨을 시험).
+
+```mermaid
+flowchart TB
+  T["계산기 템플릿<br/>비트 순서·장소·자리·선택·scoreFocus·flow"] --> PK
+  L["장소 등록부<br/>(scenes.json이 쓰는 9곳 · 기획서 쪽)"] --> PK
+  PG["기획서 추출문<br/>그 쪽의 PAGE 글"] --> PK
+  PV["앞 사건 마무리 상황"] --> PK
+  PK["장면 패킷 v1<br/>+ 비트마다 choiceAxis (스크립트)"] --> RUN["loom-agent run<br/>grok-4.7 xhigh"]
+  RUN --> D["형식 D002~D012<br/>장면 ID·순서 = 템플릿<br/>장소 = 등록부 · 비트 present = 자리<br/>상황 글은 {slot:} 토큰만"]
+  D --> SCN["eventsys scenes S001~S009<br/>(초안을 끼운 scenes.json)"]
+  SCN --> CAL["계산기 budget R1~R12"]
+  CAL --> SQ["scene_candidate 대기열<br/>check pass / fail"]
+  SQ --> SA["scenes approve ID --write-source<br/>scenes.json 교체(generatedBy) → seed-scenes(준비 사본) → 검사 → job"]
+```
+
+## 3. 승인 → 시드 (DB-03) · 중단 복구 (DB-06)
+
+**한 행에 쓰는 쪽은 하나.** 공통 사건 4개(`p3.common.m03/m05/m07/m10`)의 행은 `seed-scenes`가 만든다. 그래서 `agentq`는 시드를 직접 쓰지 않고 **승인 대사 원본** `docs/design/scene-fill/lines/agent-approved.jsonl`(칸 = 사건 × 비트 × 선택지 × 히로인, 쓰는 쪽은 agentq 하나)에 쓰고, `seed-scenes`가 그것을 읽어 반응 줄을 만든다. 다시 만들어도 승인 대사가 남는다.
+
+| 규칙 | 값 |
+|---|---|
+| 바꾸기 / 더하기 | 그 히로인의 원고 반응 첫 줄이 있으면 **바꾼다**(같은 줄 ID·순서·등장 조건·`beat_id`). 없으면 원고 반응 뒤에 **더한다**(원고 히로인 줄과 같은 등장 조건). 한 선택지에 말하는 히로인은 둘까지(EV35): 셋째가 되면 승인 거절 |
+| 점수 | 쓰지 않는다(lines-only). 점수는 `seed-scenes`가 쓰는 규칙 값 그대로 |
+| 말투 수준 | 패킷 첫 수준이 줄의 `base_tier`, 나머지는 `line_variant`. 감정 꼬리표는 `event_line.emotion_tag` |
+| 출처 | 쓴 줄마다 `content_provenance`(후보·실행·입력 해시). `review verify`가 원본 ↔ 대기열 ↔ 시드를 맞춘다 |
+| 같은 칸 새 승인 | 원본 행을 바꾸고, 앞 후보는 같은 트랜잭션에서 `superseded` |
+| 안 되는 것 | 단계 비트의 단계별 반응(R012), `textByFocus` 선택지(3월 b6), 섞인 승인(R013), 시드에 이미 다른 승인이 있는 칸을 `--write-seed` 없이 승인(R016) |
+
+```mermaid
+sequenceDiagram
+  participant R as review approve --write-seed
+  participant S as 준비 사본(임시)
+  participant J as approval_job (agent.db)
+  participant G as git 파일(원본·시드)
+  participant Q as 대기열
+  R->>J: 열린 job 되돌리기(recover)
+  R->>S: 원본 행 + seed-scenes + load_seed/check_rules
+  S-->>R: 바뀔 파일 바이트
+  R->>J: job started (이전 바이트 백업, 이전·이후 sha256)
+  R->>G: 파일마다 원자 교체
+  R->>J: files_written
+  R->>Q: 승인 + job done (한 커밋)
+  Note over R,Q: 중간에 죽으면 대기열은 안 바뀜.<br/>다음 실행(또는 review recover)이 이후 sha와 같은 파일만 이전 바이트로 되돌림.<br/>다른 바이트면 J002로 멈춤(손 복구)
+```
+
+DB-06을 **되돌리기**로 정한 이유: 대기열 커밋이 마지막 단계라, 끝나지 않은 job은 언제나 「대기열은 승인 안 함」이다. 이전 바이트로 되돌리면 파일과 대기열이 다시 맞는다. 이어 하기는 같은 계산을 다시 돌려야 하고 그 사이 원고가 바뀌었을 수 있다.
+
+## 4. 기존 350줄 자동 검토
+
+`python3 db/tools/agentq.py line-review` → [`docs/design/voice/reports/line-review.md`](docs/design/voice/reports/line-review.md). 사람 검토가 아니다. 두 축.
+
+| 축 | 기준(이미 만든 것) | 누가 |
+|---|---|---|
+| 말투 수준 ↔ 단계 범위 | 말투 검사기(`voice scene-report`와 같은 줄), `eventsys ranges` 단계·말투 수준, 첫 만남 규칙 | 스크립트. 닿는 단계에서 높임·단계 코드 → 「안 맞음」, 판 변형 없음 → 「일부」 |
+| 어조 ↔ 장면 분위기·사건 흐름 | 장면 상황·분위기·시간·장소·자리 역할(사건 순서 = 감정 흐름), 줄마다 규칙 점수·꼬리표·단계·말투 판정, 말투 프로필 | 모델(사건마다 한 번). 출력은 줄 ID·축·표시·이유만. 형식 L002~L010 검사 |
+
+두 축 모두 걸린 줄을 「둘 다 안 맞음」으로 따로 보인다. 모델이 못 돈 사건은 「미실행」으로 적고 통과로 세지 않는다.
+
+## 5. 페르소나 등록 · 규칙 점수
+
+- **페르소나 요약** `db/personas/type.{ENFP,INFP,ISTP}.persona.md`: 유형 문서(`docs/research/mbti/types/*.md`, mbti 연구 소유, 고치지 않음)의 1·3·4·5·6·7.3·7.4·7.10·8·9·10·11절을 바이트 그대로 복사하고 제목에 `{#s<절>}`. 머리에 원본 경로·유형 문서 판·sha256. `agentq.py persona build|check`. 등록부 판 `type.v<문서 판>.d1`. 유형 문서가 바뀌면 `check`가 실패하고, 해시가 바뀌어 패킷 캐시도 다시 돈다.
+- **규칙 점수 기본값**: `contracts.resolve_rule`이 환경 변수 없이 `eventsys/agent_rule.rule_delta`를 쓴다. 새 규칙이 아니라 `score_table.cell` → `rules.score`(+ `plan`·`may_gain`·`shown`)를 읽는다. 시드 효과 183칸과 모두 같다(시험). 기억 선택지는 실행 기억에 달려 있어 `None`(상태를 지어내지 않음).
+
+## 6. 검사 코드 (새로)
+
+| 코드 | 뜻 |
+|---|---|
+| F021 | 생성 대사에 `{slot:` 토큰 |
+| G001 · G002 · G003 | 녹음 없음(`--canned`) · loom-agent가 실행 ID를 안 줌 · 영수증 없음 |
+| P020 · P021 · P030 | 유형 문서 판·절 없음 · 장면이 scenes.json에 없음 · 모르는 설계 사건 |
+| D002~D012 | 장면 초안 모양·판·해시·사건·장면 순서·키·시각·장소·등장·글·토큰 |
+| L002~L010 | 검토 출력 모양·판·해시·사건·표시 모양·모르는 줄 ID·축/표시·이유 길이·겹침 |
+| R012 · R013 · R016 · R020 | 단계별 반응 시드 칸 없음 · 섞인 승인 · 시드에 다른 승인 · 원본 행 키 |
+| J001 · J002 · J900 | job 목록 못 읽음 · job 뒤 손으로 바뀐 파일 · 시험용 중단 |
+| `ROUTE_ERROR` | 모델 경로 실패(예: 402). 다른 경로로 바꾸지 않는다 |
+
+## 7. 실행 기록
+
+<!-- DEMO-RECEIPTS -->
+
+## 이번에 바뀐 점
+
+- 처음 만든 장. 공통 사건 대사·장면을 스크립트 + 모델로 만들고 검사·승인·시드·내보내기까지 잇는다.
+- `agent_registry.json`: 페르소나 3개 등록, 실행 binding을 HQ 기본 Grok 경로(`grok-4.7`·`xhigh`)로.
+- 패킷 v3(장면 비트만, 다른 비트는 v2 그대로), 프롬프트 `heroine_reaction.v4`·`scene_draft.v1`·`line_review.v1`.
+- `seed-scenes`가 승인 대사 원본을 읽는다. `line_variant`·`content_provenance`의 공통 사건 행도 `seed-scenes`가 쓴다.
+- `agent.db`에 `approval_job`·`scene_candidate` 표(더하기만, 후보 표·`user_version` 그대로).
+
+## 검토할 것
+
+- 승인 대사를 원고(`lines/*.json`)에 되써야 하나, 원본 파일(`agent-approved.jsonl`)로 따로 두나 (지금: 따로. 원고는 사람 몫)
+- 패킷에 규칙 점수·꼬리표를 넣어 모델이 점수에 맞는 어조로 쓰게 했다(장면 채우기 작가와 같은 입력). 「에이전트 점수 = 관찰」이었던 처음 설계와 다르다
+- 장면 초안 승인은 `scenes.json` 사건을 통째로 바꾼다. 기존 30장면을 바꿀지, 새 사건에만 쓸지
+- 루아 5월 줄: 시드 관계 `senior`라 말투 수준 해요체·반말 둘 다인데 원고는 반말만. 생성기는 두 판을 쓰고 `base_tier = polite`
+
+## 문서
+
+- [기능명세](docs/specs/FUNCTIONAL_SPEC.md)
+- [요구사항](docs/specs/REQUIREMENTS.md)
+- [아키텍처](docs/ARCHITECTURE.md)
+- [DB 아키텍처](docs/DB_ARCHITECTURE.md)
+- [ingest 명세](db/INGEST_SPEC.md)
+- [대사 자동 검토 보고](docs/design/voice/reports/line-review.md)

@@ -772,3 +772,38 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 - 건너뛰는 비트 뒤 대사가 앞 비트를 전제하는 곳은 콘텐츠 할 일로 남김(설계도 「검토할 것」).
 - 30장면 중 슬롯이 아닌 역할은 `m03.b6`의 `@focus` 하나다. 마무리 장면 4개는 `present`가 비어 있다(나인기 내레이션, 의도).
 - 등장 표는 보이는 것만 바꾼다(T 값). 점수·결론·세이브 구조는 바뀌지 않는다.
+
+
+## 자동 생성 파이프라인 · 대사와 장면 (2026-11-27) · 브랜치 `claude/generation-pipeline`
+
+한 줄 요약: 우리 스크립트 + 모델(HQ 기본 Grok 경로)이 장면 채우기와 같은 입력으로 히로인 반응 대사와 사건 장면 초안을 만들고, 말투·점수·장면·계산기 검사를 거쳐 대기열에 넣고, 사람이 승인한 것만 승인 원본 → `seed-scenes` → 내보내기로 게임에 간다. 기존 350줄은 같은 기준으로 자동 검토 보고를 낸다. 설계도: [`#generation-pipeline`](../design-book/parts/generation-pipeline.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-GEN-01 | 페르소나 요약: 유형 문서(ENFP·INFP·ISTP)의 절 12개를 그대로 복사하고 `{#s<절>}` 앵커, 원본 sha256·판 고정. 등록부 `persona` 3행. `persona build|check` | 구현됨 | `db/tools/agentq/persona.py`, `db/personas/`, `db/agent_registry.json` | F14, INGEST_SPEC 3·5절 |
+| FS-GEN-02 | 규칙 점수 기본값: `resolve_rule`이 `eventsys/agent_rule.rule_delta`(→ `score_table.cell` → `rules.score`, `plan`·`may_gain`·`shown`). 기억 선택지·다른 사건은 `None` | 구현됨 | `contracts.py`, `eventsys/agent_rule.py`, `score_table.cell` | INGEST_SPEC 6절, R2 |
+| FS-GEN-03 | 패킷 v3(장면 비트): v2 + `sceneContext`(장면 맥락 v1 + 비트 본문·선택 질문·같은 선택지 다른 화자 반응) + `castBinding`, 선택지마다 `ruleDelta`·`ruleTag`. 프롬프트 `heroine_reaction.v4`. 생성 대사에 `{slot:` 토큰이면 F021 | 구현됨 | `packet.py`(`to_scene_packet`), `output.py`, `db/prompts/heroine_reaction.v4.md` | scene-fill README 4절 |
+| FS-GEN-04 | 실행기 `generate`: 입력 새로 만들기 → 패킷 → 캐시 확인 → `loom-agent run`(등록부 binding) 또는 `--canned` 녹음 재생 → ingest(형식·말투·점수) → 후보 출력. `--record`로 녹음 | 구현됨 | `driver.py`, `runner.py` | Founder 2026-11-27 |
+| FS-GEN-05 | DB-03 lines-only: 공통 사건 승인은 승인 원본 `agent-approved.jsonl`만 쓰고 `seed-scenes`가 바꾸기/더하기로 반응 줄·말투 변형·출처를 만든다. 점수 행 없음. EV35(말하는 히로인 둘) 넘으면 거절 | 구현됨 | `linesonly.py`, `review.py`, `scene_seed.py` | db.md DB-03, 커맨더 지시 |
+| FS-GEN-06 | DB-06: 파일을 쓰는 승인은 job(이전 바이트 백업·전후 sha) → 원자 교체 → 대기열 승인과 job 끝을 한 커밋. 중단되면 다음 실행·`review recover`가 되돌림, 손으로 바뀐 파일은 J002 | 구현됨 | `jobs.py`, `approval_job` | db.md DB-06 |
+| FS-GEN-07 | 장면 생성 `scene-gen`: 템플릿·달력·장소 등록부·기획서 쪽 글·앞 사건 마무리 → 모델 → D-코드 → `scenes` S001~S009 → 계산기 R1~R12 → `scene_candidate`. `scenes approve --write-source`는 scenes.json 교체 + seed-scenes를 job으로 | 구현됨 | `scenegen.py`, `db/prompts/scene_draft.v1.md`, `scenes.check(data=)` | Founder 2026-11-27 |
+| FS-GEN-08 | 350줄 자동 검토 `line-review`: 말투 수준 ↔ 단계 범위(검사기·ranges), 어조 ↔ 장면 분위기·흐름(모델, 사건마다). 둘 다 안 맞는 줄 따로 | 구현됨(모델 축은 실행 결과에 따름) | `linereview.py`, `db/prompts/line_review.v1.md`, `docs/design/voice/reports/line-review.*` | 같음 |
+
+### 동작 흐름
+1. `generate`가 content.db·단계 범위를 새로 만들고 비트 × 히로인마다 패킷 v3을 만든다(설계도 1절 그래프).
+2. 해시가 이미 성공했으면 재사용, 아니면 `bin/loom-agent run --profile grok --model grok-4.7 --effort xhigh`.
+3. ingest가 형식 F001~F021, 말투 검사기, 규칙 점수·꼬리표를 보고 대기열에 넣는다.
+4. 사람이 `review approve ID --write-seed`(권한 `MIYEONSI_SEED_AUTHORITY=db-seed`) → 승인 원본 → `seed-scenes`(준비 사본에서 검사) → job으로 교체.
+5. `yeardb.py export`가 `story.json`·`text.ko.json`에 쓴다. `review verify`가 원본·대기열·시드 출처를 맞춘다.
+6. 장면은 `scene-gen` → `scenes approve`, 검토 보고는 `line-review`.
+
+### 경계와 예외
+- 모델 경로 실패(예: 402)는 `ROUTE_ERROR`와 실패 실행 기록만 남기고 다른 경로로 바꾸지 않는다.
+- 단계 비트의 단계별 반응, 3월 b6 `textByFocus`, 기억 선택지(규칙 없음)는 승인할 수 없다.
+- 원고(`lines/*.json`)가 바뀌어 승인 행이 맞지 않으면(선택지 사라짐, 말하는 히로인 셋) `seed-scenes`가 실패한다. 패킷 해시도 바뀌어 `--canned` 녹음은 G001.
+- 대기열이 마지막 커밋이라 중단은 늘 「승인 안 됨」. 되돌리기는 이후 sha와 같은 파일만.
+
+### 확인한 것
+- `python3 db/tests/test_generation_pipeline.py` (17), 기존 `test_agentq_*` 7개·`test_f20_*` 3개·`test_review_fixes`, `test_present_roles`, `test_voice_check`, `python3 -m unittest db.tests.test_eventsys_scenes db.tests.test_eventsys_rules db.tests.test_eventsys_cli`: 모두 통과(exit 0).
+- `eventsys scenes`, `score-table --check`, `ranges --check`, `budget`(R1~R12 PASS), `yeardb.py check`, `voice scene-report --check`, `persona check`: 통과.
+- 실제 모델 실행과 Ren'Py 실행은 설계도 7절 기록. Ren'Py는 안 함(커맨더 몫).

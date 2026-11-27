@@ -36,6 +36,7 @@
 | 함정 수 | 함정 비트는 `trapSlots`에 적은 자리만 센다(비트당 1, 사건·히로인당 1, 10월 전 히로인당 2) | `model.validate`, `simulate`(같은 규칙) | 04 T2, F23 |
 | 등장한 사람만 | 공통 사건에 등장하지 않은 히로인(하한 미만·탈락·이탈·짝 규칙)은 대사·점수·결론 줄·그 사람을 고르는 선택지가 나오지 않는다(시드 조건 `present`). 선택마다 조건 없는 선택지가 하나 이상 | `seed-scenes` 보고(가린 효과·줄·선택지 수), `p2_core` 「unconditional fallback」 | prototype.md 4.3, F16 런타임 |
 | 점수 표는 계산기에서 | `docs/design/scene-fill/lines/score-table.json`은 손으로 고치지 않는다. 계산기 자료(극·작가 값·함정·`capSlots`)를 고치고 `python3 -m db.tools.eventsys score-table`, `--check`가 최신인지 본다. 새얀 +5 기회는 공통 사건마다 2개(EV16) | `score-table --check` | EV16, 커맨더 2026-11-27 |
+| 생성 대사·장면 | 모델이 만든 대사·장면은 대기열(`agent.db`)을 거쳐 사람이 승인한 것만 간다. 공통 사건 대사는 승인 원본 `docs/design/scene-fill/lines/agent-approved.jsonl`(손으로 고치지 않음, agentq만 씀) → `seed-scenes`. 점수는 언제나 규칙 값(lines-only). 패킷은 장면·점수 표·유형 문서 요약·말투 프로필·단계 범위에서만. 생성 대사는 `{cast:…}` 토큰만(F021). 모델 binding은 등록부 그대로(바꾸면 해시가 바뀜). 승인 뒤 `review verify`가 OK여야 한다 | `agentq generate`·ingest F001~F021, `review verify`, `approval_job`(DB-06), `test_generation_pipeline` | Founder 2026-11-27 |
 | 사건 구조 변경과 세이브 | 사건을 합치거나 나누면 이전 줄을 더한다. 합치기는 `eventMerge`(고르기 전 사건 처음부터, 고른 뒤 안전한 세이브, 지난 판정은 다시 안 함) | `save_compat.py check`, `test_event_merge` | 세이브 계약 21절, RC2 |
 
 ## 데이터 안전
@@ -66,13 +67,14 @@
 - 선택지 3개 예외 9건([pending_rule_exceptions.json](../../../db/pending_rule_exceptions.json))
 - 사다리 문턱(EV26)·배역 관계(EV38) 행
 - ~~판 5 내보내기(구조 파일 + 글 표)~~ → 제작 5단계에서 내보내기·게임 전환(2026-11-26). DB-02 끝남(#39). 남은 것: 시드 비트에서 바로 여러 비트 사건 내보내기(지금은 번들 그래프를 옮김, DB-01과 함께 F16 세션), 옛 생성기(`compile_year.py`·`build_annual_module.py` 독립 실행·`annual-bundle.json` 게임 사본) 지울지 커맨더 결정, 말투 변형 대사(`line_variant`) 0행
-- ~~형식 전환 마이그레이션 기준(DB-08)~~ → `OUTPUT_CHANGE` 표시(2026-11-27). 남은 일: 템플릿 사건 승인 시드 쓰기(DB-03), 승인 중단 복구(DB-06), 플레이 거울 표(DB-09), impact 분류(DB-10) — 언제 할지는 열린 PR(F78 제안)에서 정한다. 비트별 대사 연결(DB-01)은 F16 여러 비트 런타임 세션 몫
+- ~~형식 전환 마이그레이션 기준(DB-08)~~ → `OUTPUT_CHANGE` 표시(2026-11-27). 남은 일: ~~템플릿 사건 승인 시드 쓰기(DB-03), 승인 중단 복구(DB-06)~~ → 자동 생성 파이프라인(2026-11-27, 공통 사건 lines-only·job 되돌리기), 플레이 거울 표(DB-09), impact 분류(DB-10) — 언제 할지는 열린 PR(F78 제안)에서 정한다. 비트별 대사 연결(DB-01)은 F16 여러 비트 런타임 세션 몫
 - EV10(너무 이른 80 기준 달) 미정 → R3 판정 못 함
 - EV16 = 안 A(3월 3·5월 1·7월 2·10월 2, Founder 승인 2026-11-27). 새얀만 등장한 사건은 보이는 결정 비트 1개여도 됨(Founder 안 나)
 - 건너뛰는 비트 뒤 대사의 앞 비트 전제(5월 b4·b5·마무리 「바람에, 비에」, 7월 b4·b5, 10월 b2·b3) — 콘텐츠 할 일([#no-lose-beats](../parts/no-lose-beats.md))
 - ~~5·7·10월 사건의 미정 값 6비트~~ → 장면 채우기에서 채움(F28, [README 3절](../../design/scene-fill/README.md)). Founder 검토 대기
 - 7월 사건 이름 「방학 전」과 본편 7/19(이미 방학) 어긋남 — 장면은 계절학기 마지막 날로 둠
-- 장면 맥락 v1을 에이전트 묶음(v3)에 넣기, 장면을 시드로 옮길 표(`beat_scene` 등) — 대사 생성 단계
+- ~~장면 맥락 v1을 에이전트 묶음(v3)에 넣기~~ → 패킷 v3(2026-11-27). 장면을 시드로 옮길 표(`beat_scene` 등)는 아직
+- 생성 파이프라인 남은 것: 단계 비트 단계별 반응의 시드 칸(R012), 3월 b6 `textByFocus` 대사, 기억 선택지 규칙 점수(상태 생산자 없음), 승인 대사를 원고에 되쓸지
 - ~~배경 게임 폴더 연결~~ → 26장 게임 사본, 장면 ID로 연결(PR #29). 투명 배경 초상(H8 흰 테두리)은 남음
 - 장면 채우기 대사 350줄은 초안. 말투 검사 끝([보고](../../design/voice/reports/scene-fill-draft.md)): 히로인 193줄 중 진짜 말투 실패 0, 경고 7, 콘텐츠 할 일 20(5월 루아 반말 줄의 호감 20 단계 해요체 판, 단계 근거 「어림」, F43). 고쳐 쓰기 전
 - ~~나츠 `cast.08`의 `introduced` 효과가 시드에 없음~~ → 3/29 `p3.common.m03.end` 완료 효과로 더함(2026-11-26 후속). 카사노바의 눈·점검·이탈이 나츠도 본다. 옛 세이브는 `flagBackfill`
