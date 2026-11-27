@@ -9,7 +9,7 @@
    "cast.04": "casual",
    "cast.08": "casual"
   },
-  "relationSource": "db/seed/cast.jsonl"
+  "relationSource": "db/voice/relations.json"
  },
  "checkerVersion": "0.1.0",
  "lines": [
