@@ -1,14 +1,15 @@
 {
  "inventoryFiles": [
   "149614a0bb23d86d7acc199a1972415aac0dc542667ec5a5c51c9e536a687c0d",
-  "1b49f6ac382e893aa74cc258bdf44c1e27fa0c87c3f5a04e2647a91eb96fa65f",
   "22f92ba48e454692c3731984bd674d979fa67fa24f2ccd1817ba3540cb5373b7",
   "34438494d92691c5edcb1e6b4f540602a7bd18b098ffe7a912bf995436a2da3c",
   "39166ae78c602b36bb394eb4c9ab23745559300ff7b0fdc517b924fb0cfcef53",
   "532e491b78c876b5f969da3b09905caa383e900092dc7d6beb137d7db965b61a",
   "75b1555de9c6eae84a60d1f09f7e1f43407b54937dc20acd0bb65182e48b488d",
   "96e5b67ec9c7d8bfd43d6f3753b46c75d9d198ae1d928dc37be1b1933a1ba15d",
+  "b279f8d06b5db5f403b9d38b3c2cbca40d210ad53fe1969eea2cd2a0a9366e75",
   "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3",
+  "c9e00f82072a094f7a5bfd98ee09c15356cc4c322f42de11f5bd948ed8a325c4",
   "fc91d2b552f71cdb9f465ba26fbf3b00641fbafa45182b34f7a7af4ee65cd108"
  ],
  "legacySchema4": {
@@ -158,7 +159,7 @@
    "kind": "mapped",
    "note": "F16: old scene event histories become one completed event per month. Choice-free positions inside a part re-enter the merged event; positions after a choice require the same-run safe point. October remains on 2024-10-24.",
    "rulesPolicy": "applyForward",
-   "to": "1b49f6ac382e893aa74cc258bdf44c1e27fa0c87c3f5a04e2647a91eb96fa65f"
+   "to": "c9e00f82072a094f7a5bfd98ee09c15356cc4c322f42de11f5bd948ed8a325c4"
   }
  ],
  "note": "Save compatibility data. Edit through scripts/save_compat.py and reviewed migration entries.",

@@ -10,8 +10,11 @@ against a checkout of that build and only writes JSON:
 
 Each file is the reducer state (what script.rpy keeps as the JSON preflight of a save) at one position,
 reached with real commands: begin / advance / the first available option / rest / next_day.
+These are save-compatibility fixtures, not balance witnesses (manifest `purpose`).
 """
 import json, pathlib, sys
+
+PURPOSE = 'Save-compatibility fixtures only: reducer states written by the main build df2e682 to test loading them into the merged F16 game. Not balance witnesses; the QA witness schedules are renpy/phase3-saeyan-year/qa/MBTI_BUDGET.json.'
 
 STOPS = {
     # name -> (description, stop predicate)
@@ -41,7 +44,7 @@ def main(runtime_root, out_dir):
     out_dir = pathlib.Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest = {'source': 'main df2e682 (pre-F16 scene events)', 'structureFingerprint': cat['structureFingerprint'],
-                'saves': {}}
+                'purpose': PURPOSE, 'saves': {}}
     for name, (meaning, stop) in STOPS.items():
         state = core.new_run(cat, '검수', 'f16-' + name, profile_id='qa.initial.0', comparison='gt')
         for _ in range(6000):

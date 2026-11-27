@@ -1082,3 +1082,20 @@ flowchart LR
 - 새 화면은 `frame`·`button`·`primary_button`과 `UI_*` 글 색만 쓴다. 판 색을 직접 쓰지 않는다.
 - 디자인을 바꾸려면 토큰과 `images/ui/` 그림만 바꾼다.
 - 개발용 정보를 더하면 `if config.developer:` 뒤에 둔다.
+
+## 호감 속도 구조 (F83, 2026-11-27)
+
+게임에 호감 천장은 없다(Founder 리뷰 2026-11-27). 속도는 사건 배분 데이터로 정하고, 계산기가 설계 검사로 확인한다. 설계도: [`#affection-cap`](design-book/parts/affection-cap.md).
+
+### 책임
+맡는 것: 비트별 점수 가능 여부(계산기 자료 `capSlots` → 점수표 → 시드 → 게임 효과), 사다리 층 설계 자료(문턱·층 비트·가장 이른 날·층 사이 최소), 창 계산(`db/tools/eventsys/window.py`), 계산기 R3·R9·R10, 새얀 검수 일정 생성(`phase3-saeyan-year/qa/MBTI_BUDGET_calc.py`).
+맡지 않는 것: 런타임 규칙(호감은 0~100 자르기만, F16 그대로), 세이브 형식(판 6 그대로), 새얀 51사건 원고(해금일은 시드에서 다시 짬, 원고는 그대로).
+
+```mermaid
+flowchart LR
+  FIX["fixtures/prototype.events.json<br/>capSlots · ladder"] --> ST["score_table"] --> SEED["seed-scenes → 시드"] --> EXP["yeardb export"] --> GAME["p2_core (천장 없음)"]
+  FIX --> SIM["simulate<br/>만난 날 · 점수 기회 · 사다리 날짜"]
+  WIN["window.py"] --> BUD["budget R3 · R9 · R10"]
+  SIM --> BUD
+  EXP --> QA["MBTI_BUDGET_calc.py<br/>증인 20개 (창 지킴)"] --> TEST["tests/phase3 paths.LegalRun"]
+```

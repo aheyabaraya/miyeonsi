@@ -97,9 +97,13 @@ class AnnualLegalPaths(unittest.TestCase):
                 self.assertEqual(runtime_events[event['id']]['id'], event['id'])
                 continue
             for key, value in event.items():
+                if event['id'] in p.RELEASE_F83 and key in ('availability', 'activity'):
+                    # F83 release re-plan (Founder 2026-11-27, seed-authored): only notBefore differs.
+                    value = dict(value, notBefore=p.RELEASE_F83[event['id']])
                 with self.subTest(event=event['id'], field=key):
                     self.assertEqual(runtime_events[event['id']][key], value)
                     SOURCE_FIELD_COUNT += 1
+        self.assertEqual({eid: runtime_events[eid]['availability']['notBefore'] for eid in p.RELEASE_F83}, p.RELEASE_F83)
         # Raw authored draft stays rejected; adaptation is a separate catalog.
         with self.assertRaises(core.RuleError):
             core.compile_catalog(p.DRAFT)
@@ -140,13 +144,15 @@ class AnnualLegalPaths(unittest.TestCase):
                             self.assertEqual(core.affection(run.gate_state, p.CAST), initial)
                             self.assertEqual(run.state['ending']['reason'], 'no_eligible_routes')
         worst = self.primary(0, 'gt', 'happy')
-        self.assertEqual(len(worst.activities), 17)
-        self.assertEqual(sum(date < p.GATE_DATE for date, _ in worst.activities), 16)
+        # F83 release re-plan: 4 Saeyan activities before the gate (a01 4/19, a02 6/21, a03-a04 9/20) plus
+        # 5 of her EV16 common-event +5 options (commonChoices) instead of 9 activities.
+        self.assertEqual(len(worst.activities), 12)
+        self.assertEqual(sum(date < p.GATE_DATE for date, _ in worst.activities), 11)
         self.assertEqual(core.affection(worst.gate_state, p.CAST), 85)
 
     def test_020_all_20_authored_numeric_witnesses_are_legal(self):
         groups = ('minimumCombinedWitnesses', 'conservativeCombinedWitnesses',
-                  'allSevenBuddyPrimaryWitnesses', 'fullTwelveSaeyanAndSevenBuddyConservativeWorstCaseWitnesses')
+                  'allSevenBuddyPrimaryWitnesses', 'fullTwelveSaeyanConservativeWitnesses')
         count = 0
         for group in groups:
             for row in p.BUDGET[group]:
@@ -181,6 +187,8 @@ class AnnualLegalPaths(unittest.TestCase):
                         self.assertEqual(day_state['buddy']['bond'], ledger['bondAfterDay'])
                     if group == groups[-1]:
                         SPECIAL['full-' + row['comparison']] = run
+                    if group == 'allSevenBuddyPrimaryWitnesses' and row['initial'] == 0:
+                        SPECIAL['allbuddy-' + row['comparison']] = run
         self.assertEqual(count, 20)
 
     def test_030_negative_paths_low_affection_bad_and_eligible_decline(self):
@@ -269,19 +277,26 @@ class AnnualLegalPaths(unittest.TestCase):
         missing = SPECIAL['missing-prerequisites-all']
         self.assertNotIn('p3.common.memory_review.line.005', missing.event_transcripts['p3.common.memory_review'])
         self.assertIn('p3.common.memory_review.line.006', missing.event_transcripts['p3.common.memory_review'])
-        full = SPECIAL['full-gt']
+        # F83: the all-12-Saeyan run has no room for b07 after 9/20, so the b07 memory is checked on the
+        # all-seven-buddy witness and the full run takes the no-b07 line.
+        full = SPECIAL['allbuddy-gt']
         short = self.primary(0, 'gt', 'hidden')
         self.assertIn('p3.saeyan.ending.hidden.line.013', full.event_transcripts['p3.saeyan.ending.hidden'])
         self.assertNotIn('p3.saeyan.ending.hidden.line.015', full.event_transcripts['p3.saeyan.ending.hidden'])
+        twelve = SPECIAL['full-gt']
+        self.assertIn('p3.saeyan.ending.hidden.line.015', twelve.event_transcripts['p3.saeyan.ending.hidden'])
+        self.assertNotIn('p3.saeyan.ending.hidden.line.013', twelve.event_transcripts['p3.saeyan.ending.hidden'])
         self.assertIn('p3.saeyan.ending.hidden.line.015', short.event_transcripts['p3.saeyan.ending.hidden'])
         self.assertNotIn('p3.saeyan.ending.hidden.line.013', short.event_transcripts['p3.saeyan.ending.hidden'])
         photo_absent = self.primary(40, 'gte', 'happy')
         self.assertNotIn('p3.saeyan.ending.happy.line.005', photo_absent.event_transcripts['p3.saeyan.ending.happy'])
         self.assertIn('p3.saeyan.ending.happy.line.007', photo_absent.event_transcripts['p3.saeyan.ending.happy'])
         for omitted, expected in [(('b02',), '008'), (('b02', 'b05'), '009')]:
-            row = p.witness(0, 'gt', 'fullTwelveSaeyanAndSevenBuddyConservativeWorstCaseWitnesses')
+            # F83: the all-12-Saeyan witness has only b01-b05, so skipping a buddy bond would leave bond < 100
+            # (bad ending). The all-seven-buddy witness keeps 20 bond of slack for the omitted ones.
+            row = p.witness(0, 'gt', 'allSevenBuddyPrimaryWitnesses')
             run = p.LegalRun(self.catalog, 'hidden-memory-' + '-'.join(omitted), 0, 'gt', p.schedule_for(row),
-                             'hidden', 'postneutral', overrides={'p3.naingi.' + b: 'practical' for b in omitted})
+                             'hidden', 'positive', overrides={'p3.naingi.' + b: 'practical' for b in omitted})
             run.finish()
             self.assertEqual(run.state['ending']['eventID'], 'p3.saeyan.ending.hidden')
             shown = run.event_transcripts['p3.saeyan.ending.hidden']
@@ -325,6 +340,10 @@ class AnnualLegalPaths(unittest.TestCase):
         run = SPECIAL['full-gt']
         seen = set()
         self.cover_enabled_choice_suffixes(run, seen)
+        # F83: one run cannot hold all 12 Saeyan activities and current-interference or b06/b07
+        # (10 slots after 9/20), so those choices come from the happy and all-seven-buddy runs.
+        self.cover_enabled_choice_suffixes(self.primary(0, 'gt', 'happy'), seen)
+        self.cover_enabled_choice_suffixes(SPECIAL['allbuddy-gt'], seen)
         for policy, label in (('negative', 'q2-library-prefix'), ('neutral', 'q2-later-prefix')):
             extra = p.LegalRun(self.catalog, label, 0, 'gt', p.schedule_for(p.witness(0, 'gt')),
                                'happy', policy, 'positive', retain_choices=True)

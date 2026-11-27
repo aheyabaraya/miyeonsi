@@ -7,8 +7,8 @@ from narrative_loader import build_annual_catalog
 raw=json.loads((ROOT/'game/data/year.json').read_text());bundle=json.loads((ROOT/'game/data/narrative/annual-bundle.json').read_text())
 a=c.compile_catalog(raw);b=build_annual_catalog(raw,bundle)
 schedule=p.schedule_for(p.witness(0,'gt'))
-# Force first activity to migrated event while keeping subsequent annual schedule.
-schedule['2024-03-08'][0]='p3.saeyan.a01'
+# Force first activity to migrated event while keeping subsequent annual schedule (a01 opens 4/19, F83).
+schedule['2024-04-19'][0]='p3.saeyan.a01'
 runs=[]
 for cat in (a,b):
  run=p.LegalRun(cat,'independent-annual',0,'gt',schedule,'happy',retain_choices=True)

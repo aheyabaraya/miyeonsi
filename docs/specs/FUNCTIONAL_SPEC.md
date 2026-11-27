@@ -710,3 +710,38 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 - 화면 그림 20장 전·후(`docs/design/ui-cleanup/before|after/`), 기본 글자 크기, `config.developer = False`. 임시 캡처 스크립트로 화면을 직접 띄웠다(엔진 안에서 3/8 밤까지 명령을 돌려 상태를 만듦, 스크립트는 저장소에 넣지 않음). 오류 창은 `[Errno 28]`이 든 글로 찍어 고친 것을 확인했다.
 - Python(Haiku 하위 에이전트): `test_pr12_ui_contract` 6 OK, `test_casanova_eye` 12 OK. `test_presentation`(오류 15)과 `test_shell_frame`(실패 15)은 병합 기준 `df2e682`에서도 같은 15건이다(이번 변경과 무관).
 - 안 함: 실제 키보드·마우스로 화면 걷기, 높은 대비·글자 크기 38 그림, 개발 화면 그림, 전체 Ren'Py 시험.
+
+## 호감 속도 (F83) · 브랜치 `f83`
+
+한 줄 요약: 게임에 호감 천장은 없다. 히로인이 점수를 얻는 비트와 사다리 층 날짜를 나눠, 80이 처음 만난 날 + 6개월(늦어도 2024-09-20) 무렵에 오게 한다(Founder 리뷰 2026-11-27). 창은 계산기 설계 검사. 설계도: [`#affection-cap`](../design-book/parts/affection-cap.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-CAP-01 | 게임은 호감을 0~100으로만 자른다(상한 규칙·`metOn`·밤 요약 줄 없음, 세이브 판 6) | 구현됨 | `p2_core.apply_effect`(F16 그대로) | F83 Founder 리뷰 |
+| FS-CAP-02 | 공통 사건 비트마다 히로인이 +를 받을 수 있는지 계산기 자료 `capSlots`로 정하고, 점수표가 같은 값(기억 보상 포함)을 게임 효과로 낸다 | 구현됨 | `fixtures/prototype.events.json`, `score_table.py` → `seed-scenes` | F83, EV16 |
+| FS-CAP-03 | 사다리 층 설계 자료: 문턱 20·35·55, 층 비트 2·1·3, 가장 이른 날 4/19·6/21·9/20, 층 사이 28일 | 구현됨(계산기만) | `open.ladder`, `simulate` | F83, EV26 |
+| FS-CAP-04 | 창 = 처음 만난 날 + 6개월, 늦어도 9/20 | 구현됨(계산기만) | `db/tools/eventsys/window.py` | F83 |
+| FS-CAP-05 | 계산기 R3(시작대 0·10에서 창 전 80 없음, 모든 정책·경계·히로인. 20~40은 INFO), R9(히로인마다 10/25까지 80), R10(점수 기회 간격 스펙트럼) | 구현됨 | `budget.py`, `__main__.py` | F83, Founder 결정 안 가 |
+| FS-CAP-06 | 새얀 검수 일정(증인 20개)을 지금 `year.json`으로 짜고 창 전 80을 두지 않는다. 경계 전 부족분은 공통 사건 새얀 +5 선택(`commonChoices`, 일정 `@common`)으로 | 구현됨 | `phase3-saeyan-year/qa/MBTI_BUDGET_calc.py`, `tests/phase3/paths.py` | F83 Founder 리뷰 2번 |
+| FS-CAP-07 | 새얀 활동 해금일 다시 짬(시드 `event.not_before`): a01 4/19, a02 6/21, a03·a04 9/20, a05·a06 10/25, a07·a08 11/15, a09·a10 12/20, a11·a12 1/17. 7월 새얀 +5 비트 b1·b3 | 구현됨 | 시드 → `yeardb export`, 계산기 자료 | F83 안 가 |
+
+### 동작 흐름
+1. 계산기 자료에서 비트별 `capSlots`와 사다리 층 날짜를 정한다.
+2. `score-table` → `seed-scenes` → `yeardb export`로 게임 효과가 같은 값이 된다.
+3. `budget`이 달력 실행으로 첫 80·점수 기회 날짜를 세어 R3·R9·R10을 낸다.
+
+### 경계와 예외
+- 시작대 20~40은 의도한 앞서 출발(14쪽 궁합): 5/24~7/19에 80. R3에서 정보로만 보고(Founder 2026-11-27, 안 가).
+- 9/20 뒤 활동 칸이 10개라 한 회차에 새얀 활동 12개와 셋째 조사를 함께 할 수 없다(대가).
+- 원고 `saeyan-year.draft.json`은 그대로, 해금일은 시드가 정본(원고 대조 시험은 해금일 차이만 허용).
+- 창은 게임에 없다. 플레이어는 막히지 않는다.
+
+### 확인한 것
+러너: Haiku 하위 에이전트, 구현은 Claude 하위 에이전트 + 검토(Founder 「코덱스 말고 바로」). 커밋 `a1a7224`.
+- `python3 -m unittest discover -s db/tests` — 276건 OK(건너뜀 1)
+- `yeardb.py check` 9파일 바이트 일치 · `migrate.py --check` OK(판 14) · `eventsys budget` R1~R10 통과(R3 시작 0·10 측정, 20~40 정보) · `save_compat.py check` OK(인벤토리 11, 이전 줄 7) · `build_annual_module.py --check` OK
+- 런타임: phase3 `test_year_paths`·`test_annual_continuity`(3) · phase7 `test_all_event_modules`(16)·`test_approved_player_paths`(1) · phase8 `test_pr12_ui_contract`(6)·`test_casanova_eye`(12)·`test_name_colors`(3) · phase9 `test_save_contract`(40)·`test_event_flow`(29)·`test_speech_tiers`(10)·`test_format5`(19)·`test_scene_fill_flow`(6)·`test_event_merge`(5) · `test_format5_export`(4) — 모두 OK
+- 옛 빌드 세이브(app-0.6.1 시험 자료, main 빌드 세이브 5개)가 열린다. 새얀 활동 열리는 날이 늦어져 옛 세이브의 이른 활동이 「날짜 창 밖」으로 거절되던 것을 고쳤다: 끝난 사건 기록은 역사라 지금 창으로 다시 판정하지 않는다(RC3·F49), 진행 중인 사건만 본다
+- 기존 문제(main `df2e682`·#47에서도 같음, 무관): phase3 `test_presentation` 15건, `tests/shell/test_shell_frame` 15건, phase5 `test_annual_module.test_other_events_still_legacy`(사건 수 51 고정)
+- Ren'Py 8.5.3 lint 오류 없음(`92361b5`, 그 뒤는 Python만 바뀜). 화면 걷기는 안 함(화면 변경 없음)
+- 시험이 다시 쓰는 증거 파일(`PHASE3_LEGAL_PATHS.*`, `phase5/annual-module-parity.json`, `phase7/approved-player-paths.json`)은 되돌렸다

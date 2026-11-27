@@ -8020,7 +8020,7 @@
    "activity": {
     "cost": 1,
     "notAfter": "2025-01-17",
-    "notBefore": "2024-03-08",
+    "notBefore": "2024-04-19",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -8028,7 +8028,7 @@
    "activityCost": 1,
    "availability": {
     "notAfter": "2025-01-17",
-    "notBefore": "2024-03-08",
+    "notBefore": "2024-04-19",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -8274,7 +8274,7 @@
    "activity": {
     "cost": 1,
     "notAfter": "2025-01-17",
-    "notBefore": "2024-03-08",
+    "notBefore": "2024-06-21",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -8282,7 +8282,7 @@
    "activityCost": 1,
    "availability": {
     "notAfter": "2025-01-17",
-    "notBefore": "2024-03-08",
+    "notBefore": "2024-06-21",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -8500,7 +8500,7 @@
    "activity": {
     "cost": 1,
     "notAfter": "2025-01-17",
-    "notBefore": "2024-03-29",
+    "notBefore": "2024-09-20",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -8508,7 +8508,7 @@
    "activityCost": 1,
    "availability": {
     "notAfter": "2025-01-17",
-    "notBefore": "2024-03-29",
+    "notBefore": "2024-09-20",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -8726,7 +8726,7 @@
    "activity": {
     "cost": 1,
     "notAfter": "2025-01-17",
-    "notBefore": "2024-03-29",
+    "notBefore": "2024-09-20",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -8734,7 +8734,7 @@
    "activityCost": 1,
    "availability": {
     "notAfter": "2025-01-17",
-    "notBefore": "2024-03-29",
+    "notBefore": "2024-09-20",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -9009,7 +9009,7 @@
    "activity": {
     "cost": 1,
     "notAfter": "2025-01-17",
-    "notBefore": "2024-04-19",
+    "notBefore": "2024-10-25",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -9017,7 +9017,7 @@
    "activityCost": 1,
    "availability": {
     "notAfter": "2025-01-17",
-    "notBefore": "2024-04-19",
+    "notBefore": "2024-10-25",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -9235,7 +9235,7 @@
    "activity": {
     "cost": 1,
     "notAfter": "2025-01-17",
-    "notBefore": "2024-05-24",
+    "notBefore": "2024-10-25",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -9243,7 +9243,7 @@
    "activityCost": 1,
    "availability": {
     "notAfter": "2025-01-17",
-    "notBefore": "2024-05-24",
+    "notBefore": "2024-10-25",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -9518,7 +9518,7 @@
    "activity": {
     "cost": 1,
     "notAfter": "2025-01-17",
-    "notBefore": "2024-06-21",
+    "notBefore": "2024-11-15",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -9526,7 +9526,7 @@
    "activityCost": 1,
    "availability": {
     "notAfter": "2025-01-17",
-    "notBefore": "2024-06-21",
+    "notBefore": "2024-11-15",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -9772,7 +9772,7 @@
    "activity": {
     "cost": 1,
     "notAfter": "2025-01-17",
-    "notBefore": "2024-07-19",
+    "notBefore": "2024-11-15",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -9780,7 +9780,7 @@
    "activityCost": 1,
    "availability": {
     "notAfter": "2025-01-17",
-    "notBefore": "2024-07-19",
+    "notBefore": "2024-11-15",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -9998,7 +9998,7 @@
    "activity": {
     "cost": 1,
     "notAfter": "2025-01-17",
-    "notBefore": "2024-07-19",
+    "notBefore": "2024-12-20",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -10006,7 +10006,7 @@
    "activityCost": 1,
    "availability": {
     "notAfter": "2025-01-17",
-    "notBefore": "2024-07-19",
+    "notBefore": "2024-12-20",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -10281,7 +10281,7 @@
    "activity": {
     "cost": 1,
     "notAfter": "2025-01-17",
-    "notBefore": "2024-08-23",
+    "notBefore": "2024-12-20",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -10289,7 +10289,7 @@
    "activityCost": 1,
    "availability": {
     "notAfter": "2025-01-17",
-    "notBefore": "2024-08-23",
+    "notBefore": "2024-12-20",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -10507,7 +10507,7 @@
    "activity": {
     "cost": 1,
     "notAfter": "2025-01-17",
-    "notBefore": "2024-09-20",
+    "notBefore": "2025-01-17",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -10515,7 +10515,7 @@
    "activityCost": 1,
    "availability": {
     "notAfter": "2025-01-17",
-    "notBefore": "2024-09-20",
+    "notBefore": "2025-01-17",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -10790,7 +10790,7 @@
    "activity": {
     "cost": 1,
     "notAfter": "2025-01-17",
-    "notBefore": "2024-09-20",
+    "notBefore": "2025-01-17",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -10798,7 +10798,7 @@
    "activityCost": 1,
    "availability": {
     "notAfter": "2025-01-17",
-    "notBefore": "2024-09-20",
+    "notBefore": "2025-01-17",
     "prerequisiteEventIDs": [],
     "requiresIntroduction": true,
     "requiresSelectedRouteID": null
@@ -16223,32 +16223,7 @@
       },
       {
        "displayOrder": 1,
-       "effects": [
-        {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.04",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
-        {
-         "amount": 5,
-         "gameCastID": "cast.08",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.08",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        }
-       ],
+       "effects": [],
        "id": "p3.common.m03.b2.choice.b",
        "next": "p3.common.m03.b2.choice.b.line.001",
        "requires": null,
@@ -16487,18 +16462,6 @@
           "scope": "relationship",
           "value": true
          }
-        },
-        {
-         "amount": 5,
-         "gameCastID": "cast.08",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.08",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
         }
        ],
        "id": "p3.common.m03.b3.choice.a",
@@ -16509,18 +16472,6 @@
       {
        "displayOrder": 1,
        "effects": [
-        {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.04",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
         {
          "amount": -5,
          "gameCastID": "cast.08",
@@ -16767,18 +16718,6 @@
           "scope": "relationship",
           "value": true
          }
-        },
-        {
-         "amount": 5,
-         "gameCastID": "cast.08",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.08",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
         }
        ],
        "id": "p3.common.m03.b4.choice.a",
@@ -16789,18 +16728,6 @@
       {
        "displayOrder": 1,
        "effects": [
-        {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.04",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
         {
          "amount": -5,
          "gameCastID": "cast.08",
@@ -18690,18 +18617,6 @@
        "displayOrder": 1,
        "effects": [
         {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.04",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
-        {
          "amount": -5,
          "gameCastID": "cast.08",
          "kind": "affection",
@@ -18800,17 +18715,7 @@
           "value": true
          },
          {
-          "id": "p3.saeyan.a03",
-          "kind": "completedEvent",
-          "value": true
-         },
-         {
-          "id": "p3.saeyan.a04",
-          "kind": "completedEvent",
-          "value": true
-         },
-         {
-          "id": "p3.saeyan.a05",
+          "id": "p3.saeyan.a01",
           "kind": "completedEvent",
           "value": true
          }
@@ -19020,17 +18925,7 @@
               "value": true
              },
              {
-              "id": "p3.saeyan.a03",
-              "kind": "completedEvent",
-              "value": true
-             },
-             {
-              "id": "p3.saeyan.a04",
-              "kind": "completedEvent",
-              "value": true
-             },
-             {
-              "id": "p3.saeyan.a05",
+              "id": "p3.saeyan.a01",
               "kind": "completedEvent",
               "value": true
              }
@@ -19039,50 +18934,6 @@
            },
            {
             "gameCastID": "cast.01",
-            "id": "present",
-            "kind": "flag",
-            "scope": "relationship",
-            "value": true
-           }
-          ],
-          "kind": "all"
-         }
-        },
-        {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "conditions": [
-           {
-            "id": "p3.common.m03.b5.choice.b",
-            "kind": "choiceMade",
-            "value": true
-           },
-           {
-            "gameCastID": "cast.04",
-            "id": "present",
-            "kind": "flag",
-            "scope": "relationship",
-            "value": true
-           }
-          ],
-          "kind": "all"
-         }
-        },
-        {
-         "amount": 5,
-         "gameCastID": "cast.08",
-         "kind": "affection",
-         "when": {
-          "conditions": [
-           {
-            "id": "p3.common.m03.b5.choice.c",
-            "kind": "choiceMade",
-            "value": true
-           },
-           {
-            "gameCastID": "cast.08",
             "id": "present",
             "kind": "flag",
             "scope": "relationship",
@@ -19639,18 +19490,6 @@
           "scope": "relationship",
           "value": true
          }
-        },
-        {
-         "amount": 5,
-         "gameCastID": "cast.08",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.08",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
         }
        ],
        "id": "p3.common.m05.b4.choice.a",
@@ -19661,18 +19500,6 @@
       {
        "displayOrder": 1,
        "effects": [
-        {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.04",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
         {
          "amount": -5,
          "gameCastID": "cast.08",
@@ -19907,18 +19734,6 @@
       {
        "displayOrder": 1,
        "effects": [
-        {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.04",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
         {
          "amount": 5,
          "gameCastID": "cast.08",
@@ -21620,6 +21435,18 @@
        "effects": [
         {
          "amount": 5,
+         "gameCastID": "cast.01",
+         "kind": "affection",
+         "when": {
+          "gameCastID": "cast.01",
+          "id": "present",
+          "kind": "flag",
+          "scope": "relationship",
+          "value": true
+         }
+        },
+        {
+         "amount": 5,
          "gameCastID": "cast.04",
          "kind": "affection",
          "when": {
@@ -21745,12 +21572,7 @@
           "value": true
          },
          {
-          "id": "p3.saeyan.a06",
-          "kind": "completedEvent",
-          "value": true
-         },
-         {
-          "id": "p3.saeyan.a07",
+          "id": "p3.saeyan.a02",
           "kind": "completedEvent",
           "value": true
          }
@@ -21946,43 +21768,6 @@
       {
        "displayOrder": 0,
        "effects": [
-        {
-         "amount": 5,
-         "gameCastID": "cast.01",
-         "kind": "affection",
-         "when": {
-          "conditions": [
-           {
-            "conditions": [
-             {
-              "id": "p3.common.m05.b5.choice.a",
-              "kind": "choiceMade",
-              "value": true
-             },
-             {
-              "id": "p3.saeyan.a06",
-              "kind": "completedEvent",
-              "value": true
-             },
-             {
-              "id": "p3.saeyan.a07",
-              "kind": "completedEvent",
-              "value": true
-             }
-            ],
-            "kind": "any"
-           },
-           {
-            "gameCastID": "cast.01",
-            "id": "present",
-            "kind": "flag",
-            "scope": "relationship",
-            "value": true
-           }
-          ],
-          "kind": "all"
-         }
-        },
         {
          "amount": 5,
          "gameCastID": "cast.04",
@@ -22296,6 +22081,18 @@
        "displayOrder": 0,
        "effects": [
         {
+         "amount": 5,
+         "gameCastID": "cast.01",
+         "kind": "affection",
+         "when": {
+          "gameCastID": "cast.01",
+          "id": "present",
+          "kind": "flag",
+          "scope": "relationship",
+          "value": true
+         }
+        },
+        {
          "amount": -5,
          "gameCastID": "cast.04",
          "kind": "affection",
@@ -22588,18 +22385,6 @@
        "displayOrder": 0,
        "effects": [
         {
-         "amount": 5,
-         "gameCastID": "cast.01",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.01",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
-        {
          "amount": -5,
          "gameCastID": "cast.04",
          "kind": "affection",
@@ -22891,18 +22676,6 @@
       {
        "displayOrder": 0,
        "effects": [
-        {
-         "amount": 5,
-         "gameCastID": "cast.01",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.01",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
         {
          "amount": -5,
          "gameCastID": "cast.04",

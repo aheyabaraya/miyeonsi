@@ -24,7 +24,10 @@ def calculate():
                     amount = rules.score(option, beat, '@focus' if slots == ['@focus'] else slot,
                                          casts['mbti'][cid], state)['given']
                     if option.get('family') == 'memory' and option.get('recall'):
-                        amount = '+5 if memory on else 0'
+                        # capSlots hold a memory reward at 0 too (rules.score), so the game gets no guarded +5.
+                        capped = (slots != ['@focus'] and slot in beat.get('capSlots', ())) or \
+                            (slots == ['@focus'] and '@focus' in beat.get('capSlots', ()))
+                        amount = 0 if capped else '+5 if memory on else 0'
                     deltas[cid] = amount
                 options.append({'key': option['key'], 'family': option['family'],
                                 'appeal': option.get('appeal'), 'intent': option.get('intent'),

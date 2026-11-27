@@ -21,7 +21,7 @@ def render(command, result):
     if command == 'budget':
         bands = ('0', '10', '20', '30', '40')
         lines = ['Rule | 0 | 10 | 20 | 30 | 40 | Overall']
-        for name in (f'R{i}' for i in range(1, 9)):
+        for name in (f'R{i}' for i in range(1, 11)):
             row = result[name]
             lines.append(' | '.join([name] + [row['bands'][band]['status'] for band in bands] + [row['status']]))
         lines.append('R1 cast.01 letter final affection (pessimistic/optimistic): ' + ', '.join(
@@ -30,11 +30,22 @@ def render(command, result):
         lines.append('R2 caps known/including-pending/cap: ' + ', '.join(
             f'{name}={item["known"]}/{item["includingPending"]}/{item["cap"]}'
             for name, item in result['R2']['bands']['0']['caps'].items()))
-        lines.append('R3: UNKNOWN (EV10 undecided); opt first 80 by target and band (pessimistic/optimistic):')
-        for cast in result['representatives']:
-            lines.append('  ' + cast + ': ' + ', '.join(
-                f'{band}={result["R3"]["bands"][band]["first80"][cast]["pessimistic"] or "none"}/'
-                f'{result["R3"]["bands"][band]["first80"][cast]["optimistic"] or "none"}' for band in bands))
+        lines.append('R3 (F83) no first 80 before the window (first met + %s months, open by %s); first 80 by target and band '
+                     '(pessimistic/optimistic):' % (result['R3']['months'], result['R3']['latest']))
+        for policy in ('opt', 'letter'):
+            for cast in result['representatives']:
+                lines.append(f'  {policy} {cast}: ' + ', '.join(
+                    f'{band}={result["R3"]["bands"][band]["first80"][policy][cast]["pessimistic"] or "none"}/'
+                    f'{result["R3"]["bands"][band]["first80"][policy][cast]["optimistic"] or "none"}' for band in bands))
+        early = sorted({(row['cast'], row['first80'], row['window']) for band in bands
+                        if result['R3']['bands'][band].get('measured', True)
+                        for row in result['R3']['bands'][band]['tooEarlyRuns']})
+        lines.append('R3 too early (cast first80<window), measured bands ' + '/'.join(map(str, result['R3']['measuredBands'])) + ': ' +
+                     (', '.join(f'{c} {d}<{w}' for c, d, w in early) or 'none'))
+        info = sorted({(band, row['cast'], row['first80']) for band in bands if not result['R3']['bands'][band].get('measured', True)
+                       for row in result['R3']['bands'][band]['tooEarlyRuns']})
+        lines.append('R3 INFO (intended p.14 head start, start band 20-40, not a failure): ' +
+                     (', '.join(f'{b}:{c} {d}' for b, c, d in info) or 'none'))
         lines.append('R4 letter/slip1 safe from dropout by target/band (pessimistic/optimistic):')
         for cast in result['representatives']:
             lines.append('  ' + cast + ': ' + ', '.join(
@@ -57,13 +68,31 @@ def render(command, result):
                 f'{band}=' + '/'.join(str(result['R8']['bands'][band]['targets'][cast]['bounds'][which][month])
                                      for month in ('5월', '7월', '10월') for which in ('pessimistic', 'optimistic'))
                 for band in bands))
+        lines.append('R9 (F83) earliest first 80 by %s on any policy, by heroine/band (pessimistic/optimistic):' % result['R9']['by'])
+        for cast, row in result['R9']['heroines'].items():
+            lines.append('  ' + cast + ' ' + row['status'] + ' earliest ' + (row['earliest']['pessimistic'] or 'none') + '/' +
+                         (row['earliest']['optimistic'] or 'none') + ': ' + ', '.join(
+                f'{band}={(found["pessimistic"] or "none")}/{(found["optimistic"] or "none")}'
+                for band, found in row['byBand'].items()))
+        lines.append('R10 (F83) scoring-chance gaps in days, letter/pessimistic (burst <%d days, max %d, >=%d different, '
+                     'early share <=%s):' % (result['R10']['burstDays'], result['R10']['maxGap'],
+                                             result['R10']['minDistinctGaps'], result['R10']['frontShare']))
+        for cast in result['representatives']:
+            cells = []
+            for band in bands:
+                row = result['R10']['bands'][band]['targets'][cast]
+                found = row['runs'].get('letter/pessimistic') if row['status'] != 'N/A' else None
+                if found:
+                    cells.append(f'{band}={row["status"]} met {found["metOn"][5:]} lead {found["lead"]} gaps '
+                                 + '/'.join(map(str, found['gaps'])) + f' tail {found["tail"]} early {found["earlyShare"]}')
+            lines.append('  ' + cast + ': ' + '; '.join(cells))
         lines.append('Representative player MBTI by target/band:')
         for cast, mapping in result['representatives'].items():
             lines.append('  ' + cast + ': ' + ', '.join(f'{band}={value or "none"}' for band, value in mapping.items()))
         known = result['knownItems'][0]
-        lines.append('Known (F26): Saeyan opt first 80 accepted; fix with EV16: ' + ', '.join(
-            f'{band}={known["first80ByBand"][band]["pessimistic"] or "none"}/'
-            f'{known["first80ByBand"][band]["optimistic"] or "none"}' for band in bands))
+        lines.append(f'F83 pacing window (design check, not a game rule; replaces F26/EV10): first met + '
+                     f'{known["windowMonths"]} months, open by {known["windowLatest"]}; windows: ' + ', '.join(
+                         f'{cid}={"/".join(dates)}' for cid, dates in known['windows'].items()))
         simultaneous = result['simultaneous100AtBoundary']['byPolicyBand']
         groups = [f'{policy}:{band}=' + ','.join(sorted({'+'.join(item['heroines']) for item in items}))
                   for policy, by_band in simultaneous.items() for band, items in by_band.items() if items]

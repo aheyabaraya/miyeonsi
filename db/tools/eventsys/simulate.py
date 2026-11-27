@@ -2,7 +2,7 @@
 import itertools
 import json
 from .model import ROOT, cast_data, events, jsonl, prototype_data
-from . import conclude, rules
+from . import conclude, rules, window
 
 
 def event_paths(event):
@@ -216,7 +216,10 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
     memories = {cid: set() for cid in relationships}
     reacted = {cid: False for cid in relationships}
     ladder_done = {cid: 0 for cid in relationships}
+    ladder_dates = {cid: [] for cid in relationships}
     first80 = {cid: None for cid in relationships}
+    # First-met date (the day `introduced` becomes true): the design-time pacing window starts here.
+    met_on = {cid: None for cid in relationships}
     checkpoints = {}
     gaps = set()
     trap_placements = []
@@ -228,10 +231,23 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
     year = json.loads((ROOT / 'renpy/phase3-year-runtime/game/data/year.json').read_text())
     by_id = {event['id']: event for event in year['events']}
 
+    # Score-bearing appearances (R10 spacing): one row per heroine per scoring moment.
+    # canScore: some option there could raise her affection (after traps, emotions and capSlots).
+    appearances = []
+
+    def appear(cid, date, source, can_score, given):
+        appearances.append({'date': date, 'cast': cid, 'source': source, 'canScore': bool(can_score), 'given': given})
+
     def set_affection(cid, amount, date):
         relationships[cid]['affection'] = max(0, min(100, relationships[cid]['affection'] + amount))
         if first80[cid] is None and relationships[cid]['affection'] >= 80:
             first80[cid] = date
+
+    def introduce(cid, date):
+        # The effect that turns `introduced` on is the first meeting.
+        relationships[cid]['flags']['introduced'] = True
+        if met_on[cid] is None:
+            met_on[cid] = date
 
     def settle(event_id, tracked, checkpoint=None):
         result = conclude.settle(relationships, event_id, tracked, checkpoint)
@@ -249,14 +265,22 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
             selected = key(enumerate(options), key=lambda item: (rules.legacy_amount(item[1], target), -item[0]))[1]
             chosen_options.add(selected['id'])
             given = {cid: rules.legacy_amount(selected, cid) for cid in relationships}
+            for cid in relationships:
+                possible = [rules.legacy_amount(option, cid) for option in options]
+                if any(possible):
+                    appear(cid, date, event['id'], max(possible) > 0, given[cid])
             for cid, amount in given.items():
                 set_affection(cid, amount, date)
             if event.get('effectTargets'):
                 settle(event['id'], {cid: given[cid] for cid in event['effectTargets'] if cid in relationships})
         for effect in event.get('onComplete', []):
             if effect['kind'] == 'flag' and effect.get('scope') == 'relationship' and effect['gameCastID'] in relationships:
-                relationships[effect['gameCastID']]['flags'][effect['id']] = effect['value']
+                if effect['id'] == 'introduced' and effect['value'] is True:
+                    introduce(effect['gameCastID'], date)
+                else:
+                    relationships[effect['gameCastID']]['flags'][effect['id']] = effect['value']
             elif effect['kind'] == 'affection' and effect['gameCastID'] in relationships:
+                appear(effect['gameCastID'], date, event['id'] + '.onComplete', effect['amount'] > 0, effect['amount'])
                 set_affection(effect['gameCastID'], effect['amount'], date)
         completed.add(event['id'])
 
@@ -267,7 +291,7 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
         if observe:
             observe(event, date, {cid: row['affection'] for cid, row in relationships.items()}, list(present))
         for cid in present:
-            relationships[cid]['flags']['introduced'] = True
+            introduce(cid, date)
         drift =[cid for cid in present if cid in (slots['@a'], slots['@b'])]
         drift_cast = drift[0] if len(drift) == 1 else availability.focus(relationships, ladder_done) if drift else None
         active_emotions = {cid: None for cid in present}
@@ -317,6 +341,9 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
             option = options[chosen_index]
             selected_results = {cid: reaction(option, cid) for cid in actors}
             for cid in actors:
+                appear(cid, date, beat['beatID'], any((reaction(other, cid)['given'] or 0) > 0 for other in options),
+                       selected_results[cid]['given'])
+            for cid in actors:
                 result = selected_results[cid]
                 set_affection(cid, result['given'], date)
                 delta[cid] += result['given']
@@ -363,6 +390,7 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
             option = {'family': 'authored', 'authored': {'@main': None}, 'sootheFor': 'sulk'}
             result = score_bound(option, {'beatID': 'reconcile'}, '@main', mbti[target],
                                  {'affection': relationships[target]['affection'], 'emotion': 'sulk'}, bound, gaps)
+            appear(target, date, 'reconcile', True, result['given'])
             set_affection(target, result['given'], date)
             relationships[target]['flags'].pop('endemo.sulk', None)
             settle('reconcile.' + target, {target: result['given']})
@@ -373,16 +401,21 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
             if availability.ladder(next_rung, relationships[target]['affection'], ladder_done[target],
                                    met=bool(flags.get('introduced')),
                                    walk='mem.m03_walk' in memories[target],
-                                   dropped=bool(flags.get('dropped')), cut=bool(flags.get('cut'))):
+                                   dropped=bool(flags.get('dropped')), cut=bool(flags.get('cut')),
+                                   date=date, last=ladder_dates[target][-1] if ladder_dates[target] else None):
                 total = 0
-                for _ in range(prototype_data()['ladder']['beatsPerRung']):
+                beats = prototype_data()['ladder']['beatsPerRung']
+                for _ in range(beats[next_rung - 1] if isinstance(beats, list) else beats):
+                    appear(target, date, f'ladder.{next_rung}', True, None)
                     appeal = mbti[target][0] if policy != 'min' else ('I' if mbti[target][0] == 'E' else 'E')
                     result = rules.score({'family': 'personality', 'appeal': appeal}, {}, '@main', mbti[target],
                                          {'affection': relationships[target]['affection'], 'emotion': None})
                     set_affection(target, result['given'], date)
+                    appearances[-1]['given'] = result['given']
                     total += result['given']
                 settle(f'ladder.{target}.{next_rung}', {target: total})
                 ladder_done[target] = next_rung
+                ladder_dates[target].append(date)
                 return True
             return False
         candidates = [event for event in year['events'] if event['type'] == 'activity'
@@ -431,7 +464,9 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
             'startingBand': band, 'playerMBTI': player, 'initialAffection': initial,
             'affection': {cid: row['affection'] for cid, row in relationships.items()},
             'flags': {cid: row['flags'] for cid, row in relationships.items()},
-            'first80': first80, 'ladderDone': ladder_done, 'checkpoints': checkpoints,
+            'first80': first80, 'metOn': met_on,
+            'window': {cid: window.opens(met_on[cid]) for cid in relationships},
+            'ladderDone': ladder_done, 'ladderDates': ladder_dates, 'checkpoints': checkpoints, 'appearances': appearances,
             'droppedEver': sorted(dropped_ever), 'traps': trap_placements,
             'gaps': sorted(gaps), 'events': event_log,
             'boundary': {cid: availability.boundary(row) for cid, row in relationships.items()}}

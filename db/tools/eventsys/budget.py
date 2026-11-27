@@ -1,10 +1,36 @@
-"""R1-R8 checks over bounded calendar runs."""
+"""R1-R10 checks over bounded calendar runs.
+
+F83 (Founder review 2026-11-27): there is no affection ceiling in the game. Pacing is a property of
+the event distribution, checked here: R3 no first 80 before the heroine's window (window.py) at start
+bands 0-10 (20-40 is the intended head start, INFO), R9 every heroine can still reach 80 by the
+October boundary, R10 the spacing of her scoring chances.
+"""
+import datetime
 from collections import Counter
-from . import model, open as availability, simulate
+from . import model, open as availability, simulate, window
 from .model import cast_data, events, prototype_data, unresolved
 
 BANDS = (0, 10, 20, 30, 40)
 BOUNDS = ('pessimistic', 'optimistic')
+POLICIES = ('opt', 'letter', 'min', 'slip1')
+# R9: every heroine reaches 80 by the October boundary on at least one policy x band (F83).
+REACH_BY = '2024-10-25'
+REACH_AT = 80
+# R10 spacing spectrum (F83). Scoring days less than a week apart are one burst (10/24 + 10/25).
+# No stretch longer than nine weeks without a scoring chance between first meeting and October:
+# at most one calendar step (3-5 weeks each) may pass without one. At least three different gap
+# lengths, and no more than 60% of the chances before the midpoint of first meeting -> October.
+SPACING_POLICIES = ('letter', 'opt')
+# R3 is measured at start bands 0 and 10 only (Founder 2026-11-27, option a). A higher p.14 affinity
+# start (20-40) is the intended head start: with the same distribution those heroines reach 80 on
+# 6/21-7/19. Their R3 cells are reported as INFO (first 80 and the early runs) and never aggregated.
+R3_BANDS = (0, 10)
+INFO = 'INFO'
+
+BURST_DAYS = 7
+MAX_GAP = 63
+MIN_DISTINCT_GAPS = 3
+FRONT_SHARE = 0.6
 
 
 def _status(lower, upper):
@@ -12,7 +38,7 @@ def _status(lower, upper):
 
 
 def _aggregate(rows):
-    statuses = [row['status'] for row in rows.values() if row['status'] != 'N/A']
+    statuses = [row['status'] for row in rows.values() if row['status'] not in ('N/A', INFO)]
     if not statuses:
         return 'N/A'
     return 'FAIL' if 'FAIL' in statuses else 'PASS' if all(x == 'PASS' for x in statuses) else 'UNKNOWN'
@@ -46,6 +72,53 @@ def _cap_counts(run, pending):
             'beforeOctoberPerHeroine': max(before_count.values(), default=0)}
 
 
+def _too_early(run):
+    """Casts whose first 80 in this run comes before their pacing window (window.opens on first met)."""
+    if run['status'] != 'COMPLETE':
+        return None
+    return sorted(cid for cid, date in run['first80'].items() if window.too_early(date, run['metOn'].get(cid)))
+
+
+def _days(a, b):
+    return (datetime.date.fromisoformat(b) - datetime.date.fromisoformat(a)).days
+
+
+def spacing(run, cast):
+    """R10 for one run: the calendar gaps between the cast's score-bearing appearances.
+
+    Appearances are run['appearances'] rows with canScore (a common-event beat where some option
+    could raise her, a ladder rung beat, her own event or a reconcile), from her first meeting to
+    the October boundary. Days closer than BURST_DAYS count as one burst (10/24 + 10/25)."""
+    if run['status'] != 'COMPLETE' or run['metOn'].get(cast) is None:
+        return None
+    met = run['metOn'][cast]
+    rows = [row for row in run['appearances'] if row['cast'] == cast and row['canScore'] and met <= row['date'] <= REACH_BY]
+    days = sorted({row['date'] for row in rows})
+    bursts = []
+    for day in days:
+        if not bursts or _days(bursts[-1], day) >= BURST_DAYS:
+            bursts.append(day)
+    gaps = [_days(left, right) for left, right in zip(bursts, bursts[1:])]
+    lead = _days(met, bursts[0]) if bursts else None
+    tail = _days(bursts[-1], REACH_BY) if bursts else None
+    midpoint = (datetime.date.fromisoformat(met) + datetime.timedelta(days=_days(met, REACH_BY) // 2)).isoformat()
+    early = sum(1 for row in rows if row['date'] < midpoint)
+    share = round(early / len(rows), 3) if rows else None
+    problems = []
+    if not bursts:
+        problems.append('no score-bearing appearance')
+    else:
+        if max([lead, tail] + gaps) > MAX_GAP:
+            problems.append(f'stretch over {MAX_GAP} days without a scoring chance')
+        if len(set(gaps)) < MIN_DISTINCT_GAPS:
+            problems.append(f'fewer than {MIN_DISTINCT_GAPS} different gap lengths')
+        if share > FRONT_SHARE:
+            problems.append(f'over {FRONT_SHARE:.0%} of scoring chances before {midpoint}')
+    return {'status': 'FAIL' if problems else 'PASS', 'metOn': met, 'bursts': bursts, 'gaps': gaps,
+            'lead': lead, 'tail': tail, 'midpoint': midpoint, 'chances': len(rows), 'earlyShare': share,
+            'problems': problems}
+
+
 def calculate():
     fixture = events(check_trap_caps=False)
     runs = simulate.between_event_probes(fixture)
@@ -57,7 +130,7 @@ def calculate():
     july = availability.checkpoint('7월')
     october = availability.checkpoint('10월')
     caps = model.trap_caps()
-    bands_by_rule = {f'R{i}': {} for i in range(1, 9)}
+    bands_by_rule = {f'R{i}': {} for i in range(1, 11)}
 
     def pair(policy, cast, band):
         return runs[policy][cast][str(band)]
@@ -85,14 +158,57 @@ def calculate():
                                     'caps': cap_rows,
                                     'gaps': ['m05.b4: trap mapping and values undecided']}
 
-        first80 = {cast: {which: pair('opt', cast, band)[which].get('first80', {}).get(cast)
-                          for which in BOUNDS} for cast in casts}
-        opt_runs = [pair('opt', cast, band)[which] for cast in casts for which in BOUNDS]
-        bands_by_rule['R3'][key] = {'status': 'N/A' if all(run['status'] == 'UNRESOLVED' for run in opt_runs) else 'UNKNOWN',
-                                    'first80': first80,
+        first80 = {policy: {cast: {which: pair(policy, cast, band)[which].get('first80', {}).get(cast)
+                                   for which in BOUNDS} for cast in casts} for policy in ('opt', 'letter')}
+        band_runs = [pair(policy, cast, band)[which] for policy in POLICIES for cast in casts for which in BOUNDS]
+        early = {which: sorted({item for policy in POLICIES for cast in casts
+                                for item in (_too_early(pair(policy, cast, band)[which]) or [])}) for which in BOUNDS}
+        complete = {which: all(pair(policy, cast, band)[which]['status'] == 'COMPLETE'
+                               for policy in POLICIES for cast in casts
+                               if pair(policy, cast, band)[which]['status'] != 'UNRESOLVED') for which in BOUNDS}
+        early_runs = [{'policy': policy, 'target': cast, 'bound': which, 'cast': cid,
+                       'first80': run['first80'][cid], 'window': run['window'][cid]}
+                      for policy in POLICIES for cast in casts for which in BOUNDS
+                      for run in [pair(policy, cast, band)[which]] for cid in (_too_early(run) or [])]
+        bands_by_rule['R3'][key] = {'status': 'N/A' if all(run['status'] == 'UNRESOLVED' for run in band_runs) else
+                                    INFO if band not in R3_BANDS else
+                                    _status(not early['pessimistic'] if complete['pessimistic'] else None,
+                                            not early['optimistic'] if complete['optimistic'] else None),
+                                    'measured': band in R3_BANDS,
+                                    'first80': first80, 'tooEarly': early, 'tooEarlyRuns': early_runs,
                                     'players': {cast: pair('opt', cast, band)['pessimistic']['playerMBTI'] for cast in casts},
-                                    'gaps': sorted({'EV10 undecided'} | set(_gaps(*(pair('opt', cast, band)[which]
-                                                                                  for cast in casts for which in BOUNDS))))}
+                                    'gaps': _gaps(*band_runs)}
+
+        spaced = {}
+        for cast in casts:
+            if pair('letter', cast, band)['pessimistic']['status'] == 'UNRESOLVED':
+                spaced[cast] = {'status': 'N/A', 'runs': {}, 'gaps': []}
+                continue
+            found = {f'{policy}/{which}': spacing(pair(policy, cast, band)[which], cast)
+                     for policy in SPACING_POLICIES for which in BOUNDS}
+            verdict = {which: all(found[f'{policy}/{which}'] and found[f'{policy}/{which}']['status'] == 'PASS'
+                                  for policy in SPACING_POLICIES) for which in BOUNDS}
+            spaced[cast] = {'status': _status(verdict['pessimistic'], verdict['optimistic']), 'runs': found,
+                            'gaps': _gaps(*(pair(policy, cast, band)[which] for policy in SPACING_POLICIES for which in BOUNDS))}
+        bands_by_rule['R10'][key] = {'status': _aggregate(spaced), 'targets': spaced,
+                                     'gaps': sorted({gap for row in spaced.values() for gap in row['gaps']})}
+
+        reach = {}
+        for cast in casts:
+            if pair('opt', cast, band)['pessimistic']['status'] == 'UNRESOLVED':
+                reach[cast] = {'status': 'N/A', 'earliest': {which: None for which in BOUNDS}, 'gaps': []}
+                continue
+            earliest, policy_of = {}, {}
+            for which in BOUNDS:
+                found = [(run['first80'][cast], policy) for policy in POLICIES
+                         if (run := pair(policy, cast, band)[which])['status'] == 'COMPLETE'
+                         and run['first80'].get(cast) and run['first80'][cast] <= REACH_BY]
+                earliest[which], policy_of[which] = min(found) if found else (None, None)
+            reach[cast] = {'status': _status(earliest['pessimistic'] is not None, earliest['optimistic'] is not None),
+                           'earliest': earliest, 'policy': policy_of,
+                           'gaps': _gaps(*(pair(policy, cast, band)[which] for policy in POLICIES for which in BOUNDS))}
+        bands_by_rule['R9'][key] = {'status': _aggregate(reach), 'targets': reach,
+                                    'gaps': sorted({gap for row in reach.values() for gap in row['gaps']})}
 
         safety = {}
         for cast in casts:
@@ -164,8 +280,33 @@ def calculate():
                                     'gaps': sorted({gap for row in checkpoints.values() for gap in row['gaps']})}
 
     result = {name: _result(bands) for name, bands in bands_by_rule.items()}
-    result['R3']['status'] = 'UNKNOWN'
-    result['R3']['reason'] = 'EV10 undecided'
+    result['R3'].update(decision='F83', months=window.MONTHS, latest=window.LATEST, policies=list(POLICIES),
+                        measuredBands=list(R3_BANDS),
+                        meaning='No first 80 before the heroine\'s window (first met + %d months, every window open by %s), '
+                                'in any policy, target or bound, at start bands %s. Higher starts (20-40) are the '
+                                'intended p.14 head start (80 on 6/21-7/19): INFO only' % (
+                                    window.MONTHS, window.LATEST, '/'.join(map(str, R3_BANDS))))
+    result['R10'].update(decision='F83', policies=list(SPACING_POLICIES), burstDays=BURST_DAYS, maxGap=MAX_GAP,
+                         minDistinctGaps=MIN_DISTINCT_GAPS, frontShare=FRONT_SHARE,
+                         meaning='Score-bearing appearances of the target heroine from first meeting to October: '
+                                 'days under %d apart are one burst; no stretch over %d days; at least %d different gaps; '
+                                 'at most %d%% of chances before the midpoint' % (BURST_DAYS, MAX_GAP, MIN_DISTINCT_GAPS,
+                                                                                 round(FRONT_SHARE * 100)))
+    # R9 is per heroine over all bands: a heroine passes when at least one policy x band that exists
+    # for her reaches 80 by the October boundary. Band cells above are stricter (every heroine there).
+    per_heroine = {}
+    for cast in casts:
+        cells = [bands_by_rule['R9'][str(band)]['targets'][cast] for band in BANDS]
+        cells = [cell for cell in cells if cell['status'] != 'N/A']
+        earliest = {which: min((cell['earliest'][which] for cell in cells if cell['earliest'][which]), default=None)
+                    for which in BOUNDS}
+        per_heroine[cast] = {'status': 'N/A' if not cells else _status(earliest['pessimistic'] is not None,
+                                                                         earliest['optimistic'] is not None),
+                             'earliest': earliest,
+                             'byBand': {str(band): bands_by_rule['R9'][str(band)]['targets'][cast]['earliest']
+                                        for band in BANDS}}
+    result['R9'].update(decision='F83', threshold=REACH_AT, by=REACH_BY, policies=list(POLICIES),
+                        heroines=per_heroine, status=_aggregate(per_heroine))
     result['R1'].update(policy='letter', heroine=main, threshold=80)
     result['R2'].update(caps=caps, pending='m05.b4 trap mapping and values undecided')
     result['R4']['policies'] = ['letter', 'slip1']
@@ -181,9 +322,21 @@ def calculate():
     result['declaredGaps'] = unresolved(fixture)
     result['ladderAssumption'] = 'Two abstract -5/0/+5 decisions per A/B rung; policy chooses letter match or minimum'
     result['R5']['decision'] = 'F27'
-    result['knownItems'] = [{'decision': 'F26', 'status': 'accepted-known', 'fixWith': 'EV16',
+    windows = {}
+    for policy in POLICIES:
+        for target in casts:
+            for band in BANDS:
+                for which in BOUNDS:
+                    run = runs[policy][target][str(band)][which]
+                    for cid, date in (run.get('window') or {}).items():
+                        if run['metOn'].get(cid):
+                            windows.setdefault(cid, set()).add(date)
+    # F83 replaces F26 ("Saeyan opt early 80 accepted") and EV10. Not a game rule: a design-time window.
+    result['knownItems'] = [{'decision': 'F83', 'status': 'design-check', 'replaces': ['F26', 'EV10'],
+                             'windowMonths': window.MONTHS, 'windowLatest': window.LATEST,
+                             'windows': {cid: sorted(dates) for cid, dates in sorted(windows.items())},
                              'heroine': main, 'policy': 'opt',
-                             'first80ByBand': {str(band): bands_by_rule['R3'][str(band)]['first80'][main]
+                             'first80ByBand': {str(band): bands_by_rule['R3'][str(band)]['first80']['opt'][main]
                                                for band in BANDS}}]
     simultaneous = {}
     for policy, targets in runs.items():

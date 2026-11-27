@@ -1,6 +1,6 @@
 {
   "sourceEventID": "p3.saeyan.a01",
-  "sourceSHA256": "3f585ecdec45772048ab5afc6297adf2f2aee5315ff9cefbe3ebb7dc27f8d69c",
+  "sourceSHA256": "b469f8866b33808d65430f18f5cda2d79ccf709117c99c67b0cbab00de823360",
   "bindings": {
     "p3.saeyan.a01": {
       "templateID": "annual.shared_photo.v1",

@@ -245,7 +245,8 @@ class OpeningAndBoundary(unittest.TestCase):
             a01['availability']['requires'] = {'kind': 'affectionAtLeast', 'gameCastID': 'cast.01', 'value': 30}
         for profile, expected in (('qa.initial.0', False), ('qa.initial.40', True)):
             cat = build(start={'cast.02': 0, 'cast.03': 0}, extra=gate)
-            s = until(run(cat, profile), cat, lambda x: x['mode'] == 'agenda' and core.date_for(x, cat) >= '2024-03-08')
+            # a01 opens on 2024-04-19 (F83 release re-plan)
+            s = until(run(cat, profile), cat, lambda x: x['mode'] == 'agenda' and core.date_for(x, cat) >= '2024-04-19')
             self.assertEqual('p3.saeyan.a01' in [e['id'] for e in core.available_events(s, cat)], expected, profile)
 
     def test_mandatory_cannot_be_gated(self):

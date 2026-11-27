@@ -38,9 +38,10 @@ OWNED_ENTRY = {'entry_id': 'p3.cal.2024-10-24', 'date': '2024-10-24', 'title': '
                'time_meaning': 'mandatory sequence (scene-fill October, 10/24 afternoon to 10/25 morning) then dorm-night',
                'gap_text_draft': '가을 수업이 이어졌다. 다음 장면은 중간고사 전날 오후다.',
                'gap_must_not_imply': 'no unvisited specific shared activity, romantic decision, evidence acquisition or numeric reward occurs offscreen'}
-# act.since.<month>: Saeyan activities that open on or after that common event (approximation, README §10).
-ACT_SINCE = {'act.since.m03': {'cast.01': ['p3.saeyan.a03', 'p3.saeyan.a04', 'p3.saeyan.a05']},
-             'act.since.m05': {'cast.01': ['p3.saeyan.a06', 'p3.saeyan.a07']}}
+# act.since.<month>: Saeyan activities that open after that common event and before the next one
+# (approximation, README §10). F83 release re-plan (2026-11-27): a01 opens 4/19, a02 6/21.
+ACT_SINCE = {'act.since.m03': {'cast.01': ['p3.saeyan.a01']},
+             'act.since.m05': {'cast.01': ['p3.saeyan.a02']}}
 
 
 def _load(name):
