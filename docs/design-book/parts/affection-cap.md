@@ -108,7 +108,14 @@ R8(letter, 5·7·10월 호감, 시작 0): 새얀 40 / 65 / 95(F16 60 / 75 / 100)
 
 ## 확인
 
-{{CHECKS}}
+러너: Haiku 하위 에이전트, 구현은 Claude 하위 에이전트 + 검토(Founder 「코덱스 말고 바로」). 커밋 `a1a7224`.
+- `python3 -m unittest discover -s db/tests` — 276건 OK(건너뜀 1)
+- `yeardb.py check` 9파일 바이트 일치 · `migrate.py --check` OK(판 14) · `eventsys budget` R1~R10 통과(R3 시작 0·10 측정, 20~40 정보) · `save_compat.py check` OK(인벤토리 11, 이전 줄 7) · `build_annual_module.py --check` OK
+- 런타임: phase3 `test_year_paths`·`test_annual_continuity`(3) · phase7 `test_all_event_modules`(16)·`test_approved_player_paths`(1) · phase8 `test_pr12_ui_contract`(6)·`test_casanova_eye`(12)·`test_name_colors`(3) · phase9 `test_save_contract`(40)·`test_event_flow`(29)·`test_speech_tiers`(10)·`test_format5`(19)·`test_scene_fill_flow`(6)·`test_event_merge`(5) · `test_format5_export`(4) — 모두 OK
+- 옛 빌드 세이브(app-0.6.1 시험 자료, main 빌드 세이브 5개)가 열린다. 새얀 활동 열리는 날이 늦어져 옛 세이브의 이른 활동이 「날짜 창 밖」으로 거절되던 것을 고쳤다: 끝난 사건 기록은 역사라 지금 창으로 다시 판정하지 않는다(RC3·F49), 진행 중인 사건만 본다
+- 기존 문제(main `df2e682`·#47에서도 같음, 무관): phase3 `test_presentation` 15건, `tests/shell/test_shell_frame` 15건, phase5 `test_annual_module.test_other_events_still_legacy`(사건 수 51 고정)
+- Ren'Py 8.5.3 lint 오류 없음(`92361b5`, 그 뒤는 Python만 바뀜). 화면 걷기는 안 함(화면 변경 없음)
+- 시험이 다시 쓰는 증거 파일(`PHASE3_LEGAL_PATHS.*`, `phase5/annual-module-parity.json`, `phase7/approved-player-paths.json`)은 되돌렸다
 
 이 작업에서 돌린 것(시험 파일 아님): `eventsys validate|count|budget|score-table --check|ranges --check|scenes`, `voice scene-report --check`, `yeardb.py export|check`(9파일 일치), `migrate.py --check`(판 14), `save_compat.py check`(인벤토리 11, 이전 줄 7), `build_annual_module.py --check`, 증인 생성기와 20개·24칸 재생, 선택지 167개 덮임 확인. 단위 시험·Ren'Py는 돌리지 않았다(별도 러너). budget 출력: `.work/miyeonsi-f16/f83b-budget-f16.txt` · `f83b-budget-before.txt` · `f83b-budget-after.txt`(1차) · `f83b-budget-after-a.txt`(안 가).
 
