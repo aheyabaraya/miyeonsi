@@ -1050,3 +1050,18 @@ flowchart LR
 ### 확장할 때
 - 공통 사건을 더하면 원고·장면을 넣고 `seed-scenes` → `export`. 등장 하한·점검은 `checkpoints.csv`.
 - 사건 구조를 다시 바꾸면 세이브 계약 4절대로 이전 줄을 더한다. 여러 사건을 하나로 합치면 `eventMerge`.
+
+## 호감 상한 구조 (F83, 2026-11-27)
+
+### 책임
+맡는 것: 상한 규칙(`game/affection_cap.py`), 값 데이터(시드 `rule_affection_cap` → `rules.affectionCap`), 런타임 적용과 만난 날 기록, 세이브 판 7, 계산기 R3·R9·10월 +5 검사, 밤 요약 한 줄.
+맡지 않는 것: 화면 모양(UI 정리), 옛 증인 일정 다시 짜기.
+
+```mermaid
+flowchart LR
+  SEED["시드 rule_affection_cap"] --> EXP["yeardb export<br/>rules.affectionCap"] --> CORE["p2_core.apply_effect"]
+  CAP["game/affection_cap.py"] --> CORE
+  CAP --> RULES["eventsys/rules.py"] --> SIM["simulate · budget · ranges"]
+  CORE --> SAVE["RunState metOn<br/>세이브 판 7"]
+  CORE --> EYE["eye_rows capped → 밤 요약"]
+```

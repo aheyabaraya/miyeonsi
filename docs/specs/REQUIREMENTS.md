@@ -318,3 +318,14 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-F16R-05 | 나츠 관계는 동기 | EV38 | FS-F16R-09 | 충족 | 내보내기, `ranges --check`, 말투 장면 보고 |
 | NFR-F16R-01 | 비트 하나짜리 옛 사건의 내보내기는 바이트 그대로다 | K1 | FS-F16R-01 | 충족 | `yeardb.py check`, `test_format5` |
 | NFR-F16R-02 | 비트·선택·대사 ID는 안정(옛 장면 사건 ID = 새 비트 ID) | 11.3 C8 | FS-F16R-02 | 충족 | `test_event_merge` |
+
+## 호감 상한 (F83)
+
+| ID | 요구 | 출처 | 기능 | 상태 | 확인 |
+|---|---|---|---|---|---|
+| FR-CAP-01 | 히로인 호감은 처음 만난 날 + 6개월(늦어도 9/20) 전에는 75를 넘지 않는다 | F83 | FS-CAP-01·02 | 충족 | `test_affection_cap`, 계산기 R3 |
+| FR-CAP-02 | 히로인마다 10월 경계까지 80에 닿는 길이 하나 이상 있다 | F83 | FS-CAP-04 | 충족 | 계산기 R9 |
+| FR-CAP-03 | 10월 공통 사건은 등장할 수 있는 히로인마다 +5 선택지를 준다 | F83 | FS-CAP-04 | 충족 | 계산기 10월 +5 검사 |
+| FR-CAP-04 | 옛 세이브가 열리고 만난 날이 채워진다 | F83, 세이브 계약 | FS-CAP-03 | 충족 | `test_affection_cap`, `save_compat.py check` |
+| FR-CAP-05 | 플레이어가 상한에 막힌 것을 안다 | F83 | FS-CAP-05 | 충족 | `test_affection_cap` `eye_rows` |
+| NFR-CAP-01 | 상한 규칙 구현은 한 곳 | F83 | FS-CAP-01·04 | 충족 | `rules.py`가 `affection_cap`을 가져다 씀 |
