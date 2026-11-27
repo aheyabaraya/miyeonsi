@@ -963,3 +963,13 @@ Status: 구현함 · 브랜치 `claude/f16-multibeat-1d4a0b`. 설계도 [`#f16-r
 - `load_compat`가 검사한다: 부분 ID 중복 없음, 새 사건은 대상 구조에 있고 부분은 없음.
 - 10월 장면 날(10/24)은 지우지 않는다. 다녀간 날짜를 지우는 이전은 4.3·`_rename` calendar가 거절하기 때문이다.
 
+---
+
+## 22. 호감 상한과 처음 만난 날 (F83, 2026-11-27)
+
+Status: 구현함 · 브랜치 `claude/f83-affection-cap`. 설계도 [`#affection-cap`](../../design-book/parts/affection-cap.md).
+
+- 카탈로그 `rules.affectionCap = {value, months, releaseBy}`(S). 있으면 `apply_effect`의 호감 위 끝 = `affection_cap.upper_bound(지금 값, metOn, 오늘, 규칙)`. 결론 합(`deltaSum`)은 준 점수 그대로(RC8).
+- RunState `relationships[히로인].metOn`: `introduced`가 켜진 게임 날짜. 없으면 만나지 않음(상한은 `releaseBy`까지). `validate_state`: ISO 날짜, 오늘 이하, `introduced`일 때만.
+- 세이브 판 7. 판 6 → 7 `_convert_v6`(사본 위, 순수): 만난 히로인마다 그 히로인의 `introduced`를 켜는 완료 효과(조건 없는 것)를 가진 사건의 가장 이른 완료 발생 날짜, 없으면 그 히로인 기록이 있는 가장 이른 발생 날짜, 없으면 오늘. 판 4·5는 4 → 5 → 6 → 7로 이어진다.
+- 구조 이전 줄 `1b49f6ac…` → `f4d90b86…`(`mapped`, `rulesPolicy: applyForward`): 이미 받은 호감은 낮추지 않는다.
