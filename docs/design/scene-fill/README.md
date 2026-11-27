@@ -346,5 +346,5 @@ Founder(2026-11-26): 「f16 우회하지 않게」. `seed-scenes`가 이제 사�
 | 결론 | 조건 `eventOutcome`(이 사건의 히로인 합). 사건 `conclusion: true` → `concl.*` 플래그 |
 | 이탈·점검 | 켜짐(`rules.dropout`, 5월 20·7월 40/60 `relationship_checkpoint`) |
 | 등장 | 10.4의 1번 대신 계산기 `open.presence` 규칙(3월 셋, 5월 20, 7월 40, 10월 75, 루아·나츠 짝 규칙). 등장 안 한 사람의 줄·점수·선택지는 조건으로 빠짐 |
-| 점수 표 | `python3 -m db.tools.eventsys score-table`이 만든다(EV16: 새얀 +5 기회 사건당 2) |
+| 점수 표 | `python3 -m db.tools.eventsys score-table`이 만든다(EV16: 새얀 +5 기회 사건당 2). `capSlots` 자리는 +점이 0이고 기억 보상도 0(F83, 2026-11-27: 루아·나츠 3월 b2~b4, 5월 일부 비트) |
 

@@ -222,16 +222,15 @@ erDiagram
 | 010 | 10→11 | 상황 태그·하는 일·함정(mbti 3bb1736), 등록부 출처 |
 | 011 | 11→12 | 말투 변형, 기준 말투, 배역 관계(비움), 감정 허용 점수, 앞 비트 칸 |
 | 012 | 12→13 | 효과 `when_condition_id`, 조건 잎 `groupOutcome`, 멤버·말하는 사람 `name_color`(장면 채우기, 2026-11-26). 기존 행은 빈 칸만 더함 |
-| 014 | 14→15 | 호감 상한(F83, 2026-11-27): 표 `rule_affection_cap`(id 1, `cap_value` 75, `months` 6, `release_by` 2024-09-20). 행이 있을 때만 `rules.affectionCap`을 내보낸다 |
 | 013 | 13→14 | F16 런타임(2026-11-27): `event_line.beat_id`(DB-01), `template_beat.scene_id`·`extra_json`(비트 화면 값), 조건 `groupOutcome` → `eventOutcome`(그 행은 그대로 바꾸고 `seed-scenes`가 다시 만든다), 런타임 플래그 6개(`present`·`dropped`·`trend.down1`·`reached20`·`cut`·`contender`) `runtime_ready=1` |
 
-시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 1→15를 돌리고, 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
+시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 1→14를 돌리고, 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
 
 **출력이 바뀌는 마이그레이션(DB-08, 2026-11-27):** 마이그레이션은 끝날 때 내보낸 파일 전부(`yeardb.py check`와 같은 묶음, 판 5 파일 포함)가 지금 게임 파일과 바이트까지 같아야 한다. 게임 파일을 일부러 바꾸는 마이그레이션은 모듈에 `OUTPUT_CHANGE = True`를 적는다. 그 실행은 바이트 비교를 건너뛰고(빌드·검사·내보내기 생성은 그대로), 보고 행에 `outputChange: true`·`check: output-changed`를 남기고 `OUTPUT_CHANGED run: python3 db/tools/yeardb.py export`를 출력한다. 개발자는 내보내기로 게임 파일을 다시 만들어 같은 PR에 올린다. 판 1 시드 시험의 출력이 바뀌면 `db/tests/fixtures/phase1_runtime/`도 다시 만들고 PR에 적는다. 명세: [MIGRATION_OUTPUT_SPEC.md](../db/MIGRATION_OUTPUT_SPEC.md).
 
 ### 세이브 영향
 
-호감 상한(판 15, F83): 규칙이 더해져 구조 지문이 바뀐다(새얀 `1b49f6ac…` → `f4d90b86…`, `mapped`, `applyForward`). 세이브 판 7: `relationships[히로인].metOn`(처음 만난 날), 옛 세이브는 만난 사건 날짜로 채운다. 루아 슬라이스는 그대로.
+호감 속도(F83, 2026-11-27, 시드 판 14 그대로): 천장 규칙·표는 없다(#48 초안의 마이그레이션 014·`rule_affection_cap`은 병합 전에 지움). 공통 사건 비트의 `capSlots`가 바뀌어 `seed-scenes`가 효과·조건·대사 행을 다시 만든다(조건 ID 번호가 다시 매겨짐). 효과 값만 바뀌어 구조 지문이 `1b49f6ac…`(#47, 내보낸 적 없음) → `e7f0607b…`, ID·규칙은 같다. 내보내지 않은 인벤토리를 바꾸고 F16 합치기 이전 줄이 `e7f0607b…`를 가리킨다. 세이브 판 6, 루아 슬라이스 그대로.
 
 F16 런타임(판 14, 2026-11-27): 공통 사건 30개가 4개로 합쳐져 구조 지문이 바뀐다(새얀 `1b49f6ac…`, 루아 슬라이스 `39166ae7…` 그대로). 이전 줄 하나(`96e5b67e…` → `1b49f6ac…`)의 `eventMerge`가 옛 세이브를 옮긴다(세이브 계약 21절). 결론·이탈 규칙과 런타임 플래그가 내보내지므로 규칙 지문도 바뀐다(`rulesPolicy: applyForward`).
 

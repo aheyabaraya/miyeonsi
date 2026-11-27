@@ -965,11 +965,10 @@ Status: 구현함 · 브랜치 `claude/f16-multibeat-1d4a0b`. 설계도 [`#f16-r
 
 ---
 
-## 22. 호감 상한과 처음 만난 날 (F83, 2026-11-27)
+## 22. 호감 속도 (F83, 2026-11-27): 세이브 변화 없음
 
-Status: 구현함 · 브랜치 `claude/f83-affection-cap`. 설계도 [`#affection-cap`](../../design-book/parts/affection-cap.md).
+Status: 구현함 · 브랜치 `f83`. 설계도 [`#affection-cap`](../../design-book/parts/affection-cap.md).
 
-- 카탈로그 `rules.affectionCap = {value, months, releaseBy}`(S). 있으면 `apply_effect`의 호감 위 끝 = `affection_cap.upper_bound(지금 값, metOn, 오늘, 규칙)`. 결론 합(`deltaSum`)은 준 점수 그대로(RC8).
-- RunState `relationships[히로인].metOn`: `introduced`가 켜진 게임 날짜. 없으면 만나지 않음(상한은 `releaseBy`까지). `validate_state`: ISO 날짜, 오늘 이하, `introduced`일 때만.
-- 세이브 판 7. 판 6 → 7 `_convert_v6`(사본 위, 순수): 만난 히로인마다 그 히로인의 `introduced`를 켜는 완료 효과(조건 없는 것)를 가진 사건의 가장 이른 완료 발생 날짜, 없으면 그 히로인 기록이 있는 가장 이른 발생 날짜, 없으면 오늘. 판 4·5는 4 → 5 → 6 → 7로 이어진다.
-- 구조 이전 줄 `1b49f6ac…` → `f4d90b86…`(`mapped`, `rulesPolicy: applyForward`): 이미 받은 호감은 낮추지 않는다.
+- #48 초안의 `rules.affectionCap`, RunState `metOn`, 세이브 판 7(`_convert_v6`)은 지웠다(Founder 리뷰: 천장 없음). 세이브 판은 6 그대로, 규칙 블록도 F16과 같다.
+- 속도는 데이터(공통 사건 비트의 효과 값)로만 바뀐다. 구조 지문은 `e7f0607b…`이고, 인벤토리는 #47의 `1b49f6ac…`와 지문 빼고 같다(추가형으로도 열림). `1b49f6ac`는 내보낸 적 없는 구조라 F16의 `f44e7961`처럼 인벤토리를 바꾸고, 21절 합치기 이전 줄(`96e5b67e…` → `e7f0607b…`)이 새 지문을 가리킨다. 내보낸 적 없는 `f4d90b86…`와 그 이전 줄은 지웠다.
+- 이미 받은 호감은 바꾸지 않는다. 사건 안 세이브의 처리는 21절 그대로.
