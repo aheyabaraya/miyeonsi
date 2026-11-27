@@ -30,6 +30,13 @@ def build_lua_catalog(year_raw, lua_bundle, approved_rules=None):
                 if value==old or value.startswith(old+'.'): return new+value[len(old):]
         return value
     raw=remap(copy.deepcopy(year_raw))
+    # The isolated Lua slice has no F16 common events. Keep its shipped rules and
+    # runtime flag inventory stable while the annual catalog gains F16 flow rules.
+    raw['rules'].pop('eventOutcome', None)
+    raw['rules'].pop('dropout', None)
+    f16_flags = {'present', 'dropped', 'trend.down1', 'reached20', 'cut', 'contender'}
+    raw['relationshipFlags'] = [flag for flag in raw['relationshipFlags']
+                                if flag not in f16_flags and not flag.startswith('concl.p3.common.m')]
     # The annual year may already carry Lua as a guest cast; add her only when absent.
     if not any(m['canonicalMemberID']=='M04' for m in raw['members']):
         raw['members'].append({'canonicalMemberID':'M04'})
@@ -63,7 +70,6 @@ def build_lua_catalog(year_raw, lua_bundle, approved_rules=None):
     raw['calendarEntries']=[entry for entry in raw['calendarEntries'] if entry['mandatoryEvents']]
     raw['events']=[event for event in raw['events'] if event['id'] not in dropped]
     raw['manifest']['enabledEvents']=[eid for eid in raw['manifest']['enabledEvents'] if eid not in dropped]
-    raw.pop('outcomeGroups',None)
     for entry in raw['calendarEntries'][:3]:
         entry['allowActivities']=False
         entry['activityBudget']=0

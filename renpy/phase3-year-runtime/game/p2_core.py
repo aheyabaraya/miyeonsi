@@ -114,12 +114,6 @@ def _condition_valid(condition, catalog, event=None):
         _target(condition, catalog, event)
         require(set(condition) == {'kind', 'gameCastID', 'outcome'} and condition['outcome'] in OUTCOMES, 'Invalid event outcome condition')
         require(isinstance(catalog['rules'].get('eventOutcome'), dict), 'eventOutcome requires rules.eventOutcome')
-    elif kind == 'groupOutcome':
-        # Scene-fill (seed 13): F16 conclusion summed over the beat events of one month.
-        _target(condition, catalog, event)
-        require(set(condition) == {'kind', 'gameCastID', 'group', 'outcome'} and condition['outcome'] in OUTCOMES, 'Invalid group outcome condition')
-        group = catalog['raw'].get('outcomeGroups', {}).get(condition['group'])
-        require(isinstance(group, dict) and group.get('events') and set(group['events']) <= {e['id'] for e in catalog['raw']['events']}, 'Unknown outcome group')
     elif kind == 'affectionAtLeast':
         _target(condition, catalog, event)
         require(type(condition.get('value')) is int and 0 <= condition['value'] <= 100, 'Invalid affection condition')
@@ -217,7 +211,10 @@ def _install_v5_event(event, catalog, raw, add, choice_ids, base):
     edges = {}
     for nid, row in local.items():
         kind = row.get('kind')
-        node = dict(base, id=nid, kind=kind, scene=row['scene'], pose=row.get('pose', 'neutral'))
+        beat_meta = next((b for b in event.get('beats', []) if b['id'] == row.get('beat')), {})
+        node = dict(base, id=nid, kind=kind, beat=row.get('beat'), scene=row['scene'],
+                    activeCastIDs=beat_meta.get('activeCastIDs', base['activeCastIDs']),
+                    pose=row.get('pose', 'neutral'))
         require(node['scene'] in raw['scenes'] and node['pose'] in ('neutral', 'smile'), 'Invalid node presentation')
         if row.get('classScene'): node['classScene'] = True
         if kind == 'dialogue':
@@ -424,7 +421,7 @@ def compile_catalog(raw):
         # targets only when they are on stage: effectTargets <= owner + activeCastIDs.
         require(event.get('gameCastID') is None or set(event['effectTargets']) <= {event['gameCastID']} | set(event.get('activeCastIDs', [])), 'Cross-cast authored binding')
         require(set(event.get('activeCastIDs',[])) <= set(catalog['casts']), 'Unknown stage actor')
-        require(fmt5 or (isinstance(event.get('lines'),list) and event['lines']), 'Unwritten event')
+        require(fmt5 or (isinstance(event.get('lines'),list) and (event['lines'] or event.get('beatChain'))), 'Unwritten event')
         if event['type'] == 'activity':
             require(type(event['activity']['cost']) is int and 0 < event['activity']['cost'] <= rules['activityBudget'], 'Unsupported activity cost')
             require(type(event['activity'].get('requiresIntroduction')) is bool, 'Invalid introduction prerequisite')
@@ -454,29 +451,44 @@ def compile_catalog(raw):
             _install_v5_event(event, catalog, raw, add, choice_ids, base)
         else:
             end_id = event_id + '.complete'
-            add(dict(base, id=end_id, kind='complete'))
-            def chain(lines, tail):
+            final_beat = event.get('beatChain', [])[-1:] 
+            complete_base = dict(base, beat=final_beat[0]['id'], scene=final_beat[0]['scene'],
+                activeCastIDs=final_beat[0].get('activeCastIDs', base['activeCastIDs'])) if final_beat else base
+            add(dict(complete_base, id=end_id, kind='complete'))
+            def chain(lines, tail, node_base=base):
                 for line in reversed(lines):
                     require(not ({'kind','eventID','next'} & set(line)), 'Dialogue cannot override compiler-owned structure')
                     require(line.get('speaker') in raw['speakers'] and isinstance(line.get('text'),str) and line['text'], 'Invalid dialogue')
-                    node = dict(base, **line); node.update(kind='dialogue', next=tail)
+                    node = dict(node_base, **line); node.update(kind='dialogue', next=tail)
                     require(node['scene'] in raw['scenes'] and set(node['activeCastIDs']) <= set(catalog['casts']), 'Invalid line presentation')
                     require(node['pose'] in ('neutral','smile'), 'Unknown pose')
                     add(node); tail = node['id']
                 return tail
             tail = chain(event.get('after',[]), end_id)
-            if event.get('choice'):
-                choice = copy.deepcopy(event['choice'])
+            def install_choice(source, tail, node_base):
+                choice = copy.deepcopy(source)
                 require(isinstance(choice.get('prompt'),str) and choice['prompt'] and len(choice.get('options',[])) >= 2, 'Choice missing alternatives')
                 for option in choice['options']:
                     require(option['id'] not in choice_ids and option['id'] not in nodes, 'Duplicate choice ID')
                     choice_ids.add(option['id'])
                     require(isinstance(option.get('text'),str) and bool(option['text']), 'Empty choice text')
-                    option['next'] = chain(option.get('response',[]), tail)
+                    option['next'] = chain(option.get('response',[]), tail, node_base)
                     for effect in option.get('effects',[]): _effect_valid(effect,catalog,event)
-                choice.update(dict(base,kind='choice'))
+                choice.update(dict(node_base,kind='choice'))
                 choice['options'].sort(key=lambda x:(x.get('displayOrder',0),x['id']))
-                add(choice); tail = choice['id']
+                add(choice)
+                return choice['id']
+            if event.get('beatChain'):
+                for beat in reversed(event['beatChain']):
+                    require(beat.get('scene') in raw['scenes'], 'Unknown beat scene')
+                    beat_base = dict(base, beat=beat['id'], scene=beat['scene'],
+                                     activeCastIDs=beat.get('activeCastIDs', base['activeCastIDs']))
+                    tail = chain(beat.get('after', []), tail, beat_base)
+                    if beat.get('choice'):
+                        tail = install_choice(beat['choice'], tail, beat_base)
+                    tail = chain(beat.get('lines', []), tail, beat_base)
+            elif event.get('choice'):
+                tail = install_choice(event['choice'], tail, base)
             event['start'] = chain(event['lines'],tail)
             for reason,lines in reversed(list(event.get('reasonVariantLines',{}).items())):
                 require(event['type']=='ending' and reason in EARLY_CLOSE_REASONS, 'Invalid ending variant')
@@ -570,20 +582,10 @@ def evaluate(condition, state, catalog):
     if kind == 'personality':
         return catalog['narrativeProfiles'][condition['characterConfigID']]['parameters'][condition['parameter']] == condition['value']
     if kind == 'routeLocked': return bool(state['route']['chosenRouteID']) == condition.get('value',True)
-    if kind == 'groupOutcome':
-        return group_outcome(state, catalog, condition['group'], condition['gameCastID']) == condition['outcome']
     if kind == 'eventOutcome':
         row = (_live_occurrence(state) or {}).get('track', {}).get(condition['gameCastID'])
         return outcome_for(row['deltaSum'] if row else 0, catalog) == condition['outcome']
     raise RuleError('Unknown condition')
-
-def group_outcome(state, catalog, group_id, cid):
-    """Sum of one heroine's per-occurrence deltas over the group's events (read-only)."""
-    group = catalog['raw']['outcomeGroups'][group_id]
-    members = set(group['events'])
-    total = sum(o['track'][cid]['deltaSum'] for o in state['occurrences'].values()
-                if o['eventID'] in members and cid in o.get('track', {}))
-    return 'good' if total >= group['goodMinSum'] else 'bad' if total <= group['badMaxSum'] else 'same'
 
 def outcome_for(delta_sum, catalog):
     rule = catalog['rules']['eventOutcome']
@@ -633,6 +635,26 @@ def current_node(state, catalog):
         # P4: draw only the heroines who appeared (read-only view).
         return dict(node, activeCastIDs=[c for c in node.get('activeCastIDs', []) if state['relationships'][c]['flags'].get('present')])
     return node
+
+
+def beat_meta(catalog, node, field):
+    """Read display metadata from the current beat, then the event fallback."""
+    if not node:
+        return None
+    event = catalog['events'].get(node['eventID']) or {}
+    beat_id = node.get('beat')
+    for beat in event.get('beats', event.get('beatChain', [])):
+        if beat.get('id') == beat_id and field in beat:
+            return beat[field]
+    return event.get(field)
+
+
+def beat_marker(node):
+    """Stable saved marker for event audio and once-per-beat cut-ins."""
+    if not node:
+        return None
+    return node['eventID'] + ('/' + node['beat'] if node.get('beat') and
+                              not node['beat'].startswith('b0') else '')
 
 def activity_budget(state,catalog):
     return catalog['calendar'][state['calendar']['entryID']]['activityBudget']
@@ -727,6 +749,17 @@ def _enter(state,catalog,event_id,return_point,cost=0):
     occurrence['rank']=list(tracked)
     apply_effects(state,event.get('onEnter',[]),catalog,event,copy.deepcopy(state))
     state['mode']='story'; _settle(state,catalog)
+
+
+def enter_migrated_event(state, catalog, event_id, index):
+    """Re-enter a merged mandatory event on a load candidate using normal rules."""
+    require(state['calendar']['entryID'] in catalog['calendar'], 'Unknown migration day')
+    require(catalog['calendar'][state['calendar']['entryID']]['mandatoryEvents'][index] == event_id,
+            'Merged event is not at the migration slot')
+    state['calendar']['mandatoryIndex'] = index
+    state['cursor'] = {'eventID': None, 'nodeID': None, 'occurrenceID': None,
+                       'gameCastID': None, 'returnPoint': None}
+    _enter(state, catalog, event_id, {'mode': 'mandatory', 'index': index})
 
 def _choose_speakers(state,catalog,before_state,option_id,applied):
     """EV35: at most rules.reactionSpeakers heroines answer out loud. Larger given
@@ -911,9 +944,6 @@ def _complete_event(state,catalog):
     require(not occurrence['completed'],'Occurrence already completed')
     return_point=copy.deepcopy(cursor['returnPoint'])
     rules=catalog['rules']; flow=event['type'] in FLOW_EVENT_TYPES
-    # Scene-fill beat events are pieces of one month event: their conclusion is the group's
-    # (condition groupOutcome), so per-beat conclusion/dropout rules must not fire on them.
-    if any(event['id'] in group['events'] for group in catalog['raw'].get('outcomeGroups',{}).values()): flow=False
     # 1. Conclusion per tracked heroine, frozen before any completion effect (P5, RC8).
     for row in occurrence['track'].values():
         row['outcome']=outcome_for(row['deltaSum'],catalog) if flow and 'eventOutcome' in rules else None

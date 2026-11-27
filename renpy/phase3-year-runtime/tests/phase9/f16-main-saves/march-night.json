@@ -1,0 +1,1373 @@
+{
+ "buddy": {
+  "bond": 0
+ },
+ "buildID": "miyeonsi-annual-0.5.0-private",
+ "calendar": {
+  "activitySpent": 2,
+  "completedOccurrencesToday": [
+   "p3.cal.2024-03-29/p3.saeyan.project/1",
+   "p3.cal.2024-03-29/p3.common.m03.entry/1",
+   "p3.cal.2024-03-29/p3.common.m03.b1/1",
+   "p3.cal.2024-03-29/p3.common.m03.b2/1",
+   "p3.cal.2024-03-29/p3.common.m03.b3/1",
+   "p3.cal.2024-03-29/p3.common.m03.b4/1",
+   "p3.cal.2024-03-29/p3.common.m03.b5/1",
+   "p3.cal.2024-03-29/p3.common.m03.b6/1",
+   "p3.cal.2024-03-29/p3.common.m03.end/1",
+   "p3.cal.2024-03-29/rest/1",
+   "p3.cal.2024-03-29/rest/2"
+  ],
+  "entryID": "p3.cal.2024-03-29",
+  "mandatoryIndex": 9
+ },
+ "candidateComparison": "gt",
+ "castIdentity": {
+  "cast.01": "ENFP",
+  "cast.04": "INFP",
+  "cast.08": "ISTP"
+ },
+ "castMappingVersion": "phase3.provisional.3",
+ "choicesMade": [
+  "p3.common.prologue.choice.practical",
+  "p3.saeyan.meet.choice.library",
+  "p3.saeyan.project.choice.sound.library",
+  "p3.common.m03.b1.choice.a",
+  "p3.common.m03.b2.choice.a",
+  "p3.common.m03.b3.choice.a",
+  "p3.common.m03.b4.choice.a",
+  "p3.common.m03.b5.choice.a",
+  "p3.common.m03.b6.choice.a"
+ ],
+ "completedEvents": [
+  "p3.common.prologue",
+  "p3.common.orientation",
+  "p3.saeyan.meet",
+  "p3.saeyan.project",
+  "p3.common.m03.entry",
+  "p3.common.m03.b1",
+  "p3.common.m03.b2",
+  "p3.common.m03.b3",
+  "p3.common.m03.b4",
+  "p3.common.m03.b5",
+  "p3.common.m03.b6",
+  "p3.common.m03.end"
+ ],
+ "completedOccurrences": [
+  "p3.cal.2024-02-23/p3.common.prologue/1",
+  "p3.cal.2024-02-23/rest/1",
+  "p3.cal.2024-02-23/rest/2",
+  "p3.cal.2024-03-08/p3.common.orientation/1",
+  "p3.cal.2024-03-08/p3.saeyan.meet/1",
+  "p3.cal.2024-03-08/rest/1",
+  "p3.cal.2024-03-08/rest/2",
+  "p3.cal.2024-03-29/p3.saeyan.project/1",
+  "p3.cal.2024-03-29/p3.common.m03.entry/1",
+  "p3.cal.2024-03-29/p3.common.m03.b1/1",
+  "p3.cal.2024-03-29/p3.common.m03.b2/1",
+  "p3.cal.2024-03-29/p3.common.m03.b3/1",
+  "p3.cal.2024-03-29/p3.common.m03.b4/1",
+  "p3.cal.2024-03-29/p3.common.m03.b5/1",
+  "p3.cal.2024-03-29/p3.common.m03.b6/1",
+  "p3.cal.2024-03-29/p3.common.m03.end/1",
+  "p3.cal.2024-03-29/rest/1",
+  "p3.cal.2024-03-29/rest/2"
+ ],
+ "contentScope": "phase3.one-route.annual-development",
+ "contentVersion": "annual.pilot.3",
+ "cursor": {
+  "eventID": "p3.common.m03.end",
+  "gameCastID": null,
+  "nodeID": "p3.common.m03.end.complete",
+  "occurrenceID": "p3.cal.2024-03-29/p3.common.m03.end/1",
+  "returnPoint": {
+   "index": 8,
+   "mode": "mandatory"
+  }
+ },
+ "ending": null,
+ "endingSeen": false,
+ "flags": {
+  "naingi_introduced": true
+ },
+ "historyDigest": "3ebdaccde7e0707815918a120543b9e97bc2adf79d2f20d399ab8fe2c6fce71d",
+ "initialStateProfile": "qa.initial.0",
+ "lastChanges": [],
+ "mode": "night",
+ "mystery": {
+  "clues": []
+ },
+ "occurrences": {
+  "p3.cal.2024-02-23/p3.common.prologue/1": {
+   "completed": true,
+   "cost": 0,
+   "entryID": "p3.cal.2024-02-23",
+   "eventID": "p3.common.prologue",
+   "gameCastID": null,
+   "rank": [],
+   "track": {}
+  },
+  "p3.cal.2024-02-23/rest/1": {
+   "completed": true,
+   "cost": 1,
+   "entryID": "p3.cal.2024-02-23",
+   "eventID": null,
+   "gameCastID": null
+  },
+  "p3.cal.2024-02-23/rest/2": {
+   "completed": true,
+   "cost": 1,
+   "entryID": "p3.cal.2024-02-23",
+   "eventID": null,
+   "gameCastID": null
+  },
+  "p3.cal.2024-03-08/p3.common.orientation/1": {
+   "completed": true,
+   "cost": 0,
+   "entryID": "p3.cal.2024-03-08",
+   "eventID": "p3.common.orientation",
+   "gameCastID": null,
+   "rank": [],
+   "track": {}
+  },
+  "p3.cal.2024-03-08/p3.saeyan.meet/1": {
+   "completed": true,
+   "cost": 0,
+   "entryID": "p3.cal.2024-03-08",
+   "eventID": "p3.saeyan.meet",
+   "gameCastID": "cast.01",
+   "rank": [
+    "cast.01",
+    "cast.04"
+   ],
+   "track": {
+    "cast.01": {
+     "deltaSum": -5,
+     "end": 0,
+     "outcome": null,
+     "start": 0
+    },
+    "cast.04": {
+     "deltaSum": 5,
+     "end": 5,
+     "outcome": null,
+     "start": 0
+    }
+   }
+  },
+  "p3.cal.2024-03-08/rest/1": {
+   "completed": true,
+   "cost": 1,
+   "entryID": "p3.cal.2024-03-08",
+   "eventID": null,
+   "gameCastID": null
+  },
+  "p3.cal.2024-03-08/rest/2": {
+   "completed": true,
+   "cost": 1,
+   "entryID": "p3.cal.2024-03-08",
+   "eventID": null,
+   "gameCastID": null
+  },
+  "p3.cal.2024-03-29/p3.common.m03.b1/1": {
+   "completed": true,
+   "cost": 0,
+   "entryID": "p3.cal.2024-03-29",
+   "eventID": "p3.common.m03.b1",
+   "gameCastID": null,
+   "rank": [
+    "cast.01"
+   ],
+   "track": {
+    "cast.01": {
+     "deltaSum": -5,
+     "end": 0,
+     "outcome": null,
+     "start": 5
+    }
+   }
+  },
+  "p3.cal.2024-03-29/p3.common.m03.b2/1": {
+   "completed": true,
+   "cost": 0,
+   "entryID": "p3.cal.2024-03-29",
+   "eventID": "p3.common.m03.b2",
+   "gameCastID": null,
+   "rank": [
+    "cast.01",
+    "cast.04",
+    "cast.08"
+   ],
+   "track": {
+    "cast.01": {
+     "deltaSum": -5,
+     "end": 0,
+     "outcome": null,
+     "start": 0
+    },
+    "cast.04": {
+     "deltaSum": -5,
+     "end": 0,
+     "outcome": null,
+     "start": 5
+    },
+    "cast.08": {
+     "deltaSum": -5,
+     "end": 0,
+     "outcome": null,
+     "start": 0
+    }
+   }
+  },
+  "p3.cal.2024-03-29/p3.common.m03.b3/1": {
+   "completed": true,
+   "cost": 0,
+   "entryID": "p3.cal.2024-03-29",
+   "eventID": "p3.common.m03.b3",
+   "gameCastID": null,
+   "rank": [
+    "cast.01",
+    "cast.04",
+    "cast.08"
+   ],
+   "track": {
+    "cast.01": {
+     "deltaSum": -5,
+     "end": 0,
+     "outcome": null,
+     "start": 0
+    },
+    "cast.04": {
+     "deltaSum": -5,
+     "end": 0,
+     "outcome": null,
+     "start": 0
+    },
+    "cast.08": {
+     "deltaSum": 5,
+     "end": 5,
+     "outcome": null,
+     "start": 0
+    }
+   }
+  },
+  "p3.cal.2024-03-29/p3.common.m03.b4/1": {
+   "completed": true,
+   "cost": 0,
+   "entryID": "p3.cal.2024-03-29",
+   "eventID": "p3.common.m03.b4",
+   "gameCastID": null,
+   "rank": [
+    "cast.01",
+    "cast.04",
+    "cast.08"
+   ],
+   "track": {
+    "cast.01": {
+     "deltaSum": -5,
+     "end": 0,
+     "outcome": null,
+     "start": 0
+    },
+    "cast.04": {
+     "deltaSum": -5,
+     "end": 0,
+     "outcome": null,
+     "start": 0
+    },
+    "cast.08": {
+     "deltaSum": 5,
+     "end": 10,
+     "outcome": null,
+     "start": 5
+    }
+   }
+  },
+  "p3.cal.2024-03-29/p3.common.m03.b5/1": {
+   "completed": true,
+   "cost": 0,
+   "entryID": "p3.cal.2024-03-29",
+   "eventID": "p3.common.m03.b5",
+   "gameCastID": null,
+   "rank": [
+    "cast.01",
+    "cast.04",
+    "cast.08"
+   ],
+   "track": {
+    "cast.01": {
+     "deltaSum": 5,
+     "end": 5,
+     "outcome": null,
+     "start": 0
+    },
+    "cast.04": {
+     "deltaSum": 0,
+     "end": 0,
+     "outcome": null,
+     "start": 0
+    },
+    "cast.08": {
+     "deltaSum": 0,
+     "end": 10,
+     "outcome": null,
+     "start": 10
+    }
+   }
+  },
+  "p3.cal.2024-03-29/p3.common.m03.b6/1": {
+   "completed": true,
+   "cost": 0,
+   "entryID": "p3.cal.2024-03-29",
+   "eventID": "p3.common.m03.b6",
+   "gameCastID": null,
+   "rank": [
+    "cast.01",
+    "cast.04",
+    "cast.08"
+   ],
+   "track": {
+    "cast.01": {
+     "deltaSum": 5,
+     "end": 10,
+     "outcome": null,
+     "start": 5
+    },
+    "cast.04": {
+     "deltaSum": 0,
+     "end": 0,
+     "outcome": null,
+     "start": 0
+    },
+    "cast.08": {
+     "deltaSum": 0,
+     "end": 10,
+     "outcome": null,
+     "start": 10
+    }
+   }
+  },
+  "p3.cal.2024-03-29/p3.common.m03.end/1": {
+   "completed": true,
+   "cost": 0,
+   "entryID": "p3.cal.2024-03-29",
+   "eventID": "p3.common.m03.end",
+   "gameCastID": null,
+   "rank": [
+    "cast.01",
+    "cast.04",
+    "cast.08"
+   ],
+   "track": {
+    "cast.01": {
+     "deltaSum": 0,
+     "end": 10,
+     "outcome": null,
+     "start": 10
+    },
+    "cast.04": {
+     "deltaSum": 0,
+     "end": 0,
+     "outcome": null,
+     "start": 0
+    },
+    "cast.08": {
+     "deltaSum": 0,
+     "end": 10,
+     "outcome": null,
+     "start": 10
+    }
+   }
+  },
+  "p3.cal.2024-03-29/p3.common.m03.entry/1": {
+   "completed": true,
+   "cost": 0,
+   "entryID": "p3.cal.2024-03-29",
+   "eventID": "p3.common.m03.entry",
+   "gameCastID": null,
+   "rank": [],
+   "track": {}
+  },
+  "p3.cal.2024-03-29/p3.saeyan.project/1": {
+   "completed": true,
+   "cost": 0,
+   "entryID": "p3.cal.2024-03-29",
+   "eventID": "p3.saeyan.project",
+   "gameCastID": "cast.01",
+   "rank": [
+    "cast.01"
+   ],
+   "track": {
+    "cast.01": {
+     "deltaSum": 5,
+     "end": 5,
+     "outcome": null,
+     "start": 0
+    }
+   }
+  },
+  "p3.cal.2024-03-29/rest/1": {
+   "completed": true,
+   "cost": 1,
+   "entryID": "p3.cal.2024-03-29",
+   "eventID": null,
+   "gameCastID": null
+  },
+  "p3.cal.2024-03-29/rest/2": {
+   "completed": true,
+   "cost": 1,
+   "entryID": "p3.cal.2024-03-29",
+   "eventID": null,
+   "gameCastID": null
+  }
+ },
+ "pendingBoundaryID": null,
+ "player": {
+  "mbti": "ENTJ",
+  "name": "검수"
+ },
+ "processedBoundaryIDs": [],
+ "receiptBase": {
+  "digest": "15c472ca057c98c9f8a768236ab91b699e961cab4300496c3d55400010c8c627",
+  "revision": 80
+ },
+ "receipts": {
+  "f16-march-night|100|story|p3.cal.2024-03-29/p3.common.m03.b2/1|p3.common.m03.b2.choice.a.line.003|-|-|8f90de9eba7c0441d9a3e2b537c862bca20d70dd86191939bf44e11d6e2fb585|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":100,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 101
+  },
+  "f16-march-night|101|story|p3.cal.2024-03-29/p3.common.m03.b2/1|p3.common.m03.b2.complete|-|-|535e215081482767b1841f7f8ec1a725c9789a56b84732cae02d17565dd0a9c6|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":101,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 102
+  },
+  "f16-march-night|102|story|p3.cal.2024-03-29/p3.common.m03.b3/1|p3.common.m03.b3.line.001|-|-|815e7137a5aca99661bbae7d9c8856d908eedfb21483d60f95f28b919979661e|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":102,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 103
+  },
+  "f16-march-night|103|story|p3.cal.2024-03-29/p3.common.m03.b3/1|p3.common.m03.b3.line.002|-|-|fd090aca4eb14135311791d9c7cd4cf57ce844b2f0b86eb63157c609684d363f|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":103,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 104
+  },
+  "f16-march-night|104|story|p3.cal.2024-03-29/p3.common.m03.b3/1|p3.common.m03.b3.line.003|-|-|0206aff62bb38b7c797fd19a7938d1c5eeb57469e5e9239c6b27d4ba8a45fd42|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":104,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 105
+  },
+  "f16-march-night|105|story|p3.cal.2024-03-29/p3.common.m03.b3/1|p3.common.m03.b3.line.004|-|-|e64d1b5edda4c0458b0ec9ff4e74dfe896ec33a3eafa32ce5f75a4a9bf62cdac|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":105,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 106
+  },
+  "f16-march-night|106|story|p3.cal.2024-03-29/p3.common.m03.b3/1|p3.common.m03.b3.decision|-|-|fbb5e4b308535f412c3c59168eb0f66f34347c8bb03cfe544e74656a107d1208|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":106,\"itemID\":\"p3.common.m03.b3.choice.a\",\"kind\":\"choose\",\"runID\":\"f16-march-night\"}",
+   "revision": 107
+  },
+  "f16-march-night|107|story|p3.cal.2024-03-29/p3.common.m03.b3/1|p3.common.m03.b3.choice.a.line.001|-|-|ff359015d7267dffb07d7d9394cc520f93d6b5ed679ccbc011fc3c676083aaf2|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":107,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 108
+  },
+  "f16-march-night|108|story|p3.cal.2024-03-29/p3.common.m03.b3/1|p3.common.m03.b3.choice.a.line.002|-|-|c3be85500006807907c8d5283b231db051adfb014192125b44e6f3e98e95e380|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":108,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 109
+  },
+  "f16-march-night|109|story|p3.cal.2024-03-29/p3.common.m03.b3/1|p3.common.m03.b3.choice.a.line.003|-|-|23a4e7dff54a2f9a785e8cf538e3c96a52ed172899b988d279a9d92413db48ac|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":109,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 110
+  },
+  "f16-march-night|110|story|p3.cal.2024-03-29/p3.common.m03.b3/1|p3.common.m03.b3.complete|-|-|a5c508c3a9def1360f5d5b8c91f5d87998d13a76644cdd6b71a0a3ded9d4b506|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":110,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 111
+  },
+  "f16-march-night|111|story|p3.cal.2024-03-29/p3.common.m03.b4/1|p3.common.m03.b4.line.001|-|-|f7990654bc8f894080c7ff030d8918247f292f5b26815485a5fbdefa10e90070|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":111,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 112
+  },
+  "f16-march-night|112|story|p3.cal.2024-03-29/p3.common.m03.b4/1|p3.common.m03.b4.line.002|-|-|2eb0d737008afa1d9c3ca8ff816d7470f6ded8507576b0c324543f326527b715|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":112,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 113
+  },
+  "f16-march-night|113|story|p3.cal.2024-03-29/p3.common.m03.b4/1|p3.common.m03.b4.line.003|-|-|6cc137f879b2d23ce927c26a27110ed3a3040dca5402e6317cf75871b3322697|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":113,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 114
+  },
+  "f16-march-night|114|story|p3.cal.2024-03-29/p3.common.m03.b4/1|p3.common.m03.b4.line.004|-|-|b7203321d51822b578df115e346638777e395ba775122f9cdd4706a64f24ecbf|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":114,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 115
+  },
+  "f16-march-night|115|story|p3.cal.2024-03-29/p3.common.m03.b4/1|p3.common.m03.b4.decision|-|-|e809d54c05a08f67efc16650a135784fd815f364a2d5bc4f006f611644787ae4|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":115,\"itemID\":\"p3.common.m03.b4.choice.a\",\"kind\":\"choose\",\"runID\":\"f16-march-night\"}",
+   "revision": 116
+  },
+  "f16-march-night|116|story|p3.cal.2024-03-29/p3.common.m03.b4/1|p3.common.m03.b4.choice.a.line.001|-|-|446e35dfb4bcadf916f3840a8d4fc0861a52ed3582039b5be9a45e656241e929|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":116,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 117
+  },
+  "f16-march-night|117|story|p3.cal.2024-03-29/p3.common.m03.b4/1|p3.common.m03.b4.choice.a.line.002|-|-|32ef8ed0101ec6c937d3dc12715219c1a5a841fa51d2b404ab3072cda55353b1|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":117,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 118
+  },
+  "f16-march-night|118|story|p3.cal.2024-03-29/p3.common.m03.b4/1|p3.common.m03.b4.choice.a.line.003|-|-|93bbc37d7bde1f6d678216962387d2492cb5de5325e2c5f8a57497a510e1dfcc|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":118,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 119
+  },
+  "f16-march-night|119|story|p3.cal.2024-03-29/p3.common.m03.b4/1|p3.common.m03.b4.complete|-|-|29ad89b828dc9d8966b70e1ab6c52466799ec495fbdbd6a98b9e5d62a47a434e|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":119,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 120
+  },
+  "f16-march-night|120|story|p3.cal.2024-03-29/p3.common.m03.b5/1|p3.common.m03.b5.line.001|-|-|c7da4de6f42b1fea55498dcbee89218e0b68f9cef6b74b638ae58e6cc4ac1a07|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":120,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 121
+  },
+  "f16-march-night|121|story|p3.cal.2024-03-29/p3.common.m03.b5/1|p3.common.m03.b5.line.002|-|-|4e5f3df5027909ec63460915eb45f0cca32937f572c154248f0cc8a365a251a6|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":121,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 122
+  },
+  "f16-march-night|122|story|p3.cal.2024-03-29/p3.common.m03.b5/1|p3.common.m03.b5.line.003|-|-|1b2bd8ca3c1e41058e8863f0c2273017c3b39f1deb9489d7ad4f702d793439f4|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":122,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 123
+  },
+  "f16-march-night|123|story|p3.cal.2024-03-29/p3.common.m03.b5/1|p3.common.m03.b5.line.004|-|-|8c76c89f1c5a15e530d1aafbcbaeeaf70a379594f9ea7e0b5fd686de71f35d2c|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":123,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 124
+  },
+  "f16-march-night|124|story|p3.cal.2024-03-29/p3.common.m03.b5/1|p3.common.m03.b5.decision|-|-|b77b8ae98a0e1c36e520b310704c7b79b109198d797bbf3b29efe70fe104e1fe|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":124,\"itemID\":\"p3.common.m03.b5.choice.a\",\"kind\":\"choose\",\"runID\":\"f16-march-night\"}",
+   "revision": 125
+  },
+  "f16-march-night|125|story|p3.cal.2024-03-29/p3.common.m03.b5/1|p3.common.m03.b5.choice.a.line.001|-|-|138112fb6a04995ad9e7d1ac9c9cf8959f1399dc6d1054745c2363100b79eeac|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":125,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 126
+  },
+  "f16-march-night|126|story|p3.cal.2024-03-29/p3.common.m03.b5/1|p3.common.m03.b5.choice.a.line.002|-|-|27d1e330504f0a27f6853c1323498f8ae5c50873ea9f340f7c95bae7ac5c88d3|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":126,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 127
+  },
+  "f16-march-night|127|story|p3.cal.2024-03-29/p3.common.m03.b5/1|p3.common.m03.b5.complete|-|-|4d2455c3b9777acb723e53ec03c0cb9a86b17e613c521d9ef3ef8656fcd8b62f|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":127,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 128
+  },
+  "f16-march-night|128|story|p3.cal.2024-03-29/p3.common.m03.b6/1|p3.common.m03.b6.line.001|-|-|4c8f986b3d68ed09bbc23cd3cf111eda76fb988368d30f82ed2b9d0fa38063e6|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":128,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 129
+  },
+  "f16-march-night|129|story|p3.cal.2024-03-29/p3.common.m03.b6/1|p3.common.m03.b6.line.002|-|-|bbd0838bbfb8d4499bb901de2242c2a8df9e39f4ad8883a00b55cfe98d9712ee|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":129,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 130
+  },
+  "f16-march-night|130|story|p3.cal.2024-03-29/p3.common.m03.b6/1|p3.common.m03.b6.line.003|-|-|da1c23070a209afd3c47bfe3520e8de2d8d7dc3772c9564f74211bb90cdcf7f8|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":130,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 131
+  },
+  "f16-march-night|131|story|p3.cal.2024-03-29/p3.common.m03.b6/1|p3.common.m03.b6.decision|-|-|91199a762d65cba03c5451029587edc7884b010eec313b6624cc57b263dabbe6|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":131,\"itemID\":\"p3.common.m03.b6.choice.a\",\"kind\":\"choose\",\"runID\":\"f16-march-night\"}",
+   "revision": 132
+  },
+  "f16-march-night|132|story|p3.cal.2024-03-29/p3.common.m03.b6/1|p3.common.m03.b6.choice.a.line.001|-|-|fc2e1c62efdbdfcc9d29247112352d34381b8ab998d03652a08fb6f3722ae02b|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":132,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 133
+  },
+  "f16-march-night|133|story|p3.cal.2024-03-29/p3.common.m03.b6/1|p3.common.m03.b6.choice.a.line.004|-|-|612cd20017872c7da2c7903741565e73935d32980dfa7bd94af9eb39fb619297|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":133,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 134
+  },
+  "f16-march-night|134|story|p3.cal.2024-03-29/p3.common.m03.b6/1|p3.common.m03.b6.complete|-|-|697ffbcc93f734fa91fd1212e3cc3242cbae900f1c3ab1e089bd3af26be4d91c|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":134,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 135
+  },
+  "f16-march-night|135|story|p3.cal.2024-03-29/p3.common.m03.end/1|p3.common.m03.end.line.001|-|-|203f0ba15f5dfbae6500c6afbe91a876729324b1bbc8145337f7f2a8981313f6|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":135,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 136
+  },
+  "f16-march-night|136|story|p3.cal.2024-03-29/p3.common.m03.end/1|p3.common.m03.end.line.002|-|-|6d698dd6d6ed6b5691eb97c800da08f16fc7d3cab89a6c4144fe32d1ee3406ac|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":136,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 137
+  },
+  "f16-march-night|137|story|p3.cal.2024-03-29/p3.common.m03.end/1|p3.common.m03.end.line.003|-|-|8527512892a6737f7b02cf64571a902920696dea74614c2590e58b50ccd42bbc|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":137,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 138
+  },
+  "f16-march-night|138|story|p3.cal.2024-03-29/p3.common.m03.end/1|p3.common.m03.end.line.006|-|-|c186dc98d22661eaf0f949eaa5cde9204a267bd61df27e090885d487c690095e|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":138,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 139
+  },
+  "f16-march-night|139|story|p3.cal.2024-03-29/p3.common.m03.end/1|p3.common.m03.end.line.009|-|-|b4b609ab7e91ef22f2ef3fe16c6546e2ce2d76490d3abbe3f20c6473be100ed5|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":139,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 140
+  },
+  "f16-march-night|140|story|p3.cal.2024-03-29/p3.common.m03.end/1|p3.common.m03.end.line.010|-|-|4b994cb57601aea19ecf2712c5bef6f7bd07691bedbb7251eda6eba2dc17ef0d|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":140,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 141
+  },
+  "f16-march-night|141|story|p3.cal.2024-03-29/p3.common.m03.end/1|p3.common.m03.end.complete|-|-|0635a0b82da5dd51c7247779c5b37bbe5fdbbfbbc239232bb1ff3d5b78ffcdc4|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":141,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 142
+  },
+  "f16-march-night|142|agenda|p3.cal.2024-03-29/p3.common.m03.end/1|p3.common.m03.end.complete|-|-|23a43ab4830727660aea37d0b00f36178e31eef34cb94cea4ca426a9d9b1e0d1|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":142,\"itemID\":null,\"kind\":\"rest\",\"runID\":\"f16-march-night\"}",
+   "revision": 143
+  },
+  "f16-march-night|143|agenda|p3.cal.2024-03-29/p3.common.m03.end/1|p3.common.m03.end.complete|-|-|3ee30851d4299aebff94c51f50ca3a17b0a311bd36b9da399ec436b86ad370dc|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":143,\"itemID\":null,\"kind\":\"rest\",\"runID\":\"f16-march-night\"}",
+   "revision": 144
+  },
+  "f16-march-night|80|story|p3.cal.2024-03-29/p3.common.m03.entry/1|p3.common.m03.entry.line.003|-|-|15c472ca057c98c9f8a768236ab91b699e961cab4300496c3d55400010c8c627|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":80,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 81
+  },
+  "f16-march-night|81|story|p3.cal.2024-03-29/p3.common.m03.entry/1|p3.common.m03.entry.line.004|-|-|c7a394e81bfc0041432c6ff80a8605ef652d2c3b73037bc97923ff29922b8f77|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":81,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 82
+  },
+  "f16-march-night|82|story|p3.cal.2024-03-29/p3.common.m03.entry/1|p3.common.m03.entry.line.005|-|-|50a6607245aa70f957e4b826f63fbc190f99d415e0aaf71d22b2a13526a7bc18|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":82,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 83
+  },
+  "f16-march-night|83|story|p3.cal.2024-03-29/p3.common.m03.entry/1|p3.common.m03.entry.line.006|-|-|7369a02088bf69eb7ae11afb565b8d9fa7d4912b8b1b52e73d2b6d1701ff3a7e|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":83,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 84
+  },
+  "f16-march-night|84|story|p3.cal.2024-03-29/p3.common.m03.entry/1|p3.common.m03.entry.complete|-|-|1b2c4a4f481e802fe9fb0f0a92c39a746fbb2e8dceaa1e8a7fede27f88c16006|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":84,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 85
+  },
+  "f16-march-night|85|story|p3.cal.2024-03-29/p3.common.m03.b1/1|p3.common.m03.b1.line.001|-|-|c11829a63994083481deb182b4c3c5c0c9781d7cdd2fc8e4c15499ba6e39784c|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":85,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 86
+  },
+  "f16-march-night|86|story|p3.cal.2024-03-29/p3.common.m03.b1/1|p3.common.m03.b1.line.002|-|-|0cf173698558561090befc76061f73fd9b8130da9f404645512be8065f8982aa|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":86,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 87
+  },
+  "f16-march-night|87|story|p3.cal.2024-03-29/p3.common.m03.b1/1|p3.common.m03.b1.line.003|-|-|b52d6f2a624ac181e65f9cedd0abfc44eceda2538c38939a55bc6b0a512639b2|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":87,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 88
+  },
+  "f16-march-night|88|story|p3.cal.2024-03-29/p3.common.m03.b1/1|p3.common.m03.b1.line.004|-|-|a78318eefc7c7abe91098ee4e021c695aa0e5970b6a88b744fd84c38b0771a83|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":88,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 89
+  },
+  "f16-march-night|89|story|p3.cal.2024-03-29/p3.common.m03.b1/1|p3.common.m03.b1.decision|-|-|abed95cc4211253806455b8e5c8479394aeee9b17f5d45a943ef657957a7cf23|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":89,\"itemID\":\"p3.common.m03.b1.choice.a\",\"kind\":\"choose\",\"runID\":\"f16-march-night\"}",
+   "revision": 90
+  },
+  "f16-march-night|90|story|p3.cal.2024-03-29/p3.common.m03.b1/1|p3.common.m03.b1.choice.a.line.001|-|-|674aeb73c453045fd8dcefcb1ff6439410c354b8ac4fbbb298d84852def40561|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":90,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 91
+  },
+  "f16-march-night|91|story|p3.cal.2024-03-29/p3.common.m03.b1/1|p3.common.m03.b1.choice.a.line.002|-|-|387ac1fd50fae76b4f0f9ec010adcd78d8ffe776d10d66d4b437b5368c045510|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":91,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 92
+  },
+  "f16-march-night|92|story|p3.cal.2024-03-29/p3.common.m03.b1/1|p3.common.m03.b1.complete|-|-|3db9f4a195115a968456fe85d2e54e4e612e59f57ea8db73f00047ad5f70bfdf|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":92,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 93
+  },
+  "f16-march-night|93|story|p3.cal.2024-03-29/p3.common.m03.b2/1|p3.common.m03.b2.line.001|-|-|6ce2863ace7a070f906faf6768b9dc08512e9b61518cd0923c5926772373aa1f|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":93,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 94
+  },
+  "f16-march-night|94|story|p3.cal.2024-03-29/p3.common.m03.b2/1|p3.common.m03.b2.line.002|-|-|593324fa0e2391fee9a956942fc235a9837638a5f88a82d4f504ad486218e42d|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":94,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 95
+  },
+  "f16-march-night|95|story|p3.cal.2024-03-29/p3.common.m03.b2/1|p3.common.m03.b2.line.003|-|-|a0b0fc74d93bf527d58e70b03f0481d6a6cab8fa9f0b6206a96668419a7012b3|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":95,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 96
+  },
+  "f16-march-night|96|story|p3.cal.2024-03-29/p3.common.m03.b2/1|p3.common.m03.b2.line.004|-|-|534d4bc42efa8f3fa270cdd44f25674192d0d1f469d5d479533d4cd71e093791|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":96,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 97
+  },
+  "f16-march-night|97|story|p3.cal.2024-03-29/p3.common.m03.b2/1|p3.common.m03.b2.decision|-|-|f257dea32bafd0ba14aab5a58b9ea0822e5917c086cca26993a205d528fbe518|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":97,\"itemID\":\"p3.common.m03.b2.choice.a\",\"kind\":\"choose\",\"runID\":\"f16-march-night\"}",
+   "revision": 98
+  },
+  "f16-march-night|98|story|p3.cal.2024-03-29/p3.common.m03.b2/1|p3.common.m03.b2.choice.a.line.001|-|-|53e8264548578bc39f69681187a63a589e931ad0c547adfe3ad8c94cafae0c76|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":98,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 99
+  },
+  "f16-march-night|99|story|p3.cal.2024-03-29/p3.common.m03.b2/1|p3.common.m03.b2.choice.a.line.002|-|-|d7c7f0cafe7239921c291e8ed2878bbb91cb4fee095ce6f48b2c399b91f3c874|qa.initial.0|gt": {
+   "fingerprint": "{\"expectedRevision\":99,\"itemID\":null,\"kind\":\"advance\",\"runID\":\"f16-march-night\"}",
+   "revision": 100
+  }
+ },
+ "relationships": {
+  "cast.01": {
+   "affection": 10,
+   "flags": {
+    "first_invite_library": true,
+    "introduced": true,
+    "sound_role": true,
+    "tier.casual": true
+   }
+  },
+  "cast.04": {
+   "affection": 0,
+   "flags": {
+    "introduced": true
+   }
+  },
+  "cast.08": {
+   "affection": 10,
+   "flags": {
+    "introduced": true
+   }
+  }
+ },
+ "revision": 144,
+ "route": {
+  "chosenGameCastID": null,
+  "chosenRouteID": null,
+  "lockBoundaryID": null,
+  "lockedAtRevision": null
+ },
+ "rulesetVersion": "annual.qa-comparison.1",
+ "runID": "f16-march-night",
+ "schemaVersion": 6,
+ "structureFingerprint": "96e5b67ec9c7d8bfd43d6f3753b46c75d9d198ae1d928dc37be1b1933a1ba15d",
+ "textFingerprint": "c65efdbfc41da70b77f766892a9e2877bc4a75ed46548b9c2392b2a973188605",
+ "token": "f16-march-night|144|night|p3.cal.2024-03-29/p3.common.m03.end/1|p3.common.m03.end.complete|-|-|3ebdaccde7e0707815918a120543b9e97bc2adf79d2f20d399ab8fe2c6fce71d|qa.initial.0|gt",
+ "transcript": [
+  {
+   "id": "p3.common.prologue.line.001",
+   "speaker": "narrator",
+   "text": "짐 상자를 침대 쪽으로 밀었다. 펜던트를 내려놓은 책상 근처에서, 내 혼잣말보다 한 박자 빠른 목소리가 났다."
+  },
+  {
+   "id": "p3.common.prologue.line.002",
+   "speaker": "naingi",
+   "text": "거긴 발 디딜 자리인데. 아, 내 발을 걱정할 상황은 아니구나."
+  },
+  {
+   "id": "p3.common.prologue.line.003",
+   "speaker": "player",
+   "text": "누구야? 방을 잘못 찾아온 거면 문은 저쪽인데."
+  },
+  {
+   "id": "p3.common.prologue.line.004",
+   "speaker": "naingi",
+   "text": "나인기. 방을 잘못 찾은 사람보다 설명이 조금 오래 걸려. 우선, 살아 있는 쪽은 너 하나야."
+  },
+  {
+   "id": "p3.common.prologue.line.005",
+   "speaker": "narrator",
+   "text": "나는 상자에 붙인 이름과 비어 있는 방을 번갈아 보았다. 농담이라고 말해 주기를 기다렸지만 목소리는 없어지지 않았다."
+  },
+  {
+   "id": "p3.common.prologue.line.006",
+   "speaker": "player",
+   "text": "그 펜던트랑 관계가 있어? 그리고 왜 하필 나한테 말을 걸어?"
+  },
+  {
+   "id": "p3.common.prologue.line.007",
+   "speaker": "naingi",
+   "text": "관계는 있어. 그런데 나도 기억이 다 돌아온 건 아니야. 빈 부분까지 아는 척하면 너만 더 헷갈리겠지."
+  },
+  {
+   "id": "p3.common.prologue.line.008",
+   "speaker": "naingi",
+   "text": "내게는 일 년 안에 여기서 떠나야 한다는 제한이 있어. 그 전에 내게 무슨 일이 있었는지 정리하고 싶어. 너도 내년 입대 전까지 여기 있을 거고."
+  },
+  {
+   "id": "p3.common.prologue.line.009",
+   "speaker": "player",
+   "text": "내 일정이랑 네 사정이 묶인 셈이네. 도울 수 있는 건 알아보겠지만, 지금 다 약속할 수는 없어."
+  },
+  {
+   "id": "p3.common.prologue.line.010",
+   "speaker": "naingi",
+   "text": "그 정도면 출발은 되지. 내 쪽에서도 줄 게 있어. 이름하여 카사노바의 눈. 작명에 관한 불만은 잠시 뒤에 받아."
+  },
+  {
+   "id": "p3.common.prologue.line.011",
+   "speaker": "narrator",
+   "text": "나인기가 설명한 것은 사람과의 관계를 숫자로 볼 수 있는 힘이었다. 방 안의 물건에는 숫자가 붙지 않았다. 당장 시험해 볼 상대도 없었다."
+  },
+  {
+   "id": "p3.common.prologue.line.012",
+   "speaker": "player",
+   "text": "보인다고 해서 상대가 만나 주겠다는 뜻은 아니지?"
+  },
+  {
+   "id": "p3.common.prologue.line.013",
+   "speaker": "naingi",
+   "text": "그건 직접 물어야지. 내가 조언은 해도 상대 대신 대답할 수는 없어. 작명보다 중요한 질문을 먼저 했네."
+  },
+  {
+   "id": "p3.common.prologue.choice.practical",
+   "speaker": "player",
+   "text": "지금은 필요한 일정과 할 일부터 함께 정리한다."
+  },
+  {
+   "id": "p3.common.prologue.choice.practical.line.001",
+   "speaker": "player",
+   "text": "우선 내일 OT 장소부터 확인하자. 네 일은 찾아볼 자료와 모르는 부분을 따로 적어 두고."
+  },
+  {
+   "id": "p3.common.prologue.choice.practical.line.002",
+   "speaker": "naingi",
+   "text": "좋아. 내 소개보다 강의실 위치가 먼저 머리에 들어가겠네. 네 일정을 불러 봐. 빠진 줄이 있나 같이 볼게."
+  },
+  {
+   "id": "p3.common.prologue.after.line.001",
+   "speaker": "narrator",
+   "text": "내일은 OT다. 짐 정리를 마친 뒤에는 조사, 나인기와의 시간, 쉬기를 합쳐 두 번의 활동을 고를 수 있다. 이후에도 자유 활동일마다 같은 두 자리를 나눠 쓴다."
+  },
+  {
+   "id": "p3.common.prologue.after.line.002",
+   "speaker": "narrator",
+   "text": "달력에는 10월 25일을 표시했다. 그날 공통 시험 일정을 끝낸 뒤, 지금까지의 관계를 확인하고 앞으로 함께할 상대를 직접 고른다. 후보가 한 명이어도 확인은 필요하다."
+  },
+  {
+   "id": "p3.common.prologue.after.line.003",
+   "speaker": "narrator",
+   "text": "1월 17일은 조사와 만남을 더할 수 있는 마지막 활동일이다. 2월 14일에는 추가 활동 없이 입대 전의 마지막 이야기를 나눈다."
+  },
+  {
+   "id": "p3.common.prologue.after.line.004",
+   "speaker": "naingi",
+   "text": "첫 일정은 정했네. 이제 저 상자부터 어떻게 해 봐. 살아 있는 쪽도 발 디딜 데가 없어."
+  },
+  {
+   "id": "p3.common.orientation.line.001",
+   "speaker": "narrator",
+   "text": "입주 다음 날의 OT는 이미 지나갔다. 안내 종이를 들고 다니던 며칠 뒤, 나는 그 종이를 보면서도 엉뚱한 층에 도착했다."
+  },
+  {
+   "id": "p3.common.orientation.line.002",
+   "speaker": "player",
+   "text": "호수가 맞는데 왜 문에 적힌 이름이 다르지?"
+  },
+  {
+   "id": "p3.common.orientation.line.003",
+   "speaker": "naingi",
+   "text": "건물 이름도 읽어. 종이에 큰 글씨가 두 개나 있었는데 너는 하나만 믿었잖아."
+  },
+  {
+   "id": "p3.common.orientation.line.004",
+   "speaker": "player",
+   "text": "아까 자신 있게 이쪽이라고 한 목소리는 누구였는데."
+  },
+  {
+   "id": "p3.common.orientation.line.005",
+   "speaker": "naingi",
+   "text": "길 찾기를 응원한 거야. 방향까지 보증한 건 아니고. 아, 그런 표정 짓지 마. 나도 틀렸어."
+  },
+  {
+   "id": "p3.common.orientation.line.006",
+   "speaker": "narrator",
+   "text": "건물 입구로 돌아가 표지판을 다시 보았다. 잘못 걸은 구간을 지우는 대신, 지도에 헷갈린 입구를 작게 표시했다."
+  },
+  {
+   "id": "p3.common.orientation.line.007",
+   "speaker": "player",
+   "text": "다음에는 여기서 멈추고 확인한다. 자신 있는 목소리에 끌려서 올라가지 말고."
+  },
+  {
+   "id": "p3.common.orientation.line.008",
+   "speaker": "naingi",
+   "text": "알겠습니다. 안내 방송의 자신감을 한 단계 낮추겠습니다."
+  },
+  {
+   "id": "p3.common.orientation.line.009",
+   "speaker": "narrator",
+   "text": "아직 오늘 새로 만날 사람의 이름은 모른다. 지금은 수업이 끝난 뒤 어디로 나가야 하는지만 알면 된다."
+  },
+  {
+   "id": "p3.common.orientation.line.010",
+   "speaker": "narrator",
+   "text": "필수 일정을 마치면 자유 활동 두 번을 고를 수 있다. 사람을 만나든 자료를 찾든 같은 두 자리를 쓰며, 쉬어도 한 번이 지난다."
+  },
+  {
+   "id": "p3.saeyan.meet.line.001",
+   "speaker": "narrator",
+   "text": "비가 그친 길목에서 한 사람이 휴대전화를 들었다 내렸다 하고 있었다. 투명한 구슬 팔찌가 손목에서 또르르 미끄러졌다."
+  },
+  {
+   "id": "p3.saeyan.meet.line.002",
+   "speaker": "saeyan",
+   "text": "와, 하늘이 두 개다. 하나는 내 신발을 신고 있지만.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.saeyan.meet.line.003",
+   "speaker": "player",
+   "text": "신발 없는 하늘은 못 찍어?"
+  },
+  {
+   "id": "p3.saeyan.meet.line.004",
+   "speaker": "saeyan",
+   "text": "세 번 실패했어. 이제 신발이 주인공인 척하려고.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.saeyan.meet.line.005",
+   "speaker": "narrator",
+   "text": "그녀가 화면을 기울였다. 웅덩이 속 구름 한가운데 운동화 앞코가 떠 있었다."
+  },
+  {
+   "id": "p3.saeyan.meet.line.006",
+   "speaker": "saeyan",
+   "text": "나는 새얀이야. 이름까지 말했으니까 실패작 보여 준 사람으로만 기억하면 곤란한데.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.saeyan.meet.line.007",
+   "speaker": "narrator",
+   "text": "나도 내 이름을 말하고 그녀가 찍은 사진을 다시 바라보았다."
+  },
+  {
+   "id": "p3.saeyan.meet.line.lua.001",
+   "speaker": "narrator",
+   "text": "그때 뒤쪽 길에서 책 두 권을 안은 사람이 걸음을 멈췄다. 새얀이 먼저 손을 흔들었다."
+  },
+  {
+   "id": "p3.saeyan.meet.line.lua.002",
+   "speaker": "saeyan",
+   "text": "루아야! 하늘 구경하고 가. 오늘은 두 개나 떴어.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.saeyan.meet.line.lua.003",
+   "speaker": "lua",
+   "text": "…정말이네요. 아래쪽 하늘이 더 조용해 보여요.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.saeyan.meet.line.lua.004",
+   "speaker": "narrator",
+   "text": "루아는 나에게 고개를 살짝 숙여 인사하고 책을 고쳐 안았다. 도서관 쪽으로 가던 길인 듯했다."
+  },
+  {
+   "id": "p3.saeyan.meet.line.008",
+   "speaker": "saeyan",
+   "text": "길은 익숙해졌어? 나는 호수 쪽을 조금 더 걸어 보려고. 계속 앉아 있었더니 다리가 종이처럼 접힐 것 같아.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.saeyan.meet.choice.library",
+   "speaker": "player",
+   "text": "도서관에서 같이 책을 읽자고 권한다."
+  },
+  {
+   "id": "p3.saeyan.meet.choice.library.line.001",
+   "speaker": "player",
+   "text": "도서관에서 같이 책 읽을래?"
+  },
+  {
+   "id": "p3.saeyan.meet.choice.library.line.002",
+   "speaker": "saeyan",
+   "text": "오늘은 밖에서 좀 움직이고 싶어. 책 읽는 건 다음에 하자.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.saeyan.meet.choice.library.line.lua.001",
+   "speaker": "lua",
+   "text": "그럼… 저는 원래 그쪽으로 가던 길이라서요. 같이 가요. 창가 자리는 제가 알아요.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.saeyan.meet.choice.library.line.003",
+   "speaker": "narrator",
+   "text": "새얀은 바깥쪽 길을 가리켰다. 나는 내 목적지를 다시 확인하고 인사했다."
+  },
+  {
+   "id": "p3.saeyan.meet.choice.library.line.lua.002",
+   "speaker": "narrator",
+   "text": "도서관까지 가는 동안 루아는 말이 적었다. 그래도 내가 고른 책 제목을 듣고는 작게 웃었다."
+  },
+  {
+   "id": "p3.saeyan.meet.after.001",
+   "speaker": "narrator",
+   "text": "새얀은 휴대전화를 내려놓고 길을 먼저 살폈다. 바닥의 물이 천천히 하늘을 돌려놓고 있었다."
+  },
+  {
+   "id": "p3.saeyan.meet.after.002",
+   "speaker": "narrator",
+   "text": "오늘 이후에는 새얀과의 만남을 선택 활동에서 고를 수 있다. 활동을 시작하면 답과 관계없이 기회 한 번을 쓴다."
+  },
+  {
+   "id": "p3.saeyan.project.line.001",
+   "speaker": "narrator",
+   "text": "새얀이 접힌 종이를 펼쳤다. 열두 칸 가운데 첫 칸에만 사진이 놓여 있었다."
+  },
+  {
+   "id": "p3.saeyan.project.line.002",
+   "speaker": "saeyan",
+   "text": "캠퍼스 소개를 하려는데, 안내 책자에 있는 건 하나도 안 넣는 거야.",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.saeyan.project.line.003",
+   "speaker": "player",
+   "text": "소개를 못 하게 생겼는데."
+  },
+  {
+   "id": "p3.saeyan.project.line.004",
+   "speaker": "saeyan",
+   "text": "그러니까 재미있지. 건물 이름 말고, 비 오면 창문이 길어지는 자리 같은 거.",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.saeyan.project.line.005",
+   "speaker": "narrator",
+   "text": "그녀는 두 번째 칸에 작은 스피커를 그렸다가 지웠다."
+  },
+  {
+   "id": "p3.saeyan.project.line.006",
+   "speaker": "saeyan",
+   "text": "사진 옆에 소리가 있으면 좋겠다는 생각도 했어. 그런데 찍고, 고르고, 제목 붙이고… 손이 세 쌍쯤 필요하네.",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.saeyan.project.line.007",
+   "speaker": "player",
+   "text": "발까지 쓰면 조금 모자라겠는데."
+  },
+  {
+   "id": "p3.saeyan.project.line.008",
+   "speaker": "saeyan",
+   "text": "발 사진은 자신 있어. 진지하게는, 같이 해 보고 싶어. 크게 약속하기 전에 한 번 어떻게 나눌지 정해 보자.",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.saeyan.project.choice.sound.library",
+   "speaker": "player",
+   "text": "도서관은 다음에 두기로 했으니, 오늘은 앉아서 캠퍼스 소리를 모아 보겠다고 한다."
+  },
+  {
+   "id": "p3.saeyan.project.choice.sound.library.line.001",
+   "speaker": "player",
+   "text": "책 읽는 자리는 다음에 하자. 오늘은 앉아서 소리만 짧게 모아 볼게."
+  },
+  {
+   "id": "p3.saeyan.project.choice.sound.library.line.002",
+   "speaker": "saeyan",
+   "text": "거절했던 그 말 기억나지. 오늘은 내가 사진, 너는 창가 소리. 작으면 작을수록 좋겠어.",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.saeyan.project.choice.sound.library.line.003",
+   "speaker": "narrator",
+   "text": "우리는 창가 벤치에 앉아 첫 마감을 가까운 빈 시간 하나로 적었다."
+  },
+  {
+   "id": "p3.saeyan.project.choice.sound.library.line.004",
+   "speaker": "saeyan",
+   "text": "앉아 있으니 손이 덜 바빠. 하고 싶은 건 더 선명해졌어.",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.saeyan.project.after.001",
+   "speaker": "narrator",
+   "text": "새얀은 마지막 칸을 빈 채로 접었다. 종이 가장자리만 반듯하게 맞추느라 혀끝을 살짝 내밀었다."
+  },
+  {
+   "id": "p3.saeyan.project.after.002",
+   "speaker": "saeyan",
+   "text": "이걸 완성하면 우리가 처음 예상한 캠퍼스랑 얼마나 다를지 궁금해.",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.common.m03.entry.line.001",
+   "speaker": "narrator",
+   "text": "3월 29일 금요일 오후. 경영학관 2층 복도는 게시판마다 오늘 저녁 개강총회 포스터였다."
+  },
+  {
+   "id": "p3.common.m03.entry.line.002",
+   "speaker": "narrator",
+   "text": "볕은 맑은데 바람은 아직 쌀쌀했다. 수업을 기다리는 새내기들 너머로 누가 손을 흔들었다."
+  },
+  {
+   "id": "p3.common.m03.entry.line.003",
+   "speaker": "saeyan",
+   "text": "야, 여기, 여기! 오늘 개강총회 가지?",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.common.m03.entry.line.004",
+   "speaker": "lua",
+   "text": "아, 안녕하세요. …또 뵙네요.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.common.m03.entry.line.005",
+   "speaker": "narrator",
+   "text": "창틀에는 처음 보는 얼굴 하나가 기대서 충전기 선을 감고 있었다."
+  },
+  {
+   "id": "p3.common.m03.entry.line.006",
+   "speaker": "natsu",
+   "text": "아, 안녕하세요. 선이 좀 꼬여서요.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.common.m03.b1.line.001",
+   "speaker": "narrator",
+   "text": "수업 시작 직전. 봄볕이 드는 창가 자리에 새얀이 혼자 앉아 있었다."
+  },
+  {
+   "id": "p3.common.m03.b1.line.002",
+   "speaker": "narrator",
+   "text": "점심을 여러 무리와 연달아 먹고 왔다더니, 웃는 얼굴이 조금 지쳐 보였다."
+  },
+  {
+   "id": "p3.common.m03.b1.line.003",
+   "speaker": "narrator",
+   "text": "앞줄 동기들이 손짓하며 새얀을 불렀다."
+  },
+  {
+   "id": "p3.common.m03.b1.line.004",
+   "speaker": "saeyan",
+   "text": "어, 잠깐만! …너는 어디 앉을 거야?",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.common.m03.b1.choice.a",
+   "speaker": "player",
+   "text": "같이 앞줄 가서 앉자."
+  },
+  {
+   "id": "p3.common.m03.b1.choice.a.line.001",
+   "speaker": "narrator",
+   "text": "새얀은 웃으며 일어섰지만, 가방을 드는 손이 느렸다."
+  },
+  {
+   "id": "p3.common.m03.b1.choice.a.line.002",
+   "speaker": "saeyan",
+   "text": "어? 아, 응… 그래, 가자.",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.common.m03.b2.line.001",
+   "speaker": "narrator",
+   "text": "1층 대강의실 계단마다 새내기와 선배가 빽빽했다. 형광등 너머 창밖은 아직 환했다."
+  },
+  {
+   "id": "p3.common.m03.b2.line.002",
+   "speaker": "narrator",
+   "text": "학생회장이 다음 달 MT 준비를 도울 신입생 도우미를 찾는다고 했다."
+  },
+  {
+   "id": "p3.common.m03.b2.line.003",
+   "speaker": "saeyan",
+   "text": "도우미래! 손 들까, 말까?",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.common.m03.b2.line.004",
+   "speaker": "narrator",
+   "text": "맨 끝 줄의 루아와, 단상 옆에서 마이크 선을 보던 나츠도 한 번씩 이쪽을 봤다."
+  },
+  {
+   "id": "p3.common.m03.b2.choice.a",
+   "speaker": "player",
+   "text": "무슨 일을 언제 하는지 먼저 알려 주세요."
+  },
+  {
+   "id": "p3.common.m03.b2.choice.a.line.001",
+   "speaker": "narrator",
+   "text": "학생회장이 일정표를 뒤적이는 사이, 들썩이던 분위기가 조금 식었다."
+  },
+  {
+   "id": "p3.common.m03.b2.choice.a.line.002",
+   "speaker": "saeyan",
+   "text": "아, 그것부터 묻는구나. 난 그냥 해 보고 싶었는데.",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.common.m03.b2.choice.a.line.003",
+   "speaker": "lua",
+   "text": "시작도 전에 시간표부터 생기는 기분이네요.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.common.m03.b3.line.001",
+   "speaker": "narrator",
+   "text": "개강총회가 끝나고 과 사람들은 학생식당으로 몰려갔다. 메뉴 서른여섯 가지 앞에서 줄이 멈췄다."
+  },
+  {
+   "id": "p3.common.m03.b3.line.002",
+   "speaker": "saeyan",
+   "text": "잠깐, 처음부터 다시 볼게. 다 맛있어 보이잖아!",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.common.m03.b3.line.003",
+   "speaker": "lua",
+   "text": "…먼저 고르셔도 돼요.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.common.m03.b3.line.004",
+   "speaker": "natsu",
+   "text": "뒤에 줄 길어요.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.common.m03.b3.choice.a",
+   "speaker": "player",
+   "text": "싸고 빨리 나오는 순으로 골라요."
+  },
+  {
+   "id": "p3.common.m03.b3.choice.a.line.001",
+   "speaker": "narrator",
+   "text": "가격표를 보던 나츠가 작게 고개를 끄덕였다."
+  },
+  {
+   "id": "p3.common.m03.b3.choice.a.line.002",
+   "speaker": "saeyan",
+   "text": "효율은 최고네. …근데 좀 재미는 없다.",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.common.m03.b3.choice.a.line.003",
+   "speaker": "lua",
+   "text": "아, 네… 그게 빠르긴 하겠네요.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.common.m03.b4.line.001",
+   "speaker": "narrator",
+   "text": "학생회관 로비는 동아리 모집 마지막 날이라 부스 정리가 한창이었다. 창밖 하늘이 주황빛으로 물들기 시작했다."
+  },
+  {
+   "id": "p3.common.m03.b4.line.002",
+   "speaker": "narrator",
+   "text": "남은 부스의 선배가 우리를 붙잡고 가입 안내지와 지난해 사진첩을 내밀었다."
+  },
+  {
+   "id": "p3.common.m03.b4.line.003",
+   "speaker": "saeyan",
+   "text": "와, 사진 진짜 많다!",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.common.m03.b4.line.004",
+   "speaker": "narrator",
+   "text": "루아는 안내지 그림을 오래 봤고, 나츠는 부스 다리를 대신 접고 있었다."
+  },
+  {
+   "id": "p3.common.m03.b4.choice.a",
+   "speaker": "player",
+   "text": "실제 활동 일정부터 볼 수 있을까요?"
+  },
+  {
+   "id": "p3.common.m03.b4.choice.a.line.001",
+   "speaker": "narrator",
+   "text": "부스 다리를 접던 나츠가 손을 멈추고 일정표를 같이 들여다봤다."
+  },
+  {
+   "id": "p3.common.m03.b4.choice.a.line.002",
+   "speaker": "saeyan",
+   "text": "일정표부터…? 난 사진 속 얘기가 더 궁금했는데.",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.common.m03.b4.choice.a.line.003",
+   "speaker": "lua",
+   "text": "숫자만 보니까, 그림이 갑자기 작아 보이네요.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.common.m03.b5.line.001",
+   "speaker": "narrator",
+   "text": "해가 산등성이에 걸렸다. 2차를 가는 무리가 정문 거리로 내려가고 정문 앞에는 넷만 남았다."
+  },
+  {
+   "id": "p3.common.m03.b5.line.002",
+   "speaker": "saeyan",
+   "text": "오늘 하루 진짜 길었다! …근데, 다들 어느 쪽으로 가?",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.common.m03.b5.line.003",
+   "speaker": "lua",
+   "text": "저는 도서관 쪽이요.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.common.m03.b5.line.004",
+   "speaker": "natsu",
+   "text": "기숙사요.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.common.m03.b5.choice.a",
+   "speaker": "player",
+   "text": "새얀아, 나랑 같이 걸을래?"
+  },
+  {
+   "id": "p3.common.m03.b5.choice.a.line.001",
+   "speaker": "saeyan",
+   "text": "좋아! 난 호수 쪽인데, 같이 가자.",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.common.m03.b5.choice.a.line.002",
+   "speaker": "lua",
+   "text": "그럼 두 분, 조심히 들어가세요.",
+   "tier": "polite"
+  },
+  {
+   "id": "p3.common.m03.b6.line.001",
+   "speaker": "narrator",
+   "text": "다른 둘과 헤어지고 새얀과 둘만 남았다. 가로등이 하나씩 켜졌다."
+  },
+  {
+   "id": "p3.common.m03.b6.line.002",
+   "speaker": "narrator",
+   "text": "노을 끝자락이 갈림길 위에 걸려 있었다."
+  },
+  {
+   "id": "p3.common.m03.b6.line.003",
+   "speaker": "saeyan",
+   "text": "와, 가로등 켜지는 것 좀 봐. 꼭 우리 보라고 켜 주는 것 같다.",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.common.m03.b6.choice.a",
+   "speaker": "player",
+   "text": "(학교 호수 산책을 권한다.)"
+  },
+  {
+   "id": "p3.common.m03.b6.choice.a.line.001",
+   "speaker": "player",
+   "text": "학교 호수 산책할래?"
+  },
+  {
+   "id": "p3.common.m03.b6.choice.a.line.004",
+   "speaker": "saeyan",
+   "text": "좋아! 지금 가면 노을 끝물이라 딱이야.",
+   "tier": "casual"
+  },
+  {
+   "id": "p3.common.m03.end.line.001",
+   "speaker": "naingi",
+   "text": "왔냐. 개강총회 날은 원래 길어. 나 새내기 땐 이 시간부터가 시작이었지만."
+  },
+  {
+   "id": "p3.common.m03.end.line.002",
+   "speaker": "player",
+   "text": "피곤해. 오늘 사람을 너무 많이 만났어."
+  },
+  {
+   "id": "p3.common.m03.end.line.003",
+   "speaker": "naingi",
+   "text": "창밖 나뭇가지 아직 앙상하지? 봄은 이제부터야. 오늘 본 셋, 내가 하나씩 짚어 줄게."
+  },
+  {
+   "id": "p3.common.m03.end.line.006",
+   "speaker": "naingi",
+   "text": "새얀은 웃긴 했는데 눈이 안 웃더라. 걔 마음, 너무 쉽게 보지 마."
+  },
+  {
+   "id": "p3.common.m03.end.line.009",
+   "speaker": "naingi",
+   "text": "루아는 오늘 한 발 물러선 것 같던데. 그런 애는 소리 없이 멀어진다, 조심해."
+  },
+  {
+   "id": "p3.common.m03.end.line.010",
+   "speaker": "naingi",
+   "text": "나츠는 표정은 그대로인데 너한테는 말을 좀 더 하더라. 그게 큰 거야."
+  }
+ ]
+}

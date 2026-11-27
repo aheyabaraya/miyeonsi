@@ -1,0 +1,2 @@
+{"event_id":"p3.common.m05","keep_min":20,"contender_min":null,"note":"F16 checkpoint","source":"docs/design/event-system/data/checkpoints.csv"}
+{"event_id":"p3.common.m07","keep_min":40,"contender_min":60,"note":"F16 checkpoint","source":"docs/design/event-system/data/checkpoints.csv"}

@@ -1,7 +1,7 @@
 """CLI for prototype event counts, budget checks and validation."""
 import argparse
 import json
-from . import budget, count, ranges, scenes, scene_seed
+from . import budget, count, ranges, scenes, scene_seed, score_table
 from .model import events, unresolved
 
 
@@ -78,12 +78,20 @@ def render(command, result):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=('count', 'budget', 'validate', 'scenes', 'seed-scenes', 'ranges'))
+    parser.add_argument('command', choices=('count', 'budget', 'validate', 'scenes', 'seed-scenes', 'ranges', 'score-table'))
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--storage', action='store_true', help='scenes: also hash the background files outside git')
     parser.add_argument('--block', help='scenes: print the line-agent scene context for one scene ID')
     parser.add_argument('--check', action='store_true', help='ranges: exit 1 if the generated files are stale; write nothing')
     args = parser.parse_args(argv)
+    if args.command == 'score-table':
+        if args.check:
+            good = score_table.check()
+            print('SCORE TABLE OK' if good else 'SCORE TABLE STALE')
+            raise SystemExit(0 if good else 1)
+        score_table.write()
+        print('WROTE ' + str(score_table.PATH.relative_to(score_table.ROOT)))
+        return
     if args.command == 'ranges':
         result = ranges.calculate()
         if args.json:

@@ -69,12 +69,12 @@ ORDER = {
                  'independentNarrativeQA'],
     'rules': ['candidateThreshold', 'candidateComparison', 'candidateComparisonsUnderReview', 'approvalStatus',
               'endingPolicy', 'activityBudget', 'affectionDeltas', 'bondDeltas', 'identityRequiredClues',
-              'identityPrerequisiteFlags', 'commonCloseEndingID'],
+              'identityPrerequisiteFlags', 'commonCloseEndingID', 'eventOutcome', 'dropout'],
     'event': ['id', 'title', 'type', 'gameCastID', 'effectTargets', 'activeCastIDs', 'repeatPolicy', 'scene',
               'entryNodeID', 'completionNodeID', 'lines', 'after', 'purpose', 'beatContract', 'reads', 'onComplete',
               'availability', 'activityCost', 'returnPoint', 'saveBoundary', 'completionContract', 'status',
               'sourceIDs', 'knowledgeDisclosure', 'callbacks', 'endingID', 'minimumDialogueLines', 'reasonVariants',
-              'bindingContract', 'choice', 'presentationContract', 'requiredReasonVariants', 'reasonVariantLines',
+              'bindingContract', 'choice', 'beatChain', 'presentationContract', 'requiredReasonVariants', 'reasonVariantLines',
               'entryVariantContract', 'displayOrder', 'stageBinding', 'activity'],
     'option': ['id', 'text', 'displayOrder', 'requires', 'effects', 'responseContract', 'response', 'nextContract',
                'visibleWhen', 'enabledWhen', 'effectApplication', 'authoredDialogueStatus', 'textKey'],
@@ -352,13 +352,6 @@ def check_f16_export(conn, pending=None):
         )
 
     row = conn.execute(
-        'SELECT event_id FROM template_beat GROUP BY event_id '
-        'HAVING COUNT(*) > 1 ORDER BY event_id',
-    ).fetchone()
-    if row:
-        raise CliError('F166', f'event {row[0]} has multiple beats while K1 export is active')
-
-    row = conn.execute(
         """
         SELECT relationship_flag_id FROM (
           SELECT relationship_flag_id FROM beat_option_memory
@@ -515,9 +508,8 @@ def db_to_year(conn):
             o['value'] = r['int_value']
         elif k == 'bondAtLeast':
             o['value'] = r['int_value']
-        elif k == 'groupOutcome':
-            # seed 13: F16 conclusion summed over the beat events of one outcome group
-            o.update(gameCastID=r['cast_id'], group=r['parameter'], outcome=r['text_value'])
+        elif k == 'eventOutcome':
+            o.update(gameCastID=r['cast_id'], outcome=r['text_value'])
         elif k in ('endingReason', 'personality'):
             if k == 'personality':
                 o.update(characterConfigID=r['config_id'], parameter=r['parameter'])
@@ -558,7 +550,7 @@ def db_to_year(conn):
             o['condition'] = cond(l['condition_id'])
         if l['text_key'] is not None:
             o['textKey'] = l['text_key']
-        key = l['option_id'] if l['section'] == 'response' else (l['event_id'], l['section'], l['reason_variant'])
+        key = l['option_id'] if l['section'] == 'response' else (l['event_id'], l['beat_id'], l['section'], l['reason_variant'])
         lines.setdefault(key, []).append(o)
 
     group = lambda sql, key, val: _group(q(sql), key, val)
@@ -573,14 +565,9 @@ def db_to_year(conn):
             'whenFalse': R('event_callback', cb, 'when_false'),
             'runtimeForm': cb['runtime_form'],
         })
-    choices = {}
-    for c in q('SELECT * FROM choice'):
-        if c['beat_id'] == c['event_id'] + '.b0':
-            choices[c['event_id']] = c
+    choices = {(c['event_id'], c['beat_id']): c for c in q('SELECT * FROM choice')}
     options = {}
     for o in q('SELECT * FROM choice_option ORDER BY display_order'):
-        if o['beat_id'] != o['event_id'] + '.b0':
-            continue
         opt = {
             'id': o['option_id'], 'text': R('choice_option', o, 'text'), 'displayOrder': o['display_order'],
             'requires': cond(o['requires_condition_id']), 'effects': effects.get(o['option_id'], []),
@@ -591,10 +578,16 @@ def db_to_year(conn):
         if o['text_key'] is not None:
             opt['textKey'] = o['text_key']
         opt.update(json.loads(o['extra_json']))
-        options.setdefault(o['event_id'], []).append(ordered(opt, ORDER['option']))
+        options.setdefault((o['event_id'], o['beat_id']), []).append(ordered(opt, ORDER['option']))
 
     events = []
-    outcome_groups = {}
+    beat_rows = group('SELECT * FROM template_beat ORDER BY order_key', 'event_id', 'beat_id')
+    beat_by_id = {r['beat_id']: r for r in q('SELECT * FROM template_beat')}
+    presence_rules = {r['event_id']: r for r in q('SELECT * FROM event_presence_rule')}
+    presence_candidates = {}
+    for r in q('SELECT * FROM event_slot_candidate ORDER BY priority'):
+        presence_candidates.setdefault(r['event_id'], []).append(r)
+    checkpoints = {r['event_id']: r for r in q('SELECT * FROM relationship_checkpoint')}
     for e in q('SELECT * FROM event ORDER BY display_order'):
         eid = e['event_id']
         if e['type'] == 'ending':
@@ -612,25 +605,47 @@ def db_to_year(conn):
             'id': eid, 'title': R('event', e, 'title'), 'type': e['type'], 'gameCastID': e['cast_id'],
             'effectTargets': targets.get(eid, []), 'activeCastIDs': active.get(eid, []),
             'repeatPolicy': e['repeat_policy'], 'scene': e['scene_id'],
-            'lines': lines.get((eid, 'body', None), []), 'after': lines.get((eid, 'after', None), []),
+            'lines': lines.get((eid, None, 'body', None), []), 'after': lines.get((eid, None, 'after', None), []),
             'purpose': R('event', e, 'purpose'), 'onComplete': effects.get(('event', eid), []),
             'availability': av, 'callbacks': callbacks.get(eid, []), 'displayOrder': e['display_order'],
         }
-        if eid in choices:
-            ch = choices[eid]
+        if (eid, eid + '.b0') in choices:
+            ch = choices[eid, eid + '.b0']
             ev['choice'] = {
                 'id': ch['choice_id'], 'prompt': R('choice', ch, 'prompt'),
-                'options': options.get(eid, []),
+                'options': options.get((eid, eid + '.b0'), []),
             }
+        bids = beat_rows.get(eid, [])
+        if len(bids) > 1 or any(k[0] == eid and k[1] is not None for k in lines if isinstance(k, tuple)):
+            chain = []
+            for bid in bids:
+                beat = beat_by_id[bid]
+                extra_beat = json.loads(beat['extra_json'] or 'null') or {}
+                item = {'id': bid, 'order': beat['order_key'], 'title': beat['title'],
+                        'scene': beat['scene_id'] or e['scene_id'], **extra_beat,
+                        'lines': lines.get((eid, bid, 'body', None), []),
+                        'after': lines.get((eid, bid, 'after', None), [])}
+                if (eid, bid) in choices:
+                    ch = choices[eid, bid]
+                    item['choice'] = {'id': ch['choice_id'], 'prompt': R('choice', ch, 'prompt'),
+                                      'options': options.get((eid, bid), [])}
+                chain.append(item)
+            ev['beatChain'] = chain
+        if eid in presence_rules:
+            p = presence_rules[eid]
+            ev['presence'] = {'maxPresent': p['max_present'], 'rankBy': [p['rank_by']],
+                'candidates': [{'gameCastID': r['cast_id'], 'priority': r['priority'],
+                                **({'requires': cond(r['condition_id'])} if r['condition_id'] is not None else {})}
+                               for r in presence_candidates[eid]]}
+        if eid in checkpoints:
+            c = checkpoints[eid]
+            ev['checkpoint'] = {'keepMin': c['keep_min'], 'contenderMin': c['contender_min']}
         if e['activity_cost'] is not None:
             ev['activity'] = dict(cost=e['activity_cost'], **av)
-        variants = {v: lines[(eid, 'reason_variant', v)] for v in REASON_VARIANTS if (eid, 'reason_variant', v) in lines}
+        variants = {v: lines[(eid, None, 'reason_variant', v)] for v in REASON_VARIANTS if (eid, None, 'reason_variant', v) in lines}
         if variants:
             ev['reasonVariantLines'] = variants
         extra = json.loads(e['extra_json'])
-        group = extra.pop('outcomeGroup', None)
-        if group is not None:
-            outcome_groups.setdefault(group, []).append(eid)
         ev.update(extra)
         events.append(ordered(ev, ORDER['event']))
 
@@ -767,6 +782,18 @@ def db_to_year(conn):
         'identityPrerequisiteFlags': [r['flag_id'] for r in q('SELECT * FROM ruleset_identity_flag ORDER BY seq')],
         'commonCloseEndingID': rules['common_close_ending_id'],
     }
+    # F16 flow rules are exported only when the content uses F16 flow (presence or checkpoints),
+    # so seeds without such events (frozen migration fixtures) export exactly as before.
+    f16_flow = bool(q('SELECT 1 FROM event_presence_rule LIMIT 1') or q('SELECT 1 FROM relationship_checkpoint LIMIT 1'))
+    event_outcome = q('SELECT * FROM rule_event_outcome WHERE id=1') if f16_flow else []
+    if event_outcome:
+        r = event_outcome[0]
+        rule_obj['eventOutcome'] = {'goodMinSum': r['good_min_sum'], 'badMaxSum': r['bad_max_sum']}
+    dropout = q('SELECT * FROM rule_dropout WHERE id=1') if f16_flow else []
+    if dropout:
+        r = dropout[0]
+        rule_obj['dropout'] = {'consecutiveBad': r['consecutive_bad'],
+                               'floorAfterReached': r['floor_after_reached']}
     rule_obj.update(json.loads(rules['extra_json']))
     col = lambda sql, c: [r[c] for r in q(sql)]
     scenes = assetsmod.scene_path_map(conn)
@@ -795,18 +822,7 @@ def db_to_year(conn):
             'SELECT flag_id FROM relationship_flag WHERE runtime_ready=1 ORDER BY sort_order', 'flag_id',
         ),
         'clues': col('SELECT clue_id FROM clue ORDER BY sort_order', 'clue_id'),
-        **_outcome_groups(q, outcome_groups),
     }, ORDER['top'])
-
-
-def _outcome_groups(q, groups):
-    """seed 13: month conclusion groups (scene-fill beat events). Thresholds come from
-    the F16 rule row rule_event_outcome; omitted entirely when no event declares a group."""
-    if not groups:
-        return {}
-    rule = q('SELECT * FROM rule_event_outcome WHERE id=1')[0]
-    return {'outcomeGroups': {g: {'events': ids, 'goodMinSum': rule['good_min_sum'], 'badMaxSum': rule['bad_max_sum']}
-                              for g, ids in sorted(groups.items())}}
 
 
 def _group(rows, key, val):

@@ -2,7 +2,7 @@
 """Runtime/save contract tests: R5 fingerprints, C9 migration, C10 old saves,
 M2 guarded effects, C2 name tokens. Design: docs/design/runtime-save-contract/README.md
 """
-import copy, json, unittest
+import copy, json, pathlib, unittest
 import save_lib as L
 from save_lib import core, save_contract
 import paths as P
@@ -261,28 +261,30 @@ class LoadPreparation(unittest.TestCase):
             save_contract._rename(copy.deepcopy(state), 'event', {state['completedEvents'][0]: None})
 
     def test_natsu_introduced_backfill_on_load(self):
-        # followups 2026-11-26: p3.common.m03.end now sets cast.08 `introduced`; a save from the previous
+        # followups 2026-11-26: p3.common.m03.end sets cast.08 `introduced`; a save from the previous
         # structure that already completed it gets the flag on load (flagBackfill), nothing else changes.
+        # F16 runtime: the states are real main-build saves (old scene-event IDs, see test_event_merge),
+        # relabeled to that earlier structure, so the whole chain runs: backfill -> additive -> eventMerge.
         previous = '149614a0bb23d86d7acc199a1972415aac0dc542667ec5a5c51c9e536a687c0d'
-        run = P.LegalRun(ANNUAL, 'contract-natsu', 0, 'gt', {}, 'bad', 'neutral', 'neutral')
-        run.run_until(lambda s: 'p3.common.m03.end' in s['completedEvents'])
-        state = run.state
-        self.assertIs(state['relationships']['cast.08']['flags'].get('introduced'), True)
-        old = copy.deepcopy(state)
+        fixtures = pathlib.Path(__file__).parent / 'f16-main-saves'
+        night = json.loads((fixtures / 'march-night.json').read_text(encoding='utf-8'))
+        self.assertIn('p3.common.m03.end', night['completedEvents'])
+        old = copy.deepcopy(night)
         old['structureFingerprint'] = previous
         del old['relationships']['cast.08']['flags']['introduced']
         status, loaded, reason = core.prepare_load(old, ANNUAL)
         self.assertEqual(status, save_contract.MIGRATED, reason)
         self.assertIs(loaded['relationships']['cast.08']['flags']['introduced'], True)
-        for key in ('relationships', 'flags', 'buddy', 'completedEvents', 'revision', 'cursor'):
-            self.assertEqual(loaded[key], state[key], key)
+        self.assertEqual(loaded['completedEvents'].count('p3.common.m03'), 1)
+        for key in ('buddy', 'revision'):
+            self.assertEqual(loaded[key], night[key], key)
+        self.assertEqual({c: r['affection'] for c, r in loaded['relationships'].items()},
+                         {c: r['affection'] for c, r in night['relationships'].items()})
 
-        run = P.LegalRun(ANNUAL, 'contract-natsu-mid', 0, 'gt', {}, 'bad', 'neutral', 'neutral')
-        run.run_until(lambda s: s['cursor'].get('eventID') == 'p3.common.m03.b3')
-        mid = copy.deepcopy(run.state)
+        mid = json.loads((fixtures / 'march-entry.json').read_text(encoding='utf-8'))
         mid['structureFingerprint'] = previous
         status, loaded, reason = core.prepare_load(mid, ANNUAL)
-        self.assertEqual(status, save_contract.MIGRATED, reason)
+        self.assertEqual(status, save_contract.REWOUND, reason)     # inside March before any choice
         self.assertNotIn('introduced', loaded['relationships']['cast.08']['flags'])
 
     def test_release_gate_is_clean(self):

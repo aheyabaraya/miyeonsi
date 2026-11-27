@@ -82,6 +82,9 @@ def validate(events_to_check, check_trap_caps=True):
             slots = beat.get('slots', [])
             if not set(slots) <= allowed:
                 raise ModelError('E_SLOT', beat['beatID'])
+            cap_slots = beat.get('capSlots', [])
+            if not isinstance(cap_slots, list) or len(cap_slots) != len(set(cap_slots)) or not set(cap_slots) <= set(slots):
+                raise ModelError('E_CAP_SLOTS', beat['beatID'])
             options = beat.get('options', [])
             if beat.get('kind', 'decision') == 'decision' and len(options) != 3:
                 raise ModelError('E_OPTIONS', beat['beatID'])

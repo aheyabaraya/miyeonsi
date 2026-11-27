@@ -93,6 +93,8 @@ def score(option, beat, slot, mbti, state):
             amount = pole['mismatch_amount']
         elif shift == 'negativeToNeutral' and amount < 0:
             amount = pole['neutral_amount']
+    if slot in beat.get('capSlots', ()) and amount > 0:
+        amount = pole['neutral_amount']
     current = None if soothed or previous == 'hurt' else previous
     tag = trap['emotion_tag'] if trap else option.get('emotionTag')
     if not tag and favored and favored != slot and old >= jealousy_minimum():

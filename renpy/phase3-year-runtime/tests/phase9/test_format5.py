@@ -32,7 +32,7 @@ OPTION_FIELDS = ('id', 'next', 'requires', 'effects', 'displayOrder', 'text')
 # These are represented by the expanded graph or by format-5 lookup metadata.
 # The displayed title and scene are restored by content_loader and are compared.
 EVENT_FIELD_IGNORES = frozenset((
-    'lines', 'after', 'choice', 'reasonVariantLines', 'reasonVariants',
+    'lines', 'after', 'choice', 'beatChain', 'reasonVariantLines', 'reasonVariants',
     'graphBinding', 'entryNodeID', 'completionNodeID',
     'start', 'nodes', 'beats', 'titleKey',
 ))
@@ -243,9 +243,14 @@ class ExportedSameGame(unittest.TestCase):
         self.assertEqual(strip(loaded), strip(old))
 
     def test_main_build_saves_open_in_game(self):
-        # A save made by the main build (structure fc91d2..., or older 149614a0... via its reviewed
-        # flagBackfill entry) auto-migrates into the shipped game catalog: no new migration entry.
-        self.assertTrue(save_contract.additive_compatible(L.INVENTORIES[MAIN_SAEYAN], GAME['inventory']))
+        # A save made by an earlier main build (structure fc91d2..., or older 149614a0... via its reviewed
+        # flagBackfill entry) reaches the shipped game catalog. F16 runtime: the last step is the reviewed
+        # mapped entry with eventMerge (30 scene events -> 4 events); test_event_merge covers real saves.
+        self.assertFalse(save_contract.additive_compatible(L.INVENTORIES[MAIN_SAEYAN], GAME['inventory']))
+        merge = [m for m in L.COMPAT['migrations'] if m.get('eventMerge')]
+        self.assertEqual(len(merge), 1)
+        self.assertEqual((merge[0]['kind'], merge[0]['to']), ('mapped', GAME['structureFingerprint']))
+        self.assertEqual(sorted(merge[0]['eventMerge']), ['p3.common.m03', 'p3.common.m05', 'p3.common.m07', 'p3.common.m10'])
         self.assertTrue(save_contract.additive_compatible(L.INVENTORIES[MAIN_LUA], L.lua()['inventory']))
         run = P.LegalRun(V4, 'main-mid', 0, 'gt', P.schedule_for(P.witness(0, 'gt')), 'happy')
         state = run.run_until(lambda s: s['mode'] == 'boundary')

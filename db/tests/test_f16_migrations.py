@@ -78,19 +78,19 @@ class F16MigrationTests(unittest.TestCase):
 
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'MIGRATED 1 -> 13 steps=001,002,003,004,005,006,007,008,009,010,011,012\n')
-        self.assertEqual(yeardb.seed_format_version(self.seed), 13)
+        self.assertEqual(stdout, 'MIGRATED 1 -> 14 steps=001,002,003,004,005,006,007,008,009,010,011,012,013\n')
+        self.assertEqual(yeardb.seed_format_version(self.seed), 14)
         fx.assert_k1(self, self.seed, self.highlight)
         after = fx.snapshot_jsonl(self.seed)
 
         code, stdout, err = self._run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'NOOP seed_format_version=13\n')
+        self.assertEqual(stdout, 'NOOP seed_format_version=14\n')
         self.assertEqual(fx.snapshot_jsonl(self.seed), after)
 
         code, stdout, err = self._run_migrate('--check')
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'OK migration: seed_format_version=13 pending=0\n')
+        self.assertEqual(stdout, 'OK migration: seed_format_version=14 pending=0\n')
 
         conn = yeardb.build(':memory:', self.seed)
         try:

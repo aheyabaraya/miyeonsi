@@ -78,21 +78,31 @@ def convert(catalog, seed_dir, save_contract):
         format5_event.encode_display(row, eid, put)
         row['beats'] = []
         beat_ids = {}
+        authored_beats = original.get('beatChain') or []
+        if authored_beats:
+            for beat in authored_beats:
+                item = {k: copy.deepcopy(beat[k]) for k in ('id', 'order', 'scene', 'sceneInfo',
+                         'audio', 'video', 'activeCastIDs') if k in beat}
+                format5_event.encode_display(item, eid + '.' + beat['id'], put)
+                row['beats'].append(item)
         row['start'] = event['start']
         row['nodes'] = []
         for nid, node in catalog['nodes'].items():
             if node['eventID'] != eid:
                 continue
-            beat_key = (node['scene'], bool(node.get('classScene')))
-            if beat_key not in beat_ids:
+            beat_key = (node.get('beat') or authored_beats[0]['id']) if authored_beats else (node['scene'], bool(node.get('classScene')))
+            if not authored_beats and beat_key not in beat_ids:
                 bid = 'b%d' % len(beat_ids)
                 beat_ids[beat_key] = bid
                 beat = {'id': bid, 'order': (len(beat_ids)) * 100, 'scene': node['scene']}
                 if beat_key[1]:
                     beat['classScene'] = True
                 row['beats'].append(beat)
-            out = {'id': nid, 'kind': node['kind'], 'beat': beat_ids[beat_key], 'scene': node['scene']}
-            if node['activeCastIDs'] != event.get('activeCastIDs', []):
+            beat_id = beat_key if authored_beats else beat_ids[beat_key]
+            out = {'id': nid, 'kind': node['kind'], 'beat': beat_id, 'scene': node['scene']}
+            expected_active = (next(b for b in row['beats'] if b['id'] == beat_id).get('activeCastIDs', event.get('activeCastIDs', []))
+                               if authored_beats else event.get('activeCastIDs', []))
+            if node['activeCastIDs'] != expected_active:
                 raise ValueError('Node active casts differ from event: ' + nid)
             if node.get('pose', 'neutral') != 'neutral':
                 out['pose'] = node['pose']

@@ -186,6 +186,7 @@ def run():
     channel_of = {s['sceneID']: s.get('dialogueChannel', 'spoken') for e in scenes['events'] for s in e['scenes']}
     scene_event = {s['sceneID']: e['eventID'] for e in scenes['events'] for s in e['scenes']}
     seed_events = {r['event_id']: r for r in _jsonl('event.jsonl')}
+    seed_beats = {r['beat_id']: r for r in _jsonl('template_beat.jsonl')}
     range_rows = stage_range_rows()
     ranges = load_stage_ranges(rows=range_rows)
     voice_off = voice_off_map()
@@ -193,7 +194,8 @@ def run():
     rows = []
     skipped = Counter()
     for r in _jsonl('event_line.jsonl'):
-        m = EVENT_RE.match(r['event_id'])
+        beat_id = r.get('beat_id') or (r.get('option_id') or '').split('.choice.', 1)[0]
+        m = EVENT_RE.match(beat_id)
         if not m:
             continue
         mm = m.group(1)
@@ -212,7 +214,9 @@ def run():
             tier = registers[mm][cid]
             meet = meetings.get(cid)
             before = bool(meet) and order.get(r['event_id'], ('9999', 0)) <= order[meet['last']]
-            ref = _scene_ref(seed_events.get(r['event_id'], {}))
+            ref = (seed_beats.get(beat_id, {}).get('extra_json') or {}).get('sceneInfo', {}).get('sceneID')
+            if ref is None:
+                ref = _scene_ref(seed_events.get(r['event_id'], {}))
             key = (scene_event.get(ref), ref, cid)
             if key in ranges:
                 stages, source = ranges[key], SOURCE_RANGE
@@ -246,7 +250,7 @@ def run():
             skipped[sp] += 1
     options = defaultdict(list)
     for r in _jsonl('choice_option.jsonl'):
-        m = EVENT_RE.match(r['event_id'])
+        m = EVENT_RE.match(r['beat_id'])
         if not m:
             continue
         ctx = {'lineID': r['option_id'], 'speakerID': 'player', 'channel': 'choice', 'addressee': 'player',
@@ -254,7 +258,7 @@ def run():
         res = check_line(r['text'], player, ctx, cast_catalog=catalog)
         row = {'lineID': r['option_id'], 'scene': f'm{m.group(1)}.{m.group(2)}', 'speaker': 'player', 'kind': 'choice',
                'text': r['text'], 'verdict': res['verdict'], 'issues': res['issues'], '_line': res}
-        options[r['event_id']].append(row)
+        options[r['beat_id']].append(row)
         rows.append(row)
     for eid, opts in options.items():
         skew = choice_skew([o['text'] for o in opts])
