@@ -1,7 +1,7 @@
 """CLI for prototype event counts, budget checks and validation."""
 import argparse
 import json
-from . import budget, count, ranges, scenes, scene_seed, score_table
+from . import budget, count, ranges, scenes, scene_seed, quick_seed, score_table
 from .model import events, unresolved
 
 
@@ -26,6 +26,14 @@ def render(command, result):
             lines.append(' | '.join([name] + [row['bands'][band]['status'] for band in bands] + [row['status']]))
         lines.append(' | '.join(['R11'] + ['static'] * len(bands) + [result['R11']['status']]))
         lines.append(' | '.join(['R12'] + ['static'] * len(bands) + [result['R12']['status']]))
+        lines.append(' | '.join(['R13'] + ['static'] * len(bands) + [result['R13']['status']]))
+        lines.append('R13 departures: ' + str(len(result['R13']['departures'])) + '; branches: ' +
+                     ', '.join(f'{key}={value}' for key, value in result['R13']['branchCounts'].items()))
+        for departure in result['R13']['departures']:
+            lines.append('R13 INFO %s/%s/%s/%s: %s %s -> %s %s' % (
+                departure['policy'], departure['target'], departure['band'], departure['bound'],
+                departure['date'], departure['event'], departure['branch']['ending'],
+                departure['branch']['cast'] or 'common'))
         lines.append('R1 cast.01 letter final affection (pessimistic/optimistic): ' + ', '.join(
             f'{band}={result["R1"]["bands"][band]["bounds"]["pessimistic"]}/'
             f'{result["R1"]["bands"][band]["bounds"]["optimistic"]}' for band in bands))
@@ -116,7 +124,7 @@ def render(command, result):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=('count', 'budget', 'validate', 'scenes', 'seed-scenes', 'ranges', 'score-table'))
+    parser.add_argument('command', choices=('count', 'budget', 'validate', 'scenes', 'seed-scenes', 'seed-quick-endings', 'ranges', 'score-table'))
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--storage', action='store_true', help='scenes: also hash the background files outside git')
     parser.add_argument('--block', help='scenes: print the line-agent scene context for one scene ID')
@@ -144,6 +152,9 @@ def main(argv=None):
         return
     if args.command == 'seed-scenes':
         print('SEEDED scene-fill events: ' + json.dumps(scene_seed.build(), sort_keys=True))
+        return
+    if args.command == 'seed-quick-endings':
+        print('SEEDED quick endings: ' + json.dumps(quick_seed.build(), sort_keys=True))
         return
     if args.command == 'scenes' and args.block:
         print(json.dumps(scenes.scene_block(args.block), ensure_ascii=False, indent=1))

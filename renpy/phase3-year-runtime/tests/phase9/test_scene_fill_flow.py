@@ -235,7 +235,7 @@ class MultiBeatEvents(unittest.TestCase):
 
     def test_every_beat_has_background_and_badge(self):
         ids = {s['sceneID']: s for e in SCENES['events'] for s in e['scenes']}
-        beats = [b for e in L.YEAR['events'] for b in e.get('beatChain', [])]
+        beats = [b for e in L.YEAR['events'] if e['id'] in MERGED for b in e.get('beatChain', [])]
         self.assertEqual(len(beats), 30)
         for beat in beats:
             scene = ids[beat['sceneInfo']['sceneID']]

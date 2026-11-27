@@ -346,11 +346,25 @@ def compile_catalog(raw):
             ending = catalog['endings'].get(ending_id)
             require(ending is not None and ending['routeID'] == rid and ending['gameCastID'] == route['gameCastID'] and ending['kind'] == kind, 'Ending mapping mismatch')
     require(len(route_casts) == len(set(route_casts)), 'Each active route owns one game cast')
+    quick_endings = [e for e in catalog['endings'].values() if e['kind'] == 'quick']
+    quick_rule = rules.get('quickEnding')
+    require((quick_rule is not None) == bool(quick_endings), 'Quick ending rule mismatch')
+    if quick_endings:
+        require(isinstance(quick_rule, dict) and set(quick_rule) == {'minAffection'} and
+                type(quick_rule['minAffection']) is int and 0 <= quick_rule['minAffection'] <= 100,
+                'Invalid quick ending rule')
+    quick_casts = set()
     for ending in catalog['endings'].values():
         require(ending.get('official') is False and ending.get('contentScope') == 'annual-development-only', 'Unready official ending')
         event = catalog['events'].get(ending['eventID'])
         require(event is not None and event['type'] == 'ending' and event['gameCastID'] == ending['gameCastID'], 'Ending event mismatch')
         require(ending['routeID'] is None or ending['routeID'] in catalog['routes'], 'Unknown ending route')
+        if ending['kind'] == 'quick':
+            cid = ending['gameCastID']
+            require(ending['routeID'] is None and cid in catalog['casts'] and cid not in route_casts,
+                    'Invalid quick ending cast or route')
+            require(cid not in quick_casts, 'Duplicate quick ending cast')
+            quick_casts.add(cid)
         require(event.get('availability') == {'resolvedEndingID':ending['endingID']}, 'Ending availability mapping mismatch')
         if event.get('reasonVariants'):
             require(set(event.get('reasonVariantLines',{}))==set(event['reasonVariants']), 'Ending reason variant mapping mismatch')
@@ -1053,7 +1067,31 @@ def _all_departed(state,catalog):
     casts=[r['gameCastID'] for r in catalog['routes'].values() if r.get('runtimeEnabled')]
     return bool(casts) and all(state['relationships'][c]['flags'].get('dropped') or state['relationships'][c]['flags'].get('cut') for c in casts)
 
+def _quick_ending_id(state,catalog):
+    rule = catalog['rules'].get('quickEnding')
+    if rule is None:
+        return None
+    best = None
+    for ending in catalog['endings'].values():
+        if ending['kind'] != 'quick':
+            continue
+        rel = state['relationships'][ending['gameCastID']]
+        flags = rel['flags']
+        if not flags.get('introduced') or flags.get('dropped') or flags.get('cut'):
+            continue
+        value = rel['affection']
+        if value >= rule['minAffection'] and (best is None or value > best[0]):
+            best = (value, ending['endingID'])
+    return best[1] if best else None
+
 def _after_completion(state,catalog,event_id,return_point):
+    if _all_departed(state,catalog):
+        # RC12: nobody on a route is left, so the year closes here (checked before the route boundary).
+        # A remaining heroine at rules.quickEnding.minAffection gets her short ending instead of the common close.
+        ending_id = _quick_ending_id(state,catalog) or catalog['rules']['commonCloseEndingID']
+        ending=copy.deepcopy(catalog['endings'][ending_id])
+        ending.update(reason='all_departed',resolvedAtRevision=state['revision']+1)
+        _begin_ending(state,catalog,ending); return
     boundaries=[b for b in catalog['boundaries'].values() if b['afterEventID']==event_id]
     if boundaries:
         boundary=boundaries[0]; bid=boundary['id']; require(bid not in state['processedBoundaryIDs'],'Boundary already processed')
@@ -1062,11 +1100,6 @@ def _after_completion(state,catalog,event_id,return_point):
             state['pendingBoundaryID']=bid; state['mode']='boundary'; return
         require(state['route']['chosenRouteID']==boundary['routeID'],'Wrong finale route')
         ending=resolve_ending(state,catalog); state['processedBoundaryIDs'].append(bid); _begin_ending(state,catalog,ending); return
-    if _all_departed(state,catalog):
-        # RC12: nobody is left to pursue; close the year now.
-        ending=copy.deepcopy(catalog['endings'][catalog['rules']['commonCloseEndingID']])
-        ending.update(reason='all_departed',resolvedAtRevision=state['revision']+1)
-        _begin_ending(state,catalog,ending); return
     _resume(state,catalog,return_point)
 
 def execute(state,catalog,command):
@@ -1305,9 +1338,12 @@ def validate_state(state,catalog):
         require(ending['endingID'] in catalog['endings'],'Unknown ending ID')
         definition=catalog['endings'][ending['endingID']]
         require(all(ending.get(k)==definition[k] for k in ENDING_STRUCTURE_KEYS),'Ending mapping mismatch')
-        reasons={'happy':{'affection100_and_identity'}, 'hidden':{'affection100_bond100_without_identity'}, 'bad':{'comparison_B_other_combination_development_only'}, 'early_close':set(EARLY_CLOSE_REASONS)}
+        reasons={'happy':{'affection100_and_identity'}, 'hidden':{'affection100_bond100_without_identity'}, 'bad':{'comparison_B_other_combination_development_only'}, 'early_close':set(EARLY_CLOSE_REASONS), 'quick':{'all_departed'}}
         require(ending.get('reason') in reasons.get(definition['kind'],set()), 'Ending reason mismatch')
-        require(ending['routeID']==rid and ending['gameCastID']==route['chosenGameCastID'],'Ending route mismatch')
+        if definition['kind'] == 'quick':
+            require(ending['routeID'] is None and rid is None, 'Ending route mismatch')
+        else:
+            require(ending['routeID']==rid and ending['gameCastID']==route['chosenGameCastID'],'Ending route mismatch')
         require(type(ending['resolvedAtRevision']) is int and 0<ending['resolvedAtRevision']<=state['revision'],'Invalid ending revision')
         require(cursor['eventID']==ending['eventID'] and state['mode'] in ('story','ending'),'Ending progression mismatch')
     else: require(not state['endingSeen'],'Missing ending result')

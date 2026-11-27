@@ -723,6 +723,44 @@
     "structure": "draft_contract"
    }
   },
+  "p3.lua.ending.quick": {
+   "beatContract": [
+    "entry",
+    "choice beat 1",
+    "choice beat 2",
+    "ending beat"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "endingID": "draft.guest.04.quick",
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "minimumDialogueLines": 16,
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "루트 히로인이 모두 떠난 뒤 80 이상인 루아의 짧은 결말: 도입 → 쪽지 → 대답 → 마무리. 계절·날짜를 단정하지 않음.",
+   "reads": [],
+   "returnPoint": "postrun",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "docs/design/quick-ending/quick-endings.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract",
+    "writer": "Claude (prototype exception route)"
+   }
+  },
   "p3.naingi.b01": {
    "beatContract": [
     "현재의일상질문",
@@ -973,6 +1011,44 @@
     "engineQA": "NOT_RUN",
     "runtimeEnabled": false,
     "structure": "draft_contract"
+   }
+  },
+  "p3.natsu.ending.quick": {
+   "beatContract": [
+    "entry",
+    "choice beat 1",
+    "choice beat 2",
+    "ending beat"
+   ],
+   "callbacks": [],
+   "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+   "completionNodeID": null,
+   "endingID": "draft.guest.08.quick",
+   "entryNodeID": null,
+   "knowledgeDisclosure": [],
+   "minimumDialogueLines": 16,
+   "presentationContract": {
+    "clockLabel": "현재 일정",
+    "doNotWrite": "optionalA/B 뒤에 earlier morning/daytime으로 되감는 문구; 그림의 dusk를 게임시각으로 단정",
+    "lightingIsClock": false,
+    "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only",
+    "reuseExistingScene": "dorm_evening"
+   },
+   "purpose": "루트 히로인이 모두 떠난 뒤 80 이상인 나츠의 짧은 결말: 도입 → 자전거 → 대답 → 마무리. 계절·날짜를 단정하지 않음.",
+   "reads": [],
+   "returnPoint": "postrun",
+   "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+   "sourceIDs": [
+    "docs/design/quick-ending/quick-endings.json"
+   ],
+   "status": {
+    "approval": "unapproved",
+    "authored": "full_scene_draft",
+    "contentQA": "static_contract_checked_not_runtime",
+    "engineQA": "NOT_RUN",
+    "runtimeEnabled": false,
+    "structure": "draft_contract",
+    "writer": "Claude (prototype exception route)"
    }
   },
   "p3.saeyan.a01": {

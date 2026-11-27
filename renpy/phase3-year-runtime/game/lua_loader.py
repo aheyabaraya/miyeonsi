@@ -34,6 +34,11 @@ def build_lua_catalog(year_raw, lua_bundle, approved_rules=None):
     # runtime flag inventory stable while the annual catalog gains F16 flow rules.
     raw['rules'].pop('eventOutcome', None)
     raw['rules'].pop('dropout', None)
+    raw['rules'].pop('quickEnding', None)
+    quick_events = {ending['eventID'] for ending in raw['endings'] if ending['kind'] == 'quick'}
+    raw['endings'] = [ending for ending in raw['endings'] if ending['kind'] != 'quick']
+    raw['events'] = [event for event in raw['events'] if event['id'] not in quick_events]
+    raw['manifest']['enabledEvents'] = [eid for eid in raw['manifest']['enabledEvents'] if eid not in quick_events]
     f16_flags = {'present', 'dropped', 'trend.down1', 'reached20', 'cut', 'contender'}
     raw['relationshipFlags'] = [flag for flag in raw['relationshipFlags']
                                 if flag not in f16_flags and not flag.startswith('concl.p3.common.m')]

@@ -1,7 +1,7 @@
 """CLI: python3 -m db.tools.voice check|scene-report  (exit 0 = no fail, 1 = fail found, 2 = usage/profile error)."""
 import argparse, json, sys
 from . import check_line, check_variants, load_profile, VoiceProfileError
-from . import scene_report
+from . import scene_report, quick_report
 
 
 def _check(args):
@@ -62,7 +62,17 @@ def main(argv=None):
     c.add_argument('--out')
     s = sub.add_parser('scene-report', help='check the scene-fill draft lines in the seed and write the report JSON')
     s.add_argument('--check', action='store_true', help='only verify that the written report is current')
+    q = sub.add_parser('quick-report', help='check the quick-ending draft lines in the seed')
+    q.add_argument('--check', action='store_true')
     args = ap.parse_args(argv)
+    if args.cmd == 'quick-report':
+        if args.check:
+            fresh, fails = quick_report.check_written()
+            print(f'quick report fresh={fresh} realFailures={fails}')
+            return 0 if fresh and fails == 0 else 1
+        data = quick_report.write()
+        print('WROTE quick report ' + json.dumps(data['summary'], sort_keys=True))
+        return 0
     return _check(args) if args.cmd == 'check' else _scene(args)
 
 
