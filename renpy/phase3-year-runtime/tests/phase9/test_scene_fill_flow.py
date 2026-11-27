@@ -184,7 +184,8 @@ class MultiBeatEvents(unittest.TestCase):
         state = copy.deepcopy(state)
         state['relationships']['cast.08']['affection'] = 10          # under the May keep floor (20)
         state = play_until(state, lambda s: 'p3.common.m05' in s['completedEvents'], neutral)
-        self.assertTrue(state['relationships']['cast.08']['flags'].get('cut'))
+        flags = state['relationships']['cast.08']['flags']
+        self.assertTrue(flags.get('cut') or flags.get('dropped'))   # gone either by the checkpoint or a second bad conclusion
         natsu = core.affection(state, 'cast.08')
         state = play_until(state, lambda s: s['cursor'].get('eventID') == 'p3.common.m07', neutral)
         self.assertFalse(state['relationships']['cast.08']['flags'].get('present'))

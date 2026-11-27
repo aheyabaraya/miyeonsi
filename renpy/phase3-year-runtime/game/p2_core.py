@@ -1195,7 +1195,10 @@ def validate_state(state,catalog):
             event=catalog['events'][occ['eventID']]
             require(oid==occ['entryID']+'/'+event['id']+'/1' and event['id'] not in seen_events, 'Occurrence identity or repetition mismatch')
             seen_events.add(event['id'])
-            if event['type'] not in ('ending','farewell'):
+            if event['type'] not in ('ending','farewell') and not occ['completed']:
+                # Completed occurrences are history: a later build may move an event's window (F83 moved
+                # Saeyan's activity release dates) and past play is never re-judged (RC3, F49). The open
+                # occurrence is still checked; entering an event already checks availability.
                 require(event['availability']['notBefore']<=catalog['calendar'][occ['entryID']]['date']<=event['availability']['notAfter'], 'Occurrence outside date window')
             require(occ['cost']==(event['activity']['cost'] if event['type']=='activity' else 0),'Occurrence cost mismatch')
             _validate_track(occ,catalog)
