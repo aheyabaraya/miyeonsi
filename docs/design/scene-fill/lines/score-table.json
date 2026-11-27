@@ -78,8 +78,8 @@
      "favors": null,
      "deltas": {
       "cast.01": 0,
-      "cast.04": 5,
-      "cast.08": 5
+      "cast.04": 0,
+      "cast.08": 0
      }
     },
     {
@@ -121,7 +121,7 @@
      "deltas": {
       "cast.01": -5,
       "cast.04": -5,
-      "cast.08": 5
+      "cast.08": 0
      }
     },
     {
@@ -133,7 +133,7 @@
      "favors": null,
      "deltas": {
       "cast.01": 0,
-      "cast.04": 5,
+      "cast.04": 0,
       "cast.08": -5
      }
     },
@@ -176,7 +176,7 @@
      "deltas": {
       "cast.01": -5,
       "cast.04": -5,
-      "cast.08": 5
+      "cast.08": 0
      }
     },
     {
@@ -188,7 +188,7 @@
      "favors": null,
      "deltas": {
       "cast.01": 0,
-      "cast.04": 5,
+      "cast.04": 0,
       "cast.08": -5
      }
     },
@@ -353,7 +353,7 @@
      "favors": null,
      "deltas": {
       "cast.01": 0,
-      "cast.04": 5,
+      "cast.04": 0,
       "cast.08": -5
      }
     },
@@ -398,8 +398,8 @@
      "favors": null,
      "deltas": {
       "cast.01": "+5 if memory on else 0",
-      "cast.04": "+5 if memory on else 0",
-      "cast.08": "+5 if memory on else 0"
+      "cast.04": 0,
+      "cast.08": 0
      }
     },
     {
@@ -509,7 +509,7 @@
      "deltas": {
       "cast.01": 0,
       "cast.04": -5,
-      "cast.08": 5
+      "cast.08": 0
      }
     },
     {
@@ -521,7 +521,7 @@
      "favors": null,
      "deltas": {
       "cast.01": 0,
-      "cast.04": 5,
+      "cast.04": 0,
       "cast.08": -5
      }
     },
@@ -576,7 +576,7 @@
      "favors": "@d",
      "deltas": {
       "cast.01": 0,
-      "cast.04": 5,
+      "cast.04": 0,
       "cast.08": 5
      }
     },
@@ -632,7 +632,7 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 0,
+      "cast.01": 5,
       "cast.04": 5,
       "cast.08": 5
      }
@@ -677,7 +677,7 @@
      ],
      "favors": null,
      "deltas": {
-      "cast.01": "+5 if memory on else 0",
+      "cast.01": 0,
       "cast.04": "+5 if memory on else 0",
       "cast.08": "+5 if memory on else 0"
      }
@@ -732,7 +732,7 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 0,
+      "cast.01": 5,
       "cast.04": -5,
       "cast.08": -5
      }
@@ -787,7 +787,7 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
+      "cast.01": 0,
       "cast.04": -5,
       "cast.08": -5
      }
@@ -842,7 +842,7 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
+      "cast.01": 0,
       "cast.04": -5,
       "cast.08": -5
      }

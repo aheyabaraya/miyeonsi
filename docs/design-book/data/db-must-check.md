@@ -24,7 +24,8 @@
 | 함정 | 유형 × 상황 태그 × 하는 일의 미리 정한 값(에이전트 의견 아님). 등장 히로인마다 +5 선택지가 하나 이상(이길 길) | F169~F172 | F23 |
 | 점수 대상 | 한 사건의 효과 대상은 사건 주인 + 등장한 히로인(`event_cast_binding` active)뿐. 무대에 없는 히로인의 호감은 바꾸지 못한다 | `p2_core.compile_catalog` `Cross-cast authored binding` | PR 8, Founder 승인 2026-11-25 |
 | 점수 규칙은 한 곳 | 선택 하나의 점수(극·관계 품질·함정·기억·편들기·달래기·감정 이동·꼬리표)는 `db/tools/eventsys/rules.py`만 계산한다. 규칙 값은 시드에서 읽는다. 사건 끝(결론·이탈·점검)은 런타임 `p2_core`와 같은 결과 | `test_eventsys_rules`, `test_eventsys_parity` | formulas 5절, 계산기 |
-| 80점 예산 | 사건·비트·문턱을 바꾸면 `python3 -m db.tools.eventsys budget`을 다시 돌려 R1~R8을 본다. 미정 값은 비관·낙관 두 번. 여러 명이 함께 80은 괜찮고, 동시에 100이면 실패(배드). 점검 탈락도 관계가 끝나는 길 | `budget.py` | formulas 4절, F26, F27 |
+| 80점 예산 | 사건·비트·문턱을 바꾸면 `python3 -m db.tools.eventsys budget`을 다시 돌려 R1~R10을 본다. 미정 값은 비관·낙관 두 번. 여러 명이 함께 80은 괜찮고, 동시에 100이면 실패(배드). 점검 탈락도 관계가 끝나는 길 | `budget.py` | formulas 4절, F26, F27 |
+| 호감 속도 | 게임에 천장 없음. 비트별 `capSlots`·사다리 층 날짜(계산기 자료 → 점수표 → 시드)로 속도를 정한다. 새얀 활동 해금일은 시드 `event.not_before`(원고 대조 시험은 `paths.RELEASE_F83`만 허용). 바꾸면 `budget`의 R3(시작 0·10에서 창 = 만난 날 + 6개월, 늦어도 9/20 전 80 없음. 20~40은 INFO)·R9(히로인마다 10/25까지 80)·R10(점수 기회 간격: 7일 묶음, 63일 넘는 빈 구간 없음, 간격 3가지 이상, 앞쪽 60% 이하)과 새얀 증인 생성기(`MBTI_BUDGET_calc.py`)를 다시 돌린다 | `budget`, `test_eventsys_budget`, `test_eventsys_window` | F83 |
 | 단계 범위 | 사건·비트·문턱·달력·배역 관계·말투 프로필을 바꾸면 `python3 -m db.tools.eventsys ranges`로 다시 만든다. `ranges --check`가 CSV(와 `build/`의 jsonl)가 최신인지 본다. 말투 검사·대사 생성의 호감 단계는 이 파일에서만(달별 어림표 금지). 관계가 비면 말투 수준은 둘 다 | `ranges --check`, `test_eventsys_ranges` | formulas 5.2½, F43 |
 | 장면에 맞는 대사 | 비트마다 시각·계절·날씨·장소·상황이 있고, 대사는 그것과 어긋나지 않는다. 등장하지 않은 자리는 말하지 않는다. 자리 역할은 동작일 뿐 성격 근거가 아니다(성격·말투는 유형 문서만). 기억·결론·점수를 사실처럼 말하지 않는다 | `python3 -m db.tools.eventsys scenes`(S001~S009), 장면 맥락 쓰기 규칙 R1~R6 | F14, F16, F28 |
 | 장면은 흐름에서 | 날씨·시간·등장·빈값은 비트 하나씩이 아니라 앞 사건(같은 날 본편, 앞 공통 사건의 기억·결론, 등장 표)에서 정한다. 사건마다 `flowBasis` | 문서 검토 | F28 |
