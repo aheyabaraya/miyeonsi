@@ -1045,7 +1045,7 @@ flowchart LR
 | `events[].beatChain` (S) | `yeardb/core.py` | `p2_core.compile_catalog`, `format5.py` | `[{id, order, title, scene, sceneInfo?, audio?, video?, activeCastIDs, activeCastByChoice?, lines, choice?, after}]` |
 | 판 5 `beats[]` (T) | `format5.py` | `content_loader`, `p2_core.beat_meta` | `{id, order, scene, sceneInfo?(열쇠), audio?, video?, activeCastIDs?, activeCastByChoice?}` |
 | `eventMerge` | 이전 줄(사람 검토) | `save_contract._event_merge` | `{새 사건: [옛 사건, …]}` |
-| ~~`capSlots`~~ | (PR #50 검토로 없앰) | — | 자리 목록 대신 `rules.plan`의 비트 `focus` `{mode, open, fallback}` |
+| ~~`capSlots`~~ | (PR #50 검토로 없앰) | — | 자리 목록 대신 `rules.plan`의 비트 `focus` `{mode, open}` |
 
 ### 확장할 때
 - 공통 사건을 더하면 원고·장면을 넣고 `seed-scenes` → `export`. 등장 하한·점검은 `checkpoints.csv`.
@@ -1111,7 +1111,7 @@ Founder 플레이 점검(2026-11-27, `main` `14e8ff7`): 3월 b1~b4가 모든 히
 ```mermaid
 flowchart LR
   FIX["템플릿 정책<br/>scoreFocus · pacing.mainChances"] --> RULE["rules.plan (규칙 하나)"] --> ST["score_table"]
-  RULE --> R11["budget R11 · R12<br/>보이는 비트마다 이길 길, 2개 이상"]
+  RULE --> R11["budget R11 · R12<br/>보이는 비트마다 이길 길, 2개 이상(새얀 혼자 1)"]
   ST --> SEED["seed-scenes<br/>효과 · showWhen"]
   SEED -->|"showWhen"| YD2["yeardb → beats[].showWhen"] --> SKIP["p2_core._settle<br/>거짓이면 다음 비트로"]
   SC["scenes.json present<br/>@focus"] --> SEED
@@ -1129,7 +1129,7 @@ flowchart LR
 | `present_roles_unresolved` | 사람(이유 필수) | `yeardb.check_present_roles` | `{entries: [{beatID, role, reason}]}` |
 | `budget` R11·R12 | `budget.lose_only` | 계산기 시험, PR 검토 | `{status, cases, loseOnly, failures, beats}` · `{status, minimum, short}` |
 | 비트 `scoreFocus`, 사건 `pacing.mainChances` | 계산기 자료(템플릿) → 시드 `extra_json` | `rules.plan` (내보내지 않음) | `'shared'`/`'rotate'`, 정수 |
-| `beats[].showWhen` (S) | `scene_seed`(규칙) → `yeardb` | `p2_core._skip_to` | 조건(그 비트가 열린 히로인 중 하나라도 등장) |
+| `beats[].showWhen` (S) | `scene_seed`(규칙) → `yeardb` | `p2_core._skip_to` | 조건(그 비트가 열린 히로인 중 하나라도 등장). `rotate` 비트와 `@main`에게 닫힌 공유 비트에만 |
 
 ### 확장할 때
 - 새 파생 역할(예: 「b3에서 고른 사람」)은 `DERIVED_ROLES`와 해석 규칙을 함께 더한다. 화면 코드에 캐스트 ID를 쓰지 않는다.

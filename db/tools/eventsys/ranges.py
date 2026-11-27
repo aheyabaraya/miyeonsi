@@ -104,7 +104,7 @@ def beat_deltas(beat, slot, mbti, gaps):
         for emotion in emotions:
             for memories in ([], recalled):
                 for drift in ('@a', '@b'):
-                    # Everyone present, or only this heroine (a score-focus fallback then gains).
+                    # Everyone present, or only this heroine (the stage passed to the score-focus rule).
                     for present in (None, {slot}):
                         for bound in ('pessimistic', 'optimistic'):
                             state = {'affection': 50, 'emotion': emotion, 'memories': list(memories),

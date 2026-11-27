@@ -91,7 +91,8 @@ def render(command, result):
         lines.append('R11 every shown beat has a winning option for someone present, %d binding x presence cases: ' %
                      result['R11']['cases'] + ('lose-only ' + ', '.join(result['R11']['loseOnly']) if result['R11']['loseOnly']
                                                else 'none lose-only'))
-        lines.append('R12 every event shows >= %d decision beats under every presence outcome: ' % result['R12']['minimum'] +
+        lines.append('R12 every event shows >= %d decision beats under every presence outcome (%d with @main alone): ' %
+                     (result['R12']['minimum'], result['R12']['minimumAlone']) +
                      ('; '.join('%s %s %s' % (row['event'], '+'.join(row['present']), row['shown'])
                                 for row in result['R12']['short']) or 'ok'))
         lines.append('Representative player MBTI by target/band:')

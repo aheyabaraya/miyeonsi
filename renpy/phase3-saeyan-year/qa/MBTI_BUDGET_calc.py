@@ -101,7 +101,7 @@ BASE_PLAN = {'2024-02-23': ['archive', 'b01'], '2024-04-19': ['b02'], '2024-05-2
              '2024-06-21': ['b03'], '2024-08-23': ['b04', 'b05']}
 entry_date = {eid: d for d, day in zip(dates, calendar) for eid in mandatory(day)}
 def absent_guard(when):
-    """A score-focus fallback (+5 only while other heroines are absent) is not a chance on a full stage."""
+    """An effect guarded by another heroine's absence (`not present`) is not a chance on a full stage."""
     if not isinstance(when, dict):
         return False
     return when.get('kind') == 'not' or any(absent_guard(c) for c in when.get('conditions', []))

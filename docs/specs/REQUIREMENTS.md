@@ -346,10 +346,10 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 
 | ID | 요구 | 출처 | 기능 | 상태 | 확인 |
 |---|---|---|---|---|---|
-| FR-NLB-01 | 보이는 어느 비트도 그 비트에 선 모든 히로인에게 0·−5만 남기지 않는다(모든 배정·등장 결과) | Founder 플레이 점검 2026-11-27, PR #50 검토 | FS-NLB-01·06·07 | 충족 | 계산기 R11 PASS(186경우), `test_eventsys_budget`, `test_scene_fill_flow` 혼자 5월 |
-| FR-NLB-02 | 이른 80은 비트를 막지 않고 사건 사이 배분으로 맞춘다. R1~R10(R3 시작 0·10, R9·R10 포함)이 계속 통과한다 | Founder 같은 점검, F83 | FS-NLB-02 | **부분**: R3 한 경우(새얀만 쫓아 혼자인 5·7월, opt 시작 0 8/23) Founder 판단 대기 | `eventsys budget` |
+| FR-NLB-01 | 보이는 어느 비트도 그 비트에 선 모든 히로인에게 0·−5만 남기지 않는다(모든 배정·등장 결과) | Founder 플레이 점검 2026-11-27, PR #50 검토 | FS-NLB-01·06·07 | 충족 | 계산기 R11 PASS(184경우), `test_eventsys_budget`, `test_scene_fill_flow` 혼자 5월 |
+| FR-NLB-02 | 이른 80은 비트를 막지 않고 사건 사이 배분으로 맞춘다. R1~R10(R3 시작 0·10, R9·R10 포함)이 계속 통과한다 | Founder 같은 점검, F83 | FS-NLB-02 | 충족 | `eventsys budget`(R3 시작 0·10 모두 9/20 이후) |
 | FR-NLB-05 | 누가 +를 받는지는 규칙 하나가 정하고 데이터는 정책만 가진다(생성기·최종 게임과 같은 계약) | PR #50 검토 | FS-NLB-02 | 충족 | `ScoreFocusRuleTests`, `E_CAP_SLOTS` |
-| FR-NLB-06 | 어떤 등장 결과에서도 사건이 결정 비트 2개 이상 + 마무리를 보인다 | PR #50 검토 | FS-NLB-06 | 충족 | 계산기 R12 |
+| FR-NLB-06 | 어떤 등장 결과에서도 사건이 결정 비트 2개 이상 + 마무리를 보인다. 새얀만 등장하면 1개 이상 | PR #50 검토, Founder 안 나 | FS-NLB-06 | 충족 | 계산기 R12 |
 | FR-NLB-03 | 앞선 선택으로 정해지는 등장 히로인이 화면에 선다(3월 b6) | Founder 같은 점검 | FS-NLB-03·04 | 충족 | `test_present_roles`, Ren'Py 3월 걷기 화면 |
 | FR-NLB-04 | 풀리지 않는 장면 등장 역할은 내보내기에서 조용히 사라지지 않는다 | 같음 | FS-NLB-05 | 충족 | `test_present_roles`, `yeardb.py check` |
 | NFR-NLB-01 | 등장 해석은 데이터로만(시드 → 내보내기 → 비트 메타). 화면 코드에 캐스트 ID를 쓰지 않는다 | 공통 원칙 | FS-NLB-03·04 | 충족 | 코드 검토 |

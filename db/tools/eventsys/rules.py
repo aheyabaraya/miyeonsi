@@ -155,28 +155,23 @@ def focus_mode(beat):
 def may_gain(beat, slot, present=None):
     """True when `slot` may take a positive score at this beat (the plan in beat['focus']).
 
-    present: the slots on stage, or None for everyone bound (the design plan). A fallback slot gains
-    only when every open slot and every earlier fallback slot is absent."""
+    `present` is accepted for callers that pass the stage; a slot outside the plan's open list never gains
+    (a beat whose open slots are all absent is skipped instead, `shown`)."""
     plan = beat.get('focus')
-    if not plan or slot == '@focus':
-        return True
-    if slot in plan['open']:
-        return True
-    if slot not in plan['fallback']:
-        return False
-    if present is None:
-        return False
-    ahead = plan['open'] + plan['fallback'][:plan['fallback'].index(slot)]
-    return not any(other in present for other in ahead)
+    return not plan or slot == '@focus' or slot in plan['open']
 
 
 def show_slots(beat):
-    """Slots whose presence shows this beat, or None when it is always shown (rule step 5)."""
+    """Slots whose presence shows this beat, or None when it is always shown (rule step 5).
+
+    A rotate beat, and a shared beat that closes a bound slot (@main past her count), are shown only while
+    a slot they open to is present. A beat nobody can win stays shown, so R11 reports it instead of hiding it."""
     plan = beat.get('focus')
-    if not plan or plan['mode'] != ROTATE or not plan['open']:
-        # A rotate beat nobody can win stays shown, so R11 reports it instead of hiding it.
+    if not plan or not plan['open'] or plan['open'] == ['@focus']:
         return None
-    return list(plan['open'])
+    if plan['mode'] == ROTATE or set(plan['open']) != set(beat.get('slots', [])):
+        return list(plan['open'])
+    return None
 
 
 def shown(beat, present=None):
@@ -228,18 +223,19 @@ def plan(events, bindings):
     """Score focus for every beat of the common events, in calendar order.
 
     bindings: {eventID: {'slots': {slot: castID}, 'mbti': {castID: MBTI}}} (the slot candidates bound).
-    Returns {beatID: {'mode', 'open': [slots], 'fallback': [slots]}}.
+    Returns {beatID: {'mode', 'open': [slots]}}.
 
     1. @main's EV16 count (`pacing.mainChances`) is spent on memory beats, then beats where @main stands
-       alone, then the other shared beats in beat order; past the count @main is a fallback there.
+       alone, then the other shared beats in beat order; past the count that shared beat closes to her.
     2. What is left goes to rotate beats where @main can gain, evenly spaced (ties to the earlier beat).
     3. Every other rotate beat opens to one slot that can gain: fewest chances so far in the year
        (common events, everyone present, each shared beat a chance for every open slot), then the heroine
        met for the first time at this event, then the one picked less recently, then slot order.
     4. From WINDOWS_OPEN every heroine's pacing window is open: rotate beats open to every slot but @main.
-    5. A rotate beat is shown only when a slot it opens to is present (`shown`); otherwise it is skipped,
-       so it never shows only 0/-5 and never hands its +5 to someone else (Founder: no blocking, F83 pacing).
-       A shared beat is always shown; @main past her count is its fallback (gains when no open slot is present)."""
+    5. A beat is shown only while a slot it opens to is present (`shown`): a rotate beat, and a shared beat
+       closed to @main past her count. Otherwise it is skipped, so it never shows only 0/-5 and never hands
+       its +5 to someone else (Founder: no blocking; F83 pacing; PR #50 option C). A shared beat open to every
+       bound slot is always shown."""
     counts, last, result, tick = {}, {}, {}, 0
     for event in sorted(events, key=event_date):
         binding = bindings[event['eventID']]
@@ -278,7 +274,7 @@ def plan(events, bindings):
             tick += 1
             bid = beat['beatID']
             if beat['slots'] == ['@focus']:
-                entry = {'mode': SHARED, 'open': ['@focus'], 'fallback': []}
+                entry = {'mode': SHARED, 'open': ['@focus']}
                 for slot in bound:
                     counts[slot] = counts.get(slot, 0) + 1
                 result[bid] = entry
@@ -286,16 +282,15 @@ def plan(events, bindings):
             here = [slot for slot in bound if slot in beat['slots']]
             if mode[bid] == SHARED:
                 opened = [slot for slot in here if slot != MAIN or main_open.get(bid, True)]
-                fallback = [MAIN] if MAIN in here and MAIN not in opened else []
             elif bid in alone or bid in main_pick:
-                opened, fallback = [MAIN], []
+                opened = [MAIN]
             else:
                 others = sorted((slot for slot in able[bid] if slot != MAIN), key=rank)
-                opened, fallback = (others if late else others[:1]), []
+                opened = others if late else others[:1]
             for slot in opened:
                 counts[slot] = counts.get(slot, 0) + 1
                 last[slot] = tick
-            result[bid] = {'mode': mode[bid], 'open': opened, 'fallback': fallback}
+            result[bid] = {'mode': mode[bid], 'open': opened}
     return result
 
 

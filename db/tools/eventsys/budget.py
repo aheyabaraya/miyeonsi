@@ -127,8 +127,7 @@ def spacing(run, cast):
 def _winners(beat, binding, present):
     """slot -> option keys that raise that slot with `present` (a set of slots) on stage.
 
-    The score-focus plan on the beat decides who may gain (a fallback slot gains when the slots ahead of
-    it are absent). Two options depend on an earlier choice and count only when every possible holder
+    The score-focus plan on the beat decides who may gain. Two options depend on an earlier choice and count only when every possible holder
     gains: a memory option (the walk or concert memory can belong to anyone present, the 5월 b2 case in
     the 2026-11-27 play check) and an option for the drift slot @d (with both @a and @b present either
     may be the drift heroine). A @focus beat stands for each present candidate in turn."""
@@ -157,12 +156,19 @@ def _winners(beat, binding, present):
     return found
 
 
-MIN_SHOWN = 2   # decision beats every event still shows under any presence outcome (plus the wrap-up)
+MIN_SHOWN = 2        # decision beats every event shows under any presence outcome (plus the wrap-up) ...
+MIN_SHOWN_ALONE = 1  # ... except when @main is the only heroine present (Founder 2026-11-27, option 나)
+
+
+def min_shown(present):
+    """R12 minimum for one presence outcome: 1 when @main stands alone, otherwise MIN_SHOWN."""
+    return MIN_SHOWN_ALONE if set(present) == {rules.MAIN} else MIN_SHOWN
 
 
 def lose_only(event_data=None):
     """R11: no beat actually shown leaves every heroine present with only 0 or -5 (static, neutral state).
-    R12 (same pass): every event shows at least MIN_SHOWN decision beats under every presence outcome.
+    R12 (same pass): every event shows at least MIN_SHOWN decision beats under every presence outcome, or
+    MIN_SHOWN_ALONE when @main is the only heroine present (option 나: May with only Saeyan shows b2 alone).
 
     Checked for the prototype binding and with @a/@b swapped (a template bound to other casts, or
     presence ranking), and for every presence outcome: March has everyone; May, July and October every
@@ -183,8 +189,8 @@ def lose_only(event_data=None):
             for present in outcomes:
                 shown_beats = [beat['beatID'] for beat in event['beats'] if rules.shown(beat, present)
                                and beat.get('kind', 'decision') == 'decision']
-                if len(shown_beats) < MIN_SHOWN:
-                    short.append({'event': event['eventID'], 'swapped': swap,
+                if len(shown_beats) < min_shown(present):
+                    short.append({'event': event['eventID'], 'swapped': swap, 'minimum': min_shown(present),
                                   'present': sorted(binding['slots'][slot] for slot in present), 'shown': shown_beats})
                 for beat in event['beats']:
                     if not rules.shown(beat, present):
@@ -204,7 +210,8 @@ def lose_only(event_data=None):
                         failing.append(row)
     return {'status': 'FAIL' if failing else 'PASS', 'beats': rows, 'cases': checked,
             'loseOnly': sorted({row['beat'] for row in failing}), 'failures': failing,
-            'shownBeats': {'status': 'FAIL' if short else 'PASS', 'minimum': MIN_SHOWN, 'short': short},
+            'shownBeats': {'status': 'FAIL' if short else 'PASS', 'minimum': MIN_SHOWN, 'minimumAlone': MIN_SHOWN_ALONE,
+                           'short': short},
             'decision': 'Founder play check 2026-11-27; PR #50 review (every binding and presence outcome)',
             'meaning': 'Every beat actually shown offers at least one option with a positive delta for at least one heroine '
                        'present in it (a @focus beat: for each focus candidate), for the prototype binding and '
@@ -376,7 +383,8 @@ def calculate():
     result['R11'] = lose_only(fixture)
     result['R12'] = dict(result['R11'].pop('shownBeats'), decision='PR #50 review: beat skipping guard',
                          meaning='Every event shows at least %d decision beats (plus the wrap-up) under every '
-                                 'binding and presence outcome' % MIN_SHOWN)
+                                 'binding and presence outcome; %d when @main is the only heroine present '
+                                 '(Founder 2026-11-27, option 나)' % (MIN_SHOWN, MIN_SHOWN_ALONE))
     result['R3'].update(decision='F83', months=window.MONTHS, latest=window.LATEST, policies=list(POLICIES),
                         measuredBands=list(R3_BANDS),
                         meaning='No first 80 before the heroine\'s window (first met + %d months, every window open by %s), '

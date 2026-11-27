@@ -363,7 +363,7 @@ def build():
                 beat_extra['scoreFocus'] = rules.focus_mode(fixture_beat)
                 show = rules.show_slots(fixture_beat)
                 if show is not None:
-                    # Rule step 5: a rotate beat plays only while a heroine it opens to is present.
+                    # Rule step 5: the beat plays only while a heroine it opens to is present.
                     beat_extra['showWhenConditionID'] = b.cond(('any', [('present', SLOT_CAST[slot]) for slot in show]))
             focus_from = None
             if '@focus' in scene['present']:
@@ -448,11 +448,6 @@ def build():
                             b.effect(oid, cid, 5, when=spec)
                     elif amount:
                         b.effect(oid, cid, amount)
-                # Score-focus fallback: the next heroine gains when the ones ahead of her are absent.
-                for cid, row in (score.get('fallback') or {}).items():
-                    if cid in targets:
-                        b.effect(oid, cid, row['amount'],
-                                 when=('all', [('not', ('present', other)) for other in row['unlessPresent']]))
                 # response lines
                 rseq = 0
                 if 'textByFocus' in opt:

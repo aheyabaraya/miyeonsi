@@ -201,7 +201,7 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
     cast's affection at that moment (ranges.py reads event-entry values through it).
     """
     from . import open as availability
-    from .scene_seed import owned_event
+    from .scene_seed import owned_event, ACT_SINCE
     player, initial = representative_profile(target, band)
     if player is None:
         return {'status': 'UNRESOLVED', 'gap': f'No player MBTI gives {target} starting band {band}',
@@ -283,6 +283,12 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
                 appear(effect['gameCastID'], date, event['id'] + '.onComplete', effect['amount'] > 0, effect['amount'])
                 set_affection(effect['gameCastID'], effect['amount'], date)
         completed.add(event['id'])
+        # Memory keys `act.since.<month>` (a heroine's own activities since that common event) are read by
+        # the memory beats; the seed guards them on completedEvent, so the calendar run records them the same way.
+        for key, by_cast in ACT_SINCE.items():
+            for cid, event_ids in by_cast.items():
+                if event['id'] in event_ids and cid in memories:
+                    memories[cid].add(key)
 
     def common(event, date):
         nonlocal slipped
@@ -315,7 +321,6 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
                 state = {'affection': relationships[cid]['affection'], 'emotion': active_emotions[cid],
                          'memories': memories[cid], 'firstReaction': not reacted[cid],
                          'driftSlot': inverse.get(drift_cast),
-                         # score focus: a fallback slot gains when the slots ahead of it are absent
                          'present': {inverse[c] for c in present}}
                 return score_bound(option, beat, slot, mbti[cid], state, bound, gaps)
             options = beat['options']

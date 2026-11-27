@@ -56,7 +56,7 @@
     "p3.common.m07",
     "p3.common.m10"
   ],
-  "sourceSHA256": "c14eff17cf01db0d7d83f1572b661c72a35960871ff5d739ddec56dc6aba3c56",
+  "sourceSHA256": "0d7a9d3d0a6c070756e23ae6381e23814fd634a93cd458d20f1abb2e2ec34a99",
   "bindings": {
     "p3.common.prologue": {
       "templateID": "normalized.p3.common.prologue.v1",
@@ -19361,50 +19361,7 @@
                   "id": "present",
                   "value": true
                 },
-                "effects": [
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.01",
-                    "amount": 5,
-                    "when": {
-                      "kind": "all",
-                      "conditions": [
-                        {
-                          "kind": "all",
-                          "conditions": [
-                            {
-                              "kind": "not",
-                              "condition": {
-                                "kind": "flag",
-                                "scope": "relationship",
-                                "gameCastID": "cast.04",
-                                "id": "present",
-                                "value": true
-                              }
-                            },
-                            {
-                              "kind": "not",
-                              "condition": {
-                                "kind": "flag",
-                                "scope": "relationship",
-                                "gameCastID": "cast.08",
-                                "id": "present",
-                                "value": true
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "kind": "flag",
-                          "scope": "relationship",
-                          "gameCastID": "cast.01",
-                          "id": "present",
-                          "value": true
-                        }
-                      ]
-                    }
-                  }
-                ]
+                "effects": []
               },
               {
                 "id": "node0061choice01",

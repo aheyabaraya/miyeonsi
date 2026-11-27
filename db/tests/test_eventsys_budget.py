@@ -76,8 +76,8 @@ class PacingTests(unittest.TestCase):
         self.assertEqual(run['checkpoints']['7월']['cast.04']['affection'], 100)
         self.assertNotIn('release', run)
 
-    def test_r1_to_r11_pass(self):
-        for name in [f'R{i}' for i in range(1, 12)]:
+    def test_r1_to_r12_pass(self):
+        for name in [f'R{i}' for i in range(1, 13)]:
             with self.subTest(rule=name):
                 self.assertEqual(self.report[name]['status'], 'PASS')
 
@@ -182,7 +182,14 @@ class LoseOnlyBeatTests(unittest.TestCase):
 
     def test_r12_every_event_keeps_two_shown_beats(self):
         r12 = budget.calculate()['R12']
-        self.assertEqual((r12['status'], r12['minimum'], r12['short']), ('PASS', 2, []))
+        self.assertEqual((r12['status'], r12['minimum'], r12['minimumAlone'], r12['short']), ('PASS', 2, 1, []))
+        # The minimum is 1 exactly when @main stands alone (Founder 2026-11-27, option 나), 2 otherwise.
+        self.assertEqual(budget.min_shown({'@main'}), 1)
+        for present in ({'@a'}, {'@b'}, {'@main', '@a'}, {'@main', '@b'}, {'@a', '@b'}, {'@main', '@a', '@b'}):
+            self.assertEqual(budget.min_shown(present), 2, present)
+        # May with only Saeyan shows b2 alone: one beat, allowed by the solo minimum.
+        may = next(event for event in events() if event['monthKey'] == '2024-05')
+        self.assertEqual([beat['beatID'] for beat in may['beats'] if rules.shown(beat, {'@main'})], ['m05.b2'])
         # A May where every beat is a rotate beat only 루아 can win: with 루아 absent nothing is shown.
         fixture = copy.deepcopy(events(check_trap_caps=False))
         may = next(event for event in fixture if event['monthKey'] == '2024-05')
@@ -236,15 +243,16 @@ class ScoreFocusRuleTests(unittest.TestCase):
             if entry['mode'] == 'rotate' and not bid.startswith('m10'):
                 with self.subTest(beat=bid):
                     self.assertEqual(len(entry['open']), 1)
-        self.assertEqual(found['m05.b5']['fallback'], ['@main'])    # @main past her May count: last resort
-        self.assertTrue(all(entry['fallback'] == [] for entry in found.values() if entry['mode'] == 'rotate'))
+        self.assertEqual(found['m05.b5']['open'], ['@a', '@b'])     # shared, closed to @main past her May count
 
     def test_rotate_beat_is_shown_only_with_its_heroine(self):
         _, found = self._table()
         beat = {'focus': found['m05.b1']}                           # opens to 루아 (@a)
         self.assertTrue(rules.shown(beat, {'@main', '@a'}))
         self.assertFalse(rules.shown(beat, {'@main', '@b'}))
-        self.assertTrue(rules.shown({'focus': found['m05.b2']}, {'@main'}))   # shared: always shown
+        self.assertTrue(rules.shown({'focus': found['m05.b2'], 'slots': ['@main', '@a', '@b']}, {'@main'}))   # open to all
+        # A shared beat closed to @main (May b5, past her count) plays only with Lua or Natsu (option 나).
+        self.assertFalse(rules.shown({'focus': found['m05.b5'], 'slots': ['@main', '@a', '@b']}, {'@main'}))
 
     def test_swapped_binding_keeps_one_heroine_per_beat_by_cast(self):
         # With Lua and Natsu swapped between @a and @b the rule follows the casts, not the slot names.

@@ -18542,6 +18542,25 @@
             "cast.04",
             "cast.08"
           ],
+          "showWhen": {
+            "kind": "any",
+            "conditions": [
+              {
+                "kind": "flag",
+                "scope": "relationship",
+                "gameCastID": "cast.04",
+                "id": "present",
+                "value": true
+              },
+              {
+                "kind": "flag",
+                "scope": "relationship",
+                "gameCastID": "cast.08",
+                "id": "present",
+                "value": true
+              }
+            ]
+          },
           "lines": [
             {
               "id": "p3.common.m05.b5.line.001",
@@ -18610,50 +18629,7 @@
                   "id": "present",
                   "value": true
                 },
-                "effects": [
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.01",
-                    "amount": 5,
-                    "when": {
-                      "kind": "all",
-                      "conditions": [
-                        {
-                          "kind": "all",
-                          "conditions": [
-                            {
-                              "kind": "not",
-                              "condition": {
-                                "kind": "flag",
-                                "scope": "relationship",
-                                "gameCastID": "cast.04",
-                                "id": "present",
-                                "value": true
-                              }
-                            },
-                            {
-                              "kind": "not",
-                              "condition": {
-                                "kind": "flag",
-                                "scope": "relationship",
-                                "gameCastID": "cast.08",
-                                "id": "present",
-                                "value": true
-                              }
-                            }
-                          ]
-                        },
-                        {
-                          "kind": "flag",
-                          "scope": "relationship",
-                          "gameCastID": "cast.01",
-                          "id": "present",
-                          "value": true
-                        }
-                      ]
-                    }
-                  }
-                ],
+                "effects": [],
                 "responseContract": null,
                 "response": [
                   {
