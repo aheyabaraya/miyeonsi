@@ -105,7 +105,8 @@ class AnnualModuleTests(unittest.TestCase):
         # 101 choice ids, and the merged events add their beat options (66 today, derived below).
         annual=[e for e in cat['events'].values() if not e.get('beatChain')]
         merged=[e for e in cat['events'].values() if e.get('beatChain')]
-        self.assertEqual(len(annual),51);self.assertEqual(len(merged),4)
+        # #52 adds the two quick-ending events (p3.lua.ending.quick, p3.natsu.ending.quick), also beatChain events.
+        self.assertEqual(len(annual),51);self.assertEqual(len(merged),6)
         self.assertEqual(len(cat['events']),len(annual)+len(merged))
         annual_choices={o['id'] for e in annual if e.get('choice') for o in e['choice']['options']}
         merged_choices={o['id'] for e in merged for b in e['beatChain'] if b.get('choice') for o in b['choice']['options']}
