@@ -31,7 +31,7 @@ flowchart LR
 
 모두 계산기 자료·시드 → `score-table` → `seed-scenes` → `yeardb export` 경로로 바꿨다. 선택지 3개 규칙·함정 자리·ID·선택 효과는 그대로. 새얀 51사건은 활동 12개의 해금일만 바꿨다(원고 `saeyan-year.draft.json`은 그대로, 시드가 정본).
 
-> **2026-11-27 플레이 점검 뒤 바뀜([`#no-lose-beats`](docs/design-book/parts/no-lose-beats.md)):** 아래 `capSlots` 행은 #48 때 값이다. 3월 b1~b4와 5월 b4가 모든 히로인에게 0·−5만 남겨 Founder가 거절했다. 지금은 비트마다 한 히로인 쪽으로 나눈다(새 계산기 R11). 지금 막힌 자리(`capSlots`): 3월 b1 없음 · b2 새얀·루아 · b3 새얀·나츠 · b4 새얀·루아 / 5월 b1 새얀·루아 · b2 없음 · b3 새얀·나츠 · b4 새얀·나츠 · b5 새얀 / 7월 b1 새얀·루아 · b2 없음 · b3 루아·나츠 · b4 새얀·나츠 · b5 새얀·루아 / 10월 그대로. 사다리·활동 해금일·창은 그대로.
+> **2026-11-27 플레이 점검·PR #50 검토 뒤 바뀜([`#no-lose-beats`](docs/design-book/parts/no-lose-beats.md)):** 아래 `capSlots` 행은 #48 때 값이다. 지금은 데이터에 자리 목록이 없고 규칙 하나(`rules.plan`)가 템플릿 정책(`scoreFocus`, `pacing.mainChances`)으로 정한다. `rotate` 비트는 한 히로인 쪽으로 열리고 그 히로인이 없으면 건너뛴다. 사다리·활동 해금일·창은 그대로.
 
 | 무엇 | 전 | 뒤 (#48) | 이유 |
 |---|---|---|---|
@@ -123,7 +123,7 @@ R8(letter, 5·7·10월 호감, 시작 0): 새얀 40 / 65 / 95(F16 60 / 75 / 100)
 
 ## 이번에 바뀐 점
 
-- 2026-11-27 플레이 점검 뒤: 「바꾼 데이터」 표 위에 지금 `capSlots`를 적었다(3월 b1~b4·5월 b4를 통째로 막지 않음, 비트마다 한 히로인 쪽, 계산기 R11). 창·사다리·활동 해금일·R3·R9·R10 기준은 그대로이고 모두 통과한다. 자세히 [`#no-lose-beats`](docs/design-book/parts/no-lose-beats.md).
+- 2026-11-27 플레이 점검·PR #50 검토 뒤: 「바꾼 데이터」 표 위에 지금 방식(자리 목록 대신 규칙 `rules.plan`, `rotate` 비트 건너뛰기, 계산기 R11·R12)을 적었다. 창·사다리·활동 해금일·R3·R9·R10 기준은 그대로다. R3은 새얀만 쫓아 혼자인 5·7월 한 경우(8/23)가 Founder 판단 대기. 자세히 [`#no-lose-beats`](docs/design-book/parts/no-lose-beats.md).
 
 ## 검토할 것 · 알아야 할 것
 

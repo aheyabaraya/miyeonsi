@@ -1045,7 +1045,7 @@ flowchart LR
 | `events[].beatChain` (S) | `yeardb/core.py` | `p2_core.compile_catalog`, `format5.py` | `[{id, order, title, scene, sceneInfo?, audio?, video?, activeCastIDs, activeCastByChoice?, lines, choice?, after}]` |
 | 판 5 `beats[]` (T) | `format5.py` | `content_loader`, `p2_core.beat_meta` | `{id, order, scene, sceneInfo?(열쇠), audio?, video?, activeCastIDs?, activeCastByChoice?}` |
 | `eventMerge` | 이전 줄(사람 검토) | `save_contract._event_merge` | `{새 사건: [옛 사건, …]}` |
-| `capSlots` | 계산기 자료 | `rules.score` | 비트의 자리 목록: 그 자리 +점수 → 0 |
+| ~~`capSlots`~~ | (PR #50 검토로 없앰) | — | 자리 목록 대신 `rules.plan`의 비트 `focus` `{mode, open, fallback}` |
 
 ### 확장할 때
 - 공통 사건을 더하면 원고·장면을 넣고 `seed-scenes` → `export`. 등장 하한·점검은 `checkpoints.csv`.
@@ -1105,13 +1105,15 @@ flowchart LR
 Founder 플레이 점검(2026-11-27, `main` `14e8ff7`): 3월 b1~b4가 모든 히로인에게 0·−5만 남겼고(「여기서 막지는 말아라」), b6에 아무도 서 있지 않았다. 속도는 계속 배분(F83)으로 맞추되 비트를 통째로 막지 않는다. 설계도: [`#no-lose-beats`](design-book/parts/no-lose-beats.md).
 
 ### 책임
-맡는 것: 계산기 R11(모든 비트에 누군가 +를 받는 선택지), 비트별 `capSlots` 배분(한 비트는 한 히로인 쪽으로), 장면 `present` 역할의 해석(`yeardb` 내보내기·검사), 런타임의 선택 기반 등장(`p2_core.current_node`).
+맡는 것: 점수 초점 규칙(`eventsys/rules.py` `plan`·`may_gain`·`shown`, 템플릿 정책 `scoreFocus`·`pacing.mainChances`만 데이터), 계산기 R11(보이는 비트마다 누군가 +)·R12(보이는 비트 2개 이상), 비트 건너뛰기(`showWhen`, `p2_core._settle`), 장면 `present` 역할의 해석(`yeardb` 내보내기·검사), 런타임의 선택 기반 등장(`p2_core.current_node`).
 맡지 않는 것: 점수 규칙 자체(`rules.score` 그대로), 대사·선택지 문구, 세이브 판(6 그대로).
 
 ```mermaid
 flowchart LR
-  FIX["prototype.events.json<br/>capSlots (비트마다 한쪽)"] --> ST["score_table"] --> R11["budget R11<br/>지는 선택만 남은 비트 없음"]
-  ST --> SEED["seed-scenes"]
+  FIX["템플릿 정책<br/>scoreFocus · pacing.mainChances"] --> RULE["rules.plan (규칙 하나)"] --> ST["score_table"]
+  RULE --> R11["budget R11 · R12<br/>보이는 비트마다 이길 길, 2개 이상"]
+  ST --> SEED["seed-scenes<br/>효과 · showWhen"]
+  SEED -->|"showWhen"| YD2["yeardb → beats[].showWhen"] --> SKIP["p2_core._settle<br/>거짓이면 다음 비트로"]
   SC["scenes.json present<br/>@focus"] --> SEED
   SEED -->|"presentRoles · focus_from_beat_id"| YD["yeardb export·check<br/>resolve_present_roles"]
   YD -->|"못 풀면 실패<br/>(예외 파일에 이유 있으면 통과)"| PEND["pending_rule_exceptions.json<br/>present_roles_unresolved"]
@@ -1125,8 +1127,10 @@ flowchart LR
 | 시드 `template_beat.focus_from_beat_id` | `scene_seed`(계산기 틀 `derivedSlots.@focus.fromBeat`) | `yeardb.resolve_present_roles`, `rules._slot_pairs` | 초점을 정하는 비트 ID |
 | `beats[].activeCastByChoice` (T) | `yeardb/core.py` | `p2_core.current_node` | `[{optionID, castIDs}]`: 고른 선택지 → 서 있는 히로인 |
 | `present_roles_unresolved` | 사람(이유 필수) | `yeardb.check_present_roles` | `{entries: [{beatID, role, reason}]}` |
-| `budget` R11 | `budget.lose_only` | 계산기 시험, PR 검토 | `{status, loseOnly, beats[{beat, winners}]}` |
+| `budget` R11·R12 | `budget.lose_only` | 계산기 시험, PR 검토 | `{status, cases, loseOnly, failures, beats}` · `{status, minimum, short}` |
+| 비트 `scoreFocus`, 사건 `pacing.mainChances` | 계산기 자료(템플릿) → 시드 `extra_json` | `rules.plan` (내보내지 않음) | `'shared'`/`'rotate'`, 정수 |
+| `beats[].showWhen` (S) | `scene_seed`(규칙) → `yeardb` | `p2_core._skip_to` | 조건(그 비트가 열린 히로인 중 하나라도 등장) |
 
 ### 확장할 때
 - 새 파생 역할(예: 「b3에서 고른 사람」)은 `DERIVED_ROLES`와 해석 규칙을 함께 더한다. 화면 코드에 캐스트 ID를 쓰지 않는다.
-- 비트를 막아 속도를 늦추지 않는다. 한 히로인 쪽으로 기울이거나 다른 사건으로 기회를 옮기고 R3·R10·R11을 함께 본다.
+- 비트를 막아 속도를 늦추지 않는다. 데이터에 자리 목록을 쓰지 않고 정책만 바꾼 뒤 R3·R10·R11·R12를 함께 본다. 건너뛰기 조건을 화면 코드에 따로 쓰지 않는다(내보낸 `showWhen` 하나).
