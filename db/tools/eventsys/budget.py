@@ -1,8 +1,9 @@
 """R1-R10 checks over bounded calendar runs.
 
 F83 (Founder review 2026-11-27): there is no affection ceiling in the game. Pacing is a property of
-the event distribution, checked here: R3 no first 80 before the heroine's window (window.py), R9 every
-heroine can still reach 80 by the October boundary, R10 the spacing of her scoring chances.
+the event distribution, checked here: R3 no first 80 before the heroine's window (window.py) at start
+bands 0-10 (20-40 is the intended head start, INFO), R9 every heroine can still reach 80 by the
+October boundary, R10 the spacing of her scoring chances.
 """
 import datetime
 from collections import Counter
@@ -20,6 +21,12 @@ REACH_AT = 80
 # at most one calendar step (3-5 weeks each) may pass without one. At least three different gap
 # lengths, and no more than 60% of the chances before the midpoint of first meeting -> October.
 SPACING_POLICIES = ('letter', 'opt')
+# R3 is measured at start bands 0 and 10 only (Founder 2026-11-27, option a). A higher p.14 affinity
+# start (20-40) is the intended head start: with the same distribution those heroines reach 80 on
+# 6/21-7/19. Their R3 cells are reported as INFO (first 80 and the early runs) and never aggregated.
+R3_BANDS = (0, 10)
+INFO = 'INFO'
+
 BURST_DAYS = 7
 MAX_GAP = 63
 MIN_DISTINCT_GAPS = 3
@@ -31,7 +38,7 @@ def _status(lower, upper):
 
 
 def _aggregate(rows):
-    statuses = [row['status'] for row in rows.values() if row['status'] != 'N/A']
+    statuses = [row['status'] for row in rows.values() if row['status'] not in ('N/A', INFO)]
     if not statuses:
         return 'N/A'
     return 'FAIL' if 'FAIL' in statuses else 'PASS' if all(x == 'PASS' for x in statuses) else 'UNKNOWN'
@@ -164,8 +171,10 @@ def calculate():
                       for policy in POLICIES for cast in casts for which in BOUNDS
                       for run in [pair(policy, cast, band)[which]] for cid in (_too_early(run) or [])]
         bands_by_rule['R3'][key] = {'status': 'N/A' if all(run['status'] == 'UNRESOLVED' for run in band_runs) else
+                                    INFO if band not in R3_BANDS else
                                     _status(not early['pessimistic'] if complete['pessimistic'] else None,
                                             not early['optimistic'] if complete['optimistic'] else None),
+                                    'measured': band in R3_BANDS,
                                     'first80': first80, 'tooEarly': early, 'tooEarlyRuns': early_runs,
                                     'players': {cast: pair('opt', cast, band)['pessimistic']['playerMBTI'] for cast in casts},
                                     'gaps': _gaps(*band_runs)}
@@ -272,8 +281,11 @@ def calculate():
 
     result = {name: _result(bands) for name, bands in bands_by_rule.items()}
     result['R3'].update(decision='F83', months=window.MONTHS, latest=window.LATEST, policies=list(POLICIES),
+                        measuredBands=list(R3_BANDS),
                         meaning='No first 80 before the heroine\'s window (first met + %d months, every window open by %s), '
-                                'in any policy, target, band or bound' % (window.MONTHS, window.LATEST))
+                                'in any policy, target or bound, at start bands %s. Higher starts (20-40) are the '
+                                'intended p.14 head start (80 on 6/21-7/19): INFO only' % (
+                                    window.MONTHS, window.LATEST, '/'.join(map(str, R3_BANDS))))
     result['R10'].update(decision='F83', policies=list(SPACING_POLICIES), burstDays=BURST_DAYS, maxGap=MAX_GAP,
                          minDistinctGaps=MIN_DISTINCT_GAPS, frontShare=FRONT_SHARE,
                          meaning='Score-bearing appearances of the target heroine from first meeting to October: '

@@ -38,8 +38,14 @@ def render(command, result):
                     f'{band}={result["R3"]["bands"][band]["first80"][policy][cast]["pessimistic"] or "none"}/'
                     f'{result["R3"]["bands"][band]["first80"][policy][cast]["optimistic"] or "none"}' for band in bands))
         early = sorted({(row['cast'], row['first80'], row['window']) for band in bands
+                        if result['R3']['bands'][band].get('measured', True)
                         for row in result['R3']['bands'][band]['tooEarlyRuns']})
-        lines.append('R3 too early (cast first80<window): ' + (', '.join(f'{c} {d}<{w}' for c, d, w in early) or 'none'))
+        lines.append('R3 too early (cast first80<window), measured bands ' + '/'.join(map(str, result['R3']['measuredBands'])) + ': ' +
+                     (', '.join(f'{c} {d}<{w}' for c, d, w in early) or 'none'))
+        info = sorted({(band, row['cast'], row['first80']) for band in bands if not result['R3']['bands'][band].get('measured', True)
+                       for row in result['R3']['bands'][band]['tooEarlyRuns']})
+        lines.append('R3 INFO (intended p.14 head start, start band 20-40, not a failure): ' +
+                     (', '.join(f'{b}:{c} {d}' for b, c, d in info) or 'none'))
         lines.append('R4 letter/slip1 safe from dropout by target/band (pessimistic/optimistic):')
         for cast in result['representatives']:
             lines.append('  ' + cast + ': ' + ', '.join(

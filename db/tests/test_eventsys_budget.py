@@ -75,8 +75,8 @@ class PacingTests(unittest.TestCase):
         self.assertEqual(run['checkpoints']['7월']['cast.04']['affection'], 100)
         self.assertNotIn('release', run)
 
-    def test_r1_r2_r4_to_r10_pass(self):
-        for name in ['R1', 'R2'] + [f'R{i}' for i in range(4, 11)]:
+    def test_r1_to_r10_pass(self):
+        for name in [f'R{i}' for i in range(1, 11)]:
             with self.subTest(rule=name):
                 self.assertEqual(self.report[name]['status'], 'PASS')
 
@@ -86,32 +86,33 @@ class PacingTests(unittest.TestCase):
         self.assertEqual(budget._too_early(run), ['cast.01'])
         self.assertIsNone(budget._too_early({'status': 'UNRESOLVED'}))
 
-    def test_r3_passes_where_distribution_allows(self):
+    def test_r3_passes_at_start_bands_0_and_10(self):
         r3 = self.report['R3']
-        self.assertEqual((r3['decision'], r3['months'], r3['latest']), ('F83', 6, '2024-09-20'))
-        self.assertEqual(r3['bands']['10']['status'], 'PASS')
+        self.assertEqual((r3['decision'], r3['months'], r3['latest'], r3['measuredBands']), ('F83', 6, '2024-09-20', [0, 10]))
+        for band in ('0', '10'):
+            self.assertEqual((r3['bands'][band]['status'], r3['bands'][band]['measured']), ('PASS', True))
+            self.assertEqual(r3['bands'][band]['tooEarlyRuns'], [])
         for policy in ('opt', 'letter'):
-            for cid in ('cast.04', 'cast.08'):
+            for cid in ('cast.01', 'cast.04', 'cast.08'):
                 with self.subTest(policy=policy, cast=cid):
                     found = r3['bands']['0']['first80'][policy][cid]
                     self.assertTrue(all(date is None or date >= '2024-09-08' for date in found.values()))
             self.assertEqual(r3['bands']['10']['first80'][policy]['cast.08'],
                              {'pessimistic': '2024-09-20', 'optimistic': '2024-09-20'})
+        # Saeyan's activities open on the F83 release dates: her first 80 at start 0 is on 9/20.
+        self.assertEqual(r3['bands']['0']['first80']['opt']['cast.01'], {'pessimistic': '2024-09-20', 'optimistic': '2024-09-20'})
 
-    def test_r3_known_failures_are_listed(self):
-        # Start band + the July contender floor (R8, 60) reaches 80 by July for bands 20-40; Saeyan's 51 legacy
-        # events reach 80 by 8/23 on `opt` at every band. Both are reported, not hidden (decision items).
+    def test_r3_head_start_bands_are_info_not_failures(self):
+        # Founder 2026-11-27 (option a): a higher p.14 affinity start (20-40) is the intended head start.
         r3 = self.report['R3']
-        self.assertEqual(r3['status'], 'FAIL')
-        early = {(row['cast'], band) for band, cell in r3['bands'].items() for row in cell['tooEarlyRuns']}
-        self.assertIn(('cast.01', '0'), early)
-        self.assertNotIn(('cast.04', '0'), early)
-        self.assertNotIn(('cast.08', '0'), early)
-        self.assertNotIn(('cast.08', '10'), early)
         for band in ('20', '30', '40'):
-            for row in r3['bands'][band]['tooEarlyRuns']:
-                if row['cast'] != 'cast.01':
-                    self.assertGreaterEqual(row['first80'], '2024-06-21')
+            cell = r3['bands'][band]
+            with self.subTest(band=band):
+                self.assertEqual((cell['status'], cell['measured']), ('INFO', False))
+                self.assertTrue(cell['tooEarlyRuns'])
+                self.assertTrue(all('2024-05-24' <= row['first80'] <= '2024-07-19' for row in cell['tooEarlyRuns']))
+        self.assertEqual(budget._aggregate({'a': {'status': 'INFO'}, 'b': {'status': 'PASS'}}), 'PASS')
+        self.assertEqual(budget._aggregate({'a': {'status': 'INFO'}}), 'N/A')
 
     def test_r9_every_heroine_reaches_80_by_october(self):
         r9 = self.report['R9']
