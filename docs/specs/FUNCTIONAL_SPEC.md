@@ -639,3 +639,34 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 
 ### 확인한 것
 v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--game` 웹 빌드, 말투 보고·시드·내보내기 검사. v2 로컬 확인: `collab site`(30장면, 가드 통과), `collab guard`, `py_compile`, `node --check`, 단일 변환 스모크. v2 단위 시험은 작성만 했고 다른 검토자가 실행한다. 브라우저·Vercel·Supabase 실연결은 확인하지 않았다.
+
+## 화면 정리 · 하나의 디자인 (2026-11-27)
+
+한 줄 요약: 플레이어가 보는 모든 화면을 장면 채우기(#29)의 새 디자인(흰 반투명 판·파란 테두리·파란 이름판·검은 정보 띠·선택지 줄) 하나로 칠하고, 개발용 문구를 걷어낸다. 동작은 바꾸지 않는다. 설계도: [`#ui-cleanup`](../design-book/parts/ui-cleanup.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-UI-01 | 색·모서리·테두리·글꼴은 UI 토큰(`UI_INK`·`UI_SUB`·`UI_MUTED`·`UI_ACCENT`·`UI_LINE`·`UI_TRACK`·`UI_VEIL`·`UI_DIM`, 판 `UI_PANEL`·`UI_ROW`·`UI_ROW_FOCUS`·`UI_ROW_OFF`·`UI_PLATE`·`UI_PLATE_HOVER`·`UI_BADGE`)에서만 온다. 기본 스타일(`default`·`button`·`primary_button`·`frame`·`bar`·`slider`·`vscrollbar`)이 토큰을 쓰고, 화면은 자기 판 색을 고르지 않는다 | 구현됨 | `screens.rpy` 맨 위 `init -2 python` | Founder 2026-11-26 |
+| FS-UI-02 | 타이틀·시작 설정·달력 카드·활동 고르기·하루를 접으며·함께할 사람 선택·인물 상세·결말·메뉴·기록 저장/불러오기·대화 기록·수첩·설정·크레딧·확인 창·오류 창·읽기 도움말·읽기 미리보기·알림이 새 디자인을 쓴다. 대화창·선택지·정보 띠(#29)는 그대로 | 구현됨 | `screens.rpy`, `reading_ux.rpy`, `situational.rpy` | Founder 2026-11-26 |
+| FS-UI-03 | 메뉴 화면은 흐린 배경 + 밝은 덮개 + 파란 이름판 제목 + 흰 판 내용 + 파란 「돌아가기」 | 구현됨 | `menu_backdrop` | 같은 지시 |
+| FS-UI-04 | 개발 정보(배역·원본 ID, 그림 상태, 검수 옵션, 「현재 가능한 다음 단계」 안내, 앱 버전, 루아 슬라이스 기록 칸, 오류 예외 원문)는 `config.developer`일 때만 보인다 | 구현됨 | `player_setup`, `agenda`, `journal`, `file_slots`, `candidate_details`, `ui_message` | 같은 지시 |
+| FS-UI-05 | 콘텐츠의 달력 제목이 자리표시(「<날짜> · 연간 개발 검증」)면 화면은 숨긴다. 달력 카드는 날짜를 제목으로, 수첩은 「3월 8일 금요일」만 보인다 | 구현됨 | `calendar_title`, `current_date_label` | 같은 지시 |
+| FS-UI-06 | 결말 화면 이름은 「<히로인> · 행복한 결말/숨겨진 결말/엇갈린 결말/이른 작별」. 개발 QA 책장(개발 빌드)은 옛 「초안 (QA)」 이름을 그대로 쓴다 | 구현됨 | `player_ending_title` | 같은 지시, 검토할 것 1 |
+| FS-UI-07 | 오류·확인·알림 창의 글은 글자 치환을 하지 않는다(`[`가 든 예외 글에서 창이 죽던 문제) | 구현됨 | `operation_error`, `fatal_load_error`, `confirm`, `notify` | 이번 PR에서 찾음 |
+| FS-UI-08 | 수첩 단서는 ID 대신 「기억의 조각 1, 2…」로 보인다 | 구현됨 | `journal` | 같은 지시 |
+
+### 동작 흐름
+1. `screens.rpy` `init -2`에서 토큰을 만들고, 같은 파일의 기본 스타일이 토큰을 읽는다.
+2. 각 화면은 기본 스타일(`frame` = 흰 판, `button` = 선택지 줄, `primary_button` = 파란 이름판)과 글 색 토큰만 쓴다.
+3. 개발 정보는 화면 안의 `if config.developer:` 뒤에 둔다. 출시 빌드(`config.developer` 거짓)에서는 그리지 않는다.
+
+### 경계와 예외
+- 동작은 그대로다: 화면 ID(`id "..."`), 동작(`Return`, `Function(save_native…)` 등), 선택 ID와 명령 길, 되돌리기·저장·카사노바의 눈 조건을 바꾸지 않았다.
+- 저장 칸 목록(`reading_save_slots`)은 그대로다. 「이어하기」가 찾는 칸도 같다. 루아 칸은 화면에서만 거른다.
+- 달력 제목 숨김은 표시만이다. 콘텐츠 파일은 고치지 않는다(실제 제목은 콘텐츠 할 일).
+
+### 확인한 것
+- Ren'Py 8.5.3 lint 오류 없음(마지막 `screens.rpy`).
+- 화면 그림 20장 전·후(`docs/design/ui-cleanup/before|after/`), 기본 글자 크기, `config.developer = False`. 임시 캡처 스크립트로 화면을 직접 띄웠다(엔진 안에서 3/8 밤까지 명령을 돌려 상태를 만듦, 스크립트는 저장소에 넣지 않음). 오류 창은 `[Errno 28]`이 든 글로 찍어 고친 것을 확인했다.
+- Python(Haiku 하위 에이전트): `test_pr12_ui_contract` 6 OK, `test_casanova_eye` 12 OK. `test_presentation`(오류 15)과 `test_shell_frame`(실패 15)은 병합 기준 `df2e682`에서도 같은 15건이다(이번 변경과 무관).
+- 안 함: 실제 키보드·마우스로 화면 걷기, 높은 대비·글자 크기 38 그림, 개발 화면 그림, 전체 Ren'Py 시험.
