@@ -2,7 +2,8 @@
 """F16 runtime: main-build saves taken inside or after the 30 scene events open in the merged game.
 
 The states in tests/phase9/f16-main-saves were made by playing the main build (df2e682) with
-tests/phase9/make_f16_main_saves.py (see its docstring). Policy (save contract 21.2, RC2):
+tests/phase9/make_f16_main_saves.py (see its docstring). They are save-compatibility fixtures, not balance
+witnesses: their affection values are whatever that build produced. Policy (save contract 21.2, RC2):
 - the whole day done -> history merged into one completed event, nothing re-judged;
 - inside a merged event before any choice in it -> back to the event start (rewound), no effect twice;
 - inside a merged event after a choice in it -> not moved (incompatible, safe-point reason; RC27 opens

@@ -1,4 +1,5 @@
 {
+ "purpose": "Save-compatibility fixtures only: reducer states written by the main build df2e682 to test loading them into the merged F16 game. Not balance witnesses; the QA witness schedules are renpy/phase3-saeyan-year/qa/MBTI_BUDGET.json.",
  "saves": {
   "march-b1-choice": "at the p3.common.m03.b1 choice, before choosing",
   "march-b2": "inside p3.common.m03.b2 (b1 already chosen)",

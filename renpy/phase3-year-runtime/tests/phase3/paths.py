@@ -19,10 +19,11 @@ if str(ROOT / 'game') not in sys.path:
 import p2_core as core
 
 DRAFT = json.loads((DRAFT_ROOT / 'data/saeyan-year.draft.json').read_text())
+# QA witness schedules planned on the current game (qa/MBTI_BUDGET_calc.py, F83 re-plan 2026-11-27):
+# the calendar includes the October common-event day (2024-10-24) and no witness reaches 80 before
+# Saeyan's window (2024-09-08).
 BUDGET = json.loads((DRAFT_ROOT / 'qa/MBTI_BUDGET.json').read_text())
-# Scene-fill adds one mandatory-only day (2024-10-24, the October prototype event) to the draft calendar.
-SCENE_FILL_DATES = ['2024-10-24']
-CALENDAR_DATES = sorted(BUDGET['calendarDates'] + SCENE_FILL_DATES)
+CALENDAR_DATES = BUDGET['calendarDates']
 AUTHORED = {event['id']: event for event in DRAFT['events']}
 # Seed-authored events added after the draft froze (scene-fill p3.common.opening_gate):
 # the oracle reads them from the exported year, which is seed-generated and byte-checked.
