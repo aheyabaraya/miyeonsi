@@ -311,7 +311,6 @@
       "beats": [
         {
           "beatID": "m07.b1",
-          "capSlots": ["@main"],
           "order": 100,
           "place": "경영학관",
           "slots": [
@@ -389,7 +388,6 @@
         },
         {
           "beatID": "m07.b3",
-          "capSlots": ["@main"],
           "order": 300,
           "place": "정문 거리",
           "slots": [
@@ -420,6 +418,7 @@
         },
         {
           "beatID": "m07.b4",
+          "capSlots": ["@main"],
           "order": 400,
           "place": "도서관",
           "slots": [
@@ -470,6 +469,7 @@
         },
         {
           "beatID": "m07.b5",
+          "capSlots": ["@main"],
           "order": 500,
           "place": "정문 거리",
           "slots": [

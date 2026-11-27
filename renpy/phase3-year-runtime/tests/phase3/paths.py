@@ -20,8 +20,8 @@ import p2_core as core
 
 DRAFT = json.loads((DRAFT_ROOT / 'data/saeyan-year.draft.json').read_text())
 # QA witness schedules planned on the current game (qa/MBTI_BUDGET_calc.py, F83 re-plan 2026-11-27):
-# the calendar includes the October common-event day (2024-10-24) and no witness reaches 80 before
-# Saeyan's window (2024-09-08).
+# the calendar includes the October common-event day (2024-10-24), Saeyan's activities open on the F83
+# release dates, and no witness reaches 80 before her window (2024-09-08).
 BUDGET = json.loads((DRAFT_ROOT / 'qa/MBTI_BUDGET.json').read_text())
 CALENDAR_DATES = BUDGET['calendarDates']
 AUTHORED = {event['id']: event for event in DRAFT['events']}
@@ -30,6 +30,14 @@ AUTHORED = {event['id']: event for event in DRAFT['events']}
 YEAR_RAW = json.loads((ROOT / 'game/data/year.json').read_text())
 AUTHORED.update({event['id']: event for event in YEAR_RAW['events'] if event['id'] not in AUTHORED})
 SCENE_FILL_EVENTS = {event['id'] for event in YEAR_RAW['events'] if event.get('sceneInfo')}
+# F83 release re-plan (Founder 2026-11-27, option a): Saeyan's activities open later than the draft says.
+# Stated here on its own so the availability oracle stays independent of the exported year.
+RELEASE_F83 = {'p3.saeyan.a01': '2024-04-19', 'p3.saeyan.a02': '2024-06-21',
+               'p3.saeyan.a03': '2024-09-20', 'p3.saeyan.a04': '2024-09-20',
+               'p3.saeyan.a05': '2024-10-25', 'p3.saeyan.a06': '2024-10-25',
+               'p3.saeyan.a07': '2024-11-15', 'p3.saeyan.a08': '2024-11-15',
+               'p3.saeyan.a09': '2024-12-20', 'p3.saeyan.a10': '2024-12-20',
+               'p3.saeyan.a11': '2025-01-17', 'p3.saeyan.a12': '2025-01-17'}
 GATE_DATE = '2024-10-25'
 LAST_ACTIVITY_DATE = '2025-01-17'
 FINAL_DATE = '2025-02-14'
@@ -83,9 +91,16 @@ def witness(initial=0, comparison='gt', group='minimumCombinedWitnesses'):
                               if row['initial'] == initial and row['comparison'] == comparison))
 
 
+COMMON_KEY = '@common'   # schedule key: option IDs the witness takes in the merged common events
+
+
 def schedule_for(row):
-    return {day['date']: [activity_id(action) for action in day['optionalActions']]
-            for day in row['schedule']}
+    schedule = {day['date']: [activity_id(action) for action in day['optionalActions']]
+                for day in row['schedule']}
+    if row.get('commonChoices'):
+        # F83 release re-plan: low starts take some of Saeyan's EV16 +5 options before the gate.
+        schedule[COMMON_KEY] = list(row['commonChoices'])
+    return schedule
 
 
 def affection_delta(option, cast=CAST, state=None):
@@ -100,7 +115,8 @@ def bond_delta(option):
     return sum(effect['amount'] for effect in option.get('effects', []) if effect['kind'] == 'bond')
 
 
-def pick_option(state, catalog, outcome='happy', main_policy='positive', bond_policy='positive', overrides=None):
+def pick_option(state, catalog, outcome='happy', main_policy='positive', bond_policy='positive', overrides=None,
+                common=()):
     node = core.current_node(state, catalog)
     options = [o for o in node['options'] if core.evaluate(o.get('requires'), state, catalog)]
     event_id = node['eventID']
@@ -108,9 +124,12 @@ def pick_option(state, catalog, outcome='happy', main_policy='positive', bond_po
     if override:
         return next(o for o in options if o['id'] == override or o['id'].endswith('.choice.' + override))
     if event_id in SCENE_FILL_EVENTS:
-        # Scene-fill events (seed-authored) keep the annual Saeyan QA budget unchanged: take the
+        # Merged common events: the option the witness lists (Saeyan's EV16 +5, F83), otherwise the
         # option that leaves Saeyan's affection alone. Their own paths are walked in
         # tests/phase9/test_scene_fill_flow.py.
+        listed = [o for o in options if o['id'] in common]
+        if listed:
+            return listed[0]
         return min(options, key=lambda o: (abs(affection_delta(o)), o.get('displayOrder', 0), o['id']))
     if event_id == 'p3.saeyan.finale':
         suffix = 'identify' if outcome == 'happy' else 'unresolved'
@@ -181,7 +200,8 @@ def independently_available(state, event, catalog):
     if state['mode'] != 'agenda' or event['type'] != 'activity':
         return False
     date = core.date_for(state, catalog)
-    rule = AUTHORED[event['id']]['availability']
+    rule = dict(AUTHORED[event['id']]['availability'])
+    rule['notBefore'] = RELEASE_F83.get(event['id'], rule['notBefore'])
     entry = next(day for day in DRAFT['calendarEntries'] if day['date'] == date)
     if not entry['allowActivities'] or state['calendar']['activitySpent'] + 1 > entry['activityBudget']:
         return False
@@ -212,6 +232,9 @@ class LegalRun:
         self.initial = initial
         self.comparison = comparison
         self.schedule = copy.deepcopy(schedule or {})
+        listed = self.schedule.pop(COMMON_KEY, [])
+        # Listed common-event options belong to the witness's positive plan; negative/neutral walks ignore them.
+        self.common = frozenset(listed) if main_policy in ('positive', 'postneutral', 'postnegative') else frozenset()
         self.outcome = outcome
         self.main_policy = main_policy
         self.bond_policy = bond_policy
@@ -247,7 +270,8 @@ class LegalRun:
         if mode == 'story':
             node = core.current_node(state, catalog)
             if node['kind'] == 'choice':
-                option = pick_option(state, catalog, self.outcome, self.main_policy, self.bond_policy, self.overrides)
+                option = pick_option(state, catalog, self.outcome, self.main_policy, self.bond_policy, self.overrides,
+                                     self.common)
                 return core.command_for(state, 'choose', option['id'])
             return core.command_for(state, 'advance')
         if mode == 'boundary':

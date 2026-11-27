@@ -7,8 +7,9 @@
   "532e491b78c876b5f969da3b09905caa383e900092dc7d6beb137d7db965b61a",
   "75b1555de9c6eae84a60d1f09f7e1f43407b54937dc20acd0bb65182e48b488d",
   "96e5b67ec9c7d8bfd43d6f3753b46c75d9d198ae1d928dc37be1b1933a1ba15d",
+  "b279f8d06b5db5f403b9d38b3c2cbca40d210ad53fe1969eea2cd2a0a9366e75",
   "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3",
-  "e7f0607b15a78525c9aaf4fe17910679ad7a88e6f6c6eca964db28fac1879688",
+  "c9e00f82072a094f7a5bfd98ee09c15356cc4c322f42de11f5bd948ed8a325c4",
   "fc91d2b552f71cdb9f465ba26fbf3b00641fbafa45182b34f7a7af4ee65cd108"
  ],
  "legacySchema4": {
@@ -158,7 +159,7 @@
    "kind": "mapped",
    "note": "F16: old scene event histories become one completed event per month. Choice-free positions inside a part re-enter the merged event; positions after a choice require the same-run safe point. October remains on 2024-10-24.",
    "rulesPolicy": "applyForward",
-   "to": "e7f0607b15a78525c9aaf4fe17910679ad7a88e6f6c6eca964db28fac1879688"
+   "to": "c9e00f82072a094f7a5bfd98ee09c15356cc4c322f42de11f5bd948ed8a325c4"
   }
  ],
  "note": "Save compatibility data. Edit through scripts/save_compat.py and reviewed migration entries.",

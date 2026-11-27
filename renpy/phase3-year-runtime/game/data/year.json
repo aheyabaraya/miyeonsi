@@ -7374,7 +7374,7 @@
       "reads": [],
       "onComplete": [],
       "availability": {
-        "notBefore": "2024-03-08",
+        "notBefore": "2024-04-19",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -7514,7 +7514,7 @@
       "displayOrder": 25,
       "activity": {
         "cost": 1,
-        "notBefore": "2024-03-08",
+        "notBefore": "2024-04-19",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -7591,7 +7591,7 @@
       "reads": [],
       "onComplete": [],
       "availability": {
-        "notBefore": "2024-03-08",
+        "notBefore": "2024-06-21",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -7731,7 +7731,7 @@
       "displayOrder": 26,
       "activity": {
         "cost": 1,
-        "notBefore": "2024-03-08",
+        "notBefore": "2024-06-21",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -7808,7 +7808,7 @@
       "reads": [],
       "onComplete": [],
       "availability": {
-        "notBefore": "2024-03-29",
+        "notBefore": "2024-09-20",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -7948,7 +7948,7 @@
       "displayOrder": 27,
       "activity": {
         "cost": 1,
-        "notBefore": "2024-03-29",
+        "notBefore": "2024-09-20",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -8025,7 +8025,7 @@
       "reads": [],
       "onComplete": [],
       "availability": {
-        "notBefore": "2024-03-29",
+        "notBefore": "2024-09-20",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -8218,7 +8218,7 @@
       "displayOrder": 28,
       "activity": {
         "cost": 1,
-        "notBefore": "2024-03-29",
+        "notBefore": "2024-09-20",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -8295,7 +8295,7 @@
       "reads": [],
       "onComplete": [],
       "availability": {
-        "notBefore": "2024-04-19",
+        "notBefore": "2024-10-25",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -8435,7 +8435,7 @@
       "displayOrder": 29,
       "activity": {
         "cost": 1,
-        "notBefore": "2024-04-19",
+        "notBefore": "2024-10-25",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -8512,7 +8512,7 @@
       "reads": [],
       "onComplete": [],
       "availability": {
-        "notBefore": "2024-05-24",
+        "notBefore": "2024-10-25",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -8705,7 +8705,7 @@
       "displayOrder": 30,
       "activity": {
         "cost": 1,
-        "notBefore": "2024-05-24",
+        "notBefore": "2024-10-25",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -8804,7 +8804,7 @@
       "reads": [],
       "onComplete": [],
       "availability": {
-        "notBefore": "2024-06-21",
+        "notBefore": "2024-11-15",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -8944,7 +8944,7 @@
       "displayOrder": 31,
       "activity": {
         "cost": 1,
-        "notBefore": "2024-06-21",
+        "notBefore": "2024-11-15",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -9021,7 +9021,7 @@
       "reads": [],
       "onComplete": [],
       "availability": {
-        "notBefore": "2024-07-19",
+        "notBefore": "2024-11-15",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -9161,7 +9161,7 @@
       "displayOrder": 32,
       "activity": {
         "cost": 1,
-        "notBefore": "2024-07-19",
+        "notBefore": "2024-11-15",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -9238,7 +9238,7 @@
       "reads": [],
       "onComplete": [],
       "availability": {
-        "notBefore": "2024-07-19",
+        "notBefore": "2024-12-20",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -9431,7 +9431,7 @@
       "displayOrder": 33,
       "activity": {
         "cost": 1,
-        "notBefore": "2024-07-19",
+        "notBefore": "2024-12-20",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -9508,7 +9508,7 @@
       "reads": [],
       "onComplete": [],
       "availability": {
-        "notBefore": "2024-08-23",
+        "notBefore": "2024-12-20",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -9648,7 +9648,7 @@
       "displayOrder": 34,
       "activity": {
         "cost": 1,
-        "notBefore": "2024-08-23",
+        "notBefore": "2024-12-20",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -9725,7 +9725,7 @@
       "reads": [],
       "onComplete": [],
       "availability": {
-        "notBefore": "2024-09-20",
+        "notBefore": "2025-01-17",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -9918,7 +9918,7 @@
       "displayOrder": 35,
       "activity": {
         "cost": 1,
-        "notBefore": "2024-09-20",
+        "notBefore": "2025-01-17",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -9995,7 +9995,7 @@
       "reads": [],
       "onComplete": [],
       "availability": {
-        "notBefore": "2024-09-20",
+        "notBefore": "2025-01-17",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -10135,7 +10135,7 @@
       "displayOrder": 36,
       "activity": {
         "cost": 1,
-        "notBefore": "2024-09-20",
+        "notBefore": "2025-01-17",
         "notAfter": "2025-01-17",
         "requiresIntroduction": true,
         "prerequisiteEventIDs": [],
@@ -17558,17 +17558,7 @@
                             },
                             {
                               "kind": "completedEvent",
-                              "id": "p3.saeyan.a03",
-                              "value": true
-                            },
-                            {
-                              "kind": "completedEvent",
-                              "id": "p3.saeyan.a04",
-                              "value": true
-                            },
-                            {
-                              "kind": "completedEvent",
-                              "id": "p3.saeyan.a05",
+                              "id": "p3.saeyan.a01",
                               "value": true
                             }
                           ]
@@ -17603,17 +17593,7 @@
                             },
                             {
                               "kind": "completedEvent",
-                              "id": "p3.saeyan.a03",
-                              "value": true
-                            },
-                            {
-                              "kind": "completedEvent",
-                              "id": "p3.saeyan.a04",
-                              "value": true
-                            },
-                            {
-                              "kind": "completedEvent",
-                              "id": "p3.saeyan.a05",
+                              "id": "p3.saeyan.a01",
                               "value": true
                             }
                           ]
@@ -20123,6 +20103,18 @@
                 "effects": [
                   {
                     "kind": "affection",
+                    "gameCastID": "cast.01",
+                    "amount": 5,
+                    "when": {
+                      "kind": "flag",
+                      "scope": "relationship",
+                      "gameCastID": "cast.01",
+                      "id": "present",
+                      "value": true
+                    }
+                  },
+                  {
+                    "kind": "affection",
                     "gameCastID": "cast.04",
                     "amount": 5,
                     "when": {
@@ -20404,12 +20396,7 @@
                             },
                             {
                               "kind": "completedEvent",
-                              "id": "p3.saeyan.a06",
-                              "value": true
-                            },
-                            {
-                              "kind": "completedEvent",
-                              "id": "p3.saeyan.a07",
+                              "id": "p3.saeyan.a02",
                               "value": true
                             }
                           ]
@@ -20731,6 +20718,18 @@
                 "effects": [
                   {
                     "kind": "affection",
+                    "gameCastID": "cast.01",
+                    "amount": 5,
+                    "when": {
+                      "kind": "flag",
+                      "scope": "relationship",
+                      "gameCastID": "cast.01",
+                      "id": "present",
+                      "value": true
+                    }
+                  },
+                  {
+                    "kind": "affection",
                     "gameCastID": "cast.04",
                     "amount": -5,
                     "when": {
@@ -21029,18 +21028,6 @@
                 "effects": [
                   {
                     "kind": "affection",
-                    "gameCastID": "cast.01",
-                    "amount": 5,
-                    "when": {
-                      "kind": "flag",
-                      "scope": "relationship",
-                      "gameCastID": "cast.01",
-                      "id": "present",
-                      "value": true
-                    }
-                  },
-                  {
-                    "kind": "affection",
                     "gameCastID": "cast.04",
                     "amount": -5,
                     "when": {
@@ -21330,18 +21317,6 @@
                 "displayOrder": 0,
                 "requires": null,
                 "effects": [
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.01",
-                    "amount": 5,
-                    "when": {
-                      "kind": "flag",
-                      "scope": "relationship",
-                      "gameCastID": "cast.01",
-                      "id": "present",
-                      "value": true
-                    }
-                  },
                   {
                     "kind": "affection",
                     "gameCastID": "cast.04",

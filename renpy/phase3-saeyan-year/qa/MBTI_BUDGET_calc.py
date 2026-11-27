@@ -92,13 +92,22 @@ post_main = [d for d in dates if d >= GATE and main_gain[d]]
 n_pre = sum(len(main_gain[d]) for d in pre_main)
 n_post = sum(len(main_gain[d]) for d in post_main)
 
-# Buddy and investigation days keep the 2026-10-11 pilot plan. Saeyan activities take the pilot slots
-# in release order, but only as many before the window as keep her under 80 (F83); the rest move to
-# the first activity day on or after the window.
+# Buddy and investigation days keep the 2026-10-11 pilot plan. Saeyan activities open on the F83 release
+# dates (a01 4/19, a02 6/21, a03-a04 9/20, then two per post-gate day). Before the gate a witness takes, in
+# this order: activities that open before the window (only as many as keep her under 80), activities that
+# open between the window and the gate, then Saeyan's EV16 +5 options in the merged common events
+# (`commonChoices`, replayed by paths.LegalRun through the schedule key '@common').
 BASE_PLAN = {'2024-02-23': ['archive', 'b01'], '2024-04-19': ['b02'], '2024-05-24': ['recording'],
              '2024-06-21': ['b03'], '2024-08-23': ['b04', 'b05']}
-SAEYAN_DAYS = ['2024-03-08', '2024-03-08', '2024-03-29', '2024-03-29', '2024-04-19', '2024-05-24',
-               '2024-06-21', '2024-07-19', '2024-07-19']
+entry_date = {eid: d for d, day in zip(dates, calendar) for eid in mandatory(day)}
+EV16 = []   # (date, beat node, option): Saeyan's +5 option in each merged-event beat, calendar order
+for d, day in zip(dates, calendar):
+    for eid in mandatory(day):
+        for beat in events[eid].get('beatChain') or []:
+            for option in (beat.get('choice') or {}).get('options', []):
+                if any(e['kind'] == 'affection' and e.get('gameCastID') == CAST and e['amount'] == 5
+                       for e in option.get('effects', [])):
+                    EV16.append((d, beat['id'], option['id']))
 
 
 def is_saeyan(act):
@@ -113,29 +122,50 @@ def steps_to(target, initial):
     return max(0, math.ceil((target - initial) / 5))
 
 
-def witness(initial, comparison, conservative=False, all_buddy=False):
+def place(schedule, act, first_day, last_day, front=False):
+    """Put `act` on the earliest day in [first_day, last_day) with a free activity slot."""
+    for d in dates:
+        if first_day <= d < last_day and len(schedule[d]) < budget[d]:
+            schedule[d].insert(0, act) if front else schedule[d].append(act)
+            return d
+    raise AssertionError('no slot for ' + act)
+
+
+def pre_gate_plan(initial, comparison):
+    """Same for every group of one (initial, comparison): the gate is exact and before all post-gate work."""
     target = 80 if comparison == 'gte' else 85
-    gate_needed = max(0, steps_to(target, initial) - n_pre)
-    total = max(gate_needed, steps_to(100, initial) - (n_pre if conservative else n_pre + n_post))
-    assert total <= len(saeyan_acts)
-    main_before_window = sum(len(main_gain[d]) for d in pre_main if d < WINDOW)
-    room = max(0, (75 - initial) // 5 - main_before_window)   # Saeyan activities allowed before the window
-    early = min(gate_needed, room)
+    needed = max(0, steps_to(target, initial) - n_pre)
+    room = max(0, (75 - initial) // 5 - sum(len(main_gain[d]) for d in pre_main if d < WINDOW))
+    early = [a for a in saeyan_acts if release[a] < WINDOW][:min(room, needed)]
+    late = [a for a in saeyan_acts if WINDOW <= release[a] < GATE][:needed - len(early)]
+    commons = EV16[:needed - len(early) - len(late)]
+    assert len(commons) == needed - len(early) - len(late), (initial, comparison, 'not enough +5 before the gate')
+    assert len(early) + sum(1 for d, _, _ in commons if d < WINDOW) <= room, (initial, comparison, 'window')
+    return target, early, late, commons
+
+
+def witness(initial, comparison, conservative=False, all_buddy=False, full=False):
+    target, early, late, commons = pre_gate_plan(initial, comparison)
     schedule = {d: list(BASE_PLAN.get(d, [])) for d in dates}
-    placed = {}
-    for act, day in zip(saeyan_acts[:early], SAEYAN_DAYS):
-        schedule[day].insert(placed.get(day, 0), act)   # Saeyan activity first on a pilot day
-        placed[day] = placed.get(day, 0) + 1
-    first_after = next(d for d in dates if d >= WINDOW and budget[d])
-    schedule[first_after] += saeyan_acts[early:gate_needed]
-    post = saeyan_acts[gate_needed:total]
+    for act in early:
+        place(schedule, act, release[act], WINDOW, front=True)
+    for act in late:
+        place(schedule, act, release[act], GATE, front=True)
+    used = set(early) | set(late)
     post_days = [d for d in dates if d >= GATE and budget[d]]
-    schedule[post_days[0]] += post[:2]
-    schedule[post_days[1]] = ['current-interference'] + post[2:3]
-    schedule[post_days[2]] += post[3:4]
+    if not full:
+        schedule[post_days[1]].insert(0, 'current-interference')
+    gain_after_gate = 0 if conservative else 5 * n_post
+    rest = [a for a in saeyan_acts if a not in used]
+    post = rest if full else rest[:steps_to(100 - target - gain_after_gate, 0)]
+    for act in post:
+        place(schedule, act, max(release[act], GATE), '9999')
     if all_buddy:
-        schedule[post_days[2]].append('b06')
-        schedule[post_days[3]].append('b07')
+        for act in ('b06', 'b07'):
+            place(schedule, act, release[act], '9999')
+    common_gain = {}
+    for d, _, _ in commons:
+        common_gain[d] = common_gain.get(d, 0) + 5
     affection, bond, seen, logs, first80, gate_value = initial, 0, set(), [], None, None
     used_pre = used_post = 0
     for d in dates:
@@ -145,6 +175,7 @@ def witness(initial, comparison, conservative=False, all_buddy=False):
         for _ in main_gain[d]:
             if not (conservative and d >= GATE):
                 affection = min(100, affection + 5)
+        affection = min(100, affection + common_gain.get(d, 0))
         bond = min(100, bond + bond_gain[d])
         if d in checkpoint_after:
             event_id, keep = checkpoint_after[d]
@@ -170,15 +201,19 @@ def witness(initial, comparison, conservative=False, all_buddy=False):
                      'gateBeforeRouteEntryAndOptionals': gate_value if d == GATE else None})
     assert gate_value == target, (initial, comparison, conservative, gate_value)
     assert first80 is not None and first80 >= WINDOW, (initial, comparison, first80, WINDOW)
-    assert affection == 100 and bond == 100 and 'current-interference' in seen
+    assert affection == 100 and bond == 100 and (full or 'current-interference' in seen)
     assert used_pre <= sum(budget[d] for d in dates if d < GATE) and used_pre + used_post <= sum(budget.values())
+    saeyan = [a for a in seen if is_saeyan(a)]
     return {'initial': initial, 'comparison': comparison,
             'kind': 'conservative_zero_postgate_main_gain' if conservative else 'all_twelve_main_positive',
-            'saeyanOptionalCount': total, 'preGateSaeyanCount': gate_needed, 'saeyanBeforeWindow': early,
-            'buddyOptionalCount': len([x for x in seen if is_buddy(x)]), 'investigationCount': 3,
+            'saeyanOptionalCount': len(saeyan), 'preGateSaeyanCount': len(early) + len(late),
+            'saeyanBeforeWindow': len(early), 'commonChoices': [option for _, _, option in commons],
+            'buddyOptionalCount': len([x for x in seen if is_buddy(x)]),
+            'investigationCount': len([x for x in seen if not is_saeyan(x) and not is_buddy(x)]),
             'preGateOptionalUsed': used_pre, 'postGateOptionalUsed': used_post, 'annualOptionalUsed': used_pre + used_post,
             'gateAffection': gate_value, 'first80': first80, 'finalAffection': affection, 'finalBond': bond,
-            'happyCondition': 'Set identity_revealed true via final decision after three investigations; no extra activity cost assumed.',
+            'happyCondition': None if full else
+            'Set identity_revealed true via final decision after three investigations; no extra activity cost assumed.',
             'hiddenCondition': 'Keep identity_revealed false via final decision despite clues; no extra activity cost assumed.',
             'schedule': logs}
 
@@ -199,7 +234,13 @@ for player, row in zip(types, values):
 primary = [witness(s, c) for s in (0, 30, 40) for c in ('gte', 'gt')]
 conservative = [witness(s, c, True) for s in (0, 30, 40) for c in ('gte', 'gt')]
 all_buddy = [witness(s, c, False, True) for s in (0, 30, 40) for c in ('gte', 'gt')]
-full_conservative = [witness(0, c, True, True) for c in ('gte', 'gt')]
+# All 12 Saeyan activities fit one run only without the third investigation and b06/b07: after 9/20 there
+# are 10 activity slots and a03-a12 open there (F83 cost). These are hidden-ending runs.
+full_saeyan = [witness(0, c, True, False, True) for c in ('gte', 'gt')]
+for group in (conservative, all_buddy, full_saeyan):
+    for row in group:
+        twin = next(w for w in primary if (w['initial'], w['comparison']) == (row['initial'], row['comparison']))
+        assert row['commonChoices'] == twin['commonChoices'] and row['gateAffection'] == twin['gateAffection']
 report = {
     'status': 'qa_witness_schedules_current_game',
     'replan': 'F83 Founder review 2026-11-27: the 2026-10-11 pilot witnesses (80 on 2024-08-23) are replaced by '
@@ -216,8 +257,8 @@ report = {
                  'gateDate': GATE,
                  'gateOrder': 'Immediately after common exam completion, before route entry and all Oct 25 optionals',
                  'mainSaeyanPositivePreGate': n_pre, 'mainSaeyanPositivePostGate': n_post,
-                 'mergedCommonEvents': 'Saeyan-neutral option (0); their per-heroine scores are walked in '
-                                       'tests/phase9/test_scene_fill_flow.py',
+                 'mergedCommonEvents': 'Saeyan-neutral option (0) unless the witness lists the option in commonChoices; '
+                                       'per-heroine scores are walked in tests/phase9/test_scene_fill_flow.py',
                  'checkpoints': {d: {'event': e, 'keepMin': k} for d, (e, k) in checkpoint_after.items()}},
     'releaseSchedule': {'saeyan': {k: release[k] for k in saeyan_acts}, 'buddy': {k: release[k] for k in buddy_acts},
                         'investigation': {k: release[k] for k in ('archive', 'recording', 'current-interference')},
@@ -228,18 +269,21 @@ report = {
     'minimumCombinedWitnesses': primary,
     'conservativeCombinedWitnesses': conservative,
     'allSevenBuddyPrimaryWitnesses': all_buddy,
-    'fullTwelveSaeyanAndSevenBuddyConservativeWorstCaseWitnesses': full_conservative,
+    'fullTwelveSaeyanConservativeWitnesses': full_saeyan,
     'maxima': {'minimumCombinedAnnual': max(w['annualOptionalUsed'] for w in primary),
                'minimumCombinedPreGate': max(w['preGateOptionalUsed'] for w in primary),
                'conservativeCombinedAnnual': max(w['annualOptionalUsed'] for w in conservative),
-               'fullTwelveSaeyanSevenBuddyAnnual': max(w['annualOptionalUsed'] for w in full_conservative)},
+               'fullTwelveSaeyanAnnual': max(w['annualOptionalUsed'] for w in full_saeyan)},
     'assumptions': ['Credited +5 and +10 options are chosen; the merged common events take the Saeyan-neutral option.',
                     'Conservative witnesses take neutral (zero) Saeyan options in mandatory events from the gate on.',
                     'Collecting all three investigation results does not force identity disclosure; happy and hidden '
                     'are separate final decisions.',
-                    'Saeyan activities beyond the window allowance move to the first activity day on or after the window.']}
+                    'Before the gate: activities opening before the window (within the window allowance), then those '
+                    'opening before the gate, then Saeyan EV16 +5 options in the merged common events (commonChoices).',
+                    'One run cannot play all 12 Saeyan activities and the third investigation: 10 activity slots remain '
+                    'after 9/20 (F83 release dates).']}
 (OUT / 'MBTI_BUDGET.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
-print('Validated', len(primary) + len(conservative) + len(all_buddy) + len(full_conservative), 'witnesses on',
+print('Validated', len(primary) + len(conservative) + len(all_buddy) + len(full_saeyan), 'witnesses on',
       YEAR_PATH.name, '; window', WINDOW)
 for w in primary:
     print(w['initial'], w['comparison'], 'S', w['saeyanOptionalCount'], 'pre', w['preGateOptionalUsed'], 'post',

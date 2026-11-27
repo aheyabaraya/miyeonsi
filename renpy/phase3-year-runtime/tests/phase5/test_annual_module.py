@@ -37,7 +37,7 @@ class AnnualModuleTests(unittest.TestCase):
         (ROOT/'evidence/phase5/annual-module-parity.json').write_text(json.dumps(records,indent=2)+'\n')
     def at_choice(self):
         cat=catalog();run=annual(cat,'happy')
-        run.run_until(lambda s:s['mode']=='agenda' and core.date_for(s,cat)=='2024-03-08')
+        run.run_until(lambda s:s['mode']=='agenda' and core.date_for(s,cat)=='2024-04-19')  # a01 opens 4/19 (F83)
         start=copy.deepcopy(run.state)
         run.state,_=core.execute(start,cat,core.command_for(start,'activity',EVENT))
         run.run_until(lambda s:s['cursor']['nodeID']==EVENT+'.decision')

@@ -56,7 +56,7 @@
     "p3.common.m07",
     "p3.common.m10"
   ],
-  "sourceSHA256": "da82cb5d5666541739daedb90645624564469a4343c334204afb8c5dd31ddab8",
+  "sourceSHA256": "b469f8866b33808d65430f18f5cda2d79ccf709117c99c67b0cbab00de823360",
   "bindings": {
     "p3.common.prologue": {
       "templateID": "normalized.p3.common.prologue.v1",
@@ -18335,17 +18335,7 @@
                     },
                     {
                       "kind": "completedEvent",
-                      "id": "p3.saeyan.a03",
-                      "value": true
-                    },
-                    {
-                      "kind": "completedEvent",
-                      "id": "p3.saeyan.a04",
-                      "value": true
-                    },
-                    {
-                      "kind": "completedEvent",
-                      "id": "p3.saeyan.a05",
+                      "id": "p3.saeyan.a01",
                       "value": true
                     }
                   ]
@@ -18543,17 +18533,7 @@
                             },
                             {
                               "kind": "completedEvent",
-                              "id": "p3.saeyan.a03",
-                              "value": true
-                            },
-                            {
-                              "kind": "completedEvent",
-                              "id": "p3.saeyan.a04",
-                              "value": true
-                            },
-                            {
-                              "kind": "completedEvent",
-                              "id": "p3.saeyan.a05",
+                              "id": "p3.saeyan.a01",
                               "value": true
                             }
                           ]
@@ -19986,6 +19966,18 @@
                 "effects": [
                   {
                     "kind": "affection",
+                    "gameCastID": "cast.01",
+                    "amount": 5,
+                    "when": {
+                      "kind": "flag",
+                      "scope": "relationship",
+                      "gameCastID": "cast.01",
+                      "id": "present",
+                      "value": true
+                    }
+                  },
+                  {
+                    "kind": "affection",
                     "gameCastID": "cast.04",
                     "amount": 5,
                     "when": {
@@ -20107,12 +20099,7 @@
                     },
                     {
                       "kind": "completedEvent",
-                      "id": "p3.saeyan.a06",
-                      "value": true
-                    },
-                    {
-                      "kind": "completedEvent",
-                      "id": "p3.saeyan.a07",
+                      "id": "p3.saeyan.a02",
                       "value": true
                     }
                   ]
@@ -20590,6 +20577,18 @@
                 "effects": [
                   {
                     "kind": "affection",
+                    "gameCastID": "cast.01",
+                    "amount": 5,
+                    "when": {
+                      "kind": "flag",
+                      "scope": "relationship",
+                      "gameCastID": "cast.01",
+                      "id": "present",
+                      "value": true
+                    }
+                  },
+                  {
+                    "kind": "affection",
                     "gameCastID": "cast.04",
                     "amount": -5,
                     "when": {
@@ -20865,18 +20864,6 @@
                 "effects": [
                   {
                     "kind": "affection",
-                    "gameCastID": "cast.01",
-                    "amount": 5,
-                    "when": {
-                      "kind": "flag",
-                      "scope": "relationship",
-                      "gameCastID": "cast.01",
-                      "id": "present",
-                      "value": true
-                    }
-                  },
-                  {
-                    "kind": "affection",
                     "gameCastID": "cast.04",
                     "amount": -5,
                     "when": {
@@ -21150,18 +21137,6 @@
                 "next": "node0055",
                 "requires": null,
                 "effects": [
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.01",
-                    "amount": 5,
-                    "when": {
-                      "kind": "flag",
-                      "scope": "relationship",
-                      "gameCastID": "cast.01",
-                      "id": "present",
-                      "value": true
-                    }
-                  },
                   {
                     "kind": "affection",
                     "gameCastID": "cast.04",

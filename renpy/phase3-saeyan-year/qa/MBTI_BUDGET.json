@@ -4,7 +4,7 @@
   "runtimeReachabilityVerified": "by tests/phase3/test_year_paths.py, which replays every witness with real commands",
   "sources": {
     "year": "renpy/phase3-year-runtime/game/data/year.json",
-    "yearSHA256": "ee02ebd3d1d8558dad3e2c3ad1d88af721bc03212235ebf172ee6111c7bdd2c0",
+    "yearSHA256": "072fab99a5f8907bd62a0713cb2f315292b43cbcf7470a9e9ce21024212ec3d3",
     "approvedRules": "renpy/phase3-year-runtime/game/data/narrative/approved-rules.json",
     "approvedRulesSHA256": "5e36c0709cc9eaea4c0578d07343235486180be53cfbdec2cb494ba1b09994b5",
     "window": "db/tools/eventsys/window.py"
@@ -42,7 +42,7 @@
     "gateOrder": "Immediately after common exam completion, before route entry and all Oct 25 optionals",
     "mainSaeyanPositivePreGate": 8,
     "mainSaeyanPositivePostGate": 4,
-    "mergedCommonEvents": "Saeyan-neutral option (0); their per-heroine scores are walked in tests/phase9/test_scene_fill_flow.py",
+    "mergedCommonEvents": "Saeyan-neutral option (0) unless the witness lists the option in commonChoices; per-heroine scores are walked in tests/phase9/test_scene_fill_flow.py",
     "checkpoints": {
       "2024-05-24": {
         "event": "p3.common.m05",
@@ -56,18 +56,18 @@
   },
   "releaseSchedule": {
     "saeyan": {
-      "a01": "2024-03-08",
-      "a02": "2024-03-08",
-      "a03": "2024-03-29",
-      "a04": "2024-03-29",
-      "a05": "2024-04-19",
-      "a06": "2024-05-24",
-      "a07": "2024-06-21",
-      "a08": "2024-07-19",
-      "a09": "2024-07-19",
-      "a10": "2024-08-23",
-      "a11": "2024-09-20",
-      "a12": "2024-09-20"
+      "a01": "2024-04-19",
+      "a02": "2024-06-21",
+      "a03": "2024-09-20",
+      "a04": "2024-09-20",
+      "a05": "2024-10-25",
+      "a06": "2024-10-25",
+      "a07": "2024-11-15",
+      "a08": "2024-11-15",
+      "a09": "2024-12-20",
+      "a10": "2024-12-20",
+      "a11": "2025-01-17",
+      "a12": "2025-01-17"
     },
     "buddy": {
       "b01": "2024-02-23",
@@ -251,14 +251,20 @@
       "initial": 0,
       "comparison": "gte",
       "kind": "all_twelve_main_positive",
-      "saeyanOptionalCount": 8,
-      "preGateSaeyanCount": 8,
-      "saeyanBeforeWindow": 8,
+      "saeyanOptionalCount": 4,
+      "preGateSaeyanCount": 4,
+      "saeyanBeforeWindow": 2,
+      "commonChoices": [
+        "p3.common.m03.b5.choice.a",
+        "p3.common.m03.b6.choice.a",
+        "p3.common.m05.b2.choice.a",
+        "p3.common.m05.b5.choice.a"
+      ],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
-      "preGateOptionalUsed": 15,
+      "preGateOptionalUsed": 11,
       "postGateOptionalUsed": 1,
-      "annualOptionalUsed": 16,
+      "annualOptionalUsed": 12,
       "gateAffection": 80,
       "first80": "2024-09-20",
       "finalAffection": 100,
@@ -279,66 +285,57 @@
         },
         {
           "date": "2024-03-08",
-          "optionalActions": [
-            "a01",
-            "a02"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 0,
-          "affectionAfterDay": 15,
+          "affectionAfterDay": 5,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-03-29",
-          "optionalActions": [
-            "a03",
-            "a04"
-          ],
-          "affectionBeforeMandatory": 15,
-          "affectionAfterDay": 30,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 5,
+          "affectionAfterDay": 20,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-04-19",
           "optionalActions": [
-            "a05",
+            "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 30,
-          "affectionAfterDay": 40,
+          "affectionBeforeMandatory": 20,
+          "affectionAfterDay": 30,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-05-24",
           "optionalActions": [
-            "a06",
             "recording"
           ],
-          "affectionBeforeMandatory": 40,
-          "affectionAfterDay": 50,
+          "affectionBeforeMandatory": 30,
+          "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-06-21",
           "optionalActions": [
-            "a07",
+            "a02",
             "b03"
           ],
-          "affectionBeforeMandatory": 50,
-          "affectionAfterDay": 60,
+          "affectionBeforeMandatory": 45,
+          "affectionAfterDay": 55,
           "bondAfterDay": 50,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-07-19",
-          "optionalActions": [
-            "a08"
-          ],
-          "affectionBeforeMandatory": 60,
-          "affectionAfterDay": 70,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 55,
+          "affectionAfterDay": 60,
           "bondAfterDay": 60,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -348,15 +345,18 @@
             "b04",
             "b05"
           ],
-          "affectionBeforeMandatory": 70,
-          "affectionAfterDay": 75,
+          "affectionBeforeMandatory": 60,
+          "affectionAfterDay": 65,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-09-20",
-          "optionalActions": [],
-          "affectionBeforeMandatory": 75,
+          "optionalActions": [
+            "a04",
+            "a03"
+          ],
+          "affectionBeforeMandatory": 65,
           "affectionAfterDay": 80,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
@@ -417,14 +417,21 @@
       "initial": 0,
       "comparison": "gt",
       "kind": "all_twelve_main_positive",
-      "saeyanOptionalCount": 9,
-      "preGateSaeyanCount": 9,
-      "saeyanBeforeWindow": 8,
+      "saeyanOptionalCount": 4,
+      "preGateSaeyanCount": 4,
+      "saeyanBeforeWindow": 2,
+      "commonChoices": [
+        "p3.common.m03.b5.choice.a",
+        "p3.common.m03.b6.choice.a",
+        "p3.common.m05.b2.choice.a",
+        "p3.common.m05.b5.choice.a",
+        "p3.common.m07.b1.choice.b"
+      ],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
-      "preGateOptionalUsed": 16,
+      "preGateOptionalUsed": 11,
       "postGateOptionalUsed": 1,
-      "annualOptionalUsed": 17,
+      "annualOptionalUsed": 12,
       "gateAffection": 85,
       "first80": "2024-09-20",
       "finalAffection": 100,
@@ -445,66 +452,57 @@
         },
         {
           "date": "2024-03-08",
-          "optionalActions": [
-            "a01",
-            "a02"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 0,
-          "affectionAfterDay": 15,
+          "affectionAfterDay": 5,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-03-29",
-          "optionalActions": [
-            "a03",
-            "a04"
-          ],
-          "affectionBeforeMandatory": 15,
-          "affectionAfterDay": 30,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 5,
+          "affectionAfterDay": 20,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-04-19",
           "optionalActions": [
-            "a05",
+            "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 30,
-          "affectionAfterDay": 40,
+          "affectionBeforeMandatory": 20,
+          "affectionAfterDay": 30,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-05-24",
           "optionalActions": [
-            "a06",
             "recording"
           ],
-          "affectionBeforeMandatory": 40,
-          "affectionAfterDay": 50,
+          "affectionBeforeMandatory": 30,
+          "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-06-21",
           "optionalActions": [
-            "a07",
+            "a02",
             "b03"
           ],
-          "affectionBeforeMandatory": 50,
-          "affectionAfterDay": 60,
+          "affectionBeforeMandatory": 45,
+          "affectionAfterDay": 55,
           "bondAfterDay": 50,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-07-19",
-          "optionalActions": [
-            "a08"
-          ],
-          "affectionBeforeMandatory": 60,
-          "affectionAfterDay": 70,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 55,
+          "affectionAfterDay": 65,
           "bondAfterDay": 60,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -514,17 +512,18 @@
             "b04",
             "b05"
           ],
-          "affectionBeforeMandatory": 70,
-          "affectionAfterDay": 75,
+          "affectionBeforeMandatory": 65,
+          "affectionAfterDay": 70,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-09-20",
           "optionalActions": [
-            "a09"
+            "a04",
+            "a03"
           ],
-          "affectionBeforeMandatory": 75,
+          "affectionBeforeMandatory": 70,
           "affectionAfterDay": 85,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
@@ -588,6 +587,7 @@
       "saeyanOptionalCount": 2,
       "preGateSaeyanCount": 2,
       "saeyanBeforeWindow": 2,
+      "commonChoices": [],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
       "preGateOptionalUsed": 9,
@@ -613,30 +613,28 @@
         },
         {
           "date": "2024-03-08",
-          "optionalActions": [
-            "a01",
-            "a02"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 30,
-          "affectionAfterDay": 45,
+          "affectionAfterDay": 35,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-03-29",
           "optionalActions": [],
-          "affectionBeforeMandatory": 45,
-          "affectionAfterDay": 50,
+          "affectionBeforeMandatory": 35,
+          "affectionAfterDay": 40,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-04-19",
           "optionalActions": [
+            "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 50,
-          "affectionAfterDay": 55,
+          "affectionBeforeMandatory": 40,
+          "affectionAfterDay": 50,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -645,17 +643,18 @@
           "optionalActions": [
             "recording"
           ],
-          "affectionBeforeMandatory": 55,
-          "affectionAfterDay": 60,
+          "affectionBeforeMandatory": 50,
+          "affectionAfterDay": 55,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-06-21",
           "optionalActions": [
+            "a02",
             "b03"
           ],
-          "affectionBeforeMandatory": 60,
+          "affectionBeforeMandatory": 55,
           "affectionAfterDay": 65,
           "bondAfterDay": 50,
           "gateBeforeRouteEntryAndOptionals": null
@@ -746,6 +745,7 @@
       "saeyanOptionalCount": 3,
       "preGateSaeyanCount": 3,
       "saeyanBeforeWindow": 2,
+      "commonChoices": [],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
       "preGateOptionalUsed": 10,
@@ -771,30 +771,28 @@
         },
         {
           "date": "2024-03-08",
-          "optionalActions": [
-            "a01",
-            "a02"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 30,
-          "affectionAfterDay": 45,
+          "affectionAfterDay": 35,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-03-29",
           "optionalActions": [],
-          "affectionBeforeMandatory": 45,
-          "affectionAfterDay": 50,
+          "affectionBeforeMandatory": 35,
+          "affectionAfterDay": 40,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-04-19",
           "optionalActions": [
+            "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 50,
-          "affectionAfterDay": 55,
+          "affectionBeforeMandatory": 40,
+          "affectionAfterDay": 50,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -803,17 +801,18 @@
           "optionalActions": [
             "recording"
           ],
-          "affectionBeforeMandatory": 55,
-          "affectionAfterDay": 60,
+          "affectionBeforeMandatory": 50,
+          "affectionAfterDay": 55,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-06-21",
           "optionalActions": [
+            "a02",
             "b03"
           ],
-          "affectionBeforeMandatory": 60,
+          "affectionBeforeMandatory": 55,
           "affectionAfterDay": 65,
           "bondAfterDay": 50,
           "gateBeforeRouteEntryAndOptionals": null
@@ -906,6 +905,7 @@
       "saeyanOptionalCount": 0,
       "preGateSaeyanCount": 0,
       "saeyanBeforeWindow": 0,
+      "commonChoices": [],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
       "preGateOptionalUsed": 7,
@@ -1061,6 +1061,7 @@
       "saeyanOptionalCount": 1,
       "preGateSaeyanCount": 1,
       "saeyanBeforeWindow": 0,
+      "commonChoices": [],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
       "preGateOptionalUsed": 8,
@@ -1152,7 +1153,7 @@
         {
           "date": "2024-09-20",
           "optionalActions": [
-            "a01"
+            "a03"
           ],
           "affectionBeforeMandatory": 75,
           "affectionAfterDay": 85,
@@ -1217,14 +1218,20 @@
       "initial": 0,
       "comparison": "gte",
       "kind": "conservative_zero_postgate_main_gain",
-      "saeyanOptionalCount": 12,
-      "preGateSaeyanCount": 8,
-      "saeyanBeforeWindow": 8,
+      "saeyanOptionalCount": 8,
+      "preGateSaeyanCount": 4,
+      "saeyanBeforeWindow": 2,
+      "commonChoices": [
+        "p3.common.m03.b5.choice.a",
+        "p3.common.m03.b6.choice.a",
+        "p3.common.m05.b2.choice.a",
+        "p3.common.m05.b5.choice.a"
+      ],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
-      "preGateOptionalUsed": 15,
+      "preGateOptionalUsed": 11,
       "postGateOptionalUsed": 5,
-      "annualOptionalUsed": 20,
+      "annualOptionalUsed": 16,
       "gateAffection": 80,
       "first80": "2024-09-20",
       "finalAffection": 100,
@@ -1245,66 +1252,57 @@
         },
         {
           "date": "2024-03-08",
-          "optionalActions": [
-            "a01",
-            "a02"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 0,
-          "affectionAfterDay": 15,
+          "affectionAfterDay": 5,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-03-29",
-          "optionalActions": [
-            "a03",
-            "a04"
-          ],
-          "affectionBeforeMandatory": 15,
-          "affectionAfterDay": 30,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 5,
+          "affectionAfterDay": 20,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-04-19",
           "optionalActions": [
-            "a05",
+            "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 30,
-          "affectionAfterDay": 40,
+          "affectionBeforeMandatory": 20,
+          "affectionAfterDay": 30,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-05-24",
           "optionalActions": [
-            "a06",
             "recording"
           ],
-          "affectionBeforeMandatory": 40,
-          "affectionAfterDay": 50,
+          "affectionBeforeMandatory": 30,
+          "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-06-21",
           "optionalActions": [
-            "a07",
+            "a02",
             "b03"
           ],
-          "affectionBeforeMandatory": 50,
-          "affectionAfterDay": 60,
+          "affectionBeforeMandatory": 45,
+          "affectionAfterDay": 55,
           "bondAfterDay": 50,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-07-19",
-          "optionalActions": [
-            "a08"
-          ],
-          "affectionBeforeMandatory": 60,
-          "affectionAfterDay": 70,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 55,
+          "affectionAfterDay": 60,
           "bondAfterDay": 60,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -1314,15 +1312,18 @@
             "b04",
             "b05"
           ],
-          "affectionBeforeMandatory": 70,
-          "affectionAfterDay": 75,
+          "affectionBeforeMandatory": 60,
+          "affectionAfterDay": 65,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-09-20",
-          "optionalActions": [],
-          "affectionBeforeMandatory": 75,
+          "optionalActions": [
+            "a04",
+            "a03"
+          ],
+          "affectionBeforeMandatory": 65,
           "affectionAfterDay": 80,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
@@ -1338,8 +1339,8 @@
         {
           "date": "2024-10-25",
           "optionalActions": [
-            "a09",
-            "a10"
+            "a05",
+            "a06"
           ],
           "affectionBeforeMandatory": 80,
           "affectionAfterDay": 90,
@@ -1350,7 +1351,7 @@
           "date": "2024-11-15",
           "optionalActions": [
             "current-interference",
-            "a11"
+            "a07"
           ],
           "affectionBeforeMandatory": 90,
           "affectionAfterDay": 95,
@@ -1360,7 +1361,7 @@
         {
           "date": "2024-12-20",
           "optionalActions": [
-            "a12"
+            "a08"
           ],
           "affectionBeforeMandatory": 95,
           "affectionAfterDay": 100,
@@ -1389,14 +1390,21 @@
       "initial": 0,
       "comparison": "gt",
       "kind": "conservative_zero_postgate_main_gain",
-      "saeyanOptionalCount": 12,
-      "preGateSaeyanCount": 9,
-      "saeyanBeforeWindow": 8,
+      "saeyanOptionalCount": 7,
+      "preGateSaeyanCount": 4,
+      "saeyanBeforeWindow": 2,
+      "commonChoices": [
+        "p3.common.m03.b5.choice.a",
+        "p3.common.m03.b6.choice.a",
+        "p3.common.m05.b2.choice.a",
+        "p3.common.m05.b5.choice.a",
+        "p3.common.m07.b1.choice.b"
+      ],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
-      "preGateOptionalUsed": 16,
+      "preGateOptionalUsed": 11,
       "postGateOptionalUsed": 4,
-      "annualOptionalUsed": 20,
+      "annualOptionalUsed": 15,
       "gateAffection": 85,
       "first80": "2024-09-20",
       "finalAffection": 100,
@@ -1417,66 +1425,57 @@
         },
         {
           "date": "2024-03-08",
-          "optionalActions": [
-            "a01",
-            "a02"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 0,
-          "affectionAfterDay": 15,
+          "affectionAfterDay": 5,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-03-29",
-          "optionalActions": [
-            "a03",
-            "a04"
-          ],
-          "affectionBeforeMandatory": 15,
-          "affectionAfterDay": 30,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 5,
+          "affectionAfterDay": 20,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-04-19",
           "optionalActions": [
-            "a05",
+            "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 30,
-          "affectionAfterDay": 40,
+          "affectionBeforeMandatory": 20,
+          "affectionAfterDay": 30,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-05-24",
           "optionalActions": [
-            "a06",
             "recording"
           ],
-          "affectionBeforeMandatory": 40,
-          "affectionAfterDay": 50,
+          "affectionBeforeMandatory": 30,
+          "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-06-21",
           "optionalActions": [
-            "a07",
+            "a02",
             "b03"
           ],
-          "affectionBeforeMandatory": 50,
-          "affectionAfterDay": 60,
+          "affectionBeforeMandatory": 45,
+          "affectionAfterDay": 55,
           "bondAfterDay": 50,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-07-19",
-          "optionalActions": [
-            "a08"
-          ],
-          "affectionBeforeMandatory": 60,
-          "affectionAfterDay": 70,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 55,
+          "affectionAfterDay": 65,
           "bondAfterDay": 60,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -1486,17 +1485,18 @@
             "b04",
             "b05"
           ],
-          "affectionBeforeMandatory": 70,
-          "affectionAfterDay": 75,
+          "affectionBeforeMandatory": 65,
+          "affectionAfterDay": 70,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-09-20",
           "optionalActions": [
-            "a09"
+            "a04",
+            "a03"
           ],
-          "affectionBeforeMandatory": 75,
+          "affectionBeforeMandatory": 70,
           "affectionAfterDay": 85,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
@@ -1512,8 +1512,8 @@
         {
           "date": "2024-10-25",
           "optionalActions": [
-            "a10",
-            "a11"
+            "a05",
+            "a06"
           ],
           "affectionBeforeMandatory": 85,
           "affectionAfterDay": 95,
@@ -1524,7 +1524,7 @@
           "date": "2024-11-15",
           "optionalActions": [
             "current-interference",
-            "a12"
+            "a07"
           ],
           "affectionBeforeMandatory": 95,
           "affectionAfterDay": 100,
@@ -1564,6 +1564,7 @@
       "saeyanOptionalCount": 6,
       "preGateSaeyanCount": 2,
       "saeyanBeforeWindow": 2,
+      "commonChoices": [],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
       "preGateOptionalUsed": 9,
@@ -1589,30 +1590,28 @@
         },
         {
           "date": "2024-03-08",
-          "optionalActions": [
-            "a01",
-            "a02"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 30,
-          "affectionAfterDay": 45,
+          "affectionAfterDay": 35,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-03-29",
           "optionalActions": [],
-          "affectionBeforeMandatory": 45,
-          "affectionAfterDay": 50,
+          "affectionBeforeMandatory": 35,
+          "affectionAfterDay": 40,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-04-19",
           "optionalActions": [
+            "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 50,
-          "affectionAfterDay": 55,
+          "affectionBeforeMandatory": 40,
+          "affectionAfterDay": 50,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -1621,17 +1620,18 @@
           "optionalActions": [
             "recording"
           ],
-          "affectionBeforeMandatory": 55,
-          "affectionAfterDay": 60,
+          "affectionBeforeMandatory": 50,
+          "affectionAfterDay": 55,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-06-21",
           "optionalActions": [
+            "a02",
             "b03"
           ],
-          "affectionBeforeMandatory": 60,
+          "affectionBeforeMandatory": 55,
           "affectionAfterDay": 65,
           "bondAfterDay": 50,
           "gateBeforeRouteEntryAndOptionals": null
@@ -1728,6 +1728,7 @@
       "saeyanOptionalCount": 6,
       "preGateSaeyanCount": 3,
       "saeyanBeforeWindow": 2,
+      "commonChoices": [],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
       "preGateOptionalUsed": 10,
@@ -1753,30 +1754,28 @@
         },
         {
           "date": "2024-03-08",
-          "optionalActions": [
-            "a01",
-            "a02"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 30,
-          "affectionAfterDay": 45,
+          "affectionAfterDay": 35,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-03-29",
           "optionalActions": [],
-          "affectionBeforeMandatory": 45,
-          "affectionAfterDay": 50,
+          "affectionBeforeMandatory": 35,
+          "affectionAfterDay": 40,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-04-19",
           "optionalActions": [
+            "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 50,
-          "affectionAfterDay": 55,
+          "affectionBeforeMandatory": 40,
+          "affectionAfterDay": 50,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -1785,17 +1784,18 @@
           "optionalActions": [
             "recording"
           ],
-          "affectionBeforeMandatory": 55,
-          "affectionAfterDay": 60,
+          "affectionBeforeMandatory": 50,
+          "affectionAfterDay": 55,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-06-21",
           "optionalActions": [
+            "a02",
             "b03"
           ],
-          "affectionBeforeMandatory": 60,
+          "affectionBeforeMandatory": 55,
           "affectionAfterDay": 65,
           "bondAfterDay": 50,
           "gateBeforeRouteEntryAndOptionals": null
@@ -1892,6 +1892,7 @@
       "saeyanOptionalCount": 4,
       "preGateSaeyanCount": 0,
       "saeyanBeforeWindow": 0,
+      "commonChoices": [],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
       "preGateOptionalUsed": 7,
@@ -2053,6 +2054,7 @@
       "saeyanOptionalCount": 4,
       "preGateSaeyanCount": 1,
       "saeyanBeforeWindow": 0,
+      "commonChoices": [],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
       "preGateOptionalUsed": 8,
@@ -2144,7 +2146,7 @@
         {
           "date": "2024-09-20",
           "optionalActions": [
-            "a01"
+            "a03"
           ],
           "affectionBeforeMandatory": 75,
           "affectionAfterDay": 85,
@@ -2162,8 +2164,8 @@
         {
           "date": "2024-10-25",
           "optionalActions": [
-            "a02",
-            "a03"
+            "a01",
+            "a02"
           ],
           "affectionBeforeMandatory": 85,
           "affectionAfterDay": 95,
@@ -2213,14 +2215,20 @@
       "initial": 0,
       "comparison": "gte",
       "kind": "all_twelve_main_positive",
-      "saeyanOptionalCount": 8,
-      "preGateSaeyanCount": 8,
-      "saeyanBeforeWindow": 8,
+      "saeyanOptionalCount": 4,
+      "preGateSaeyanCount": 4,
+      "saeyanBeforeWindow": 2,
+      "commonChoices": [
+        "p3.common.m03.b5.choice.a",
+        "p3.common.m03.b6.choice.a",
+        "p3.common.m05.b2.choice.a",
+        "p3.common.m05.b5.choice.a"
+      ],
       "buddyOptionalCount": 7,
       "investigationCount": 3,
-      "preGateOptionalUsed": 15,
+      "preGateOptionalUsed": 11,
       "postGateOptionalUsed": 3,
-      "annualOptionalUsed": 18,
+      "annualOptionalUsed": 14,
       "gateAffection": 80,
       "first80": "2024-09-20",
       "finalAffection": 100,
@@ -2241,66 +2249,57 @@
         },
         {
           "date": "2024-03-08",
-          "optionalActions": [
-            "a01",
-            "a02"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 0,
-          "affectionAfterDay": 15,
+          "affectionAfterDay": 5,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-03-29",
-          "optionalActions": [
-            "a03",
-            "a04"
-          ],
-          "affectionBeforeMandatory": 15,
-          "affectionAfterDay": 30,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 5,
+          "affectionAfterDay": 20,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-04-19",
           "optionalActions": [
-            "a05",
+            "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 30,
-          "affectionAfterDay": 40,
+          "affectionBeforeMandatory": 20,
+          "affectionAfterDay": 30,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-05-24",
           "optionalActions": [
-            "a06",
             "recording"
           ],
-          "affectionBeforeMandatory": 40,
-          "affectionAfterDay": 50,
+          "affectionBeforeMandatory": 30,
+          "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-06-21",
           "optionalActions": [
-            "a07",
+            "a02",
             "b03"
           ],
-          "affectionBeforeMandatory": 50,
-          "affectionAfterDay": 60,
+          "affectionBeforeMandatory": 45,
+          "affectionAfterDay": 55,
           "bondAfterDay": 50,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-07-19",
-          "optionalActions": [
-            "a08"
-          ],
-          "affectionBeforeMandatory": 60,
-          "affectionAfterDay": 70,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 55,
+          "affectionAfterDay": 60,
           "bondAfterDay": 60,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -2310,15 +2309,18 @@
             "b04",
             "b05"
           ],
-          "affectionBeforeMandatory": 70,
-          "affectionAfterDay": 75,
+          "affectionBeforeMandatory": 60,
+          "affectionAfterDay": 65,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-09-20",
-          "optionalActions": [],
-          "affectionBeforeMandatory": 75,
+          "optionalActions": [
+            "a04",
+            "a03"
+          ],
+          "affectionBeforeMandatory": 65,
           "affectionAfterDay": 80,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
@@ -2342,17 +2344,18 @@
         {
           "date": "2024-11-15",
           "optionalActions": [
-            "current-interference"
+            "current-interference",
+            "b06"
           ],
           "affectionBeforeMandatory": 85,
           "affectionAfterDay": 90,
-          "bondAfterDay": 90,
+          "bondAfterDay": 100,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-12-20",
           "optionalActions": [
-            "b06"
+            "b07"
           ],
           "affectionBeforeMandatory": 90,
           "affectionAfterDay": 95,
@@ -2361,9 +2364,7 @@
         },
         {
           "date": "2025-01-17",
-          "optionalActions": [
-            "b07"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 95,
           "affectionAfterDay": 100,
           "bondAfterDay": 100,
@@ -2383,14 +2384,21 @@
       "initial": 0,
       "comparison": "gt",
       "kind": "all_twelve_main_positive",
-      "saeyanOptionalCount": 9,
-      "preGateSaeyanCount": 9,
-      "saeyanBeforeWindow": 8,
+      "saeyanOptionalCount": 4,
+      "preGateSaeyanCount": 4,
+      "saeyanBeforeWindow": 2,
+      "commonChoices": [
+        "p3.common.m03.b5.choice.a",
+        "p3.common.m03.b6.choice.a",
+        "p3.common.m05.b2.choice.a",
+        "p3.common.m05.b5.choice.a",
+        "p3.common.m07.b1.choice.b"
+      ],
       "buddyOptionalCount": 7,
       "investigationCount": 3,
-      "preGateOptionalUsed": 16,
+      "preGateOptionalUsed": 11,
       "postGateOptionalUsed": 3,
-      "annualOptionalUsed": 19,
+      "annualOptionalUsed": 14,
       "gateAffection": 85,
       "first80": "2024-09-20",
       "finalAffection": 100,
@@ -2411,66 +2419,57 @@
         },
         {
           "date": "2024-03-08",
-          "optionalActions": [
-            "a01",
-            "a02"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 0,
-          "affectionAfterDay": 15,
+          "affectionAfterDay": 5,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-03-29",
-          "optionalActions": [
-            "a03",
-            "a04"
-          ],
-          "affectionBeforeMandatory": 15,
-          "affectionAfterDay": 30,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 5,
+          "affectionAfterDay": 20,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-04-19",
           "optionalActions": [
-            "a05",
+            "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 30,
-          "affectionAfterDay": 40,
+          "affectionBeforeMandatory": 20,
+          "affectionAfterDay": 30,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-05-24",
           "optionalActions": [
-            "a06",
             "recording"
           ],
-          "affectionBeforeMandatory": 40,
-          "affectionAfterDay": 50,
+          "affectionBeforeMandatory": 30,
+          "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-06-21",
           "optionalActions": [
-            "a07",
+            "a02",
             "b03"
           ],
-          "affectionBeforeMandatory": 50,
-          "affectionAfterDay": 60,
+          "affectionBeforeMandatory": 45,
+          "affectionAfterDay": 55,
           "bondAfterDay": 50,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-07-19",
-          "optionalActions": [
-            "a08"
-          ],
-          "affectionBeforeMandatory": 60,
-          "affectionAfterDay": 70,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 55,
+          "affectionAfterDay": 65,
           "bondAfterDay": 60,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -2480,17 +2479,18 @@
             "b04",
             "b05"
           ],
-          "affectionBeforeMandatory": 70,
-          "affectionAfterDay": 75,
+          "affectionBeforeMandatory": 65,
+          "affectionAfterDay": 70,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-09-20",
           "optionalActions": [
-            "a09"
+            "a04",
+            "a03"
           ],
-          "affectionBeforeMandatory": 75,
+          "affectionBeforeMandatory": 70,
           "affectionAfterDay": 85,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
@@ -2514,17 +2514,18 @@
         {
           "date": "2024-11-15",
           "optionalActions": [
-            "current-interference"
+            "current-interference",
+            "b06"
           ],
           "affectionBeforeMandatory": 90,
           "affectionAfterDay": 95,
-          "bondAfterDay": 90,
+          "bondAfterDay": 100,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-12-20",
           "optionalActions": [
-            "b06"
+            "b07"
           ],
           "affectionBeforeMandatory": 95,
           "affectionAfterDay": 100,
@@ -2533,9 +2534,7 @@
         },
         {
           "date": "2025-01-17",
-          "optionalActions": [
-            "b07"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 100,
           "affectionAfterDay": 100,
           "bondAfterDay": 100,
@@ -2558,6 +2557,7 @@
       "saeyanOptionalCount": 2,
       "preGateSaeyanCount": 2,
       "saeyanBeforeWindow": 2,
+      "commonChoices": [],
       "buddyOptionalCount": 7,
       "investigationCount": 3,
       "preGateOptionalUsed": 9,
@@ -2583,30 +2583,28 @@
         },
         {
           "date": "2024-03-08",
-          "optionalActions": [
-            "a01",
-            "a02"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 30,
-          "affectionAfterDay": 45,
+          "affectionAfterDay": 35,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-03-29",
           "optionalActions": [],
-          "affectionBeforeMandatory": 45,
-          "affectionAfterDay": 50,
+          "affectionBeforeMandatory": 35,
+          "affectionAfterDay": 40,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-04-19",
           "optionalActions": [
+            "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 50,
-          "affectionAfterDay": 55,
+          "affectionBeforeMandatory": 40,
+          "affectionAfterDay": 50,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -2615,17 +2613,18 @@
           "optionalActions": [
             "recording"
           ],
-          "affectionBeforeMandatory": 55,
-          "affectionAfterDay": 60,
+          "affectionBeforeMandatory": 50,
+          "affectionAfterDay": 55,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-06-21",
           "optionalActions": [
+            "a02",
             "b03"
           ],
-          "affectionBeforeMandatory": 60,
+          "affectionBeforeMandatory": 55,
           "affectionAfterDay": 65,
           "bondAfterDay": 50,
           "gateBeforeRouteEntryAndOptionals": null
@@ -2676,17 +2675,18 @@
         {
           "date": "2024-11-15",
           "optionalActions": [
-            "current-interference"
+            "current-interference",
+            "b06"
           ],
           "affectionBeforeMandatory": 85,
           "affectionAfterDay": 90,
-          "bondAfterDay": 90,
+          "bondAfterDay": 100,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-12-20",
           "optionalActions": [
-            "b06"
+            "b07"
           ],
           "affectionBeforeMandatory": 90,
           "affectionAfterDay": 95,
@@ -2695,9 +2695,7 @@
         },
         {
           "date": "2025-01-17",
-          "optionalActions": [
-            "b07"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 95,
           "affectionAfterDay": 100,
           "bondAfterDay": 100,
@@ -2720,6 +2718,7 @@
       "saeyanOptionalCount": 3,
       "preGateSaeyanCount": 3,
       "saeyanBeforeWindow": 2,
+      "commonChoices": [],
       "buddyOptionalCount": 7,
       "investigationCount": 3,
       "preGateOptionalUsed": 10,
@@ -2745,30 +2744,28 @@
         },
         {
           "date": "2024-03-08",
-          "optionalActions": [
-            "a01",
-            "a02"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 30,
-          "affectionAfterDay": 45,
+          "affectionAfterDay": 35,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-03-29",
           "optionalActions": [],
-          "affectionBeforeMandatory": 45,
-          "affectionAfterDay": 50,
+          "affectionBeforeMandatory": 35,
+          "affectionAfterDay": 40,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-04-19",
           "optionalActions": [
+            "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 50,
-          "affectionAfterDay": 55,
+          "affectionBeforeMandatory": 40,
+          "affectionAfterDay": 50,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -2777,17 +2774,18 @@
           "optionalActions": [
             "recording"
           ],
-          "affectionBeforeMandatory": 55,
-          "affectionAfterDay": 60,
+          "affectionBeforeMandatory": 50,
+          "affectionAfterDay": 55,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-06-21",
           "optionalActions": [
+            "a02",
             "b03"
           ],
-          "affectionBeforeMandatory": 60,
+          "affectionBeforeMandatory": 55,
           "affectionAfterDay": 65,
           "bondAfterDay": 50,
           "gateBeforeRouteEntryAndOptionals": null
@@ -2840,17 +2838,18 @@
         {
           "date": "2024-11-15",
           "optionalActions": [
-            "current-interference"
+            "current-interference",
+            "b06"
           ],
           "affectionBeforeMandatory": 90,
           "affectionAfterDay": 95,
-          "bondAfterDay": 90,
+          "bondAfterDay": 100,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-12-20",
           "optionalActions": [
-            "b06"
+            "b07"
           ],
           "affectionBeforeMandatory": 95,
           "affectionAfterDay": 100,
@@ -2859,9 +2858,7 @@
         },
         {
           "date": "2025-01-17",
-          "optionalActions": [
-            "b07"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 100,
           "affectionAfterDay": 100,
           "bondAfterDay": 100,
@@ -2884,6 +2881,7 @@
       "saeyanOptionalCount": 0,
       "preGateSaeyanCount": 0,
       "saeyanBeforeWindow": 0,
+      "commonChoices": [],
       "buddyOptionalCount": 7,
       "investigationCount": 3,
       "preGateOptionalUsed": 7,
@@ -2999,17 +2997,18 @@
         {
           "date": "2024-11-15",
           "optionalActions": [
-            "current-interference"
+            "current-interference",
+            "b06"
           ],
           "affectionBeforeMandatory": 85,
           "affectionAfterDay": 90,
-          "bondAfterDay": 90,
+          "bondAfterDay": 100,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-12-20",
           "optionalActions": [
-            "b06"
+            "b07"
           ],
           "affectionBeforeMandatory": 90,
           "affectionAfterDay": 95,
@@ -3018,9 +3017,7 @@
         },
         {
           "date": "2025-01-17",
-          "optionalActions": [
-            "b07"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 95,
           "affectionAfterDay": 100,
           "bondAfterDay": 100,
@@ -3043,6 +3040,7 @@
       "saeyanOptionalCount": 1,
       "preGateSaeyanCount": 1,
       "saeyanBeforeWindow": 0,
+      "commonChoices": [],
       "buddyOptionalCount": 7,
       "investigationCount": 3,
       "preGateOptionalUsed": 8,
@@ -3134,7 +3132,7 @@
         {
           "date": "2024-09-20",
           "optionalActions": [
-            "a01"
+            "a03"
           ],
           "affectionBeforeMandatory": 75,
           "affectionAfterDay": 85,
@@ -3160,17 +3158,18 @@
         {
           "date": "2024-11-15",
           "optionalActions": [
-            "current-interference"
+            "current-interference",
+            "b06"
           ],
           "affectionBeforeMandatory": 90,
           "affectionAfterDay": 95,
-          "bondAfterDay": 90,
+          "bondAfterDay": 100,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-12-20",
           "optionalActions": [
-            "b06"
+            "b07"
           ],
           "affectionBeforeMandatory": 95,
           "affectionAfterDay": 100,
@@ -3179,9 +3178,7 @@
         },
         {
           "date": "2025-01-17",
-          "optionalActions": [
-            "b07"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 100,
           "affectionAfterDay": 100,
           "bondAfterDay": 100,
@@ -3198,24 +3195,30 @@
       ]
     }
   ],
-  "fullTwelveSaeyanAndSevenBuddyConservativeWorstCaseWitnesses": [
+  "fullTwelveSaeyanConservativeWitnesses": [
     {
       "initial": 0,
       "comparison": "gte",
       "kind": "conservative_zero_postgate_main_gain",
       "saeyanOptionalCount": 12,
-      "preGateSaeyanCount": 8,
-      "saeyanBeforeWindow": 8,
-      "buddyOptionalCount": 7,
-      "investigationCount": 3,
-      "preGateOptionalUsed": 15,
-      "postGateOptionalUsed": 7,
-      "annualOptionalUsed": 22,
+      "preGateSaeyanCount": 4,
+      "saeyanBeforeWindow": 2,
+      "commonChoices": [
+        "p3.common.m03.b5.choice.a",
+        "p3.common.m03.b6.choice.a",
+        "p3.common.m05.b2.choice.a",
+        "p3.common.m05.b5.choice.a"
+      ],
+      "buddyOptionalCount": 5,
+      "investigationCount": 2,
+      "preGateOptionalUsed": 11,
+      "postGateOptionalUsed": 8,
+      "annualOptionalUsed": 19,
       "gateAffection": 80,
       "first80": "2024-09-20",
       "finalAffection": 100,
       "finalBond": 100,
-      "happyCondition": "Set identity_revealed true via final decision after three investigations; no extra activity cost assumed.",
+      "happyCondition": null,
       "hiddenCondition": "Keep identity_revealed false via final decision despite clues; no extra activity cost assumed.",
       "schedule": [
         {
@@ -3231,66 +3234,57 @@
         },
         {
           "date": "2024-03-08",
-          "optionalActions": [
-            "a01",
-            "a02"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 0,
-          "affectionAfterDay": 15,
+          "affectionAfterDay": 5,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-03-29",
-          "optionalActions": [
-            "a03",
-            "a04"
-          ],
-          "affectionBeforeMandatory": 15,
-          "affectionAfterDay": 30,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 5,
+          "affectionAfterDay": 20,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-04-19",
           "optionalActions": [
-            "a05",
+            "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 30,
-          "affectionAfterDay": 40,
+          "affectionBeforeMandatory": 20,
+          "affectionAfterDay": 30,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-05-24",
           "optionalActions": [
-            "a06",
             "recording"
           ],
-          "affectionBeforeMandatory": 40,
-          "affectionAfterDay": 50,
+          "affectionBeforeMandatory": 30,
+          "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-06-21",
           "optionalActions": [
-            "a07",
+            "a02",
             "b03"
           ],
-          "affectionBeforeMandatory": 50,
-          "affectionAfterDay": 60,
+          "affectionBeforeMandatory": 45,
+          "affectionAfterDay": 55,
           "bondAfterDay": 50,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-07-19",
-          "optionalActions": [
-            "a08"
-          ],
-          "affectionBeforeMandatory": 60,
-          "affectionAfterDay": 70,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 55,
+          "affectionAfterDay": 60,
           "bondAfterDay": 60,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -3300,15 +3294,18 @@
             "b04",
             "b05"
           ],
-          "affectionBeforeMandatory": 70,
-          "affectionAfterDay": 75,
+          "affectionBeforeMandatory": 60,
+          "affectionAfterDay": 65,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-09-20",
-          "optionalActions": [],
-          "affectionBeforeMandatory": 75,
+          "optionalActions": [
+            "a04",
+            "a03"
+          ],
+          "affectionBeforeMandatory": 65,
           "affectionAfterDay": 80,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
@@ -3324,8 +3321,8 @@
         {
           "date": "2024-10-25",
           "optionalActions": [
-            "a09",
-            "a10"
+            "a05",
+            "a06"
           ],
           "affectionBeforeMandatory": 80,
           "affectionAfterDay": 90,
@@ -3335,29 +3332,30 @@
         {
           "date": "2024-11-15",
           "optionalActions": [
-            "current-interference",
-            "a11"
+            "a07",
+            "a08"
           ],
           "affectionBeforeMandatory": 90,
-          "affectionAfterDay": 95,
+          "affectionAfterDay": 100,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-12-20",
           "optionalActions": [
-            "a12",
-            "b06"
+            "a09",
+            "a10"
           ],
-          "affectionBeforeMandatory": 95,
+          "affectionBeforeMandatory": 100,
           "affectionAfterDay": 100,
-          "bondAfterDay": 100,
+          "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2025-01-17",
           "optionalActions": [
-            "b07"
+            "a11",
+            "a12"
           ],
           "affectionBeforeMandatory": 100,
           "affectionAfterDay": 100,
@@ -3379,18 +3377,25 @@
       "comparison": "gt",
       "kind": "conservative_zero_postgate_main_gain",
       "saeyanOptionalCount": 12,
-      "preGateSaeyanCount": 9,
-      "saeyanBeforeWindow": 8,
-      "buddyOptionalCount": 7,
-      "investigationCount": 3,
-      "preGateOptionalUsed": 16,
-      "postGateOptionalUsed": 6,
-      "annualOptionalUsed": 22,
+      "preGateSaeyanCount": 4,
+      "saeyanBeforeWindow": 2,
+      "commonChoices": [
+        "p3.common.m03.b5.choice.a",
+        "p3.common.m03.b6.choice.a",
+        "p3.common.m05.b2.choice.a",
+        "p3.common.m05.b5.choice.a",
+        "p3.common.m07.b1.choice.b"
+      ],
+      "buddyOptionalCount": 5,
+      "investigationCount": 2,
+      "preGateOptionalUsed": 11,
+      "postGateOptionalUsed": 8,
+      "annualOptionalUsed": 19,
       "gateAffection": 85,
       "first80": "2024-09-20",
       "finalAffection": 100,
       "finalBond": 100,
-      "happyCondition": "Set identity_revealed true via final decision after three investigations; no extra activity cost assumed.",
+      "happyCondition": null,
       "hiddenCondition": "Keep identity_revealed false via final decision despite clues; no extra activity cost assumed.",
       "schedule": [
         {
@@ -3406,66 +3411,57 @@
         },
         {
           "date": "2024-03-08",
-          "optionalActions": [
-            "a01",
-            "a02"
-          ],
+          "optionalActions": [],
           "affectionBeforeMandatory": 0,
-          "affectionAfterDay": 15,
+          "affectionAfterDay": 5,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-03-29",
-          "optionalActions": [
-            "a03",
-            "a04"
-          ],
-          "affectionBeforeMandatory": 15,
-          "affectionAfterDay": 30,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 5,
+          "affectionAfterDay": 20,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-04-19",
           "optionalActions": [
-            "a05",
+            "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 30,
-          "affectionAfterDay": 40,
+          "affectionBeforeMandatory": 20,
+          "affectionAfterDay": 30,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-05-24",
           "optionalActions": [
-            "a06",
             "recording"
           ],
-          "affectionBeforeMandatory": 40,
-          "affectionAfterDay": 50,
+          "affectionBeforeMandatory": 30,
+          "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-06-21",
           "optionalActions": [
-            "a07",
+            "a02",
             "b03"
           ],
-          "affectionBeforeMandatory": 50,
-          "affectionAfterDay": 60,
+          "affectionBeforeMandatory": 45,
+          "affectionAfterDay": 55,
           "bondAfterDay": 50,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-07-19",
-          "optionalActions": [
-            "a08"
-          ],
-          "affectionBeforeMandatory": 60,
-          "affectionAfterDay": 70,
+          "optionalActions": [],
+          "affectionBeforeMandatory": 55,
+          "affectionAfterDay": 65,
           "bondAfterDay": 60,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -3475,17 +3471,18 @@
             "b04",
             "b05"
           ],
-          "affectionBeforeMandatory": 70,
-          "affectionAfterDay": 75,
+          "affectionBeforeMandatory": 65,
+          "affectionAfterDay": 70,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2024-09-20",
           "optionalActions": [
-            "a09"
+            "a04",
+            "a03"
           ],
-          "affectionBeforeMandatory": 75,
+          "affectionBeforeMandatory": 70,
           "affectionAfterDay": 85,
           "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
@@ -3501,8 +3498,8 @@
         {
           "date": "2024-10-25",
           "optionalActions": [
-            "a10",
-            "a11"
+            "a05",
+            "a06"
           ],
           "affectionBeforeMandatory": 85,
           "affectionAfterDay": 95,
@@ -3512,8 +3509,8 @@
         {
           "date": "2024-11-15",
           "optionalActions": [
-            "current-interference",
-            "a12"
+            "a07",
+            "a08"
           ],
           "affectionBeforeMandatory": 95,
           "affectionAfterDay": 100,
@@ -3523,17 +3520,19 @@
         {
           "date": "2024-12-20",
           "optionalActions": [
-            "b06"
+            "a09",
+            "a10"
           ],
           "affectionBeforeMandatory": 100,
           "affectionAfterDay": 100,
-          "bondAfterDay": 100,
+          "bondAfterDay": 90,
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
           "date": "2025-01-17",
           "optionalActions": [
-            "b07"
+            "a11",
+            "a12"
           ],
           "affectionBeforeMandatory": 100,
           "affectionAfterDay": 100,
@@ -3552,15 +3551,16 @@
     }
   ],
   "maxima": {
-    "minimumCombinedAnnual": 17,
-    "minimumCombinedPreGate": 16,
-    "conservativeCombinedAnnual": 20,
-    "fullTwelveSaeyanSevenBuddyAnnual": 22
+    "minimumCombinedAnnual": 12,
+    "minimumCombinedPreGate": 11,
+    "conservativeCombinedAnnual": 16,
+    "fullTwelveSaeyanAnnual": 19
   },
   "assumptions": [
     "Credited +5 and +10 options are chosen; the merged common events take the Saeyan-neutral option.",
     "Conservative witnesses take neutral (zero) Saeyan options in mandatory events from the gate on.",
     "Collecting all three investigation results does not force identity disclosure; happy and hidden are separate final decisions.",
-    "Saeyan activities beyond the window allowance move to the first activity day on or after the window."
+    "Before the gate: activities opening before the window (within the window allowance), then those opening before the gate, then Saeyan EV16 +5 options in the merged common events (commonChoices).",
+    "One run cannot play all 12 Saeyan activities and the third investigation: 10 activity slots remain after 9/20 (F83 release dates)."
   ]
 }
