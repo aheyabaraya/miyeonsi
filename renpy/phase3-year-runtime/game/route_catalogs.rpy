@@ -3,7 +3,7 @@ init 20 python:
     import shell_frame
     # 'lua' is a development/test slice (RC28). The key 'lua' and the slot
     # 'auto-lua-complete' are stored inside saves, so they keep their names.
-    ROUTE_LABELS = {'saeyan': render_name('{cast:cast.01} · 연간 초안'), 'lua': '개발용 · 루아 세 날짜 슬라이스'}
+    ROUTE_LABELS = {'saeyan': render_name('{cast:cast.01} · 한 해의 이야기'), 'lua': '개발용 · 루아 세 날짜 슬라이스'}
     ROUTE_CATALOGS = {'saeyan': annual_catalog}
     with renpy.file('data/narrative/lua-slice.json') as stream:
         lua_bundle = json.load(stream)
@@ -75,9 +75,9 @@ screen narrative_route_selector():
     vbox:
         xpos 110 ypos 220 spacing 30
         textbutton render_name('{cast:cast.01} · 한 해의 이야기') id 'route_select_saeyan' action Return('saeyan') xsize 1250 text_size 38
-        text '기존 연간 초안 · 51개 사건 · 핵심 판정 승인 · 콘텐츠·출시 검증 중' size 25 color '#c2c4d1'
+        text '기존 연간 초안 · 51개 사건 · 핵심 판정 승인 · 콘텐츠·출시 검증 중' size 25 color UI_SUB
         textbutton '개발용 · 루아 세 날짜 슬라이스' id 'route_select_dev_lua' action Return('lua') xsize 1250 text_size 38
-        text '세 날짜를 잇는 개발 슬라이스 · 앞선 선택의 기억 · 정식 연간 루트 아님' size 25 color '#c2c4d1'
+        text '세 날짜를 잇는 개발 슬라이스 · 앞선 선택의 기억 · 정식 연간 루트 아님' size 25 color UI_SUB
         textbutton '타이틀로' id 'route_select_cancel' action Return('cancel') style 'quiet_button'
     key 'game_menu' action Return('cancel')
 
@@ -87,7 +87,7 @@ screen dev_lua_slice_complete():
     vbox:
         xpos 110 ypos 250 spacing 30
         text '앞선 선택이 다음 만남의 대사에 반영되는 흐름을 확인했습니다.' size 29
-        text '저장 기록은 남습니다. 새 이야기를 선택하면 새 회차를 시작합니다.' size 25 color '#c2c4d1'
+        text '저장 기록은 남습니다. 새 이야기를 선택하면 새 회차를 시작합니다.' size 25 color UI_SUB
         textbutton '이야기 다시 선택' id 'lua_complete_routes' action Return('select') xsize 650
         textbutton '타이틀로' id 'lua_complete_title' action Return('title') xsize 650
 
