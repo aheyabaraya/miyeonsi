@@ -246,7 +246,7 @@ The existing source-driven UI changes remain in `game/screens.rpy`. The new `scr
 | FS-EVT-02 | 비트: 본문 한 갈래 → 선택지 3개 → 등장 히로인별 반응 한 줄, 흐름(다음 비트 / 사건 끝 / +5면 다음 비트) | 미구현(설계) | README 2.1, `choice_option.flow` | F16, 기획서 14·15쪽 |
 | FS-EVT-03 | 점수 규칙: 극 태그·관계 품질·함정(`type_trap`)·기억 꺼내기, 켜진 감정 한 칸 이동(서운함 1번), −5·0·+5 | 미구현(설계) | README 2.3, `traps.md` | 03·04 문서, F17·F23 |
 | FS-EVT-04 | 사건 결론: 히로인마다 좋음·보통·나쁨, 끝 감정, 기억(사건당 ≤3) | 미구현(설계) | README 3절, `rule_event_outcome` | F16, EV25(검토) |
-| FS-EVT-05 | 열림 조건: 사다리 층(호감 20·40·60), 기억 열쇠, 화해 사건, 경고 한마디, 특별 사건 | 미구현(설계) | README 4절, `event.open_condition_id` | F16, EV26(검토) |
+| FS-EVT-05 | 열림 조건: 사다리 층(호감 20·35·55, 층 비트 2·1·3, 층마다 가장 이른 날 4/19·6/21·9/20, 층 사이 28일 이상: F100), 기억 열쇠, 화해 사건, 경고 한마디, 특별 사건 | 미구현(설계) | README 4절, `event.open_condition_id` | F16, F100, EV26(검토) |
 | FS-EVT-06 | 등장: 도입에서 한 번, 최대 5명, 등장 하한 5월 20·7월 40·10월 75, 순위 키 | 미구현(설계) | README 4.2, `event_presence_rule` | EV2, F18 |
 | FS-EVT-07 | 점검·탈락·유력·이탈: 5월 끝 20, 7월 끝 40·60, 나쁨 2번 연속 또는 20→0 | 미구현(설계) | README 5절, `relationship_checkpoint`, `rule_dropout` | F17, EV21 |
 | FS-EVT-08 | 단계 맞춤: 단계 비트만 호감 단계별 반응, 나머지는 단계 중립 + 단계 한마디, 표정 = 단계 + 감정 | 미구현(설계) | `stage-matching.md` | EV30~EV33, F19 |
@@ -496,7 +496,7 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 ### 확인한 것
 2026-11-26, macOS arm64, 이 브랜치(main `2daa393` 위).
 - `python3 -m db.tools.eventsys scenes --storage`: 결과는 PR 「확인」 절.
-- `python3 -m db.tools.eventsys budget`: R1·R2·R4~R8 PASS, R3 UNKNOWN(EV10), 미정 입력 0.
+- `python3 -m db.tools.eventsys budget`: R1·R2·R4~R8 PASS, R3 UNKNOWN(EV10), 미정 입력 0. (2026-11-26 당시 기록. EV10은 F83·F93~F101로 정해졌고, 지금은 R3 시작 0·10 PASS·20~40 정보, FS-CAP-05.)
 - `python3 -m unittest discover -s db/tests -p 'test_eventsys*.py'`: 결과는 PR 「확인」 절.
 - `bash renpy/phase3-year-runtime/scripts/local_verify.sh`(Python만): 통과. 세이브 호환 6 inventories, 4 migrations. 새 시험 `test_scene_fill_flow`, `test_name_colors`.
 - Ren'Py(Founder 허락, 필요한 부분만): lint exit 0, 3월 길 한 번 + 스크린숏 5장(README 10.6). 전체 자동 플레이는 안 함.
@@ -624,6 +624,7 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 | FS-COLW-09 | 장면 영상: `art.json` `video` → `events[].video`(T 지문), 배경 반복은 `Movie(loop)`, 컷인은 사건 시작 한 번(불러오기 뒤 다시 안 틂) | 구현됨(Ren'Py 화면 검증 대기) | README 7절 | 세이브 계약 |
 | FS-COLW-10 | 권리 칸(제작자·출처 종류·이용 조건·증빙·표기·권리 상태). 화면·저장 함수·명령 모두 `unknown`·`private_only`만 | 구현됨 | README 8절 | 자산 표, A003 |
 | FS-COLW-11 | `collab guard --dir`: 공개 폴더의 모든 파일·크기, 금지 확장자/이름/경로, v2 JSON 허용 키, 서비스 역할 JWT를 검사. 실패한 사이트는 배포하지 않음 | 로컬 구현·스모크 통과 | README 「한눈에」 | 보안 |
+| FS-COLW-12 | 빈 공개 설정 막기: `collab site`는 Supabase 주소나 anon 키가 환경 변수(`COLLAB_SUPABASE_URL`·`COLLAB_SUPABASE_ANON_KEY`)에도 저장소 루트 `.env.local`에도 없으면 `SITE_CONFIG_EMPTY`(비어 있는 이름과 값이 있어야 할 곳을 알리는 한국어 메시지)로 출력 폴더를 건드리기 전에 멈춘다. 화면만 보는 미리보기·시험은 `--allow-empty-config`로만 만든다(이때 결과에 미리보기 안내). `deploy.sh`는 이 플래그를 쓰지 않고, 배포 뒤 라이브 `config.js`를 `collab config-check`(표준입력, 비었거나 https가 아니면 종료 1, 값은 출력하지 않음)로 확인하며 실패하면 되돌린다 | 구현됨 | `db/tools/collab/site.py`(`public_config`·`config_js_problems`), `__main__.py`, `tools/collab-site/deploy.sh` | 빈 설정 배포 사고 2026-11-28 |
 
 ### 동작 흐름
 1. 담당자가 웹 페이지에서 장과 장면을 고르고 고친다. 선택한 줄을 정적 화면에서 본다.
@@ -653,7 +654,7 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 | FS-F16R-05 | 공통 사건 등장: 계산기 `open.presence`와 같은 조건(하한 0·20·40·75, 루아·나츠 짝 규칙). 등장 안 한 히로인의 대사·점수·결론 줄·그 사람을 고르는 선택지는 빠진다 | 구현됨 | 시드 `event_presence_rule`·`event_slot_candidate`·조건 | prototype.md 4.3, checkpoints.csv |
 | FS-F16R-06 | 정보 띠·배경 영상·소리는 비트 값을 읽고, 비트가 바뀔 때 소리·컷인을 부른다 | 구현됨 | `p2_core.beat_meta`·`beat_marker`, `motion.rpy`, `script.rpy` | 장면 채우기 |
 | FS-F16R-07 | 세이브 이전 `eventMerge`: 그날을 지난 세이브는 기록을 합치고, 사건 안 고르기 전은 사건 처음부터, 고른 뒤는 같은 회차 최근 정상 세이브 | 구현됨 | `save_contract._event_merge`, `save_migrations.json` | RC2, RC3, RC27, F49 |
-| FS-F16R-08 | EV16: 공통 사건마다 새얀 +5 기회 2개. 점수 표는 계산기 명령이 만든다. **2026-11-27 플레이 점검 뒤:** 3월 3·5월 1(합 8, FS-NLB-02, Founder 선택 대기) | 구현됨(바뀜) | `eventsys/rules.py`(`capSlots`), `eventsys/score_table.py`, 계산기 자료 | EV16, 커맨더 2026-11-27 |
+| FS-F16R-08 | EV16: 새얀 +5 기회는 3월 3·5월 1·7월 2·10월 2 = 한 해 8개(F106, 처음의 「사건당 2개」 F90 대체). 누가 +를 받는지는 점수 초점 규칙 `rules.plan` 하나가 정한다(F102, FS-NLB-02). 점수 표는 계산기 명령이 만든다 | 구현됨(바뀜) | `eventsys/rules.py`(`plan`), `eventsys/score_table.py`, 계산기 자료 | EV16, F102, F106, 커맨더 2026-11-27 |
 | FS-F16R-09 | 나츠(`cast.08`) 관계 = 동기 | 구현됨 | 시드 `cast.relation` | EV38 |
 
 ### 동작 흐름
@@ -851,6 +852,8 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 | FS-GATE-07 | 협업 사이트 「원고 검토」: 후보·지금 원고·선택지·규칙 점수와 감정·관계·말투·자동 검토를 보고 통과/거절/고쳐서 통과 → `collab_changes` 새 종류 `review.decision`. `collab pull`은 목록만, `--accept-reviews`일 때 결정 기록 → 승격. 원고 생성 줄은 사이트에서 잠김, `apply-changeset`은 `PROMOTED_LINE`으로 거절 | 구현됨(배포 전) | `tools/collab-site/`, `site.py`, `site_guard.py`, `pull.py`, 마이그레이션 `20261128000000_review_decision.sql` | Founder 2026-11-27 |
 | FS-GATE-08 | 모델 경로 `--route provider:model:effort`: Grok은 `bin/loom-agent`, Claude는 `claude -p`(도구 없음, 세션 저장 없음). 영수증(host·공급자·모델·노력·보고 모델·시간·비용·입력/출력 해시). 기본은 등록부 binding | 구현됨 | `runner.py`, `__init__.py` | Founder 2026-11-27 |
 | FS-GATE-09 | 시험 `trial`: 같은 세 패킷 × 생성 경로 다섯 × 검토 경로 둘, 버리는 대기열, 보고 두 개. `--canned`로 녹음만으로 다시 만듦 | 구현됨 | `trial.py`, `db/tests/fixtures/agentq_canned_trial/`, `docs/design/voice/reports/generation-trial.md`·`reviewer-comparison.md` | 같음 |
+| FS-GATE-10 | 두 검토 경로(F127): 규칙 점수 −5 후보의 자동 상태는 `gate.review_state` 한 곳이 두 경로(Grok·Claude)의 현재 줄 검토로 계산한다: 하나라도 fail이면 `fail`, fail은 없고 한 경로가 없으면 `needs_second_review`, 둘 다 통과면 `pass`. 나머지 후보는 지금처럼 최신 검토 하나. `gate list`·`gate export`(협업 사이트)·`gate decide`(통과·고쳐서 통과는 `needs_second_review`면 G036, 거절은 됨)·`gate promote`(G046, `--over-auto`는 사람의 기록된 예외)·`review verify`(`promoted_auto_not_pass`)·협업 `gateKey`(두 검토 모두 포함)가 같은 값을 읽는다 | 구현됨 | `gate.py`(`review_state`) | F127 |
+| FS-GATE-11 | `gate review --needs-second`: 상태가 `needs_second_review`이고 선택한 경로(전역 `--route provider:model:effort`, 기본은 등록부 binding)의 계열이 빠진 −5 후보에만 그 경로를 돌린다. 해당 후보가 없으면 `GATE_NEEDS_SECOND none …`을 출력하고 모델을 부르지 않는다. 경로를 바꿔 끼우지 않는다 | 구현됨 | `gate.cmd_review`, `__init__.py` | F127, NFR-GATE-02 |
 
 ### 동작 흐름
 1. `generate`(기본 binding) → ingest(형식·말투·규칙) → 대기열 pending.

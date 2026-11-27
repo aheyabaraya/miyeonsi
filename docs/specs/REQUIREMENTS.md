@@ -213,7 +213,7 @@ NFR-08/UI-12A–D: `scripts/local_verify.sh` is the local reproducibility entryp
 | ID | 요구 | 출처 | 대응 | 상태 | 확인 방법 |
 |---|---|---|---|---|---|
 | FR-CALC-01 | 프로토타입 대사 칸·에이전트 실행 수를 계산식대로 센다(360·79·90) | formulas 3.1, 마스터 플랜 제작 순서 | FS-CALC-06, `count.py` | 충족 | `test_eventsys_model_count` |
-| FR-CALC-02 | 80점 예산 R1~R8을 시작 호감 묶음마다 판정한다 | formulas 4.2, 기획서 14쪽 5·6번, 15쪽 10번 | FS-CALC-07, `budget.py` | 부분(R3은 EV10 미정. 나머지 7개 PASS, F26·F27 반영) | `test_eventsys_budget` |
+| FR-CALC-02 | 80점 예산 R1~R8을 시작 호감 묶음마다 판정한다 | formulas 4.2, 기획서 14쪽 5·6번, 15쪽 10번 | FS-CALC-07, `budget.py` | 충족(R1~R8 PASS. R3은 EV10이 정해져 시작 0·10에서 재고 20~40은 정보: F83·F93~F95, F26·F27 반영) | `test_eventsys_budget` |
 | FR-CALC-03 | 사건 데이터의 구조 위반(선택지 수·기억·등장·함정·열림 조건)을 막는다 | formulas 5절 | FS-CALC-01 | 충족 | `test_eventsys_model_count` 실패 사례 5종 |
 | FR-CALC-04 | 정해지지 않은 값을 지어내지 않고 범위로 판정한다 | AGENTS.md(빈칸은 빈칸으로), F16 | FS-CALC-07 | 충족 | `test_eventsys_budget` 합성 사건 |
 | FR-CALC-05 | 히로인이 말하는 장면 × 히로인마다 선택 직전에 닿을 수 있는 호감 범위·단계를 실제 규칙(궁합표 시작 호감, 점수 규칙, 등장 하한, 점검, 사건 순서)으로 계산해 파일로 낸다. 말투 검사·대사 생성은 달별 어림표 대신 이 파일을 읽는다 | F43, formulas 5.2½, stage-matching 2절 | FS-CALC-08, `ranges.py` | 충족 | `test_eventsys_ranges` |
@@ -304,6 +304,7 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | NFR-COLW-01 | 규칙과 쓰기는 한 곳(Python 명령). 화면·저장 함수는 미리 거르기만 | 공통 원칙 「규칙의 정본은 하나」 | FS-COLW-03·05 | 구현됨 | 문서 검토 |
 | NFR-COLW-02 | 공개 사이트에는 Python·Ren'Py·시드·규칙표·점수·서비스 키가 없고, 익명 사용자는 새 변경 삽입과 보낸 변경 조회만 한다 | 보안 | FS-COLW-02·05·11 | 로컬 가드 통과·DB 실검증 전 | `collab guard`, Supabase RLS 확인 |
 | NFR-COLW-03 | 사이트 만들기는 시드 쪽 원본을 읽어 표시용 `collab.site.v2`만 만든다. `game/data`는 열지 않는다 | 화면 계약 | FS-COLW-02 | 로컬 구현 | `collab site` 스모크 |
+| NFR-COLW-04 | 배포용 협업 사이트는 공개 Supabase 주소·anon 키가 비어 있으면 만들어지지 않고, 배포된 `config.js`도 같은 기준으로 확인한다. 어떤 검사도 키 값을 출력하지 않는다 | 빈 설정 배포 사고 2026-11-28 | FS-COLW-12 | 충족(실제 배포는 이 PR에서 안 함) | `test_collab_pull`(`SiteConfigGuardTest`) |
 | FR-COLW-08 | 개발자 가져오기는 배치별 변경 묶음을 쓰고, 검사 성공 뒤에만 delivered로 바꾼다 | Founder 2026-11-26 | FS-COLW-06 | 로컬 구현·원격 검증 전 | 가짜 HTTP 단위 시험·실연결 확인 |
 | FR-COLW-09 | 한 장의 지원이 바뀌면 설계도의 해당 장 블록도 같은 PR에서 고친다 | Founder 2026-11-26 | FS-COLW-02 | 문서 반영 | 장별 건수와 현황 대조 |
 
@@ -314,7 +315,7 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-F16R-01 | 프로토타입 공통 사건은 게임에서 사건 하나(도입 → 비트 → 마무리)로 돈다. 우회(장면 사건 30, `groupOutcome`)가 없다 | Founder 2026-11-26 「f16 우회하지 않게」 | FS-F16R-01·02 | 충족 | `test_scene_fill_flow`, `test_format5` |
 | FR-F16R-02 | 사건 끝 결론(히로인별 합)이 결론 플래그·이탈·점검·다음 등장을 정한다 | F16, 사건 시스템 3~5절 | FS-F16R-03·04·05 | 충족 | `test_scene_fill_flow` 결론·점검·7월 부재 |
 | FR-F16R-03 | main 빌드 세이브가 열린다. 사건 안 세이브는 RC2대로(고르기 전 사건 처음부터, 고른 뒤 안전한 세이브) | 세이브 계약 4절, RC2 | FS-F16R-07 | 충족 | `test_event_merge`, `save_compat.py check` |
-| FR-F16R-04 | 공통 사건마다 새얀 +5 기회는 2개이고, 점수는 계산기 자료 → 규칙 → 점수 표 → 시드 길로만 바뀐다 | EV16, 커맨더 2026-11-27, R4 | FS-F16R-08 | 충족 | `score-table --check`, `budget` |
+| FR-F16R-04 | 공통 사건 새얀 +5 기회는 3월 3·5월 1·7월 2·10월 2 = 한 해 8개이고(F106) 누가 +를 받는지는 점수 초점 규칙 하나(`rules.plan`, F102)가 정하며, 점수는 계산기 자료 → 규칙 → 점수 표 → 시드 길로만 바뀐다 | EV16, F102, F106, 커맨더 2026-11-27, R4 | FS-F16R-08 | 충족 | `score-table --check`, `budget` |
 | FR-F16R-05 | 나츠 관계는 동기 | EV38 | FS-F16R-09 | 충족 | 내보내기, `ranges --check`, 말투 장면 보고 |
 | NFR-F16R-01 | 비트 하나짜리 옛 사건의 내보내기는 바이트 그대로다 | K1 | FS-F16R-01 | 충족 | `yeardb.py check`, `test_format5` |
 | NFR-F16R-02 | 비트·선택·대사 ID는 안정(옛 장면 사건 ID = 새 비트 ID) | 11.3 C8 | FS-F16R-02 | 충족 | `test_event_merge` |
@@ -391,3 +392,5 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-GATE-06 | 같은 패킷으로 여러 모델(Grok 4.6·4.7, Claude Opus·Sonnet·Haiku)을 같은 검사·검토에 돌려 비교하고 녹음으로 다시 돈다 | 같음 | FS-GATE-08·09 | 충족 | 시험 보고 두 개 |
 | NFR-GATE-01 | 공개 사이트에 코드·비밀이 없다(`collab guard`). 로그인 없는 결정은 개발자 확인(`--accept-reviews`) 전에는 반영되지 않는다 | Founder 2026-11-26·27 | FS-GATE-07 | 충족 | guard 통과, `test_pull_lists_review_decisions_until_accepted` |
 | NFR-GATE-02 | 등록부 기본 binding(`grok-4.6`·`xhigh`)은 바뀌지 않고, 경로는 명시할 때만, 대체 없음 | AGENTS.md, Founder | FS-GATE-08 | 충족 | `db/agent_registry.json` 변경 없음 |
+| FR-GATE-07 | 규칙 점수 −5 반응은 Grok 경로와 Claude 경로가 모두 통과해야 자동 통과로 센다. 한 경로만 있으면 `needs_second_review`로 보이고 승격되지 않는다. 이 판정은 한 곳에서 계산해 목록·내보내기·결정·승격·검증이 같은 값을 읽는다 | F127 | FS-GATE-10 | 충족 | `test_review_gate`(`TwoRouteReview`) |
+| FR-GATE-08 | 빠진 두 번째 경로는 그 후보에만 돌릴 수 있다(`gate review --needs-second`) | F127 | FS-GATE-11 | 충족 | `test_needs_second_runs_exactly_the_waiting_candidates` |

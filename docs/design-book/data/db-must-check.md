@@ -41,6 +41,7 @@
 | 건너뛰는 비트 뒤 대사 | 건너뛸 수 있는 비트(`showWhen`) 뒤의 대사·마무리는 앞 비트를 보았다고 전제하지 않는다. 해금일이 바뀐 활동은 열리는 날~1/17 어느 때나 맞는 계절로 쓴다 | 원고 검토, Ren'Py 걷기 | 프로토타입 마무리 |
 | 사건 구조 변경과 세이브 | 사건을 합치거나 나누면 이전 줄을 더한다. 합치기는 `eventMerge`(고르기 전 사건 처음부터, 고른 뒤 안전한 세이브, 지난 판정은 다시 안 함) | `save_compat.py check`, `test_event_merge` | 세이브 계약 21절, RC2 |
 | 생성 대사가 원고에 들어가는 길 | 자동 검토(모델 판정 + 말투 fail 아님 + 꼬리표 ok) → 사람 결정(CLI·협업) → `gate promote` job. 자동 fail은 `--over-auto`와 메모 없이 못 올림 | `gate.py` G040~G045 | Founder 2026-11-27 |
+| −5 반응은 두 검토 경로 | 규칙 점수 −5인 후보는 Grok 경로와 Claude 경로가 모두 통과해야 자동 통과. 한 경로만 있으면 `needs_second_review`(통과 결정 G036, 승격 G046, `--over-auto` 예외). 상태는 `gate.review_state` 한 곳에서 계산해 list·export·decide·promote·review verify가 같이 읽는다. 빠진 경로는 `gate review --needs-second`(+ `--route`) | `test_review_gate`(TwoRouteReview), `review verify`(`promoted_auto_not_pass`) | F127 |
 | 관계와 기본 판 | 배역마다 관계·첫 만남·달마다 기본 판은 `db/voice/relations.json` 한 곳. 패킷 `speechTiers` 첫째 = 기본 판 | `voice relations --check`, P022 | EV38, F35·F39·F41·F42·F43·F72 |
 
 ## 데이터 안전
@@ -49,6 +50,7 @@
 |---|---|---|
 | 협업 도구 저장은 검사 통과 후에만 게임 콘텐츠 파일(`yeardb.py export` 결과)을 바꾼다 | `collab apply-changeset`: 모양 검사 → 배열 순서대로 적용 → check → sync, 어디서든 실패하면 건드린 트리 전부 이전 바이트로 | 협업 도구 4절 |
 | 공개 협업 사이트는 코드·시드·말투 규칙·점수를 담지 않는다 | `collab site` 마지막 `collab guard --dir`; 금지 파일·자료 키·서비스 역할 JWT에서 실패 | 협업 사이트 v2 「공개 범위」 |
+| 배포하는 사이트는 공개 Supabase 설정이 비어 있으면 만들지 않는다 | `collab site`가 주소·anon 키가 비면 `SITE_CONFIG_EMPTY`로 출력 폴더를 건드리기 전에 멈춘다(미리보기만 `--allow-empty-config`). `deploy.sh`는 배포 뒤 라이브 `config.js`를 `collab config-check`로 확인하고 실패하면 되돌린다. 값은 어디에도 출력하지 않는다 | `test_collab_pull`(SiteConfigGuardTest) | 빈 설정 배포 사고(2026-11-28) |
 | 익명 사용자는 새 변경 삽입과 조회만 가능하다 | Supabase RLS: anon INSERT `status=new`, SELECT만; UPDATE/DELETE 정책 없음. 실제 배포 후 권한 확인 필요 | 협업 변경함 위키 |
 | 개발자 가져오기는 성공한 배치만 전달 처리한다 | `collab pull`의 `apply-changeset` 성공 뒤 PATCH, 실패는 new 유지 | 협업 사이트 v2 「개발자 가져오기」 |
 | `art.json`·`audio.json`은 각각 그림·소리 파트 파일 | 변경 묶음 `part`의 연산 제한, `collab check --guard`의 파트 경로 검사 | 협업 도구 2절 |
@@ -97,4 +99,4 @@
 - 단계 비트 4개의 단계별 반응 판(EV30·EV31)을 아직 안 씀 → 내보내기 `WARN F168` 4줄(콘텐츠 할 일). 대사 생성 단계에서 씀
 - ~~단계 범위 위 끝이 5월에 100~~ → EV10·EV16이 정해진 뒤(F83·F106) 5월 위 끝은 최대 90, 100은 7월부터([`stage_ranges_prototype.csv`](../../design/event-system/data/stage_ranges_prototype.csv))
 - 협업 사이트 v2([설계](../../design/collab-tool/README.md)): 장별 정적 화면·Supabase 전송·로컬 가져오기·노출 가드 구현. Vercel 배포, DB 권한·실송신·브라우저 확인 대기. 줄별 효과음은 아직 없음
-- 원고 검토 관문(#54) 병합 뒤 할 일(세 가지, 아직 안 함): ① `tools/collab-site`에서 `supabase db push`로 `20261128000000_review_decision.sql` 적용(해야 사이트의 결정 보내기가 된다) ② `gate review`로 승인 원본에 남은 6줄 검토(F129) ③ `bash tools/collab-site/deploy.sh`로 사이트 재배포. 자동 검토 두 경로 합치기(F127)는 아직 코드에 없다
+- 원고 검토 관문(#54) 병합 뒤 할 일(세 가지, 아직 안 함): ① `tools/collab-site`에서 `supabase db push`로 `20261128000000_review_decision.sql` 적용(해야 사이트의 결정 보내기가 된다) ② `gate review`로 승인 원본에 남은 6줄 검토(F129) ③ `bash tools/collab-site/deploy.sh`로 사이트 재배포(공개 Supabase 주소·anon 키가 환경 변수나 `.env.local`에 있어야 한다. 없으면 `SITE_CONFIG_EMPTY`로 멈춘다). 자동 검토 두 경로 합치기(F127)는 코드에 들어갔다(−5 반응 `needs_second_review`, `gate review --needs-second`)
