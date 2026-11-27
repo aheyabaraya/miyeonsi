@@ -103,4 +103,16 @@ BEGIN SELECT RAISE(ABORT, 'review_log is append-only'); END;
 CREATE TRIGGER review_log_no_delete BEFORE DELETE ON review_log
 BEGIN SELECT RAISE(ABORT, 'review_log is append-only'); END;
 
+-- DB-06 (generation pipeline, 2026-11-27): crash-safe approval jobs. Created on open for existing queues
+-- (additive table; candidate/run/log shapes and user_version unchanged). See db/tools/agentq/jobs.py.
+CREATE TABLE IF NOT EXISTS approval_job (
+  job_id        TEXT PRIMARY KEY,
+  kind          TEXT NOT NULL CHECK (kind IN ('scene_lines','scene_draft','manuscript_promote')),
+  candidate_ids TEXT NOT NULL CHECK (json_valid(candidate_ids)),
+  state         TEXT NOT NULL CHECK (state IN ('started','files_written','done','rolled_back')),
+  manifest_path TEXT NOT NULL,
+  created_at    TEXT NOT NULL,
+  updated_at    TEXT NOT NULL
+);
+
 PRAGMA user_version = 3;

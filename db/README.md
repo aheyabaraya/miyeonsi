@@ -20,6 +20,12 @@ python3 db/tools/agentq.py packet --event E --beat B --cast C --out DIR [--stage
 python3 db/tools/agentq.py ingest --run-id R --packet DIR/packet.json [--stage-ranges PATH]
 python3 db/tools/agentq.py review list|show|approve|reject|edit-tag|propose-trap|export-trap-proposals|verify|stale|revert
 python3 db/tools/agentq.py review edit ID --tier polite|casual --text TEXT
+python3 db/tools/agentq.py persona build|check          # 유형 문서 → 페르소나 요약(해시 고정) + 등록부
+python3 db/tools/agentq.py generate --event E --cast C [--beats B,..] [--canned DIR|--record DIR] [--dry-run]  # 패킷 → loom-agent → ingest → 대기열
+python3 db/tools/agentq.py scene-gen --event ev.2024-05.festival [--canned DIR|--record DIR]  # 장면 초안 → 검사 → 계산기 → 대기열
+python3 db/tools/agentq.py scenes list|show|approve|reject [ID] [--write-source]
+python3 db/tools/agentq.py line-review [--no-model|--canned DIR]  # 350줄 자동 검토 보고
+python3 db/tools/agentq.py review recover               # 끝나지 않은 승인 job 되돌리기 (DB-06)
 python3 -m db.tools.eventsys validate|count|budget [--json]  # 사건 설계 검증·대사 칸·80점 예산 R1~R8 (계산기, 읽기만)
 python3 -m db.tools.eventsys ranges [--check|--json]  # 장면 × 히로인 단계 범위 → build/eventsys/stage_ranges.jsonl + data/stage_ranges_prototype.csv
 python3 -m db.tools.voice check --profile db/voice/profiles/type.ENFP.voice.json --input L.jsonl  # 말투 검사(한 줄·변형)
@@ -146,6 +152,7 @@ erDiagram
 | `type_trap` | 유형 × 상황 태그 × 하는 일의 미리 정한 관계 품질 값. 표에서 찾으며 계산으로 맞바꾸지 않는다 | F23 J7 |
 | `rule_event_outcome` | 사건 끝 합산 기준 한 줄 (5, −5). 결과는 시드에 안 넣음 | F16 J2 |
 | `rule_dropout` | 연속 실패·바닥 한 줄 (2, 20, 0). 결과는 시드에 안 넣음 | F16 J2 |
+| `rule_quick_ending` | 짧은 결말 최소 호감 한 줄(80). quick 엔딩이 있을 때만 연간 규칙으로 내보냄 | Founder 2026-11-27 |
 | `mbti_affinity` | 플레이어 MBTI × 히로인 MBTI 초기 호감 (256행, 0·10·20·30·40) | 기획서 14쪽 색표. **아직 옮겨 적지 않음** |
 | `initial_profile` / `_affection` | QA용 이름 붙은 시작값 (색표 승인 전 임시) | year.json `initialProfiles` |
 | `member` | 원본 멤버 M01~M16. `identity_ref`는 초상 가져오기 뒤 | 기획서 5쪽, DEMO 문서 MemberReference, H5 |

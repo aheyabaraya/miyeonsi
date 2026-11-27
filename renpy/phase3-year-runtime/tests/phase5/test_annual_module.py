@@ -100,7 +100,18 @@ class AnnualModuleTests(unittest.TestCase):
         with self.assertRaises(core.RuleError):loader.build_annual_catalog(RAW,b)
     def test_other_events_still_legacy(self):
         cat=catalog();self.assertEqual([e['id'] for e in cat['events'].values() if 'graphBinding' in e],[EVENT])
-        self.assertEqual(len(cat['events']),51);self.assertEqual(len(cat['choiceIDs']),101)
+        # F84 (PR #47): the four common events m03/m05/m07/m10 are multi-beat events (beatChain)
+        # listed after the 51 annual events; none is graph-bound. The 51 annual events keep their
+        # 101 choice ids, and the merged events add their beat options (66 today, derived below).
+        annual=[e for e in cat['events'].values() if not e.get('beatChain')]
+        merged=[e for e in cat['events'].values() if e.get('beatChain')]
+        # #52 adds the two quick-ending events (p3.lua.ending.quick, p3.natsu.ending.quick), also beatChain events.
+        self.assertEqual(len(annual),51);self.assertEqual(len(merged),6)
+        self.assertEqual(len(cat['events']),len(annual)+len(merged))
+        annual_choices={o['id'] for e in annual if e.get('choice') for o in e['choice']['options']}
+        merged_choices={o['id'] for e in merged for b in e['beatChain'] if b.get('choice') for o in b['choice']['options']}
+        self.assertEqual(len(annual_choices),101)
+        self.assertEqual(cat['choiceIDs'],annual_choices|merged_choices)
     def test_guidance_equal_for_migrated_activity(self):
         cat,start,_=self.at_choice();legacy=core.compile_catalog(RAW)
         old=copy.deepcopy(start);old['structureFingerprint']=legacy['structureFingerprint'];old['textFingerprint']=legacy['textFingerprint']

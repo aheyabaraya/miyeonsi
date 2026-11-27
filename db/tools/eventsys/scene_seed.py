@@ -15,14 +15,36 @@ with the event; 나츠 cast.08 on 3/29). Known simplifications (documented in th
 all three heroines present in every scene listed with them (no ladder presence), no emotion shifts.
 
 Rerunnable: rows it owns are removed first (event IDs `p3.common.m03|m05|m07|m10.*`, the earlier
-`p3.common.opening_gate`, condition/effect IDs >= 10000).
+`p3.common.opening_gate`, condition/effect IDs >= 10000, and the `line_variant` / `content_provenance` rows of
+those events' lines).
+
+Approved agent lines (generation pipeline DB-03, 2026-11-27): `review approve --write-seed` never writes these
+rows itself. It writes the approved-override source OVERRIDES (one row per event x beat x option x cast, written
+only by agentq), and this builder applies it while it builds the response lines, so a rebuild keeps the
+approved lines. Per option and heroine: the heroine's first authored reaction line is replaced (same seq,
+presence condition, beat_id and line ID: the authored sibling), else the line is added after the authored
+reactions with the same presence guard an authored heroine line gets. Lines only: no score rows (the score stays
+the rule value already in `effect`). The override carries every speech tier: the first packet tier is the
+line's `base_tier`, the others become `line_variant` rows, and each written row gets a `content_provenance` row
+(candidate, run, input hash). An override that no longer fits (option gone, stage-split reaction, a third
+speaking heroine against EV35, a textByFocus option) fails the build.
+
+Promoted lines (manuscript review gate, 2026-11-28): a reaction item in the lines file may carry
+`generated` (written only by `agentq gate promote`): {tiers, emotionTag, candidateID, runID, inputHash,
+approvedAt, ...provenance}. Its `text` is the line in the event's register for that heroine (the relation
+base tier), `generated.tiers` holds the other speech tiers. It is built exactly like an override row (base
+tier, line_variant, emotion tag, content_provenance), from the manuscript alone. A slot that is both promoted
+in the manuscript and still in the override source fails the build (one writer per slot).
 Usage (repo root): python3 -m db.tools.eventsys seed-scenes
 """
 import json
+import pathlib
+from . import rules
 from .model import ROOT
 
 SEED = ROOT / 'db/seed'
 SCENE_DIR = ROOT / 'docs/design/scene-fill'
+OVERRIDES = SCENE_DIR / 'lines/agent-approved.jsonl'
 OWNED_PREFIXES = ('p3.common.m03', 'p3.common.m05', 'p3.common.m07', 'p3.common.m10', 'p3.common.opening_gate')
 ID_BASE = 10000
 RUNTIME_FLAGS = ('present', 'dropped', 'trend.down1', 'reached20', 'cut', 'contender')
@@ -44,8 +66,32 @@ ACT_SINCE = {'act.since.m03': {'cast.01': ['p3.saeyan.a01']},
              'act.since.m05': {'cast.01': ['p3.saeyan.a02']}}
 
 
-def _load(name):
-    return [json.loads(l) for l in (SEED / (name + '.jsonl')).read_text().splitlines() if l.strip()]
+def _load(name, missing_ok=False):
+    path = SEED / (name + '.jsonl')
+    if missing_ok and not path.exists():
+        return []
+    return [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+
+
+def load_overrides(path=None):
+    """Approved agent lines {(optionID, castID): row} from the override source (agentq is its only writer)."""
+    path = pathlib.Path(path or OVERRIDES)
+    if not path.exists():
+        return {}
+    out = {}
+    for n, raw in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+        if not raw.strip():
+            continue
+        row = json.loads(raw)
+        key = (row['optionID'], row['castID'])
+        if key in out:
+            raise ValueError(f'{path.name}:{n}: two approved lines for {key}')
+        out[key] = row
+    return out
+
+
+def _owned_line(line_id):
+    return isinstance(line_id, str) and line_id.startswith(OWNED_PREFIXES)
 
 
 def _schema_columns(name):
@@ -59,7 +105,9 @@ def _schema_columns(name):
         conn.close()
 
 
-def _save(name, rows, key):
+def _save(name, rows, key, keep_absent=False):
+    if keep_absent and not rows and not (SEED / (name + '.jsonl')).exists():
+        return   # do not create an empty seed file for a table nobody uses yet
     rows = sorted(rows, key=key)
     cols = _schema_columns(name)
     for r in rows:
@@ -88,7 +136,14 @@ class Builder:
                                          'choice', 'choice_option', 'effect', 'condition', 'calendar_entry',
                                          'event_presence_rule', 'event_slot_candidate', 'relationship_checkpoint',
                                          'relationship_flag')}
+        self.t['line_variant'] = [r for r in _load('line_variant', missing_ok=True) if not _owned_line(r['line_id'])]
+        self.t['content_provenance'] = [r for r in _load('content_provenance', missing_ok=True)
+                                        if not _owned_line(json.loads(r['seed_row_key']).get('line_id'))]
+        self.applied = []   # (override row, line ID) written this build
         self.t['calendar_entry'] = [r for r in self.t['calendar_entry'] if r['entry_id'] != OWNED_ENTRY['entry_id']] + [dict(OWNED_ENTRY)]
+        # Keep the display position the owned events already had, so a rebuild is byte-stable even when another
+        # generator (seed-quick-endings) appended events after them.
+        owned_display = [r['display_order'] for r in self.t['event'] if _owned_event(r['event_id'])]
         opts = {r['option_id'] for r in self.t['choice_option'] if _owned_event(r['event_id'])}
         for name in ('event', 'template_beat', 'event_cast_binding', 'event_line', 'choice', 'choice_option',
                      'event_presence_rule', 'event_slot_candidate', 'relationship_checkpoint'):
@@ -116,7 +171,7 @@ class Builder:
         self.gates = {'effects': 0, 'lines': 0, 'options': 0}
         self.next_cond = ID_BASE
         self.next_effect = ID_BASE
-        self.display = max(r['display_order'] for r in self.t['event']) + 1
+        self.display = min(owned_display) if owned_display else max(r['display_order'] for r in self.t['event']) + 1
         self.template_extra = next(r['extra_json'] for r in self.t['event'] if r['event_id'] == 'p3.common.orientation')
 
     # conditions -----------------------------------------------------------------------------------
@@ -177,7 +232,7 @@ class Builder:
                                  'when_condition_id': self.cond(when)})
         self.next_effect += 1
 
-    def line(self, eid, beat_id, section, option_id, seq, speaker, text, when=None, about=None):
+    def line(self, eid, beat_id, section, option_id, seq, speaker, text, when=None, about=None, override=None):
         base = option_id if option_id else beat_id or eid
         lid = f'{base}.line.{seq + 1:03d}'
         casts = [about or SPEAKER_CAST[speaker]] if about or speaker in SPEAKER_CAST else []
@@ -188,10 +243,18 @@ class Builder:
             guards = [('present', cast) for cast in casts]
             when = ('all', ([when] if when else []) + guards) if when or len(guards) > 1 else guards[0]
             self.gates['lines'] += 1
+        base_tier = emotion_tag = None
+        if override is not None:   # approved agent line (DB-03): text, tiers and tag from the override source
+            base_tier, emotion_tag = override['baseTier'], override['emotionTag']
+            text = override['lines'][base_tier]
+            for tier, variant in sorted(override['lines'].items()):
+                if tier != base_tier:
+                    self.t['line_variant'].append({'line_id': lid, 'speech_tier': tier, 'text': variant, 'text_key': lid})
+            self.applied.append((override, lid))
         self.t['event_line'].append({'line_id': lid, 'event_id': eid, 'section': section, 'option_id': option_id,
                                      'beat_id': beat_id if section != 'response' else None,
                                      'reason_variant': None, 'seq': seq, 'speaker_id': speaker, 'text': text,
-                                     'base_tier': None, 'emotion_tag': None, 'stage': None, 'text_key': lid,
+                                     'base_tier': base_tier, 'emotion_tag': emotion_tag, 'stage': None, 'text_key': lid,
                                      'condition_id': self.cond(when)})
 
     def introduce(self, event_id, cast):
@@ -236,13 +299,13 @@ class Builder:
         for seq, cid in enumerate(targets):
             self.t['event_cast_binding'].append({'event_id': eid, 'cast_id': cid, 'role': 'effect_target', 'seq': seq})
 
-    def beat(self, eid, bid, order, scene, kind, stage_split, extra):
+    def beat(self, eid, bid, order, scene, kind, stage_split, extra, focus_from=None):
         self.t['template_beat'].append({'beat_id': bid, 'event_id': eid, 'order_key': order,
                                         'title': scene['location']['spot'], 'scene_id': scene['background'],
                                         'extra_json': extra, 'stage_split': stage_split,
                                         'location_id': None, 'season': scene['season'], 'weather': scene['weather'],
                                         'time_of_day': scene['timeOfDay'], 'situation_tag_id': None,
-                                        'focus_from_beat_id': None, 'note': 'scene-fill ' + kind + ' ' + scene['sceneID'] + (
+                                        'focus_from_beat_id': focus_from, 'note': 'scene-fill ' + kind + ' ' + scene['sceneID'] + (
                                             ' trap ' + (scene.get('choiceAxis') or {}).get('situationTag') + ' baked into effects (type_trap)'
                                             if (scene.get('choiceAxis') or {}).get('situationTag') else ''),
                                         'source': 'docs/design/scene-fill/scenes.json'})
@@ -305,8 +368,41 @@ def _conclusion_flags(builder, eid):
             'runtime_ready': 1})
 
 
-def build():
-    scenes = json.loads((SCENE_DIR / 'scenes.json').read_text())
+def build(seed_dir=None, overrides_path=None, scenes_path=None, lines_dir=None):
+    """Rebuild the owned seed rows in `seed_dir` (default db/seed) with the approved-override source.
+
+    scenes_path: a staged scenes.json (agentq scene approval validates a draft before it replaces the source).
+    lines_dir: a staged lines folder (agentq gate promotion validates the manuscript before it replaces it)."""
+    global SEED
+    saved = SEED
+    SEED = pathlib.Path(seed_dir) if seed_dir else saved
+    try:
+        return _build(load_overrides(overrides_path), pathlib.Path(scenes_path or SCENE_DIR / 'scenes.json'),
+                      pathlib.Path(lines_dir or SCENE_DIR / 'lines'))
+    finally:
+        SEED = saved
+
+
+def promoted_override(item, cast_id, register):
+    """An override-shaped row for a promoted manuscript reaction (`generated` block, agentq gate promote)."""
+    gen = item['generated']
+    tiers = dict(gen.get('tiers') or {})
+    if register in tiers or not isinstance(item.get('text'), str):
+        raise ValueError(f'promoted line for {cast_id}: text must be the {register} line and tiers the others')
+    lines = dict(tiers, **{register: item['text']})
+    return {'castID': cast_id, 'stage': None, 'baseTier': register, 'lines': lines,
+            'emotionTag': gen.get('emotionTag'), 'candidateID': gen['candidateID'], 'runID': gen['runID'],
+            'inputHash': gen['inputHash'], 'approvedAt': gen['approvedAt']}
+
+
+def _speaking_heroines(rows):
+    return {SPEAKER_CAST[r['speaker']] for r in rows if r['speaker'] in SPEAKER_CAST}
+
+
+def _build(overrides, scenes_path, lines_dir=None):
+    lines_dir = pathlib.Path(lines_dir or SCENE_DIR / 'lines')
+    pending = dict(overrides)
+    scenes = json.loads(scenes_path.read_text())
     art = json.loads((SCENE_DIR / 'art.json').read_text())['scenes']
     audio = json.loads((SCENE_DIR / 'audio.json').read_text())['scenes']
     audio_paths = {r['asset_id']: r['path'] for r in _load('asset_revision') if r['asset_id'].startswith('asset.audio.')}
@@ -317,7 +413,9 @@ def build():
     gated_options = []
     for ev in scenes['events']:
         prefix, entry_id, where = MONTH[ev['eventID']]
-        lines = {s['sceneID']: s for s in json.loads((SCENE_DIR / 'lines' / (ev['eventID'] + '.json')).read_text())['scenes']}
+        lines_doc = json.loads((lines_dir / (ev['eventID'] + '.json')).read_text())
+        lines = {s['sceneID']: s for s in lines_doc['scenes']}
+        registers = lines_doc['registers']
         beats = {r['beatID']: r for r in table[ev['eventID']]}
         group = 'p3.common.' + prefix
         date = MONTH[ev['eventID']][1][-10:]
@@ -330,6 +428,10 @@ def build():
         union = list(dict.fromkeys(SLOT_CAST[slot] for scene in ev['scenes'] for slot in scene['present'] if slot in SLOT_CAST))
         b.event(group, ev['title'], entry_scene, ev, union, list(SLOT_CAST.values()))
         b.t['event'][-1]['extra_json']['conclusion'] = True
+        fixture_event = _fixture_event(ev['eventID'])
+        if fixture_event.get('pacing'):
+            # EV16 count of @main chances in this event (design input of the score-focus rule; not exported).
+            b.t['event'][-1]['extra_json']['pacing'] = {'mainChances': fixture_event['pacing']['mainChances']}
         _presence(b, group, prefix)
         _conclusion_flags(b, group)
         meets = set()       # heroines present in any scene of this event
@@ -348,6 +450,22 @@ def build():
             beat_extra = {'sceneInfo': {'sceneID': sid, 'date': scene.get('date', ev['date']),
                           'weather': WEATHER_KO[scene['weather']], 'clock': scene['clock'], 'place': place},
                           'activeCastIDs': active}
+            # Authored `present` roles travel with the beat. yeardb resolves the ones that are not a fixed
+            # slot (`@focus`: the heroine chosen at the focus beat) and fails export on a role it cannot
+            # resolve, unless db/pending_rule_exceptions.json lists it with a reason.
+            if any(role not in SLOT_CAST for role in scene['present']):
+                beat_extra['presentRoles'] = list(scene['present'])
+            if fixture_beat:
+                # Template contract (PR #50 review): the beat carries its score-focus policy, never slot lists.
+                beat_extra['scoreFocus'] = rules.focus_mode(fixture_beat)
+                show = rules.show_slots(fixture_beat)
+                if show is not None:
+                    # Rule step 5: the beat plays only while a heroine it opens to is present.
+                    beat_extra['showWhenConditionID'] = b.cond(('any', [('present', SLOT_CAST[slot]) for slot in show]))
+            focus_from = None
+            if '@focus' in scene['present']:
+                source = (FOCUS_FROM.get(ev['eventID']) or {}).get('fromBeat')
+                focus_from = f'p3.common.{prefix}.' + source.split('.')[1] if source else None
             if sid in audio:
                 sound = json.loads(json.dumps(audio[sid]))
                 for channel in ('bgm', 'ambience'):
@@ -360,7 +478,7 @@ def build():
             if kind == 'entry':
                 b.t['event'][-1]['extra_json'].update({k: beat_extra[k] for k in ('audio', 'video') if k in beat_extra})
             b.beat(eid, bid, scene_order * 100, scene, kind,
-                   1 if fixture_beat and fixture_beat.get('stageBeat') else 0, beat_extra)
+                   1 if fixture_beat and fixture_beat.get('stageBeat') else 0, beat_extra, focus_from)
             meets.update(present)
             seq = 0
             focus_when = {}
@@ -429,6 +547,12 @@ def build():
                         b.effect(oid, cid, amount)
                 # response lines
                 rseq = 0
+                ovr = {cid: pending.pop((oid, cid)) for cid in SLOT_CAST.values() if (oid, cid) in pending}
+                for row in ovr.values():
+                    if row.get('stage') is not None or row.get('beatID') != bid or row.get('eventID') != eid:
+                        raise ValueError(f'approved line {oid} {row["castID"]}: stage-split or slot moved (DB-03)')
+                if ovr and 'textByFocus' in opt:
+                    raise ValueError(f'approved line {oid}: textByFocus options take no agent line (DB-03)')
                 if 'textByFocus' in opt:
                     for cid, text in opt['textByFocus'].items():
                         b.line(eid, None, 'response', oid, rseq, 'player', text, when=focus_when[cid], about=cid); rseq += 1
@@ -445,7 +569,25 @@ def build():
                         if spec:
                             b.line(eid, None, 'response', oid, rseq, r['speaker'], mem[cid], when=spec); rseq += 1
                         used.add(cid)
-                    b.line(eid, None, 'response', oid, rseq, r['speaker'], r['text']); rseq += 1
+                    if cid and 'generated' in r:
+                        if cid in ovr:
+                            raise ValueError(f'approved line {oid} {cid}: promoted in the manuscript and still in '
+                                             'the override source (one writer per slot)')
+                        if r is not next(x for x in opt['reactions'] if SPEAKER_CAST.get(x['speaker']) == cid):
+                            raise ValueError(f'promoted line {oid} {cid}: only the heroine\'s first reaction may be promoted')
+                        row = promoted_override(r, cid, registers[cid])
+                        b.line(eid, None, 'response', oid, rseq, r['speaker'], r['text'], override=row); rseq += 1
+                        continue
+                    b.line(eid, None, 'response', oid, rseq, r['speaker'], r['text'],
+                           override=ovr.pop(cid, None) if cid else None); rseq += 1
+                if any('generated' in r for r in opt.get('reactions', [])) and \
+                        len(_speaking_heroines(opt.get('reactions', []))) > 2:
+                    raise ValueError(f'promoted line {oid}: a third speaking heroine (EV35 allows two)')
+                if ovr and len(_speaking_heroines(opt.get('reactions', [])) | set(ovr)) > 2:
+                    raise ValueError(f'approved line {oid}: a third speaking heroine (EV35 allows two)')
+                for cid, row in sorted(ovr.items()):    # add: no authored reaction by this heroine
+                    speaker = {v: k for k, v in SPEAKER_CAST.items()}[cid]
+                    b.line(eid, None, 'response', oid, rseq, speaker, '', override=row); rseq += 1
                 for cid, text in mem.items():
                     spec = memory_spec(fopt.get('recall') or [], cid, favor)
                     if cid not in used and spec:
@@ -461,6 +603,14 @@ def build():
         for i, r in enumerate(merged):
             r['seq'] = i
         b.t['calendar_slot'] = others + merged
+    if pending:
+        raise ValueError('approved lines for unknown options (DB-03): ' + ', '.join(sorted(f'{o} {c}' for o, c in pending)))
+    for row, lid in b.applied:
+        tiers = [t for t in sorted(row['lines']) if t != row['baseTier']]
+        for table, key in [('event_line', canonical_key(lid))] + [('line_variant', canonical_key(lid, t)) for t in tiers]:
+            b.t['content_provenance'].append({'seed_table': table, 'seed_row_key': key,
+                                              'candidate_id': row['candidateID'], 'run_id': row['runID'],
+                                              'input_hash': row['inputHash'], 'approved_at': row['approvedAt']})
     # First meetings last, so the earlier generated effect IDs keep their numbers.
     met = set()
     for date, end_event, present in sorted(first_meetings):
@@ -484,15 +634,40 @@ def build():
                  'relationship_flag': lambda r: r['flag_id']})
     for name, key in keys.items():
         _save(name, b.t[name], key)
+    _save('line_variant', b.t['line_variant'], lambda r: (r['line_id'], r['speech_tier']), keep_absent=True)
+    _save('content_provenance', b.t['content_provenance'], lambda r: (r['seed_table'], r['seed_row_key']),
+          keep_absent=True)
     return {'events': sum(1 for r in b.t['event'] if _owned_event(r['event_id'])),
             'lines': sum(1 for r in b.t['event_line'] if _owned_event(r['event_id'])),
             'options': sum(1 for r in b.t['choice_option'] if _owned_event(r['event_id'])),
             'effects': b.next_effect - ID_BASE, 'conditions': b.next_cond - ID_BASE,
-            'gates': b.gates, 'gatedOptions': gated_options}
+            'gates': b.gates, 'gatedOptions': gated_options, 'approvedLines': len(b.applied)}
+
+
+def canonical_key(line_id, tier=None):
+    """content_provenance.seed_row_key (canonical JSON of the primary key, INGEST_SPEC section 7)."""
+    obj = {'line_id': line_id} if tier is None else {'line_id': line_id, 'speech_tier': tier}
+    return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
 
 
 KNOWN_INTENTS = {json.loads(l)['intent_id'] for l in (SEED / 'option_intent.jsonl').read_text().splitlines() if l.strip()}
 B6_LABEL = {'a': '(학교 호수 산책을 권한다.)', 'b': '(도서관에서 같이 책 읽자고 한다.)', 'c': '(잘 가, 다음에 보자고 한다.)'}
+
+
+def _focus_sources():
+    """eventID -> the calculator template's @focus rule ({'fromBeat': 'm03.b5', 'byOption': ...})."""
+    from .model import DESIGN
+    template = json.loads((DESIGN / 'first-month.event.json').read_text())
+    focus = template['template'].get('derivedSlots', {}).get('@focus')
+    return {template['event']['eventID']: focus} if focus else {}
+
+
+FOCUS_FROM = _focus_sources()
+
+
+def _fixture_event(event_id):
+    from .model import events
+    return next(e for e in events() if e['eventID'] == event_id)
 
 
 def _fixture_beats(event_id):

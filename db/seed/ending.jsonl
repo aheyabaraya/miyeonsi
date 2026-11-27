@@ -1,4 +1,6 @@
 {"ending_id":"draft.common.early_close","route_id":null,"cast_id":null,"kind":"early_close","event_id":"p3.common.ending.early_close","content_scope":"annual-development-only","official":0,"sort_order":3}
+{"ending_id":"draft.guest.04.quick","route_id":null,"cast_id":"cast.04","kind":"quick","event_id":"p3.lua.ending.quick","content_scope":"annual-development-only","official":0,"sort_order":4}
+{"ending_id":"draft.guest.08.quick","route_id":null,"cast_id":"cast.08","kind":"quick","event_id":"p3.natsu.ending.quick","content_scope":"annual-development-only","official":0,"sort_order":5}
 {"ending_id":"draft.route.01.bad","route_id":"route.01","cast_id":"cast.01","kind":"bad","event_id":"p3.saeyan.ending.bad","content_scope":"annual-development-only","official":0,"sort_order":2}
 {"ending_id":"draft.route.01.happy","route_id":"route.01","cast_id":"cast.01","kind":"happy","event_id":"p3.saeyan.ending.happy","content_scope":"annual-development-only","official":0,"sort_order":0}
 {"ending_id":"draft.route.01.hidden","route_id":"route.01","cast_id":"cast.01","kind":"hidden","event_id":"p3.saeyan.ending.hidden","content_scope":"annual-development-only","official":0,"sort_order":1}

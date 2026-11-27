@@ -345,6 +345,13 @@ def _upgrade_v2(conn, path, ver):
 
 
 def open_agent_db(path):
+    conn = _open_agent_db(path)
+    from . import jobs
+    jobs.ensure_table(conn)   # DB-06 approval jobs (additive table; no candidate schema change)
+    return conn
+
+
+def _open_agent_db(path):
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(path))

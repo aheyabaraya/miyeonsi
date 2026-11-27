@@ -562,6 +562,15 @@ def verify(conn, seed_dir):
     effects = {r['effect_id']: r for r in _load_jsonl_loose(seed_dir / 'effect.jsonl')}
     mismatches = []
     written = set()
+    from . import linesonly
+    owned = linesonly.scene_seed()._owned_line
+    def _line_of(row):
+        try:
+            key = json.loads(row.get('seed_row_key') or '{}')
+        except json.JSONDecodeError:
+            return None
+        return key.get('line_id') if isinstance(key, dict) else None
+    prov = [p for p in prov if not owned(_line_of(p))]
     for p in prov:
         cid = p.get('candidate_id')
         written.add(cid)

@@ -346,11 +346,25 @@ def compile_catalog(raw):
             ending = catalog['endings'].get(ending_id)
             require(ending is not None and ending['routeID'] == rid and ending['gameCastID'] == route['gameCastID'] and ending['kind'] == kind, 'Ending mapping mismatch')
     require(len(route_casts) == len(set(route_casts)), 'Each active route owns one game cast')
+    quick_endings = [e for e in catalog['endings'].values() if e['kind'] == 'quick']
+    quick_rule = rules.get('quickEnding')
+    require((quick_rule is not None) == bool(quick_endings), 'Quick ending rule mismatch')
+    if quick_endings:
+        require(isinstance(quick_rule, dict) and set(quick_rule) == {'minAffection'} and
+                type(quick_rule['minAffection']) is int and 0 <= quick_rule['minAffection'] <= 100,
+                'Invalid quick ending rule')
+    quick_casts = set()
     for ending in catalog['endings'].values():
         require(ending.get('official') is False and ending.get('contentScope') == 'annual-development-only', 'Unready official ending')
         event = catalog['events'].get(ending['eventID'])
         require(event is not None and event['type'] == 'ending' and event['gameCastID'] == ending['gameCastID'], 'Ending event mismatch')
         require(ending['routeID'] is None or ending['routeID'] in catalog['routes'], 'Unknown ending route')
+        if ending['kind'] == 'quick':
+            cid = ending['gameCastID']
+            require(ending['routeID'] is None and cid in catalog['casts'] and cid not in route_casts,
+                    'Invalid quick ending cast or route')
+            require(cid not in quick_casts, 'Duplicate quick ending cast')
+            quick_casts.add(cid)
         require(event.get('availability') == {'resolvedEndingID':ending['endingID']}, 'Ending availability mapping mismatch')
         if event.get('reasonVariants'):
             require(set(event.get('reasonVariantLines',{}))==set(event['reasonVariants']), 'Ending reason variant mapping mismatch')
@@ -509,6 +523,10 @@ def compile_catalog(raw):
     catalog.update(nodes=nodes, choiceIDs=choice_ids)
     for when, owner in catalog.pop('_deferredWhen', []):
         _condition_valid(when, catalog, owner)
+    for event in catalog['events'].values():
+        for beat in event.get('beats', event.get('beatChain', [])) or []:
+            if 'showWhen' in beat:
+                _condition_valid(beat['showWhen'], catalog, event)   # score-focus beat skip (PR #50)
     from narrative_graph import install as install_event_graphs
     install_event_graphs(catalog, require, _effect_valid)
     require(not (catalog['choiceIDs'] & set(nodes)), 'Choice and node identity collision')
@@ -631,6 +649,12 @@ def current_node(state, catalog):
     if node and node.get('stageBinding')=='selectedGameCastID':
         cid=state['route']['chosenGameCastID']; require(cid in catalog['casts'], 'Selected stage actor required')
         return dict(node, activeCastIDs=[cid])
+    by_choice = beat_meta(catalog, node, 'activeCastByChoice') if node and node.get('beat') else None
+    if by_choice:
+        # A beat whose cast depends on an earlier choice (`@focus`, e.g. "the heroine you walked with"):
+        # the exported rows map a chosen option ID to the casts on stage (read-only view, data-driven).
+        chosen = set(state['choicesMade'])
+        node = dict(node, activeCastIDs=next((list(row['castIDs']) for row in by_choice if row['optionID'] in chosen), []))
     if node and catalog['events'][node['eventID']].get('presence'):
         # P4: draw only the heroines who appeared (read-only view).
         return dict(node, activeCastIDs=[c for c in node.get('activeCastIDs', []) if state['relationships'][c]['flags'].get('present')])
@@ -724,9 +748,39 @@ def apply_effect(state,effect,catalog,event):
 def settle(state,catalog):
     _settle(state,catalog)
 
+def _beat_graph(catalog, event_id):
+    """Per beat of one event: its entry node (first reached from the event start) and choice option IDs."""
+    event=catalog['events'][event_id]; entry={}; options={}; seen=set(); queue=[event.get('start')]
+    while queue:
+        nid=queue.pop(0)
+        node=catalog['nodes'].get(nid)
+        if nid in seen or node is None or node.get('eventID')!=event_id: continue
+        seen.add(nid); beat=node.get('beat')
+        if beat and beat not in entry: entry[beat]=nid
+        if node['kind']=='choice':
+            options.setdefault(beat,set()).update(o['id'] for o in node['options']); queue.extend(o['next'] for o in node['options'])
+        elif node['kind']=='branch': queue.extend([c['next'] for c in node['cases']]+[node['otherwise']])
+        elif node.get('next'): queue.append(node['next'])
+    return entry, options
+
+def _skip_to(state,catalog,node):
+    """Score focus (PR #50): a beat whose `showWhen` is false is skipped, entry to next beat, unless a
+    choice of it was already made (an older save inside it keeps its beat). One condition, exported data."""
+    beat_id=node.get('beat'); event=catalog['events'].get(node.get('eventID')) or {}
+    beats=event.get('beats', event.get('beatChain', []))
+    meta=next((b for b in beats if b.get('id')==beat_id), None) if beat_id else None
+    if not meta or 'showWhen' not in meta or evaluate(meta['showWhen'],state,catalog): return None
+    entry, options=_beat_graph(catalog, node['eventID'])
+    if options.get(beat_id,set()) & set(state['choicesMade']): return None
+    later=[b['id'] for b in sorted(beats, key=lambda b: b.get('order',0)) if b.get('order',0)>meta.get('order',0) and b['id'] in entry]
+    require(later, 'Skipped beat has no following beat')
+    return entry[later[0]]
+
 def _settle(state,catalog):
     for _ in range(len(catalog['nodes'])+1):
         node=current_node(state,catalog); require(node is not None,'Missing narrative cursor')
+        skip=_skip_to(state,catalog,node)
+        if skip: state['cursor']['nodeID']=skip; continue
         if node['kind']=='dialogue' and (not evaluate(node.get('condition'),state,catalog) or not _speaks(state,node)): state['cursor']['nodeID']=node['next']
         elif node['kind']=='branch':
             state['cursor']['nodeID']=next((case['next'] for case in node['cases'] if evaluate(case['when'],state,catalog)),node['otherwise'])
@@ -1013,7 +1067,31 @@ def _all_departed(state,catalog):
     casts=[r['gameCastID'] for r in catalog['routes'].values() if r.get('runtimeEnabled')]
     return bool(casts) and all(state['relationships'][c]['flags'].get('dropped') or state['relationships'][c]['flags'].get('cut') for c in casts)
 
+def _quick_ending_id(state,catalog):
+    rule = catalog['rules'].get('quickEnding')
+    if rule is None:
+        return None
+    best = None
+    for ending in catalog['endings'].values():
+        if ending['kind'] != 'quick':
+            continue
+        rel = state['relationships'][ending['gameCastID']]
+        flags = rel['flags']
+        if not flags.get('introduced') or flags.get('dropped') or flags.get('cut'):
+            continue
+        value = rel['affection']
+        if value >= rule['minAffection'] and (best is None or value > best[0]):
+            best = (value, ending['endingID'])
+    return best[1] if best else None
+
 def _after_completion(state,catalog,event_id,return_point):
+    if _all_departed(state,catalog):
+        # RC12: nobody on a route is left, so the year closes here (checked before the route boundary).
+        # A remaining heroine at rules.quickEnding.minAffection gets her short ending instead of the common close.
+        ending_id = _quick_ending_id(state,catalog) or catalog['rules']['commonCloseEndingID']
+        ending=copy.deepcopy(catalog['endings'][ending_id])
+        ending.update(reason='all_departed',resolvedAtRevision=state['revision']+1)
+        _begin_ending(state,catalog,ending); return
     boundaries=[b for b in catalog['boundaries'].values() if b['afterEventID']==event_id]
     if boundaries:
         boundary=boundaries[0]; bid=boundary['id']; require(bid not in state['processedBoundaryIDs'],'Boundary already processed')
@@ -1022,11 +1100,6 @@ def _after_completion(state,catalog,event_id,return_point):
             state['pendingBoundaryID']=bid; state['mode']='boundary'; return
         require(state['route']['chosenRouteID']==boundary['routeID'],'Wrong finale route')
         ending=resolve_ending(state,catalog); state['processedBoundaryIDs'].append(bid); _begin_ending(state,catalog,ending); return
-    if _all_departed(state,catalog):
-        # RC12: nobody is left to pursue; close the year now.
-        ending=copy.deepcopy(catalog['endings'][catalog['rules']['commonCloseEndingID']])
-        ending.update(reason='all_departed',resolvedAtRevision=state['revision']+1)
-        _begin_ending(state,catalog,ending); return
     _resume(state,catalog,return_point)
 
 def execute(state,catalog,command):
@@ -1265,9 +1338,12 @@ def validate_state(state,catalog):
         require(ending['endingID'] in catalog['endings'],'Unknown ending ID')
         definition=catalog['endings'][ending['endingID']]
         require(all(ending.get(k)==definition[k] for k in ENDING_STRUCTURE_KEYS),'Ending mapping mismatch')
-        reasons={'happy':{'affection100_and_identity'}, 'hidden':{'affection100_bond100_without_identity'}, 'bad':{'comparison_B_other_combination_development_only'}, 'early_close':set(EARLY_CLOSE_REASONS)}
+        reasons={'happy':{'affection100_and_identity'}, 'hidden':{'affection100_bond100_without_identity'}, 'bad':{'comparison_B_other_combination_development_only'}, 'early_close':set(EARLY_CLOSE_REASONS), 'quick':{'all_departed'}}
         require(ending.get('reason') in reasons.get(definition['kind'],set()), 'Ending reason mismatch')
-        require(ending['routeID']==rid and ending['gameCastID']==route['chosenGameCastID'],'Ending route mismatch')
+        if definition['kind'] == 'quick':
+            require(ending['routeID'] is None and rid is None, 'Ending route mismatch')
+        else:
+            require(ending['routeID']==rid and ending['gameCastID']==route['chosenGameCastID'],'Ending route mismatch')
         require(type(ending['resolvedAtRevision']) is int and 0<ending['resolvedAtRevision']<=state['revision'],'Invalid ending revision')
         require(cursor['eventID']==ending['eventID'] and state['mode'] in ('story','ending'),'Ending progression mismatch')
     else: require(not state['endingSeen'],'Missing ending result')

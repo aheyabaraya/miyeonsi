@@ -63,6 +63,8 @@ def events(check_trap_caps=True):
         beat.update(others.get('beatFlags', {}).get(beat['beatID'], {}))
     result = [march] + others['events']
     validate(result, check_trap_caps=check_trap_caps)
+    from . import rules
+    rules.annotate(result)   # score focus: one rule, no per-beat slot lists in data
     return result
 
 
@@ -82,9 +84,14 @@ def validate(events_to_check, check_trap_caps=True):
             slots = beat.get('slots', [])
             if not set(slots) <= allowed:
                 raise ModelError('E_SLOT', beat['beatID'])
-            cap_slots = beat.get('capSlots', [])
-            if not isinstance(cap_slots, list) or len(cap_slots) != len(set(cap_slots)) or not set(cap_slots) <= set(slots):
+            if 'capSlots' in beat:
+                # PR #50 review: per-beat slot lists are not data. The score-focus rule decides (rules.plan).
                 raise ModelError('E_CAP_SLOTS', beat['beatID'])
+            focus = beat.get('scoreFocus')
+            if focus not in (None, 'shared', 'rotate'):
+                raise ModelError('E_SCORE_FOCUS', beat['beatID'])
+            if focus == 'rotate' and (slots == ['@focus'] or any(o.get('family') == 'memory' for o in beat.get('options', []))):
+                raise ModelError('E_SCORE_FOCUS', beat['beatID'])   # a memory or @focus beat must stay shared
             options = beat.get('options', [])
             if beat.get('kind', 'decision') == 'decision' and len(options) != 3:
                 raise ModelError('E_OPTIONS', beat['beatID'])
@@ -122,6 +129,9 @@ def validate(events_to_check, check_trap_caps=True):
                                 raise ModelError('E_TRAP_BOUNDARY', cast)
         if len(writes) > 3:
             raise ModelError('E_MEMORY_WRITE', event['eventID'])
+        chances = (event.get('pacing') or {}).get('mainChances')
+        if chances is not None and (type(chances) is not int or chances < 0):
+            raise ModelError('E_PACING', event['eventID'])
         if 'choiceMade' in json.dumps([event.get('opens', []), event.get('openCondition'),
                                        event.get('availability')], ensure_ascii=False):
             raise ModelError('E_OPEN_CHOICE', event['eventID'])

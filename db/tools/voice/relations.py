@@ -1,0 +1,174 @@
+"""Relation source: one reader for each cast's relation to the player and speech-level timeline.
+
+Data: db/voice/relations.json (schema miyeonsi.relations.v1), written by hand from Founder decisions only.
+Readers: agentq packets (sceneContext.relation, base tier first in speechTiers), the voice checker context
+(relation, beforeFirstMeeting), the scene and quick reports, the calculator ranges (relation), the manuscript
+review gate and the collab site. Stage thresholds stay in the voice profiles; `check()` proves that the seed
+cast.relation, the seed first meetings, the profile month gates and the manuscript `registers` agree with
+this file, so a second copy can never drift silently.
+"""
+import json, pathlib, re
+
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+PATH = ROOT / 'db' / 'voice' / 'relations.json'
+SCHEMA = 'miyeonsi.relations.v1'
+RELATIONS = ('peer', 'senior', 'ta')
+TIERS = ('polite', 'casual')
+MONTH_RE = re.compile(r'^[0-9]{4}-(0[1-9]|1[0-2])$')
+LINE_FILES = {'2024-03': 'ev.2024-03.opening', '2024-05': 'ev.2024-05.festival', '2024-07': 'ev.2024-07.summer',
+              '2024-10': 'ev.2024-10.exam'}
+EVENT_OF_MONTH = {'2024-03': 'p3.common.m03', '2024-05': 'p3.common.m05', '2024-07': 'p3.common.m07',
+                  '2024-10': 'p3.common.m10'}
+
+
+class RelationGap(ValueError):
+    """A cast or month the relation source does not specify (generation stops; never guessed)."""
+
+
+_CACHE = {}
+
+
+def load(path=None):
+    path = pathlib.Path(path or PATH)
+    key = (str(path), path.stat().st_mtime_ns if path.exists() else None)
+    if key not in _CACHE:
+        data = json.loads(path.read_text(encoding='utf-8'))
+        if data.get('schema') != SCHEMA:
+            raise RelationGap(f'{path.name}: schema must be {SCHEMA}')
+        _CACHE.clear()
+        _CACHE[key] = data
+    return _CACHE[key]
+
+
+def casts(path=None):
+    return {row['castID']: row for row in load(path)['casts']}
+
+
+def cast(cast_id, path=None):
+    row = casts(path).get(cast_id)
+    if row is None:
+        raise RelationGap(f'relation source has no row for {cast_id} (db/voice/relations.json)')
+    return row
+
+
+def relation_of(cast_id, path=None):
+    return cast(cast_id, path)['relation']
+
+
+def relations_map(path=None):
+    return {cid: row['relation'] for cid, row in casts(path).items()}
+
+
+def segment(cast_id, month, path=None):
+    row = cast(cast_id, path)
+    found = None
+    for seg in sorted(row['timeline'], key=lambda s: s['fromMonth']):
+        if seg['fromMonth'] <= month:
+            found = seg
+    if found is None:
+        raise RelationGap(f'relation source has no timeline segment for {cast_id} at {month}')
+    return found
+
+
+def spec(cast_id, month, before_meeting, path=None):
+    """The relation block a packet, the voice checker and the reviewer read for one cast at one month."""
+    row = cast(cast_id, path)
+    seg = segment(cast_id, month, path)
+    base = row['firstMeeting']['tier'] if before_meeting else seg['baseTier']
+    return {'castID': cast_id, 'relation': row['relation'], 'relationKo': row['relationKo'],
+            'month': month, 'beforeFirstMeeting': bool(before_meeting),
+            'firstMeetingEvent': row['firstMeeting']['event'], 'baseTier': base,
+            'casualFrom': '첫 만남 전: 해요체만' if before_meeting else seg['casualFrom'],
+            'decisions': sorted(set(row['relationDecisions']) | set(seg['decisions'])
+                                | (set(row['firstMeeting']['decisions']) if before_meeting else set())),
+            'noteKo': seg['noteKo']}
+
+
+def order_tiers(tiers, base):
+    """Reachable tiers with the base tier first (the generated row's base_tier is the first packet tier)."""
+    tiers = list(tiers)
+    if base not in tiers:
+        # Base tier unreachable at these stages (for example before the casual gate): keep the reachable order.
+        return [t for t in TIERS if t in tiers]
+    return [base] + [t for t in TIERS if t in tiers and t != base]
+
+
+def profile_path(cast_id, mbti):
+    from .profile import PROFILES_DIR
+    own = PROFILES_DIR / f'cast.{cast_id}.voice.json'
+    return own if own.is_file() else PROFILES_DIR / f'type.{mbti}.voice.json'
+
+
+def before_meeting_for(cast_id, event_id, meetings=None, order=None):
+    """True while `event_id` is at or before the event that ends the cast's first meeting (F39)."""
+    if meetings is None or order is None:
+        from .scene_report import first_meetings
+        meetings, order = first_meetings()
+    meet = meetings.get(cast_id)
+    return bool(meet) and order.get(event_id, ('9999', 0)) <= order[meet['last']]
+
+
+def check(path=None):
+    """Problems (list of strings): this file vs seed cast.relation, seed first meetings, profiles, manuscript."""
+    from .check import tier_for
+    from .profile import load_profile
+    from .scene_report import first_meetings, _jsonl
+    problems = []
+    data = load(path)
+    rows = casts(path)
+    seed = {r['cast_id']: r for r in _jsonl('cast.jsonl')}
+    meetings, order = first_meetings()
+    for cid, row in rows.items():
+        for key in ('castID', 'speakerID', 'nameKo', 'mbti', 'relation', 'relationKo', 'relationDecisions',
+                    'firstMeeting', 'timeline'):
+            if key not in row:
+                problems.append(f'{cid}: missing {key}')
+        if row.get('relation') not in RELATIONS:
+            problems.append(f'{cid}: relation must be one of {RELATIONS}')
+        s = seed.get(cid)
+        if s is None:
+            problems.append(f'{cid}: not in seed cast.jsonl')
+        else:
+            if s.get('relation') != row['relation']:
+                problems.append(f'{cid}: seed cast.relation {s.get("relation")} != relation source {row["relation"]}')
+            if s.get('speaker_id') != row['speakerID'] or s.get('role_mbti') != row['mbti']:
+                problems.append(f'{cid}: seed speaker/MBTI differ from the relation source')
+        meet = meetings.get(cid)
+        if meet is None or meet['last'] != row['firstMeeting']['event']:
+            problems.append(f'{cid}: first meeting {row["firstMeeting"]["event"]} != seed '
+                            f'{meet["last"] if meet else None}')
+        months = [seg['fromMonth'] for seg in row['timeline']]
+        if months != sorted(months) or len(set(months)) != len(months) or not all(MONTH_RE.match(m) for m in months):
+            problems.append(f'{cid}: timeline fromMonth must be unique, ordered YYYY-MM')
+        profile = load_profile(profile_path(cid, row['mbti']))
+        for seg in row['timeline']:
+            if seg['baseTier'] not in TIERS:
+                problems.append(f'{cid} {seg["fromMonth"]}: baseTier must be polite or casual')
+                continue
+            reachable = {tier_for(profile, row['relation'], st, seg['fromMonth']) for st in (0, 20, 40, 60, 80)}
+            # A segment whose base is casual must be reachable as casual by the profile at that month; a polite
+            # base is always reachable (the polite variant of a mixed month).
+            if seg['baseTier'] == 'casual' and 'casual' not in reachable:
+                problems.append(f'{cid} {seg["fromMonth"]}: baseTier casual is not reachable by the voice profile')
+    for month, name in LINE_FILES.items():
+        doc = json.loads((ROOT / 'docs/design/scene-fill/lines' / f'{name}.json').read_text(encoding='utf-8'))
+        for cid, tier in doc['registers'].items():
+            if cid not in rows:
+                problems.append(f'{name}: register for {cid} has no relation row')
+                continue
+            want = spec(cid, month, before_meeting_for(cid, EVENT_OF_MONTH[month], meetings, order), path)['baseTier']
+            if tier != want:
+                problems.append(f'{name}: register {cid}={tier} but the relation source says {want}')
+    return problems
+
+
+def table(path=None):
+    """Resolved timeline per cast for display (`python3 -m db.tools.voice relations`)."""
+    from .scene_report import first_meetings
+    meetings, order = first_meetings()
+    out = []
+    for cid, row in casts(path).items():
+        for month in LINE_FILES:
+            sp = spec(cid, month, before_meeting_for(cid, EVENT_OF_MONTH[month], meetings, order), path)
+            out.append(sp)
+    return out

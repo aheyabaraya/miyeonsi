@@ -164,6 +164,9 @@ def validate_lines(candidate, old, present):
         elif type(new) is not type(prior):
             raise CheckFailure('LINE_SHAPE', '원고 값 형식이 바뀌었습니다: ' + pointer(parts))
     shape(candidate, old)
+    if _promoted(candidate) != _promoted(old):
+        raise CheckFailure('PROMOTED_LINE', '검토를 통과해 원고에 들어간 생성 대사는 여기서 고칠 수 없습니다. '
+                                            '검토 화면(새 후보)이나 agentq gate revert로 바꿔 주세요.')
     texts = []
     speakers = []
     def visit(value):
@@ -193,6 +196,20 @@ def validate_lines(candidate, old, present):
         raise CheckFailure('HEROINE_ABSENT', '등장 히로인의 대사가 필요합니다.')
     if (set(speakers) & HEROINE) - allowed_heroine:
         raise CheckFailure('SPEAKER_ABSENT', '장면에 등장하지 않는 히로인이 말합니다.')
+
+
+def _promoted(value):
+    """Canonical bytes of every promoted line item (`generated`) in a lines-file scene, in order."""
+    found = []
+    def walk(v):
+        if isinstance(v, dict):
+            if 'generated' in v:
+                found.append(json.dumps(v, ensure_ascii=False, sort_keys=True))
+            for part in v.values(): walk(part)
+        elif isinstance(v, list):
+            for part in v: walk(part)
+    walk(value)
+    return found
 
 
 def pointer_parent(root, path):
@@ -1003,12 +1020,16 @@ def parser():
     q = sub.add_parser('play'); q.add_argument('--scene', required=True); q.add_argument('--affection'); q.add_argument('--memory')
     q = sub.add_parser('apply-changeset'); q.add_argument('--dir', required=True)
     q = sub.add_parser('site'); q.add_argument('--out', required=True)
+    q.add_argument('--review-queue', help='review queue JSON from `agentq gate export` (manuscript review gate page)')
     q = sub.add_parser('guard'); q.add_argument('--dir', required=True)
     q = sub.add_parser('pull')
     q.add_argument('--since'); q.add_argument('--chapter'); q.add_argument('--batch')
     q.add_argument('--dry-run', action='store_true'); q.add_argument('--no-apply', action='store_true')
     q.add_argument('--branch', action='store_true'); q.add_argument('--pr', action='store_true')
     q.add_argument('--reject-failed', action='store_true')
+    q.add_argument('--accept-reviews', action='store_true',
+                   help='apply pulled manuscript review decisions (pass/reject/edit-pass) and promote passes; '
+                        'without it they are listed and stay new')
     return p
 
 
@@ -1025,7 +1046,7 @@ def main(argv=None):
             timings.update(result.pop('timingsMs'))
         elif args.command == 'site':
             from db.tools.collab import site
-            result = site.build(Path(args.out))
+            result = site.build(Path(args.out), Path(args.review_queue) if args.review_queue else None)
         elif args.command == 'guard':
             from db.tools.collab.site_guard import guard
             result = guard(args.dir)

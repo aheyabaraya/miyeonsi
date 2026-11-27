@@ -415,7 +415,7 @@ class NameTokens(unittest.TestCase):
         self.assertEqual(presentation.safe_text('a{b', state, ANNUAL), 'a{{b')
 
     def test_compile_rejects_bad_tokens_and_names(self):
-        for bad in ('{cast:cast.99}', '{cast:cast.01|에게서}', '{cast:cast.01:은}', '{cast:cast.01.nick}', '{b}강조{/b}', '닫는 } 괄호'):
+        for bad in ('{cast:cast.99}', '{cast:cast.01|에게까지}', '{cast:cast.01:은}', '{cast:cast.01.nick}', '{b}강조{/b}', '닫는 } 괄호'):
             year = copy.deepcopy(L.YEAR)
             year['events'][0]['lines'][0]['text'] = bad
             with self.assertRaises(core.RuleError, msg=bad):

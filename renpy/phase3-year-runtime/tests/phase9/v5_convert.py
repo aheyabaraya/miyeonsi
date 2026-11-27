@@ -51,8 +51,7 @@ def convert(catalog):
             # F16 multi-beat events: one format-5 beat per authored beat (presentation fields kept).
             row['beats'] = []
             for beat in chain:
-                item = {k: copy.deepcopy(beat[k]) for k in ('id', 'order', 'scene', 'sceneInfo', 'audio', 'video',
-                                                             'activeCastIDs') if k in beat}
+                item = {k: copy.deepcopy(beat[k]) for k in format5_event.BEAT_FIELDS if k in beat}
                 format5_event.encode_display(item, eid + '.' + beat['id'], put)
                 row['beats'].append(item)
         else:

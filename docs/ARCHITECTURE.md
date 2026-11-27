@@ -1042,10 +1042,10 @@ flowchart LR
 ### 입력과 출력 계약
 | 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
 |---|---|---|---|
-| `events[].beatChain` (S) | `yeardb/core.py` | `p2_core.compile_catalog`, `format5.py` | `[{id, order, title, scene, sceneInfo?, audio?, video?, activeCastIDs, lines, choice?, after}]` |
-| 판 5 `beats[]` (T) | `format5.py` | `content_loader`, `p2_core.beat_meta` | `{id, order, scene, sceneInfo?(열쇠), audio?, video?, activeCastIDs?}` |
+| `events[].beatChain` (S) | `yeardb/core.py` | `p2_core.compile_catalog`, `format5.py` | `[{id, order, title, scene, sceneInfo?, audio?, video?, activeCastIDs, activeCastByChoice?, lines, choice?, after}]` |
+| 판 5 `beats[]` (T) | `format5.py` | `content_loader`, `p2_core.beat_meta` | `{id, order, scene, sceneInfo?(열쇠), audio?, video?, activeCastIDs?, activeCastByChoice?}` |
 | `eventMerge` | 이전 줄(사람 검토) | `save_contract._event_merge` | `{새 사건: [옛 사건, …]}` |
-| `capSlots` | 계산기 자료 | `rules.score` | 비트의 자리 목록: 그 자리 +점수 → 0 |
+| ~~`capSlots`~~ | (PR #50 검토로 없앰) | — | 자리 목록 대신 `rules.plan`의 비트 `focus` `{mode, open}` |
 
 ### 확장할 때
 - 공통 사건을 더하면 원고·장면을 넣고 `seed-scenes` → `export`. 등장 하한·점검은 `checkpoints.csv`.
@@ -1099,3 +1099,161 @@ flowchart LR
   SIM --> BUD
   EXP --> QA["MBTI_BUDGET_calc.py<br/>증인 20개 (창 지킴)"] --> TEST["tests/phase3 paths.LegalRun"]
 ```
+
+## 지는 선택만 남은 비트 없애기 · 선택으로 정해지는 등장 (2026-11-27 플레이 점검)
+
+Founder 플레이 점검(2026-11-27, `main` `14e8ff7`): 3월 b1~b4가 모든 히로인에게 0·−5만 남겼고(「여기서 막지는 말아라」), b6에 아무도 서 있지 않았다. 속도는 계속 배분(F83)으로 맞추되 비트를 통째로 막지 않는다. 설계도: [`#no-lose-beats`](design-book/parts/no-lose-beats.md).
+
+### 책임
+맡는 것: 점수 초점 규칙(`eventsys/rules.py` `plan`·`may_gain`·`shown`, 템플릿 정책 `scoreFocus`·`pacing.mainChances`만 데이터), 계산기 R11(보이는 비트마다 누군가 +)·R12(보이는 비트 2개 이상), 비트 건너뛰기(`showWhen`, `p2_core._settle`), 장면 `present` 역할의 해석(`yeardb` 내보내기·검사), 런타임의 선택 기반 등장(`p2_core.current_node`).
+맡지 않는 것: 점수 규칙 자체(`rules.score` 그대로), 대사·선택지 문구, 세이브 판(6 그대로).
+
+```mermaid
+flowchart LR
+  FIX["템플릿 정책<br/>scoreFocus · pacing.mainChances"] --> RULE["rules.plan (규칙 하나)"] --> ST["score_table"]
+  RULE --> R11["budget R11 · R12<br/>보이는 비트마다 이길 길, 2개 이상(새얀 혼자 1)"]
+  ST --> SEED["seed-scenes<br/>효과 · showWhen"]
+  SEED -->|"showWhen"| YD2["yeardb → beats[].showWhen"] --> SKIP["p2_core._settle<br/>거짓이면 다음 비트로"]
+  SC["scenes.json present<br/>@focus"] --> SEED
+  SEED -->|"presentRoles · focus_from_beat_id"| YD["yeardb export·check<br/>resolve_present_roles"]
+  YD -->|"못 풀면 실패<br/>(예외 파일에 이유 있으면 통과)"| PEND["pending_rule_exceptions.json<br/>present_roles_unresolved"]
+  YD -->|"activeCastByChoice"| F5["story.json beats[]"] --> CN["p2_core.current_node<br/>choicesMade로 고름"] --> STAGE["화면의 등장 히로인"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| 시드 `template_beat.extra_json.presentRoles` | `scene_seed` | `yeardb` (내보낼 때 뺌) | 장면의 `present` 원문(슬롯이 아닌 역할이 있을 때만) |
+| 시드 `template_beat.focus_from_beat_id` | `scene_seed`(계산기 틀 `derivedSlots.@focus.fromBeat`) | `yeardb.resolve_present_roles`, `rules._slot_pairs` | 초점을 정하는 비트 ID |
+| `beats[].activeCastByChoice` (T) | `yeardb/core.py` | `p2_core.current_node` | `[{optionID, castIDs}]`: 고른 선택지 → 서 있는 히로인 |
+| `present_roles_unresolved` | 사람(이유 필수) | `yeardb.check_present_roles` | `{entries: [{beatID, role, reason}]}` |
+| `budget` R11·R12 | `budget.lose_only` | 계산기 시험, PR 검토 | `{status, cases, loseOnly, failures, beats}` · `{status, minimum, short}` |
+| 비트 `scoreFocus`, 사건 `pacing.mainChances` | 계산기 자료(템플릿) → 시드 `extra_json` | `rules.plan` (내보내지 않음) | `'shared'`/`'rotate'`, 정수 |
+| `beats[].showWhen` (S) | `scene_seed`(규칙) → `yeardb` | `p2_core._skip_to` | 조건(그 비트가 열린 히로인 중 하나라도 등장). `rotate` 비트와 `@main`에게 닫힌 공유 비트에만 |
+
+### 확장할 때
+- 새 파생 역할(예: 「b3에서 고른 사람」)은 `DERIVED_ROLES`와 해석 규칙을 함께 더한다. 화면 코드에 캐스트 ID를 쓰지 않는다.
+- 비트를 막아 속도를 늦추지 않는다. 데이터에 자리 목록을 쓰지 않고 정책만 바꾼 뒤 R3·R10·R11·R12를 함께 본다. 건너뛰기 조건을 화면 코드에 따로 쓰지 않는다(내보낸 `showWhen` 하나).
+
+
+## 자동 생성 파이프라인 구조 (2026-11-27)
+
+Founder 목표: 콘텐츠를 자동으로 만들 수 있음을 보인다. 이미 있던 `agentq` 단계(packet → run → ingest → review)를 잇고 빈 곳을 채웠다. 설계도: [`#generation-pipeline`](design-book/parts/generation-pipeline.md).
+
+### 책임
+맡는 것: 페르소나 요약(`agentq/persona.py`), 규칙 어댑터(`eventsys/agent_rule.py`, 계산은 `rules.py`), 장면 패킷 v3(`packet.to_scene_packet`), 실행기·녹음 재생(`driver.py`·`runner.py`), lines-only 승인(`linesonly.py`)과 승인 job(`jobs.py`), 장면 초안(`scenegen.py`), 자동 검토(`linereview.py`), `seed-scenes`의 승인 원본 읽기.
+맡지 않는 것: 점수 규칙 자체, 말투 규칙 자체, 원고 고쳐 쓰기, 게임 런타임·세이브(그대로), Ren'Py 실행.
+
+```mermaid
+flowchart LR
+  PER["persona.py<br/>유형 문서 → 요약"] --> PK["packet.py v3"]
+  SCN["scenes.scene_block"] --> PK
+  AR["agent_rule → score_table.cell → rules.score"] --> PK
+  AR --> ING
+  PK --> DRV["driver.generate"] --> RUN["runner → bin/loom-agent"] --> ING["ingest<br/>output · voice · rule"] --> Q["agent.db"]
+  Q --> REV["review approve"] --> LO["linesonly<br/>원본 행 → seed-scenes(준비) → 검사"] --> JOB["jobs<br/>백업 · 교체 · 한 커밋"] --> SEED["db/seed + agent-approved.jsonl"]
+  SG["scenegen"] --> RUN
+  SG --> SCQ["scene_candidate"] --> JOB
+  LR["linereview<br/>scene_report + 모델"] --> RPT["line-review.md"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| `db/personas/type.<MBTI>.persona.md` | `persona build` | 패킷 번들, ingest 앵커 목록 | 절 복사 + `{#s<절>}`, 원본 sha256 |
+| 패킷 v3 | `packet.prepare_packet` | 프롬프트 v4, ingest 사전 검사(I303: 지금 만든 패킷과 완전히 같아야) | v2 키 + `castBinding`, `sceneContext`, 선택지 `ruleDelta`·`ruleTag` |
+| 녹음 `<dir>/<input_hash>/{receipt.json,events.jsonl,meta.json[,packet.json]}` | `runner.record` | `runner.replay` | 영수증 필드 일부 + 모델 글 이벤트만 |
+| `docs/design/scene-fill/lines/agent-approved.jsonl` | `linesonly`(유일한 쓰는 쪽) | `scene_seed.load_overrides` | 한 줄 한 칸: 사건·비트·선택지·히로인·단계·화자·`baseTier`·`lines`·꼬리표·후보·실행·입력 해시·승인 시각 |
+| `approval_job` + `<agent.db 폴더>/jobs/<id>/manifest.json` | `jobs.begin` | `jobs.recover` | 파일마다 이전·이후 sha256, 백업 경로 |
+| 장면 초안 출력 v1 | 모델 | `scenegen.validate_draft` | 제목·흐름 근거·장면(창작 칸만) |
+| 검토 출력 v1 | 모델 | `linereview.validate_review` | 흐름 메모 + 표시(줄 ID·축·표시·이유) |
+
+### 확장할 때
+- 새 사건: 계산기 템플릿 → `scene-gen` → 승인 → `seed-scenes`의 `MONTH`·`OWNED_PREFIXES`에 사건을 더해야 반응 줄도 같은 길로 간다.
+- 다른 모델 경로는 등록부 `execution`만 바꾼다(해시가 바뀌어 다시 돈다). 실행기에 경로를 박지 않는다.
+- 단계별 반응을 시드에 쓰려면 `seed-scenes`에 단계 칸 열쇠가 먼저 있어야 한다(R012 해제 조건).
+
+## 조기 종료 예외 길(짧은 결말) 구조 · 기준 `e6e9127` (2026-11-27)
+
+설계도: [`#prototype-finish`](design-book/parts/prototype-finish.md).
+
+### 책임
+맡는 것: 루트 히로인이 모두 떠났을 때의 엔딩 선택(짧은 결말 또는 공통 조기 종료), 짧은 결말 콘텐츠의 시드 생성, 계산기의 같은 판정(R13), 말투 보고.
+맡지 않는 것: 이탈·탈락 규칙 자체(15.5 그대로), 루아·나츠 루트(없음), 공통 조기 종료 대사(그대로).
+
+### 구성 요소 그래프
+
+```mermaid
+flowchart LR
+  QJ["quick-endings.json<br/>원고"] --> QS["eventsys seed-quick-endings<br/>(quick_seed.py)"]
+  QS --> SEED["시드 ending kind quick · event type ending<br/>template_beat · event_line · choice · choice_option"]
+  RQ["시드 rule_quick_ending"] --> YD
+  SEED --> YD["yeardb export<br/>rules.quickEnding · endings[] · 검사"]
+  YD --> F5["story.json · text.ko.json"]
+  F5 --> AC["p2_core._after_completion<br/>_all_departed → _quick_ending_id"]
+  AC --> END["_begin_ending<br/>짧은 결말 또는 공통 조기 종료"]
+  SEED --> CC["eventsys conclude.close_year"]
+  RQ --> CC
+  CC --> R13["budget R13"]
+  SEED --> VR["voice quick-report"]
+  YD -->|"규칙·짧은 결말 제거"| LUA["lua_loader (슬라이스 구조 그대로)"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| `rules.quickEnding` (S) | `yeardb`(시드 `rule_quick_ending`) | `p2_core`, `lua_loader`(뺌) | `{minAffection: 0..100}`. 짧은 결말 엔딩이 있으면 반드시 있음(컴파일 검사) |
+| `endings[]` kind `quick` (S) | `quick_seed` → `yeardb` | `p2_core`, `screens.rpy`, 계산기 | `routeID: null`, `gameCastID`: 루트 없는 배역, 배역당 하나, 사건은 type `ending` 같은 배역 |
+| 엔딩 이유 `all_departed` | `p2_core._after_completion` | `validate_state` | kind `quick`은 이 이유만 받는다 |
+| `close_year(relationships, route_casts)` | `eventsys/conclude.py` | `budget` R13, 시험 | `{ending: quick|early_close, cast}` (런타임과 같은 결과 시험) |
+| `run.allDeparted` | `simulate.run_between_events` | R13 INFO | `{date, event, affection, branch}` (실행은 멈추지 않음, R1~R12 수치 그대로) |
+
+### 정본과 다시 만드는 것
+정본: 원고 `docs/design/quick-ending/quick-endings.json`, 시드 `rule_quick_ending`. 다시 만드는 것: 시드의 짧은 결말 행(`seed-quick-endings`), 게임 파일(`yeardb export`), 말투 보고(`voice quick-report`).
+
+### 확장할 때
+- 루트 없는 히로인이 늘면 원고에 엔딩 하나를 더하고 `seed-quick-endings`를 돌린다. 런타임·계산기는 엔딩 행을 따라간다(코드에 캐스트 ID 없음).
+- 그 히로인에게 루트가 생기면 짧은 결말 행을 지운다(내보내기 검사가 루트 배역의 짧은 결말을 막는다).
+
+## 원고 검토 관문 구조 · 관계 원본 · 협업 검토 (2026-11-28)
+
+Founder 결정(2026-11-27): AI 결과 → 검토 노드 → 통과하면 원고로. 생성 파이프라인(#53)의 끝을 승인 원본에서 원고로 옮겼다. 새 작업 흐름을 만들지 않고 대사 검토(`linereview`)의 사건 패킷·파서, 승인 job(`jobs`), seed-scenes 준비 사본(`linesonly.stage`), 협업 변경함을 그대로 쓴다. 설계도: [`#review-gate`](design-book/parts/review-gate.md).
+
+### 책임
+맡는 것: 관계 원본 읽기(`voice/relations.py`), 자동 검토 노드·결정·승격·되돌리기·검토 대기열(`agentq/gate.py`), 모델 경로 선택과 Claude 실행기(`runner.py`), 시험(`trial.py`), 원고 생성 줄 빌드(`scene_seed.promoted_override`), 협업 검토 화면·결정 가져오기(`collab/site.py`, `pull.py`, `tools/collab-site/app.js`).
+맡지 않는 것: 점수 규칙·말투 규칙 자체(문턱 숫자는 프로필), 게임 런타임·세이브, Supabase 배포(커맨더), 등록부 기본 binding 변경.
+
+```mermaid
+flowchart LR
+  REL["voice/relations.py<br/>relations.json"] --> PK["packet.py<br/>sceneContext.relation"]
+  REL --> VC["contracts.speech_ctx<br/>beforeFirstMeeting"]
+  REL --> RG["eventsys/ranges · voice 보고"]
+  PK --> RUN["runner<br/>loom-agent(Grok) · claude -p"] --> ING["ingest"] --> Q[("agent.db")]
+  Q --> GR["gate.cmd_review<br/>linereview.event_packets + candidates"]
+  GR --> RUN
+  GR --> GRV[("gate_review")]
+  GRV --> GD["gate.record_decision<br/>CLI · collab"]
+  GD --> GP["gate.cmd_promote"]
+  GP --> ST["linesonly.stage(lines_dir, lines_changes)<br/>scene_seed.build(lines_dir)"]
+  ST --> JOB["jobs manuscript_promote"]
+  JOB --> FILES["lines/*.json · agent-approved.jsonl · db/seed"]
+  GRV --> EXP["gate.queue → export"] --> SITE["collab site --review-queue"]
+  SITE --> SB[("Supabase review.decision")] --> PULL["collab pull --accept-reviews"] --> GD
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| `db/voice/relations.json` (`miyeonsi.relations.v1`) | 사람(Founder 결정) | `relations.spec/relation_of/before_meeting_for/check` | 배역마다 관계·결정·첫 만남·`timeline[{fromMonth, baseTier, casualFrom, decisions, noteKo}]`, `futureCast`, `openQuestions` |
+| 패킷 v3 `sceneContext.relation` | `packet.to_scene_packet` | 프롬프트 v5, 말투 검사 문맥, 검토 패킷 | `{castID, relation, relationKo, month, beforeFirstMeeting, firstMeetingEvent, baseTier, casualFrom, decisions, noteKo}`; `speechTiers` 첫째 = `baseTier` |
+| 검토 패킷 | `gate.cmd_review` | 프롬프트 `manuscript_gate.v1` | 대사 검토 사건 패킷 + `gatePacketVersion: 1` + `candidates[]` |
+| 검토 출력 v2 (`manuscript_gate`) | 모델 | `linereview.validate_review(kind=)` | v1 키 + `verdicts[{lineID, verdict, score, note}]`, 축 `speech` 추가 |
+| 원고 생성 줄 | `gate.cmd_promote`/`cmd_revert` | `scene_seed`, `gate.verify`, 협업(잠금) | `{speaker, text(=원고 registers 판), generated{tiers, emotionTag, candidateID, runID, inputHash, approvedAt, generatedBy, reviewedBy, reviewVerdict, reviewScore, decision, decidedBy, decisionSource, decidedAt, replaced}}` |
+| 검토 대기열 `miyeonsi.review_queue.v1` | `gate export` | `collab site --review-queue` | 후보·지금 원고·판·규칙 점수·꼬리표·관계·자동 검토·결정 |
+| 협업 결정 `review.decision` | 공개 사이트 | `collab pull` → `gate.apply_collab` | `{op, scene, candidateID, gateKey, decision, lines?, note?}` |
+| 실행 경로 `--route provider:model:effort` | CLI | `runner.run` | `grok` → `bin/loom-agent`, `claude` → `claude -p --tools "" --no-session-persistence --strict-mcp-config`; 영수증 같은 모양 + `host`·`cost_usd`·`usage` |
+
+### 확장할 때
+- 새 배역: `relations.json`의 `casts`에 한 줄. 없으면 패킷이 P022로 멈춘다. `voice relations --check`로 시드·프로필·원고와 대조.
+- 새 검토 경로: `--route`만. 기본은 등록부 binding.
+- 단계 비트의 단계별 반응을 원고로 올리려면 원고에 단계 칸 자리가 먼저 있어야 한다(지금은 G021·R012).

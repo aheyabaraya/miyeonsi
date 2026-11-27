@@ -1,0 +1,38 @@
+{
+ "date": "2024-05-24",
+ "mode": "night",
+ "player": "새내기",
+ "developer": false,
+ "ending": null,
+ "endingSeen": false,
+ "endingTitle": null,
+ "completedEvents": [
+  "p3.common.m03",
+  "p3.common.m05"
+ ],
+ "choicesMade": [
+  "p3.common.m05.b2.choice.a"
+ ],
+ "flags": {
+  "cast.01": [
+   "introduced"
+  ],
+  "cast.04": [
+   "cut",
+   "introduced"
+  ],
+  "cast.08": [
+   "cut",
+   "introduced",
+   "trend.down1"
+  ]
+ },
+ "affection": {
+  "cast.01": 50,
+  "cast.04": 0,
+  "cast.08": 0
+ },
+ "structureFingerprint": "b1a290f4a19eeaf6ef35b99afee435be69dffce82291f570b925dfcc80160c0a",
+ "storyFormat": 5,
+ "agendaRestByReducer": 2
+}

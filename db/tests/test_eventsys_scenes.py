@@ -40,7 +40,9 @@ class SceneFillTests(unittest.TestCase):
 
     def test_trap_cap_counts_trap_slots_only(self):
         caps = budget.calculate()['R2']['bands']['0']['caps']
-        self.assertEqual(caps['beforeOctoberPerHeroine']['known'], 2)
+        # Score focus (PR #50): a trap beat whose heroine is absent is skipped, so in no calendar run does one
+        # heroine stand in both of her trap beats before October (Saeyan: m03.b1 and m07.b4, which opens to Lua).
+        self.assertEqual(caps['beforeOctoberPerHeroine']['known'], 1)
         self.assertEqual(caps['perEventPerHeroine']['known'], 1)
 
 

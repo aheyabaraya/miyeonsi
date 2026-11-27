@@ -1,4 +1,5 @@
-"""Single implementation of the five-step per-choice score rule."""
+"""Single implementation of the five-step per-choice score rule and of the beat score-focus rule."""
+import datetime
 import json
 import re
 from functools import lru_cache
@@ -93,7 +94,7 @@ def score(option, beat, slot, mbti, state):
             amount = pole['mismatch_amount']
         elif shift == 'negativeToNeutral' and amount < 0:
             amount = pole['neutral_amount']
-    if slot in beat.get('capSlots', ()) and amount > 0:
+    if amount > 0 and not may_gain(beat, slot, state.get('present')):
         amount = pole['neutral_amount']
     current = None if soothed or previous == 'hurt' else previous
     tag = trap['emotion_tag'] if trap else option.get('emotionTag')
@@ -126,3 +127,188 @@ def legacy_amount(option, cast_id):
     """Read an already-authored year.json choice effect without inventing a score."""
     return sum(effect['amount'] for effect in option.get('effects', [])
                if effect['kind'] == 'affection' and effect['gameCastID'] == cast_id)
+
+
+# ---------------------------------------------------------------------------------------------------
+# Score focus (Founder play check 2026-11-27 and PR #50 review): which bound slots may gain at a beat.
+# One rule for the calculator, the score table and the seed. Data carries only the policy:
+#   beat `scoreFocus`: 'shared' (every bound slot may gain) or 'rotate' (one slot gains);
+#   event `pacing.mainChances`: the EV16 count of @main +5 chances in that event (option A 3/1/2/2).
+# Never a per-beat slot list. See docs/design/event-system/README.md 2.1/2.3 and formulas.md 4.4.
+
+SHARED, ROTATE = 'shared', 'rotate'
+MAIN = '@main'
+SLOT_ORDER = ('@main', '@a', '@b')
+# Every pacing window is open from this date (window.LATEST): rotate beats then open to all but @main.
+WINDOWS_OPEN = '2024-09-20'
+
+
+def focus_mode(beat):
+    """The beat's policy; when the template leaves it out: memory, favors and @focus beats are shared."""
+    if beat.get('scoreFocus'):
+        return beat['scoreFocus']
+    if beat.get('slots') == ['@focus'] or any(o.get('family') == 'memory' or o.get('favors') for o in beat.get('options', [])):
+        return SHARED
+    return ROTATE
+
+
+def may_gain(beat, slot, present=None):
+    """True when `slot` may take a positive score at this beat (the plan in beat['focus']).
+
+    `present` is accepted for callers that pass the stage; a slot outside the plan's open list never gains
+    (a beat whose open slots are all absent is skipped instead, `shown`)."""
+    plan = beat.get('focus')
+    return not plan or slot == '@focus' or slot in plan['open']
+
+
+def show_slots(beat):
+    """Slots whose presence shows this beat, or None when it is always shown (rule step 5).
+
+    A rotate beat, and a shared beat that closes a bound slot (@main past her count), are shown only while
+    a slot they open to is present. A beat nobody can win stays shown, so R11 reports it instead of hiding it."""
+    plan = beat.get('focus')
+    if not plan or not plan['open'] or plan['open'] == ['@focus']:
+        return None
+    if plan['mode'] == ROTATE or set(plan['open']) != set(beat.get('slots', [])):
+        return list(plan['open'])
+    return None
+
+
+def shown(beat, present=None):
+    """True when the beat is played with `present` (a set of slots; None = everyone bound)."""
+    slots = show_slots(beat)
+    return slots is None or present is None or any(slot in present for slot in slots)
+
+
+def gains(beat, slot, mbti):
+    """State-free: some option can raise this slot here before any focus rule (memory counts)."""
+    if slot not in beat.get('slots', []) and beat.get('slots') != ['@focus']:
+        return False
+    bare = {key: value for key, value in beat.items() if key != 'focus'}
+    for option in beat.get('options', []):
+        if option.get('family') == 'memory' and option.get('recall'):
+            return True
+        result = score(option, bare, slot, mbti, {'affection': 50, 'emotion': None, 'memories': [], 'driftSlot': slot})
+        if (result['given'] or 0) > 0:
+            return True
+    return False
+
+
+@lru_cache(None)
+def introduced_before(date):
+    """Casts a seed event outside the four common events introduces on a calendar day before `date`."""
+    entries = {row['entry_id']: row['date'] for row in jsonl('calendar_entry')}
+    day = {row['event_id']: entries[row['entry_id']] for row in jsonl('calendar_slot') if row.get('event_id')}
+    return frozenset(row['cast_id'] for row in jsonl('effect')
+                     if row['kind'] == 'flag' and row['relationship_flag_id'] == 'introduced' and row['value'] == 1
+                     and row.get('on_complete_event_id') and not row['on_complete_event_id'].startswith('p3.common.m')
+                     and day.get(row['on_complete_event_id'], '9999') < date)
+
+
+def event_date(event):
+    return event.get('date') or event['monthKey'] + '-01'
+
+
+def _spaced(count, items):
+    """`count` evenly spaced picks from `items`; a tie goes to the earlier item."""
+    picks = []
+    for k in range(min(count, len(items))):
+        position = (k + 0.5) * len(items) / count - 0.5
+        index = int(position) if position - int(position) <= 0.5 else int(position) + 1
+        picks.append(items[index])
+    return picks
+
+
+def plan(events, bindings):
+    """Score focus for every beat of the common events, in calendar order.
+
+    bindings: {eventID: {'slots': {slot: castID}, 'mbti': {castID: MBTI}}} (the slot candidates bound).
+    Returns {beatID: {'mode', 'open': [slots]}}.
+
+    1. @main's EV16 count (`pacing.mainChances`) is spent on memory beats, then beats where @main stands
+       alone, then the other shared beats in beat order; past the count that shared beat closes to her.
+    2. What is left goes to rotate beats where @main can gain, evenly spaced (ties to the earlier beat).
+    3. Every other rotate beat opens to one slot that can gain: fewest chances so far in the year
+       (common events, everyone present, each shared beat a chance for every open slot), then the heroine
+       met for the first time at this event, then the one picked less recently, then slot order.
+    4. From WINDOWS_OPEN every heroine's pacing window is open: rotate beats open to every slot but @main.
+    5. A beat is shown only while a slot it opens to is present (`shown`): a rotate beat, and a shared beat
+       closed to @main past her count. Otherwise it is skipped, so it never shows only 0/-5 and never hands
+       its +5 to someone else (Founder: no blocking; F83 pacing; PR #50 option C). A shared beat open to every
+       bound slot is always shown."""
+    counts, last, result, tick = {}, {}, {}, 0
+    for event in sorted(events, key=event_date):
+        binding = bindings[event['eventID']]
+        slots, mbti = binding['slots'], binding['mbti']
+        bound = [slot for slot in SLOT_ORDER if slot in slots] + sorted(set(slots) - set(SLOT_ORDER))
+        date = event_date(event)
+        new = {slot for slot in bound if slots[slot] not in introduced_before(date)}
+        late = date >= WINDOWS_OPEN
+        quota = (event.get('pacing') or {}).get('mainChances')
+        beats = event['beats']
+        mode = {beat['beatID']: focus_mode(beat) for beat in beats}
+        able = {beat['beatID']: [slot for slot in bound if slot in beat['slots'] and gains(beat, slot, mbti[slots[slot]])]
+                for beat in beats}
+        main_open, used = {}, 0
+        alone = [b['beatID'] for b in beats if b['slots'] == [MAIN]]
+        memory = [b['beatID'] for b in beats if mode[b['beatID']] == SHARED and MAIN in b['slots']
+                  and any(o.get('family') == 'memory' for o in b['options'])]
+        # A @focus beat counts too: @main may be the one the player walked with.
+        shared = [b['beatID'] for b in beats if mode[b['beatID']] == SHARED and b['beatID'] not in memory
+                  and (MAIN in b['slots'] or b['slots'] == ['@focus'])]
+        for bid in memory + alone:
+            main_open[bid] = True
+            used += 1
+        for bid in shared:
+            main_open[bid] = quota is None or used < quota
+            used += main_open[bid]
+        rotate_main = [b['beatID'] for b in beats if mode[b['beatID']] == ROTATE and b['beatID'] not in alone
+                       and MAIN in able[b['beatID']]]
+        left = len(rotate_main) if quota is None else max(0, quota - used)
+        main_pick = set(_spaced(left, rotate_main)) if not late else set()
+
+        def rank(slot):
+            return (counts.get(slot, 0), 0 if slot in new else 1, last.get(slot, -1), bound.index(slot))
+
+        for beat in beats:
+            tick += 1
+            bid = beat['beatID']
+            if beat['slots'] == ['@focus']:
+                entry = {'mode': SHARED, 'open': ['@focus']}
+                for slot in bound:
+                    counts[slot] = counts.get(slot, 0) + 1
+                result[bid] = entry
+                continue
+            here = [slot for slot in bound if slot in beat['slots']]
+            if mode[bid] == SHARED:
+                opened = [slot for slot in here if slot != MAIN or main_open.get(bid, True)]
+            elif bid in alone or bid in main_pick:
+                opened = [MAIN]
+            else:
+                others = sorted((slot for slot in able[bid] if slot != MAIN), key=rank)
+                opened = others if late else others[:1]
+            for slot in opened:
+                counts[slot] = counts.get(slot, 0) + 1
+                last[slot] = tick
+            result[bid] = {'mode': mode[bid], 'open': opened}
+    return result
+
+
+def binding_of(event, swap=False):
+    """The prototype binding of an event (fixture slot candidates checked against the seed), optionally
+    with the @a and @b casts swapped (a template bound to other casts, or presence ranking)."""
+    from .model import cast_data
+    data = cast_data(event)
+    slots = dict(data['slots'])
+    if swap and '@a' in slots and '@b' in slots:
+        slots['@a'], slots['@b'] = slots['@b'], slots['@a']
+    return {'slots': slots, 'mbti': data['mbti']}
+
+
+def annotate(events, swap=False):
+    """Attach the score-focus plan to every beat (beat['focus']); returns the plan."""
+    found = plan(events, {event['eventID']: binding_of(event, swap) for event in events})
+    for event in events:
+        for beat in event['beats']:
+            beat['focus'] = found[beat['beatID']]
+    return found

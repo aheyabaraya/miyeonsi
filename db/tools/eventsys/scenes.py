@@ -11,8 +11,9 @@ WEATHER_KO = {'clear': '맑음', 'cloudy': '흐림', 'windy': '바람', 'rain': 
 AXIS_BY_KIND = {'E/I': 'E/I', 'S/N': 'S/N', 'T/F': 'T/F', 'J/P': 'J/P'}
 
 
-def load():
-    scenes = json.loads((SCENE_DIR / 'scenes.json').read_text())
+def load(data=None):
+    """scenes.json (or an injected scenes document, e.g. a generated draft) with art backgrounds attached."""
+    scenes = json.loads(json.dumps(data)) if data is not None else json.loads((SCENE_DIR / 'scenes.json').read_text())
     registry = json.loads((SCENE_DIR / 'backgrounds.json').read_text())
     art = json.loads((SCENE_DIR / 'art.json').read_text())['scenes']
     for event in scenes['events']:
@@ -34,9 +35,11 @@ def _axis(beat):
     return 'relationship', None
 
 
-def check(storage=False, compiled=True):
-    """Return a list of 'Sxxx: detail' problems (empty = OK) and a summary dict."""
-    scenes, registry = load()
+def check(storage=False, compiled=True, data=None):
+    """Return a list of 'Sxxx: detail' problems (empty = OK) and a summary dict.
+
+    data: check this scenes document instead of scenes.json (generated scene drafts, agentq scene-gen)."""
+    scenes, registry = load(data)
     problems = []
     enums = scenes['enums']
     fixture = {e['eventID']: e for e in events()}

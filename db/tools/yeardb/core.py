@@ -33,7 +33,7 @@ CONTENT_TABLES = [
     'registry_import', 'situation_tag', 'option_intent', 'type_trap',
     'scene', 'speaker', 'world_flag', 'relationship_flag', 'clue',
     'catalog_meta', 'ruleset', 'ruleset_identity_clue', 'ruleset_identity_flag', 'rule_pole_affection',
-    'rule_event_outcome', 'rule_dropout',
+    'rule_event_outcome', 'rule_dropout', 'rule_quick_ending',
     'mbti_affinity', 'initial_profile', 'initial_profile_affection',
     'member', 'member_name', 'cast', 'cast_member_assignment', 'cast_name_override', 'expression_stage',
     'asset', 'asset_revision', 'cast_asset', 'actor_layout', 'retired_id',
@@ -69,7 +69,7 @@ ORDER = {
                  'independentNarrativeQA'],
     'rules': ['candidateThreshold', 'candidateComparison', 'candidateComparisonsUnderReview', 'approvalStatus',
               'endingPolicy', 'activityBudget', 'affectionDeltas', 'bondDeltas', 'identityRequiredClues',
-              'identityPrerequisiteFlags', 'commonCloseEndingID', 'eventOutcome', 'dropout'],
+              'identityPrerequisiteFlags', 'commonCloseEndingID', 'eventOutcome', 'dropout', 'quickEnding'],
     'event': ['id', 'title', 'type', 'gameCastID', 'effectTargets', 'activeCastIDs', 'repeatPolicy', 'scene',
               'entryNodeID', 'completionNodeID', 'lines', 'after', 'purpose', 'beatContract', 'reads', 'onComplete',
               'availability', 'activityCost', 'returnPoint', 'saveBoundary', 'completionContract', 'status',
@@ -444,6 +444,70 @@ def check_line_variants(conn):
             raise CliError('L002', f'invalid variant tier for base line: {line_id}/{tier}')
 
 
+PENDING_PRESENT_ROLES = 'present_roles_unresolved'
+DERIVED_ROLES = ('@focus',)
+
+
+def resolve_present_roles(conn, event_id, beat_id, roles):
+    """Resolve a beat's authored `present` roles (scene-fill `presentRoles`).
+
+    A slot role (`@main`, `@a`, ...) resolves to its event_slot_candidate casts at export time. A derived
+    role resolves at run time from an earlier choice: `@focus` is the heroine favored by the option chosen
+    at the focus beat (template_beat.focus_from_beat_id, else the previous beat of the event; the same
+    rule as the trap-slot check in rules.py). Returns (activeCastByChoice rows, unresolved roles)."""
+    slots = {}
+    for slot, cid in conn.execute('SELECT slot, cast_id FROM event_slot_candidate WHERE event_id=? '
+                                  'ORDER BY priority, cast_id', (event_id,)):
+        slots.setdefault(slot, []).append(cid)
+    by_choice, unresolved = [], []
+    for role in roles:
+        if role in slots:
+            continue
+        if role not in DERIVED_ROLES:
+            unresolved.append(role)
+            continue
+        row = conn.execute('SELECT focus_from_beat_id, order_key FROM template_beat WHERE beat_id=?', (beat_id,)).fetchone()
+        source = row[0] if row and row[0] else None
+        if source is None and row:
+            prev = conn.execute('SELECT beat_id FROM template_beat WHERE event_id=? AND order_key<? '
+                                'ORDER BY order_key DESC LIMIT 1', (event_id, row[1])).fetchone()
+            source = prev[0] if prev else None
+        found = [{'optionID': option_id, 'castIDs': list(slots[favored])}
+                 for option_id, favored in conn.execute(
+                     'SELECT option_id, favors_slot FROM choice_option WHERE event_id=? AND beat_id=? '
+                     'AND favors_slot IS NOT NULL ORDER BY display_order, option_id', (event_id, source or ''))
+                 if favored in slots]
+        if found:
+            by_choice.extend(found)
+        else:
+            unresolved.append(role)
+    return by_choice, unresolved
+
+
+def check_present_roles(conn, pending):
+    """Every authored scene `present` role reaches the stage: a slot cast, or a role the runtime resolves
+    from an earlier choice. A deliberate deferral is listed in the pending file with a reason; a listed
+    entry that resolves again is stale and fails too (same pattern as the rule views)."""
+    listed = {(row['beatID'], row['role']): row for row in (pending.get(PENDING_PRESENT_ROLES) or {}).get('entries', [])}
+    problems, found = [], set()
+    for beat_id, event_id, extra in conn.execute(
+            'SELECT beat_id, event_id, extra_json FROM template_beat ORDER BY event_id, order_key, beat_id'):
+        extra = json.loads(extra or 'null')
+        if isinstance(extra, str):  # older seed formats store extra_json as an encoded string
+            extra = json.loads(extra)
+        roles = (extra.get('presentRoles') if isinstance(extra, dict) else None) or []
+        for role in resolve_present_roles(conn, event_id, beat_id, roles)[1]:
+            found.add((beat_id, role))
+            if (beat_id, role) not in listed:
+                problems.append(f'{PENDING_PRESENT_ROLES}: {beat_id} present role {role} resolves to no cast')
+    for key, row in sorted(listed.items()):
+        if not str(row.get('reason') or '').strip():
+            problems.append(f'{PENDING_PRESENT_ROLES}: {key[0]} {key[1]} is listed without a reason')
+        if key not in found:
+            problems.append(f'{PENDING_PRESENT_ROLES}: {key[0]} {key[1]} resolves now; remove it from the pending file')
+    return problems
+
+
 def check_rules(conn):
     """Export gate: FK check, rule views, and the pending-exception list must agree."""
     import yeardb as yd
@@ -451,6 +515,20 @@ def check_rules(conn):
     fk = conn.execute('PRAGMA foreign_key_check').fetchall()
     if fk:
         raise ExportError(f'Foreign key violations: {fk[:5]}')
+    quick = conn.execute("SELECT ending_id, cast_id, event_id FROM ending WHERE kind='quick' ORDER BY sort_order").fetchall()
+    quick_rule = conn.execute('SELECT min_affection FROM rule_quick_ending WHERE id=1').fetchone()
+    if quick and quick_rule is None:
+        raise ExportError('Quick endings require rule_quick_ending')
+    seen_quick_casts = set()
+    for ending_id, cast_id, event_id in quick:
+        if cast_id in seen_quick_casts:
+            raise ExportError(f'Duplicate quick ending cast: {cast_id}')
+        seen_quick_casts.add(cast_id)
+        if conn.execute('SELECT 1 FROM route WHERE cast_id=? AND runtime_enabled=1', (cast_id,)).fetchone():
+            raise ExportError(f'Quick ending cast owns runtime route: {cast_id}')
+        event = conn.execute('SELECT type, cast_id FROM event WHERE event_id=?', (event_id,)).fetchone()
+        if event is None or tuple(event) != ('ending', cast_id):
+            raise ExportError(f'Quick ending event mismatch: {ending_id}')
     check_emotion_allowed_deltas(conn)
     check_line_variants(conn)
     pending = json.loads(pending_path.read_text(encoding='utf-8')) if pending_path.exists() else {}
@@ -462,6 +540,7 @@ def check_rules(conn):
             problems.append(f'{view}: {x} violates the rule')
         for x in sorted(allowed - found):
             problems.append(f'{view}: {x} is fixed; remove it from {pending_path.name}')
+    problems.extend(check_present_roles(conn, pending))
     if problems:
         raise ExportError('Rule check failed:\n  ' + '\n  '.join(problems))
     f16_warnings = check_f16_export(conn, pending)
@@ -621,6 +700,15 @@ def db_to_year(conn):
             for bid in bids:
                 beat = beat_by_id[bid]
                 extra_beat = json.loads(beat['extra_json'] or 'null') or {}
+                extra_beat.pop('scoreFocus', None)   # design input of the score-focus rule, not runtime data
+                show_id = extra_beat.pop('showWhenConditionID', None)
+                if show_id is not None:
+                    extra_beat['showWhen'] = cond(show_id)   # skipped (no choice, no effects) while false
+                roles = extra_beat.pop('presentRoles', None)
+                if roles:
+                    by_choice = resolve_present_roles(conn, eid, bid, roles)[0]
+                    if by_choice:
+                        extra_beat['activeCastByChoice'] = by_choice
                 item = {'id': bid, 'order': beat['order_key'], 'title': beat['title'],
                         'scene': beat['scene_id'] or e['scene_id'], **extra_beat,
                         'lines': lines.get((eid, bid, 'body', None), []),
@@ -646,6 +734,7 @@ def db_to_year(conn):
         if variants:
             ev['reasonVariantLines'] = variants
         extra = json.loads(e['extra_json'])
+        extra.pop('pacing', None)   # design input of the score-focus rule (EV16 count), not runtime data
         ev.update(extra)
         events.append(ordered(ev, ORDER['event']))
 
@@ -794,6 +883,9 @@ def db_to_year(conn):
         r = dropout[0]
         rule_obj['dropout'] = {'consecutiveBad': r['consecutive_bad'],
                                'floorAfterReached': r['floor_after_reached']}
+    quick_rule = q('SELECT min_affection FROM rule_quick_ending WHERE id=1')
+    if quick_rule and q("SELECT 1 FROM ending WHERE kind='quick' LIMIT 1"):
+        rule_obj['quickEnding'] = {'minAffection': quick_rule[0]['min_affection']}
     rule_obj.update(json.loads(rules['extra_json']))
     col = lambda sql, c: [r[c] for r in q(sql)]
     scenes = assetsmod.scene_path_map(conn)
