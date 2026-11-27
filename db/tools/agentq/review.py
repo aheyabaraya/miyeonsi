@@ -2,11 +2,24 @@
 import fcntl, json, os, pathlib, sys
 from contextlib import contextmanager
 from .hashing import AgentqError, canonical, utc_now
-from . import contracts, packet as packetmod, store
+from . import contracts, jobs, linesonly, packet as packetmod, store
 from .seedwrite import (
-    SEED_WARNING, effective_line, effective_lines, is_repo_seed, refuse_repo_authority,
-    verify as verify_seed, would_write_rows, write_seed,
+    SEED_WARNING, _cast_speaker, effective_line, effective_lines, is_repo_seed, refuse_repo_authority,
+    verify as verify_legacy_seed, would_write_rows, write_seed,
 )
+
+
+def verify_seed(conn, seed_dir, overrides_path=None):
+    """Both seed paths: legacy provenance rows (seedwrite) and scene-fill approved lines (linesonly, DB-03)."""
+    out = verify_legacy_seed(conn, seed_dir)
+    if overrides_path is not None:
+        out += linesonly.verify(conn, seed_dir, overrides_path, effective_lines)
+    return out
+
+
+def _recover(conn):
+    for job_id in jobs.recover(conn):
+        print(f'RECOVERED {job_id} rolled_back')
 
 STALE_HEADER = 'ID\tEVENT\tBEAT\tOPTION\tCAST\tREASONS'
 STALE_REASON_ORDER = ('persona', 'voice', 'prompt', 'host', 'provider', 'model', 'effort', 'range', 'rule')
@@ -255,7 +268,8 @@ def cmd_approve(ctx, ids, write_seed_flag=False, clean=False, event=None, beat=N
         conn = store.open_agent_db(ctx.agent_db)
         try:
             if write_seed_flag:
-                mismatches = verify_seed(conn, ctx.seed_dir)
+                _recover(conn)
+                mismatches = verify_seed(conn, ctx.seed_dir, ctx.overrides_path)
                 if mismatches:
                     raise AgentqError('R003', 'provenance and queue disagree; run review verify')
             if clean:
@@ -291,6 +305,11 @@ def cmd_approve(ctx, ids, write_seed_flag=False, clean=False, event=None, beat=N
                 )
 
             at = utc_now()
+            scene = [linesonly.is_lines_only(r['event_id']) for r in rows]
+            if any(scene):
+                if not all(scene):
+                    raise AgentqError('R013', 'approval refused: scene-fill and other events in one approval')
+                return _approve_lines_only(ctx, conn, ids, rows, write_seed_flag, clean, at)
             # Build the post-approval candidate dicts for seed planning (approved_delta = rule_delta).
             planned = []
             for r in rows:
@@ -322,37 +341,7 @@ def cmd_approve(ctx, ids, write_seed_flag=False, clean=False, event=None, beat=N
                     raise AgentqError('R002', f'approval refused: seed write failed: {e}') from e
 
             with store.transaction(conn):
-                # Re-read and re-check the same IDs inside the transaction.
-                fresh = []
-                for i in ids:
-                    row = store.get_candidate(conn, i)
-                    if row is None:
-                        raise AgentqError('R002', f'approval refused for candidate {i}: candidate not found')
-                    reason = _approval_reason(row)
-                    if reason:
-                        raise AgentqError('R002', f'approval refused for candidate {i}: {reason}')
-                    fresh.append(row)
-                if len({_slot(r) for r in fresh}) != len(fresh):
-                    raise AgentqError('R002', 'approval refused: selected candidates share a slot')
-                for row in fresh:
-                    if row['review_status'] == 'approved':
-                        continue
-                    occupants = conn.execute(
-                        "SELECT * FROM candidate WHERE event_id=? AND beat_id=? AND option_id=? AND cast_id=? "
-                        "AND stage IS ? AND review_status='approved' AND candidate_id<>?",
-                        (row['event_id'], row['beat_id'], row['option_id'], row['cast_id'], row['stage'], row['candidate_id']),
-                    ).fetchall()
-                    for occ in occupants:
-                        conn.execute(
-                            "UPDATE candidate SET review_status='superseded' WHERE candidate_id=?",
-                            (occ['candidate_id'],),
-                        )
-                        store.append_log(conn, occ['candidate_id'], 'supersede', ctx.actor, at, None)
-                    conn.execute(
-                        "UPDATE candidate SET review_status='approved', approved_delta=? WHERE candidate_id=?",
-                        (row['rule_delta'], row['candidate_id']),
-                    )
-                    store.append_log(conn, row['candidate_id'], 'approve', ctx.actor, at, None)
+                _commit_approval(ctx, conn, ids, at)
 
             for i in ids:
                 print(f'APPROVED {i}')
@@ -360,6 +349,93 @@ def cmd_approve(ctx, ids, write_seed_flag=False, clean=False, event=None, beat=N
                 print(f'APPROVED_COUNT {len(ids)}')
             if not write_seed_flag:
                 _print_seed_preview(seed_rows)
+            return 0
+        finally:
+            conn.close()
+
+
+def _commit_approval(ctx, conn, ids, at):
+    """Inside the queue transaction: re-check the IDs, supersede slot occupants, approve, log."""
+    fresh = []
+    for i in ids:
+        row = store.get_candidate(conn, i)
+        if row is None:
+            raise AgentqError('R002', f'approval refused for candidate {i}: candidate not found')
+        reason = _approval_reason(row)
+        if reason:
+            raise AgentqError('R002', f'approval refused for candidate {i}: {reason}')
+        fresh.append(row)
+    if len({_slot(r) for r in fresh}) != len(fresh):
+        raise AgentqError('R002', 'approval refused: selected candidates share a slot')
+    for row in fresh:
+        if row['review_status'] == 'approved':
+            continue
+        occupants = conn.execute(
+            "SELECT * FROM candidate WHERE event_id=? AND beat_id=? AND option_id=? AND cast_id=? "
+            "AND stage IS ? AND review_status='approved' AND candidate_id<>?",
+            (row['event_id'], row['beat_id'], row['option_id'], row['cast_id'], row['stage'], row['candidate_id']),
+        ).fetchall()
+        for occ in occupants:
+            conn.execute(
+                "UPDATE candidate SET review_status='superseded' WHERE candidate_id=?",
+                (occ['candidate_id'],),
+            )
+            store.append_log(conn, occ['candidate_id'], 'supersede', ctx.actor, at, None)
+        conn.execute(
+            "UPDATE candidate SET review_status='approved', approved_delta=? WHERE candidate_id=?",
+            (row['rule_delta'], row['candidate_id']),
+        )
+        store.append_log(conn, row['candidate_id'], 'approve', ctx.actor, at, None)
+
+
+def _lines_only_plan(ctx, conn, rows, at):
+    planned, run_by_id, speakers = [], {}, {}
+    for r in rows:
+        d = dict(r)
+        d['approved_delta'] = r['rule_delta']
+        planned.append(d)
+        if r['run_id'] not in run_by_id:
+            run_by_id[r['run_id']] = dict(conn.execute('SELECT * FROM agent_run WHERE run_id=?', (r['run_id'],)).fetchone())
+        speakers[r['cast_id']] = _cast_speaker(ctx.seed_dir, r['cast_id'])
+    ov_rows = linesonly.plan_overrides(ctx.overrides_path, planned, run_by_id, speakers, at, effective_lines)
+    after, staged = linesonly.stage(ctx.seed_dir, ctx.overrides_path, ov_rows)
+    return ov_rows, after, staged
+
+
+def _approve_lines_only(ctx, conn, ids, rows, write_seed_flag, clean, at):
+    """DB-03: scene-fill events take approved lines through the override source and seed-scenes."""
+    if not write_seed_flag:
+        held = {(r['eventID'], r['beatID'], r['optionID'], r['castID'], r['stage']): r['candidateID']
+                for r in linesonly.load_rows(ctx.overrides_path)}
+        for r in rows:
+            owner = held.get(_slot(r))
+            if owner is not None and owner != r['candidate_id']:
+                raise AgentqError('R016', f'approval refused for candidate {r["candidate_id"]}: the slot holds '
+                                          f'approved line {owner} in the seed; approve with --write-seed')
+    ov_rows, after, staged = _lines_only_plan(ctx, conn, rows, at)
+    if write_seed_flag and after:
+        job_id = linesonly.apply(ctx, conn, after, ids, lambda c: _commit_approval(ctx, c, ids, at))
+        print(f'JOB {job_id} done files={len(after)}')
+    else:
+        with store.transaction(conn):
+            _commit_approval(ctx, conn, ids, at)
+    for i in ids:
+        print(f'APPROVED {i}')
+    if clean:
+        print(f'APPROVED_COUNT {len(ids)}')
+    if not write_seed_flag:
+        _print_seed_preview(linesonly.preview_rows(ov_rows, staged, ids))
+    return 0
+
+
+def cmd_recover(ctx):
+    with process_lock(ctx.agent_db):
+        conn = store.open_agent_db(ctx.agent_db)
+        try:
+            rolled = jobs.recover(conn)
+            for job_id in rolled:
+                print(f'RECOVERED {job_id} rolled_back')
+            print(f'RECOVER_OK rolled_back={len(rolled)}')
             return 0
         finally:
             conn.close()
@@ -511,7 +587,7 @@ def cmd_export_trap_proposals(ctx, out_file):
 def cmd_verify(ctx):
     conn = store.open_agent_db(ctx.agent_db)
     try:
-        mismatches = verify_seed(conn, ctx.seed_dir)
+        mismatches = verify_seed(conn, ctx.seed_dir, ctx.overrides_path)
         if mismatches:
             for line in mismatches:
                 print(line)
@@ -665,6 +741,30 @@ def _predecessor(conn, row):
     return store.get_candidate(conn, logs[0]['candidate_id'])
 
 
+def _revert_lines_only(ctx, conn, row, prev, delta, at, write_seed_flag):
+    candidate_id = row['candidate_id']
+    ov_rows, after, staged = _lines_only_plan(ctx, conn, [prev], at)
+    if not write_seed_flag:
+        print(f'REVERT_PREVIEW {candidate_id} -> {prev["candidate_id"]}')
+        _print_seed_preview(linesonly.preview_rows(ov_rows, staged, [prev['candidate_id']]))
+        return 0
+    _recover(conn)
+    if verify_seed(conn, ctx.seed_dir, ctx.overrides_path):
+        raise AgentqError('R003', 'provenance and queue disagree; run review verify')
+
+    def commit(c):
+        fresh = store.require_candidate(c, candidate_id)
+        if fresh['review_status'] != 'approved':
+            raise AgentqError('R203', f'candidate is not the current approval: {candidate_id}')
+        c.execute("UPDATE candidate SET review_status='superseded' WHERE candidate_id=?", (candidate_id,))
+        c.execute("UPDATE candidate SET review_status='approved', approved_delta=? WHERE candidate_id=?",
+                  (delta, prev['candidate_id']))
+        store.append_log(c, candidate_id, 'revert', ctx.actor, at, f'restore {prev["candidate_id"]}')
+    linesonly.apply(ctx, conn, after, [candidate_id, prev['candidate_id']], commit)
+    print(f'REVERTED {candidate_id} -> {prev["candidate_id"]}')
+    return 0
+
+
 def cmd_revert(ctx, candidate_id, write_seed_flag=False):
     with process_lock(ctx.agent_db):
         conn = store.open_agent_db(ctx.agent_db)
@@ -713,6 +813,8 @@ def cmd_revert(ctx, candidate_id, write_seed_flag=False):
             planned['approved_delta'] = delta
             run_by_id = {planned['run_id']: dict(run)}
             at = utc_now()
+            if linesonly.is_lines_only(prev['event_id']):
+                return _revert_lines_only(ctx, conn, row, prev, delta, at, write_seed_flag)
             seed_rows = would_write_rows(ctx.seed_dir, [planned], run_by_id, at)
             if write_seed_flag:
                 mismatches = verify_seed(conn, ctx.seed_dir)

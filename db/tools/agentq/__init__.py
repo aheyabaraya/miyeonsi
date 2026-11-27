@@ -1,4 +1,4 @@
-"""Agent result queue: packet, ingest, review."""
+"""Agent result queue and generation pipeline: packet, ingest, review, generate, scene-gen, line-review."""
 import argparse, getpass, os, pathlib, sys
 from dataclasses import dataclass
 from .hashing import AgentqError
@@ -20,6 +20,7 @@ class Ctx:
     rule_fn: object = None
     inject_fail: str | None = None
     stage_ranges_path: pathlib.Path | None = None
+    overrides_path: pathlib.Path | None = None
 
 
 def _actor_default():
@@ -45,7 +46,41 @@ def _build_parser():
     p.add_argument('--prompt', default=str(store.PROMPT_PATH))
     p.add_argument('--actor', default=None)
     p.add_argument('--voice-stub', action='store_true')
+    p.add_argument('--overrides', default=None,
+                   help='approved-override source for scene-fill lines (default docs/design/scene-fill/lines/agent-approved.jsonl)')
     sub = p.add_subparsers(dest='command', required=True)
+
+    spe = sub.add_parser('persona')
+    spe.add_argument('action', choices=['build', 'check'])
+
+    sg = sub.add_parser('generate')
+    sg.add_argument('--event', required=True)
+    sg.add_argument('--cast', required=True, action='append')
+    sg.add_argument('--beats', default=None, help='comma-separated seed beat IDs (default: every choice beat)')
+    sg.add_argument('--sample', type=int, default=0)
+    sg.add_argument('--stage-ranges', default=None)
+    sg.add_argument('--canned', default=None, help='replay recorded runs from this directory (offline)')
+    sg.add_argument('--record', default=None, help='store a trimmed copy of each live run here')
+    sg.add_argument('--timeout', type=int, default=None)
+    sg.add_argument('--dry-run', action='store_true', help='build packets only')
+
+    ssg = sub.add_parser('scene-gen')
+    ssg.add_argument('--event', required=True, help='design event ID, e.g. ev.2024-05.festival')
+    ssg.add_argument('--canned', default=None)
+    ssg.add_argument('--record', default=None)
+    ssg.add_argument('--timeout', type=int, default=None)
+
+    ssc = sub.add_parser('scenes')
+    ssc.add_argument('action', choices=['list', 'show', 'approve', 'reject'])
+    ssc.add_argument('id', type=int, nargs='?')
+    ssc.add_argument('--write-source', action='store_true')
+
+    slr = sub.add_parser('line-review')
+    slr.add_argument('--canned', default=None)
+    slr.add_argument('--record', default=None)
+    slr.add_argument('--no-model', action='store_true')
+    slr.add_argument('--timeout', type=int, default=None)
+    slr.add_argument('--out', default=None)
 
     sp = sub.add_parser('packet')
     sp.add_argument('--event', required=True)
@@ -101,6 +136,8 @@ def _build_parser():
 
     sv = rsub.add_parser('verify')
 
+    rsub.add_parser('recover')
+
     sst = rsub.add_parser('stale')
     sst.add_argument('--packets')
 
@@ -129,7 +166,13 @@ def _ctx_from_args(args, voice_fn=None, rule_fn=None, inject_fail=None):
         rule_fn=rule_fn,
         inject_fail=inject_fail,
         stage_ranges_path=pathlib.Path(sr) if sr else None,
+        overrides_path=pathlib.Path(args.overrides) if args.overrides else _default_overrides(),
     )
+
+
+def _default_overrides():
+    from . import linesonly
+    return pathlib.Path(linesonly.default_overrides_path())
 
 
 def dispatch(args, ctx):
@@ -139,6 +182,27 @@ def dispatch(args, ctx):
         return packetmod.cmd_packet(ctx, args.event, args.beat, args.cast, args.sample, args.out)
     if args.command == 'ingest':
         return ingestmod.cmd_ingest(ctx, args.run_id, args.packet)
+    if args.command == 'persona':
+        from . import persona
+        return persona.cmd_persona(ctx, args.action)
+    if args.command == 'generate':
+        from . import driver
+        if args.sample < 0:
+            raise AgentqError('P009', 'sample_index must be >= 0')
+        beats = [b.strip() for b in args.beats.split(',') if b.strip()] if args.beats else None
+        return driver.cmd_generate(ctx, args.event, args.cast, beats, args.sample, args.canned, args.record,
+                                   args.timeout, args.dry_run)
+    if args.command == 'scene-gen':
+        from . import scenegen
+        return scenegen.cmd_scene_gen(ctx, args.event, args.canned, args.record, args.timeout)
+    if args.command == 'scenes':
+        from . import scenegen
+        if args.action != 'list' and args.id is None:
+            raise AgentqError('A001', f'scenes {args.action} needs a candidate ID')
+        return scenegen.cmd_scenes(ctx, args.action, args.id, args.write_source)
+    if args.command == 'line-review':
+        from . import linereview
+        return linereview.cmd_line_review(ctx, args.canned, args.record, args.no_model, args.timeout, args.out)
     cmd = args.review_cmd
     if cmd == 'list':
         return reviewmod.cmd_list(ctx, args.status, args.event, args.beat, args.cast)
@@ -158,6 +222,8 @@ def dispatch(args, ctx):
         return reviewmod.cmd_export_trap_proposals(ctx, args.out)
     if cmd == 'verify':
         return reviewmod.cmd_verify(ctx)
+    if cmd == 'recover':
+        return reviewmod.cmd_recover(ctx)
     if cmd == 'stale':
         return reviewmod.cmd_stale(ctx, args.packets)
     if cmd == 'revert':

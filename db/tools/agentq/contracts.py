@@ -114,13 +114,38 @@ def default_voice():
     return mod.check_variants_ingest
 
 
+def tools_module(dotted):
+    """A module of the repository tool packages as `db.tools.<dotted>` (eventsys, voice).
+
+    eventsys and voice import each other with relative imports (`..voice`, `..eventsys`), so they must load
+    under their real package names; the repository root goes on sys.path (as `python3 -m db.tools.x` does)."""
+    import importlib, pathlib, sys
+    repo = str(pathlib.Path(__file__).resolve().parents[3])
+    if repo not in sys.path:
+        sys.path.insert(0, repo)
+    try:
+        return importlib.import_module(f'db.tools.{dotted}')
+    except Exception as e:
+        raise AgentqError('C001', f'db.tools.{dotted} not loadable: {e}') from e
+
+
+def eventsys_module(name):
+    """A module of the repository event-system package (db/tools/eventsys)."""
+    return tools_module(f'eventsys.{name}')
+
+
+def default_rule():
+    """Production rule table: the single score rule (eventsys rules.py via score_table.cell)."""
+    return eventsys_module('agent_rule').rule_delta
+
+
 def resolve_rule(rule_fn=None):
     if rule_fn is not None:
         return rule_fn
     spec = os.environ.get('MIYEONSI_RULE_TABLE')
     if spec:
         return _load_spec(spec, 'rule table')
-    return None
+    return default_rule()
 
 
 def parse_allowed_deltas(raw):

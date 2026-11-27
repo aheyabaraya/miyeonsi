@@ -1134,3 +1134,41 @@ flowchart LR
 ### 확장할 때
 - 새 파생 역할(예: 「b3에서 고른 사람」)은 `DERIVED_ROLES`와 해석 규칙을 함께 더한다. 화면 코드에 캐스트 ID를 쓰지 않는다.
 - 비트를 막아 속도를 늦추지 않는다. 데이터에 자리 목록을 쓰지 않고 정책만 바꾼 뒤 R3·R10·R11·R12를 함께 본다. 건너뛰기 조건을 화면 코드에 따로 쓰지 않는다(내보낸 `showWhen` 하나).
+
+
+## 자동 생성 파이프라인 구조 (2026-11-27)
+
+Founder 목표: 콘텐츠를 자동으로 만들 수 있음을 보인다. 이미 있던 `agentq` 단계(packet → run → ingest → review)를 잇고 빈 곳을 채웠다. 설계도: [`#generation-pipeline`](design-book/parts/generation-pipeline.md).
+
+### 책임
+맡는 것: 페르소나 요약(`agentq/persona.py`), 규칙 어댑터(`eventsys/agent_rule.py`, 계산은 `rules.py`), 장면 패킷 v3(`packet.to_scene_packet`), 실행기·녹음 재생(`driver.py`·`runner.py`), lines-only 승인(`linesonly.py`)과 승인 job(`jobs.py`), 장면 초안(`scenegen.py`), 자동 검토(`linereview.py`), `seed-scenes`의 승인 원본 읽기.
+맡지 않는 것: 점수 규칙 자체, 말투 규칙 자체, 원고 고쳐 쓰기, 게임 런타임·세이브(그대로), Ren'Py 실행.
+
+```mermaid
+flowchart LR
+  PER["persona.py<br/>유형 문서 → 요약"] --> PK["packet.py v3"]
+  SCN["scenes.scene_block"] --> PK
+  AR["agent_rule → score_table.cell → rules.score"] --> PK
+  AR --> ING
+  PK --> DRV["driver.generate"] --> RUN["runner → bin/loom-agent"] --> ING["ingest<br/>output · voice · rule"] --> Q["agent.db"]
+  Q --> REV["review approve"] --> LO["linesonly<br/>원본 행 → seed-scenes(준비) → 검사"] --> JOB["jobs<br/>백업 · 교체 · 한 커밋"] --> SEED["db/seed + agent-approved.jsonl"]
+  SG["scenegen"] --> RUN
+  SG --> SCQ["scene_candidate"] --> JOB
+  LR["linereview<br/>scene_report + 모델"] --> RPT["line-review.md"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| `db/personas/type.<MBTI>.persona.md` | `persona build` | 패킷 번들, ingest 앵커 목록 | 절 복사 + `{#s<절>}`, 원본 sha256 |
+| 패킷 v3 | `packet.prepare_packet` | 프롬프트 v4, ingest 사전 검사(I303: 지금 만든 패킷과 완전히 같아야) | v2 키 + `castBinding`, `sceneContext`, 선택지 `ruleDelta`·`ruleTag` |
+| 녹음 `<dir>/<input_hash>/{receipt.json,events.jsonl,meta.json[,packet.json]}` | `runner.record` | `runner.replay` | 영수증 필드 일부 + 모델 글 이벤트만 |
+| `docs/design/scene-fill/lines/agent-approved.jsonl` | `linesonly`(유일한 쓰는 쪽) | `scene_seed.load_overrides` | 한 줄 한 칸: 사건·비트·선택지·히로인·단계·화자·`baseTier`·`lines`·꼬리표·후보·실행·입력 해시·승인 시각 |
+| `approval_job` + `<agent.db 폴더>/jobs/<id>/manifest.json` | `jobs.begin` | `jobs.recover` | 파일마다 이전·이후 sha256, 백업 경로 |
+| 장면 초안 출력 v1 | 모델 | `scenegen.validate_draft` | 제목·흐름 근거·장면(창작 칸만) |
+| 검토 출력 v1 | 모델 | `linereview.validate_review` | 흐름 메모 + 표시(줄 ID·축·표시·이유) |
+
+### 확장할 때
+- 새 사건: 계산기 템플릿 → `scene-gen` → 승인 → `seed-scenes`의 `MONTH`·`OWNED_PREFIXES`에 사건을 더해야 반응 줄도 같은 길로 간다.
+- 다른 모델 경로는 등록부 `execution`만 바꾼다(해시가 바뀌어 다시 돈다). 실행기에 경로를 박지 않는다.
+- 단계별 반응을 시드에 쓰려면 `seed-scenes`에 단계 칸 열쇠가 먼저 있어야 한다(R012 해제 조건).

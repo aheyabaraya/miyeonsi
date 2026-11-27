@@ -66,7 +66,7 @@ def cmd_ingest(ctx, run_id, packet_path):
     bundle = doc['bundle']
     pkt = bundle['packet']
     packetmod.refuse_packet_v1(pkt)
-    if not isinstance(pkt, dict) or pkt.get('packetSchemaVersion') != 2:
+    if not isinstance(pkt, dict) or pkt.get('packetSchemaVersion') not in (2, packetmod.SCENE_PACKET_SCHEMA_VERSION):
         raise AgentqError('I006', 'packet object is not packetSchemaVersion 2')
     contracts.packet_state(pkt)
     packetmod.check_packet_against_content(ctx, pkt)
