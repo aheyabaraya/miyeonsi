@@ -1214,3 +1214,46 @@ flowchart LR
 ### 확장할 때
 - 루트 없는 히로인이 늘면 원고에 엔딩 하나를 더하고 `seed-quick-endings`를 돌린다. 런타임·계산기는 엔딩 행을 따라간다(코드에 캐스트 ID 없음).
 - 그 히로인에게 루트가 생기면 짧은 결말 행을 지운다(내보내기 검사가 루트 배역의 짧은 결말을 막는다).
+
+## 원고 검토 관문 구조 · 관계 원본 · 협업 검토 (2026-11-28)
+
+Founder 결정(2026-11-27): AI 결과 → 검토 노드 → 통과하면 원고로. 생성 파이프라인(#53)의 끝을 승인 원본에서 원고로 옮겼다. 새 작업 흐름을 만들지 않고 대사 검토(`linereview`)의 사건 패킷·파서, 승인 job(`jobs`), seed-scenes 준비 사본(`linesonly.stage`), 협업 변경함을 그대로 쓴다. 설계도: [`#review-gate`](design-book/parts/review-gate.md).
+
+### 책임
+맡는 것: 관계 원본 읽기(`voice/relations.py`), 자동 검토 노드·결정·승격·되돌리기·검토 대기열(`agentq/gate.py`), 모델 경로 선택과 Claude 실행기(`runner.py`), 시험(`trial.py`), 원고 생성 줄 빌드(`scene_seed.promoted_override`), 협업 검토 화면·결정 가져오기(`collab/site.py`, `pull.py`, `tools/collab-site/app.js`).
+맡지 않는 것: 점수 규칙·말투 규칙 자체(문턱 숫자는 프로필), 게임 런타임·세이브, Supabase 배포(커맨더), 등록부 기본 binding 변경.
+
+```mermaid
+flowchart LR
+  REL["voice/relations.py<br/>relations.json"] --> PK["packet.py<br/>sceneContext.relation"]
+  REL --> VC["contracts.speech_ctx<br/>beforeFirstMeeting"]
+  REL --> RG["eventsys/ranges · voice 보고"]
+  PK --> RUN["runner<br/>loom-agent(Grok) · claude -p"] --> ING["ingest"] --> Q[("agent.db")]
+  Q --> GR["gate.cmd_review<br/>linereview.event_packets + candidates"]
+  GR --> RUN
+  GR --> GRV[("gate_review")]
+  GRV --> GD["gate.record_decision<br/>CLI · collab"]
+  GD --> GP["gate.cmd_promote"]
+  GP --> ST["linesonly.stage(lines_dir, lines_changes)<br/>scene_seed.build(lines_dir)"]
+  ST --> JOB["jobs manuscript_promote"]
+  JOB --> FILES["lines/*.json · agent-approved.jsonl · db/seed"]
+  GRV --> EXP["gate.queue → export"] --> SITE["collab site --review-queue"]
+  SITE --> SB[("Supabase review.decision")] --> PULL["collab pull --accept-reviews"] --> GD
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| `db/voice/relations.json` (`miyeonsi.relations.v1`) | 사람(Founder 결정) | `relations.spec/relation_of/before_meeting_for/check` | 배역마다 관계·결정·첫 만남·`timeline[{fromMonth, baseTier, casualFrom, decisions, noteKo}]`, `futureCast`, `openQuestions` |
+| 패킷 v3 `sceneContext.relation` | `packet.to_scene_packet` | 프롬프트 v5, 말투 검사 문맥, 검토 패킷 | `{castID, relation, relationKo, month, beforeFirstMeeting, firstMeetingEvent, baseTier, casualFrom, decisions, noteKo}`; `speechTiers` 첫째 = `baseTier` |
+| 검토 패킷 | `gate.cmd_review` | 프롬프트 `manuscript_gate.v1` | 대사 검토 사건 패킷 + `gatePacketVersion: 1` + `candidates[]` |
+| 검토 출력 v2 (`manuscript_gate`) | 모델 | `linereview.validate_review(kind=)` | v1 키 + `verdicts[{lineID, verdict, score, note}]`, 축 `speech` 추가 |
+| 원고 생성 줄 | `gate.cmd_promote`/`cmd_revert` | `scene_seed`, `gate.verify`, 협업(잠금) | `{speaker, text(=원고 registers 판), generated{tiers, emotionTag, candidateID, runID, inputHash, approvedAt, generatedBy, reviewedBy, reviewVerdict, reviewScore, decision, decidedBy, decisionSource, decidedAt, replaced}}` |
+| 검토 대기열 `miyeonsi.review_queue.v1` | `gate export` | `collab site --review-queue` | 후보·지금 원고·판·규칙 점수·꼬리표·관계·자동 검토·결정 |
+| 협업 결정 `review.decision` | 공개 사이트 | `collab pull` → `gate.apply_collab` | `{op, scene, candidateID, gateKey, decision, lines?, note?}` |
+| 실행 경로 `--route provider:model:effort` | CLI | `runner.run` | `grok` → `bin/loom-agent`, `claude` → `claude -p --tools "" --no-session-persistence --strict-mcp-config`; 영수증 같은 모양 + `host`·`cost_usd`·`usage` |
+
+### 확장할 때
+- 새 배역: `relations.json`의 `casts`에 한 줄. 없으면 패킷이 P022로 멈춘다. `voice relations --check`로 시드·프로필·원고와 대조.
+- 새 검토 경로: `--route`만. 기본은 등록부 binding.
+- 단계 비트의 단계별 반응을 원고로 올리려면 원고에 단계 칸 자리가 먼저 있어야 한다(지금은 G021·R012).

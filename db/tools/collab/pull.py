@@ -110,6 +110,39 @@ def _git(*args):
     return subprocess.run(['git',*args],cwd=ROOT,check=True,capture_output=True,text=True).stdout.strip()
 
 
+def agentq_gate():
+    """(agentq gate module, context with the repository defaults), loaded the way `db/tools/agentq.py` loads it."""
+    import importlib, importlib.util
+    spec = importlib.util.spec_from_file_location('agentq_cli', ROOT / 'db' / 'tools' / 'agentq.py')
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    package = cli._package()
+    ctx = package._ctx_from_args(package._build_parser().parse_args(['gate', 'list']))
+    return importlib.import_module('agentq.gate'), ctx
+
+
+def review_batch(batch_rows, args, client, ctx=None, gate=None):
+    """Manuscript review decisions (`review.decision`): listed without --accept-reviews (rows stay new); applied
+    with it through agentq gate (decision rows, then promotion into the manuscript with the seed authority)."""
+    if any(row['op'] != 'review.decision' for row in batch_rows):
+        raise ValueError('검토 결정과 다른 변경이 한 묶음에 섞였습니다.')
+    if gate is None:
+        gate, default_ctx = agentq_gate()
+        ctx = ctx or default_ctx
+    accept = bool(getattr(args, 'accept_reviews', False)) and not args.dry_run and not args.no_apply
+    outcome = gate.apply_collab(ctx, batch_rows, accept=accept)
+    batch = batch_rows[0]['batch_id']
+    if accept:
+        if all(o['ok'] for o in outcome):
+            client.mark('collab_changes', batch, 'delivered', 'gate')
+        elif args.reject_failed:
+            client.mark('collab_changes', batch, 'rejected', '; '.join(o['message'] for o in outcome if not o['ok'])[:160])
+    return {'batch': batch, 'applied': accept and all(o['ok'] for o in outcome), 'review': outcome,
+            'author': batch_rows[0]['author'], 'note': batch_rows[0].get('note') or '',
+            **({} if accept else {'confirm': 'collab pull --accept-reviews 로 적용합니다(원고 쓰기에는 '
+                                             'MIYEONSI_SEED_AUTHORITY=db-seed 필요).'})}
+
+
 def run(args, *, client=None, apply=None):
     from db.tools.collab import __main__ as core
     client = client or Client()
@@ -127,6 +160,12 @@ def run(args, *, client=None, apply=None):
         branch = 'collab/pull-' + datetime.datetime.now().strftime('%Y%m%d-%H%M')
         _git('switch','-c',branch)
     for batch,batch_rows in grouped.items():
+        if any(row['op'] == 'review.decision' for row in batch_rows):
+            try:
+                results.append(review_batch(batch_rows, args, client))
+            except Exception as exc:
+                results.append({'batch':batch,'applied':False,'error':str(exc)})
+            continue
         uploads=[]
         directory = ROOT / 'build/collab/pull' / batch
         directory.mkdir(parents=True,exist_ok=True)
