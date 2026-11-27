@@ -292,9 +292,11 @@ class AnnualLegalPaths(unittest.TestCase):
         self.assertNotIn('p3.saeyan.ending.happy.line.005', photo_absent.event_transcripts['p3.saeyan.ending.happy'])
         self.assertIn('p3.saeyan.ending.happy.line.007', photo_absent.event_transcripts['p3.saeyan.ending.happy'])
         for omitted, expected in [(('b02',), '008'), (('b02', 'b05'), '009')]:
-            row = p.witness(0, 'gt', 'fullTwelveSaeyanConservativeWitnesses')
+            # F83: the all-12-Saeyan witness has only b01-b05, so skipping a buddy bond would leave bond < 100
+            # (bad ending). The all-seven-buddy witness keeps 20 bond of slack for the omitted ones.
+            row = p.witness(0, 'gt', 'allSevenBuddyPrimaryWitnesses')
             run = p.LegalRun(self.catalog, 'hidden-memory-' + '-'.join(omitted), 0, 'gt', p.schedule_for(row),
-                             'hidden', 'postneutral', overrides={'p3.naingi.' + b: 'practical' for b in omitted})
+                             'hidden', 'positive', overrides={'p3.naingi.' + b: 'practical' for b in omitted})
             run.finish()
             self.assertEqual(run.state['ending']['eventID'], 'p3.saeyan.ending.hidden')
             shown = run.event_transcripts['p3.saeyan.ending.hidden']

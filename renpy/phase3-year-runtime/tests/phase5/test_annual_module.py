@@ -63,7 +63,8 @@ class AnnualModuleTests(unittest.TestCase):
         b=copy.deepcopy(BUNDLE);b['module']['characters']['saeyan.annual']['parameterOverrides']['approach']='private_reflection'
         alternate=loader.build_annual_catalog(RAW,b);base=catalog()
         first=annual(base,'happy');other=annual(alternate,'happy')
-        for run in (first,other):run.run_until(lambda s:s['mode']=='agenda' and core.date_for(s,run.catalog)=='2024-03-08')
+        # a01 opens 2024-04-19 (F83 release re-plan)
+        for run in (first,other):run.run_until(lambda s:s['mode']=='agenda' and core.date_for(s,run.catalog)=='2024-04-19')
         s1,_=core.execute(first.state,base,core.command_for(first.state,'activity',EVENT))
         s2,_=core.execute(other.state,alternate,core.command_for(other.state,'activity',EVENT))
         self.assertEqual(s1['cursor']['nodeID'],EVENT+'.line.001')
