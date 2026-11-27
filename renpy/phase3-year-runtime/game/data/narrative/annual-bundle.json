@@ -58,7 +58,7 @@
     "p3.lua.ending.quick",
     "p3.natsu.ending.quick"
   ],
-  "sourceSHA256": "dc16c172530e815e373fca81105601d77d2455445e386d7c704711c8f3c43140",
+  "sourceSHA256": "8b4d9e2c25059bd53baf324a5b0cf03e142cfcfe66f9cdd06f2f602579911aad",
   "bindings": {
     "p3.common.prologue": {
       "templateID": "normalized.p3.common.prologue.v1",
@@ -21798,12 +21798,12 @@
           "node0027.text": "루아는 창밖 운동장을 보고, 나츠는 물컵에 얼음을 더 넣었다.",
           "node0028.text": "운동장이 텅 비니까, 축제 때랑 다른 곳 같아.",
           "node0029.text": "나츠는 볼링장 쪽에서 눈을 떼지 않았다.",
-          "node0030.text": "좋아! 첫 곡은 내가 고를게. 다들 들어와!",
+          "node0030.text": "와, 더운데 거긴 딱이지! 자, 지금 다 같이 들어가자.",
           "node0031.text": "큰 소리 나는 방은, 난 좀 힘들 것 같은데.",
           "node0032.text": "나츠가 먼저 그늘 쪽으로 걸음을 옮겼다.",
           "node0033.text": "에이, 종강인데 그냥 빠지는 거야? 좀 아쉽다.",
           "node0034.text": "응, 그게 좋겠어. 이 정도 인원이 편해.",
-          "node0035.text": "그래, 억지로 끌고 가는 건 재미없지.",
+          "node0035.text": "음, 그럼 각자 정하자. 난 저 간판 쪽에서 기다릴게.",
           "node0036.text": "그럼 난 조금만 더 생각해 볼게.",
           "node0037.prompt": "같이 들어갈까?",
           "node0037choice00.label": "다 같이 노래방 들어가자.",
