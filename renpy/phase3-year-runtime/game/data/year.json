@@ -17433,7 +17433,7 @@
                   {
                     "id": "p3.common.m05.b1.choice.a.line.003",
                     "speaker": "lua",
-                    "text": "그렇게 놓으면 엽서가 다 비슷해 보일 것 같아.",
+                    "text": "가격별로 놓으면 문구가 뒤에 남네요. 저는 그게 조금 아쉬워요.",
                     "condition": {
                       "kind": "flag",
                       "scope": "relationship",
@@ -17513,7 +17513,7 @@
                   {
                     "id": "p3.common.m05.b1.choice.b.line.003",
                     "speaker": "lua",
-                    "text": "그럼 뒷면 문구도 이야기에 맞춰 고를게. 그게 더 잘 어울려.",
+                    "text": "엽서마다 다른 이야기가 붙는 거군요. 고르던 문구를 그 첫 줄로 두면 좋겠어요.",
                     "condition": {
                       "kind": "flag",
                       "scope": "relationship",
@@ -17555,7 +17555,7 @@
                   {
                     "id": "p3.common.m05.b1.choice.c.line.002",
                     "speaker": "lua",
-                    "text": "응, 나는 문구만 마저 고를게.",
+                    "text": "알겠어요. 뒷면 문구는 이어서 고를게요.",
                     "condition": {
                       "kind": "flag",
                       "scope": "relationship",
@@ -18117,7 +18117,7 @@
                   {
                     "id": "p3.common.m05.b3.choice.a.line.002",
                     "speaker": "saeyan",
-                    "text": "그건 그런데, 장식은 그냥 두는 거야? 좀 아깝다.",
+                    "text": "아, 괜찮아. 고치는 동안 젤 색깔은 나중에 내가 할게.",
                     "condition": {
                       "kind": "flag",
                       "scope": "relationship",
@@ -18185,7 +18185,7 @@
                   {
                     "id": "p3.common.m05.b3.choice.b.line.002",
                     "speaker": "saeyan",
-                    "text": "맞아! 누가 밤새 오렸을지도 모르잖아. 테이프 어디 있지?",
+                    "text": "어, 응. 장식 옆에 비슷한 색 젤을 모아 둘게.",
                     "condition": {
                       "kind": "flag",
                       "scope": "relationship",
@@ -18227,7 +18227,7 @@
                   {
                     "id": "p3.common.m05.b3.choice.c.line.001",
                     "speaker": "saeyan",
-                    "text": "그래, 물어보고 와. 나는 젤 마저 주울게.",
+                    "text": "응, 알겠어. 이 젤 색은 내가 마저 맞춰 볼게.",
                     "condition": {
                       "kind": "flag",
                       "scope": "relationship",

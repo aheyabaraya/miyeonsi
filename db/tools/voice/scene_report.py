@@ -190,6 +190,10 @@ def run():
     range_rows = stage_range_rows()
     ranges = load_stage_ranges(rows=range_rows)
     voice_off = voice_off_map()
+    variants_of = defaultdict(dict)
+    if (SEED / 'line_variant.jsonl').exists():
+        for v in _jsonl('line_variant.jsonl'):
+            variants_of[v['line_id']][v['speech_tier']] = v['text']
     sources = Counter()
     rows = []
     skipped = Counter()
@@ -211,7 +215,8 @@ def run():
             base_ctx['voiceOff'] = off
         if sp in HEROINES:
             cid, mbti, name = HEROINES[sp]
-            tier = registers[mm][cid]
+            # An approved generated line carries its own base tier and line_variant rows (generation pipeline).
+            tier = r.get('base_tier') or registers[mm][cid]
             meet = meetings.get(cid)
             before = bool(meet) and order.get(r['event_id'], ('9999', 0)) <= order[meet['last']]
             ref = (seed_beats.get(beat_id, {}).get('extra_json') or {}).get('sceneInfo', {}).get('sceneID')
@@ -225,9 +230,11 @@ def run():
             sources[source] += 1
             ctx = {**base_ctx, 'roleMBTI': mbti, 'relation': relation_of.get(cid) or RELATION, 'affectionStage': stages,
                    'beforeFirstMeeting': before}
-            res = check_variants({tier: r['text']}, profiles[cid], ctx, cast_catalog=catalog)
+            texts = {tier: r['text'], **variants_of.get(r['line_id'], {})}
+            res = check_variants(texts, profiles[cid], ctx, cast_catalog=catalog)
             line = res['tiers'][tier]
-            real, todo, verdict = _split_todo(line['issues'] + res['issues'])
+            other = [i for t, v in res['tiers'].items() if t != tier for i in v['issues']]
+            real, todo, verdict = _split_todo(line['issues'] + other + res['issues'])
             row = {'lineID': r['line_id'], 'scene': scene, 'speaker': sp, 'castID': cid, 'mbti': mbti,
                    'kind': 'heroine', 'tier': tier, 'text': r['text'], 'verdict': verdict,
                    'checkerVerdict': res['verdict'], 'verdictByStage': line['verdictByStage'], 'issues': real,

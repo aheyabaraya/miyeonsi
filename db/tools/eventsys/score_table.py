@@ -7,6 +7,21 @@ PATH = ROOT / 'docs/design/scene-fill/lines/score-table.json'
 SLOTS = ('@main', '@a', '@b')
 
 
+def cell(beat, option, slot, mbti):
+    """(table amount, rules.score result) for one option x bound slot: the single rule, at the table's state.
+
+    The amount is an int, or for a memory-recall option the text '+5 if memory on else 0' (state-dependent)."""
+    slots = beat['slots']
+    scored = '@focus' if slots == ['@focus'] else slot
+    state = {'affection': 50, 'emotion': None, 'memories': [], 'driftSlot': slot}
+    result = rules.score(option, beat, scored, mbti, state)
+    amount = result['given']
+    if option.get('family') == 'memory' and option.get('recall'):
+        # A slot the score focus closes holds a memory reward at 0 too (rules.score).
+        amount = '+5 if memory on else 0' if rules.may_gain(beat, scored) else 0
+    return amount, result
+
+
 def calculate(event_data=None):
     output = {}
     for event in event_data or events():
@@ -19,15 +34,7 @@ def calculate(event_data=None):
                 deltas = {}
                 for slot in (SLOTS if slots == ['@focus'] else slots):
                     cid = casts['slots'][slot]
-                    state = {'affection': 50, 'emotion': None, 'memories': [],
-                             'driftSlot': slot}
-                    amount = rules.score(option, beat, '@focus' if slots == ['@focus'] else slot,
-                                         casts['mbti'][cid], state)['given']
-                    if option.get('family') == 'memory' and option.get('recall'):
-                        # A slot the score focus closes holds a memory reward at 0 too (rules.score).
-                        amount = '+5 if memory on else 0' if rules.may_gain(beat, '@focus' if slots == ['@focus'] else slot) \
-                            else 0
-                    deltas[cid] = amount
+                    deltas[cid] = cell(beat, option, slot, casts['mbti'][cid])[0]
                 options.append({'key': option['key'], 'family': option['family'],
                                 'appeal': option.get('appeal'), 'intent': option.get('intent'),
                                 'recall': option.get('recall'), 'favors': option.get('favors'),

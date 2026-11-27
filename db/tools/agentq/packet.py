@@ -4,6 +4,11 @@ from .hashing import AgentqError, canonical, input_hash, resolve_repo_path, sha2
 from . import contracts, store
 
 PROMPT_TEMPLATE_ID = 'heroine_reaction.v3'
+# Packet v3 (scene beats, generation pipeline 2026-11-27): v2 + castBinding + sceneContext, rule cell per option.
+SCENE_PROMPT_TEMPLATE_ID = 'heroine_reaction.v4'
+SCENE_PACKET_SCHEMA_VERSION = 3
+SCENE_OPTION_KEYS = ('optionID', 'text', 'pole', 'intentID', 'flow', 'ruleDelta', 'ruleTag')
+SLOT_TOKEN = '{slot:'
 PLACEHOLDER = ('{{packet}}', '{{persona}}', '{{voice}}', '{{inputHash}}')
 VALID_STAGES = {0, 20, 40, 60, 80}
 VALID_FLOWS = ('next_beat', 'end_event', 'next_if_positive')
@@ -83,8 +88,13 @@ def load_cast_assets(ctx, cast_id):
     }
 
 
-def load_prompt(ctx):
+def load_prompt(ctx, template_id=PROMPT_TEMPLATE_ID):
+    """The prompt template for a packet: v3 for packet v2, v4 (same directory) for scene packet v3."""
+    if template_id not in (PROMPT_TEMPLATE_ID, SCENE_PROMPT_TEMPLATE_ID):
+        raise AgentqError('I006', f'unknown prompt template: {template_id}')
     path = pathlib.Path(ctx.prompt_path)
+    if template_id != PROMPT_TEMPLATE_ID:
+        path = path.with_name(template_id + '.md')
     try:
         data = path.read_bytes()
         text = data.decode('utf-8')
@@ -92,7 +102,12 @@ def load_prompt(ctx):
         raise AgentqError('P007', f'cannot read prompt template: {e}') from e
     except UnicodeDecodeError as e:
         raise AgentqError('P007', f'unreadable prompt template: {e}') from e
-    return {'templateID': PROMPT_TEMPLATE_ID, 'sha256': sha256_bytes(data), 'text': text, 'path': path}
+    return {'templateID': template_id, 'sha256': sha256_bytes(data), 'text': text, 'path': path}
+
+
+def prompt_id_for(packet):
+    return SCENE_PROMPT_TEMPLATE_ID if packet.get('packetSchemaVersion') == SCENE_PACKET_SCHEMA_VERSION \
+        else PROMPT_TEMPLATE_ID
 
 
 def build_bundle(packet, assets, prompt, execution=None):
@@ -215,7 +230,9 @@ def _affection_stages(stage_range, beat_id, cast_id, split, split_stages=None):
         raise
 
 
-def packet_keys(split):
+def packet_keys(split, version=PACKET_SCHEMA_VERSION):
+    if version == SCENE_PACKET_SCHEMA_VERSION:
+        return packet_keys(split) + ('castBinding', 'sceneContext')
     if split:
         return (
             'packetSchemaVersion', 'eventID', 'beatID', 'stages',
@@ -284,9 +301,10 @@ def _require_str_or_none(v):
 
 
 def _require_packet_v2_shape(packet, split):
-    if packet.get('packetSchemaVersion') != 2 or type(packet.get('packetSchemaVersion')) is not int:
+    version = packet.get('packetSchemaVersion')
+    if version not in (PACKET_SCHEMA_VERSION, SCENE_PACKET_SCHEMA_VERSION) or type(version) is not int:
         _i006()
-    _require_keys(packet, packet_keys(split))
+    _require_keys(packet, packet_keys(split, version))
     if not _nonblank(packet.get('eventID')) or not _nonblank(packet.get('beatID')):
         _i006()
     if packet.get('beatPhase') != 'development' or not _nonblank(packet.get('situation')):
@@ -314,7 +332,7 @@ def _require_packet_v2_shape(packet, split):
     if not isinstance(options, list):
         _i006()
     for opt in options:
-        _require_keys(opt, PACKET_OPTION_KEYS)
+        _require_keys(opt, SCENE_OPTION_KEYS if version == SCENE_PACKET_SCHEMA_VERSION else PACKET_OPTION_KEYS)
         if not _nonblank(opt.get('optionID')) or not _nonblank(opt.get('text')):
             _i006()
         _require_str_or_none(opt.get('pole'))
@@ -444,7 +462,85 @@ def build_packet_object(conn, event_id, beat_id, cast_id, stage_range=None):
             for o in options
         ],
     })
+    scene_id = _scene_id(beat)
+    if scene_id is not None:
+        to_scene_packet(conn, packet, beat, cast, scene_id)
     return packet, cast['speaker_id']
+
+
+def _scene_id(beat):
+    """Scene-fill scene ID of a seed beat (template_beat.extra_json.sceneInfo.sceneID), or None."""
+    try:
+        extra = json.loads(beat['extra_json']) if isinstance(beat['extra_json'], str) else (beat['extra_json'] or {})
+    except (KeyError, IndexError, json.JSONDecodeError):
+        return None
+    info = extra.get('sceneInfo') if isinstance(extra, dict) else None
+    sid = info.get('sceneID') if isinstance(info, dict) else None
+    return sid if _nonblank(sid) else None
+
+
+def _slot_binding(conn, event_id):
+    """{slot: castID}: the first slot candidate per fixed slot (the prototype binding written by seed-scenes)."""
+    out = {}
+    for row in conn.execute(
+        'SELECT slot, cast_id FROM event_slot_candidate WHERE event_id=? ORDER BY slot, priority', (event_id,),
+    ):
+        out.setdefault(row['slot'], row['cast_id'])
+    return out
+
+
+def cast_tokens(value, binding):
+    """Rewrite {slot:@x...} tokens of fixed slots to {cast:cast.NN...} in every string of `value`."""
+    if isinstance(value, str):
+        for slot, cid in binding.items():
+            value = value.replace('{slot:' + slot, '{cast:' + cid)
+        return value
+    if isinstance(value, list):
+        return [cast_tokens(v, binding) for v in value]
+    if isinstance(value, dict):
+        return {k: cast_tokens(v, binding) for k, v in value.items()}
+    return value
+
+
+def to_scene_packet(conn, packet, beat, cast, scene_id):
+    """Packet v2 -> v3: scene context (scene-fill contract v1), slot->cast binding, rule cell per option."""
+    event_id, beat_id, cast_id = packet['eventID'], packet['beatID'], packet['castID']
+    try:
+        block = contracts.eventsys_module('scenes').scene_block(scene_id)
+    except KeyError:
+        raise AgentqError('P021', f'scene not in scenes.json: {scene_id}') from None
+    agent_rule = contracts.eventsys_module('agent_rule')
+    binding = _slot_binding(conn, event_id)
+    speakers = {r['speaker_id']: r['name'] for r in conn.execute('SELECT speaker_id, name FROM speaker')}
+    casts = {r['cast_id']: r for r in conn.execute('SELECT cast_id, speaker_id, role_mbti FROM "cast"')}
+    present = []
+    for item in block['present']:
+        cid = binding.get(item['slot'])
+        row = casts.get(cid)
+        present.append({'slot': item['slot'], 'role': item['role'], 'castID': cid,
+                        'name': speakers.get(row['speaker_id']) if row else None,
+                        'roleMBTI': row['role_mbti'] if row else None})
+    block['present'] = present
+    block.pop('background', None)   # art registry ID: not writing input
+    choice = conn.execute('SELECT prompt FROM choice WHERE event_id=? AND beat_id=?', (event_id, beat_id)).fetchone()
+    block['beatBody'] = [{'speaker': r['speaker_id'], 'text': r['text']} for r in conn.execute(
+        "SELECT speaker_id, text FROM event_line WHERE event_id=? AND beat_id=? AND section='body' ORDER BY seq",
+        (event_id, beat_id))]
+    block['choicePrompt'] = choice['prompt'] if choice else None
+    co = {}
+    for o in packet['options']:
+        co[o['optionID']] = [{'speaker': r['speaker_id'], 'text': r['text']} for r in conn.execute(
+            "SELECT speaker_id, text FROM event_line WHERE event_id=? AND section='response' AND option_id=? "
+            "AND speaker_id<>? ORDER BY seq", (event_id, o['optionID'], cast['speaker_id']))]
+        o['ruleDelta'], _trap = agent_rule.rule_delta(o['optionID'], cast_id, beat_id, {})
+        o['ruleTag'] = agent_rule.rule_tag(o['optionID'], cast_id, beat_id)
+    block['otherSpeakersByOption'] = co
+    block = cast_tokens(block, binding)
+    packet['packetSchemaVersion'] = SCENE_PACKET_SCHEMA_VERSION
+    packet['situation'] = block['situationKo']
+    packet['castBinding'] = dict(sorted(binding.items()))
+    packet['sceneContext'] = block
+    return packet
 
 
 def check_packet_against_content(ctx, packet):
@@ -493,6 +589,11 @@ def check_packet_against_content(ctx, packet):
         if packet.get('relation') != rng.get('relation'):
             raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
         expected, _speaker = build_packet_object(conn, event_id, beat_id, cast_id, stage_range=rng)
+        if packet.get('packetSchemaVersion') != expected['packetSchemaVersion']:
+            raise AgentqError('I303', f'packet context differs from content for beat {beat_id}')
+        if expected['packetSchemaVersion'] == SCENE_PACKET_SCHEMA_VERSION and packet != expected:
+            # Scene packets carry authored scene context and rule cells: all of it must still be current.
+            raise AgentqError('I303', f'packet context differs from content for beat {beat_id}')
         if (
             packet.get('situationTag') != expected['situationTag']
             or packet.get('location') != expected['location']
@@ -529,7 +630,7 @@ def render_prompt(template, packet, assets, h):
 def verify_on_disk_hashes(ctx, bundle, assets=None, prompt=None):
     """Re-read persona/voice/prompt files and require hashes to match the bundle."""
     assets = assets or load_cast_assets(ctx, bundle['packet']['castID'])
-    prompt = prompt or load_prompt(ctx)
+    prompt = prompt or load_prompt(ctx, bundle['prompt']['templateID'])
     if assets['persona']['sha256'] != bundle['persona']['sha256']:
         raise AgentqError('I006', 'persona bytes do not match the packet bundle')
     if assets['persona']['id'] != bundle['persona']['id'] or assets['persona']['version'] != bundle['persona']['version']:
@@ -567,6 +668,15 @@ def load_packet_doc(path):
 
 
 def cmd_packet(ctx, event_id, beat_id, cast_id, sample, out_dir):
+    result = prepare_packet(ctx, event_id, beat_id, cast_id, sample, out_dir)
+    print(f'CACHED {result["runID"]}' if result['cached'] else f'NEW {result["inputHash"]}')
+    return 0
+
+
+def prepare_packet(ctx, event_id, beat_id, cast_id, sample, out_dir):
+    """Build the packet; {'cached': True, 'runID'} on a cache hit, else write packet.json + prompt.md.
+
+    Returns {'cached': False, 'inputHash', 'packetPath', 'promptText', 'execution'} for a new input."""
     if type(sample) is not int or sample < 0:
         raise AgentqError('P009', 'sample_index must be >= 0')
     conn = open_content(ctx.content_db)
@@ -576,7 +686,7 @@ def cmd_packet(ctx, event_id, beat_id, cast_id, sample, out_dir):
     finally:
         conn.close()
     assets = load_cast_assets(ctx, cast_id)
-    prompt = load_prompt(ctx)
+    prompt = load_prompt(ctx, prompt_id_for(packet))
     bundle, h = build_bundle(packet, assets, prompt)
     agent = store.open_agent_db(ctx.agent_db)
     try:
@@ -584,8 +694,7 @@ def cmd_packet(ctx, event_id, beat_id, cast_id, sample, out_dir):
     finally:
         agent.close()
     if hit is not None:
-        print(f'CACHED {hit["run_id"]}')
-        return 0
+        return {'cached': True, 'runID': hit['run_id'], 'inputHash': h}
     rendered = render_prompt(prompt['text'], packet, assets, h)
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -594,7 +703,6 @@ def cmd_packet(ctx, event_id, beat_id, cast_id, sample, out_dir):
     prompt_text = rendered if rendered.endswith('\n') else rendered + '\n'
     pkt_path, prompt_path = out / 'packet.json', out / 'prompt.md'
     prev_pkt = pkt_path.read_bytes() if pkt_path.exists() else None
-    prev_prompt = prompt_path.read_bytes() if prompt_path.exists() else None
     fd1, tmp1 = tempfile.mkstemp(prefix='.packet.json.', dir=str(out), text=True)
     fd2, tmp2 = tempfile.mkstemp(prefix='.prompt.md.', dir=str(out), text=True)
     t1, t2 = pathlib.Path(tmp1), pathlib.Path(tmp2)
@@ -620,5 +728,5 @@ def cmd_packet(ctx, event_id, beat_id, cast_id, sample, out_dir):
             else:
                 pkt_path.write_bytes(prev_pkt)
         raise
-    print(f'NEW {h}')
-    return 0
+    return {'cached': False, 'inputHash': h, 'packetPath': pkt_path, 'promptText': prompt_text,
+            'execution': bundle['execution']}

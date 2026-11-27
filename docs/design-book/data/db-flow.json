@@ -1,6 +1,6 @@
 {
  "_about": "Node graph of the production-DB flow shown by docs/design-book/db-graph.html. Update in the same PR whenever a tool, file, check code or data path changes (docs/process/DESIGN_REVIEW_PROCESS.md). text is Markdown.",
- "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15",
+ "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review)",
  "columns": [
   20,
   270,
@@ -602,7 +602,7 @@
    "col": 3,
    "y": 470,
    "title": "agentq packet",
-   "sub": "장면 패킷",
+   "sub": "장면 패킷 v3 · agentq generate",
    "kind": "agent",
    "in": [
     {
@@ -610,11 +610,15 @@
      "type": "db"
     },
     {
-     "label": "단계 범위",
+     "label": "단계 범위 · 규칙 점수",
+     "type": "check"
+    },
+    {
+     "label": "장면 맥락 v1",
      "type": "src"
     },
     {
-     "label": "장면 맥락 (예정)",
+     "label": "페르소나 요약",
      "type": "agent"
     }
    ],
@@ -628,14 +632,14 @@
      "type": "agent"
     }
    ],
-   "text": "사건·비트·선택지·등장 히로인·단계·말투 단계에 더해 비트의 상황 태그·장소, 선택지의 하는 일, mbti 등록부 커밋·sha256을 묶은 패킷(판 2). 이 값이 바뀌면 입력 해시가 바뀐다. 검사 P001~P016, 옛 판 1은 I301. 단계 범위 줄은 (`game_event_id`, `game_beat_id`, `game_cast_id`)로 찾는다(F44, 2026-11-26). 다음 단계: 묶음 v3에 장면 맥락 v1(`sceneContext`)을 더하고 `situation`을 비트 장면 글로 바꾼다(지금 v2는 사건 목적 글뿐)."
+   "text": "`python3 db/tools/agentq.py generate --event E --cast C [--beats B] [--canned DIR] [--record DIR]`가 content.db·단계 범위를 새로 만들고 비트 × 히로인마다 패킷을 만든다. 장면 비트는 판 3: 판 2 + `sceneContext`(장면 맥락 v1 + 비트 본문·선택 질문·같은 선택지 다른 화자 반응) + `castBinding`, 선택지마다 `ruleDelta`·`ruleTag`(`agent_rule`). 프롬프트 `heroine_reaction.v4`. 입력 해시가 이미 성공했으면 모델을 부르지 않는다."
   },
   {
    "id": "run",
    "col": 4,
    "y": 470,
    "title": "loom-agent run",
-   "sub": "히로인 에이전트",
+   "sub": "Grok · grok-4.6 xhigh (Founder)",
    "kind": "agent",
    "in": [
     {
@@ -653,7 +657,7 @@
      "type": "agent"
     }
    ],
-   "text": "같은 (input_hash, 샘플 번호)로 형식 통과한 실행이 있으면 다시 쓰고 모델을 부르지 않는다. 기본 1회 실행(G4)."
+   "text": "`runner.py`가 `bin/loom-agent run --profile grok --model grok-4.6 --effort xhigh`(등록부 binding 그대로)를 부른다. 실패(예: 402)는 `ROUTE_ERROR`로 적고 다른 경로로 바꾸지 않는다. `--canned`는 녹음(`<입력 해시>/receipt.json·events.jsonl`)을 재생, `--record`는 다듬은 녹음을 남긴다."
   },
   {
    "id": "ingest",
@@ -682,7 +686,7 @@
      "type": "agent"
     }
    ],
-   "text": "출력 형식 F001~F020, 실행 I001~I008. 에이전트가 낸 점수는 표시만 하고 승인 점수는 규칙 점수(R4). 패킷 맥락이 지금 콘텐츠와 다르면 I303."
+   "text": "형식 F001~F021(F021: 생성 대사에 `{slot:` 토큰), 말투 검사기, 규칙 점수(`resolve_rule` 기본값 = `eventsys/agent_rule` → `score_table.cell` → `rules.score`). 기억 선택지는 규칙 없음."
   },
   {
    "id": "queue",
@@ -739,7 +743,7 @@
    "col": 4,
    "y": 620,
    "title": "--write-seed",
-   "sub": "MIYEONSI_SEED_AUTHORITY",
+   "sub": "DB-03 승인 원본 · DB-06 job",
    "kind": "seed",
    "in": [
     {
@@ -751,9 +755,13 @@
     {
      "label": "시드 행 + 출처",
      "type": "seed"
+    },
+    {
+     "label": "agent-approved.jsonl",
+     "type": "agent"
     }
    ],
-   "text": "저장소 시드에 쓰려면 권한 변수 필요(R004). `content_provenance`에 실행·입력 해시를 남긴다."
+   "text": "공통 사건(`p3.common.m*`)은 lines-only: 승인 대사 원본 `docs/design/scene-fill/lines/agent-approved.jsonl`만 쓰고 `seed-scenes`가 바꾸기/더하기로 반응 줄·`line_variant`·`content_provenance`를 만든다(점수 행 없음). 준비 사본에서 `seed-scenes`·`load_seed`·`check_rules`를 통과한 바이트만 job(`approval_job`, 백업·전후 sha)으로 교체하고 대기열 승인과 job 끝을 한 커밋. 중단은 다음 실행·`review recover`가 되돌림(J002면 손 복구). 그 밖 사건은 기존 길(R004 권한 그대로)."
   },
   {
    "id": "evrep",
@@ -980,6 +988,98 @@
     }
    ],
    "text": "`docs/design/quick-ending/quick-endings.json`(Claude 초안, prototype exception route). `python3 -m db.tools.eventsys seed-quick-endings`가 `ending`(kind `quick`)·`event`(type `ending`)·`template_beat`·`event_line`·`choice`·`choice_option`·`event_cast_binding` 행을 다시 만든다(다시 돌려도 같은 바이트). 규칙은 시드 `rule_quick_ending`(최소 호감 80). 내보내기 `rules.quickEnding`, 게임 `p2_core._quick_ending_id`. 말투 `python3 -m db.tools.voice quick-report --check`(실패 0)."
+  },
+  {
+   "id": "persona",
+   "col": 1,
+   "y": 820,
+   "title": "페르소나 요약",
+   "sub": "db/personas · 3유형 · 해시 고정",
+   "kind": "agent",
+   "in": [
+    {
+     "label": "MBTI 유형 문서",
+     "type": "src"
+    }
+   ],
+   "out": [
+    {
+     "label": "페르소나 요약",
+     "type": "agent"
+    }
+   ],
+   "text": "`agentq.py persona build|check`: 유형 문서(ENFP·INFP·ISTP)의 1·3·4·5·6·7.3·7.4·7.10·8·9·10·11절을 그대로 복사하고 `{#s<절>}` 앵커. 원본 sha256·판을 머리에 둔다. 등록부 `persona` 3행. 유형 문서는 고치지 않는다."
+  },
+  {
+   "id": "ovr",
+   "col": 3,
+   "y": 820,
+   "title": "승인 대사 원본",
+   "sub": "agent-approved.jsonl · 쓰는 쪽 agentq 하나",
+   "kind": "agent",
+   "in": [
+    {
+     "label": "승인 반응",
+     "type": "agent"
+    }
+   ],
+   "out": [
+    {
+     "label": "승인 대사",
+     "type": "agent"
+    }
+   ],
+   "text": "한 줄 한 칸(사건·비트·선택지·히로인). `seed-scenes`가 읽어 원고 반응 첫 줄을 바꾸거나 뒤에 더한다(EV35: 말하는 히로인 둘). 다시 만들어도 남는다."
+  },
+  {
+   "id": "scenegen",
+   "col": 2,
+   "y": 940,
+   "title": "agentq scene-gen",
+   "sub": "장면 초안 · D002~D012",
+   "kind": "agent",
+   "in": [
+    {
+     "label": "계산기 템플릿",
+     "type": "check"
+    },
+    {
+     "label": "장소 등록부·기획서 쪽",
+     "type": "src"
+    }
+   ],
+   "out": [
+    {
+     "label": "장면 초안",
+     "type": "agent"
+    }
+   ],
+   "text": "사건 하나 = 모델 한 번. 모델은 창작 칸만, `choiceAxis`는 템플릿에서 스크립트가. 형식 D-코드 → `scenes` S001~S009(초안을 끼운 문서) → 계산기 R1~R12 → `scene_candidate`. `scenes approve ID --write-source`는 scenes.json 교체 + seed-scenes를 job으로."
+  },
+  {
+   "id": "linerev",
+   "col": 6,
+   "y": 820,
+   "title": "line-review 보고",
+   "sub": "350줄 자동 검토",
+   "kind": "check",
+   "in": [
+    {
+     "label": "말투 판정",
+     "type": "check"
+    },
+    {
+     "label": "장면 분위기",
+     "type": "src"
+    }
+   ],
+   "out": [
+    {
+     "label": "line-review.md",
+     "type": "check"
+    }
+   ],
+   "text": "말투 수준 ↔ 단계 범위(검사기·ranges, 스크립트)와 어조 ↔ 장면 분위기·사건 흐름(모델, 사건마다). 둘 다 안 맞는 줄을 따로 보인다. `docs/design/voice/reports/line-review.{md,json}`."
   }
  ],
  "links": [
@@ -1318,6 +1418,48 @@
    "out": 0,
    "to": "seed",
    "in": 5
+  },
+  {
+   "from": "persona",
+   "out": 0,
+   "to": "packet",
+   "in": 3
+  },
+  {
+   "from": "wseed",
+   "out": 1,
+   "to": "ovr",
+   "in": 0
+  },
+  {
+   "from": "ovr",
+   "out": 0,
+   "to": "seed",
+   "in": 2
+  },
+  {
+   "from": "evsys",
+   "out": 2,
+   "to": "scenegen",
+   "in": 0
+  },
+  {
+   "from": "scenegen",
+   "out": 0,
+   "to": "scenechk",
+   "in": 0
+  },
+  {
+   "from": "voice",
+   "out": 0,
+   "to": "linerev",
+   "in": 0
+  },
+  {
+   "from": "scenefill",
+   "out": 0,
+   "to": "linerev",
+   "in": 1
   }
  ]
 }

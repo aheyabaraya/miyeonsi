@@ -211,6 +211,9 @@ def _check_lines(reaction, packet_tiers, path):
             raise FormatError('F019', 'lines tiers differ from packet')
         if text.strip() == '':
             raise FormatError('F020', f'empty line for tier {tier}')
+        if '{slot:' in text:
+            # Generated text names people with {cast:cast.NN|조사} tokens only (packet castBinding).
+            raise FormatError('F021', f'slot token in line for tier {tier}')
 
 
 def _receipt_ok(receipt, run_id):
