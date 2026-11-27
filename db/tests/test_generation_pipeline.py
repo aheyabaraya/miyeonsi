@@ -15,6 +15,7 @@ import agentq_fixture as fx  # noqa: E402  (loads the agentq CLI package and yea
 import agentq_canned  # noqa: E402
 
 CLI = fx.CLI
+CANNED = REPO / 'db/tests/fixtures/agentq_canned'
 EVENT, BEAT, SAEYAN, LUA, NATSU = 'p3.common.m05', 'p3.common.m05.b3', 'cast.01', 'cast.04', 'cast.08'
 OPTS = [f'{BEAT}.choice.{k}' for k in 'abc']
 SAEYAN_LINES = {OPTS[0]: {'casual': '상자부터? 음, 맞는 말이긴 한데 장식이 좀 아깝다.'},
@@ -47,9 +48,25 @@ class Env:
         self.canned = self.root / 'canned'
         self.overrides = self.root / 'agent-approved.jsonl'
 
+    registry = None
+
     def argv(self, *args):
+        extra = ['--registry', str(self.registry)] if self.registry else []
         return ['--agent-db', str(self.agent_db), '--content-db', str(self.content), '--seed-dir', str(self.seed),
-                '--runs-dir', str(self.runs), '--overrides', str(self.overrides), '--actor', 'tester', *args]
+                '--runs-dir', str(self.runs), '--overrides', str(self.overrides), '--actor', 'tester', *extra, *args]
+
+    def use_recorded_binding(self, kind, **match):
+        """Point the registry at the binding a recorded live run used (it may predate a binding change)."""
+        for meta_path in sorted(CANNED.glob('*/meta.json')):
+            meta = json.loads(meta_path.read_text(encoding='utf-8'))
+            if meta.get('kind') == kind and all(meta.get(k) == v for k, v in match.items()):
+                receipt = json.loads((meta_path.parent / 'receipt.json').read_text(encoding='utf-8'))
+                reg = json.loads((REPO / 'db/agent_registry.json').read_text(encoding='utf-8'))
+                reg['execution'].update(model=receipt['model'], effort=receipt['effort'], provider=receipt['provider'])
+                self.registry = self.root / 'registry.json'
+                self.registry.write_text(json.dumps(reg, ensure_ascii=False), encoding='utf-8')
+                return reg['execution']
+        return None
 
     def run(self, *args, inject_fail=None):
         out, err = io.StringIO(), io.StringIO()
@@ -146,8 +163,10 @@ class LinesPipeline(unittest.TestCase):
 
     def test_recorded_live_reaction_replays(self):
         """The real Grok reaction run recorded on 2026-11-27 replays offline through ingest."""
+        if not self.env.use_recorded_binding('heroine_reaction', castID=SAEYAN, beatID=BEAT):
+            self.skipTest('no recorded reaction run')
         doc = self.env.packet_doc(SAEYAN)
-        canned = REPO / 'db/tests/fixtures/agentq_canned'
+        canned = CANNED
         if not (canned / doc['inputHash']).is_dir():
             self.skipTest(f'recording is stale for the current inputs ({doc["inputHash"][:12]}); re-record with --record')
         code, out, err = self.env.generate(SAEYAN, extra=('--canned', str(canned)))
@@ -296,11 +315,12 @@ class SceneDraft(unittest.TestCase):
     def test_recorded_live_scene_draft_replays(self):
         """The real Grok run recorded on 2026-11-27 replays offline through the same checks."""
         scenegen = sub('scenegen')
-        from agentq.packet import load_registry
-        exe = {k: load_registry(REPO / 'db/agent_registry.json')['execution'][k] for k in ('host', 'provider', 'model', 'effort')}
+        exe = self.env.use_recorded_binding('scene_draft', eventID=self.EV)
+        if not exe:
+            self.skipTest('no recorded scene draft run')
         _b, h = scenegen.bundle_for(self.repo, scenegen.build_packet(self.repo, self.EV),
                                     (REPO / 'db/prompts/scene_draft.v1.md').read_bytes(), exe)
-        canned = REPO / 'db/tests/fixtures/agentq_canned'
+        canned = CANNED
         if not (canned / h).is_dir():
             self.skipTest(f'recording is stale for the current inputs ({h[:12]}); re-record with scene-gen --record')
         code, out, err = self.run_cli('scene-gen', '--event', self.EV, '--canned', str(canned))

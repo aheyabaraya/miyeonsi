@@ -228,6 +228,8 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
     event_log = []
     dropped_ever = set()
     slipped = False
+    all_departed_result = None
+    route_casts = [r['cast_id'] for r in jsonl('route') if r['runtime_enabled']]
     year = json.loads((ROOT / 'renpy/phase3-year-runtime/game/data/year.json').read_text())
     by_id = {event['id']: event for event in year['events']}
 
@@ -249,9 +251,14 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
         if met_on[cid] is None:
             met_on[cid] = date
 
-    def settle(event_id, tracked, checkpoint=None):
+    def settle(event_id, tracked, checkpoint=None, date=None):
+        nonlocal all_departed_result
         result = conclude.settle(relationships, event_id, tracked, checkpoint)
         dropped_ever.update(result['newlyDropped'])
+        if all_departed_result is None and conclude.all_departed(relationships, route_casts):
+            all_departed_result = {'date': date, 'event': event_id,
+                                   'affection': {cid: row['affection'] for cid, row in relationships.items()},
+                                   'branch': conclude.close_year(relationships, route_casts)}
         return result
 
     def legacy(event, date):
@@ -272,7 +279,7 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
             for cid, amount in given.items():
                 set_affection(cid, amount, date)
             if event.get('effectTargets'):
-                settle(event['id'], {cid: given[cid] for cid in event['effectTargets'] if cid in relationships})
+                settle(event['id'], {cid: given[cid] for cid in event['effectTargets'] if cid in relationships}, date=date)
         for effect in event.get('onComplete', []):
             if effect['kind'] == 'flag' and effect.get('scope') == 'relationship' and effect['gameCastID'] in relationships:
                 if effect['id'] == 'introduced' and effect['value'] is True:
@@ -386,7 +393,7 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
                 relationships[cid]['flags']['endemo.sulk'] = True
             else:
                 relationships[cid]['flags'].pop('endemo.sulk', None)
-        conclusion = settle(event['eventID'], delta, availability.checkpoint(month))
+        conclusion = settle(event['eventID'], delta, availability.checkpoint(month), date)
         checkpoints[month] = {cid: {'affection': relationships[cid]['affection'],
                                     'present': cid in present, 'cut': bool(relationships[cid]['flags'].get('cut')),
                                     'contender': bool(relationships[cid]['flags'].get('contender'))}
@@ -402,7 +409,7 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
             appear(target, date, 'reconcile', True, result['given'])
             set_affection(target, result['given'], date)
             relationships[target]['flags'].pop('endemo.sulk', None)
-            settle('reconcile.' + target, {target: result['given']})
+            settle('reconcile.' + target, {target: result['given']}, date=date)
             return True
         if target != main:
             next_rung = ladder_done[target] + 1
@@ -422,7 +429,7 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
                     set_affection(target, result['given'], date)
                     appearances[-1]['given'] = result['given']
                     total += result['given']
-                settle(f'ladder.{target}.{next_rung}', {target: total})
+                settle(f'ladder.{target}.{next_rung}', {target: total}, date=date)
                 ladder_done[target] = next_rung
                 ladder_dates[target].append(date)
                 return True
@@ -477,6 +484,7 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
             'window': {cid: window.opens(met_on[cid]) for cid in relationships},
             'ladderDone': ladder_done, 'ladderDates': ladder_dates, 'checkpoints': checkpoints, 'appearances': appearances,
             'droppedEver': sorted(dropped_ever), 'traps': trap_placements,
+            'allDeparted': all_departed_result,
             'gaps': sorted(gaps), 'events': event_log,
             'boundary': {cid: availability.boundary(row) for cid, row in relationships.items()}}
 

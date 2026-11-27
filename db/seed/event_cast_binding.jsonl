@@ -22,6 +22,8 @@
 {"event_id":"p3.common.m10","cast_id":"cast.01","role":"effect_target","seq":0}
 {"event_id":"p3.common.m10","cast_id":"cast.04","role":"effect_target","seq":1}
 {"event_id":"p3.common.m10","cast_id":"cast.08","role":"effect_target","seq":2}
+{"event_id":"p3.lua.ending.quick","cast_id":"cast.04","role":"active","seq":0}
+{"event_id":"p3.natsu.ending.quick","cast_id":"cast.08","role":"active","seq":0}
 {"event_id":"p3.saeyan.a01","cast_id":"cast.01","role":"active","seq":0}
 {"event_id":"p3.saeyan.a01","cast_id":"cast.01","role":"effect_target","seq":0}
 {"event_id":"p3.saeyan.a02","cast_id":"cast.01","role":"active","seq":0}

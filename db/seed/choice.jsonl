@@ -28,6 +28,8 @@
 {"event_id":"p3.investigate.archive","beat_id":"p3.investigate.archive.b0","choice_id":"p3.investigate.archive.decision","prompt":"무엇을 남길까?","choice_family":"authored"}
 {"event_id":"p3.investigate.current","beat_id":"p3.investigate.current.b0","choice_id":"p3.investigate.current.decision","prompt":"무엇을 남길까?","choice_family":"authored"}
 {"event_id":"p3.investigate.recording","beat_id":"p3.investigate.recording.b0","choice_id":"p3.investigate.recording.decision","prompt":"무엇을 남길까?","choice_family":"authored"}
+{"event_id":"p3.lua.ending.quick","beat_id":"p3.lua.ending.quick.b1","choice_id":"p3.lua.ending.quick.b1.decision","prompt":"쪽지를 어떻게 할까?","choice_family":"authored"}
+{"event_id":"p3.lua.ending.quick","beat_id":"p3.lua.ending.quick.b2","choice_id":"p3.lua.ending.quick.b2.decision","prompt":"뭐라고 대답할까?","choice_family":"authored"}
 {"event_id":"p3.naingi.b01","beat_id":"p3.naingi.b01.b0","choice_id":"p3.naingi.b01.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
 {"event_id":"p3.naingi.b02","beat_id":"p3.naingi.b02.b0","choice_id":"p3.naingi.b02.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
 {"event_id":"p3.naingi.b03","beat_id":"p3.naingi.b03.b0","choice_id":"p3.naingi.b03.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
@@ -35,6 +37,8 @@
 {"event_id":"p3.naingi.b05","beat_id":"p3.naingi.b05.b0","choice_id":"p3.naingi.b05.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
 {"event_id":"p3.naingi.b06","beat_id":"p3.naingi.b06.b0","choice_id":"p3.naingi.b06.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
 {"event_id":"p3.naingi.b07","beat_id":"p3.naingi.b07.b0","choice_id":"p3.naingi.b07.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
+{"event_id":"p3.natsu.ending.quick","beat_id":"p3.natsu.ending.quick.b1","choice_id":"p3.natsu.ending.quick.b1.decision","prompt":"뭐라고 할까?","choice_family":"authored"}
+{"event_id":"p3.natsu.ending.quick","beat_id":"p3.natsu.ending.quick.b2","choice_id":"p3.natsu.ending.quick.b2.decision","prompt":"뭐라고 대답할까?","choice_family":"authored"}
 {"event_id":"p3.saeyan.a01","beat_id":"p3.saeyan.a01.b0","choice_id":"p3.saeyan.a01.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}
 {"event_id":"p3.saeyan.a02","beat_id":"p3.saeyan.a02.b0","choice_id":"p3.saeyan.a02.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}
 {"event_id":"p3.saeyan.a03","beat_id":"p3.saeyan.a03.b0","choice_id":"p3.saeyan.a03.decision","prompt":"이 시간을 어떻게 써 볼까?","choice_family":"authored"}

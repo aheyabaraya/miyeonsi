@@ -81,6 +81,7 @@ def _build_parser():
     slr.add_argument('--no-model', action='store_true')
     slr.add_argument('--timeout', type=int, default=None)
     slr.add_argument('--out', default=None)
+    slr.add_argument('--live-missing', action='store_true', help='with --canned: run live for events without a recording')
 
     sp = sub.add_parser('packet')
     sp.add_argument('--event', required=True)
@@ -206,7 +207,8 @@ def dispatch(args, ctx):
         return scenegen.cmd_scenes(ctx, args.action, args.id, args.write_source)
     if args.command == 'line-review':
         from . import linereview
-        return linereview.cmd_line_review(ctx, args.canned, args.record, args.no_model, args.timeout, args.out)
+        return linereview.cmd_line_review(ctx, args.canned, args.record, args.no_model, args.timeout, args.out,
+                                          args.live_missing)
     cmd = args.review_cmd
     if cmd == 'list':
         return reviewmod.cmd_list(ctx, args.status, args.event, args.beat, args.cast)

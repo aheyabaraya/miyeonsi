@@ -24,7 +24,7 @@ flowchart LR
 - **바이트 일치(K1):** `yeardb.py check`가 시드에서 `year.json`, actor JSON, `annual-bundle.json`, `story.json`, `text.ko.json`, 개발 채널의 `story.notes.json`을 다시 만들어 바이트까지 비교한다. `scripts/local_verify.sh`가 돌린다.
 - **점수는 저장하지 않는다(R4):** 결론·이탈·탈락·유력·감정 결과는 규칙 행으로 계산한다. 승인 점수는 언제나 규칙 점수다.
 
-## 1 제작 DB 표 · 시드 판 14 · 기준 커밋 3656d08 (+ 장면 채우기 012, F16 런타임 013)
+## 1 제작 DB 표 · 시드 판 15 · 기준 커밋 3656d08 (+ 장면 채우기 012, F16 런타임 013, 짧은 결말 014)
 
 ### 관계 그림 (이야기 뼈대)
 
@@ -115,6 +115,7 @@ erDiagram
 | `rule_pole_affection` | 극 태그 맞음 +5·반대 −5·중립 0 | id | — | 시드 | mbti 03 |
 | `rule_event_outcome` | 결론 문턱 1행: 합 +5↑ 좋음, −5↓ 나쁨 | id | — | 시드 | F16 J2 |
 | `rule_dropout` | 이탈 규칙 1행: 나쁨 2연속 또는 20 뒤 0 | id | — | 시드 | F16 J2 |
+| `rule_quick_ending` | 짧은 결말 최소 호감 1행(80) | id | — | 시드 | Founder 2026-11-27 |
 | `mbti_affinity` | 플레이어 × 히로인 MBTI 시작 호감(256칸, 미입력) | player_mbti, heroine_mbti | mbti_type | 시드 | 기획서 14쪽 색표 |
 | `initial_profile` | 개발용 시작값 묶음 | profile_id | — | 시드 | year.json |
 | `initial_profile_affection` | 시작값 묶음의 배역별 호감 | profile_id, cast_id | cast, initial_profile | 시드 | year.json |
@@ -158,7 +159,7 @@ erDiagram
 | `condition` | 조건 나무(all/any/not + 잎). 판 14: 잎 `eventOutcome`(살아 있는 사건의 그 히로인 합 결론 좋음·보통·나쁨). 판 13의 `groupOutcome`은 없앰 | condition_id | cast, choice_option, clue, event, relationship_flag, world_flag | 시드 | AGENTS.md, F16 결론 |
 | `boundary` | 10월 경계와 루트 피날레 | boundary_id | ending, event, route | 시드 | 기획서 14쪽 |
 | `boundary_route` | 경계의 후보 루트 | boundary_id, route_id | boundary, route | 시드 | year.json |
-| `ending` | 엔딩(해피·히든·배드·조기 종료·이탈) | ending_id | cast, event, route | 시드 | 기획서 14쪽, F16 |
+| `ending` | 엔딩(해피·히든·배드·조기 종료·이탈·짧은 결말) | ending_id | cast, event, route | 시드 | 기획서 14쪽, F16, Founder 2026-11-27 |
 
 **진행(F16·F17·단계 맞춤)**
 
@@ -223,6 +224,7 @@ erDiagram
 | 011 | 11→12 | 말투 변형, 기준 말투, 배역 관계(비움), 감정 허용 점수, 앞 비트 칸 |
 | 012 | 12→13 | 효과 `when_condition_id`, 조건 잎 `groupOutcome`, 멤버·말하는 사람 `name_color`(장면 채우기, 2026-11-26). 기존 행은 빈 칸만 더함 |
 | 013 | 13→14 | F16 런타임(2026-11-27): `event_line.beat_id`(DB-01), `template_beat.scene_id`·`extra_json`(비트 화면 값), 조건 `groupOutcome` → `eventOutcome`(그 행은 그대로 바꾸고 `seed-scenes`가 다시 만든다), 런타임 플래그 6개(`present`·`dropped`·`trend.down1`·`reached20`·`cut`·`contender`) `runtime_ready=1` |
+| 014 | 14→15 | `rule_quick_ending` 빈 표를 추가하는 형식 이전. 현재 시드는 최소 호감 80 한 행과 `ending.kind=quick` 두 행을 별도로 넣는다. 옛 시드의 내보내기는 그대로다 |
 
 시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 1→14를 돌리고, 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
 

@@ -134,6 +134,9 @@ class Builder:
                                         if not _owned_line(json.loads(r['seed_row_key']).get('line_id'))]
         self.applied = []   # (override row, line ID) written this build
         self.t['calendar_entry'] = [r for r in self.t['calendar_entry'] if r['entry_id'] != OWNED_ENTRY['entry_id']] + [dict(OWNED_ENTRY)]
+        # Keep the display position the owned events already had, so a rebuild is byte-stable even when another
+        # generator (seed-quick-endings) appended events after them.
+        owned_display = [r['display_order'] for r in self.t['event'] if _owned_event(r['event_id'])]
         opts = {r['option_id'] for r in self.t['choice_option'] if _owned_event(r['event_id'])}
         for name in ('event', 'template_beat', 'event_cast_binding', 'event_line', 'choice', 'choice_option',
                      'event_presence_rule', 'event_slot_candidate', 'relationship_checkpoint'):
@@ -161,7 +164,7 @@ class Builder:
         self.gates = {'effects': 0, 'lines': 0, 'options': 0}
         self.next_cond = ID_BASE
         self.next_effect = ID_BASE
-        self.display = max(r['display_order'] for r in self.t['event']) + 1
+        self.display = min(owned_display) if owned_display else max(r['display_order'] for r in self.t['event']) + 1
         self.template_extra = next(r['extra_json'] for r in self.t['event'] if r['event_id'] == 'p3.common.orientation')
 
     # conditions -----------------------------------------------------------------------------------

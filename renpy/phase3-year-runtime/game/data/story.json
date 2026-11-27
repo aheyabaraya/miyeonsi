@@ -690,6 +690,24 @@
    "kind": "early_close",
    "official": false,
    "routeID": null
+  },
+  {
+   "contentScope": "annual-development-only",
+   "endingID": "draft.guest.04.quick",
+   "eventID": "p3.lua.ending.quick",
+   "gameCastID": "cast.04",
+   "kind": "quick",
+   "official": false,
+   "routeID": null
+  },
+  {
+   "contentScope": "annual-development-only",
+   "endingID": "draft.guest.08.quick",
+   "eventID": "p3.natsu.ending.quick",
+   "gameCastID": "cast.08",
+   "kind": "quick",
+   "official": false,
+   "routeID": null
   }
  ],
  "events": [
@@ -15906,7 +15924,7 @@
     }
    ],
    "conclusion": true,
-   "displayOrder": 51,
+   "displayOrder": 57,
    "effectTargets": [
     "cast.01",
     "cast.04",
@@ -18564,7 +18582,7 @@
     "keepMin": 20
    },
    "conclusion": true,
-   "displayOrder": 52,
+   "displayOrder": 58,
    "effectTargets": [
     "cast.01",
     "cast.04",
@@ -21452,7 +21470,7 @@
     "keepMin": 40
    },
    "conclusion": true,
-   "displayOrder": 53,
+   "displayOrder": 59,
    "effectTargets": [
     "cast.01",
     "cast.04",
@@ -24509,7 +24527,7 @@
     }
    ],
    "conclusion": true,
-   "displayOrder": 54,
+   "displayOrder": 60,
    "effectTargets": [
     "cast.01",
     "cast.04",
@@ -27650,6 +27668,740 @@
    "start": "p3.common.m10.entry.line.001",
    "titleKey": "event.p3.common.m10.title",
    "type": "mandatory"
+  },
+  {
+   "activeCastIDs": [
+    "cast.04"
+   ],
+   "activityCost": 0,
+   "availability": {
+    "resolvedEndingID": "draft.guest.04.quick"
+   },
+   "beats": [
+    {
+     "activeCastIDs": [
+      "cast.04"
+     ],
+     "id": "p3.lua.ending.quick.entry",
+     "order": 0,
+     "scene": "lake_evening"
+    },
+    {
+     "activeCastIDs": [
+      "cast.04"
+     ],
+     "id": "p3.lua.ending.quick.b1",
+     "order": 100,
+     "scene": "lake_evening"
+    },
+    {
+     "activeCastIDs": [
+      "cast.04"
+     ],
+     "id": "p3.lua.ending.quick.b2",
+     "order": 200,
+     "scene": "lake_evening"
+    },
+    {
+     "activeCastIDs": [],
+     "id": "p3.lua.ending.quick.end",
+     "order": 300,
+     "scene": "dorm_evening"
+    }
+   ],
+   "displayOrder": 61,
+   "effectTargets": [],
+   "gameCastID": "cast.04",
+   "id": "p3.lua.ending.quick",
+   "nodes": [
+    {
+     "beat": "p3.lua.ending.quick.b1",
+     "id": "p3.lua.ending.quick.b1.choice.a.line.001",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b1.choice.a.line.002",
+     "scene": "lake_evening",
+     "speaker": "lua",
+     "textKey": "p3.lua.ending.quick.b1.choice.a.line.001"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b1",
+     "id": "p3.lua.ending.quick.b1.choice.a.line.002",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b2.line.001",
+     "scene": "lake_evening",
+     "speaker": "lua",
+     "textKey": "p3.lua.ending.quick.b1.choice.a.line.002"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b1",
+     "id": "p3.lua.ending.quick.b1.choice.b.line.001",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b1.choice.b.line.002",
+     "scene": "lake_evening",
+     "speaker": "narrator",
+     "textKey": "p3.lua.ending.quick.b1.choice.b.line.001"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b1",
+     "id": "p3.lua.ending.quick.b1.choice.b.line.002",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b2.line.001",
+     "scene": "lake_evening",
+     "speaker": "lua",
+     "textKey": "p3.lua.ending.quick.b1.choice.b.line.002"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b1",
+     "id": "p3.lua.ending.quick.b1.choice.c.line.001",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b1.choice.c.line.002",
+     "scene": "lake_evening",
+     "speaker": "lua",
+     "textKey": "p3.lua.ending.quick.b1.choice.c.line.001"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b1",
+     "id": "p3.lua.ending.quick.b1.choice.c.line.002",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b2.line.001",
+     "scene": "lake_evening",
+     "speaker": "narrator",
+     "textKey": "p3.lua.ending.quick.b1.choice.c.line.002"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b1",
+     "id": "p3.lua.ending.quick.b1.decision",
+     "kind": "choice",
+     "options": [
+      {
+       "displayOrder": 0,
+       "effects": [],
+       "id": "p3.lua.ending.quick.b1.choice.a",
+       "next": "p3.lua.ending.quick.b1.choice.a.line.001",
+       "requires": null,
+       "textKey": "option.p3.lua.ending.quick.b1.choice.a"
+      },
+      {
+       "displayOrder": 1,
+       "effects": [],
+       "id": "p3.lua.ending.quick.b1.choice.b",
+       "next": "p3.lua.ending.quick.b1.choice.b.line.001",
+       "requires": null,
+       "textKey": "option.p3.lua.ending.quick.b1.choice.b"
+      },
+      {
+       "displayOrder": 2,
+       "effects": [],
+       "id": "p3.lua.ending.quick.b1.choice.c",
+       "next": "p3.lua.ending.quick.b1.choice.c.line.001",
+       "requires": null,
+       "textKey": "option.p3.lua.ending.quick.b1.choice.c"
+      }
+     ],
+     "promptKey": "prompt.p3.lua.ending.quick.b1.decision",
+     "scene": "lake_evening"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b1",
+     "id": "p3.lua.ending.quick.b1.line.001",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b1.line.002",
+     "scene": "lake_evening",
+     "speaker": "narrator",
+     "textKey": "p3.lua.ending.quick.b1.line.001"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b1",
+     "id": "p3.lua.ending.quick.b1.line.002",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b1.line.003",
+     "scene": "lake_evening",
+     "speaker": "lua",
+     "textKey": "p3.lua.ending.quick.b1.line.002"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b1",
+     "id": "p3.lua.ending.quick.b1.line.003",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b1.decision",
+     "scene": "lake_evening",
+     "speaker": "lua",
+     "textKey": "p3.lua.ending.quick.b1.line.003"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b2",
+     "id": "p3.lua.ending.quick.b2.choice.a.line.001",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b2.choice.a.line.002",
+     "scene": "lake_evening",
+     "speaker": "lua",
+     "textKey": "p3.lua.ending.quick.b2.choice.a.line.001"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b2",
+     "id": "p3.lua.ending.quick.b2.choice.a.line.002",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.end.line.001",
+     "scene": "lake_evening",
+     "speaker": "narrator",
+     "textKey": "p3.lua.ending.quick.b2.choice.a.line.002"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b2",
+     "id": "p3.lua.ending.quick.b2.choice.b.line.001",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b2.choice.b.line.002",
+     "scene": "lake_evening",
+     "speaker": "narrator",
+     "textKey": "p3.lua.ending.quick.b2.choice.b.line.001"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b2",
+     "id": "p3.lua.ending.quick.b2.choice.b.line.002",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.end.line.001",
+     "scene": "lake_evening",
+     "speaker": "lua",
+     "textKey": "p3.lua.ending.quick.b2.choice.b.line.002"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b2",
+     "id": "p3.lua.ending.quick.b2.choice.c.line.001",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.end.line.001",
+     "scene": "lake_evening",
+     "speaker": "lua",
+     "textKey": "p3.lua.ending.quick.b2.choice.c.line.001"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b2",
+     "id": "p3.lua.ending.quick.b2.decision",
+     "kind": "choice",
+     "options": [
+      {
+       "displayOrder": 0,
+       "effects": [],
+       "id": "p3.lua.ending.quick.b2.choice.a",
+       "next": "p3.lua.ending.quick.b2.choice.a.line.001",
+       "requires": null,
+       "textKey": "option.p3.lua.ending.quick.b2.choice.a"
+      },
+      {
+       "displayOrder": 1,
+       "effects": [],
+       "id": "p3.lua.ending.quick.b2.choice.b",
+       "next": "p3.lua.ending.quick.b2.choice.b.line.001",
+       "requires": null,
+       "textKey": "option.p3.lua.ending.quick.b2.choice.b"
+      },
+      {
+       "displayOrder": 2,
+       "effects": [],
+       "id": "p3.lua.ending.quick.b2.choice.c",
+       "next": "p3.lua.ending.quick.b2.choice.c.line.001",
+       "requires": null,
+       "textKey": "option.p3.lua.ending.quick.b2.choice.c"
+      }
+     ],
+     "promptKey": "prompt.p3.lua.ending.quick.b2.decision",
+     "scene": "lake_evening"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b2",
+     "id": "p3.lua.ending.quick.b2.line.001",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b2.line.002",
+     "scene": "lake_evening",
+     "speaker": "narrator",
+     "textKey": "p3.lua.ending.quick.b2.line.001"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b2",
+     "id": "p3.lua.ending.quick.b2.line.002",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b2.line.003",
+     "scene": "lake_evening",
+     "speaker": "lua",
+     "textKey": "p3.lua.ending.quick.b2.line.002"
+    },
+    {
+     "beat": "p3.lua.ending.quick.b2",
+     "id": "p3.lua.ending.quick.b2.line.003",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b2.decision",
+     "scene": "lake_evening",
+     "speaker": "lua",
+     "textKey": "p3.lua.ending.quick.b2.line.003"
+    },
+    {
+     "beat": "p3.lua.ending.quick.end",
+     "id": "p3.lua.ending.quick.complete",
+     "kind": "complete",
+     "scene": "dorm_evening"
+    },
+    {
+     "beat": "p3.lua.ending.quick.end",
+     "id": "p3.lua.ending.quick.end.line.001",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.end.line.002",
+     "scene": "dorm_evening",
+     "speaker": "narrator",
+     "textKey": "p3.lua.ending.quick.end.line.001"
+    },
+    {
+     "beat": "p3.lua.ending.quick.end",
+     "id": "p3.lua.ending.quick.end.line.002",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.end.line.003",
+     "scene": "dorm_evening",
+     "speaker": "naingi",
+     "textKey": "p3.lua.ending.quick.end.line.002"
+    },
+    {
+     "beat": "p3.lua.ending.quick.end",
+     "id": "p3.lua.ending.quick.end.line.003",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.end.line.004",
+     "scene": "dorm_evening",
+     "speaker": "player",
+     "textKey": "p3.lua.ending.quick.end.line.003"
+    },
+    {
+     "beat": "p3.lua.ending.quick.end",
+     "id": "p3.lua.ending.quick.end.line.004",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.end.line.005",
+     "scene": "dorm_evening",
+     "speaker": "naingi",
+     "textKey": "p3.lua.ending.quick.end.line.004"
+    },
+    {
+     "beat": "p3.lua.ending.quick.end",
+     "id": "p3.lua.ending.quick.end.line.005",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.complete",
+     "scene": "dorm_evening",
+     "speaker": "narrator",
+     "textKey": "p3.lua.ending.quick.end.line.005"
+    },
+    {
+     "beat": "p3.lua.ending.quick.entry",
+     "id": "p3.lua.ending.quick.entry.line.001",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.entry.line.002",
+     "scene": "lake_evening",
+     "speaker": "narrator",
+     "textKey": "p3.lua.ending.quick.entry.line.001"
+    },
+    {
+     "beat": "p3.lua.ending.quick.entry",
+     "id": "p3.lua.ending.quick.entry.line.002",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.entry.line.003",
+     "scene": "lake_evening",
+     "speaker": "narrator",
+     "textKey": "p3.lua.ending.quick.entry.line.002"
+    },
+    {
+     "beat": "p3.lua.ending.quick.entry",
+     "id": "p3.lua.ending.quick.entry.line.003",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.entry.line.004",
+     "scene": "lake_evening",
+     "speaker": "lua",
+     "textKey": "p3.lua.ending.quick.entry.line.003"
+    },
+    {
+     "beat": "p3.lua.ending.quick.entry",
+     "id": "p3.lua.ending.quick.entry.line.004",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.entry.line.005",
+     "scene": "lake_evening",
+     "speaker": "player",
+     "textKey": "p3.lua.ending.quick.entry.line.004"
+    },
+    {
+     "beat": "p3.lua.ending.quick.entry",
+     "id": "p3.lua.ending.quick.entry.line.005",
+     "kind": "dialogue",
+     "next": "p3.lua.ending.quick.b1.line.001",
+     "scene": "lake_evening",
+     "speaker": "lua",
+     "textKey": "p3.lua.ending.quick.entry.line.005"
+    }
+   ],
+   "onComplete": [],
+   "repeatPolicy": "mandatory-once",
+   "start": "p3.lua.ending.quick.entry.line.001",
+   "titleKey": "event.p3.lua.ending.quick.title",
+   "type": "ending"
+  },
+  {
+   "activeCastIDs": [
+    "cast.08"
+   ],
+   "activityCost": 0,
+   "availability": {
+    "resolvedEndingID": "draft.guest.08.quick"
+   },
+   "beats": [
+    {
+     "activeCastIDs": [
+      "cast.08"
+     ],
+     "id": "p3.natsu.ending.quick.entry",
+     "order": 0,
+     "scene": "campus_day"
+    },
+    {
+     "activeCastIDs": [
+      "cast.08"
+     ],
+     "id": "p3.natsu.ending.quick.b1",
+     "order": 100,
+     "scene": "campus_day"
+    },
+    {
+     "activeCastIDs": [
+      "cast.08"
+     ],
+     "id": "p3.natsu.ending.quick.b2",
+     "order": 200,
+     "scene": "lake_evening"
+    },
+    {
+     "activeCastIDs": [],
+     "id": "p3.natsu.ending.quick.end",
+     "order": 300,
+     "scene": "dorm_evening"
+    }
+   ],
+   "displayOrder": 62,
+   "effectTargets": [],
+   "gameCastID": "cast.08",
+   "id": "p3.natsu.ending.quick",
+   "nodes": [
+    {
+     "beat": "p3.natsu.ending.quick.b1",
+     "id": "p3.natsu.ending.quick.b1.choice.a.line.001",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b1.choice.a.line.002",
+     "scene": "campus_day",
+     "speaker": "natsu",
+     "textKey": "p3.natsu.ending.quick.b1.choice.a.line.001"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b1",
+     "id": "p3.natsu.ending.quick.b1.choice.a.line.002",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b2.line.001",
+     "scene": "campus_day",
+     "speaker": "narrator",
+     "textKey": "p3.natsu.ending.quick.b1.choice.a.line.002"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b1",
+     "id": "p3.natsu.ending.quick.b1.choice.b.line.001",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b1.choice.b.line.002",
+     "scene": "campus_day",
+     "speaker": "natsu",
+     "textKey": "p3.natsu.ending.quick.b1.choice.b.line.001"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b1",
+     "id": "p3.natsu.ending.quick.b1.choice.b.line.002",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b2.line.001",
+     "scene": "campus_day",
+     "speaker": "narrator",
+     "textKey": "p3.natsu.ending.quick.b1.choice.b.line.002"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b1",
+     "id": "p3.natsu.ending.quick.b1.choice.c.line.001",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b1.choice.c.line.002",
+     "scene": "campus_day",
+     "speaker": "narrator",
+     "textKey": "p3.natsu.ending.quick.b1.choice.c.line.001"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b1",
+     "id": "p3.natsu.ending.quick.b1.choice.c.line.002",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b2.line.001",
+     "scene": "campus_day",
+     "speaker": "natsu",
+     "textKey": "p3.natsu.ending.quick.b1.choice.c.line.002"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b1",
+     "id": "p3.natsu.ending.quick.b1.decision",
+     "kind": "choice",
+     "options": [
+      {
+       "displayOrder": 0,
+       "effects": [],
+       "id": "p3.natsu.ending.quick.b1.choice.a",
+       "next": "p3.natsu.ending.quick.b1.choice.a.line.001",
+       "requires": null,
+       "textKey": "option.p3.natsu.ending.quick.b1.choice.a"
+      },
+      {
+       "displayOrder": 1,
+       "effects": [],
+       "id": "p3.natsu.ending.quick.b1.choice.b",
+       "next": "p3.natsu.ending.quick.b1.choice.b.line.001",
+       "requires": null,
+       "textKey": "option.p3.natsu.ending.quick.b1.choice.b"
+      },
+      {
+       "displayOrder": 2,
+       "effects": [],
+       "id": "p3.natsu.ending.quick.b1.choice.c",
+       "next": "p3.natsu.ending.quick.b1.choice.c.line.001",
+       "requires": null,
+       "textKey": "option.p3.natsu.ending.quick.b1.choice.c"
+      }
+     ],
+     "promptKey": "prompt.p3.natsu.ending.quick.b1.decision",
+     "scene": "campus_day"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b1",
+     "id": "p3.natsu.ending.quick.b1.line.001",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b1.line.002",
+     "scene": "campus_day",
+     "speaker": "narrator",
+     "textKey": "p3.natsu.ending.quick.b1.line.001"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b1",
+     "id": "p3.natsu.ending.quick.b1.line.002",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b1.line.003",
+     "scene": "campus_day",
+     "speaker": "natsu",
+     "textKey": "p3.natsu.ending.quick.b1.line.002"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b1",
+     "id": "p3.natsu.ending.quick.b1.line.003",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b1.decision",
+     "scene": "campus_day",
+     "speaker": "natsu",
+     "textKey": "p3.natsu.ending.quick.b1.line.003"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b2",
+     "id": "p3.natsu.ending.quick.b2.choice.a.line.001",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b2.choice.a.line.002",
+     "scene": "lake_evening",
+     "speaker": "natsu",
+     "textKey": "p3.natsu.ending.quick.b2.choice.a.line.001"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b2",
+     "id": "p3.natsu.ending.quick.b2.choice.a.line.002",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.end.line.001",
+     "scene": "lake_evening",
+     "speaker": "narrator",
+     "textKey": "p3.natsu.ending.quick.b2.choice.a.line.002"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b2",
+     "id": "p3.natsu.ending.quick.b2.choice.b.line.001",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.end.line.001",
+     "scene": "lake_evening",
+     "speaker": "natsu",
+     "textKey": "p3.natsu.ending.quick.b2.choice.b.line.001"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b2",
+     "id": "p3.natsu.ending.quick.b2.choice.c.line.001",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b2.choice.c.line.002",
+     "scene": "lake_evening",
+     "speaker": "natsu",
+     "textKey": "p3.natsu.ending.quick.b2.choice.c.line.001"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b2",
+     "id": "p3.natsu.ending.quick.b2.choice.c.line.002",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.end.line.001",
+     "scene": "lake_evening",
+     "speaker": "narrator",
+     "textKey": "p3.natsu.ending.quick.b2.choice.c.line.002"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b2",
+     "id": "p3.natsu.ending.quick.b2.decision",
+     "kind": "choice",
+     "options": [
+      {
+       "displayOrder": 0,
+       "effects": [],
+       "id": "p3.natsu.ending.quick.b2.choice.a",
+       "next": "p3.natsu.ending.quick.b2.choice.a.line.001",
+       "requires": null,
+       "textKey": "option.p3.natsu.ending.quick.b2.choice.a"
+      },
+      {
+       "displayOrder": 1,
+       "effects": [],
+       "id": "p3.natsu.ending.quick.b2.choice.b",
+       "next": "p3.natsu.ending.quick.b2.choice.b.line.001",
+       "requires": null,
+       "textKey": "option.p3.natsu.ending.quick.b2.choice.b"
+      },
+      {
+       "displayOrder": 2,
+       "effects": [],
+       "id": "p3.natsu.ending.quick.b2.choice.c",
+       "next": "p3.natsu.ending.quick.b2.choice.c.line.001",
+       "requires": null,
+       "textKey": "option.p3.natsu.ending.quick.b2.choice.c"
+      }
+     ],
+     "promptKey": "prompt.p3.natsu.ending.quick.b2.decision",
+     "scene": "lake_evening"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b2",
+     "id": "p3.natsu.ending.quick.b2.line.001",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b2.line.002",
+     "scene": "lake_evening",
+     "speaker": "narrator",
+     "textKey": "p3.natsu.ending.quick.b2.line.001"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b2",
+     "id": "p3.natsu.ending.quick.b2.line.002",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b2.line.003",
+     "scene": "lake_evening",
+     "speaker": "natsu",
+     "textKey": "p3.natsu.ending.quick.b2.line.002"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.b2",
+     "id": "p3.natsu.ending.quick.b2.line.003",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b2.decision",
+     "scene": "lake_evening",
+     "speaker": "natsu",
+     "textKey": "p3.natsu.ending.quick.b2.line.003"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.end",
+     "id": "p3.natsu.ending.quick.complete",
+     "kind": "complete",
+     "scene": "dorm_evening"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.end",
+     "id": "p3.natsu.ending.quick.end.line.001",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.end.line.002",
+     "scene": "dorm_evening",
+     "speaker": "narrator",
+     "textKey": "p3.natsu.ending.quick.end.line.001"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.end",
+     "id": "p3.natsu.ending.quick.end.line.002",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.end.line.003",
+     "scene": "dorm_evening",
+     "speaker": "naingi",
+     "textKey": "p3.natsu.ending.quick.end.line.002"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.end",
+     "id": "p3.natsu.ending.quick.end.line.003",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.end.line.004",
+     "scene": "dorm_evening",
+     "speaker": "player",
+     "textKey": "p3.natsu.ending.quick.end.line.003"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.end",
+     "id": "p3.natsu.ending.quick.end.line.004",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.end.line.005",
+     "scene": "dorm_evening",
+     "speaker": "naingi",
+     "textKey": "p3.natsu.ending.quick.end.line.004"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.end",
+     "id": "p3.natsu.ending.quick.end.line.005",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.complete",
+     "scene": "dorm_evening",
+     "speaker": "narrator",
+     "textKey": "p3.natsu.ending.quick.end.line.005"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.entry",
+     "id": "p3.natsu.ending.quick.entry.line.001",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.entry.line.002",
+     "scene": "campus_day",
+     "speaker": "narrator",
+     "textKey": "p3.natsu.ending.quick.entry.line.001"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.entry",
+     "id": "p3.natsu.ending.quick.entry.line.002",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.entry.line.003",
+     "scene": "campus_day",
+     "speaker": "narrator",
+     "textKey": "p3.natsu.ending.quick.entry.line.002"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.entry",
+     "id": "p3.natsu.ending.quick.entry.line.003",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.entry.line.004",
+     "scene": "campus_day",
+     "speaker": "natsu",
+     "textKey": "p3.natsu.ending.quick.entry.line.003"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.entry",
+     "id": "p3.natsu.ending.quick.entry.line.004",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.entry.line.005",
+     "scene": "campus_day",
+     "speaker": "player",
+     "textKey": "p3.natsu.ending.quick.entry.line.004"
+    },
+    {
+     "beat": "p3.natsu.ending.quick.entry",
+     "id": "p3.natsu.ending.quick.entry.line.005",
+     "kind": "dialogue",
+     "next": "p3.natsu.ending.quick.b1.line.001",
+     "scene": "campus_day",
+     "speaker": "natsu",
+     "textKey": "p3.natsu.ending.quick.entry.line.005"
+    }
+   ],
+   "onComplete": [],
+   "repeatPolicy": "mandatory-once",
+   "start": "p3.natsu.ending.quick.entry.line.001",
+   "titleKey": "event.p3.natsu.ending.quick.title",
+   "type": "ending"
   }
  ],
  "format": 5,
@@ -27887,7 +28639,9 @@
    "p3.common.m03",
    "p3.common.m05",
    "p3.common.m07",
-   "p3.common.m10"
+   "p3.common.m10",
+   "p3.lua.ending.quick",
+   "p3.natsu.ending.quick"
   ],
   "enabledRoutes": [
    "route.01"
@@ -27937,6 +28691,18 @@
   }
  ],
  "narrativeProfiles": {
+  "lua.quick": {
+   "parameters": {
+    "approach": "private_reflection",
+    "disclosure": "gradual"
+   }
+  },
+  "natsu.quick": {
+   "parameters": {
+    "approach": "shared_action",
+    "disclosure": "gradual"
+   }
+  },
   "saeyan.annual": {
    "parameters": {
     "approach": "shared_action",
@@ -28078,7 +28844,10 @@
    "clue.ledger",
    "clue.recording",
    "clue.current_comparison"
-  ]
+  ],
+  "quickEnding": {
+   "minAffection": 80
+  }
  },
  "scenes": {
   "bg.business_hall.auditorium.evening": "images/backgrounds/bg.business_hall.auditorium.evening.jpg",

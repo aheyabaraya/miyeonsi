@@ -229,7 +229,9 @@ def _option_row(option_id, event_id, beat_id, display_order, text, appeal=None):
 
 def _seed_rows():
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
-    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 14}]
+    # Follow the schema header so a seed-format bump (15: quick endings, #52) does not break the synthetic seed.
+    version = int((DB_DIR / 'schema.sql').read_text(encoding='utf-8').splitlines()[0].split(':')[1])
+    rows['seed_meta'] = [{'id': 1, 'seed_format_version': version}]
     rows['registry_import'] = [
         {
             'registry': 'situation_tags',

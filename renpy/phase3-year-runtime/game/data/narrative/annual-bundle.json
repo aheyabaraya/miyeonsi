@@ -54,9 +54,11 @@
     "p3.common.m03",
     "p3.common.m05",
     "p3.common.m07",
-    "p3.common.m10"
+    "p3.common.m10",
+    "p3.lua.ending.quick",
+    "p3.natsu.ending.quick"
   ],
-  "sourceSHA256": "7521d645b42df490712810e6c8a93136901d7e12c11dd2ea0ec1d807274a1cc8",
+  "sourceSHA256": "dc16c172530e815e373fca81105601d77d2455445e386d7c704711c8f3c43140",
   "bindings": {
     "p3.common.prologue": {
       "templateID": "normalized.p3.common.prologue.v1",
@@ -2202,6 +2204,96 @@
         "node0073choice01": "p3.common.m10.b6.choice.b",
         "node0073choice02": "p3.common.m10.b6.choice.c"
       }
+    },
+    "p3.lua.ending.quick": {
+      "templateID": "normalized.p3.lua.ending.quick.v1",
+      "characterConfigID": "lua.quick",
+      "gameCastID": "cast.04",
+      "nodeIDMap": {
+        "node0000": "p3.lua.ending.quick.b1.choice.a.line.001",
+        "node0001": "p3.lua.ending.quick.b1.choice.a.line.002",
+        "node0002": "p3.lua.ending.quick.b1.choice.b.line.001",
+        "node0003": "p3.lua.ending.quick.b1.choice.b.line.002",
+        "node0004": "p3.lua.ending.quick.b1.choice.c.line.001",
+        "node0005": "p3.lua.ending.quick.b1.choice.c.line.002",
+        "node0006": "p3.lua.ending.quick.b1.decision",
+        "node0007": "p3.lua.ending.quick.b1.line.001",
+        "node0008": "p3.lua.ending.quick.b1.line.002",
+        "node0009": "p3.lua.ending.quick.b1.line.003",
+        "node0010": "p3.lua.ending.quick.b2.choice.a.line.001",
+        "node0011": "p3.lua.ending.quick.b2.choice.a.line.002",
+        "node0012": "p3.lua.ending.quick.b2.choice.b.line.001",
+        "node0013": "p3.lua.ending.quick.b2.choice.b.line.002",
+        "node0014": "p3.lua.ending.quick.b2.choice.c.line.001",
+        "node0015": "p3.lua.ending.quick.b2.decision",
+        "node0016": "p3.lua.ending.quick.b2.line.001",
+        "node0017": "p3.lua.ending.quick.b2.line.002",
+        "node0018": "p3.lua.ending.quick.b2.line.003",
+        "node0019": "p3.lua.ending.quick.complete",
+        "node0020": "p3.lua.ending.quick.end.line.001",
+        "node0021": "p3.lua.ending.quick.end.line.002",
+        "node0022": "p3.lua.ending.quick.end.line.003",
+        "node0023": "p3.lua.ending.quick.end.line.004",
+        "node0024": "p3.lua.ending.quick.end.line.005",
+        "node0025": "p3.lua.ending.quick.entry.line.001",
+        "node0026": "p3.lua.ending.quick.entry.line.002",
+        "node0027": "p3.lua.ending.quick.entry.line.003",
+        "node0028": "p3.lua.ending.quick.entry.line.004",
+        "node0029": "p3.lua.ending.quick.entry.line.005"
+      },
+      "choiceIDMap": {
+        "node0006choice00": "p3.lua.ending.quick.b1.choice.a",
+        "node0006choice01": "p3.lua.ending.quick.b1.choice.b",
+        "node0006choice02": "p3.lua.ending.quick.b1.choice.c",
+        "node0015choice00": "p3.lua.ending.quick.b2.choice.a",
+        "node0015choice01": "p3.lua.ending.quick.b2.choice.b",
+        "node0015choice02": "p3.lua.ending.quick.b2.choice.c"
+      }
+    },
+    "p3.natsu.ending.quick": {
+      "templateID": "normalized.p3.natsu.ending.quick.v1",
+      "characterConfigID": "natsu.quick",
+      "gameCastID": "cast.08",
+      "nodeIDMap": {
+        "node0000": "p3.natsu.ending.quick.b1.choice.a.line.001",
+        "node0001": "p3.natsu.ending.quick.b1.choice.a.line.002",
+        "node0002": "p3.natsu.ending.quick.b1.choice.b.line.001",
+        "node0003": "p3.natsu.ending.quick.b1.choice.b.line.002",
+        "node0004": "p3.natsu.ending.quick.b1.choice.c.line.001",
+        "node0005": "p3.natsu.ending.quick.b1.choice.c.line.002",
+        "node0006": "p3.natsu.ending.quick.b1.decision",
+        "node0007": "p3.natsu.ending.quick.b1.line.001",
+        "node0008": "p3.natsu.ending.quick.b1.line.002",
+        "node0009": "p3.natsu.ending.quick.b1.line.003",
+        "node0010": "p3.natsu.ending.quick.b2.choice.a.line.001",
+        "node0011": "p3.natsu.ending.quick.b2.choice.a.line.002",
+        "node0012": "p3.natsu.ending.quick.b2.choice.b.line.001",
+        "node0013": "p3.natsu.ending.quick.b2.choice.c.line.001",
+        "node0014": "p3.natsu.ending.quick.b2.choice.c.line.002",
+        "node0015": "p3.natsu.ending.quick.b2.decision",
+        "node0016": "p3.natsu.ending.quick.b2.line.001",
+        "node0017": "p3.natsu.ending.quick.b2.line.002",
+        "node0018": "p3.natsu.ending.quick.b2.line.003",
+        "node0019": "p3.natsu.ending.quick.complete",
+        "node0020": "p3.natsu.ending.quick.end.line.001",
+        "node0021": "p3.natsu.ending.quick.end.line.002",
+        "node0022": "p3.natsu.ending.quick.end.line.003",
+        "node0023": "p3.natsu.ending.quick.end.line.004",
+        "node0024": "p3.natsu.ending.quick.end.line.005",
+        "node0025": "p3.natsu.ending.quick.entry.line.001",
+        "node0026": "p3.natsu.ending.quick.entry.line.002",
+        "node0027": "p3.natsu.ending.quick.entry.line.003",
+        "node0028": "p3.natsu.ending.quick.entry.line.004",
+        "node0029": "p3.natsu.ending.quick.entry.line.005"
+      },
+      "choiceIDMap": {
+        "node0006choice00": "p3.natsu.ending.quick.b1.choice.a",
+        "node0006choice01": "p3.natsu.ending.quick.b1.choice.b",
+        "node0006choice02": "p3.natsu.ending.quick.b1.choice.c",
+        "node0015choice00": "p3.natsu.ending.quick.b2.choice.a",
+        "node0015choice01": "p3.natsu.ending.quick.b2.choice.b",
+        "node0015choice02": "p3.natsu.ending.quick.b2.choice.c"
+      }
     }
   },
   "module": {
@@ -2221,12 +2313,31 @@
           "approach": "private_reflection",
           "disclosure": "gradual"
         }
+      },
+      "profile.ISTP": {
+        "mbti": "ISTP",
+        "parameters": {
+          "approach": "shared_action",
+          "disclosure": "gradual"
+        }
       }
     },
     "characters": {
       "saeyan.annual": {
         "canonicalMemberID": "M01",
         "profileID": "profile.ENFP",
+        "parameterOverrides": {},
+        "voiceOverrides": {}
+      },
+      "lua.quick": {
+        "canonicalMemberID": "M04",
+        "profileID": "profile.INFP",
+        "parameterOverrides": {},
+        "voiceOverrides": {}
+      },
+      "natsu.quick": {
+        "canonicalMemberID": "M08",
+        "profileID": "profile.ISTP",
         "parameterOverrides": {},
         "voiceOverrides": {}
       }
@@ -10128,7 +10239,7 @@
           "node0014choice00.label": "남은 간식을 고르며 서로 오늘 가장 망한 순간을 하나씩 바꿔 말한다.",
           "node0014choice01.label": "내가 남긴 쓰레기도 새얀이 치우면 된다며 먼저 간다.",
           "node0014choice02.label": "간식은 포장하고 먼저 탁자 정리를 함께 끝낸다.",
-          "node0015.text": "새얀이 탁자에서 사진 크기를 비교하던 종이 틀을 접었다. 오늘 펼친 세 장과 집게 몇 개가 작은 상자에 들어갔다.",
+          "node0015.text": "새얀이 둘이서만 잠깐 열었던 작은 사진 자리를 거두었다. 오늘 펼친 세 장과 집게 몇 개가 작은 상자에 들어갔다.",
           "node0016.text": "철수합니다. 종이 틀은 내 담당, 네가 펼친 받침은 네 담당. 남은 간식은 같이 나누고.",
           "node0017.text": "받침이 생각보다 안 접히네. 이쪽부터였나?",
           "node0018.text": "나는 간식 하나를 뜯어 먹고 빈 봉지를 내 옆에 모았다. 새얀은 반대로 접힌 받침을 바로 펴 주다가 자기 상자의 뚜껑을 떨어뜨렸다.",
@@ -19842,7 +19953,7 @@
           "node0049choice02.label": "철수는 내가 다 알아서 정리할게.",
           "node0050.text": "하늘이 빠르게 흐려졌다. 휴대폰마다 밤 비 예보 알림이 울렸다.",
           "node0051.text": "손님 줄이 아직 이렇게 긴데. 벌써 접어야 해?",
-          "node0052.text": "엽서는 젖으면 안 되니까, 비닐부터 씌울게.",
+          "node0052.text": "부스에 내놓은 엽서는 젖으면 안 되니까, 비닐부터 씌울게.",
           "node0053.text": "학생회 무전 들었어. 철수 시간 정해서 알려 달래.",
           "node0054.text": "새얀이 옆자리 잔디를 손으로 탁탁 털어 주었다.",
           "node0055.text": "잘 왔어! 여기서 보면 조명이 꼭 쏟아지는 것 같아.",
@@ -19855,12 +19966,12 @@
           "node0061choice00.label": "응, 앞에서 같이 보자.",
           "node0061choice01.label": "(뒤쪽 잔디 끝으로 가서 앉는다.)",
           "node0061choice02.label": "(가운데쯤 빈자리에 혼자 앉는다.)",
-          "node0062.text": "철수를 마친 사람들이 운동장 무대 앞으로 모였다. 비는 아직이었다.",
+          "node0062.text": "비 예보에 부스를 일찍 접은 사람들이 운동장 무대 앞으로 모였다. 비는 아직이었다.",
           "node0063.text": "바람이 잦아들고 무대 조명이 켜졌다. 공기가 눅눅했다.",
           "node0064.text": "여기 앞자리 비었어! 빨리 와, 곧 시작한대.",
           "node0065.text": "뒤쪽 잔디 끝에는 루아가 앉아 있었고, 그 옆 조명 탑 아래에 나츠가 서 있었다.",
           "node0067.text": "들려? 예보대로 비 온다. 정확하네. 나만큼은 아니지만.",
-          "node0068.text": "바람에, 비에, 하루가 엄청 길었어.",
+          "node0068.text": "종일 바람 불더니 이제 비까지 오네. 하루가 엄청 길었어.",
           "node0069.text": "그래도 축제였잖아. 자, 오늘 하루 정리해 보자.",
           "node0070.text": "새얀은 오늘을 이야기로 만들어서 한참 떠들걸. 거기 너도 꽤 크게 나오겠어.",
           "node0071.text": "새얀은 그냥 즐거운 축제였다고 기억하겠지. 딱 그 정도.",
@@ -21714,7 +21825,7 @@
           "node0050choice00.label": "역할이랑 일정표부터 같이 짜자.",
           "node0050choice01.label": "그때그때 찍고 싶은 대로 하자.",
           "node0050choice02.label": "옆에서 응원만 열심히 할게.",
-          "node0051.text": "정문 거리를 빠져나와 도서관 2층 열람실로 왔다. 창밖으로 먹구름이 몰려오고 있었다.",
+          "node0051.text": "더위를 피해 도서관 2층 열람실로 들어왔다. 창밖으로 먹구름이 몰려오고 있었다.",
           "node0052.text": "3월부터 모은 캠퍼스 사진 열두 칸, 여름 공모전에 내 볼래. 이번엔 진짜로 할 거야.",
           "node0053.text": "나츠가 외장하드를 노트북에 꽂아 주었다. 루아는 공모전 안내문을 조용히 읽었다.",
           "node0054.text": "마감이 8월 말이네. 시간은 있어 보여.",
@@ -21730,11 +21841,11 @@
           "node0063choice00.label": "다 같이 비 맞으면서 뛰어가자.",
           "node0063choice01.label": "여기서 조용히 비 좀 보다 가자.",
           "node0063choice02.label": "편의점에서 우산 더 사 올게.",
-          "node0064.text": "도서관이 문을 닫은 뒤 정문 거리에서 늦은 저녁을 먹고 나오자, 소나기가 쏟아졌다.",
+          "node0064.text": "해가 진 뒤 정문 거리에서 늦은 저녁을 먹고 나오자, 소나기가 쏟아졌다.",
           "node0065.text": "버스 정류장 앞, 우산은 하나뿐이었다. 젖은 네온이 길바닥에 번졌다.",
           "node0066.text": "와, 시원하다! 이 비 맞으니까 더위가 싹 날아가.",
           "node0067.text": "루아는 가게 처마 밑에 서 있었고, 나츠는 편의점 쪽으로 뛰어갈 채비를 했다.",
-          "node0069.text": "왔냐. 우산 꼴 보니까 비 제대로 맞았네.",
+          "node0069.text": "왔냐. 우산 꼴 보니까 오는 길에 비 제대로 맞았네.",
           "node0070.text": "계절학기 끝났어. 이제 진짜 방학이야.",
           "node0071.text": "방학이든 뭐든, 이 잘생긴 얼굴은 캠퍼스 밖으로 못 나가거든.",
           "node0072.text": "자, 빗소리 들으면서 오늘 하루 정리해 보자.",
@@ -23883,7 +23994,7 @@
           "node0047choice00.label": "봄에 같이 있었던 날, 기억나?",
           "node0047choice01.label": "내일 시험 끝나면 뭐 할 거야?",
           "node0047choice02.label": "(휴대폰으로 시험 범위만 넘겨 본다.)",
-          "node0048.text": "자정 직전, 바람을 쐬러 도서관 앞 계단에 나왔다. 가로등 아래로 낙엽이 굴러갔다.",
+          "node0048.text": "자정 직전, 밤늦게까지 이어진 공부를 멈추고 도서관 앞 계단으로 나왔다. 가로등 아래로 낙엽이 굴러갔다.",
           "node0049.text": "루아는 계단 끝에 앉아 무릎을 끌어안았고, 나츠는 가로등에 기대섰다.",
           "node0050.text": "자, 코코아. 벌써 10월이라니, 3월이 엊그제 같아.",
           "node0051.text": "한참 뒤, 루아의 답장이 올라왔다.",
@@ -23937,6 +24048,644 @@
           "node0094.text": "3층 그룹 스터디룸 앞에서는 새얀이 두꺼운 요약 노트를 흔들고 있었다.",
           "node0095.text": "왔다! 이거 봐, 내 요약 노트. 두께 장난 아니지?",
           "node0096.text": "나 여기 사흘째야. 오늘은 혼자가 아니라서 좀 다행이다."
+        }
+      },
+      "normalized.p3.lua.ending.quick.v1": {
+        "version": 2,
+        "start": "node0025",
+        "nodes": [
+          {
+            "id": "node0000",
+            "kind": "dialogue",
+            "speaker": "lua",
+            "textKey": "node0000.text",
+            "originalTextKey": "p3.lua.ending.quick.b1.choice.a.line.001",
+            "next": "node0001"
+          },
+          {
+            "id": "node0001",
+            "kind": "dialogue",
+            "speaker": "lua",
+            "textKey": "node0001.text",
+            "originalTextKey": "p3.lua.ending.quick.b1.choice.a.line.002",
+            "next": "node0016"
+          },
+          {
+            "id": "node0002",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0002.text",
+            "originalTextKey": "p3.lua.ending.quick.b1.choice.b.line.001",
+            "next": "node0003"
+          },
+          {
+            "id": "node0003",
+            "kind": "dialogue",
+            "speaker": "lua",
+            "textKey": "node0003.text",
+            "originalTextKey": "p3.lua.ending.quick.b1.choice.b.line.002",
+            "next": "node0016"
+          },
+          {
+            "id": "node0004",
+            "kind": "dialogue",
+            "speaker": "lua",
+            "textKey": "node0004.text",
+            "originalTextKey": "p3.lua.ending.quick.b1.choice.c.line.001",
+            "next": "node0005"
+          },
+          {
+            "id": "node0005",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0005.text",
+            "originalTextKey": "p3.lua.ending.quick.b1.choice.c.line.002",
+            "next": "node0016"
+          },
+          {
+            "id": "node0006",
+            "kind": "choice",
+            "promptKey": "node0006.prompt",
+            "options": [
+              {
+                "id": "node0006choice00",
+                "textKey": "node0006choice00.label",
+                "next": "node0000",
+                "requires": null,
+                "effects": []
+              },
+              {
+                "id": "node0006choice01",
+                "textKey": "node0006choice01.label",
+                "next": "node0002",
+                "requires": null,
+                "effects": []
+              },
+              {
+                "id": "node0006choice02",
+                "textKey": "node0006choice02.label",
+                "next": "node0004",
+                "requires": null,
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "node0007",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0007.text",
+            "originalTextKey": "p3.lua.ending.quick.b1.line.001",
+            "next": "node0008"
+          },
+          {
+            "id": "node0008",
+            "kind": "dialogue",
+            "speaker": "lua",
+            "textKey": "node0008.text",
+            "originalTextKey": "p3.lua.ending.quick.b1.line.002",
+            "next": "node0009"
+          },
+          {
+            "id": "node0009",
+            "kind": "dialogue",
+            "speaker": "lua",
+            "textKey": "node0009.text",
+            "originalTextKey": "p3.lua.ending.quick.b1.line.003",
+            "next": "node0006"
+          },
+          {
+            "id": "node0010",
+            "kind": "dialogue",
+            "speaker": "lua",
+            "textKey": "node0010.text",
+            "originalTextKey": "p3.lua.ending.quick.b2.choice.a.line.001",
+            "next": "node0011"
+          },
+          {
+            "id": "node0011",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0011.text",
+            "originalTextKey": "p3.lua.ending.quick.b2.choice.a.line.002",
+            "next": "node0020"
+          },
+          {
+            "id": "node0012",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0012.text",
+            "originalTextKey": "p3.lua.ending.quick.b2.choice.b.line.001",
+            "next": "node0013"
+          },
+          {
+            "id": "node0013",
+            "kind": "dialogue",
+            "speaker": "lua",
+            "textKey": "node0013.text",
+            "originalTextKey": "p3.lua.ending.quick.b2.choice.b.line.002",
+            "next": "node0020"
+          },
+          {
+            "id": "node0014",
+            "kind": "dialogue",
+            "speaker": "lua",
+            "textKey": "node0014.text",
+            "originalTextKey": "p3.lua.ending.quick.b2.choice.c.line.001",
+            "next": "node0020"
+          },
+          {
+            "id": "node0015",
+            "kind": "choice",
+            "promptKey": "node0015.prompt",
+            "options": [
+              {
+                "id": "node0015choice00",
+                "textKey": "node0015choice00.label",
+                "next": "node0010",
+                "requires": null,
+                "effects": []
+              },
+              {
+                "id": "node0015choice01",
+                "textKey": "node0015choice01.label",
+                "next": "node0012",
+                "requires": null,
+                "effects": []
+              },
+              {
+                "id": "node0015choice02",
+                "textKey": "node0015choice02.label",
+                "next": "node0014",
+                "requires": null,
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "node0016",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0016.text",
+            "originalTextKey": "p3.lua.ending.quick.b2.line.001",
+            "next": "node0017"
+          },
+          {
+            "id": "node0017",
+            "kind": "dialogue",
+            "speaker": "lua",
+            "textKey": "node0017.text",
+            "originalTextKey": "p3.lua.ending.quick.b2.line.002",
+            "next": "node0018"
+          },
+          {
+            "id": "node0018",
+            "kind": "dialogue",
+            "speaker": "lua",
+            "textKey": "node0018.text",
+            "originalTextKey": "p3.lua.ending.quick.b2.line.003",
+            "next": "node0015"
+          },
+          {
+            "id": "node0019",
+            "kind": "complete"
+          },
+          {
+            "id": "node0020",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0020.text",
+            "originalTextKey": "p3.lua.ending.quick.end.line.001",
+            "next": "node0021"
+          },
+          {
+            "id": "node0021",
+            "kind": "dialogue",
+            "speaker": "naingi",
+            "textKey": "node0021.text",
+            "originalTextKey": "p3.lua.ending.quick.end.line.002",
+            "next": "node0022"
+          },
+          {
+            "id": "node0022",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "node0022.text",
+            "originalTextKey": "p3.lua.ending.quick.end.line.003",
+            "next": "node0023"
+          },
+          {
+            "id": "node0023",
+            "kind": "dialogue",
+            "speaker": "naingi",
+            "textKey": "node0023.text",
+            "originalTextKey": "p3.lua.ending.quick.end.line.004",
+            "next": "node0024"
+          },
+          {
+            "id": "node0024",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0024.text",
+            "originalTextKey": "p3.lua.ending.quick.end.line.005",
+            "next": "node0019"
+          },
+          {
+            "id": "node0025",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0025.text",
+            "originalTextKey": "p3.lua.ending.quick.entry.line.001",
+            "next": "node0026"
+          },
+          {
+            "id": "node0026",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0026.text",
+            "originalTextKey": "p3.lua.ending.quick.entry.line.002",
+            "next": "node0027"
+          },
+          {
+            "id": "node0027",
+            "kind": "dialogue",
+            "speaker": "lua",
+            "textKey": "node0027.text",
+            "originalTextKey": "p3.lua.ending.quick.entry.line.003",
+            "next": "node0028"
+          },
+          {
+            "id": "node0028",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "node0028.text",
+            "originalTextKey": "p3.lua.ending.quick.entry.line.004",
+            "next": "node0029"
+          },
+          {
+            "id": "node0029",
+            "kind": "dialogue",
+            "speaker": "lua",
+            "textKey": "node0029.text",
+            "originalTextKey": "p3.lua.ending.quick.entry.line.005",
+            "next": "node0007"
+          }
+        ],
+        "text": {
+          "node0000.text": "응. 「돌아갈 길을 아는 사람은 조금 천천히 걸어도 된다.」",
+          "node0001.text": "너랑 얘기할 때 내가 딱 그랬어. 서두르지 않아도 됐거든.",
+          "node0002.text": "단정한 글씨로 한 줄이 적혀 있었다. 「돌아갈 길을 아는 사람은 조금 천천히 걸어도 된다.」",
+          "node0003.text": "다 읽었어? 그 문장 볼 때마다 너랑 나눈 얘기들이 생각나.",
+          "node0004.text": "그럼 다음엔 네 차례야. 나는 기다리는 거 잘해.",
+          "node0005.text": "루아는 쪽지를 다시 접어 내 손바닥에 올려 두었다.",
+          "node0006.prompt": "쪽지를 어떻게 할까?",
+          "node0006choice00.label": "네 목소리로 듣고 싶어.",
+          "node0006choice01.label": "(쪽지를 받아 조용히 읽는다.)",
+          "node0006choice02.label": "나도 오늘 할 말을 적어 올걸.",
+          "node0007.text": "루아가 책장 사이에서 접힌 쪽지 하나를 꺼냈다. 여러 번 접었다 편 자국이 있었다.",
+          "node0008.text": "읽다가 네가 떠올라서 옮겨 적은 문장이야.",
+          "node0009.text": "보여 주려고 적은 건 아닌데… 오늘은 보여 주고 싶었어.",
+          "node0010.text": "…다행이다. 사실 손이 좀 떨렸어.",
+          "node0011.text": "루아가 웃으며 책을 덮었다. 덮은 표지 위에 두 손이 나란히 놓였다.",
+          "node0012.text": "루아는 놀란 듯 나를 보다가, 어깨의 힘을 천천히 풀었다.",
+          "node0013.text": "응. 이걸로도 충분히 들렸어.",
+          "node0014.text": "좋아. 빨리 정하는 것보다 그 말이 더 너다워.",
+          "node0015.prompt": "뭐라고 대답할까?",
+          "node0015choice00.label": "나도 같은 마음이야.",
+          "node0015choice01.label": "(대답 대신 옆에 조금 다가앉는다.)",
+          "node0015choice02.label": "천천히, 같이 알아 가 보자.",
+          "node0016.text": "호수 위로 바람이 지나가며 물결이 잘게 일었다. 산책하던 사람들이 하나둘 돌아갔다.",
+          "node0017.text": "나, 마음을 말로 잘 못 꺼내. 글로 쓰고, 고치고, 결국 안 보내.",
+          "node0018.text": "그런데 이번엔 안 고치고 말할게. 너랑 있는 시간이 좋아. 앞으로도 그랬으면 해.",
+          "node0020.text": "돌아오는 길, 우리는 다음에 만날 날을 하나만 정했다. 그 이상은 아직 적지 않았다.",
+          "node0021.text": "늦었네. 표정 보니까 대충 알겠다.",
+          "node0022.text": "알긴 뭘 알아. 아직 정한 것도 거의 없어.",
+          "node0023.text": "거의 없다는 건 하나는 있다는 거잖아. 됐어, 축하는 짧게 한다.",
+          "node0024.text": "이번 이야기는 여기서 짧게 마칩니다. 나인기의 미스터리와 남은 계절은 아직 그대로 남아 있습니다.",
+          "node0025.text": "루아에게서 짧은 메시지가 왔다. 「호숫가 벤치. 시간 되면.」",
+          "node0026.text": "벤치 끝에 루아가 앉아 있었다. 무릎 위에 낡은 문고본 한 권이 펼쳐져 있었다.",
+          "node0027.text": "왔구나. 요즘 네가 좀 조용해 보여서. 그냥, 얼굴 보고 싶었어.",
+          "node0028.text": "조용했나. 하려던 일들이 한꺼번에 비어서 그런가 봐.",
+          "node0029.text": "응. 그럴 때는 빈칸이 생각보다 크게 보이더라."
+        }
+      },
+      "normalized.p3.natsu.ending.quick.v1": {
+        "version": 2,
+        "start": "node0025",
+        "nodes": [
+          {
+            "id": "node0000",
+            "kind": "dialogue",
+            "speaker": "natsu",
+            "textKey": "node0000.text",
+            "originalTextKey": "p3.natsu.ending.quick.b1.choice.a.line.001",
+            "next": "node0001"
+          },
+          {
+            "id": "node0001",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0001.text",
+            "originalTextKey": "p3.natsu.ending.quick.b1.choice.a.line.002",
+            "next": "node0016"
+          },
+          {
+            "id": "node0002",
+            "kind": "dialogue",
+            "speaker": "natsu",
+            "textKey": "node0002.text",
+            "originalTextKey": "p3.natsu.ending.quick.b1.choice.b.line.001",
+            "next": "node0003"
+          },
+          {
+            "id": "node0003",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0003.text",
+            "originalTextKey": "p3.natsu.ending.quick.b1.choice.b.line.002",
+            "next": "node0016"
+          },
+          {
+            "id": "node0004",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0004.text",
+            "originalTextKey": "p3.natsu.ending.quick.b1.choice.c.line.001",
+            "next": "node0005"
+          },
+          {
+            "id": "node0005",
+            "kind": "dialogue",
+            "speaker": "natsu",
+            "textKey": "node0005.text",
+            "originalTextKey": "p3.natsu.ending.quick.b1.choice.c.line.002",
+            "next": "node0016"
+          },
+          {
+            "id": "node0006",
+            "kind": "choice",
+            "promptKey": "node0006.prompt",
+            "options": [
+              {
+                "id": "node0006choice00",
+                "textKey": "node0006choice00.label",
+                "next": "node0000",
+                "requires": null,
+                "effects": []
+              },
+              {
+                "id": "node0006choice01",
+                "textKey": "node0006choice01.label",
+                "next": "node0002",
+                "requires": null,
+                "effects": []
+              },
+              {
+                "id": "node0006choice02",
+                "textKey": "node0006choice02.label",
+                "next": "node0004",
+                "requires": null,
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "node0007",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0007.text",
+            "originalTextKey": "p3.natsu.ending.quick.b1.line.001",
+            "next": "node0008"
+          },
+          {
+            "id": "node0008",
+            "kind": "dialogue",
+            "speaker": "natsu",
+            "textKey": "node0008.text",
+            "originalTextKey": "p3.natsu.ending.quick.b1.line.002",
+            "next": "node0009"
+          },
+          {
+            "id": "node0009",
+            "kind": "dialogue",
+            "speaker": "natsu",
+            "textKey": "node0009.text",
+            "originalTextKey": "p3.natsu.ending.quick.b1.line.003",
+            "next": "node0006"
+          },
+          {
+            "id": "node0010",
+            "kind": "dialogue",
+            "speaker": "natsu",
+            "textKey": "node0010.text",
+            "originalTextKey": "p3.natsu.ending.quick.b2.choice.a.line.001",
+            "next": "node0011"
+          },
+          {
+            "id": "node0011",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0011.text",
+            "originalTextKey": "p3.natsu.ending.quick.b2.choice.a.line.002",
+            "next": "node0020"
+          },
+          {
+            "id": "node0012",
+            "kind": "dialogue",
+            "speaker": "natsu",
+            "textKey": "node0012.text",
+            "originalTextKey": "p3.natsu.ending.quick.b2.choice.b.line.001",
+            "next": "node0020"
+          },
+          {
+            "id": "node0013",
+            "kind": "dialogue",
+            "speaker": "natsu",
+            "textKey": "node0013.text",
+            "originalTextKey": "p3.natsu.ending.quick.b2.choice.c.line.001",
+            "next": "node0014"
+          },
+          {
+            "id": "node0014",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0014.text",
+            "originalTextKey": "p3.natsu.ending.quick.b2.choice.c.line.002",
+            "next": "node0020"
+          },
+          {
+            "id": "node0015",
+            "kind": "choice",
+            "promptKey": "node0015.prompt",
+            "options": [
+              {
+                "id": "node0015choice00",
+                "textKey": "node0015choice00.label",
+                "next": "node0010",
+                "requires": null,
+                "effects": []
+              },
+              {
+                "id": "node0015choice01",
+                "textKey": "node0015choice01.label",
+                "next": "node0012",
+                "requires": null,
+                "effects": []
+              },
+              {
+                "id": "node0015choice02",
+                "textKey": "node0015choice02.label",
+                "next": "node0013",
+                "requires": null,
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "node0016",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0016.text",
+            "originalTextKey": "p3.natsu.ending.quick.b2.line.001",
+            "next": "node0017"
+          },
+          {
+            "id": "node0017",
+            "kind": "dialogue",
+            "speaker": "natsu",
+            "textKey": "node0017.text",
+            "originalTextKey": "p3.natsu.ending.quick.b2.line.002",
+            "next": "node0018"
+          },
+          {
+            "id": "node0018",
+            "kind": "dialogue",
+            "speaker": "natsu",
+            "textKey": "node0018.text",
+            "originalTextKey": "p3.natsu.ending.quick.b2.line.003",
+            "next": "node0015"
+          },
+          {
+            "id": "node0019",
+            "kind": "complete"
+          },
+          {
+            "id": "node0020",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0020.text",
+            "originalTextKey": "p3.natsu.ending.quick.end.line.001",
+            "next": "node0021"
+          },
+          {
+            "id": "node0021",
+            "kind": "dialogue",
+            "speaker": "naingi",
+            "textKey": "node0021.text",
+            "originalTextKey": "p3.natsu.ending.quick.end.line.002",
+            "next": "node0022"
+          },
+          {
+            "id": "node0022",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "node0022.text",
+            "originalTextKey": "p3.natsu.ending.quick.end.line.003",
+            "next": "node0023"
+          },
+          {
+            "id": "node0023",
+            "kind": "dialogue",
+            "speaker": "naingi",
+            "textKey": "node0023.text",
+            "originalTextKey": "p3.natsu.ending.quick.end.line.004",
+            "next": "node0024"
+          },
+          {
+            "id": "node0024",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0024.text",
+            "originalTextKey": "p3.natsu.ending.quick.end.line.005",
+            "next": "node0019"
+          },
+          {
+            "id": "node0025",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0025.text",
+            "originalTextKey": "p3.natsu.ending.quick.entry.line.001",
+            "next": "node0026"
+          },
+          {
+            "id": "node0026",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0026.text",
+            "originalTextKey": "p3.natsu.ending.quick.entry.line.002",
+            "next": "node0027"
+          },
+          {
+            "id": "node0027",
+            "kind": "dialogue",
+            "speaker": "natsu",
+            "textKey": "node0027.text",
+            "originalTextKey": "p3.natsu.ending.quick.entry.line.003",
+            "next": "node0028"
+          },
+          {
+            "id": "node0028",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "node0028.text",
+            "originalTextKey": "p3.natsu.ending.quick.entry.line.004",
+            "next": "node0029"
+          },
+          {
+            "id": "node0029",
+            "kind": "dialogue",
+            "speaker": "natsu",
+            "textKey": "node0029.text",
+            "originalTextKey": "p3.natsu.ending.quick.entry.line.005",
+            "next": "node0007"
+          }
+        ],
+        "text": {
+          "node0000.text": "그럼 됐어. 손 닦아.",
+          "node0001.text": "나츠가 주머니에서 물티슈를 꺼내 내 쪽으로 내밀었다.",
+          "node0002.text": "알았어. 너 손 괜찮더라.",
+          "node0003.text": "나츠는 공구를 하나씩 상자에 넣으며 고개를 끄덕였다.",
+          "node0004.text": "우리는 말없이 공구를 크기순으로 상자에 넣었다. 나츠가 마지막 렌치를 내 손에서 받아 갔다.",
+          "node0005.text": "손 빠르네.",
+          "node0006.prompt": "뭐라고 할까?",
+          "node0006choice00.label": "덕분에 머리가 좀 맑아졌어.",
+          "node0006choice01.label": "다음에 고칠 거 있으면 또 불러 줘.",
+          "node0006choice02.label": "(말없이 공구 정리를 돕는다.)",
+          "node0007.text": "체인이 제자리에 걸리자 나츠가 페달을 한 바퀴 돌려 봤다. 소리가 가벼워졌다.",
+          "node0008.text": "됐다. 요즘 너 좀 처져 보였어.",
+          "node0009.text": "그래서 불렀어. 손 쓰면 덜 생각나니까.",
+          "node0010.text": "그래. 그럼 됐다.",
+          "node0011.text": "나츠는 고개를 돌렸지만, 귀 끝이 조금 붉었다.",
+          "node0012.text": "다행이네. 두 번은 못 하거든.",
+          "node0013.text": "내일은 안 돼. 모레. 시간 비워 둬.",
+          "node0014.text": "나츠는 자전거 손잡이를 내 쪽으로 조금 밀어 주었다.",
+          "node0015.prompt": "뭐라고 대답할까?",
+          "node0015choice00.label": "나도 그래. 너랑 있으면 편해.",
+          "node0015choice01.label": "길게 말 안 해도 다 들렸어.",
+          "node0015choice02.label": "그럼 내일도 같이 걸을래?",
+          "node0016.text": "고친 자전거를 끌고 호숫가 쪽으로 걸었다. 해가 낮게 기울어 있었다.",
+          "node0017.text": "할 말 있어. 길게는 못 해.",
+          "node0018.text": "너랑 있으면 편해. 그게 다야.",
+          "node0020.text": "헤어질 때 나츠는 손을 한 번 들었다 내렸다. 그게 그 애의 인사였다.",
+          "node0021.text": "기름 냄새 난다. 어디서 뭘 하고 온 거야.",
+          "node0022.text": "자전거 고쳤어. 그리고 약속 하나 생겼어.",
+          "node0023.text": "약속은 고친 게 아니라 새로 만든 거네. 좋아, 오늘은 그걸로 치자.",
+          "node0024.text": "이번 이야기는 여기서 짧게 마칩니다. 나인기의 미스터리와 남은 계절은 아직 그대로 남아 있습니다.",
+          "node0025.text": "건물 뒤 자전거 거치대 앞에서 나츠를 만났다.",
+          "node0026.text": "나츠는 쪼그려 앉아 자전거 체인을 만지고 있었다. 손끝이 까맸다.",
+          "node0027.text": "왔네. 이거 잡아 줘. 금방 끝나.",
+          "node0028.text": "네 자전거야?",
+          "node0029.text": "아니. 공용이야. 아무도 안 고치길래."
         }
       }
     }

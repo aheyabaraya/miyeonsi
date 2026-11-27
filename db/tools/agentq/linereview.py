@@ -145,7 +145,8 @@ def validate_review(text, packet, h):
     return obj
 
 
-def cmd_line_review(ctx, canned=None, record_dir=None, no_model=False, timeout=None, out_dir=None):
+def cmd_line_review(ctx, canned=None, record_dir=None, no_model=False, timeout=None, out_dir=None, live_missing=False):
+    """live_missing: with --canned, an event without a recording runs live (and records with --record)."""
     repo = pathlib.Path(ctx.repo_root)
     prompt_bytes = pathlib.Path(ctx.prompt_path).with_name(PROMPT_ID + '.md').read_bytes()
     from .packet import load_registry
@@ -165,7 +166,10 @@ def cmd_line_review(ctx, canned=None, record_dir=None, no_model=False, timeout=N
                   .replace('{{packet}}', json.dumps(packet, ensure_ascii=False, sort_keys=True, separators=(',', ':')))
                   .replace('{{inputHash}}', h))
         try:
-            run_id, receipt = runner.run(prompt, h, f'review.{ev_id}', execution, repo, ctx.runs_dir, canned=canned,
+            use_canned = canned
+            if canned and live_missing and not (pathlib.Path(canned) / h / 'receipt.json').is_file():
+                use_canned = None
+            run_id, receipt = runner.run(prompt, h, f'review.{ev_id}', execution, repo, ctx.runs_dir, canned=use_canned,
                                          record_dir=record_dir, timeout=timeout,
                                          meta={'kind': 'line_review', 'eventID': ev_id})
         except AgentqError as e:

@@ -454,7 +454,7 @@ Founder goal: show that content can be produced automatically through this queue
 - Driver: `agentq.py generate` (driver.py, runner.py). Live runs call `bin/loom-agent run --profile <provider> --model
   <model> --effort <effort>` with the registry binding; `--canned DIR` replays `DIR/<input hash>/` (G001 when absent);
   `--record DIR` stores a trimmed receipt and the agent text events. Route failures print `ROUTE_ERROR`; nothing is
-  substituted. Registry execution is now the HQ default Grok route `grok-4.7` / `xhigh`.
+  substituted. Registry execution is `grok-4.6` / `xhigh` (Founder decision 2026-11-27; the first demo runs used `grok-4.7` and keep their receipts).
 - Section 7 for scene-fill events (DB-03, lines-only): approval writes only the approved-override source
   `docs/design/scene-fill/lines/agent-approved.jsonl` (keys `eventID, beatID, optionID, castID, stage, speakerID, baseTier,
   lines, emotionTag, candidateID, runID, inputHash, approvedAt`); `eventsys seed-scenes` applies it (replace the heroine's

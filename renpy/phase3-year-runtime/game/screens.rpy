@@ -41,7 +41,7 @@ init -2 python:
     def player_ending_title(ending):
         cast_id = ending.get('gameCastID')
         name = catalog['casts'].get(cast_id, {}).get('name')
-        kind = {'happy': '행복한 결말', 'hidden': '숨겨진 결말', 'bad': '엇갈린 결말'}.get(ending.get('kind'), '이른 작별')
+        kind = {'happy': '행복한 결말', 'hidden': '숨겨진 결말', 'bad': '엇갈린 결말', 'quick': '짧은 결말'}.get(ending.get('kind'), '이른 작별')
         return (name + " · " + kind) if name else kind
 
 style default:

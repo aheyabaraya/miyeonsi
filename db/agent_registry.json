@@ -42,7 +42,7 @@
   "execution": {
     "host": "native-grok",
     "provider": "grok",
-    "model": "grok-4.7",
+    "model": "grok-4.6",
     "effort": "xhigh"
   }
 }

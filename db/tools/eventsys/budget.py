@@ -12,7 +12,7 @@ import copy
 import datetime
 import itertools
 from collections import Counter
-from . import model, open as availability, rules, simulate, window
+from . import conclude, model, open as availability, rules, simulate, window
 from .model import cast_data, events, prototype_data, unresolved
 
 BANDS = (0, 10, 20, 30, 40)
@@ -461,4 +461,47 @@ def calculate():
         'byPolicyBand': simultaneous,
         'note': 'Informational only; endings are decided after route lock, when only one route heroine continues. Not an R-check.'}
     result['boundRuns'] = runs
+    result['R13'] = quick_ending_check(runs, result['R9'])
     return result
+
+
+def quick_ending_check(runs, r9):
+    """Static rule, scenario parity, and reachability for the exception route."""
+    endings = sorted((r for r in model.jsonl('ending') if r['kind'] == 'quick'), key=lambda r: r['sort_order'])
+    route_casts = {r['cast_id'] for r in model.jsonl('route') if r['runtime_enabled']}
+    rule = model.jsonl('rule_quick_ending')
+    casts = [r['cast_id'] for r in endings]
+    consistent = bool(rule) and bool(endings) and len(casts) == len(set(casts)) and not route_casts.intersection(casts)
+    if len(casts) >= 2:
+        a, b = casts[:2]
+        scenarios = [(85, 60, {}, {}, a), (60, 85, {}, {}, b),
+                     (85, 85, {}, {}, a), (85, 90, {}, {}, b),
+                     (70, 60, {}, {}, None), (85, 60, {'cut': True}, {}, None),
+                     (85, 82, {'dropped': True}, {}, b),
+                     (85, 60, {'introduced': False}, {}, None)]
+        outcomes = []
+        for av, bv, af, bf, expected in scenarios:
+            relationships = {cid: {'affection': 0, 'flags': {'dropped': True}} for cid in route_casts}
+            relationships[a] = {'affection': av, 'flags': {'introduced': True, **af}}
+            relationships[b] = {'affection': bv, 'flags': {'introduced': True, **bf}}
+            outcomes.append(conclude.close_year(relationships, route_casts)['cast'] == expected)
+    else:
+        outcomes = []
+    reachable = all(r9['heroines'][cid]['status'] == 'PASS' and
+                    any(date and date <= REACH_BY for date in r9['heroines'][cid]['earliest'].values())
+                    for cid in casts)
+    departures = []
+    counts = Counter()
+    for policy, targets in runs.items():
+        for target, bands in targets.items():
+            for band, bounds in bands.items():
+                for bound, run in bounds.items():
+                    departure = run.get('allDeparted')
+                    if departure:
+                        branch = departure['branch']
+                        counts[branch['ending'] + (':' + branch['cast'] if branch['cast'] else '')] += 1
+                        departures.append({'policy': policy, 'target': target, 'band': band,
+                                           'bound': bound, **departure})
+    return {'status': 'PASS' if consistent and len(outcomes) == 8 and all(outcomes) and reachable else 'FAIL',
+            'dataConsistent': consistent, 'scenarios': outcomes, 'reachable': reachable,
+            'departures': departures, 'branchCounts': dict(sorted(counts.items()))}
