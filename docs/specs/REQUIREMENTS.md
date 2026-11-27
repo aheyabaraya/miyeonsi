@@ -388,7 +388,7 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-GATE-02 | 통과한 후보는 원고로 승격되고(같은 줄 ID·등장 조건·`beat_id`), 생성·검토·결정 출처가 남고, 시드는 원고만으로 만들어진다 | 같음 | FS-GATE-05 | 충족 | `test_review_decide_promote_verify_revert` |
 | FR-GATE-03 | 승격은 DB-06 job으로 하고 중단되면 되돌린다. 한 칸에 쓰는 쪽은 하나이고 `review verify`가 이를 본다 | 같음, DB-03·DB-06 | FS-GATE-05·06 | 충족 | `test_edit_pass_and_crash_rollback`, `test_override_row_moves_into_manuscript` |
 | FR-GATE-04 | 협업 사이트에서 후보를 지금 원고·선택지·규칙 점수와 꼬리표·관계와 말투·자동 검토 옆에 보고 통과/거절/고쳐서 통과할 수 있고, 개발자 `collab pull`이 같은 승격 길로 반영한다 | 같음 | FS-GATE-07 | 충족(배포·실제 Supabase 왕복은 병합 뒤) | `CollabSide` 시험, 로컬 사이트·guard |
-| FR-GATE-05 | 히로인마다 관계와 말투 수준 시간표를 미리 데이터로 정하고, 생성·검토·말투 검사가 그 한 곳을 읽는다. 빈칸은 질문으로 둔다 | 같음 | FS-GATE-01·02 | 충족 | `RelationSource`·`PacketRelation` 시험, `voice relations --check` |
+| FR-GATE-05 | 히로인마다 관계와 말투 수준 시간표를 미리 데이터로 정하고, 생성·검토·말투 검사가 그 한 곳을 읽는다. 빈칸은 질문으로 둔다 | 같음 | FS-GATE-01·02 | 부분 충족: 16명 중 3명 확정, 13명은 미정(`pendingCasts`, 질문으로 둠) | `RelationSource`·`PacketRelation` 시험, `voice relations --check` |
 | FR-GATE-06 | 같은 패킷으로 여러 모델(Grok 4.6·4.7, Claude Opus·Sonnet·Haiku)을 같은 검사·검토에 돌려 비교하고 녹음으로 다시 돈다 | 같음 | FS-GATE-08·09 | 충족 | 시험 보고 두 개 |
 | NFR-GATE-01 | 공개 사이트에 코드·비밀이 없다(`collab guard`). 로그인 없는 결정은 개발자 확인(`--accept-reviews`) 전에는 반영되지 않는다 | Founder 2026-11-26·27 | FS-GATE-07 | 충족 | guard 통과, `test_pull_lists_review_decisions_until_accepted` |
 | NFR-GATE-02 | 등록부 기본 binding(`grok-4.6`·`xhigh`)은 바뀌지 않고, 경로는 명시할 때만, 대체 없음 | AGENTS.md, Founder | FS-GATE-08 | 충족 | `db/agent_registry.json` 변경 없음 |
