@@ -29,28 +29,42 @@
  "model": {
   "ev.2024-03.opening": {
    "inputHash": "abfd6212ab958f354303358dc35e2f90ca538a7c505a0385e7ba2e6ca8f70c83",
-   "status": "not_run"
+   "status": "ok",
+   "runID": "35414772-8c62-4400-b33c-cfb073f7815e",
+   "provider": "grok",
+   "model": "grok-4.7",
+   "effort": "xhigh",
+   "reportedModelIDs": [
+    "grok-4.7-build"
+   ],
+   "receiptStatus": "provider_completed",
+   "exitCode": 0,
+   "outputSha256": "bf8be937c317b46893a661ed4165c1e453859590d378ed55c45c277bb6fd55f6",
+   "flowNote": "설렘으로 시작한 하루가 창가의 지친 숨과 총회의 소란, 식당의 망설임을 지나 노을의 갈림으로 잦아든 뒤 방에서 정리된다. 장면마다 감정의 높이가 바뀌고, 다음 장면이 앞의 긴장을 미리 풀지 않아 흐름은 대체로 유지된다. 다만 둘만 남는 첫 서술이 함께 걷는 사람을 새얀으로 고정해, 바로 앞에서 갈라 둔 선택을 지운다. 그 작별은 실망 대신 즐거운 하루로 끝나, 노을의 아쉬움과도 어긋난다."
   },
   "ev.2024-05.festival": {
-   "inputHash": "587c93af70a3e5734977e38cf21bbe498ab2840668610c2d9ca9c57c7b2a0269",
-   "status": "not_run"
+   "inputHash": "7a8c6d4b0b66f1b04a28bb79369cb30007903931dfd842dae2d5e686b3c91532",
+   "status": "not_run",
+   "error": "G001: no canned output for review.ev.2024-05.festival (input hash 7a8c6d4b0b66f1b04a28bb79369cb30007903931dfd842dae2d5e686b3c91532); run live with --record"
   },
   "ev.2024-07.summer": {
    "inputHash": "9a8db1d669ce8269e1931fee5b773cbba70e23e6f00394467064db4c3a82da05",
-   "status": "not_run"
+   "status": "not_run",
+   "error": "G001: no canned output for review.ev.2024-07.summer (input hash 9a8db1d669ce8269e1931fee5b773cbba70e23e6f00394467064db4c3a82da05); run live with --record"
   },
   "ev.2024-10.exam": {
    "inputHash": "49159dc1ead7ec19321f8e0ae3ad8471d70d731dbf78e36e38ad56eb3374c2d3",
-   "status": "not_run"
+   "status": "not_run",
+   "error": "G001: no canned output for review.ev.2024-10.exam (input hash 49159dc1ead7ec19321f8e0ae3ad8471d70d731dbf78e36e38ad56eb3374c2d3); run live with --record"
   }
  },
  "summary": {
   "lines": 350,
   "stageMisfit": 0,
-  "stagePartial": 41,
-  "moodMisfit": 0,
+  "stagePartial": 38,
+  "moodMisfit": 2,
   "moodWeak": 0,
-  "moodNotRun": 350,
+  "moodNotRun": 249,
   "both": 0
  },
  "lines": [
@@ -67,7 +81,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -84,7 +98,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -105,7 +119,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -126,7 +140,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -143,7 +157,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -164,7 +178,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -181,7 +195,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -198,7 +212,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -215,7 +229,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -236,7 +250,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -253,7 +267,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -274,7 +288,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -291,7 +305,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -312,7 +326,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -333,7 +347,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -350,7 +364,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -367,7 +381,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -388,7 +402,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -405,7 +419,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -422,7 +436,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -443,7 +457,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -464,7 +478,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -481,7 +495,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -502,7 +516,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -523,7 +537,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -544,7 +558,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -565,7 +579,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -582,7 +596,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -603,7 +617,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -624,7 +638,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -645,7 +659,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -662,7 +676,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -683,7 +697,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -704,7 +718,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -721,7 +735,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -742,7 +756,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -763,7 +777,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -784,7 +798,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -805,7 +819,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -822,7 +836,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -839,7 +853,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -860,7 +874,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -877,7 +891,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -894,7 +908,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -915,7 +929,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -936,7 +950,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -953,7 +967,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -974,7 +988,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -995,7 +1009,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1016,7 +1030,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1037,7 +1051,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1054,7 +1068,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1075,7 +1089,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1096,7 +1110,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1117,7 +1131,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1138,7 +1152,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1159,7 +1173,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1180,7 +1194,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1201,7 +1215,7 @@
    "voice": "warn",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1218,7 +1232,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1239,7 +1253,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1260,7 +1274,7 @@
    "voice": "warn",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1277,8 +1291,15 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
-   "moodFlags": [],
+   "moodFit": "misfit",
+   "moodFlags": [
+    {
+     "lineID": "p3.common.m03.b6.line.001",
+     "axis": "flow",
+     "fit": "misfit",
+     "reason": "앞 장면에서 같이 걸을 사람이 갈리는데, 이 대사는 항상 새얀과 둘만 남았다고 정해 버린다."
+    }
+   ],
    "both": false
   },
   {
@@ -1294,7 +1315,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1316,7 +1337,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1333,7 +1354,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1350,7 +1371,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1371,7 +1392,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1388,7 +1409,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1405,7 +1426,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1426,7 +1447,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1443,7 +1464,7 @@
    "voice": "pass",
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1460,7 +1481,7 @@
    "voice": "pass",
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1477,7 +1498,7 @@
    "voice": "pass",
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1499,7 +1520,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1520,7 +1541,7 @@
    "voice": "warn",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1541,7 +1562,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1558,7 +1579,7 @@
    "voice": "pass",
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1575,7 +1596,7 @@
    "voice": "pass",
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1592,7 +1613,7 @@
    "voice": "pass",
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1614,7 +1635,7 @@
    "voice": "warn",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1635,7 +1656,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1656,7 +1677,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1673,7 +1694,7 @@
    "voice": "pass",
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1690,7 +1711,7 @@
    "voice": "pass",
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1707,7 +1728,7 @@
    "voice": "pass",
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1729,8 +1750,15 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
-   "moodFlags": [],
+   "moodFit": "misfit",
+   "moodFlags": [
+    {
+     "lineID": "p3.common.m03.b6.choice.c.line.004",
+     "axis": "tone",
+     "fit": "misfit",
+     "reason": "실망으로 찍힌 말인데, 아쉬움 없이 오늘이 재미있었다고 밝게 끝낸다."
+    }
+   ],
    "both": false
   },
   {
@@ -1750,7 +1778,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1771,7 +1799,7 @@
    "voice": "pass",
    "stageFit": "fit",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1788,7 +1816,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1805,7 +1833,7 @@
    "voice": "pass",
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1822,7 +1850,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1839,7 +1867,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1856,7 +1884,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1873,7 +1901,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1890,7 +1918,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1907,7 +1935,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1924,7 +1952,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1941,7 +1969,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1958,7 +1986,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -1975,7 +2003,7 @@
    "voice": null,
    "stageFit": "n/a",
    "stageEvidence": [],
-   "moodFit": "not_run",
+   "moodFit": "fit",
    "moodFlags": [],
    "both": false
   },
@@ -2206,20 +2234,18 @@
    "lineID": "p3.common.m05.b1.choice.a.line.003",
    "scene": "m05.b1",
    "speaker": "루아",
-   "text": "그렇게 놓으면 엽서가 다 비슷해 보일 것 같아.",
+   "text": "가격별로 놓으면 문구가 뒤에 남네요. 저는 그게 조금 아쉬워요.",
    "section": "response",
    "ruleDelta": -5,
-   "tier": "casual",
+   "tier": "polite",
    "stages": [
     20,
     40,
     60
    ],
    "voice": "pass",
-   "stageFit": "partial",
-   "stageEvidence": [
-    "VARIANT_MISSING"
-   ],
+   "stageFit": "fit",
+   "stageEvidence": [],
    "moodFit": "not_run",
    "moodFlags": [],
    "both": false
@@ -2268,20 +2294,18 @@
    "lineID": "p3.common.m05.b1.choice.b.line.003",
    "scene": "m05.b1",
    "speaker": "루아",
-   "text": "그럼 뒷면 문구도 이야기에 맞춰 고를게. 그게 더 잘 어울려.",
+   "text": "엽서마다 다른 이야기가 붙는 거군요. 고르던 문구를 그 첫 줄로 두면 좋겠어요.",
    "section": "response",
    "ruleDelta": 5,
-   "tier": "casual",
+   "tier": "polite",
    "stages": [
     20,
     40,
     60
    ],
    "voice": "pass",
-   "stageFit": "partial",
-   "stageEvidence": [
-    "VARIANT_MISSING"
-   ],
+   "stageFit": "fit",
+   "stageEvidence": [],
    "moodFit": "not_run",
    "moodFlags": [],
    "both": false
@@ -2313,20 +2337,18 @@
    "lineID": "p3.common.m05.b1.choice.c.line.002",
    "scene": "m05.b1",
    "speaker": "루아",
-   "text": "응, 나는 문구만 마저 고를게.",
+   "text": "알겠어요. 뒷면 문구는 이어서 고를게요.",
    "section": "response",
    "ruleDelta": 0,
-   "tier": "casual",
+   "tier": "polite",
    "stages": [
     20,
     40,
     60
    ],
    "voice": "pass",
-   "stageFit": "partial",
-   "stageEvidence": [
-    "VARIANT_MISSING"
-   ],
+   "stageFit": "fit",
+   "stageEvidence": [],
    "moodFit": "not_run",
    "moodFlags": [],
    "both": false
@@ -2764,7 +2786,7 @@
    "lineID": "p3.common.m05.b3.choice.a.line.002",
    "scene": "m05.b3",
    "speaker": "새얀",
-   "text": "그건 그런데, 장식은 그냥 두는 거야? 좀 아깝다.",
+   "text": "아, 괜찮아. 고치는 동안 젤 색깔은 나중에 내가 할게.",
    "section": "response",
    "ruleDelta": -5,
    "tier": "casual",
@@ -2829,7 +2851,7 @@
    "lineID": "p3.common.m05.b3.choice.b.line.002",
    "scene": "m05.b3",
    "speaker": "새얀",
-   "text": "맞아! 누가 밤새 오렸을지도 모르잖아. 테이프 어디 있지?",
+   "text": "어, 응. 장식 옆에 비슷한 색 젤을 모아 둘게.",
    "section": "response",
    "ruleDelta": 0,
    "tier": "casual",
@@ -2877,7 +2899,7 @@
    "lineID": "p3.common.m05.b3.choice.c.line.001",
    "scene": "m05.b3",
    "speaker": "새얀",
-   "text": "그래, 물어보고 와. 나는 젤 마저 주울게.",
+   "text": "응, 알겠어. 이 젤 색은 내가 마저 맞춰 볼게.",
    "section": "response",
    "ruleDelta": 0,
    "tier": "casual",

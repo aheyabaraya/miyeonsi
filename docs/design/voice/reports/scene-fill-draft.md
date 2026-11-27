@@ -23,7 +23,7 @@
 | 누구 | 줄 | 통과 | 경고 | 실패 | 콘텐츠 할 일 | 작가 예외 |
 |---|---:|---:|---:|---:|---:|---:|
 | 새얀 cast.01 (ENFP) | 91 | 85 | 6 | 0 | 0 | 0 |
-| 루아 cast.04 (INFP) | 77 | 76 | 1 | 0 | 35 | 0 |
+| 루아 cast.04 (INFP) | 77 | 76 | 1 | 0 | 32 | 0 |
 | 나츠 cast.08 (ISTP) | 25 | 25 | 0 | 0 | 6 | 0 |
 | 선택지 글 | 66 | 63 | 3 | 0 | 0 | 0 |
 | 플레이어 대사 | 13 | 13 | 0 | 0 | 0 | 0 |
@@ -42,24 +42,21 @@
 | 누구 | 코드 | 값 | 기준 |
 |---|---|---|---|
 | 새얀 cast.01 (ENFP) | 없음 | | |
-| 루아 cast.04 (INFP) | `BATCH_END_DRIFT` haeyo.yo | 0.191 | [0.04] |
+| 루아 cast.04 (INFP) | `BATCH_END_DRIFT` haeyo.yo | 0.239 | [0.04] |
 | 나츠 cast.08 (ISTP) | `BATCH_END_DRIFT` haeyo.yo | 0.353 | [0.04] |
 
 어미 비율(중립 문장 제외):
 
-- 새얀 cast.01 (ENFP): `hae.eo` 0.377, `hae.ji` 0.097, `haera.da` 0.097, `hae.ya` 0.091, `haera.ja` 0.091, `hae.neunde` 0.058
-- 루아 cast.04 (INFP): `hae.eo` 0.47, `haeyo.yo` 0.191, `hae.lge` 0.096, `haera.da` 0.061, `hae.ne` 0.043, `hae.conn` 0.035
+- 새얀 cast.01 (ENFP): `hae.eo` 0.386, `hae.ji` 0.092, `haera.da` 0.092, `haera.ja` 0.092, `hae.ya` 0.085, `hae.lge` 0.065
+- 루아 cast.04 (INFP): `hae.eo` 0.444, `haeyo.yo` 0.239, `hae.lge` 0.077, `haera.da` 0.06, `hae.ne` 0.043, `hae.conn` 0.034
 - 나츠 cast.08 (ISTP): `hae.eo` 0.441, `haeyo.yo` 0.353, `hae.ne` 0.088, `hae.ji` 0.029, `hae.llae` 0.029, `hae.neunde` 0.029
 
 ## 콘텐츠 할 일: 판 필요
 
-41줄. 그 줄이 보일 수 있는 호감 단계에서 원고에 없는 말투 수준 변형이 필요하다(또는 닿지 않는 변형이 있다). 도구 실패가 아니라 쓸 일이다. 단계 근거가 「어림」이면 그 장면의 계산 범위가 생긴 뒤 다시 본다.
+38줄. 그 줄이 보일 수 있는 호감 단계에서 원고에 없는 말투 수준 변형이 필요하다(또는 닿지 않는 변형이 있다). 도구 실패가 아니라 쓸 일이다. 단계 근거가 「어림」이면 그 장면의 계산 범위가 생긴 뒤 다시 본다.
 
 | 줄 ID | 있는 판 | 필요한 판 (단계) | 단계 근거 | 문장 |
 |---|---|---|---|---|
-| `p3.common.m05.b1.choice.a.line.003` | casual | 없음 polite (20) | range | 그렇게 놓으면 엽서가 다 비슷해 보일 것 같아. |
-| `p3.common.m05.b1.choice.b.line.003` | casual | 없음 polite (20) | range | 그럼 뒷면 문구도 이야기에 맞춰 고를게. 그게 더 잘 어울려. |
-| `p3.common.m05.b1.choice.c.line.002` | casual | 없음 polite (20) | range | 응, 나는 문구만 마저 고를게. |
 | `p3.common.m05.b1.line.003` | casual | 없음 polite (20) | range | 뒷면 문구는 고르고 있어. 어디에 놓느냐에 따라 달라질 것 같아. |
 | `p3.common.m05.b2.choice.a.line.003` | casual | 없음 polite (0,20) | range | 그때 일, 아직 마음속에 조용히 남아 있어. 꺼내 줘서 고마워. |
 | `p3.common.m05.b2.choice.a.line.004` | casual | 없음 polite (0,20) | range | 지난 일을 천천히 떠올리는 거, 나는 좋아해. |

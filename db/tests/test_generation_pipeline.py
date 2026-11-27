@@ -33,6 +33,10 @@ class Env:
         self.root = pathlib.Path(root)
         self.seed = self.root / 'seed'
         shutil.copytree(REPO / 'db/seed', self.seed)
+        self.overrides = self.root / 'agent-approved.jsonl'
+        # Start from the authored lines only: approved lines in the repository belong to the real agent.db.
+        from db.tools.eventsys import scene_seed
+        scene_seed.build(seed_dir=self.seed, overrides_path=self.overrides)
         self.content = self.root / 'content.db'
         fx.yeardb.build(self.content, self.seed).close()
         from db.tools.eventsys import ranges
@@ -139,6 +143,17 @@ class LinesPipeline(unittest.TestCase):
         c.close()
         code, out, err = self.env.generate(SAEYAN, extra=('--canned', str(self.env.canned)))
         self.assertIn('CACHED', out)
+
+    def test_recorded_live_reaction_replays(self):
+        """The real Grok reaction run recorded on 2026-11-27 replays offline through ingest."""
+        doc = self.env.packet_doc(SAEYAN)
+        canned = REPO / 'db/tests/fixtures/agentq_canned'
+        if not (canned / doc['inputHash']).is_dir():
+            self.skipTest(f'recording is stale for the current inputs ({doc["inputHash"][:12]}); re-record with --record')
+        code, out, err = self.env.generate(SAEYAN, extra=('--canned', str(canned)))
+        self.assertEqual(code, 0, err + out)
+        self.assertIn('mode=canned', out)
+        self.assertIn('INGESTED', out)
 
     def test_slot_token_in_line_is_F021(self):
         lines = dict(SAEYAN_LINES)
@@ -277,6 +292,21 @@ class SceneDraft(unittest.TestCase):
         code, out, err = self.run_cli('scenes', 'approve', '1')
         self.assertEqual(code, 0, err + out)
         self.assertIn('SCENE_PREVIEW', out)
+
+    def test_recorded_live_scene_draft_replays(self):
+        """The real Grok run recorded on 2026-11-27 replays offline through the same checks."""
+        scenegen = sub('scenegen')
+        from agentq.packet import load_registry
+        exe = {k: load_registry(REPO / 'db/agent_registry.json')['execution'][k] for k in ('host', 'provider', 'model', 'effort')}
+        _b, h = scenegen.bundle_for(self.repo, scenegen.build_packet(self.repo, self.EV),
+                                    (REPO / 'db/prompts/scene_draft.v1.md').read_bytes(), exe)
+        canned = REPO / 'db/tests/fixtures/agentq_canned'
+        if not (canned / h).is_dir():
+            self.skipTest(f'recording is stale for the current inputs ({h[:12]}); re-record with scene-gen --record')
+        code, out, err = self.run_cli('scene-gen', '--event', self.EV, '--canned', str(canned))
+        self.assertEqual(code, 0, err + out)
+        self.assertIn('mode=canned', out)
+        self.assertIn('check=pass', out)
 
     def test_scene_gen_location_outside_registry_is_D009(self):
         def bad(obj):

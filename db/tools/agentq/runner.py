@@ -25,7 +25,8 @@ RECEIPT_KEYS = ('run_id', 'provider', 'profile', 'model', 'requested_model', 'ef
 
 
 def trimmed_events(provider, events_text):
-    keep = []
+    """Only the agent text: grok text chunks joined into one event (same concatenation ingest does)."""
+    keep, grok = [], []
     for line in events_text.splitlines():
         if not line.strip():
             continue
@@ -33,12 +34,14 @@ def trimmed_events(provider, events_text):
             ev = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if provider == 'grok' and isinstance(ev, dict) and ev.get('type') == 'text':
-            keep.append(canonical({'type': 'text', 'data': ev.get('data')}))
+        if provider == 'grok' and isinstance(ev, dict) and ev.get('type') == 'text' and isinstance(ev.get('data'), str):
+            grok.append(ev['data'])
         elif provider == 'codex' and isinstance(ev, dict) and ev.get('type') == 'item.completed':
             item = ev.get('item')
             if isinstance(item, dict) and item.get('type') == 'agent_message':
                 keep.append(canonical({'type': 'item.completed', 'item': {'type': 'agent_message', 'text': item.get('text')}}))
+    if grok:
+        keep.append(canonical({'type': 'text', 'data': ''.join(grok)}))
     return ''.join(k + '\n' for k in keep)
 
 

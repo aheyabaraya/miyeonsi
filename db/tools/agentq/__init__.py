@@ -166,13 +166,17 @@ def _ctx_from_args(args, voice_fn=None, rule_fn=None, inject_fail=None):
         rule_fn=rule_fn,
         inject_fail=inject_fail,
         stage_ranges_path=pathlib.Path(sr) if sr else None,
-        overrides_path=pathlib.Path(args.overrides) if args.overrides else _default_overrides(),
+        overrides_path=pathlib.Path(args.overrides) if args.overrides else _default_overrides(args.seed_dir),
     )
 
 
-def _default_overrides():
-    from . import linesonly
-    return pathlib.Path(linesonly.default_overrides_path())
+def _default_overrides(seed_dir):
+    """The repository override source pairs with the repository seed; any other seed directory gets a sibling
+    file, so a temporary seed never reads or writes the repository's approved lines."""
+    if pathlib.Path(seed_dir).resolve() == store.REPO_SEED.resolve():
+        from . import linesonly
+        return pathlib.Path(linesonly.default_overrides_path())
+    return pathlib.Path(seed_dir).resolve().parent / 'agent-approved.jsonl'
 
 
 def dispatch(args, ctx):
