@@ -1051,6 +1051,38 @@ flowchart LR
 - 공통 사건을 더하면 원고·장면을 넣고 `seed-scenes` → `export`. 등장 하한·점검은 `checkpoints.csv`.
 - 사건 구조를 다시 바꾸면 세이브 계약 4절대로 이전 줄을 더한다. 여러 사건을 하나로 합치면 `eventMerge`.
 
+
+## 화면 디자인 구조 · 화면 정리 (2026-11-27)
+
+### 책임
+맡는 것: 플레이어 화면의 색·판·버튼·글 색을 한 곳(UI 토큰)에서 정하고, 모든 화면이 기본 스타일로 그 토큰을 쓰게 한다. 개발 정보를 `config.developer` 뒤에 둔다.
+맡지 않는 것: 진행 규칙·저장·콘텐츠 글(달력 제목 등 자리표시는 화면이 숨길 뿐), 초상·표정, 모바일 배치.
+
+### 구성 요소 그래프
+```mermaid
+flowchart LR
+  IMG["images/ui/<br/>scene-dialogue-box · scene-choice-row(-focus/-off)<br/>scene-nameplate · scene-badge"] --> TOK["UI 토큰<br/>screens.rpy init -2"]
+  TOK --> STY["기본 스타일<br/>default · button · primary_button · frame · bar · slider"]
+  STY --> PLAYER["플레이어 화면<br/>screens.rpy · reading_ux.rpy"]
+  STY --> OLD["옛 스타일 이름<br/>p12_* · p4_* · shell_*<br/>(같은 토큰을 가리킴)"]
+  TOK --> DEV["개발 화면<br/>module_review · route_catalogs · shell_screens"]
+  DEVFLAG{"config.developer"} -.-> DEV
+  DEVFLAG -.-> INFO["개발 정보 줄<br/>검수 옵션 · 안내 · 루아 칸 · 오류 원문"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| UI 토큰 | `screens.rpy` `init -2 python` | 모든 `.rpy` 화면·스타일 | 글 색 문자열, 판은 `Frame` |
+| `ui_message(message)` | `screens.rpy` | 오류 창 | 개발 빌드는 전문, 아니면 첫 줄 |
+| `calendar_title(entry)` | `screens.rpy` | 달력 카드·수첩 | 자리표시면 빈 글 |
+| `player_ending_title(ending)` | `screens.rpy` | 결말 화면 | 「<히로인> · <결말 종류>」 |
+
+### 확장할 때
+- 새 화면은 `frame`·`button`·`primary_button`과 `UI_*` 글 색만 쓴다. 판 색을 직접 쓰지 않는다.
+- 디자인을 바꾸려면 토큰과 `images/ui/` 그림만 바꾼다.
+- 개발용 정보를 더하면 `if config.developer:` 뒤에 둔다.
+
 ## 호감 속도 구조 (F83, 2026-11-27)
 
 게임에 호감 천장은 없다(Founder 리뷰 2026-11-27). 속도는 사건 배분 데이터로 정하고, 계산기가 설계 검사로 확인한다. 설계도: [`#affection-cap`](design-book/parts/affection-cap.md).
