@@ -147,9 +147,9 @@ def pre_gate_plan(initial, comparison):
 def witness(initial, comparison, conservative=False, all_buddy=False, full=False):
     target, early, late, commons = pre_gate_plan(initial, comparison)
     schedule = {d: list(BASE_PLAN.get(d, [])) for d in dates}
-    for act in early:
+    for act in reversed(early):   # front inserts in reverse keep release order inside a day
         place(schedule, act, release[act], WINDOW, front=True)
-    for act in late:
+    for act in reversed(late):
         place(schedule, act, release[act], GATE, front=True)
     used = set(early) | set(late)
     post_days = [d for d in dates if d >= GATE and budget[d]]
