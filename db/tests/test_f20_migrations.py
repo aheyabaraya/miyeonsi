@@ -90,14 +90,14 @@ class F20MigrationTests(unittest.TestCase):
     def test_chain_v1_to_12_k1_and_noop(self):
         code, stdout, err = self._run_migrate(self.seed)
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'MIGRATED 1 -> 14 steps=001,002,003,004,005,006,007,008,009,010,011,012,013\n')
-        self.assertEqual(yeardb.seed_format_version(self.seed), 14)
+        self.assertEqual(stdout, 'MIGRATED 1 -> 15 steps=001,002,003,004,005,006,007,008,009,010,011,012,013,014\n')
+        self.assertEqual(yeardb.seed_format_version(self.seed), 15)
         fx.assert_k1(self, self.seed, self.highlight)
         after = fx.snapshot_jsonl(self.seed)
 
         code, stdout, err = self._run_migrate(self.seed)
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'NOOP seed_format_version=14\n')
+        self.assertEqual(stdout, 'NOOP seed_format_version=15\n')
         self.assertEqual(fx.snapshot_jsonl(self.seed), after)
 
         conn = yeardb.build(':memory:', self.seed)

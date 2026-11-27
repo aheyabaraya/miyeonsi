@@ -249,7 +249,10 @@ class ExportedSameGame(unittest.TestCase):
         self.assertFalse(save_contract.additive_compatible(L.INVENTORIES[MAIN_SAEYAN], GAME['inventory']))
         merge = [m for m in L.COMPAT['migrations'] if m.get('eventMerge')]
         self.assertEqual(len(merge), 1)
-        self.assertEqual((merge[0]['kind'], merge[0]['to']), ('mapped', GAME['structureFingerprint']))
+        # F83: one more mapped step (rules.affectionCap, rulesPolicy applyForward) follows the merge.
+        after_merge = next(m for m in L.COMPAT['migrations'] if m['from'] == merge[0]['to'])
+        self.assertEqual((merge[0]['kind'], after_merge['kind'], after_merge['to']),
+                         ('mapped', 'mapped', GAME['structureFingerprint']))
         self.assertEqual(sorted(merge[0]['eventMerge']), ['p3.common.m03', 'p3.common.m05', 'p3.common.m07', 'p3.common.m10'])
         self.assertTrue(save_contract.additive_compatible(L.INVENTORIES[MAIN_LUA], L.lua()['inventory']))
         run = P.LegalRun(V4, 'main-mid', 0, 'gt', P.schedule_for(P.witness(0, 'gt')), 'happy')
