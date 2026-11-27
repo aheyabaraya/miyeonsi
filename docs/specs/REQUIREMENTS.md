@@ -353,3 +353,13 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-NLB-03 | 앞선 선택으로 정해지는 등장 히로인이 화면에 선다(3월 b6) | Founder 같은 점검 | FS-NLB-03·04 | 충족 | `test_present_roles`, Ren'Py 3월 걷기 화면 |
 | FR-NLB-04 | 풀리지 않는 장면 등장 역할은 내보내기에서 조용히 사라지지 않는다 | 같음 | FS-NLB-05 | 충족 | `test_present_roles`, `yeardb.py check` |
 | NFR-NLB-01 | 등장 해석은 데이터로만(시드 → 내보내기 → 비트 메타). 화면 코드에 캐스트 ID를 쓰지 않는다 | 공통 원칙 | FS-NLB-03·04 | 충족 | 코드 검토 |
+
+## 짧은 결말 (2026-11-27)
+
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 |
+|---|---|---|---|---|---|
+| FR-QUICK-01 | 루트 히로인이 모두 떠난 그 자리에서 남은 히로인 호감 80 이상이면 짧은 결말, 없으면 공통 조기 종료 | Founder 2026-11-27, RC12 | FS-QUICK-01·02 | 구현됨 | `test_quick_ending`, R13 |
+| FR-QUICK-02 | 최고 호감이 우선이고 동점은 엔딩 표 순서. 미등장·이탈·탈락은 제외 | Founder 2026-11-27 | FS-QUICK-02 | 구현됨 | 계산기 8사례와 런타임 동등성 |
+| FR-QUICK-03 | 건너뛸 수 있는 비트 뒤 대사는 앞 비트가 보였든 아니든 맞게 읽힌다. 해금일이 옮겨진 활동은 그 날짜 어느 때나 맞는 계절이다 | Founder 2026-11-27 | FS-QUICK-05 | 충족 | 원고 대조, Ren'Py 새얀 혼자 5월 걷기 화면, `scene-report --check` |
+| FR-QUICK-04 | 예외 길은 계산기로 덮인다: 시나리오 갈래와 「모두 떠남」 날짜·갈래 수를 보고한다 | Founder 2026-11-27, 커맨더 | FS-QUICK-04 | 충족 | `budget` R13 PASS, `test_eventsys_quick_ending` |
+| NFR-QUICK-01 | 예전 새얀 세이브는 상태를 유지하고 다음 사건 완료에서 새 규칙을 적용한다. Lua 슬라이스는 구조를 유지한다 | 저장 계약 | `save_migrations.json`, `lua_loader` | Python 검증됨 | `save_compat.py check`, 구조 지문, `test_quick_ending` |
