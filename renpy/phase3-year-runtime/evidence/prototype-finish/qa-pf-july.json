@@ -1,0 +1,58 @@
+{
+ "date": "2024-07-19",
+ "mode": "ending",
+ "player": "새내기",
+ "developer": false,
+ "ending": {
+  "endingID": "draft.guest.04.quick",
+  "kind": "quick",
+  "gameCastID": "cast.04",
+  "reason": "all_departed",
+  "eventID": "p3.lua.ending.quick"
+ },
+ "endingSeen": true,
+ "endingTitle": "루아 · 짧은 결말",
+ "completedEvents": [
+  "p3.common.m03",
+  "p3.common.m05",
+  "p3.common.m07",
+  "p3.lua.ending.quick"
+ ],
+ "choicesMade": [
+  "p3.common.m05.b1.choice.b",
+  "p3.common.m05.b2.choice.b",
+  "p3.common.m05.b3.choice.b",
+  "p3.common.m05.b4.choice.a",
+  "p3.common.m05.b5.choice.a",
+  "p3.common.m07.b1.choice.a",
+  "p3.common.m07.b2.choice.c",
+  "p3.common.m07.b3.choice.b",
+  "p3.common.m07.b4.choice.b",
+  "p3.common.m07.b5.choice.b",
+  "p3.lua.ending.quick.b1.choice.a",
+  "p3.lua.ending.quick.b2.choice.a"
+ ],
+ "flags": {
+  "cast.01": [
+   "dropped",
+   "introduced",
+   "trend.down1"
+  ],
+  "cast.04": [
+   "introduced",
+   "trend.down1"
+  ],
+  "cast.08": [
+   "introduced",
+   "trend.down1"
+  ]
+ },
+ "affection": {
+  "cast.01": 20,
+  "cast.04": 80,
+  "cast.08": 55
+ },
+ "structureFingerprint": "b1a290f4a19eeaf6ef35b99afee435be69dffce82291f570b925dfcc80160c0a",
+ "storyFormat": 5,
+ "agendaRestByReducer": 0
+}

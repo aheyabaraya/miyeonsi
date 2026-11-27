@@ -1,0 +1,48 @@
+"""Calculator probe (not shipped): R1-R13 and departures, as is and with a hypothetical opening grace
+(a bad conclusion before GRACE does not arm trend.down1, so it cannot be the first of the two bads)."""
+import collections, json, sys, pathlib
+sys.path.insert(0, sys.argv[1])
+from db.tools.eventsys import budget, conclude
+from db.tools.eventsys.model import ROOT
+GRACE = sys.argv[2] if len(sys.argv) > 2 else None
+
+year = json.loads((ROOT / 'renpy/phase3-year-runtime/game/data/year.json').read_text())
+date_of = {}
+for day in year['calendarEntries']:
+    for eid in day['mandatoryEvents']:
+        date_of.setdefault(eid, day['date'])
+for eid, d in (('ev.2024-03.opening', '2024-03-29'), ('ev.2024-05.festival', '2024-05-24'),
+               ('ev.2024-07.summer', '2024-07-19'), ('ev.2024-10.exam', '2024-10-24')):
+    date_of[eid] = d
+
+
+def summary(tag):
+    res = budget.calculate()
+    status = {k: res[k]['status'] for k in ['R%d' % i for i in range(1, 14)]}
+    deps = res['R13']['departures']
+    runs = sum(1 for p in res['boundRuns'].values() for t in p.values() for b in t.values()
+               for run in b.values() if run.get('status') == 'COMPLETE')
+    c = collections.Counter((d['date'], d['branch']['ending'] + (':' + d['branch']['cast'] if d['branch']['cast'] else ''))
+                            for d in deps)
+    before = [d for d in deps if d['date'] < '2024-07-19']
+    [print('EARLY', d['policy'], d['target'], d['band'], d['bound'], d['event'], d['affection']) for d in deps if d['date'] == '2024-03-29']
+    print(json.dumps({'case': tag, 'status': status, 'completeRuns': runs, 'departureRuns': len(deps),
+                      'endedBefore0719': len(before), 'earliest': min((d['date'] for d in deps), default=None),
+                      'byDateBranch': {'%s %s' % k: v for k, v in sorted(c.items())}}, ensure_ascii=False))
+
+
+if GRACE:
+    original = conclude.settle
+
+    def graced(relationships, event_id, tracked, checkpoint=None, conclusion=True):
+        armed = {cid: bool(relationships[cid]['flags'].get('trend.down1')) for cid in tracked}
+        result = original(relationships, event_id, tracked, checkpoint, conclusion)
+        if date_of.get(event_id, '9999') < GRACE:
+            for cid in tracked:
+                if not armed[cid] and result['outcomes'][cid] == 'bad':
+                    relationships[cid]['flags'].pop('trend.down1', None)
+        return result
+    conclude.settle = graced
+    summary('grace<' + GRACE)
+else:
+    summary('as is')

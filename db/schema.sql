@@ -1,4 +1,4 @@
--- seed_format_version: 14
+-- seed_format_version: 15
 -- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
 --
 -- Status: design candidate, 2026-11-25. Seed format 12 (F16/F17/F23 + F20 speech-tier variants).
@@ -205,6 +205,13 @@ CREATE TABLE rule_dropout (
   consecutive_bad       INTEGER NOT NULL CHECK (consecutive_bad >= 1),
   floor_after_reached   INTEGER NOT NULL CHECK (floor_after_reached BETWEEN 0 AND 100),
   reversible            INTEGER NOT NULL CHECK (reversible IN (0, 1))
+);
+
+CREATE TABLE rule_quick_ending (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  min_affection INTEGER NOT NULL CHECK (min_affection BETWEEN 0 AND 100),
+  note TEXT,
+  source TEXT
 );
 
 -- Starting affection by player MBTI × heroine MBTI (16×16 = 256 rows) · 기획서 p.14 colour chart
@@ -821,14 +828,15 @@ CREATE TABLE ending (
   ending_id      TEXT PRIMARY KEY,
   route_id       TEXT REFERENCES route(route_id),     -- NULL = common ending
   cast_id        TEXT REFERENCES cast(cast_id),
-  kind           TEXT NOT NULL CHECK (kind IN ('happy','hidden','bad','early_close','bad_early')),
+  kind           TEXT NOT NULL CHECK (kind IN ('happy','hidden','bad','early_close','bad_early','quick')),
   event_id       TEXT NOT NULL UNIQUE REFERENCES event(event_id) DEFERRABLE INITIALLY DEFERRED,
   content_scope  TEXT NOT NULL,
   official       INTEGER NOT NULL CHECK (official IN (0,1)),
   sort_order     INTEGER NOT NULL UNIQUE,
-  CHECK ((route_id IS NULL) = (kind = 'early_close')),
-  CHECK ((route_id IS NULL) = (cast_id IS NULL)),
-  UNIQUE (route_id, kind)
+  CHECK ((route_id IS NULL) = (kind IN ('early_close','quick'))),
+  CHECK ((cast_id IS NULL) = (kind = 'early_close')),
+  UNIQUE (route_id, kind),
+  UNIQUE (cast_id, kind)
 );
 
 -- Seed row → approved agent candidate. Not exported to year.json (agent ingest).

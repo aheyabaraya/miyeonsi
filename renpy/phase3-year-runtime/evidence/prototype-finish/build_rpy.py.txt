@@ -1,0 +1,64 @@
+"""Wrap generated steps into a temporary Ren'Py testcase file (scratch copy only)."""
+import sys, pathlib, re
+steps_path, out, name, state_file = sys.argv[1:5]
+HEAD = '''# Temporary QA walk (scratch copy only, prototype finish): injected calendar state, player name 새내기,
+# config.developer False. Choices and the calendar card go through the same core commands as the buttons
+# (synthetic clicks were flaky in earlier walks); dialogue advances natively.
+init 999 python:
+    config.developer = False
+
+init 140 python:
+    qa_rest = 0
+
+    def qa_inject(name):
+        with open(config.basedir + '/game/' + name, encoding='utf-8') as stream:
+            state = json.load(stream)
+        narrative_core.validate_state(state, catalog)
+        store.run_state = state
+
+    def qa_report(name):
+        ending = run_state.get('ending') or {}
+        data = {'date': narrative_core.date_for(run_state, catalog), 'mode': run_state['mode'],
+                'player': run_state['player']['name'], 'developer': config.developer,
+                'ending': {k: ending.get(k) for k in ('endingID', 'kind', 'gameCastID', 'reason', 'eventID')} if ending else None,
+                'endingSeen': run_state['endingSeen'],
+                'endingTitle': player_ending_title(ending_definition()) if ending else None,
+                'completedEvents': [e for e in run_state['completedEvents'] if e.startswith(('p3.common.m0', 'p3.lua.', 'p3.natsu.'))],
+                'choicesMade': [c for c in run_state['choicesMade'] if c.startswith(('p3.common.m05', 'p3.common.m07', 'p3.lua.', 'p3.natsu.'))],
+                'flags': {c: sorted(k for k in r['flags'] if k in ('dropped', 'cut', 'trend.down1', 'introduced')) for c, r in run_state['relationships'].items()},
+                'affection': {c: r['affection'] for c, r in run_state['relationships'].items()},
+                'structureFingerprint': catalog['structureFingerprint'], 'storyFormat': catalog['raw'].get('format'),
+                'agendaRestByReducer': qa_rest}
+        with open(config.basedir + '/' + name, 'w', encoding='utf-8') as stream:
+            json.dump(data, stream, ensure_ascii=False, indent=1)
+'''
+body = []
+for line in pathlib.Path(steps_path).read_text().splitlines():
+    m = re.match(r'\s*click id "calendar_begin"', line)
+    if m:
+        body.append("    pause 0.6\n    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'begin'))\n    run Jump('narrative_loop')")
+        continue
+    m = re.match(r'\s*click id "([^"]+)"', line)
+    if m:
+        body.append("    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', '%s'))\n    run Jump('narrative_loop')" % m.group(1))
+        continue
+    body.append(line)
+case = '''
+testcase %s:
+    $ _test.timeout = 400.0
+    $ _test.transition_timeout = 0.05
+    $ _preferences.text_cps = 0
+    assert screen "main_menu" timeout 8.0
+    python:
+        activate_route("saeyan")
+    run Start()
+    pause 0.4
+    assert screen "player_setup" timeout 16.0
+    pause 0.5
+    $ qa_inject('%s')
+    $ renpy.show_screen('story_stage')
+    run Jump('narrative_loop')
+    assert screen 'calendar_card' timeout 10.0
+''' % (name, state_file)
+pathlib.Path(out).write_text(HEAD + case + '\n'.join(body) + '\n')
+print('wrote', out)

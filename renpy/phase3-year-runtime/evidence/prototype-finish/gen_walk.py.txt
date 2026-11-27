@@ -1,0 +1,80 @@
+"""Emit a native Ren'Py testcase body from an injected calendar state (same p2_core commands as the buttons).
+
+usage: gen_walk.py <game dir> <state json> <out steps> <mode: july|may>
+july: 7/19 -> Saeyan's events neutral, July common event choices push Saeyan down (Lua up on ties) ->
+      second bad -> Saeyan leaves -> quick ending (expected Lua) -> ending result screen.
+may:  5/24 -> Saeyan alone in May -> wrap-up line -> night summary.
+"""
+import json, sys, pathlib
+G = pathlib.Path(sys.argv[1]); state_path = pathlib.Path(sys.argv[2]); out = pathlib.Path(sys.argv[3]); mode = sys.argv[4]
+sys.path.insert(0, str(G))
+import p2_core as core, content_loader
+cat = content_loader.build_catalog(json.loads((G / 'data/story.json').read_text()), json.loads((G / 'data/text.ko.json').read_text()))
+state = json.loads(state_path.read_text())
+
+
+def delta(o, cid):
+    return sum(e['amount'] for e in o['effects'] if e['kind'] == 'affection' and e['gameCastID'] == cid)
+
+
+steps, beats, shots = [], [], set()
+SHOT_LINES = {'p3.common.m05.end.line.002': 'pf-m05-end-player.png'}
+SHOT_BEATS_CHOICE = {'p3.lua.ending.quick.b1': 'pf-quick-lua-b1-choice.png', 'p3.lua.ending.quick.b2': 'pf-quick-lua-b2-choice.png',
+                     'p3.common.m07.b3': 'pf-m07-b3-choice.png', 'p3.common.m05.b2': 'pf-m05-b2-choice.png'}
+SHOT_BEATS_LINE = {'p3.common.m07.end': 'pf-m07-end.png', 'p3.lua.ending.quick.entry': 'pf-quick-lua-entry.png',
+                   'p3.lua.ending.quick.end': 'pf-quick-lua-end.png', 'p3.common.m05.end': 'pf-m05-end.png'}
+stop = (lambda s: s['mode'] == 'ending') if mode == 'july' else (lambda s: s['mode'] == 'night')
+while not stop(state):
+    m = state['mode']
+    if m == 'calendar':
+        c = core.command_for(state, 'begin'); steps.append('    click id "calendar_begin"')
+    elif m == 'agenda':
+        steps.append("    $ store.qa_rest += 1\n    $ store.run_state = narrative_core.execute(copy.deepcopy(run_state), catalog, narrative_core.command_for(run_state, 'rest'))[0]\n    run Jump('narrative_loop')\n    pause 0.5")
+        c = core.command_for(state, 'rest'); state, st = core.execute(state, cat, c)
+        steps.append('    assert eval run_state["revision"] >= %d timeout 10.0' % state['revision']); continue
+    elif m == 'story':
+        node = core.current_node(state, cat)
+        key = (node['eventID'], node.get('beat'))
+        if key not in beats: beats.append(key)
+        if node['kind'] == 'choice':
+            opts = sorted([o for o in node['options'] if core.evaluate(o.get('requires'), state, cat)], key=lambda o: o.get('displayOrder', 0))
+            if node['eventID'] == 'p3.common.m07':
+                pick = min(opts, key=lambda o: (delta(o, 'cast.01'), -delta(o, 'cast.04'), o.get('displayOrder', 0)))
+            elif node['eventID'] == 'p3.common.m05' and mode == 'may':
+                pick = max(opts, key=lambda o: (delta(o, 'cast.01'), -o.get('displayOrder', 0)))
+            elif node['eventID'].endswith('.ending.quick'):
+                pick = opts[0]
+            else:
+                pick = min(opts, key=lambda o: (abs(delta(o, 'cast.01')), o.get('displayOrder', 0)))
+            c = core.command_for(state, 'choose', pick['id'])
+            beat = node.get('beat')
+            if beat in SHOT_BEATS_CHOICE and beat not in shots:
+                steps.append("    pause 0.8\n    screenshot '%s'" % SHOT_BEATS_CHOICE[beat]); shots.add(beat)
+            steps.append('    pause 0.6\n    click id "%s"' % pick['id'])
+        elif node['kind'] == 'dialogue':
+            beat = node.get('beat')
+            if node['id'] in SHOT_LINES and node['id'] not in shots:
+                steps.append("    pause 0.8\n    screenshot '%s'" % SHOT_LINES[node['id']]); shots.add(node['id'])
+            elif beat in SHOT_BEATS_LINE and beat not in shots:
+                steps.append("    pause 0.8\n    screenshot '%s'" % SHOT_BEATS_LINE[beat]); shots.add(beat)
+            c = core.command_for(state, 'advance')
+        else:
+            c = core.command_for(state, 'advance'); state, st = core.execute(state, cat, c)
+            assert st == 'Committed'
+            steps.append('    assert eval run_state["revision"] >= %d timeout 10.0' % state['revision'])
+            continue
+    else:
+        raise SystemExit('unexpected mode ' + m)
+    state, st = core.execute(state, cat, c); assert st == 'Committed', st
+    if m == 'story' and node['kind'] == 'dialogue':
+        steps.append('    advance until eval run_state["revision"] >= %d' % state['revision'])
+    else:
+        steps.append('    assert eval run_state["revision"] >= %d timeout 10.0' % state['revision'])
+if mode == 'july':
+    steps.append("    assert screen 'ending_result' timeout 10.0\n    pause 0.8\n    screenshot 'pf-quick-lua-result.png'\n    $ qa_report('qa-pf-july.json')")
+else:
+    steps.append("    assert screen 'night_summary' timeout 10.0\n    pause 0.8\n    screenshot 'pf-night-0524.png'\n    $ qa_report('qa-pf-may.json')")
+print(len(steps), 'steps; final ending', (state.get('ending') or {}).get('endingID'), 'reason', (state.get('ending') or {}).get('reason'))
+print('beats:', ' '.join(b or e for e, b in beats))
+print('affection', {c: r['affection'] for c, r in state['relationships'].items()})
+out.write_text("\n".join(steps) + "\n")

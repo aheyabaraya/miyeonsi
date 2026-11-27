@@ -212,7 +212,7 @@ def ending_title(ending, catalog, qa_mark=True):
     cast_id = ending.get('gameCastID')
     prefix = catalog['casts'].get(cast_id, {}).get('name', '공통')
     kind = {'happy': '행복 계열 초안', 'hidden': '히든 계열 초안',
-            'bad': '배드 계열 초안'}.get(ending.get('kind'), '조기 종료 초안')
+            'bad': '배드 계열 초안', 'quick': '짧은 결말 초안'}.get(ending.get('kind'), '조기 종료 초안')
     suffix = " (QA)" if qa_mark else ""
     return prefix + " · " + kind + suffix
 

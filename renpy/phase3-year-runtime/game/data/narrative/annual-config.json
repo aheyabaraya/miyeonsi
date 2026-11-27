@@ -13,12 +13,31 @@
         "approach": "private_reflection",
         "disclosure": "gradual"
       }
+    },
+    "profile.ISTP": {
+      "mbti": "ISTP",
+      "parameters": {
+        "approach": "shared_action",
+        "disclosure": "gradual"
+      }
     }
   },
   "characters": {
     "saeyan.annual": {
       "canonicalMemberID": "M01",
       "profileID": "profile.ENFP",
+      "parameterOverrides": {},
+      "voiceOverrides": {}
+    },
+    "lua.quick": {
+      "canonicalMemberID": "M04",
+      "profileID": "profile.INFP",
+      "parameterOverrides": {},
+      "voiceOverrides": {}
+    },
+    "natsu.quick": {
+      "canonicalMemberID": "M08",
+      "profileID": "profile.ISTP",
       "parameterOverrides": {},
       "voiceOverrides": {}
     }
@@ -74,6 +93,8 @@
     "p3.saeyan.ending.happy": "saeyan.annual",
     "p3.saeyan.ending.hidden": "saeyan.annual",
     "p3.saeyan.ending.bad": "saeyan.annual",
-    "p3.common.ending.early_close": null
+    "p3.common.ending.early_close": null,
+    "p3.lua.ending.quick": "lua.quick",
+    "p3.natsu.ending.quick": "natsu.quick"
   }
 }

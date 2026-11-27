@@ -61,3 +61,29 @@ def settle(relationships, event_id, tracked, checkpoint=None, conclusion=True):
 
 def end_emotion(active):
     return {'endemo': active, 'emotion': None}
+
+
+def all_departed(relationships, route_casts):
+    casts = list(route_casts)
+    return bool(casts) and all(relationships[cid]['flags'].get('dropped') or
+                               relationships[cid]['flags'].get('cut') for cid in casts)
+
+
+def close_year(relationships, route_casts):
+    """Resolve the first departure close using seed order, breaking ties by that order."""
+    if not all_departed(relationships, route_casts):
+        raise ValueError('Route heroines have not all departed')
+    rule = jsonl('rule_quick_ending')
+    minimum = rule[0]['min_affection'] if rule else None
+    best = None
+    if minimum is not None:
+        for ending in sorted((r for r in jsonl('ending') if r['kind'] == 'quick'),
+                             key=lambda r: r['sort_order']):
+            cid = ending['cast_id']
+            row = relationships[cid]
+            flags = row['flags']
+            affection = row['affection']
+            if (flags.get('introduced') and not flags.get('dropped') and not flags.get('cut') and
+                    affection >= minimum and (best is None or affection > best[0])):
+                best = (affection, cid)
+    return {'ending': 'quick' if best else 'early_close', 'cast': best[1] if best else None}

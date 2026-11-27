@@ -99,7 +99,7 @@
   {
    "sceneID": "m07.b4",
    "lines": [
-    {"speaker": "narrator", "text": "정문 거리를 빠져나와 도서관 2층 열람실로 왔다. 창밖으로 먹구름이 몰려오고 있었다."},
+    {"speaker": "narrator", "text": "더위를 피해 도서관 2층 열람실로 들어왔다. 창밖으로 먹구름이 몰려오고 있었다."},
     {"speaker": "saeyan", "text": "3월부터 모은 캠퍼스 사진 열두 칸, 여름 공모전에 내 볼래. 이번엔 진짜로 할 거야."},
     {"speaker": "narrator", "text": "{cast:cast.08|이} 외장하드를 노트북에 꽂아 주었다. {cast:cast.04|은} 공모전 안내문을 조용히 읽었다."},
     {"speaker": "lua", "text": "마감이 8월 말이네. 시간은 있어 보여."}
@@ -125,7 +125,7 @@
   {
    "sceneID": "m07.b5",
    "lines": [
-    {"speaker": "narrator", "text": "도서관이 문을 닫은 뒤 정문 거리에서 늦은 저녁을 먹고 나오자, 소나기가 쏟아졌다."},
+    {"speaker": "narrator", "text": "해가 진 뒤 정문 거리에서 늦은 저녁을 먹고 나오자, 소나기가 쏟아졌다."},
     {"speaker": "narrator", "text": "버스 정류장 앞, 우산은 하나뿐이었다. 젖은 네온이 길바닥에 번졌다."},
     {"speaker": "saeyan", "text": "와, 시원하다! 이 비 맞으니까 더위가 싹 날아가."},
     {"speaker": "narrator", "text": "{cast:cast.04|은} 가게 처마 밑에 서 있었고, {cast:cast.08|은} 편의점 쪽으로 뛰어갈 채비를 했다."}
@@ -151,7 +151,7 @@
   {
    "sceneID": "ev.2024-07.summer.ending",
    "lines": [
-    {"speaker": "naingi", "text": "왔냐. 우산 꼴 보니까 비 제대로 맞았네."},
+    {"speaker": "naingi", "text": "왔냐. 우산 꼴 보니까 오는 길에 비 제대로 맞았네."},
     {"speaker": "player", "text": "계절학기 끝났어. 이제 진짜 방학이야."},
     {"speaker": "naingi", "text": "방학이든 뭐든, 이 잘생긴 얼굴은 캠퍼스 밖으로 못 나가거든."},
     {"speaker": "naingi", "text": "자, 빗소리 들으면서 오늘 하루 정리해 보자."}

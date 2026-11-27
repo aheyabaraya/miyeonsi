@@ -46,7 +46,9 @@ RECIPIENT_SCREENS = (
 ANNUAL_EVENT_COUNT = 51
 # F84 (PR #47): the four common events m03/m05/m07/m10 are multi-beat events (they carry a
 # beatChain) appended after the 51 annual events, so year.json lists 51 + 4 = 55 events.
-MERGED_EVENT_IDS = ("p3.common.m03", "p3.common.m05", "p3.common.m07", "p3.common.m10")
+# F16 common events (#47) plus the quick-ending events from the early-close exception route (#52).
+MERGED_EVENT_IDS = ("p3.common.m03", "p3.common.m05", "p3.common.m07", "p3.common.m10",
+                    "p3.lua.ending.quick", "p3.natsu.ending.quick")
 
 
 def year_catalog():
