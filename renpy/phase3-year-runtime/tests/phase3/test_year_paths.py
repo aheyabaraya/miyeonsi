@@ -304,6 +304,37 @@ class AnnualLegalPaths(unittest.TestCase):
             self.assertNotIn('p3.saeyan.ending.hidden.line.007', shown)
             SPECIAL['hidden-memory-' + '-'.join(omitted)] = run
 
+    def full_stage_common_run(self):
+        """Score focus (PR #50): a rotate beat of a common event is skipped while the heroine it opens to is
+        absent. The witness runs leave Lua and Natsu under the presence floors, so this run keeps all three
+        above them (start 60, the option with the largest total affection gain) to reach every common-event
+        choice. Real commands only; checkpoints are the states at each common-event choice node."""
+        state = core.new_run(self.catalog, '검수', 'full-stage-common', profile_id='qa.initial.0', comparison='gt')
+        for cid in ('cast.01', 'cast.04', 'cast.08'):
+            state['relationships'][cid]['affection'] = 60
+        checkpoints = {}
+        for _ in range(6000):
+            if 'p3.common.m10' in state['completedEvents'] or state['mode'] not in ('calendar', 'night', 'agenda', 'story'):
+                break
+            mode = state['mode']
+            if mode == 'story':
+                node = core.current_node(state, self.catalog)
+                if node['kind'] == 'choice':
+                    if node['eventID'].startswith('p3.common.m'):
+                        checkpoints[node['id']] = copy.deepcopy(state)
+                    options = [o for o in node['options'] if core.evaluate(o.get('requires'), state, self.catalog)]
+                    best = max(options, key=lambda o: (sum(e['amount'] for e in o['effects'] if e['kind'] == 'affection'),
+                                                       -o.get('displayOrder', 0)))
+                    command = core.command_for(state, 'choose', best['id'])
+                else:
+                    command = core.command_for(state, 'advance')
+            else:
+                command = core.command_for(state, {'calendar': 'begin', 'night': 'next_day', 'agenda': 'rest'}[mode])
+            state, status = core.execute(state, self.catalog, command)
+            self.assertEqual(status, 'Committed')
+        self.assertIn('p3.common.m10', state['completedEvents'])
+        return type('FullStageRun', (), {'label': 'full-stage-common', 'choice_states': checkpoints})()
+
     def cover_enabled_choice_suffixes(self, run, seen):
         for _key, checkpoint in run.choice_states.items():
             node = core.current_node(checkpoint, self.catalog)
@@ -350,6 +381,7 @@ class AnnualLegalPaths(unittest.TestCase):
             extra.run_until(lambda s: s['mode'] == 'story' and core.current_node(s, self.catalog)['kind'] == 'choice'
                             and core.current_node(s, self.catalog).get('eventID') == 'p3.saeyan.project')
             self.cover_enabled_choice_suffixes(extra, seen)
+        self.cover_enabled_choice_suffixes(self.full_stage_common_run(), seen)
         self.assertEqual(seen, self.catalog['choiceIDs'])
         self.assertEqual(len(seen), len(self.catalog['choiceIDs']))
 

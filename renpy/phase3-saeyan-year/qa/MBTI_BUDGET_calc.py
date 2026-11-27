@@ -100,13 +100,20 @@ n_post = sum(len(main_gain[d]) for d in post_main)
 BASE_PLAN = {'2024-02-23': ['archive', 'b01'], '2024-04-19': ['b02'], '2024-05-24': ['recording'],
              '2024-06-21': ['b03'], '2024-08-23': ['b04', 'b05']}
 entry_date = {eid: d for d, day in zip(dates, calendar) for eid in mandatory(day)}
+def absent_guard(when):
+    """A score-focus fallback (+5 only while other heroines are absent) is not a chance on a full stage."""
+    if not isinstance(when, dict):
+        return False
+    return when.get('kind') == 'not' or any(absent_guard(c) for c in when.get('conditions', []))
+
+
 EV16 = []   # (date, beat node, option): Saeyan's +5 option in each merged-event beat, calendar order
 for d, day in zip(dates, calendar):
     for eid in mandatory(day):
         for beat in events[eid].get('beatChain') or []:
             for option in (beat.get('choice') or {}).get('options', []):
                 if any(e['kind'] == 'affection' and e.get('gameCastID') == CAST and e['amount'] == 5
-                       for e in option.get('effects', [])):
+                       and not absent_guard(e.get('when')) for e in option.get('effects', [])):
                     EV16.append((d, beat['id'], option['id']))
 
 

@@ -128,6 +128,8 @@ FIELD_CLASSES = (
     ('events[].beatChain[].activeCastIDs', TEXT),
     # Who stands on stage when that depends on an earlier choice (`@focus`): display only, keeps saves.
     ('events[].beatChain[].activeCastByChoice', TEXT),
+    # Score focus (PR #50): a beat is skipped while this condition is false (changes the flow).
+    ('events[].beatChain[].showWhen', STRUCTURE),
     ('events[].beatChain[].displayOrder', TEXT),
     ('farewellEvents', STRUCTURE),
     ('events[].title', TEXT),

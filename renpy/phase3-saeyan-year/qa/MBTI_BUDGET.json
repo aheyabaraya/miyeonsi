@@ -4,7 +4,7 @@
   "runtimeReachabilityVerified": "by tests/phase3/test_year_paths.py, which replays every witness with real commands",
   "sources": {
     "year": "renpy/phase3-year-runtime/game/data/year.json",
-    "yearSHA256": "a7a8acaefb9a2bf8cc128815b78179eba378d2f6474d754e291f83e42abdea90",
+    "yearSHA256": "85d7a8233ffcd8ee184b8a5c48aa5202173aa9b20ebfda447fd76a4c6d495a51",
     "approvedRules": "renpy/phase3-year-runtime/game/data/narrative/approved-rules.json",
     "approvedRulesSHA256": "5e36c0709cc9eaea4c0578d07343235486180be53cfbdec2cb494ba1b09994b5",
     "window": "db/tools/eventsys/window.py"

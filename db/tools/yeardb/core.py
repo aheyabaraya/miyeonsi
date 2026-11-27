@@ -686,6 +686,10 @@ def db_to_year(conn):
             for bid in bids:
                 beat = beat_by_id[bid]
                 extra_beat = json.loads(beat['extra_json'] or 'null') or {}
+                extra_beat.pop('scoreFocus', None)   # design input of the score-focus rule, not runtime data
+                show_id = extra_beat.pop('showWhenConditionID', None)
+                if show_id is not None:
+                    extra_beat['showWhen'] = cond(show_id)   # skipped (no choice, no effects) while false
                 roles = extra_beat.pop('presentRoles', None)
                 if roles:
                     by_choice = resolve_present_roles(conn, eid, bid, roles)[0]
@@ -716,6 +720,7 @@ def db_to_year(conn):
         if variants:
             ev['reasonVariantLines'] = variants
         extra = json.loads(e['extra_json'])
+        extra.pop('pacing', None)   # design input of the score-focus rule (EV16 count), not runtime data
         ev.update(extra)
         events.append(ordered(ev, ORDER['event']))
 

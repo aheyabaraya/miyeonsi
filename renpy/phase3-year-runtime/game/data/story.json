@@ -15760,6 +15760,13 @@
       "placeKey": "event.p3.common.m03.p3.common.m03.b1.scene.place",
       "sceneID": "m03.b1",
       "weatherKey": "event.p3.common.m03.p3.common.m03.b1.scene.weather"
+     },
+     "showWhen": {
+      "gameCastID": "cast.01",
+      "id": "present",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
      }
     },
     {
@@ -15777,6 +15784,13 @@
       "placeKey": "event.p3.common.m03.p3.common.m03.b2.scene.place",
       "sceneID": "m03.b2",
       "weatherKey": "event.p3.common.m03.p3.common.m03.b2.scene.weather"
+     },
+     "showWhen": {
+      "gameCastID": "cast.08",
+      "id": "present",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
      }
     },
     {
@@ -15794,6 +15808,13 @@
       "placeKey": "event.p3.common.m03.p3.common.m03.b3.scene.place",
       "sceneID": "m03.b3",
       "weatherKey": "event.p3.common.m03.p3.common.m03.b3.scene.weather"
+     },
+     "showWhen": {
+      "gameCastID": "cast.04",
+      "id": "present",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
      }
     },
     {
@@ -15811,6 +15832,13 @@
       "placeKey": "event.p3.common.m03.p3.common.m03.b4.scene.place",
       "sceneID": "m03.b4",
       "weatherKey": "event.p3.common.m03.p3.common.m03.b4.scene.weather"
+     },
+     "showWhen": {
+      "gameCastID": "cast.08",
+      "id": "present",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
      }
     },
     {
@@ -18407,6 +18435,13 @@
       "placeKey": "event.p3.common.m05.p3.common.m05.b1.scene.place",
       "sceneID": "m05.b1",
       "weatherKey": "event.p3.common.m05.p3.common.m05.b1.scene.weather"
+     },
+     "showWhen": {
+      "gameCastID": "cast.04",
+      "id": "present",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
      }
     },
     {
@@ -18441,6 +18476,13 @@
       "placeKey": "event.p3.common.m05.p3.common.m05.b3.scene.place",
       "sceneID": "m05.b3",
       "weatherKey": "event.p3.common.m05.p3.common.m05.b3.scene.weather"
+     },
+     "showWhen": {
+      "gameCastID": "cast.08",
+      "id": "present",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
      }
     },
     {
@@ -18458,6 +18500,13 @@
       "placeKey": "event.p3.common.m05.p3.common.m05.b4.scene.place",
       "sceneID": "m05.b4",
       "weatherKey": "event.p3.common.m05.p3.common.m05.b4.scene.weather"
+     },
+     "showWhen": {
+      "gameCastID": "cast.04",
+      "id": "present",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
      }
     },
     {
@@ -18664,18 +18713,6 @@
           "scope": "relationship",
           "value": true
          }
-        },
-        {
-         "amount": 5,
-         "gameCastID": "cast.08",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.08",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
         }
        ],
        "id": "p3.common.m05.b1.choice.a",
@@ -18686,6 +18723,18 @@
       {
        "displayOrder": 1,
        "effects": [
+        {
+         "amount": 5,
+         "gameCastID": "cast.04",
+         "kind": "affection",
+         "when": {
+          "gameCastID": "cast.04",
+          "id": "present",
+          "kind": "flag",
+          "scope": "relationship",
+          "value": true
+         }
+        },
         {
          "amount": -5,
          "gameCastID": "cast.08",
@@ -19336,6 +19385,18 @@
           "scope": "relationship",
           "value": true
          }
+        },
+        {
+         "amount": 5,
+         "gameCastID": "cast.08",
+         "kind": "affection",
+         "when": {
+          "gameCastID": "cast.08",
+          "id": "present",
+          "kind": "flag",
+          "scope": "relationship",
+          "value": true
+         }
         }
        ],
        "id": "p3.common.m05.b3.choice.a",
@@ -19346,18 +19407,6 @@
       {
        "displayOrder": 1,
        "effects": [
-        {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.04",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
         {
          "amount": -5,
          "gameCastID": "cast.08",
@@ -19820,7 +19869,50 @@
      "options": [
       {
        "displayOrder": 0,
-       "effects": [],
+       "effects": [
+        {
+         "amount": 5,
+         "gameCastID": "cast.01",
+         "kind": "affection",
+         "when": {
+          "conditions": [
+           {
+            "conditions": [
+             {
+              "condition": {
+               "gameCastID": "cast.04",
+               "id": "present",
+               "kind": "flag",
+               "scope": "relationship",
+               "value": true
+              },
+              "kind": "not"
+             },
+             {
+              "condition": {
+               "gameCastID": "cast.08",
+               "id": "present",
+               "kind": "flag",
+               "scope": "relationship",
+               "value": true
+              },
+              "kind": "not"
+             }
+            ],
+            "kind": "all"
+           },
+           {
+            "gameCastID": "cast.01",
+            "id": "present",
+            "kind": "flag",
+            "scope": "relationship",
+            "value": true
+           }
+          ],
+          "kind": "all"
+         }
+        }
+       ],
        "id": "p3.common.m05.b5.choice.a",
        "next": "p3.common.m05.b5.choice.a.line.001",
        "requires": {
@@ -21267,6 +21359,13 @@
       "placeKey": "event.p3.common.m07.p3.common.m07.b1.scene.place",
       "sceneID": "m07.b1",
       "weatherKey": "event.p3.common.m07.p3.common.m07.b1.scene.weather"
+     },
+     "showWhen": {
+      "gameCastID": "cast.08",
+      "id": "present",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
      }
     },
     {
@@ -21301,6 +21400,13 @@
       "placeKey": "event.p3.common.m07.p3.common.m07.b3.scene.place",
       "sceneID": "m07.b3",
       "weatherKey": "event.p3.common.m07.p3.common.m07.b3.scene.weather"
+     },
+     "showWhen": {
+      "gameCastID": "cast.01",
+      "id": "present",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
      }
     },
     {
@@ -21318,6 +21424,13 @@
       "placeKey": "event.p3.common.m07.p3.common.m07.b4.scene.place",
       "sceneID": "m07.b4",
       "weatherKey": "event.p3.common.m07.p3.common.m07.b4.scene.weather"
+     },
+     "showWhen": {
+      "gameCastID": "cast.04",
+      "id": "present",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
      }
     },
     {
@@ -21335,6 +21448,13 @@
       "placeKey": "event.p3.common.m07.p3.common.m07.b5.scene.place",
       "sceneID": "m07.b5",
       "weatherKey": "event.p3.common.m07.p3.common.m07.b5.scene.weather"
+     },
+     "showWhen": {
+      "gameCastID": "cast.08",
+      "id": "present",
+      "kind": "flag",
+      "scope": "relationship",
+      "value": true
      }
     },
     {
@@ -24235,6 +24355,25 @@
       "placeKey": "event.p3.common.m10.p3.common.m10.b1.scene.place",
       "sceneID": "m10.b1",
       "weatherKey": "event.p3.common.m10.p3.common.m10.b1.scene.weather"
+     },
+     "showWhen": {
+      "conditions": [
+       {
+        "gameCastID": "cast.04",
+        "id": "present",
+        "kind": "flag",
+        "scope": "relationship",
+        "value": true
+       },
+       {
+        "gameCastID": "cast.08",
+        "id": "present",
+        "kind": "flag",
+        "scope": "relationship",
+        "value": true
+       }
+      ],
+      "kind": "any"
      }
     },
     {
@@ -24252,6 +24391,25 @@
       "placeKey": "event.p3.common.m10.p3.common.m10.b2.scene.place",
       "sceneID": "m10.b2",
       "weatherKey": "event.p3.common.m10.p3.common.m10.b2.scene.weather"
+     },
+     "showWhen": {
+      "conditions": [
+       {
+        "gameCastID": "cast.04",
+        "id": "present",
+        "kind": "flag",
+        "scope": "relationship",
+        "value": true
+       },
+       {
+        "gameCastID": "cast.08",
+        "id": "present",
+        "kind": "flag",
+        "scope": "relationship",
+        "value": true
+       }
+      ],
+      "kind": "any"
      }
     },
     {
@@ -24269,6 +24427,25 @@
       "placeKey": "event.p3.common.m10.p3.common.m10.b3.scene.place",
       "sceneID": "m10.b3",
       "weatherKey": "event.p3.common.m10.p3.common.m10.b3.scene.weather"
+     },
+     "showWhen": {
+      "conditions": [
+       {
+        "gameCastID": "cast.04",
+        "id": "present",
+        "kind": "flag",
+        "scope": "relationship",
+        "value": true
+       },
+       {
+        "gameCastID": "cast.08",
+        "id": "present",
+        "kind": "flag",
+        "scope": "relationship",
+        "value": true
+       }
+      ],
+      "kind": "any"
      }
     },
     {
@@ -24303,6 +24480,25 @@
       "placeKey": "event.p3.common.m10.p3.common.m10.b5.scene.place",
       "sceneID": "m10.b5",
       "weatherKey": "event.p3.common.m10.p3.common.m10.b5.scene.weather"
+     },
+     "showWhen": {
+      "conditions": [
+       {
+        "gameCastID": "cast.04",
+        "id": "present",
+        "kind": "flag",
+        "scope": "relationship",
+        "value": true
+       },
+       {
+        "gameCastID": "cast.08",
+        "id": "present",
+        "kind": "flag",
+        "scope": "relationship",
+        "value": true
+       }
+      ],
+      "kind": "any"
      }
     },
     {

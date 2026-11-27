@@ -11,10 +11,6 @@
     "pacingSource": "F83 Founder review 2026-11-27: pacing by distribution; docs/design-book/parts/affection-cap.md"
   },
   "beatFlags": {
-    "m03.b1": {"capSlots": []},
-    "m03.b2": {"capSlots": ["@main", "@a"]},
-    "m03.b3": {"capSlots": ["@main", "@b"]},
-    "m03.b4": {"capSlots": ["@main", "@a"]},
     "m03.b6": {"highExpectation": true, "source": "docs/design/event-system/first-month.md 4 b6; 15 page date invitation"}
   },
   "events": [
@@ -23,6 +19,7 @@
       "templateID": "tpl.monthly.v1",
       "monthKey": "2024-05",
       "date": "2024-05-24",
+      "pacing": {"mainChances": 1, "source": "EV16 option A (Founder 2026-11-27, PR #50 review)"},
       "insertAfter": "p3.saeyan.showing",
       "derivedSlots": {
         "@d": "prototype.md 4.3 focus D"
@@ -50,7 +47,7 @@
       "beats": [
         {
           "beatID": "m05.b1",
-          "capSlots": ["@main", "@a"],
+          "scoreFocus": "rotate",
           "order": 100,
           "place": "학생회관",
           "slots": [
@@ -81,7 +78,7 @@
         },
         {
           "beatID": "m05.b2",
-          "capSlots": [],
+          "scoreFocus": "shared",
           "order": 200,
           "place": "축제장",
           "slots": [
@@ -128,7 +125,7 @@
         },
         {
           "beatID": "m05.b3",
-          "capSlots": ["@main", "@b"],
+          "scoreFocus": "rotate",
           "order": 300,
           "place": "운동장",
           "slots": [
@@ -159,7 +156,7 @@
         },
         {
           "beatID": "m05.b4",
-          "capSlots": ["@main", "@b"],
+          "scoreFocus": "rotate",
           "order": 400,
           "place": "축제장",
           "slots": [
@@ -210,7 +207,7 @@
         },
         {
           "beatID": "m05.b5",
-          "capSlots": ["@main"],
+          "scoreFocus": "shared",
           "order": 500,
           "place": "운동장",
           "slots": [
@@ -287,6 +284,7 @@
       "templateID": "tpl.monthly.v1",
       "monthKey": "2024-07",
       "date": "2024-07-19",
+      "pacing": {"mainChances": 2, "source": "EV16 option A (Founder 2026-11-27, PR #50 review)"},
       "insertAfter": "p3.saeyan.summer",
       "slotCandidates": {
         "@main": [
@@ -311,7 +309,7 @@
       "beats": [
         {
           "beatID": "m07.b1",
-          "capSlots": ["@main", "@a"],
+          "scoreFocus": "rotate",
           "order": 100,
           "place": "경영학관",
           "slots": [
@@ -342,7 +340,7 @@
         },
         {
           "beatID": "m07.b2",
-          "capSlots": [],
+          "scoreFocus": "shared",
           "order": 200,
           "place": "식당",
           "slots": [
@@ -389,7 +387,7 @@
         },
         {
           "beatID": "m07.b3",
-          "capSlots": ["@a", "@b"],
+          "scoreFocus": "rotate",
           "order": 300,
           "place": "정문 거리",
           "slots": [
@@ -420,7 +418,7 @@
         },
         {
           "beatID": "m07.b4",
-          "capSlots": ["@main", "@b"],
+          "scoreFocus": "rotate",
           "order": 400,
           "place": "도서관",
           "slots": [
@@ -471,7 +469,7 @@
         },
         {
           "beatID": "m07.b5",
-          "capSlots": ["@main", "@a"],
+          "scoreFocus": "rotate",
           "order": 500,
           "place": "정문 거리",
           "slots": [
@@ -522,6 +520,7 @@
       "templateID": "tpl.monthly.v1",
       "monthKey": "2024-10",
       "date": "2024-10-25",
+      "pacing": {"mainChances": 2, "source": "EV16 option A (Founder 2026-11-27, PR #50 review)"},
       "insertBefore": "p3.common.exam",
       "derivedSlots": {
         "@d": "prototype.md 4.3 focus D"
@@ -549,7 +548,7 @@
       "beats": [
         {
           "beatID": "m10.b1",
-          "capSlots": ["@main"],
+          "scoreFocus": "rotate",
           "order": 100,
           "place": "도서관",
           "slots": [
@@ -580,7 +579,7 @@
         },
         {
           "beatID": "m10.b2",
-          "capSlots": ["@main"],
+          "scoreFocus": "rotate",
           "order": 200,
           "place": "도서관",
           "slots": [
@@ -611,7 +610,7 @@
         },
         {
           "beatID": "m10.b3",
-          "capSlots": ["@main"],
+          "scoreFocus": "rotate",
           "order": 300,
           "place": "도서관",
           "slots": [
@@ -642,6 +641,7 @@
         },
         {
           "beatID": "m10.b4",
+          "scoreFocus": "shared",
           "order": 400,
           "place": "도서관 앞",
           "slots": [
@@ -688,7 +688,7 @@
         },
         {
           "beatID": "m10.b5",
-          "capSlots": ["@main"],
+          "scoreFocus": "rotate",
           "order": 500,
           "place": "기숙사",
           "slots": [
@@ -739,6 +739,7 @@
         },
         {
           "beatID": "m10.b6",
+          "scoreFocus": "shared",
           "order": 600,
           "place": "도서관",
           "slots": [

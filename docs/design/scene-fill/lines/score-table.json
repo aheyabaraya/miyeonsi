@@ -5,6 +5,13 @@
    "slots": [
     "@main"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@main"
+    ],
+    "fallback": []
+   },
    "situationTag": "after_crowd_peak",
    "options": [
     {
@@ -54,6 +61,13 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@b"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -109,6 +123,13 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -164,6 +185,13 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@b"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -219,6 +247,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main",
+     "@a",
+     "@b"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -272,6 +309,13 @@
    "slots": [
     "@focus"
    ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@focus"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -329,6 +373,13 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -341,7 +392,7 @@
      "deltas": {
       "cast.01": -5,
       "cast.04": -5,
-      "cast.08": 5
+      "cast.08": 0
      }
     },
     {
@@ -353,7 +404,7 @@
      "favors": null,
      "deltas": {
       "cast.01": 0,
-      "cast.04": 0,
+      "cast.04": 5,
       "cast.08": -5
      }
     },
@@ -384,6 +435,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main",
+     "@a",
+     "@b"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -442,6 +502,13 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@b"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -454,7 +521,7 @@
      "deltas": {
       "cast.01": -5,
       "cast.04": -5,
-      "cast.08": 0
+      "cast.08": 5
      }
     },
     {
@@ -466,7 +533,7 @@
      "favors": null,
      "deltas": {
       "cast.01": 0,
-      "cast.04": 5,
+      "cast.04": 0,
       "cast.08": -5
      }
     },
@@ -497,6 +564,13 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a"
+    ],
+    "fallback": []
+   },
    "situationTag": "practical_social_task",
    "options": [
     {
@@ -552,6 +626,16 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@a",
+     "@b"
+    ],
+    "fallback": [
+     "@main"
+    ]
+   },
    "situationTag": null,
    "options": [
     {
@@ -565,6 +649,15 @@
       "cast.01": 0,
       "cast.04": 0,
       "cast.08": 0
+     },
+     "fallback": {
+      "cast.01": {
+       "amount": 5,
+       "unlessPresent": [
+        "cast.04",
+        "cast.08"
+       ]
+      }
      }
     },
     {
@@ -609,6 +702,13 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@b"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -664,6 +764,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main",
+     "@a",
+     "@b"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -722,6 +831,13 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@main"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -777,6 +893,13 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a"
+    ],
+    "fallback": []
+   },
    "situationTag": "own_passion_project",
    "options": [
     {
@@ -832,6 +955,13 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@b"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -889,6 +1019,14 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a",
+     "@b"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -944,6 +1082,14 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a",
+     "@b"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -999,6 +1145,14 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a",
+     "@b"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -1054,6 +1208,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main",
+     "@a",
+     "@b"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {
@@ -1112,6 +1275,14 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a",
+     "@b"
+    ],
+    "fallback": []
+   },
    "situationTag": "long_alone",
    "options": [
     {
@@ -1167,6 +1338,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main",
+     "@a",
+     "@b"
+    ],
+    "fallback": []
+   },
    "situationTag": null,
    "options": [
     {

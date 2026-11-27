@@ -19,6 +19,7 @@ Rerunnable: rows it owns are removed first (event IDs `p3.common.m03|m05|m07|m10
 Usage (repo root): python3 -m db.tools.eventsys seed-scenes
 """
 import json
+from . import rules
 from .model import ROOT
 
 SEED = ROOT / 'db/seed'
@@ -330,6 +331,10 @@ def build():
         union = list(dict.fromkeys(SLOT_CAST[slot] for scene in ev['scenes'] for slot in scene['present'] if slot in SLOT_CAST))
         b.event(group, ev['title'], entry_scene, ev, union, list(SLOT_CAST.values()))
         b.t['event'][-1]['extra_json']['conclusion'] = True
+        fixture_event = _fixture_event(ev['eventID'])
+        if fixture_event.get('pacing'):
+            # EV16 count of @main chances in this event (design input of the score-focus rule; not exported).
+            b.t['event'][-1]['extra_json']['pacing'] = {'mainChances': fixture_event['pacing']['mainChances']}
         _presence(b, group, prefix)
         _conclusion_flags(b, group)
         meets = set()       # heroines present in any scene of this event
@@ -353,6 +358,13 @@ def build():
             # resolve, unless db/pending_rule_exceptions.json lists it with a reason.
             if any(role not in SLOT_CAST for role in scene['present']):
                 beat_extra['presentRoles'] = list(scene['present'])
+            if fixture_beat:
+                # Template contract (PR #50 review): the beat carries its score-focus policy, never slot lists.
+                beat_extra['scoreFocus'] = rules.focus_mode(fixture_beat)
+                show = rules.show_slots(fixture_beat)
+                if show is not None:
+                    # Rule step 5: a rotate beat plays only while a heroine it opens to is present.
+                    beat_extra['showWhenConditionID'] = b.cond(('any', [('present', SLOT_CAST[slot]) for slot in show]))
             focus_from = None
             if '@focus' in scene['present']:
                 source = (FOCUS_FROM.get(ev['eventID']) or {}).get('fromBeat')
@@ -436,6 +448,11 @@ def build():
                             b.effect(oid, cid, 5, when=spec)
                     elif amount:
                         b.effect(oid, cid, amount)
+                # Score-focus fallback: the next heroine gains when the ones ahead of her are absent.
+                for cid, row in (score.get('fallback') or {}).items():
+                    if cid in targets:
+                        b.effect(oid, cid, row['amount'],
+                                 when=('all', [('not', ('present', other)) for other in row['unlessPresent']]))
                 # response lines
                 rseq = 0
                 if 'textByFocus' in opt:
@@ -513,6 +530,11 @@ def _focus_sources():
 
 
 FOCUS_FROM = _focus_sources()
+
+
+def _fixture_event(event_id):
+    from .model import events
+    return next(e for e in events() if e['eventID'] == event_id)
 
 
 def _fixture_beats(event_id):

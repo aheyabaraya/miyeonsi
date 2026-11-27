@@ -1,4 +1,4 @@
-# Temporary QA walk for the 2026-11-27 play-check fixes (scratch copy only). Built from evidence/f16/qa_f16.rpy.txt; clicks replaced by the same core commands (synthetic clicks were flaky), dialogue advanced natively.
+# Temporary QA walk (scratch copy only): March from 3/29, then May from an injected 5/24 state with Lua and Natsu below 20. Choices are sent as the same core commands as the buttons (synthetic clicks were flaky); dialogue advances natively.
 # Loads the 2024-03-29 calendar state, then plays the March scene-fill events through the real
 # narrative_loop screens until the 3/29 night summary.
 init 140 python:
@@ -54,44 +54,41 @@ init 140 python:
     qa_lines = 0
     qa_choices = 0
 
-    def qa_inject():
-        with open(config.basedir + '/game/qa-state-0329.json', encoding='utf-8') as stream:
+    def qa_inject(name='qa-state-0329.json'):
+        with open(config.basedir + '/game/' + name, encoding='utf-8') as stream:
             state = json.load(stream)
         narrative_core.validate_state(state, catalog)
         store.run_state = state
 
-    def qa_report():
+    def qa_report(name='qa-f16-report.json'):
         data = {'date': narrative_core.date_for(run_state, catalog), 'mode': run_state['mode'],
                 'events': qa_events, 'badges': qa_badges, 'scenes': qa_scenes,
-                'completed': [e for e in run_state['completedEvents'] if e.startswith('p3.common.m03')],
+                'completed': [e for e in run_state['completedEvents'] if e.startswith('p3.common.m0')], 'choicesMade': [c for c in run_state['choicesMade'] if c.startswith('p3.common.m0')], 'present': {c: bool(r['flags'].get('present')) for c, r in run_state['relationships'].items()},
                 'conclusionFlags': {c: sorted(k for k in r['flags'] if k.startswith('concl.')) for c, r in run_state['relationships'].items()},
                 'affection': {c: r['affection'] for c, r in run_state['relationships'].items()}, 'lines': qa_lines, 'choices': qa_choices, 'rejected': qa_rejected, 'agendaRestByReducer': qa_rest,
                 'natsuIntroduced': run_state['relationships']['cast.08']['flags'].get('introduced'),
                 'tierFlags': {c: {k: v for k, v in r['flags'].items() if k.startswith('tier.')} for c, r in run_state['relationships'].items()},
                 'structureFingerprint': catalog['structureFingerprint'],
                 'storyFormat': catalog['raw'].get('format')}
-        with open(config.basedir + '/qa-f16-report.json', 'w', encoding='utf-8') as stream:
+        with open(config.basedir + '/' + name, 'w', encoding='utf-8') as stream:
             json.dump(data, stream, ensure_ascii=False, indent=1)
 
 testcase nlb_walk:
-    $ _test.timeout = 300.0
+    $ _test.timeout = 420.0
     $ _test.transition_timeout = 0.05
     $ _preferences.text_cps = 0
     assert screen "main_menu" timeout 8.0
-    pause 1.0
-    screenshot 'dbg-title.png'
     python:
         activate_route("saeyan")
     run Start()
     pause 0.4
     assert screen "player_setup" timeout 16.0
     pause 0.5
-    $ qa_inject()
+    $ qa_inject('qa-state-0329.json')
     $ renpy.show_screen('story_stage')
     run Jump('narrative_loop')
     assert screen 'calendar_card' timeout 10.0
-    pause 1.0
-    screenshot 'dbg-calendar.png'
+    pause 0.6
     $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'begin'))
     run Jump('narrative_loop')
     assert eval run_state["revision"] >= 62 timeout 10.0
@@ -210,4 +207,76 @@ testcase nlb_walk:
     assert screen 'night_summary' timeout 10.0
     pause 0.8
     screenshot 'nlb-night-0329.png'
-    $ qa_report()
+    $ qa_report('qa-nlb-march.json')
+    $ qa_inject('qa-state-0524.json')
+    $ store.qa_fired = None
+    run Jump('narrative_loop')
+    assert screen 'calendar_card' timeout 10.0
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'begin'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 173 timeout 10.0
+    advance until eval run_state["revision"] >= 174
+    advance until eval run_state["revision"] >= 175
+    advance until eval run_state["revision"] >= 176
+    advance until eval run_state["revision"] >= 177
+    advance until eval run_state["revision"] >= 178
+    advance until eval run_state["revision"] >= 179
+    advance until eval run_state["revision"] >= 180
+    advance until eval run_state["revision"] >= 181
+    advance until eval run_state["revision"] >= 182
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', 'p3.saeyan.showing.choice.rescue'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 183 timeout 10.0
+    advance until eval run_state["revision"] >= 184
+    advance until eval run_state["revision"] >= 185
+    advance until eval run_state["revision"] >= 186
+    advance until eval run_state["revision"] >= 187
+    advance until eval run_state["revision"] >= 188
+    advance until eval run_state["revision"] >= 189
+    advance until eval run_state["revision"] >= 190
+    advance until eval run_state["revision"] >= 191
+    advance until eval run_state["revision"] >= 193
+    advance until eval run_state["revision"] >= 194
+    advance until eval run_state["revision"] >= 195
+    advance until eval run_state["revision"] >= 196
+    advance until eval run_state["revision"] >= 197
+    pause 0.8
+    screenshot 'nlb-m05-b2-choice.png'
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', 'p3.common.m05.b2.choice.a'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 198 timeout 10.0
+    advance until eval run_state["revision"] >= 199
+    advance until eval run_state["revision"] >= 200
+    advance until eval run_state["revision"] >= 201
+    advance until eval run_state["revision"] >= 202
+    pause 0.8
+    screenshot 'nlb-m05-b5-choice.png'
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', 'p3.common.m05.b5.choice.a'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 203 timeout 10.0
+    advance until eval run_state["revision"] >= 204
+    advance until eval run_state["revision"] >= 205
+    pause 0.8
+    screenshot 'nlb-m05-end.png'
+    advance until eval run_state["revision"] >= 206
+    advance until eval run_state["revision"] >= 207
+    advance until eval run_state["revision"] >= 208
+    advance until eval run_state["revision"] >= 209
+    $ store.qa_rest += 1
+    $ store.run_state = narrative_core.execute(copy.deepcopy(run_state), catalog, narrative_core.command_for(run_state, 'rest'))[0]
+    run Jump('narrative_loop')
+    pause 0.5
+    assert eval run_state["revision"] >= 211 timeout 10.0
+    $ store.qa_rest += 1
+    $ store.run_state = narrative_core.execute(copy.deepcopy(run_state), catalog, narrative_core.command_for(run_state, 'rest'))[0]
+    run Jump('narrative_loop')
+    pause 0.5
+    assert eval run_state["revision"] >= 212 timeout 10.0
+    assert screen 'night_summary' timeout 10.0
+    pause 0.8
+    screenshot 'nlb-night-0524.png'
+    $ qa_report('qa-nlb-may.json')

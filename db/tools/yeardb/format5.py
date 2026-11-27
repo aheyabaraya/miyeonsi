@@ -81,8 +81,7 @@ def convert(catalog, seed_dir, save_contract):
         authored_beats = original.get('beatChain') or []
         if authored_beats:
             for beat in authored_beats:
-                item = {k: copy.deepcopy(beat[k]) for k in ('id', 'order', 'scene', 'sceneInfo',
-                         'audio', 'video', 'activeCastIDs', 'activeCastByChoice') if k in beat}
+                item = {k: copy.deepcopy(beat[k]) for k in format5_event.BEAT_FIELDS if k in beat}
                 format5_event.encode_display(item, eid + '.' + beat['id'], put)
                 row['beats'].append(item)
         row['start'] = event['start']

@@ -156,6 +156,31 @@ class MultiBeatEvents(unittest.TestCase):
                                    picker({'p3.common.m03.b5': walk}))
                 self.assertEqual(core.current_node(state, CAT)['activeCastIDs'], [cast])
 
+    def test_may_with_only_saeyan_skips_the_rotate_beats(self):
+        # Score focus (PR #50): b1/b4 open to 루아 and b3 to 나츠. With both under the May floor only 새얀
+        # is present; those beats are skipped (no choice, no effects) and she still sees b2 and b5, each
+        # with a winning option (b5: her +5 as the fallback when nobody it opens to is present).
+        state = new_run('scene-fill-solo', {'cast.01': 50, 'cast.04': 0, 'cast.08': 0})
+        state = play_until(state, lambda s: s['cursor'].get('eventID') == 'p3.common.m05', neutral)
+        self.assertEqual([c for c in HEROINES if state['relationships'][c]['flags'].get('present')], ['cast.01'])
+        before = core.affection(state, 'cast.01')
+        state = play_until(state, lambda s: 'p3.common.m05' in s['completedEvents'],
+                           picker({'p3.common.m05.b5': 'p3.common.m05.b5.choice.a'}))
+        chosen = [c for c in state['choicesMade'] if c.startswith('p3.common.m05.')]
+        self.assertEqual(sorted({c.split('.choice.')[0] for c in chosen}), ['p3.common.m05.b2', 'p3.common.m05.b5'])
+        for beat in ('p3.common.m05.b1', 'p3.common.m05.b3', 'p3.common.m05.b4'):
+            self.assertEqual(shown_nodes(state, beat), [], beat)
+        self.assertGreaterEqual(core.affection(state, 'cast.01'), before + 5)   # b5 fallback (+ b2 if remembered)
+
+    def test_save_inside_a_now_skipped_beat_moves_on_unless_a_choice_was_made(self):
+        state = new_run('scene-fill-skip-save', {'cast.01': 50, 'cast.04': 50, 'cast.08': 50})
+        state = play_until(state, lambda s: at_beat(s, 'p3.common.m05.b1', 'dialogue'), neutral)
+        gone = copy.deepcopy(state)
+        gone['relationships']['cast.04']['flags']['present'] = False    # b1 opens to 루아
+        after = step(gone)
+        self.assertNotEqual(beat_of(core.current_node(after, CAT)), 'p3.common.m05.b1')
+        self.assertFalse(any(c.startswith('p3.common.m05.b1.') for c in after['choicesMade']))
+
     def test_casanova_eye_opens_for_natsu_after_march_wrap_up(self):
         # followups 2026-11-26: 나츠 (cast.08) is met on 3/29; the eye shows her from the wrap-up on.
         import p2_presentation as presentation

@@ -8,9 +8,11 @@ October boundary, R10 the spacing of her scoring chances.
 R11 (Founder play check 2026-11-27: "do not block here"): pacing never zeroes a whole beat. Every beat
 offers at least one option that raises at least one heroine present in it.
 """
+import copy
 import datetime
+import itertools
 from collections import Counter
-from . import model, open as availability, score_table, simulate, window
+from . import model, open as availability, rules, simulate, window
 from .model import cast_data, events, prototype_data, unresolved
 
 BANDS = (0, 10, 20, 30, 40)
@@ -122,49 +124,92 @@ def spacing(run, cast):
             'problems': problems}
 
 
-def _raises(option, cid, drift_casts):
-    """True when this option can raise cid in the score table (capSlots and traps already applied).
+def _winners(beat, binding, present):
+    """slot -> option keys that raise that slot with `present` (a set of slots) on stage.
 
-    Two options depend on an earlier choice, so they count only when every possible holder gains:
-    a memory option ("+5 if memory on") when no slot in the beat is capped (the walk or concert memory
-    can belong to any of them: the 5월 b2 case in the 2026-11-27 play check), and an option that
-    favors the drift slot @d when both drift candidates (@a, @b) gain."""
-    value = option['deltas'][cid]
-    if option.get('favors') == '@d':
-        return cid in drift_casts and all(isinstance(option['deltas'][other], int) and option['deltas'][other] > 0
-                                          for other in drift_casts)
-    if isinstance(value, str):
-        return all(isinstance(other, str) for other in option['deltas'].values())
-    return value is not None and value > 0
+    The score-focus plan on the beat decides who may gain (a fallback slot gains when the slots ahead of
+    it are absent). Two options depend on an earlier choice and count only when every possible holder
+    gains: a memory option (the walk or concert memory can belong to anyone present, the 5월 b2 case in
+    the 2026-11-27 play check) and an option for the drift slot @d (with both @a and @b present either
+    may be the drift heroine). A @focus beat stands for each present candidate in turn."""
+    slots, mbti = binding['slots'], binding['mbti']
+    focus_beat = beat['slots'] == ['@focus']
+    here = [slot for slot in rules.SLOT_ORDER if slot in slots and slot in present and (focus_beat or slot in beat['slots'])]
+    drift = [slot for slot in ('@a', '@b') if slot in here]
+    found = {}
+    for slot in here:
+        keys = []
+        for option in beat['options']:
+            state = {'affection': 50, 'emotion': None, 'memories': [], 'present': present, 'driftSlot': slot}
+            if option.get('family') == 'memory' and option.get('recall'):
+                if focus_beat or all(rules.may_gain(beat, other, present) for other in here):
+                    keys.append(option['key'])
+                continue
+            if option.get('favors') == '@d':
+                if slot in drift and all((rules.score(option, beat, other, mbti[slots[other]],
+                                                      dict(state, driftSlot=other))['given'] or 0) > 0 for other in drift):
+                    keys.append(option['key'])
+                continue
+            given = rules.score(option, beat, '@focus' if focus_beat else slot, mbti[slots[slot]], state)['given']
+            if (given or 0) > 0:
+                keys.append(option['key'])
+        found[slots[slot]] = keys
+    return found
+
+
+MIN_SHOWN = 2   # decision beats every event still shows under any presence outcome (plus the wrap-up)
 
 
 def lose_only(event_data=None):
-    """R11: beats where no option raises any heroine present in the beat (static, neutral state).
+    """R11: no beat actually shown leaves every heroine present with only 0 or -5 (static, neutral state).
+    R12 (same pass): every event shows at least MIN_SHOWN decision beats under every presence outcome.
 
-    A @focus beat stands for each focus candidate in turn, so each of them needs her own winning option.
-    Active emotions (sulk caps positives until soothed) are a runtime state, not a design gap: not modeled."""
-    event_data = event_data or events()
-    table = score_table.calculate(event_data)
-    rows, failing = [], []
-    for event in event_data:
-        slots = cast_data(event)['slots']
-        drift_casts = [slots[slot] for slot in ('@a', '@b') if slot in slots]
-        for beat in table[event['eventID']]:
-            casts = list(beat['options'][0]['deltas'])
-            winners = {cid: [option['key'] for option in beat['options'] if _raises(option, cid, drift_casts)]
-                       for cid in casts}
-            focus = beat['slots'] == ['@focus']
-            passed = all(winners.values()) if focus else any(winners.values())
-            row = {'event': event['eventID'], 'beat': beat['beatID'], 'slots': beat['slots'], 'winners': winners,
-                   'status': 'PASS' if passed else 'FAIL'}
-            rows.append(row)
-            if not passed:
-                failing.append(row)
-    return {'status': 'FAIL' if failing else 'PASS', 'beats': rows,
-            'loseOnly': [row['beat'] for row in failing], 'decision': 'Founder play check 2026-11-27',
-            'meaning': 'Every beat offers at least one option with a positive delta for at least one heroine '
-                       'present in it (a @focus beat: for each focus candidate). A memory option counts only '
-                       'when no slot in the beat is capped; a @d option only when both drift candidates gain.'}
+    Checked for the prototype binding and with @a/@b swapped (a template bound to other casts, or
+    presence ranking), and for every presence outcome: March has everyone; May, July and October every
+    non-empty set of bound slots. The score focus is recomputed by rules.plan for each binding.
+    Active emotions (sulk caps positives until soothed) are a runtime state, not a design gap."""
+    base = event_data or events()
+    rows, failing, checked, short = [], [], 0, []
+    for swap in (False, True):
+        fixture = copy.deepcopy(base)
+        rules.annotate(fixture, swap=swap)
+        for event in fixture:
+            binding = rules.binding_of(event, swap)
+            bound = [slot for slot in rules.SLOT_ORDER if slot in binding['slots']]
+            if event['monthKey'] == '2024-03':
+                outcomes = [frozenset(bound)]
+            else:
+                outcomes = [frozenset(c) for n in range(len(bound), 0, -1) for c in itertools.combinations(bound, n)]
+            for present in outcomes:
+                shown_beats = [beat['beatID'] for beat in event['beats'] if rules.shown(beat, present)
+                               and beat.get('kind', 'decision') == 'decision']
+                if len(shown_beats) < MIN_SHOWN:
+                    short.append({'event': event['eventID'], 'swapped': swap,
+                                  'present': sorted(binding['slots'][slot] for slot in present), 'shown': shown_beats})
+                for beat in event['beats']:
+                    if not rules.shown(beat, present):
+                        continue   # skipped (score focus): the player never sees it
+                    winners = _winners(beat, binding, present)
+                    if not winners:
+                        continue
+                    checked += 1
+                    focus_beat = beat['slots'] == ['@focus']
+                    passed = all(winners.values()) if focus_beat else any(winners.values())
+                    row = {'event': event['eventID'], 'beat': beat['beatID'], 'slots': beat['slots'],
+                           'swapped': swap, 'present': sorted(binding['slots'][slot] for slot in present),
+                           'winners': winners, 'status': 'PASS' if passed else 'FAIL'}
+                    if not swap and present == frozenset(bound):
+                        rows.append(row)
+                    if not passed:
+                        failing.append(row)
+    return {'status': 'FAIL' if failing else 'PASS', 'beats': rows, 'cases': checked,
+            'loseOnly': sorted({row['beat'] for row in failing}), 'failures': failing,
+            'shownBeats': {'status': 'FAIL' if short else 'PASS', 'minimum': MIN_SHOWN, 'short': short},
+            'decision': 'Founder play check 2026-11-27; PR #50 review (every binding and presence outcome)',
+            'meaning': 'Every beat actually shown offers at least one option with a positive delta for at least one heroine '
+                       'present in it (a @focus beat: for each focus candidate), for the prototype binding and '
+                       'with @a/@b swapped, for every presence outcome. A memory option counts only when every '
+                       'heroine present may gain there; a @d option only when every present drift candidate gains.'}
 
 
 def calculate():
@@ -329,6 +374,9 @@ def calculate():
 
     result = {name: _result(bands) for name, bands in bands_by_rule.items()}
     result['R11'] = lose_only(fixture)
+    result['R12'] = dict(result['R11'].pop('shownBeats'), decision='PR #50 review: beat skipping guard',
+                         meaning='Every event shows at least %d decision beats (plus the wrap-up) under every '
+                                 'binding and presence outcome' % MIN_SHOWN)
     result['R3'].update(decision='F83', months=window.MONTHS, latest=window.LATEST, policies=list(POLICIES),
                         measuredBands=list(R3_BANDS),
                         meaning='No first 80 before the heroine\'s window (first met + %d months, every window open by %s), '

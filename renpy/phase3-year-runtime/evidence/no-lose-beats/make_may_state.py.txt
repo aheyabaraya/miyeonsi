@@ -1,0 +1,24 @@
+"""Build the 2024-05-24 calendar state with 루아·나츠 below 20 (same p2_core commands)."""
+import json, sys, pathlib
+G = pathlib.Path(sys.argv[1]); out = pathlib.Path(sys.argv[2])
+sys.path.insert(0, str(G))
+import p2_core as core, content_loader
+cat = content_loader.build_catalog(json.loads((G/'data/story.json').read_text()), json.loads((G/'data/text.ko.json').read_text()))
+state = core.new_run(cat, '검수', 'qa-nlb-may', 'ENTJ', profile_id='approved.mbti', comparison='gte')
+for cid, value in (('cast.01', 50), ('cast.04', 0), ('cast.08', 0)):
+    state['relationships'][cid]['affection'] = value
+def neutral(node):
+    opts = [o for o in node['options'] if core.evaluate(o.get('requires'), state, cat)]
+    return min(opts, key=lambda o: (abs(sum(e['amount'] for e in o['effects'] if e['kind'] == 'affection' and e['gameCastID'] == 'cast.01')), o.get('displayOrder', 0)))['id']
+while not (state['mode'] == 'calendar' and core.date_for(state, cat) == '2024-05-24'):
+    m = state['mode']
+    if m == 'calendar': c = core.command_for(state, 'begin')
+    elif m == 'night': c = core.command_for(state, 'next_day')
+    elif m == 'agenda': c = core.command_for(state, 'rest')
+    elif m == 'story':
+        node = core.current_node(state, cat)
+        c = core.command_for(state, 'choose', neutral(node)) if node['kind'] == 'choice' else core.command_for(state, 'advance')
+    else: raise SystemExit('stuck ' + m)
+    state, status = core.execute(state, cat, c); assert status == 'Committed', status
+print('5/24 affection', {c: r['affection'] for c, r in state['relationships'].items()})
+out.write_text(json.dumps(state, ensure_ascii=False))

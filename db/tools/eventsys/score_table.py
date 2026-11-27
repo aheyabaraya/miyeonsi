@@ -16,7 +16,7 @@ def calculate(event_data=None):
             slots = beat['slots']
             options = []
             for option in beat['options']:
-                deltas = {}
+                deltas, fallback = {}, {}
                 for slot in (SLOTS if slots == ['@focus'] else slots):
                     cid = casts['slots'][slot]
                     state = {'affection': 50, 'emotion': None, 'memories': [],
@@ -24,16 +24,24 @@ def calculate(event_data=None):
                     amount = rules.score(option, beat, '@focus' if slots == ['@focus'] else slot,
                                          casts['mbti'][cid], state)['given']
                     if option.get('family') == 'memory' and option.get('recall'):
-                        # capSlots hold a memory reward at 0 too (rules.score), so the game gets no guarded +5.
-                        capped = (slots != ['@focus'] and slot in beat.get('capSlots', ())) or \
-                            (slots == ['@focus'] and '@focus' in beat.get('capSlots', ()))
-                        amount = 0 if capped else '+5 if memory on else 0'
+                        # A slot the score focus closes holds a memory reward at 0 too (rules.score).
+                        amount = '+5 if memory on else 0' if rules.may_gain(beat, '@focus' if slots == ['@focus'] else slot) \
+                            else 0
                     deltas[cid] = amount
+                    focus = beat.get('focus') or {}
+                    if slots != ['@focus'] and slot in focus.get('fallback', ()) and not isinstance(amount, str):
+                        # Fallback (score focus): this slot gains only when the slots ahead of it are absent.
+                        alone = rules.score(option, beat, slot, casts['mbti'][cid], dict(state, present={slot}))['given']
+                        if alone is not None and alone > (amount or 0):
+                            ahead = focus['open'] + focus['fallback'][:focus['fallback'].index(slot)]
+                            fallback[cid] = {'amount': alone, 'unlessPresent': [casts['slots'][s] for s in ahead
+                                                                                 if s in casts['slots']]}
                 options.append({'key': option['key'], 'family': option['family'],
                                 'appeal': option.get('appeal'), 'intent': option.get('intent'),
                                 'recall': option.get('recall'), 'favors': option.get('favors'),
-                                'deltas': deltas})
+                                'deltas': deltas, **({'fallback': fallback} if fallback else {})})
             rows.append({'beatID': beat['beatID'], 'slots': slots,
+                         'scoreFocus': {key: beat['focus'][key] for key in ('mode', 'open', 'fallback')},
                          'situationTag': beat.get('situation'), 'options': options,
                          'flow': beat.get('flow') if isinstance(beat.get('flow'), list) else
                          [beat.get('flow')] * len(options)})

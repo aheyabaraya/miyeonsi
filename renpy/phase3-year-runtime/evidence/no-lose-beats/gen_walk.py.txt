@@ -4,9 +4,11 @@ G = pathlib.Path(sys.argv[1]); out = pathlib.Path(sys.argv[2])
 sys.path.insert(0, str(G))
 import p2_core as core, content_loader
 cat = content_loader.build_catalog(json.loads((G/'data/story.json').read_text()), json.loads((G/'data/text.ko.json').read_text()))
-state = json.loads((G/'qa-state-0329.json').read_text())
+state = json.loads((G/sys.argv[3]).read_text())
 steps, beats, shots = [], [], set()
-SHOT = {'p3.common.m03.b1': 'nlb-m03-b1-choice.png', 'p3.common.m03.b5': 'nlb-m03-b5-choice.png', 'p3.common.m03.b6': 'nlb-m03-b6-choice.png'}
+SHOT = {'p3.common.m03.b1': 'nlb-m03-b1-choice.png', 'p3.common.m03.b5': 'nlb-m03-b5-choice.png', 'p3.common.m03.b6': 'nlb-m03-b6-choice.png',
+        'p3.common.m05.b1': 'nlb-m05-b1-choice.png', 'p3.common.m05.b2': 'nlb-m05-b2-choice.png', 'p3.common.m05.b3': 'nlb-m05-b3-choice.png',
+        'p3.common.m05.b4': 'nlb-m05-b4-choice.png', 'p3.common.m05.b5': 'nlb-m05-b5-choice.png'}
 while state['mode'] != 'night':
     m = state['mode']
     if m == 'calendar':
@@ -23,7 +25,8 @@ while state['mode'] != 'night':
             opts = sorted([o for o in node['options'] if core.evaluate(o.get('requires'), state, cat)], key=lambda o: o.get('displayOrder', 0))
             pick = opts[0]
             WIN = {'p3.common.m03.b1': 'b', 'p3.common.m03.b2': 'b', 'p3.common.m03.b3': 'b',
-                   'p3.common.m03.b4': 'a', 'p3.common.m03.b5': 'b', 'p3.common.m03.b6': 'b'}
+                   'p3.common.m03.b4': 'a', 'p3.common.m03.b5': 'b', 'p3.common.m03.b6': 'b',
+                   'p3.common.m05.b2': 'a', 'p3.common.m05.b5': 'a'}
             if node.get('beat') in WIN:   # the winning option of each beat (b5: walk with 루아)
                 pick = next(o for o in opts if o['id'].endswith('.choice.' + WIN[node['beat']]))
             c = core.command_for(state, 'choose', pick['id'])
@@ -33,8 +36,8 @@ while state['mode'] != 'night':
         elif node['kind'] == 'dialogue':
             if node.get('beat') == 'p3.common.m03.b6' and 'b6line' not in shots:
                 steps.append("    pause 0.8\n    screenshot 'nlb-m03-b6-line.png'"); shots.add('b6line')
-            if node.get('beat') == 'p3.common.m03.end' and 'end' not in shots:
-                steps.append("    pause 0.8\n    screenshot 'nlb-m03-end.png'"); shots.add('end')
+            if node.get('beat') in ('p3.common.m03.end', 'p3.common.m05.end') and node['beat'] not in shots:
+                steps.append("    pause 0.8\n    screenshot 'nlb-%s-end.png'" % node['beat'].split('.')[2]); shots.add(node['beat'])
             c = core.command_for(state, 'advance')
         else:
             c = core.command_for(state, 'advance'); state, st = core.execute(state, cat, c); continue
@@ -44,6 +47,6 @@ while state['mode'] != 'night':
         steps.append('    advance until eval run_state["revision"] >= %d' % state['revision'])
     else:
         steps.append('    assert eval run_state["revision"] >= %d timeout 10.0' % state['revision'])
-steps.append("    assert screen 'night_summary' timeout 10.0\n    pause 0.8\n    screenshot 'nlb-night-0329.png'\n    $ qa_report()")
+steps.append("    assert screen 'night_summary' timeout 10.0\n    pause 0.8\n    screenshot '%s'\n    $ qa_report('%s')" % (sys.argv[4], sys.argv[5]) + "")
 print(len(steps), 'steps; beats:', ' '.join(b or e for e, b in beats))
 out.write_text("\n".join(steps) + "\n")

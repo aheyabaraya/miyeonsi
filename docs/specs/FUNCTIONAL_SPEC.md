@@ -752,8 +752,10 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 
 | 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
 |---|---|---|---|---|
-| FS-NLB-01 | 계산기 R11: 비트마다 그 비트에 선 히로인 누군가에게 +인 선택지가 있다. `@focus` 비트는 초점 후보마다. 기억 선택지는 그 비트에 막힌 자리가 없을 때만, `@d` 선택지는 두 후보가 모두 +일 때만 센다 | 구현됨 | `db/tools/eventsys/budget.py`(`lose_only`), `__main__.py` | Founder 플레이 점검 2026-11-27 |
-| FS-NLB-02 | 공통 사건 비트의 `capSlots`를 다시 나눔(한 비트는 한 히로인 쪽, 아래 설계도 표). R1~R11 통과 | 구현됨 | `fixtures/prototype.events.json` → `score-table` → `seed-scenes` → `yeardb export` | 같음, F83 |
+| FS-NLB-01 | 계산기 R11: **실제로 보이는** 비트마다 그 비트에 선 히로인 누군가에게 +인 선택지가 있다. 원형 배정과 `@a`·`@b`를 바꾼 배정 × 모든 등장 결과. `@focus` 비트는 초점 후보마다. 기억 선택지는 선 모두가 받을 수 있을 때만, `@d`는 선 흐르는 쪽 후보가 모두 +일 때만 센다. R12: 사건마다 보이는 결정 비트 2개 이상 | 구현됨 | `db/tools/eventsys/budget.py`(`lose_only`), `__main__.py` | Founder 플레이 점검 2026-11-27, PR #50 검토 |
+| FS-NLB-02 | 점수 초점 규칙 하나(`rules.plan`): 템플릿 정책(비트 `scoreFocus` shared/rotate, 사건 `pacing.mainChances`)과 배정·앞선 기회 수·첫 만남·9/20 창으로 비트마다 + 받을 자리를 정한다. 데이터에 자리 목록(`capSlots`) 없음(`E_CAP_SLOTS`) | 구현됨 | `rules.py`, 계산기 자료, `score_table.py`, `scene_seed.py` | PR #50 검토, F83, EV16 안 A |
+| FS-NLB-06 | `rotate` 비트는 열린 히로인이 하나도 없으면 건너뛴다: 내보낸 비트 `showWhen`이 거짓이면 `p2_core._settle`이 다음 비트 첫 노드로 간다(그 비트 선택을 이미 했으면 그대로). 건너뛴 비트는 선택·효과·기록 없음. 계산기는 `rules.shown` | 구현됨 | `scene_seed.py`(조건), `yeardb/core.py`·`format5.py`, `p2_core._skip_to`, `simulate.py` | PR #50 검토(안 C) |
+| FS-NLB-07 | 공유 비트에서 몫을 넘은 새얀은 열린 히로인이 아무도 없을 때만 +(효과 조건 `not present`) | 구현됨 | `rules.plan`, `score_table.py`(`fallback`), `scene_seed.py` | 같음 |
 | FS-NLB-03 | 장면 `present`의 슬롯이 아닌 역할을 시드에 남기고(`presentRoles`, `focus_from_beat_id`), 내보내기가 `@focus`를 「초점 비트에서 고른 선택지 → 히로인」 표(`activeCastByChoice`)로 푼다 | 구현됨 | `scene_seed.py`, `yeardb/core.py`(`resolve_present_roles`), `format5.py` | 같음 |
 | FS-NLB-04 | 런타임은 비트에 `activeCastByChoice`가 있으면 `choicesMade`로 등장 히로인을 고른다(화면 코드에 캐스트 ID 없음) | 구현됨 | `p2_core.current_node` | 같음 |
 | FS-NLB-05 | 내보내기·검사: 어떤 캐스트로도, 런타임 역할로도 풀리지 않는 `present` 역할은 실패. 일부러 미룬 것만 `db/pending_rule_exceptions.json` `present_roles_unresolved`에 이유와 함께 둔다(다시 풀리면 그 줄도 실패) | 구현됨 | `yeardb/core.py`(`check_present_roles`) | 같음 |
@@ -765,6 +767,8 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 4. 게임은 b6에서 b5에 고른 선택지(`choicesMade`)로 서 있는 히로인을 정한다.
 
 ### 경계와 예외
-- R11은 중립 상태(감정 없음)의 정적 검사다. 삐짐(+ 막힘)처럼 실행 중 감정이 만드는 일시적인 막힘, 10월에 걷기 상대가 없는 경우 같은 등장 변화는 세지 않는다.
+- R11·R12는 중립 상태(감정 없음)의 정적 검사다. 삐짐(+ 막힘)처럼 실행 중 감정이 만드는 일시적인 막힘은 세지 않는다.
+- 남은 R3 한 경우: 새얀만 쫓아 5·7월에 혼자인 `opt` 시작 0의 첫 80이 8/23(창 9/8 전). R11·R12가 혼자인 5월에 기회 2개를 강제해서다. Founder 판단 대기.
+- 건너뛰는 비트 뒤 대사가 앞 비트를 전제하는 곳은 콘텐츠 할 일로 남김(설계도 「검토할 것」).
 - 30장면 중 슬롯이 아닌 역할은 `m03.b6`의 `@focus` 하나다. 마무리 장면 4개는 `present`가 비어 있다(나인기 내레이션, 의도).
 - 등장 표는 보이는 것만 바꾼다(T 값). 점수·결론·세이브 구조는 바뀌지 않는다.
