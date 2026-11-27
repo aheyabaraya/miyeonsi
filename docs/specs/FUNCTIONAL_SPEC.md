@@ -653,7 +653,7 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 | FS-F16R-05 | 공통 사건 등장: 계산기 `open.presence`와 같은 조건(하한 0·20·40·75, 루아·나츠 짝 규칙). 등장 안 한 히로인의 대사·점수·결론 줄·그 사람을 고르는 선택지는 빠진다 | 구현됨 | 시드 `event_presence_rule`·`event_slot_candidate`·조건 | prototype.md 4.3, checkpoints.csv |
 | FS-F16R-06 | 정보 띠·배경 영상·소리는 비트 값을 읽고, 비트가 바뀔 때 소리·컷인을 부른다 | 구현됨 | `p2_core.beat_meta`·`beat_marker`, `motion.rpy`, `script.rpy` | 장면 채우기 |
 | FS-F16R-07 | 세이브 이전 `eventMerge`: 그날을 지난 세이브는 기록을 합치고, 사건 안 고르기 전은 사건 처음부터, 고른 뒤는 같은 회차 최근 정상 세이브 | 구현됨 | `save_contract._event_merge`, `save_migrations.json` | RC2, RC3, RC27, F49 |
-| FS-F16R-08 | EV16: 공통 사건마다 새얀 +5 기회 2개. 점수 표는 계산기 명령이 만든다 | 구현됨 | `eventsys/rules.py`(`capSlots`), `eventsys/score_table.py`, 계산기 자료 | EV16, 커맨더 2026-11-27 |
+| FS-F16R-08 | EV16: 공통 사건마다 새얀 +5 기회 2개. 점수 표는 계산기 명령이 만든다. **2026-11-27 플레이 점검 뒤:** 3월 3·5월 1(합 8, FS-NLB-02, Founder 선택 대기) | 구현됨(바뀜) | `eventsys/rules.py`(`capSlots`), `eventsys/score_table.py`, 계산기 자료 | EV16, 커맨더 2026-11-27 |
 | FS-F16R-09 | 나츠(`cast.08`) 관계 = 동기 | 구현됨 | 시드 `cast.relation` | EV38 |
 
 ### 동작 흐름
@@ -718,7 +718,7 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 | 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
 |---|---|---|---|---|
 | FS-CAP-01 | 게임은 호감을 0~100으로만 자른다(상한 규칙·`metOn`·밤 요약 줄 없음, 세이브 판 6) | 구현됨 | `p2_core.apply_effect`(F16 그대로) | F83 Founder 리뷰 |
-| FS-CAP-02 | 공통 사건 비트마다 히로인이 +를 받을 수 있는지 계산기 자료 `capSlots`로 정하고, 점수표가 같은 값(기억 보상 포함)을 게임 효과로 낸다 | 구현됨 | `fixtures/prototype.events.json`, `score_table.py` → `seed-scenes` | F83, EV16 |
+| FS-CAP-02 | 공통 사건 비트마다 히로인이 +를 받을 수 있는지 계산기 자료 `capSlots`로 정하고, 점수표가 같은 값(기억 보상 포함)을 게임 효과로 낸다. 비트 전체를 막지 않는다(FS-NLB-01·02) | 구현됨 | `fixtures/prototype.events.json`, `score_table.py` → `seed-scenes` | F83, EV16 |
 | FS-CAP-03 | 사다리 층 설계 자료: 문턱 20·35·55, 층 비트 2·1·3, 가장 이른 날 4/19·6/21·9/20, 층 사이 28일 | 구현됨(계산기만) | `open.ladder`, `simulate` | F83, EV26 |
 | FS-CAP-04 | 창 = 처음 만난 날 + 6개월, 늦어도 9/20 | 구현됨(계산기만) | `db/tools/eventsys/window.py` | F83 |
 | FS-CAP-05 | 계산기 R3(시작대 0·10에서 창 전 80 없음, 모든 정책·경계·히로인. 20~40은 INFO), R9(히로인마다 10/25까지 80), R10(점수 기회 간격 스펙트럼) | 구현됨 | `budget.py`, `__main__.py` | F83, Founder 결정 안 가 |
@@ -745,3 +745,26 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 - 기존 문제(main `df2e682`·#47에서도 같음, 무관): phase3 `test_presentation` 15건, `tests/shell/test_shell_frame` 15건, phase5 `test_annual_module.test_other_events_still_legacy`(사건 수 51 고정)
 - Ren'Py 8.5.3 lint 오류 없음(`92361b5`, 그 뒤는 Python만 바뀜). 화면 걷기는 안 함(화면 변경 없음)
 - 시험이 다시 쓰는 증거 파일(`PHASE3_LEGAL_PATHS.*`, `phase5/annual-module-parity.json`, `phase7/approved-player-paths.json`)은 되돌렸다
+
+## 지는 선택만 남은 비트 없애기 · 선택으로 정해지는 등장 (2026-11-27 플레이 점검) · 브랜치 `claude/no-lose-beats-b6-focus`
+
+한 줄 요약: 모든 비트에는 그 비트에 서 있는 누군가가 +를 받는 선택지가 하나 이상 있다(Founder: 「여기서 막지는 말아라」). 속도는 비트를 막지 않고 「한 비트는 한 히로인 쪽」으로 나눠 맞춘다. 앞선 선택으로 정해지는 등장(`@focus`, b5에서 같이 걷기로 한 사람)은 게임이 고른 선택지로 풀어 화면에 세운다. 설계도: [`#no-lose-beats`](../design-book/parts/no-lose-beats.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-NLB-01 | 계산기 R11: 비트마다 그 비트에 선 히로인 누군가에게 +인 선택지가 있다. `@focus` 비트는 초점 후보마다. 기억 선택지는 그 비트에 막힌 자리가 없을 때만, `@d` 선택지는 두 후보가 모두 +일 때만 센다 | 구현됨 | `db/tools/eventsys/budget.py`(`lose_only`), `__main__.py` | Founder 플레이 점검 2026-11-27 |
+| FS-NLB-02 | 공통 사건 비트의 `capSlots`를 다시 나눔(한 비트는 한 히로인 쪽, 아래 설계도 표). R1~R11 통과 | 구현됨 | `fixtures/prototype.events.json` → `score-table` → `seed-scenes` → `yeardb export` | 같음, F83 |
+| FS-NLB-03 | 장면 `present`의 슬롯이 아닌 역할을 시드에 남기고(`presentRoles`, `focus_from_beat_id`), 내보내기가 `@focus`를 「초점 비트에서 고른 선택지 → 히로인」 표(`activeCastByChoice`)로 푼다 | 구현됨 | `scene_seed.py`, `yeardb/core.py`(`resolve_present_roles`), `format5.py` | 같음 |
+| FS-NLB-04 | 런타임은 비트에 `activeCastByChoice`가 있으면 `choicesMade`로 등장 히로인을 고른다(화면 코드에 캐스트 ID 없음) | 구현됨 | `p2_core.current_node` | 같음 |
+| FS-NLB-05 | 내보내기·검사: 어떤 캐스트로도, 런타임 역할로도 풀리지 않는 `present` 역할은 실패. 일부러 미룬 것만 `db/pending_rule_exceptions.json` `present_roles_unresolved`에 이유와 함께 둔다(다시 풀리면 그 줄도 실패) | 구현됨 | `yeardb/core.py`(`check_present_roles`) | 같음 |
+
+### 동작 흐름
+1. 계산기 자료에서 비트별 `capSlots`를 정하고 `budget`으로 R1~R11을 본다.
+2. `score-table` → `seed-scenes` → `yeardb export`로 게임 효과가 같은 값이 된다. `seed-scenes`는 `@focus` 장면에 `presentRoles`·`focus_from_beat_id`를 남긴다.
+3. `yeardb`가 역할을 풀어 `activeCastByChoice`를 내보내고, 못 풀면 내보내기를 멈춘다.
+4. 게임은 b6에서 b5에 고른 선택지(`choicesMade`)로 서 있는 히로인을 정한다.
+
+### 경계와 예외
+- R11은 중립 상태(감정 없음)의 정적 검사다. 삐짐(+ 막힘)처럼 실행 중 감정이 만드는 일시적인 막힘, 10월에 걷기 상대가 없는 경우 같은 등장 변화는 세지 않는다.
+- 30장면 중 슬롯이 아닌 역할은 `m03.b6`의 `@focus` 하나다. 마무리 장면 4개는 `present`가 비어 있다(나인기 내레이션, 의도).
+- 등장 표는 보이는 것만 바꾼다(T 값). 점수·결론·세이브 구조는 바뀌지 않는다.
