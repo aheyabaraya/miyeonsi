@@ -10,7 +10,9 @@
     "open": [
      "@main"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@main"
+    ]
    },
    "situationTag": "after_crowd_peak",
    "options": [
@@ -66,7 +68,9 @@
     "open": [
      "@b"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@b"
+    ]
    },
    "situationTag": null,
    "options": [
@@ -128,7 +132,9 @@
     "open": [
      "@a"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@a"
+    ]
    },
    "situationTag": null,
    "options": [
@@ -190,7 +196,9 @@
     "open": [
      "@b"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@b"
+    ]
    },
    "situationTag": null,
    "options": [
@@ -254,7 +262,7 @@
      "@a",
      "@b"
     ],
-    "fallback": []
+    "shownWhenPresent": null
    },
    "situationTag": null,
    "options": [
@@ -314,7 +322,7 @@
     "open": [
      "@focus"
     ],
-    "fallback": []
+    "shownWhenPresent": null
    },
    "situationTag": null,
    "options": [
@@ -378,7 +386,9 @@
     "open": [
      "@a"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@a"
+    ]
    },
    "situationTag": null,
    "options": [
@@ -442,7 +452,7 @@
      "@a",
      "@b"
     ],
-    "fallback": []
+    "shownWhenPresent": null
    },
    "situationTag": null,
    "options": [
@@ -507,7 +517,9 @@
     "open": [
      "@b"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@b"
+    ]
    },
    "situationTag": null,
    "options": [
@@ -569,7 +581,9 @@
     "open": [
      "@a"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@a"
+    ]
    },
    "situationTag": "practical_social_task",
    "options": [
@@ -632,8 +646,9 @@
      "@a",
      "@b"
     ],
-    "fallback": [
-     "@main"
+    "shownWhenPresent": [
+     "@a",
+     "@b"
     ]
    },
    "situationTag": null,
@@ -649,15 +664,6 @@
       "cast.01": 0,
       "cast.04": 0,
       "cast.08": 0
-     },
-     "fallback": {
-      "cast.01": {
-       "amount": 5,
-       "unlessPresent": [
-        "cast.04",
-        "cast.08"
-       ]
-      }
      }
     },
     {
@@ -707,7 +713,9 @@
     "open": [
      "@b"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@b"
+    ]
    },
    "situationTag": null,
    "options": [
@@ -771,7 +779,7 @@
      "@a",
      "@b"
     ],
-    "fallback": []
+    "shownWhenPresent": null
    },
    "situationTag": null,
    "options": [
@@ -836,7 +844,9 @@
     "open": [
      "@main"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@main"
+    ]
    },
    "situationTag": null,
    "options": [
@@ -898,7 +908,9 @@
     "open": [
      "@a"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@a"
+    ]
    },
    "situationTag": "own_passion_project",
    "options": [
@@ -960,7 +972,9 @@
     "open": [
      "@b"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@b"
+    ]
    },
    "situationTag": null,
    "options": [
@@ -1025,7 +1039,10 @@
      "@a",
      "@b"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@a",
+     "@b"
+    ]
    },
    "situationTag": null,
    "options": [
@@ -1088,7 +1105,10 @@
      "@a",
      "@b"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@a",
+     "@b"
+    ]
    },
    "situationTag": null,
    "options": [
@@ -1151,7 +1171,10 @@
      "@a",
      "@b"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@a",
+     "@b"
+    ]
    },
    "situationTag": null,
    "options": [
@@ -1215,7 +1238,7 @@
      "@a",
      "@b"
     ],
-    "fallback": []
+    "shownWhenPresent": null
    },
    "situationTag": null,
    "options": [
@@ -1281,7 +1304,10 @@
      "@a",
      "@b"
     ],
-    "fallback": []
+    "shownWhenPresent": [
+     "@a",
+     "@b"
+    ]
    },
    "situationTag": "long_alone",
    "options": [
@@ -1345,7 +1371,7 @@
      "@a",
      "@b"
     ],
-    "fallback": []
+    "shownWhenPresent": null
    },
    "situationTag": null,
    "options": [
