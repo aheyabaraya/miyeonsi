@@ -6,7 +6,6 @@ import copy
 import datetime
 import hashlib
 import json
-import affection_cap
 import save_contract
 
 SAVE_SCHEMA_VERSION = save_contract.SAVE_SCHEMA_VERSION
@@ -157,10 +156,6 @@ def _validate_flow_rules(raw, rules):
         require(type(rules['reactionSpeakers']) is int and 1 <= rules['reactionSpeakers'] <= 5, 'Invalid rules.reactionSpeakers')
     if 'presence' in rules:
         require(isinstance(rules['presence'], dict) and set(rules['presence']) == {'lockedMax'} and type(rules['presence']['lockedMax']) is int and 1 <= rules['presence']['lockedMax'] <= 5, 'Invalid rules.presence')
-    if 'affectionCap' in rules:
-        problem = affection_cap.rule_problem(rules['affectionCap'])
-        require(problem is None, 'Invalid ' + str(problem))
-        _flags_registered(raw, ('introduced',), 'rules.affectionCap')
 
 def _validate_speech_tiers(cast, raw):
     spec = cast['speechTiers']
@@ -555,12 +550,6 @@ def affection(state, game_cast_id):
     require(game_cast_id in state['relationships'], 'Unknown relationship')
     return state['relationships'][game_cast_id]['affection']
 
-def affection_capped(state, catalog, game_cast_id):
-    """Read-only (F83): True when the heroine sits at the affection cap and cannot gain yet."""
-    rule = catalog['rules'].get('affectionCap')
-    rel = state['relationships'][game_cast_id]
-    return affection_cap.is_capped(rel['affection'], rel.get('metOn'), date_for(state, catalog), rule)
-
 def casanova_eye(state, catalog, game_cast_id):
     require(game_cast_id in catalog['casts'], 'Unknown gameCastID')
     require(game_cast_id in state['relationships'], 'Unknown relationship')
@@ -715,11 +704,7 @@ def apply_effect(state,effect,catalog,event):
     effect={k:v for k,v in effect.items() if k!='when'}
     kind=effect['kind']; change=copy.deepcopy(effect)
     if kind=='affection':
-        rel=state['relationships'][effect['gameCastID']]; old=rel['affection']
-        # F83: below the release date the cap bounds gains; past affection is never lowered.
-        cap=catalog['rules'].get('affectionCap')
-        upper=affection_cap.upper_bound(old,rel.get('metOn'),date_for(state,catalog),cap) if cap else 100
-        rel['affection']=max(0,min(upper,old+effect['amount'])); change['amount']=rel['affection']-old
+        rel=state['relationships'][effect['gameCastID']]; old=rel['affection']; rel['affection']=max(0,min(100,old+effect['amount'])); change['amount']=rel['affection']-old
         row=(_live_occurrence(state) or {}).get('track',{}).get(effect['gameCastID'])
         if row is not None and 'outcome' not in row:
             # P5: the event's score total counts the given amount, before 0/100 clamping (RC8).
@@ -731,11 +716,7 @@ def apply_effect(state,effect,catalog,event):
             if effect['id']=='identity_revealed' and effect['value']:
                 require(set(catalog['rules']['identityRequiredClues']) <= set(state['mystery']['clues']) and all(state['flags'].get(f) for f in catalog['rules']['identityPrerequisiteFlags']), 'Identity requires clues and observed current interference')
             state['flags'][effect['id']]=effect['value']
-        else:
-            rel=state['relationships'][effect['gameCastID']]; rel['flags'][effect['id']]=effect['value']
-            if effect['id']=='introduced' and effect['value'] is True and rel.get('metOn') is None:
-                # F83: the first-met date the affection cap counts from (RunState relationships[cid].metOn).
-                rel['metOn']=date_for(state,catalog)
+        else: state['relationships'][effect['gameCastID']]['flags'][effect['id']]=effect['value']
     elif kind=='clue':
         if effect['id'] not in state['mystery']['clues']: state['mystery']['clues'].append(effect['id'])
     state['lastChanges'].append(change)
@@ -1191,9 +1172,6 @@ def validate_state(state,catalog):
     for rel in state['relationships'].values():
         require(type(rel['affection']) is int and 0<=rel['affection']<=100,'Invalid affection')
         require(set(rel['flags'])<=set(catalog['raw']['relationshipFlags']) and all(type(v) is bool for v in rel['flags'].values()),'Invalid relationship flags')
-        if rel.get('metOn') is not None:
-            # F83: first-met date; only for an introduced heroine, never after the current date.
-            require(affection_cap.is_iso_date(rel['metOn']) and rel['metOn']<=date_for(state,catalog) and rel['flags'].get('introduced') is True,'Invalid first-met date')
     require(set(state['flags'])<=set(catalog['raw']['worldFlags']) and all(type(v) is bool for v in state['flags'].values()),'Invalid world flags')
     require(type(state['buddy']['bond']) is int and 0<=state['buddy']['bond']<=100,'Invalid bond')
     require(len(state['mystery']['clues'])==len(set(state['mystery']['clues'])) and set(state['mystery']['clues'])<=set(catalog['raw']['clues']),'Invalid clues')

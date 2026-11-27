@@ -14,7 +14,9 @@ def calculate():
     ladder_heroines = heroines - 1
     ladder = prototype_data()['ladder']
     rungs = len(ladder['thresholds'])
-    beats_per_rung = ladder['beatsPerRung']
+    # beatsPerRung is one count for every rung or a list per rung (F83 pacing data); counts use the mean.
+    beats = ladder['beatsPerRung']
+    beats_per_rung = sum(beats) / rungs if isinstance(beats, list) else beats
     blocks = {
         'common_reactions': beat_heroine * 3,
         'common_bodies': beats,

@@ -229,7 +229,7 @@ def _option_row(option_id, event_id, beat_id, display_order, text, appeal=None):
 
 def _seed_rows():
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
-    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 15}]
+    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 14}]
     rows['registry_import'] = [
         {
             'registry': 'situation_tags',

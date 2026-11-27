@@ -224,7 +224,7 @@ def write_png(path, data=PNG_M01):
 def synthetic_rows():
     """Minimal v12 catalog matching CHANGE_MGMT_SPEC §9 fixture plus F16/F23/F20 columns."""
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
-    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 15}]
+    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 14}]
     rows['mbti_type'] = [{'code': 'ENFP', 'sort_order': 0}]
     rows['catalog_meta'] = [{
         'id': 1, 'scope': 'synthetic.change-mgmt', 'schema_version': 4,

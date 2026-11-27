@@ -1,4 +1,5 @@
 """Prototype availability, presence and boundary checks."""
+import datetime
 from .model import cast_data, csv_rows, prototype_data
 
 
@@ -10,11 +11,24 @@ def checkpoint(month):
             'contenderMin': int(row['contender_min']) if row['contender_min'] else None}
 
 
-def ladder(rung, affection, completed, met=True, walk=False, dropped=False, cut=False):
+def ladder(rung, affection, completed, met=True, walk=False, dropped=False, cut=False, date=None, last=None):
+    """Rung `rung` opens when the affection threshold is met (rung 1 also by the March walk memory),
+    the previous rung is done and, with a date (F83 pacing data): not before the rung's `earliest`
+    date and at least `minGapDays` after the previous rung (`last`)."""
     if dropped or cut or not met:
         return False
-    thresholds = prototype_data()['ladder']['thresholds']
-    return 1 <= rung <= len(thresholds) and (affection >= thresholds[rung-1] or (rung == 1 and walk)) and completed >= rung-1
+    data = prototype_data()['ladder']
+    thresholds = data['thresholds']
+    if not (1 <= rung <= len(thresholds) and (affection >= thresholds[rung-1] or (rung == 1 and walk)) and completed >= rung-1):
+        return False
+    if date is not None:
+        earliest = data.get('earliest') or [None] * len(thresholds)
+        if earliest[rung-1] and date < earliest[rung-1]:
+            return False
+        if last and data.get('minGapDays') and \
+                (datetime.date.fromisoformat(date) - datetime.date.fromisoformat(last)).days < data['minGapDays']:
+            return False
+    return True
 
 
 def reconcile(flags):

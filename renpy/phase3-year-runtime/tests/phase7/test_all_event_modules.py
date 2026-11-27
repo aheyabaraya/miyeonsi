@@ -13,10 +13,6 @@ BUNDLE=json.loads((ROOT/'game/data/narrative/annual-bundle.json').read_text())
 RULES=json.loads((ROOT/'game/data/narrative/approved-rules.json').read_text())
 LEGACY=core.compile_catalog(RAW)
 CAT=build_annual_catalog(RAW,BUNDLE)
-# F83: these parity walkers replay the frozen pre-F83 witness budget (qa/MBTI_BUDGET.json, 80 on 2024-08-23),
-# which the affection cap makes unreachable by design; both catalogs run without the cap here (see
-# tests/phase3/paths.load_catalog). The cap itself is covered by tests/phase9/test_affection_cap.py.
-for _cat in (LEGACY,CAT):_cat['rules'].pop('affectionCap',None)
 
 def annual(cat,outcome,initial=0,comparison='gt'):
     schedule=p.schedule_for(p.witness(initial,comparison));mp=bp='positive'

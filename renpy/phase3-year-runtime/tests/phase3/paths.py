@@ -52,16 +52,7 @@ def digest(value):
 
 
 def load_catalog():
-    """The annual year catalog for the legal-play witness suite (test_year_paths).
-
-    F83 (2026-11-27): the witness ledgers replay the frozen pre-F83 51-event budget
-    (qa/MBTI_BUDGET.json, where the `gt` witnesses reach 80 on 2024-08-23, the F26 early 80).
-    The affection cap makes those ledgers unreachable by design, so this suite runs with
-    rules.affectionCap off. The cap is covered by tests/phase9/test_affection_cap.py and the
-    calculator (R3/R9); other walkers (L.annual(), L.format5()) keep the cap on."""
-    raw = json.loads((ROOT / 'game/data/year.json').read_text())
-    raw['rules'].pop('affectionCap', None)
-    return core.compile_catalog(raw)
+    return core.compile_catalog(json.loads((ROOT / 'game/data/year.json').read_text()))
 
 
 def without_departures(raw):

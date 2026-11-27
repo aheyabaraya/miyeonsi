@@ -121,11 +121,6 @@
     "dropout": {
       "consecutiveBad": 2,
       "floorAfterReached": 20
-    },
-    "affectionCap": {
-      "value": 75,
-      "months": 6,
-      "releaseBy": "2024-09-20"
     }
   },
   "initialProfiles": {

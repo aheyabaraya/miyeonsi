@@ -362,9 +362,6 @@ class EndingRuleTests(unittest.TestCase):
         self.assertIn("p3.saeyan.ending.happy", before)
         gate = core.new_run(self.catalog, "검수", "year-gate-80", profile_id="qa.initial.0")
         self.assertEqual(core.affection(gate, "cast.01"), 0)
-        # F83: before the release date (2024-09-20 at the latest) the cap holds affection at 75,
-        # so the 80 gate is probed on the October boundary date.
-        gate["calendar"]["entryID"] = "p3.cal.2024-10-25"
         for _ in range(15):
             core.apply_effect(gate, {"kind": "affection", "gameCastID": "cast.01", "amount": 5}, self.catalog, self.affection_event)
         self.assertEqual(core.affection(gate, "cast.01"), 75)

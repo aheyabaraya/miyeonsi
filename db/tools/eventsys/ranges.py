@@ -11,8 +11,7 @@ MBTI types:
   the month's presence floor (checkpoints.csv), because below it she does not appear;
 - inside the event: interval steps. Each beat she reacts to moves the ends by the smallest/largest
   amount rules.score can give her there (every option, active emotion, memory state, D focus);
-  a focus beat she may not hold also allows 0. Clamped to 0..100, and the upper end also to the
-  F83 affection cap on the event date (rules.upper_bound, first-met date from the upper run).
+  a focus beat she may not hold also allows 0. Clamped to 0..100.
 
 The heroine is listed for an event only if she appears in the upper run. No year-wide path
 expansion. Speech tiers: relation null -> both (5.2½); a set relation is decided by the voice
@@ -81,7 +80,6 @@ def input_hash(event_data):
         'cast': cast,
         'scoreTables': {name: jsonl(name) for name in
                         ('rule_pole_affection', 'emotion', 'type_trap', 'rule_dropout', 'rule_event_outcome')},
-        'affectionCap': rules.cap_rule(),
         'typeTags': {mbti: [rules.type_tags(mbti), rules.relationship_tags(mbti)] for mbti in types},
         'year': _year_projection(),
         'relations': {row['cast_id']: row.get('relation') for row in jsonl('cast') if row['cast_id'] in cast['mbti']},
@@ -117,9 +115,7 @@ def _entries(policy, target, band, bound, event_data):
     seen = {}
     def observe(event, date, affection, present):
         seen[event['eventID']] = {'affection': affection[target], 'present': target in present, 'date': date}
-    run = simulate.run_between_events(policy, target, band, bound, event_data, observe=observe)
-    for row in seen.values():
-        row['metOn'] = (run.get('metOn') or {}).get(target)
+    simulate.run_between_events(policy, target, band, bound, event_data, observe=observe)
     return seen
 
 
@@ -237,9 +233,7 @@ def calculate(event_data=None, tier_rule=None):
                     smallest, largest = beat_deltas(beat, '@focus' if focus else inverse[cid], mbti[cid], gaps)
                     if focus:
                         smallest, largest = min(smallest, 0), max(largest, 0)
-                    cap = rules.cap_rule()
-                    upper = rules.upper_bound(high, high_run['metOn'], high_run['date'], cap) if cap else 100
-                    low, high = max(0, min(upper, low + smallest)), min(upper, high + largest)
+                    low, high = max(0, low + smallest), min(100, high + largest)
     rows.sort(key=lambda row: (row['event_id'], row['beat_id'], row['game_cast_id']))
     summary = {'rows': len(rows), 'inputHash': digest, 'gaps': sorted(gaps), 'relations': relations,
                'seedStageSplitMismatch': sorted(set(split_mismatch)),

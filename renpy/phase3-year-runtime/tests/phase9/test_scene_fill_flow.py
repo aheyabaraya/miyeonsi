@@ -169,8 +169,6 @@ class MultiBeatEvents(unittest.TestCase):
         state = new_run('scene-fill-may', {'cast.01': 50, 'cast.04': 50, 'cast.08': 50})
         before = play_until(state, lambda s: at_beat(s, 'p3.common.m05.b2', 'choice'), choose)
         self.assertTrue(all(before['relationships'][c]['flags'].get('present') for c in HEROINES))
-        for cid in HEROINES:   # F83: keep everyone under the 75 cap so the +5 is visible (presence is already decided)
-            before['relationships'][cid]['affection'] = 50
         after = step(before, 'choose', 'p3.common.m05.b2.choice.a')
         delta = {c: core.affection(after, c) - core.affection(before, c) for c in HEROINES}
         self.assertEqual(delta, {'cast.01': 0, 'cast.04': 5, 'cast.08': 0})

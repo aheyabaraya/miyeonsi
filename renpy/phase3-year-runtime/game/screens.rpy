@@ -419,8 +419,6 @@ screen night_summary(command):
                             bar value row['affection'] range 100 xsize 700 yalign .5
                         # one line for stage + MBTI so three heroines fit the frame (followups 2026-11-26)
                         text (visual_presentation.eye_stage_text(row['affectionStage']) + "   ·   MBTI " + (row['mbti'] or "미정")) size 20 color "#c6c9ed"
-                        if row['capped']:
-                            text "지금은 시간이 더 필요해 보인다" size 20 color "#c6c9ed"
                 else:
                     vbox:
                         spacing 4

@@ -1,25 +1,8 @@
-"""Single implementation of the five-step per-choice score rule.
-
-The F83 affection cap lives in the game module renpy/phase3-year-runtime/game/affection_cap.py
-(imported here, re-exported as release_date / upper_bound / is_capped) so the game and the
-calculator share one implementation.
-"""
+"""Single implementation of the five-step per-choice score rule."""
 import json
 import re
-import sys
 from functools import lru_cache
-from .model import DESIGN, ROOT, SEED, jsonl
-
-_old_path = list(sys.path)
-try:
-    sys.path.insert(0, str(ROOT / 'renpy/phase3-year-runtime/game'))
-    import affection_cap  # noqa: E402
-finally:
-    sys.path[:] = _old_path
-
-release_date = affection_cap.release_date
-upper_bound = affection_cap.upper_bound
-is_capped = affection_cap.is_capped
+from .model import DESIGN, ROOT, jsonl
 
 
 @lru_cache(None)
@@ -27,18 +10,6 @@ def data():
     return (jsonl('rule_pole_affection')[0],
             {r['emotion_id']: r for r in jsonl('emotion')},
             {(r['mbti'], r['situation_tag_id'], r['intent_id']): r for r in jsonl('type_trap')})
-
-
-@lru_cache(None)
-def cap_rule():
-    """rules.affectionCap from the seed row (F83), or None when the seed has no row."""
-    if not (SEED / 'rule_affection_cap.jsonl').exists():
-        return None
-    rows = jsonl('rule_affection_cap')
-    if not rows:
-        return None
-    row = rows[0]
-    return {'value': row['cap_value'], 'months': row['months'], 'releaseBy': row['release_by']}
 
 
 @lru_cache(None)
