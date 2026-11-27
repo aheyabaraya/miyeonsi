@@ -747,7 +747,7 @@ def apply_collab(ctx, rows, accept=False):
                     continue
                 with store.transaction(conn):
                     record_decision(ctx, conn, cid, decision, edits, (op.get('note') or '')[:500] or None,
-                                    over_auto=bool(op.get('overAuto')), source='collab', source_ref=ref)
+                                    over_auto=False, source='collab', source_ref=ref)   # over-auto is CLI-only
                 if decision != 'reject':
                     promote_ids.append(cid)
                 out.append({'row': row['id'], 'batch': row['batch_id'], 'ok': True, 'applied': True,
