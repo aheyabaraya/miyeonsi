@@ -121,7 +121,7 @@ const VIEWS = [
   {id:'game-flow', title:'게임 진행', note:'플레이어가 겪는 순서'},
   {id:'production', title:'제작 흐름', note:'대사가 만들어지는 길'},
   {id:'scoring', title:'한 선택의 점수', note:'−5·0·+5가 정해지는 순서'},
-  {id:'decisions', title:'결정 목록', note:'F1~F24'},
+  {id:'decisions', title:'결정 목록', note:'F1~F133'},
   {id:'terms', title:'핵심 용어', note:'용어 사전 요약'},
   {id:'pr-order', title:'PR 순서', note:'검토·병합 순서'}
 ];
@@ -139,16 +139,21 @@ const LANES = [
     {id:'voice-checker', title:'말투 검사기', note:'해요체·반말 · 단계별 판정 · 대사 검사 보고', pr:'제작 3 · #31', status:'ok'},
     {id:'stage-ranges', title:'호감 범위', note:'비트 × 히로인 호감 범위 · 말투 판 필요', pr:'제작 4 · #33', status:'ok'},
     {id:'format5', title:'판 5 내보내기', note:'구조 파일 + 글 표 · 게임이 판 5를 읽음', pr:'제작 5 · #39', status:'ok'},
-    {id:'f16-runtime', title:'다중 비트 실행', note:'사건 하나 = 도입 → 비트들 → 마무리 · EV16', pr:'#47', status:'wait'},
-    {id:'affection-cap', title:'80 관문(만난 뒤 6개월)', note:'EV10 · F83 · 사건 배분 + 계산기 검사, 천장 없음', pr:'#48', status:'wait'},
-    {id:'ui-cleanup', title:'화면 정리', note:'새 디자인 하나 · 개발용 문구 제거', pr:'#45', status:'wait'},
-    {id:'collab-tool', title:'협업 도구(웹)', note:'장별 편집 · Supabase 변경함 · 개발자 pull', pr:'#37 · v2 #41', status:'ok'}]},
+    {id:'f16-runtime', title:'다중 비트 실행', note:'사건 하나 = 도입 → 비트들 → 마무리 · EV16', pr:'#47', status:'ok'},
+    {id:'affection-cap', title:'80 관문(만난 뒤 6개월)', note:'EV10 · F83 · 사건 배분 + 계산기 검사, 천장 없음', pr:'#48', status:'ok'},
+    {id:'ui-cleanup', title:'화면 정리', note:'새 디자인 하나 · 개발용 문구 제거', pr:'#45', status:'ok'},
+    {id:'collab-tool', title:'협업 도구(웹)', note:'장별 편집 · Supabase 변경함 · 개발자 pull', pr:'#37 · v2 #41', status:'ok'},
+    {id:'test-cleanup', title:'시험 정리', note:'실패하던 시험 3묶음 = 낡은 시험, 코드 버그 없음', pr:'#51', status:'ok'},
+    {id:'generation-pipeline', title:'자동 생성 파이프라인', note:'대사·장면 생성 → 검사 → 승인 → 시드 · DB-03·06', pr:'#53', status:'ok'},
+    {id:'review-gate', title:'원고 검토 관문', note:'자동 검토 → 사람 결정 → 원고 승격 · 관계 원본 · 협업 검토 화면', pr:'#54', status:'ok'}]},
   {title:'게임', nodes:[
     {id:'runtime', title:'런타임·세이브', note:'처리기 · 사건 흐름 · 세이브 지문', pr:'PR 6 · #17', status:'ok'},
     {id:'casanova', title:'카사노바의 눈', note:'호감·MBTI 표시', pr:'PR 7 · #21', status:'ok'},
     {id:'followups-casanova-natsu', title:'나츠 만남·표시 보완', note:'첫 만남 기록 · 호감 표시 · 단계 구분 · 범위 열쇠', pr:'#35', status:'ok'},
     {id:'ref-cast', title:'루아 등장', note:'새얀 사건 2곳', pr:'PR 8 · #25', status:'ok'},
-    {id:'no-lose-beats', title:'지는 비트 없애기', note:'규칙 기반 점수 초점 · 비트 건너뛰기 · R11·R12 · b6 같이 걸은 사람', pr:'#50', status:'ok'}]}
+    {id:'no-lose-beats', title:'지는 비트 없애기', note:'규칙 기반 점수 초점 · 비트 건너뛰기 · R11·R12 · b6 같이 걸은 사람', pr:'#50', status:'ok'},
+    {id:'prototype-finish', title:'프로토타입 마무리', note:'건너뛴 비트 뒤 대사 · 조기 종료 예외 길(짧은 결말)', pr:'#52', status:'ok'},
+    {id:'old-save-audio-fix', title:'옛 세이브 불러오기 고침', note:'스크립트 위치 없는 세이브의 last_audio_event', pr:'#55', status:'ok'}]}
 ];
 const STATUS = {ok:'병합됨', wait:'PR 검토 대기', todo:'준비 중'};
 
