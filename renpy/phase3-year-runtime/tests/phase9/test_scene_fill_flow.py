@@ -6,8 +6,9 @@ Narrow flow checks with real commands on the exported year.json:
 - March: walk with 루아 in b5 -> b6 plays only 루아's lines and scores only her (effect `when`);
 - the March wrap-up shows exactly one conclusion line per present heroine, matching the event's own
   per-heroine total (condition eventOutcome), and the completion sets the conclusion flags;
-- May b2 memory option: +5 only for the heroine with the March walk memory (F83 pacing: in May b2 only
-  새얀 can score, so the walk partner tested is 새얀; 루아 and 나츠 are held at 0 by capSlots);
+- March b6 stands the heroine you walked with on stage (`@focus` -> beat `activeCastByChoice`, 2026-11-27);
+- May b2 memory option: +5 only for the heroine with the March walk memory (no slot of the memory beat
+  is capped since the 2026-11-27 play check, so 새얀 and 루아 walkers both get it);
 - May checkpoint: a heroine under 20 is cut and is absent in July (no lines, no score);
 - every beat carries its own background and badge sceneInfo.
 """
@@ -121,6 +122,7 @@ class MultiBeatEvents(unittest.TestCase):
         state = new_run('scene-fill')
         before = play_until(state, lambda s: at_beat(s, 'p3.common.m03.b6'), choose)
         self.assertEqual(before['cursor']['eventID'], 'p3.common.m03')
+        self.assertEqual(core.current_node(before, CAT)['activeCastIDs'], ['cast.04'])   # 루아 stands in b6
         lua_before, saeyan_before = core.affection(before, 'cast.04'), core.affection(before, 'cast.01')
         state = play_until(before, lambda s: at_beat(s, 'p3.common.m03.end'), choose)
         self.assertEqual(core.affection(state, 'cast.04'), lua_before + 5)
@@ -145,6 +147,15 @@ class MultiBeatEvents(unittest.TestCase):
                 self.assertEqual(bool(flags.get('concl.p3.common.m03.' + outcome)), leaf['outcome'] == outcome, cid)
         self.assertEqual(done['track']['cast.04']['outcome'], 'good')
 
+    def test_march_b6_stage_follows_the_walk_choice(self):
+        # 2026-11-27 play check: b6 showed nobody. The beat's cast comes from the b5 option (data, no IDs in screens).
+        for walk, cast in (('p3.common.m03.b5.choice.a', 'cast.01'), ('p3.common.m03.b5.choice.b', 'cast.04'),
+                           ('p3.common.m03.b5.choice.c', 'cast.08')):
+            with self.subTest(walk=walk):
+                state = play_until(new_run('scene-fill-b6'), lambda s: at_beat(s, 'p3.common.m03.b6'),
+                                   picker({'p3.common.m03.b5': walk}))
+                self.assertEqual(core.current_node(state, CAT)['activeCastIDs'], [cast])
+
     def test_casanova_eye_opens_for_natsu_after_march_wrap_up(self):
         # followups 2026-11-26: 나츠 (cast.08) is met on 3/29; the eye shows her from the wrap-up on.
         import p2_presentation as presentation
@@ -167,8 +178,9 @@ class MultiBeatEvents(unittest.TestCase):
     def test_may_memory_option_rewards_only_the_walk_partner(self):
         # Everyone well above the May presence floor (20) and the A/B pair rule (both >= 40).
         for walk, expected in (('p3.common.m03.b5.choice.a', {'cast.01': 5, 'cast.04': 0, 'cast.08': 0}),
-                               # F83: May b2 caps 루아 and 나츠 (capSlots), so walking with 루아 gives no +5.
-                               ('p3.common.m03.b5.choice.b', {'cast.01': 0, 'cast.04': 0, 'cast.08': 0})):
+                               # 2026-11-27 play check: no slot of a memory beat is capped (R11), so the
+                               # heroine you walked with gets the memory +5, whoever she is.
+                               ('p3.common.m03.b5.choice.b', {'cast.01': 0, 'cast.04': 5, 'cast.08': 0})):
             with self.subTest(walk=walk):
                 choose = picker({'p3.common.m03.b5': walk, 'p3.common.m05.b2': 'p3.common.m05.b2.choice.a'})
                 state = new_run('scene-fill-may', {'cast.01': 50, 'cast.04': 50, 'cast.08': 50})

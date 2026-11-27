@@ -75,8 +75,8 @@ class PacingTests(unittest.TestCase):
         self.assertEqual(run['checkpoints']['7월']['cast.04']['affection'], 100)
         self.assertNotIn('release', run)
 
-    def test_r1_to_r10_pass(self):
-        for name in [f'R{i}' for i in range(1, 11)]:
+    def test_r1_to_r11_pass(self):
+        for name in [f'R{i}' for i in range(1, 12)]:
             with self.subTest(rule=name):
                 self.assertEqual(self.report[name]['status'], 'PASS')
 
@@ -151,3 +151,50 @@ class PacingTests(unittest.TestCase):
         quiet = run(['2024-03-29'])
         quiet['appearances'].append({'cast': 'cast.08', 'date': '2024-06-21', 'canScore': False})
         self.assertEqual(budget.spacing(quiet, 'cast.08')['bursts'], ['2024-03-29'])
+
+
+class LoseOnlyBeatTests(unittest.TestCase):
+    """R11 (Founder play check 2026-11-27, "do not block here"): every beat offers a winning option."""
+
+    @staticmethod
+    def _with(beat_id, **changes):
+        fixture = copy.deepcopy(events(check_trap_caps=False))
+        for event in fixture:
+            for beat in event['beats']:
+                if beat['beatID'] == beat_id:
+                    beat.update(changes)
+        return fixture
+
+    def test_r11_passes_on_the_prototype(self):
+        r11 = budget.calculate()['R11']
+        self.assertEqual((r11['status'], r11['loseOnly']), ('PASS', []))
+        self.assertEqual(len(r11['beats']), 22)
+
+    def test_beat_with_every_slot_capped_fails(self):
+        # The 2026-11-27 play check: March b2 capped for all three left only 0 and -5.
+        found = budget.lose_only(self._with('m03.b2', capSlots=['@main', '@a', '@b']))
+        self.assertEqual(found['status'], 'FAIL')
+        self.assertIn('m03.b2', found['loseOnly'])
+
+    def test_lone_heroine_beat_needs_her_positive(self):
+        # March b1 has only Saeyan; capping her leaves -5/0/0.
+        self.assertIn('m03.b1', budget.lose_only(self._with('m03.b1', capSlots=['@main']))['loseOnly'])
+
+    def test_memory_option_counts_only_when_no_slot_is_capped(self):
+        # May b2: a memory reward capped for Lua/Natsu leaves a player who walked with Lua 0/0/-5.
+        self.assertIn('m05.b2', budget.lose_only(self._with('m05.b2', capSlots=['@a', '@b']))['loseOnly'])
+        self.assertNotIn('m05.b2', budget.lose_only(self._with('m05.b2', capSlots=[]))['loseOnly'])
+
+    def test_drift_option_counts_only_when_both_candidates_gain(self):
+        # May b5 option b favors @d (Lua or Natsu). With Sayean capped, a capped drift slot blocks the beat.
+        found = budget.lose_only(self._with('m05.b5', capSlots=['@main', '@a']))
+        self.assertIn('m05.b5', found['loseOnly'])
+
+    def test_focus_beat_needs_a_winner_for_each_candidate(self):
+        # m03.b6 stands for whoever walked at b5. Two E options leave Lua (INFP) and Natsu (ISTP) no winner.
+        row = next(item for item in budget.lose_only()['beats'] if item['beat'] == 'm03.b6')
+        self.assertTrue(all(row['winners'].values()))
+        fixture = self._with('m03.b6')
+        b6 = next(beat for beat in fixture[0]['beats'] if beat['beatID'] == 'm03.b6')
+        b6['options'][1]['appeal'] = 'E'
+        self.assertIn('m03.b6', budget.lose_only(fixture)['loseOnly'])

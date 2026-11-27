@@ -631,6 +631,12 @@ def current_node(state, catalog):
     if node and node.get('stageBinding')=='selectedGameCastID':
         cid=state['route']['chosenGameCastID']; require(cid in catalog['casts'], 'Selected stage actor required')
         return dict(node, activeCastIDs=[cid])
+    by_choice = beat_meta(catalog, node, 'activeCastByChoice') if node and node.get('beat') else None
+    if by_choice:
+        # A beat whose cast depends on an earlier choice (`@focus`, e.g. "the heroine you walked with"):
+        # the exported rows map a chosen option ID to the casts on stage (read-only view, data-driven).
+        chosen = set(state['choicesMade'])
+        node = dict(node, activeCastIDs=next((list(row['castIDs']) for row in by_choice if row['optionID'] in chosen), []))
     if node and catalog['events'][node['eventID']].get('presence'):
         # P4: draw only the heroines who appeared (read-only view).
         return dict(node, activeCastIDs=[c for c in node.get('activeCastIDs', []) if state['relationships'][c]['flags'].get('present')])

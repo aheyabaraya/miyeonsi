@@ -444,6 +444,70 @@ def check_line_variants(conn):
             raise CliError('L002', f'invalid variant tier for base line: {line_id}/{tier}')
 
 
+PENDING_PRESENT_ROLES = 'present_roles_unresolved'
+DERIVED_ROLES = ('@focus',)
+
+
+def resolve_present_roles(conn, event_id, beat_id, roles):
+    """Resolve a beat's authored `present` roles (scene-fill `presentRoles`).
+
+    A slot role (`@main`, `@a`, ...) resolves to its event_slot_candidate casts at export time. A derived
+    role resolves at run time from an earlier choice: `@focus` is the heroine favored by the option chosen
+    at the focus beat (template_beat.focus_from_beat_id, else the previous beat of the event; the same
+    rule as the trap-slot check in rules.py). Returns (activeCastByChoice rows, unresolved roles)."""
+    slots = {}
+    for slot, cid in conn.execute('SELECT slot, cast_id FROM event_slot_candidate WHERE event_id=? '
+                                  'ORDER BY priority, cast_id', (event_id,)):
+        slots.setdefault(slot, []).append(cid)
+    by_choice, unresolved = [], []
+    for role in roles:
+        if role in slots:
+            continue
+        if role not in DERIVED_ROLES:
+            unresolved.append(role)
+            continue
+        row = conn.execute('SELECT focus_from_beat_id, order_key FROM template_beat WHERE beat_id=?', (beat_id,)).fetchone()
+        source = row[0] if row and row[0] else None
+        if source is None and row:
+            prev = conn.execute('SELECT beat_id FROM template_beat WHERE event_id=? AND order_key<? '
+                                'ORDER BY order_key DESC LIMIT 1', (event_id, row[1])).fetchone()
+            source = prev[0] if prev else None
+        found = [{'optionID': option_id, 'castIDs': list(slots[favored])}
+                 for option_id, favored in conn.execute(
+                     'SELECT option_id, favors_slot FROM choice_option WHERE event_id=? AND beat_id=? '
+                     'AND favors_slot IS NOT NULL ORDER BY display_order, option_id', (event_id, source or ''))
+                 if favored in slots]
+        if found:
+            by_choice.extend(found)
+        else:
+            unresolved.append(role)
+    return by_choice, unresolved
+
+
+def check_present_roles(conn, pending):
+    """Every authored scene `present` role reaches the stage: a slot cast, or a role the runtime resolves
+    from an earlier choice. A deliberate deferral is listed in the pending file with a reason; a listed
+    entry that resolves again is stale and fails too (same pattern as the rule views)."""
+    listed = {(row['beatID'], row['role']): row for row in (pending.get(PENDING_PRESENT_ROLES) or {}).get('entries', [])}
+    problems, found = [], set()
+    for beat_id, event_id, extra in conn.execute(
+            'SELECT beat_id, event_id, extra_json FROM template_beat ORDER BY event_id, order_key, beat_id'):
+        extra = json.loads(extra or 'null')
+        if isinstance(extra, str):  # older seed formats store extra_json as an encoded string
+            extra = json.loads(extra)
+        roles = (extra.get('presentRoles') if isinstance(extra, dict) else None) or []
+        for role in resolve_present_roles(conn, event_id, beat_id, roles)[1]:
+            found.add((beat_id, role))
+            if (beat_id, role) not in listed:
+                problems.append(f'{PENDING_PRESENT_ROLES}: {beat_id} present role {role} resolves to no cast')
+    for key, row in sorted(listed.items()):
+        if not str(row.get('reason') or '').strip():
+            problems.append(f'{PENDING_PRESENT_ROLES}: {key[0]} {key[1]} is listed without a reason')
+        if key not in found:
+            problems.append(f'{PENDING_PRESENT_ROLES}: {key[0]} {key[1]} resolves now; remove it from the pending file')
+    return problems
+
+
 def check_rules(conn):
     """Export gate: FK check, rule views, and the pending-exception list must agree."""
     import yeardb as yd
@@ -462,6 +526,7 @@ def check_rules(conn):
             problems.append(f'{view}: {x} violates the rule')
         for x in sorted(allowed - found):
             problems.append(f'{view}: {x} is fixed; remove it from {pending_path.name}')
+    problems.extend(check_present_roles(conn, pending))
     if problems:
         raise ExportError('Rule check failed:\n  ' + '\n  '.join(problems))
     f16_warnings = check_f16_export(conn, pending)
@@ -621,6 +686,11 @@ def db_to_year(conn):
             for bid in bids:
                 beat = beat_by_id[bid]
                 extra_beat = json.loads(beat['extra_json'] or 'null') or {}
+                roles = extra_beat.pop('presentRoles', None)
+                if roles:
+                    by_choice = resolve_present_roles(conn, eid, bid, roles)[0]
+                    if by_choice:
+                        extra_beat['activeCastByChoice'] = by_choice
                 item = {'id': bid, 'order': beat['order_key'], 'title': beat['title'],
                         'scene': beat['scene_id'] or e['scene_id'], **extra_beat,
                         'lines': lines.get((eid, bid, 'body', None), []),

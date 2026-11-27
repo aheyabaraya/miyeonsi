@@ -4,7 +4,7 @@
   "runtimeReachabilityVerified": "by tests/phase3/test_year_paths.py, which replays every witness with real commands",
   "sources": {
     "year": "renpy/phase3-year-runtime/game/data/year.json",
-    "yearSHA256": "072fab99a5f8907bd62a0713cb2f315292b43cbcf7470a9e9ce21024212ec3d3",
+    "yearSHA256": "a7a8acaefb9a2bf8cc128815b78179eba378d2f6474d754e291f83e42abdea90",
     "approvedRules": "renpy/phase3-year-runtime/game/data/narrative/approved-rules.json",
     "approvedRulesSHA256": "5e36c0709cc9eaea4c0578d07343235486180be53cfbdec2cb494ba1b09994b5",
     "window": "db/tools/eventsys/window.py"
@@ -255,10 +255,10 @@
       "preGateSaeyanCount": 4,
       "saeyanBeforeWindow": 2,
       "commonChoices": [
+        "p3.common.m03.b1.choice.b",
         "p3.common.m03.b5.choice.a",
         "p3.common.m03.b6.choice.a",
-        "p3.common.m05.b2.choice.a",
-        "p3.common.m05.b5.choice.a"
+        "p3.common.m05.b2.choice.a"
       ],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
@@ -295,7 +295,7 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 5,
-          "affectionAfterDay": 20,
+          "affectionAfterDay": 25,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -305,8 +305,8 @@
             "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 20,
-          "affectionAfterDay": 30,
+          "affectionBeforeMandatory": 25,
+          "affectionAfterDay": 35,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -315,7 +315,7 @@
           "optionalActions": [
             "recording"
           ],
-          "affectionBeforeMandatory": 30,
+          "affectionBeforeMandatory": 35,
           "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
@@ -421,11 +421,11 @@
       "preGateSaeyanCount": 4,
       "saeyanBeforeWindow": 2,
       "commonChoices": [
+        "p3.common.m03.b1.choice.b",
         "p3.common.m03.b5.choice.a",
         "p3.common.m03.b6.choice.a",
         "p3.common.m05.b2.choice.a",
-        "p3.common.m05.b5.choice.a",
-        "p3.common.m07.b1.choice.b"
+        "p3.common.m07.b2.choice.a"
       ],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
@@ -462,7 +462,7 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 5,
-          "affectionAfterDay": 20,
+          "affectionAfterDay": 25,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -472,8 +472,8 @@
             "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 20,
-          "affectionAfterDay": 30,
+          "affectionBeforeMandatory": 25,
+          "affectionAfterDay": 35,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -482,7 +482,7 @@
           "optionalActions": [
             "recording"
           ],
-          "affectionBeforeMandatory": 30,
+          "affectionBeforeMandatory": 35,
           "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
@@ -1222,10 +1222,10 @@
       "preGateSaeyanCount": 4,
       "saeyanBeforeWindow": 2,
       "commonChoices": [
+        "p3.common.m03.b1.choice.b",
         "p3.common.m03.b5.choice.a",
         "p3.common.m03.b6.choice.a",
-        "p3.common.m05.b2.choice.a",
-        "p3.common.m05.b5.choice.a"
+        "p3.common.m05.b2.choice.a"
       ],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
@@ -1262,7 +1262,7 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 5,
-          "affectionAfterDay": 20,
+          "affectionAfterDay": 25,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -1272,8 +1272,8 @@
             "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 20,
-          "affectionAfterDay": 30,
+          "affectionBeforeMandatory": 25,
+          "affectionAfterDay": 35,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -1282,7 +1282,7 @@
           "optionalActions": [
             "recording"
           ],
-          "affectionBeforeMandatory": 30,
+          "affectionBeforeMandatory": 35,
           "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
@@ -1394,11 +1394,11 @@
       "preGateSaeyanCount": 4,
       "saeyanBeforeWindow": 2,
       "commonChoices": [
+        "p3.common.m03.b1.choice.b",
         "p3.common.m03.b5.choice.a",
         "p3.common.m03.b6.choice.a",
         "p3.common.m05.b2.choice.a",
-        "p3.common.m05.b5.choice.a",
-        "p3.common.m07.b1.choice.b"
+        "p3.common.m07.b2.choice.a"
       ],
       "buddyOptionalCount": 5,
       "investigationCount": 3,
@@ -1435,7 +1435,7 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 5,
-          "affectionAfterDay": 20,
+          "affectionAfterDay": 25,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -1445,8 +1445,8 @@
             "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 20,
-          "affectionAfterDay": 30,
+          "affectionBeforeMandatory": 25,
+          "affectionAfterDay": 35,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -1455,7 +1455,7 @@
           "optionalActions": [
             "recording"
           ],
-          "affectionBeforeMandatory": 30,
+          "affectionBeforeMandatory": 35,
           "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
@@ -2219,10 +2219,10 @@
       "preGateSaeyanCount": 4,
       "saeyanBeforeWindow": 2,
       "commonChoices": [
+        "p3.common.m03.b1.choice.b",
         "p3.common.m03.b5.choice.a",
         "p3.common.m03.b6.choice.a",
-        "p3.common.m05.b2.choice.a",
-        "p3.common.m05.b5.choice.a"
+        "p3.common.m05.b2.choice.a"
       ],
       "buddyOptionalCount": 7,
       "investigationCount": 3,
@@ -2259,7 +2259,7 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 5,
-          "affectionAfterDay": 20,
+          "affectionAfterDay": 25,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -2269,8 +2269,8 @@
             "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 20,
-          "affectionAfterDay": 30,
+          "affectionBeforeMandatory": 25,
+          "affectionAfterDay": 35,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -2279,7 +2279,7 @@
           "optionalActions": [
             "recording"
           ],
-          "affectionBeforeMandatory": 30,
+          "affectionBeforeMandatory": 35,
           "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
@@ -2388,11 +2388,11 @@
       "preGateSaeyanCount": 4,
       "saeyanBeforeWindow": 2,
       "commonChoices": [
+        "p3.common.m03.b1.choice.b",
         "p3.common.m03.b5.choice.a",
         "p3.common.m03.b6.choice.a",
         "p3.common.m05.b2.choice.a",
-        "p3.common.m05.b5.choice.a",
-        "p3.common.m07.b1.choice.b"
+        "p3.common.m07.b2.choice.a"
       ],
       "buddyOptionalCount": 7,
       "investigationCount": 3,
@@ -2429,7 +2429,7 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 5,
-          "affectionAfterDay": 20,
+          "affectionAfterDay": 25,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -2439,8 +2439,8 @@
             "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 20,
-          "affectionAfterDay": 30,
+          "affectionBeforeMandatory": 25,
+          "affectionAfterDay": 35,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -2449,7 +2449,7 @@
           "optionalActions": [
             "recording"
           ],
-          "affectionBeforeMandatory": 30,
+          "affectionBeforeMandatory": 35,
           "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
@@ -3204,10 +3204,10 @@
       "preGateSaeyanCount": 4,
       "saeyanBeforeWindow": 2,
       "commonChoices": [
+        "p3.common.m03.b1.choice.b",
         "p3.common.m03.b5.choice.a",
         "p3.common.m03.b6.choice.a",
-        "p3.common.m05.b2.choice.a",
-        "p3.common.m05.b5.choice.a"
+        "p3.common.m05.b2.choice.a"
       ],
       "buddyOptionalCount": 5,
       "investigationCount": 2,
@@ -3244,7 +3244,7 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 5,
-          "affectionAfterDay": 20,
+          "affectionAfterDay": 25,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -3254,8 +3254,8 @@
             "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 20,
-          "affectionAfterDay": 30,
+          "affectionBeforeMandatory": 25,
+          "affectionAfterDay": 35,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -3264,7 +3264,7 @@
           "optionalActions": [
             "recording"
           ],
-          "affectionBeforeMandatory": 30,
+          "affectionBeforeMandatory": 35,
           "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
@@ -3380,11 +3380,11 @@
       "preGateSaeyanCount": 4,
       "saeyanBeforeWindow": 2,
       "commonChoices": [
+        "p3.common.m03.b1.choice.b",
         "p3.common.m03.b5.choice.a",
         "p3.common.m03.b6.choice.a",
         "p3.common.m05.b2.choice.a",
-        "p3.common.m05.b5.choice.a",
-        "p3.common.m07.b1.choice.b"
+        "p3.common.m07.b2.choice.a"
       ],
       "buddyOptionalCount": 5,
       "investigationCount": 2,
@@ -3421,7 +3421,7 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 5,
-          "affectionAfterDay": 20,
+          "affectionAfterDay": 25,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -3431,8 +3431,8 @@
             "a01",
             "b02"
           ],
-          "affectionBeforeMandatory": 20,
-          "affectionAfterDay": 30,
+          "affectionBeforeMandatory": 25,
+          "affectionAfterDay": 35,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null
         },
@@ -3441,7 +3441,7 @@
           "optionalActions": [
             "recording"
           ],
-          "affectionBeforeMandatory": 30,
+          "affectionBeforeMandatory": 35,
           "affectionAfterDay": 45,
           "bondAfterDay": 30,
           "gateBeforeRouteEntryAndOptionals": null

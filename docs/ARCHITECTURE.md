@@ -1042,8 +1042,8 @@ flowchart LR
 ### 입력과 출력 계약
 | 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
 |---|---|---|---|
-| `events[].beatChain` (S) | `yeardb/core.py` | `p2_core.compile_catalog`, `format5.py` | `[{id, order, title, scene, sceneInfo?, audio?, video?, activeCastIDs, lines, choice?, after}]` |
-| 판 5 `beats[]` (T) | `format5.py` | `content_loader`, `p2_core.beat_meta` | `{id, order, scene, sceneInfo?(열쇠), audio?, video?, activeCastIDs?}` |
+| `events[].beatChain` (S) | `yeardb/core.py` | `p2_core.compile_catalog`, `format5.py` | `[{id, order, title, scene, sceneInfo?, audio?, video?, activeCastIDs, activeCastByChoice?, lines, choice?, after}]` |
+| 판 5 `beats[]` (T) | `format5.py` | `content_loader`, `p2_core.beat_meta` | `{id, order, scene, sceneInfo?(열쇠), audio?, video?, activeCastIDs?, activeCastByChoice?}` |
 | `eventMerge` | 이전 줄(사람 검토) | `save_contract._event_merge` | `{새 사건: [옛 사건, …]}` |
 | `capSlots` | 계산기 자료 | `rules.score` | 비트의 자리 목록: 그 자리 +점수 → 0 |
 
@@ -1099,3 +1099,34 @@ flowchart LR
   SIM --> BUD
   EXP --> QA["MBTI_BUDGET_calc.py<br/>증인 20개 (창 지킴)"] --> TEST["tests/phase3 paths.LegalRun"]
 ```
+
+## 지는 선택만 남은 비트 없애기 · 선택으로 정해지는 등장 (2026-11-27 플레이 점검)
+
+Founder 플레이 점검(2026-11-27, `main` `14e8ff7`): 3월 b1~b4가 모든 히로인에게 0·−5만 남겼고(「여기서 막지는 말아라」), b6에 아무도 서 있지 않았다. 속도는 계속 배분(F83)으로 맞추되 비트를 통째로 막지 않는다. 설계도: [`#no-lose-beats`](design-book/parts/no-lose-beats.md).
+
+### 책임
+맡는 것: 계산기 R11(모든 비트에 누군가 +를 받는 선택지), 비트별 `capSlots` 배분(한 비트는 한 히로인 쪽으로), 장면 `present` 역할의 해석(`yeardb` 내보내기·검사), 런타임의 선택 기반 등장(`p2_core.current_node`).
+맡지 않는 것: 점수 규칙 자체(`rules.score` 그대로), 대사·선택지 문구, 세이브 판(6 그대로).
+
+```mermaid
+flowchart LR
+  FIX["prototype.events.json<br/>capSlots (비트마다 한쪽)"] --> ST["score_table"] --> R11["budget R11<br/>지는 선택만 남은 비트 없음"]
+  ST --> SEED["seed-scenes"]
+  SC["scenes.json present<br/>@focus"] --> SEED
+  SEED -->|"presentRoles · focus_from_beat_id"| YD["yeardb export·check<br/>resolve_present_roles"]
+  YD -->|"못 풀면 실패<br/>(예외 파일에 이유 있으면 통과)"| PEND["pending_rule_exceptions.json<br/>present_roles_unresolved"]
+  YD -->|"activeCastByChoice"| F5["story.json beats[]"] --> CN["p2_core.current_node<br/>choicesMade로 고름"] --> STAGE["화면의 등장 히로인"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| 시드 `template_beat.extra_json.presentRoles` | `scene_seed` | `yeardb` (내보낼 때 뺌) | 장면의 `present` 원문(슬롯이 아닌 역할이 있을 때만) |
+| 시드 `template_beat.focus_from_beat_id` | `scene_seed`(계산기 틀 `derivedSlots.@focus.fromBeat`) | `yeardb.resolve_present_roles`, `rules._slot_pairs` | 초점을 정하는 비트 ID |
+| `beats[].activeCastByChoice` (T) | `yeardb/core.py` | `p2_core.current_node` | `[{optionID, castIDs}]`: 고른 선택지 → 서 있는 히로인 |
+| `present_roles_unresolved` | 사람(이유 필수) | `yeardb.check_present_roles` | `{entries: [{beatID, role, reason}]}` |
+| `budget` R11 | `budget.lose_only` | 계산기 시험, PR 검토 | `{status, loseOnly, beats[{beat, winners}]}` |
+
+### 확장할 때
+- 새 파생 역할(예: 「b3에서 고른 사람」)은 `DERIVED_ROLES`와 해석 규칙을 함께 더한다. 화면 코드에 캐스트 ID를 쓰지 않는다.
+- 비트를 막아 속도를 늦추지 않는다. 한 히로인 쪽으로 기울이거나 다른 사건으로 기회를 옮기고 R3·R10·R11을 함께 본다.

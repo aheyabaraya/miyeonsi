@@ -24,6 +24,7 @@ def render(command, result):
         for name in (f'R{i}' for i in range(1, 11)):
             row = result[name]
             lines.append(' | '.join([name] + [row['bands'][band]['status'] for band in bands] + [row['status']]))
+        lines.append(' | '.join(['R11'] + ['static'] * len(bands) + [result['R11']['status']]))
         lines.append('R1 cast.01 letter final affection (pessimistic/optimistic): ' + ', '.join(
             f'{band}={result["R1"]["bands"][band]["bounds"]["pessimistic"]}/'
             f'{result["R1"]["bands"][band]["bounds"]["optimistic"]}' for band in bands))
@@ -86,6 +87,8 @@ def render(command, result):
                     cells.append(f'{band}={row["status"]} met {found["metOn"][5:]} lead {found["lead"]} gaps '
                                  + '/'.join(map(str, found['gaps'])) + f' tail {found["tail"]} early {found["earlyShare"]}')
             lines.append('  ' + cast + ': ' + '; '.join(cells))
+        lines.append('R11 every beat has a winning option for someone present (memory counts only uncapped): ' +
+                     ('lose-only ' + ', '.join(result['R11']['loseOnly']) if result['R11']['loseOnly'] else 'none lose-only'))
         lines.append('Representative player MBTI by target/band:')
         for cast, mapping in result['representatives'].items():
             lines.append('  ' + cast + ': ' + ', '.join(f'{band}={value or "none"}' for band, value in mapping.items()))

@@ -341,3 +341,13 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-CAP-04 | 히로인이 나오는 점수 기회는 일정한 스펙트럼의 간격을 가진다(7일 안 한 묶음, 63일 넘는 빈 구간 없음, 간격 3가지 이상, 앞쪽 60% 이하) | Founder 리뷰 2026-11-27 | FS-CAP-02·03·05 | 충족 | 계산기 R10 |
 | FR-CAP-05 | 옛 새얀 검수 일정을 지금 게임에 맞게 다시 짠다 | Founder 리뷰 2026-11-27 | FS-CAP-06·07 | 충족 | 증인 생성기 검사, `test_year_paths` |
 | NFR-CAP-01 | 속도는 데이터(계산기 자료 → 시드 → 내보내기)로만 바꾸고, 게임과 계산기 점수가 같다 | F83 | FS-CAP-02 | 충족 | `score-table --check`, `yeardb.py check` |
+
+## 지는 선택만 남은 비트 없애기 · 선택으로 정해지는 등장 (2026-11-27)
+
+| ID | 요구 | 출처 | 기능 | 상태 | 확인 |
+|---|---|---|---|---|---|
+| FR-NLB-01 | 어느 비트도 그 비트에 선 모든 히로인에게 0·−5만 남기지 않는다 | Founder 플레이 점검 2026-11-27 | FS-NLB-01·02 | 충족 | 계산기 R11 PASS(main 데이터에서는 FAIL), `test_eventsys_budget.LoseOnlyBeatTests` |
+| FR-NLB-02 | 이른 80은 비트를 막지 않고 사건 사이 배분으로 맞춘다. R1~R10(R3 시작 0·10, R9·R10 포함)이 계속 통과한다 | Founder 같은 점검, F83 | FS-NLB-02 | 충족 | `eventsys budget` |
+| FR-NLB-03 | 앞선 선택으로 정해지는 등장 히로인이 화면에 선다(3월 b6) | Founder 같은 점검 | FS-NLB-03·04 | 충족 | `test_present_roles`, Ren'Py 3월 걷기 화면 |
+| FR-NLB-04 | 풀리지 않는 장면 등장 역할은 내보내기에서 조용히 사라지지 않는다 | 같음 | FS-NLB-05 | 충족 | `test_present_roles`, `yeardb.py check` |
+| NFR-NLB-01 | 등장 해석은 데이터로만(시드 → 내보내기 → 비트 메타). 화면 코드에 캐스트 ID를 쓰지 않는다 | 공통 원칙 | FS-NLB-03·04 | 충족 | 코드 검토 |

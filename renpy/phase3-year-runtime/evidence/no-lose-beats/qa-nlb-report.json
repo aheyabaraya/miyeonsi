@@ -1,0 +1,40 @@
+{
+ "date": "2024-03-29",
+ "mode": "night",
+ "events": [],
+ "badges": {},
+ "scenes": {},
+ "completed": [
+  "p3.common.m03"
+ ],
+ "conclusionFlags": {
+  "cast.01": [],
+  "cast.04": [
+   "concl.p3.common.m03.good"
+  ],
+  "cast.08": [
+   "concl.p3.common.m03.good"
+  ]
+ },
+ "affection": {
+  "cast.01": 30,
+  "cast.04": 55,
+  "cast.08": 25
+ },
+ "lines": 0,
+ "choices": 0,
+ "rejected": 0,
+ "agendaRestByReducer": 2,
+ "natsuIntroduced": true,
+ "tierFlags": {
+  "cast.01": {
+   "tier.casual": true
+  },
+  "cast.04": {},
+  "cast.08": {
+   "tier.casual": true
+  }
+ },
+ "structureFingerprint": "78114070dd3c172f5d536d9f12d44e14415f9552983533f91221bbe49ca1ffec",
+ "storyFormat": 5
+}

@@ -1,13 +1,16 @@
-"""R1-R10 checks over bounded calendar runs.
+"""R1-R11 checks over bounded calendar runs and the generated score table.
 
 F83 (Founder review 2026-11-27): there is no affection ceiling in the game. Pacing is a property of
 the event distribution, checked here: R3 no first 80 before the heroine's window (window.py) at start
 bands 0-10 (20-40 is the intended head start, INFO), R9 every heroine can still reach 80 by the
 October boundary, R10 the spacing of her scoring chances.
+
+R11 (Founder play check 2026-11-27: "do not block here"): pacing never zeroes a whole beat. Every beat
+offers at least one option that raises at least one heroine present in it.
 """
 import datetime
 from collections import Counter
-from . import model, open as availability, simulate, window
+from . import model, open as availability, score_table, simulate, window
 from .model import cast_data, events, prototype_data, unresolved
 
 BANDS = (0, 10, 20, 30, 40)
@@ -117,6 +120,51 @@ def spacing(run, cast):
     return {'status': 'FAIL' if problems else 'PASS', 'metOn': met, 'bursts': bursts, 'gaps': gaps,
             'lead': lead, 'tail': tail, 'midpoint': midpoint, 'chances': len(rows), 'earlyShare': share,
             'problems': problems}
+
+
+def _raises(option, cid, drift_casts):
+    """True when this option can raise cid in the score table (capSlots and traps already applied).
+
+    Two options depend on an earlier choice, so they count only when every possible holder gains:
+    a memory option ("+5 if memory on") when no slot in the beat is capped (the walk or concert memory
+    can belong to any of them: the 5월 b2 case in the 2026-11-27 play check), and an option that
+    favors the drift slot @d when both drift candidates (@a, @b) gain."""
+    value = option['deltas'][cid]
+    if option.get('favors') == '@d':
+        return cid in drift_casts and all(isinstance(option['deltas'][other], int) and option['deltas'][other] > 0
+                                          for other in drift_casts)
+    if isinstance(value, str):
+        return all(isinstance(other, str) for other in option['deltas'].values())
+    return value is not None and value > 0
+
+
+def lose_only(event_data=None):
+    """R11: beats where no option raises any heroine present in the beat (static, neutral state).
+
+    A @focus beat stands for each focus candidate in turn, so each of them needs her own winning option.
+    Active emotions (sulk caps positives until soothed) are a runtime state, not a design gap: not modeled."""
+    event_data = event_data or events()
+    table = score_table.calculate(event_data)
+    rows, failing = [], []
+    for event in event_data:
+        slots = cast_data(event)['slots']
+        drift_casts = [slots[slot] for slot in ('@a', '@b') if slot in slots]
+        for beat in table[event['eventID']]:
+            casts = list(beat['options'][0]['deltas'])
+            winners = {cid: [option['key'] for option in beat['options'] if _raises(option, cid, drift_casts)]
+                       for cid in casts}
+            focus = beat['slots'] == ['@focus']
+            passed = all(winners.values()) if focus else any(winners.values())
+            row = {'event': event['eventID'], 'beat': beat['beatID'], 'slots': beat['slots'], 'winners': winners,
+                   'status': 'PASS' if passed else 'FAIL'}
+            rows.append(row)
+            if not passed:
+                failing.append(row)
+    return {'status': 'FAIL' if failing else 'PASS', 'beats': rows,
+            'loseOnly': [row['beat'] for row in failing], 'decision': 'Founder play check 2026-11-27',
+            'meaning': 'Every beat offers at least one option with a positive delta for at least one heroine '
+                       'present in it (a @focus beat: for each focus candidate). A memory option counts only '
+                       'when no slot in the beat is capped; a @d option only when both drift candidates gain.'}
 
 
 def calculate():
@@ -280,6 +328,7 @@ def calculate():
                                     'gaps': sorted({gap for row in checkpoints.values() for gap in row['gaps']})}
 
     result = {name: _result(bands) for name, bands in bands_by_rule.items()}
+    result['R11'] = lose_only(fixture)
     result['R3'].update(decision='F83', months=window.MONTHS, latest=window.LATEST, policies=list(POLICIES),
                         measuredBands=list(R3_BANDS),
                         meaning='No first 80 before the heroine\'s window (first met + %d months, every window open by %s), '

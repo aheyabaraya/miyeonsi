@@ -11,10 +11,10 @@
     "pacingSource": "F83 Founder review 2026-11-27: pacing by distribution; docs/design-book/parts/affection-cap.md"
   },
   "beatFlags": {
-    "m03.b1": {"capSlots": ["@main"]},
-    "m03.b2": {"capSlots": ["@main", "@a", "@b"]},
-    "m03.b3": {"capSlots": ["@main", "@a", "@b"]},
-    "m03.b4": {"capSlots": ["@main", "@a", "@b"]},
+    "m03.b1": {"capSlots": []},
+    "m03.b2": {"capSlots": ["@main", "@a"]},
+    "m03.b3": {"capSlots": ["@main", "@b"]},
+    "m03.b4": {"capSlots": ["@main", "@a"]},
     "m03.b6": {"highExpectation": true, "source": "docs/design/event-system/first-month.md 4 b6; 15 page date invitation"}
   },
   "events": [
@@ -81,7 +81,7 @@
         },
         {
           "beatID": "m05.b2",
-          "capSlots": ["@a", "@b"],
+          "capSlots": [],
           "order": 200,
           "place": "축제장",
           "slots": [
@@ -128,7 +128,7 @@
         },
         {
           "beatID": "m05.b3",
-          "capSlots": ["@main"],
+          "capSlots": ["@main", "@b"],
           "order": 300,
           "place": "운동장",
           "slots": [
@@ -159,7 +159,7 @@
         },
         {
           "beatID": "m05.b4",
-          "capSlots": ["@main", "@a", "@b"],
+          "capSlots": ["@main", "@b"],
           "order": 400,
           "place": "축제장",
           "slots": [
@@ -210,7 +210,7 @@
         },
         {
           "beatID": "m05.b5",
-          "capSlots": ["@a"],
+          "capSlots": ["@main"],
           "order": 500,
           "place": "운동장",
           "slots": [
@@ -311,6 +311,7 @@
       "beats": [
         {
           "beatID": "m07.b1",
+          "capSlots": ["@main", "@a"],
           "order": 100,
           "place": "경영학관",
           "slots": [
@@ -341,7 +342,7 @@
         },
         {
           "beatID": "m07.b2",
-          "capSlots": ["@main"],
+          "capSlots": [],
           "order": 200,
           "place": "식당",
           "slots": [
@@ -388,6 +389,7 @@
         },
         {
           "beatID": "m07.b3",
+          "capSlots": ["@a", "@b"],
           "order": 300,
           "place": "정문 거리",
           "slots": [
@@ -418,7 +420,7 @@
         },
         {
           "beatID": "m07.b4",
-          "capSlots": ["@main"],
+          "capSlots": ["@main", "@b"],
           "order": 400,
           "place": "도서관",
           "slots": [
@@ -469,7 +471,7 @@
         },
         {
           "beatID": "m07.b5",
-          "capSlots": ["@main"],
+          "capSlots": ["@main", "@a"],
           "order": 500,
           "place": "정문 거리",
           "slots": [

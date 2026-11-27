@@ -7,9 +7,9 @@ PATH = ROOT / 'docs/design/scene-fill/lines/score-table.json'
 SLOTS = ('@main', '@a', '@b')
 
 
-def calculate():
+def calculate(event_data=None):
     output = {}
-    for event in events():
+    for event in event_data or events():
         casts = cast_data(event)
         rows = []
         for beat in event['beats']:
