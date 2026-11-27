@@ -9,6 +9,12 @@ Flow (one implementation; the collab site and the CLI write the same decision ro
      (L-codes; L011 verdicts). Stored in `gate_review` with host/provider/model/effort, run ID, input and output
      hashes. The automatic status is pass only when the model verdict is pass, the voice checker is not fail and the
      emotion tag fits the rule (tag_status ok).
+     Automatic status of a candidate (`review_state`, the one place it is computed; `gate list`, `gate export`,
+     `gate decide`, `gate promote` and `review verify` all read it): a reaction whose rule delta is -5 is the one
+     reviewers disagree on most, so it is auto pass only when BOTH route families (Grok and Claude) have a current
+     review and both pass (Founder decision F127). With only one family reviewed and no fail the status is
+     `needs_second_review`; `gate review --needs-second` runs the missing family for exactly those candidates.
+     Every other candidate is judged by its latest review, as before.
   2. `gate decide ID pass|reject|edit-pass` (or a collab `review.decision` pulled by `collab pull --accept-reviews`):
      the human decision, with edited lines voice-checked like `review edit`. Stored in `gate_decision`.
   3. `gate promote [IDS] --write-manuscript`: the passing candidate becomes the heroine's reaction item in the
@@ -33,6 +39,10 @@ DESIGN_EVENT = {f'p3.common.m{mm}': ev for mm, ev in linereview.EVENTS.items()}
 TIER_KO = {'polite': '해요체', 'casual': '반말'}
 TAG_KO = {'sulk': '삐짐', 'jealousy': '질투', 'hurt': '서운함', 'disappointment': '실망', 'wariness': '경계',
           'flutter': '설렘', 'moved': '감동'}
+# F127: -5 reactions need both route families to pass before they count as auto pass.
+TWO_ROUTE_DELTA = -5
+REQUIRED_ROUTES = ('grok', 'claude')
+NEEDS_SECOND = 'needs_second_review'
 GATE_DDL = """
 CREATE TABLE IF NOT EXISTS gate_review (
   review_id      INTEGER PRIMARY KEY,
@@ -170,6 +180,44 @@ def _latest_review(conn, cand_id, sha=None):
     return conn.execute(sql, (cand_id, sha) if sha else (cand_id,)).fetchone()
 
 
+def _auto_of(cand, edit_voice=None):
+    """Automatic status of one review row. A human edit keeps the model's judgement and re-takes the voice part
+    from the edit (`edit_voice`: the edited lines' voice status)."""
+    if edit_voice is None:
+        return lambda r: r['auto_status']
+    return lambda r: 'pass' if (r['verdict'] == 'pass' and edit_voice != 'fail' and cand['tag_status'] == 'ok') else 'fail'
+
+
+def review_state(conn, cand, sha=None, auto_of=None):
+    """The one place the automatic status of a candidate is computed (F127).
+
+    Looks at the reviews of the candidate's lines (`sha`, default the current lines). A -5 candidate uses the latest
+    review of each route family; `fail` if any of them fails, `needs_second_review` if the rest pass but a family
+    in REQUIRED_ROUTES has no review, else `pass`. Any other candidate uses its latest review alone.
+    Returns None without a review, else {status, reviews (oldest first), latest, missing (route families)}."""
+    sha = sha or lines_sha(effective_lines(cand))
+    rows = conn.execute('SELECT * FROM gate_review WHERE candidate_id=? AND lines_sha256=? ORDER BY review_id',
+                        (cand['candidate_id'], sha)).fetchall()
+    if not rows:
+        return None
+    verdict_of = auto_of or _auto_of(cand)
+    if cand['rule_delta'] == TWO_ROUTE_DELTA:
+        by_route = {}
+        for r in rows:
+            by_route[r['provider']] = r
+        used = sorted(by_route.values(), key=lambda r: r['review_id'])
+        missing = [p for p in REQUIRED_ROUTES if p not in by_route]
+    else:
+        used, missing = [rows[-1]], []
+    if any(verdict_of(r) != 'pass' for r in used):
+        status = 'fail'
+    elif missing:
+        status = NEEDS_SECOND
+    else:
+        status = 'pass'
+    return {'status': status, 'reviews': used, 'latest': used[-1], 'missing': missing}
+
+
 def _latest_decision(conn, cand_id):
     return conn.execute('SELECT * FROM gate_decision WHERE candidate_id=? ORDER BY decision_id DESC LIMIT 1',
                         (cand_id,)).fetchone()
@@ -241,8 +289,11 @@ def gate_bundle(packet, execution, prompt_bytes):
             'outputSchemaVersion': OUTPUT_SCHEMA_VERSION, 'execution': execution}
 
 
-def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=None, live_missing=False):
-    """Automatic reviewer over candidates without a current review on this route. Exit 1 if any run failed."""
+def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=None, live_missing=False,
+               needs_second=False):
+    """Automatic reviewer over candidates without a current review on this route. Exit 1 if any run failed.
+    `needs_second`: only the -5 candidates whose status is `needs_second_review` and that lack a review from this
+    route's family (choose the missing family with the global `--route`, e.g. `--route claude:<model>:<effort>`)."""
     execution = _execution(ctx)
     prompt_bytes = pathlib.Path(ctx.prompt_path).with_name(PROMPT_ID + '.md').read_bytes()
     conn = store.open_agent_db(ctx.agent_db)
@@ -257,6 +308,19 @@ def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=
             sql += ' AND event_id=?'
             args.append(event)
         rows = [r for r in conn.execute(sql + ' ORDER BY candidate_id', args) if r['event_id'] in DESIGN_EVENT]
+        if needs_second:
+            waiting = []
+            for r in rows:
+                st = review_state(conn, r)
+                if st is not None and st['status'] == NEEDS_SECOND:
+                    waiting.append((r, st))
+            rows = [r for r, st in waiting if execution['provider'] in st['missing']]
+            if waiting and not rows:
+                missing = sorted({p for _r, st in waiting for p in st['missing']})
+                print(f'GATE_NEEDS_SECOND none for route {runner.route_label(execution)}: {len(waiting)} candidate(s) '
+                      f'wait for {",".join(missing)}; pass --route <{missing[0]}>:<model>:<effort>')
+            elif not waiting:
+                print('GATE_NEEDS_SECOND none')
         todo = []
         for r in rows:
             sha = lines_sha(effective_lines(r))
@@ -323,8 +387,10 @@ def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=
                          execution['model'], execution['effort'], run_id, h, sha256_text(raw),
                          ','.join(receipt.get('reported_model_ids') or []) or None, v['verdict'], auto, v['score'],
                          canonical(flags), v['note'], now))
+                    state = review_state(conn, c)
                     print(f'GATE_REVIEW {c["candidate_id"]} model={v["verdict"]} auto={auto} score={v["score"]} '
-                          f'flags={",".join(f["axis"] + ":" + f["fit"] for f in flags) or "-"} note={v["note"]}')
+                          f'flags={",".join(f["axis"] + ":" + f["fit"] for f in flags) or "-"} '
+                          f'status={state["status"]} note={v["note"]}')
             print(f'GATE_RUN {event_id} run={run_id} hash={h[:16]} candidates={len(cands)} '
                   f'route={runner.route_label(execution)} elapsed={receipt.get("elapsed_seconds")}')
         print(f'GATE_REVIEW_DONE runs={len(by_event)}' + (f' failures={failures}' if failures else ''))
@@ -365,6 +431,10 @@ def record_decision(ctx, conn, cand_id, decision, edits=None, note=None, over_au
         lines_json = canonical(lines)
     elif review['lines_sha256'] != lines_sha(effective_lines(cand)):
         raise AgentqError('G035', f'decision refused for candidate {cand_id}: the review is for other lines; review again')
+    if decision != 'reject' and not over_auto:
+        state = review_state(conn, cand, sha=review['lines_sha256'], auto_of=_auto_of(cand, voice))
+        if state is not None and state['status'] == NEEDS_SECOND:
+            raise AgentqError('G036', _second_review_message(cand_id, state, 'decision'))
     cur = conn.execute(
         'INSERT INTO gate_decision (candidate_id, review_id, decision, lines_json, voice_status, over_auto, actor, '
         'source, source_ref, note, decided_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
@@ -374,6 +444,12 @@ def record_decision(ctx, conn, cand_id, decision, edits=None, note=None, over_au
         conn.execute("UPDATE candidate SET review_status='rejected' WHERE candidate_id=?", (cand_id,))
         store.append_log(conn, cand_id, 'reject', ctx.actor, utc_now(), f'gate reject ({source}): {note or ""}'.strip())
     return cur.lastrowid
+
+
+def _second_review_message(cand_id, state, what):
+    return (f'{what} refused for candidate {cand_id}: needs_second_review (rule -5 needs a passing review from both '
+            f'{" and ".join(REQUIRED_ROUTES)}; missing {",".join(state["missing"])}). Run '
+            f'`agentq.py --route <provider>:<model>:<effort> gate review --needs-second`, or decide with --over-auto')
 
 
 def _voice_check(ctx, conn, cand, lines):
@@ -409,7 +485,7 @@ def cmd_decide(ctx, cand_id, decision, tiers=None, texts=None, note=None, over_a
 # ------------------------------------------------------------------ promotion
 
 def _promotable(ctx, conn, cand_id):
-    """(candidate, decision, review, final lines) or AgentqError with the reason."""
+    """(candidate, decision, reviews, final lines, run) or AgentqError with the reason."""
     from .review import _approval_reason, _current_rule_result, _load_emotion_allowed, _rule_mismatch
     cand = store.require_candidate(conn, cand_id)
     dec = _latest_decision(conn, cand_id)
@@ -420,14 +496,14 @@ def _promotable(ctx, conn, cand_id):
     review = conn.execute('SELECT * FROM gate_review WHERE review_id=?', (dec['review_id'],)).fetchone()
     if review is None:
         raise AgentqError('G032', f'promotion refused for candidate {cand_id}: no automatic review')
-    auto = review['auto_status']
-    if dec['decision'] == 'edit_pass':
-        # The human edit replaces the reviewed text: keep the model's judgement, re-take the voice part from the edit.
-        auto = 'pass' if (review['verdict'] == 'pass' and dec['voice_status'] != 'fail'
-                          and cand['tag_status'] == 'ok') else 'fail'
-    if auto != 'pass' and not dec['over_auto']:
+    # The human edit replaces the reviewed text: keep the model's judgement, re-take the voice part from the edit.
+    state = review_state(conn, cand, sha=review['lines_sha256'],
+                         auto_of=_auto_of(cand, dec['voice_status'] if dec['decision'] == 'edit_pass' else None))
+    if state['status'] == 'fail' and not dec['over_auto']:
         raise AgentqError('G042', f'promotion refused for candidate {cand_id}: automatic review is fail; '
                                   'decide again with --over-auto to promote anyway')
+    if state['status'] == NEEDS_SECOND and not dec['over_auto']:
+        raise AgentqError('G046', _second_review_message(cand_id, state, 'promotion'))
     lines = final_lines(cand, dec)
     probe = dict(cand)
     if dec['decision'] == 'edit_pass':
@@ -442,10 +518,10 @@ def _promotable(ctx, conn, cand_id):
     current = _current_rule_result(ctx, cand, run, _load_emotion_allowed(ctx))
     if _rule_mismatch((cand['rule_delta'], cand['rule_trap_id'], cand['tag_status']), current):
         raise AgentqError('R302', f'promotion refused for candidate {cand_id}: current rule or tag differs; re-ingest')
-    return cand, dec, review, lines, run
+    return cand, dec, state['reviews'], lines, run
 
 
-def _promoted_item(cand, dec, review, run, lines, register, previous, at):
+def _promoted_item(cand, dec, reviews, run, lines, register, previous, at):
     if register not in lines:
         raise AgentqError('G044', f'promotion refused for candidate {cand["candidate_id"]}: lines have no '
                                   f'{register} tier, the manuscript register for {cand["cast_id"]}')
@@ -453,8 +529,9 @@ def _promoted_item(cand, dec, review, run, lines, register, previous, at):
     gen = {'tiers': {t: lines[t] for t in contracts.SPEECH_TIERS if t in lines and t != register},
            'emotionTag': cand['emotion_tag'], 'candidateID': cand['candidate_id'], 'runID': cand['run_id'],
            'inputHash': run['input_hash'], 'approvedAt': at, 'generatedBy': exe,
-           'reviewedBy': f'{review["provider"]}/{review["model"]}/{review["effort"]} run {review["run_id"]}',
-           'reviewVerdict': review['verdict'], 'reviewScore': review['score'],
+           'reviewedBy': '; '.join(f'{r["provider"]}/{r["model"]}/{r["effort"]} run {r["run_id"]}' for r in reviews),
+           'reviewVerdict': 'pass' if all(r['verdict'] == 'pass' for r in reviews) else 'fail',
+           'reviewScore': min(r['score'] for r in reviews),
            'decision': dec['decision'], 'decidedBy': dec['actor'], 'decisionSource': dec['source'],
            'decidedAt': dec['decided_at'], 'replaced': previous}
     return {'speaker': _speaker(cand['cast_id']), 'text': lines[register], 'generated': gen}
@@ -465,11 +542,11 @@ def plan_promotion(ctx, conn, picked, at):
     lines_dir = ctx_lines_dir(ctx)
     docs, changed, summary = {}, set(), []
     slots = set()
-    for cand, dec, review, lines, run in picked:
+    for cand, dec, reviews, lines, run in picked:
         doc = docs.setdefault(cand['event_id'], read_doc(lines_dir, cand['event_id']))
         reactions, idx = manuscript_slot(doc, cand)
         previous = reactions[idx] if idx is not None else None
-        item = _promoted_item(cand, dec, review, run, lines, doc['registers'][cand['cast_id']], previous, at)
+        item = _promoted_item(cand, dec, reviews, run, lines, doc['registers'][cand['cast_id']], previous, at)
         if idx is None:
             reactions.append(item)
         else:
@@ -637,6 +714,13 @@ def verify(conn, lines_dir):
         if dec is None or dec['decision'] not in ('pass', 'edit_pass') or dec['promoted_job'] is None \
                 or dec['reverted_job'] is not None:
             out.append(f'MISMATCH promoted_without_decision {cid}')
+        elif not dec['over_auto']:
+            review = conn.execute('SELECT * FROM gate_review WHERE review_id=?', (dec['review_id'],)).fetchone()
+            state = None if review is None else review_state(
+                conn, cand, sha=review['lines_sha256'],
+                auto_of=_auto_of(cand, dec['voice_status'] if dec['decision'] == 'edit_pass' else None))
+            if state is None or state['status'] != 'pass':
+                out.append(f'MISMATCH promoted_auto_not_pass {cid} {"no_review" if state is None else state["status"]}')
     return out, rows
 
 
@@ -654,9 +738,10 @@ def queue(ctx):
                                  "ORDER BY candidate_id"):
             if cand['event_id'] not in DESIGN_EVENT:
                 continue
-            review = _latest_review(conn, cand['candidate_id'], lines_sha(effective_lines(cand)))
-            if review is None:
+            state = review_state(conn, cand)
+            if state is None:
                 continue
+            review = state['latest']
             dec = _latest_decision(conn, cand['candidate_id'])
             if dec is not None and dec['review_id'] == review['review_id'] and dec['decision'] != 'reject' \
                     and dec['promoted_job'] is not None and dec['reverted_job'] is None:
@@ -665,10 +750,9 @@ def queue(ctx):
                 continue
             seed_lines = seed_cache.setdefault(cand['event_id'], _seed_lines(ctx, cand['event_id']))
             item = candidate_item(ctx, conn, cand, docs, seed_lines)
-            flags = json.loads(review['flags_json'])
             items.append({
                 'candidateID': cand['candidate_id'], 'status': cand['review_status'],
-                'gateKey': gate_key(cand['candidate_id'], review),
+                'gateKey': gate_key(cand['candidate_id'], state),
                 'chapter': _design(cand['event_id']), 'scene': item['scene'],
                 'optionKey': _option_key(cand['option_id']), 'optionText': item['optionText'],
                 'castID': cand['cast_id'], 'speaker': _speaker(cand['cast_id']), 'nameKo': item['speaker'],
@@ -679,10 +763,15 @@ def queue(ctx):
                 'speechKo': (f'기본 {TIER_KO[item["baseTier"]]}' +
                              (' · 첫 만남 전(해요체만)' if item['relation']['beforeFirstMeeting'] else '') +
                              (' · 판: ' + ', '.join(TIER_KO[t] for t in item['lines']) if len(item['lines']) > 1 else '')),
-                'auto': {'verdict': review['auto_status'], 'model': review['verdict'], 'score': review['score'],
-                         'note': review['note'], 'voice': item['voice'],
-                         'flags': [{'axis': f['axis'], 'fit': f['fit'], 'reason': f['reason']} for f in flags],
-                         'reviewer': f'{review["provider"]}/{review["model"]}/{review["effort"]}'},
+                'auto': {'verdict': state['status'], 'model': review['verdict'],
+                         'score': min(r['score'] for r in state['reviews']),
+                         'note': review['note'] if len(state['reviews']) == 1 else
+                                 ' | '.join(f'{r["provider"]}: {r["note"]}' for r in state['reviews']),
+                         'voice': item['voice'],
+                         'flags': [{'axis': f['axis'], 'fit': f['fit'], 'reason': f['reason']}
+                                   for r in state['reviews'] for f in json.loads(r['flags_json'])],
+                         'reviewer': ', '.join(f'{r["provider"]}/{r["model"]}/{r["effort"]}' for r in state['reviews']) +
+                                     (f' (second review missing: {",".join(state["missing"])})' if state['missing'] else '')},
                 'decision': ({'decision': dec['decision'], 'by': dec['actor'], 'source': dec['source']}
                              if dec is not None and dec['review_id'] == review['review_id'] else None)})
         return items
@@ -690,9 +779,11 @@ def queue(ctx):
         conn.close()
 
 
-def gate_key(cand_id, review):
-    """What a collab decision must quote: the candidate, its reviewed lines and the review it saw."""
-    return sha256_text(f'{cand_id}:{review["lines_sha256"]}:{review["review_id"]}')[:16]
+def gate_key(cand_id, state):
+    """What a collab decision must quote: the candidate, its reviewed lines and the reviews it saw (one review ID
+    for an ordinary candidate, the ID of each route's review for a -5 one: a new review makes it stale)."""
+    ids = ','.join(str(r['review_id']) for r in state['reviews'])
+    return sha256_text(f'{cand_id}:{state["latest"]["lines_sha256"]}:{ids}')[:16]
 
 
 def cmd_list(ctx):
@@ -732,8 +823,8 @@ def apply_collab(ctx, rows, accept=False):
             try:
                 cid = int(op.get('candidateID'))
                 cand = store.require_candidate(conn, cid)
-                review = _latest_review(conn, cid, lines_sha(effective_lines(cand)))
-                if review is None or op.get('gateKey') != gate_key(cid, review):
+                state = review_state(conn, cand)
+                if state is None or op.get('gateKey') != gate_key(cid, state):
                     raise AgentqError('G060', 'stale decision: the candidate or its review changed since the site build')
                 decision = {'pass': 'pass', 'reject': 'reject', 'edit_pass': 'edit_pass'}.get(op.get('decision'))
                 if decision is None:

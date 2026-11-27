@@ -4,6 +4,9 @@ promotion into the manuscript under a DB-06 job (rollback, revert, verify), coll
 collab pull path for review decisions. Offline: reviewer answers here are synthetic test fixtures.
 
 Run: python3 db/tests/test_review_gate.py
+
+F127 (two reviewers): a -5 candidate (here Lua's option a) is auto pass only when both the Grok and the Claude route
+passed; `review_state` computes that in one place and list/export/decide/promote/verify read it.
 """
 import contextlib, io, json, pathlib, shutil, sys, tempfile, unittest, uuid
 
@@ -20,11 +23,14 @@ LUA_LINES = {OPTS[0]: {'casual': '응, 상자부터 하자. 장식은 내가 따
              OPTS[1]: {'casual': '고마워. 이 장식, 같이 살려 보자.', 'polite': '고마워요. 이 장식, 같이 살려 봐요.'},
              OPTS[2]: {'casual': '응, 다녀와. 여기는 내가 볼게.', 'polite': '네, 다녀와요. 여기는 제가 볼게요.'}}
 LINES_FILE = 'ev.2024-05.festival.json'
+CLAUDE_ROUTE = 'claude:claude-opus-5-5:xhigh'
 
 
-def fake_reviewer(verdicts):
-    """Replace runner.run with a synthetic reviewer: verdicts {candidateID: (verdict, score)}."""
+def fake_reviewer(verdicts, by_provider=None):
+    """Replace runner.run with a synthetic reviewer: verdicts {candidateID: (verdict, score)}; `by_provider`
+    {'claude': {...}} overrides them for one route family. `run.calls` lists (provider, candidate IDs) per run."""
     runner = gp.sub('runner')
+    calls = []
 
     def run(prompt_text, key, label, execution, repo_root, runs_dir, canned=None, record_dir=None, timeout=None,
             meta=None):
@@ -32,20 +38,24 @@ def fake_reviewer(verdicts):
         d = pathlib.Path(runs_dir) / run_id
         d.mkdir(parents=True)
         ids = meta['candidateIDs']
+        calls.append((execution['provider'], list(ids)))
+        here = (by_provider or {}).get(execution['provider'], verdicts)
         design = gp.sub('gate').DESIGN_EVENT[meta['eventID']]
         flags = [{'lineID': f'cand.{i}', 'axis': 'tone', 'fit': 'misfit', 'reason': '점수와 어조가 반대다.'}
-                 for i in ids if verdicts.get(i, ('pass', 4))[0] == 'fail']
+                 for i in ids if here.get(i, ('pass', 4))[0] == 'fail']
         out = {'outputSchemaVersion': 2, 'kind': 'manuscript_gate', 'packetHash': key, 'eventID': design,
                'flowNote': '흐름은 이어진다.', 'flags': flags,
-               'verdicts': [{'lineID': f'cand.{i}', 'verdict': verdicts.get(i, ('pass', 4))[0],
-                             'score': verdicts.get(i, ('pass', 4))[1], 'note': '시험용 판정.'} for i in ids]}
-        (d / 'events.jsonl').write_text(json.dumps({'type': 'text', 'data': json.dumps(out, ensure_ascii=False)},
-                                                   ensure_ascii=False) + '\n', encoding='utf-8')
+               'verdicts': [{'lineID': f'cand.{i}', 'verdict': here.get(i, ('pass', 4))[0],
+                             'score': here.get(i, ('pass', 4))[1], 'note': '시험용 판정.'} for i in ids]}
+        body = json.dumps(out, ensure_ascii=False)
+        event = {'type': 'result', 'result': body} if execution['provider'] == 'claude' else {'type': 'text', 'data': body}
+        (d / 'events.jsonl').write_text(json.dumps(event, ensure_ascii=False) + '\n', encoding='utf-8')
         receipt = {'run_id': run_id, 'provider': execution['provider'], 'model': execution['model'],
                    'effort': execution['effort'], 'status': 'provider_completed', 'exit_code': 0,
                    'reported_model_ids': ['synthetic'], 'elapsed_seconds': 0.1}
         (d / 'receipt.json').write_text(json.dumps(receipt), encoding='utf-8')
         return run_id, receipt
+    run.calls = calls
     return runner, run
 
 
@@ -173,10 +183,17 @@ class Promotion(unittest.TestCase):
         self.assertEqual(code, 0, err + out)
         return out
 
+    def second_review(self):
+        """The Claude route for the -5 candidate (candidate 1) that waits for it."""
+        code, out, err = self.env.run('--route', CLAUDE_ROUTE, 'gate', 'review', '--needs-second')
+        self.assertEqual(code, 0, err + out)
+        return out
+
     def test_review_decide_promote_verify_revert(self):
         out = self.review()
         self.assertIn('GATE_REVIEW 1 model=pass auto=pass', out)
         self.assertIn('GATE_REVIEW 2 model=fail auto=fail', out)
+        self.second_review()                                            # candidate 1 is -5: both routes
         code, out, err = self.env.run('gate', 'decide', '1', 'pass')
         self.assertEqual(code, 0, err)
         code, out, err = self.env.run('gate', 'promote', '1')          # preview writes nothing
@@ -253,6 +270,7 @@ class Promotion(unittest.TestCase):
         self.assertEqual(code, 0, err + out)
         self.assertTrue(self.env.overrides.read_text().strip())
         self.review()
+        self.second_review()
         self.env.run('gate', 'decide', '1', 'pass')
         code, out, err = self.env.run('gate', 'promote', '1', '--write-manuscript')
         self.assertEqual(code, 0, err + out)
@@ -270,6 +288,152 @@ class Promotion(unittest.TestCase):
         first = items[0]
         self.assertEqual((first['relationKo'], first['lines'][0]['tier'], first['ruleDelta']), ('선배', 'casual', first['ruleDelta']))
         self.assertTrue(first['manuscriptText'])
+
+
+class TwoRouteReview(unittest.TestCase):
+    """F127: a -5 candidate (Lua option a = candidate 1) is auto pass only when the Grok and the Claude route both
+    passed; candidates 2 and 3 (rule 0) keep the single latest review. Reviewer answers are synthetic."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = GateEnv(self.tmp.name)
+        self.env.can(LUA, LUA_LINES)
+        code, out, err = self.env.generate(LUA, extra=('--canned', str(self.env.canned)))
+        self.assertEqual(code, 0, err + out)
+        self.runner = gp.sub('runner')
+        self.saved = self.runner.run
+        self.use({})
+        self.manuscript = (self.env.lines / LINES_FILE).read_bytes()
+
+    def tearDown(self):
+        self.runner.run = self.saved
+        self.tmp.cleanup()
+
+    def use(self, verdicts, by_provider=None):
+        _runner, self.fake = fake_reviewer(verdicts, by_provider)
+        self.runner.run = self.fake
+
+    def gate(self, *args, route=None):
+        return self.env.run(*(['--route', route] if route else []), 'gate', *args)
+
+    def grok(self):
+        code, out, err = self.gate('review')
+        self.assertEqual(code, 0, err + out)
+        return out
+
+    def claude(self, *extra):
+        code, out, err = self.gate('review', '--needs-second', *extra, route=CLAUDE_ROUTE)
+        self.assertEqual(code, 0, err + out)
+        return out
+
+    def auto(self):
+        """{candidate ID: auto column of `gate list`}."""
+        code, out, err = self.gate('list')
+        self.assertEqual(code, 0, err)
+        return {int(line.split('\t')[0]): line.split('\t')[5] for line in out.splitlines()}
+
+    def ctx(self):
+        package = gp.CLI._package()
+        return package._ctx_from_args(package._build_parser().parse_args(self.env.argv('gate', 'list')))
+
+    def test_minus5_waits_for_the_second_route_everywhere(self):
+        out = self.grok()
+        self.assertRegex(out, r'GATE_REVIEW 1 model=pass auto=pass .* status=needs_second_review')
+        self.assertRegex(out, r'GATE_REVIEW 2 model=pass auto=pass .* status=pass')       # rule 0: one route is enough
+        self.assertRegex(out, r'GATE_REVIEW 3 model=pass auto=fail .* status=fail')       # its voice check fails
+        self.assertEqual(self.auto(), {1: 'auto=needs_second_review(4)', 2: 'auto=pass(4)', 3: 'auto=fail(4)'})
+        queue = pathlib.Path(self.tmp.name) / 'queue.json'
+        self.assertEqual(self.gate('export', '--out', str(queue))[0], 0)
+        first = json.loads(queue.read_text(encoding='utf-8'))['items'][0]
+        self.assertEqual((first['candidateID'], first['auto']['verdict']), (1, 'needs_second_review'))
+        self.assertIn('second review missing: claude', first['auto']['reviewer'])
+        code, _out, err = self.gate('decide', '1', 'pass')
+        self.assertEqual(code, 1)
+        self.assertIn('G036', err)
+        self.assertIn('needs_second_review', err)
+        code, _out, err = self.gate('promote', '1')
+        self.assertEqual(code, 1)
+        self.assertIn('G040', err)                      # no pass decision could be recorded
+
+    def test_needs_second_runs_exactly_the_waiting_candidates(self):
+        self.grok()
+        self.assertEqual(self.fake.calls, [('grok', [1, 2, 3])])
+        code, out, err = self.gate('review', '--needs-second')       # default route is Grok: nothing waits for Grok
+        self.assertEqual(code, 0, err)
+        self.assertIn('GATE_NEEDS_SECOND none for route grok/', out)
+        self.assertIn('wait for claude', out)
+        self.assertEqual(len(self.fake.calls), 1)
+        out = self.claude()
+        self.assertEqual(self.fake.calls[1:], [('claude', [1])])      # not 2 or 3: their rule delta is 0
+        self.assertRegex(out, r'GATE_REVIEW 1 model=pass auto=pass .* status=pass')
+        self.assertEqual(self.auto()[1], 'auto=pass(4)')
+        self.assertIn('GATE_NEEDS_SECOND none', self.claude())
+        self.assertEqual(len(self.fake.calls), 2)
+
+    def test_both_pass_promotes_records_both_reviews_and_verify_checks_them(self):
+        self.grok()
+        self.claude()
+        self.assertEqual(self.gate('decide', '1', 'pass')[0], 0)
+        code, out, err = self.gate('promote', '1', '--write-manuscript')
+        self.assertEqual(code, 0, err + out)
+        doc = json.loads((self.env.lines / LINES_FILE).read_text(encoding='utf-8'))
+        opt = next(s for s in doc['scenes'] if s['sceneID'] == 'm05.b3')['options'][0]
+        generated = next(r for r in opt['reactions'] if r['speaker'] == 'lua')['generated']
+        self.assertIn('grok/', generated['reviewedBy'])
+        self.assertIn('claude/', generated['reviewedBy'])
+        self.assertEqual((generated['reviewVerdict'], generated['reviewScore']), ('pass', 4))
+        self.assertEqual(self.env.run('review', 'verify'), (0, 'OK\n', ''))
+        conn = self.env.conn()                                       # a promoted -5 line left with one route only
+        conn.execute("DELETE FROM gate_review WHERE provider='grok' AND candidate_id=1")
+        conn.commit()
+        conn.close()
+        code, out, err = self.env.run('review', 'verify')
+        self.assertEqual(code, 1)
+        self.assertIn('MISMATCH promoted_auto_not_pass 1 needs_second_review', out)
+
+    def test_a_failing_second_route_makes_it_fail(self):
+        self.use({}, {'claude': {1: ('fail', 2)}})
+        self.grok()
+        self.claude()
+        self.assertEqual(self.auto()[1], 'auto=fail(2)')
+        self.assertEqual(self.gate('decide', '1', 'pass')[0], 0)       # a human may still decide; promotion refuses
+        code, _out, err = self.gate('promote', '1')
+        self.assertEqual(code, 1)
+        self.assertIn('G042', err)
+
+    def test_collab_decision_waits_then_goes_stale_with_a_new_review(self):
+        gate = gp.sub('gate')
+        self.grok()
+        ctx = self.ctx()
+        waiting = next(i for i in gate.queue(ctx) if i['candidateID'] == 1)
+        rows = lambda key: [{'id': 1, 'batch_id': 'b', 'author': '검토자',
+                             'new_value': {'candidateID': 1, 'gateKey': key, 'decision': 'pass'}}]
+        result = gate.apply_collab(ctx, rows(waiting['gateKey']), accept=True)
+        self.assertEqual([r['ok'] for r in result], [False])
+        self.assertTrue(result[0]['message'].startswith('G036'), result)
+        self.claude()
+        ready = next(i for i in gate.queue(ctx) if i['candidateID'] == 1)
+        self.assertNotEqual(ready['gateKey'], waiting['gateKey'])
+        self.assertTrue(gate.apply_collab(ctx, rows(waiting['gateKey']))[0]['message'].startswith('G060'))
+        self.assertTrue(gate.apply_collab(ctx, rows(ready['gateKey']))[0]['message'].startswith('PENDING_CONFIRM'))
+
+    def test_over_auto_overrides_a_missing_second_review_and_reject_needs_none(self):
+        self.grok()
+        code, _out, err = self.gate('decide', '1', 'pass', '--over-auto', '--note', 'Founder keeps it')
+        self.assertEqual(code, 0, err)
+        code, out, err = self.gate('promote', '1', '--write-manuscript')
+        self.assertEqual(code, 0, err + out)
+        self.assertEqual(self.env.run('review', 'verify'), (0, 'OK\n', ''))   # a recorded override, not a mismatch
+        code, _out, err = self.gate('decide', '3', 'reject', '--note', 'no thanks')
+        self.assertEqual(code, 0, err)
+
+    def test_candidates_that_are_not_minus5_keep_the_latest_single_review(self):
+        self.grok()
+        self.use({}, {'claude': {2: ('fail', 2)}})
+        code, _out, err = self.gate('review', '--ids', '2', route=CLAUDE_ROUTE)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.auto()[2], 'auto=fail(2)')               # the latest review decides, as before F127
+        self.assertEqual(self.gate('decide', '2', 'pass')[0], 0)       # no second review is ever asked for
 
 
 class TrialReplay(unittest.TestCase):

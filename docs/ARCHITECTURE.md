@@ -992,6 +992,20 @@ flowchart LR
   YJ --> RP["Ren'Py: 배경 · Movie · cut-in · 소리"]
 ```
 
+### 공개 설정 가드 (빈 설정 배포 막기)
+
+`config.js`(공개 Supabase 주소·anon 키)는 환경 변수 `COLLAB_SUPABASE_URL`·`COLLAB_SUPABASE_ANON_KEY` 또는 저장소 루트 `.env.local`에서 읽는다(Git에 없는 파일이라 새 작업 폴더에는 없다). `site.public_config`가 둘 중 하나라도 비면 `SITE_CONFIG_EMPTY`로 멈추고, `site.build`는 이 검사를 출력 폴더를 만들기 전에 한다. 미리보기·시험만 `--allow-empty-config`를 쓴다. `deploy.sh`는 이 플래그 없이 빌드하고, 배포 뒤 라이브 `config.js`를 `collab config-check`(`site.config_js_problems`, 값 없이 문제 이름만)로 확인한 뒤 실패하면 되돌린다.
+
+```mermaid
+flowchart LR
+  ENV["환경 변수 · .env.local"] --> CFG["site.public_config"]
+  CFG -->|"비어 있음"| STOP["SITE_CONFIG_EMPTY<br/>출력 폴더를 건드리지 않음"]
+  CFG -->|"있음"| B["site.build → config.js"]
+  B --> G["collab guard"] --> D["deploy.sh: vercel deploy"]
+  D --> L["라이브 config.js<br/>collab config-check"]
+  L -->|"비었거나 https 아님"| RB["rollback"]
+```
+
 ### 정본과 다시 만드는 것
 
 | 정보 | 정본 | 다시 만드는 것 | 바뀌면 |
@@ -1249,11 +1263,12 @@ flowchart LR
 | 검토 패킷 | `gate.cmd_review` | 프롬프트 `manuscript_gate.v1` | 대사 검토 사건 패킷 + `gatePacketVersion: 1` + `candidates[]` |
 | 검토 출력 v2 (`manuscript_gate`) | 모델 | `linereview.validate_review(kind=)` | v1 키 + `verdicts[{lineID, verdict, score, note}]`, 축 `speech` 추가 |
 | 원고 생성 줄 | `gate.cmd_promote`/`cmd_revert` | `scene_seed`, `gate.verify`, 협업(잠금) | `{speaker, text(=원고 registers 판), generated{tiers, emotionTag, candidateID, runID, inputHash, approvedAt, generatedBy, reviewedBy, reviewVerdict, reviewScore, decision, decidedBy, decisionSource, decidedAt, replaced}}` |
-| 검토 대기열 `miyeonsi.review_queue.v1` | `gate export` | `collab site --review-queue` | 후보·지금 원고·판·규칙 점수·꼬리표·관계·자동 검토·결정 |
+| 자동 상태 `gate.review_state(conn, cand)` (F127) | `gate_review` 행 | `gate list`·`gate export`·`gate decide`·`gate promote`·`review verify`·협업 `gateKey` | `{status: pass\|fail\|needs_second_review, reviews, latest, missing}`. 규칙 점수 −5는 Grok·Claude 두 계열의 현재 줄 검토를 모두 보고, 나머지는 최신 검토 하나. 표 `gate_review`·`gate_decision`은 바뀌지 않음(읽을 때 계산) |
+| 검토 대기열 `miyeonsi.review_queue.v1` | `gate export` | `collab site --review-queue` | 후보·지금 원고·판·규칙 점수·꼬리표·관계·자동 검토(`verdict`는 `pass`·`fail`·`needs_second_review`)·결정 |
 | 협업 결정 `review.decision` | 공개 사이트 | `collab pull` → `gate.apply_collab` | `{op, scene, candidateID, gateKey, decision, lines?, note?}` |
 | 실행 경로 `--route provider:model:effort` | CLI | `runner.run` | `grok` → `bin/loom-agent`, `claude` → `claude -p --tools "" --no-session-persistence --strict-mcp-config`; 영수증 같은 모양 + `host`·`cost_usd`·`usage` |
 
 ### 확장할 때
 - 새 배역: `relations.json`의 `casts`에 한 줄. 없으면 패킷이 P022로 멈춘다. `voice relations --check`로 시드·프로필·원고와 대조.
-- 새 검토 경로: `--route`만. 기본은 등록부 binding.
+- 새 검토 경로: `--route`만. 기본은 등록부 binding. −5 반응의 두 번째 경로는 `--route claude:<모델>:<노력> gate review --needs-second`로 그 후보에만 돌린다. 필요한 경로 계열은 `gate.REQUIRED_ROUTES`, 두 경로가 필요한 점수는 `gate.TWO_ROUTE_DELTA`.
 - 단계 비트의 단계별 반응을 원고로 올리려면 원고에 단계 칸 자리가 먼저 있어야 한다(지금은 G021·R012).
