@@ -86,8 +86,10 @@ class TierRise(unittest.TestCase):
 
 class Variants(unittest.TestCase):
     def test_reaction_keeps_previous_tier_then_switches(self):
-        cat = build(start={'cast.01': 0, 'cast.02': 75, 'cast.03': 10}, max_present=3,
-                    extra=with_tiers(tiers(casual_date=None), lines=True))
+        def extra(raw):
+            with_tiers(tiers(casual_date=None), lines=True)(raw)
+            raw['rules'].pop('affectionCap', None)   # F83 would hold 75 -> 80 until September; this test is about tiers
+        cat = build(start={'cast.01': 0, 'cast.02': 75, 'cast.03': 10}, max_present=3, extra=extra)
         s = until(run(cat), cat, lambda x: x['mode'] == 'story' and x['cursor']['nodeID'] == 'test.tier.react',
                   {'p3.common.prologue.decision': PRACTICAL})
         self.assertEqual(tier(s), 'close')                        # 80 reached by this choice
