@@ -77,9 +77,10 @@
 - **병합 뒤에 해야 하는 일(아직 안 했다, 이 순서):**
   1. `tools/collab-site`에서 `supabase link` 뒤 `supabase db push`로 `20261128000000_review_decision.sql`을 올린다. 올려야 사이트의 결정 보내기가 된다. 비밀 값은 저장소 루트 `.env.local`에서 환경에 올려 쓰고 출력하지 않는다(위 협업 메모 함정 ③·④).
   2. `python3 db/tools/agentq.py gate review`로 승인 원본에 남은 6줄(5월 b3 새얀 · b1 루아)을 자동 검토한다(F129). 공유 대기열에는 아직 검토 기록이 없다.
-  3. `bash tools/collab-site/deploy.sh`로 사이트를 다시 올린다. 이 스크립트가 로컬 대기열에서 검토 화면 자료를 만들어 넣으므로 2번 뒤에 한다.
+  3. `bash tools/collab-site/deploy.sh`로 사이트를 다시 올린다. 이 스크립트가 로컬 대기열에서 검토 화면 자료를 만들어 넣으므로 2번 뒤에 한다. 공개 Supabase 주소·anon 키(`COLLAB_SUPABASE_URL`·`COLLAB_SUPABASE_ANON_KEY` 또는 저장소 루트 `.env.local`)가 없는 작업 폴더에서는 `SITE_CONFIG_EMPTY`로 멈춘다(예전엔 빈 설정으로 배포돼 보내기가 안 되는 사고가 났다).
   4. 그 뒤 Founder가 결정하고(CLI 또는 사이트), 사이트 결정은 `collab pull --accept-reviews`와 시드 권한(`MIYEONSI_SEED_AUTHORITY=db-seed`)으로 승격한다. 승격이 끝나면 승인 원본이 비는 것이 정상이다.
-- **아직 코드에 없는 것:** −5 반응은 두 검토 경로를 다 돌려 둘 다 통과해야 한다는 결정(F127)은 정해졌지만 코드는 경로 하나의 최신 판정만 읽는다. Ren'Py, Supabase 실제 왕복, Vercel 배포는 이 PR에서 확인하지 않았다.
+- **두 검토 경로(F127):** #54 때는 코드가 경로 하나의 최신 판정만 읽었다. 후속 PR(배포 가드·두 검토 경로)에서 −5 반응은 Grok·Claude 둘 다 통과해야 자동 통과가 되도록 한 곳(`gate.review_state`)에서 계산한다. 한 경로만 있으면 `needs_second_review`이고 빠진 경로는 `agentq.py --route claude:<모델>:<노력> gate review --needs-second`로 그 후보에만 돌린다.
+- **#54에서 확인하지 않은 것:** Ren'Py, Supabase 실제 왕복, Vercel 배포.
 
 ## 마무리 녹화 (실제 플레이 확인)
 
@@ -113,7 +114,7 @@ main `35cebe5`(#53 병합 직후)에서 다섯 번 걸었고 모두 통과했다
 - 350줄 검토가 짚은 분위기 안 맞음 2줄: `m03.b6.choice.c.line.004`(새얀, 섭섭한 반응인데 밝게 닫음), `m10.b5.line.004`(서술, 앞 장면과 어긋남). 둘 다 원고 그대로다(F126).
 - 마무리 녹화에서 찾은 네 가지(위).
 - 공통 조기 종료 대사가 「가을·시험」을 말하는 것(F115), 7월 b4가 새얀 없이 루아에게 열리는 것(F116).
-- 생성 파이프라인 남은 것: 단계 비트 단계별 반응의 시드 칸, 3월 b6 `textByFocus` 대사, 기억 선택지 규칙 점수. 자동 검토 두 경로 합치기(F127).
+- 생성 파이프라인 남은 것: 단계 비트 단계별 반응의 시드 칸, 3월 b6 `textByFocus` 대사, 기억 선택지 규칙 점수. (자동 검토 두 경로 합치기(F127)는 후속 PR에서 코드에 들어갔다.)
 - 병합 뒤 할 일 세 가지(`supabase db push`, `gate review`, 사이트 재배포)와 그 뒤 승인 원본 6줄 결정.
 
 **열린 PR**

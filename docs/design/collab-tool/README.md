@@ -23,7 +23,7 @@ Supabase 마이그레이션은 `tools/collab-site/supabase/migrations/`에 있�
 
 개발자는 자신의 컴퓨터에서 `python3 -m db.tools.collab pull [--since ISO] [--chapter 사건ID] [--batch UUID]`를 실행한다. 서비스 키는 환경 또는 루트 `.env.local`에서 읽되 로그와 오류에 값이 남지 않는다. `--dry-run`은 받은 행을 `build/collab/pull/<batch>/changeset.json`으로 바꾸고 적용·상태 변경을 하지 않는다. `--no-apply`는 파일도 내려받지만 적용·상태 변경을 하지 않는다. 일반 실행은 원본 파일을 `COLLAB_STORAGE_ROOT`(기본 `/Users/yuminseog/loom_hq/storage/miyeonsi`) 아래 종류별 `collab/`에 보관하고, 변경 묶음에 로컬 사본을 놓아 기존 apply 경로를 쓴다. 성공한 배치만 `delivered`로 바꾼다. 실패는 `new`로 두며 `--reject-failed`를 주면 사유와 함께 `rejected`로 바꾼다. `--branch`는 로컬 가지와 커밋, `--pr`은 개발자의 인증으로 push·PR을 만든다. 이번 작업에서는 실행하지 않는다.
 
-`tools/collab-site/deploy.sh`는 새 임시 폴더로 빌드·가드한 뒤 Vercel에 올리고 공개 URL의 허용 경로 200, 옛 코드·게임·API 경로 404를 확인한다. 배포 뒤 실패하면 rollback 한다. 배포와 원격 DB 설정은 이번 로컬 작업의 실행 범위 밖이다. v1의 `/api/propose`, `collab-inbox.yml`, Pyodide, Ren'Py 웹 게임 배포는 제거했다.
+`tools/collab-site/deploy.sh`는 새 임시 폴더로 빌드·가드한 뒤 Vercel에 올리고 공개 URL의 허용 경로 200, 옛 코드·게임·API 경로 404를 확인한다. 공개 Supabase 주소·anon 키(환경 변수 `COLLAB_SUPABASE_URL`·`COLLAB_SUPABASE_ANON_KEY` 또는 저장소 루트 `.env.local`)가 비어 있으면 빌드가 `SITE_CONFIG_EMPTY`로 멈춘다(보내기가 안 되는 사이트를 올린 사고 뒤. 화면만 보는 미리보기·시험은 `--allow-empty-config`). 배포 뒤에는 라이브 `config.js`가 비어 있지 않은 https 주소와 키를 담았는지 `collab config-check`로 확인하고(값은 출력하지 않음) 배포 뒤 어느 확인이든 실패하면 rollback 한다. 배포와 원격 DB 설정은 이번 로컬 작업의 실행 범위 밖이다. v1의 `/api/propose`, `collab-inbox.yml`, Pyodide, Ren'Py 웹 게임 배포는 제거했다.
 
 ## 원고 검토 화면 (2026-11-28)
 

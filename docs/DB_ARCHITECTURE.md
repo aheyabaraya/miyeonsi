@@ -338,7 +338,7 @@ erDiagram
 
 | 표·파일 | 한 줄 뜻 | 기본 키 | 규칙 |
 |---|---|---|---|
-| `gate_review` (agent.db) | 자동 검토 1건: 후보 × 검토한 줄 × 경로 | review_id, 유일 (candidate_id, lines_sha256, provider, model, effort) | host·공급자·모델·노력·실행 ID·입력/출력 해시·보고 모델·모델 판정·자동 상태·점수 1~5·표시·메모 |
+| `gate_review` (agent.db) | 자동 검토 1건: 후보 × 검토한 줄 × 경로 | review_id, 유일 (candidate_id, lines_sha256, provider, model, effort) | host·공급자·모델·노력·실행 ID·입력/출력 해시·보고 모델·모델 판정·자동 상태(이 한 건의 pass·fail)·점수 1~5·표시·메모. 후보의 자동 상태(`needs_second_review` 포함)는 이 행들에서 읽을 때 `gate.review_state`가 계산한다(F127: 규칙 점수 −5는 grok·claude 두 계열의 현재 줄 검토가 모두 통과해야 pass). 표·열은 바뀌지 않음 |
 | `gate_decision` (agent.db) | 사람 결정 1건 | decision_id, 유일 source_ref(협업 행) | pass·reject·edit_pass(고친 줄·말투 판정 필수)·over_auto·출처(cli·collab)·promoted_job·reverted_job |
 | `approval_job` kind `manuscript_promote` | 승격·되돌리기 1회 | job_id | DB-06 그대로 |
 | 원고 `lines/*.json` 반응 줄 `generated` (git) | 원고에 올라간 생성 대사 | (사건, 장면, 선택지, 히로인 첫 반응) | 쓰는 쪽 `gate promote`/`revert` 하나. `text` = 원고 `registers` 판, 다른 판은 `generated.tiers` |
