@@ -46,7 +46,7 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(result['R2']['bands']['0']['caps']['perBeat']['status'], 'FAIL')
         self.assertEqual(result['R2']['status'], 'FAIL')
 
-    def test_f27_cut_counts_and_f26_known_item_is_stable(self):
+    def test_f27_cut_counts_and_f83_window_item_is_stable(self):
         first = budget.calculate()
         second = budget.calculate()
         self.assertEqual(json.dumps(first, sort_keys=True), json.dumps(second, sort_keys=True))
@@ -55,6 +55,98 @@ class BudgetTests(unittest.TestCase):
         # 나츠 under `min` is cut at the May checkpoint (F27). Scene-fill briefly showed `dropped` because the
         # calendar run also applied and settled the year.json copies of the common-event beats; they are skipped now.
         self.assertEqual(first['R5']['bands']['10']['ended']['pessimistic']['cast.08'], ['cut'])
-        self.assertEqual(first['knownItems'][0]['decision'], 'F26')
-        self.assertEqual(first['knownItems'][0]['fixWith'], 'EV16')
+        known = first['knownItems'][0]
+        self.assertEqual((known['decision'], known['status'], known['replaces']), ('F83', 'design-check', ['F26', 'EV10']))
+        # Windows: first met + 6 months, all open by 9/20 (Saeyan and Lua met 3/8, Natsu 3/29).
+        self.assertEqual(known['windows'], {'cast.01': ['2024-09-08'], 'cast.04': ['2024-09-08'], 'cast.08': ['2024-09-20']})
         self.assertIn('byPolicyBand', first['simultaneous100AtBoundary'])
+
+
+class PacingTests(unittest.TestCase):
+    """F83 (Founder review 2026-11-27): pacing is checked on the event distribution, not clamped in the game."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.report = budget.calculate()
+
+    def test_no_ceiling_in_calendar_runs(self):
+        # Without a ceiling, a 40-start heroine can pass 75 before September.
+        run = self.report['boundRuns']['opt']['cast.04']['40']['pessimistic']
+        self.assertEqual(run['checkpoints']['7월']['cast.04']['affection'], 100)
+        self.assertNotIn('release', run)
+
+    def test_r1_r2_r4_to_r10_pass(self):
+        for name in ['R1', 'R2'] + [f'R{i}' for i in range(4, 11)]:
+            with self.subTest(rule=name):
+                self.assertEqual(self.report[name]['status'], 'PASS')
+
+    def test_r3_uses_the_window_on_every_cast_in_the_run(self):
+        run = {'status': 'COMPLETE', 'first80': {'cast.01': '2024-08-23', 'cast.04': '2024-09-20', 'cast.08': None},
+               'metOn': {'cast.01': '2024-03-08', 'cast.04': '2024-03-08', 'cast.08': '2024-03-29'}}
+        self.assertEqual(budget._too_early(run), ['cast.01'])
+        self.assertIsNone(budget._too_early({'status': 'UNRESOLVED'}))
+
+    def test_r3_passes_where_distribution_allows(self):
+        r3 = self.report['R3']
+        self.assertEqual((r3['decision'], r3['months'], r3['latest']), ('F83', 6, '2024-09-20'))
+        self.assertEqual(r3['bands']['10']['status'], 'PASS')
+        for policy in ('opt', 'letter'):
+            for cid in ('cast.04', 'cast.08'):
+                with self.subTest(policy=policy, cast=cid):
+                    found = r3['bands']['0']['first80'][policy][cid]
+                    self.assertTrue(all(date is None or date >= '2024-09-08' for date in found.values()))
+            self.assertEqual(r3['bands']['10']['first80'][policy]['cast.08'],
+                             {'pessimistic': '2024-09-20', 'optimistic': '2024-09-20'})
+
+    def test_r3_known_failures_are_listed(self):
+        # Start band + the July contender floor (R8, 60) reaches 80 by July for bands 20-40; Saeyan's 51 legacy
+        # events reach 80 by 8/23 on `opt` at every band. Both are reported, not hidden (decision items).
+        r3 = self.report['R3']
+        self.assertEqual(r3['status'], 'FAIL')
+        early = {(row['cast'], band) for band, cell in r3['bands'].items() for row in cell['tooEarlyRuns']}
+        self.assertIn(('cast.01', '0'), early)
+        self.assertNotIn(('cast.04', '0'), early)
+        self.assertNotIn(('cast.08', '0'), early)
+        self.assertNotIn(('cast.08', '10'), early)
+        for band in ('20', '30', '40'):
+            for row in r3['bands'][band]['tooEarlyRuns']:
+                if row['cast'] != 'cast.01':
+                    self.assertGreaterEqual(row['first80'], '2024-06-21')
+
+    def test_r9_every_heroine_reaches_80_by_october(self):
+        r9 = self.report['R9']
+        self.assertEqual((r9['threshold'], r9['by']), (80, '2024-10-25'))
+        for cid, row in r9['heroines'].items():
+            with self.subTest(cast=cid):
+                self.assertEqual(row['status'], 'PASS')
+                self.assertLessEqual(row['earliest']['pessimistic'], '2024-10-25')
+
+    def test_r10_spacing_spectrum(self):
+        r10 = self.report['R10']
+        self.assertEqual((r10['burstDays'], r10['maxGap'], r10['minDistinctGaps'], r10['frontShare']), (7, 63, 3, 0.6))
+        natsu = r10['bands']['0']['targets']['cast.08']['runs']['letter/pessimistic']
+        self.assertEqual(natsu['bursts'], ['2024-03-29', '2024-04-19', '2024-05-24', '2024-06-21', '2024-07-19',
+                                           '2024-09-20', '2024-10-25'])
+        self.assertEqual(natsu['gaps'], [21, 35, 28, 28, 63, 35])
+        self.assertLessEqual(natsu['earlyShare'], 0.6)
+
+    def test_r10_flags_bursts_long_stretches_and_front_loading(self):
+        def run(dates, met='2024-03-29'):
+            return {'status': 'COMPLETE', 'metOn': {'cast.08': met},
+                    'appearances': [{'cast': 'cast.08', 'date': d, 'canScore': True} for d in dates]}
+        # 10/24 + 10/25 are one burst; a 98-day stretch fails.
+        found = budget.spacing(run(['2024-03-29', '2024-04-19', '2024-05-24', '2024-07-19', '2024-10-24', '2024-10-25']), 'cast.08')
+        self.assertEqual(found['bursts'][-1], '2024-10-24')
+        self.assertIn('stretch over 63 days without a scoring chance', found['problems'])
+        # One fixed term fails the variety check.
+        fixed = budget.spacing(run(['2024-03-29', '2024-04-26', '2024-05-24', '2024-06-21', '2024-07-19',
+                                    '2024-08-16', '2024-09-13', '2024-10-11']), 'cast.08')
+        self.assertIn('fewer than 3 different gap lengths', fixed['problems'])
+        # Front-loaded chances fail.
+        front = budget.spacing(run(['2024-03-29'] * 6 + ['2024-04-19'] * 6 + ['2024-05-24', '2024-07-19', '2024-09-20',
+                                                                             '2024-10-25']), 'cast.08')
+        self.assertTrue(any(problem.startswith('over 60% of scoring chances') for problem in front['problems']))
+        # Canceled chances (canScore false) do not count.
+        quiet = run(['2024-03-29'])
+        quiet['appearances'].append({'cast': 'cast.08', 'date': '2024-06-21', 'canScore': False})
+        self.assertEqual(budget.spacing(quiet, 'cast.08')['bursts'], ['2024-03-29'])

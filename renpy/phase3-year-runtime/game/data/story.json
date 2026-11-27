@@ -18962,50 +18962,6 @@
           ],
           "kind": "all"
          }
-        },
-        {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "conditions": [
-           {
-            "id": "p3.common.m03.b5.choice.b",
-            "kind": "choiceMade",
-            "value": true
-           },
-           {
-            "gameCastID": "cast.04",
-            "id": "present",
-            "kind": "flag",
-            "scope": "relationship",
-            "value": true
-           }
-          ],
-          "kind": "all"
-         }
-        },
-        {
-         "amount": 5,
-         "gameCastID": "cast.08",
-         "kind": "affection",
-         "when": {
-          "conditions": [
-           {
-            "id": "p3.common.m03.b5.choice.c",
-            "kind": "choiceMade",
-            "value": true
-           },
-           {
-            "gameCastID": "cast.08",
-            "id": "present",
-            "kind": "flag",
-            "scope": "relationship",
-            "value": true
-           }
-          ],
-          "kind": "all"
-         }
         }
        ],
        "id": "p3.common.m05.b2.choice.a",
@@ -21825,43 +21781,6 @@
       {
        "displayOrder": 0,
        "effects": [
-        {
-         "amount": 5,
-         "gameCastID": "cast.01",
-         "kind": "affection",
-         "when": {
-          "conditions": [
-           {
-            "conditions": [
-             {
-              "id": "p3.common.m05.b5.choice.a",
-              "kind": "choiceMade",
-              "value": true
-             },
-             {
-              "id": "p3.saeyan.a06",
-              "kind": "completedEvent",
-              "value": true
-             },
-             {
-              "id": "p3.saeyan.a07",
-              "kind": "completedEvent",
-              "value": true
-             }
-            ],
-            "kind": "any"
-           },
-           {
-            "gameCastID": "cast.01",
-            "id": "present",
-            "kind": "flag",
-            "scope": "relationship",
-            "value": true
-           }
-          ],
-          "kind": "all"
-         }
-        },
         {
          "amount": 5,
          "gameCastID": "cast.04",

@@ -56,7 +56,7 @@
     "p3.common.m07",
     "p3.common.m10"
   ],
-  "sourceSHA256": "c722bfd119890ceff538ab03a0f13ace301243404d3ebd4d74c524fcd798cf50",
+  "sourceSHA256": "da82cb5d5666541739daedb90645624564469a4343c334204afb8c5dd31ddab8",
   "bindings": {
     "p3.common.prologue": {
       "templateID": "normalized.p3.common.prologue.v1",
@@ -18567,50 +18567,6 @@
                         }
                       ]
                     }
-                  },
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.04",
-                    "amount": 5,
-                    "when": {
-                      "kind": "all",
-                      "conditions": [
-                        {
-                          "kind": "choiceMade",
-                          "id": "p3.common.m03.b5.choice.b",
-                          "value": true
-                        },
-                        {
-                          "kind": "flag",
-                          "scope": "relationship",
-                          "gameCastID": "cast.04",
-                          "id": "present",
-                          "value": true
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.08",
-                    "amount": 5,
-                    "when": {
-                      "kind": "all",
-                      "conditions": [
-                        {
-                          "kind": "choiceMade",
-                          "id": "p3.common.m03.b5.choice.c",
-                          "value": true
-                        },
-                        {
-                          "kind": "flag",
-                          "scope": "relationship",
-                          "gameCastID": "cast.08",
-                          "id": "present",
-                          "value": true
-                        }
-                      ]
-                    }
                   }
                 ]
               },
@@ -20337,43 +20293,6 @@
                 "next": "node0013",
                 "requires": null,
                 "effects": [
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.01",
-                    "amount": 5,
-                    "when": {
-                      "kind": "all",
-                      "conditions": [
-                        {
-                          "kind": "any",
-                          "conditions": [
-                            {
-                              "kind": "choiceMade",
-                              "id": "p3.common.m05.b5.choice.a",
-                              "value": true
-                            },
-                            {
-                              "kind": "completedEvent",
-                              "id": "p3.saeyan.a06",
-                              "value": true
-                            },
-                            {
-                              "kind": "completedEvent",
-                              "id": "p3.saeyan.a07",
-                              "value": true
-                            }
-                          ]
-                        },
-                        {
-                          "kind": "flag",
-                          "scope": "relationship",
-                          "gameCastID": "cast.01",
-                          "id": "present",
-                          "value": true
-                        }
-                      ]
-                    }
-                  },
                   {
                     "kind": "affection",
                     "gameCastID": "cast.04",
