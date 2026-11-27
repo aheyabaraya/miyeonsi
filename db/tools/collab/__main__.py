@@ -1021,6 +1021,10 @@ def parser():
     q = sub.add_parser('apply-changeset'); q.add_argument('--dir', required=True)
     q = sub.add_parser('site'); q.add_argument('--out', required=True)
     q.add_argument('--review-queue', help='review queue JSON from `agentq gate export` (manuscript review gate page)')
+    q.add_argument('--allow-empty-config', action='store_true',
+                   help='local preview/tests only: write an empty Supabase config instead of failing with SITE_CONFIG_EMPTY '
+                        '(a deploy build must never use it)')
+    q = sub.add_parser('config-check', help='read a config.js on stdin (the live one in deploy.sh); exit 1 if it is empty')
     q = sub.add_parser('guard'); q.add_argument('--dir', required=True)
     q = sub.add_parser('pull')
     q.add_argument('--since'); q.add_argument('--chapter'); q.add_argument('--batch')
@@ -1046,7 +1050,14 @@ def main(argv=None):
             timings.update(result.pop('timingsMs'))
         elif args.command == 'site':
             from db.tools.collab import site
-            result = site.build(Path(args.out), Path(args.review_queue) if args.review_queue else None)
+            result = site.build(Path(args.out), Path(args.review_queue) if args.review_queue else None,
+                                allow_empty_config=args.allow_empty_config)
+        elif args.command == 'config-check':
+            from db.tools.collab import site
+            problems = site.config_js_problems(sys.stdin.read())
+            print(json.dumps({'ok': not problems, 'codes': ['SITE_CONFIG_EMPTY'] if problems else [], 'messages': problems},
+                             ensure_ascii=False))
+            return 1 if problems else 0
         elif args.command == 'guard':
             from db.tools.collab.site_guard import guard
             result = guard(args.dir)

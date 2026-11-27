@@ -1,13 +1,18 @@
 """Isolated tests for the collaboration transport; no network or engine run."""
 import argparse
 import base64
+import contextlib
+import io
 import json
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from db.tools.collab import pull, site
+from db.tools.collab import __main__ as collab_cli, pull, site
+from db.tools.collab.common import CheckFailure
 from db.tools.collab.site_guard import guard
 from db.tools.collab.supabase_client import Client
 
@@ -104,6 +109,124 @@ class PullTest(unittest.TestCase):
             payload=base64.urlsafe_b64encode(b'{"role":"service_role"}').decode().rstrip('=')
             (root/'config.js').write_text('const key="eyJh.'+payload+'.signature";')
             self.assertFalse(guard(root)['ok'])
+
+
+FAKE_URL = 'https://fake-project.example.invalid'
+FAKE_KEY = 'fake-anon-key-for-tests'
+EMPTY_ENV = {'COLLAB_SUPABASE_URL': '', 'COLLAB_SUPABASE_ANON_KEY': ''}
+GOOD_JS = 'window.COLLAB_CONFIG = ' + json.dumps({'SUPABASE_URL': FAKE_URL, 'SUPABASE_ANON_KEY': FAKE_KEY}) + ';\n'
+EMPTY_JS = 'window.COLLAB_CONFIG = {"SUPABASE_URL": "", "SUPABASE_ANON_KEY": ""};\n'
+
+
+class SiteConfigGuardTest(unittest.TestCase):
+    """A deploy build with no public Supabase config must fail (a redeploy from a fresh working folder without
+    .env.local once shipped a site that could not submit changes). Values here are fake; the tests never read a
+    real .env file."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name) / 'repo'
+        self.root.mkdir()
+
+    def config(self, env, **kwargs):
+        with patch.dict(os.environ, env), patch.object(site, 'ROOT', self.root):
+            return site.public_config(**kwargs)
+
+    def test_empty_config_fails_with_code_and_location(self):
+        with self.assertRaises(CheckFailure) as found:
+            self.config(EMPTY_ENV)
+        self.assertEqual(found.exception.code, 'SITE_CONFIG_EMPTY')
+        message = found.exception.message
+        for expected in ('SUPABASE_URL', 'SUPABASE_ANON_KEY', 'COLLAB_SUPABASE_URL', '.env.local', '--allow-empty-config'):
+            self.assertIn(expected, message)
+
+    def test_half_empty_names_only_the_missing_one_and_never_a_value(self):
+        env = {'COLLAB_SUPABASE_URL': FAKE_URL, 'COLLAB_SUPABASE_ANON_KEY': '  '}
+        with self.assertRaises(CheckFailure) as found:
+            self.config(env)
+        self.assertEqual(found.exception.code, 'SITE_CONFIG_EMPTY')
+        self.assertIn('(SUPABASE_ANON_KEY)', found.exception.message)
+        self.assertNotIn(FAKE_URL, found.exception.message)
+
+    def test_allow_empty_is_the_explicit_preview_opt_out(self):
+        text = self.config(EMPTY_ENV, allow_empty=True)
+        self.assertEqual(text, EMPTY_JS)
+        self.assertTrue(site.config_js_problems(text))
+
+    def test_env_and_env_local_fallback_give_a_non_empty_config(self):
+        env = {'COLLAB_SUPABASE_URL': FAKE_URL, 'COLLAB_SUPABASE_ANON_KEY': FAKE_KEY}
+        self.assertEqual(site.config_js_problems(self.config(env)), [])
+        (self.root / '.env.local').write_text('SUPABASE_URL="%s"\nSUPABASE_ANON_KEY=%s\n' % (FAKE_URL, FAKE_KEY),
+                                              encoding='utf-8')
+        text = self.config(EMPTY_ENV)
+        self.assertEqual(site.config_js_problems(text), [])
+        self.assertIn(FAKE_URL, text)
+
+    def test_build_stops_before_touching_the_output_folder(self):
+        out = Path(self.temp.name) / 'site'
+        with patch.dict(os.environ, EMPTY_ENV), patch.object(site, 'ROOT', self.root):
+            with self.assertRaises(CheckFailure) as found:
+                site.build(out)
+        self.assertEqual(found.exception.code, 'SITE_CONFIG_EMPTY')
+        self.assertFalse(out.exists())
+
+    def test_cli_site_fails_without_config_and_flag_allows_a_preview(self):
+        out = Path(self.temp.name) / 'site'
+        stdout = io.StringIO()
+        with patch.dict(os.environ, EMPTY_ENV), patch.object(site, 'ROOT', self.root), contextlib.redirect_stdout(stdout):
+            code = collab_cli.main(['site', '--out', str(out)])
+        result = json.loads(stdout.getvalue())
+        self.assertEqual((code, result['ok'], result['codes']), (1, False, ['SITE_CONFIG_EMPTY']))
+        self.assertFalse(out.exists())
+        with patch.object(site, 'build', return_value={'messages': ['ok']}) as build, \
+                contextlib.redirect_stdout(io.StringIO()):
+            code = collab_cli.main(['site', '--out', str(out), '--allow-empty-config'])
+        self.assertEqual(code, 0)
+        self.assertIs(build.call_args.kwargs['allow_empty_config'], True)
+
+    def test_full_build_writes_the_public_config_and_marks_an_empty_preview(self):
+        out = Path(self.temp.name) / 'site'
+        with patch.dict(os.environ, {'COLLAB_SUPABASE_URL': FAKE_URL, 'COLLAB_SUPABASE_ANON_KEY': FAKE_KEY}):
+            result = site.build(out)
+        self.assertTrue(result['guard']['ok'])
+        written = (out / 'config.js').read_text(encoding='utf-8')
+        self.assertEqual(site.config_js_problems(written), [])
+        self.assertIn(FAKE_URL, written)
+        with patch.object(site, 'public_config', return_value=EMPTY_JS) as config:
+            preview = site.build(out, allow_empty_config=True)
+        config.assert_called_once_with(True)
+        self.assertTrue(any('미리보기' in m for m in preview['messages']))
+        self.assertEqual((out / 'config.js').read_text(encoding='utf-8'), EMPTY_JS)
+
+    def test_config_js_problems_name_the_problem_without_the_value(self):
+        self.assertEqual(site.config_js_problems(GOOD_JS), [])
+        self.assertEqual(site.config_js_problems(EMPTY_JS),
+                         ['SUPABASE_URL이 비어 있습니다', 'SUPABASE_ANON_KEY가 비어 있습니다'])
+        self.assertEqual(site.config_js_problems(GOOD_JS.replace('https://', 'http://')),
+                         ['SUPABASE_URL이 https 주소가 아닙니다'])
+        for bad in ('', 'not a config', 'window.COLLAB_CONFIG = {oops};'):
+            self.assertEqual(site.config_js_problems(bad), ['config.js 형식을 읽지 못했습니다'])
+        for text in (GOOD_JS.replace('https://', 'http://'), GOOD_JS.replace(FAKE_URL, '')):
+            self.assertNotIn(FAKE_KEY, ' '.join(site.config_js_problems(text)))
+
+    def test_config_check_command_is_what_deploy_runs_on_the_live_file(self):
+        def check(text):
+            stdout = io.StringIO()
+            with patch('sys.stdin', io.StringIO(text)), contextlib.redirect_stdout(stdout):
+                code = collab_cli.main(['config-check'])
+            return code, stdout.getvalue()
+
+        code, out = check(GOOD_JS)
+        self.assertEqual((code, json.loads(out)['ok']), (0, True))
+        code, out = check(GOOD_JS.replace(FAKE_KEY, ''))
+        self.assertEqual((code, json.loads(out)['codes']), (1, ['SITE_CONFIG_EMPTY']))
+        self.assertNotIn(FAKE_URL, out)
+        script = collab_cli.ROOT / 'tools/collab-site/deploy.sh'
+        text = script.read_text(encoding='utf-8')
+        self.assertIn('collab config-check', text)
+        self.assertEqual([l for l in text.splitlines() if 'collab site' in l and '--allow-empty-config' in l], [])
+        self.assertEqual(subprocess.run(['bash', '-n', str(script)], capture_output=True).returncode, 0)
 
 
 if __name__ == '__main__': unittest.main()
