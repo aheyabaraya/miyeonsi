@@ -354,6 +354,21 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-NLB-04 | 풀리지 않는 장면 등장 역할은 내보내기에서 조용히 사라지지 않는다 | 같음 | FS-NLB-05 | 충족 | `test_present_roles`, `yeardb.py check` |
 | NFR-NLB-01 | 등장 해석은 데이터로만(시드 → 내보내기 → 비트 메타). 화면 코드에 캐스트 ID를 쓰지 않는다 | 공통 원칙 | FS-NLB-03·04 | 충족 | 코드 검토 |
 
+
+## 자동 생성 파이프라인 · 대사와 장면 (2026-11-27)
+
+| ID | 요구 | 출처 | 기능 | 상태 | 확인 |
+|---|---|---|---|---|---|
+| FR-GEN-01 | 반응 대사를 스크립트 + 모델로 만들고, 장면 채우기 작가와 같은 입력(장면·점수 표·유형 문서·말투 프로필·단계 범위)을 쓴다 | Founder 2026-11-27 | FS-GEN-01·03·04 | 충족 | `test_generation_pipeline` 패킷 v3, 설계도 7절 |
+| FR-GEN-02 | 모델 출력은 우리 스키마로 검사하고 말투 검사기·점수 규칙을 통과한 것만 승인할 수 있다 | 같음, INGEST_DESIGN | FS-GEN-02·03 | 충족 | F021·G001 시험, 기존 agentq 시험 |
+| FR-GEN-03 | 승인한 대사가 시드 → 내보내기 → 게임 파일에 들어가고, 시드를 다시 만들어도 남는다 | 같음 | FS-GEN-05 | 충족 | `test_lines_only_write_seed_and_rebuild`, 내보내기 차이(설계도 7절) |
+| FR-GEN-04 | 승인 중 중단되어도 시드·원본·대기열이 어긋난 채 남지 않는다 | 커맨더(DB-06) | FS-GEN-06 | 충족 | `test_job_crash_then_recover`, `test_job_recover_refuses_foreign_edit` |
+| FR-GEN-05 | 사건 템플릿에서 장면 초안을 만들고 장면 검사·계산기로 확인한 뒤 검토 대기열에 넣는다 | Founder 2026-11-27 | FS-GEN-07 | 충족 | `SceneDraft` 시험 4개, 설계도 7절 |
+| FR-GEN-06 | 기존 350줄을 만든 기준(장면 분위기·단계 범위·말투)으로 자동 검토한 보고가 있다 | 같음 | FS-GEN-08 | 충족(모델 축은 실행 기록대로) | `line-review.md`, `LineReview` 시험 |
+| FR-GEN-07 | 시험·시연은 녹음 재생으로 오프라인에서 돈다 | 커맨더 | FS-GEN-04 | 충족 | `--canned` 시험 |
+| NFR-GEN-01 | 한 행에 쓰는 쪽은 하나, 점수 규칙은 한 곳, 새 작업 흐름 없음 | AGENTS.md, 공통 원칙 | FS-GEN-02·05 | 충족 | `test_rule_adapter_equals_seed_effects`, 코드 검토 |
+| NFR-GEN-02 | 모델 binding(공급자·모델·노력)은 등록부 그대로, 몰래 바꾸지 않음. 영수증 기록 | AGENTS.md | FS-GEN-04 | 충족 | `ROUTE_ERROR`, F018 |
+
 ## 짧은 결말 (2026-11-27)
 
 | ID | 요구 | 출처 | 대응 | 상태 | 확인 |

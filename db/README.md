@@ -20,6 +20,12 @@ python3 db/tools/agentq.py packet --event E --beat B --cast C --out DIR [--stage
 python3 db/tools/agentq.py ingest --run-id R --packet DIR/packet.json [--stage-ranges PATH]
 python3 db/tools/agentq.py review list|show|approve|reject|edit-tag|propose-trap|export-trap-proposals|verify|stale|revert
 python3 db/tools/agentq.py review edit ID --tier polite|casual --text TEXT
+python3 db/tools/agentq.py persona build|check          # 유형 문서 → 페르소나 요약(해시 고정) + 등록부
+python3 db/tools/agentq.py generate --event E --cast C [--beats B,..] [--canned DIR|--record DIR] [--dry-run]  # 패킷 → loom-agent → ingest → 대기열
+python3 db/tools/agentq.py scene-gen --event ev.2024-05.festival [--canned DIR|--record DIR]  # 장면 초안 → 검사 → 계산기 → 대기열
+python3 db/tools/agentq.py scenes list|show|approve|reject [ID] [--write-source]
+python3 db/tools/agentq.py line-review [--no-model|--canned DIR]  # 350줄 자동 검토 보고
+python3 db/tools/agentq.py review recover               # 끝나지 않은 승인 job 되돌리기 (DB-06)
 python3 -m db.tools.eventsys validate|count|budget [--json]  # 사건 설계 검증·대사 칸·80점 예산 R1~R8 (계산기, 읽기만)
 python3 -m db.tools.eventsys ranges [--check|--json]  # 장면 × 히로인 단계 범위 → build/eventsys/stage_ranges.jsonl + data/stage_ranges_prototype.csv
 python3 -m db.tools.voice check --profile db/voice/profiles/type.ENFP.voice.json --input L.jsonl  # 말투 검사(한 줄·변형)

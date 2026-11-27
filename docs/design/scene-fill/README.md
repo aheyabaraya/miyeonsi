@@ -154,6 +154,8 @@ R2를 바르게 세려고 계산기 `simulate.py`가 함정 비트의 `trapSlots
 5. `adaptation`의 각색을 새 설정(이름·관계·과거 사건)으로 늘리지 않는다.
 6. 반응은 `choiceAxis`와 묶음 `options`를 따른다. 네 번째 선택지나 흐름 변경을 만들지 않는다.
 
+> (2026-11-27) 패킷 v3으로 구현됨: [#generation-pipeline](../../design-book/parts/generation-pipeline.md). 승인된 생성 대사는 `lines/agent-approved.jsonl`(agentq만 씀)을 `seed-scenes`가 읽는다.
+
 넣을 곳(다음 단계 제안): packet v3 = v2 + `sceneContext`, `situation`은 `situationKo`로 바꿈. 묶음 해시·캐시 열쇠에 `sceneContextVersion`과 장면 해시를 넣는다. 장면 데이터를 시드로 옮길 때 `template_beat`의 `location_id`·`season`·`weather`·`time_of_day`는 이미 있는 열을 쓰고, 상황·분위기·자리 역할·배경은 새 표(예: `beat_scene`)가 필요하다. 이 PR은 DB 표를 바꾸지 않는다.
 
 ## 5. 배경

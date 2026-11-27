@@ -298,6 +298,28 @@ erDiagram
 
 검사 코드: 패킷 P001~P016, 출력 형식 F001~F020, 실행·업그레이드 I001~I008·I301(옛 패킷 판 1)·I303(패킷 맥락이 콘텐츠와 다름), 검토 R001~R013·R101·R102·R302(승인 직전 다시 계산한 규칙 점수·함정·꼬리표가 다름)·R304(지금 규칙 결과 없음). 장면 패킷은 판 2: 비트의 상황 태그·장소, 선택지의 하는 일, mbti 등록부 커밋·sha256을 담아 입력 해시에 들어간다. 흐름은 [INGEST_DESIGN.md](../db/INGEST_DESIGN.md), 명세는 [INGEST_SPEC.md](../db/INGEST_SPEC.md).
 
+## 3-1 자동 생성 파이프라인 (2026-11-27)
+
+`agent.db`에 표 두 개를 더했다(열기만 해도 생김, 후보 표와 `user_version` 3은 그대로). 시드 표 모양은 바뀌지 않았다. 공통 사건의 `line_variant`·`content_provenance` 행을 이제 `seed-scenes`가 쓴다(승인 대사가 있을 때만 파일이 생김).
+
+```mermaid
+erDiagram
+  approval_job ||--o{ candidate : "candidate_ids (JSON)"
+  agent_approved_jsonl ||--o{ event_line : "seed-scenes가 바꾸기/더하기"
+  event_line ||--o{ line_variant : "다른 말투 수준"
+  event_line ||--o| content_provenance : "후보·실행·입력 해시"
+```
+
+| 표·파일 | 한 줄 뜻 | 기본 키 | 규칙 |
+|---|---|---|---|
+| `approval_job` (agent.db) | 파일을 쓰는 승인 1회 | job_id | state started → files_written → done(대기열 승인과 한 커밋) 또는 rolled_back |
+| `scene_candidate` (agent.db) | 장면 초안 1개: 실행·모델·출력 해시·초안·문제·계산기 | candidate_id | check pass만 승인. 같은 사건 새 승인은 앞 승인을 superseded |
+| `docs/design/scene-fill/lines/agent-approved.jsonl` (git) | 승인 대사 원본 | (eventID, beatID, optionID, castID, stage) | 쓰는 쪽 agentq 하나. 읽는 쪽 seed-scenes |
+| `event_line` 공통 사건 반응 줄 | 승인 대사가 원고 줄을 바꾸거나 더함 | line_id | `base_tier`, `emotion_tag` 채움. 점수 행(`effect`)은 바꾸지 않음 |
+| `content_provenance` | 승인 대사로 쓴 줄 → 후보 | (seed_table, seed_row_key) | `review verify`가 원본·대기열과 맞춤 |
+
+세이브 영향: 없음(문장만 바뀜, 구조 지문 그대로). 이번 PR에 커밋된 승인 대사는 설계도 7절에 적은 것뿐이다.
+
 ## 4 협업 도구(웹) 입력과 내보내기
 
 | 입력 | 소유 | 시드·게임 출력 |
