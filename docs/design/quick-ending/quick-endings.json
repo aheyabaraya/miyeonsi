@@ -1,0 +1,181 @@
+{
+ "schema": "miyeonsi.quick_ending.v1",
+ "status": "draft — prototype exception route; a separate pipeline PR regenerates these lines",
+ "writer": "Claude (prototype exception route)",
+ "note": "Founder 2026-11-27: when every route heroine has left (dropped or cut) and a remaining heroine is at rules.quickEnding.minAffection or above, the year closes with that heroine's short ending instead of the common early close. Season-neutral (the ending can start from July to January). Seeded by `python3 -m db.tools.eventsys seed-quick-endings`; never edit the seed rows by hand.",
+ "registers": {"cast.04": "casual", "cast.08": "casual"},
+ "endings": [
+  {
+   "endingID": "draft.guest.04.quick",
+   "eventID": "p3.lua.ending.quick",
+   "castID": "cast.04",
+   "title": "책 사이의 쪽지",
+   "purpose": "루트 히로인이 모두 떠난 뒤 80 이상인 루아의 짧은 결말: 도입 → 쪽지 → 대답 → 마무리. 계절·날짜를 단정하지 않음.",
+   "beats": [
+    {
+     "key": "entry",
+     "spot": "호숫가 벤치",
+     "scene": "lake_evening",
+     "activeCastIDs": ["cast.04"],
+     "lines": [
+      {"speaker": "narrator", "text": "{cast:cast.04|에게서} 짧은 메시지가 왔다. 「호숫가 벤치. 시간 되면.」"},
+      {"speaker": "narrator", "text": "벤치 끝에 {cast:cast.04|이} 앉아 있었다. 무릎 위에 낡은 문고본 한 권이 펼쳐져 있었다."},
+      {"speaker": "lua", "text": "왔구나. 요즘 네가 좀 조용해 보여서. 그냥, 얼굴 보고 싶었어."},
+      {"speaker": "player", "text": "조용했나. 하려던 일들이 한꺼번에 비어서 그런가 봐."},
+      {"speaker": "lua", "text": "응. 그럴 때는 빈칸이 생각보다 크게 보이더라."}
+     ]
+    },
+    {
+     "key": "b1",
+     "spot": "호숫가 벤치",
+     "scene": "lake_evening",
+     "activeCastIDs": ["cast.04"],
+     "lines": [
+      {"speaker": "narrator", "text": "{cast:cast.04|이} 책장 사이에서 접힌 쪽지 하나를 꺼냈다. 여러 번 접었다 편 자국이 있었다."},
+      {"speaker": "lua", "text": "읽다가 네가 떠올라서 옮겨 적은 문장이야."},
+      {"speaker": "lua", "text": "보여 주려고 적은 건 아닌데… 오늘은 보여 주고 싶었어."}
+     ],
+     "prompt": "쪽지를 어떻게 할까?",
+     "options": [
+      {"key": "a", "text": "네 목소리로 듣고 싶어.", "reactions": [
+       {"speaker": "lua", "text": "응. 「돌아갈 길을 아는 사람은 조금 천천히 걸어도 된다.」"},
+       {"speaker": "lua", "text": "너랑 얘기할 때 내가 딱 그랬어. 서두르지 않아도 됐거든."}
+      ]},
+      {"key": "b", "text": "(쪽지를 받아 조용히 읽는다.)", "reactions": [
+       {"speaker": "narrator", "text": "단정한 글씨로 한 줄이 적혀 있었다. 「돌아갈 길을 아는 사람은 조금 천천히 걸어도 된다.」"},
+       {"speaker": "lua", "text": "다 읽었어? 그 문장 볼 때마다 너랑 나눈 얘기들이 생각나."}
+      ]},
+      {"key": "c", "text": "나도 오늘 할 말을 적어 올걸.", "reactions": [
+       {"speaker": "lua", "text": "그럼 다음엔 네 차례야. 나는 기다리는 거 잘해."},
+       {"speaker": "narrator", "text": "{cast:cast.04|은} 쪽지를 다시 접어 내 손바닥에 올려 두었다."}
+      ]}
+     ]
+    },
+    {
+     "key": "b2",
+     "spot": "호숫가 산책로",
+     "scene": "lake_evening",
+     "activeCastIDs": ["cast.04"],
+     "lines": [
+      {"speaker": "narrator", "text": "호수 위로 바람이 지나가며 물결이 잘게 일었다. 산책하던 사람들이 하나둘 돌아갔다."},
+      {"speaker": "lua", "text": "나, 마음을 말로 잘 못 꺼내. 글로 쓰고, 고치고, 결국 안 보내."},
+      {"speaker": "lua", "text": "그런데 이번엔 안 고치고 말할게. 너랑 있는 시간이 좋아. 앞으로도 그랬으면 해."}
+     ],
+     "prompt": "뭐라고 대답할까?",
+     "options": [
+      {"key": "a", "text": "나도 같은 마음이야.", "reactions": [
+       {"speaker": "lua", "text": "…다행이다. 사실 손이 좀 떨렸어."},
+       {"speaker": "narrator", "text": "{cast:cast.04|이} 웃으며 책을 덮었다. 덮은 표지 위에 두 손이 나란히 놓였다."}
+      ]},
+      {"key": "b", "text": "(대답 대신 옆에 조금 다가앉는다.)", "reactions": [
+       {"speaker": "narrator", "text": "{cast:cast.04|은} 놀란 듯 나를 보다가, 어깨의 힘을 천천히 풀었다."},
+       {"speaker": "lua", "text": "응. 이걸로도 충분히 들렸어."}
+      ]},
+      {"key": "c", "text": "천천히, 같이 알아 가 보자.", "reactions": [
+       {"speaker": "lua", "text": "좋아. 빨리 정하는 것보다 그 말이 더 너다워."}
+      ]}
+     ]
+    },
+    {
+     "key": "end",
+     "spot": "기숙사 방",
+     "scene": "dorm_evening",
+     "activeCastIDs": [],
+     "lines": [
+      {"speaker": "narrator", "text": "돌아오는 길, 우리는 다음에 만날 날을 하나만 정했다. 그 이상은 아직 적지 않았다."},
+      {"speaker": "naingi", "text": "늦었네. 표정 보니까 대충 알겠다."},
+      {"speaker": "player", "text": "알긴 뭘 알아. 아직 정한 것도 거의 없어."},
+      {"speaker": "naingi", "text": "거의 없다는 건 하나는 있다는 거잖아. 됐어, 축하는 짧게 한다."},
+      {"speaker": "narrator", "text": "이번 이야기는 여기서 짧게 마칩니다. 나인기의 미스터리와 남은 계절은 아직 그대로 남아 있습니다."}
+     ]
+    }
+   ]
+  },
+  {
+   "endingID": "draft.guest.08.quick",
+   "eventID": "p3.natsu.ending.quick",
+   "castID": "cast.08",
+   "title": "고친 것 하나",
+   "purpose": "루트 히로인이 모두 떠난 뒤 80 이상인 나츠의 짧은 결말: 도입 → 자전거 → 대답 → 마무리. 계절·날짜를 단정하지 않음.",
+   "beats": [
+    {
+     "key": "entry",
+     "spot": "건물 뒤 자전거 거치대",
+     "scene": "campus_day",
+     "activeCastIDs": ["cast.08"],
+     "lines": [
+      {"speaker": "narrator", "text": "건물 뒤 자전거 거치대 앞에서 {cast:cast.08|을} 만났다."},
+      {"speaker": "narrator", "text": "{cast:cast.08|은} 쪼그려 앉아 자전거 체인을 만지고 있었다. 손끝이 까맸다."},
+      {"speaker": "natsu", "text": "왔네. 이거 잡아 줘. 금방 끝나."},
+      {"speaker": "player", "text": "네 자전거야?"},
+      {"speaker": "natsu", "text": "아니. 공용이야. 아무도 안 고치길래."}
+     ]
+    },
+    {
+     "key": "b1",
+     "spot": "건물 뒤 자전거 거치대",
+     "scene": "campus_day",
+     "activeCastIDs": ["cast.08"],
+     "lines": [
+      {"speaker": "narrator", "text": "체인이 제자리에 걸리자 {cast:cast.08|이} 페달을 한 바퀴 돌려 봤다. 소리가 가벼워졌다."},
+      {"speaker": "natsu", "text": "됐다. 요즘 너 좀 처져 보였어."},
+      {"speaker": "natsu", "text": "그래서 불렀어. 손 쓰면 덜 생각나니까."}
+     ],
+     "prompt": "뭐라고 할까?",
+     "options": [
+      {"key": "a", "text": "덕분에 머리가 좀 맑아졌어.", "reactions": [
+       {"speaker": "natsu", "text": "그럼 됐어. 손 닦아."},
+       {"speaker": "narrator", "text": "{cast:cast.08|이} 주머니에서 물티슈를 꺼내 내 쪽으로 내밀었다."}
+      ]},
+      {"key": "b", "text": "다음에 고칠 거 있으면 또 불러 줘.", "reactions": [
+       {"speaker": "natsu", "text": "알았어. 너 손 괜찮더라."},
+       {"speaker": "narrator", "text": "{cast:cast.08|은} 공구를 하나씩 상자에 넣으며 고개를 끄덕였다."}
+      ]},
+      {"key": "c", "text": "(말없이 공구 정리를 돕는다.)", "reactions": [
+       {"speaker": "narrator", "text": "우리는 말없이 공구를 크기순으로 상자에 넣었다. {cast:cast.08|이} 마지막 렌치를 내 손에서 받아 갔다."},
+       {"speaker": "natsu", "text": "손 빠르네."}
+      ]}
+     ]
+    },
+    {
+     "key": "b2",
+     "spot": "호숫가 산책로",
+     "scene": "lake_evening",
+     "activeCastIDs": ["cast.08"],
+     "lines": [
+      {"speaker": "narrator", "text": "고친 자전거를 끌고 호숫가 쪽으로 걸었다. 해가 낮게 기울어 있었다."},
+      {"speaker": "natsu", "text": "할 말 있어. 길게는 못 해."},
+      {"speaker": "natsu", "text": "너랑 있으면 편해. 그게 다야."}
+     ],
+     "prompt": "뭐라고 대답할까?",
+     "options": [
+      {"key": "a", "text": "나도 그래. 너랑 있으면 편해.", "reactions": [
+       {"speaker": "natsu", "text": "그래. 그럼 됐다."},
+       {"speaker": "narrator", "text": "{cast:cast.08|은} 고개를 돌렸지만, 귀 끝이 조금 붉었다."}
+      ]},
+      {"key": "b", "text": "길게 말 안 해도 다 들렸어.", "reactions": [
+       {"speaker": "natsu", "text": "다행이네. 두 번은 못 하거든."}
+      ]},
+      {"key": "c", "text": "그럼 내일도 같이 걸을래?", "reactions": [
+       {"speaker": "natsu", "text": "내일은 안 돼. 모레. 시간 비워 둬."},
+       {"speaker": "narrator", "text": "{cast:cast.08|은} 자전거 손잡이를 내 쪽으로 조금 밀어 주었다."}
+      ]}
+     ]
+    },
+    {
+     "key": "end",
+     "spot": "기숙사 방",
+     "scene": "dorm_evening",
+     "activeCastIDs": [],
+     "lines": [
+      {"speaker": "narrator", "text": "헤어질 때 {cast:cast.08|은} 손을 한 번 들었다 내렸다. 그게 그 애의 인사였다."},
+      {"speaker": "naingi", "text": "기름 냄새 난다. 어디서 뭘 하고 온 거야."},
+      {"speaker": "player", "text": "자전거 고쳤어. 그리고 약속 하나 생겼어."},
+      {"speaker": "naingi", "text": "약속은 고친 게 아니라 새로 만든 거네. 좋아, 오늘은 그걸로 치자."},
+      {"speaker": "narrator", "text": "이번 이야기는 여기서 짧게 마칩니다. 나인기의 미스터리와 남은 계절은 아직 그대로 남아 있습니다."}
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -341,3 +341,53 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-CAP-04 | 히로인이 나오는 점수 기회는 일정한 스펙트럼의 간격을 가진다(7일 안 한 묶음, 63일 넘는 빈 구간 없음, 간격 3가지 이상, 앞쪽 60% 이하) | Founder 리뷰 2026-11-27 | FS-CAP-02·03·05 | 충족 | 계산기 R10 |
 | FR-CAP-05 | 옛 새얀 검수 일정을 지금 게임에 맞게 다시 짠다 | Founder 리뷰 2026-11-27 | FS-CAP-06·07 | 충족 | 증인 생성기 검사, `test_year_paths` |
 | NFR-CAP-01 | 속도는 데이터(계산기 자료 → 시드 → 내보내기)로만 바꾸고, 게임과 계산기 점수가 같다 | F83 | FS-CAP-02 | 충족 | `score-table --check`, `yeardb.py check` |
+
+## 지는 선택만 남은 비트 없애기 · 선택으로 정해지는 등장 (2026-11-27)
+
+| ID | 요구 | 출처 | 기능 | 상태 | 확인 |
+|---|---|---|---|---|---|
+| FR-NLB-01 | 보이는 어느 비트도 그 비트에 선 모든 히로인에게 0·−5만 남기지 않는다(모든 배정·등장 결과) | Founder 플레이 점검 2026-11-27, PR #50 검토 | FS-NLB-01·06·07 | 충족 | 계산기 R11 PASS(184경우), `test_eventsys_budget`, `test_scene_fill_flow` 혼자 5월 |
+| FR-NLB-02 | 이른 80은 비트를 막지 않고 사건 사이 배분으로 맞춘다. R1~R10(R3 시작 0·10, R9·R10 포함)이 계속 통과한다 | Founder 같은 점검, F83 | FS-NLB-02 | 충족 | `eventsys budget`(R3 시작 0·10 모두 9/20 이후) |
+| FR-NLB-05 | 누가 +를 받는지는 규칙 하나가 정하고 데이터는 정책만 가진다(생성기·최종 게임과 같은 계약) | PR #50 검토 | FS-NLB-02 | 충족 | `ScoreFocusRuleTests`, `E_CAP_SLOTS` |
+| FR-NLB-06 | 어떤 등장 결과에서도 사건이 결정 비트 2개 이상 + 마무리를 보인다. 새얀만 등장하면 1개 이상 | PR #50 검토, Founder 안 나 | FS-NLB-06 | 충족 | 계산기 R12 |
+| FR-NLB-03 | 앞선 선택으로 정해지는 등장 히로인이 화면에 선다(3월 b6) | Founder 같은 점검 | FS-NLB-03·04 | 충족 | `test_present_roles`, Ren'Py 3월 걷기 화면 |
+| FR-NLB-04 | 풀리지 않는 장면 등장 역할은 내보내기에서 조용히 사라지지 않는다 | 같음 | FS-NLB-05 | 충족 | `test_present_roles`, `yeardb.py check` |
+| NFR-NLB-01 | 등장 해석은 데이터로만(시드 → 내보내기 → 비트 메타). 화면 코드에 캐스트 ID를 쓰지 않는다 | 공통 원칙 | FS-NLB-03·04 | 충족 | 코드 검토 |
+
+
+## 자동 생성 파이프라인 · 대사와 장면 (2026-11-27)
+
+| ID | 요구 | 출처 | 기능 | 상태 | 확인 |
+|---|---|---|---|---|---|
+| FR-GEN-01 | 반응 대사를 스크립트 + 모델로 만들고, 장면 채우기 작가와 같은 입력(장면·점수 표·유형 문서·말투 프로필·단계 범위)을 쓴다 | Founder 2026-11-27 | FS-GEN-01·03·04 | 충족 | `test_generation_pipeline` 패킷 v3, 설계도 7절 |
+| FR-GEN-02 | 모델 출력은 우리 스키마로 검사하고 말투 검사기·점수 규칙을 통과한 것만 승인할 수 있다 | 같음, INGEST_DESIGN | FS-GEN-02·03 | 충족 | F021·G001 시험, 기존 agentq 시험 |
+| FR-GEN-03 | 승인한 대사가 시드 → 내보내기 → 게임 파일에 들어가고, 시드를 다시 만들어도 남는다 | 같음 | FS-GEN-05 | 충족 | `test_lines_only_write_seed_and_rebuild`, 내보내기 차이(설계도 7절) |
+| FR-GEN-04 | 승인 중 중단되어도 시드·원본·대기열이 어긋난 채 남지 않는다 | 커맨더(DB-06) | FS-GEN-06 | 충족 | `test_job_crash_then_recover`, `test_job_recover_refuses_foreign_edit` |
+| FR-GEN-05 | 사건 템플릿에서 장면 초안을 만들고 장면 검사·계산기로 확인한 뒤 검토 대기열에 넣는다 | Founder 2026-11-27 | FS-GEN-07 | 충족 | `SceneDraft` 시험 4개, 설계도 7절 |
+| FR-GEN-06 | 기존 350줄을 만든 기준(장면 분위기·단계 범위·말투)으로 자동 검토한 보고가 있다 | 같음 | FS-GEN-08 | 충족(모델 축은 실행 기록대로) | `line-review.md`, `LineReview` 시험 |
+| FR-GEN-07 | 시험·시연은 녹음 재생으로 오프라인에서 돈다 | 커맨더 | FS-GEN-04 | 충족 | `--canned` 시험 |
+| NFR-GEN-01 | 한 행에 쓰는 쪽은 하나, 점수 규칙은 한 곳, 새 작업 흐름 없음 | AGENTS.md, 공통 원칙 | FS-GEN-02·05 | 충족 | `test_rule_adapter_equals_seed_effects`, 코드 검토 |
+| NFR-GEN-02 | 모델 binding(공급자·모델·노력)은 등록부 그대로, 몰래 바꾸지 않음. 영수증 기록 | AGENTS.md | FS-GEN-04 | 충족 | `ROUTE_ERROR`, F018 |
+
+## 짧은 결말 (2026-11-27)
+
+| ID | 요구 | 출처 | 대응 | 상태 | 확인 |
+|---|---|---|---|---|---|
+| FR-QUICK-01 | 루트 히로인이 모두 떠난 그 자리에서 남은 히로인 호감 80 이상이면 짧은 결말, 없으면 공통 조기 종료 | Founder 2026-11-27, RC12 | FS-QUICK-01·02 | 구현됨 | `test_quick_ending`, R13 |
+| FR-QUICK-02 | 최고 호감이 우선이고 동점은 엔딩 표 순서. 미등장·이탈·탈락은 제외 | Founder 2026-11-27 | FS-QUICK-02 | 구현됨 | 계산기 8사례와 런타임 동등성 |
+| FR-QUICK-03 | 건너뛸 수 있는 비트 뒤 대사는 앞 비트가 보였든 아니든 맞게 읽힌다. 해금일이 옮겨진 활동은 그 날짜 어느 때나 맞는 계절이다 | Founder 2026-11-27 | FS-QUICK-05 | 충족 | 원고 대조, Ren'Py 새얀 혼자 5월 걷기 화면, `scene-report --check` |
+| FR-QUICK-04 | 예외 길은 계산기로 덮인다: 시나리오 갈래와 「모두 떠남」 날짜·갈래 수를 보고한다 | Founder 2026-11-27, 커맨더 | FS-QUICK-04 | 충족 | `budget` R13 PASS, `test_eventsys_quick_ending` |
+| NFR-QUICK-01 | 예전 새얀 세이브는 상태를 유지하고 다음 사건 완료에서 새 규칙을 적용한다. Lua 슬라이스는 구조를 유지한다 | 저장 계약 | `save_migrations.json`, `lua_loader` | Python 검증됨 | `save_compat.py check`, 구조 지문, `test_quick_ending` |
+
+## 원고 검토 관문 · 관계 원본 · 협업 검토 (2026-11-28)
+
+| ID | 요구 | 출처 | 기능 | 상태 | 확인 |
+|---|---|---|---|---|---|
+| FR-GATE-01 | 생성 대사는 자동 검토 노드를 거쳐야 원고에 들어간다. 기준은 기존 대사 검토 기준(분위기·흐름, 규칙 점수·꼬리표에 맞는 어조, 관계·단계에 맞는 말투)이고 구현은 하나다 | Founder 2026-11-27 | FS-GATE-03 | 충족 | `GateOutput` 시험, 검토 비교 보고 |
+| FR-GATE-02 | 통과한 후보는 원고로 승격되고(같은 줄 ID·등장 조건·`beat_id`), 생성·검토·결정 출처가 남고, 시드는 원고만으로 만들어진다 | 같음 | FS-GATE-05 | 충족 | `test_review_decide_promote_verify_revert` |
+| FR-GATE-03 | 승격은 DB-06 job으로 하고 중단되면 되돌린다. 한 칸에 쓰는 쪽은 하나이고 `review verify`가 이를 본다 | 같음, DB-03·DB-06 | FS-GATE-05·06 | 충족 | `test_edit_pass_and_crash_rollback`, `test_override_row_moves_into_manuscript` |
+| FR-GATE-04 | 협업 사이트에서 후보를 지금 원고·선택지·규칙 점수와 꼬리표·관계와 말투·자동 검토 옆에 보고 통과/거절/고쳐서 통과할 수 있고, 개발자 `collab pull`이 같은 승격 길로 반영한다 | 같음 | FS-GATE-07 | 충족(배포·실제 Supabase 왕복은 병합 뒤) | `CollabSide` 시험, 로컬 사이트·guard |
+| FR-GATE-05 | 히로인마다 관계와 말투 수준 시간표를 미리 데이터로 정하고, 생성·검토·말투 검사가 그 한 곳을 읽는다. 빈칸은 질문으로 둔다 | 같음 | FS-GATE-01·02 | 충족 | `RelationSource`·`PacketRelation` 시험, `voice relations --check` |
+| FR-GATE-06 | 같은 패킷으로 여러 모델(Grok 4.6·4.7, Claude Opus·Sonnet·Haiku)을 같은 검사·검토에 돌려 비교하고 녹음으로 다시 돈다 | 같음 | FS-GATE-08·09 | 충족 | 시험 보고 두 개 |
+| NFR-GATE-01 | 공개 사이트에 코드·비밀이 없다(`collab guard`). 로그인 없는 결정은 개발자 확인(`--accept-reviews`) 전에는 반영되지 않는다 | Founder 2026-11-26·27 | FS-GATE-07 | 충족 | guard 통과, `test_pull_lists_review_decisions_until_accepted` |
+| NFR-GATE-02 | 등록부 기본 binding(`grok-4.6`·`xhigh`)은 바뀌지 않고, 경로는 명시할 때만, 대체 없음 | AGENTS.md, Founder | FS-GATE-08 | 충족 | `db/agent_registry.json` 변경 없음 |

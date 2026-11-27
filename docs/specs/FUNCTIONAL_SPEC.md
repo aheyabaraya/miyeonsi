@@ -653,7 +653,7 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 | FS-F16R-05 | 공통 사건 등장: 계산기 `open.presence`와 같은 조건(하한 0·20·40·75, 루아·나츠 짝 규칙). 등장 안 한 히로인의 대사·점수·결론 줄·그 사람을 고르는 선택지는 빠진다 | 구현됨 | 시드 `event_presence_rule`·`event_slot_candidate`·조건 | prototype.md 4.3, checkpoints.csv |
 | FS-F16R-06 | 정보 띠·배경 영상·소리는 비트 값을 읽고, 비트가 바뀔 때 소리·컷인을 부른다 | 구현됨 | `p2_core.beat_meta`·`beat_marker`, `motion.rpy`, `script.rpy` | 장면 채우기 |
 | FS-F16R-07 | 세이브 이전 `eventMerge`: 그날을 지난 세이브는 기록을 합치고, 사건 안 고르기 전은 사건 처음부터, 고른 뒤는 같은 회차 최근 정상 세이브 | 구현됨 | `save_contract._event_merge`, `save_migrations.json` | RC2, RC3, RC27, F49 |
-| FS-F16R-08 | EV16: 공통 사건마다 새얀 +5 기회 2개. 점수 표는 계산기 명령이 만든다 | 구현됨 | `eventsys/rules.py`(`capSlots`), `eventsys/score_table.py`, 계산기 자료 | EV16, 커맨더 2026-11-27 |
+| FS-F16R-08 | EV16: 공통 사건마다 새얀 +5 기회 2개. 점수 표는 계산기 명령이 만든다. **2026-11-27 플레이 점검 뒤:** 3월 3·5월 1(합 8, FS-NLB-02, Founder 선택 대기) | 구현됨(바뀜) | `eventsys/rules.py`(`capSlots`), `eventsys/score_table.py`, 계산기 자료 | EV16, 커맨더 2026-11-27 |
 | FS-F16R-09 | 나츠(`cast.08`) 관계 = 동기 | 구현됨 | 시드 `cast.relation` | EV38 |
 
 ### 동작 흐름
@@ -718,7 +718,7 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 | 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
 |---|---|---|---|---|
 | FS-CAP-01 | 게임은 호감을 0~100으로만 자른다(상한 규칙·`metOn`·밤 요약 줄 없음, 세이브 판 6) | 구현됨 | `p2_core.apply_effect`(F16 그대로) | F83 Founder 리뷰 |
-| FS-CAP-02 | 공통 사건 비트마다 히로인이 +를 받을 수 있는지 계산기 자료 `capSlots`로 정하고, 점수표가 같은 값(기억 보상 포함)을 게임 효과로 낸다 | 구현됨 | `fixtures/prototype.events.json`, `score_table.py` → `seed-scenes` | F83, EV16 |
+| FS-CAP-02 | 공통 사건 비트마다 히로인이 +를 받을 수 있는지 계산기 자료 `capSlots`로 정하고, 점수표가 같은 값(기억 보상 포함)을 게임 효과로 낸다. 비트 전체를 막지 않는다(FS-NLB-01·02) | 구현됨 | `fixtures/prototype.events.json`, `score_table.py` → `seed-scenes` | F83, EV16 |
 | FS-CAP-03 | 사다리 층 설계 자료: 문턱 20·35·55, 층 비트 2·1·3, 가장 이른 날 4/19·6/21·9/20, 층 사이 28일 | 구현됨(계산기만) | `open.ladder`, `simulate` | F83, EV26 |
 | FS-CAP-04 | 창 = 처음 만난 날 + 6개월, 늦어도 9/20 | 구현됨(계산기만) | `db/tools/eventsys/window.py` | F83 |
 | FS-CAP-05 | 계산기 R3(시작대 0·10에서 창 전 80 없음, 모든 정책·경계·히로인. 20~40은 INFO), R9(히로인마다 10/25까지 80), R10(점수 기회 간격 스펙트럼) | 구현됨 | `budget.py`, `__main__.py` | F83, Founder 결정 안 가 |
@@ -745,3 +745,128 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 - 기존 문제(main `df2e682`·#47에서도 같음, 무관): phase3 `test_presentation` 15건, `tests/shell/test_shell_frame` 15건, phase5 `test_annual_module.test_other_events_still_legacy`(사건 수 51 고정)
 - Ren'Py 8.5.3 lint 오류 없음(`92361b5`, 그 뒤는 Python만 바뀜). 화면 걷기는 안 함(화면 변경 없음)
 - 시험이 다시 쓰는 증거 파일(`PHASE3_LEGAL_PATHS.*`, `phase5/annual-module-parity.json`, `phase7/approved-player-paths.json`)은 되돌렸다
+
+## 지는 선택만 남은 비트 없애기 · 선택으로 정해지는 등장 (2026-11-27 플레이 점검) · 브랜치 `claude/no-lose-beats-b6-focus`
+
+한 줄 요약: 모든 비트에는 그 비트에 서 있는 누군가가 +를 받는 선택지가 하나 이상 있다(Founder: 「여기서 막지는 말아라」). 속도는 비트를 막지 않고 「한 비트는 한 히로인 쪽」으로 나눠 맞춘다. 앞선 선택으로 정해지는 등장(`@focus`, b5에서 같이 걷기로 한 사람)은 게임이 고른 선택지로 풀어 화면에 세운다. 설계도: [`#no-lose-beats`](../design-book/parts/no-lose-beats.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-NLB-01 | 계산기 R11: **실제로 보이는** 비트마다 그 비트에 선 히로인 누군가에게 +인 선택지가 있다. 원형 배정과 `@a`·`@b`를 바꾼 배정 × 모든 등장 결과. `@focus` 비트는 초점 후보마다. 기억 선택지는 선 모두가 받을 수 있을 때만, `@d`는 선 흐르는 쪽 후보가 모두 +일 때만 센다. R12: 사건마다 보이는 결정 비트 2개 이상(`@main`만 등장하면 1개 이상, Founder 안 나) | 구현됨 | `db/tools/eventsys/budget.py`(`lose_only`), `__main__.py` | Founder 플레이 점검 2026-11-27, PR #50 검토 |
+| FS-NLB-02 | 점수 초점 규칙 하나(`rules.plan`): 템플릿 정책(비트 `scoreFocus` shared/rotate, 사건 `pacing.mainChances`)과 배정·앞선 기회 수·첫 만남·9/20 창으로 비트마다 + 받을 자리를 정한다. 데이터에 자리 목록(`capSlots`) 없음(`E_CAP_SLOTS`) | 구현됨 | `rules.py`, 계산기 자료, `score_table.py`, `scene_seed.py` | PR #50 검토, F83, EV16 안 A |
+| FS-NLB-06 | `rotate` 비트, 그리고 몫을 넘어 `@main`에게 닫힌 공유 비트는 열린 히로인이 하나도 없으면 건너뛴다: 내보낸 비트 `showWhen`이 거짓이면 `p2_core._settle`이 다음 비트 첫 노드로 간다(그 비트 선택을 이미 했으면 그대로). 건너뛴 비트는 선택·효과·기록 없음. 계산기는 `rules.shown` | 구현됨 | `scene_seed.py`(조건), `yeardb/core.py`·`format5.py`, `p2_core._skip_to`, `simulate.py` | PR #50 검토(안 C) |
+| FS-NLB-07 | 계산기 달력 실행이 기억 열쇠 `act.since.<달>`을 게임 시드와 같이(활동 완료) 켠다 | 구현됨 | `simulate.py`(`ACT_SINCE`) | 계산기와 게임 일치 |
+| FS-NLB-03 | 장면 `present`의 슬롯이 아닌 역할을 시드에 남기고(`presentRoles`, `focus_from_beat_id`), 내보내기가 `@focus`를 「초점 비트에서 고른 선택지 → 히로인」 표(`activeCastByChoice`)로 푼다 | 구현됨 | `scene_seed.py`, `yeardb/core.py`(`resolve_present_roles`), `format5.py` | 같음 |
+| FS-NLB-04 | 런타임은 비트에 `activeCastByChoice`가 있으면 `choicesMade`로 등장 히로인을 고른다(화면 코드에 캐스트 ID 없음) | 구현됨 | `p2_core.current_node` | 같음 |
+| FS-NLB-05 | 내보내기·검사: 어떤 캐스트로도, 런타임 역할로도 풀리지 않는 `present` 역할은 실패. 일부러 미룬 것만 `db/pending_rule_exceptions.json` `present_roles_unresolved`에 이유와 함께 둔다(다시 풀리면 그 줄도 실패) | 구현됨 | `yeardb/core.py`(`check_present_roles`) | 같음 |
+
+### 동작 흐름
+1. 계산기 자료에서 비트별 `capSlots`를 정하고 `budget`으로 R1~R11을 본다.
+2. `score-table` → `seed-scenes` → `yeardb export`로 게임 효과가 같은 값이 된다. `seed-scenes`는 `@focus` 장면에 `presentRoles`·`focus_from_beat_id`를 남긴다.
+3. `yeardb`가 역할을 풀어 `activeCastByChoice`를 내보내고, 못 풀면 내보내기를 멈춘다.
+4. 게임은 b6에서 b5에 고른 선택지(`choicesMade`)로 서 있는 히로인을 정한다.
+
+### 경계와 예외
+- R11·R12는 중립 상태(감정 없음)의 정적 검사다. 삐짐(+ 막힘)처럼 실행 중 감정이 만드는 일시적인 막힘은 세지 않는다.
+- 새얀만 등장한 사건은 보이는 결정 비트가 1개여도 된다(Founder 안 나): 5월 새얀 혼자는 도입 → b2 → 마무리(대사 10줄, 선택 1).
+- 건너뛰는 비트 뒤 대사가 앞 비트를 전제하는 곳은 콘텐츠 할 일로 남김(설계도 「검토할 것」). → 프로토타입 마무리에서 고침(FS-QUICK-05).
+- 30장면 중 슬롯이 아닌 역할은 `m03.b6`의 `@focus` 하나다. 마무리 장면 4개는 `present`가 비어 있다(나인기 내레이션, 의도).
+- 등장 표는 보이는 것만 바꾼다(T 값). 점수·결론·세이브 구조는 바뀌지 않는다.
+
+
+## 자동 생성 파이프라인 · 대사와 장면 (2026-11-27) · 브랜치 `claude/generation-pipeline`
+
+한 줄 요약: 우리 스크립트 + 모델(HQ 기본 Grok 경로)이 장면 채우기와 같은 입력으로 히로인 반응 대사와 사건 장면 초안을 만들고, 말투·점수·장면·계산기 검사를 거쳐 대기열에 넣고, 사람이 승인한 것만 승인 원본 → `seed-scenes` → 내보내기로 게임에 간다. 기존 350줄은 같은 기준으로 자동 검토 보고를 낸다. 설계도: [`#generation-pipeline`](../design-book/parts/generation-pipeline.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-GEN-01 | 페르소나 요약: 유형 문서(ENFP·INFP·ISTP)의 절 12개를 그대로 복사하고 `{#s<절>}` 앵커, 원본 sha256·판 고정. 등록부 `persona` 3행. `persona build|check` | 구현됨 | `db/tools/agentq/persona.py`, `db/personas/`, `db/agent_registry.json` | F14, INGEST_SPEC 3·5절 |
+| FS-GEN-02 | 규칙 점수 기본값: `resolve_rule`이 `eventsys/agent_rule.rule_delta`(→ `score_table.cell` → `rules.score`, `plan`·`may_gain`·`shown`). 기억 선택지·다른 사건은 `None` | 구현됨 | `contracts.py`, `eventsys/agent_rule.py`, `score_table.cell` | INGEST_SPEC 6절, R2 |
+| FS-GEN-03 | 패킷 v3(장면 비트): v2 + `sceneContext`(장면 맥락 v1 + 비트 본문·선택 질문·같은 선택지 다른 화자 반응) + `castBinding`, 선택지마다 `ruleDelta`·`ruleTag`. 프롬프트 `heroine_reaction.v4`. 생성 대사에 `{slot:` 토큰이면 F021 | 구현됨 | `packet.py`(`to_scene_packet`), `output.py`, `db/prompts/heroine_reaction.v4.md` | scene-fill README 4절 |
+| FS-GEN-04 | 실행기 `generate`: 입력 새로 만들기 → 패킷 → 캐시 확인 → `loom-agent run`(등록부 binding) 또는 `--canned` 녹음 재생 → ingest(형식·말투·점수) → 후보 출력. `--record`로 녹음 | 구현됨 | `driver.py`, `runner.py` | Founder 2026-11-27 |
+| FS-GEN-05 | DB-03 lines-only: 공통 사건 승인은 승인 원본 `agent-approved.jsonl`만 쓰고 `seed-scenes`가 바꾸기/더하기로 반응 줄·말투 변형·출처를 만든다. 점수 행 없음. EV35(말하는 히로인 둘) 넘으면 거절 | 구현됨 | `linesonly.py`, `review.py`, `scene_seed.py` | db.md DB-03, 커맨더 지시 |
+| FS-GEN-06 | DB-06: 파일을 쓰는 승인은 job(이전 바이트 백업·전후 sha) → 원자 교체 → 대기열 승인과 job 끝을 한 커밋. 중단되면 다음 실행·`review recover`가 되돌림, 손으로 바뀐 파일은 J002 | 구현됨 | `jobs.py`, `approval_job` | db.md DB-06 |
+| FS-GEN-07 | 장면 생성 `scene-gen`: 템플릿·달력·장소 등록부·기획서 쪽 글·앞 사건 마무리 → 모델 → D-코드 → `scenes` S001~S009 → 계산기 R1~R12 → `scene_candidate`. `scenes approve --write-source`는 scenes.json 교체 + seed-scenes를 job으로 | 구현됨 | `scenegen.py`, `db/prompts/scene_draft.v1.md`, `scenes.check(data=)` | Founder 2026-11-27 |
+| FS-GEN-08 | 350줄 자동 검토 `line-review`: 말투 수준 ↔ 단계 범위(검사기·ranges), 어조 ↔ 장면 분위기·흐름(모델, 사건마다). 둘 다 안 맞는 줄 따로 | 구현됨(모델 축은 실행 결과에 따름) | `linereview.py`, `db/prompts/line_review.v1.md`, `docs/design/voice/reports/line-review.*` | 같음 |
+
+### 동작 흐름
+1. `generate`가 content.db·단계 범위를 새로 만들고 비트 × 히로인마다 패킷 v3을 만든다(설계도 1절 그래프).
+2. 해시가 이미 성공했으면 재사용, 아니면 `bin/loom-agent run --profile grok --model grok-4.6 --effort xhigh`.
+3. ingest가 형식 F001~F021, 말투 검사기, 규칙 점수·꼬리표를 보고 대기열에 넣는다.
+4. 사람이 `review approve ID --write-seed`(권한 `MIYEONSI_SEED_AUTHORITY=db-seed`) → 승인 원본 → `seed-scenes`(준비 사본에서 검사) → job으로 교체.
+5. `yeardb.py export`가 `story.json`·`text.ko.json`에 쓴다. `review verify`가 원본·대기열·시드 출처를 맞춘다.
+6. 장면은 `scene-gen` → `scenes approve`, 검토 보고는 `line-review`.
+
+### 경계와 예외
+- 모델 경로 실패(예: 402)는 `ROUTE_ERROR`와 실패 실행 기록만 남기고 다른 경로로 바꾸지 않는다.
+- 단계 비트의 단계별 반응, 3월 b6 `textByFocus`, 기억 선택지(규칙 없음)는 승인할 수 없다.
+- 원고(`lines/*.json`)가 바뀌어 승인 행이 맞지 않으면(선택지 사라짐, 말하는 히로인 셋) `seed-scenes`가 실패한다. 패킷 해시도 바뀌어 `--canned` 녹음은 G001.
+- 대기열이 마지막 커밋이라 중단은 늘 「승인 안 됨」. 되돌리기는 이후 sha와 같은 파일만.
+
+### 확인한 것
+- `python3 db/tests/test_generation_pipeline.py` (17), 기존 `test_agentq_*` 7개·`test_f20_*` 3개·`test_review_fixes`, `test_present_roles`, `test_voice_check`, `python3 -m unittest db.tests.test_eventsys_scenes db.tests.test_eventsys_rules db.tests.test_eventsys_cli`: 모두 통과(exit 0).
+- `eventsys scenes`, `score-table --check`, `ranges --check`, `budget`(R1~R12 PASS), `yeardb.py check`, `voice scene-report --check`, `persona check`: 통과.
+- 실제 모델 실행과 Ren'Py 실행은 설계도 7절 기록. Ren'Py는 안 함(커맨더 몫).
+
+## 프로토타입 마무리 · 건너뛴 비트 뒤 대사 · 조기 종료 예외 길(짧은 결말) · 브랜치 `claude/prototype-finish` · 기준 `e6e9127`
+
+한 줄 요약: 건너뛸 수 있는 비트 뒤의 대사가 앞 비트를 보았든 아니든 맞게 읽힌다. 루트 히로인(새얀)이 모두 떠나 한 해가 일찍 닫힐 때, 남은 히로인 중 호감 80 이상인 사람이 있으면 그 히로인의 「짧은 결말」로 끝난다. 설계도: [`#prototype-finish`](../design-book/parts/prototype-finish.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-QUICK-01 | 사건 완료 뒤(이별 장면 대기열 뒤 포함) 모든 런타임 루트 히로인이 `dropped` 또는 `cut`이면 그 자리에서 엔딩을 정한다. 10월 루트 경계보다 먼저 본다 | 구현됨 | `p2_core._after_completion` | RC12, Founder 2026-11-27 |
+| FS-QUICK-02 | 엔딩 종류 `quick` 행의 배역 중 만났고(`introduced`) 이탈·탈락이 아니며 호감 ≥ `rules.quickEnding.minAffection`(80)인 사람을 고른다. 가장 높은 호감, 같으면 엔딩 표 순서(시드 `ending.sort_order`). 없으면 공통 조기 종료. 이유 값은 둘 다 `all_departed` | 구현됨 | `p2_core._quick_ending_id`, `eventsys/conclude.close_year` | Founder 2026-11-27 |
+| FS-QUICK-03 | 루아·나츠 짧은 결말 사건: 도입 → 결정 비트 2개 → 마무리. 선택은 반응 대사만 바꾸고 점수가 없다. 엔딩 화면 제목 「<히로인> · 짧은 결말」 | 개발 초안 | `docs/design/quick-ending/quick-endings.json` → `seed-quick-endings`, `screens.rpy player_ending_title`, `p2_presentation.ending_title` | Founder 2026-11-27 |
+| FS-QUICK-04 | 계산기 R13: 데이터 일관(짧은 결말 배역은 루트 없음·하나씩·규칙 있음), 8개 시나리오가 기대한 갈래로, 짧은 결말 히로인마다 10/25까지 80에 닿는 달력 실행. 달력 실행마다 「모두 떠남」 날짜와 갈래를 INFO로 | 구현됨 | `eventsys/budget.quick_ending_check`, `simulate.run_between_events`(`allDeparted`) | 같음 |
+| FS-QUICK-05 | 건너뛸 수 있는 비트 뒤 대사 7줄과 새얀 활동 a06 첫 줄을 앞 비트·계절을 전제하지 않게 고침(줄 ID 그대로) | 구현됨 | `docs/design/scene-fill/lines/*.json` → `seed-scenes`, 시드 `p3.saeyan.a06.line.001` | Founder 2026-11-27, PR #50 검토할 것 |
+| FS-QUICK-06 | 짧은 결말 대사 말투 보고(`voice quick-report [--check]`) | 구현됨 | `db/tools/voice/quick_report.py`, `docs/design/voice/reports/quick-ending-draft.*` | F14, F33 |
+
+### 동작 흐름
+1. 원고 `quick-endings.json`을 `python3 -m db.tools.eventsys seed-quick-endings`가 시드(`ending` kind `quick`, `event` type `ending`, `template_beat`, `event_line`, `choice`, `choice_option`, `event_cast_binding`)로 만든다. 규칙은 시드 `rule_quick_ending` 한 행.
+2. `yeardb export`가 `rules.quickEnding`과 엔딩을 내보낸다(짧은 결말 행과 규칙 행이 함께 있을 때만).
+3. 게임: 사건 완료 → 결론·이탈·점검 → (이별 장면) → `_after_completion`이 「모두 떠남」을 먼저 보고, 맞으면 `_quick_ending_id` 또는 공통 조기 종료로 `_begin_ending`.
+4. 계산기 `close_year`가 같은 시드 행으로 같은 판정을 하고 R13이 본다.
+
+### 경계와 예외
+- 판정은 떠나는 순간 한 번. 80 미만이면 공통 조기 종료(해를 잇지 않음): 루아·나츠는 해의 나머지 콘텐츠가 없고, 이으면 떠난 새얀의 본편 사건이 계속 돈다.
+- 3/29 조기 종료(PR #51 지적, 3/8 도서관 → 3/29 「내가 다 해 볼게」): 그날 남은 히로인은 80일 수 없어 공통 조기 종료. 날짜와 갈래 수는 설계도 「확인」.
+- 루아 개발 슬라이스는 규칙·짧은 결말 엔딩·사건을 빼고 만든다(구조 `b279f8d0…` 그대로).
+- 세이브: 새얀 구조 `b30882ad…` → `b1a290f4…`(검토한 `mapped` 줄, `rulesPolicy: applyForward`). 이미 내린 판정은 다시 하지 않는다.
+
+### 확인한 것
+설계도 [`#prototype-finish`](../design-book/parts/prototype-finish.md) 「확인」에 명령·종료 코드. Ren'Py 8.5.3: lint 0, 7월 예외 걷기(단언 18)와 새얀 혼자 5월 걷기(단언 11) PASS. 안 함: 나츠 짧은 결말의 Ren'Py 걷기(Python 시험만), 전체 시험 묶음.
+
+## 원고 검토 관문 · 관계 원본 · 협업 검토 · 다중 모델 시험 (2026-11-28) · 브랜치 `claude/review-gate`
+
+한 줄 요약: 생성 대사는 자동 검토 노드(대사 검토와 같은 기준)와 사람 결정(CLI 또는 협업 사이트)을 거쳐 **원고**(`lines/*.json`)로 승격되고, 시드는 원고만으로 만든다. 히로인마다 관계·말투 수준 시간표는 관계 원본 한 곳에서 읽는다. 설계도: [`#review-gate`](../design-book/parts/review-gate.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-GATE-01 | 관계 원본: 배역마다 관계(동기·선배·조교), 결정 번호, 첫 만남 사건, 달마다 기본 판. `voice relations [--check]`가 시드 `cast.relation`·첫 만남·프로필 달 조건·원고 `registers`와 맞는지 본다 | 구현됨 | `db/voice/relations.json`, `db/tools/voice/relations.py` | Founder 2026-11-27, EV38, F35·F39·F41·F42·F43·F72·F91 |
+| FS-GATE-02 | 패킷 v3에 `sceneContext.relation`(관계·기본 판·첫 만남 전인지·결정), `speechTiers` 첫째 = 기본 판. 프롬프트 `heroine_reaction.v5`. 말투 검사 문맥에 `beforeFirstMeeting`. 관계 원본에 없는 배역은 P022 | 구현됨 | `packet.py`, `contracts.speech_ctx`, `db/prompts/heroine_reaction.v5.md` | 같음 |
+| FS-GATE-03 | 자동 검토 노드 `gate review`: 사건마다 모델 1회. 패킷 = 대사 검토 사건 패킷 + `candidates`(판마다 문장, 바꿀 원고 줄, 규칙 점수·꼬리표, 관계 블록, 닿는 단계, 말투 판정). 출력 `manuscript_gate` v2를 대사 검토와 같은 파서로 검사(L002~L011). `gate_review`에 판정·점수·표시·영수증 | 구현됨 | `gate.py`, `linereview.validate_review`, `db/prompts/manuscript_gate.v1.md` | Founder 2026-11-27 |
+| FS-GATE-04 | 사람 결정 `gate decide ID pass|reject|edit-pass [--tier T --text X]… [--over-auto]`: 고친 판은 말투 검사기로 다시 본다. 대기 중 거절은 후보 rejected | 구현됨 | `gate.py` | 같음 |
+| FS-GATE-05 | 승격 `gate promote [IDs] --write-manuscript`: 원고의 그 히로인 첫 반응 자리(같은 줄 ID)에 `{speaker,text,generated}`를 쓰고 승인 원본의 그 칸을 지우고, 준비 사본에서 seed-scenes·시드 검사 뒤 DB-06 job(`manuscript_promote`)으로 교체. `gate revert`로 바꾸기 전 줄을 되돌림 | 구현됨 | `gate.py`, `linesonly.stage(lines_dir, lines_changes)`, `jobs.py`, `scene_seed.promoted_override` | DB-03, DB-06 |
+| FS-GATE-06 | `review verify`가 원고 생성 줄 ↔ 대기열 ↔ 결정 ↔ 시드 출처를 맞추고, 한 칸이 승인 원본과 원고에 함께 있으면 `slot_twice` | 구현됨 | `gate.verify`, `linesonly.verify(promoted=)` | 같음 |
+| FS-GATE-07 | 협업 사이트 「원고 검토」: 후보·지금 원고·선택지·규칙 점수와 감정·관계·말투·자동 검토를 보고 통과/거절/고쳐서 통과 → `collab_changes` 새 종류 `review.decision`. `collab pull`은 목록만, `--accept-reviews`일 때 결정 기록 → 승격. 원고 생성 줄은 사이트에서 잠김, `apply-changeset`은 `PROMOTED_LINE`으로 거절 | 구현됨(배포 전) | `tools/collab-site/`, `site.py`, `site_guard.py`, `pull.py`, 마이그레이션 `20261128000000_review_decision.sql` | Founder 2026-11-27 |
+| FS-GATE-08 | 모델 경로 `--route provider:model:effort`: Grok은 `bin/loom-agent`, Claude는 `claude -p`(도구 없음, 세션 저장 없음). 영수증(host·공급자·모델·노력·보고 모델·시간·비용·입력/출력 해시). 기본은 등록부 binding | 구현됨 | `runner.py`, `__init__.py` | Founder 2026-11-27 |
+| FS-GATE-09 | 시험 `trial`: 같은 세 패킷 × 생성 경로 다섯 × 검토 경로 둘, 버리는 대기열, 보고 두 개. `--canned`로 녹음만으로 다시 만듦 | 구현됨 | `trial.py`, `db/tests/fixtures/agentq_canned_trial/`, `docs/design/voice/reports/generation-trial.md`·`reviewer-comparison.md` | 같음 |
+
+### 동작 흐름
+1. `generate`(기본 binding) → ingest(형식·말투·규칙) → 대기열 pending.
+2. `gate review`(검토 경로는 `--route`로 고름) → `gate_review`.
+3. 사람 결정: `gate decide` 또는 사이트(`gate export` → `collab site --review-queue` → 배포 → 사이트에서 결정 → `collab pull --accept-reviews`).
+4. `MIYEONSI_SEED_AUTHORITY=db-seed python3 db/tools/agentq.py gate promote --write-manuscript` → 원고·승인 원본·시드 교체(job).
+5. `yeardb.py export`로 게임 자료. `review verify`로 확인.
+
+### 경계와 예외
+- 자동 상태 fail이면 사람 통과만으로 승격하지 않는다(`--over-auto`와 메모가 필요).
+- 고쳐서 통과는 모든 판을 같은 뜻으로 고쳐야 한다(한 판만 고치면 `VARIANT_CONTENT_DRIFT`로 G034).
+- 협업 결정의 `gateKey`가 지금 검토와 다르면 낡은 결정(G060). 묶음에 검토 결정과 다른 변경이 섞이면 거절.
+- 단계 비트 단계별 반응, `textByFocus` 선택지, 기억 선택지는 여전히 대상이 아니다(G021·R012).
+- 모델 경로 실패는 그 사건만 미실행으로 두고 다른 경로로 바꾸지 않는다.
+
+### 확인한 것
+- `python3 db/tests/test_review_gate.py` (17) 통과. 기존 `test_generation_pipeline`, `test_agentq_*`, `test_f20_*`, `test_voice_check`, `python3 -m unittest db.tests.test_eventsys_ranges db.tests.test_collab db.tests.test_collab_pull` 통과(PR 본문 「확인」의 exit code).
+- `voice relations --check`, `voice scene-report --check`, `voice quick-report --check`, `eventsys ranges --check`, `review verify`(공유 대기열), `collab site --review-queue` + `collab guard` 통과.
+- 실제 모델 실행: 생성 15회, 검토 경로 둘 × 큐 여섯(보고 두 개). Ren'Py는 실행하지 않음(커맨더 몫).

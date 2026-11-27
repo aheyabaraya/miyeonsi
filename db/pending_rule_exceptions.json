@@ -13,5 +13,10 @@
       "p3.saeyan.a12",
       "p3.saeyan.project"
     ]
+  },
+  "present_roles_unresolved": {
+    "rule": "Every authored scene `present` role reaches the stage: a slot cast, or a role the runtime resolves from an earlier choice (`@focus`). Founder play check 2026-11-27 (m03.b6 showed nobody).",
+    "status": "Deliberate deferrals only, each with a reason. Export fails on any unlisted unresolved role and on any listed entry that resolves again.",
+    "entries": []
   }
 }

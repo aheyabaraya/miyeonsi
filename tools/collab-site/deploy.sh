@@ -14,7 +14,9 @@ cleanup() {
 }
 trap cleanup EXIT
 cd "$repo_root"
-python3 -m db.tools.collab site --out "$tmp_root/site"
+# Manuscript review gate queue from the developer's local agent.db (candidates with an automatic review).
+python3 db/tools/agentq.py gate export --out "$tmp_root/review-queue.json"
+python3 -m db.tools.collab site --out "$tmp_root/site" --review-queue "$tmp_root/review-queue.json"
 python3 -m db.tools.collab guard --dir "$tmp_root/site"
 cd "$tmp_root/site"
 if [[ -d "$site_root/.vercel-link/.vercel" ]]; then

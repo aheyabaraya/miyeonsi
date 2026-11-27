@@ -53,7 +53,7 @@ def text_rows(scene):
                 speaker = value['speaker']
                 speaker_path = pointer(parts + ('speaker',))
             for key, item in value.items():
-                if key in ('sceneID', 'key', 'speaker', 'voiceOff'): continue
+                if key in ('sceneID', 'key', 'speaker', 'voiceOff', 'generated'): continue
                 walk(item, parts + (key,), speaker, speaker_path, value if key == 'text' and line_item is value else None)
         elif isinstance(value, list):
             items = line_array(value, parts)
@@ -66,12 +66,15 @@ def text_rows(scene):
             rows.append({'path': pointer(parts), 'group': row_group(display), 'speaker': speaker,
                          'speakerPath': speaker_path, 'text': value,
                          'lineArray': pointer(parts[:-2]) if line_item is not None else None,
-                         'voiceOff': list(line_item.get('voiceOff', [])) if line_item is not None else []})
+                         'voiceOff': list(line_item.get('voiceOff', [])) if line_item is not None else [],
+                         'locked': bool(line_item is not None and 'generated' in line_item)})
     walk(scene)
     return rows
 
 
-LINE_KEYS = ({'speaker', 'text'}, {'speaker', 'text', 'voiceOff'})
+# A promoted line (manuscript review gate) carries `generated` (tiers + provenance); only `agentq gate promote`
+# writes it, so the site shows it locked and `apply-changeset` refuses to change it.
+LINE_KEYS = ({'speaker', 'text'}, {'speaker', 'text', 'voiceOff'}, {'speaker', 'text', 'generated'})
 
 
 def line_item(item):

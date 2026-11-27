@@ -1,0 +1,513 @@
+{
+ "assumptions": {
+  "addressee": "player",
+  "affectionStage": [
+   80
+  ],
+  "month": "2024-07",
+  "registers": {
+   "cast.04": "casual",
+   "cast.08": "casual"
+  },
+  "relationSource": "db/voice/relations.json"
+ },
+ "checkerVersion": "0.1.0",
+ "lines": [
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.lua.ending.quick.b1.choice.a.line.001",
+   "speaker": "lua",
+   "text": "응. 「돌아갈 길을 아는 사람은 조금 천천히 걸어도 된다.」",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.lua.ending.quick.b1.choice.a.line.002",
+   "speaker": "lua",
+   "text": "너랑 얘기할 때 내가 딱 그랬어. 서두르지 않아도 됐거든.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.lua.ending.quick.b1.choice.b.line.002",
+   "speaker": "lua",
+   "text": "다 읽었어? 그 문장 볼 때마다 너랑 나눈 얘기들이 생각나.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.lua.ending.quick.b1.choice.c.line.001",
+   "speaker": "lua",
+   "text": "그럼 다음엔 네 차례야. 나는 기다리는 거 잘해.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.lua.ending.quick.b1.line.002",
+   "speaker": "lua",
+   "text": "읽다가 네가 떠올라서 옮겨 적은 문장이야.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.lua.ending.quick.b1.line.003",
+   "speaker": "lua",
+   "text": "보여 주려고 적은 건 아닌데… 오늘은 보여 주고 싶었어.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.lua.ending.quick.b2.choice.a.line.001",
+   "speaker": "lua",
+   "text": "…다행이다. 사실 손이 좀 떨렸어.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.lua.ending.quick.b2.choice.b.line.002",
+   "speaker": "lua",
+   "text": "응. 이걸로도 충분히 들렸어.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.lua.ending.quick.b2.choice.c.line.001",
+   "speaker": "lua",
+   "text": "좋아. 빨리 정하는 것보다 그 말이 더 너다워.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.lua.ending.quick.b2.line.002",
+   "speaker": "lua",
+   "text": "나, 마음을 말로 잘 못 꺼내. 글로 쓰고, 고치고, 결국 안 보내.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.lua.ending.quick.b2.line.003",
+   "speaker": "lua",
+   "text": "그런데 이번엔 안 고치고 말할게. 너랑 있는 시간이 좋아. 앞으로도 그랬으면 해.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "body",
+   "lineID": "p3.lua.ending.quick.end.line.003",
+   "speaker": "player",
+   "text": "알긴 뭘 알아. 아직 정한 것도 거의 없어.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.lua.ending.quick.entry.line.003",
+   "speaker": "lua",
+   "text": "왔구나. 요즘 네가 좀 조용해 보여서. 그냥, 얼굴 보고 싶었어.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "body",
+   "lineID": "p3.lua.ending.quick.entry.line.004",
+   "speaker": "player",
+   "text": "조용했나. 하려던 일들이 한꺼번에 비어서 그런가 봐.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.lua.ending.quick.entry.line.005",
+   "speaker": "lua",
+   "text": "응. 그럴 때는 빈칸이 생각보다 크게 보이더라.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.natsu.ending.quick.b1.choice.a.line.001",
+   "speaker": "natsu",
+   "text": "그럼 됐어. 손 닦아.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.natsu.ending.quick.b1.choice.b.line.001",
+   "speaker": "natsu",
+   "text": "알았어. 너 손 괜찮더라.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.natsu.ending.quick.b1.choice.c.line.002",
+   "speaker": "natsu",
+   "text": "손 빠르네.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.natsu.ending.quick.b1.line.002",
+   "speaker": "natsu",
+   "text": "됐다. 요즘 너 좀 처져 보였어.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.natsu.ending.quick.b1.line.003",
+   "speaker": "natsu",
+   "text": "그래서 불렀어. 손 쓰면 덜 생각나니까.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.natsu.ending.quick.b2.choice.a.line.001",
+   "speaker": "natsu",
+   "text": "그래. 그럼 됐다.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.natsu.ending.quick.b2.choice.b.line.001",
+   "speaker": "natsu",
+   "text": "다행이네. 두 번은 못 하거든.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [
+    {
+     "code": "LEN_TOO_MANY_SENTENCES",
+     "evidence": "",
+     "expected": [
+      "<= 2"
+     ],
+     "found": 3,
+     "sentenceIndex": null,
+     "severity": "warn",
+     "stage": 80,
+     "stages": [
+      80
+     ]
+    }
+   ],
+   "kind": "heroine",
+   "lineID": "p3.natsu.ending.quick.b2.choice.c.line.001",
+   "speaker": "natsu",
+   "text": "내일은 안 돼. 모레. 시간 비워 둬.",
+   "verdict": "warn"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.natsu.ending.quick.b2.line.002",
+   "speaker": "natsu",
+   "text": "할 말 있어. 길게는 못 해.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "heroine",
+   "lineID": "p3.natsu.ending.quick.b2.line.003",
+   "speaker": "natsu",
+   "text": "너랑 있으면 편해. 그게 다야.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "body",
+   "lineID": "p3.natsu.ending.quick.end.line.003",
+   "speaker": "player",
+   "text": "자전거 고쳤어. 그리고 약속 하나 생겼어.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [
+    {
+     "code": "LEN_TOO_MANY_SENTENCES",
+     "evidence": "",
+     "expected": [
+      "<= 2"
+     ],
+     "found": 3,
+     "sentenceIndex": null,
+     "severity": "warn",
+     "stage": 80,
+     "stages": [
+      80
+     ]
+    }
+   ],
+   "kind": "heroine",
+   "lineID": "p3.natsu.ending.quick.entry.line.003",
+   "speaker": "natsu",
+   "text": "왔네. 이거 잡아 줘. 금방 끝나.",
+   "verdict": "warn"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "body",
+   "lineID": "p3.natsu.ending.quick.entry.line.004",
+   "speaker": "player",
+   "text": "네 자전거야?",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [
+    {
+     "code": "LEN_TOO_MANY_SENTENCES",
+     "evidence": "",
+     "expected": [
+      "<= 2"
+     ],
+     "found": 3,
+     "sentenceIndex": null,
+     "severity": "warn",
+     "stage": 80,
+     "stages": [
+      80
+     ]
+    }
+   ],
+   "kind": "heroine",
+   "lineID": "p3.natsu.ending.quick.entry.line.005",
+   "speaker": "natsu",
+   "text": "아니. 공용이야. 아무도 안 고치길래.",
+   "verdict": "warn"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "choice",
+   "lineID": "p3.lua.ending.quick.b1.choice.a",
+   "speaker": "player",
+   "text": "네 목소리로 듣고 싶어.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "choice",
+   "lineID": "p3.lua.ending.quick.b1.choice.b",
+   "speaker": "player",
+   "text": "(쪽지를 받아 조용히 읽는다.)",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "choice",
+   "lineID": "p3.lua.ending.quick.b1.choice.c",
+   "speaker": "player",
+   "text": "나도 오늘 할 말을 적어 올걸.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "choice",
+   "lineID": "p3.lua.ending.quick.b2.choice.a",
+   "speaker": "player",
+   "text": "나도 같은 마음이야.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "choice",
+   "lineID": "p3.lua.ending.quick.b2.choice.b",
+   "speaker": "player",
+   "text": "(대답 대신 옆에 조금 다가앉는다.)",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.lua.ending.quick",
+   "issues": [],
+   "kind": "choice",
+   "lineID": "p3.lua.ending.quick.b2.choice.c",
+   "speaker": "player",
+   "text": "천천히, 같이 알아 가 보자.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "choice",
+   "lineID": "p3.natsu.ending.quick.b1.choice.a",
+   "speaker": "player",
+   "text": "덕분에 머리가 좀 맑아졌어.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "choice",
+   "lineID": "p3.natsu.ending.quick.b1.choice.b",
+   "speaker": "player",
+   "text": "다음에 고칠 거 있으면 또 불러 줘.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "choice",
+   "lineID": "p3.natsu.ending.quick.b1.choice.c",
+   "speaker": "player",
+   "text": "(말없이 공구 정리를 돕는다.)",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [
+    {
+     "code": "LEN_TOO_MANY_SENTENCES",
+     "evidence": "",
+     "expected": [
+      "<= 1"
+     ],
+     "found": 2,
+     "sentenceIndex": null,
+     "severity": "warn",
+     "stage": null,
+     "stages": [
+      null
+     ]
+    }
+   ],
+   "kind": "choice",
+   "lineID": "p3.natsu.ending.quick.b2.choice.a",
+   "speaker": "player",
+   "text": "나도 그래. 너랑 있으면 편해.",
+   "verdict": "warn"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "choice",
+   "lineID": "p3.natsu.ending.quick.b2.choice.b",
+   "speaker": "player",
+   "text": "길게 말 안 해도 다 들렸어.",
+   "verdict": "pass"
+  },
+  {
+   "contentTodo": [],
+   "eventID": "p3.natsu.ending.quick",
+   "issues": [],
+   "kind": "choice",
+   "lineID": "p3.natsu.ending.quick.b2.choice.c",
+   "speaker": "player",
+   "text": "그럼 내일도 같이 걸을래?",
+   "verdict": "pass"
+  }
+ ],
+ "profiles": {
+  "voice.cast.cast.04": {
+   "checkSha256": "62338cc43c13d6de7eaa27b77682698bf62267fb5c7d9adfd27a38bec937b027",
+   "sha256": "0b9bd009e123bf98487706d1267331423e25b5fb84ccaa6ef426724523dfae48",
+   "version": "0.2.0"
+  },
+  "voice.player": {
+   "checkSha256": "abd1167efea60807402cebc08a14a85d1781b73412bf6dc26047671f4135378b",
+   "sha256": "c6d74a95b245ff1505727445693f07a534120626e52597bfb5a8dd7d9b255137",
+   "version": "0.1.0"
+  },
+  "voice.type.ISTP": {
+   "checkSha256": "a44151f6aaa9bed6acecf79b88d344e755c53a1b38730d25c3373f1b6c79d6d8",
+   "sha256": "4594da32e073b3a8ed5404145d9435fe5436dfb2641ce83e8e67151823a9c50f",
+   "version": "0.2.0"
+  }
+ },
+ "schema": "miyeonsi.voice.quick-report.v1",
+ "sourceSHA256": "0851cf079df547d06b60bf08384b9233c33de7b670cab723b0089ad81876cee6",
+ "summary": {
+  "contentTodo": 0,
+  "fail": 0,
+  "lines": 41,
+  "pass": 37,
+  "warn": 4
+ }
+}

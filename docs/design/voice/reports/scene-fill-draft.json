@@ -34,7 +34,7 @@
    ]
   },
   "stageRangesInputHash": [
-   "sha256:c0668d0d19839a3533b6e6dcd048d46890c6e8aee0b811ccf4afc82f6c4e4872"
+   "sha256:430c846662505ca64e36d2ea8edd11bffdea5b6ddf7301f7f69bf8dca94acb7c"
   ],
   "stageRangesSource": "db.tools.eventsys.ranges.rows() (same rows as build/eventsys/stage_ranges.jsonl)",
   "stageSources": {
@@ -46,43 +46,43 @@
   "cast.01": {
    "checkerVersion": "0.1.0",
    "endingShare": {
-    "hae.conn": 0.032,
-    "hae.eo": 0.377,
-    "hae.guna": 0.006,
-    "hae.jana": 0.039,
-    "hae.ji": 0.097,
-    "hae.lge": 0.052,
+    "hae.conn": 0.033,
+    "hae.eo": 0.386,
+    "hae.guna": 0.007,
+    "hae.jana": 0.033,
+    "hae.ji": 0.092,
+    "hae.lge": 0.065,
     "hae.lkka": 0.013,
     "hae.llae": 0.026,
-    "hae.ne": 0.019,
-    "hae.neunde": 0.058,
-    "hae.ya": 0.091,
-    "haera.da": 0.097,
-    "haera.ja": 0.091
+    "hae.ne": 0.02,
+    "hae.neunde": 0.059,
+    "hae.ya": 0.085,
+    "haera.da": 0.092,
+    "haera.ja": 0.092
    },
    "issues": [],
    "lineCount": 91,
    "profileID": "voice.type.ENFP",
    "profileSHA256": "262e9d4a049c5f25d464120eb27b75b6759ee1e2762e4fcb1e7885d3d9fc31d1",
    "schema": "miyeonsi.voice_batch_result.v1",
-   "sentenceCount": 154,
+   "sentenceCount": 153,
    "verdict": "pass"
   },
   "cast.04": {
    "checkerVersion": "0.1.0",
    "endingShare": {
-    "hae.conn": 0.035,
-    "hae.eo": 0.47,
+    "hae.conn": 0.034,
+    "hae.eo": 0.444,
     "hae.guna": 0.009,
     "hae.ji": 0.017,
-    "hae.lge": 0.096,
+    "hae.lge": 0.077,
     "hae.llae": 0.009,
     "hae.ne": 0.043,
     "hae.neunde": 0.026,
     "hae.ya": 0.017,
-    "haera.da": 0.061,
+    "haera.da": 0.06,
     "haera.ja": 0.009,
-    "haeyo.yo": 0.191,
+    "haeyo.yo": 0.239,
     "interj.polite": 0.017
    },
    "issues": [
@@ -92,7 +92,7 @@
      "expected": [
       0.04
      ],
-     "found": 0.191,
+     "found": 0.239,
      "sentenceIndex": null,
      "severity": "warn",
      "stage": null
@@ -102,7 +102,7 @@
    "profileID": "voice.cast.cast.04",
    "profileSHA256": "0b9bd009e123bf98487706d1267331423e25b5fb84ccaa6ef426724523dfae48",
    "schema": "miyeonsi.voice_batch_result.v1",
-   "sentenceCount": 115,
+   "sentenceCount": 117,
    "verdict": "warn"
   },
   "cast.08": {
@@ -204,7 +204,7 @@
    "codes": {
     "LEN_TOO_MANY_SENTENCES:warn": 1
    },
-   "contentTodo": 35,
+   "contentTodo": 32,
    "fail": 0,
    "lines": 77,
    "pass": 76,

@@ -10,7 +10,7 @@
 |---|---|---|
 | 상대 | 플레이어 | 초안 줄에 상대 표시가 없다 |
 | 관계 | 새얀 cast.01: `peer` · 루아 cast.04: `senior` · 나츠 cast.08: `peer` | 시드 `cast.relation`. 비어 있으면 동기로 본다 |
-| 닿는 호감 단계 | 계산기 단계 범위(`ranges.rows()`를 이 실행 안에서 계산, `build/` 파일은 읽지 않음, 입력 해시 `c0668d0d1983`). 범위 줄이 없는 장면만 달별 표 「어림」: 2024-03: 0,20,40,60,80 · 2024-05: 20,40,60,80 · 2024-07: 40,60,80 · 2024-10: 60,80 | 이번 실행: range 193줄. 범위 입력(사건·문턱·달력·관계)이 바뀌면 해시가 바뀌어 `--check`가 오래됨으로 잡는다(F43) |
+| 닿는 호감 단계 | 계산기 단계 범위(`ranges.rows()`를 이 실행 안에서 계산, `build/` 파일은 읽지 않음, 입력 해시 `430c84666250`). 범위 줄이 없는 장면만 달별 표 「어림」: 2024-03: 0,20,40,60,80 · 2024-05: 20,40,60,80 · 2024-07: 40,60,80 · 2024-10: 60,80 | 이번 실행: range 193줄. 범위 입력(사건·문턱·달력·관계)이 바뀌면 해시가 바뀌어 `--check`가 오래됨으로 잡는다(F43) |
 | 말투 수준 | 원고 파일 `registers`의 한 변형 | 원고는 줄마다 한 변형만 썼다 |
 | 화면 | `scenes.json` 장면의 `dialogueChannel`(없으면 말 `spoken`). 지금 `message`: m10.b5 | 문자·단체방 화면 규칙(F40) |
 | 첫 만남 (F39) | 새얀 cast.01: p3.saeyan.meet (2024-03-08) 끝까지 해요체 · 루아 cast.04: p3.saeyan.meet (2024-03-08) 끝까지 해요체 · 나츠 cast.08: ev.2024-03.opening (2024-03-29) 끝까지 해요체 | 그 히로인의 `introduced`를 켜는 사건이 끝날 때까지는 해요체만 닿는다(프로필 `speechTiers.firstMeeting`) |
@@ -23,7 +23,7 @@
 | 누구 | 줄 | 통과 | 경고 | 실패 | 콘텐츠 할 일 | 작가 예외 |
 |---|---:|---:|---:|---:|---:|---:|
 | 새얀 cast.01 (ENFP) | 91 | 85 | 6 | 0 | 0 | 0 |
-| 루아 cast.04 (INFP) | 77 | 76 | 1 | 0 | 35 | 0 |
+| 루아 cast.04 (INFP) | 77 | 76 | 1 | 0 | 32 | 0 |
 | 나츠 cast.08 (ISTP) | 25 | 25 | 0 | 0 | 6 | 0 |
 | 선택지 글 | 66 | 63 | 3 | 0 | 0 | 0 |
 | 플레이어 대사 | 13 | 13 | 0 | 0 | 0 | 0 |
@@ -42,24 +42,21 @@
 | 누구 | 코드 | 값 | 기준 |
 |---|---|---|---|
 | 새얀 cast.01 (ENFP) | 없음 | | |
-| 루아 cast.04 (INFP) | `BATCH_END_DRIFT` haeyo.yo | 0.191 | [0.04] |
+| 루아 cast.04 (INFP) | `BATCH_END_DRIFT` haeyo.yo | 0.239 | [0.04] |
 | 나츠 cast.08 (ISTP) | `BATCH_END_DRIFT` haeyo.yo | 0.353 | [0.04] |
 
 어미 비율(중립 문장 제외):
 
-- 새얀 cast.01 (ENFP): `hae.eo` 0.377, `hae.ji` 0.097, `haera.da` 0.097, `hae.ya` 0.091, `haera.ja` 0.091, `hae.neunde` 0.058
-- 루아 cast.04 (INFP): `hae.eo` 0.47, `haeyo.yo` 0.191, `hae.lge` 0.096, `haera.da` 0.061, `hae.ne` 0.043, `hae.conn` 0.035
+- 새얀 cast.01 (ENFP): `hae.eo` 0.386, `hae.ji` 0.092, `haera.da` 0.092, `haera.ja` 0.092, `hae.ya` 0.085, `hae.lge` 0.065
+- 루아 cast.04 (INFP): `hae.eo` 0.444, `haeyo.yo` 0.239, `hae.lge` 0.077, `haera.da` 0.06, `hae.ne` 0.043, `hae.conn` 0.034
 - 나츠 cast.08 (ISTP): `hae.eo` 0.441, `haeyo.yo` 0.353, `hae.ne` 0.088, `hae.ji` 0.029, `hae.llae` 0.029, `hae.neunde` 0.029
 
 ## 콘텐츠 할 일: 판 필요
 
-41줄. 그 줄이 보일 수 있는 호감 단계에서 원고에 없는 말투 수준 변형이 필요하다(또는 닿지 않는 변형이 있다). 도구 실패가 아니라 쓸 일이다. 단계 근거가 「어림」이면 그 장면의 계산 범위가 생긴 뒤 다시 본다.
+38줄. 그 줄이 보일 수 있는 호감 단계에서 원고에 없는 말투 수준 변형이 필요하다(또는 닿지 않는 변형이 있다). 도구 실패가 아니라 쓸 일이다. 단계 근거가 「어림」이면 그 장면의 계산 범위가 생긴 뒤 다시 본다.
 
 | 줄 ID | 있는 판 | 필요한 판 (단계) | 단계 근거 | 문장 |
 |---|---|---|---|---|
-| `p3.common.m05.b1.choice.a.line.003` | casual | 없음 polite (20) | range | 그렇게 놓으면 엽서가 다 비슷해 보일 것 같아. |
-| `p3.common.m05.b1.choice.b.line.003` | casual | 없음 polite (20) | range | 그럼 뒷면 문구도 이야기에 맞춰 고를게. 그게 더 잘 어울려. |
-| `p3.common.m05.b1.choice.c.line.002` | casual | 없음 polite (20) | range | 응, 나는 문구만 마저 고를게. |
 | `p3.common.m05.b1.line.003` | casual | 없음 polite (20) | range | 뒷면 문구는 고르고 있어. 어디에 놓느냐에 따라 달라질 것 같아. |
 | `p3.common.m05.b2.choice.a.line.003` | casual | 없음 polite (0,20) | range | 그때 일, 아직 마음속에 조용히 남아 있어. 꺼내 줘서 고마워. |
 | `p3.common.m05.b2.choice.a.line.004` | casual | 없음 polite (0,20) | range | 지난 일을 천천히 떠올리는 거, 나는 좋아해. |
@@ -77,7 +74,7 @@
 | `p3.common.m05.b4.choice.b.line.002` | casual | 없음 polite (0,20) | range | 응, 뒤에서 차분히 싸는 게 나는 편해. 엽서는 맡겨 줘. |
 | `p3.common.m05.b4.choice.b.line.003` | casual | 없음 polite (0) | range | 학생회 얘기는 내가 이미 듣고 있었는데. 알았어. |
 | `p3.common.m05.b4.choice.c.line.002` | casual | 없음 polite (0,20) | range | 알았어. 손이 모자라면 불러 줘. |
-| `p3.common.m05.b4.line.003` | casual | 없음 polite (0,20) | range | 엽서는 젖으면 안 되니까, 비닐부터 씌울게. |
+| `p3.common.m05.b4.line.003` | casual | 없음 polite (0,20) | range | 부스에 내놓은 엽서는 젖으면 안 되니까, 비닐부터 씌울게. |
 | `p3.common.m05.b4.line.004` | casual | 없음 polite (0) | range | 학생회 무전 들었어. 철수 시간 정해서 알려 달래. |
 | `p3.common.m05.b5.choice.b.line.002` | casual | 없음 polite (0,20) | range | 여기 오길 잘했다. 뒤에서 보면 무대가 한 장의 그림 같아. |
 | `p3.common.m05.b5.choice.b.line.003` | casual | 없음 polite (0) | range | 여기가 조명 제일 잘 보여. 앉아. |
