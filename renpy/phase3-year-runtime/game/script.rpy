@@ -357,6 +357,9 @@ init -10 python:
         loaded RunState on a copy. Nothing is applied or re-awarded here."""
         store.speaking_actor_id = None
         store.load_validation_error = ""
+        # Saves made before beat audio (#47) have no last_audio_event; the
+        # year_load_failed path skips the default pass, so set it here (RC2).
+        store.last_audio_event = None
         pending = visual_presentation.take_pending_load()
         visual_presentation.LOAD_FALLBACK['last'] = {'slot': pending.get('slot'), 'runID': (pending.get('state') or {}).get('runID')} if pending else {}
         try:
