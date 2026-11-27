@@ -29,7 +29,7 @@ flowchart TB
   B["yeardb build · eventsys ranges<br/>(기본 경로일 때 새로 만듦)"] --> P
   P["패킷 v3 (장면 비트)<br/>v2 + sceneContext + castBinding<br/>선택지마다 ruleDelta·ruleTag"] -->|"input_hash<br/>(패킷·페르소나·말투·프롬프트·모델)"| C{"캐시?"}
   C -- 있음 --> Q
-  C -- 없음 --> R["bin/loom-agent run<br/>grok · grok-4.7 · xhigh<br/>(등록부 binding 그대로)"]
+  C -- 없음 --> R["bin/loom-agent run<br/>grok · grok-4.6 · xhigh<br/>(등록부 binding 그대로)"]
   R --> F["형식 검사 F001~F021<br/>· 출력 스키마 v3, 해시·ID 일치<br/>· 말투 수준마다 한 줄<br/>· 페르소나 절 인용(#s1…#s11)<br/>· {slot:} 토큰 금지 (F021)"]
   F -->|실패| FX["실패 실행 기록<br/>후보 없음 · exit 2"]
   F --> V["말투 검사기<br/>db/tools/voice<br/>pass·warn·fail"]
@@ -59,7 +59,7 @@ flowchart TB
   L["장소 등록부<br/>(scenes.json이 쓰는 9곳 · 기획서 쪽)"] --> PK
   PG["기획서 추출문<br/>그 쪽의 PAGE 글"] --> PK
   PV["앞 사건 마무리 상황"] --> PK
-  PK["장면 패킷 v1<br/>+ 비트마다 choiceAxis (스크립트)"] --> RUN["loom-agent run<br/>grok-4.7 xhigh"]
+  PK["장면 패킷 v1<br/>+ 비트마다 choiceAxis (스크립트)"] --> RUN["loom-agent run<br/>grok-4.6 xhigh"]
   RUN --> D["형식 D002~D012<br/>장면 ID·순서 = 템플릿<br/>장소 = 등록부 · 비트 present = 자리<br/>상황 글은 {slot:} 토큰만"]
   D --> SCN["eventsys scenes S001~S009<br/>(초안을 끼운 scenes.json)"]
   SCN --> CAL["계산기 budget R1~R12"]
@@ -161,7 +161,7 @@ DB-06을 **되돌리기**로 정한 이유: 대기열 커밋이 마지막 단계
 ## 이번에 바뀐 점
 
 - 처음 만든 장. 공통 사건 대사·장면을 스크립트 + 모델로 만들고 검사·승인·시드·내보내기까지 잇는다.
-- `agent_registry.json`: 페르소나 3개 등록, 실행 binding을 HQ 기본 Grok 경로(`grok-4.7`·`xhigh`)로.
+- `agent_registry.json`: 페르소나 3개 등록, 실행 binding을 Founder 결정대로 `grok-4.6`·`xhigh`로(첫 시연 실행은 `grok-4.7`, 영수증은 기록으로 남김).
 - 패킷 v3(장면 비트만, 다른 비트는 v2 그대로), 프롬프트 `heroine_reaction.v4`·`scene_draft.v1`·`line_review.v1`.
 - `seed-scenes`가 승인 대사 원본을 읽는다. `line_variant`·`content_provenance`의 공통 사건 행도 `seed-scenes`가 쓴다.
 - `agent.db`에 `approval_job`·`scene_candidate` 표(더하기만, 후보 표·`user_version` 그대로).

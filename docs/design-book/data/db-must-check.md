@@ -1,6 +1,6 @@
 # 항상 확인할 것
 
-기준: 2026-11-27 · 시드 판 14 · F16 사건 런타임(여러 비트 사건). 이 장은 PR이 대사·점수·표·검사를 바꿀 때마다 같은 PR에서 고친다([진행 방식](../../process/DESIGN_REVIEW_PROCESS.md) 1절).
+기준: 2026-11-27 · 시드 판 15 · F16 사건 런타임(여러 비트 사건) · 짧은 결말(조기 종료 예외 길). 이 장은 PR이 대사·점수·표·검사를 바꿀 때마다 같은 PR에서 고친다([진행 방식](../../process/DESIGN_REVIEW_PROCESS.md) 1절).
 
 ## 대사 규칙
 
@@ -37,6 +37,8 @@
 | 등장한 사람만 | 공통 사건에 등장하지 않은 히로인(하한 미만·탈락·이탈·짝 규칙)은 대사·점수·결론 줄·그 사람을 고르는 선택지가 나오지 않는다(시드 조건 `present`). 선택마다 조건 없는 선택지가 하나 이상 | `seed-scenes` 보고(가린 효과·줄·선택지 수), `p2_core` 「unconditional fallback」 | prototype.md 4.3, F16 런타임 |
 | 점수 표는 계산기에서 | `docs/design/scene-fill/lines/score-table.json`은 손으로 고치지 않는다. 계산기 자료(극·작가 값·함정·`capSlots`)를 고치고 `python3 -m db.tools.eventsys score-table`, `--check`가 최신인지 본다. 새얀 +5 기회는 공통 사건마다 2개(EV16) | `score-table --check` | EV16, 커맨더 2026-11-27 |
 | 생성 대사·장면 | 모델이 만든 대사·장면은 대기열(`agent.db`)을 거쳐 사람이 승인한 것만 간다. 공통 사건 대사는 승인 원본 `docs/design/scene-fill/lines/agent-approved.jsonl`(손으로 고치지 않음, agentq만 씀) → `seed-scenes`. 점수는 언제나 규칙 값(lines-only). 패킷은 장면·점수 표·유형 문서 요약·말투 프로필·단계 범위에서만. 생성 대사는 `{cast:…}` 토큰만(F021). 모델 binding은 등록부 그대로(바꾸면 해시가 바뀜). 승인 뒤 `review verify`가 OK여야 한다 | `agentq generate`·ingest F001~F021, `review verify`, `approval_job`(DB-06), `test_generation_pipeline` | Founder 2026-11-27 |
+| 조기 종료 예외 길 | 루트 히로인이 모두 이탈·탈락하면 그 자리에서 마친다(10월 경계보다 먼저). 남은 히로인 중 만남 ∧ 이탈·탈락 아님 ∧ 호감 ≥ 80이면 짧은 결말(같으면 엔딩 표 순서), 없으면 공통 조기 종료. 후보는 엔딩 행(kind `quick`)에서만 읽는다(코드에 캐스트 ID 없음). 짧은 결말 원고는 `quick-endings.json`만 고치고 `seed-quick-endings`로 시드를 만든다. 루트가 생긴 히로인의 짧은 결말은 내보내기가 막는다. 이탈·점검·사건 배분을 바꾸면 `budget` R13과 그 INFO(「모두 떠남」 날짜·갈래 수)를 다시 본다 | `budget` R13, `test_eventsys_quick_ending`, `test_quick_ending`, `voice quick-report --check` | Founder 2026-11-27, RC12 |
+| 건너뛰는 비트 뒤 대사 | 건너뛸 수 있는 비트(`showWhen`) 뒤의 대사·마무리는 앞 비트를 보았다고 전제하지 않는다. 해금일이 바뀐 활동은 열리는 날~1/17 어느 때나 맞는 계절로 쓴다 | 원고 검토, Ren'Py 걷기 | 프로토타입 마무리 |
 | 사건 구조 변경과 세이브 | 사건을 합치거나 나누면 이전 줄을 더한다. 합치기는 `eventMerge`(고르기 전 사건 처음부터, 고른 뒤 안전한 세이브, 지난 판정은 다시 안 함) | `save_compat.py check`, `test_event_merge` | 세이브 계약 21절, RC2 |
 
 ## 데이터 안전
@@ -70,7 +72,8 @@
 - ~~형식 전환 마이그레이션 기준(DB-08)~~ → `OUTPUT_CHANGE` 표시(2026-11-27). 남은 일: ~~템플릿 사건 승인 시드 쓰기(DB-03), 승인 중단 복구(DB-06)~~ → 자동 생성 파이프라인(2026-11-27, 공통 사건 lines-only·job 되돌리기), 플레이 거울 표(DB-09), impact 분류(DB-10) — 언제 할지는 열린 PR(F78 제안)에서 정한다. 비트별 대사 연결(DB-01)은 F16 여러 비트 런타임 세션 몫
 - EV10(너무 이른 80 기준 달) 미정 → R3 판정 못 함
 - EV16 = 안 A(3월 3·5월 1·7월 2·10월 2, Founder 승인 2026-11-27). 새얀만 등장한 사건은 보이는 결정 비트 1개여도 됨(Founder 안 나)
-- 건너뛰는 비트 뒤 대사의 앞 비트 전제(5월 b4·b5·마무리 「바람에, 비에」, 7월 b4·b5, 10월 b2·b3) — 콘텐츠 할 일([#no-lose-beats](../parts/no-lose-beats.md))
+- ~~건너뛰는 비트 뒤 대사의 앞 비트 전제~~ → 고침([#prototype-finish](../parts/prototype-finish.md): 5월 b4·b5·마무리, 7월 b4·b5·마무리, 10월 b4)
+- 루아·나츠 짧은 결말 대사 54줄은 Claude 초안(파이프라인 PR이 다시 만듦). 루트 없는 히로인을 쫓는 플레이는 5/24 점검(새얀 20 미만 탈락)으로 한 해가 닫히는 경우가 많다(계산기 R13 INFO) — Founder 판단 대기
 - ~~5·7·10월 사건의 미정 값 6비트~~ → 장면 채우기에서 채움(F28, [README 3절](../../design/scene-fill/README.md)). Founder 검토 대기
 - 7월 사건 이름 「방학 전」과 본편 7/19(이미 방학) 어긋남 — 장면은 계절학기 마지막 날로 둠
 - ~~장면 맥락 v1을 에이전트 묶음(v3)에 넣기~~ → 패킷 v3(2026-11-27). 장면을 시드로 옮길 표(`beat_scene` 등)는 아직

@@ -152,6 +152,7 @@ erDiagram
 | `type_trap` | 유형 × 상황 태그 × 하는 일의 미리 정한 관계 품질 값. 표에서 찾으며 계산으로 맞바꾸지 않는다 | F23 J7 |
 | `rule_event_outcome` | 사건 끝 합산 기준 한 줄 (5, −5). 결과는 시드에 안 넣음 | F16 J2 |
 | `rule_dropout` | 연속 실패·바닥 한 줄 (2, 20, 0). 결과는 시드에 안 넣음 | F16 J2 |
+| `rule_quick_ending` | 짧은 결말 최소 호감 한 줄(80). quick 엔딩이 있을 때만 연간 규칙으로 내보냄 | Founder 2026-11-27 |
 | `mbti_affinity` | 플레이어 MBTI × 히로인 MBTI 초기 호감 (256행, 0·10·20·30·40) | 기획서 14쪽 색표. **아직 옮겨 적지 않음** |
 | `initial_profile` / `_affection` | QA용 이름 붙은 시작값 (색표 승인 전 임시) | year.json `initialProfiles` |
 | `member` | 원본 멤버 M01~M16. `identity_ref`는 초상 가져오기 뒤 | 기획서 5쪽, DEMO 문서 MemberReference, H5 |
