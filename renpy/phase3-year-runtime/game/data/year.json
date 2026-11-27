@@ -15110,32 +15110,7 @@
                 "text": "저요. 일단 하면서 맞춰 볼게요.",
                 "displayOrder": 1,
                 "requires": null,
-                "effects": [
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.04",
-                    "amount": 5,
-                    "when": {
-                      "kind": "flag",
-                      "scope": "relationship",
-                      "gameCastID": "cast.04",
-                      "id": "present",
-                      "value": true
-                    }
-                  },
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.08",
-                    "amount": 5,
-                    "when": {
-                      "kind": "flag",
-                      "scope": "relationship",
-                      "gameCastID": "cast.08",
-                      "id": "present",
-                      "value": true
-                    }
-                  }
-                ],
+                "effects": [],
                 "responseContract": null,
                 "response": [
                   {
@@ -15328,18 +15303,6 @@
                       "id": "present",
                       "value": true
                     }
-                  },
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.08",
-                    "amount": 5,
-                    "when": {
-                      "kind": "flag",
-                      "scope": "relationship",
-                      "gameCastID": "cast.08",
-                      "id": "present",
-                      "value": true
-                    }
                   }
                 ],
                 "responseContract": null,
@@ -15397,18 +15360,6 @@
                 "displayOrder": 1,
                 "requires": null,
                 "effects": [
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.04",
-                    "amount": 5,
-                    "when": {
-                      "kind": "flag",
-                      "scope": "relationship",
-                      "gameCastID": "cast.04",
-                      "id": "present",
-                      "value": true
-                    }
-                  },
                   {
                     "kind": "affection",
                     "gameCastID": "cast.08",
@@ -15619,18 +15570,6 @@
                       "id": "present",
                       "value": true
                     }
-                  },
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.08",
-                    "amount": 5,
-                    "when": {
-                      "kind": "flag",
-                      "scope": "relationship",
-                      "gameCastID": "cast.08",
-                      "id": "present",
-                      "value": true
-                    }
                   }
                 ],
                 "responseContract": null,
@@ -15688,18 +15627,6 @@
                 "displayOrder": 1,
                 "requires": null,
                 "effects": [
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.04",
-                    "amount": 5,
-                    "when": {
-                      "kind": "flag",
-                      "scope": "relationship",
-                      "gameCastID": "cast.04",
-                      "id": "present",
-                      "value": true
-                    }
-                  },
                   {
                     "kind": "affection",
                     "gameCastID": "cast.08",
@@ -17434,18 +17361,6 @@
                 "effects": [
                   {
                     "kind": "affection",
-                    "gameCastID": "cast.04",
-                    "amount": 5,
-                    "when": {
-                      "kind": "flag",
-                      "scope": "relationship",
-                      "gameCastID": "cast.04",
-                      "id": "present",
-                      "value": true
-                    }
-                  },
-                  {
-                    "kind": "affection",
                     "gameCastID": "cast.08",
                     "amount": -5,
                     "when": {
@@ -18347,18 +18262,6 @@
                       "id": "present",
                       "value": true
                     }
-                  },
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.08",
-                    "amount": 5,
-                    "when": {
-                      "kind": "flag",
-                      "scope": "relationship",
-                      "gameCastID": "cast.08",
-                      "id": "present",
-                      "value": true
-                    }
                   }
                 ],
                 "responseContract": null,
@@ -18416,18 +18319,6 @@
                 "displayOrder": 1,
                 "requires": null,
                 "effects": [
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.04",
-                    "amount": 5,
-                    "when": {
-                      "kind": "flag",
-                      "scope": "relationship",
-                      "gameCastID": "cast.04",
-                      "id": "present",
-                      "value": true
-                    }
-                  },
                   {
                     "kind": "affection",
                     "gameCastID": "cast.08",
@@ -18676,18 +18567,6 @@
                 "displayOrder": 1,
                 "requires": null,
                 "effects": [
-                  {
-                    "kind": "affection",
-                    "gameCastID": "cast.04",
-                    "amount": 5,
-                    "when": {
-                      "kind": "flag",
-                      "scope": "relationship",
-                      "gameCastID": "cast.04",
-                      "id": "present",
-                      "value": true
-                    }
-                  },
                   {
                     "kind": "affection",
                     "gameCastID": "cast.08",

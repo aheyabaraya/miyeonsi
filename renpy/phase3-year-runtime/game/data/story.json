@@ -16223,32 +16223,7 @@
       },
       {
        "displayOrder": 1,
-       "effects": [
-        {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.04",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
-        {
-         "amount": 5,
-         "gameCastID": "cast.08",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.08",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        }
-       ],
+       "effects": [],
        "id": "p3.common.m03.b2.choice.b",
        "next": "p3.common.m03.b2.choice.b.line.001",
        "requires": null,
@@ -16487,18 +16462,6 @@
           "scope": "relationship",
           "value": true
          }
-        },
-        {
-         "amount": 5,
-         "gameCastID": "cast.08",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.08",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
         }
        ],
        "id": "p3.common.m03.b3.choice.a",
@@ -16509,18 +16472,6 @@
       {
        "displayOrder": 1,
        "effects": [
-        {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.04",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
         {
          "amount": -5,
          "gameCastID": "cast.08",
@@ -16767,18 +16718,6 @@
           "scope": "relationship",
           "value": true
          }
-        },
-        {
-         "amount": 5,
-         "gameCastID": "cast.08",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.08",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
         }
        ],
        "id": "p3.common.m03.b4.choice.a",
@@ -16789,18 +16728,6 @@
       {
        "displayOrder": 1,
        "effects": [
-        {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.04",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
         {
          "amount": -5,
          "gameCastID": "cast.08",
@@ -18690,18 +18617,6 @@
        "displayOrder": 1,
        "effects": [
         {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.04",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
-        {
          "amount": -5,
          "gameCastID": "cast.08",
          "kind": "affection",
@@ -19639,18 +19554,6 @@
           "scope": "relationship",
           "value": true
          }
-        },
-        {
-         "amount": 5,
-         "gameCastID": "cast.08",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.08",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
         }
        ],
        "id": "p3.common.m05.b4.choice.a",
@@ -19661,18 +19564,6 @@
       {
        "displayOrder": 1,
        "effects": [
-        {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.04",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
         {
          "amount": -5,
          "gameCastID": "cast.08",
@@ -19907,18 +19798,6 @@
       {
        "displayOrder": 1,
        "effects": [
-        {
-         "amount": 5,
-         "gameCastID": "cast.04",
-         "kind": "affection",
-         "when": {
-          "gameCastID": "cast.04",
-          "id": "present",
-          "kind": "flag",
-          "scope": "relationship",
-          "value": true
-         }
-        },
         {
          "amount": 5,
          "gameCastID": "cast.08",
