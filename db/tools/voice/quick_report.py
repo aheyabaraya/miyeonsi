@@ -23,6 +23,8 @@ def _texts():
         profiles[cid] = load_profile(own if own.is_file() else PROFILES_DIR / f'type.{mbti}.voice.json')
     player = load_profile(PROFILES_DIR / 'player.voice.json')
     catalog = cast_catalog()
+    from .relations import relations_map
+    relation_of = relations_map()
     rows = []
     def check(row_id, event_id, speaker, text, kind):
         ctx = {'lineID': row_id, 'speakerID': speaker, 'month': '2024-07',
@@ -31,7 +33,7 @@ def _texts():
         cid = SPEAKER_CAST.get(speaker)
         if cid:
             tier = source['registers'][cid]
-            ctx.update(roleMBTI=cast_rows[cid]['role_mbti'], relation=cast_rows[cid].get('relation') or 'peer',
+            ctx.update(roleMBTI=cast_rows[cid]['role_mbti'], relation=relation_of.get(cid) or 'peer',
                        affectionStage=[80], beforeFirstMeeting=False)
             result = check_variants({tier: text}, profiles[cid], ctx, cast_catalog=catalog)
             issues = result['tiers'][tier]['issues'] + result['issues']
@@ -57,7 +59,7 @@ def _texts():
                                           'checkSha256': p['_checkSha256']}
                          for p in list(profiles.values()) + [player]},
             'assumptions': {'month': '2024-07', 'affectionStage': [80], 'addressee': 'player',
-                            'registers': source['registers'], 'relationSource': 'db/seed/cast.jsonl'},
+                            'registers': source['registers'], 'relationSource': 'db/voice/relations.json'},
             'summary': {'lines': len(rows), 'pass': counts['pass'], 'warn': counts['warn'],
                         'fail': counts['fail'], 'contentTodo': sum(bool(row['contentTodo']) for row in rows)},
             'lines': rows}

@@ -1,0 +1,12 @@
+{
+ "key": "7a5fe5c9385060edc662d896d085f7e74ab35a758f88256d9fcb5fa52d1668ce",
+ "recordedFrom": "/Users/yuminseog/loom_hq/.work/agent-runs/742b71ce-eac5-478c-b975-045b183a1e45",
+ "outputSha256": "ce924bce66afe442af87174596093a1aaf7e888a44a5b77715229fd8f0985359",
+ "kind": "manuscript_gate",
+ "eventID": "p3.common.m03",
+ "candidateIDs": [
+  4,
+  5,
+  6
+ ]
+}

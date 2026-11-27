@@ -9,15 +9,22 @@ FORBIDDEN_PARTS = {'py','game','api','dev'}
 FORBIDDEN_NAMES = ('seed','rule','profile','voice','.env')
 JWT = re.compile(r'eyJ[A-Za-z0-9_-]+[.]eyJ[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+')
 KEYS = {
-    'root': {'schema','commit','chapters','speakers','casts','backgrounds','audio','allowed'},
+    'root': {'schema','commit','chapters','speakers','casts','backgrounds','audio','allowed','review'},
     'chapter': {'id','title','scenes'},
     'scene': {'id','kind','title','date','clock','weather','timeOfDay','place','present','background','video','audio','rows','planning'},
     'speaker': {'id','nameKo','color'}, 'cast': {'castID','nameKo','portrait'},
     'asset': {'id','labelKo','path','kind'}, 'media': {'id','path','mode'},
-    'row': {'path','group','speaker','speakerPath','text','lineArray'},
+    'row': {'path','group','speaker','speakerPath','text','lineArray','locked'},
     'planning': {'situationKo','moodKo','slotRoles','clock','weather','timeOfDay','spot'},
     'audioSelection': {'bgm','ambience','volume'},
     'allowed': {'weather','timeOfDay','rightsStatus','sourceKind'},
+    # Manuscript review gate (review gate PR): candidate, manuscript line, rule delta/tag, relation, reviewer verdict.
+    'reviewItem': {'candidateID','gateKey','chapter','scene','optionKey','optionText','castID','nameKo','manuscriptText',
+                   'manuscriptTier','lines','ruleDelta','ruleTagKo','relationKo','speechKo','auto','decision'},
+    'reviewLine': {'tier','tierKo','text'},
+    'reviewAuto': {'verdict','score','note','reviewer','flags'},
+    'reviewFlag': {'axis','fit','reason'},
+    'reviewDecision': {'decision','source'},
 }
 
 
@@ -29,9 +36,12 @@ def _walk(value, kind, where, errors):
     for key in sorted(extra):
         errors.append(where + '/' + key + ': forbidden key')
     for key, child in value.items():
-        sub = {'root': {'chapters': 'chapter','speakers': 'speaker','casts': 'cast','backgrounds': 'asset','audio': 'asset','allowed': 'allowed'},
+        sub = {'root': {'chapters': 'chapter','speakers': 'speaker','casts': 'cast','backgrounds': 'asset','audio': 'asset','allowed': 'allowed',
+                        'review': 'reviewItem'},
                'chapter': {'scenes': 'scene'},
-               'scene': {'background': 'media','video': 'media','audio': 'audioSelection','rows': 'row','planning': 'planning'}}.get(kind, {}).get(key)
+               'scene': {'background': 'media','video': 'media','audio': 'audioSelection','rows': 'row','planning': 'planning'},
+               'reviewItem': {'lines': 'reviewLine', 'auto': 'reviewAuto', 'decision': 'reviewDecision'},
+               'reviewAuto': {'flags': 'reviewFlag'}}.get(kind, {}).get(key)
         if sub and child is not None:
             for index, item in enumerate(child) if isinstance(child, list) else [(None, child)]:
                 _walk(item, sub, where + '/' + key + (('/' + str(index)) if index is not None else ''), errors)

@@ -1,0 +1,370 @@
+#!/usr/bin/env python3
+"""Manuscript review gate (2026-11-28): relation source, packet base tier, gate output parser, decision and
+promotion into the manuscript under a DB-06 job (rollback, revert, verify), collab locking, site guard and the
+collab pull path for review decisions. Offline: reviewer answers here are synthetic test fixtures.
+
+Run: python3 db/tests/test_review_gate.py
+"""
+import contextlib, io, json, pathlib, shutil, sys, tempfile, unittest, uuid
+
+TESTS = pathlib.Path(__file__).resolve().parent
+REPO = TESTS.parent.parent
+sys.path.insert(0, str(TESTS))
+sys.path.insert(0, str(REPO))
+import test_generation_pipeline as gp  # noqa: E402  (Env, canned helpers, CLI)
+
+EVENT, BEAT, LUA, SAEYAN = gp.EVENT, gp.BEAT, gp.LUA, gp.SAEYAN
+OPTS = gp.OPTS
+LUA_LINES = {OPTS[0]: {'casual': '응, 상자부터 하자. 장식은 내가 따로 모아 둘게.',
+                       'polite': '네, 상자부터 해요. 장식은 제가 따로 모아 둘게요.'},
+             OPTS[1]: {'casual': '고마워. 이 장식, 같이 살려 보자.', 'polite': '고마워요. 이 장식, 같이 살려 봐요.'},
+             OPTS[2]: {'casual': '응, 다녀와. 여기는 내가 볼게.', 'polite': '네, 다녀와요. 여기는 제가 볼게요.'}}
+LINES_FILE = 'ev.2024-05.festival.json'
+
+
+def fake_reviewer(verdicts):
+    """Replace runner.run with a synthetic reviewer: verdicts {candidateID: (verdict, score)}."""
+    runner = gp.sub('runner')
+
+    def run(prompt_text, key, label, execution, repo_root, runs_dir, canned=None, record_dir=None, timeout=None,
+            meta=None):
+        run_id = str(uuid.uuid4())
+        d = pathlib.Path(runs_dir) / run_id
+        d.mkdir(parents=True)
+        ids = meta['candidateIDs']
+        design = gp.sub('gate').DESIGN_EVENT[meta['eventID']]
+        flags = [{'lineID': f'cand.{i}', 'axis': 'tone', 'fit': 'misfit', 'reason': '점수와 어조가 반대다.'}
+                 for i in ids if verdicts.get(i, ('pass', 4))[0] == 'fail']
+        out = {'outputSchemaVersion': 2, 'kind': 'manuscript_gate', 'packetHash': key, 'eventID': design,
+               'flowNote': '흐름은 이어진다.', 'flags': flags,
+               'verdicts': [{'lineID': f'cand.{i}', 'verdict': verdicts.get(i, ('pass', 4))[0],
+                             'score': verdicts.get(i, ('pass', 4))[1], 'note': '시험용 판정.'} for i in ids]}
+        (d / 'events.jsonl').write_text(json.dumps({'type': 'text', 'data': json.dumps(out, ensure_ascii=False)},
+                                                   ensure_ascii=False) + '\n', encoding='utf-8')
+        receipt = {'run_id': run_id, 'provider': execution['provider'], 'model': execution['model'],
+                   'effort': execution['effort'], 'status': 'provider_completed', 'exit_code': 0,
+                   'reported_model_ids': ['synthetic'], 'elapsed_seconds': 0.1}
+        (d / 'receipt.json').write_text(json.dumps(receipt), encoding='utf-8')
+        return run_id, receipt
+    return runner, run
+
+
+class GateEnv(gp.Env):
+    def __init__(self, root):
+        super().__init__(root)
+        self.lines = self.root / 'lines'    # sibling manuscript copy: the gate's promotion target
+        shutil.copytree(REPO / 'docs/design/scene-fill/lines', self.lines)
+
+
+class RelationSource(unittest.TestCase):
+    def test_check_agrees(self):
+        from db.tools.voice import relations
+        self.assertEqual(relations.check(), [])
+
+    def test_timeline(self):
+        from db.tools.voice import relations
+        self.assertEqual(relations.spec('cast.04', '2024-03', False)['baseTier'], 'polite')
+        self.assertEqual(relations.spec('cast.04', '2024-05', False)['baseTier'], 'casual')
+        self.assertEqual(relations.spec('cast.04', '2024-05', False)['relation'], 'senior')
+        self.assertEqual(relations.spec('cast.08', '2024-03', True)['baseTier'], 'polite')
+        self.assertEqual(relations.spec('cast.01', '2024-03', False)['baseTier'], 'casual')
+        self.assertEqual(relations.order_tiers(['polite', 'casual'], 'casual'), ['casual', 'polite'])
+        with self.assertRaises(relations.RelationGap):
+            relations.spec('cast.99', '2024-05', False)
+
+    def test_seed_mirror_mismatch_is_reported(self):
+        from db.tools.voice import relations
+        data = json.loads(relations.PATH.read_text(encoding='utf-8'))
+        data['casts'][1]['relation'] = 'peer'
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / 'relations.json'
+            path.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
+            problems = relations.check(path)
+        self.assertTrue(any('seed cast.relation senior != relation source peer' in p for p in problems), problems)
+
+
+class PacketRelation(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.env = gp.Env(cls.tmp.name)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_lua_may_base_is_casual(self):
+        pkt = self.env.packet_doc(LUA)['bundle']['packet']
+        self.assertEqual(pkt['speechTiers'], ['casual', 'polite'])
+        rel = pkt['sceneContext']['relation']
+        self.assertEqual((rel['relation'], rel['baseTier'], rel['beforeFirstMeeting']), ('senior', 'casual', False))
+
+    def test_natsu_march_before_meeting(self):
+        code, out, err = self.env.run('generate', '--event', 'p3.common.m03', '--cast', 'cast.08', '--beats',
+                                      'p3.common.m03.b4', '--stage-ranges', str(self.env.ranges), '--dry-run')
+        self.assertEqual(code, 0, err)
+        doc = json.loads((self.env.agent_db.parent / 'packets/p3.common.m03.b4.cast.08/packet.json').read_text())
+        rel = doc['bundle']['packet']['sceneContext']['relation']
+        self.assertEqual((rel['baseTier'], rel['beforeFirstMeeting']), ('polite', True))
+        self.assertEqual(doc['bundle']['packet']['speechTiers'], ['polite'])
+
+
+class GateOutput(unittest.TestCase):
+    PACKET = {'eventID': 'ev.2024-05.festival', 'candidates': [{'lineID': 'cand.1'}, {'lineID': 'cand.2'}]}
+
+    def out(self, **over):
+        obj = {'outputSchemaVersion': 2, 'kind': 'manuscript_gate', 'packetHash': 'h', 'eventID': 'ev.2024-05.festival',
+               'flowNote': '이어진다.', 'flags': [{'lineID': 'cand.2', 'axis': 'speech', 'fit': 'misfit', 'reason': '반말.'}],
+               'verdicts': [{'lineID': 'cand.1', 'verdict': 'pass', 'score': 4, 'note': '좋다.'},
+                            {'lineID': 'cand.2', 'verdict': 'fail', 'score': 2, 'note': '말투.'}]}
+        obj.update(over)
+        return json.dumps(obj, ensure_ascii=False)
+
+    def test_valid(self):
+        lr = gp.sub('linereview')
+        obj = lr.validate_review(self.out(), self.PACKET, 'h', kind=lr.GATE_KIND)
+        self.assertEqual(len(obj['verdicts']), 2)
+
+    def test_verdict_must_match_misfit(self):
+        lr = gp.sub('linereview')
+        bad = self.out(verdicts=[{'lineID': 'cand.1', 'verdict': 'pass', 'score': 4, 'note': '좋다.'},
+                                 {'lineID': 'cand.2', 'verdict': 'pass', 'score': 3, 'note': '음.'}])
+        with self.assertRaises(gp.fx.FormatError if hasattr(gp.fx, 'FormatError') else Exception) as cm:
+            lr.validate_review(bad, self.PACKET, 'h', kind=lr.GATE_KIND)
+        self.assertEqual(getattr(cm.exception, 'code', None), 'L011')
+
+    def test_missing_verdict_and_unknown_id(self):
+        lr = gp.sub('linereview')
+        with self.assertRaises(Exception) as cm:
+            lr.validate_review(self.out(verdicts=[{'lineID': 'cand.1', 'verdict': 'pass', 'score': 4, 'note': 'x'}],
+                                        flags=[]), self.PACKET, 'h', kind=lr.GATE_KIND)
+        self.assertEqual(getattr(cm.exception, 'code', None), 'L011')
+        with self.assertRaises(Exception) as cm:
+            lr.validate_review(self.out(flags=[{'lineID': 'p3.x', 'axis': 'tone', 'fit': 'weak', 'reason': 'x'}]),
+                               self.PACKET, 'h', kind=lr.GATE_KIND)
+        self.assertEqual(getattr(cm.exception, 'code', None), 'L007')
+
+    def test_line_review_v1_unchanged(self):
+        lr = gp.sub('linereview')
+        packet = {'eventID': 'ev', 'lines': [{'lineID': 'l1'}]}
+        text = json.dumps({'outputSchemaVersion': 1, 'kind': 'line_review', 'packetHash': 'h', 'eventID': 'ev',
+                           'flowNote': '흐름.', 'flags': []})
+        self.assertEqual(lr.validate_review(text, packet, 'h')['flags'], [])
+
+
+class Promotion(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = GateEnv(self.tmp.name)
+        self.env.can(LUA, LUA_LINES)
+        code, out, err = self.env.generate(LUA, extra=('--canned', str(self.env.canned)))
+        self.assertEqual(code, 0, err + out)
+        self.runner, fake = fake_reviewer({2: ('fail', 2)})
+        self.saved = self.runner.run
+        self.runner.run = fake
+        self.manuscript = (self.env.lines / LINES_FILE).read_bytes()
+
+    def tearDown(self):
+        self.runner.run = self.saved
+        self.tmp.cleanup()
+
+    def review(self):
+        code, out, err = self.env.run('gate', 'review')
+        self.assertEqual(code, 0, err + out)
+        return out
+
+    def test_review_decide_promote_verify_revert(self):
+        out = self.review()
+        self.assertIn('GATE_REVIEW 1 model=pass auto=pass', out)
+        self.assertIn('GATE_REVIEW 2 model=fail auto=fail', out)
+        code, out, err = self.env.run('gate', 'decide', '1', 'pass')
+        self.assertEqual(code, 0, err)
+        code, out, err = self.env.run('gate', 'promote', '1')          # preview writes nothing
+        self.assertEqual(code, 0, err)
+        self.assertIn('PROMOTE_PREVIEW 1 replace', out)
+        self.assertEqual((self.env.lines / LINES_FILE).read_bytes(), self.manuscript)
+        code, out, err = self.env.run('gate', 'promote', '1', '--write-manuscript')
+        self.assertEqual(code, 0, err + out)
+        self.assertIn('PROMOTED 1', out)
+        doc = json.loads((self.env.lines / LINES_FILE).read_text(encoding='utf-8'))
+        opt = next(s for s in doc['scenes'] if s['sceneID'] == 'm05.b3')['options'][0]
+        item = next(r for r in opt['reactions'] if r['speaker'] == 'lua')
+        self.assertEqual(item['text'], LUA_LINES[OPTS[0]]['casual'])            # register (relation base) = casual
+        self.assertEqual(item['generated']['tiers'], {'polite': LUA_LINES[OPTS[0]]['polite']})
+        self.assertEqual(item['generated']['decision'], 'pass')
+        self.assertIsNotNone(item['generated']['replaced'])
+        seed = {json.loads(l)['line_id']: json.loads(l) for l in (self.env.seed / 'event_line.jsonl').read_text().splitlines()}
+        row = seed[f'{OPTS[0]}.line.003']
+        self.assertEqual((row['speaker_id'], row['text'], row['base_tier']), ('lua', item['text'], 'casual'))
+        variants = [json.loads(l) for l in (self.env.seed / 'line_variant.jsonl').read_text().splitlines()]
+        self.assertIn({'line_id': f'{OPTS[0]}.line.003', 'speech_tier': 'polite', 'text': LUA_LINES[OPTS[0]]['polite'],
+                       'text_key': f'{OPTS[0]}.line.003'}, variants)
+        code, out, err = self.env.run('review', 'verify')
+        self.assertEqual((code, out), (0, 'OK\n'), err)
+        before = {p.name: p.read_bytes() for p in self.env.seed.glob('*.jsonl')}
+        from db.tools.eventsys import scene_seed
+        scene_seed.build(seed_dir=self.env.seed, overrides_path=self.env.overrides, lines_dir=self.env.lines)
+        self.assertEqual(before, {p.name: p.read_bytes() for p in self.env.seed.glob('*.jsonl')})   # manuscript alone
+        code, out, err = self.env.run('gate', 'revert', '1', '--write-manuscript')
+        self.assertEqual(code, 0, err + out)
+        self.assertEqual((self.env.lines / LINES_FILE).read_bytes(), self.manuscript)
+        code, out, err = self.env.run('review', 'verify')
+        self.assertEqual((code, out), (0, 'OK\n'), err)
+
+    def test_auto_fail_needs_over_auto(self):
+        self.review()
+        self.env.run('gate', 'decide', '2', 'pass')
+        code, out, err = self.env.run('gate', 'promote', '2')
+        self.assertEqual(code, 1)
+        self.assertIn('G042', err)
+        self.env.run('gate', 'decide', '2', 'pass', '--over-auto', '--note', 'Founder keeps it')
+        code, out, err = self.env.run('gate', 'promote', '2')
+        self.assertEqual(code, 0, err)
+
+    def test_edit_pass_and_crash_rollback(self):
+        self.review()
+        code, out, err = self.env.run('gate', 'decide', '3', 'edit-pass', '--tier', 'casual', '--text',
+                                      '다녀와. 장식은 여기 상자 옆에 모아 둘게.')
+        self.assertEqual(code, 1)                      # one tier edited: the tiers no longer say the same thing
+        self.assertIn('G034', err)
+        code, out, err = self.env.run('gate', 'decide', '3', 'edit-pass', '--tier', 'casual', '--text',
+                                      '다녀와. 장식은 여기 상자 옆에 모아 둘게.', '--tier', 'polite', '--text',
+                                      '다녀와요. 장식은 여기 상자 옆에 모아 둘게요.')
+        self.assertEqual(code, 0, err)
+        seed_before = {p.name: p.read_bytes() for p in self.env.seed.glob('*.jsonl')}
+        code, out, err = self.env.run('gate', 'promote', '3', '--write-manuscript', inject_fail='job_before_queue_commit')
+        self.assertEqual(code, 1)
+        self.assertIn('J900', err)
+        self.assertNotEqual((self.env.lines / LINES_FILE).read_bytes(), self.manuscript)   # files written, queue not
+        code, out, err = self.env.run('review', 'recover')
+        self.assertEqual(code, 0, err)
+        self.assertEqual((self.env.lines / LINES_FILE).read_bytes(), self.manuscript)
+        self.assertEqual(seed_before, {p.name: p.read_bytes() for p in self.env.seed.glob('*.jsonl')})
+        code, out, err = self.env.run('gate', 'promote', '3', '--write-manuscript')
+        self.assertEqual(code, 0, err + out)
+        doc = json.loads((self.env.lines / LINES_FILE).read_text(encoding='utf-8'))
+        opt = next(s for s in doc['scenes'] if s['sceneID'] == 'm05.b3')['options'][2]
+        self.assertEqual(next(r for r in opt['reactions'] if r['speaker'] == 'lua')['text'], '다녀와. 장식은 여기 상자 옆에 모아 둘게.')
+        code, out, err = self.env.run('review', 'verify')
+        self.assertEqual((code, out), (0, 'OK\n'), err)
+
+    def test_override_row_moves_into_manuscript(self):
+        code, out, err = self.env.run('review', 'approve', '1', '--write-seed')
+        self.assertEqual(code, 0, err + out)
+        self.assertTrue(self.env.overrides.read_text().strip())
+        self.review()
+        self.env.run('gate', 'decide', '1', 'pass')
+        code, out, err = self.env.run('gate', 'promote', '1', '--write-manuscript')
+        self.assertEqual(code, 0, err + out)
+        self.assertEqual(self.env.overrides.read_text(), '')          # one writer per slot: moved, not copied
+        code, out, err = self.env.run('review', 'verify')
+        self.assertEqual((code, out), (0, 'OK\n'), err)
+
+    def test_export_queue(self):
+        self.review()
+        out = pathlib.Path(self.tmp.name) / 'queue.json'
+        code, _o, err = self.env.run('gate', 'export', '--out', str(out))
+        self.assertEqual(code, 0, err)
+        items = json.loads(out.read_text(encoding='utf-8'))['items']
+        self.assertEqual([i['candidateID'] for i in items], [1, 2, 3])
+        first = items[0]
+        self.assertEqual((first['relationKo'], first['lines'][0]['tier'], first['ruleDelta']), ('선배', 'casual', first['ruleDelta']))
+        self.assertTrue(first['manuscriptText'])
+
+
+class TrialReplay(unittest.TestCase):
+    """The multi-model trial (5 generation routes x 3 packets, 2 reviewer routes) replays offline from the
+    recordings and reproduces the committed report data (the shared-queue `prod` rows need a queue copy)."""
+
+    def test_trial_replays_from_recordings(self):
+        committed = json.loads((REPO / 'docs/design/voice/reports/generation-trial.json').read_text(encoding='utf-8'))
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            content = tmp / 'content.db'
+            gp.fx.yeardb.build(content, REPO / 'db/seed').close()
+            from db.tools.eventsys import ranges
+            rng = tmp / 'stage_ranges.jsonl'
+            rng.write_text(ranges.render_jsonl(ranges.rows()), encoding='utf-8')
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = gp.CLI.main(['--content-db', str(content), '--runs-dir', str(tmp / 'runs'), '--actor', 'tester',
+                                    'trial', '--out-dir', str(tmp / 'q'), '--stage-ranges', str(rng),
+                                    '--canned', str(REPO / 'db/tests/fixtures/agentq_canned_trial'),
+                                    '--report-dir', str(tmp / 'reports')])
+            self.assertEqual(code, 0, err.getvalue())
+            self.assertNotIn('G001', out.getvalue() + err.getvalue())
+            self.assertEqual(out.getvalue().count('mode=canned'), 31)
+            got = json.loads((tmp / 'reports/generation-trial.json').read_text(encoding='utf-8'))
+        keep = lambda rows: [r for r in rows if r['queue'] != 'prod']
+        self.assertEqual(keep(got['generation']), keep(committed['generation']))
+        self.assertEqual(keep(got['reviewRuns']), keep(committed['reviewRuns']))
+
+
+class CollabSide(unittest.TestCase):
+    def test_promoted_line_is_locked(self):
+        from db.tools.collab import __main__ as core
+        doc = json.loads((REPO / 'docs/design/scene-fill/lines' / LINES_FILE).read_text(encoding='utf-8'))
+        old = next(s for s in doc['scenes'] if s['sceneID'] == 'm05.b3')
+        old['options'][0]['reactions'][1] = {'speaker': 'lua', 'text': '응, 상자부터.', 'generated': {
+            'tiers': {'polite': '네, 상자부터요.'}, 'candidateID': 1, 'runID': 'r', 'inputHash': 'h',
+            'approvedAt': 't', 'emotionTag': None}}
+        present = ['@main', '@a', '@b']
+        core.validate_lines(json.loads(json.dumps(old)), old, present)            # unchanged: fine
+        edited = json.loads(json.dumps(old))
+        edited['options'][0]['reactions'][1]['text'] = '손댄 문장.'
+        with self.assertRaises(core.CheckFailure) as cm:
+            core.validate_lines(edited, old, present)
+        self.assertEqual(cm.exception.code, 'PROMOTED_LINE')
+        from db.tools.collab.common import text_rows
+        rows = [r for r in text_rows(old) if r['path'].startswith('/options/0/reactions/1')]
+        self.assertEqual([(r['path'], r['locked']) for r in rows], [('/options/0/reactions/1/text', True)])
+
+    def test_guard_allows_review_and_rejects_extra_keys(self):
+        from db.tools.collab.site_guard import _walk
+        item = {'candidateID': 1, 'gateKey': 'k', 'chapter': 'ev.2024-05.festival', 'scene': 'm05.b3', 'optionKey': 'a',
+                'optionText': 'x', 'castID': 'cast.04', 'nameKo': '루아', 'manuscriptText': 'y', 'manuscriptTier': 'casual',
+                'lines': [{'tier': 'casual', 'tierKo': '반말', 'text': 'z'}], 'ruleDelta': -5, 'ruleTagKo': None,
+                'relationKo': '선배', 'speechKo': '기본 반말',
+                'auto': {'verdict': 'pass', 'score': 4, 'note': 'n', 'reviewer': 'r', 'flags': []}, 'decision': None}
+        errors = []
+        _walk({'review': [item]}, 'root', 'site', errors)
+        self.assertEqual(errors, [])
+        item['auto']['persona'] = 'leak'
+        _walk({'review': [item]}, 'root', 'site', errors)
+        self.assertEqual(errors, ['site/review/0/auto/persona: forbidden key'])
+
+    def test_pull_lists_review_decisions_until_accepted(self):
+        from db.tools.collab import pull
+
+        class Client:
+            marks = []
+
+            def mark(self, *a):
+                self.marks.append(a)
+
+        class Gate:
+            @staticmethod
+            def apply_collab(ctx, rows, accept=False):
+                return [{'row': r['id'], 'batch': r['batch_id'], 'ok': True, 'applied': accept, 'message': 'm'} for r in rows]
+
+        class Args:
+            dry_run = no_apply = reject_failed = False
+            accept_reviews = False
+        rows = [{'id': 7, 'batch_id': 'b', 'op': 'review.decision', 'author': '검토자', 'note': '원고 검토',
+                 'new_value': {'op': 'review.decision', 'candidateID': 1, 'gateKey': 'k', 'decision': 'pass'}}]
+        client = Client()
+        result = pull.review_batch(rows, Args, client, ctx=object(), gate=Gate)
+        self.assertFalse(result['applied'])
+        self.assertIn('confirm', result)
+        self.assertEqual(client.marks, [])
+        Args.accept_reviews = True
+        result = pull.review_batch(rows, Args, client, ctx=object(), gate=Gate)
+        self.assertTrue(result['applied'])
+        self.assertEqual(client.marks, [('collab_changes', 'b', 'delivered', 'gate')])
+        mixed = rows + [{'id': 8, 'batch_id': 'b', 'op': 'line.set', 'author': 'x', 'new_value': {}}]
+        with self.assertRaises(ValueError):
+            pull.review_batch(mixed, Args, client, ctx=object(), gate=Gate)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

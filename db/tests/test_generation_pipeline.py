@@ -139,12 +139,13 @@ class LinesPipeline(unittest.TestCase):
         doc = self.env.packet_doc(LUA)
         pkt = doc['bundle']['packet']
         self.assertEqual(pkt['packetSchemaVersion'], 3)
-        self.assertEqual(doc['bundle']['prompt']['templateID'], 'heroine_reaction.v4')
+        self.assertEqual(doc['bundle']['prompt']['templateID'], 'heroine_reaction.v5')
         self.assertEqual(pkt['castBinding'], {'@a': LUA, '@b': NATSU, '@main': SAEYAN})
         self.assertEqual(pkt['sceneContext']['sceneID'], 'm05.b3')
         self.assertNotIn('{slot:@', json.dumps(pkt, ensure_ascii=False))
         self.assertEqual([o['ruleDelta'] for o in pkt['options']], [-5, 0, 0])
-        self.assertEqual(pkt['speechTiers'], ['polite', 'casual'])
+        self.assertEqual(pkt['speechTiers'], ['casual', 'polite'])   # relation source: 5월 루아 base = casual (F42)
+        self.assertEqual(pkt['sceneContext']['relation']['relation'], 'senior')
         self.assertTrue(all(r['speaker'] != 'lua' for rows in pkt['sceneContext']['otherSpeakersByOption'].values() for r in rows))
 
     def test_generate_canned_queue_and_cache(self):

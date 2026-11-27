@@ -124,6 +124,7 @@ function renderEditor() {
   const row = currentRows()[selected];
   if (tab==='lines') {
     if (!row) return;
+    if (row.locked) { make('p','검토를 통과해 원고에 들어간 생성 대사입니다. 여기서는 고칠 수 없습니다. 바꾸려면 원고 검토에서 새 후보를 보거나 개발자에게 되돌리기를 요청해 주세요.',$('editor'),'hint'); return; }
     field('대사 또는 선택지 문구',row.text,value=>{ add({op:'line.set',scene:scene.id,path:row.path,value},'대사 수정'); row.text=value; preview(); },true);
     if (row.speakerPath) select('말하는 사람',site.speakers.map(s=>[s.id,s.nameKo]),row.speaker,value=>{
       add({op:'line.set',scene:scene.id,path:row.speakerPath,value},'화자 변경'); row.speaker=value; preview();
@@ -210,8 +211,46 @@ async function download(){try{if(!pending.length||!$('author').value.trim())thro
   entries[0][1]=JSON.stringify({schema:'collab.changeset.v1',id:batch,part,author:$('author').value.trim(),note:$('note').value.trim(),ops},null,2);
   const url=URL.createObjectURL(zip(entries)),a=document.createElement('a');a.href=url;a.download=`collab-${batch}.zip`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').textContent='변경 묶음을 내려받았습니다.';
 }catch(e){$('status').textContent=e.message;}}
+// Manuscript review gate: decisions are a separate change kind (review.decision), sent as their own batch.
+const reviewKey='miyeonsi.collab.review.v1';
+let reviewPending=JSON.parse(localStorage.getItem(reviewKey)||'{}');
+const DECISION_KO={pass:'통과',reject:'거절',edit_pass:'고쳐서 통과'};
+function saveReview(){localStorage.setItem(reviewKey,JSON.stringify(reviewPending));}
+function renderReview(){const items=site.review||[];$('reviewToggle').hidden=!items.length;$('reviewToggle').textContent=`원고 검토 (${items.length})`;
+  const root=$('reviewList');root.replaceChildren();
+  items.forEach(item=>{const card=make('div',null,root,'reviewcard');const mine=reviewPending[item.candidateID];
+    make('h3',`${item.chapter} · ${item.scene} · 선택지 ${item.optionKey} · ${item.nameKo}`,card);
+    make('p',`선택지: ${item.optionText}`,card);
+    make('p',`규칙 점수 ${item.ruleDelta>0?'+':''}${item.ruleDelta}${item.ruleTagKo?' · 감정 '+item.ruleTagKo:''} · 관계 ${item.relationKo} · ${item.speechKo}`,card,'meta');
+    make('p',`지금 원고 (${item.manuscriptTier==='casual'?'반말':'해요체'}): ${item.manuscriptText||'(이 히로인의 원고 줄 없음 · 새로 더함)'}`,card,'current');
+    const box=make('div',null,card,'cand');item.lines.forEach(l=>make('p',`후보 ${l.tierKo}: ${l.text}`,box));
+    const a=item.auto;make('p',`자동 검토 (${a.reviewer}): ${a.verdict==='pass'?'통과':'안 됨'} · 점수 ${a.score}/5 · ${a.note}`,card,a.verdict==='pass'?'autopass':'autofail');
+    a.flags.forEach(f=>make('p',`- ${f.axis} ${f.fit==='misfit'?'안 맞음':'약함'}: ${f.reason}`,card,'hint'));
+    if(item.decision)make('p',`이미 결정됨: ${DECISION_KO[item.decision.decision]} (${item.decision.source})`,card,'hint');
+    const row=make('div',null,card,'decide');const edits={};
+    const choose=(decision)=>{const entry={decision,note:noteInput.value.trim()};if(decision==='edit_pass'){entry.lines={};for(const [t,el] of Object.entries(edits))if(el.value.trim()&&el.value.trim()!==item.lines.find(l=>l.tier===t).text)entry.lines[t]=el.value.trim();
+        if(!Object.keys(entry.lines).length){$('reviewStatus').textContent='고친 문장이 없습니다.';return;}}
+      reviewPending[item.candidateID]={...entry,gateKey:item.gateKey,chapter:item.chapter,scene:item.scene};saveReview();renderReview();$('reviewStatus').textContent='결정을 보낼 목록에 넣었습니다.';};
+    make('button','통과',row).onclick=()=>choose('pass');make('button','거절',row).onclick=()=>choose('reject');
+    item.lines.forEach(l=>{const f=make('label',`${l.tierKo} 고치기`,card,'field');const t=make('textarea',null,f);t.value=mine?.lines?.[l.tier]||l.text;edits[l.tier]=t;});
+    if(item.lines.length>1)make('p','판이 둘이면 둘 다 같은 뜻으로 고쳐 주세요(말투만 다르게).',card,'hint');
+    make('button','고쳐서 통과',card).onclick=()=>choose('edit_pass');
+    const nf=make('label','메모 (선택)',card,'field');const noteInput=make('input',null,nf);noteInput.maxLength=300;noteInput.value=mine?.note||'';
+    if(mine){const m=make('p',`보낼 결정: ${DECISION_KO[mine.decision]}`,card,'pendingdecision');make('button','취소',m).onclick=()=>{delete reviewPending[item.candidateID];saveReview();renderReview();};}
+  });}
+async function sendReview(){const author=$('reviewAuthor').value.trim();const ids=Object.keys(reviewPending);
+  if(!author||!ids.length){$('reviewStatus').textContent='이름과 결정을 확인해 주세요.';return;}
+  if(!config.SUPABASE_URL||!config.SUPABASE_ANON_KEY){$('reviewStatus').textContent='서버 설정이 없습니다.';return;}
+  $('reviewSend').disabled=true;try{const batch=crypto.randomUUID();
+    const rows=ids.map(id=>{const d=reviewPending[id];const op={op:'review.decision',scene:d.scene,candidateID:Number(id),gateKey:d.gateKey,decision:d.decision,...(d.lines?{lines:d.lines}:{}),...(d.note?{note:d.note}:{})};
+      return {batch_id:batch,chapter:d.chapter,scene_id:d.scene,op:'review.decision',field_path:`/candidates/${id}`,old_value:null,new_value:op,author,note:'원고 검토',status:'new'};});
+    await request('/rest/v1/collab_changes',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(rows)});
+    reviewPending={};saveReview();renderReview();$('reviewStatus').textContent='보냈습니다 · 개발자가 확인하고 가져가면 원고에 들어갑니다';
+  }catch(e){$('reviewStatus').textContent=`${e.message} · 결정은 남아 있습니다.`;}finally{$('reviewSend').disabled=false;}}
 async function init(){try{site=await(await fetch('data/site.json')).json();if(site.schema!=='collab.site.v2')throw Error('사이트 자료 형식이 다릅니다.');baseSite=structuredClone(site);pending.forEach(p=>applyVisual(p.op));
   $('author').value=localStorage.getItem(authorKey)||'';$('author').onchange=()=>localStorage.setItem(authorKey,$('author').value);
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderEditor();});
-  $('send').onclick=send;$('download').onclick=download;window.addEventListener('resize',scale);renderChapters();renderPending();choose(site.chapters[0],site.chapters[0].scenes[0]);
+  $('send').onclick=send;$('download').onclick=download;
+  $('reviewAuthor').value=localStorage.getItem(authorKey)||'';$('reviewSend').onclick=sendReview;
+  $('reviewToggle').onclick=()=>{$('review').hidden=!$('review').hidden;};renderReview();window.addEventListener('resize',scale);renderChapters();renderPending();choose(site.chapters[0],site.chapters[0].scenes[0]);
 }catch(e){$('status').textContent=`사이트를 열지 못했습니다: ${e.message}`;}}init();

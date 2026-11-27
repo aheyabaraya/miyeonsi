@@ -52,6 +52,18 @@ def stages_between(low, high):
     return list(range(stage(low), stage(high) + 1, 20))
 
 
+def _relations(cast_ids):
+    """{castID: relation} from the relation source (db/voice/relations.json, review gate PR 2026-11-28).
+    `voice relations --check` proves the seed cast.relation mirrors it; a cast it does not list is null
+    (both tiers), as before."""
+    try:
+        from ..voice import relations as relation_source
+        known = relation_source.relations_map()
+    except ImportError:
+        known = {}
+    return {cid: known.get(cid) for cid in cast_ids}
+
+
 def _year_projection():
     """Only the year.json parts the calendar run reads, so line edits do not stale the ranges."""
     year = json.loads(YEAR_PATH.read_text())
@@ -82,7 +94,7 @@ def input_hash(event_data):
                         ('rule_pole_affection', 'emotion', 'type_trap', 'rule_dropout', 'rule_event_outcome')},
         'typeTags': {mbti: [rules.type_tags(mbti), rules.relationship_tags(mbti)] for mbti in types},
         'year': _year_projection(),
-        'relations': {row['cast_id']: row.get('relation') for row in jsonl('cast') if row['cast_id'] in cast['mbti']},
+        'relations': _relations([row['cast_id'] for row in jsonl('cast') if row['cast_id'] in cast['mbti']]),
         'scenes': {event: [scene for scene, _ in rows] for event, rows in _scenes().items()},
         'gameIDs': _game_ids(),
         'voiceProfiles': {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
@@ -183,7 +195,7 @@ def calculate(event_data=None, tier_rule=None):
     cast = cast_data(event_data[0])
     slots, mbti = cast['slots'], cast['mbti']
     inverse = {cid: slot for slot, cid in slots.items()}
-    relations = {row['cast_id']: row.get('relation') for row in jsonl('cast') if row['cast_id'] in inverse}
+    relations = _relations([row['cast_id'] for row in jsonl('cast') if row['cast_id'] in inverse])
     tier_rule = tier_rule or speech_rule(relations)
     bands = simulate.starting_bands()
     digest = input_hash(event_data)

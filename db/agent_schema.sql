@@ -107,7 +107,7 @@ BEGIN SELECT RAISE(ABORT, 'review_log is append-only'); END;
 -- (additive table; candidate/run/log shapes and user_version unchanged). See db/tools/agentq/jobs.py.
 CREATE TABLE IF NOT EXISTS approval_job (
   job_id        TEXT PRIMARY KEY,
-  kind          TEXT NOT NULL CHECK (kind IN ('scene_lines','scene_draft')),
+  kind          TEXT NOT NULL CHECK (kind IN ('scene_lines','scene_draft','manuscript_promote')),
   candidate_ids TEXT NOT NULL CHECK (json_valid(candidate_ids)),
   state         TEXT NOT NULL CHECK (state IN ('started','files_written','done','rolled_back')),
   manifest_path TEXT NOT NULL,

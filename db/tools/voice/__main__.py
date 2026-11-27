@@ -64,7 +64,22 @@ def main(argv=None):
     s.add_argument('--check', action='store_true', help='only verify that the written report is current')
     q = sub.add_parser('quick-report', help='check the quick-ending draft lines in the seed')
     q.add_argument('--check', action='store_true')
+    r = sub.add_parser('relations', help='show each cast relation and speech-level timeline (db/voice/relations.json)')
+    r.add_argument('--check', action='store_true', help='fail when the seed, profiles or manuscript disagree')
     args = ap.parse_args(argv)
+    if args.cmd == 'relations':
+        from . import relations
+        if args.check:
+            problems = relations.check()
+            for line in problems:
+                print('RELATION_MISMATCH ' + line)
+            print('OK relation source agrees with seed, profiles and manuscript' if not problems else
+                  f'FAIL {len(problems)} relation mismatch(es)')
+            return 1 if problems else 0
+        for sp in relations.table():
+            print(f"{sp['castID']}\t{sp['month']}\t{sp['relation']}({sp['relationKo']})\tbase={sp['baseTier']}\t"
+                  f"firstMeeting={'before' if sp['beforeFirstMeeting'] else 'after'}\t{','.join(sp['decisions'])}")
+        return 0
     if args.cmd == 'quick-report':
         if args.check:
             fresh, fails = quick_report.check_written()

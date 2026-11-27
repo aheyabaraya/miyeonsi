@@ -1,0 +1,31 @@
+{
+ "run_id": "708f6fc6-4b92-4fa4-a683-debcf3581239",
+ "provider": "claude",
+ "profile": "claude-cli",
+ "model": "claude-haiku-5-5",
+ "requested_model": "claude-haiku-5-5",
+ "effort": "xhigh",
+ "reported_model_ids": [
+  "claude-haiku-5-5"
+ ],
+ "exact_model_match": true,
+ "model_identity": "cli_model_usage",
+ "execution_status": "observed",
+ "status": "provider_completed",
+ "exit_code": 0,
+ "provider_completion": true,
+ "stop_reason": "end_turn",
+ "native_session_id": "fe339845-92b4-4174-b178-5e0b25ba386f",
+ "started_at": "2026-11-27T15:11:58Z",
+ "ended_at": "2026-11-27T15:12:38Z",
+ "elapsed_seconds": 39.4,
+ "prompt_sha256": "106c295a9bfeab7ea4b6e83ed75e28c422c79490478a4895a6259c304c4c4f15",
+ "host": "claude-cli",
+ "cost_usd": 0.0084375,
+ "usage": {
+  "input_tokens": 2,
+  "output_tokens": 8595,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 20699
+ }
+}

@@ -835,3 +835,38 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 
 ### 확인한 것
 설계도 [`#prototype-finish`](../design-book/parts/prototype-finish.md) 「확인」에 명령·종료 코드. Ren'Py 8.5.3: lint 0, 7월 예외 걷기(단언 18)와 새얀 혼자 5월 걷기(단언 11) PASS. 안 함: 나츠 짧은 결말의 Ren'Py 걷기(Python 시험만), 전체 시험 묶음.
+
+## 원고 검토 관문 · 관계 원본 · 협업 검토 · 다중 모델 시험 (2026-11-28) · 브랜치 `claude/review-gate`
+
+한 줄 요약: 생성 대사는 자동 검토 노드(대사 검토와 같은 기준)와 사람 결정(CLI 또는 협업 사이트)을 거쳐 **원고**(`lines/*.json`)로 승격되고, 시드는 원고만으로 만든다. 히로인마다 관계·말투 수준 시간표는 관계 원본 한 곳에서 읽는다. 설계도: [`#review-gate`](../design-book/parts/review-gate.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-GATE-01 | 관계 원본: 배역마다 관계(동기·선배·조교), 결정 번호, 첫 만남 사건, 달마다 기본 판. `voice relations [--check]`가 시드 `cast.relation`·첫 만남·프로필 달 조건·원고 `registers`와 맞는지 본다 | 구현됨 | `db/voice/relations.json`, `db/tools/voice/relations.py` | Founder 2026-11-27, EV38, F35·F39·F41·F42·F43·F72·F91 |
+| FS-GATE-02 | 패킷 v3에 `sceneContext.relation`(관계·기본 판·첫 만남 전인지·결정), `speechTiers` 첫째 = 기본 판. 프롬프트 `heroine_reaction.v5`. 말투 검사 문맥에 `beforeFirstMeeting`. 관계 원본에 없는 배역은 P022 | 구현됨 | `packet.py`, `contracts.speech_ctx`, `db/prompts/heroine_reaction.v5.md` | 같음 |
+| FS-GATE-03 | 자동 검토 노드 `gate review`: 사건마다 모델 1회. 패킷 = 대사 검토 사건 패킷 + `candidates`(판마다 문장, 바꿀 원고 줄, 규칙 점수·꼬리표, 관계 블록, 닿는 단계, 말투 판정). 출력 `manuscript_gate` v2를 대사 검토와 같은 파서로 검사(L002~L011). `gate_review`에 판정·점수·표시·영수증 | 구현됨 | `gate.py`, `linereview.validate_review`, `db/prompts/manuscript_gate.v1.md` | Founder 2026-11-27 |
+| FS-GATE-04 | 사람 결정 `gate decide ID pass|reject|edit-pass [--tier T --text X]… [--over-auto]`: 고친 판은 말투 검사기로 다시 본다. 대기 중 거절은 후보 rejected | 구현됨 | `gate.py` | 같음 |
+| FS-GATE-05 | 승격 `gate promote [IDs] --write-manuscript`: 원고의 그 히로인 첫 반응 자리(같은 줄 ID)에 `{speaker,text,generated}`를 쓰고 승인 원본의 그 칸을 지우고, 준비 사본에서 seed-scenes·시드 검사 뒤 DB-06 job(`manuscript_promote`)으로 교체. `gate revert`로 바꾸기 전 줄을 되돌림 | 구현됨 | `gate.py`, `linesonly.stage(lines_dir, lines_changes)`, `jobs.py`, `scene_seed.promoted_override` | DB-03, DB-06 |
+| FS-GATE-06 | `review verify`가 원고 생성 줄 ↔ 대기열 ↔ 결정 ↔ 시드 출처를 맞추고, 한 칸이 승인 원본과 원고에 함께 있으면 `slot_twice` | 구현됨 | `gate.verify`, `linesonly.verify(promoted=)` | 같음 |
+| FS-GATE-07 | 협업 사이트 「원고 검토」: 후보·지금 원고·선택지·규칙 점수와 감정·관계·말투·자동 검토를 보고 통과/거절/고쳐서 통과 → `collab_changes` 새 종류 `review.decision`. `collab pull`은 목록만, `--accept-reviews`일 때 결정 기록 → 승격. 원고 생성 줄은 사이트에서 잠김, `apply-changeset`은 `PROMOTED_LINE`으로 거절 | 구현됨(배포 전) | `tools/collab-site/`, `site.py`, `site_guard.py`, `pull.py`, 마이그레이션 `20261128000000_review_decision.sql` | Founder 2026-11-27 |
+| FS-GATE-08 | 모델 경로 `--route provider:model:effort`: Grok은 `bin/loom-agent`, Claude는 `claude -p`(도구 없음, 세션 저장 없음). 영수증(host·공급자·모델·노력·보고 모델·시간·비용·입력/출력 해시). 기본은 등록부 binding | 구현됨 | `runner.py`, `__init__.py` | Founder 2026-11-27 |
+| FS-GATE-09 | 시험 `trial`: 같은 세 패킷 × 생성 경로 다섯 × 검토 경로 둘, 버리는 대기열, 보고 두 개. `--canned`로 녹음만으로 다시 만듦 | 구현됨 | `trial.py`, `db/tests/fixtures/agentq_canned_trial/`, `docs/design/voice/reports/generation-trial.md`·`reviewer-comparison.md` | 같음 |
+
+### 동작 흐름
+1. `generate`(기본 binding) → ingest(형식·말투·규칙) → 대기열 pending.
+2. `gate review`(검토 경로는 `--route`로 고름) → `gate_review`.
+3. 사람 결정: `gate decide` 또는 사이트(`gate export` → `collab site --review-queue` → 배포 → 사이트에서 결정 → `collab pull --accept-reviews`).
+4. `MIYEONSI_SEED_AUTHORITY=db-seed python3 db/tools/agentq.py gate promote --write-manuscript` → 원고·승인 원본·시드 교체(job).
+5. `yeardb.py export`로 게임 자료. `review verify`로 확인.
+
+### 경계와 예외
+- 자동 상태 fail이면 사람 통과만으로 승격하지 않는다(`--over-auto`와 메모가 필요).
+- 고쳐서 통과는 모든 판을 같은 뜻으로 고쳐야 한다(한 판만 고치면 `VARIANT_CONTENT_DRIFT`로 G034).
+- 협업 결정의 `gateKey`가 지금 검토와 다르면 낡은 결정(G060). 묶음에 검토 결정과 다른 변경이 섞이면 거절.
+- 단계 비트 단계별 반응, `textByFocus` 선택지, 기억 선택지는 여전히 대상이 아니다(G021·R012).
+- 모델 경로 실패는 그 사건만 미실행으로 두고 다른 경로로 바꾸지 않는다.
+
+### 확인한 것
+- `python3 db/tests/test_review_gate.py` (17) 통과. 기존 `test_generation_pipeline`, `test_agentq_*`, `test_f20_*`, `test_voice_check`, `python3 -m unittest db.tests.test_eventsys_ranges db.tests.test_collab db.tests.test_collab_pull` 통과(PR 본문 「확인」의 exit code).
+- `voice relations --check`, `voice scene-report --check`, `voice quick-report --check`, `eventsys ranges --check`, `review verify`(공유 대기열), `collab site --review-queue` + `collab guard` 통과.
+- 실제 모델 실행: 생성 15회, 검토 경로 둘 × 큐 여섯(보고 두 개). Ren'Py는 실행하지 않음(커맨더 몫).

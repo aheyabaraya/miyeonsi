@@ -28,6 +28,13 @@ the rule value already in `effect`). The override carries every speech tier: the
 line's `base_tier`, the others become `line_variant` rows, and each written row gets a `content_provenance` row
 (candidate, run, input hash). An override that no longer fits (option gone, stage-split reaction, a third
 speaking heroine against EV35, a textByFocus option) fails the build.
+
+Promoted lines (manuscript review gate, 2026-11-28): a reaction item in the lines file may carry
+`generated` (written only by `agentq gate promote`): {tiers, emotionTag, candidateID, runID, inputHash,
+approvedAt, ...provenance}. Its `text` is the line in the event's register for that heroine (the relation
+base tier), `generated.tiers` holds the other speech tiers. It is built exactly like an override row (base
+tier, line_variant, emotion tag, content_provenance), from the manuscript alone. A slot that is both promoted
+in the manuscript and still in the override source fails the build (one writer per slot).
 Usage (repo root): python3 -m db.tools.eventsys seed-scenes
 """
 import json
@@ -361,24 +368,39 @@ def _conclusion_flags(builder, eid):
             'runtime_ready': 1})
 
 
-def build(seed_dir=None, overrides_path=None, scenes_path=None):
+def build(seed_dir=None, overrides_path=None, scenes_path=None, lines_dir=None):
     """Rebuild the owned seed rows in `seed_dir` (default db/seed) with the approved-override source.
 
-    scenes_path: a staged scenes.json (agentq scene approval validates a draft before it replaces the source)."""
+    scenes_path: a staged scenes.json (agentq scene approval validates a draft before it replaces the source).
+    lines_dir: a staged lines folder (agentq gate promotion validates the manuscript before it replaces it)."""
     global SEED
     saved = SEED
     SEED = pathlib.Path(seed_dir) if seed_dir else saved
     try:
-        return _build(load_overrides(overrides_path), pathlib.Path(scenes_path or SCENE_DIR / 'scenes.json'))
+        return _build(load_overrides(overrides_path), pathlib.Path(scenes_path or SCENE_DIR / 'scenes.json'),
+                      pathlib.Path(lines_dir or SCENE_DIR / 'lines'))
     finally:
         SEED = saved
+
+
+def promoted_override(item, cast_id, register):
+    """An override-shaped row for a promoted manuscript reaction (`generated` block, agentq gate promote)."""
+    gen = item['generated']
+    tiers = dict(gen.get('tiers') or {})
+    if register in tiers or not isinstance(item.get('text'), str):
+        raise ValueError(f'promoted line for {cast_id}: text must be the {register} line and tiers the others')
+    lines = dict(tiers, **{register: item['text']})
+    return {'castID': cast_id, 'stage': None, 'baseTier': register, 'lines': lines,
+            'emotionTag': gen.get('emotionTag'), 'candidateID': gen['candidateID'], 'runID': gen['runID'],
+            'inputHash': gen['inputHash'], 'approvedAt': gen['approvedAt']}
 
 
 def _speaking_heroines(rows):
     return {SPEAKER_CAST[r['speaker']] for r in rows if r['speaker'] in SPEAKER_CAST}
 
 
-def _build(overrides, scenes_path):
+def _build(overrides, scenes_path, lines_dir=None):
+    lines_dir = pathlib.Path(lines_dir or SCENE_DIR / 'lines')
     pending = dict(overrides)
     scenes = json.loads(scenes_path.read_text())
     art = json.loads((SCENE_DIR / 'art.json').read_text())['scenes']
@@ -391,7 +413,9 @@ def _build(overrides, scenes_path):
     gated_options = []
     for ev in scenes['events']:
         prefix, entry_id, where = MONTH[ev['eventID']]
-        lines = {s['sceneID']: s for s in json.loads((SCENE_DIR / 'lines' / (ev['eventID'] + '.json')).read_text())['scenes']}
+        lines_doc = json.loads((lines_dir / (ev['eventID'] + '.json')).read_text())
+        lines = {s['sceneID']: s for s in lines_doc['scenes']}
+        registers = lines_doc['registers']
         beats = {r['beatID']: r for r in table[ev['eventID']]}
         group = 'p3.common.' + prefix
         date = MONTH[ev['eventID']][1][-10:]
@@ -545,8 +569,20 @@ def _build(overrides, scenes_path):
                         if spec:
                             b.line(eid, None, 'response', oid, rseq, r['speaker'], mem[cid], when=spec); rseq += 1
                         used.add(cid)
+                    if cid and 'generated' in r:
+                        if cid in ovr:
+                            raise ValueError(f'approved line {oid} {cid}: promoted in the manuscript and still in '
+                                             'the override source (one writer per slot)')
+                        if r is not next(x for x in opt['reactions'] if SPEAKER_CAST.get(x['speaker']) == cid):
+                            raise ValueError(f'promoted line {oid} {cid}: only the heroine\'s first reaction may be promoted')
+                        row = promoted_override(r, cid, registers[cid])
+                        b.line(eid, None, 'response', oid, rseq, r['speaker'], r['text'], override=row); rseq += 1
+                        continue
                     b.line(eid, None, 'response', oid, rseq, r['speaker'], r['text'],
                            override=ovr.pop(cid, None) if cid else None); rseq += 1
+                if any('generated' in r for r in opt.get('reactions', [])) and \
+                        len(_speaking_heroines(opt.get('reactions', []))) > 2:
+                    raise ValueError(f'promoted line {oid}: a third speaking heroine (EV35 allows two)')
                 if ovr and len(_speaking_heroines(opt.get('reactions', [])) | set(ovr)) > 2:
                     raise ValueError(f'approved line {oid}: a third speaking heroine (EV35 allows two)')
                 for cid, row in sorted(ovr.items()):    # add: no authored reaction by this heroine

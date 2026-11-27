@@ -320,6 +320,34 @@ erDiagram
 
 세이브 영향: 없음(문장만 바뀜, 구조 지문 그대로). 이번 PR에 커밋된 승인 대사는 설계도 7절에 적은 것뿐이다.
 
+## 3-2 원고 검토 관문 (2026-11-28)
+
+`agent.db`에 표 두 개를 더했다(열기만 해도 생김, 후보 표와 `user_version` 3 그대로). `approval_job.kind`에 `manuscript_promote`를 더했다(SQLite는 CHECK를 못 바꿔 표를 다시 만들고 행은 그대로 옮김). 시드 표 모양은 바뀌지 않았다. 원고 반응 줄에 선택 칸 `generated`가 생겼다.
+
+```mermaid
+erDiagram
+  candidate ||--o{ gate_review : "후보 · 검토한 줄 sha · 경로마다 하나"
+  candidate ||--o{ gate_decision : "사람 결정 (CLI · collab)"
+  gate_review ||--o{ gate_decision : "본 검토"
+  gate_decision ||--o| approval_job : "promoted_job · reverted_job"
+  lines_json_generated ||--|| candidate : "generated.candidateID"
+  lines_json_generated ||--o{ event_line : "seed-scenes (같은 줄 ID)"
+  event_line ||--o{ line_variant : "다른 판"
+  event_line ||--o| content_provenance : "후보·실행·입력 해시"
+```
+
+| 표·파일 | 한 줄 뜻 | 기본 키 | 규칙 |
+|---|---|---|---|
+| `gate_review` (agent.db) | 자동 검토 1건: 후보 × 검토한 줄 × 경로 | review_id, 유일 (candidate_id, lines_sha256, provider, model, effort) | host·공급자·모델·노력·실행 ID·입력/출력 해시·보고 모델·모델 판정·자동 상태·점수 1~5·표시·메모 |
+| `gate_decision` (agent.db) | 사람 결정 1건 | decision_id, 유일 source_ref(협업 행) | pass·reject·edit_pass(고친 줄·말투 판정 필수)·over_auto·출처(cli·collab)·promoted_job·reverted_job |
+| `approval_job` kind `manuscript_promote` | 승격·되돌리기 1회 | job_id | DB-06 그대로 |
+| 원고 `lines/*.json` 반응 줄 `generated` (git) | 원고에 올라간 생성 대사 | (사건, 장면, 선택지, 히로인 첫 반응) | 쓰는 쪽 `gate promote`/`revert` 하나. `text` = 원고 `registers` 판, 다른 판은 `generated.tiers` |
+| `agent-approved.jsonl` (git) | 원고 승격 전 승인 줄 | (eventID, beatID, optionID, castID, stage) | 한 칸은 이 파일이나 원고 중 하나에만(`slot_twice`) |
+| `db/voice/relations.json` (git) | 관계 원본 | castID | 시드 `cast.relation`은 이 값의 거울(`voice relations --check`) |
+| Supabase `collab_changes` op `review.decision` | 공개 사이트의 검토 결정 | id | 새 마이그레이션 `20261128000000_review_decision.sql`: 연산 목록 + 모양 검사(`/candidates/<id>`, decision 값, 4KB) |
+
+세이브 영향: 없음(이 PR은 원고·시드·게임 자료를 바꾸지 않는다). 승격하면 문장만 바뀌고 줄 ID·구조 지문은 그대로.
+
 ## 4 협업 도구(웹) 입력과 내보내기
 
 | 입력 | 소유 | 시드·게임 출력 |

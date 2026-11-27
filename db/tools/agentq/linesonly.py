@@ -83,10 +83,14 @@ def plan_overrides(path, candidates, run_by_id, speakers, approved_at, effective
     return list(by_slot.values())
 
 
-def stage(seed_dir, overrides_path, override_rows):
-    """Run seed-scenes on a staged copy; return {absolute path: new bytes} for every file that changes."""
+def stage(seed_dir, overrides_path, override_rows, lines_dir=None, lines_changes=None):
+    """Run seed-scenes on a staged copy; return {absolute path: new bytes} for every file that changes.
+
+    lines_changes: {lines file name: new bytes} (manuscript review gate promotion), staged in a copy of
+    `lines_dir` (default: the repository manuscript) so seed-scenes builds from the promoted manuscript."""
     seed_dir = pathlib.Path(seed_dir).resolve()
     overrides_path = pathlib.Path(overrides_path).resolve()
+    lines_dir = pathlib.Path(lines_dir).resolve() if lines_dir else pathlib.Path(scene_seed().SCENE_DIR / 'lines')
     work = pathlib.Path(tempfile.mkdtemp(prefix='agentq-lines-', dir=str(seed_dir.parent)))
     try:
         staged_seed = work / 'seed'
@@ -94,8 +98,14 @@ def stage(seed_dir, overrides_path, override_rows):
         staged_ov = work / overrides_path.name
         ov_bytes = dump_rows(override_rows).encode('utf-8')
         staged_ov.write_bytes(ov_bytes)
+        staged_lines = None
+        if lines_changes:
+            staged_lines = work / 'lines'
+            shutil.copytree(lines_dir, staged_lines)
+            for name, data in lines_changes.items():
+                (staged_lines / name).write_bytes(data)
         try:
-            scene_seed().build(seed_dir=staged_seed, overrides_path=staged_ov)
+            scene_seed().build(seed_dir=staged_seed, overrides_path=staged_ov, lines_dir=staged_lines)
         except ValueError as e:
             raise AgentqError('R002', f'approval refused: seed-scenes refused the approved lines: {e}') from e
         _validate(staged_seed)
@@ -103,6 +113,9 @@ def stage(seed_dir, overrides_path, override_rows):
         old_ov = overrides_path.read_bytes() if overrides_path.exists() else None
         if old_ov != ov_bytes:
             after[overrides_path] = ov_bytes
+        for name, data in (lines_changes or {}).items():
+            if (lines_dir / name).read_bytes() != data:
+                after[lines_dir / name] = data
         names = {p.name for p in seed_dir.glob('*.jsonl')} | {p.name for p in staged_seed.glob('*.jsonl')}
         for name in sorted(names):
             new = (staged_seed / name).read_bytes() if (staged_seed / name).exists() else None
@@ -163,10 +176,18 @@ def apply(ctx, conn, after, candidate_ids, commit):
     return job['jobID']
 
 
-def verify(conn, seed_dir, overrides_path, effective_lines):
-    """MISMATCH lines for the lines-only path: override rows vs queue, and seed provenance vs override rows."""
+def verify(conn, seed_dir, overrides_path, effective_lines, promoted=None):
+    """MISMATCH lines for the lines-only path: override rows vs queue, and seed provenance vs override rows.
+
+    promoted: {candidateID: override-shaped row} of manuscript-promoted lines (gate.promoted_rows); they own
+    their seed provenance like override rows, and a slot may not be in both."""
     out = []
     rows = load_rows(overrides_path)
+    promoted = promoted or {}
+    held = {(r['eventID'], r['beatID'], r['optionID'], r['castID'], r['stage']) for r in rows}
+    for cid, prow in sorted(promoted.items()):
+        if (prow['eventID'], prow['beatID'], prow['optionID'], prow['castID'], prow['stage']) in held:
+            out.append(f'MISMATCH slot_twice {cid} (promoted in the manuscript and still in the override source)')
     by_cand = {}
     for r in rows:
         by_cand[r['candidateID']] = r
@@ -193,7 +214,7 @@ def verify(conn, seed_dir, overrides_path, effective_lines):
             continue
         cid = p['candidate_id']
         seeded.add(cid)
-        r = by_cand.get(cid)
+        r = by_cand.get(cid) or promoted.get(cid)
         if r is None:
             out.append(f'MISMATCH seed_without_override {cid}')
             continue
@@ -208,7 +229,7 @@ def verify(conn, seed_dir, overrides_path, effective_lines):
                 out.append(f'MISMATCH seed_bytes line_variant {p["seed_row_key"]}')
         if p['run_id'] != r['runID'] or p['input_hash'] != r['inputHash']:
             out.append(f'MISMATCH input_hash {cid}')
-    for cid in sorted(set(by_cand) - seeded):
+    for cid in sorted((set(by_cand) | set(promoted)) - seeded):
         out.append(f'MISMATCH not_seeded {cid} (run seed-scenes)')
     for job in jobs.open_jobs(conn):
         out.append(f'MISMATCH open_job {job["job_id"]} (run review recover)')
