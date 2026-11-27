@@ -81,6 +81,9 @@ Domain: design · Type: spec · Audience: internal
 | `slots` | 이 비트에 설 수 있는 자리(`@main`, `@drift`, `@focus` 등) |
 | `situation` | 상황 태그(04 `situation_tag`, 함정 판정용) |
 | `options` ×3 | `family`(`personality`/`authored`/`memory`), `appeal`(극), `authored`(자리별 고정값), `favors`(챙기는 자리), `sootheFor`(달래는 감정), `recall`(꺼내는 기억 ≤2), `writes`(켜는 기억), `flow`(다음 비트 / 사건 끝 / +5면 다음 비트) |
+| `scoreFocus` | 점수 초점 정책(PR #50 검토, 2026-11-27): `shared`(묶인 자리 모두 + 가능) 또는 `rotate`(한 히로인 쪽). 비우면 기억·편들기·`@focus` 비트는 `shared`, 나머지는 `rotate`. **자리 목록을 데이터에 쓰지 않는다**: 누가 +를 받는지는 `eventsys/rules.py` `plan` 한 규칙이 정한다(2.3 ①½) |
+
+사건 칸에는 `pacing.mainChances`(그 사건에서 `@main`이 +5를 받을 수 있는 기회 수, EV16 안 A: 3월 3 · 5월 1 · 7월 2 · 10월 2)를 둔다. 생성기는 이 정책 두 가지만 내고, 계산된 자리·조건은 `seed-scenes`가 같은 규칙으로 만든다(시드 `template_beat.extra_json.scoreFocus`·`showWhenConditionID`, 사건 `extra_json.pacing`. 내보낼 때 정책 칸은 빠지고 `showWhen` 조건만 나간다).
 
 ### 2.2 감정·호감·기억이 화면에 보이는 법 (대사를 곱하지 않음)
 
@@ -102,6 +105,12 @@ Domain: design · Type: spec · Audience: internal
            상황 태그 × 선택지 intent × 유형으로 미리 정한 값([traps.md](traps.md))
            기억(recall): 꺼내는 기억 중 하나라도 켜졌으면 +5, 아니면 0
    편들기:  `favors` 선택이면 극·고정값 결과는 편든 히로인에게만, 다른 히로인은 0
+①½ 점수 초점 (PR #50, `rules.plan`·`rules.may_gain`): 그 비트에서 + 를 받을 수 있는 자리가 아니면 +5 → 0.
+           `rotate` 비트는 한 히로인(그 해 기회가 가장 적은 사람 → 이 사건이 첫 만남인 사람 →
+           덜 최근에 고른 사람 → 자리 순서)에게만 열리고, 그 히로인이 없으면 비트를 건너뛴다(선택·효과 없음).
+           `@main`은 사건의 `pacing.mainChances`만큼(기억 비트 → 혼자 선 비트 → 공유 비트 → 남으면 고르게
+           띄운 `rotate` 비트). 몫을 넘어 `@main`에게 닫힌 공유 비트도 열린 히로인이 없으면 건너뛴다.
+           9/20(모든 창이 열린 뒤)부터 `rotate` 비트는 `@main` 밖 모두에게 열린다
 ② 달래기   이 선택이 그 히로인의 켜진 감정을 풀어 주면(`soothe_for_emotion`) 이동 없이 결과 그대로,
            그 감정은 반드시 꺼진다
 ③ 감정 이동 그 히로인에게 켜진 감정이 있으면 한 칸 이동(04 1.2): +5→0 / 0→−5 / −5→0 / 그대로.

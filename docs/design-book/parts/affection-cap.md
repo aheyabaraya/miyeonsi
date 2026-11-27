@@ -31,7 +31,9 @@ flowchart LR
 
 모두 계산기 자료·시드 → `score-table` → `seed-scenes` → `yeardb export` 경로로 바꿨다. 선택지 3개 규칙·함정 자리·ID·선택 효과는 그대로. 새얀 51사건은 활동 12개의 해금일만 바꿨다(원고 `saeyan-year.draft.json`은 그대로, 시드가 정본).
 
-| 무엇 | 전 | 뒤 | 이유 |
+> **2026-11-27 플레이 점검·PR #50 검토 뒤 바뀜([`#no-lose-beats`](docs/design-book/parts/no-lose-beats.md)):** 아래 `capSlots` 행은 #48 때 값이다. 지금은 데이터에 자리 목록이 없고 규칙 하나(`rules.plan`)가 템플릿 정책(`scoreFocus`, `pacing.mainChances`)으로 정한다. `rotate` 비트는 한 히로인 쪽으로 열리고 그 히로인이 없으면 건너뛴다. 사다리·활동 해금일·창은 그대로.
+
+| 무엇 | 전 | 뒤 (#48) | 이유 |
 |---|---|---|---|
 | 3월 b2·b3·b4 (`capSlots`) | 새얀만 | 새얀·루아·나츠 | 첫 만남 날 몰아주기 없앰. 루아·나츠는 b5(산책)·b6(약속)에서만 +5 (각 +10) |
 | 5월 b1 | 새얀 | 새얀·루아 | 루아는 5월에 b3 하나만(+5) |
@@ -119,12 +121,16 @@ R8(letter, 5·7·10월 호감, 시작 0): 새얀 40 / 65 / 95(F16 60 / 75 / 100)
 
 이 작업에서 돌린 것(시험 파일 아님): `eventsys validate|count|budget|score-table --check|ranges --check|scenes`, `voice scene-report --check`, `yeardb.py export|check`(9파일 일치), `migrate.py --check`(판 14), `save_compat.py check`(인벤토리 11, 이전 줄 7), `build_annual_module.py --check`, 증인 생성기와 20개·24칸 재생, 선택지 167개 덮임 확인. 단위 시험·Ren'Py는 돌리지 않았다(별도 러너). budget 출력: `.work/miyeonsi-f16/f83b-budget-f16.txt` · `f83b-budget-before.txt` · `f83b-budget-after.txt`(1차) · `f83b-budget-after-a.txt`(안 가).
 
+## 이번에 바뀐 점
+
+- 2026-11-27 플레이 점검·PR #50 검토 뒤: 「바꾼 데이터」 표 위에 지금 방식(자리 목록 대신 규칙 `rules.plan`, `rotate` 비트 건너뛰기, 계산기 R11·R12)을 적었다. 창·사다리·활동 해금일·R3·R9·R10 기준은 그대로다. R3·R9·R10 모두 통과한다(새얀만 등장한 사건은 보이는 비트 1개, Founder 안 나). 자세히 [`#no-lose-beats`](docs/design-book/parts/no-lose-beats.md).
+
 ## 검토할 것 · 알아야 할 것
 
 1. **대가: 9/20 뒤 활동 칸은 10개뿐이다.** a03~a12가 모두 9/20 이후에 열리므로, 한 회차에 새얀 활동 12개와 셋째 조사(current-interference)를 함께 할 수 없다(나인기 b06·b07도 못 넣음). 해피 엔딩(조사 3개 필요)을 노리면 새얀 활동은 많아야 11개다.
 2. 봄·여름 활동이 가을 뒤로 밀린다(예: a06 「철수 뒤 남은 간식」은 5월 축제 뒤 이야기인데 10/25부터, a07 「새얀이 고른 도서관」). 활동 대사의 계절·순서 문구 검토가 필요하다. 원고(`saeyan-year.draft.json`)는 그대로 두고 시드가 정본이다.
 3. 시작대 20~40은 5/24~7/19에 80(의도한 앞서 출발). 새얀 시작 40이 5/24로 가장 이르다.
-4. 루아·나츠의 3월 b2~b4·5월 일부 비트, 새얀의 7월 b4·b5는 점수 없는 선택(틀리면 감점만)이 된다. 대사는 그대로, 화면 표시 없음.
+4. ~~루아·나츠의 3월 b2~b4·5월 일부 비트, 새얀의 7월 b4·b5는 점수 없는 선택(틀리면 감점만)이 된다.~~ 플레이 점검(2026-11-27)에서 거절됨. 지금은 모든 비트에 누군가 +인 선택지가 있다(R11, [`#no-lose-beats`](docs/design-book/parts/no-lose-beats.md)).
 5. 사다리 층 날짜·비트(2·1·3)는 사다리 사건을 쓸 때의 설계 자료다. 아직 게임에 사다리 사건은 없다.
 
 ## 문서

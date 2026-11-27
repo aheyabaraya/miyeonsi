@@ -95,6 +95,8 @@
     "eventID": "ev.2024-03.opening",
     "templateID": "tpl.monthly.v1",
     "monthKey": "2024-03",
+    "date": "2024-03-29",
+    "pacing": {"mainChances": 3, "source": "EV16 option A (Founder 2026-11-27, PR #50 review)"},
     "title": "개강총회 날",
     "sourcePages": [
       3,
@@ -141,7 +143,7 @@
     "beats": [
       {
         "beatID": "m03.b1",
-        "capSlots": ["@main"],
+        "scoreFocus": "rotate",
         "order": 100,
         "place": "loc.business_hall",
         "slots": [
@@ -178,7 +180,7 @@
       },
       {
         "beatID": "m03.b2",
-        "capSlots": ["@main"],
+        "scoreFocus": "rotate",
         "order": 200,
         "place": "loc.business_hall",
         "slots": [
@@ -207,7 +209,7 @@
       },
       {
         "beatID": "m03.b3",
-        "capSlots": ["@main"],
+        "scoreFocus": "rotate",
         "order": 300,
         "place": "loc.cafeteria",
         "slots": [
@@ -236,7 +238,7 @@
       },
       {
         "beatID": "m03.b4",
-        "capSlots": ["@main"],
+        "scoreFocus": "rotate",
         "order": 400,
         "place": "loc.student_hall",
         "slots": [
@@ -265,6 +267,7 @@
       },
       {
         "beatID": "m03.b5",
+        "scoreFocus": "shared",
         "order": 500,
         "place": "loc.main_gate",
         "slots": [
@@ -318,6 +321,7 @@
       },
       {
         "beatID": "m03.b6",
+        "scoreFocus": "shared",
         "order": 600,
         "place": "loc.main_gate",
         "slots": [
