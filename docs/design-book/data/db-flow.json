@@ -409,7 +409,7 @@
      "type": "game"
     }
    ],
-   "text": "`python3 db/tools/yeardb.py export` 한 번이 게임 콘텐츠 파일을 모두 쓴다: `year.json`, actor JSON 4개, `annual-bundle.json`(같은 실행에서 다시 만듦), 판 5 `story.json`·`text.ko.json`, 개발 채널만 `story.notes.json`. 모두 계산한 뒤에만 쓰고, 하나라도 실패하면 아무것도 안 바꾸고 1(Unity 협업 맞춤 고리 #37도 이 명령을 부른다). `--list`는 목록만. 토큰을 이름으로 풀고, 준비 안 된 플래그는 뺀다. 배역에 `relation`과 말투 프로필에서 만든 `speechTiers`를 넣는다(시드가 `tier.*` 플래그를 등록했을 때)."
+   "text": "`python3 db/tools/yeardb.py export` 한 번이 게임 콘텐츠 파일을 모두 쓴다: `year.json`, actor JSON 4개, `annual-bundle.json`(같은 실행에서 다시 만듦), 판 5 `story.json`·`text.ko.json`, 개발 채널만 `story.notes.json`. 모두 계산한 뒤에만 쓰고, 하나라도 실패하면 아무것도 안 바꾸고 1(Unity 협업 맞춤 고리 #37도 이 명령을 부른다). `--list`는 목록만. 토큰을 이름으로 풀고, 준비 안 된 플래그는 뺀다. 배역에 `relation`과 말투 프로필에서 만든 `speechTiers`를 넣는다(시드가 `tier.*` 플래그를 등록했을 때). F16 런타임: 여러 비트 사건은 `beatChain`(구조 칸)으로, 비트 하나짜리 옛 사건은 바이트 그대로. 등장·점검 행이 있으면 `rules.eventOutcome`·`rules.dropout`과 사건 `conclusion`·`checkpoint`·`presence`를 내보낸다(F166 없앰)."
   },
   {
    "id": "k1",
@@ -496,7 +496,7 @@
      "type": "game"
     }
    ],
-   "text": "게임은 SQLite를 열지 않는다(Ren'Py 내장 Python에 sqlite3 없음). 시작할 때 `compile_catalog`로 엄격 검사. 한 사건의 효과 대상은 사건 주인과 등장한 히로인 안에서만 허용된다(PR 8, `Cross-cast authored binding`). 장면 채우기(PR #29): 화면이 목업과 같음(정보 띠는 사건 `sceneInfo`, 배경은 장면 ID로 `year.json` `scenes`), 최종 초상 3장(`motionMode: portrait`), 3/29 `p3.common.opening_gate`. 2차: 4개 사건 30장면이 게임 사건 30개(10월은 새 날 10/24), 이름표 색 토큰(`speakers.*.nameColor`). 후속(2026-11-26): 3/29 마무리 `p3.common.m03.end`가 나츠 `introduced`를 켠다 → 카사노바의 눈·점검·이탈이 나츠도 본다. 구조 지문 `fc91d2b5…`, 이전 줄 `flagBackfill`. **판 5 전환(2026-11-26):** 본편은 `content_loader`로 `story.json` + `text.ko.json`을 읽는다. `year.json`은 개발용 루아 슬라이스·모듈 검토만, `annual-bundle.json`은 게임이 안 읽음. 구조 지문 새얀 `96e5b67e…`·루아 `39166ae7…`, main 구조에서 추가형 자동 이전(새 이전 줄 없음)."
+   "text": "게임은 SQLite를 열지 않는다(Ren'Py 내장 Python에 sqlite3 없음). 시작할 때 `compile_catalog`로 엄격 검사. 한 사건의 효과 대상은 사건 주인과 등장한 히로인 안에서만 허용된다(PR 8, `Cross-cast authored binding`). 장면 채우기(PR #29): 화면이 목업과 같음(정보 띠는 사건 `sceneInfo`, 배경은 장면 ID로 `year.json` `scenes`), 최종 초상 3장(`motionMode: portrait`), 3/29 `p3.common.opening_gate`. 2차: 4개 사건 30장면이 게임 사건 30개(10월은 새 날 10/24), 이름표 색 토큰(`speakers.*.nameColor`). 후속(2026-11-26): 3/29 마무리 `p3.common.m03.end`가 나츠 `introduced`를 켠다 → 카사노바의 눈·점검·이탈이 나츠도 본다. 구조 지문 `fc91d2b5…`, 이전 줄 `flagBackfill`. **판 5 전환(2026-11-26):** 본편은 `content_loader`로 `story.json` + `text.ko.json`을 읽는다. `year.json`은 개발용 루아 슬라이스·모듈 검토만, `annual-bundle.json`은 게임이 안 읽음. 구조 지문 새얀 `96e5b67e…`·루아 `39166ae7…`, main 구조에서 추가형 자동 이전(새 이전 줄 없음). F16 런타임(2026-11-27): 공통 사건 4개가 사건 하나(비트 사슬)로 돌고, 사건 끝 결론이 결론 플래그·이탈·점검·다음 등장을 정한다(`groupOutcome` 우회 없앰). 정보 띠·배경 영상·소리는 비트 값(`beat_meta`). 옛 세이브는 `eventMerge` 이전 줄로 열린다."
   },
   {
    "id": "verify",
@@ -571,7 +571,7 @@
      "type": "check"
     }
    ],
-   "text": "`python3 -m db.tools.eventsys validate|count|budget|scenes|ranges`. 3월 `first-month.event.json`과 5·7·10월 `fixtures/prototype.events.json`을 읽고, 점수 규칙은 `rules.py` 한 곳(시드 `rule_pole_affection`·`emotion`·`type_trap`), 사건 끝은 `conclude.py`(`p2_core`와 같은 결과 시험). 새얀 51사건과 달력은 `year.json`에서 읽는다. `ranges`(F43): 장면(도입·비트) × 히로인 76줄의 선택 직전 호감 최소·최대·단계·칸·말투 수준을 `build/eventsys/stage_ranges.jsonl`(git 밖)과 `data/stage_ranges_prototype.csv`로 낸다. 사건 시작은 달력 실행(`opt` 가장 높은 시작 / `min` 가장 낮은 시작 + 등장 하한), 사건 안은 비트마다 `rules.score` 최소·최대. 말투 검사기와 `agentq` 묶음이 읽는다(`agentq`는 `game_event_id`·`game_beat_id`·`game_cast_id`로). `ranges --check`는 시드 `stage_split`이 단계 비트(`stageBeat`)와 다르면 `E_STAGE_SPLIT`으로 실패한다. `seed-scenes`는 단계 비트에 `stage_split = 1`, 사건에 처음 나온 히로인(앞 사건이 `introduced`를 안 켠 사람, 지금 나츠)에게 마무리 장면 완료 `introduced`를 단다. 말투 수준은 관계가 비면 둘 다, 있으면 말투 검사기 `tier_for`. 달력 실행은 장면 채우기 게임 사본(`p3.common.m03.*` 등)을 건너뛴다(두 번 세지 않음). 5·7·10월 빈값(5월 b2·b4, 7월 b2·b4, 10월 b4·b5)은 장면 채우기에서 채워 미정 입력 0. 함정 수는 `trapSlots` 자리만 센다."
+   "text": "`python3 -m db.tools.eventsys validate|count|budget|scenes|ranges`. 3월 `first-month.event.json`과 5·7·10월 `fixtures/prototype.events.json`을 읽고, 점수 규칙은 `rules.py` 한 곳(시드 `rule_pole_affection`·`emotion`·`type_trap`), 사건 끝은 `conclude.py`(`p2_core`와 같은 결과 시험). 새얀 51사건과 달력은 `year.json`에서 읽는다. `ranges`(F43): 장면(도입·비트) × 히로인 76줄의 선택 직전 호감 최소·최대·단계·칸·말투 수준을 `build/eventsys/stage_ranges.jsonl`(git 밖)과 `data/stage_ranges_prototype.csv`로 낸다. 사건 시작은 달력 실행(`opt` 가장 높은 시작 / `min` 가장 낮은 시작 + 등장 하한), 사건 안은 비트마다 `rules.score` 최소·최대. 말투 검사기와 `agentq` 묶음이 읽는다(`agentq`는 `game_event_id`·`game_beat_id`·`game_cast_id`로). `ranges --check`는 시드 `stage_split`이 단계 비트(`stageBeat`)와 다르면 `E_STAGE_SPLIT`으로 실패한다. `seed-scenes`는 단계 비트에 `stage_split = 1`, 사건에 처음 나온 히로인(앞 사건이 `introduced`를 안 켠 사람, 지금 나츠)에게 마무리 장면 완료 `introduced`를 단다. 말투 수준은 관계가 비면 둘 다, 있으면 말투 검사기 `tier_for`. 달력 실행은 장면 채우기 게임 사본(`p3.common.m03.*` 등)을 건너뛴다(두 번 세지 않음). 5·7·10월 빈값(5월 b2·b4, 7월 b2·b4, 10월 b4·b5)은 장면 채우기에서 채워 미정 입력 0. 함정 수는 `trapSlots` 자리만 센다. `score-table [--check]`: 장면 채우기 점수 표를 계산기 자료와 `rules.score`로 만든다. EV16 `capSlots`(그 자리 +점수 → 0): 공통 사건마다 새얀 +5 기회 2개."
   },
   {
    "id": "voice",
@@ -844,7 +844,7 @@
      "type": "agent"
     }
    ],
-   "text": "`docs/design/scene-fill/scenes.json`(시드 전 설계 데이터). 사건 4개 × 도입·비트·마무리마다 시각·계절·날씨·빛·장소·등장·선택 축·상황·자리 역할·분위기·배경·각색. 값은 앞 사건 흐름에서 정함(F28). `--block <장면 ID>`가 줄 생성 에이전트용 장면 맥락 v1을 만든다. 게임 반영: 3월 b5 → 시드 사건 `p3.common.opening_gate`(`sceneInfo`, 대사 1줄), 배경 26 → 시드 `scene` 행·게임 사본. S010·S011이 게임 쪽과 대조. 장면 `dialogueChannel`(spoken·message)은 대사가 나오는 화면(말투 검사용, F40)."
+   "text": "`docs/design/scene-fill/scenes.json`(시드 전 설계 데이터). 사건 4개 × 도입·비트·마무리마다 시각·계절·날씨·빛·장소·등장·선택 축·상황·자리 역할·분위기·배경·각색. 값은 앞 사건 흐름에서 정함(F28). `--block <장면 ID>`가 줄 생성 에이전트용 장면 맥락 v1을 만든다. 게임 반영: 3월 b5 → 시드 사건 `p3.common.opening_gate`(`sceneInfo`, 대사 1줄), 배경 26 → 시드 `scene` 행·게임 사본. S010·S011이 게임 쪽과 대조. 장면 `dialogueChannel`(spoken·message)은 대사가 나오는 화면(말투 검사용, F40). F16 런타임: `seed-scenes`가 장면 하나를 비트 하나로(`template_beat.scene_id`·`extra_json`, `event_line.beat_id`) 사건 4개를 만들고, 등장 조건·가리기 조건·점검 행을 쓴다."
   },
   {
    "id": "scenechk",

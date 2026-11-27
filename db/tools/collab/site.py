@@ -40,8 +40,12 @@ def _seed(name):
 
 def game_event_id(event_id, scene):
     prefix = MONTH_PREFIX[event_id][0]
+    return 'p3.common.' + prefix
+
+
+def game_beat_id(event_id, scene):
     suffix = 'entry' if scene['kind'] == 'entry' else 'end' if scene['kind'] == 'ending' else scene['sceneID'].split('.')[1]
-    return 'p3.common.' + prefix + '.' + suffix
+    return game_event_id(event_id, scene) + '.' + suffix
 
 
 def stage_ranges():
@@ -50,7 +54,10 @@ def stage_ranges():
     with (ROOT / RANGE_CSV).open(encoding='utf-8-sig', newline='') as stream:
         for row in csv.DictReader(stream):
             out.setdefault(row['game_event_id'], []).append({
-                'castID': row['game_cast_id'], 'min': int(row['min_affection']), 'max': int(row['max_affection']),
+                # The CSV keys rows by scene ID (`beat_id`): entry scenes end in `.entry`.
+                'beatID': row['game_event_id'] + '.' + ('entry' if row['beat_id'].endswith('.entry') else row['beat_id'].split('.')[1]),
+                'castID': row['game_cast_id'],
+                'min': int(row['min_affection']), 'max': int(row['max_affection']),
                 'stages': [int(x) for x in row['stages'].split(';') if x != ''],
                 'speechTiers': [x for x in row['speech_tiers'].split(';') if x]})
     return out
@@ -157,7 +164,7 @@ def site_data(game_preview=False):
             video = (art.get(sid) or {}).get('video')
             present_casts = [SLOT_CAST[s] for s in scene['present'] if s in SLOT_CAST]
             voice_casts = list(HEROINES) if '@focus' in scene['present'] else present_casts
-            event_ranges = {r['castID']: r for r in ranges.get(gid, [])}
+            event_ranges = {r['castID']: r for r in ranges.get(gid, []) if r.get('beatID') == game_beat_id(event['eventID'], scene)}
             voice_ctx = {}
             for cid in voice_casts:
                 cast = cast_by_id[cid]
@@ -204,21 +211,21 @@ def site_data(game_preview=False):
     entries = sorted(_seed('calendar_entry'), key=lambda r: r['date'])
     slots = sorted(_seed('calendar_slot'), key=lambda r: (r['entry_id'], r['seq']))
     events = {r['event_id']: r for r in _seed('event')}
-    choices = {r['event_id']: r for r in _seed('choice')}
+    choices = {(r['event_id'], r['beat_id']): r for r in _seed('choice')}
     options = {}
     for row in sorted(_seed('choice_option'), key=lambda r: (r['event_id'], r['display_order'])):
-        options.setdefault(row['event_id'], []).append(row)
+        options.setdefault((row['event_id'], row['beat_id']), []).append(row)
     effects = {}
     for row in _seed('effect'):
         if row.get('option_id'):
             effects.setdefault(row['option_id'], []).append(row)
     design_of = {}     # scene-fill game event -> design event ID
-    scene_of = {}      # scene-fill game event -> scene ID
+    scene_of = {}      # scene-fill game beat -> scene ID
     for event in scenes_doc['events']:
         for scene in event['scenes']:
             gid = game_event_id(event['eventID'], scene)
             design_of[gid] = event['eventID']
-            scene_of[gid] = scene['sceneID']
+            scene_of[game_beat_id(event['eventID'], scene)] = scene['sceneID']
 
     months = []
     for entry in entries:
@@ -320,8 +327,8 @@ def add_event(row, parent, node, choices, options):
     node(eid, kind, row['title'], {'mandatory': '필수', 'activity': '활동', 'ending': '엔딩'}.get(row['type'], row['type']), parent,
          {'type': row['type'], 'castID': row['cast_id'], 'purpose': row['purpose'], 'scene': row['scene_id'],
           'notBefore': row['not_before'], 'notAfter': row['not_after'], 'repeatPolicy': row['repeat_policy'],
-          'choicePrompt': (choices.get(eid) or {}).get('prompt'),
-          'options': [{'id': o['option_id'], 'text': o['text']} for o in options.get(eid, [])]})
+          'choicePrompt': (choices.get((eid, eid + '.b0')) or {}).get('prompt'),
+          'options': [{'id': o['option_id'], 'text': o['text']} for o in options.get((eid, eid + '.b0'), [])]})
 
 
 def add_scene_fill(design, node, edge, scenes, choices, options, effects):
@@ -334,10 +341,10 @@ def add_scene_fill(design, node, edge, scenes, choices, options, effects):
              {'sceneID': sid, 'gameEventID': info['gameEventID'], 'kind': scene['kind']})
         nxt = order[index + 1]['sceneID'] if index + 1 < len(order) else None
         gid = info['gameEventID']
-        choice = choices.get(gid)
+        choice = choices.get((gid, game_beat_id(design['eventID'], scene)))
         if choice:
             node(choice['choice_id'], 'choice', choice['prompt'], '선택', sid, {'prompt': choice['prompt'], 'family': choice['choice_family']})
-            for option in options.get(gid, []):
+            for option in options.get((gid, game_beat_id(design['eventID'], scene)), []):
                 key = option['option_id'].rsplit('.', 1)[-1]
                 node(option['option_id'], 'option', option['text'], key, choice['choice_id'],
                      {'key': key, 'text': option['text'], 'appeal': option.get('appeal'), 'favorsSlot': option.get('favors_slot'),

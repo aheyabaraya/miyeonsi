@@ -1,6 +1,6 @@
 # 항상 확인할 것
 
-기준: 2026-11-26 · 시드 판 13 · 판 5 내보내기·게임 연결(제작 5단계). 이 장은 PR이 대사·점수·표·검사를 바꿀 때마다 같은 PR에서 고친다([진행 방식](../../process/DESIGN_REVIEW_PROCESS.md) 1절).
+기준: 2026-11-27 · 시드 판 14 · F16 사건 런타임(여러 비트 사건). 이 장은 PR이 대사·점수·표·검사를 바꿀 때마다 같은 PR에서 고친다([진행 방식](../../process/DESIGN_REVIEW_PROCESS.md) 1절).
 
 ## 대사 규칙
 
@@ -29,9 +29,12 @@
 | 장면에 맞는 대사 | 비트마다 시각·계절·날씨·장소·상황이 있고, 대사는 그것과 어긋나지 않는다. 등장하지 않은 자리는 말하지 않는다. 자리 역할은 동작일 뿐 성격 근거가 아니다(성격·말투는 유형 문서만). 기억·결론·점수를 사실처럼 말하지 않는다 | `python3 -m db.tools.eventsys scenes`(S001~S009), 장면 맥락 쓰기 규칙 R1~R6 | F14, F16, F28 |
 | 장면은 흐름에서 | 날씨·시간·등장·빈값은 비트 하나씩이 아니라 앞 사건(같은 날 본편, 앞 공통 사건의 기억·결론, 등장 표)에서 정한다. 사건마다 `flowBasis` | 문서 검토 | F28 |
 | 게임 화면 = 장면 데이터 | 게임 사건의 `sceneInfo`(날씨·시각·장소)와 배경은 `scenes.json` 장면과 같아야 한다. 배경 게임 사본은 등록표 해시와 같고 `year.json` `scenes`가 그 사본을 가리킨다. 정보 띠·배경을 화면 코드에 글자로 박지 않는다 | `scenes` 검사 S010·S011 | Founder 2026-11-26, F30 |
-| 장면 사건 = 게임 사건 | 프로토타입 사건은 장면 하나가 필수 게임 사건 하나. 고칠 때는 `lines/*.json`·`scenes.json`을 고치고 `python3 -m db.tools.eventsys seed-scenes`로 시드를 다시 만든다(손으로 시드 행 고치지 않음). 기존 날짜 앞에 끼우지 않는다(세이브 위치가 밀림) | `seed-scenes`, `save_compat.py check` | 장면 채우기 README 10절 |
+| 사건 하나 = 도입 → 비트 → 마무리 | 프로토타입 공통 사건은 게임 사건 하나(`p3.common.m03` 등)이고 장면은 그 비트다(비트 ID = 옛 장면 사건 ID, 선택·대사 ID 그대로). 고칠 때는 `lines/*.json`·`scenes.json`을 고치고 `python3 -m db.tools.eventsys seed-scenes`로 시드를 다시 만든다(손으로 시드 행 고치지 않음). 다녀간 달력 날을 지우거나 기존 날짜 앞에 끼우지 않는다(세이브 위치) | `seed-scenes`, `save_compat.py check`, `test_scene_fill_flow` | F16 런타임 2026-11-27 |
 | 이름표 색 | 말하는 사람마다 다른 색, 흰 글자 대비 ≥ 3, 쌍 거리 ≥ 18. 색은 시드 `name_color`에만 | `tests/phase8/test_name_colors.py` | Founder 2026-11-26 |
 | 함정 수 | 함정 비트는 `trapSlots`에 적은 자리만 센다(비트당 1, 사건·히로인당 1, 10월 전 히로인당 2) | `model.validate`, `simulate`(같은 규칙) | 04 T2, F23 |
+| 등장한 사람만 | 공통 사건에 등장하지 않은 히로인(하한 미만·탈락·이탈·짝 규칙)은 대사·점수·결론 줄·그 사람을 고르는 선택지가 나오지 않는다(시드 조건 `present`). 선택마다 조건 없는 선택지가 하나 이상 | `seed-scenes` 보고(가린 효과·줄·선택지 수), `p2_core` 「unconditional fallback」 | prototype.md 4.3, F16 런타임 |
+| 점수 표는 계산기에서 | `docs/design/scene-fill/lines/score-table.json`은 손으로 고치지 않는다. 계산기 자료(극·작가 값·함정·`capSlots`)를 고치고 `python3 -m db.tools.eventsys score-table`, `--check`가 최신인지 본다. 새얀 +5 기회는 공통 사건마다 2개(EV16) | `score-table --check` | EV16, 커맨더 2026-11-27 |
+| 사건 구조 변경과 세이브 | 사건을 합치거나 나누면 이전 줄을 더한다. 합치기는 `eventMerge`(고르기 전 사건 처음부터, 고른 뒤 안전한 세이브, 지난 판정은 다시 안 함) | `save_compat.py check`, `test_event_merge` | 세이브 계약 21절, RC2 |
 
 ## 데이터 안전
 
