@@ -509,6 +509,10 @@ def compile_catalog(raw):
     catalog.update(nodes=nodes, choiceIDs=choice_ids)
     for when, owner in catalog.pop('_deferredWhen', []):
         _condition_valid(when, catalog, owner)
+    for event in catalog['events'].values():
+        for beat in event.get('beats', event.get('beatChain', [])) or []:
+            if 'showWhen' in beat:
+                _condition_valid(beat['showWhen'], catalog, event)   # score-focus beat skip (PR #50)
     from narrative_graph import install as install_event_graphs
     install_event_graphs(catalog, require, _effect_valid)
     require(not (catalog['choiceIDs'] & set(nodes)), 'Choice and node identity collision')
@@ -631,6 +635,12 @@ def current_node(state, catalog):
     if node and node.get('stageBinding')=='selectedGameCastID':
         cid=state['route']['chosenGameCastID']; require(cid in catalog['casts'], 'Selected stage actor required')
         return dict(node, activeCastIDs=[cid])
+    by_choice = beat_meta(catalog, node, 'activeCastByChoice') if node and node.get('beat') else None
+    if by_choice:
+        # A beat whose cast depends on an earlier choice (`@focus`, e.g. "the heroine you walked with"):
+        # the exported rows map a chosen option ID to the casts on stage (read-only view, data-driven).
+        chosen = set(state['choicesMade'])
+        node = dict(node, activeCastIDs=next((list(row['castIDs']) for row in by_choice if row['optionID'] in chosen), []))
     if node and catalog['events'][node['eventID']].get('presence'):
         # P4: draw only the heroines who appeared (read-only view).
         return dict(node, activeCastIDs=[c for c in node.get('activeCastIDs', []) if state['relationships'][c]['flags'].get('present')])
@@ -724,9 +734,39 @@ def apply_effect(state,effect,catalog,event):
 def settle(state,catalog):
     _settle(state,catalog)
 
+def _beat_graph(catalog, event_id):
+    """Per beat of one event: its entry node (first reached from the event start) and choice option IDs."""
+    event=catalog['events'][event_id]; entry={}; options={}; seen=set(); queue=[event.get('start')]
+    while queue:
+        nid=queue.pop(0)
+        node=catalog['nodes'].get(nid)
+        if nid in seen or node is None or node.get('eventID')!=event_id: continue
+        seen.add(nid); beat=node.get('beat')
+        if beat and beat not in entry: entry[beat]=nid
+        if node['kind']=='choice':
+            options.setdefault(beat,set()).update(o['id'] for o in node['options']); queue.extend(o['next'] for o in node['options'])
+        elif node['kind']=='branch': queue.extend([c['next'] for c in node['cases']]+[node['otherwise']])
+        elif node.get('next'): queue.append(node['next'])
+    return entry, options
+
+def _skip_to(state,catalog,node):
+    """Score focus (PR #50): a beat whose `showWhen` is false is skipped, entry to next beat, unless a
+    choice of it was already made (an older save inside it keeps its beat). One condition, exported data."""
+    beat_id=node.get('beat'); event=catalog['events'].get(node.get('eventID')) or {}
+    beats=event.get('beats', event.get('beatChain', []))
+    meta=next((b for b in beats if b.get('id')==beat_id), None) if beat_id else None
+    if not meta or 'showWhen' not in meta or evaluate(meta['showWhen'],state,catalog): return None
+    entry, options=_beat_graph(catalog, node['eventID'])
+    if options.get(beat_id,set()) & set(state['choicesMade']): return None
+    later=[b['id'] for b in sorted(beats, key=lambda b: b.get('order',0)) if b.get('order',0)>meta.get('order',0) and b['id'] in entry]
+    require(later, 'Skipped beat has no following beat')
+    return entry[later[0]]
+
 def _settle(state,catalog):
     for _ in range(len(catalog['nodes'])+1):
         node=current_node(state,catalog); require(node is not None,'Missing narrative cursor')
+        skip=_skip_to(state,catalog,node)
+        if skip: state['cursor']['nodeID']=skip; continue
         if node['kind']=='dialogue' and (not evaluate(node.get('condition'),state,catalog) or not _speaks(state,node)): state['cursor']['nodeID']=node['next']
         elif node['kind']=='branch':
             state['cursor']['nodeID']=next((case['next'] for case in node['cases'] if evaluate(case['when'],state,catalog)),node['otherwise'])

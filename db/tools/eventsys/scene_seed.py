@@ -19,6 +19,7 @@ Rerunnable: rows it owns are removed first (event IDs `p3.common.m03|m05|m07|m10
 Usage (repo root): python3 -m db.tools.eventsys seed-scenes
 """
 import json
+from . import rules
 from .model import ROOT
 
 SEED = ROOT / 'db/seed'
@@ -236,13 +237,13 @@ class Builder:
         for seq, cid in enumerate(targets):
             self.t['event_cast_binding'].append({'event_id': eid, 'cast_id': cid, 'role': 'effect_target', 'seq': seq})
 
-    def beat(self, eid, bid, order, scene, kind, stage_split, extra):
+    def beat(self, eid, bid, order, scene, kind, stage_split, extra, focus_from=None):
         self.t['template_beat'].append({'beat_id': bid, 'event_id': eid, 'order_key': order,
                                         'title': scene['location']['spot'], 'scene_id': scene['background'],
                                         'extra_json': extra, 'stage_split': stage_split,
                                         'location_id': None, 'season': scene['season'], 'weather': scene['weather'],
                                         'time_of_day': scene['timeOfDay'], 'situation_tag_id': None,
-                                        'focus_from_beat_id': None, 'note': 'scene-fill ' + kind + ' ' + scene['sceneID'] + (
+                                        'focus_from_beat_id': focus_from, 'note': 'scene-fill ' + kind + ' ' + scene['sceneID'] + (
                                             ' trap ' + (scene.get('choiceAxis') or {}).get('situationTag') + ' baked into effects (type_trap)'
                                             if (scene.get('choiceAxis') or {}).get('situationTag') else ''),
                                         'source': 'docs/design/scene-fill/scenes.json'})
@@ -330,6 +331,10 @@ def build():
         union = list(dict.fromkeys(SLOT_CAST[slot] for scene in ev['scenes'] for slot in scene['present'] if slot in SLOT_CAST))
         b.event(group, ev['title'], entry_scene, ev, union, list(SLOT_CAST.values()))
         b.t['event'][-1]['extra_json']['conclusion'] = True
+        fixture_event = _fixture_event(ev['eventID'])
+        if fixture_event.get('pacing'):
+            # EV16 count of @main chances in this event (design input of the score-focus rule; not exported).
+            b.t['event'][-1]['extra_json']['pacing'] = {'mainChances': fixture_event['pacing']['mainChances']}
         _presence(b, group, prefix)
         _conclusion_flags(b, group)
         meets = set()       # heroines present in any scene of this event
@@ -348,6 +353,22 @@ def build():
             beat_extra = {'sceneInfo': {'sceneID': sid, 'date': scene.get('date', ev['date']),
                           'weather': WEATHER_KO[scene['weather']], 'clock': scene['clock'], 'place': place},
                           'activeCastIDs': active}
+            # Authored `present` roles travel with the beat. yeardb resolves the ones that are not a fixed
+            # slot (`@focus`: the heroine chosen at the focus beat) and fails export on a role it cannot
+            # resolve, unless db/pending_rule_exceptions.json lists it with a reason.
+            if any(role not in SLOT_CAST for role in scene['present']):
+                beat_extra['presentRoles'] = list(scene['present'])
+            if fixture_beat:
+                # Template contract (PR #50 review): the beat carries its score-focus policy, never slot lists.
+                beat_extra['scoreFocus'] = rules.focus_mode(fixture_beat)
+                show = rules.show_slots(fixture_beat)
+                if show is not None:
+                    # Rule step 5: the beat plays only while a heroine it opens to is present.
+                    beat_extra['showWhenConditionID'] = b.cond(('any', [('present', SLOT_CAST[slot]) for slot in show]))
+            focus_from = None
+            if '@focus' in scene['present']:
+                source = (FOCUS_FROM.get(ev['eventID']) or {}).get('fromBeat')
+                focus_from = f'p3.common.{prefix}.' + source.split('.')[1] if source else None
             if sid in audio:
                 sound = json.loads(json.dumps(audio[sid]))
                 for channel in ('bgm', 'ambience'):
@@ -360,7 +381,7 @@ def build():
             if kind == 'entry':
                 b.t['event'][-1]['extra_json'].update({k: beat_extra[k] for k in ('audio', 'video') if k in beat_extra})
             b.beat(eid, bid, scene_order * 100, scene, kind,
-                   1 if fixture_beat and fixture_beat.get('stageBeat') else 0, beat_extra)
+                   1 if fixture_beat and fixture_beat.get('stageBeat') else 0, beat_extra, focus_from)
             meets.update(present)
             seq = 0
             focus_when = {}
@@ -493,6 +514,22 @@ def build():
 
 KNOWN_INTENTS = {json.loads(l)['intent_id'] for l in (SEED / 'option_intent.jsonl').read_text().splitlines() if l.strip()}
 B6_LABEL = {'a': '(학교 호수 산책을 권한다.)', 'b': '(도서관에서 같이 책 읽자고 한다.)', 'c': '(잘 가, 다음에 보자고 한다.)'}
+
+
+def _focus_sources():
+    """eventID -> the calculator template's @focus rule ({'fromBeat': 'm03.b5', 'byOption': ...})."""
+    from .model import DESIGN
+    template = json.loads((DESIGN / 'first-month.event.json').read_text())
+    focus = template['template'].get('derivedSlots', {}).get('@focus')
+    return {template['event']['eventID']: focus} if focus else {}
+
+
+FOCUS_FROM = _focus_sources()
+
+
+def _fixture_event(event_id):
+    from .model import events
+    return next(e for e in events() if e['eventID'] == event_id)
 
 
 def _fixture_beats(event_id):

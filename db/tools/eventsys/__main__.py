@@ -24,6 +24,8 @@ def render(command, result):
         for name in (f'R{i}' for i in range(1, 11)):
             row = result[name]
             lines.append(' | '.join([name] + [row['bands'][band]['status'] for band in bands] + [row['status']]))
+        lines.append(' | '.join(['R11'] + ['static'] * len(bands) + [result['R11']['status']]))
+        lines.append(' | '.join(['R12'] + ['static'] * len(bands) + [result['R12']['status']]))
         lines.append('R1 cast.01 letter final affection (pessimistic/optimistic): ' + ', '.join(
             f'{band}={result["R1"]["bands"][band]["bounds"]["pessimistic"]}/'
             f'{result["R1"]["bands"][band]["bounds"]["optimistic"]}' for band in bands))
@@ -86,6 +88,13 @@ def render(command, result):
                     cells.append(f'{band}={row["status"]} met {found["metOn"][5:]} lead {found["lead"]} gaps '
                                  + '/'.join(map(str, found['gaps'])) + f' tail {found["tail"]} early {found["earlyShare"]}')
             lines.append('  ' + cast + ': ' + '; '.join(cells))
+        lines.append('R11 every shown beat has a winning option for someone present, %d binding x presence cases: ' %
+                     result['R11']['cases'] + ('lose-only ' + ', '.join(result['R11']['loseOnly']) if result['R11']['loseOnly']
+                                               else 'none lose-only'))
+        lines.append('R12 every event shows >= %d decision beats under every presence outcome (%d with @main alone): ' %
+                     (result['R12']['minimum'], result['R12']['minimumAlone']) +
+                     ('; '.join('%s %s %s' % (row['event'], '+'.join(row['present']), row['shown'])
+                                for row in result['R12']['short']) or 'ok'))
         lines.append('Representative player MBTI by target/band:')
         for cast, mapping in result['representatives'].items():
             lines.append('  ' + cast + ': ' + ', '.join(f'{band}={value or "none"}' for band, value in mapping.items()))

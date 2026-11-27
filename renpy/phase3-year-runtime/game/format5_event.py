@@ -9,6 +9,11 @@ GRAPH_FIELDS = frozenset((
 ))
 
 
+# Beat fields a format-5 `beats[]` row keeps from the authored beat chain (one list for the exporter and
+# the test converter): presentation, the stage cast (also by choice) and the score-focus skip condition.
+BEAT_FIELDS = ('id', 'order', 'scene', 'sceneInfo', 'audio', 'video', 'activeCastIDs', 'activeCastByChoice', 'showWhen')
+
+
 def copy_fields(event, classify, contract_error):
     """Keep every non-document event field not replaced by the node graph."""
     result = {}

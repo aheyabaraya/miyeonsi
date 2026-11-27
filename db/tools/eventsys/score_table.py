@@ -7,9 +7,9 @@ PATH = ROOT / 'docs/design/scene-fill/lines/score-table.json'
 SLOTS = ('@main', '@a', '@b')
 
 
-def calculate():
+def calculate(event_data=None):
     output = {}
-    for event in events():
+    for event in event_data or events():
         casts = cast_data(event)
         rows = []
         for beat in event['beats']:
@@ -24,16 +24,17 @@ def calculate():
                     amount = rules.score(option, beat, '@focus' if slots == ['@focus'] else slot,
                                          casts['mbti'][cid], state)['given']
                     if option.get('family') == 'memory' and option.get('recall'):
-                        # capSlots hold a memory reward at 0 too (rules.score), so the game gets no guarded +5.
-                        capped = (slots != ['@focus'] and slot in beat.get('capSlots', ())) or \
-                            (slots == ['@focus'] and '@focus' in beat.get('capSlots', ()))
-                        amount = 0 if capped else '+5 if memory on else 0'
+                        # A slot the score focus closes holds a memory reward at 0 too (rules.score).
+                        amount = '+5 if memory on else 0' if rules.may_gain(beat, '@focus' if slots == ['@focus'] else slot) \
+                            else 0
                     deltas[cid] = amount
                 options.append({'key': option['key'], 'family': option['family'],
                                 'appeal': option.get('appeal'), 'intent': option.get('intent'),
                                 'recall': option.get('recall'), 'favors': option.get('favors'),
                                 'deltas': deltas})
             rows.append({'beatID': beat['beatID'], 'slots': slots,
+                         'scoreFocus': {'mode': beat['focus']['mode'], 'open': beat['focus']['open'],
+                                        'shownWhenPresent': rules.show_slots(beat)},
                          'situationTag': beat.get('situation'), 'options': options,
                          'flow': beat.get('flow') if isinstance(beat.get('flow'), list) else
                          [beat.get('flow')] * len(options)})

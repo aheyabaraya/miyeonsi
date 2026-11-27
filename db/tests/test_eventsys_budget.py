@@ -3,8 +3,8 @@ import copy
 import json
 from unittest.mock import patch
 
-from db.tools.eventsys import budget, simulate
-from db.tools.eventsys.model import cast_data, events
+from db.tools.eventsys import budget, rules, simulate
+from db.tools.eventsys.model import ModelError, cast_data, events, validate
 
 
 class BudgetTests(unittest.TestCase):
@@ -33,7 +33,8 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(set(report['R1']['bands']), {'0', '10', '20', '30', '40'})
         self.assertIsNone(report['representatives']['cast.01']['10'])
         self.assertEqual(report['R1']['bands']['10']['status'], 'N/A')
-        self.assertEqual(report['R2']['bands']['0']['caps']['beforeOctoberPerHeroine']['includingPending'], 2)
+        # Skipped trap beats (score focus, PR #50) are not placed: at most one per heroine before October now.
+        self.assertEqual(report['R2']['bands']['0']['caps']['beforeOctoberPerHeroine']['includingPending'], 1)
 
     def test_na_cells_are_excluded_from_aggregation(self):
         self.assertEqual(budget._aggregate({'a': {'status': 'N/A'}, 'b': {'status': 'PASS'}}), 'PASS')
@@ -75,8 +76,8 @@ class PacingTests(unittest.TestCase):
         self.assertEqual(run['checkpoints']['7월']['cast.04']['affection'], 100)
         self.assertNotIn('release', run)
 
-    def test_r1_to_r10_pass(self):
-        for name in [f'R{i}' for i in range(1, 11)]:
+    def test_r1_to_r12_pass(self):
+        for name in [f'R{i}' for i in range(1, 13)]:
             with self.subTest(rule=name):
                 self.assertEqual(self.report[name]['status'], 'PASS')
 
@@ -151,3 +152,116 @@ class PacingTests(unittest.TestCase):
         quiet = run(['2024-03-29'])
         quiet['appearances'].append({'cast': 'cast.08', 'date': '2024-06-21', 'canScore': False})
         self.assertEqual(budget.spacing(quiet, 'cast.08')['bursts'], ['2024-03-29'])
+
+
+class LoseOnlyBeatTests(unittest.TestCase):
+    """R11 (Founder play check 2026-11-27, "do not block here"): every beat offers a winning option,
+    for every binding and presence outcome (PR #50 review)."""
+
+    @staticmethod
+    def _with(beat_id, **changes):
+        fixture = copy.deepcopy(events(check_trap_caps=False))
+        for event in fixture:
+            for beat in event['beats']:
+                if beat['beatID'] == beat_id:
+                    beat.update(changes)
+        return fixture
+
+    def test_r11_passes_for_every_binding_and_presence(self):
+        r11 = budget.calculate()['R11']
+        self.assertEqual((r11['status'], r11['loseOnly'], r11['failures']), ('PASS', [], []))
+        self.assertEqual(len(r11['beats']), 22)          # prototype binding, everyone present
+        self.assertGreater(r11['cases'], 150)             # swapped binding and presence subsets too (shown beats)
+
+    def test_beat_where_nobody_can_gain_fails(self):
+        authored = [{'key': k, 'family': 'authored', 'authored': {'@main': v, '@a': v, '@b': v}}
+                    for k, v in (('a', -5), ('b', 0), ('c', 0))]
+        found = budget.lose_only(self._with('m03.b2', options=authored))
+        self.assertEqual(found['status'], 'FAIL')
+        self.assertIn('m03.b2', found['loseOnly'])
+
+    def test_r12_every_event_keeps_two_shown_beats(self):
+        r12 = budget.calculate()['R12']
+        self.assertEqual((r12['status'], r12['minimum'], r12['minimumAlone'], r12['short']), ('PASS', 2, 1, []))
+        # The minimum is 1 exactly when @main stands alone (Founder 2026-11-27, option 나), 2 otherwise.
+        self.assertEqual(budget.min_shown({'@main'}), 1)
+        for present in ({'@a'}, {'@b'}, {'@main', '@a'}, {'@main', '@b'}, {'@a', '@b'}, {'@main', '@a', '@b'}):
+            self.assertEqual(budget.min_shown(present), 2, present)
+        # May with only Saeyan shows b2 alone: one beat, allowed by the solo minimum.
+        may = next(event for event in events() if event['monthKey'] == '2024-05')
+        self.assertEqual([beat['beatID'] for beat in may['beats'] if rules.shown(beat, {'@main'})], ['m05.b2'])
+        # A May where every beat is a rotate beat only 루아 can win: with 루아 absent nothing is shown.
+        fixture = copy.deepcopy(events(check_trap_caps=False))
+        may = next(event for event in fixture if event['monthKey'] == '2024-05')
+        for beat in may['beats']:
+            beat.update(scoreFocus='rotate', slots=['@main', '@a', '@b'], options=[
+                {'key': 'a', 'family': 'authored', 'authored': {'@main': 0, '@a': 5, '@b': 0}},
+                {'key': 'b', 'family': 'authored', 'authored': {'@main': 0, '@a': 0, '@b': -5}},
+                {'key': 'c', 'family': 'authored', 'authored': {'@main': -5, '@a': 0, '@b': 0}}])
+            beat.pop('memoryRead', None)
+        short = budget.lose_only(fixture)['shownBeats']['short']
+        self.assertTrue(any(row['event'] == 'ev.2024-05.festival' and 'cast.04' not in row['present'] for row in short))
+
+    def test_focus_beat_needs_a_winner_for_each_candidate(self):
+        # m03.b6 stands for whoever walked at b5. Two E options leave Lua (INFP) and Natsu (ISTP) no winner.
+        row = next(item for item in budget.lose_only()['beats'] if item['beat'] == 'm03.b6')
+        self.assertTrue(all(row['winners'].values()))
+        fixture = self._with('m03.b6')
+        b6 = next(beat for beat in fixture[0]['beats'] if beat['beatID'] == 'm03.b6')
+        b6['options'][1]['appeal'] = 'E'
+        self.assertIn('m03.b6', budget.lose_only(fixture)['loseOnly'])
+
+
+class ScoreFocusRuleTests(unittest.TestCase):
+    """One rule decides who may gain at a beat (rules.plan); data carries only the policy (PR #50 review)."""
+
+    NAMES = {'@main': 'S', '@a': 'L', '@b': 'N', '@focus': 'F'}
+
+    def _table(self, swap=False):
+        fixture = copy.deepcopy(events())
+        found = rules.annotate(fixture, swap=swap)
+        return {bid: ''.join(self.NAMES[slot] for slot in entry['open']) for bid, entry in found.items()}, found
+
+    def test_prototype_placement(self):
+        table, _ = self._table()
+        self.assertEqual(table, {
+            'm03.b1': 'S', 'm03.b2': 'N', 'm03.b3': 'L', 'm03.b4': 'N', 'm03.b5': 'SLN', 'm03.b6': 'F',
+            'm05.b1': 'L', 'm05.b2': 'SLN', 'm05.b3': 'N', 'm05.b4': 'L', 'm05.b5': 'LN',
+            'm07.b1': 'N', 'm07.b2': 'SLN', 'm07.b3': 'S', 'm07.b4': 'L', 'm07.b5': 'N',
+            'm10.b1': 'LN', 'm10.b2': 'LN', 'm10.b3': 'LN', 'm10.b4': 'SLN', 'm10.b5': 'LN', 'm10.b6': 'SLN'})
+
+    def test_main_chances_follow_ev16_option_a(self):
+        table, _ = self._table()
+        per_event = {}
+        for bid, opened in table.items():
+            per_event[bid[:3]] = per_event.get(bid[:3], 0) + ('S' in opened or bid == 'm03.b6')
+        self.assertEqual(per_event, {'m03': 3, 'm05': 1, 'm07': 2, 'm10': 2})
+
+    def test_rotate_beats_open_one_heroine_before_the_windows(self):
+        _, found = self._table()
+        for bid, entry in found.items():
+            if entry['mode'] == 'rotate' and not bid.startswith('m10'):
+                with self.subTest(beat=bid):
+                    self.assertEqual(len(entry['open']), 1)
+        self.assertEqual(found['m05.b5']['open'], ['@a', '@b'])     # shared, closed to @main past her May count
+
+    def test_rotate_beat_is_shown_only_with_its_heroine(self):
+        _, found = self._table()
+        beat = {'focus': found['m05.b1']}                           # opens to 루아 (@a)
+        self.assertTrue(rules.shown(beat, {'@main', '@a'}))
+        self.assertFalse(rules.shown(beat, {'@main', '@b'}))
+        self.assertTrue(rules.shown({'focus': found['m05.b2'], 'slots': ['@main', '@a', '@b']}, {'@main'}))   # open to all
+        # A shared beat closed to @main (May b5, past her count) plays only with Lua or Natsu (option 나).
+        self.assertFalse(rules.shown({'focus': found['m05.b5'], 'slots': ['@main', '@a', '@b']}, {'@main'}))
+
+    def test_swapped_binding_keeps_one_heroine_per_beat_by_cast(self):
+        # With Lua and Natsu swapped between @a and @b the rule follows the casts, not the slot names.
+        table, _ = self._table(swap=True)
+        self.assertEqual(table['m03.b2'], 'L')      # @a now holds Natsu: her first meeting still goes first
+        self.assertEqual(table['m03.b3'], 'N')
+
+    def test_slot_lists_are_not_data(self):
+        fixture = copy.deepcopy(events())
+        fixture[0]['beats'][1]['capSlots'] = ['@main']
+        with self.assertRaises(ModelError):
+            validate(fixture)

@@ -201,7 +201,7 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
     cast's affection at that moment (ranges.py reads event-entry values through it).
     """
     from . import open as availability
-    from .scene_seed import owned_event
+    from .scene_seed import owned_event, ACT_SINCE
     player, initial = representative_profile(target, band)
     if player is None:
         return {'status': 'UNRESOLVED', 'gap': f'No player MBTI gives {target} starting band {band}',
@@ -232,7 +232,7 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
     by_id = {event['id']: event for event in year['events']}
 
     # Score-bearing appearances (R10 spacing): one row per heroine per scoring moment.
-    # canScore: some option there could raise her affection (after traps, emotions and capSlots).
+    # canScore: some option there could raise her affection (after traps, emotions and the score focus).
     appearances = []
 
     def appear(cid, date, source, can_score, given):
@@ -283,6 +283,12 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
                 appear(effect['gameCastID'], date, event['id'] + '.onComplete', effect['amount'] > 0, effect['amount'])
                 set_affection(effect['gameCastID'], effect['amount'], date)
         completed.add(event['id'])
+        # Memory keys `act.since.<month>` (a heroine's own activities since that common event) are read by
+        # the memory beats; the seed guards them on completedEvent, so the calendar run records them the same way.
+        for key, by_cast in ACT_SINCE.items():
+            for cid, event_ids in by_cast.items():
+                if event['id'] in event_ids and cid in memories:
+                    memories[cid].add(key)
 
     def common(event, date):
         nonlocal slipped
@@ -298,6 +304,8 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
         delta = {cid: 0 for cid in present}
         focus_cast = None
         for beat in event['beats']:
+            if not rules.shown(beat, {inverse[c] for c in present}):
+                continue   # score focus: a rotate beat whose heroine is absent is skipped (no choice, no effects)
             actors = [cid for cid in present if inverse[cid] in beat['slots']]
             if beat['slots'] == ['@focus']:
                 actors = [focus_cast] if focus_cast in present else []
@@ -312,7 +320,8 @@ def run_between_events(policy, target, band, bound, event_data=None, observe=Non
                 slot = '@focus' if beat['slots'] == ['@focus'] else inverse[cid]
                 state = {'affection': relationships[cid]['affection'], 'emotion': active_emotions[cid],
                          'memories': memories[cid], 'firstReaction': not reacted[cid],
-                         'driftSlot': inverse.get(drift_cast)}
+                         'driftSlot': inverse.get(drift_cast),
+                         'present': {inverse[c] for c in present}}
                 return score_bound(option, beat, slot, mbti[cid], state, bound, gaps)
             options = beat['options']
             if target in actors:

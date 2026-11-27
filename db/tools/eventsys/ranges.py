@@ -104,10 +104,12 @@ def beat_deltas(beat, slot, mbti, gaps):
         for emotion in emotions:
             for memories in ([], recalled):
                 for drift in ('@a', '@b'):
-                    for bound in ('pessimistic', 'optimistic'):
-                        state = {'affection': 50, 'emotion': emotion, 'memories': list(memories),
-                                 'firstReaction': False, 'driftSlot': drift}
-                        values.add(simulate.score_bound(option, beat, slot, mbti, state, bound, gaps)['given'])
+                    # Everyone present, or only this heroine (the stage passed to the score-focus rule).
+                    for present in (None, {slot}):
+                        for bound in ('pessimistic', 'optimistic'):
+                            state = {'affection': 50, 'emotion': emotion, 'memories': list(memories),
+                                     'firstReaction': False, 'driftSlot': drift, 'present': present}
+                            values.add(simulate.score_bound(option, beat, slot, mbti, state, bound, gaps)['given'])
     return min(values), max(values)
 
 
