@@ -98,6 +98,9 @@ def _build_parser():
     gr.add_argument('--record', default=None)
     gr.add_argument('--live-missing', action='store_true')
     gr.add_argument('--timeout', type=int, default=None)
+    gr.add_argument('--needs-second', action='store_true',
+                    help='only the -5 candidates that wait for a second route (F127: Grok and Claude must both pass); '
+                         'pick the missing route with the global --route, e.g. --route claude:claude-opus-5-5:xhigh')
     gsub.add_parser('list')
     gd = gsub.add_parser('decide')
     gd.add_argument('id', type=int)
@@ -274,7 +277,8 @@ def dispatch(args, ctx):
         g = args.gate_cmd
         if g == 'review':
             ids = [int(x) for x in args.ids.split(',') if x.strip()] if args.ids else None
-            return gate.cmd_review(ctx, ids, args.event, args.canned, args.record, args.timeout, args.live_missing)
+            return gate.cmd_review(ctx, ids, args.event, args.canned, args.record, args.timeout, args.live_missing,
+                                   args.needs_second)
         if g == 'list':
             return gate.cmd_list(ctx)
         if g == 'decide':
