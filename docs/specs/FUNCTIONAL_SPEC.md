@@ -769,6 +769,34 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 ### 경계와 예외
 - R11·R12는 중립 상태(감정 없음)의 정적 검사다. 삐짐(+ 막힘)처럼 실행 중 감정이 만드는 일시적인 막힘은 세지 않는다.
 - 새얀만 등장한 사건은 보이는 결정 비트가 1개여도 된다(Founder 안 나): 5월 새얀 혼자는 도입 → b2 → 마무리(대사 10줄, 선택 1).
-- 건너뛰는 비트 뒤 대사가 앞 비트를 전제하는 곳은 콘텐츠 할 일로 남김(설계도 「검토할 것」).
+- 건너뛰는 비트 뒤 대사가 앞 비트를 전제하는 곳은 콘텐츠 할 일로 남김(설계도 「검토할 것」). → 프로토타입 마무리에서 고침(FS-QUICK-05).
 - 30장면 중 슬롯이 아닌 역할은 `m03.b6`의 `@focus` 하나다. 마무리 장면 4개는 `present`가 비어 있다(나인기 내레이션, 의도).
 - 등장 표는 보이는 것만 바꾼다(T 값). 점수·결론·세이브 구조는 바뀌지 않는다.
+
+## 프로토타입 마무리 · 건너뛴 비트 뒤 대사 · 조기 종료 예외 길(짧은 결말) · 브랜치 `claude/prototype-finish` · 기준 `e6e9127`
+
+한 줄 요약: 건너뛸 수 있는 비트 뒤의 대사가 앞 비트를 보았든 아니든 맞게 읽힌다. 루트 히로인(새얀)이 모두 떠나 한 해가 일찍 닫힐 때, 남은 히로인 중 호감 80 이상인 사람이 있으면 그 히로인의 「짧은 결말」로 끝난다. 설계도: [`#prototype-finish`](../design-book/parts/prototype-finish.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-QUICK-01 | 사건 완료 뒤(이별 장면 대기열 뒤 포함) 모든 런타임 루트 히로인이 `dropped` 또는 `cut`이면 그 자리에서 엔딩을 정한다. 10월 루트 경계보다 먼저 본다 | 구현됨 | `p2_core._after_completion` | RC12, Founder 2026-11-27 |
+| FS-QUICK-02 | 엔딩 종류 `quick` 행의 배역 중 만났고(`introduced`) 이탈·탈락이 아니며 호감 ≥ `rules.quickEnding.minAffection`(80)인 사람을 고른다. 가장 높은 호감, 같으면 엔딩 표 순서(시드 `ending.sort_order`). 없으면 공통 조기 종료. 이유 값은 둘 다 `all_departed` | 구현됨 | `p2_core._quick_ending_id`, `eventsys/conclude.close_year` | Founder 2026-11-27 |
+| FS-QUICK-03 | 루아·나츠 짧은 결말 사건: 도입 → 결정 비트 2개 → 마무리. 선택은 반응 대사만 바꾸고 점수가 없다. 엔딩 화면 제목 「<히로인> · 짧은 결말」 | 개발 초안 | `docs/design/quick-ending/quick-endings.json` → `seed-quick-endings`, `screens.rpy player_ending_title`, `p2_presentation.ending_title` | Founder 2026-11-27 |
+| FS-QUICK-04 | 계산기 R13: 데이터 일관(짧은 결말 배역은 루트 없음·하나씩·규칙 있음), 8개 시나리오가 기대한 갈래로, 짧은 결말 히로인마다 10/25까지 80에 닿는 달력 실행. 달력 실행마다 「모두 떠남」 날짜와 갈래를 INFO로 | 구현됨 | `eventsys/budget.quick_ending_check`, `simulate.run_between_events`(`allDeparted`) | 같음 |
+| FS-QUICK-05 | 건너뛸 수 있는 비트 뒤 대사 7줄과 새얀 활동 a06 첫 줄을 앞 비트·계절을 전제하지 않게 고침(줄 ID 그대로) | 구현됨 | `docs/design/scene-fill/lines/*.json` → `seed-scenes`, 시드 `p3.saeyan.a06.line.001` | Founder 2026-11-27, PR #50 검토할 것 |
+| FS-QUICK-06 | 짧은 결말 대사 말투 보고(`voice quick-report [--check]`) | 구현됨 | `db/tools/voice/quick_report.py`, `docs/design/voice/reports/quick-ending-draft.*` | F14, F33 |
+
+### 동작 흐름
+1. 원고 `quick-endings.json`을 `python3 -m db.tools.eventsys seed-quick-endings`가 시드(`ending` kind `quick`, `event` type `ending`, `template_beat`, `event_line`, `choice`, `choice_option`, `event_cast_binding`)로 만든다. 규칙은 시드 `rule_quick_ending` 한 행.
+2. `yeardb export`가 `rules.quickEnding`과 엔딩을 내보낸다(짧은 결말 행과 규칙 행이 함께 있을 때만).
+3. 게임: 사건 완료 → 결론·이탈·점검 → (이별 장면) → `_after_completion`이 「모두 떠남」을 먼저 보고, 맞으면 `_quick_ending_id` 또는 공통 조기 종료로 `_begin_ending`.
+4. 계산기 `close_year`가 같은 시드 행으로 같은 판정을 하고 R13이 본다.
+
+### 경계와 예외
+- 판정은 떠나는 순간 한 번. 80 미만이면 공통 조기 종료(해를 잇지 않음): 루아·나츠는 해의 나머지 콘텐츠가 없고, 이으면 떠난 새얀의 본편 사건이 계속 돈다.
+- 3/29 조기 종료(PR #51 지적, 3/8 도서관 → 3/29 「내가 다 해 볼게」): 그날 남은 히로인은 80일 수 없어 공통 조기 종료. 날짜와 갈래 수는 설계도 「확인」.
+- 루아 개발 슬라이스는 규칙·짧은 결말 엔딩·사건을 빼고 만든다(구조 `b279f8d0…` 그대로).
+- 세이브: 새얀 구조 `b30882ad…` → `b1a290f4…`(검토한 `mapped` 줄, `rulesPolicy: applyForward`). 이미 내린 판정은 다시 하지 않는다.
+
+### 확인한 것
+설계도 [`#prototype-finish`](../design-book/parts/prototype-finish.md) 「확인」에 명령·종료 코드. Ren'Py 8.5.3: lint 0, 7월 예외 걷기(단언 18)와 새얀 혼자 5월 걷기(단언 11) PASS. 안 함: 나츠 짧은 결말의 Ren'Py 걷기(Python 시험만), 전체 시험 묶음.

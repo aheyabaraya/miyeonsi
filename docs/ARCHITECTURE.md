@@ -1134,3 +1134,45 @@ flowchart LR
 ### 확장할 때
 - 새 파생 역할(예: 「b3에서 고른 사람」)은 `DERIVED_ROLES`와 해석 규칙을 함께 더한다. 화면 코드에 캐스트 ID를 쓰지 않는다.
 - 비트를 막아 속도를 늦추지 않는다. 데이터에 자리 목록을 쓰지 않고 정책만 바꾼 뒤 R3·R10·R11·R12를 함께 본다. 건너뛰기 조건을 화면 코드에 따로 쓰지 않는다(내보낸 `showWhen` 하나).
+
+## 조기 종료 예외 길(짧은 결말) 구조 · 기준 `e6e9127` (2026-11-27)
+
+설계도: [`#prototype-finish`](design-book/parts/prototype-finish.md).
+
+### 책임
+맡는 것: 루트 히로인이 모두 떠났을 때의 엔딩 선택(짧은 결말 또는 공통 조기 종료), 짧은 결말 콘텐츠의 시드 생성, 계산기의 같은 판정(R13), 말투 보고.
+맡지 않는 것: 이탈·탈락 규칙 자체(15.5 그대로), 루아·나츠 루트(없음), 공통 조기 종료 대사(그대로).
+
+### 구성 요소 그래프
+
+```mermaid
+flowchart LR
+  QJ["quick-endings.json<br/>원고"] --> QS["eventsys seed-quick-endings<br/>(quick_seed.py)"]
+  QS --> SEED["시드 ending kind quick · event type ending<br/>template_beat · event_line · choice · choice_option"]
+  RQ["시드 rule_quick_ending"] --> YD
+  SEED --> YD["yeardb export<br/>rules.quickEnding · endings[] · 검사"]
+  YD --> F5["story.json · text.ko.json"]
+  F5 --> AC["p2_core._after_completion<br/>_all_departed → _quick_ending_id"]
+  AC --> END["_begin_ending<br/>짧은 결말 또는 공통 조기 종료"]
+  SEED --> CC["eventsys conclude.close_year"]
+  RQ --> CC
+  CC --> R13["budget R13"]
+  SEED --> VR["voice quick-report"]
+  YD -->|"규칙·짧은 결말 제거"| LUA["lua_loader (슬라이스 구조 그대로)"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| `rules.quickEnding` (S) | `yeardb`(시드 `rule_quick_ending`) | `p2_core`, `lua_loader`(뺌) | `{minAffection: 0..100}`. 짧은 결말 엔딩이 있으면 반드시 있음(컴파일 검사) |
+| `endings[]` kind `quick` (S) | `quick_seed` → `yeardb` | `p2_core`, `screens.rpy`, 계산기 | `routeID: null`, `gameCastID`: 루트 없는 배역, 배역당 하나, 사건은 type `ending` 같은 배역 |
+| 엔딩 이유 `all_departed` | `p2_core._after_completion` | `validate_state` | kind `quick`은 이 이유만 받는다 |
+| `close_year(relationships, route_casts)` | `eventsys/conclude.py` | `budget` R13, 시험 | `{ending: quick|early_close, cast}` (런타임과 같은 결과 시험) |
+| `run.allDeparted` | `simulate.run_between_events` | R13 INFO | `{date, event, affection, branch}` (실행은 멈추지 않음, R1~R12 수치 그대로) |
+
+### 정본과 다시 만드는 것
+정본: 원고 `docs/design/quick-ending/quick-endings.json`, 시드 `rule_quick_ending`. 다시 만드는 것: 시드의 짧은 결말 행(`seed-quick-endings`), 게임 파일(`yeardb export`), 말투 보고(`voice quick-report`).
+
+### 확장할 때
+- 루트 없는 히로인이 늘면 원고에 엔딩 하나를 더하고 `seed-quick-endings`를 돌린다. 런타임·계산기는 엔딩 행을 따라간다(코드에 캐스트 ID 없음).
+- 그 히로인에게 루트가 생기면 짧은 결말 행을 지운다(내보내기 검사가 루트 배역의 짧은 결말을 막는다).
