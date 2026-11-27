@@ -1,7 +1,7 @@
 init -20 python:
     gui.init(1600, 900)
 
-define config.name = "두근두근 새내기 · Phase8 개발 후보"
+define config.name = "두근두근 새내기"
 define config.version = "0.6.1-private-development"
 define config.save_directory = "MiyeonsiSaeyanYear-050-private-development"
 define config.screen_width = 1600

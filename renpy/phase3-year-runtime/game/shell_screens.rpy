@@ -129,14 +129,14 @@ screen shell_portrait(place):
 screen shell_history(rows):
     modal True
     zorder 200
-    add Solid("#242635ee")
+    add Solid(UI_DIM)
     frame:
         xalign .5 yalign .5 xsize 1080 padding (36, 28)
-        background Solid("#2a2e42f4")
+        background UI_PANEL
         vbox:
             spacing 14
             text "고른 답" style "shell_serif" size 40
-            text "다시 읽어도 호감과 이야기는 그대로예요." style "shell_ui" size 20 color "#c2c4d1"
+            text "다시 읽어도 호감과 이야기는 그대로예요." style "shell_ui" size 20 color UI_SUB
             viewport:
                 mousewheel True draggable True scrollbars "vertical" ysize 180 viewport_yfill False
                 vbox:
@@ -146,10 +146,10 @@ screen shell_history(rows):
                     for row in rows:
                         frame:
                             xsize 980 padding (18, 14)
-                            background Solid("#3c4158ee")
+                            background UI_ROW
                             vbox:
                                 spacing 6
-                                text ("이야기 %d" % row["episodeNumber"]) style "shell_ui" size 18 color "#c6c9ed"
+                                text ("이야기 %d" % row["episodeNumber"]) style "shell_ui" size 18 color UI_ACCENT
                                 text row["question"] style "shell_serif" size 24 xsize 930
                                 text row["answer"] style "shell_ui" size 24 xsize 930
             textbutton "닫기" id "shell_history_close" action Hide("shell_history") style "shell_primary" xsize 200
