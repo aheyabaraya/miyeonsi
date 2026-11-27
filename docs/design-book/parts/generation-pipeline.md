@@ -130,7 +130,33 @@ DB-06을 **되돌리기**로 정한 이유: 대기열 커밋이 마지막 단계
 
 ## 7. 실행 기록
 
-<!-- DEMO-RECEIPTS -->
+2026-11-27, 이 워크트리(브랜치 `claude/generation-pipeline`). 경로는 HQ 기본 Grok: host `native-grok`, provider `grok`, 요청 모델 `grok-4.7`, 노력 `xhigh`, 보고된 모델 ID `grok-4.7-build`(`exact_model_match=false`: 별칭 요청, 실행 실패 아님). 대기열은 기본 `agent.db`(git 밖). 녹음은 `db/tests/fixtures/agentq_canned/<입력 해시>/`(시험이 오프라인 재생).
+
+| 무엇 | 실행 ID | 걸린 시간 | 입력 해시 | 출력 sha256 | 결과 |
+|---|---|---|---|---|---|
+| 대사 · 5월 b3 · 새얀 cast.01 | `8b85c830-777b-4fa1-8e93-6de786067a6e` | 306초 | `497382616c82…` (페르소나 `persona.type.ENFP` `538f7d33…`, 말투 `voice.type.ENFP` `b4b5f7c8…`, 프롬프트 v4 `efff312f…`) | `35ac769b…` | 후보 1~3: 말투 pass, 점수 match(−5·0·0), 꼬리표 ok → 승인 |
+| 대사 · 5월 b1 · 루아 cast.04 | `7217b2b9-6d0d-4898-ab34-59338039b6a3` | 311초 | `1788dc9c9184…` (페르소나 `persona.type.INFP` `3b05ad99…`, 말투 `voice.cast.cast.04` `a8dcffb0…`) | `ff212ebd…` | 후보 4~6: 해요체·반말 두 판, 말투 pass, 점수 match(−5·+5·0), 꼬리표 ok → 승인 |
+| 장면 초안 · 5월 축제 전체 | `c50a4d7b-0620-4d6b-8ca9-cc30906084b4` | 896초 | `a82050f31657…` | `c56dc1a1…` | 형식 통과, S001~S009 문제 0, 계산기 R1~R12 PASS, `scene_candidate` 1 pending(승인 안 함. 미리 보기: scenes.json·event·template_beat 3파일) |
+| 대사 검토 · 3월 | `35414772-8c62-4400-b33c-cfb073f7815e` | 544초 | `abfd6212ab95…` | `a2ccd883…` | 표시 2(아래) |
+| 대사 검토 · 5·7·10월 | `8d36e096…`, `1c1b78f6…`, `dce947ac…` | 12~26초 | — | — | **402 Payment Required: Grok Build usage balance exhausted**. 다른 경로로 바꾸지 않음 → 보고에 「미실행」 |
+| 같은 402 (재시도 전) | `3b30f2c3…`, `b2f7dbc9…`(확인용), `40b60c07…`, `029cf7af…`, `70e28fab…`, `e0d33c85…`, `430614de…` | 5~27초 | — | — | 잔액이 끊겼다 이어졌다 함. 같은 입력을 다시 돌려 성공한 것만 위에 |
+
+**게임에 들어간 생성 대사**(승인 `review approve 1 2 3`·`4 5 6 --write-seed`, `MIYEONSI_SEED_AUTHORITY=db-seed`는 이 워크트리 명령에만; job `a081f78a…`·`fdadee81…` done; `review verify` OK; `seed-scenes` → `yeardb.py export` → `check` OK):
+
+| 줄 ID | 누구 | 규칙 점수 | 바뀐 원고 → 생성 대사 |
+|---|---|---|---|
+| `p3.common.m05.b3.choice.a.line.002` | 새얀 | −5 (서운함) | 「그건 그런데, 장식은 그냥 두는 거야? 좀 아깝다.」 → 「아, 괜찮아. 고치는 동안 젤 색깔은 나중에 내가 할게.」 |
+| `p3.common.m05.b3.choice.b.line.002` | 새얀 | 0 | 「맞아! 누가 밤새 오렸을지도 모르잖아. 테이프 어디 있지?」 → 「어, 응. 장식 옆에 비슷한 색 젤을 모아 둘게.」 |
+| `p3.common.m05.b3.choice.c.line.001` | 새얀 | 0 | 「그래, 물어보고 와. 나는 젤 마저 주울게.」 → 「응, 알겠어. 이 젤 색은 내가 마저 맞춰 볼게.」 |
+| `p3.common.m05.b1.choice.a.line.003` | 루아 | −5 | 해요체 기본 + 반말 판: 「가격별로 놓으면 문구가 뒤에 남네요. 저는 그게 조금 아쉬워요.」 / 「…남네. 나는 그게 조금 아쉬워.」 |
+| `p3.common.m05.b1.choice.b.line.003` | 루아 | +5 (설렘) | 「엽서마다 다른 이야기가 붙는 거군요. 고르던 문구를 그 첫 줄로 두면 좋겠어요.」 / 반말 판 |
+| `p3.common.m05.b1.choice.c.line.002` | 루아 | 0 | 「알겠어요. 뒷면 문구는 이어서 고를게요.」 / 반말 판 |
+
+내보낸 곳: `text.ko.json`(`text/<줄 ID>/base`, 루아는 `variants.casual`도), `story.json`은 같은 줄 열쇠를 그대로 가리킴(구조 변화 없음), `year.json`·`annual-bundle.json` 같은 문장. 말투 보고(`scene-fill-draft`)는 승인 줄의 `base_tier`·`line_variant`를 읽게 고쳐 다시 씀: 실제 실패 0, 루아 콘텐츠 할 일 35 → 32.
+
+**3월 자동 검토 표시 2**(모델, [보고](docs/design/voice/reports/line-review.md)): `p3.common.m03.b6.line.001` flow(같이 걸은 사람을 새얀으로 고정. 이 줄은 실제로는 새얀을 고른 때만 나오는 조건 줄이라 오판일 수 있음), `p3.common.m03.b6.choice.c.line.004` tone(실망 꼬리표인데 밝게 끝남). 말투 수준 ↔ 단계 범위: 안 맞음 0, 일부(판 없음) 41 → 승인 뒤 38.
+
+**오프라인 재생**: `python3 db/tests/test_generation_pipeline.py`의 `test_recorded_live_reaction_replays`·`test_recorded_live_scene_draft_replays`가 녹음을 같은 검사로 다시 돌린다(입력이 바뀌면 건너뜀 표시).
 
 ## 이번에 바뀐 점
 
@@ -139,6 +165,8 @@ DB-06을 **되돌리기**로 정한 이유: 대기열 커밋이 마지막 단계
 - 패킷 v3(장면 비트만, 다른 비트는 v2 그대로), 프롬프트 `heroine_reaction.v4`·`scene_draft.v1`·`line_review.v1`.
 - `seed-scenes`가 승인 대사 원본을 읽는다. `line_variant`·`content_provenance`의 공통 사건 행도 `seed-scenes`가 쓴다.
 - `agent.db`에 `approval_job`·`scene_candidate` 표(더하기만, 후보 표·`user_version` 그대로).
+- 말투 보고(`voice scene-report`)가 승인 줄의 `base_tier`·`line_variant`를 읽는다(원고 `registers`는 원고 줄에만).
+- 게임에 보이는 것: 5월 b3 새얀 반응 3줄, 5월 b1 루아 반응 3줄(해요체·반말 두 판)이 모델 생성 대사로 바뀜. 점수·구조·세이브 영향 없음.
 
 ## 검토할 것
 

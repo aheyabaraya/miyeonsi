@@ -15,16 +15,16 @@
 
 | 사건 | 상태 | 실행 | 공급자/모델/노력 | 입력 해시 |
 |---|---|---|---|---|
-| ev.2024-03.opening | not_run | - | -/-/- | `abfd6212ab958f35` |
-| ev.2024-05.festival | not_run | - | -/-/- | `587c93af70a3e573` |
-| ev.2024-07.summer | not_run | - | -/-/- | `9a8db1d669ce8269` |
-| ev.2024-10.exam | not_run | - | -/-/- | `49159dc1ead7ec19` |
+| ev.2024-03.opening | ok | 35414772-8c62-4400-b33c-cfb073f7815e | grok/grok-4.7/xhigh | `abfd6212ab958f35` |
+| ev.2024-05.festival | not_run — G001: no canned output for review.ev.2024-05.festival (input hash 7a8c6d4b0b66f1b04a28bb79369cb30007903931dfd842dae2d5e686b3c91532); run live with --record | - | -/-/- | `7a8c6d4b0b66f1b0` |
+| ev.2024-07.summer | not_run — G001: no canned output for review.ev.2024-07.summer (input hash 9a8db1d669ce8269e1931fee5b773cbba70e23e6f00394467064db4c3a82da05); run live with --record | - | -/-/- | `9a8db1d669ce8269` |
+| ev.2024-10.exam | not_run — G001: no canned output for review.ev.2024-10.exam (input hash 49159dc1ead7ec19321f8e0ae3ad8471d70d731dbf78e36e38ad56eb3374c2d3); run live with --record | - | -/-/- | `49159dc1ead7ec19` |
 
 ## 수
 
 | 줄 | 단계 안 맞음 | 단계 일부 | 분위기 안 맞음 | 분위기 약함 | 분위기 미실행 | 둘 다 안 맞음 |
 |---:|---:|---:|---:|---:|---:|---:|
-| 350 | 0 | 41 | 0 | 0 | 350 | 0 |
+| 350 | 0 | 38 | 2 | 0 | 249 | 0 |
 
 ## 둘 다 안 맞음
 
@@ -34,11 +34,10 @@
 
 | 줄 ID | 누구 | 문장 | 단계 | 분위기 | 이유 |
 |---|---|---|---|---|---|
+| `p3.common.m03.b6.line.001` | 서술 | 다른 둘과 헤어지고 {cast:cast.01\|과} 둘만 남았다. 가로등이 하나씩 켜졌다. | n/a | misfit | flow: 앞 장면에서 같이 걸을 사람이 갈리는데, 이 대사는 항상 새얀과 둘만 남았다고 정해 버린다. |
+| `p3.common.m03.b6.choice.c.line.004` | 새얀 | 응, 너도 잘 가! 오늘 재밌었어. | fit | misfit | tone: 실망으로 찍힌 말인데, 아쉬움 없이 오늘이 재미있었다고 밝게 끝낸다. |
 | `p3.common.m05.entry.line.004` | 루아 | 안쪽 그늘은 좀 괜찮아. 가격표를 쓰는데, 종이가 자꾸 들썩여. | partial | not_run | VARIANT_MISSING |
 | `p3.common.m05.b1.line.003` | 루아 | 뒷면 문구는 고르고 있어. 어디에 놓느냐에 따라 달라질 것 같아. | partial | not_run | VARIANT_MISSING |
-| `p3.common.m05.b1.choice.a.line.003` | 루아 | 그렇게 놓으면 엽서가 다 비슷해 보일 것 같아. | partial | not_run | VARIANT_MISSING |
-| `p3.common.m05.b1.choice.b.line.003` | 루아 | 그럼 뒷면 문구도 이야기에 맞춰 고를게. 그게 더 잘 어울려. | partial | not_run | VARIANT_MISSING |
-| `p3.common.m05.b1.choice.c.line.002` | 루아 | 응, 나는 문구만 마저 고를게. | partial | not_run | VARIANT_MISSING |
 | `p3.common.m05.b2.line.003` | 루아 | 벌써 5월이네. 다들 3월부터 어떻게 지냈어? | partial | not_run | VARIANT_MISSING |
 | `p3.common.m05.b2.line.004` | 나츠 | 부스 줄, 아직 길어. | partial | not_run | VARIANT_MISSING |
 | `p3.common.m05.b2.choice.a.line.003` | 루아 | 그때 일, 아직 마음속에 조용히 남아 있어. 꺼내 줘서 고마워. | partial | not_run | VARIANT_MISSING |
@@ -78,7 +77,7 @@
 
 ## 사건 흐름 메모 (모델)
 
-- **ev.2024-03.opening**: 미실행 (not_run)
+- **ev.2024-03.opening**: 설렘으로 시작한 하루가 창가의 지친 숨과 총회의 소란, 식당의 망설임을 지나 노을의 갈림으로 잦아든 뒤 방에서 정리된다. 장면마다 감정의 높이가 바뀌고, 다음 장면이 앞의 긴장을 미리 풀지 않아 흐름은 대체로 유지된다. 다만 둘만 남는 첫 서술이 함께 걷는 사람을 새얀으로 고정해, 바로 앞에서 갈라 둔 선택을 지운다. 그 작별은 실망 대신 즐거운 하루로 끝나, 노을의 아쉬움과도 어긋난다.
 - **ev.2024-05.festival**: 미실행 (not_run)
 - **ev.2024-07.summer**: 미실행 (not_run)
 - **ev.2024-10.exam**: 미실행 (not_run)
