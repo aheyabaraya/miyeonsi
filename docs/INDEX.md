@@ -55,7 +55,7 @@
 
 ## 결정 정본과 알려진 어긋남
 
-- 현재 결정: [DECISIONS.md](DECISIONS.md), [결정 로그](decisions/DECISION_LOG.md), [DESIGN.md](DESIGN.md) 15절, [min 결정 대기열](plans/2026-10-20-min-decision-queue.md).
+- 현재 결정: [DECISIONS.md](DECISIONS.md) (F16 이후 결정은 그 안의 색인이 [마스터 플랜 F표](plans/2026-11-25-event-system-master-plan.md)를 가리킨다), [결정 로그](decisions/DECISION_LOG.md), [DESIGN.md](DESIGN.md) 15절, [min 결정 대기열](plans/2026-10-20-min-decision-queue.md).
 - `docs/history/2026-10-10-remote/docs/DECISIONS.md`는 2026-10-10 스냅샷이다. 루트 `AGENTS.md`가 이 스냅샷만 가리키던 모호함은 2026-10-20에 정본과 스냅샷을 문장으로 나눴다. 스냅샷은 삭제하지 않는다.
 - 활성 내부 인덱스는 [internal/PROJECT_INDEX.md](internal/PROJECT_INDEX.md)다. 같은 이름의 history 경로 파일은 스냅샷이다.
 - 핸드북 DOCX `handbook/Miyeonsi_Development_Handbook_v0.3.docx`는 재생성하지 않았다. 80 이상 미확정, 256칸 전사 필요, 히든 범위 미결이 그대로다. 차이는 [handbook/README.md](../handbook/README.md)에 적었다.
@@ -70,6 +70,7 @@
 
 - [Current PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md) — **PC first, Ren'Py maintained, Steam goal**; PR10/11/12 were merged into `main` on 2026-11-23 (`ddde144`); #13–#15 are planned.
 - [PR12 local verification/handoff](handoff/2026-11-23-pr12-local-handoff.md) — fetch the stacked branch, run checks, launch Ren'Py, collect evidence.
+- [Prototype sessions handoff](handoff/2026-11-28-prototype-sessions.md) — 2026-11-28: session notes (no-lose beats, collab tool), prototype finish, generation pipeline, review gate and its post-merge steps, the final recorded walk, and the open decisions and to-dos. Decisions F16 onward are indexed in [DECISIONS.md](DECISIONS.md) and live in the master plan F table.
 - [PR12 visual implementation reference](design/PR12_UI_SPEC.md) — code-grounded styles and screen scope, not native screenshots.
 - [Monthly event system design](design/event-system/README.md) — 2026-11-25 F16 edition: one dialogue branch per event, event conclusions open what comes next (ladders, presence, dropout, endings); prototype scope and counts. **Unconfirmed; no runtime change.**
 - [Scene fill (production step 2)](design/scene-fill/README.md) — 2026-11-26: four prototype events, 30 scenes and the background registry. Scene background selection now lives in `art.json`; scene audio lives in `audio.json`. Draft content.
