@@ -679,34 +679,28 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 - 시험이 다시 쓰는 기존 증거 파일(`PHASE3_LEGAL_PATHS.*`, `phase7/approved-player-paths.json`)은 되돌렸다
 - 안 함: 5·7·10월 Ren'Py 걷기, 옛 세이브의 Ren'Py 실기 불러오기·새 세이브 왕복, 전체 Ren'Py 시험 묶음, `local_verify.sh` 한 번에 전체, Windows·패키지 빌드
 
-## 호감 상한 (F83) · 브랜치 `claude/f83-affection-cap`
+## 호감 속도 (F83) · 브랜치 `f83`
 
-한 줄 요약: 히로인 호감은 처음 만난 날로부터 6개월이 지나야(늦어도 2024-09-20) 75를 넘는다. 규칙은 `game/affection_cap.py` 한 곳이고 게임과 계산기가 같이 쓴다. 설계도: [`#affection-cap`](../design-book/parts/affection-cap.md).
+한 줄 요약: 게임에 호감 천장은 없다. 히로인이 점수를 얻는 비트와 사다리 층 날짜를 나눠, 80이 처음 만난 날 + 6개월(늦어도 2024-09-20) 무렵에 오게 한다(Founder 리뷰 2026-11-27). 창은 계산기 설계 검사. 설계도: [`#affection-cap`](../design-book/parts/affection-cap.md).
 
 | 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
 |---|---|---|---|---|
-| FS-CAP-01 | 호감 변화는 0 ~ 상한 사이로 자른다. 상한 = 풀리는 날 전이면 max(75, 지금 값), 뒤면 100. 결론 합은 준 점수 그대로 | 구현됨 | `affection_cap.upper_bound`, `p2_core.apply_effect` | F83, RC8 |
-| FS-CAP-02 | `introduced`가 켜지는 날을 `relationships[히로인].metOn`에 남긴다 | 구현됨 | `p2_core.apply_effect` | F83 |
-| FS-CAP-03 | 세이브 판 6 → 7: 만난 날을 그 히로인을 만난 사건 날짜로 채운다 | 구현됨 | `save_contract._convert_v6` | F83, 세이브 계약 22절 |
-| FS-CAP-04 | 계산기: 달력 실행에 같은 상한, R3(풀리는 날 전 80 없음), R9(히로인마다 10월 경계까지 80 도달), 10월 사건 히로인마다 +5 자리 | 구현됨 | `eventsys/rules.py`·`simulate.py`·`budget.py` | F83 |
-| FS-CAP-05 | 밤 요약에서 상한에 막힌 히로인 아래 작은 줄 하나 | 구현됨 | `p2_presentation.eye_rows` `capped`, `screens.rpy` | F83 |
+| FS-CAP-01 | 게임은 호감을 0~100으로만 자른다(상한 규칙·`metOn`·밤 요약 줄 없음, 세이브 판 6) | 구현됨 | `p2_core.apply_effect`(F16 그대로) | F83 Founder 리뷰 |
+| FS-CAP-02 | 공통 사건 비트마다 히로인이 +를 받을 수 있는지 계산기 자료 `capSlots`로 정하고, 점수표가 같은 값(기억 보상 포함)을 게임 효과로 낸다 | 구현됨 | `fixtures/prototype.events.json`, `score_table.py` → `seed-scenes` | F83, EV16 |
+| FS-CAP-03 | 사다리 층 설계 자료: 문턱 20·35·55, 층 비트 2·1·3, 가장 이른 날 4/19·6/21·9/20, 층 사이 28일 | 구현됨(계산기만) | `open.ladder`, `simulate` | F83, EV26 |
+| FS-CAP-04 | 창 = 처음 만난 날 + 6개월, 늦어도 9/20 | 구현됨(계산기만) | `db/tools/eventsys/window.py` | F83 |
+| FS-CAP-05 | 계산기 R3(창 전 80 없음, 모든 정책·시작대·경계·히로인), R9(히로인마다 10/25까지 80), R10(점수 기회 간격 스펙트럼) | 구현됨 | `budget.py`, `__main__.py` | F83 |
+| FS-CAP-06 | 새얀 검수 일정(증인 20개)을 지금 `year.json`으로 짜고 창 전 80을 두지 않는다 | 구현됨 | `phase3-saeyan-year/qa/MBTI_BUDGET_calc.py` | F83 Founder 리뷰 2번 |
 
 ### 동작 흐름
-1. 사건 완료 효과가 `introduced`를 켜면 그날이 `metOn`이 된다.
-2. 호감 효과마다 풀리는 날(`metOn` + 6개월, 9/20 한도)과 오늘을 비교해 상한을 정한다.
-3. 밤 요약은 상한에 막힌 히로인을 한 줄로 알린다.
+1. 계산기 자료에서 비트별 `capSlots`와 사다리 층 날짜를 정한다.
+2. `score-table` → `seed-scenes` → `yeardb export`로 게임 효과가 같은 값이 된다.
+3. `budget`이 달력 실행으로 첫 80·점수 기회 날짜를 세어 R3·R9·R10을 낸다.
 
 ### 경계와 예외
-- 만나기 전 받은 점수(3월 사건의 나츠)는 `metOn`이 없어 9/20까지 상한.
-- 이미 75를 넘은 값은 낮추지 않는다.
-- 루아 개발 슬라이스에는 상한이 없다.
+- 시작대 20·30·40의 루아·나츠는 R8(7월 등장 40·유력 60)을 지키는 한 6/21~7/19에 80이 된다(천장 없이 못 늦춤, 결정 항목).
+- 새얀은 원고(51사건) 해금일 때문에 opt에서 6월에 80이 될 수 있다(결정 항목, 원고 안 바꿈).
+- 창은 게임에 없다. 플레이어는 막히지 않는다.
 
 ### 확인한 것
-러너: Haiku 하위 에이전트, 구현은 Claude 하위 에이전트(Founder 「코덱스 말고 바로」). 커밋 `fc67078`.
-- `python3 -m unittest discover -s db/tests` — 273건 OK(건너뜀 1)
-- `yeardb.py check` 9파일 바이트 일치 · `migrate.py --check` OK(판 15) · `score-table --check`·`ranges --check`(76줄) OK · `build_annual_module.py --check` OK · `save_compat.py check` OK(인벤토리 11, 이전 줄 8) · `eventsys validate` VALID
-- 런타임: phase3 `test_year_paths`·`test_annual_continuity`(3) · phase7 `test_all_event_modules`(16)·`test_approved_player_paths`(1) · phase8 `test_pr12_ui_contract`(6)·`test_casanova_eye`(12)·`test_name_colors`(3) · phase9 `test_save_contract`·`test_event_flow`(29)·`test_speech_tiers`(10)·`test_format5`(19)·`test_scene_fill_flow`(6)·`test_event_merge`(5)·`test_affection_cap`(16) · `test_format5_export`(4) — 모두 OK
-- 기존 문제(main `df2e682`에서도 같음, 이 PR과 무관): phase3 `test_presentation` 15건, `tests/shell/test_shell_frame` 15건
-- 옛 세이브 `tests/phase9/f16-main-saves` 5개: 3/29 밤·10/24 밤 → `metOn` 새얀·루아 2024-03-08, 나츠 2024-03-29로 열림, 사건 안 세이브는 #47과 같은 처리
-- Ren'Py 8.5.3 lint 오류 없음. 밤 요약 한 줄의 실제 화면은 보지 않음
-- `budget` 전후: `.work/miyeonsi-f16/f83-budget-before.txt` · `f83-budget-after.txt`
+{{CHECKS}}

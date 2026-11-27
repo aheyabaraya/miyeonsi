@@ -1051,17 +1051,19 @@ flowchart LR
 - 공통 사건을 더하면 원고·장면을 넣고 `seed-scenes` → `export`. 등장 하한·점검은 `checkpoints.csv`.
 - 사건 구조를 다시 바꾸면 세이브 계약 4절대로 이전 줄을 더한다. 여러 사건을 하나로 합치면 `eventMerge`.
 
-## 호감 상한 구조 (F83, 2026-11-27)
+## 호감 속도 구조 (F83, 2026-11-27)
+
+게임에 호감 천장은 없다(Founder 리뷰 2026-11-27). 속도는 사건 배분 데이터로 정하고, 계산기가 설계 검사로 확인한다. 설계도: [`#affection-cap`](design-book/parts/affection-cap.md).
 
 ### 책임
-맡는 것: 상한 규칙(`game/affection_cap.py`), 값 데이터(시드 `rule_affection_cap` → `rules.affectionCap`), 런타임 적용과 만난 날 기록, 세이브 판 7, 계산기 R3·R9·10월 +5 검사, 밤 요약 한 줄.
-맡지 않는 것: 화면 모양(UI 정리), 옛 증인 일정 다시 짜기.
+맡는 것: 비트별 점수 가능 여부(계산기 자료 `capSlots` → 점수표 → 시드 → 게임 효과), 사다리 층 설계 자료(문턱·층 비트·가장 이른 날·층 사이 최소), 창 계산(`db/tools/eventsys/window.py`), 계산기 R3·R9·R10, 새얀 검수 일정 생성(`phase3-saeyan-year/qa/MBTI_BUDGET_calc.py`).
+맡지 않는 것: 런타임 규칙(호감은 0~100 자르기만, F16 그대로), 세이브 형식(판 6 그대로), 새얀 51사건 원고·해금일(결정 항목).
 
 ```mermaid
 flowchart LR
-  SEED["시드 rule_affection_cap"] --> EXP["yeardb export<br/>rules.affectionCap"] --> CORE["p2_core.apply_effect"]
-  CAP["game/affection_cap.py"] --> CORE
-  CAP --> RULES["eventsys/rules.py"] --> SIM["simulate · budget · ranges"]
-  CORE --> SAVE["RunState metOn<br/>세이브 판 7"]
-  CORE --> EYE["eye_rows capped → 밤 요약"]
+  FIX["fixtures/prototype.events.json<br/>capSlots · ladder"] --> ST["score_table"] --> SEED["seed-scenes → 시드"] --> EXP["yeardb export"] --> GAME["p2_core (천장 없음)"]
+  FIX --> SIM["simulate<br/>만난 날 · 점수 기회 · 사다리 날짜"]
+  WIN["window.py"] --> BUD["budget R3 · R9 · R10"]
+  SIM --> BUD
+  EXP --> QA["MBTI_BUDGET_calc.py<br/>증인 20개 (창 지킴)"] --> TEST["tests/phase3 paths.LegalRun"]
 ```
