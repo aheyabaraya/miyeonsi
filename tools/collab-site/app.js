@@ -224,17 +224,18 @@ function renderReview(){const items=site.review||[];$('reviewToggle').hidden=!it
     make('p',`규칙 점수 ${item.ruleDelta>0?'+':''}${item.ruleDelta}${item.ruleTagKo?' · 감정 '+item.ruleTagKo:''} · 관계 ${item.relationKo} · ${item.speechKo}`,card,'meta');
     make('p',`지금 원고 (${item.manuscriptTier==='casual'?'반말':'해요체'}): ${item.manuscriptText||'(이 히로인의 원고 줄 없음 · 새로 더함)'}`,card,'current');
     const box=make('div',null,card,'cand');item.lines.forEach(l=>make('p',`후보 ${l.tierKo}: ${l.text}`,box));
-    const a=item.auto;make('p',`자동 검토 (${a.reviewer}): ${a.verdict==='pass'?'통과':'안 됨'} · 점수 ${a.score}/5 · ${a.note}`,card,a.verdict==='pass'?'autopass':'autofail');
+    const a=item.auto,waiting=a.verdict==='needs_second_review';make('p',`자동 검토 (${a.reviewer}): ${({pass:'통과',fail:'안 됨',needs_second_review:'두 번째 검토 필요'})[a.verdict]||a.verdict} · 점수 ${a.score}/5 · ${a.note}`,card,a.verdict==='pass'?'autopass':'autofail');
+    if(waiting)make('p','−5 반응은 Grok과 Claude 두 검토가 모두 통과해야 합니다. 두 번째 검토가 끝나면 통과할 수 있고, 거절은 지금도 됩니다.',card,'hint');
     a.flags.forEach(f=>make('p',`- ${f.axis} ${f.fit==='misfit'?'안 맞음':'약함'}: ${f.reason}`,card,'hint'));
     if(item.decision)make('p',`이미 결정됨: ${DECISION_KO[item.decision.decision]} (${item.decision.source})`,card,'hint');
     const row=make('div',null,card,'decide');const edits={};
     const choose=(decision)=>{const entry={decision,note:noteInput.value.trim()};if(decision==='edit_pass'){entry.lines={};for(const [t,el] of Object.entries(edits))if(el.value.trim()&&el.value.trim()!==item.lines.find(l=>l.tier===t).text)entry.lines[t]=el.value.trim();
         if(!Object.keys(entry.lines).length){$('reviewStatus').textContent='고친 문장이 없습니다.';return;}}
       reviewPending[item.candidateID]={...entry,gateKey:item.gateKey,chapter:item.chapter,scene:item.scene};saveReview();renderReview();$('reviewStatus').textContent='결정을 보낼 목록에 넣었습니다.';};
-    make('button','통과',row).onclick=()=>choose('pass');make('button','거절',row).onclick=()=>choose('reject');
+    if(!waiting)make('button','통과',row).onclick=()=>choose('pass');make('button','거절',row).onclick=()=>choose('reject');
     item.lines.forEach(l=>{const f=make('label',`${l.tierKo} 고치기`,card,'field');const t=make('textarea',null,f);t.value=mine?.lines?.[l.tier]||l.text;edits[l.tier]=t;});
     if(item.lines.length>1)make('p','판이 둘이면 둘 다 같은 뜻으로 고쳐 주세요(말투만 다르게).',card,'hint');
-    make('button','고쳐서 통과',card).onclick=()=>choose('edit_pass');
+    if(!waiting)make('button','고쳐서 통과',card).onclick=()=>choose('edit_pass');
     const nf=make('label','메모 (선택)',card,'field');const noteInput=make('input',null,nf);noteInput.maxLength=300;noteInput.value=mine?.note||'';
     if(mine){const m=make('p',`보낼 결정: ${DECISION_KO[mine.decision]}`,card,'pendingdecision');make('button','취소',m).onclick=()=>{delete reviewPending[item.candidateID];saveReview();renderReview();};}
   });}
