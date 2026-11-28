@@ -146,8 +146,14 @@ POLITE = '가격별로 놓으면 문구가 뒤에 남네요. 저는 그게 조�
 READING = '「문구가 뒤에 남네」는 어색하다. 문구가 밀린다는 아쉬움은 맞다.'
 
 
-def edit(span, to):
-    return {'span': span, 'to': to}
+def edit(span, to, **stated):
+    """An edit entry. The action statement defaults to what a compliant model would write: the last verb of the span
+    and of the replacement (null when there is none) and sameAction true; `stated` overrides any field."""
+    found, new = L.predicates(span), L.predicates(to)
+    entry = {'span': span, 'to': to, 'draftVerb': found[-1] if found else None,
+             'editedVerb': new[-1] if new else None, 'sameAction': True}
+    entry.update(stated)
+    return entry
 
 
 class Tiers(unittest.TestCase):
@@ -212,6 +218,100 @@ class Tiers(unittest.TestCase):
         self.assertIsNone(rev)
         self.assertTrue(codes(findings) & {'too_many_content_hunks', 'hunk_too_large', 'reordered', 'sentence_added'})
         self.assertEqual(revision.count('.'), 2)
+
+
+class Action(unittest.TestCase):
+    """The action statement (editing rules E3, E7): the model names the verb of the span and of the replacement and
+    says whether they are the same action. The validator drops the revision unless the statement holds."""
+
+    one = {'casual': '알겠어. 이 화분은 내가 닦아 볼게.'}
+    reading = '「닦아 볼게」가 어색하다.'
+
+    def judge(self, entry):
+        return L.judge(self.one, {'casual': [entry]}, reading=self.reading, base_tier='casual')
+
+    def test_a_same_action_word_change_is_accepted(self):
+        revision, findings = self.judge(edit('닦아 볼게', '닦아 둘게', draftVerb='닦아 볼게', editedVerb='닦아 둘게'))
+        self.assertEqual(findings, [])
+        self.assertEqual(revision['casual'], '알겠어. 이 화분은 내가 닦아 둘게.')
+
+    def test_sameAction_false_drops_the_revision(self):
+        revision, findings = self.judge(edit('닦아 볼게', '옮길게', draftVerb='닦아 볼게', editedVerb='옮길게',
+                                             sameAction=False))
+        self.assertIsNone(revision)
+        self.assertEqual(codes(findings), {'action_changed'})
+
+    def test_one_swapped_verb_that_the_budget_cannot_see_is_dropped_when_the_model_says_so(self):
+        # One content hunk, one word of change: inside every syntactic bound. Only the statement stops it.
+        found = L.check_tier(self.one['casual'], '알겠어. 이 화분은 내가 옮길게.', spans=['닦아 볼게'])
+        self.assertEqual(found, [])
+        revision, findings = self.judge(edit('닦아 볼게', '옮길게', sameAction=False))
+        self.assertIsNone(revision)
+        self.assertIn('action_changed', codes(findings))
+
+    def test_a_particle_or_ending_fix_without_a_verb_is_accepted(self):
+        revision, findings = L.judge({'casual': '표가 앞에 많아.'}, {'casual': [edit('표가', '표는')]},
+                                     reading='「표가」가 어색하다.', base_tier='casual')
+        self.assertEqual(findings, [])
+        self.assertEqual(revision['casual'], '표는 앞에 많아.')
+
+    def test_a_verb_ending_fix_that_keeps_the_verb_is_accepted(self):
+        drafts = {'casual': '약속을 늦게 말했어서 미안해.'}
+        revision, findings = L.judge(drafts, {'casual': [edit('말했어서', '말해서')]}, reading='「말했어서」가 어색하다.',
+                                     base_tier='casual')
+        self.assertEqual(findings, [])
+        self.assertEqual(revision['casual'], '약속을 늦게 말해서 미안해.')
+
+    def test_the_stated_verbs_must_be_in_the_text(self):
+        found = codes(self.judge(edit('닦아 볼게', '닦아 둘게', draftVerb='문질러 볼게'))[1])
+        self.assertIn('verb_not_in_span', found)
+        found = codes(self.judge(edit('닦아 볼게', '닦아 둘게', editedVerb='씻어 둘게'))[1])
+        self.assertIn('verb_not_in_replacement', found)
+
+    def test_a_verb_the_edit_does_not_state_is_dropped(self):
+        # The span holds a verb and the model says it has none: the statement is incomplete.
+        revision, findings = self.judge(edit('닦아 볼게', '닦아 둘게', draftVerb=None, editedVerb=None))
+        self.assertIsNone(revision)
+        self.assertIn('verb_unstated', codes(findings))
+
+    def test_a_verb_added_or_dropped_is_dropped(self):
+        drafts = {'casual': '표가 앞에 많아.'}
+        revision, findings = L.judge(drafts, {'casual': [edit('앞에', '앞에 둘게', draftVerb=None, editedVerb='둘게')]},
+                                     reading='「앞에」가 어색하다.', base_tier='casual')
+        self.assertIsNone(revision)
+        self.assertIn('verb_added', codes(findings))
+        revision, findings = self.judge(edit('닦아 볼게', '정리', draftVerb='닦아 볼게', editedVerb=None))
+        self.assertIsNone(revision)
+        self.assertIn('verb_dropped', codes(findings))
+
+    def test_every_tier_must_state_the_same_action(self):
+        drafts = {'casual': '이 화분은 내가 닦아 볼게.', 'polite': '이 화분은 제가 닦아 볼게요.'}
+        edits = {'casual': [edit('닦아 볼게', '닦아 둘게')], 'polite': [edit('닦아 볼게요', '닦아 둘게요', sameAction=False)]}
+        revision, findings = L.judge(drafts, edits, reading='「닦아 볼게」가 어색하다.', base_tier='casual')
+        self.assertIsNone(revision)
+        self.assertEqual(codes(findings), {'action_changed'})
+        edits = {'casual': [edit('닦아 볼게', '닦아 둘게')], 'polite': [edit('닦아 볼게요', '옮길게요')]}
+        revision, findings = L.judge(drafts, edits, reading='「닦아 볼게」가 어색하다.', base_tier='casual')
+        self.assertIsNone(revision)
+        self.assertIn('tier_drift', codes(findings))
+
+    def test_the_predicate_heuristic(self):
+        for word in ('주울게', '볼게', '남네요', '접히네', '말했어서', '좋아요', '가라앉네', '기대했는데요', '있어', '해요'):
+            with self.subTest(word):
+                self.assertTrue(L.looks_like_predicate(word))
+        for word in ('문구가', '상자', '상자부터', '의자', '때마다', '끝까지', '그런데', '이쪽부터', '마음이', '{cast:cast.08|이}',
+                     '네', '다', '조금'):
+            with self.subTest(word):
+                self.assertFalse(L.looks_like_predicate(word))
+        # What it cannot see: a banmal stem looks like a noun or a particle. The model's statement has to cover it.
+        self.assertFalse(L.looks_like_predicate('줘'))
+
+    def test_the_founder_cases_still_fail_on_the_syntactic_budget_alone(self):
+        # #3 (action change over four places), #5 (reordered, new sentence) and #12 (question flattened) with every
+        # statement true: the budget rejects them, the statement is not what saves them.
+        for label, draft, revision in (N3, N5, N12):
+            with self.subTest(label):
+                self.assertTrue(L.check_tier(draft, revision))
 
 
 if __name__ == '__main__':

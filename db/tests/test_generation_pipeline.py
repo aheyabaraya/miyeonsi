@@ -150,6 +150,17 @@ class LinesPipeline(unittest.TestCase):
         self.assertEqual(pkt['sceneContext']['relation']['relation'], 'senior')
         self.assertTrue(all(r['speaker'] != 'lua' for rows in pkt['sceneContext']['otherSpeakersByOption'].values() for r in rows))
 
+    def test_packet_carries_the_pinned_editing_rules(self):
+        """Founder 2026-11-28: the rules the writer keeps come from the model-context pack, one source; the prompt points
+        at them. The packet block holds their text and sha256, so a changed rule changes the input hash."""
+        import hashlib, pathlib
+        pkt = self.env.packet_doc(LUA)['bundle']['packet']
+        ctx = pkt['sceneContext']['modelContext']
+        source = pathlib.Path(__file__).resolve().parents[2] / 'docs/design/model-context/editing-rules.md'
+        self.assertEqual(ctx['groups'], ['rules.editing'])
+        self.assertEqual(ctx['rules'], {'editing-rules': source.read_text(encoding='utf-8')})
+        self.assertEqual(ctx['pinned'], [{'id': 'editing-rules', 'sha256': hashlib.sha256(source.read_bytes()).hexdigest()}])
+
     def test_generate_canned_queue_and_cache(self):
         self.env.can(SAEYAN, SAEYAN_LINES)
         code, out, err = self.env.generate(SAEYAN, extra=('--canned', str(self.env.canned)))

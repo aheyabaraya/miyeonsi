@@ -34,6 +34,7 @@ REPO = TESTS.parent.parent
 sys.path.insert(0, str(TESTS))
 sys.path.insert(0, str(REPO))
 import test_generation_pipeline as gp  # noqa: E402  (Env, canned helpers, CLI)
+import test_local_edit as LOCAL  # noqa: E402  (edit entries with the action statement)
 
 EVENT, BEAT, LUA, SAEYAN = gp.EVENT, gp.BEAT, gp.LUA, gp.SAEYAN
 OPTS = gp.OPTS
@@ -490,16 +491,16 @@ class TwoRouteReview(unittest.TestCase):
 
 
 class ReadFlow(unittest.TestCase):
-    """gate read end to end with synthetic model answers (editor_reading.v2): span edits for every tier build the
+    """gate read end to end with synthetic model answers (editor_reading.v3): span edits for every tier, each with its action statement build the
     revision, a tier left out or an over-edit keeps the draft with status revise_rejected_overedit, and the kept
     draft still reaches the site export with the reading's note."""
 
     ANSWERS = {
         1: {'verdict': 'revise', 'reading': '「따로 모아 둘게」가 어색하다. 같은 뜻으로 「따로 챙겨 둘게」로 고친다.',
-            'edits': {'casual': [{'span': '따로 모아 둘게', 'to': '따로 챙겨 둘게'}],
-                      'polite': [{'span': '따로 모아 둘게요', 'to': '따로 챙겨 둘게요'}]}},
+            'edits': {'casual': [LOCAL.edit('따로 모아 둘게', '따로 챙겨 둘게')],
+                      'polite': [LOCAL.edit('따로 모아 둘게요', '따로 챙겨 둘게요')]}},
         2: {'verdict': 'revise', 'reading': '「같이 살려 보자」가 어색하다.',
-            'edits': {'casual': [{'span': '같이 살려 보자', 'to': '함께 살려 보자'}]}},      # the polite tier is left out
+            'edits': {'casual': [LOCAL.edit('같이 살려 보자', '함께 살려 보자')]}},      # the polite tier is left out
         3: {'verdict': 'pass', 'reading': '앞 줄에 자연스럽게 이어진다.', 'edits': None},
     }
 
@@ -513,6 +514,7 @@ class ReadFlow(unittest.TestCase):
         self.saved = self.runner.run
         _runner, review = fake_reviewer({})
         self.reads = []
+        self.read_prompts = []
 
         def run(prompt_text, key, label, execution, repo_root, runs_dir, canned=None, record_dir=None, timeout=None,
                 meta=None):
@@ -520,10 +522,11 @@ class ReadFlow(unittest.TestCase):
                 return review(prompt_text, key, label, execution, repo_root, runs_dir, canned, record_dir, timeout, meta)
             cid = meta['candidateID']
             self.reads.append(cid)
+            self.read_prompts.append(prompt_text)
             run_id = str(uuid.uuid4())
             d = pathlib.Path(runs_dir) / run_id
             d.mkdir(parents=True)
-            body = json.dumps(dict({'outputSchemaVersion': 2, 'kind': 'editor_reading', 'packetHash': key,
+            body = json.dumps(dict({'outputSchemaVersion': 3, 'kind': 'editor_reading', 'packetHash': key,
                                     'candidateID': cid}, **self.ANSWERS[cid]), ensure_ascii=False)
             (d / 'events.jsonl').write_text(json.dumps({'type': 'text', 'data': body}, ensure_ascii=False) + '\n',
                                             encoding='utf-8')
@@ -551,8 +554,8 @@ class ReadFlow(unittest.TestCase):
         self.assertIn('READ 2 verdict=revise_rejected_overedit', out)
         self.assertIn('tier_missing', out)
         rows = self.rows()
-        self.assertEqual({k: r['prompt_id'] for k, r in rows.items()}, {1: 'editor_reading.v2', 2: 'editor_reading.v2',
-                                                                        3: 'editor_reading.v2'})
+        self.assertEqual({k: r['prompt_id'] for k, r in rows.items()}, {1: 'editor_reading.v3', 2: 'editor_reading.v3',
+                                                                        3: 'editor_reading.v3'})
         self.assertEqual(rows[1]['verdict'], 'revise')
         self.assertEqual(json.loads(rows[1]['revision_json']),
                          {'casual': '응, 상자부터 하자. 장식은 내가 따로 챙겨 둘게.',
@@ -561,6 +564,16 @@ class ReadFlow(unittest.TestCase):
         self.assertEqual((rows[2]['verdict'], rows[2]['revision_json']), ('revise_rejected_overedit', None))
         self.assertEqual({f['code'] for f in json.loads(rows[2]['proposal_json'])['findings']}, {'tier_missing'})
         self.assertEqual((rows[3]['verdict'], rows[3]['proposal_json']), ('pass', None))
+
+    def test_the_reading_prompt_carries_the_pinned_editing_rules(self):
+        import hashlib
+        source = REPO / 'docs/design/model-context/editing-rules.md'
+        self.env.run('gate', 'read')
+        self.assertEqual(len(self.read_prompts), 3)
+        for text in self.read_prompts:
+            self.assertIn('## E3 Never swap one action for another', text)
+            self.assertIn(hashlib.sha256(source.read_bytes()).hexdigest(), text)
+            self.assertNotIn('{{', text)
 
     def test_a_read_is_cached_per_prompt_and_the_kept_draft_reaches_the_site(self):
         self.env.run('gate', 'read')

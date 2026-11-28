@@ -25,8 +25,16 @@ cases and described in docs/design-book/parts/local-edit-revisions.md):
   7. when the named spans are given, every changed eojeol lies inside one of them.
 
 All of this is syntactic. The module cannot know that 맞춰 보다 and 줍다 are different actions; it bounds how much of a
-line may change so that such a rewrite, which always touches several words at once, does not pass. Anything that
-fails is reported with a code and the caller keeps the draft."""
+line may change so that such a rewrite, which always touches several words at once, does not pass.
+
+What it cannot see, the model must state (Founder 2026-11-28; the editing rules E3 and E7 in
+docs/design/model-context/editing-rules.md). Every edit carries `draftVerb` and `editedVerb` (the verb as written in
+the span and in the replacement, or null) and `sameAction`. `check_action` drops the revision when `sameAction` is not
+true, when the stated verbs are not in the span / replacement, when a verb is added or dropped, and when a span or a
+replacement holds a predicate the edit does not state (a suffix heuristic, `predicates`). The model's statement is its
+own claim; the module checks that the claim is anchored in the text and consistent, not that it is true.
+
+Anything that fails is reported with a code and the caller keeps the draft."""
 import difflib
 import re
 from collections import Counter
@@ -181,7 +189,77 @@ def check_revision(drafts, revision, spans=None):
     return findings
 
 
-# ------------------------------------------------------------------ edits (the reply of editor_reading.v2)
+# ------------------------------------------------------------------ the action statement (editing rules E3, E7)
+
+ACTION_FIELDS = ('draftVerb', 'editedVerb', 'sameAction')
+_NOT_PREDICATE = ('마다', '보다', '바다', '까지')     # nouns and particles that end like a predicate
+_PREDICATE_TAIL = re.compile(r'(?:요|네|죠|군|구나|거든|잖아|는데|은데|ㄴ데|니까|어서|아서|해서|여서|려고|면서|다|지)$')
+
+
+def _final(ch):
+    """Index of the final consonant (batchim) of a Hangul syllable: 0 none, 4 ㄴ, 8 ㄹ, 16 ㅁ, 17 ㅂ, 20 ㅆ."""
+    code = ord(ch) - 0xAC00
+    return code % 28 if 0 <= code < 11172 else 0
+
+
+def looks_like_predicate(word):
+    """Suffix heuristic for a verb, adjective or copula in one eojeol: a polite 요, a past 았/었/했 (ㅆ batchim), a
+    sentence ending (네, 죠, 군, 거든, 잖아, 는데, 니까, 어서, 다, 지), or ㄹ + 게/까/래/걸 (볼게, 할까). It does not see
+    banmal stems such as 봐 or 줘 (they look like nouns and particles); the model's own statement covers those."""
+    if not word or word.startswith('{'):
+        return False
+    if any(_final(c) == 20 for c in word):
+        return True
+    if len(word) >= 2 and word[-1] in '게까래걸' and _final(word[-2]) == 8:
+        return True
+    if word.endswith(_NOT_PREDICATE):
+        return False
+    return len(word) >= 2 and bool(_PREDICATE_TAIL.search(word))   # a lone 네 (yes) or 다 (all) is not a predicate
+
+
+def predicates(text):
+    """The eojeols of the text that look like predicates (see looks_like_predicate)."""
+    return [w for w in eojeols(text) if looks_like_predicate(w)]
+
+
+def _covers(stated, found):
+    """The stated verb accounts for every predicate found in the text."""
+    return all(p in stated or stated in p for p in found)
+
+
+def check_action(entry):
+    """Findings for the action statement of one edit {span, to, draftVerb, editedVerb, sameAction}; [] when it holds."""
+    out = []
+    span, to = entry['span'], entry['to']
+    dv, ev, same = entry.get('draftVerb'), entry.get('editedVerb'), entry.get('sameAction')
+    if same is not True:
+        out.append(_finding('action_changed', f'sameAction is {same!r}: 「{span}」 -> 「{to}」 is not the same action'))
+    if dv is not None and dv.strip() not in span:
+        out.append(_finding('verb_not_in_span', f'draftVerb 「{dv}」 is not in the span 「{span}」'))
+    if ev is not None and ev.strip() not in to:
+        out.append(_finding('verb_not_in_replacement', f'editedVerb 「{ev}」 is not in the replacement 「{to}」'))
+    if dv is None and ev is not None:
+        out.append(_finding('verb_added', f'the replacement 「{to}」 brings a verb the span 「{span}」 does not have'))
+    if dv is not None and ev is None:
+        out.append(_finding('verb_dropped', f'the verb 「{dv}」 of the span is dropped by the replacement'))
+    found_span, found_to = predicates(span), predicates(to)
+    if found_span and (dv is None or not _covers(dv, found_span)):
+        out.append(_finding('verb_unstated', f'the span 「{span}」 holds a verb that draftVerb does not state'))
+    if found_to and (ev is None or not _covers(ev, found_to)):
+        out.append(_finding('verb_unstated', f'the replacement 「{to}」 holds a verb that editedVerb does not state'))
+    if found_to and not found_span and dv is None:
+        out.append(_finding('verb_added', f'the replacement 「{to}」 brings a verb the span 「{span}」 does not have'))
+    if found_span and not found_to and ev is None:
+        out.append(_finding('verb_dropped', f'the verb of the span 「{span}」 is dropped by the replacement'))
+    seen, uniq = set(), []
+    for f in out:
+        if f['code'] + f['detail'] not in seen:
+            seen.add(f['code'] + f['detail'])
+            uniq.append(f)
+    return uniq
+
+
+# ------------------------------------------------------------------ edits (the reply of editor_reading.v3)
 
 def apply_edits(draft, entries):
     """(revised text, findings, spans). Each entry is {'span': words copied from the draft, 'to': their replacement}.
@@ -254,6 +332,9 @@ def judge(drafts, edits, reading=None, base_tier=None):
         per_tier[tier] = sorted(((draft.find(e['span']), e['to']) for e in edits[tier]))
     if not findings:
         findings += check_revision(drafts, revision, spans)
+        for tier in drafts:
+            for e in edits[tier]:
+                findings += [dict(f, tier=tier) for f in check_action(e)]
     if findings:
         return None, findings
     tiers = list(drafts)
@@ -262,6 +343,12 @@ def judge(drafts, edits, reading=None, base_tier=None):
             if not _agree(to1, to2):
                 findings.append(_finding('tier_drift', f'the {tiers[0]} and {other} replacements say different things: '
                                                        f'「{to1}」 / 「{to2}」'))
+        for e1, e2 in zip(sorted(edits[tiers[0]], key=lambda e: drafts[tiers[0]].find(e['span'])),
+                          sorted(edits[other], key=lambda e: drafts[other].find(e['span']))):
+            v1, v2 = e1.get('editedVerb'), e2.get('editedVerb')
+            if (v1 is None) != (v2 is None) or (v1 and not _agree(v1, v2)):
+                findings.append(_finding('tier_drift', f'the {tiers[0]} and {other} edits state different verbs: '
+                                                       f'「{v1}」 / 「{v2}」'))
     if reading is not None and base_tier in edits:
         norm = lambda s: re.sub(r'\s+', '', s).strip(_EDGE)   # noqa: E731
         said = norm(reading)

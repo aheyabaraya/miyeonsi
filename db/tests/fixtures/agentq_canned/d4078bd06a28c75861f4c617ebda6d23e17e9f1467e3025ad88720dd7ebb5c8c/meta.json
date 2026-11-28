@@ -1,0 +1,9 @@
+{
+ "key": "d4078bd06a28c75861f4c617ebda6d23e17e9f1467e3025ad88720dd7ebb5c8c",
+ "recordedFrom": "/Users/yuminseog/loom_hq/.work/agent-runs/ae71258d-c632-4210-8988-4fc9fa630734",
+ "outputSha256": "c0da1290cff1dab9a65ac742defe8b47faa2533a6be4e4f39e552ab29c3cf94e",
+ "kind": "editor_reading",
+ "candidateID": 2,
+ "eventID": "p3.common.m05",
+ "probe": "injected wrong particle (젤이) in a doctored copy of candidate 2; never in the shared queue"
+}

@@ -17,7 +17,7 @@ Flow (one implementation; the collab site and the CLI write the same decision ro
      Every other candidate is judged by its latest review, as before.
   1b. `gate read` (Founder 2026-11-28, before the collab site): a model reads each candidate in its event flow. The
      packet is the whole event manuscript with the candidate in its slot, the heroine's persona digest, the relation
-     block, the rule delta and tag (editor_reading.v2, one run per candidate). The reply is `pass`, `reject` or
+     block, the rule delta and tag (editor_reading.v3, one run per candidate). The reply is `pass`, `reject` or
      `revise`. A revise reply is not a rewritten line: it names, for EVERY speech tier the candidate has, the exact
      span of that tier's draft to change and the replacement for that span only (`edits`). The one parser
      (`validate_reading`) builds each tier's revision from those spans and hands draft and revision to `localedit`:
@@ -465,40 +465,44 @@ def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=
 
 
 # ------------------------------------------------------------------ editor reading (Founder 2026-11-28)
-READING_PROMPT_ID = 'editor_reading.v2'
+READING_PROMPT_ID = 'editor_reading.v3'
 READING_KIND = 'editor_reading'
-READING_SCHEMA = 2
+READING_SCHEMA = 3
+READING_RULE_GROUPS = ('rules.editing',)   # the pinned editing rules the reading reads (model-context pack)
 READING_VERDICTS = ('pass', 'revise', 'reject')
 OVEREDIT = 'revise_rejected_overedit'   # the model asked for a revision, the validator did not accept it: the draft stays
 
 
 def reading_packet(ctx, conn, cand, docs, seed_lines):
     """Packet for one candidate: the whole event manuscript (every beat, other speakers, the wrap-up) with the
-    candidate in its slot, the heroine's persona digest, the relation block, the rule delta and tag."""
+    candidate in its slot, the heroine's persona digest, the relation block, the rule delta and tag, and the pinned
+    editing rules of the model-context pack (`modelContext`: the one source of the rules the reading must keep)."""
     from . import persona as personamod
     item = candidate_item(ctx, conn, cand, docs, seed_lines)
     _reactions, idx = manuscript_slot(docs[cand['event_id']], cand)
     mbti = contracts.tools_module('voice.relations').cast(cand['cast_id'])['mbti']
-    return {'readingPacketVersion': 1, 'candidateID': cand['candidate_id'], 'lineID': f'cand.{cand["candidate_id"]}',
+    return {'readingPacketVersion': 2, 'candidateID': cand['candidate_id'], 'lineID': f'cand.{cand["candidate_id"]}',
             'eventID': cand['event_id'], 'beatID': cand['beat_id'], 'optionID': cand['option_id'],
             'optionText': item['optionText'], 'scene': item['scene'], 'speaker': item['speaker'],
             'castID': cand['cast_id'], 'mbti': mbti, 'persona': personamod.build_digest(ctx.repo_root, mbti),
             'relation': item['relation'], 'baseTier': item['baseTier'], 'candidateLines': item['lines'],
             'ruleDelta': cand['rule_delta'], 'ruleTag': item['ruleTag'],
             'slot': {'manuscriptIndex': idx, 'replacesText': item['manuscriptText']},
+            'modelContext': contracts.tools_module('modelctx').block(READING_RULE_GROUPS),
             'manuscript': docs[cand['event_id']]}
 
 
 def validate_reading(text, packet, h):
-    """The one parser for the editor reply (editor_reading v2), including the local-edit validator.
+    """The one parser for the editor reply (editor_reading v3), including the local-edit validator.
 
     Shape errors raise FormatError (E002-E009). A well-formed reply returns the reply fields plus
       status    pass | reject | revise | revise_rejected_overedit
       revision  {tier: text} for every tier of the candidate when status is revise, else None
       findings  why a revise was dropped (localedit codes), [] otherwise
-    A revise reply carries `edits` = {tier: [{span, to}]} for EVERY tier of the candidate; the revision of each tier
-    is its draft with exactly those spans replaced. localedit decides whether that is a local edit. Anything unsure
-    keeps the draft (status revise_rejected_overedit)."""
+    A revise reply carries `edits` = {tier: [{span, to, draftVerb, editedVerb, sameAction}]} for EVERY tier of the
+    candidate; the revision of each tier is its draft with exactly those spans replaced. localedit decides whether that
+    is a local edit and whether the stated action holds (sameAction true, the verbs anchored in the text). Anything
+    unsure keeps the draft (status revise_rejected_overedit)."""
     obj = output.extract_json_object(text)
     keys = {'outputSchemaVersion', 'kind', 'packetHash', 'candidateID', 'reading', 'verdict', 'edits'}
     if set(obj) != keys:
@@ -520,15 +524,18 @@ def validate_reading(text, packet, h):
             raise FormatError('E008', 'edits must be null unless the verdict is revise')
         return out
     if not isinstance(edits, dict) or not edits:
-        raise FormatError('E008', 'a revise verdict needs edits: {tier: [{span, to}]}')
+        raise FormatError('E008', 'a revise verdict needs edits: {tier: [{span, to, draftVerb, editedVerb, sameAction}]}')
     for tier, entries in edits.items():
         if not isinstance(tier, str) or not isinstance(entries, list) \
                 or not 1 <= len(entries) <= localedit.MAX_EDITS_PER_TIER:
             raise FormatError('E009', f'edits for {tier!r} must be a list of 1-{localedit.MAX_EDITS_PER_TIER} entries')
         for e in entries:
-            if not isinstance(e, dict) or set(e) != {'span', 'to'} or not isinstance(e['span'], str) \
-                    or not isinstance(e['to'], str) or len(e['to']) > 200:
-                raise FormatError('E009', 'each edit is {"span": <draft words>, "to": <replacement>}')
+            if not isinstance(e, dict) or set(e) != {'span', 'to', *localedit.ACTION_FIELDS} \
+                    or not isinstance(e['span'], str) or not isinstance(e['to'], str) or len(e['to']) > 200 \
+                    or not all(e[k] is None or (isinstance(e[k], str) and e[k].strip()) for k in ('draftVerb', 'editedVerb')) \
+                    or type(e['sameAction']) is not bool:
+                raise FormatError('E009', 'each edit is {"span", "to", "draftVerb" (text or null), "editedVerb" '
+                                          '(text or null), "sameAction" (true or false)}')
     drafts = packet.get('candidateLines') or {}
     revision, findings = localedit.judge(drafts, edits, reading=obj['reading'], base_tier=packet.get('baseTier'))
     if revision is None:

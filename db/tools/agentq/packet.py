@@ -5,7 +5,7 @@ from . import contracts, store
 
 PROMPT_TEMPLATE_ID = 'heroine_reaction.v3'
 # Packet v3 (scene beats, generation pipeline 2026-11-27): v2 + castBinding + sceneContext, rule cell per option.
-SCENE_PROMPT_TEMPLATE_ID = 'heroine_reaction.v6'   # v5 (review gate PR): relation source block; v6 (local-edit PR): -5 hurt rule
+SCENE_PROMPT_TEMPLATE_ID = 'heroine_reaction.v6'   # v5 (review gate PR): relation source block; v6 (local-edit PR): editing rules from the model-context pack
 SCENE_PACKET_SCHEMA_VERSION = 3
 SCENE_OPTION_KEYS = ('optionID', 'text', 'pole', 'intentID', 'flow', 'ruleDelta', 'ruleTag')
 SLOT_TOKEN = '{slot:'
@@ -553,6 +553,9 @@ def to_scene_packet(conn, packet, beat, cast, scene_id):
         o['ruleDelta'], _trap = agent_rule.rule_delta(o['optionID'], cast_id, beat_id, {})
         o['ruleTag'] = agent_rule.rule_tag(o['optionID'], cast_id, beat_id)
     block['otherSpeakersByOption'] = co
+    # The pinned editing rules of the model-context pack (docs/design/model-context/editing-rules.md): the one source of
+    # the rules the writer keeps (-5 hurt, speech level per tier, word choice). The prompt points at them.
+    block['modelContext'] = contracts.tools_module('modelctx').block(('rules.editing',))
     # Relation source (db/voice/relations.json): the relation, first-meeting state and base tier for this cast
     # and month. The base tier goes first in speechTiers, so the approved/promoted row's base_tier follows the
     # relation timeline (5월 루아: casual base, polite variant, F42) instead of the fixed polite-first order.

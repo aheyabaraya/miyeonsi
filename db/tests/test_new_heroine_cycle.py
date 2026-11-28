@@ -118,9 +118,14 @@ class Recordings(unittest.TestCase):
             self.assertIn(obj['verdict'], ('pass', 'revise', 'reject'))
             if obj['outputSchemaVersion'] == 1:     # first prompt (editor_reading.v1): one proposed line, base tier only
                 self.assertEqual(obj['verdict'] == 'revise', isinstance(obj['revision'], str))
-            else:                                   # editor_reading.v2: span edits for every tier
-                self.assertEqual(obj['outputSchemaVersion'], 2)
+            else:                                   # editor_reading.v2/v3: span edits for every tier
+                self.assertIn(obj['outputSchemaVersion'], (2, 3))
                 self.assertEqual(obj['verdict'] == 'revise', isinstance(obj['edits'], dict))
+                if obj['outputSchemaVersion'] == 3 and obj['edits']:     # v3: each edit states its action
+                    for entries in obj['edits'].values():
+                        for e in entries:
+                            self.assertEqual(set(e), {'span', 'to', 'draftVerb', 'editedVerb', 'sameAction'})
+                            self.assertIsInstance(e['sameAction'], bool)
 
     def test_gate_reviews_cover_both_routes_for_minus_five(self):
         reviews = receipts_for('manuscript_gate')

@@ -1,0 +1,9 @@
+{
+ "key": "73b3fb01e9994fee6d26f61314b050ca78dbd7e9da7ce69036b3403bebcd3bce",
+ "recordedFrom": "/Users/yuminseog/loom_hq/.work/agent-runs/bf99e20b-40bb-43de-bac5-646dcd7c5a45",
+ "outputSha256": "fec4ea557a4db3eaa50a71394d369e245565242bebc602f0189b67d2632edc3b",
+ "kind": "editor_reading",
+ "candidateID": 18,
+ "eventID": "p3.m16.meet",
+ "probe": "injected translation-ese (나은 것인지에 대해) in a doctored copy of candidate 18; never in the shared queue"
+}
