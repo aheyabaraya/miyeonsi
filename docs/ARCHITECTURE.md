@@ -1258,7 +1258,7 @@ flowchart LR
 ### 입력과 출력 계약
 | 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
 |---|---|---|---|
-| `db/voice/relations.json` (`miyeonsi.relations.v1`) | 사람(Founder 결정) | `relations.spec/relation_of/before_meeting_for/check` | 배역마다 관계·결정·첫 만남·`timeline[{fromMonth, baseTier, casualFrom, decisions, noteKo}]`, `futureCast`, `openQuestions` |
+| `db/voice/relations.json` (`miyeonsi.relations.v1`) | 사람(Founder 결정) | `relations.spec/relation_of/before_meeting_for/check` | 배역마다 관계·결정·첫 만남·`timeline[{fromMonth, baseTier, casualFrom, decisions, noteKo}]`, `futureCast`, `pendingCasts`(미정 13명: `relation`·`firstMeeting`·`timeline`이 `unknown`, 추측 없음, 생성은 RelationGap으로 멈춤), `openQuestions` |
 | 패킷 v3 `sceneContext.relation` | `packet.to_scene_packet` | 프롬프트 v5, 말투 검사 문맥, 검토 패킷 | `{castID, relation, relationKo, month, beforeFirstMeeting, firstMeetingEvent, baseTier, casualFrom, decisions, noteKo}`; `speechTiers` 첫째 = `baseTier` |
 | 검토 패킷 | `gate.cmd_review` | 프롬프트 `manuscript_gate.v1` | 대사 검토 사건 패킷 + `gatePacketVersion: 1` + `candidates[]` |
 | 검토 출력 v2 (`manuscript_gate`) | 모델 | `linereview.validate_review(kind=)` | v1 키 + `verdicts[{lineID, verdict, score, note}]`, 축 `speech` 추가 |
