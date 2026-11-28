@@ -4,7 +4,7 @@
   "runtimeReachabilityVerified": "by tests/phase3/test_year_paths.py, which replays every witness with real commands",
   "sources": {
     "year": "renpy/phase3-year-runtime/game/data/year.json",
-    "yearSHA256": "bd58281cf69d95f69cd6c26fc10c5172969c6fa8968f1366084784e97a088383",
+    "yearSHA256": "accf0101b2e011b33c9a312761614e34b0ef35f7424f041812214371d18604dd",
     "approvedRules": "renpy/phase3-year-runtime/game/data/narrative/approved-rules.json",
     "approvedRulesSHA256": "5e36c0709cc9eaea4c0578d07343235486180be53cfbdec2cb494ba1b09994b5",
     "window": "db/tools/eventsys/window.py"
@@ -13,6 +13,7 @@
     "2024-02-23",
     "2024-03-08",
     "2024-03-29",
+    "2024-04-05",
     "2024-04-19",
     "2024-05-24",
     "2024-06-21",
@@ -300,6 +301,14 @@
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 25,
+          "affectionAfterDay": 25,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
           "date": "2024-04-19",
           "optionalActions": [
             "a01",
@@ -467,6 +476,14 @@
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 25,
+          "affectionAfterDay": 25,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
           "date": "2024-04-19",
           "optionalActions": [
             "a01",
@@ -628,6 +645,14 @@
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 40,
+          "affectionAfterDay": 40,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
           "date": "2024-04-19",
           "optionalActions": [
             "a01",
@@ -781,6 +806,14 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 35,
+          "affectionAfterDay": 40,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 40,
           "affectionAfterDay": 40,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
@@ -946,6 +979,14 @@
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 50,
+          "affectionAfterDay": 50,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
           "date": "2024-04-19",
           "optionalActions": [
             "b02"
@@ -1097,6 +1138,14 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 45,
+          "affectionAfterDay": 50,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 50,
           "affectionAfterDay": 50,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
@@ -1262,6 +1311,14 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 5,
+          "affectionAfterDay": 25,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 25,
           "affectionAfterDay": 25,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
@@ -1440,6 +1497,14 @@
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 25,
+          "affectionAfterDay": 25,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
           "date": "2024-04-19",
           "optionalActions": [
             "a01",
@@ -1600,6 +1665,14 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 35,
+          "affectionAfterDay": 40,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 40,
           "affectionAfterDay": 40,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
@@ -1769,6 +1842,14 @@
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 40,
+          "affectionAfterDay": 40,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
           "date": "2024-04-19",
           "optionalActions": [
             "a01",
@@ -1933,6 +2014,14 @@
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 50,
+          "affectionAfterDay": 50,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
           "date": "2024-04-19",
           "optionalActions": [
             "b02"
@@ -2090,6 +2179,14 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 45,
+          "affectionAfterDay": 50,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 50,
           "affectionAfterDay": 50,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
@@ -2259,6 +2356,14 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 5,
+          "affectionAfterDay": 25,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 25,
           "affectionAfterDay": 25,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
@@ -2434,6 +2539,14 @@
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 25,
+          "affectionAfterDay": 25,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
           "date": "2024-04-19",
           "optionalActions": [
             "a01",
@@ -2598,6 +2711,14 @@
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 40,
+          "affectionAfterDay": 40,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
           "date": "2024-04-19",
           "optionalActions": [
             "a01",
@@ -2754,6 +2875,14 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 35,
+          "affectionAfterDay": 40,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 40,
           "affectionAfterDay": 40,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
@@ -2922,6 +3051,14 @@
           "gateBeforeRouteEntryAndOptionals": null
         },
         {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 50,
+          "affectionAfterDay": 50,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
           "date": "2024-04-19",
           "optionalActions": [
             "b02"
@@ -3076,6 +3213,14 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 45,
+          "affectionAfterDay": 50,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 50,
           "affectionAfterDay": 50,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
@@ -3244,6 +3389,14 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 5,
+          "affectionAfterDay": 25,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 25,
           "affectionAfterDay": 25,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null
@@ -3421,6 +3574,14 @@
           "date": "2024-03-29",
           "optionalActions": [],
           "affectionBeforeMandatory": 5,
+          "affectionAfterDay": 25,
+          "bondAfterDay": 20,
+          "gateBeforeRouteEntryAndOptionals": null
+        },
+        {
+          "date": "2024-04-05",
+          "optionalActions": [],
+          "affectionBeforeMandatory": 25,
           "affectionAfterDay": 25,
           "bondAfterDay": 20,
           "gateBeforeRouteEntryAndOptionals": null

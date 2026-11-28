@@ -45,19 +45,28 @@ def receipts_for(kind):
 
 class Replay(unittest.TestCase):
     def test_scene_draft_replays_and_passes(self):
+        """The recorded scene draft passes the format and scene checks against the packet it was made from.
+
+        The packet pins the repository rules (model-context pack hash, calendar), so it changes whenever those
+        sources do; the recording keeps its own packet, and the checks replay against that."""
         from db.tools.agentq import scenegen
-        from db.tools.agentq.packet import load_registry
-        execution = {k: load_registry(REPO / 'db/agent_registry.json')['execution'][k]
-                     for k in ('host', 'provider', 'model', 'effort')}
-        packet = scenegen.build_packet(REPO, EVENT)
-        _bundle, h = scenegen.bundle_for(REPO, packet, (REPO / 'db/prompts/scene_draft.v1.md').read_bytes(), execution)
-        if not (CANNED / h).is_dir():
-            self.skipTest(f'recording is stale for the current inputs ({h[:12]}); re-record with scene-gen --record')
-        with tempfile.TemporaryDirectory() as tmp:
-            code, out, err = cli(tmp, 'scene-gen', '--event', EVENT, '--canned', str(CANNED))
-        self.assertEqual(code, 0, err + out)
-        self.assertIn('mode=canned', out)
-        self.assertIn('check=pass', out)
+        found = [(f, m) for f, m in recordings() if m.get('kind') == 'scene_draft' and m.get('eventID') == EVENT]
+        if not found:
+            self.skipTest('no recorded scene draft for the event')
+        folder, _meta = found[0]
+        packet = json.loads((folder / 'packet.json').read_text(encoding='utf-8'))['packet']
+        events = [json.loads(l) for l in (folder / 'events.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()]
+        text = ''.join(e.get('data', '') for e in events)
+        obj = scenegen.validate_draft(text, packet, folder.name)
+        event = scenegen.draft_to_event(obj, packet, None)
+        from db.tools.eventsys import event_table
+        problems, calc = scenegen.check_draft(event, event_table.load_scenes())
+        self.assertEqual(problems, [])
+        self.assertTrue(all(v == 'PASS' for v in calc.values()), calc)
+        # The approved source is this draft (generatedBy names the run).
+        approved = next(e for e in event_table.load_scenes()['events'] if e['eventID'] == EVENT)
+        self.assertEqual(approved['generatedBy']['inputHash'], folder.name)
+        self.assertEqual([s['sceneID'] for s in approved['scenes']], [s['sceneID'] for s in obj['scenes']])
 
     def test_heroine_reactions_replay_through_ingest(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -58,7 +58,7 @@ class AnnualContinuityTests(unittest.TestCase):
         self.assertEqual(len(events), 55)  # F16: 30 scene events merged into 4
         self.assertEqual(len({e["id"] for e in events}), 55)
         self.assertEqual(len(self.catalog["choiceIDs"]), 101 + 66)
-        self.assertEqual(len(self.raw["calendarEntries"]), 15)  # + scene-fill 2024-10-24
+        self.assertEqual(len(self.raw["calendarEntries"]), 16)  # + scene-fill 2024-10-24 + heroine first meeting 2024-04-05 (event table)
         self.assertEqual(set(self.bundle["sourceEventIDs"]), {e["id"] for e in events})
         def choices(event):
             # F16 multi-beat events hold one choice per beat (beatChain).
@@ -154,7 +154,7 @@ class AnnualContinuityTests(unittest.TestCase):
                 self.assertEqual(state["ending"]["eventID"], ending)
                 self.assertTrue(state["endingSeen"])
                 if outcome != "early_close":
-                    self.assertEqual(len(run.entered_dates), 15)  # + scene-fill 2024-10-24
+                    self.assertEqual(len(run.entered_dates), 16)  # + scene-fill 2024-10-24 + heroine first meeting 2024-04-05
 
 
 if __name__ == "__main__":
