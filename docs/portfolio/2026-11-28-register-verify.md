@@ -28,7 +28,18 @@ Status: 실행 기록. 브랜치 `claude/register-verify`(작업 폴더 브랜�
 | 9 | db 시험 전체 | `python3 -m unittest discover -s db/tests -p 'test_*.py'` | 0 | `Ran 439 tests, OK (skipped=4)`(건너뛴 4는 기준선과 같음: 낡은 녹음 3, 검사기 설치 1) |
 | 10 | phase3 걷기 시험 | `tests/phase3/test_year_paths.py` | 0 | 통과(걷기 JSON 요약). 증거 파일은 되돌림 |
 
-### `review verify` 실패 (이 변경과 무관)
+### #63 병합 뒤 다시 돌린 것 (같은 날)
+
+| 단계 | 명령 | 종료 코드 | 결과 |
+|---|---|---|---|
+| 병합 | `git merge origin/main`(#63, `37f8cac`) | 충돌 7파일 | 문서 5개는 양쪽을 모두 두었다(#63 절 뒤에 이 PR 절). 제작 지도는 #63 지도에 노드 3개를 다시 얹었다(`chapters`는 겹침을 피해 y 1050). 모델 맥락 색인은 #63 것에서 다시 만들었다 |
+| 다시 만들기 | `regen.STEPS`의 (점검, 쓰기) 쌍을 실제 저장소에 | 0 | 모델 맥락 묶음만 다시 썼다. 점수 표·호감 범위·말투 보고·페르소나는 이미 현재. 색인 차이는 관계 원본 해시와 묶음 해시뿐 |
+| 사전 점검 | `scripts/premerge.sh` | 0 | 21 PASS, 0 FAIL, 0 HOLD, 60초 (`review verify` PASS) |
+| db 시험 전체 | `python3 -m unittest discover -s db/tests -p 'test_*.py'` | 0 | 498개 OK, 건너뜀 5 |
+
+건너뜀 5 중 4는 기준선과 같다. **1개는 이 PR의 증명 사건 때문이다**: `test_new_heroine_cycle.test_heroine_reactions_replay_through_ingest`가 main에서는 통과하는데(같은 시험을 `origin/main` 사본에서 따로 돌려 확인) 이 브랜치에서는 `recording is stale for the current inputs`로 건너뛴다. 등록이 `relations.json`을 바꾸고 #63부터 그 해시가 생성 패킷에 들어가기 때문이다. 점검 표는 모두 PASS이지만 통과하던 재생 시험 하나가 줄었다. 다시 녹음하려면 모델 실행이 든다.
+
+### `review verify` 실패 (이 변경과 무관, #63 병합 전)
 
 공유 검토 대기열 `/Users/yuminseog/loom_hq/.work/miyeonsi-agent/agent.db`가 17:10에 다른 세션 작업으로 바뀐 뒤 `MISMATCH not_approved 1`이 난다. 시드·`review.py`·`gate.py`·승격된 원고 줄은 main과 같고(더한 것은 줄 없는 껍데기 파일 하나), 등록 전 같은 점검이 대기열이 바뀌기 전의 점검(21 PASS)에서는 통과했고 대기열이 바뀐 뒤에는 등록 전 저장소에서도 실패했다. 대기열은 읽기 전용으로 복사해서 연다(공유 대기열에 쓰지 않는다). 그 세션의 PR이 병합되기 전에는 이 한 단계가 FAIL로 남을 수 있다.
 

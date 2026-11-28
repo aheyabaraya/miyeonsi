@@ -440,7 +440,7 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-REG-02 | ID는 모든 등록부(시드, 사건 표, 템플릿, 관계 원본, 에이전트 등록부, 폐기 ID)와 대조하고 겹치면 어디인지 적고 멈춘다 | 같음(#59 `cast.02` 중복) | FS-REG-03 | 충족 | `test_register.Ids`, `register ids --check` |
 | FR-REG-03 | 등록한 배역의 시드 행은 생성 배역의 시드 행과 같다(같은 쓰기 코드) | 같음 | FS-REG-02 | 충족 | `test_registering_cast_14_again_reproduces_her_seed_rows` |
 | FR-REG-04 | 배역이 더해지면 저장 호환 인벤토리와 승인 줄 초안을 쓰고, 승인 근거는 사람이 적을 때까지 점검이 실패한다 | 같음(빠진 인벤토리), 런타임 계약 4.3 | FS-REG-05 | 충족 | `save_compat.py draft`·`check`, `HOLD` 규칙 `test_verify` |
-| FR-REG-05 | 병합 전 점검은 한 줄이고 한 표다(21단계, 종료 코드, 초). 시드·등록부·내용을 건드린 PR은 그 표를 붙인다. Ren'Py 없이 끝나고 시험이 다시 쓴 증거 파일을 되돌린다 | 같음(넓은 점검 없는 병합), `DESIGN_REVIEW_PROCESS.md` 4절 | FS-REG-06 | 충족 | `scripts/premerge.sh`(21단계, 약 45초; 공유 검토 대기열을 다른 세션이 바꾼 동안은 `review verify` 한 단계가 이 변경과 무관하게 FAIL) |
+| FR-REG-05 | 병합 전 점검은 한 줄이고 한 표다(21단계, 종료 코드, 초). 시드·등록부·내용을 건드린 PR은 그 표를 붙인다. Ren'Py 없이 끝나고 시험이 다시 쓴 증거 파일을 되돌린다 | 같음(넓은 점검 없는 병합), `DESIGN_REVIEW_PROCESS.md` 4절 | FS-REG-06 | 충족 | `scripts/premerge.sh`(21단계, 약 60초, #63 병합 뒤 21 PASS; 공유 검토 대기열을 다른 세션이 바꾸는 동안은 `review verify` 한 단계가 FAIL일 수 있다) |
 | FR-REG-06 | 시험의 기대값은 개수를 새로 박지 않고 데이터(사건 표·시드·짧은 결말 원본)에서 나온다. 옛 연간 모듈 묶음 시험의 원본 지문은 현재 `year.json`에 맞춰 다시 박는다 | 같음(개수를 박은 시험) | FS-REG-08 | 충족 | phase3·5·7 시험 exit 0 |
 | FR-REG-07 | 협업 변경함의 장·장면 규칙은 사건 표에서 만든 조회표가 정한다. 새 사건에 마이그레이션이 필요 없고, 배포된 조회표와 표의 차이를 읽기만 해서 보고한다. 익명 권한은 변경함 삽입·조회, 조회표 조회뿐이다 | 같음(제약이 네 사건을 박아 HTTP 400) | FS-REG-09 | 충족(원격 적용 대기) | `test_collab_chapters.py`, `collab chapters check` |
 | FR-REG-08 | 껍데기로 등록된 사건은 장면 초안이 없어도 원고 관문·말투 보고·사이트·관계 검사를 깨지 않는다 | 같음 | FS-REG-10 | 충족 | 껍데기 상태 사본에서 원고 관문·생성 파이프라인 시험 통과 |

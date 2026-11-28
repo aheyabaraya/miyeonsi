@@ -114,3 +114,4 @@
 - 협업 사이트 장 규칙은 사건 표에서 나온다(`collab_chapters` 조회표, 마이그레이션 `20261128020000_collab_chapter_lookup.sql`). 새 사건은 마이그레이션이 아니라 `collab chapters sync --apply`(커맨더·Founder 몫)다. 배포된 쪽과의 차이는 `collab chapters check --remote`가 읽기만 해서 보고한다
 - **적용 대기**: 마이그레이션 `20261128020000_collab_chapter_lookup.sql`은 아직 원격에 적용되지 않았다(이 저장소 도구는 원격에 쓰지 않는다). 적용 전에는 사이트가 옛 제약(`20261128010000`)으로 동작한다
 - 등록된 껍데기 사건(`eventsys event-table`의 상태 `registered`)은 장면 초안이 없어 장면 도구·말투 보고·협업 사이트·`gate`에는 아직 보이지 않는다(`event_table.drafted_entries`). `linereview`는 이런 사건을 건너뛴다
+- 등록은 관계 원본을 바꾸므로 모델 맥락 묶음 해시가 바뀌고(#63부터 생성 패킷에 들어간다) 그 해시로 녹음한 재생 시험이 낡아 건너뛴다. 증명 사건(`ev.2024-04.m13.meet`)이 모아 반응 재생(`test_heroine_reactions_replay_through_ingest`) 하나를 건너뜀으로 바꿨다. 다시 녹음하려면 모델 실행(`generate --record`)이 든다
