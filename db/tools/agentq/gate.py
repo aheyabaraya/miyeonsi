@@ -1006,6 +1006,7 @@ def apply_collab(ctx, rows, accept=False):
                     # decisions across reloads): a second decision would leave the queue and the manuscript apart (R003).
                     raise AgentqError('G063', 'already promoted into the manuscript; the decision came from an older site list')
                 cand = store.require_candidate(conn, cid)
+                _design(cand['event_id'])      # G020: a candidate of an event the event table no longer lists
                 state = review_state(conn, cand)
                 if state is None or op.get('gateKey') != gate_key(cid, state):
                     raise AgentqError('G060', 'stale decision: the candidate or its review changed since the site build')
