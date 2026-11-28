@@ -30,8 +30,8 @@
 {"event_id":"p3.investigate.recording","beat_id":"p3.investigate.recording.b0","choice_id":"p3.investigate.recording.decision","prompt":"무엇을 남길까?","choice_family":"authored"}
 {"event_id":"p3.lua.ending.quick","beat_id":"p3.lua.ending.quick.b1","choice_id":"p3.lua.ending.quick.b1.decision","prompt":"쪽지를 어떻게 할까?","choice_family":"authored"}
 {"event_id":"p3.lua.ending.quick","beat_id":"p3.lua.ending.quick.b2","choice_id":"p3.lua.ending.quick.b2.decision","prompt":"뭐라고 대답할까?","choice_family":"authored"}
-{"event_id":"p3.m12.meet","beat_id":"p3.m12.meet.b1","choice_id":"p3.m12.meet.b1.decision","prompt":"어떻게 도울까?","choice_family":"personality"}
-{"event_id":"p3.m12.meet","beat_id":"p3.m12.meet.b2","choice_id":"p3.m12.meet.b2.decision","prompt":"저녁 자리에 갈까?","choice_family":"personality"}
+{"event_id":"p3.m16.meet","beat_id":"p3.m16.meet.b1","choice_id":"p3.m16.meet.b1.decision","prompt":"어느 쪽으로 할까?","choice_family":"personality"}
+{"event_id":"p3.m16.meet","beat_id":"p3.m16.meet.b2","choice_id":"p3.m16.meet.b2.decision","prompt":"시안을 어떻게 볼까?","choice_family":"personality"}
 {"event_id":"p3.naingi.b01","beat_id":"p3.naingi.b01.b0","choice_id":"p3.naingi.b01.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
 {"event_id":"p3.naingi.b02","beat_id":"p3.naingi.b02.b0","choice_id":"p3.naingi.b02.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}
 {"event_id":"p3.naingi.b03","beat_id":"p3.naingi.b03.b0","choice_id":"p3.naingi.b03.decision","prompt":"나인기와 무엇을 할까?","choice_family":"authored"}

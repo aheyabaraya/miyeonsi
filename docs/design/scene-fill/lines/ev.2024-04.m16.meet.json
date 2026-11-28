@@ -1,0 +1,168 @@
+{
+ "eventID": "ev.2024-04.m16.meet",
+ "status": "draft — Claude draft of the body, options and hand-written reactions for the new-heroine cycle (2026-11-28); her first reaction per option is replaced by a generated line after the manuscript gate (F131)",
+ "writer": "Claude (new-heroine cycle, 2026-11-28)",
+ "registers": {
+  "cast.16": "polite"
+ },
+ "scenes": [
+  {
+   "sceneID": "ev.2024-04.m16.meet.entry",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "금요일 오후, 학생회관 1층 로비에는 종이 상자와 색 천이 쌓여 있었다. 게시판에는 축제 부스 준비 시간이 적혀 있었다."
+    },
+    {
+     "speaker": "narrator",
+     "text": "{cast:cast.16|은} 탁자 앞에서 이름 적는 종이와 이름표를 한 장씩 맞추고 있었다. 문을 연 쪽과 눈이 마주치자 빈 의자를 가리켰다."
+    },
+    {
+     "speaker": "m16",
+     "text": "부스 준비하러 오셨어요? 이름표부터 쓰시면 돼요. 여기 앉으세요."
+    }
+   ]
+  },
+  {
+   "sceneID": "m16.b1",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "작업 탁자에는 부스 콘셉트와 준비 순서가 적힌 종이가 펼쳐져 있었다. 옆자리 사람들이 장식과 멘트 방향을 새 안으로 바꾸자고 말했다."
+    },
+    {
+     "speaker": "narrator",
+     "text": "{cast:cast.16|은} 그 종이를 손으로 누른 채 이쪽을 보았다. 적어 둔 순서와 새 안이 같은 탁자 위에 놓였다."
+    },
+    {
+     "speaker": "m16",
+     "text": "원래는 이 순서대로 하기로 했거든요. 그런데 새 안도 나쁘지 않아서, 어느 쪽이 좋을지 같이 봐 주세요."
+    }
+   ],
+   "prompt": "어느 쪽으로 할까?",
+   "options": [
+    {
+     "key": "a",
+     "text": "원래 정한 순서대로 하는 게 좋겠어요.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.16|은} 누르고 있던 종이를 가만히 내려다보았다."
+      },
+      {
+       "speaker": "m16",
+       "text": "그렇죠, 정해 둔 걸 지키는 게 안전하긴 해요. 그럼 그 순서로 갈게요."
+      }
+     ]
+    },
+    {
+     "key": "b",
+     "text": "새 안이 재밌어 보여요. 한번 바꿔 봐요.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.16|은} 종이 모서리를 만지작거리며 옆자리를 슬쩍 돌아보았다."
+      },
+      {
+       "speaker": "m16",
+       "text": "바꾸면 다시 맞춰야 할 게 많아요. 그래도 해 볼 수는 있겠네요."
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "text": "(콘셉트 종이를 말없이 같이 읽는다.)",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.16|은} 읽는 속도에 맞춰 종이를 조금 밀어 주었다."
+      },
+      {
+       "speaker": "m16",
+       "text": "천천히 보셔도 돼요. 결정은 그다음에 해도 늦지 않아요."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "sceneID": "m16.b2",
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "오후가 기울 무렵, 로비 한쪽에 가벽과 표지판 시안이 세워졌다. {cast:cast.16|은} 모서리를 테이프로 붙인 뒤 한 걸음 물러섰다."
+    },
+    {
+     "speaker": "narrator",
+     "text": "잘 붙은 면과 간격이 비뚤어진 글씨가 한눈에 들어왔다."
+    },
+    {
+     "speaker": "m16",
+     "text": "표지판 시안이 나왔는데 어때요? 솔직하게 말씀해 주세요."
+    }
+   ],
+   "prompt": "시안을 어떻게 볼까?",
+   "options": [
+    {
+     "key": "a",
+     "text": "글씨 간격이 비뚤어졌어요. 다시 맞추는 게 좋겠어요.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.16|은} 입술을 다문 채 글씨 쪽으로 눈을 돌렸다."
+      },
+      {
+       "speaker": "m16",
+       "text": "아, 그 부분은 저도 걸렸어요. 고쳐 볼게요."
+      }
+     ]
+    },
+    {
+     "key": "b",
+     "text": "손으로 만든 느낌이 따뜻해서 좋아요.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.16|의} 어깨가 조금 내려가고 표정이 풀렸다."
+      },
+      {
+       "speaker": "m16",
+       "text": "그렇게 봐 주시니 고마워요. 만든 사람들도 좋아할 거예요."
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "text": "(시안을 가만히 같이 바라본다.)",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.16|은} 시안과 이쪽 얼굴을 번갈아 보았다."
+      },
+      {
+       "speaker": "m16",
+       "text": "천천히 보셔도 돼요. 마음에 걸리는 곳이 생기면 말씀해 주세요."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "sceneID": "ev.2024-04.m16.meet.ending",
+   "lines": [
+    {
+     "speaker": "naingi",
+     "text": "오늘 학생회관에서 처음 보는 사람이랑 한참 있었더라. 부스 준비라니, 시작부터 바쁘네."
+    },
+    {
+     "speaker": "player",
+     "text": "처음 보는 사람이었는데 이야기가 자연스럽게 이어졌어. 아직 이름도 제대로 못 외웠지만."
+    },
+    {
+     "speaker": "naingi",
+     "text": "{cast:cast.16|은} 오늘 처음 마주친 사람이야. 이름부터 외워 두면 다음에 말 붙이기 편해."
+    }
+   ]
+  }
+ ]
+}

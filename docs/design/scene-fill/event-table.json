@@ -83,34 +83,35 @@
       }
     },
     {
-      "eventID": "ev.2024-03.m12.meet",
-      "gameEventID": "p3.m12.meet",
-      "prefix": "m12",
+      "eventID": "ev.2024-04.m16.meet",
+      "gameEventID": "p3.m16.meet",
+      "prefix": "m16",
       "kind": "heroine_short",
-      "monthKey": "2024-03",
+      "monthKey": "2024-04",
       "sceneFile": "docs/design/scene-fill/scenes/heroine-events.json",
-      "linesFile": "docs/design/scene-fill/lines/ev.2024-03.m12.meet.json",
+      "linesFile": "docs/design/scene-fill/lines/ev.2024-04.m16.meet.json",
       "ownedPrefixes": [
+        "p3.m16.meet",
         "p3.m12.meet"
       ],
-      "castID": "cast.12",
+      "castID": "cast.16",
       "castSlots": {
-        "@main": "cast.12"
+        "@main": "cast.16"
       },
       "templateFile": "db/tools/eventsys/fixtures/heroine.events.json",
       "calendar": {
-        "entryID": "p3.cal.2024-03-15",
-        "date": "2024-03-15",
+        "entryID": "p3.cal.2024-04-05",
+        "date": "2024-04-05",
         "where": "after",
         "newEntry": {
-          "entry_id": "p3.cal.2024-03-15",
-          "date": "2024-03-15",
-          "title": "2024-03-15 · 연간 개발 검증",
+          "entry_id": "p3.cal.2024-04-05",
+          "date": "2024-04-05",
+          "title": "2024-04-05 · 연간 개발 검증",
           "scene_id": "campus_day",
           "allow_activities": 0,
           "activity_budget": 0,
           "time_meaning": "mandatory sequence (heroine first meeting, event table) then dorm-night; scene lighting does not rewind clock",
-          "gap_text_draft": "OT 다음 주에는 수업이 자리를 잡아 갔다. 학생회관 로비에는 동아리 부스가 줄지어 섰다.",
+          "gap_text_draft": "개강 첫 달이 지나자 학생회관 로비에는 축제 부스 준비 모임 안내가 붙기 시작했다.",
           "gap_must_not_imply": "no unvisited specific shared activity, romantic decision, evidence acquisition or numeric reward occurs offscreen"
         }
       }

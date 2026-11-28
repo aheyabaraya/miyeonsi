@@ -761,9 +761,9 @@
     "writer": "Claude (prototype exception route)"
    }
   },
-  "p3.m12.meet": {
+  "p3.m16.meet": {
    "beatContract": [
-    "scene-fill ev.2024-03.m12.meet.entry (situation text: purpose)"
+    "scene-fill ev.2024-04.m16.meet.entry (situation text: purpose)"
    ],
    "callbacks": [],
    "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
@@ -771,20 +771,20 @@
    "entryNodeID": null,
    "knowledgeDisclosure": [],
    "presentationContract": {
-    "clockLabel": "13:00",
+    "clockLabel": "13:10",
     "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
     "lightingIsClock": true,
     "portraits": "final portraits, static",
     "reuseExistingScene": null
    },
-   "purpose": "금요일 오후, 학생회관 1층 현관 안으로 부스와 현수막이 줄지어 있다. 로비에는 동아리 이름을 부르는 소리가 겹치고, 아직 얼굴을 모르는 사람들만 오간다. 세이라이 안내 테이블 뒤에서 전단지 더미를 정리하다 이쪽을 보더니, 말은 붙이지 않은 채 빈자리를 가리킨다.",
+   "purpose": "금요일 오후, 학생회관 1층 로비에 종이 상자와 색 천이 쌓여 있고 게시판에 부스 준비 시간이 적혀 있다. 탁자 앞에 모아이 이름 적는 종이와 이름표를 한 장씩 맞추고 있다. 문을 연 주인공과 눈이 마주치고, 아직 이름을 나눈 적 없는 두 사람이 같은 탁자 앞에 선다. 창문으로 들어온 봄 햇살이 바닥 타일을 길게 비춘다.",
    "reads": [],
    "returnPoint": "caller.calendar",
    "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
    "sourceIDs": [
     "source.original.design",
-    "docs/design/scene-fill/scenes/heroine-events.json#ev.2024-03.m12.meet.entry",
-    "docs/design/scene-fill/lines/ev.2024-03.m12.meet.json"
+    "docs/design/scene-fill/scenes/heroine-events.json#ev.2024-04.m16.meet.entry",
+    "docs/design/scene-fill/lines/ev.2024-04.m16.meet.json"
    ],
    "status": {
     "approval": "unapproved",
