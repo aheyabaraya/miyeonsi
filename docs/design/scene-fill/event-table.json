@@ -1,0 +1,120 @@
+{
+  "schema": "miyeonsi.event_table.v1",
+  "note": "The one registry of the design events the generation pipeline handles. Every tool reads it through db/tools/eventsys/event_table.py: seed-scenes, packet v3, the manuscript gate (review, read, export, promote), line-review, scene-gen, the voice scene report, the relation source, the collab site export and the collab pull. Add an event by adding a row here, never by editing a tool.",
+  "kinds": {
+    "common_slots": "Calculator template event with the three route slots (@main, @a, @b), the F16 presence rule, conclusions and checkpoints. Template: db/tools/eventsys model.events().",
+    "heroine_short": "One heroine, one slot (@main), entry, decision beats and a wrap-up; the heroine is always present; the event is her first meeting (introduced on completion). Template: db/tools/eventsys/fixtures/heroine.events.json."
+  },
+  "commonSlots": {
+    "@main": "cast.01",
+    "@a": "cast.04",
+    "@b": "cast.08"
+  },
+  "extraOwnedPrefixes": [
+    "p3.common.opening_gate"
+  ],
+  "events": [
+    {
+      "eventID": "ev.2024-03.opening",
+      "gameEventID": "p3.common.m03",
+      "prefix": "m03",
+      "kind": "common_slots",
+      "monthKey": "2024-03",
+      "sceneFile": "docs/design/scene-fill/scenes.json",
+      "linesFile": "docs/design/scene-fill/lines/ev.2024-03.opening.json",
+      "ownedPrefixes": [
+        "p3.common.m03"
+      ],
+      "calendar": {
+        "entryID": "p3.cal.2024-03-29",
+        "date": "2024-03-29",
+        "where": "after"
+      }
+    },
+    {
+      "eventID": "ev.2024-05.festival",
+      "gameEventID": "p3.common.m05",
+      "prefix": "m05",
+      "kind": "common_slots",
+      "monthKey": "2024-05",
+      "sceneFile": "docs/design/scene-fill/scenes.json",
+      "linesFile": "docs/design/scene-fill/lines/ev.2024-05.festival.json",
+      "ownedPrefixes": [
+        "p3.common.m05"
+      ],
+      "calendar": {
+        "entryID": "p3.cal.2024-05-24",
+        "date": "2024-05-24",
+        "where": "after"
+      }
+    },
+    {
+      "eventID": "ev.2024-07.summer",
+      "gameEventID": "p3.common.m07",
+      "prefix": "m07",
+      "kind": "common_slots",
+      "monthKey": "2024-07",
+      "sceneFile": "docs/design/scene-fill/scenes.json",
+      "linesFile": "docs/design/scene-fill/lines/ev.2024-07.summer.json",
+      "ownedPrefixes": [
+        "p3.common.m07"
+      ],
+      "calendar": {
+        "entryID": "p3.cal.2024-07-19",
+        "date": "2024-07-19",
+        "where": "after"
+      }
+    },
+    {
+      "eventID": "ev.2024-10.exam",
+      "gameEventID": "p3.common.m10",
+      "prefix": "m10",
+      "kind": "common_slots",
+      "monthKey": "2024-10",
+      "sceneFile": "docs/design/scene-fill/scenes.json",
+      "linesFile": "docs/design/scene-fill/lines/ev.2024-10.exam.json",
+      "ownedPrefixes": [
+        "p3.common.m10"
+      ],
+      "calendar": {
+        "entryID": "p3.cal.2024-10-24",
+        "date": "2024-10-24",
+        "where": "after"
+      }
+    },
+    {
+      "eventID": "ev.2024-04.m16.meet",
+      "gameEventID": "p3.m16.meet",
+      "prefix": "m16",
+      "kind": "heroine_short",
+      "monthKey": "2024-04",
+      "sceneFile": "docs/design/scene-fill/scenes/heroine-events.json",
+      "linesFile": "docs/design/scene-fill/lines/ev.2024-04.m16.meet.json",
+      "ownedPrefixes": [
+        "p3.m16.meet",
+        "p3.m12.meet"
+      ],
+      "castID": "cast.16",
+      "castSlots": {
+        "@main": "cast.16"
+      },
+      "templateFile": "db/tools/eventsys/fixtures/heroine.events.json",
+      "calendar": {
+        "entryID": "p3.cal.2024-04-05",
+        "date": "2024-04-05",
+        "where": "after",
+        "newEntry": {
+          "entry_id": "p3.cal.2024-04-05",
+          "date": "2024-04-05",
+          "title": "2024-04-05 · 연간 개발 검증",
+          "scene_id": "campus_day",
+          "allow_activities": 0,
+          "activity_budget": 0,
+          "time_meaning": "mandatory sequence (heroine first meeting, event table) then dorm-night; scene lighting does not rewind clock",
+          "gap_text_draft": "개강 첫 달이 지나자 학생회관 로비에는 축제 부스 준비 모임 안내가 붙기 시작했다.",
+          "gap_must_not_imply": "no unvisited specific shared activity, romantic decision, evidence acquisition or numeric reward occurs offscreen"
+        }
+      }
+    }
+  ]
+}

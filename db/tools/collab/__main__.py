@@ -18,7 +18,7 @@ if sys.version_info < (3, 10):
                       'messages': ['Python 3.10 이상이 필요합니다. 사용하는 Python 경로를 확인해 주세요.']}, ensure_ascii=False))
     sys.exit(2)
 
-from db.tools.eventsys import scenes, ranges, scene_seed
+from db.tools.eventsys import event_table, scenes, ranges, scene_seed
 from db.tools.eventsys.model import ROOT
 from db.tools.voice import scene_report
 from db.tools.collab.common import (CAST_NAMES, CheckFailure, LINE_KEYS, line_array, line_item, pointer, pointer_parts,
@@ -30,8 +30,8 @@ GENERATED_DIRS = ('db/seed/', 'renpy/phase3-year-runtime/game/data/')
 GENERATED_FILES = ('docs/design/voice/reports/scene-fill-draft.md',
              'docs/design/voice/reports/scene-fill-draft.json',
              'docs/design/event-system/data/stage_ranges_prototype.csv')
-SPEAKERS = {'narrator', 'player', 'naingi', 'saeyan', 'lua', 'natsu', 'intruder'}
-HEROINE = {'saeyan', 'lua', 'natsu'}
+HEROINE = set(scene_seed.SPEAKER_CAST)            # a speaker that stands for a heroine: every seed cast
+SPEAKERS = {'narrator', 'player', 'naingi', 'intruder'} | HEROINE
 TOKEN = re.compile(r'\{(cast|slot):([^{}|]+)(?:\|[^{}]+)?\}')
 ANY_TOKEN = re.compile(r'\{(?:cast|slot):[^{}]*\}')
 
@@ -69,7 +69,25 @@ def scene_context(scene_id):
 
 
 def line_file(event_id):
-    return DIR / 'lines' / (event_id + '.json')
+    return DIR / 'lines' / event_table.lines_name(event_table.entry(event_id))
+
+
+def event_slots(event_id):
+    """{slot: castID} of an event of the event table."""
+    return event_table.slot_cast(event_table.entry(event_id))
+
+
+def cast_name(cast_id):
+    """Display name of a cast (the seed speaker name)."""
+    names = {r['speaker_id']: r['name'] for r in map(json.loads, (ROOT / 'db/seed/speaker.jsonl').read_text(encoding='utf-8').splitlines())}
+    return next((names.get(sp, '') for sp, cid in scene_seed.SPEAKER_CAST.items() if cid == cast_id), '')
+
+
+def scene_file(scene_id):
+    """Path of the scene file that holds `scene_id` (scenes.json, or a heroine event's own file)."""
+    event, _scene = scene_context(scene_id)
+    rel = Path(event_table.entry(event['eventID'])['sceneFile']).relative_to('docs/design/scene-fill')
+    return DIR / rel
 
 
 def audio_assets():
@@ -91,16 +109,15 @@ def list_data():
         for s in event['scenes']:
             sid = s['sceneID']
             b = bg[art[sid]['background']]
-            prefix = scene_seed.MONTH[event['eventID']][0]
-            suffix = 'entry' if s['kind'] == 'entry' else 'end' if s['kind'] == 'ending' else sid.split('.')[1]
-            game_id = 'p3.common.' + prefix + '.' + suffix
+            row = event_table.entry(event['eventID'])
+            slots = event_table.slot_cast(row)
+            game_id = event_table.game_beat_id(row, sid, s['kind'])
             sound = audio.get(sid, {})
-            present_casts = [scene_seed.SLOT_CAST[slot] for slot in s['present'] if slot in scene_seed.SLOT_CAST]
+            present_casts = [slots[slot] for slot in s['present'] if slot in slots]
             items.append({'sceneID': sid, 'eventID': event['eventID'], 'kind': s['kind'],
                           'date': s.get('date', event['date']), 'clock': s['clock'], 'weather': s['weather'],
                           'timeOfDay': s['timeOfDay'], 'location': {k: s['location'][k] for k in ('nameKo', 'spot')},
-                          'present': {slot: {'castID': scene_seed.SLOT_CAST.get(slot),
-                                             'speakerName': {'@main': '새얀', '@a': '루아', '@b': '나츠'}.get(slot, '')}
+                          'present': {slot: {'castID': slots.get(slot), 'speakerName': cast_name(slots.get(slot))}
                                       for slot in s['present']},
                           'presentCastIDs': present_casts,
                           'defaultAffection': [floor.get((game_id, cid), 0) for cid in present_casts],
@@ -132,7 +149,7 @@ def validate_voice_off(codes, where):
         raise CheckFailure('VOICE_OFF', '끌 수 없는 말투 규칙입니다: ' + ', '.join(map(str, unknown)))
 
 
-def validate_lines(candidate, old, present):
+def validate_lines(candidate, old, present, slots=None):
     if not isinstance(candidate, dict) or candidate.get('sceneID') != old['sceneID']:
         raise CheckFailure('LINE_SHAPE', '장면 ID나 원고 형식이 다릅니다.')
     options = candidate.get('options', [])
@@ -191,7 +208,8 @@ def validate_lines(candidate, old, present):
                 raise CheckFailure('BAD_TOKEN', '잘못된 인물/자리 토큰: ' + match.group())
         if value.count('{cast:') + value.count('{slot:') != len(ANY_TOKEN.findall(value)):
             raise CheckFailure('BAD_TOKEN', '닫히지 않은 인물/자리 토큰이 있습니다.')
-    allowed_heroine = HEROINE if '@focus' in present else {name for name, cid in scene_seed.SPEAKER_CAST.items() if cid in [scene_seed.SLOT_CAST.get(slot) for slot in present]}
+    slots = slots or scene_seed.SLOT_CAST
+    allowed_heroine = HEROINE if '@focus' in present else {name for name, cid in scene_seed.SPEAKER_CAST.items() if cid in [slots.get(slot) for slot in present]}
     if allowed_heroine and not (set(speakers) & HEROINE & allowed_heroine):
         raise CheckFailure('HEROINE_ABSENT', '등장 히로인의 대사가 필요합니다.')
     if (set(speakers) & HEROINE) - allowed_heroine:
@@ -277,7 +295,7 @@ def writing_apply(scene_id, path):
         candidate = read(Path(path))
     except (OSError, json.JSONDecodeError) as exc:
         raise CheckFailure('LINE_JSON', '원고 JSON을 읽을 수 없습니다: ' + str(exc)) from exc
-    validate_lines(candidate, data['scenes'][index], scene['present'])
+    validate_lines(candidate, data['scenes'][index], scene['present'], event_slots(event['eventID']))
     data['scenes'][index] = candidate
     write_like(target, data)
     return target
@@ -301,7 +319,7 @@ def writing_ops(scene_id, ops):
     data = read(target)
     index = next(i for i, s in enumerate(data['scenes']) if s['sceneID'] == scene_id)
     candidate = apply_patch_ops(data['scenes'][index], ops)
-    validate_lines(candidate, data['scenes'][index], scene['present'])
+    validate_lines(candidate, data['scenes'][index], scene['present'], event_slots(event['eventID']))
     data['scenes'][index] = candidate
     write_like(target, data)
     return target
@@ -342,7 +360,7 @@ def sound_set(scene_id, bgm=None, ambience=None, volume=None):
 def guard(part):
     result = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=all'], cwd=ROOT, capture_output=True, text=True)
     if result.returncode: raise CheckFailure('GIT_STATUS', 'Git 상태를 읽을 수 없습니다.')
-    allowed = {'writing': (('docs/design/scene-fill/lines/',), ('docs/design/scene-fill/scenes.json',)),
+    allowed = {'writing': (('docs/design/scene-fill/lines/',), tuple(event_table.scene_files())),
                'art': (('docs/design/scene-fill/backgrounds/', 'renpy/phase3-year-runtime/game/images/backgrounds/', 'renpy/phase3-year-runtime/game/images/portraits/', 'renpy/phase3-year-runtime/game/video/'), ('docs/design/scene-fill/art.json', 'docs/design/scene-fill/backgrounds.json')),
                'sound': (('docs/design/scene-fill/audio-registry/', 'renpy/phase3-year-runtime/game/audio/'), ('docs/design/scene-fill/audio.json',))}[part]
     bad = []
@@ -365,7 +383,8 @@ def check(part, scene_id=None, use_guard=False, scene_ids=None):
             by_id = {r['sceneID']: r for r in source['scenes']}
             for scene in event['scenes']:
                 if selected_ids and scene['sceneID'] not in selected_ids: continue
-                validate_lines(by_id[scene['sceneID']], by_id[scene['sceneID']], scene['present'])
+                validate_lines(by_id[scene['sceneID']], by_id[scene['sceneID']], scene['present'],
+                               event_slots(event['eventID']))
     if part == 'art':
         check_art_media()
     if part == 'sound':
@@ -466,9 +485,7 @@ def sync(step_runner=None):
 
 def game_event(scene_id):
     event, scene = scene_context(scene_id)
-    prefix = scene_seed.MONTH[event['eventID']][0]
-    suffix = 'entry' if scene['kind'] == 'entry' else 'end' if scene['kind'] == 'ending' else scene_id.split('.')[1]
-    return 'p3.common.' + prefix + '.' + suffix
+    return event_table.game_beat_id(event_table.entry(event['eventID']), scene_id, scene['kind'])
 
 
 def play(scene_id, affection=None, memory=None):
@@ -493,9 +510,9 @@ def play(scene_id, affection=None, memory=None):
             else: os.killpg(group, signal.SIGKILL)
         except (ValueError, ProcessLookupError): pass
     defaults = {}
-    _, scene = scene_context(scene_id)
+    event, scene = scene_context(scene_id)
     for slot in scene['present']:
-        cid = scene_seed.SLOT_CAST.get(slot)
+        cid = event_slots(event['eventID']).get(slot)
         if cid: defaults[cid] = 0
     for row in ranges.rows():
         if row.get('game_event_id') == event_id and row.get('game_cast_id') in defaults:
@@ -722,7 +739,7 @@ def revision_row(asset_id, revision, path, source, rights, changeset, width=None
 def scene_set(scene_id, field, value):
     """Planning field of one scene in scenes.json (situation, mood, clock, weather, time of day, spot, slot role)."""
     scene_context(scene_id)
-    target = DIR / 'scenes.json'
+    target = scene_file(scene_id)
     data = read(target)
     scene = next(s for e in data['events'] for s in e['scenes'] if s['sceneID'] == scene_id)
     value = value.strip()

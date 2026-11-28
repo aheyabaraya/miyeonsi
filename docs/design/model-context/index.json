@@ -1,6 +1,6 @@
 {
  "schema": "miyeonsi.model_context.v1",
- "packHash": "1f4cb69fb6cf153745867bf0e083fe05001aceb59432174ec838d0787efff1e1",
+ "packHash": "a3414e0ca4100eea85ea8dd3081a7e6fa36d2d70b86f09b79e8ed11bb4a89601",
  "sources": [
   {
    "id": "gdd.extracted",
@@ -70,24 +70,24 @@
    "id": "relations",
    "group": "rules.relations",
    "path": "db/voice/relations.json",
-   "sha256": "e9c24e5519c3a5bbb346416d7008a55a836f231cdfe7fabb7fae7e95984c83fc",
-   "bytes": 21587,
+   "sha256": "5c0e4a39f4f8db0f23b8e6114234b795e4801a199a68ec0deb3ec14a95ea6d4e",
+   "bytes": 21752,
    "note": "관계와 말투 시간표 원본(3명 확정, 13명 미정)."
   },
   {
    "id": "calendar-slot",
    "group": "rules.calendar",
    "path": "db/seed/calendar_slot.jsonl",
-   "sha256": "cba976829fa419e4c5252aa8e8c733a72f5883016eb9a4421fd08935e05a2188",
-   "bytes": 2656,
+   "sha256": "f1a570aed052f933537ea071443d0b83bdd6f6d2d7b9146b72d1d732a244b266",
+   "bytes": 2743,
    "note": "달력 칸."
   },
   {
    "id": "calendar-entry",
    "group": "rules.calendar",
    "path": "db/seed/calendar_entry.jsonl",
-   "sha256": "4a9e702426384eb272e31f0b4659e7a1d45b6b9d1681dcb8f5e32ad086b38eba",
-   "bytes": 7539,
+   "sha256": "cf93a826c81c472aaed35db979b323af4d4303263fb08c7fca06cde99d2ec805",
+   "bytes": 8098,
    "note": "달력 항목."
   },
   {

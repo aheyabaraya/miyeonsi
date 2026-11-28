@@ -876,3 +876,28 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 - `python3 db/tests/test_review_gate.py` (17) 통과. 기존 `test_generation_pipeline`, `test_agentq_*`, `test_f20_*`, `test_voice_check`, `python3 -m unittest db.tests.test_eventsys_ranges db.tests.test_collab db.tests.test_collab_pull` 통과(PR 본문 「확인」의 exit code).
 - `voice relations --check`, `voice scene-report --check`, `voice quick-report --check`, `eventsys ranges --check`, `review verify`(공유 대기열), `collab site --review-queue` + `collab guard` 통과.
 - 실제 모델 실행: 생성 15회, 검토 경로 둘 × 큐 여섯(보고 두 개). Ren'Py는 실행하지 않음(커맨더 몫).
+
+## 사건 표 · 새 히로인 한 바퀴 (2026-11-28) · 브랜치 `claude/event-table-cycle`
+
+한 줄 요약: 파이프라인이 다루는 사건을 코드 목록이 아니라 데이터 한 장(사건 표)으로 옮겼고, 그 표에 13명 중 한 명(모아, `cast.16`)의 첫 만남 사건을 한 줄 더해 관계 → 사건 → 대사 → 편집자 읽기 → 협업 검토 → 원고 → 게임이 한 번 이어지게 했다. 설계도 장: [event-table-cycle](../design-book/parts/event-table-cycle.md). 실행 기록: [docs/portfolio/2026-11-28-new-heroine-cycle.md](../portfolio/2026-11-28-new-heroine-cycle.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-EVT-01 | 사건 표 `docs/design/scene-fill/event-table.json`: 사건 ID, 게임 사건 ID, 비트 접두사, 틀 종류(`common_slots`·`heroine_short`), 장면 파일, 원고 파일, 소유 시드 접두사, 달력 칸(새 날 포함). 읽는 쪽은 `eventsys/event_table.py` 하나 | 구현됨 | `db/tools/eventsys/event_table.py`, `db/tests/test_event_table.py` | Founder 2026-11-28 |
+| FS-EVT-02 | 같은 표를 읽는 도구: `seed-scenes`(소유 접두사·달력·장면·원고), 패킷 v3(장면 맥락·슬롯 묶음·규칙 점수), 원고 관문(`gate review·read·export·promote`, 후보 거르기), `line-review`, `scene-gen`·`scenes approve`(자기 장면 파일), 말투 장면 보고, 관계 원본 검사, 협업 사이트 내보내기·`collab` 쓰기·가져오기 | 구현됨 | `scene_seed.py`, `packet.py`, `gate.py`, `linereview.py`, `scenegen.py`, `voice/scene_report.py`, `voice/relations.py`, `collab/site.py`, `collab/__main__.py` | 같음 |
+| FS-EVT-03 | 틀 종류 `heroine_short`: 히로인 한 명(`@main`)이 늘 나오고 도입 → 결정 비트 1~2 → 마무리. 사건 타입 mandatory, 등장 규칙·결론·점검 없음, 효과·줄에 `present` 조건 없음, 완료 때 `introduced`(첫 만남, F39). 달력은 새 날을 만든다(`newEntry`). 템플릿은 `fixtures/heroine.events.json` | 구현됨 | `scene_seed.py`(`present_always`·`newEntry`), `model.heroine_events()`, `score_table.py`, `agent_rule.py` | 같음 |
+| FS-EVT-04 | 호감 범위·말투 수준: 히로인 사건 줄은 자기 시작값(궁합표 열)과 규칙 점수 범위로 단계를 구하고 자기 입력 해시를 가진다. 기존 사건 줄·해시는 그대로 | 구현됨 | `eventsys/ranges.py` `heroine_rows` | 같음 |
+| FS-EVT-05 | 히로인 사건 예산: 결정 비트마다 그 히로인을 올리는 선택지가 있고(R11), 보이는 결정 비트가 2개 이상이며(R12), 한 사건 뒤 호감이 80에 닿지 않는다(R3). 계산기 R1~R13 숫자는 바뀌지 않는다 | 구현됨 | `budget.heroine_report`, `eventsys budget --heroines` | 같음 |
+| FS-EVT-06 | 장면 생성 패킷: 히로인 사건이면 `heroine`(페르소나 요약·관계 블록·모델 맥락 묶음 28원본 sha256과 규칙 글)과 쓰기 규칙 H1~H4를 더한다. 기존 사건 패킷 해시는 그대로 | 구현됨 | `scenegen.heroine_context` | 같음 |
+| FS-EVT-07 | 등록부: 페르소나 요약과 말투 등록부는 사건 표에 묶인 배역마다 한 행(`persona.TYPES`가 표에서 나옴) | 구현됨 | `persona.py`, `db/agent_registry.json` | 같음 |
+
+### 동작 흐름 (새 히로인)
+1. 사건 표에 행, 템플릿(`heroine.events.json`), 장면 파일(빈 껍데기) 추가.
+2. `agentq scene-gen --event <ID>`(`grok-4.6`·`xhigh`) → 검사 S·R → `scenes approve --write-source`(원고·배경 연결 뒤).
+3. 도입·비트 본문·선택지 글·마무리·손으로 쓴 첫 반응은 Claude 초안(원고). `generate`가 히로인 반응을 만든다.
+4. `gate review`(−5는 `--route claude… --needs-second`) → `gate read` → `gate export` → 배포 → 사이트에서 사람이 통과·고쳐서 통과 → `collab pull --accept-reviews` → 원고 승격 → `seed-scenes` → `yeardb export`.
+
+### 경계와 예외
+- 이 히로인의 사건은 그 히로인의 첫 만남이다. 관계 원본 `firstMeeting.event`가 그 사건을 가리키고 `voice relations --check`가 시드와 맞는지 본다.
+- 계산기(R1~R13)는 루트 세 히로인만 본다. 새 히로인의 시작·한 사건 뒤 범위는 `budget --heroines`가 따로 본다.
+- 단계 비트 단계별 반응, `textByFocus`, 기억 선택지는 여전히 생성 대상이 아니다.
