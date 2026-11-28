@@ -994,11 +994,17 @@ def apply_collab(ctx, rows, accept=False):
     try:
         ensure_tables(conn)
         promote_ids = []
+        lines = lines_dir_for(ctx)
+        promoted = set(promoted_rows(lines)) if lines else set()   # candidates already in the manuscript
         for row in sorted(rows, key=lambda r: r['id']):
             op = row['new_value'] or {}
             ref = f'{row["batch_id"]}:{row["id"]}'
             try:
                 cid = int(op.get('candidateID'))
+                if cid in promoted:
+                    # The site page can hold a decision made before the candidate was promoted (it keeps pending
+                    # decisions across reloads): a second decision would leave the queue and the manuscript apart (R003).
+                    raise AgentqError('G063', 'already promoted into the manuscript; the decision came from an older site list')
                 cand = store.require_candidate(conn, cid)
                 state = review_state(conn, cand)
                 if state is None or op.get('gateKey') != gate_key(cid, state):

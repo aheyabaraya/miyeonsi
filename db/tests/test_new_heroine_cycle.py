@@ -126,5 +126,27 @@ class Recordings(unittest.TestCase):
         self.assertEqual(providers, {'grok', 'claude'})   # F127: the -5 reactions got both routes
 
 
+class SiteList(unittest.TestCase):
+    def test_collab_decision_for_an_already_promoted_candidate_is_refused(self):
+        """Found in the new-heroine cycle: the site keeps pending decisions across reloads, so a pull carried decisions
+        for candidates promoted since. Recording them left the queue and the manuscript apart (R003)."""
+        from types import SimpleNamespace
+        from db.tools.agentq import gate
+        doc = json.loads((REPO / f'docs/design/scene-fill/lines/{EVENT}.json').read_text(encoding='utf-8'))
+        promoted = [item['generated']['candidateID'] for scene in doc['scenes'] for opt in scene.get('options', [])
+                    for item in opt.get('reactions', []) if 'generated' in item]
+        if not promoted:
+            self.skipTest('no promoted line in the manuscript')
+        with tempfile.TemporaryDirectory() as tmp:
+            ctx = SimpleNamespace(agent_db=pathlib.Path(tmp) / 'agent.db', lines_dir=REPO / 'docs/design/scene-fill/lines')
+            rows = [{'id': n, 'batch_id': 'b', 'author': '검토자',
+                     'new_value': {'candidateID': cid, 'gateKey': 'old', 'decision': 'pass'}}
+                    for n, cid in enumerate(promoted, 1)]
+            for accept in (False, True):
+                result = gate.apply_collab(ctx, rows, accept=accept)
+                self.assertEqual([r['ok'] for r in result], [False] * len(rows))
+                self.assertTrue(all(r['message'].startswith('G063') for r in result), result)
+
+
 if __name__ == '__main__':
     unittest.main()
