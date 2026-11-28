@@ -100,3 +100,7 @@
 - ~~단계 범위 위 끝이 5월에 100~~ → EV10·EV16이 정해진 뒤(F83·F106) 5월 위 끝은 최대 90, 100은 7월부터([`stage_ranges_prototype.csv`](../../design/event-system/data/stage_ranges_prototype.csv))
 - 협업 사이트 v2([설계](../../design/collab-tool/README.md)): 장별 정적 화면·Supabase 전송·로컬 가져오기·노출 가드 구현. Vercel 배포, DB 권한·실송신·브라우저 확인 대기. 줄별 효과음은 아직 없음
 - 원고 검토 관문(#54) 병합 뒤 할 일(세 가지, 아직 안 함): ① `tools/collab-site`에서 `supabase db push`로 `20261128000000_review_decision.sql` 적용(해야 사이트의 결정 보내기가 된다) ② `gate review`로 승인 원본에 남은 6줄 검토(F129) ③ `bash tools/collab-site/deploy.sh`로 사이트 재배포(공개 Supabase 주소·anon 키가 환경 변수나 `.env.local`에 있어야 한다. 없으면 `SITE_CONFIG_EMPTY`로 멈춘다). 자동 검토 두 경로 합치기(F127)는 코드에 들어갔다(−5 반응 `needs_second_review`, `gate review --needs-second`)
+- 사건 표·새 히로인 한 바퀴(2026-11-28, [#event-table-cycle](../parts/event-table-cycle.md)): 파이프라인이 다루는 사건은 `docs/design/scene-fill/event-table.json` 한 장이고 도구는 사건 ID를 갖지 않는다(기존 네 사건 출력은 바이트 그대로). 모아(`cast.16`) 첫 만남 사건 `ev.2024-04.m16.meet`(4/5)로 장면 생성 → 반응 생성 → 두 경로 검토 → 편집자 읽기 → 사람 결정 → 원고 → 게임을 한 번 돌렸다. 본문·선택지 글은 아직 모델이 쓰지 않는다(Claude 초안)
+- **사이트 결정 보내기는 400**: Supabase 변경함 제약이 네 사건을 박아 두었다. 마이그레이션 `20261128010000_event_table_chapters.sql`을 더했고 적용은 커맨더 몫(`supabase db push`). 적용 뒤 사이트 결정 → `collab pull --accept-reviews` 한 바퀴를 다시 확인해야 한다
+- 새 히로인 사건의 달력 날은 3/29 뒤여야 한다(개발 슬라이스가 달력 앞 세 날을 고정). 계산기 R1~R13은 루트 세 히로인만 보고, 히로인 사건은 `eventsys budget --heroines`가 따로 본다
+- 저장 호환 검사(`save_compat.py check`)는 main에서 이미 실패한다(#59 13명 추가). 이 PR의 새 날·새 사건은 추가형이지만 인벤토리·검토한 이전 줄은 Founder 승인 뒤에 만든다
