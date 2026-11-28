@@ -5,7 +5,11 @@
     "common_slots": "Calculator template event with the three route slots (@main, @a, @b), the F16 presence rule, conclusions and checkpoints. Template: db/tools/eventsys model.events().",
     "heroine_short": "One heroine, one slot (@main), entry, decision beats and a wrap-up; the heroine is always present; the event is her first meeting (introduced on completion). Template: db/tools/eventsys/fixtures/heroine.events.json."
   },
-  "commonSlots": {"@main": "cast.01", "@a": "cast.04", "@b": "cast.08"},
+  "commonSlots": {
+    "@main": "cast.01",
+    "@a": "cast.04",
+    "@b": "cast.08"
+  },
   "extraOwnedPrefixes": [
     "p3.common.opening_gate"
   ],
@@ -18,8 +22,14 @@
       "monthKey": "2024-03",
       "sceneFile": "docs/design/scene-fill/scenes.json",
       "linesFile": "docs/design/scene-fill/lines/ev.2024-03.opening.json",
-      "ownedPrefixes": ["p3.common.m03"],
-      "calendar": {"entryID": "p3.cal.2024-03-29", "date": "2024-03-29", "where": "after"}
+      "ownedPrefixes": [
+        "p3.common.m03"
+      ],
+      "calendar": {
+        "entryID": "p3.cal.2024-03-29",
+        "date": "2024-03-29",
+        "where": "after"
+      }
     },
     {
       "eventID": "ev.2024-05.festival",
@@ -29,8 +39,14 @@
       "monthKey": "2024-05",
       "sceneFile": "docs/design/scene-fill/scenes.json",
       "linesFile": "docs/design/scene-fill/lines/ev.2024-05.festival.json",
-      "ownedPrefixes": ["p3.common.m05"],
-      "calendar": {"entryID": "p3.cal.2024-05-24", "date": "2024-05-24", "where": "after"}
+      "ownedPrefixes": [
+        "p3.common.m05"
+      ],
+      "calendar": {
+        "entryID": "p3.cal.2024-05-24",
+        "date": "2024-05-24",
+        "where": "after"
+      }
     },
     {
       "eventID": "ev.2024-07.summer",
@@ -40,8 +56,14 @@
       "monthKey": "2024-07",
       "sceneFile": "docs/design/scene-fill/scenes.json",
       "linesFile": "docs/design/scene-fill/lines/ev.2024-07.summer.json",
-      "ownedPrefixes": ["p3.common.m07"],
-      "calendar": {"entryID": "p3.cal.2024-07-19", "date": "2024-07-19", "where": "after"}
+      "ownedPrefixes": [
+        "p3.common.m07"
+      ],
+      "calendar": {
+        "entryID": "p3.cal.2024-07-19",
+        "date": "2024-07-19",
+        "where": "after"
+      }
     },
     {
       "eventID": "ev.2024-10.exam",
@@ -51,8 +73,47 @@
       "monthKey": "2024-10",
       "sceneFile": "docs/design/scene-fill/scenes.json",
       "linesFile": "docs/design/scene-fill/lines/ev.2024-10.exam.json",
-      "ownedPrefixes": ["p3.common.m10"],
-      "calendar": {"entryID": "p3.cal.2024-10-24", "date": "2024-10-24", "where": "after"}
+      "ownedPrefixes": [
+        "p3.common.m10"
+      ],
+      "calendar": {
+        "entryID": "p3.cal.2024-10-24",
+        "date": "2024-10-24",
+        "where": "after"
+      }
+    },
+    {
+      "eventID": "ev.2024-03.m12.meet",
+      "gameEventID": "p3.m12.meet",
+      "prefix": "m12",
+      "kind": "heroine_short",
+      "monthKey": "2024-03",
+      "sceneFile": "docs/design/scene-fill/scenes/heroine-events.json",
+      "linesFile": "docs/design/scene-fill/lines/ev.2024-03.m12.meet.json",
+      "ownedPrefixes": [
+        "p3.m12.meet"
+      ],
+      "castID": "cast.12",
+      "castSlots": {
+        "@main": "cast.12"
+      },
+      "templateFile": "db/tools/eventsys/fixtures/heroine.events.json",
+      "calendar": {
+        "entryID": "p3.cal.2024-03-15",
+        "date": "2024-03-15",
+        "where": "after",
+        "newEntry": {
+          "entry_id": "p3.cal.2024-03-15",
+          "date": "2024-03-15",
+          "title": "2024-03-15 · 연간 개발 검증",
+          "scene_id": "campus_day",
+          "allow_activities": 0,
+          "activity_budget": 0,
+          "time_meaning": "mandatory sequence (heroine first meeting, event table) then dorm-night; scene lighting does not rewind clock",
+          "gap_text_draft": "OT 다음 주에는 수업이 자리를 잡아 갔다. 학생회관 로비에는 동아리 부스가 줄지어 섰다.",
+          "gap_must_not_imply": "no unvisited specific shared activity, romantic decision, evidence acquisition or numeric reward occurs offscreen"
+        }
+      }
     }
   ]
 }

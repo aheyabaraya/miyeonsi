@@ -613,7 +613,10 @@ def _build(overrides, staged_scenes, lines_dir=None):
                         speaker = {v: k for k, v in SPEAKER_CAST.items()}[cid]
                         b.line(eid, None, 'response', oid, rseq, speaker, text, when=spec); rseq += 1
         first_meetings.append((date, group, meets))
-        # calendar placement
+        # calendar placement (a new day of the event table is created here)
+        new_day = table_row['calendar'].get('newEntry')
+        if new_day:
+            b.t['calendar_entry'] = [r for r in b.t['calendar_entry'] if r['entry_id'] != new_day['entry_id']] + [dict(new_day)]
         slots_today = [r for r in b.t['calendar_slot'] if r['entry_id'] == entry_id]
         others = [r for r in b.t['calendar_slot'] if r['entry_id'] != entry_id]
         existing = [r for r in sorted(slots_today, key=lambda r: r['seq'])]

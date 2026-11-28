@@ -196,6 +196,72 @@ def speech_rule(relations):
     return tiers
 
 
+def heroine_digest(event, cast, relation, scene_ids):
+    """Input hash of one heroine event's rows: her template, binding, start values, relation and voice profile."""
+    from ..voice.relations import profile_path
+    affinity = json.loads((ROOT / 'renpy/phase3-year-runtime/game/data/narrative/approved-rules.json')
+                          .read_text())['affinity']
+    mbti = cast['mbti'][next(iter(cast['mbti']))]
+    column = affinity['types'].index(mbti)
+    payload = {'calcVersion': CALC_VERSION, 'kind': 'heroine_short', 'event': event, 'cast': cast,
+               'affinity': sorted({row[column] for row in affinity['values']}),
+               'relation': relation, 'scenes': scene_ids,
+               'voiceProfile': hashlib.sha256(profile_path(next(iter(cast['mbti'])), mbti).read_bytes()).hexdigest(),
+               'scoreTables': {name: jsonl(name) for name in ('rule_pole_affection', 'emotion', 'type_trap')}}
+    text = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    return 'sha256:' + hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+
+def heroine_rows(tier_rule=None):
+    """Rows of the heroine_short events: one per scene where she speaks (entry and decision beats).
+
+    She is always present and the event is her first meeting, so her affection before the entry is only her start
+    value: the lowest and highest affinity the 16 player types give her (the affinity table, F43). Each decision
+    beat then moves the ends by the smallest and largest amount rules.score can give her there."""
+    from . import event_table
+    from .model import heroine_events
+    scenes = event_table.load_scenes()
+    scene_docs = {e['eventID']: e for e in scenes['events']}
+    seed_cast = {row['cast_id']: row for row in jsonl('cast')}
+    rows = []
+    for event in heroine_events():
+        table_row = event_table.entry(event['eventID'])
+        doc = scene_docs.get(event['eventID'])
+        if doc is None:
+            continue     # scenes not drafted yet: no rows, and no packets
+        casts = cast_data(event)
+        cid = casts['slots']['@main']
+        mbti = casts['mbti'][cid]
+        relations = _relations([cid])
+        tier_rule_for = tier_rule or speech_rule(relations)
+        affinity = json.loads((ROOT / 'renpy/phase3-year-runtime/game/data/narrative/approved-rules.json')
+                              .read_text())['affinity']
+        column = affinity['types'].index(mbti)
+        starts = sorted({row[column] for row in affinity['values']})
+        low, high = starts[0], starts[-1]
+        digest = heroine_digest(event, casts, relations[cid], [s['sceneID'] for s in doc['scenes']])
+        beats = {beat['beatID']: beat for beat in event['beats']}
+        gaps = set()
+        for scene in doc['scenes']:
+            if scene['kind'] == 'ending':
+                continue
+            beat = beats.get(scene['sceneID'])
+            game_beat = event_table.game_beat_id(table_row, scene['sceneID'], scene['kind'])
+            reached = stages_between(low, high)
+            rows.append({'event_id': event['eventID'], 'beat_id': scene['sceneID'], 'game_cast_id': cid,
+                         'game_event_id': table_row['gameEventID'], 'game_beat_id': game_beat,
+                         'scene_kind': scene['kind'], 'min_affection': low, 'max_affection': high,
+                         'stages': reached, 'stage_split': False, 'cells': 3 if beat else 1,
+                         'event_month': event['monthKey'],
+                         'speech_tiers': tier_rule_for(cid, mbti, relations.get(cid), reached,
+                                                       event['monthKey'], table_row['gameEventID']),
+                         'relation': relations.get(cid), 'input_hash': digest, 'calc_version': CALC_VERSION})
+            if beat:
+                smallest, largest = beat_deltas(beat, '@main', mbti, gaps)
+                low, high = max(0, low + smallest), min(100, high + largest)
+    return rows
+
+
 def calculate(event_data=None, tier_rule=None):
     """Return {'rows': [...], 'summary': {...}}; one row per heroine-speaking scene x heroine (5.2½)."""
     event_data = event_data or events()
@@ -255,6 +321,7 @@ def calculate(event_data=None, tier_rule=None):
                     if focus:
                         smallest, largest = min(smallest, 0), max(largest, 0)
                     low, high = max(0, low + smallest), min(100, high + largest)
+    rows.extend(heroine_rows(tier_rule))   # heroine_short events of the event table: their own start values and digest
     rows.sort(key=lambda row: (row['event_id'], row['beat_id'], row['game_cast_id']))
     summary = {'rows': len(rows), 'inputHash': digest, 'gaps': sorted(gaps), 'relations': relations,
                'seedStageSplitMismatch': sorted(set(split_mismatch)),

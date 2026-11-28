@@ -152,8 +152,12 @@
    },
    "reasonKo": "generated. gdd.extracted 3쪽 동기·학교 곳곳, mbti.ENFJ 5·9절 학생회관 동아리 박람회, 말투 README 3.7 동기 호감 20.",
    "firstMeeting": {
-    "event": null,
+    "event": "p3.m12.meet",
+    "date": "2024-03-15",
     "tier": "polite",
+    "decisions": [
+     "F132"
+    ],
     "placeKo": "학생회관",
     "monthMd": "2024-03",
     "status": "generated"
@@ -166,7 +170,7 @@
      "decisions": [
       "F132"
      ],
-     "noteKo": "첫 만남 사건은 아직 없어 만남 전은 해요체만이다."
+     "noteKo": "첫 만남은 3/15 학생회관 동아리 박람회(ev.2024-03.m12.meet)다. 사건이 끝날 때까지는 해요체만이다."
     }
    ]
   },

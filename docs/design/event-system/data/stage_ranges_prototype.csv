@@ -1,4 +1,7 @@
 ﻿event_id,beat_id,game_event_id,game_cast_id,heroine,event_month,relation,min_affection,max_affection,stages,stage_count,stage_split,cells,speech_tiers
+ev.2024-03.m12.meet,ev.2024-03.m12.meet.entry,p3.m12.meet,cast.12,세이라,2024-03,peer,0,40,0;20;40,3,,1,polite
+ev.2024-03.m12.meet,m12.b1,p3.m12.meet,cast.12,세이라,2024-03,peer,0,40,0;20;40,3,,3,polite
+ev.2024-03.m12.meet,m12.b2,p3.m12.meet,cast.12,세이라,2024-03,peer,0,45,0;20;40,3,,3,polite
 ev.2024-03.opening,ev.2024-03.opening.entry,p3.common.m03,cast.01,새얀,2024-03,peer,0,50,0;20;40,3,,1,casual
 ev.2024-03.opening,ev.2024-03.opening.entry,p3.common.m03,cast.04,루아,2024-03,senior,0,45,0;20;40,3,,1,polite
 ev.2024-03.opening,ev.2024-03.opening.entry,p3.common.m03,cast.08,나츠,2024-03,peer,0,40,0;20;40,3,,1,polite

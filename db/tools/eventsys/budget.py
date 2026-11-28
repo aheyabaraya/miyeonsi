@@ -11,9 +11,10 @@ offers at least one option that raises at least one heroine present in it.
 import copy
 import datetime
 import itertools
+import json
 from collections import Counter
 from . import conclude, model, open as availability, rules, simulate, window
-from .model import cast_data, events, prototype_data, unresolved
+from .model import ROOT, cast_data, events, prototype_data, unresolved
 
 BANDS = (0, 10, 20, 30, 40)
 BOUNDS = ('pessimistic', 'optimistic')
@@ -505,3 +506,35 @@ def quick_ending_check(runs, r9):
     return {'status': 'PASS' if consistent and len(outcomes) == 8 and all(outcomes) and reachable else 'FAIL',
             'dataConsistent': consistent, 'scenarios': outcomes, 'reachable': reachable,
             'departures': departures, 'branchCounts': dict(sorted(counts.items()))}
+
+
+def heroine_report():
+    """Static checks of the heroine_short events (event table), outside R1-R13 (which cover the three route heroines).
+
+    Per event: every decision beat offers an option that raises her (R11 for her slot), the number of decision
+    beats she shows (R12 asks at least 2 for a shown event; her event is always shown), her start range (the
+    affinity values the 16 player types give her) and the affection she can have after the event, at most
+    start + sum of the best option per beat. R3 (first 80 not before her window) cannot fail: one event gives
+    +5 per beat, so the range stays far below 80."""
+    from .model import heroine_events
+    out = []
+    for event in heroine_events():
+        cast = cast_data(event)
+        cid, mbti = cast['slots']['@main'], cast['mbti'][cast['slots']['@main']]
+        affinity = json.loads((ROOT / 'renpy/phase3-year-runtime/game/data/narrative/approved-rules.json')
+                              .read_text())['affinity']
+        column = affinity['types'].index(mbti)
+        starts = sorted({row[column] for row in affinity['values']})
+        beats, best, worst = [], 0, 0
+        for beat in event['beats']:
+            gives = sorted({rules.score(option, beat, '@main', mbti,
+                                        {'affection': 50, 'emotion': None, 'memories': [], 'driftSlot': '@main'})['given']
+                            for option in beat['options']})
+            beats.append({'beat': beat['beatID'], 'deltas': gives, 'raisesHer': max(gives) > 0})
+            best += max(gives)
+            worst += min(gives)
+        out.append({'event': event['eventID'], 'cast': cid, 'mbti': mbti, 'decisionBeats': len(beats),
+                    'R11': all(row['raisesHer'] for row in beats), 'R12': len(beats) >= 2, 'beats': beats,
+                    'start': starts, 'afterEventMin': max(0, starts[0] + worst), 'afterEventMax': min(100, starts[-1] + best),
+                    'R3': 'PASS' if min(100, starts[-1] + best) < REACH_AT else 'FAIL'})
+    return out

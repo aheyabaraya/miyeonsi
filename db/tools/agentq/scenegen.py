@@ -40,6 +40,16 @@ WRITER_RULES = [
     'R5 single track (F16): do not state memories, conclusions or scores as facts.',
     'R6 adaptation: list anything not in the planning pages under adaptation; invent no canon.',
 ]
+HEROINE_RULES = [
+    'H1 first meeting (F39): this event is the heroine\'s first meeting with the player. Write nothing that assumes they have met; '
+    'she speaks polite (해요체) until the event ends.',
+    'H2 one heroine: {slot:@main} is the only heroine on stage, so the entry and every beat present @main alone; '
+    'the ending presents nobody (the ghost 나인기 wraps up the day).',
+    'H3 persona (F14): the heroine block (persona digest, relation) and the model context explain who she is; scene text and '
+    'slotRoles stay stage actions and place details, and never name her traits or quote the rules.',
+    'H4 calendar: the event runs on the packet date in its month; keep season, weather and the day\'s light consistent with it.',
+]
+HEROINE_CONTEXT_GROUPS = ('rules.events', 'rules.relations', 'rules.calendar')
 SCENE_DDL = """
 CREATE TABLE IF NOT EXISTS scene_candidate (
   candidate_id    INTEGER PRIMARY KEY,
@@ -148,7 +158,7 @@ def build_packet(repo_root, event_id):
                       'options': [{k: o.get(k) for k in ('key', 'family', 'appeal', 'intent', 'recall', 'favors')}
                                   for o in b['options']],
                       'choiceAxis': choice_axis(b, mbti_of)})
-    return {
+    packet = {
         'sceneDraftPacketVersion': PACKET_VERSION,
         'eventID': event_id, 'templateID': event.get('templateID'), 'monthKey': event.get('monthKey'),
         'date': event['date'], 'weekday': WEEKDAY[date.weekday()], 'insertAfter': event.get('insertAfter'),
@@ -161,6 +171,33 @@ def build_packet(repo_root, event_id):
         'previousEvent': prev,
         'writerRules': WRITER_RULES,
     }
+    row = table.entry(event_id)
+    if row['kind'] == 'heroine_short':
+        packet['heroine'] = heroine_context(repo_root, row, event, casts)
+        packet['writerRules'] = WRITER_RULES + HEROINE_RULES
+    return packet
+
+
+def heroine_context(repo_root, row, event, casts):
+    """What the model reads about a heroine_short event's heroine: persona digest, relation block (first meeting),
+    and the pinned model-context bundle (rule texts of the groups below, with every pinned source's sha256)."""
+    import sys
+    root = str(pathlib.Path(repo_root).resolve())
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from db.tools import modelctx
+    from . import persona as personamod
+    relations = contracts.tools_module('voice.relations')
+    cid = casts['slots']['@main']
+    mbti = casts['mbti'][cid]
+    pack = json.loads(modelctx.INDEX.read_text(encoding='utf-8'))
+    return {'castID': cid, 'mbti': mbti, 'firstMeetingEvent': row['eventID'],
+            'relation': relations.spec(cid, event['monthKey'], True),
+            'persona': personamod.build_digest(repo_root, mbti),
+            'modelContext': {'packHash': pack['packHash'],
+                             'pinned': [{'id': e['id'], 'sha256': e['sha256']} for e in pack['sources']],
+                             'groups': list(HEROINE_CONTEXT_GROUPS),
+                             'rules': modelctx.load(set(HEROINE_CONTEXT_GROUPS))}}
 
 
 def bundle_for(repo_root, packet, prompt_bytes, execution):
