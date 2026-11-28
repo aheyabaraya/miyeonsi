@@ -41,7 +41,7 @@ sequenceDiagram
   participant S as gate_reading
   G->>M: load(groups) — 드리프트면 중단
   G->>Q: 패킷 (사건 원고, 자리, 페르소나, 관계, ruleDelta·tag)
-  Q-->>G: {reading, verdict, revision}
+  Q-->>G: {reading, verdict, edits}  (v2: 판마다 span·to, 국소 수정 · local-edit-revisions 장)
   G->>G: validate_reading (E002–E008)
   alt revise
     G->>V: 제안 줄을 기본 판에 넣어 검사
@@ -49,6 +49,10 @@ sequenceDiagram
   end
   G->>S: INSERT (lines_sha256 + 실행 ID + 입력·출력 해시)
 ```
+
+## 이번에 바뀐 점 (국소 수정 · 2026-11-28)
+
+읽기의 수정은 이제 줄 전체가 아니라 **판마다 `{span, to}`**이고, 한 파서가 초안에 끼워 만든 뒤 국소 수정 검사(`localedit`)를 거친다. 넘치면 초안을 둔다(`revise_rejected_overedit`). 자세한 것은 [국소 수정 장](local-edit-revisions.md).
 
 ## 바뀐 것
 

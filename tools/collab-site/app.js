@@ -234,7 +234,7 @@ function renderReview(){const items=site.review||[];$('reviewToggle').hidden=!it
       reviewPending[item.candidateID]={...entry,gateKey:item.gateKey,chapter:item.chapter,scene:item.scene};saveReview();renderReview();$('reviewStatus').textContent='결정을 보낼 목록에 넣었습니다.';};
     if(!waiting)make('button','통과',row).onclick=()=>choose('pass');make('button','거절',row).onclick=()=>choose('reject');
     item.lines.forEach(l=>{const f=make('label',`${l.tierKo} 고치기`,card,'field');const t=make('textarea',null,f);t.value=mine?.lines?.[l.tier]||l.text;edits[l.tier]=t;});
-    if(item.reading){const rd=item.reading;const label={pass:'통과',revise:'고칠 것 있음',reject:'안 맞음'}[rd.verdict]||rd.verdict;
+    if(item.reading){const rd=item.reading;const label={pass:'통과',revise:'고칠 것 있음',reject:'안 맞음',revise_rejected_overedit:'고칠 곳 있음 · 제안은 범위를 넘어 후보 줄을 그대로 둠'}[rd.verdict]||rd.verdict;
       const rb=make('div',null,card,'reading');make('p',`편집자 읽기 (${rd.reviewer}): ${label}`,rb,'meta');make('p',rd.reading,rb);
       if(rd.revision){make('p',`제안 수정 (말투 검사 ${rd.revisionCheck||'-'}): `+Object.entries(rd.revision).map(([t,x])=>`${t==='casual'?'반말':'해요체'} ${x}`).join(' / '),rb,'current');
         make('button','제안을 고치기 칸에 넣기',rb).onclick=()=>{for(const [t,x] of Object.entries(rd.revision))if(edits[t])edits[t].value=x;$('reviewStatus').textContent='제안을 넣었습니다. 확인 뒤 고쳐서 통과를 누르세요.';};}}

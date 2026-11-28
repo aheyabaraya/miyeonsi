@@ -69,7 +69,29 @@
       },
       {
        "speaker": "lua",
-       "text": "그렇게 놓으면 엽서가 다 비슷해 보일 것 같아."
+       "text": "가격별로 놓으면 문구가 뒤에 남네. 나는 그게 조금 아쉬워.",
+       "generated": {
+        "tiers": {
+         "polite": "가격별로 놓으면 문구가 뒤에 남네요. 저는 그게 조금 아쉬워요."
+        },
+        "emotionTag": null,
+        "candidateID": 4,
+        "runID": "7217b2b9-6d0d-4898-ab34-59338039b6a3",
+        "inputHash": "1788dc9c91842ade9ffd6c790549210e8fd234667824ec24e0f2a4e432774277",
+        "approvedAt": "2026-11-28T08:10:23Z",
+        "generatedBy": "grok/grok-4.7/xhigh",
+        "reviewedBy": "grok/grok-4.6/xhigh run 72d6e41e-c2d6-40ea-99a0-7aa3de791a72; claude/claude-opus-5-5/xhigh run 642a28f2-293e-40c0-a688-94ac178a3c64",
+        "reviewVerdict": "pass",
+        "reviewScore": 5,
+        "decision": "pass",
+        "decidedBy": "founder",
+        "decisionSource": "cli",
+        "decidedAt": "2026-11-28T08:10:05Z",
+        "replaced": {
+         "speaker": "lua",
+         "text": "그렇게 놓으면 엽서가 다 비슷해 보일 것 같아."
+        }
+       }
       }
      ]
     },
@@ -87,7 +109,29 @@
       },
       {
        "speaker": "lua",
-       "text": "그럼 뒷면 문구도 이야기에 맞춰 고를게. 그게 더 잘 어울려."
+       "text": "엽서마다 다른 이야기가 붙는 거구나. 고르던 문구를 그 첫 줄로 두면 좋겠어.",
+       "generated": {
+        "tiers": {
+         "polite": "엽서마다 다른 이야기가 붙는 거군요. 고르던 문구를 그 첫 줄로 두면 좋겠어요."
+        },
+        "emotionTag": "flutter",
+        "candidateID": 5,
+        "runID": "7217b2b9-6d0d-4898-ab34-59338039b6a3",
+        "inputHash": "1788dc9c91842ade9ffd6c790549210e8fd234667824ec24e0f2a4e432774277",
+        "approvedAt": "2026-11-28T08:10:23Z",
+        "generatedBy": "grok/grok-4.7/xhigh",
+        "reviewedBy": "grok/grok-4.6/xhigh run 72d6e41e-c2d6-40ea-99a0-7aa3de791a72",
+        "reviewVerdict": "pass",
+        "reviewScore": 5,
+        "decision": "pass",
+        "decidedBy": "founder",
+        "decisionSource": "cli",
+        "decidedAt": "2026-11-28T08:10:05Z",
+        "replaced": {
+         "speaker": "lua",
+         "text": "그럼 뒷면 문구도 이야기에 맞춰 고를게. 그게 더 잘 어울려."
+        }
+       }
       }
      ]
     },
@@ -101,7 +145,29 @@
       },
       {
        "speaker": "lua",
-       "text": "응, 나는 문구만 마저 고를게."
+       "text": "알겠어. 뒷면 문구는 이어서 고를게.",
+       "generated": {
+        "tiers": {
+         "polite": "알겠어요. 뒷면 문구는 이어서 고를게요."
+        },
+        "emotionTag": null,
+        "candidateID": 6,
+        "runID": "7217b2b9-6d0d-4898-ab34-59338039b6a3",
+        "inputHash": "1788dc9c91842ade9ffd6c790549210e8fd234667824ec24e0f2a4e432774277",
+        "approvedAt": "2026-11-28T08:10:23Z",
+        "generatedBy": "grok/grok-4.7/xhigh",
+        "reviewedBy": "grok/grok-4.6/xhigh run 72d6e41e-c2d6-40ea-99a0-7aa3de791a72",
+        "reviewVerdict": "pass",
+        "reviewScore": 5,
+        "decision": "pass",
+        "decidedBy": "founder",
+        "decisionSource": "cli",
+        "decidedAt": "2026-11-28T08:10:05Z",
+        "replaced": {
+         "speaker": "lua",
+         "text": "응, 나는 문구만 마저 고를게."
+        }
+       }
       }
      ]
     }
@@ -232,7 +298,27 @@
       },
       {
        "speaker": "saeyan",
-       "text": "맞아! 누가 밤새 오렸을지도 모르잖아. 테이프 어디 있지?"
+       "text": "어, 응. 장식 옆에 비슷한 색 젤을 모아 둘게.",
+       "generated": {
+        "tiers": {},
+        "emotionTag": null,
+        "candidateID": 2,
+        "runID": "8b85c830-777b-4fa1-8e93-6de786067a6e",
+        "inputHash": "497382616c8206a81181bb983c28a560166859b7e0af36186920381a4087f6f1",
+        "approvedAt": "2026-11-28T08:10:23Z",
+        "generatedBy": "grok/grok-4.7/xhigh",
+        "reviewedBy": "grok/grok-4.6/xhigh run 72d6e41e-c2d6-40ea-99a0-7aa3de791a72",
+        "reviewVerdict": "pass",
+        "reviewScore": 3,
+        "decision": "pass",
+        "decidedBy": "founder",
+        "decisionSource": "cli",
+        "decidedAt": "2026-11-28T08:10:05Z",
+        "replaced": {
+         "speaker": "saeyan",
+         "text": "맞아! 누가 밤새 오렸을지도 모르잖아. 테이프 어디 있지?"
+        }
+       }
       },
       {
        "speaker": "lua",
@@ -246,7 +332,27 @@
      "reactions": [
       {
        "speaker": "saeyan",
-       "text": "그래, 물어보고 와. 나는 젤 마저 주울게."
+       "text": "응, 알겠어. 이 젤 색은 내가 마저 맞춰 볼게.",
+       "generated": {
+        "tiers": {},
+        "emotionTag": null,
+        "candidateID": 3,
+        "runID": "8b85c830-777b-4fa1-8e93-6de786067a6e",
+        "inputHash": "497382616c8206a81181bb983c28a560166859b7e0af36186920381a4087f6f1",
+        "approvedAt": "2026-11-28T08:10:23Z",
+        "generatedBy": "grok/grok-4.7/xhigh",
+        "reviewedBy": "grok/grok-4.6/xhigh run 72d6e41e-c2d6-40ea-99a0-7aa3de791a72",
+        "reviewVerdict": "pass",
+        "reviewScore": 4,
+        "decision": "pass",
+        "decidedBy": "founder",
+        "decisionSource": "cli",
+        "decidedAt": "2026-11-28T08:10:04Z",
+        "replaced": {
+         "speaker": "saeyan",
+         "text": "그래, 물어보고 와. 나는 젤 마저 주울게."
+        }
+       }
       },
       {
        "speaker": "lua",

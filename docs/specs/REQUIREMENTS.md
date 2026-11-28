@@ -389,7 +389,7 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-GATE-03 | 승격은 DB-06 job으로 하고 중단되면 되돌린다. 한 칸에 쓰는 쪽은 하나이고 `review verify`가 이를 본다 | 같음, DB-03·DB-06 | FS-GATE-05·06 | 충족 | `test_edit_pass_and_crash_rollback`, `test_override_row_moves_into_manuscript` |
 | FR-GATE-04 | 협업 사이트에서 후보를 지금 원고·선택지·규칙 점수와 꼬리표·관계와 말투·자동 검토 옆에 보고 통과/거절/고쳐서 통과할 수 있고, 개발자 `collab pull`이 같은 승격 길로 반영한다 | 같음 | FS-GATE-07 | 충족(배포·실제 Supabase 왕복은 병합 뒤) | `CollabSide` 시험, 로컬 사이트·guard |
 | FR-GATE-05 | 히로인마다 관계와 말투 수준 시간표를 미리 데이터로 정하고, 생성·검토·말투 검사가 그 한 곳을 읽는다. 빈칸은 질문으로 둔다 | 같음 | FS-GATE-01·02 | 부분 충족: 16명 중 3명 확정, 13명은 미정(`pendingCasts`, 질문으로 둠) | `RelationSource`·`PacketRelation` 시험, `voice relations --check` |
-| FR-GATE-09 | 사람이 결정하기 전에 모델이 흐름 속에서 한 줄을 읽고, 읽기 결과와 제안 수정을 사이트에 보인다. 읽기가 통과하지 않은 줄은 사이트에 가지 않는다 | 같음 | FS-GATE-12 | 부분 충족 | `test_gate_reading` 10개, 실행 기록 `docs/portfolio/2026-11-28-editor-reading-cycle.md`. 캐시 기록 시험은 아직 없음 |
+| FR-GATE-09 | 사람이 결정하기 전에 모델이 흐름 속에서 한 줄을 읽고, 읽기 결과와 제안 수정을 사이트에 보인다. 읽기가 통과하지 않은 줄은 사이트에 가지 않는다. 제안 수정은 국소 수정이어야 한다(FR-LED-01) | 같음 | FS-GATE-12 | 부분 충족 | `test_gate_reading`, `test_local_edit`, 실행 기록 `docs/portfolio/2026-11-28-editor-reading-cycle.md`, `docs/portfolio/2026-11-28-local-edit-revisions.md`. 캐시 기록 시험은 아직 없음 |
 | FR-GATE-10 | 관계를 아직 정하지 않은 히로인도 같은 규칙 원본에서 관계와 말투 시간표를 제안받고, 제안은 출처와 함께 생성 표시로 남는다. 시드·사건·말투 프로필은 배우 배치 뒤에 붙인다 | 부분 충족 | FS-GATE-13 | 관계 검사 OK(생성 배역 예외 2개 명시), `test_relgen` 8개, 실행 기록 `docs/portfolio/2026-11-28-relation-proposals.md` |
 | FR-GATE-11 | 생성 배역의 말투·초상·시드는 같은 방식으로 만들고 출처와 권리 상태를 남긴다. 게임 행동은 새 배역의 사건이 올라갈 때까지 바뀌지 않는다 | 부분 충족 | FS-GATE-14 | `yeardb check`·`relations --check`·Ren'Py lint 통과, 내보내기 시험 통과. 사건 주기 시험은 아직 없음 |
 | FR-GATE-06 | 같은 패킷으로 여러 모델(Grok 4.6·4.7, Claude Opus·Sonnet·Haiku)을 같은 검사·검토에 돌려 비교하고 녹음으로 다시 돈다 | 같음 | FS-GATE-08·09 | 충족 | 시험 보고 두 개 |
@@ -418,3 +418,14 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-FIX-02 | 시험의 기대값은 현재 데이터(16명, 57사건, 179선택, 16 배우)와 같고, 합성 카탈로그는 진짜 배역·멤버 ID와 겹치지 않는다 | 같음 | 충족 | phase3·7·8·9 시험 exit 0 |
 | FR-FIX-03 | 원고 관문 시험은 승격되지 않은 원고에서 시작하고, `review approve`는 원고 폴더를 시드 준비에 넘긴다 | F127, DB-03 | 충족 | `test_review_gate`·`test_generation_pipeline` OK(재녹음이 필요한 1건 건너뜀) |
 | FR-FIX-04 | 화자는 멤버 색을 따르고 자기 `name_color`를 갖지 않는다 | scene-fill 이름표 규칙 | 충족 | `test_name_colors` |
+
+## 국소 수정 읽기 · 모든 판 함께 · −5 서운함 · 승인 줄 거절 (2026-11-28)
+
+| ID | 요구 | 출처 | 기능 | 상태 | 확인 |
+|---|---|---|---|---|---|
+| FR-LED-01 | 읽기의 수정은 읽기가 짚은 낱말·조사·구절만 고친다. 뜻·행동·대상·나머지 낱말·문장 순서·문장 수·되묻는 말의 종류를 바꾸거나 작은 수정 한도를 넘으면 수정을 버리고 초안을 둔다(`revise_rejected_overedit`). 확실하지 않으면 초안 | Founder 2026-11-28 (#3·#5·#12) | FS-LED-01·02 | 충족 | `test_local_edit`(받음 9, 막음 3), `test_gate_reading` |
+| FR-LED-02 | 수정은 후보가 가진 모든 판에 같은 국소 수정으로 적용된다. 한 판이 빠지거나 판마다 다르면 수정을 버린다 | Founder 2026-11-28 (#4·#5·#6) | FS-LED-03 | 충족 | `test_local_edit.Tiers`, `test_gate_reading` |
+| FR-LED-03 | 읽기는 명사·동사가 장면의 대상·행동에 맞는 구체적인 낱말인지, 높임이 관계·첫 만남 거리에 맞는지 본다. 고침도 국소이고 초안이 자연스러우면 초안을 고른다 | Founder 2026-11-28 (#12) | FS-LED-05 | 충족(프롬프트) | `db/prompts/editor_reading.v2.md`, 실행 기록 |
+| FR-LED-04 | 생성은 규칙 점수 −5(`hurt`)에서 서운함이 줄 안에 보이게 쓰되 성격·말투 프로필을 지킨다. 검토의 −5 두 경로 규칙(F127)은 그대로 | Founder 2026-11-28 (#1·#8) | FS-LED-07 | 부분 충족: 프롬프트와 표본 생성 넷으로 확인(두 경로 자동 통과, 읽는 쪽 점수 3~4와 `tone:weak`가 남음), 표본이 작아 비율은 말하지 않는다 | `heroine_reaction.v6`, `test_new_heroine_cycle`(모아 재녹음), 실행 기록 |
+| FR-LED-05 | 사람이 거절한 승인 줄(검토 관문 이전 승인)은 시드에서 빠진다. 한 칸에 쓰는 쪽은 하나이고 `review verify`가 이를 본다 | Founder 2026-11-28 (#1) | FS-LED-08 | 충족 | `test_review_gate` withdraw 둘 |
+| NFR-LED-01 | 읽기 표 개정은 행을 지우지 않는다(옛 읽기는 `prompt_id` v1로 남는다). 사이트 공개 항목은 늘지 않는다(`reviewReading` 키 그대로) | AGENTS.md 비밀·공개 규칙 | FS-LED-06 | 충족 | `MigrateReadingTable`, `collab guard` |

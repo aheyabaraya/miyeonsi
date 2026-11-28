@@ -1259,7 +1259,7 @@ flowchart LR
 | 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
 |---|---|---|---|
 | `db/voice/relations.json` (`miyeonsi.relations.v1`) | 사람(Founder 결정) | `relations.spec/relation_of/before_meeting_for/check` | 배역마다 관계·결정·첫 만남·`timeline[{fromMonth, baseTier, casualFrom, decisions, noteKo}]`, `futureCast`, `pendingCasts`(미정 13명: `relation`·`firstMeeting`·`timeline`이 `unknown`, 추측 없음, 생성은 RelationGap으로 멈춤), `openQuestions` |
-| `gate_reading` 표 (editor_reading v1) | `gate.cmd_read` | `gate.reading_ok`(내보내기·사이트) | `{verdict pass\|revise\|reject, reading, revision_json, revision_check pass\|warn\|fail, provider, model, effort, run_id, input_hash, output_sha256}` |
+| `gate_reading` 표 (editor_reading v2) | `gate.cmd_read` | `gate.reading_ok`(내보내기·사이트) | `{prompt_id, verdict pass\|revise\|reject\|revise_rejected_overedit, reading, revision_json(판마다 줄), revision_check pass\|warn\|fail, proposal_json{edits, findings}, provider, model, effort, run_id, input_hash, output_sha256}` |
 | `docs/design/model-context/index.json` (`miyeonsi.model_context.v1`) | `db/tools/modelctx.py build` · `check` | `modelctx.load(groups)` (생성기) | 규칙 원본 28개의 경로·sha256·바이트. 드리프트면 `MODELCTX_DRIFT`로 멈춘다 |
 | 관계 제안 (`relgen`, `relation_proposal.v1`) | `relgen.cmd_propose` → 제안 파일 → `relgen.apply_proposal` | `voice/relations.py` `check` (생성 배역 예외) | `{mbti, relation, relationKo, firstMeeting{tier, placeKo, monthMd}, timeline[], reason}`; 적용은 `relations.json` `status: generated`만 쓴다. 시드는 쓰지 않는다 |
 | 말투 프로필 제안·적용·검토 (`voicegen`, `voice_profile_proposal.v1`, `voice_profile_review.v1`) | `voicegen.cmd_propose` → `apply_proposal`; `cmd_review`(전역 `--route`) | `voice/profile.py` `load_profile` | `type.<MBTI>.voice.json` status draft, origin generated, provenance; 숫자는 ENFP 템플릿 복사 |
@@ -1318,3 +1318,38 @@ flowchart LR
 - 새 사건: 표 한 행 + 템플릿(또는 계산기 사건) + 장면 파일 + 원고 파일. 도구는 고치지 않는다.
 - 새 히로인 사건은 말투 프로필·페르소나 요약·등록부 행(`persona build`)이 먼저 있어야 한다.
 - 달력은 새 날(`newEntry`)로만 더한다(앞선 날의 칸 번호가 밀리면 세이브 위치가 바뀐다).
+
+## 국소 수정 읽기 구조 (2026-11-28)
+
+Founder 지시: 읽기의 수정은 초안의 국소 수정이어야 하고 모든 판에 같이 적용돼야 한다. 설계도: [`#local-edit-revisions`](design-book/parts/local-edit-revisions.md).
+
+### 책임
+맡는 것: 읽기 답 v2 파서와 국소 수정 검사(`gate.validate_reading` → `localedit`), `gate_reading` 표 개정, 사이트의 새 상태 라벨, 승인 줄 거절의 시드 반영(`gate.cmd_withdraw`).
+맡지 않는 것: 점수·말투·관계 규칙, 사람 결정과 승격(기존 `gate decide`·`promote`), 모델 binding.
+
+```mermaid
+flowchart LR
+  P["읽기 프롬프트 v2<br/>국소 수정 규칙"] --> M["모델 (grok-4.6 xhigh)"]
+  M --> V["gate.validate_reading<br/>모양 E002~E009"]
+  V --> LE["localedit.judge<br/>판 빠짐 · 판마다 다름 · 한도"]
+  LE -- 국소 수정 --> VC["_voice_check<br/>모든 판 함께"]
+  LE -- 넘침 --> K["revise_rejected_overedit<br/>초안을 둠"]
+  VC --> GR[("gate_reading")]
+  K --> GR
+  GR --> EX["gate export → 사이트"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| 읽기 답 v2 (`editor_reading`) | 모델 | `gate.validate_reading` | `{outputSchemaVersion: 2, kind, packetHash, candidateID, reading, verdict, edits}`; `edits`는 revise에서만 `{판: [{span, to}]}`(판마다 1~3개), 그 밖에는 `null` |
+| 검사 결과 | `localedit.judge(drafts, edits, reading, base_tier)` | `validate_reading` | `(revision {판: 줄} 또는 None, findings [{code, detail, tier?}])` |
+| `gate_reading.proposal_json` | `gate.cmd_read` | 사람(CLI·보고) | `{edits, findings}` — 막힌 수정의 이유가 남는다 |
+
+### 정본과 다시 만드는 것
+정본: `db/tools/agentq/localedit.py`의 한도 상수와 읽기 프롬프트. 다시 만드는 것: `gate_reading` 행(`gate read`), 사이트 검토 항목(`gate export`).
+
+### 확장할 때
+- 한도를 바꾸면 `test_local_edit.Measured`가 받은 사례와 막은 사례의 측정값을 다시 보게 한다.
+- 새 판(speech tier)이 생기면 `candidateLines` 키만 늘면 된다(검사는 판 이름을 모른다).
+- 낱말 뜻 비교(같은 행동인지)는 이 검사 밖이다. 사전·모델 판정을 더하려면 새 결정이 필요하다.
