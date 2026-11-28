@@ -17,6 +17,12 @@
       "id": "persona.type.ISTP",
       "version": "type.v8.d1",
       "path": "db/personas/type.ISTP.persona.md"
+    },
+    {
+      "castID": "cast.16",
+      "id": "persona.type.ESFJ",
+      "version": "type.v9.d1",
+      "path": "db/personas/type.ESFJ.persona.md"
     }
   ],
   "voice": [
@@ -37,6 +43,12 @@
       "id": "voice.type.ISTP",
       "version": "0.2.0",
       "path": "db/voice/profiles/type.ISTP.voice.json"
+    },
+    {
+      "castID": "cast.16",
+      "id": "voice.type.ESFJ",
+      "version": "0.1.1",
+      "path": "db/voice/profiles/type.ESFJ.voice.json"
     }
   ],
   "execution": {

@@ -41,7 +41,7 @@ from .seedwrite import SEED_WARNING, effective_lines, refuse_repo_authority
 
 PROMPT_ID = 'manuscript_gate.v1'
 OUTPUT_SCHEMA_VERSION = 2
-DESIGN_EVENT = {f'p3.common.m{mm}': ev for mm, ev in linereview.EVENTS.items()}
+DESIGN_EVENT = contracts.eventsys_module('event_table').design_event_by_game()   # game event ID -> design event ID
 TIER_KO = {'polite': '해요체', 'casual': '반말'}
 TAG_KO = {'sulk': '삐짐', 'jealousy': '질투', 'hurt': '서운함', 'disappointment': '실망', 'wariness': '경계',
           'flutter': '설렘', 'moved': '감동'}
@@ -133,7 +133,9 @@ def _design(event_id):
 
 
 def _scene_id(beat_id):
-    return beat_id.split('.', 2)[2] if beat_id.startswith('p3.common.') else beat_id
+    """Design scene ID of a seed beat ID (p3.common.m05.b3 -> m05.b3), by the event table."""
+    row = contracts.eventsys_module('event_table').by_game(beat_id)
+    return row['prefix'] + '.' + beat_id[len(row['gameEventID']) + 1:] if row else beat_id
 
 
 def _option_key(option_id):
@@ -190,7 +192,7 @@ def promoted_rows(lines_dir):
                         continue
                     cid = seed_mod.SPEAKER_CAST.get(item['speaker'])
                     row = seed_mod.promoted_override(item, cid, doc['registers'][cid])
-                    beat = 'p3.common.' + scene['sceneID']
+                    beat = f"{ev_seed}.{scene['sceneID'].split('.', 1)[1]}"
                     row.update({'eventID': ev_seed, 'beatID': beat, 'optionID': f'{beat}.choice.{opt["key"]}',
                                 'speakerID': item['speaker']})
                     out[row['candidateID']] = row
@@ -324,7 +326,7 @@ def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=
     conn = store.open_agent_db(ctx.agent_db)
     try:
         ensure_tables(conn)
-        sql = "SELECT * FROM candidate WHERE review_status IN ('pending','approved') AND event_id LIKE 'p3.common.m%'"
+        sql = "SELECT * FROM candidate WHERE review_status IN ('pending','approved')"
         args = []
         if ids:
             sql += f' AND candidate_id IN ({",".join("?" for _ in ids)})'
@@ -498,7 +500,7 @@ def cmd_read(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=No
     conn = store.open_agent_db(ctx.agent_db)
     try:
         ensure_tables(conn)
-        sql = "SELECT * FROM candidate WHERE review_status IN ('pending','approved') AND event_id LIKE 'p3.common.m%'"
+        sql = "SELECT * FROM candidate WHERE review_status IN ('pending','approved')"
         args = []
         if ids:
             sql += f' AND candidate_id IN ({",".join("?" for _ in ids)})'
@@ -992,12 +994,19 @@ def apply_collab(ctx, rows, accept=False):
     try:
         ensure_tables(conn)
         promote_ids = []
+        lines = lines_dir_for(ctx)
+        promoted = set(promoted_rows(lines)) if lines else set()   # candidates already in the manuscript
         for row in sorted(rows, key=lambda r: r['id']):
             op = row['new_value'] or {}
             ref = f'{row["batch_id"]}:{row["id"]}'
             try:
                 cid = int(op.get('candidateID'))
+                if cid in promoted:
+                    # The site page can hold a decision made before the candidate was promoted (it keeps pending
+                    # decisions across reloads): a second decision would leave the queue and the manuscript apart (R003).
+                    raise AgentqError('G063', 'already promoted into the manuscript; the decision came from an older site list')
                 cand = store.require_candidate(conn, cid)
+                _design(cand['event_id'])      # G020: a candidate of an event the event table no longer lists
                 state = review_state(conn, cand)
                 if state is None or op.get('gateKey') != gate_key(cid, state):
                     raise AgentqError('G060', 'stale decision: the candidate or its review changed since the site build')

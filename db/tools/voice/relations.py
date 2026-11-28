@@ -15,10 +15,12 @@ SCHEMA = 'miyeonsi.relations.v1'
 RELATIONS = ('peer', 'senior', 'ta')
 TIERS = ('polite', 'casual')
 MONTH_RE = re.compile(r'^[0-9]{4}-(0[1-9]|1[0-2])$')
-LINE_FILES = {'2024-03': 'ev.2024-03.opening', '2024-05': 'ev.2024-05.festival', '2024-07': 'ev.2024-07.summer',
-              '2024-10': 'ev.2024-10.exam'}
-EVENT_OF_MONTH = {'2024-03': 'p3.common.m03', '2024-05': 'p3.common.m05', '2024-07': 'p3.common.m07',
-                  '2024-10': 'p3.common.m10'}
+
+
+def _events(kind=None):
+    """Event table rows (db/tools/eventsys/event_table.py): the events whose manuscript registers this file checks."""
+    from ..eventsys import event_table
+    return event_table.entries(kind)
 
 
 class RelationGap(ValueError):
@@ -158,13 +160,14 @@ def check(path=None):
             # base is always reachable (the polite variant of a mixed month).
             if seg['baseTier'] == 'casual' and 'casual' not in reachable:
                 problems.append(f'{cid} {seg["fromMonth"]}: baseTier casual is not reachable by the voice profile')
-    for month, name in LINE_FILES.items():
-        doc = json.loads((ROOT / 'docs/design/scene-fill/lines' / f'{name}.json').read_text(encoding='utf-8'))
+    for event in _events():
+        month, name = event['monthKey'], event['eventID']
+        doc = json.loads((ROOT / event['linesFile']).read_text(encoding='utf-8'))
         for cid, tier in doc['registers'].items():
             if cid not in rows:
                 problems.append(f'{name}: register for {cid} has no relation row')
                 continue
-            want = spec(cid, month, before_meeting_for(cid, EVENT_OF_MONTH[month], meetings, order), path)['baseTier']
+            want = spec(cid, month, before_meeting_for(cid, event['gameEventID'], meetings, order), path)['baseTier']
             if tier != want:
                 problems.append(f'{name}: register {cid}={tier} but the relation source says {want}')
     return problems
@@ -176,7 +179,7 @@ def table(path=None):
     meetings, order = first_meetings()
     out = []
     for cid, row in casts(path).items():
-        for month in LINE_FILES:
-            sp = spec(cid, month, before_meeting_for(cid, EVENT_OF_MONTH[month], meetings, order), path)
+        for event in _events('common_slots'):
+            sp = spec(cid, event['monthKey'], before_meeting_for(cid, event['gameEventID'], meetings, order), path)
             out.append(sp)
     return out

@@ -39,20 +39,19 @@ Usage (repo root): python3 -m db.tools.eventsys seed-scenes
 """
 import json
 import pathlib
-from . import rules
+from . import event_table, rules
 from .model import ROOT
 
 SEED = ROOT / 'db/seed'
 SCENE_DIR = ROOT / 'docs/design/scene-fill'
 OVERRIDES = SCENE_DIR / 'lines/agent-approved.jsonl'
-OWNED_PREFIXES = ('p3.common.m03', 'p3.common.m05', 'p3.common.m07', 'p3.common.m10', 'p3.common.opening_gate')
+OWNED_PREFIXES = event_table.owned_prefixes()   # event table: db/tools/eventsys/event_table.py
 ID_BASE = 10000
 RUNTIME_FLAGS = ('present', 'dropped', 'trend.down1', 'reached20', 'cut', 'contender')
 SLOT_CAST = {'@main': 'cast.01', '@a': 'cast.04', '@b': 'cast.08'}
-SPEAKER_CAST = {'saeyan': 'cast.01', 'lua': 'cast.04', 'natsu': 'cast.08'}
+SPEAKER_CAST = event_table.speaker_casts()   # speaker ID -> cast ID (every seed cast)
 WEATHER_KO = {'clear': '맑음', 'cloudy': '흐림', 'windy': '바람', 'rain': '비', 'after_rain': '비 갠 뒤', 'snow': '눈'}
-MONTH = {'ev.2024-03.opening': ('m03', 'p3.cal.2024-03-29', 'after'), 'ev.2024-05.festival': ('m05', 'p3.cal.2024-05-24', 'after'),
-         'ev.2024-07.summer': ('m07', 'p3.cal.2024-07-19', 'after'), 'ev.2024-10.exam': ('m10', 'p3.cal.2024-10-24', 'after')}
+MONTH = event_table.month_table()   # design event ID -> (prefix, calendar entry ID, where)
 # October gets its own calendar day (the day before the midterm), so saves taken on 10/25 keep
 # their mandatory-event positions (inserting before the exam would shift them).
 OWNED_ENTRY = {'entry_id': 'p3.cal.2024-10-24', 'date': '2024-10-24', 'title': '2024-10-24 · 연간 개발 검증',
@@ -117,8 +116,8 @@ def _save(name, rows, key, keep_absent=False):
         json.dumps({c: r[c] for c in cols}, ensure_ascii=False, separators=(',', ':')) + '\n' for r in rows))
 
 
-def _cast_tokens(text):
-    for slot, cid in SLOT_CAST.items():
+def _cast_tokens(text, slots=SLOT_CAST):
+    for slot, cid in slots.items():
         text = text.replace('{slot:' + slot, '{cast:' + cid)
     return text
 
@@ -143,7 +142,8 @@ class Builder:
         self.t['calendar_entry'] = [r for r in self.t['calendar_entry'] if r['entry_id'] != OWNED_ENTRY['entry_id']] + [dict(OWNED_ENTRY)]
         # Keep the display position the owned events already had, so a rebuild is byte-stable even when another
         # generator (seed-quick-endings) appended events after them.
-        owned_display = [r['display_order'] for r in self.t['event'] if _owned_event(r['event_id'])]
+        self.prior_display = {r['event_id']: r['display_order'] for r in self.t['event'] if _owned_event(r['event_id'])}
+        max_display = max(r['display_order'] for r in self.t['event'])
         opts = {r['option_id'] for r in self.t['choice_option'] if _owned_event(r['event_id'])}
         for name in ('event', 'template_beat', 'event_cast_binding', 'event_line', 'choice', 'choice_option',
                      'event_presence_rule', 'event_slot_candidate', 'relationship_checkpoint'):
@@ -158,7 +158,7 @@ class Builder:
         self.t['effect'] = [r for r in self.t['effect'] if r['effect_id'] < ID_BASE and r['option_id'] not in opts]
         self.t['condition'] = [r for r in self.t['condition'] if r['condition_id'] < ID_BASE]
         self.t['relationship_flag'] = [r for r in self.t['relationship_flag']
-                                       if not r['flag_id'].startswith('concl.p3.common.m')]
+                                       if not any(r['flag_id'].startswith('concl.' + p) for p in OWNED_PREFIXES)]
         # The merged events use the runtime-owned F16 flags, so they become exported (runtime_ready).
         for r in self.t['relationship_flag']:
             if r['flag_id'] in RUNTIME_FLAGS:
@@ -171,7 +171,10 @@ class Builder:
         self.gates = {'effects': 0, 'lines': 0, 'options': 0}
         self.next_cond = ID_BASE
         self.next_effect = ID_BASE
-        self.display = min(owned_display) if owned_display else max(r['display_order'] for r in self.t['event']) + 1
+        self.next_new_display = max_display + 1   # a new owned event goes after every existing event
+        self.row = None                  # event table row of the event being built
+        self.slots = dict(SLOT_CAST)     # slot -> cast of the event being built
+        self.present_always = set()      # casts present in every scene of the event (heroine_short): no presence guard
         self.template_extra = next(r['extra_json'] for r in self.t['event'] if r['event_id'] == 'p3.common.orientation')
 
     # conditions -----------------------------------------------------------------------------------
@@ -223,7 +226,8 @@ class Builder:
 
     # rows -----------------------------------------------------------------------------------------
     def effect(self, option_id, cast, amount, when=None):
-        when = ('all', [when, ('present', cast)]) if when else ('present', cast)
+        if cast not in self.present_always:
+            when = ('all', [when, ('present', cast)]) if when else ('present', cast)
         self.gates['effects'] += 1
         self.t['effect'].append({'effect_id': self.next_effect, 'option_id': option_id, 'on_complete_event_id': None,
                                  'seq': len([e for e in self.t['effect'] if e['option_id'] == option_id]),
@@ -237,8 +241,8 @@ class Builder:
         lid = f'{base}.line.{seq + 1:03d}'
         casts = [about or SPEAKER_CAST[speaker]] if about or speaker in SPEAKER_CAST else []
         if speaker in ('narrator', 'player'):
-            casts.extend(cid for cid in SLOT_CAST.values() if '{cast:' + cid in _cast_tokens(text))
-        casts = list(dict.fromkeys(casts))
+            casts.extend(cid for cid in self.slots.values() if '{cast:' + cid in _cast_tokens(text, self.slots))
+        casts = [cid for cid in dict.fromkeys(casts) if cid not in self.present_always]
         if casts:
             guards = [('present', cast) for cast in casts]
             when = ('all', ([when] if when else []) + guards) if when or len(guards) > 1 else guards[0]
@@ -275,12 +279,19 @@ class Builder:
                 and r['on_complete_event_id'] and not _owned_event(r['on_complete_event_id'])
                 and day.get(r['on_complete_event_id'], '9999') < date}
 
+    def _display(self, eid):
+        """An owned event keeps the display position it had; a new one goes after every existing event."""
+        if eid in self.prior_display:
+            return self.prior_display[eid]
+        self.next_new_display += 1
+        return self.next_new_display - 1
+
     def event(self, eid, title, scene, month_event, active, targets):
         extra = json.loads(json.dumps(self.template_extra))
         extra['beatContract'] = ['scene-fill ' + scene['sceneID'] + ' (situation text: purpose)']
         extra['status']['authored'] = 'draft_lines_voice_check_pending'
-        extra['sourceIDs'] = ['source.original.design', 'docs/design/scene-fill/scenes.json#' + scene['sceneID'],
-                              'docs/design/scene-fill/lines/' + month_event['eventID'] + '.json']
+        extra['sourceIDs'] = ['source.original.design', self.row['sceneFile'] + '#' + scene['sceneID'],
+                              self.row['linesFile']]
         extra['presentationContract'] = {'reuseExistingScene': None, 'lightingIsClock': True, 'clockLabel': scene['clock'],
                                          'doNotWrite': '선택·점수·기억을 본문에서 사실로 단정', 'portraits': 'final portraits, static'}
         place = scene['location']['nameKo'] + (' 앞' if scene['location']['nameKo'] == '정문' else '')
@@ -289,11 +300,10 @@ class Builder:
         date = MONTH[month_event['eventID']][1][-10:]
         self.t['event'].append({'event_id': eid, 'title': title, 'type': 'mandatory', 'cast_id': None,
                                 'repeat_policy': 'mandatory-once', 'scene_id': scene['background'],
-                                'purpose': _cast_tokens(scene['situationKo']), 'display_order': self.display,
+                                'purpose': _cast_tokens(scene['situationKo'], self.slots), 'display_order': self._display(eid),
                                 'not_before': date, 'not_after': date, 'requires_introduction': 0,
                                 'requires_world_flag_id': None, 'requires_selected_route_id': None, 'open_condition_id': None,
                                 'resolved_ending_id': None, 'activity_cost': None, 'extra_json': extra})
-        self.display += 1
         for seq, cid in enumerate(active):
             self.t['event_cast_binding'].append({'event_id': eid, 'cast_id': cid, 'role': 'active', 'seq': seq})
         for seq, cid in enumerate(targets):
@@ -308,7 +318,7 @@ class Builder:
                                         'focus_from_beat_id': focus_from, 'note': 'scene-fill ' + kind + ' ' + scene['sceneID'] + (
                                             ' trap ' + (scene.get('choiceAxis') or {}).get('situationTag') + ' baked into effects (type_trap)'
                                             if (scene.get('choiceAxis') or {}).get('situationTag') else ''),
-                                        'source': 'docs/design/scene-fill/scenes.json'})
+                                        'source': self.row['sceneFile']})
 
 
 def memory_spec(recall, cast, month_choice):
@@ -368,17 +378,20 @@ def _conclusion_flags(builder, eid):
             'runtime_ready': 1})
 
 
-def build(seed_dir=None, overrides_path=None, scenes_path=None, lines_dir=None):
+def build(seed_dir=None, overrides_path=None, scenes_path=None, lines_dir=None, scenes_staged=None):
     """Rebuild the owned seed rows in `seed_dir` (default db/seed) with the approved-override source.
 
     scenes_path: a staged scenes.json (agentq scene approval validates a draft before it replaces the source).
+    scenes_staged: the same for any registered scene file ({repository-relative file: path or document}).
     lines_dir: a staged lines folder (agentq gate promotion validates the manuscript before it replaces it)."""
     global SEED
     saved = SEED
     SEED = pathlib.Path(seed_dir) if seed_dir else saved
     try:
-        return _build(load_overrides(overrides_path), pathlib.Path(scenes_path or SCENE_DIR / 'scenes.json'),
-                      pathlib.Path(lines_dir or SCENE_DIR / 'lines'))
+        staged = dict(scenes_staged or {})
+        if scenes_path:
+            staged.setdefault('docs/design/scene-fill/scenes.json', pathlib.Path(scenes_path))
+        return _build(load_overrides(overrides_path), staged, pathlib.Path(lines_dir or SCENE_DIR / 'lines'))
     finally:
         SEED = saved
 
@@ -399,10 +412,10 @@ def _speaking_heroines(rows):
     return {SPEAKER_CAST[r['speaker']] for r in rows if r['speaker'] in SPEAKER_CAST}
 
 
-def _build(overrides, scenes_path, lines_dir=None):
+def _build(overrides, staged_scenes, lines_dir=None):
     lines_dir = pathlib.Path(lines_dir or SCENE_DIR / 'lines')
     pending = dict(overrides)
-    scenes = json.loads(scenes_path.read_text())
+    scenes = event_table.load_scenes(staged_scenes)
     art = json.loads((SCENE_DIR / 'art.json').read_text())['scenes']
     audio = json.loads((SCENE_DIR / 'audio.json').read_text())['scenes']
     audio_paths = {r['asset_id']: r['path'] for r in _load('asset_revision') if r['asset_id'].startswith('asset.audio.')}
@@ -412,12 +425,13 @@ def _build(overrides, scenes_path, lines_dir=None):
     first_meetings = []  # (date, wrap-up event, present heroines) per prototype event
     gated_options = []
     for ev in scenes['events']:
+        table_row = event_table.entry(ev['eventID'])
         prefix, entry_id, where = MONTH[ev['eventID']]
-        lines_doc = json.loads((lines_dir / (ev['eventID'] + '.json')).read_text())
+        lines_doc = json.loads(event_table.lines_path(table_row, lines_dir).read_text())
         lines = {s['sceneID']: s for s in lines_doc['scenes']}
         registers = lines_doc['registers']
         beats = {r['beatID']: r for r in table[ev['eventID']]}
-        group = 'p3.common.' + prefix
+        group = table_row['gameEventID']
         date = MONTH[ev['eventID']][1][-10:]
         introduced_before = b.introduced_before(date)
         for prior_date, _, prior_casts in first_meetings:
@@ -425,26 +439,31 @@ def _build(overrides, scenes_path, lines_dir=None):
                 introduced_before.update(prior_casts)
         entry_scene = ev['scenes'][0]
         entry_scene['background'] = art[entry_scene['sceneID']]['background']
-        union = list(dict.fromkeys(SLOT_CAST[slot] for scene in ev['scenes'] for slot in scene['present'] if slot in SLOT_CAST))
-        b.event(group, ev['title'], entry_scene, ev, union, list(SLOT_CAST.values()))
-        b.t['event'][-1]['extra_json']['conclusion'] = True
+        slots = event_table.slot_cast(table_row)
+        common = table_row['kind'] == 'common_slots'
+        b.row, b.slots = table_row, slots
+        b.present_always = set() if common else set(slots.values())   # a heroine_short heroine is always on stage
+        union = list(dict.fromkeys(slots[slot] for scene in ev['scenes'] for slot in scene['present'] if slot in slots))
+        b.event(group, ev['title'], entry_scene, ev, union, list(slots.values()))
         fixture_event = _fixture_event(ev['eventID'])
-        if fixture_event.get('pacing'):
-            # EV16 count of @main chances in this event (design input of the score-focus rule; not exported).
-            b.t['event'][-1]['extra_json']['pacing'] = {'mainChances': fixture_event['pacing']['mainChances']}
-        _presence(b, group, prefix)
-        _conclusion_flags(b, group)
+        if common:
+            b.t['event'][-1]['extra_json']['conclusion'] = True
+            if fixture_event.get('pacing'):
+                # EV16 count of @main chances in this event (design input of the score-focus rule; not exported).
+                b.t['event'][-1]['extra_json']['pacing'] = {'mainChances': fixture_event['pacing']['mainChances']}
+            _presence(b, group, prefix)
+            _conclusion_flags(b, group)
         meets = set()       # heroines present in any scene of this event
         for scene_order, scene in enumerate(ev['scenes']):
             sid = scene['sceneID']
             scene['background'] = art[sid]['background']
             kind = scene['kind']
-            bid = f'p3.common.{prefix}.' + ('entry' if kind == 'entry' else 'end' if kind == 'ending' else sid.split('.')[1])
+            bid = event_table.game_beat_id(table_row, sid, kind)
             eid = group
             src = lines[sid]
-            present = [SLOT_CAST[s] for s in scene['present'] if s in SLOT_CAST]
+            present = [slots[s] for s in scene['present'] if s in slots]
             title = ev['title'] + ' · ' + scene['location']['spot']
-            active, targets = present, list(SLOT_CAST.values())
+            active, targets = present, list(slots.values())
             fixture_beat = next(x for x in _fixture_beats(ev['eventID']) if x['beatID'] == sid) if kind == 'beat' else None
             place = scene['location']['nameKo'] + (' 앞' if scene['location']['nameKo'] == '정문' else '')
             beat_extra = {'sceneInfo': {'sceneID': sid, 'date': scene.get('date', ev['date']),
@@ -453,7 +472,7 @@ def _build(overrides, scenes_path, lines_dir=None):
             # Authored `present` roles travel with the beat. yeardb resolves the ones that are not a fixed
             # slot (`@focus`: the heroine chosen at the focus beat) and fails export on a role it cannot
             # resolve, unless db/pending_rule_exceptions.json lists it with a reason.
-            if any(role not in SLOT_CAST for role in scene['present']):
+            if any(role not in slots for role in scene['present']):
                 beat_extra['presentRoles'] = list(scene['present'])
             if fixture_beat:
                 # Template contract (PR #50 review): the beat carries its score-focus policy, never slot lists.
@@ -461,11 +480,11 @@ def _build(overrides, scenes_path, lines_dir=None):
                 show = rules.show_slots(fixture_beat)
                 if show is not None:
                     # Rule step 5: the beat plays only while a heroine it opens to is present.
-                    beat_extra['showWhenConditionID'] = b.cond(('any', [('present', SLOT_CAST[slot]) for slot in show]))
+                    beat_extra['showWhenConditionID'] = b.cond(('any', [('present', slots[slot]) for slot in show]))
             focus_from = None
             if '@focus' in scene['present']:
                 source = (FOCUS_FROM.get(ev['eventID']) or {}).get('fromBeat')
-                focus_from = f'p3.common.{prefix}.' + source.split('.')[1] if source else None
+                focus_from = f"{group}." + source.split('.')[1] if source else None
             if sid in audio:
                 sound = json.loads(json.dumps(audio[sid]))
                 for channel in ('bgm', 'ambience'):
@@ -490,7 +509,7 @@ def _build(overrides, scenes_path, lines_dir=None):
             for r in src.get('lines', []):
                 b.line(eid, bid, 'body', None, seq, r['speaker'], r['text']); seq += 1
             if kind == 'ending':
-                for cid, outcomes in src['conclusions'].items():
+                for cid, outcomes in (src.get('conclusions') or {}).items():
                     for outcome in ('good', 'same', 'bad'):
                         b.line(eid, bid, 'body', None, seq, 'naingi', outcomes[outcome],
                                when=('outcome', cid, outcome), about=cid); seq += 1
@@ -508,7 +527,7 @@ def _build(overrides, scenes_path, lines_dir=None):
                 intent = fopt.get('intent')
                 if intent and fixture_beat.get('situation') and (fixture_beat['situation'] + '.' + intent) not in KNOWN_INTENTS:
                     intent = None   # not in the imported intent registry (mbti-criteria owns it); no trap row either
-                favored = SLOT_CAST.get(fopt.get('favors'))
+                favored = slots.get(fopt.get('favors'))
                 requires_presence = favored is not None and favored in introduced_before
                 b.t['choice_option'].append({
                     'option_id': oid, 'event_id': eid, 'beat_id': bid, 'display_order': i,
@@ -526,7 +545,7 @@ def _build(overrides, scenes_path, lines_dir=None):
                 if requires_presence:
                     b.gates['options'] += 1
                     gated_options.append(oid)
-                for slot_name, slot_cast in SLOT_CAST.items():
+                for slot_name, slot_cast in slots.items():
                     if fopt.get('favors') == slot_name or (fopt.get('favors') == '@d' and slot_name in ('@a', '@b')):
                         favor[sid][slot_cast] = oid
                 # effects
@@ -547,7 +566,7 @@ def _build(overrides, scenes_path, lines_dir=None):
                         b.effect(oid, cid, amount)
                 # response lines
                 rseq = 0
-                ovr = {cid: pending.pop((oid, cid)) for cid in SLOT_CAST.values() if (oid, cid) in pending}
+                ovr = {cid: pending.pop((oid, cid)) for cid in slots.values() if (oid, cid) in pending}
                 for row in ovr.values():
                     if row.get('stage') is not None or row.get('beatID') != bid or row.get('eventID') != eid:
                         raise ValueError(f'approved line {oid} {row["castID"]}: stage-split or slot moved (DB-03)')
@@ -594,7 +613,10 @@ def _build(overrides, scenes_path, lines_dir=None):
                         speaker = {v: k for k, v in SPEAKER_CAST.items()}[cid]
                         b.line(eid, None, 'response', oid, rseq, speaker, text, when=spec); rseq += 1
         first_meetings.append((date, group, meets))
-        # calendar placement
+        # calendar placement (a new day of the event table is created here)
+        new_day = table_row['calendar'].get('newEntry')
+        if new_day:
+            b.t['calendar_entry'] = [r for r in b.t['calendar_entry'] if r['entry_id'] != new_day['entry_id']] + [dict(new_day)]
         slots_today = [r for r in b.t['calendar_slot'] if r['entry_id'] == entry_id]
         others = [r for r in b.t['calendar_slot'] if r['entry_id'] != entry_id]
         existing = [r for r in sorted(slots_today, key=lambda r: r['seq'])]
@@ -666,10 +688,9 @@ FOCUS_FROM = _focus_sources()
 
 
 def _fixture_event(event_id):
-    from .model import events
-    return next(e for e in events() if e['eventID'] == event_id)
+    from .model import registered_events
+    return next(e for e in registered_events() if e['eventID'] == event_id)
 
 
 def _fixture_beats(event_id):
-    from .model import events
-    return next(e for e in events() if e['eventID'] == event_id)['beats']
+    return _fixture_event(event_id)['beats']

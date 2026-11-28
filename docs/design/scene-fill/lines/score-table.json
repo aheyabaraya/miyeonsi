@@ -1421,5 +1421,115 @@
     "end_event"
    ]
   }
+ ],
+ "ev.2024-04.m16.meet": [
+  {
+   "beatID": "m16.b1",
+   "slots": [
+    "@main"
+   ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main"
+    ],
+    "shownWhenPresent": null
+   },
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "J",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.16": 5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "P",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.16": -5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.16": 0
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m16.b2",
+   "slots": [
+    "@main"
+   ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main"
+    ],
+    "shownWhenPresent": null
+   },
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "T",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.16": -5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "F",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.16": 5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.16": 0
+     }
+    }
+   ],
+   "flow": [
+    "end_event",
+    "end_event",
+    "end_event"
+   ]
+  }
  ]
 }

@@ -1,8 +1,9 @@
 """`agentq.py scene-gen`: event template -> scene draft (model) -> validation -> calculator -> scene review queue.
 
 Input packet (sceneDraft v1), all from existing single sources:
-  - the event template the calculator uses (eventsys model.events(): beats, places, slots, options, flow,
-    score-focus plan from rules.annotate) and each beat's choiceAxis derived from it (choice_axis below);
+  - the event template the calculator uses (eventsys model.registered_events(): beats, places, slots, options,
+    flow, score-focus plan; the common events from rules.annotate, a heroine event's from model.heroine_events())
+    and each beat's choiceAxis derived from it (choice_axis below);
   - calendar date/weekday, slot -> cast binding (fixture slot candidates, names from the seed speaker table);
   - the location registry (every location scenes.json already uses: id, Korean name, planning-doc page) and the
     extracted planning-document text of those pages (docs/sources/derived/*.extracted.txt, PAGE markers);
@@ -39,6 +40,16 @@ WRITER_RULES = [
     'R5 single track (F16): do not state memories, conclusions or scores as facts.',
     'R6 adaptation: list anything not in the planning pages under adaptation; invent no canon.',
 ]
+HEROINE_RULES = [
+    'H1 first meeting (F39): this event is the heroine\'s first meeting with the player. Write nothing that assumes they have met; '
+    'she speaks polite (해요체) until the event ends.',
+    'H2 one heroine: {slot:@main} is the only heroine on stage, so the entry and every beat present @main alone; '
+    'the ending presents nobody (the ghost 나인기 wraps up the day).',
+    'H3 persona (F14): the heroine block (persona digest, relation) and the model context explain who she is; scene text and '
+    'slotRoles stay stage actions and place details, and never name her traits or quote the rules.',
+    'H4 calendar: the event runs on the packet date in its month; keep season, weather and the day\'s light consistent with it.',
+]
+HEROINE_CONTEXT_GROUPS = ('rules.events', 'rules.relations', 'rules.calendar')
 SCENE_DDL = """
 CREATE TABLE IF NOT EXISTS scene_candidate (
   candidate_id    INTEGER PRIMARY KEY,
@@ -113,8 +124,9 @@ def page_text(repo_root, pages):
 def build_packet(repo_root, event_id):
     model = _eventsys('model')
     rules = _eventsys('rules')
-    fixture = [e for e in model.events()]
+    fixture = model.events()
     rules.annotate(fixture)
+    fixture = fixture + model.heroine_events()
     event = next((e for e in fixture if e['eventID'] == event_id), None)
     if event is None:
         raise AgentqError('P030', f'unknown design event: {event_id}')
@@ -124,10 +136,13 @@ def build_packet(repo_root, event_id):
     binding = {slot: {'castID': cid, 'name': speakers.get(cast_rows[cid]['speaker_id']), 'roleMBTI': casts['mbti'][cid]}
                for slot, cid in sorted(casts['slots'].items())}
     mbti_of = {slot: v['roleMBTI'] for slot, v in binding.items()}
-    scenes_doc = json.loads((pathlib.Path(repo_root) / 'docs/design/scene-fill/scenes.json').read_text(encoding='utf-8'))
+    table = _eventsys('event_table')
+    scenes_doc = table.load_scenes()
     registry = location_registry(scenes_doc)
-    events_sorted = sorted(scenes_doc['events'], key=lambda e: e['date'])
-    previous = [e for e in events_sorted if e['date'] < event['date']]
+    place = {row['eventID']: i for i, row in enumerate(table.entries())}
+    mine = (event['date'], place[event_id])
+    events_sorted = sorted(scenes_doc['events'], key=lambda e: (e['date'], place[e['eventID']]))
+    previous = [e for e in events_sorted if (e['date'], place[e['eventID']]) < mine]
     prev = None
     if previous:
         p = previous[-1]
@@ -143,7 +158,7 @@ def build_packet(repo_root, event_id):
                       'options': [{k: o.get(k) for k in ('key', 'family', 'appeal', 'intent', 'recall', 'favors')}
                                   for o in b['options']],
                       'choiceAxis': choice_axis(b, mbti_of)})
-    return {
+    packet = {
         'sceneDraftPacketVersion': PACKET_VERSION,
         'eventID': event_id, 'templateID': event.get('templateID'), 'monthKey': event.get('monthKey'),
         'date': event['date'], 'weekday': WEEKDAY[date.weekday()], 'insertAfter': event.get('insertAfter'),
@@ -156,6 +171,33 @@ def build_packet(repo_root, event_id):
         'previousEvent': prev,
         'writerRules': WRITER_RULES,
     }
+    row = table.entry(event_id)
+    if row['kind'] == 'heroine_short':
+        packet['heroine'] = heroine_context(repo_root, row, event, casts)
+        packet['writerRules'] = WRITER_RULES + HEROINE_RULES
+    return packet
+
+
+def heroine_context(repo_root, row, event, casts):
+    """What the model reads about a heroine_short event's heroine: persona digest, relation block (first meeting),
+    and the pinned model-context bundle (rule texts of the groups below, with every pinned source's sha256)."""
+    import sys
+    root = str(pathlib.Path(repo_root).resolve())
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from db.tools import modelctx
+    from . import persona as personamod
+    relations = contracts.tools_module('voice.relations')
+    cid = casts['slots']['@main']
+    mbti = casts['mbti'][cid]
+    pack = json.loads(modelctx.INDEX.read_text(encoding='utf-8'))
+    return {'castID': cid, 'mbti': mbti, 'firstMeetingEvent': row['eventID'],
+            'relation': relations.spec(cid, event['monthKey'], True),
+            'persona': personamod.build_digest(repo_root, mbti),
+            'modelContext': {'packHash': pack['packHash'],
+                             'pinned': [{'id': e['id'], 'sha256': e['sha256']} for e in pack['sources']],
+                             'groups': list(HEROINE_CONTEXT_GROUPS),
+                             'rules': modelctx.load(set(HEROINE_CONTEXT_GROUPS))}}
 
 
 def bundle_for(repo_root, packet, prompt_bytes, execution):
@@ -301,7 +343,7 @@ def cmd_scene_gen(ctx, event_id, canned=None, record_dir=None, timeout=None):
                     (execution['provider'], execution['model'], execution['effort']):
                 raise FormatError('F018', 'execution binding mismatch')
             obj = validate_draft(raw, packet, h)
-            scenes_doc = json.loads((repo / 'docs/design/scene-fill/scenes.json').read_text(encoding='utf-8'))
+            scenes_doc = _eventsys('event_table').load_scenes()
             existing = next((e for e in scenes_doc['events'] if e['eventID'] == event_id), None)
             event = draft_to_event(obj, packet, existing)
             problems, calc = check_draft(event, scenes_doc)
@@ -360,7 +402,8 @@ def _approve_scene(ctx, conn, row, write_source):
     from .seedwrite import AUTHORITY_ENV, SEED_WARNING, refuse_repo_authority
     import os, sys
     from . import linesonly
-    scenes_path = pathlib.Path(ctx.repo_root) / 'docs/design/scene-fill/scenes.json'
+    scene_file = _eventsys('event_table').entry(row['event_id'])['sceneFile']   # the event's own scene file
+    scenes_path = pathlib.Path(ctx.repo_root) / scene_file
     event = json.loads(row['draft_json'])
     event['generatedBy'] = {'sceneCandidateID': row['candidate_id'], 'runID': row['run_id'], 'inputHash': row['input_hash']}
     doc = with_event(json.loads(scenes_path.read_text(encoding='utf-8')), event)
@@ -372,7 +415,8 @@ def _approve_scene(ctx, conn, row, write_source):
         staged_scenes = work / 'scenes.json'
         staged_scenes.write_bytes(new_scenes)
         try:
-            linesonly.scene_seed().build(seed_dir=staged_seed, overrides_path=ctx.overrides_path, scenes_path=staged_scenes)
+            linesonly.scene_seed().build(seed_dir=staged_seed, overrides_path=ctx.overrides_path,
+                                         scenes_staged={scene_file: staged_scenes})
         except (ValueError, KeyError, StopIteration) as e:
             raise AgentqError('R002', f'approval refused: seed-scenes refused the scene draft: {e}') from e
         linesonly._validate(staged_seed)

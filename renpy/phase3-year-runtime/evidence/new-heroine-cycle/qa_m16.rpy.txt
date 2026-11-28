@@ -1,0 +1,83 @@
+# Temporary QA walk (scratch copy only, new-heroine cycle): injected calendar state, player name 새내기,
+# config.developer False. Choices and the calendar card go through the same core commands as the buttons
+# (synthetic clicks were flaky in earlier walks); dialogue advances natively.
+init 999 python:
+    config.developer = False
+
+init 140 python:
+    qa_rest = 0
+
+    def qa_inject(name):
+        with open(config.basedir + '/game/' + name, encoding='utf-8') as stream:
+            state = json.load(stream)
+        narrative_core.validate_state(state, catalog)
+        store.run_state = state
+
+    def qa_report(name):
+        ending = run_state.get('ending') or {}
+        data = {'date': narrative_core.date_for(run_state, catalog), 'mode': run_state['mode'],
+                'player': run_state['player']['name'], 'developer': config.developer,
+                'ending': {k: ending.get(k) for k in ('endingID', 'kind', 'gameCastID', 'reason', 'eventID')} if ending else None,
+                'endingSeen': run_state['endingSeen'],
+                'endingTitle': player_ending_title(ending_definition()) if ending else None,
+                'completedEvents': [e for e in run_state['completedEvents'] if e.startswith(('p3.m16.', 'p3.common.m0'))],
+                'choicesMade': [c for c in run_state['choicesMade'] if c.startswith(('p3.m16.',))],
+                'flags': {c: sorted(k for k in r['flags'] if k in ('dropped', 'cut', 'trend.down1', 'introduced')) for c, r in run_state['relationships'].items()},
+                'affection': {c: r['affection'] for c, r in run_state['relationships'].items()},
+                'structureFingerprint': catalog['structureFingerprint'], 'storyFormat': catalog['raw'].get('format'),
+                'agendaRestByReducer': qa_rest}
+        with open(config.basedir + '/' + name, 'w', encoding='utf-8') as stream:
+            json.dump(data, stream, ensure_ascii=False, indent=1)
+
+testcase m16_first_meeting:
+    $ _test.timeout = 400.0
+    $ _test.transition_timeout = 0.05
+    $ _preferences.text_cps = 0
+    assert screen "main_menu" timeout 8.0
+    python:
+        activate_route("saeyan")
+    run Start()
+    pause 0.4
+    assert screen "player_setup" timeout 16.0
+    pause 0.5
+    $ qa_inject('qa-state-0405.json')
+    $ renpy.show_screen('story_stage')
+    run Jump('narrative_loop')
+    assert screen 'calendar_card' timeout 10.0
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'begin'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 138 timeout 10.0
+    advance until eval run_state["revision"] >= 139
+    advance until eval run_state["revision"] >= 140
+    pause 0.8
+    screenshot 'm16-entry.png'
+    advance until eval run_state["revision"] >= 141
+    advance until eval run_state["revision"] >= 142
+    advance until eval run_state["revision"] >= 143
+    advance until eval run_state["revision"] >= 144
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', 'p3.m16.meet.b1.choice.b'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 145 timeout 10.0
+    advance until eval run_state["revision"] >= 146
+    pause 0.8
+    screenshot 'm16-b1-edited-line.png'
+    advance until eval run_state["revision"] >= 147
+    advance until eval run_state["revision"] >= 148
+    advance until eval run_state["revision"] >= 149
+    advance until eval run_state["revision"] >= 150
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', 'p3.m16.meet.b2.choice.b'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 151 timeout 10.0
+    advance until eval run_state["revision"] >= 152
+    pause 0.8
+    screenshot 'm16-b2-passed-line.png'
+    advance until eval run_state["revision"] >= 153
+    advance until eval run_state["revision"] >= 154
+    advance until eval run_state["revision"] >= 155
+    advance until eval run_state["revision"] >= 156
+    assert eval run_state["revision"] >= 157 timeout 10.0
+    pause 0.8
+    $ qa_report('qa-m16.json')

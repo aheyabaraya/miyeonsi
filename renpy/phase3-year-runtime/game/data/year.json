@@ -69,7 +69,8 @@
       "p3.common.m07",
       "p3.common.m10",
       "p3.lua.ending.quick",
-      "p3.natsu.ending.quick"
+      "p3.natsu.ending.quick",
+      "p3.m16.meet"
     ],
     "contentStatus": "authored-annual-development",
     "officialEndingsComplete": 0,
@@ -753,6 +754,25 @@
       "title": "2024-03-29 · 연간 개발 검증"
     },
     {
+      "id": "p3.cal.2024-04-05",
+      "date": "2024-04-05",
+      "mandatoryEvents": [
+        "p3.m16.meet"
+      ],
+      "allowActivities": false,
+      "activityBudget": 0,
+      "gapFromPrevious": {
+        "from": "2024-03-29",
+        "to": "2024-04-05",
+        "omittedCalendarDays": 6,
+        "textDraft": "개강 첫 달이 지나자 학생회관 로비에는 축제 부스 준비 모임 안내가 붙기 시작했다.",
+        "mustNotImply": "no unvisited specific shared activity, romantic decision, evidence acquisition or numeric reward occurs offscreen"
+      },
+      "timeMeaning": "mandatory sequence (heroine first meeting, event table) then dorm-night; scene lighting does not rewind clock",
+      "scene": "campus_day",
+      "title": "2024-04-05 · 연간 개발 검증"
+    },
+    {
       "id": "p3.cal.2024-04-19",
       "date": "2024-04-19",
       "mandatoryEvents": [
@@ -762,9 +782,9 @@
       "allowActivities": true,
       "activityBudget": 2,
       "gapFromPrevious": {
-        "from": "2024-03-29",
+        "from": "2024-04-05",
         "to": "2024-04-19",
-        "omittedCalendarDays": 20,
+        "omittedCalendarDays": 13,
         "textDraft": "수업과 과제가 쌓였고 시험 안내가 게시판을 채웠다.",
         "mustNotImply": "no unvisited specific shared activity, romantic decision, evidence acquisition or numeric reward occurs offscreen"
       },
@@ -27337,6 +27357,431 @@
         "portraits": "verified Saeyan frames only when stage contains cast.01; unpictured speaker is text-only"
       },
       "displayOrder": 62
+    },
+    {
+      "id": "p3.m16.meet",
+      "title": "축제 부스 준비",
+      "type": "mandatory",
+      "gameCastID": null,
+      "effectTargets": [
+        "cast.16"
+      ],
+      "activeCastIDs": [
+        "cast.16"
+      ],
+      "repeatPolicy": "mandatory-once",
+      "scene": "bg.student_hall.lobby_booths.spring_dusk",
+      "entryNodeID": null,
+      "completionNodeID": null,
+      "lines": [],
+      "after": [],
+      "purpose": "금요일 오후, 학생회관 1층 로비에 종이 상자와 색 천이 쌓여 있고 게시판에 부스 준비 시간이 적혀 있다. 탁자 앞에 모아이 이름 적는 종이와 이름표를 한 장씩 맞추고 있다. 문을 연 주인공과 눈이 마주치고, 아직 이름을 나눈 적 없는 두 사람이 같은 탁자 앞에 선다. 창문으로 들어온 봄 햇살이 바닥 타일을 길게 비춘다.",
+      "beatContract": [
+        "scene-fill ev.2024-04.m16.meet.entry (situation text: purpose)"
+      ],
+      "reads": [],
+      "onComplete": [
+        {
+          "kind": "flag",
+          "scope": "relationship",
+          "gameCastID": "cast.16",
+          "id": "introduced",
+          "value": true
+        }
+      ],
+      "availability": {
+        "notBefore": "2024-04-05",
+        "notAfter": "2024-04-05",
+        "requiresIntroduction": false,
+        "prerequisiteEventIDs": [],
+        "requiresSelectedRouteID": null
+      },
+      "activityCost": 0,
+      "returnPoint": "caller.calendar",
+      "saveBoundary": "before decision or after atomic effect/response cursor; never re-award on load/replay",
+      "completionContract": "Effects + occurrence completion + caller cursor + boundary pending, if applicable, commit together. No date/route mutation by prose.",
+      "status": {
+        "structure": "draft_contract",
+        "authored": "draft_lines_voice_check_pending",
+        "approval": "unapproved",
+        "runtimeEnabled": false,
+        "contentQA": "static_contract_checked_not_runtime",
+        "engineQA": "NOT_RUN"
+      },
+      "sourceIDs": [
+        "source.original.design",
+        "docs/design/scene-fill/scenes/heroine-events.json#ev.2024-04.m16.meet.entry",
+        "docs/design/scene-fill/lines/ev.2024-04.m16.meet.json"
+      ],
+      "knowledgeDisclosure": [],
+      "callbacks": [],
+      "beatChain": [
+        {
+          "id": "p3.m16.meet.entry",
+          "order": 0,
+          "title": "1층 로비 게시판 앞 탁자",
+          "scene": "bg.student_hall.lobby_booths.spring_dusk",
+          "sceneInfo": {
+            "sceneID": "ev.2024-04.m16.meet.entry",
+            "date": "2024-04-05",
+            "weather": "맑음",
+            "clock": "13:10",
+            "place": "학생회관"
+          },
+          "activeCastIDs": [
+            "cast.16"
+          ],
+          "lines": [
+            {
+              "id": "p3.m16.meet.entry.line.001",
+              "speaker": "narrator",
+              "text": "금요일 오후, 학생회관 1층 로비에는 종이 상자와 색 천이 쌓여 있었다. 게시판에는 축제 부스 준비 시간이 적혀 있었다.",
+              "textKey": "p3.m16.meet.entry.line.001"
+            },
+            {
+              "id": "p3.m16.meet.entry.line.002",
+              "speaker": "narrator",
+              "text": "모아는 탁자 앞에서 이름 적는 종이와 이름표를 한 장씩 맞추고 있었다. 문을 연 쪽과 눈이 마주치자 빈 의자를 가리켰다.",
+              "textKey": "p3.m16.meet.entry.line.002"
+            },
+            {
+              "id": "p3.m16.meet.entry.line.003",
+              "speaker": "m16",
+              "text": "부스 준비하러 오셨어요? 이름표부터 쓰시면 돼요. 여기 앉으세요.",
+              "textKey": "p3.m16.meet.entry.line.003"
+            }
+          ],
+          "after": []
+        },
+        {
+          "id": "p3.m16.meet.b1",
+          "order": 100,
+          "title": "1층 로비 안쪽 작업 탁자",
+          "scene": "bg.student_hall.lobby_booths.spring_dusk",
+          "sceneInfo": {
+            "sceneID": "m16.b1",
+            "date": "2024-04-05",
+            "weather": "맑음",
+            "clock": "13:25",
+            "place": "학생회관"
+          },
+          "activeCastIDs": [
+            "cast.16"
+          ],
+          "lines": [
+            {
+              "id": "p3.m16.meet.b1.line.001",
+              "speaker": "narrator",
+              "text": "작업 탁자에는 부스 콘셉트와 준비 순서가 적힌 종이가 펼쳐져 있었다. 옆자리 사람들이 장식과 멘트 방향을 새 안으로 바꾸자고 말했다.",
+              "textKey": "p3.m16.meet.b1.line.001"
+            },
+            {
+              "id": "p3.m16.meet.b1.line.002",
+              "speaker": "narrator",
+              "text": "모아는 그 종이를 손으로 누른 채 이쪽을 보았다. 적어 둔 순서와 새 안이 같은 탁자 위에 놓였다.",
+              "textKey": "p3.m16.meet.b1.line.002"
+            },
+            {
+              "id": "p3.m16.meet.b1.line.003",
+              "speaker": "m16",
+              "text": "원래는 이 순서대로 하기로 했거든요. 그런데 새 안도 나쁘지 않아서, 어느 쪽이 좋을지 같이 봐 주세요.",
+              "textKey": "p3.m16.meet.b1.line.003"
+            }
+          ],
+          "after": [],
+          "choice": {
+            "id": "p3.m16.meet.b1.decision",
+            "prompt": "어느 쪽으로 할까?",
+            "options": [
+              {
+                "id": "p3.m16.meet.b1.choice.a",
+                "text": "원래 정한 순서대로 하는 게 좋겠어요.",
+                "displayOrder": 0,
+                "requires": null,
+                "effects": [
+                  {
+                    "kind": "affection",
+                    "gameCastID": "cast.16",
+                    "amount": 5
+                  }
+                ],
+                "responseContract": null,
+                "response": [
+                  {
+                    "id": "p3.m16.meet.b1.choice.a.line.001",
+                    "speaker": "narrator",
+                    "text": "모아는 누르고 있던 종이를 가만히 내려다보았다.",
+                    "textKey": "p3.m16.meet.b1.choice.a.line.001"
+                  },
+                  {
+                    "id": "p3.m16.meet.b1.choice.a.line.002",
+                    "speaker": "m16",
+                    "text": "그래요, 원래 순서대로면 저도 마음이 놓여요. 적어 둔 대로 같이 가요.",
+                    "textKey": "p3.m16.meet.b1.choice.a.line.002"
+                  }
+                ],
+                "nextContract": "next beat or event wrap-up",
+                "visibleWhen": null,
+                "enabledWhen": null,
+                "effectApplication": "choose transaction exactly once; re-render/load/replay do not apply",
+                "authoredDialogueStatus": "draft_lines_voice_check_pending",
+                "textKey": "p3.m16.meet.b1.choice.a.label"
+              },
+              {
+                "id": "p3.m16.meet.b1.choice.b",
+                "text": "새 안이 재밌어 보여요. 한번 바꿔 봐요.",
+                "displayOrder": 1,
+                "requires": null,
+                "effects": [
+                  {
+                    "kind": "affection",
+                    "gameCastID": "cast.16",
+                    "amount": -5
+                  }
+                ],
+                "responseContract": null,
+                "response": [
+                  {
+                    "id": "p3.m16.meet.b1.choice.b.line.001",
+                    "speaker": "narrator",
+                    "text": "모아는 종이 모서리를 만지작거리며 옆자리를 슬쩍 돌아보았다.",
+                    "textKey": "p3.m16.meet.b1.choice.b.line.001"
+                  },
+                  {
+                    "id": "p3.m16.meet.b1.choice.b.line.002",
+                    "speaker": "m16",
+                    "text": "지금 바꾸면 일이 꼬일 것 같아서요. 적어 둔 순서대로 가면 안 될까요?",
+                    "textKey": "p3.m16.meet.b1.choice.b.line.002"
+                  }
+                ],
+                "nextContract": "next beat or event wrap-up",
+                "visibleWhen": null,
+                "enabledWhen": null,
+                "effectApplication": "choose transaction exactly once; re-render/load/replay do not apply",
+                "authoredDialogueStatus": "draft_lines_voice_check_pending",
+                "textKey": "p3.m16.meet.b1.choice.b.label"
+              },
+              {
+                "id": "p3.m16.meet.b1.choice.c",
+                "text": "(콘셉트 종이를 말없이 같이 읽는다.)",
+                "displayOrder": 2,
+                "requires": null,
+                "effects": [],
+                "responseContract": null,
+                "response": [
+                  {
+                    "id": "p3.m16.meet.b1.choice.c.line.001",
+                    "speaker": "narrator",
+                    "text": "모아는 읽는 속도에 맞춰 종이를 조금 밀어 주었다.",
+                    "textKey": "p3.m16.meet.b1.choice.c.line.001"
+                  },
+                  {
+                    "id": "p3.m16.meet.b1.choice.c.line.002",
+                    "speaker": "m16",
+                    "text": "천천히 보셔도 돼요. 결정은 그다음에 해도 늦지 않아요.",
+                    "textKey": "p3.m16.meet.b1.choice.c.line.002"
+                  }
+                ],
+                "nextContract": "next beat or event wrap-up",
+                "visibleWhen": null,
+                "enabledWhen": null,
+                "effectApplication": "choose transaction exactly once; re-render/load/replay do not apply",
+                "authoredDialogueStatus": "draft_lines_voice_check_pending",
+                "textKey": "p3.m16.meet.b1.choice.c.label"
+              }
+            ]
+          }
+        },
+        {
+          "id": "p3.m16.meet.b2",
+          "order": 200,
+          "title": "1층 로비 한쪽 가벽 앞",
+          "scene": "bg.student_hall.lobby_booths.spring_dusk",
+          "sceneInfo": {
+            "sceneID": "m16.b2",
+            "date": "2024-04-05",
+            "weather": "맑음",
+            "clock": "16:10",
+            "place": "학생회관"
+          },
+          "activeCastIDs": [
+            "cast.16"
+          ],
+          "lines": [
+            {
+              "id": "p3.m16.meet.b2.line.001",
+              "speaker": "narrator",
+              "text": "오후가 기울 무렵, 로비 한쪽에 가벽과 표지판 시안이 세워졌다. 모아는 모서리를 테이프로 붙인 뒤 한 걸음 물러섰다.",
+              "textKey": "p3.m16.meet.b2.line.001"
+            },
+            {
+              "id": "p3.m16.meet.b2.line.002",
+              "speaker": "narrator",
+              "text": "잘 붙은 면과 간격이 비뚤어진 글씨가 한눈에 들어왔다.",
+              "textKey": "p3.m16.meet.b2.line.002"
+            },
+            {
+              "id": "p3.m16.meet.b2.line.003",
+              "speaker": "m16",
+              "text": "표지판 시안이 나왔는데 어때요? 솔직하게 말씀해 주세요.",
+              "textKey": "p3.m16.meet.b2.line.003"
+            }
+          ],
+          "after": [],
+          "choice": {
+            "id": "p3.m16.meet.b2.decision",
+            "prompt": "시안을 어떻게 볼까?",
+            "options": [
+              {
+                "id": "p3.m16.meet.b2.choice.a",
+                "text": "글씨 간격이 비뚤어졌어요. 다시 맞추는 게 좋겠어요.",
+                "displayOrder": 0,
+                "requires": null,
+                "effects": [
+                  {
+                    "kind": "affection",
+                    "gameCastID": "cast.16",
+                    "amount": -5
+                  }
+                ],
+                "responseContract": null,
+                "response": [
+                  {
+                    "id": "p3.m16.meet.b2.choice.a.line.001",
+                    "speaker": "narrator",
+                    "text": "모아는 입술을 다문 채 글씨 쪽으로 눈을 돌렸다.",
+                    "textKey": "p3.m16.meet.b2.choice.a.line.001"
+                  },
+                  {
+                    "id": "p3.m16.meet.b2.choice.a.line.002",
+                    "speaker": "m16",
+                    "text": "제가 간격을 잘 못 봤나 봐요. 다시 맞춰 볼게요.",
+                    "textKey": "p3.m16.meet.b2.choice.a.line.002"
+                  }
+                ],
+                "nextContract": "next beat or event wrap-up",
+                "visibleWhen": null,
+                "enabledWhen": null,
+                "effectApplication": "choose transaction exactly once; re-render/load/replay do not apply",
+                "authoredDialogueStatus": "draft_lines_voice_check_pending",
+                "textKey": "p3.m16.meet.b2.choice.a.label"
+              },
+              {
+                "id": "p3.m16.meet.b2.choice.b",
+                "text": "손으로 만든 느낌이 따뜻해서 좋아요.",
+                "displayOrder": 1,
+                "requires": null,
+                "effects": [
+                  {
+                    "kind": "affection",
+                    "gameCastID": "cast.16",
+                    "amount": 5
+                  }
+                ],
+                "responseContract": null,
+                "response": [
+                  {
+                    "id": "p3.m16.meet.b2.choice.b.line.001",
+                    "speaker": "narrator",
+                    "text": "모아의 어깨가 조금 내려가고 표정이 풀렸다.",
+                    "textKey": "p3.m16.meet.b2.choice.b.line.001"
+                  },
+                  {
+                    "id": "p3.m16.meet.b2.choice.b.line.002",
+                    "speaker": "m16",
+                    "text": "손으로 붙인 티가 나서 걱정했어요. 그렇게 봐 주시니 정말 고마워요!",
+                    "textKey": "p3.m16.meet.b2.choice.b.line.002"
+                  }
+                ],
+                "nextContract": "next beat or event wrap-up",
+                "visibleWhen": null,
+                "enabledWhen": null,
+                "effectApplication": "choose transaction exactly once; re-render/load/replay do not apply",
+                "authoredDialogueStatus": "draft_lines_voice_check_pending",
+                "textKey": "p3.m16.meet.b2.choice.b.label"
+              },
+              {
+                "id": "p3.m16.meet.b2.choice.c",
+                "text": "(시안을 가만히 같이 바라본다.)",
+                "displayOrder": 2,
+                "requires": null,
+                "effects": [],
+                "responseContract": null,
+                "response": [
+                  {
+                    "id": "p3.m16.meet.b2.choice.c.line.001",
+                    "speaker": "narrator",
+                    "text": "모아는 시안과 이쪽 얼굴을 번갈아 보았다.",
+                    "textKey": "p3.m16.meet.b2.choice.c.line.001"
+                  },
+                  {
+                    "id": "p3.m16.meet.b2.choice.c.line.002",
+                    "speaker": "m16",
+                    "text": "천천히 보셔도 돼요. 마음에 걸리는 곳이 생기면 말씀해 주세요.",
+                    "textKey": "p3.m16.meet.b2.choice.c.line.002"
+                  }
+                ],
+                "nextContract": "next beat or event wrap-up",
+                "visibleWhen": null,
+                "enabledWhen": null,
+                "effectApplication": "choose transaction exactly once; re-render/load/replay do not apply",
+                "authoredDialogueStatus": "draft_lines_voice_check_pending",
+                "textKey": "p3.m16.meet.b2.choice.c.label"
+              }
+            ]
+          }
+        },
+        {
+          "id": "p3.m16.meet.end",
+          "order": 300,
+          "title": "창문 옆 책상과 침대",
+          "scene": "bg.dorm_room.spring_night",
+          "sceneInfo": {
+            "sceneID": "ev.2024-04.m16.meet.ending",
+            "date": "2024-04-05",
+            "weather": "맑음",
+            "clock": "21:40",
+            "place": "기숙사 방"
+          },
+          "activeCastIDs": [],
+          "lines": [
+            {
+              "id": "p3.m16.meet.end.line.001",
+              "speaker": "naingi",
+              "text": "오늘 학생회관에서 처음 보는 사람이랑 한참 있었더라. 부스 준비라니, 시작부터 바쁘네.",
+              "textKey": "p3.m16.meet.end.line.001"
+            },
+            {
+              "id": "p3.m16.meet.end.line.002",
+              "speaker": "player",
+              "text": "처음 보는 사람이었는데 이야기가 자연스럽게 이어졌어. 아직 이름도 제대로 못 외웠지만.",
+              "textKey": "p3.m16.meet.end.line.002"
+            },
+            {
+              "id": "p3.m16.meet.end.line.003",
+              "speaker": "naingi",
+              "text": "모아는 오늘 처음 마주친 사람이야. 이름부터 외워 두면 다음에 말 붙이기 편해.",
+              "textKey": "p3.m16.meet.end.line.003"
+            }
+          ],
+          "after": []
+        }
+      ],
+      "presentationContract": {
+        "reuseExistingScene": null,
+        "lightingIsClock": true,
+        "clockLabel": "13:10",
+        "doNotWrite": "선택·점수·기억을 본문에서 사실로 단정",
+        "portraits": "final portraits, static"
+      },
+      "displayOrder": 63,
+      "sceneInfo": {
+        "sceneID": "ev.2024-04.m16.meet.entry",
+        "date": "2024-04-05",
+        "weather": "맑음",
+        "clock": "13:10",
+        "place": "학생회관"
+      }
     }
   ],
   "endings": [

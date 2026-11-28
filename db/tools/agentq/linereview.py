@@ -28,8 +28,11 @@ STAGE_CODES = ('HON_LEVEL_MISMATCH', 'HON_MIXED', 'HON_PLAY_UNTAGGED', 'HON_PLAY
                'REF_STAGE_MISMATCH', 'CTX_TIER_INVALID', 'VARIANT_TIER_LEVEL', 'END_FORBIDDEN')
 AXES = ('mood', 'tone', 'flow')
 FITS = ('misfit', 'weak')
-EVENTS = {'03': 'ev.2024-03.opening', '05': 'ev.2024-05.festival', '07': 'ev.2024-07.summer', '10': 'ev.2024-10.exam'}
-NAMES = {'saeyan': '새얀', 'lua': '루아', 'natsu': '나츠', 'naingi': '나인기', 'narrator': '서술', 'player': '플레이어'}
+NAMES = {'naingi': '나인기', 'narrator': '서술', 'player': '플레이어'}   # other speakers: the seed speaker name
+
+
+def _table():
+    return contracts.eventsys_module('event_table')
 
 
 def _voice():
@@ -60,20 +63,31 @@ def event_packets(repo):
     scene_report = _voice()
     meta, rows, _batches = scene_report.run()
     voice_by_line = {r['lineID']: r for r in rows}
-    scenes_doc = json.loads((repo / 'docs/design/scene-fill/scenes.json').read_text(encoding='utf-8'))
+    table = _table()
+    scenes_doc = table.load_scenes()
     agent_rule = contracts.eventsys_module('agent_rule')
-    lines = [r for r in _seed(repo, 'event_line') if re.match(r'^p3\.common\.m(03|05|07|10)$', r['event_id'])]
+    game_events = {row['gameEventID'] for row in table.entries()}
+    lines = [r for r in _seed(repo, 'event_line') if r['event_id'] in game_events]
     options = {r['option_id']: r for r in _seed(repo, 'choice_option')}
     beats = {r['beat_id']: r for r in _seed(repo, 'template_beat')}
-    cast_of = {'saeyan': 'cast.01', 'lua': 'cast.04', 'natsu': 'cast.08'}
-    profiles = {}
-    for name in ('type.ENFP', 'cast.cast.04', 'type.ISTP'):
-        path = repo / 'db/voice/profiles' / f'{name}.voice.json'
-        profiles[name] = json.loads(path.read_text(encoding='utf-8'))
+    cast_of = table.speaker_casts()
+    seed_cast = {r['cast_id']: r for r in _seed(repo, 'cast')}
+    speaker_names = {r['speaker_id']: r['name'] for r in _seed(repo, 'speaker')}
+    relations = contracts.tools_module('voice.relations')
+    profile_of = {}      # castID -> profile file stem ('type.ENFP', 'cast.cast.04'), the stem the packet has always shown
+    for row in table.entries():
+        for cid in table.slot_cast(row).values():
+            profile_of[cid] = relations.profile_path(cid, seed_cast[cid]['role_mbti']).name[:-len('.voice.json')]
     packets = {}
-    for mm, ev_id in EVENTS.items():
+    for table_row in table.entries():
+        ev_id = table_row['eventID']
         event = next(e for e in scenes_doc['events'] if e['eventID'] == ev_id)
-        order = {r['beat_id']: i for i, r in enumerate(sorted((r for r in beats.values() if r['event_id'] == f'p3.common.m{mm}'),
+        slots = table.slot_cast(table_row)
+        profiles = {}
+        for cid in slots.values():
+            name = profile_of[cid]
+            profiles[name] = json.loads((repo / 'db/voice/profiles' / f'{name}.voice.json').read_text(encoding='utf-8'))
+        order = {r['beat_id']: i for i, r in enumerate(sorted((r for r in beats.values() if r['event_id'] == table_row['gameEventID']),
                                                    key=lambda r: r['order_key']))}
         scene_of_beat = {bid: (r.get('extra_json') or {}).get('sceneInfo', {}).get('sceneID') for bid, r in beats.items()}
 
@@ -83,11 +97,11 @@ def event_packets(repo):
             return (order.get(bid, 99), 0 if r['section'] == 'body' else 1,
                     opt['display_order'] if opt else -1, r['seq'])
         items = []
-        for r in sorted((r for r in lines if r['event_id'] == f'p3.common.m{mm}'), key=play_key):
+        for r in sorted((r for r in lines if r['event_id'] == table_row['gameEventID']), key=play_key):
             bid = r['beat_id'] or r['option_id'].split('.choice.')[0]
             v = voice_by_line.get(r['line_id'], {})
             item = {'lineID': r['line_id'], 'scene': scene_of_beat.get(bid), 'section': r['section'],
-                    'speaker': NAMES.get(r['speaker_id'], r['speaker_id']), 'text': r['text'],
+                    'speaker': NAMES.get(r['speaker_id'], speaker_names.get(r['speaker_id'], r['speaker_id'])), 'text': r['text'],
                     'conditional': r['condition_id'] is not None}
             if r['option_id']:
                 item['optionText'] = options[r['option_id']]['text']
@@ -106,7 +120,8 @@ def event_packets(repo):
             'scenes': [{k: s.get(k) for k in ('sceneID', 'kind', 'clock', 'weather', 'timeOfDay', 'situationKo',
                                                'moodKo', 'present', 'slotRoles')} | {'place': s['location']['nameKo']}
                        for s in event['scenes']],
-            'castBinding': {'@main': 'cast.01 새얀 ENFP', '@a': 'cast.04 루아 INFP', '@b': 'cast.08 나츠 ISTP'},
+            'castBinding': {slot: f"{cid} {speaker_names[seed_cast[cid]['speaker_id']]} {seed_cast[cid]['role_mbti']}"
+                            for slot, cid in slots.items()},
             'voiceProfiles': profiles,
             'lines': items,
         }
@@ -282,7 +297,7 @@ def _cell(text):
 
 def render_md(report):
     s = report['summary']
-    out = ['# 대사 자동 검토: 장면 채우기 4개 사건', '',
+    out = [f'# 대사 자동 검토: 장면 채우기 {len(report["model"])}개 사건', '',
            '자동 생성 파일이다. 고치지 말고 `python3 db/tools/agentq.py line-review`로 다시 만든다. 사람 검토가 아니다. 대사는 고치지 않았다.', '',
            '## 기준', '',
            '| 축 | 무엇으로 | 판정 |', '|---|---|---|',

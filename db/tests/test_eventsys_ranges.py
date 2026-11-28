@@ -12,11 +12,30 @@ from db.tools.eventsys.model import cast_data, events
 FLOORS = {'2024-03': 0, '2024-05': 20, '2024-07': 40, '2024-10': 75}
 
 
+class HeroineRows(unittest.TestCase):
+    def test_heroine_rows_follow_the_event_table(self):
+        from db.tools.eventsys import event_table
+        rows = [row for row in ranges.calculate()['rows'] if row['event_id'] in
+                {r['eventID'] for r in event_table.entries('heroine_short')}]
+        self.assertTrue(rows)
+        for row in rows:
+            table_row = event_table.entry(row['event_id'])
+            self.assertEqual(row['game_event_id'], table_row['gameEventID'])
+            self.assertEqual(row['game_cast_id'], table_row['castID'])
+            self.assertFalse(row['stage_split'])
+            self.assertRegex(row['input_hash'], r'^sha256:[0-9a-f]{64}$')
+            self.assertEqual(row['speech_tiers'], ['polite'])   # first meeting: polite only until the event ends
+
+
 class StageRangeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.result = ranges.calculate()
-        cls.rows = cls.result['rows']
+        # The calculator's own rows (the four common events). The heroine_short rows of the event table have their
+        # own start values and digest and are checked in HeroineRows below.
+        common = {event['eventID'] for event in events()}
+        cls.all_rows = cls.result['rows']
+        cls.rows = [row for row in cls.all_rows if row['event_id'] in common]
 
     def test_stage_of_value(self):
         self.assertEqual([ranges.stage(v) for v in (0, 19, 20, 59, 60, 79, 80, 100)], [0, 0, 20, 40, 60, 60, 80, 80])
@@ -100,7 +119,7 @@ class StageRangeTests(unittest.TestCase):
         order = [(r['event_id'], r['beat_id'], r['game_cast_id']) for r in self.rows]
         self.assertEqual(order, sorted(order))
         self.assertEqual(len(order), len(set(order)))
-        self.assertEqual(ranges.render_jsonl(self.rows), ranges.render_jsonl(ranges.calculate()['rows']))
+        self.assertEqual(ranges.render_jsonl(self.all_rows), ranges.render_jsonl(ranges.calculate()['rows']))
 
     def test_presence_floor_and_slots(self):
         firsts = {}
@@ -173,7 +192,7 @@ class StageRangeTests(unittest.TestCase):
     def test_cli_json_matches_rows(self):
         output = subprocess.check_output([sys.executable, '-m', 'db.tools.eventsys', 'ranges', '--json'])
         lines = [json.loads(line) for line in output.decode('utf-8').splitlines()]
-        self.assertEqual(lines, self.rows)
+        self.assertEqual(lines, self.all_rows)
 
 
 if __name__ == '__main__':

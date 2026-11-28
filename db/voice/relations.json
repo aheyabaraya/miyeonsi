@@ -284,8 +284,12 @@
    },
    "reasonKo": "generated. gdd.extracted 3쪽 동기, mbti.ESFJ 5·9절 역할이 있는 학생회관·4월 축제 부스 준비. 선배라는 기획서 지정은 없다.",
    "firstMeeting": {
-    "event": null,
+    "event": "p3.m16.meet",
+    "date": "2024-04-05",
     "tier": "polite",
+    "decisions": [
+     "F132"
+    ],
     "placeKo": "학생회관",
     "monthMd": "2024-04",
     "status": "generated"
@@ -298,7 +302,7 @@
      "decisions": [
       "F132"
      ],
-     "noteKo": "4월 만남 전까지는 해요체만이다."
+     "noteKo": "첫 만남은 4/5 학생회관 축제 부스 준비 모임(ev.2024-04.m16.meet)이다. 사건이 끝날 때까지는 해요체만이다."
     }
    ]
   },

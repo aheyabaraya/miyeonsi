@@ -1,0 +1,87 @@
+{
+  "schema": "eventsys.heroine.v1",
+  "developmentOnly": true,
+  "status": "design-candidate-unapproved",
+  "note": "Calculator-style templates of the heroine_short events (event table kind). One heroine bound to @main, always present, one shared score-focus plan (every decision beat may raise her). The event is her first meeting: the seed builder sets `introduced` when it completes (F39). Authored for the 2026-11-28 new-heroine cycle (모아, cast.16); see docs/portfolio/2026-11-28-new-heroine-cycle.md.",
+  "events": [
+    {
+      "eventID": "ev.2024-04.m16.meet",
+      "templateID": "tpl.heroine_meet.v1",
+      "monthKey": "2024-04",
+      "date": "2024-04-05",
+      "slotCandidates": {
+        "@main": [
+          {
+            "cast": "cast.16",
+            "mbti": "ESFJ"
+          }
+        ]
+      },
+      "memoryFlags": [],
+      "ending": {
+        "clears": []
+      },
+      "opens": [],
+      "beats": [
+        {
+          "beatID": "m16.b1",
+          "scoreFocus": "shared",
+          "order": 100,
+          "place": "학생회관",
+          "slots": [
+            "@main"
+          ],
+          "choiceKind": "J/P",
+          "options": [
+            {
+              "key": "a",
+              "family": "personality",
+              "appeal": "J"
+            },
+            {
+              "key": "b",
+              "family": "personality",
+              "appeal": "P"
+            },
+            {
+              "key": "c",
+              "family": "personality",
+              "appeal": null
+            }
+          ],
+          "flow": "next_beat",
+          "situation": null
+        },
+        {
+          "beatID": "m16.b2",
+          "scoreFocus": "shared",
+          "order": 200,
+          "place": "학생회관",
+          "slots": [
+            "@main"
+          ],
+          "choiceKind": "T/F",
+          "options": [
+            {
+              "key": "a",
+              "family": "personality",
+              "appeal": "T"
+            },
+            {
+              "key": "b",
+              "family": "personality",
+              "appeal": "F"
+            },
+            {
+              "key": "c",
+              "family": "personality",
+              "appeal": null
+            }
+          ],
+          "flow": "end_event",
+          "situation": null
+        }
+      ]
+    }
+  ]
+}

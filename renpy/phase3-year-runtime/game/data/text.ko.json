@@ -17,6 +17,12 @@
   "calendar.p3.cal.2024-03-29.title": {
    "base": "2024-03-29 · 연간 개발 검증"
   },
+  "calendar.p3.cal.2024-04-05.gap": {
+   "base": "개강 첫 달이 지나자 학생회관 로비에는 축제 부스 준비 모임 안내가 붙기 시작했다."
+  },
+  "calendar.p3.cal.2024-04-05.title": {
+   "base": "2024-04-05 · 연간 개발 검증"
+  },
   "calendar.p3.cal.2024-04-19.gap": {
    "base": "수업과 과제가 쌓였고 시험 안내가 게시판을 채웠다."
   },
@@ -506,6 +512,54 @@
   "event.p3.lua.ending.quick.title": {
    "base": "책 사이의 쪽지"
   },
+  "event.p3.m16.meet.p3.m16.meet.b1.scene.clock": {
+   "base": "13:25"
+  },
+  "event.p3.m16.meet.p3.m16.meet.b1.scene.place": {
+   "base": "학생회관"
+  },
+  "event.p3.m16.meet.p3.m16.meet.b1.scene.weather": {
+   "base": "맑음"
+  },
+  "event.p3.m16.meet.p3.m16.meet.b2.scene.clock": {
+   "base": "16:10"
+  },
+  "event.p3.m16.meet.p3.m16.meet.b2.scene.place": {
+   "base": "학생회관"
+  },
+  "event.p3.m16.meet.p3.m16.meet.b2.scene.weather": {
+   "base": "맑음"
+  },
+  "event.p3.m16.meet.p3.m16.meet.end.scene.clock": {
+   "base": "21:40"
+  },
+  "event.p3.m16.meet.p3.m16.meet.end.scene.place": {
+   "base": "기숙사 방"
+  },
+  "event.p3.m16.meet.p3.m16.meet.end.scene.weather": {
+   "base": "맑음"
+  },
+  "event.p3.m16.meet.p3.m16.meet.entry.scene.clock": {
+   "base": "13:10"
+  },
+  "event.p3.m16.meet.p3.m16.meet.entry.scene.place": {
+   "base": "학생회관"
+  },
+  "event.p3.m16.meet.p3.m16.meet.entry.scene.weather": {
+   "base": "맑음"
+  },
+  "event.p3.m16.meet.scene.clock": {
+   "base": "13:10"
+  },
+  "event.p3.m16.meet.scene.place": {
+   "base": "학생회관"
+  },
+  "event.p3.m16.meet.scene.weather": {
+   "base": "맑음"
+  },
+  "event.p3.m16.meet.title": {
+   "base": "축제 부스 준비"
+  },
   "event.p3.naingi.b01.title": {
    "base": "침대 밖의 동거 규칙"
   },
@@ -880,6 +934,24 @@
   },
   "option.p3.lua.ending.quick.b2.choice.c": {
    "base": "천천히, 같이 알아 가 보자."
+  },
+  "option.p3.m16.meet.b1.choice.a": {
+   "base": "원래 정한 순서대로 하는 게 좋겠어요."
+  },
+  "option.p3.m16.meet.b1.choice.b": {
+   "base": "새 안이 재밌어 보여요. 한번 바꿔 봐요."
+  },
+  "option.p3.m16.meet.b1.choice.c": {
+   "base": "(콘셉트 종이를 말없이 같이 읽는다.)"
+  },
+  "option.p3.m16.meet.b2.choice.a": {
+   "base": "글씨 간격이 비뚤어졌어요. 다시 맞추는 게 좋겠어요."
+  },
+  "option.p3.m16.meet.b2.choice.b": {
+   "base": "손으로 만든 느낌이 따뜻해서 좋아요."
+  },
+  "option.p3.m16.meet.b2.choice.c": {
+   "base": "(시안을 가만히 같이 바라본다.)"
   },
   "option.p3.naingi.b01.choice.join": {
    "base": "서로의 짐을 옮기지 않고 지킬 생활 규칙을 하나씩 제안한다."
@@ -3051,6 +3123,82 @@
   },
   "p3.lua.ending.quick.entry.line.005": {
    "base": "응. 그럴 때는 빈칸이 생각보다 크게 보이더라."
+  },
+  "p3.m16.meet.b1.choice.a.line.001": {
+   "base": "모아는 누르고 있던 종이를 가만히 내려다보았다."
+  },
+  "p3.m16.meet.b1.choice.a.line.002": {
+   "base": "그래요, 원래 순서대로면 저도 마음이 놓여요. 적어 둔 대로 같이 가요.",
+   "baseTier": "polite"
+  },
+  "p3.m16.meet.b1.choice.b.line.001": {
+   "base": "모아는 종이 모서리를 만지작거리며 옆자리를 슬쩍 돌아보았다."
+  },
+  "p3.m16.meet.b1.choice.b.line.002": {
+   "base": "지금 바꾸면 일이 꼬일 것 같아서요. 적어 둔 순서대로 가면 안 될까요?",
+   "baseTier": "polite"
+  },
+  "p3.m16.meet.b1.choice.c.line.001": {
+   "base": "모아는 읽는 속도에 맞춰 종이를 조금 밀어 주었다."
+  },
+  "p3.m16.meet.b1.choice.c.line.002": {
+   "base": "천천히 보셔도 돼요. 결정은 그다음에 해도 늦지 않아요."
+  },
+  "p3.m16.meet.b1.line.001": {
+   "base": "작업 탁자에는 부스 콘셉트와 준비 순서가 적힌 종이가 펼쳐져 있었다. 옆자리 사람들이 장식과 멘트 방향을 새 안으로 바꾸자고 말했다."
+  },
+  "p3.m16.meet.b1.line.002": {
+   "base": "모아는 그 종이를 손으로 누른 채 이쪽을 보았다. 적어 둔 순서와 새 안이 같은 탁자 위에 놓였다."
+  },
+  "p3.m16.meet.b1.line.003": {
+   "base": "원래는 이 순서대로 하기로 했거든요. 그런데 새 안도 나쁘지 않아서, 어느 쪽이 좋을지 같이 봐 주세요."
+  },
+  "p3.m16.meet.b2.choice.a.line.001": {
+   "base": "모아는 입술을 다문 채 글씨 쪽으로 눈을 돌렸다."
+  },
+  "p3.m16.meet.b2.choice.a.line.002": {
+   "base": "제가 간격을 잘 못 봤나 봐요. 다시 맞춰 볼게요.",
+   "baseTier": "polite"
+  },
+  "p3.m16.meet.b2.choice.b.line.001": {
+   "base": "모아의 어깨가 조금 내려가고 표정이 풀렸다."
+  },
+  "p3.m16.meet.b2.choice.b.line.002": {
+   "base": "손으로 붙인 티가 나서 걱정했어요. 그렇게 봐 주시니 정말 고마워요!",
+   "baseTier": "polite"
+  },
+  "p3.m16.meet.b2.choice.c.line.001": {
+   "base": "모아는 시안과 이쪽 얼굴을 번갈아 보았다."
+  },
+  "p3.m16.meet.b2.choice.c.line.002": {
+   "base": "천천히 보셔도 돼요. 마음에 걸리는 곳이 생기면 말씀해 주세요."
+  },
+  "p3.m16.meet.b2.line.001": {
+   "base": "오후가 기울 무렵, 로비 한쪽에 가벽과 표지판 시안이 세워졌다. 모아는 모서리를 테이프로 붙인 뒤 한 걸음 물러섰다."
+  },
+  "p3.m16.meet.b2.line.002": {
+   "base": "잘 붙은 면과 간격이 비뚤어진 글씨가 한눈에 들어왔다."
+  },
+  "p3.m16.meet.b2.line.003": {
+   "base": "표지판 시안이 나왔는데 어때요? 솔직하게 말씀해 주세요."
+  },
+  "p3.m16.meet.end.line.001": {
+   "base": "오늘 학생회관에서 처음 보는 사람이랑 한참 있었더라. 부스 준비라니, 시작부터 바쁘네."
+  },
+  "p3.m16.meet.end.line.002": {
+   "base": "처음 보는 사람이었는데 이야기가 자연스럽게 이어졌어. 아직 이름도 제대로 못 외웠지만."
+  },
+  "p3.m16.meet.end.line.003": {
+   "base": "모아는 오늘 처음 마주친 사람이야. 이름부터 외워 두면 다음에 말 붙이기 편해."
+  },
+  "p3.m16.meet.entry.line.001": {
+   "base": "금요일 오후, 학생회관 1층 로비에는 종이 상자와 색 천이 쌓여 있었다. 게시판에는 축제 부스 준비 시간이 적혀 있었다."
+  },
+  "p3.m16.meet.entry.line.002": {
+   "base": "모아는 탁자 앞에서 이름 적는 종이와 이름표를 한 장씩 맞추고 있었다. 문을 연 쪽과 눈이 마주치자 빈 의자를 가리켰다."
+  },
+  "p3.m16.meet.entry.line.003": {
+   "base": "부스 준비하러 오셨어요? 이름표부터 쓰시면 돼요. 여기 앉으세요."
   },
   "p3.naingi.b01.after.line.001": {
    "base": "침대 옆의 작은 빈자리가 생겼다. 방 전체를 바꾸지는 못했지만 찾던 물건을 찾을 수는 있게 됐다."
@@ -5559,6 +5707,12 @@
   },
   "prompt.p3.lua.ending.quick.b2.decision": {
    "base": "뭐라고 대답할까?"
+  },
+  "prompt.p3.m16.meet.b1.decision": {
+   "base": "어느 쪽으로 할까?"
+  },
+  "prompt.p3.m16.meet.b2.decision": {
+   "base": "시안을 어떻게 볼까?"
   },
   "prompt.p3.naingi.b01.decision": {
    "base": "나인기와 무엇을 할까?"

@@ -348,6 +348,23 @@ erDiagram
 
 세이브 영향: 없음(이 PR은 원고·시드·게임 자료를 바꾸지 않는다). 승격하면 문장만 바뀌고 줄 ID·구조 지문은 그대로.
 
+## 3-3 사건 표와 새 히로인 사건 (2026-11-28)
+
+표 모양은 바뀌지 않았다. 새 값만 들어간다. 사건 표(`docs/design/scene-fill/event-table.json`)는 DB 표가 아니라 `seed-scenes`가 읽는 설계 자료다.
+
+| 표 | 새 행 | 비고 |
+|---|---|---|
+| `calendar_entry` | `p3.cal.2024-04-05` 하나(`newEntry`, 활동 0) | 앞선 날의 칸 번호는 그대로 |
+| `calendar_slot` | 그 날 `p3.m16.meet` 하나 | |
+| `event` | `p3.m16.meet`(mandatory, `cast_id` 없음, 결론 없음) | 소유 접두사 `p3.m16.meet` |
+| `event_cast_binding` | active·effect_target `cast.16` | |
+| `template_beat` · `choice` · `choice_option` | 도입·비트 2·마무리, 선택 2개(선택지 3개씩) | 비트 ID `p3.m16.meet.entry·b1·b2·end` |
+| `effect` | 선택마다 `cast.16` 호감 −5·0·+5(조건 없음), 완료 때 `introduced` | 규칙 값 그대로 |
+| `event_line` | 본문·반응(손으로 쓴 첫 반응 → 생성 줄로 승격) | 줄 ID 규칙 그대로 |
+| `line_variant` · `content_provenance` | 승격된 생성 줄만 | 해요체 한 판이라 변형 없음 |
+
+세이브 영향: 새 날과 새 사건이 더해지는 구조 변화(추가형, 앞선 ID 그대로). 구조 지문과 옛 세이브 처리는 설계도 「확인」과 PR 본문에 적는다.
+
 ## 4 협업 도구(웹) 입력과 내보내기
 
 | 입력 | 소유 | 시드·게임 출력 |

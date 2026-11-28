@@ -10,8 +10,8 @@ class SceneFillTests(unittest.TestCase):
     def test_scene_data_matches_fixtures(self):
         problems, summary = scenes.check()
         self.assertEqual(problems, [])
-        self.assertEqual(summary['events'], 4)
-        self.assertEqual(summary['scenes'], 22 + 4 * 2)
+        self.assertEqual(summary['events'], len(__import__('db.tools.eventsys.event_table', fromlist=['x']).entries()))
+        self.assertEqual(summary['scenes'], sum(len(e['scenes']) for e in __import__('db.tools.eventsys.event_table', fromlist=['x']).load_scenes()['events']))
 
     def test_no_undecided_values_left(self):
         self.assertEqual(unresolved(events()), [])

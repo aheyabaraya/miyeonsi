@@ -31,10 +31,47 @@ SEED = ROOT / 'db' / 'seed'
 LINES_DIR = ROOT / 'docs' / 'design' / 'scene-fill' / 'lines'
 REPORT_DIR = ROOT / 'docs' / 'design' / 'voice' / 'reports'
 REPORT_NAME = 'scene-fill-draft'
-EVENT_RE = re.compile(r'^p3\.common\.m(03|05|07|10)\.(entry|end|b\d)$')
-EVENT_FILE = {'03': 'ev.2024-03.opening', '05': 'ev.2024-05.festival', '07': 'ev.2024-07.summer', '10': 'ev.2024-10.exam'}
+BEAT_RE = re.compile(r'^(?P<event>.+)\.(?P<key>entry|end|b\d+)$')
 STAGE_RANGE = {'2024-03': [0, 20, 40, 60, 80], '2024-05': [20, 40, 60, 80], '2024-07': [40, 60, 80], '2024-10': [60, 80]}
-HEROINES = {'saeyan': ('cast.01', 'ENFP', '새얀'), 'lua': ('cast.04', 'INFP', '루아'), 'natsu': ('cast.08', 'ISTP', '나츠')}
+DEFAULT_STAGES = [0, 20, 40, 60, 80]
+
+
+def _table():
+    try:
+        from ..eventsys import event_table
+    except ImportError:   # loaded as a top-level `voice` package (yeardb, agentq): use the real package name
+        import sys
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from db.tools.eventsys import event_table
+    return event_table
+
+
+def _event_files():
+    """{beat prefix: design event ID} of the event table (m03 -> ev.2024-03.opening)."""
+    return {row['prefix']: row['eventID'] for row in _table().entries()}
+
+
+def _beat_ref(beat_id):
+    """(event table row, report scene key such as m05.b3, month YYYY-MM) of a seed beat ID, or None."""
+    m = BEAT_RE.match(beat_id or '')
+    row = _table().by_game(m.group('event')) if m else None
+    if row is None or row['gameEventID'] != m.group('event'):
+        return None
+    return row, f"{row['prefix']}.{m.group('key')}", row['monthKey']
+
+
+def _heroines():
+    """{speaker ID: (castID, MBTI, name)} of every cast an event table row binds, in table order."""
+    table = _table()
+    seed = {r['cast_id']: r for r in _jsonl('cast.jsonl')}
+    names = {r['speaker_id']: r['name'] for r in _jsonl('speaker.jsonl')}
+    out = {}
+    for row in table.entries():
+        for cid in table.slot_cast(row).values():
+            speaker = seed[cid]['speaker_id']
+            out.setdefault(speaker, (cid, seed[cid]['role_mbti'], names[speaker]))
+    return out
 RELATION = 'peer'
 STAGE_RANGES_FILE = ROOT / 'build' / 'eventsys' / 'stage_ranges.jsonl'
 CONTENT_TODO_CODES = ('VARIANT_MISSING', 'VARIANT_EXTRA')
@@ -62,7 +99,7 @@ def load_stage_ranges(path=None, rows=None):
 def _scene_ref(ev_row):
     """Design scene ID from the seed event's `sourceIDs` (`docs/design/scene-fill/scenes.json#<scene>`)."""
     for sid in (ev_row.get('extra_json') or {}).get('sourceIDs') or ():
-        if 'scenes.json#' in sid:
+        if sid.startswith('docs/design/scene-fill/') and '#' in sid:
             return sid.split('#', 1)[1]
     return None
 
@@ -85,11 +122,11 @@ def _exceptions(issues):
 
 def _report_scene(scene_id):
     """Report scene key (m03.entry, m03.b5, m03.end) of a lines-file scene ID."""
-    for mm, event_id in EVENT_FILE.items():
+    for prefix, event_id in _event_files().items():
         if scene_id == event_id + '.entry':
-            return f'm{mm}.entry'
+            return f'{prefix}.entry'
         if scene_id == event_id + '.ending':
-            return f'm{mm}.end'
+            return f'{prefix}.end'
     return scene_id
 
 
@@ -105,8 +142,8 @@ def voice_off_map(lines_dir=None):
         elif isinstance(value, list):
             for item in value:
                 walk(item, scene)
-    for fn in EVENT_FILE.values():
-        path = pathlib.Path(lines_dir or LINES_DIR) / f'{fn}.json'
+    for row in _table().entries():
+        path = _table().lines_path(row, lines_dir or LINES_DIR)
         for scene in json.loads(path.read_text(encoding='utf-8'))['scenes']:
             walk(scene, _report_scene(scene['sceneID']))
     return dict(out)
@@ -128,7 +165,7 @@ def cast_catalog():
 def _design_event(ev_row, scene_event):
     """Design (scene-fill) event a seed event belongs to, read from its `sourceIDs`; else itself."""
     for sid in (ev_row.get('extra_json') or {}).get('sourceIDs') or ():
-        if 'scenes.json#' in sid:
+        if sid.startswith('docs/design/scene-fill/') and '#' in sid:
             return scene_event.get(sid.split('#', 1)[1], ev_row['event_id'])
     return ev_row['event_id']
 
@@ -147,7 +184,7 @@ def first_meetings():
     for r in sorted(_jsonl('calendar_slot.jsonl'), key=lambda r: (dates[r['entry_id']], r['seq'])):
         if r.get('event_id') and r['event_id'] not in order:
             order[r['event_id']] = (dates[r['entry_id']], r['seq'])
-    scenes = json.loads((LINES_DIR.parent / 'scenes.json').read_text(encoding='utf-8'))
+    scenes = _table().load_scenes()
     scene_event = {s['sceneID']: e['eventID'] for e in scenes['events'] for s in e['scenes']}
     events = {r['event_id']: r for r in _jsonl('event.jsonl')}
     design = {eid: _design_event(r, scene_event) for eid, r in events.items()}
@@ -173,18 +210,19 @@ def first_meetings():
 def run():
     # Cast override layer (V10): cast.<castID>.voice.json extends the type profile when present.
     profiles = {}
+    HEROINES = _heroines()
     for cid, m, _ in HEROINES.values():
         own = PROFILES_DIR / f'cast.{cid}.voice.json'
         profiles[cid] = load_profile(own if own.is_file() else PROFILES_DIR / f'type.{m}.voice.json')
     player = load_profile(PROFILES_DIR / 'player.voice.json')
     catalog = cast_catalog()
-    registers = {mm: json.loads((LINES_DIR / f'{fn}.json').read_text(encoding='utf-8'))['registers']
-                 for mm, fn in EVENT_FILE.items()}
+    registers = {row['prefix']: json.loads(_table().lines_path(row, LINES_DIR).read_text(encoding='utf-8'))['registers']
+                 for row in _table().entries()}
     meetings, order = first_meetings()
     # Relation source (db/voice/relations.json); `voice relations --check` proves the seed cast.relation mirrors it.
     from .relations import relations_map
     relation_of = relations_map()
-    scenes = json.loads((LINES_DIR.parent / 'scenes.json').read_text(encoding='utf-8'))
+    scenes = _table().load_scenes()
     channel_of = {s['sceneID']: s.get('dialogueChannel', 'spoken') for e in scenes['events'] for s in e['scenes']}
     scene_event = {s['sceneID']: e['eventID'] for e in scenes['events'] for s in e['scenes']}
     seed_events = {r['event_id']: r for r in _jsonl('event.jsonl')}
@@ -201,13 +239,12 @@ def run():
     skipped = Counter()
     for r in _jsonl('event_line.jsonl'):
         beat_id = r.get('beat_id') or (r.get('option_id') or '').split('.choice.', 1)[0]
-        m = EVENT_RE.match(beat_id)
-        if not m:
+        found = _beat_ref(beat_id)
+        if not found:
             continue
-        mm = m.group(1)
-        month = f'2024-{mm}'
+        _row, scene, month = found
+        mm = _row['prefix']
         sp = r['speaker_id']
-        scene = f'm{mm}.{m.group(2)}'
         channel = channel_of.get(scene, 'spoken')   # scenes.json dialogueChannel (screen of the lines)
         base_ctx = {'lineID': r['line_id'], 'speakerID': sp, 'month': month, 'addressee': 'player', 'channel': channel,
                     'lineKind': 'response' if r['section'] == 'response' else 'beat_body', 'emotion': r.get('emotion_tag'),
@@ -228,7 +265,7 @@ def run():
             if key in ranges:
                 stages, source = ranges[key], SOURCE_RANGE
             else:
-                stages, source = STAGE_RANGE[month], SOURCE_APPROX
+                stages, source = STAGE_RANGE.get(month, DEFAULT_STAGES), SOURCE_APPROX
             sources[source] += 1
             ctx = {**base_ctx, 'roleMBTI': mbti, 'relation': relation_of.get(cid) or RELATION, 'affectionStage': stages,
                    'beforeFirstMeeting': before}
@@ -259,13 +296,13 @@ def run():
             skipped[sp] += 1
     options = defaultdict(list)
     for r in _jsonl('choice_option.jsonl'):
-        m = EVENT_RE.match(r['beat_id'])
-        if not m:
+        found = _beat_ref(r['beat_id'])
+        if not found:
             continue
         ctx = {'lineID': r['option_id'], 'speakerID': 'player', 'channel': 'choice', 'addressee': 'player',
-               'month': f'2024-{m.group(1)}'}
+               'month': found[2]}
         res = check_line(r['text'], player, ctx, cast_catalog=catalog)
-        row = {'lineID': r['option_id'], 'scene': f'm{m.group(1)}.{m.group(2)}', 'speaker': 'player', 'kind': 'choice',
+        row = {'lineID': r['option_id'], 'scene': found[1], 'speaker': 'player', 'kind': 'choice',
                'text': r['text'], 'verdict': res['verdict'], 'issues': res['issues'], '_line': res}
         options[r['beat_id']].append(row)
         rows.append(row)
@@ -323,7 +360,7 @@ def build_json(meta, rows, batches):
     return {**meta, 'summary': summarise(rows), 'batch': batches, 'lines': [_public(r) for r in rows]}
 
 
-LABEL = {'cast.01': '새얀 cast.01 (ENFP)', 'cast.04': '루아 cast.04 (INFP)', 'cast.08': '나츠 cast.08 (ISTP)',
+LABEL = {**{cid: f'{name} {cid} ({mbti})' for cid, mbti, name in _heroines().values()},
          'player': '플레이어 대사', 'choice': '선택지 글'}
 
 

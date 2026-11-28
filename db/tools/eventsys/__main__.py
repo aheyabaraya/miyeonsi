@@ -128,6 +128,7 @@ def main(argv=None):
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--storage', action='store_true', help='scenes: also hash the background files outside git')
     parser.add_argument('--block', help='scenes: print the line-agent scene context for one scene ID')
+    parser.add_argument('--heroines', action='store_true', help='budget: report the heroine_short events instead of R1-R13')
     parser.add_argument('--check', action='store_true', help='ranges: exit 1 if the generated files are stale; write nothing')
     args = parser.parse_args(argv)
     if args.command == 'score-table':
@@ -167,6 +168,12 @@ def main(argv=None):
             print('\n'.join(problems) if problems else
                   f"SCENES OK: {summary['events']} events, {summary['scenes']} scenes, {summary['backgrounds']} backgrounds")
         raise SystemExit(1 if problems else 0)
+    if args.command == 'budget' and args.heroines:
+        report = budget.heroine_report()
+        print(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=1) if args.json else '\n'.join(
+            f"{r['event']} {r['cast']} {r['mbti']}: decision beats {r['decisionBeats']}, R11 {r['R11']}, R12 {r['R12']}, "
+            f"start {r['start']}, after the event {r['afterEventMin']}..{r['afterEventMax']}, R3 {r['R3']}" for r in report))
+        return
     result = count.calculate() if args.command == 'count' else budget.calculate() if args.command == 'budget' else {
         'valid': True, 'unresolved': unresolved(events())}
     print(json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(',', ':')) if args.json else render(args.command, result))

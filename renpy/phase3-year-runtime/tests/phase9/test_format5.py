@@ -260,7 +260,10 @@ class ExportedSameGame(unittest.TestCase):
                 if step['from'] == here and step['to'] not in reach:
                     reach.add(step['to'])
                     frontier.append(step['to'])
-        self.assertIn(GAME['structureFingerprint'], reach)
+        # The last hop may be automatic: a structure that only adds events, nodes, choices or days to a reviewed one
+        # (the event table's first-meeting event) needs no new step (additive_compatible).
+        self.assertTrue(GAME['structureFingerprint'] in reach or any(
+            fp in L.INVENTORIES and save_contract.additive_compatible(L.INVENTORIES[fp], GAME['inventory']) for fp in reach))
         self.assertEqual(sorted(merge[0]['eventMerge']), ['p3.common.m03', 'p3.common.m05', 'p3.common.m07', 'p3.common.m10'])
         # The Lua catalog gained the 13 generated casts (#59): a new cast is a reviewed `mapped` step (policy `add`),
         # not an automatic additive one.

@@ -2,7 +2,8 @@
 import hashlib
 import json
 from pathlib import Path
-from .model import ROOT, events
+from . import event_table
+from .model import ROOT, registered_events
 
 SCENE_DIR = ROOT / 'docs/design/scene-fill'
 SEASON_BY_MONTH = {3: 'spring', 4: 'spring', 5: 'spring', 6: 'summer', 7: 'summer', 8: 'summer',
@@ -12,8 +13,8 @@ AXIS_BY_KIND = {'E/I': 'E/I', 'S/N': 'S/N', 'T/F': 'T/F', 'J/P': 'J/P'}
 
 
 def load(data=None):
-    """scenes.json (or an injected scenes document, e.g. a generated draft) with art backgrounds attached."""
-    scenes = json.loads(json.dumps(data)) if data is not None else json.loads((SCENE_DIR / 'scenes.json').read_text())
+    """The registered scene files merged (or an injected scenes document, e.g. a generated draft) with art backgrounds attached."""
+    scenes = json.loads(json.dumps(data)) if data is not None else event_table.load_scenes()
     registry = json.loads((SCENE_DIR / 'backgrounds.json').read_text())
     art = json.loads((SCENE_DIR / 'art.json').read_text())['scenes']
     for event in scenes['events']:
@@ -42,7 +43,7 @@ def check(storage=False, compiled=True, data=None):
     scenes, registry = load(data)
     problems = []
     enums = scenes['enums']
-    fixture = {e['eventID']: e for e in events()}
+    fixture = {e['eventID']: e for e in registered_events()}
     bg_ids = {b['backgroundID'] for b in registry['backgrounds']}
     total = 0
     for event in scenes['events']:

@@ -15,7 +15,20 @@ import json, pathlib, re
 from .hashing import AgentqError, sha256_bytes
 
 DIGEST_VERSION = 'd1'
-TYPES = {'cast.01': 'ENFP', 'cast.04': 'INFP', 'cast.08': 'ISTP'}
+def _types():
+    """{castID: MBTI} of every cast an event of the event table binds (the casts the line agent writes for)."""
+    from . import contracts
+    table = contracts.eventsys_module('event_table')
+    seed = {json.loads(l)['cast_id']: json.loads(l)['role_mbti'] for l in
+            (pathlib.Path(__file__).resolve().parents[3] / 'db/seed/cast.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()}
+    out = {}
+    for row in table.entries():
+        for cid in table.slot_cast(row).values():
+            out.setdefault(cid, seed[cid])
+    return out
+
+
+TYPES = _types()
 # Sections the line agent needs (the same basis the scene-fill writers used: README 10.1, plus 6, 7.10, 8, 11).
 SECTIONS = ('1', '3', '4', '5', '6', '7.3', '7.4', '7.10', '8', '9', '10', '11')
 SOURCE_DIR = pathlib.Path('docs/research/mbti/types')

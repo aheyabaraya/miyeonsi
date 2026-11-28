@@ -26,15 +26,19 @@ def prototype_year(year):
     their members, speakers and initial-profile values. Tests of the shipped data (format-5 story.json, the exported
     save fixtures, the real catalogs) keep reading YEAR and expect all 16 casts."""
     year = copy.deepcopy(year)
-    keep = [c for c in year['casts'] if c['gameCastID'] in PROTOTYPE_CASTS]
-    gone = [c for c in year['casts'] if c['gameCastID'] not in PROTOTYPE_CASTS]
+    # A generated cast stays when an event of the year already uses her (a heroine_short first meeting, event table).
+    used = {c for e in year['events'] for key in ('effectTargets', 'activeCastIDs') for c in e.get(key, [])}
+    used |= {e['gameCastID'] for e in year['events'] if e.get('gameCastID')}
+    wanted = set(PROTOTYPE_CASTS) | used
+    keep = [c for c in year['casts'] if c['gameCastID'] in wanted]
+    gone = [c for c in year['casts'] if c['gameCastID'] not in wanted]
     members = {c['canonicalMemberID'] for c in keep}
     year['casts'] = keep
     year['members'] = [m for m in year['members'] if m['canonicalMemberID'] in members]
     for c in gone:
         year['speakers'].pop(c['speakerID'], None)
     for profile in year['initialProfiles'].values():
-        profile['affection'] = {k: v for k, v in profile['affection'].items() if k in PROTOTYPE_CASTS}
+        profile['affection'] = {k: v for k, v in profile['affection'].items() if k in wanted}
     return year
 
 

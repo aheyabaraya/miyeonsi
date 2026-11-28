@@ -32,8 +32,8 @@ class AllEventModules(unittest.TestCase):
         if outcome not in self.runs:self.runs[outcome]=annual(CAT,outcome)
         return self.runs[outcome]
     def test_all51_bound_and_all97_choices_preserved(self):
-        self.assertEqual(set(CAT['narrativeBindings']),set(CAT['events']));self.assertEqual(len(CAT['events']),57)  # 51 + 4 F16 events + 2 quick endings
-        self.assertEqual(CAT['choiceIDs'],LEGACY['choiceIDs']);self.assertEqual(len(CAT['choiceIDs']),101+66+12)  # + scene-fill and quick-ending choices
+        self.assertEqual(set(CAT['narrativeBindings']),set(CAT['events']));self.assertEqual(len(CAT['events']),58)  # 51 + 4 F16 events + 2 quick endings + 1 heroine first meeting (event table)
+        self.assertEqual(CAT['choiceIDs'],LEGACY['choiceIDs']);self.assertEqual(len(CAT['choiceIDs']),101+66+12+6)  # + scene-fill and quick-ending choices + heroine first meeting (2 beats x 3, event table)
         self.assertEqual(CAT['calendarOrder'],LEGACY['calendarOrder']);self.assertEqual(CAT['boundaries'],LEGACY['boundaries'])
     def test_every_original_node_runtime_fields_preserved(self):
         for nid,old in LEGACY['nodes'].items():

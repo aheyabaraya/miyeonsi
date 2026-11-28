@@ -1,0 +1,65 @@
+{
+ "date": "2024-04-05",
+ "mode": "night",
+ "player": "새내기",
+ "developer": false,
+ "ending": null,
+ "endingSeen": false,
+ "endingTitle": null,
+ "completedEvents": [
+  "p3.common.m03",
+  "p3.m16.meet"
+ ],
+ "choicesMade": [
+  "p3.m16.meet.b1.choice.b",
+  "p3.m16.meet.b2.choice.b"
+ ],
+ "flags": {
+  "cast.01": [
+   "introduced"
+  ],
+  "cast.04": [
+   "introduced"
+  ],
+  "cast.08": [
+   "introduced",
+   "trend.down1"
+  ],
+  "cast.02": [],
+  "cast.03": [],
+  "cast.05": [],
+  "cast.06": [],
+  "cast.07": [],
+  "cast.09": [],
+  "cast.10": [],
+  "cast.11": [],
+  "cast.12": [],
+  "cast.13": [],
+  "cast.14": [],
+  "cast.15": [],
+  "cast.16": [
+   "introduced"
+  ]
+ },
+ "affection": {
+  "cast.01": 0,
+  "cast.04": 0,
+  "cast.08": 0,
+  "cast.02": 30,
+  "cast.03": 10,
+  "cast.05": 20,
+  "cast.06": 10,
+  "cast.07": 30,
+  "cast.09": 20,
+  "cast.10": 20,
+  "cast.11": 30,
+  "cast.12": 30,
+  "cast.13": 30,
+  "cast.14": 40,
+  "cast.15": 10,
+  "cast.16": 5
+ },
+ "structureFingerprint": "f1095099ff8e5b80682ec730c6bf541bd6c7eeeecc1f6bb898556c643f1bdf3f",
+ "storyFormat": 5,
+ "agendaRestByReducer": 0
+}
