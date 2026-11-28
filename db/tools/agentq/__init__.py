@@ -118,6 +118,10 @@ def _build_parser():
     gp = gsub.add_parser('promote')
     gp.add_argument('ids', nargs='*', type=int)
     gp.add_argument('--write-manuscript', action='store_true')
+    gw = gsub.add_parser('withdraw', help='make a human reject of an approved line take effect '
+                                          '(removes its approved-override row, candidate -> rejected)')
+    gw.add_argument('ids', nargs='*', type=int)
+    gw.add_argument('--write-manuscript', action='store_true')
     gv = gsub.add_parser('revert')
     gv.add_argument('id', type=int)
     gv.add_argument('--write-manuscript', action='store_true')
@@ -323,6 +327,8 @@ def dispatch(args, ctx):
                                    args.over_auto)
         if g == 'promote':
             return gate.cmd_promote(ctx, args.ids, args.write_manuscript)
+        if g == 'withdraw':
+            return gate.cmd_withdraw(ctx, args.ids or None, args.write_manuscript)
         if g == 'revert':
             return gate.cmd_revert(ctx, args.id, args.write_manuscript)
         if g == 'export':

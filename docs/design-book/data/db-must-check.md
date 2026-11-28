@@ -104,3 +104,8 @@
 - **사이트 결정 보내기는 400**: Supabase 변경함 제약이 네 사건을 박아 두었다. 마이그레이션 `20261128010000_event_table_chapters.sql`을 더했고 적용은 커맨더 몫(`supabase db push`). 적용 뒤 사이트 결정 → `collab pull --accept-reviews` 한 바퀴를 다시 확인해야 한다
 - 새 히로인 사건의 달력 날은 3/29 뒤여야 한다(개발 슬라이스가 달력 앞 세 날을 고정). 계산기 R1~R13은 루트 세 히로인만 보고, 히로인 사건은 `eventsys budget --heroines`가 따로 본다
 - 저장 호환 검사(`save_compat.py check`)는 main에서 이미 실패한다(#59 13명 추가). 이 PR의 새 날·새 사건은 추가형이지만 인벤토리·검토한 이전 줄은 Founder 승인 뒤에 만든다
+- 국소 수정 읽기(2026-11-28, [#local-edit-revisions](../parts/local-edit-revisions.md)): 읽기의 수정은 `db/tools/agentq/localedit.py` 한도(낱말 hunk ≤ 2, hunk ≤ 3, 한쪽 4어절, 남는 몫 0.45, 새 문장 없음, 끝 부호 같음, 어절 이동 없음)를 지나야 하고 모든 판에 같이 적용돼야 한다. 넘치면 초안을 두고 `revise_rejected_overedit`로 사이트에 간다. **구문 검사는 낱말 하나가 다른 행동의 낱말로 바뀌는 것을 못 본다.** 그래서 규칙을 모델 맥락 묶음의 한 글(`docs/design/model-context/editing-rules.md`, E1~E8)에 고정해 읽기·생성 패킷이 같은 글을 싣고, 읽기 답은 수정마다 `draftVerb`·`editedVerb`·`sameAction`을 진술한다(`false`와 글에 묶이지 않은 진술은 버림). **진술이 거짓인 `true`는 못 막는다** 한도는 Founder가 본 사례(받음 9, 막음 3)의 측정값에서 정했고 표본이 작다
+- `gate_reading` 표 개정: `prompt_id`·`proposal_json` 열과 새 상태. 읽기 프롬프트 파일을 제자리에서 고치면 캐시가 낡는다(키는 `prompt_id`): 고치면 새 판으로 올린다(이번에 `editor_reading.v3`). 규칙 글(`editing-rules.md`)을 고치면 `modelctx build`로 색인을 다시 만들어야 하고(안 하면 `MODELCTX_DRIFT`로 멈춤) 읽기·생성 입력 해시가 바뀐다
+- 승인 줄(검토 관문 이전 승인)을 사람이 거절하면 `gate decide ID reject`만으로는 시드에 그 줄이 남는다. `gate withdraw ID --write-manuscript`가 승인 원본 행을 빼고 시드를 다시 만든다
+- 생성 프롬프트 `heroine_reaction.v6`(−5 서운함)와 생성 패킷의 `sceneContext.modelContext`(고치는 규칙 글)로 장면 생성 패킷 입력 해시가 전부 바뀌었다. 옛 녹음은 낡아 건너뛰므로 다시 녹음한 것만 재생된다
+

@@ -34,6 +34,7 @@ REPO = TESTS.parent.parent
 sys.path.insert(0, str(TESTS))
 sys.path.insert(0, str(REPO))
 import test_generation_pipeline as gp  # noqa: E402  (Env, canned helpers, CLI)
+import test_local_edit as LOCAL  # noqa: E402  (edit entries with the action statement)
 
 EVENT, BEAT, LUA, SAEYAN = gp.EVENT, gp.BEAT, gp.LUA, gp.SAEYAN
 OPTS = gp.OPTS
@@ -296,6 +297,39 @@ class Promotion(unittest.TestCase):
         code, out, err = self.env.run('review', 'verify')
         self.assertEqual((code, out), (0, 'OK\n'), err)
 
+    def test_withdraw_makes_a_reject_of_an_approved_line_take_effect(self):
+        """Founder 2026-11-28 (#1): a line approved before the gate is live through the override source, and a reject
+        decision alone leaves it there (the candidate stays approved). Withdraw removes the row and rejects it."""
+        code, out, err = self.env.run('review', 'approve', '1', '--write-seed')
+        self.assertEqual(code, 0, err + out)
+        self.review()
+        code, out, err = self.env.run('gate', 'decide', '1', 'reject', '--note', 'Founder chat review')
+        self.assertEqual(code, 0, err + out)
+        self.assertTrue(self.env.overrides.read_text().strip())              # still live after the decision
+        before = self.env.overrides.read_text()
+        code, out, err = self.env.run('gate', 'withdraw', '1')              # preview: writes nothing
+        self.assertEqual(code, 0, err + out)
+        self.assertIn('WITHDRAW_PREVIEW 1 override row removed', out)
+        self.assertEqual(self.env.overrides.read_text(), before)
+        code, out, err = self.env.run('gate', 'withdraw', '1', '--write-manuscript')
+        self.assertEqual(code, 0, err + out)
+        self.assertIn('WITHDRAWN 1', out)
+        self.assertEqual(self.env.overrides.read_text(), '')
+        conn = self.env.conn()
+        self.assertEqual(conn.execute('SELECT review_status FROM candidate WHERE candidate_id=1').fetchone()[0], 'rejected')
+        conn.close()
+        code, out, err = self.env.run('review', 'verify')
+        self.assertEqual((code, out), (0, 'OK\n'), err)
+        code, out, err = self.env.run('gate', 'withdraw', '1')              # nothing left to withdraw for it
+        self.assertEqual(code, 1)
+        self.assertIn('G070', err)
+
+    def test_withdraw_refuses_a_candidate_without_a_reject_decision(self):
+        self.review()
+        code, out, err = self.env.run('gate', 'withdraw', '2')
+        self.assertEqual(code, 1)
+        self.assertIn('G070', err)
+
     def test_export_queue(self):
         self.review()
         mark_read(self.env.agent_db)
@@ -454,6 +488,111 @@ class TwoRouteReview(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertEqual(self.auto()[2], 'auto=fail(2)')               # the latest review decides, as before F127
         self.assertEqual(self.gate('decide', '2', 'pass')[0], 0)       # no second review is ever asked for
+
+
+class ReadFlow(unittest.TestCase):
+    """gate read end to end with synthetic model answers (editor_reading.v3): span edits for every tier, each with its action statement build the
+    revision, a tier left out or an over-edit keeps the draft with status revise_rejected_overedit, and the kept
+    draft still reaches the site export with the reading's note."""
+
+    ANSWERS = {
+        1: {'verdict': 'revise', 'reading': '「따로 모아 둘게」가 어색하다. 같은 뜻으로 「따로 챙겨 둘게」로 고친다.',
+            'edits': {'casual': [LOCAL.edit('따로 모아 둘게', '따로 챙겨 둘게')],
+                      'polite': [LOCAL.edit('따로 모아 둘게요', '따로 챙겨 둘게요')]}},
+        2: {'verdict': 'revise', 'reading': '「같이 살려 보자」가 어색하다.',
+            'edits': {'casual': [LOCAL.edit('같이 살려 보자', '함께 살려 보자')]}},      # the polite tier is left out
+        3: {'verdict': 'pass', 'reading': '앞 줄에 자연스럽게 이어진다.', 'edits': None},
+    }
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = GateEnv(self.tmp.name)
+        self.env.can(LUA, LUA_LINES)
+        code, out, err = self.env.generate(LUA, extra=('--canned', str(self.env.canned)))
+        self.assertEqual(code, 0, err + out)
+        self.runner = gp.sub('runner')
+        self.saved = self.runner.run
+        _runner, review = fake_reviewer({})
+        self.reads = []
+        self.read_prompts = []
+
+        def run(prompt_text, key, label, execution, repo_root, runs_dir, canned=None, record_dir=None, timeout=None,
+                meta=None):
+            if meta.get('kind') != 'editor_reading':
+                return review(prompt_text, key, label, execution, repo_root, runs_dir, canned, record_dir, timeout, meta)
+            cid = meta['candidateID']
+            self.reads.append(cid)
+            self.read_prompts.append(prompt_text)
+            run_id = str(uuid.uuid4())
+            d = pathlib.Path(runs_dir) / run_id
+            d.mkdir(parents=True)
+            body = json.dumps(dict({'outputSchemaVersion': 3, 'kind': 'editor_reading', 'packetHash': key,
+                                    'candidateID': cid}, **self.ANSWERS[cid]), ensure_ascii=False)
+            (d / 'events.jsonl').write_text(json.dumps({'type': 'text', 'data': body}, ensure_ascii=False) + '\n',
+                                            encoding='utf-8')
+            receipt = {'run_id': run_id, 'provider': execution['provider'], 'model': execution['model'],
+                       'effort': execution['effort'], 'status': 'provider_completed', 'exit_code': 0,
+                       'reported_model_ids': ['synthetic'], 'elapsed_seconds': 0.1}
+            (d / 'receipt.json').write_text(json.dumps(receipt), encoding='utf-8')
+            return run_id, receipt
+        self.runner.run = run
+
+    def tearDown(self):
+        self.runner.run = self.saved
+        self.tmp.cleanup()
+
+    def rows(self):
+        conn = self.env.conn()
+        try:
+            return {r['candidate_id']: dict(r) for r in conn.execute('SELECT * FROM gate_reading')}
+        finally:
+            conn.close()
+
+    def test_every_tier_edited_keeps_the_revision_and_a_missing_tier_keeps_the_draft(self):
+        code, out, err = self.env.run('gate', 'read')
+        self.assertEqual(code, 0, err + out)
+        self.assertIn('READ 2 verdict=revise_rejected_overedit', out)
+        self.assertIn('tier_missing', out)
+        rows = self.rows()
+        self.assertEqual({k: r['prompt_id'] for k, r in rows.items()}, {1: 'editor_reading.v3', 2: 'editor_reading.v3',
+                                                                        3: 'editor_reading.v3'})
+        self.assertEqual(rows[1]['verdict'], 'revise')
+        self.assertEqual(json.loads(rows[1]['revision_json']),
+                         {'casual': '응, 상자부터 하자. 장식은 내가 따로 챙겨 둘게.',
+                          'polite': '네, 상자부터 해요. 장식은 제가 따로 챙겨 둘게요.'})
+        self.assertIn(rows[1]['revision_check'], ('pass', 'warn'))
+        self.assertEqual((rows[2]['verdict'], rows[2]['revision_json']), ('revise_rejected_overedit', None))
+        self.assertEqual({f['code'] for f in json.loads(rows[2]['proposal_json'])['findings']}, {'tier_missing'})
+        self.assertEqual((rows[3]['verdict'], rows[3]['proposal_json']), ('pass', None))
+
+    def test_the_reading_prompt_carries_the_pinned_editing_rules(self):
+        import hashlib
+        source = REPO / 'docs/design/model-context/editing-rules.md'
+        self.env.run('gate', 'read')
+        self.assertEqual(len(self.read_prompts), 3)
+        for text in self.read_prompts:
+            self.assertIn('## E3 Never swap one action for another', text)
+            self.assertIn(hashlib.sha256(source.read_bytes()).hexdigest(), text)
+            self.assertNotIn('{{', text)
+
+    def test_a_read_is_cached_per_prompt_and_the_kept_draft_reaches_the_site(self):
+        self.env.run('gate', 'read')
+        self.assertEqual(sorted(self.reads), [1, 2, 3])
+        code, out, err = self.env.run('gate', 'read')
+        self.assertEqual(code, 0, err + out)
+        self.assertEqual(sorted(self.reads), [1, 2, 3])                      # nothing re-read
+        self.assertIn('READ_CACHED 2', out)
+        code, out, err = self.env.run('gate', 'review')
+        self.assertEqual(code, 0, err + out)
+        queue = pathlib.Path(self.tmp.name) / 'queue.json'
+        self.assertEqual(self.env.run('gate', 'export', '--out', str(queue))[0], 0)
+        items = {i['candidateID']: i for i in json.loads(queue.read_text(encoding='utf-8'))['items']}
+        self.assertEqual(sorted(items), [1, 2, 3])
+        self.assertEqual(items[2]['reading']['verdict'], 'revise_rejected_overedit')
+        self.assertIsNone(items[2]['reading']['revision'])                   # the human sees the draft and the note
+        self.assertEqual(set(items[1]['reading']['revision']), {'casual', 'polite'})
+        self.assertEqual([l['text'] for l in items[2]['lines']],
+                         [LUA_LINES[OPTS[1]]['casual'], LUA_LINES[OPTS[1]]['polite']])
 
 
 class TrialReplay(unittest.TestCase):

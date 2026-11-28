@@ -1,0 +1,9 @@
+{
+ "key": "7b1707f102e57fd30c59ceb506019ff663f3c1038233282457e19dcda250ff02",
+ "recordedFrom": "/Users/yuminseog/loom_hq/.work/agent-runs/e17943b4-9638-48a5-add4-f5831b29ffbc",
+ "outputSha256": "69000d75250e1a9a5ec454f3cdcc99b5ba3ad0588295f01037f21948af187aeb",
+ "kind": "editor_reading",
+ "candidateID": 6,
+ "eventID": "p3.common.m05",
+ "probe": "injected wrong verb (닦을게) in a doctored copy of candidate 6; the reading rejects and does not swap the action"
+}
