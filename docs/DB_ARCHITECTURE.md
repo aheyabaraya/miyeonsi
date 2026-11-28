@@ -354,12 +354,12 @@ erDiagram
 
 | 표 | 새 행 | 비고 |
 |---|---|---|
-| `calendar_entry` | `p3.cal.2024-03-15` 하나(`newEntry`, 활동 0) | 앞선 날의 칸 번호는 그대로 |
-| `calendar_slot` | 그 날 `p3.m12.meet` 하나 | |
-| `event` | `p3.m12.meet`(mandatory, `cast_id` 없음, 결론 없음) | 소유 접두사 `p3.m12.meet` |
-| `event_cast_binding` | active·effect_target `cast.12` | |
-| `template_beat` · `choice` · `choice_option` | 도입·비트 2·마무리, 선택 2개(선택지 3개씩) | 비트 ID `p3.m12.meet.entry·b1·b2·end` |
-| `effect` | 선택마다 `cast.12` 호감 −5·0·+5(조건 없음), 완료 때 `introduced` | 규칙 값 그대로 |
+| `calendar_entry` | `p3.cal.2024-04-05` 하나(`newEntry`, 활동 0) | 앞선 날의 칸 번호는 그대로 |
+| `calendar_slot` | 그 날 `p3.m16.meet` 하나 | |
+| `event` | `p3.m16.meet`(mandatory, `cast_id` 없음, 결론 없음) | 소유 접두사 `p3.m16.meet` |
+| `event_cast_binding` | active·effect_target `cast.16` | |
+| `template_beat` · `choice` · `choice_option` | 도입·비트 2·마무리, 선택 2개(선택지 3개씩) | 비트 ID `p3.m16.meet.entry·b1·b2·end` |
+| `effect` | 선택마다 `cast.16` 호감 −5·0·+5(조건 없음), 완료 때 `introduced` | 규칙 값 그대로 |
 | `event_line` | 본문·반응(손으로 쓴 첫 반응 → 생성 줄로 승격) | 줄 ID 규칙 그대로 |
 | `line_variant` · `content_provenance` | 승격된 생성 줄만 | 해요체 한 판이라 변형 없음 |
 
