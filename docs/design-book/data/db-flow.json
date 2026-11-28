@@ -1,6 +1,6 @@
 {
  "_about": "Node graph of the production-DB flow shown by docs/design-book/db-graph.html. Update in the same PR whenever a tool, file, check code or data path changes (docs/process/DESIGN_REVIEW_PROCESS.md). text is Markdown.",
- "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review) · 원고 검토 관문(gate review → 사람 결정 CLI·협업 → gate promote → 원고, DB-06 manuscript_promote) · 관계 원본 relations.json · --route(Grok·Claude) · trial · 2026-11-28 배포 빈 설정 막기(SITE_CONFIG_EMPTY) · −5 반응 두 검토 경로(needs_second_review)",
+ "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review) · 원고 검토 관문(gate review → 사람 결정 CLI·협업 → gate promote → 원고, DB-06 manuscript_promote) · 관계 원본 relations.json · --route(Grok·Claude) · trial · 2026-11-28 배포 빈 설정 막기(SITE_CONFIG_EMPTY) · −5 반응 두 검토 경로(needs_second_review) · 2026-11-28 사건 표(event-table.json)와 히로인 첫 만남 사건 세이라(cast.12) 한 바퀴: scene-gen → 원고 → generate → gate review·read → 협업 → 시드",
  "columns": [
   20,
   270,
@@ -843,7 +843,7 @@
    "col": 1,
    "y": 480,
    "title": "장면 데이터",
-   "sub": "scenes.json · 30장면",
+   "sub": "scenes.json 30장면 + 히로인 장면 파일(사건 표)",
    "kind": "seed",
    "in": [
     {
@@ -856,6 +856,10 @@
     },
     {
      "label": "협업 도구 편집",
+     "type": "src"
+    },
+    {
+     "label": "사건 표(장면 파일)",
      "type": "src"
     }
    ],
@@ -915,6 +919,10 @@
     {
      "label": "승격된 생성 대사",
      "type": "agent"
+    },
+    {
+     "label": "사건 표(원고 파일)",
+     "type": "src"
     }
    ],
    "out": [
@@ -1081,6 +1089,10 @@
     {
      "label": "장소 등록부·기획서 쪽",
      "type": "src"
+    },
+    {
+     "label": "사건 표·히로인 템플릿",
+     "type": "src"
     }
    ],
    "out": [
@@ -1151,6 +1163,10 @@
     {
      "label": "관계·첫 만남",
      "type": "src"
+    },
+    {
+     "label": "사건 표(후보 거르기)",
+     "type": "src"
     }
    ],
    "out": [
@@ -1214,6 +1230,22 @@
     }
    ],
    "text": "원고 줄 바꿈 + 승인 원본 그 칸 삭제 + seed-scenes(준비 사본, `lines_dir`) + 시드 검사 → job(이전 바이트 백업 → 원자 교체 → 대기열 커밋). 중단은 `review recover`, 되돌리기는 `gate revert`. 권한 `MIYEONSI_SEED_AUTHORITY=db-seed`."
+  },
+  {
+   "id": "evtable",
+   "col": 0,
+   "y": 1050,
+   "title": "사건 표",
+   "sub": "event-table.json · 사건 5 · 틀 2종",
+   "kind": "src",
+   "in": [],
+   "out": [
+    {
+     "label": "사건 목록·접두사·달력 칸",
+     "type": "src"
+    }
+   ],
+   "text": "`docs/design/scene-fill/event-table.json`: 파이프라인이 다루는 사건의 한 장짜리 목록(사건 ID·게임 사건 ID·비트 접두사·틀 종류 `common_slots`/`heroine_short`·장면 파일·원고 파일·소유 시드 접두사·달력 칸, 새 날 `newEntry`). `seed-scenes`·패킷 v3·`gate`·`line-review`·`scene-gen`·말투 보고·관계 검사·협업 사이트가 `eventsys/event_table.py`로 읽는다. 사건을 더하는 일은 이 표 한 줄과 사건 자료(템플릿·장면·원고)다. 히로인 틀 `heroine_short`(2026-11-28): 한 명이 늘 나오는 첫 만남 사건, 템플릿 `fixtures/heroine.events.json`, 계산기는 `budget --heroines`가 따로 본다."
   }
  ],
  "links": [
@@ -1660,6 +1692,30 @@
    "out": 4,
    "to": "supa",
    "in": 0
+  },
+  {
+   "from": "evtable",
+   "out": 0,
+   "to": "scenefill",
+   "in": 3
+  },
+  {
+   "from": "evtable",
+   "out": 0,
+   "to": "scenegen",
+   "in": 2
+  },
+  {
+   "from": "evtable",
+   "out": 0,
+   "to": "gate",
+   "in": 2
+  },
+  {
+   "from": "evtable",
+   "out": 0,
+   "to": "lines",
+   "in": 2
   }
  ]
 }
