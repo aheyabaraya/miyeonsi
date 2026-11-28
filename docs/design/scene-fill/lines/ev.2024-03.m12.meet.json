@@ -65,7 +65,27 @@
       },
       {
        "speaker": "m12",
-       "text": "고마워요. 그 말 한마디에 분위기가 확 풀리네요."
+       "text": "저도 같이 괜찮다고 말할게요. 그렇게 생각해 주셔서 고마워요.",
+       "generated": {
+        "tiers": {},
+        "emotionTag": "moved",
+        "candidateID": 11,
+        "runID": "37592f16-2cab-42dd-b9e3-21d3a30eb180",
+        "inputHash": "3db40655b500c2e7ed60f2db0ae824af93fc5aeb4cdf3b05332b2f003098b55b",
+        "approvedAt": "2026-11-28T05:42:16Z",
+        "generatedBy": "grok/grok-4.6/xhigh",
+        "reviewedBy": "grok/grok-4.6/xhigh run 62364cb3-8a6c-4c62-a81d-68a037fdba24",
+        "reviewVerdict": "pass",
+        "reviewScore": 4,
+        "decision": "pass",
+        "decidedBy": "new-heroine-cycle-test-2026-11-28",
+        "decisionSource": "cli",
+        "decidedAt": "2026-11-28T05:42:11Z",
+        "replaced": {
+         "speaker": "m12",
+         "text": "고마워요. 그 말 한마디에 분위기가 확 풀리네요."
+        }
+       }
       }
      ]
     },
@@ -113,7 +133,27 @@
       },
       {
        "speaker": "m12",
-       "text": "잘됐어요! 가면서 동아리들 이야기도 들려드릴게요."
+       "text": "정말요? 같이 이야기할 수 있어서 저녁이 벌써 기대돼요.",
+       "generated": {
+        "tiers": {},
+        "emotionTag": "flutter",
+        "candidateID": 13,
+        "runID": "ecd6c382-d4b6-4261-8859-52353567699b",
+        "inputHash": "18d10027385e02be5efd354ca8eff5fed6887c154885eb99390016098b11ddd1",
+        "approvedAt": "2026-11-28T05:42:16Z",
+        "generatedBy": "grok/grok-4.6/xhigh",
+        "reviewedBy": "grok/grok-4.6/xhigh run 62364cb3-8a6c-4c62-a81d-68a037fdba24",
+        "reviewVerdict": "pass",
+        "reviewScore": 4,
+        "decision": "edit_pass",
+        "decidedBy": "new-heroine-cycle-test-2026-11-28",
+        "decisionSource": "cli",
+        "decidedAt": "2026-11-28T05:42:12Z",
+        "replaced": {
+         "speaker": "m12",
+         "text": "잘됐어요! 가면서 동아리들 이야기도 들려드릴게요."
+        }
+       }
       }
      ]
     },
