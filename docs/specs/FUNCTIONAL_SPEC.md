@@ -879,7 +879,7 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 
 ## 사건 표 · 새 히로인 한 바퀴 (2026-11-28) · 브랜치 `claude/event-table-cycle`
 
-한 줄 요약: 파이프라인이 다루는 사건을 코드 목록이 아니라 데이터 한 장(사건 표)으로 옮겼고, 그 표에 13명 중 한 명(세이라, `cast.12`)의 첫 만남 사건을 한 줄 더해 관계 → 사건 → 대사 → 편집자 읽기 → 협업 검토 → 원고 → 게임이 한 번 이어지게 했다. 설계도 장: [event-table-cycle](../design-book/parts/event-table-cycle.md). 실행 기록: [docs/portfolio/2026-11-28-new-heroine-cycle.md](../portfolio/2026-11-28-new-heroine-cycle.md).
+한 줄 요약: 파이프라인이 다루는 사건을 코드 목록이 아니라 데이터 한 장(사건 표)으로 옮겼고, 그 표에 13명 중 한 명(모아, `cast.16`)의 첫 만남 사건을 한 줄 더해 관계 → 사건 → 대사 → 편집자 읽기 → 협업 검토 → 원고 → 게임이 한 번 이어지게 했다. 설계도 장: [event-table-cycle](../design-book/parts/event-table-cycle.md). 실행 기록: [docs/portfolio/2026-11-28-new-heroine-cycle.md](../portfolio/2026-11-28-new-heroine-cycle.md).
 
 | 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
 |---|---|---|---|---|

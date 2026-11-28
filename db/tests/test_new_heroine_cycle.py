@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""New-heroine cycle (2026-11-28): replay of the recorded model runs for ev.2024-04.m16.meet (모아, cast.16).
+
+Offline. The cycle ran live once (portfolio: docs/portfolio/2026-11-28-new-heroine-cycle.md) and recorded every model
+run under db/tests/fixtures/agentq_canned/<input hash>/. This test replays the two recordings that depend only on
+repository inputs (the scene draft and the heroine reactions) through the same checks, and checks the recordings of
+the reviews and the editor readings against the manuscript. A recording whose inputs changed since is stale: the test
+skips with the hash to re-record, like the other recorded-run tests."""
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+
+REPO = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO))
+CANNED = REPO / 'db/tests/fixtures/agentq_canned'
+EVENT = 'ev.2024-04.m16.meet'
+GAME_EVENT = 'p3.m16.meet'
+CAST = 'cast.16'
+
+
+def cli(tmp, *args):
+    run = subprocess.run(
+        [sys.executable, str(REPO / 'db/tools/agentq.py'), '--agent-db', str(pathlib.Path(tmp) / 'agent.db'),
+         '--runs-dir', str(pathlib.Path(tmp) / 'runs'), *args],
+        cwd=REPO, capture_output=True, text=True)
+    return run.returncode, run.stdout, run.stderr
+
+
+def recordings():
+    for meta in sorted(CANNED.glob('*/meta.json')):
+        yield meta.parent, json.loads(meta.read_text(encoding='utf-8'))
+
+
+def receipts_for(kind):
+    """[(recording folder, receipt)] of the recordings whose meta.json `kind` is `kind`."""
+    out = []
+    for folder, meta in recordings():
+        if meta.get('kind') == kind and (folder / 'receipt.json').is_file():
+            out.append((folder, json.loads((folder / 'receipt.json').read_text(encoding='utf-8'))))
+    return out
+
+
+class Replay(unittest.TestCase):
+    def test_scene_draft_replays_and_passes(self):
+        from db.tools.agentq import scenegen
+        from db.tools.agentq.packet import load_registry
+        execution = {k: load_registry(REPO / 'db/agent_registry.json')['execution'][k]
+                     for k in ('host', 'provider', 'model', 'effort')}
+        packet = scenegen.build_packet(REPO, EVENT)
+        _bundle, h = scenegen.bundle_for(REPO, packet, (REPO / 'db/prompts/scene_draft.v1.md').read_bytes(), execution)
+        if not (CANNED / h).is_dir():
+            self.skipTest(f'recording is stale for the current inputs ({h[:12]}); re-record with scene-gen --record')
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, err = cli(tmp, 'scene-gen', '--event', EVENT, '--canned', str(CANNED))
+        self.assertEqual(code, 0, err + out)
+        self.assertIn('mode=canned', out)
+        self.assertIn('check=pass', out)
+
+    def test_heroine_reactions_replay_through_ingest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, err = cli(tmp, 'generate', '--event', GAME_EVENT, '--cast', CAST, '--dry-run')
+            self.assertEqual(code, 0, err + out)
+            hashes = [line.split('hash=')[1].split()[0] for line in out.splitlines() if line.startswith('PACKET ')]
+            self.assertEqual(len(hashes), 2, out)
+            missing = [h for h in hashes if not (CANNED / h).is_dir()]
+            if missing:
+                self.skipTest(f'recording is stale for the current inputs ({missing[0][:12]}); re-record with generate --record')
+            code, out, err = cli(tmp, 'generate', '--event', GAME_EVENT, '--cast', CAST, '--canned', str(CANNED))
+        self.assertEqual(code, 0, err + out)
+        self.assertEqual(out.count('INGESTED'), 2, out)
+        self.assertEqual(out.count('voice=pass'), 6, out)
+        self.assertEqual(out.count('score=match'), 6, out)
+
+
+class Recordings(unittest.TestCase):
+    def manuscript(self):
+        doc = json.loads((REPO / f'docs/design/scene-fill/lines/{EVENT}.json').read_text(encoding='utf-8'))
+        return [item for scene in doc['scenes'] for opt in scene.get('options', []) for item in opt.get('reactions', [])
+                if 'generated' in item]
+
+    def test_promoted_lines_point_at_recorded_runs(self):
+        promoted = self.manuscript()
+        if not promoted:
+            self.skipTest('no line has been promoted into the manuscript yet')
+        known = {f.name: json.loads((f / 'receipt.json').read_text(encoding='utf-8')) for f, _m in recordings()
+                 if (f / 'receipt.json').is_file()}
+        for item in promoted:
+            gen = item['generated']
+            self.assertIn(gen['inputHash'], known, f"no recording for candidate {gen['candidateID']}")
+            receipt = known[gen['inputHash']]
+            self.assertEqual(receipt['status'], 'provider_completed')
+            self.assertEqual(receipt['exit_code'], 0)
+            self.assertEqual((receipt['provider'], receipt['model'], receipt['effort']), ('grok', 'grok-4.6', 'xhigh'))
+            self.assertIn(gen['decisionSource'], ('site', 'cli'))
+
+    def test_recorded_editor_readings_parse(self):
+        readings = receipts_for('editor_reading')
+        if not readings:
+            self.skipTest('no recorded editor reading')
+        from db.tools.agentq import output
+        for folder, receipt in readings:
+            events = [json.loads(l) for l in (folder / 'events.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()]
+            text = ''.join(e.get('data', '') for e in events if isinstance(e, dict))
+            obj = output.extract_json_object(text)
+            self.assertEqual(obj['kind'], 'editor_reading')
+            self.assertIn(obj['verdict'], ('pass', 'revise', 'reject'))
+            self.assertEqual(obj['verdict'] == 'revise', isinstance(obj['revision'], str))
+
+    def test_gate_reviews_cover_both_routes_for_minus_five(self):
+        reviews = receipts_for('manuscript_gate')
+        if not reviews:
+            self.skipTest('no recorded gate review')
+        providers = {r.get('provider') for _f, r in reviews}
+        self.assertEqual(providers, {'grok', 'claude'})   # F127: the -5 reactions got both routes
+
+
+if __name__ == '__main__':
+    unittest.main()

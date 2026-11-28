@@ -354,8 +354,12 @@ class LineReview(unittest.TestCase):
             code, out, err = env.run('line-review', '--no-model', '--out', tmp)
             self.assertEqual(code, 0, err)
             data = json.loads((pathlib.Path(tmp) / 'line-review.json').read_text(encoding='utf-8'))
-            self.assertEqual(data['summary']['lines'], 350)
-            self.assertEqual(data['summary']['moodNotRun'], 350)
+            # The four common events hold the 350 prototype lines; the event table adds the heroine events' lines.
+            common = [l for l in data['lines'] if l['eventID'] in
+                      ('ev.2024-03.opening', 'ev.2024-05.festival', 'ev.2024-07.summer', 'ev.2024-10.exam')]
+            self.assertEqual(len(common), 350)
+            self.assertGreater(data['summary']['lines'], 350)
+            self.assertEqual(data['summary']['moodNotRun'], data['summary']['lines'])
             self.assertEqual(data['summary']['both'], 0)
 
     def test_validate_review(self):
