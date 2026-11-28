@@ -108,7 +108,8 @@ flowchart LR
 - **새 히로인 멤버는 밖에서 온다.** 16명의 멤버가 모두 이미 있어서 `register heroine`을 실제로 쓴 적은 없다. 시험은 `cast.14`의 시드 행을 지우고 다시 등록해 같은 행이 나오는지(`test_registering_cast_14_again_reproduces_her_seed_rows`) 본다. 17번째 멤버(이름·초상 그림)는 멤버 가져오기 쪽 일이다.
 - **저장 호환 승인은 사람이 적는다.** 배역을 더하면 이전 줄 초안의 `approvedBy`가 `NEEDS-APPROVAL-REFERENCE`이고 `save_compat check`가 실패한다(= 병합 불가). 껍데기 사건은 구조를 바꾸지 않아 해당 없다.
 - **협업 마이그레이션은 적용 전이다.** `20261128020000_collab_chapter_lookup.sql`을 적용하기 전에는 사이트가 옛 제약(`20261128010000`)으로 동작한다. 적용 뒤 `collab chapters sync --apply`로 조회표를 채워야 한다(마이그레이션이 지금 표의 5행을 먼저 넣는다).
-- **`review verify` 단계는 공유 대기열 상태에 따른다.** 같은 컴퓨터의 다른 세션이 대기열을 바꾸면 이 PR과 상관없이 FAIL이 날 수 있다(아래 「확인」).
+- **`review verify` 단계는 공유 대기열 상태에 따른다.** 다른 세션이 대기열을 바꾸는 동안에는 이 PR과 상관없이 FAIL이 날 수 있다(#63 병합 전에 그랬고, 병합 뒤에는 PASS다).
+- **증명 사건은 `generate` 녹음 하나를 낡게 만든다.** 등록은 관계 원본(`relations.json`)을 바꾸고, 그 해시가 모델 맥락 묶음에 들어가 생성 패킷 입력 해시가 바뀐다(#63 뒤). 그래서 모아(`cast.16`) 반응 재생 시험 `test_heroine_reactions_replay_through_ingest`가 「녹음이 낡았다」로 건너뛴다(통과하던 시험이 건너뜀으로 바뀜). 다시 녹음하려면 모델 실행(`generate --record`)이 든다. 등록 한 번마다 같은 일이 생긴다(검토할 것 4).
 - **시험 기대값을 데이터로 바꿨다.** 사건·선택·달력 날·배역 개수는 더 이상 박지 않는다. 옛 51사건·101선택·125조건만 얼린 값이다. 마이그레이션 단계 수도 폴더에서 센다(main에서 실패하던 시험 3개가 이것이었다).
 - 제작 지도: 흐름 노드 3개(`register`·`premerge`·`chapters`)와 항상 확인할 것 6줄을 갱신했다. 사건 틀·비트 규칙은 바뀌지 않았다(`event-flow.json` 변경 없음).
 
@@ -118,9 +119,9 @@ flowchart LR
 
 | 무엇 | 결과 |
 |---|---|
-| 껍데기 사건 드라이런·실제 등록(복사본 점검) | 종료 0. 21단계 중 20 PASS, 1 HOLD(`review verify`: 다른 세션이 공유 검토 대기열을 바꿔 이 변경과 무관하게 `MISMATCH not_approved 1`, `--allow-fail`로 명시해서 받아들임) |
-| `scripts/premerge.sh`(실제 저장소) | 종료 1. 20 PASS, 1 FAIL(위와 같은 `review verify`), 약 35~45초, 다시 쓴 증거 파일 1개 되돌림 |
-| `db/tests` 전체 | 종료 0, 건너뜀 4(기준선과 같음). 기준선에서는 3개 실패(`14`·`013` 박힘)였다 |
+| 껍데기 사건 드라이런·실제 등록(복사본 점검, #63 병합 전) | 종료 0. 21단계 중 20 PASS, 1 HOLD(`review verify`: 그때 다른 세션이 공유 검토 대기열을 바꿔 `MISMATCH not_approved 1`, `--allow-fail`로 명시해서 받아들임) |
+| `scripts/premerge.sh`(실제 저장소, #63 병합 뒤) | 종료 0. **21 PASS, 0 FAIL, 0 HOLD**, 60초, 다시 쓴 증거 파일 1개 되돌림 |
+| `db/tests` 전체(#63 병합 뒤) | 종료 0, 498개, 건너뜀 5: 기준선(main) 4개와 같은 것 4개 + 증명 사건 때문에 낡아진 모아 반응 재생 1개 |
 | 새 시험 | `test_register`(등록·거절·`cast.14` 다시 등록·저장 호환 초안), `test_collab_chapters`, `test_verify` |
 | 실행하지 않은 것 | 모델 실행(`scene-gen` 이후 전부), 협업 마이그레이션 원격 적용·`sync --apply`, Ren'Py, 실제 사이트 |
 
