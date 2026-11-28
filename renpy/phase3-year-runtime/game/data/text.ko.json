@@ -2082,7 +2082,8 @@
    "base": "나츠는 볼링장 쪽에서 눈을 떼지 않았다."
   },
   "p3.common.m07.b3.choice.a.line.002": {
-   "base": "좋아! 첫 곡은 내가 고를게. 다들 들어와!"
+   "base": "와, 더운데 거긴 딱이지! 자, 지금 다 같이 들어가자.",
+   "baseTier": "casual"
   },
   "p3.common.m07.b3.choice.a.line.003": {
    "base": "큰 소리 나는 방은, 난 좀 힘들 것 같은데."
@@ -2097,7 +2098,8 @@
    "base": "응, 그게 좋겠어. 이 정도 인원이 편해."
   },
   "p3.common.m07.b3.choice.c.line.001": {
-   "base": "그래, 억지로 끌고 가는 건 재미없지."
+   "base": "음, 그럼 각자 정하자. 난 저 간판 쪽에서 기다릴게.",
+   "baseTier": "casual"
   },
   "p3.common.m07.b3.choice.c.line.002": {
    "base": "그럼 난 조금만 더 생각해 볼게."

@@ -20979,7 +20979,7 @@
                   {
                     "id": "p3.common.m07.b3.choice.a.line.002",
                     "speaker": "saeyan",
-                    "text": "좋아! 첫 곡은 내가 고를게. 다들 들어와!",
+                    "text": "와, 더운데 거긴 딱이지! 자, 지금 다 같이 들어가자.",
                     "condition": {
                       "kind": "flag",
                       "scope": "relationship",
@@ -21089,7 +21089,7 @@
                   {
                     "id": "p3.common.m07.b3.choice.c.line.001",
                     "speaker": "saeyan",
-                    "text": "그래, 억지로 끌고 가는 건 재미없지.",
+                    "text": "음, 그럼 각자 정하자. 난 저 간판 쪽에서 기다릴게.",
                     "condition": {
                       "kind": "flag",
                       "scope": "relationship",

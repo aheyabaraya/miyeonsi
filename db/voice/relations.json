@@ -63,8 +63,25 @@
   "howTo": "새 배역은 casts에 한 줄을 더한다: castID·speakerID·nameKo·mbti, Founder가 정한 relation과 결정 번호, firstMeeting(시드에서 introduced를 켜는 사건), timeline(달마다 기본 판). 정해지지 않은 값은 비우지 말고 openQuestions에 적고 그 배역의 생성은 멈춘다(relations.spec이 R-gap으로 실패).",
   "required": ["castID", "speakerID", "nameKo", "mbti", "relation", "relationKo", "relationDecisions", "firstMeeting", "timeline"]
  },
+ "pendingCasts": [
+  {"mbti": "ENFJ", "castID": null, "relation": "unknown", "firstMeeting": "unknown", "timeline": "unknown",
+   "question": "배역 이름·관계(동기·선배·조교)·첫 만남 사건·시간표를 Founder가 정해야 한다. 기획서 3쪽은 16명이 선배·동기·조교라고만 적고 누가 어느 관계인지 적지 않는다."},
+  {"mbti": "ENTJ", "castID": null, "relation": "unknown", "firstMeeting": "unknown", "timeline": "unknown", "question": "위와 같음"},
+  {"mbti": "ENTP", "castID": null, "relation": "unknown", "firstMeeting": "unknown", "timeline": "unknown", "question": "위와 같음"},
+  {"mbti": "ESFJ", "castID": null, "relation": "unknown", "firstMeeting": "unknown", "timeline": "unknown", "question": "위와 같음"},
+  {"mbti": "ESFP", "castID": null, "relation": "unknown", "firstMeeting": "unknown", "timeline": "unknown", "question": "위와 같음"},
+  {"mbti": "ESTJ", "castID": null, "relation": "unknown", "firstMeeting": "unknown", "timeline": "unknown", "question": "위와 같음"},
+  {"mbti": "ESTP", "castID": null, "relation": "unknown", "firstMeeting": "unknown", "timeline": "unknown", "question": "위와 같음"},
+  {"mbti": "INFJ", "castID": null, "relation": "unknown", "firstMeeting": "unknown", "timeline": "unknown", "question": "위와 같음"},
+  {"mbti": "INTJ", "castID": null, "relation": "unknown", "firstMeeting": "unknown", "timeline": "unknown", "question": "위와 같음"},
+  {"mbti": "INTP", "castID": null, "relation": "unknown", "firstMeeting": "unknown", "timeline": "unknown", "question": "위와 같음"},
+  {"mbti": "ISFJ", "castID": null, "relation": "unknown", "firstMeeting": "unknown", "timeline": "unknown", "question": "위와 같음"},
+  {"mbti": "ISFP", "castID": null, "relation": "unknown", "firstMeeting": "unknown", "timeline": "unknown", "question": "위와 같음"},
+  {"mbti": "ISTJ", "castID": null, "relation": "unknown", "firstMeeting": "unknown", "timeline": "unknown", "question": "위와 같음"}
+ ],
  "openQuestions": [
-  "나츠(cast.08) 5월 이후 기본 판 반말은 원고 registers 값이다. 결정 번호가 따로 없다. 확정할지.",
-  "나츠 호감 20 미만(5월 b2·b3에서 닿음)의 해요체 판을 생성으로 채울지(루아 F42와 같은 방식으로)."
+  "(F132, 확인됨 2026-11-28) 관계·말투 시점은 16명 모두 미리 지정하고 생성 앞단에서 처리한다. 나츠(cast.08) 5월 이후 기본 판 반말은 원고 registers 값이다(결정 번호 없음, 이 파일이 그 값을 적는다).",
+  "나츠 호감 20 미만(5월 b2·b3에서 닿음)의 해요체 판을 생성으로 채우는 작업은 F132대로 생성 단계 몫이다. 아직 만들지 않았다.",
+  "pendingCasts 13명(ENFJ·ENTJ·ENTP·ESFJ·ESFP·ESTJ·ESTP·INFJ·INTJ·INTP·ISFJ·ISFP·ISTJ)은 기획서·시드·결정 어디에도 관계와 첫 만남이 없다. Founder가 각자 relation(동기·선배·조교)·첫 만남·시간표를 정하기 전까지 이 배역의 생성은 멈춘다(RelationGap). 값을 추측하지 않는다."
  ]
 }
