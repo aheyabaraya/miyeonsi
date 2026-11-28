@@ -74,8 +74,8 @@ class AnnualLegalPaths(unittest.TestCase):
     def test_000_immutable_authored_contract_and_explicit_B(self):
         global SOURCE_FIELD_COUNT
         # 51 draft events + 30 scene-fill events (seed-authored: 4 prototype events, one game event per scene)
-        self.assertEqual(len(self.catalog['events']), 55)  # F16: 30 scene events merged into 4
-        self.assertEqual(len(self.catalog['choiceIDs']), 101 + 66)
+        self.assertEqual(len(self.catalog['events']), 57)  # F16: 30 scene events merged into 4, + 2 quick endings (#52)
+        self.assertEqual(len(self.catalog['choiceIDs']), 101 + 66 + 12)  # + 12 quick-ending choices (#52)
         self.assertIn('p3.saeyan.project.choice.sound.lake', self.catalog['choiceIDs'])
         self.assertIn('p3.saeyan.project.choice.sound.library', self.catalog['choiceIDs'])
         self.assertEqual([self.catalog['calendar'][i]['date'] for i in self.catalog['calendarOrder']],
@@ -101,6 +101,16 @@ class AnnualLegalPaths(unittest.TestCase):
                     # F83 release re-plan (Founder 2026-11-27, seed-authored): only notBefore differs.
                     value = dict(value, notBefore=p.RELEASE_F83[event['id']])
                 with self.subTest(event=event['id'], field=key):
+                    if (event['id'], key) == ('p3.saeyan.a06', 'lines'):
+                        # PR #52 (prototype finish, F98): a06 opens in autumn now, so its first narrator line was
+                        # rewritten (seed-authored). Same line IDs, speakers and conditions; only that text changed.
+                        got = runtime_events[event['id']][key]
+                        self.assertEqual([{k: v for k, v in row.items() if k != 'text'} for row in got],
+                                         [{k: v for k, v in row.items() if k != 'text'} for row in value])
+                        self.assertEqual([row['text'] for row in got[1:]], [row['text'] for row in value[1:]])
+                        self.assertNotEqual(got[0]['text'], value[0]['text'])
+                        SOURCE_FIELD_COUNT += 1
+                        continue
                     self.assertEqual(runtime_events[event['id']][key], value)
                     SOURCE_FIELD_COUNT += 1
         self.assertEqual({eid: runtime_events[eid]['availability']['notBefore'] for eid in p.RELEASE_F83}, p.RELEASE_F83)
@@ -382,8 +392,13 @@ class AnnualLegalPaths(unittest.TestCase):
                             and core.current_node(s, self.catalog).get('eventID') == 'p3.saeyan.project')
             self.cover_enabled_choice_suffixes(extra, seen)
         self.cover_enabled_choice_suffixes(self.full_stage_common_run(), seen)
-        self.assertEqual(seen, self.catalog['choiceIDs'])
-        self.assertEqual(len(seen), len(self.catalog['choiceIDs']))
+        # The quick-ending choices (#52) are only reachable through the early-close exception path (every route
+        # heroine gone, a remaining heroine at 80+); this checkpoint walker never leaves the route, and
+        # tests/phase9/test_quick_ending.py plays those endings. Everything else must still be covered.
+        quick = {cid for cid in self.catalog['choiceIDs'] if '.ending.quick.' in cid}
+        self.assertEqual(len(quick), 12)
+        self.assertEqual(seen, self.catalog['choiceIDs'] - quick)
+        self.assertEqual(len(seen), len(self.catalog['choiceIDs']) - len(quick))
 
     def test_080_idempotence_stale_branch_and_atomic_rejects(self):
         run = self.primary(0, 'gt', 'happy')

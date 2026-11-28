@@ -92,7 +92,11 @@ class FieldClassesAndFingerprints(unittest.TestCase):
 
     def test_role_mbti_is_identity_member_is_not(self):
         state = core.new_run(ANNUAL, '검수', 'identity', profile_id='qa.initial.0')
-        self.assertEqual(state['castIdentity'], {'cast.01': 'ENFP', 'cast.04': 'INFP', 'cast.08': 'ISTP'})
+        # PR #59 (2026-11-28) added the 13 generated casts (role MBTI from the seed cast table): all 16 heroines.
+        self.assertEqual(state['castIdentity'], {
+            'cast.01': 'ENFP', 'cast.02': 'INFJ', 'cast.03': 'ISFJ', 'cast.04': 'INFP', 'cast.05': 'ISFP', 'cast.06': 'ISTJ',
+            'cast.07': 'ENTJ', 'cast.08': 'ISTP', 'cast.09': 'ESFP', 'cast.10': 'ESTP', 'cast.11': 'ENTP', 'cast.12': 'ENFJ',
+            'cast.13': 'INTJ', 'cast.14': 'INTP', 'cast.15': 'ESTJ', 'cast.16': 'ESFJ'})
         self.assertTrue(core.validate_state(state, MUT_ANNUAL))
 
 
@@ -278,8 +282,12 @@ class LoadPreparation(unittest.TestCase):
         self.assertEqual(loaded['completedEvents'].count('p3.common.m03'), 1)
         for key in ('buddy', 'revision'):
             self.assertEqual(loaded[key], night[key], key)
-        self.assertEqual({c: r['affection'] for c, r in loaded['relationships'].items()},
-                         {c: r['affection'] for c, r in night['relationships'].items()})
+        # The save has the three prototype casts; the load adds the 13 casts of PR #59 at the profile's initial value
+        # (migration policy `add`) and changes nothing else.
+        initial = ANNUAL['raw']['initialProfiles'][night['initialStateProfile']]['affection']
+        expected = {c: r['affection'] for c, r in night['relationships'].items()}
+        expected.update({c: v for c, v in initial.items() if c not in expected})
+        self.assertEqual({c: r['affection'] for c, r in loaded['relationships'].items()}, expected)
 
         mid = json.loads((fixtures / 'march-entry.json').read_text(encoding='utf-8'))
         mid['structureFingerprint'] = previous

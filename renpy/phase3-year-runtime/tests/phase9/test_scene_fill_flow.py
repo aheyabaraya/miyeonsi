@@ -186,7 +186,9 @@ class MultiBeatEvents(unittest.TestCase):
         state = new_run('eye-natsu')
         state = play_until(state, lambda s: s['cursor'].get('eventID') == 'p3.common.m03', neutral)
         rows = {row['gameCastID']: row for row in presentation.eye_rows(state, CAT)}
-        self.assertEqual(sorted(rows), list(HEROINES))
+        # PR #59 added the 13 generated casts: the eye lists every cast, and the ones with no event are never visible.
+        self.assertEqual(sorted(rows), sorted(CAT['casts']))
+        self.assertTrue(all(not rows[c]['visible'] for c in rows if c not in HEROINES))
         self.assertTrue(rows['cast.01']['visible'] and rows['cast.04']['visible'])   # met on 3/8
         self.assertEqual((rows['cast.08']['visible'], rows['cast.08']['lockReason']), (False, 'not_introduced'))
         state = play_until(state, lambda s: at_beat(s, 'p3.common.m03.end'), neutral)

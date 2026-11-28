@@ -16,7 +16,30 @@ def load(path):
     return json.loads(pathlib.Path(path).read_text(encoding='utf-8'))
 
 
+PROTOTYPE_CASTS = ('cast.01', 'cast.04', 'cast.08')   # the three heroines with events (Saeyan route, Lua, Natsu)
+
+
+def prototype_year(year):
+    """year.json reduced to the three prototype heroines. PR #59 added 13 generated casts (cast.02, 03, 05-07, 09-16)
+    with seed rows and no events. The synthetic catalogs these tests build add their own cast.02/cast.03 and
+    members M92/M93 on top of the year, so those tests build from PROTOTYPE_YEAR, which drops the generated casts,
+    their members, speakers and initial-profile values. Tests of the shipped data (format-5 story.json, the exported
+    save fixtures, the real catalogs) keep reading YEAR and expect all 16 casts."""
+    year = copy.deepcopy(year)
+    keep = [c for c in year['casts'] if c['gameCastID'] in PROTOTYPE_CASTS]
+    gone = [c for c in year['casts'] if c['gameCastID'] not in PROTOTYPE_CASTS]
+    members = {c['canonicalMemberID'] for c in keep}
+    year['casts'] = keep
+    year['members'] = [m for m in year['members'] if m['canonicalMemberID'] in members]
+    for c in gone:
+        year['speakers'].pop(c['speakerID'], None)
+    for profile in year['initialProfiles'].values():
+        profile['affection'] = {k: v for k, v in profile['affection'].items() if k in PROTOTYPE_CASTS}
+    return year
+
+
 YEAR = load(GAME / 'data/year.json')
+PROTOTYPE_YEAR = prototype_year(YEAR)   # for tests that add their own synthetic heroines on top of the year
 BUNDLE = load(GAME / 'data/narrative/annual-bundle.json')
 LUA = load(GAME / 'data/narrative/lua-slice.json')
 APPROVED = load(GAME / 'data/narrative/approved-rules.json')
@@ -66,7 +89,7 @@ def text_mutated_inputs():
     """A "text-only patch": every display field changes, nothing structural does.
 
     Dialogue, prompts, choices, titles and date bridges change; the heroine is
-    renamed; her art source member is swapped (M01 -> M09); display order flips.
+    renamed; her art source member is swapped (M01 -> M99, an ID no member uses; M09 became a real member with PR #59); display order flips.
     """
     year = copy.deepcopy(YEAR)
     bundle = copy.deepcopy(BUNDLE)
@@ -77,10 +100,10 @@ def text_mutated_inputs():
         cast['name'] = RENAMED if cast['name'] == '새얀' else cast['name'] + '라'
         cast['displayOrder'] = -cast['displayOrder']
         if cast['canonicalMemberID'] == 'M01':
-            cast['canonicalMemberID'] = 'M09'
+            cast['canonicalMemberID'] = 'M99'
     for member in year['members']:
         if member['canonicalMemberID'] == 'M01':
-            member['canonicalMemberID'] = 'M09'
+            member['canonicalMemberID'] = 'M99'
     for sid, speaker in year['speakers'].items():
         speaker['name'] = (RENAMED if speaker['name'] == '새얀' else speaker['name'] + ' ·') if speaker['name'] else ''
     for key in list(year['scenes']):
@@ -94,7 +117,7 @@ def text_mutated_inputs():
             template['text'][key] = template['text'][key].replace('새얀', RENAMED) + ' ·'
     for character in bundle['module']['characters'].values():
         if character['canonicalMemberID'] == 'M01':
-            character['canonicalMemberID'] = 'M09'
+            character['canonicalMemberID'] = 'M99'
     for template in slice_bundle['module']['templates'].values():
         for key in template['text']:
             template['text'][key] = template['text'][key] + ' ·'

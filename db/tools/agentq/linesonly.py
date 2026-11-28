@@ -105,7 +105,7 @@ def stage(seed_dir, overrides_path, override_rows, lines_dir=None, lines_changes
             for name, data in lines_changes.items():
                 (staged_lines / name).write_bytes(data)
         try:
-            scene_seed().build(seed_dir=staged_seed, overrides_path=staged_ov, lines_dir=staged_lines)
+            scene_seed().build(seed_dir=staged_seed, overrides_path=staged_ov, lines_dir=staged_lines or lines_dir)
         except ValueError as e:
             raise AgentqError('R002', f'approval refused: seed-scenes refused the approved lines: {e}') from e
         _validate(staged_seed)
