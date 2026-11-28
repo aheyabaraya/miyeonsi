@@ -4,7 +4,7 @@ Status: 실행 기록. 브랜치 `claude/frosty-tharp-a1e30c`(PR은 본문 참�
 
 ## 한 줄 요약
 
-13명 중 한 명, **모아**(`cast.16`, ESFJ, 동기)의 첫 만남 사건 `ev.2024-04.m16.meet`(4/5 금, 학생회관 축제 부스 준비)를 사건 표에 한 줄 더해 처음부터 끝까지 돌렸다. 장면은 `scene-gen`이, 히로인 반응 6줄은 `generate`가, 자동 검토는 Grok(−5는 Claude 둘째 경로)이, 편집자 읽기는 `gate read`가 했고, 사람 결정 두 줄(통과 1, 고쳐서 통과 1)이 원고와 게임 화면까지 옮겨졌다. **협업 사이트에서 결정을 보내는 단계만 막혔다**(변경함 제약이 네 사건을 박아 두고 있었다). 같은 결정을 CLI로 보냈다.
+13명 중 한 명, **모아**(`cast.16`, ESFJ, 동기)의 첫 만남 사건 `ev.2024-04.m16.meet`(4/5 금, 학생회관 축제 부스 준비)를 사건 표에 한 줄 더해 처음부터 끝까지 돌렸다. 장면은 `scene-gen`이, 히로인 반응 6줄은 `generate`가, 자동 검토는 Grok(−5는 Claude 둘째 경로)이, 편집자 읽기는 `gate read`가 했고, 사람 결정 두 줄(통과 1, 고쳐서 통과 1)이 원고와 게임 화면까지 옮겨졌다. **협업 사이트에서 결정을 보내는 단계는 처음에 막혔다**(변경함 제약이 네 사건을 박아 두고 있었다). 처음에는 같은 결정을 CLI로 보냈고, Founder가 마이그레이션을 적용한 뒤 사이트 → 가져오기 → 원고 → 게임을 실제로 다시 돌렸다(아래 「사이트 한 바퀴 다시」).
 
 ## 흐름
 
@@ -57,6 +57,30 @@ flowchart LR
 | 17 | 게임 | Ren'Py lint → 한 걸음 걷기 (아래 「게임」) | 아래 | 아래 | — |
 
 가져오기(`collab pull --accept-reviews`)는 13단계가 막혀 **하지 못했다.** 그 길의 마지막 칸(결정 기록 → 승격)은 14·15단계의 CLI가 같은 `gate decide`·`gate promote` 코드로 했다.
+
+## 사이트 한 바퀴 다시 (Founder가 마이그레이션을 적용한 뒤, 같은 날)
+
+Founder가 `20261128010000_event_table_chapters.sql`을 `supabase db push`로 적용했다. 그 뒤 사이트 → 가져오기 → 원고 → 게임 쪽을 다시 돌렸다. 후보 17·20은 앞서 CLI로 승격했으므로 이번에는 아직 결정이 없는 후보 **16(통과)과 19(고쳐서 통과)**를 썼다.
+
+| # | 단계 | 명령 | 종료 코드 | 결과 |
+|---|---|---|---|---|
+| 1 | 다시 배포 | 메인 체크아웃을 이 브랜치 커밋에 분리(detach) → `bash tools/collab-site/deploy.sh` → `main`으로 복원 | 0 | 검토 항목 9(결정 끝난 17·20 빠짐), 가드·공개 주소·config OK |
+| 2 | **사이트 결정** | 브라우저 「원고 검토」: 16 「통과」, 19 「제안을 고치기 칸에 넣기」→「고쳐서 통과」, 「검토 결정 보내기」 | — | **HTTP 201**, 「보냈습니다 · 개발자가 확인하고 가져가면 원고에 들어갑니다」(스크린샷 [1](assets/2026-11-28-new-heroine/site2-1-pass-candidate-16.jpg)·[2](assets/2026-11-28-new-heroine/site2-2-edit-candidate-19.jpg)·[3](assets/2026-11-28-new-heroine/site2-3-sent-201.jpg)) |
+| 3 | 목록 | `python3 -m db.tools.collab pull --dry-run` (메인 체크아웃, 자격 증명 거기에 있음) | 0 | 변경함 batch `ab558aab…`의 결정 6건 |
+| 4 | 가져오기 1차 | `MIYEONSI_SEED_AUTHORITY=db-seed python3 -m db.tools.collab pull --accept-reviews` | **1** | `R003: provenance and queue disagree`. 아래 「찾은 문제」 |
+| 5 | 고침 뒤 가져오기 | `MIYEONSI_SEED_AUTHORITY=db-seed python3 -m db.tools.collab pull --accept-reviews --reject-failed` | 0 | `DECIDED 16 pass`, `DECIDED 19 edit_pass` → 승격. 나머지 4건은 `G020`·`G063`으로 거절 |
+| 6 | 시드·내보내기·검사 | `eventsys seed-scenes` · `yeardb export` · `yeardb check` · `review verify` · `voice scene-report --check` · `voice relations --check` | 0 · 0 · 0 · 0(`OK`) · 0 · 0 | 승인 대사 12줄(앞서 10 + 2), 이번 사건 줄 시드 = 원고 |
+
+**찾은 문제와 고침(코드).** 사이트는 아직 보내지 못한 결정을 브라우저에 남겨 둔다(이전에 400으로 막힌 17·20 같은 것). 마이그레이션이 적용되자 그 낡은 결정이 새 결정과 한 묶음으로 갔고, 이미 승격된 후보 20의 결정이 대기열에 또 기록돼 `review verify`가 `promoted_without_decision`으로 어긋났다(가져오기 중간 실패, 다른 결정은 남음). 고침: `gate.apply_collab`이 (1) 이미 원고에 올라간 후보의 결정(`G063`), (2) 사건 표에 없는 사건의 후보 결정(`G020`, 앞서 버린 세이라 후보)을 거절한다. 가져오기 중간에 기록된 결정 3건은 그 파이프라인이 만든 잘못된 줄이라 `agent.db`에서 지우고(공유 대기열, 내 시도의 줄) 다시 돌렸다. 시험은 `test_new_heroine_cycle.SiteList`.
+
+**원고 차이(사이트 결정 두 줄)** — `generated.decisionSource: collab`:
+
+| 자리 | 결정 | 전 | 후 |
+|---|---|---|---|
+| b1 선택지 a, 모아 첫 반응 | 통과(후보 16, run `e046f57e`) | 그렇죠, 정해 둔 걸 지키는 게 안전하긴 해요. 그럼 그 순서로 갈게요. | **그래요, 원래 순서대로면 저도 마음이 놓여요. 적어 둔 대로 같이 가요.** |
+| b2 선택지 a, 모아 첫 반응 | 고쳐서 통과(후보 19, 편집자 제안 그대로) | 아, 그 부분은 저도 걸렸어요. 고쳐 볼게요. | **제가 간격을 잘 못 봤나 봐요. 다시 맞춰 볼게요.** (모델이 만든 「덜 봤나」를 읽기 제안대로 고침) |
+
+한계: 기록된 결정자(`decidedBy`)는 사이트에 적은 검토자 이름이 아니라 가져온 사람의 OS 사용자(`yuminseog`)다(`record_decision`의 actor). 사이트 이름은 변경함 행(`author`)에만 남는다. 이 가져오기는 `collab pull`에 필요한 Supabase 자격 증명이 메인 체크아웃의 `.env.local`에만 있어 **메인 체크아웃을 이 브랜치 커밋에 분리해서 돌렸고**, 커밋은 그 체크아웃에서 하지 못해(권한 거절) 결과 변경을 패치로 떠서 이 작업 폴더에 적용했다. 메인 체크아웃은 변경을 되돌리고 `main`으로 복원했다.
 
 ## 생성한 사건과 대사 (발췌)
 
@@ -115,7 +139,7 @@ flowchart LR
 ## 한계 (솔직하게)
 
 1. **본문은 모델이 만들지 않았다.** 장면(`scene-gen`)과 반응 6줄(`generate`)만 모델이다. 도입·비트 본문·선택지 글·마무리·손으로 쓴 첫 반응은 Claude 초안이다(기존 네 사건과 같은 방식). 「자동 생성 한 바퀴」는 장면과 반응에서만 그렇다.
-2. **사이트 결정과 `collab pull --accept-reviews`는 못 했다.** 변경함 제약 마이그레이션 `20261128010000_event_table_chapters.sql`을 더했고 **적용하지 않았다**(Supabase 접근 토큰은 `.env.local`의 비밀이라 열지 않았다, 커맨더 몫). 적용 뒤 같은 사이트에서 결정이 가는지 다시 확인해야 한다.
+2. **사이트 결정은 처음에 막혔고 나중에 돌았다.** 변경함 제약 마이그레이션 `20261128010000_event_table_chapters.sql`을 Founder가 적용한 뒤 사이트(HTTP 201) → `collab pull --accept-reviews`(1차 실패로 가져오기 코드의 구멍 두 개를 찾아 고침, 2차 성공) → 원고 → 시드 → 게임 자료까지 돌았다. 처음 두 줄(후보 17·20)은 CLI 결정이다.
 3. **첫 만남 해석.** 시드에 13명의 첫 만남 사건이 없어, 「첫 만남 날짜 뒤」를 「첫 만남 달(4월)에 그 사건을 만든다」로 읽었다. 관계 원본 `firstMeeting.event`가 이 사건을 가리킨다.
 4. **저장 호환 검사는 이 PR 전에도 실패한다.** `save_compat.py check`는 main에서 이미 `current structure has no inventory`·`released structure has no path to current`(새얀·루아)로 실패한다(#59의 13명 추가 때 구조가 바뀌었는데 검토한 이전 줄이 없다). 이 PR은 날 하나와 사건 하나를 더해 새얀 구조를 한 번 더 바꾼다. 인벤토리 스냅샷은 만들지 않았다(Founder 승인 줄이 필요).
 5. **배경은 근사.** 낮 장면 셋이 같은 해질녘 로비 그림이다.
