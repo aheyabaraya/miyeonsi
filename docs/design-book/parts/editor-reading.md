@@ -52,7 +52,7 @@ sequenceDiagram
 
 ## 이번에 바뀐 점 (국소 수정 · 2026-11-28)
 
-읽기의 수정은 이제 줄 전체가 아니라 **판마다 `{span, to}`**이고, 한 파서가 초안에 끼워 만든 뒤 국소 수정 검사(`localedit`)를 거친다. 넘치면 초안을 둔다(`revise_rejected_overedit`). 자세한 것은 [국소 수정 장](local-edit-revisions.md).
+읽기의 수정은 이제 줄 전체가 아니라 **판마다 `{span, to, draftVerb, editedVerb, sameAction}`**이고, 한 파서가 초안에 끼워 만든 뒤 국소 수정·행동 진술 검사(`localedit`)를 거친다. 넘치면 초안을 둔다(`revise_rejected_overedit`). 모델이 지키는 규칙은 모델 맥락 묶음의 한 글(`editing-rules`)에서 읽는다. 자세한 것은 [국소 수정 장](local-edit-revisions.md).
 
 ## 바뀐 것
 
@@ -64,7 +64,7 @@ sequenceDiagram
 | `db/tools/collab/site.py` | 검토 항목에 `reading` 투영 |
 | `db/tools/collab/site_guard.py` | `reviewReading` 허용 종류(판정·읽기 글·제안·검사·검토자만) |
 | `tools/collab-site/app.js` | 원고 검토 카드에 읽기 글과 「제안을 고치기 칸에 넣기」 |
-| `db/tools/modelctx.py`, `docs/design/model-context/` | 규칙 원본 28개 sha256 색인과 drift 검사 |
+| `db/tools/modelctx.py`, `docs/design/model-context/` | 규칙 원본 29개 sha256 색인과 drift 검사, 패킷 블록(`modelctx.block`) |
 | `db/tests/test_gate_reading.py` | 읽기 파서·사이트 조건·표 제약 10개 |
 | `db/tests/test_review_gate.py` | 내보내기 시험에 통과 읽기 기록 헬퍼 |
 

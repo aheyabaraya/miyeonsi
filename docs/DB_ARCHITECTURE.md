@@ -376,10 +376,10 @@ erDiagram
 
 | 열 | 뜻 |
 |---|---|
-| `prompt_id` | 읽은 프롬프트(`editor_reading.v1`·`v2`). 옛 행은 v1. 유일 키 `(candidate_id, lines_sha256, provider, model, effort, prompt_id)`에 들어가서 새 프롬프트는 다시 읽고 옛 읽기는 남는다 |
+| `prompt_id` | 읽은 프롬프트(`editor_reading.v1`·`v2`·`v3`). 옛 행은 v1. 유일 키 `(candidate_id, lines_sha256, provider, model, effort, prompt_id)`에 들어가서 새 프롬프트는 다시 읽고 옛 읽기는 남는다 |
 | `verdict` | `pass` · `revise`(검사를 지난 수정, `revision_json` 필수) · `reject` · **`revise_rejected_overedit`**(모델이 고치자고 했으나 국소 수정 검사가 막아 초안을 둠, `revision_json` 없음) |
 | `revision_json` | revise에서만: 후보가 가진 **모든 판**의 수정 줄 `{판: 줄}` |
-| `proposal_json` | 모델이 낸 `edits`와 검사가 찾은 이유(`findings`). pass·reject는 NULL |
+| `proposal_json` | 모델이 낸 `edits`(v3부터 수정마다 `draftVerb`·`editedVerb`·`sameAction` 포함)와 검사가 찾은 이유(`findings`). pass·reject는 NULL |
 
 규칙: `CHECK ((verdict='revise') = (revision_json IS NOT NULL))`는 그대로다. 사이트·내보내기는 가장 최근 읽기 한 줄만 읽는다(`gate._latest_reading`).
 

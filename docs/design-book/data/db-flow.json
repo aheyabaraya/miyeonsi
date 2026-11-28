@@ -1,6 +1,6 @@
 {
  "_about": "Node graph of the production-DB flow shown by docs/design-book/db-graph.html. Update in the same PR whenever a tool, file, check code or data path changes (docs/process/DESIGN_REVIEW_PROCESS.md). text is Markdown.",
- "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review) · 원고 검토 관문(gate review → 사람 결정 CLI·협업 → gate promote → 원고, DB-06 manuscript_promote) · 관계 원본 relations.json · --route(Grok·Claude) · trial · 2026-11-28 배포 빈 설정 막기(SITE_CONFIG_EMPTY) · −5 반응 두 검토 경로(needs_second_review) · 2026-11-28 사건 표(event-table.json)와 히로인 첫 만남 사건 세이라(cast.12) 한 바퀴: scene-gen → 원고 → generate → gate review·read → 협업 → 시드 · 2026-11-28 편집자 읽기 국소 수정(localedit, editor_reading.v2, 모든 판 함께, revise_rejected_overedit) · 생성 프롬프트 v6(−5 서운함) · gate withdraw",
+ "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review) · 원고 검토 관문(gate review → 사람 결정 CLI·협업 → gate promote → 원고, DB-06 manuscript_promote) · 관계 원본 relations.json · --route(Grok·Claude) · trial · 2026-11-28 배포 빈 설정 막기(SITE_CONFIG_EMPTY) · −5 반응 두 검토 경로(needs_second_review) · 2026-11-28 사건 표(event-table.json)와 히로인 첫 만남 사건 세이라(cast.12) 한 바퀴: scene-gen → 원고 → generate → gate review·read → 협업 → 시드 · 2026-11-28 편집자 읽기 국소 수정(localedit, editor_reading.v3, 모든 판 함께, 행동 진술 sameAction, revise_rejected_overedit) · 모델 맥락 editing-rules(읽기·생성 같은 글) · 생성 프롬프트 v6(−5 서운함) · gate withdraw",
  "columns": [
   20,
   270,
@@ -1252,7 +1252,7 @@
    "col": 5,
    "y": 940,
    "title": "gate read",
-   "sub": "편집자 읽기 · 국소 수정 검사 · editor_reading.v2",
+   "sub": "편집자 읽기 · 국소 수정·행동 진술 검사 · editor_reading.v3",
    "kind": "agent",
    "in": [
     {
@@ -1262,6 +1262,10 @@
     {
      "label": "관계·첫 만남",
      "type": "src"
+    },
+    {
+     "label": "고치는 규칙(모델 맥락 editing-rules)",
+     "type": "src"
     }
    ],
    "out": [
@@ -1270,7 +1274,7 @@
      "type": "check"
     }
    ],
-   "text": "후보마다 사건 원고 전체·자리·페르소나·관계·규칙 방향·후보의 모든 판을 모델에 넘긴다(`editor_reading.v2`, 후보마다 1회). 답은 pass·reject·revise이고 revise는 줄이 아니라 **판마다 `{span, to}`**다. 한 파서 `gate.validate_reading`이 초안에 끼워 판마다 수정 줄을 만들고 `localedit`이 국소 수정인지 본다(새 문장 없음·되묻는 말 유지·낱말 hunk ≤ 2·hunk ≤ 3·한쪽 ≤ 4어절·남는 몫 ≥ 0.45·어절 이동 없음·모든 판 같은 수정). 넘치면 수정을 버리고 초안을 두며 상태 `revise_rejected_overedit`(이유는 `proposal_json`). 살아남은 수정은 말투·규칙 검사에 모든 판을 같이 다시 넣는다. `gate_reading`(prompt_id·proposal_json)에 영수증과 함께. `gate export`와 사이트는 초안(+읽기 글)이나 검사를 지난 수정을 보인다."
+   "text": "후보마다 사건 원고 전체·자리·페르소나·관계·규칙 방향·후보의 모든 판과 모델 맥락 묶음의 고치는 규칙 글(`modelContext`, `editing-rules` E1~E8, 생성 패킷과 같은 글)을 모델에 넘긴다(`editor_reading.v3`, 후보마다 1회). 답은 pass·reject·revise이고 revise는 줄이 아니라 **판마다 `{span, to, draftVerb, editedVerb, sameAction}`**다. 한 파서 `gate.validate_reading`이 초안에 끼워 판마다 수정 줄을 만들고 `localedit`이 국소 수정인지 본다(새 문장 없음·되묻는 말 유지·낱말 hunk ≤ 2·hunk ≤ 3·한쪽 ≤ 4어절·남는 몫 ≥ 0.45·어절 이동 없음·모든 판 같은 수정)와 행동 진술(`sameAction` false·글에 묶이지 않은 진술·더해지거나 빠진 동사는 버림; 진술이 거짓인 true는 못 막음)을 본다. 넘치면 수정을 버리고 초안을 두며 상태 `revise_rejected_overedit`(이유는 `proposal_json`). 살아남은 수정은 말투·규칙 검사에 모든 판을 같이 다시 넣는다. `gate_reading`(prompt_id·proposal_json)에 영수증과 함께. `gate export`와 사이트는 초안(+읽기 글)이나 검사를 지난 수정을 보인다."
   }
  ],
  "links": [
