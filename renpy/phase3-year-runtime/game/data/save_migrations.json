@@ -11,7 +11,10 @@
   "b279f8d06b5db5f403b9d38b3c2cbca40d210ad53fe1969eea2cd2a0a9366e75",
   "b30882ad780ff8b44cfc5e0f4234af4847dbba7195d745bdb5c989a0e71d246c",
   "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3",
+  "c53390910630f6febbf5840edf841addcdda293aa55ba227bd66bffad8485c2b",
   "c9e00f82072a094f7a5bfd98ee09c15356cc4c322f42de11f5bd948ed8a325c4",
+  "f1095099ff8e5b80682ec730c6bf541bd6c7eeeecc1f6bb898556c643f1bdf3f",
+  "f24b964aed268cc77c6e099c684dc5627040912c7596b646d0c7b0df28d3fc47",
   "fc91d2b552f71cdb9f465ba26fbf3b00641fbafa45182b34f7a7af4ee65cd108"
  ],
  "legacySchema4": {
@@ -172,6 +175,106 @@
    "note": "New rules.quickEnding and quick ending kind with two endings/events. Text-only continuity edits. The all-departed check now precedes the route boundary. No IDs removed or renamed; old saves keep their state and the rule applies from the next event completion.",
    "rulesPolicy": "applyForward",
    "to": "b1a290f4a19eeaf6ef35b99afee435be69dffce82291f570b925dfcc80160c0a"
+  },
+  {
+   "approvedBy": "Basis, not a new approval: the Founder instruction recorded in docs/specs/FUNCTIONAL_SPEC.md FS-GATE-14 (2026-11-28 「16명 전부 처리」) under which PR #59 added the 13 generated casts, relayed by the commander session for this fix PR. This entry takes effect only when the Founder merges that PR; save policy per runtime contract 4.3 (add heroine)",
+   "castChanges": {
+    "cast.02": {
+     "policy": "add"
+    },
+    "cast.03": {
+     "policy": "add"
+    },
+    "cast.05": {
+     "policy": "add"
+    },
+    "cast.06": {
+     "policy": "add"
+    },
+    "cast.07": {
+     "policy": "add"
+    },
+    "cast.09": {
+     "policy": "add"
+    },
+    "cast.10": {
+     "policy": "add"
+    },
+    "cast.11": {
+     "policy": "add"
+    },
+    "cast.12": {
+     "policy": "add"
+    },
+    "cast.13": {
+     "policy": "add"
+    },
+    "cast.14": {
+     "policy": "add"
+    },
+    "cast.15": {
+     "policy": "add"
+    },
+    "cast.16": {
+     "policy": "add"
+    }
+   },
+   "from": "b1a290f4a19eeaf6ef35b99afee435be69dffce82291f570b925dfcc80160c0a",
+   "idMap": {},
+   "kind": "mapped",
+   "note": "PR #59: 13 generated casts (cast.02, 03, 05, 06, 07, 09-16) join the annual Saeyan catalog as heroines without a route and without events. Old saves gain a relationship for each at the save's initial-profile value. Checked additive by comparing the two ID inventories: events, nodes, choices, calendar, flags, routes and boundaries are identical; only the 13 casts are new.",
+   "rulesPolicy": "none",
+   "to": "f24b964aed268cc77c6e099c684dc5627040912c7596b646d0c7b0df28d3fc47"
+  },
+  {
+   "approvedBy": "Basis, not a new approval: the Founder instruction recorded in docs/specs/FUNCTIONAL_SPEC.md FS-GATE-14 (2026-11-28 「16명 전부 처리」) under which PR #59 added the 13 generated casts, relayed by the commander session for this fix PR. This entry takes effect only when the Founder merges that PR; save policy per runtime contract 4.3 (add heroine)",
+   "castChanges": {
+    "cast.02": {
+     "policy": "add"
+    },
+    "cast.03": {
+     "policy": "add"
+    },
+    "cast.05": {
+     "policy": "add"
+    },
+    "cast.06": {
+     "policy": "add"
+    },
+    "cast.07": {
+     "policy": "add"
+    },
+    "cast.09": {
+     "policy": "add"
+    },
+    "cast.10": {
+     "policy": "add"
+    },
+    "cast.11": {
+     "policy": "add"
+    },
+    "cast.12": {
+     "policy": "add"
+    },
+    "cast.13": {
+     "policy": "add"
+    },
+    "cast.14": {
+     "policy": "add"
+    },
+    "cast.15": {
+     "policy": "add"
+    },
+    "cast.16": {
+     "policy": "add"
+    }
+   },
+   "from": "34438494d92691c5edcb1e6b4f540602a7bd18b098ffe7a912bf995436a2da3c",
+   "idMap": {},
+   "kind": "mapped",
+   "note": "Lua slice catalog: the 13 generated casts (PR #59) are added as above, and the two speech-tier relationship flags tier.casual and tier.close (in the main inventory since F16, fc91d2b5 -> 96e5b67e) reach this catalog. Checked additive by comparing the two ID inventories: events, nodes, choices, calendar, routes and boundaries are identical; only 13 casts and 2 flags are new.",
+   "rulesPolicy": "none",
+   "to": "c53390910630f6febbf5840edf841addcdda293aa55ba227bd66bffad8485c2b"
   }
  ],
  "note": "Save compatibility data. Edit through scripts/save_compat.py and reviewed migration entries.",

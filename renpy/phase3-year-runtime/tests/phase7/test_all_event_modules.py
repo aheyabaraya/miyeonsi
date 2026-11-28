@@ -132,7 +132,12 @@ class AllEventModules(unittest.TestCase):
         state=core.new_run(CAT,'검수','qa',mbti='ENTJ',profile_id='qa.initial.0',comparison='gt')
         self.assertEqual(core.affection(state,'cast.01'),0);self.assertEqual(state['initialStateProfile'],'qa.initial.0');self.assertEqual(state['candidateComparison'],'gt')
     def test_previous_phase6_save_rejected_without_mutation(self):
-        bundle=json.loads((ROOT/'tests/phase7/phase6-annual-bundle.json').read_text());oldcat=build_annual_catalog(RAW,bundle)
+        bundle=json.loads((ROOT/'tests/phase7/phase6-annual-bundle.json').read_text())
+        # The fixture is the previous phase-6 module (its structure is what this test needs). Its source pin is the year.json
+        # hash at the time it was written, so it differs after every year.json change (PR #59, #52 ...): re-pin it here.
+        import hashlib
+        bundle['sourceSHA256']=hashlib.sha256(json.dumps(RAW,sort_keys=True,ensure_ascii=False).encode('utf-8')).hexdigest()
+        oldcat=build_annual_catalog(RAW,bundle)
         oldstate=core.new_run(oldcat,'검수','phase6');before=copy.deepcopy(oldstate)
         with self.assertRaises(core.RuleError):core.validate_state(oldstate,CAT)
         self.assertEqual(oldstate,before)

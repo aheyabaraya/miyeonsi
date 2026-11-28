@@ -251,10 +251,26 @@ class ExportedSameGame(unittest.TestCase):
         self.assertEqual(len(merge), 1)
         self.assertEqual((merge[0]['kind'], merge[0]['to']),
                          ('mapped', 'b30882ad780ff8b44cfc5e0f4234af4847dbba7195d745bdb5c989a0e71d246c'))
-        self.assertTrue(any(step['from'] == merge[0]['to'] and step['to'] == GAME['structureFingerprint']
-                            for step in L.COMPAT['migrations']))
+        # Reviewed steps lead on from the merge to the shipped structure (b30882ad -> b1a290f4 quick endings (#52)
+        # -> f24b964a 13 generated casts (#59)): a chain, not one step.
+        reach, frontier = {merge[0]['to']}, [merge[0]['to']]
+        while frontier:
+            here = frontier.pop()
+            for step in L.COMPAT['migrations']:
+                if step['from'] == here and step['to'] not in reach:
+                    reach.add(step['to'])
+                    frontier.append(step['to'])
+        # The last hop may be automatic: a structure that only adds events, nodes, choices or days to a reviewed one
+        # (the event table's first-meeting event) needs no new step (additive_compatible).
+        self.assertTrue(GAME['structureFingerprint'] in reach or any(
+            fp in L.INVENTORIES and save_contract.additive_compatible(L.INVENTORIES[fp], GAME['inventory']) for fp in reach))
         self.assertEqual(sorted(merge[0]['eventMerge']), ['p3.common.m03', 'p3.common.m05', 'p3.common.m07', 'p3.common.m10'])
-        self.assertTrue(save_contract.additive_compatible(L.INVENTORIES[MAIN_LUA], L.lua()['inventory']))
+        # The Lua catalog gained the 13 generated casts (#59): a new cast is a reviewed `mapped` step (policy `add`),
+        # not an automatic additive one.
+        self.assertFalse(save_contract.additive_compatible(L.INVENTORIES[MAIN_LUA], L.lua()['inventory']))
+        self.assertTrue(any(step['from'] == MAIN_LUA and step['to'] == L.lua()['structureFingerprint']
+                            and step['kind'] == 'mapped' and len(step['castChanges']) == 13
+                            for step in L.COMPAT['migrations']))
         run = P.LegalRun(V4, 'main-mid', 0, 'gt', P.schedule_for(P.witness(0, 'gt')), 'happy')
         state = run.run_until(lambda s: s['mode'] == 'boundary')
         for fp in (MAIN_SAEYAN, '149614a0bb23d86d7acc199a1972415aac0dc542667ec5a5c51c9e536a687c0d'):

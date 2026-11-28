@@ -16,6 +16,15 @@ from save_lib import core, save_contract
 
 FIX = pathlib.Path(__file__).parent / 'f16-main-saves'
 NEW = L.format5()
+
+def with_added_casts(old):
+    """Affection of a loaded old save: what the save had, plus the casts PR #59 added (the 13 generated heroines) at the
+    save's initial-profile value (migration policy `add`, reviewed in save_migrations.json). Nothing else changes."""
+    initial = NEW['raw']['initialProfiles'][old['initialStateProfile']]['affection']
+    expected = {c: r['affection'] for c, r in old['relationships'].items()}
+    expected.update({c: v for c, v in initial.items() if c not in expected})
+    return expected
+
 MAIN_SAEYAN = '96e5b67ec9c7d8bfd43d6f3753b46c75d9d198ae1d928dc37be1b1933a1ba15d'
 
 
@@ -45,8 +54,7 @@ class EventMerge(unittest.TestCase):
             self.assertEqual(row['deltaSum'], sum(o['track'][cid]['deltaSum'] for o in parts if cid in o['track']))
         self.assertEqual(loaded['calendar']['mandatoryIndex'],
                          len(NEW['calendar']['p3.cal.2024-03-29']['mandatoryEvents']))
-        self.assertEqual({c: r['affection'] for c, r in loaded['relationships'].items()},
-                         {c: r['affection'] for c, r in old['relationships'].items()})
+        self.assertEqual({c: r['affection'] for c, r in loaded['relationships'].items()}, with_added_casts(old))
         for cid in ('cast.01', 'cast.04', 'cast.08'):    # past judgments are not replayed
             flags = loaded['relationships'][cid]['flags']
             self.assertFalse(any(f.startswith('concl.') or f in ('trend.down1', 'dropped', 'cut') for f in flags))
@@ -57,8 +65,7 @@ class EventMerge(unittest.TestCase):
         self.assertEqual(status, save_contract.REWOUND, reason)
         self.assertEqual(loaded['cursor']['eventID'], 'p3.common.m03')
         self.assertEqual(core.current_node(loaded, NEW)['beat'], 'p3.common.m03.entry')
-        self.assertEqual({c: r['affection'] for c, r in loaded['relationships'].items()},
-                         {c: r['affection'] for c, r in old['relationships'].items()})
+        self.assertEqual({c: r['affection'] for c, r in loaded['relationships'].items()}, with_added_casts(old))
         live = loaded['occurrences']['p3.cal.2024-03-29/p3.common.m03/1']
         self.assertFalse(live['completed'])
         self.assertTrue(all(row['deltaSum'] == 0 for row in live['track'].values()))

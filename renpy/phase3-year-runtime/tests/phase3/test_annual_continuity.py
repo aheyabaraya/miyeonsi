@@ -55,9 +55,9 @@ class AnnualContinuityTests(unittest.TestCase):
     def test_all_51_events_and_choice_references(self):
         events = self.raw["events"]
         # 51 draft events + 30 scene-fill events (22 beat choices x 3 options)
-        self.assertEqual(len(events), 55)  # F16: 30 scene events merged into 4
-        self.assertEqual(len({e["id"] for e in events}), 55)
-        self.assertEqual(len(self.catalog["choiceIDs"]), 101 + 66)
+        self.assertEqual(len(events), 58)  # F16: 30 scene events merged into 4, + 2 quick endings (#52), + 1 heroine first meeting (event table)
+        self.assertEqual(len({e["id"] for e in events}), 58)
+        self.assertEqual(len(self.catalog["choiceIDs"]), 101 + 66 + 12 + 6)  # + 12 quick-ending choices (#52) + 2 beats x 3 (event table)
         self.assertEqual(len(self.raw["calendarEntries"]), 16)  # + scene-fill 2024-10-24 + heroine first meeting 2024-04-05 (event table)
         self.assertEqual(set(self.bundle["sourceEventIDs"]), {e["id"] for e in events})
         def choices(event):

@@ -37,7 +37,9 @@ class Env:
         self.overrides = self.root / 'agent-approved.jsonl'
         # Start from the authored lines only: approved lines in the repository belong to the real agent.db.
         from db.tools.eventsys import scene_seed
-        scene_seed.build(seed_dir=self.seed, overrides_path=self.overrides)
+        self.lines = self.root / 'lines'     # sibling manuscript copy (the gate's promotion target), authored lines only
+        fx.authored_manuscript(REPO / 'docs/design/scene-fill/lines', self.lines)
+        scene_seed.build(seed_dir=self.seed, overrides_path=self.overrides, lines_dir=self.lines)
         self.content = self.root / 'content.db'
         fx.yeardb.build(self.content, self.seed).close()
         from db.tools.eventsys import ranges
@@ -210,7 +212,7 @@ class LinesPipeline(unittest.TestCase):
         self.assertEqual((code, out), (0, 'OK\n'), err)
         before = {p.name: p.read_bytes() for p in self.env.seed.glob('*.jsonl')}
         from db.tools.eventsys import scene_seed
-        scene_seed.build(seed_dir=self.env.seed, overrides_path=self.env.overrides)   # a rebuild keeps the line
+        scene_seed.build(seed_dir=self.env.seed, overrides_path=self.env.overrides, lines_dir=self.env.lines)   # a rebuild keeps the line
         self.assertEqual(before, {p.name: p.read_bytes() for p in self.env.seed.glob('*.jsonl')})
 
     def test_ev35_third_speaker_refused(self):
