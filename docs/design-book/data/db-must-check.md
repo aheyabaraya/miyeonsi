@@ -115,3 +115,10 @@
 - **적용 대기**: 마이그레이션 `20261128020000_collab_chapter_lookup.sql`은 아직 원격에 적용되지 않았다(이 저장소 도구는 원격에 쓰지 않는다). 적용 전에는 사이트가 옛 제약(`20261128010000`)으로 동작한다
 - 등록된 껍데기 사건(`eventsys event-table`의 상태 `registered`)은 장면 초안이 없어 장면 도구·말투 보고·협업 사이트·`gate`에는 아직 보이지 않는다(`event_table.drafted_entries`). `linereview`는 이런 사건을 건너뛴다
 - 등록은 관계 원본을 바꾸므로 모델 맥락 묶음 해시가 바뀌고(#63부터 생성 패킷에 들어간다) 그 해시로 녹음한 재생 시험이 낡아 건너뛴다. 증명 사건(`ev.2024-04.m13.meet`)이 모아 반응 재생(`test_heroine_reactions_replay_through_ingest`) 하나를 건너뜀으로 바꿨다. 다시 녹음하려면 모델 실행(`generate --record`)이 든다
+- 줄 그래프(2026-11-29, [#line-graph](../parts/line-graph.md)): `python3.14 -m db.tools.agentq.graph run --event <사건 ID>`가 사건 하나의 모든 비트·선택지·히로인 반응을 한 번에 만든다(히로인마다 생성 1회, 사건당 검토 1회, −5가 있을 때만 Claude 1회, 사건당 읽기 1회). 기존 검사는 한 번도 다시 쓰지 않았다(`validate_object`·`insert_reactions`·`review_state`·`reading_core`·승격 job). 노드별 호출 수·초·판정 개수는 `graph_run`·`graph_step`에 남고 `review verify`가 읽는다
+- **스테이지 분할 비트와 규칙 점수가 없는 선택지는 만들지 않는다**(승격할 자리·점수가 없다: DB-03 `linesonly` R012, 승인에는 규칙 점수가 필요). 7월 사건은 b5(스테이지 분할)와 b2 a(기억 선택지)가 빠져 33줄이다. 스테이지별 반응 칸(DB-03 이어서)은 본문 생성 PR의 선행 일이다
+- 사이트·`gate export`는 읽기가 현재 읽기 프롬프트(`editor_reading.v3`·`v4`)이고 `rules_hash`가 현재 고치는 규칙 묶음 해시일 때만 보인다. **규칙 글(`editing-rules.md`)을 고치면 이미 읽은 후보도 다시 읽어야 사이트에 간다**(`modelctx build`와 함께)
+- 사이트 결정의 `decidedBy`는 검토자(변경함 `author`), 계정은 `pulledBy`다. 이전에 승격된 줄은 `decidedBy`가 OS 계정으로 남아 있다(고치지 않았다)
+- 후보에 `unit_kind`가 있다. 다른 종류(서술·선택지 글·결론)는 `option_id`·`cast_id`를 풀어 주는 마이그레이션이 필요하다. 이번 PR은 자리만 더했다
+- 그래프는 `python3.14`에서만 돈다(LangGraph가 그 해석기에만 설치됨). 나머지 `agentq` 도구와 시험은 어느 Python에서도 돈다. `db.tools.verify`의 `unit: line graph (python3.14)`는 그 해석기가 없으면 SKIP이다
+- 새 대사 후보는 이미 승격된 줄과 같은 칸에 `pending`으로 들어온다. 사이트에서 통과시키면 기존 `gate promote`가 이전 줄을 교체하고(`replaced`에 남음) `gate revert`로 되돌릴 수 있다

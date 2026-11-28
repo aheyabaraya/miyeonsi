@@ -25,6 +25,9 @@ RECEIPT_KEYS = ('run_id', 'provider', 'profile', 'model', 'requested_model', 'ef
 # Routes an explicit `--route provider:model:effort` may select (review gate PR, Founder 2026-11-27). The
 # registry binding stays the default; a route is never substituted for a failed one.
 ROUTE_HOSTS = {'grok': 'native-grok', 'claude': 'claude-cli'}
+# Every model run (or offline replay) made through `run` is noted here, so a caller (the line graph) can count the calls
+# a step made: {'label', 'mode' (live | canned), 'provider', 'model', 'effort', 'run_id', 'elapsed', 'input_hash'}.
+CALLS = []
 CLAUDE_SYSTEM = ('You are a careful writing and review engine for a Korean visual novel project. Follow the user '
                  'message exactly. Do not use tools. Return only what the user message asks for.')
 
@@ -178,6 +181,9 @@ def run(prompt_text, key, label, execution, repo_root, runs_dir, canned=None, re
         mode = 'live'
         if record_dir and receipt.get('status') == 'provider_completed' and receipt.get('exit_code') == 0:
             record(record_dir, key, runs_dir, run_id, meta)
+    CALLS.append({'label': label, 'mode': mode, 'provider': receipt.get('provider'), 'model': receipt.get('model'),
+                  'effort': receipt.get('effort'), 'run_id': run_id, 'elapsed': receipt.get('elapsed_seconds'),
+                  'input_hash': key, 'status': receipt.get('status')})
     print(f'RUN {run_id} mode={mode} provider={receipt.get("provider")} model={receipt.get("model")} '
           f'effort={receipt.get("effort")} status={receipt.get("status")} exit={receipt.get("exit_code")} '
           f'reported={",".join(receipt.get("reported_model_ids") or []) or "-"} '

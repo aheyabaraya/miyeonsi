@@ -1,0 +1,15 @@
+{
+ "key": "e77fe07c75a6ddb176a9c6fd22fa5fafb0320f08cb1cafb48a128232d1315616",
+ "recordedFrom": "/Users/yuminseog/loom_hq/.work/agent-runs/86ad9e8b-009b-4339-866f-95642f634d60",
+ "outputSha256": "2e159d94dc63b6f7b61ce3e86e8869f633e45f36a5b587bc04df11179e82d251",
+ "kind": "manuscript_gate",
+ "eventID": "p3.m16.meet",
+ "candidateIDs": [
+  22,
+  23,
+  24,
+  25,
+  26,
+  27
+ ]
+}

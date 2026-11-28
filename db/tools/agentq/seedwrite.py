@@ -135,8 +135,11 @@ def _packet_obj(run_row):
     return obj if isinstance(obj, dict) else {}
 
 
-def packet_tiers(run_row):
+def packet_tiers(run_row, beat_id=None):
     pkt = _packet_obj(run_row)
+    if beat_id is not None:
+        from . import packet as packetmod
+        pkt = packetmod.beat_packet(pkt, beat_id)   # a batch run holds one scene packet per beat
     tiers = pkt.get('speechTiers')
     if not isinstance(tiers, list) or not tiers:
         raise AgentqError('R002', 'approval refused: packet has no speechTiers')
@@ -169,7 +172,7 @@ def plan_candidate_rows(tables, cand, run_row, speaker_id, approved_at, inject_f
     option_id, cast_id, event_id = cand['option_id'], cand['cast_id'], cand['event_id']
     stage = cand['stage']
     line_id = _line_id(option_id, cast_id, stage)
-    tiers = packet_tiers(run_row)
+    tiers = packet_tiers(run_row, cand['beat_id'])
     lines_map = effective_lines(cand)
     base_tier = tiers[0]
     if base_tier not in lines_map:

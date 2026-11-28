@@ -1,0 +1,172 @@
+{
+ "runs": {
+  "ev.2024-04.m16.meet": {
+   "candidateIDs": [
+    22,
+    23,
+    24,
+    25,
+    26,
+    27
+   ],
+   "contextHash": "2ff4a75e75facbba2118a1968edb859c9ec4498b8f121920e81b817c42e5bd4a",
+   "firstCandidateID": 22,
+   "gameEvent": "p3.m16.meet",
+   "graphRunID": "8c476a90-df08-4978-8de9-0afb6520b747",
+   "heroines": [
+    "cast.16"
+   ],
+   "steps": [
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "7a066a747aae349a81a597d588dcf91f5bd87e70cd2a51c40f847ee242aeeb5a",
+     "modelRunID": "907febc4-651b-4739-87bb-462c0a34120a",
+     "node": "generate",
+     "scope": "cast.16",
+     "seconds": 207.62,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "e77fe07c75a6ddb176a9c6fd22fa5fafb0320f08cb1cafb48a128232d1315616",
+     "modelRunID": "86ad9e8b-009b-4339-866f-95642f634d60",
+     "node": "review",
+     "scope": "",
+     "seconds": 194.47,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "38515dc9857add8bc0c4049a0cedb88d25d779fc454f598db5f704ef2453d49f",
+     "modelRunID": "d8e6f60b-0959-4e14-844a-ebbff2075840",
+     "node": "review_second",
+     "scope": "",
+     "seconds": 37.75,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "ca34647c11e702eb904c913f52b53452d55050cbe6705fc2d7653f2610c42512",
+     "modelRunID": "18905760-c411-437f-a2da-87f8480225d6",
+     "node": "read",
+     "scope": "",
+     "seconds": 245.74,
+     "status": "ok"
+    }
+   ]
+  },
+  "ev.2024-07.summer": {
+   "candidateIDs": [
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60
+   ],
+   "contextHash": "9386e42385dea68a90e95120b6877f528aee9f4163e0b4c8f3001cb6275d5d6e",
+   "firstCandidateID": 28,
+   "gameEvent": "p3.common.m07",
+   "graphRunID": "450d1238-99d0-4802-95a5-b60812788ce3",
+   "heroines": [
+    "cast.01",
+    "cast.04",
+    "cast.08"
+   ],
+   "steps": [
+    {
+     "attempt": 1,
+     "calls": 3,
+     "inputHash": "022109e742411bfd21c713ef91ea95af4fc1dddf038a1bb6f7c175e872fa7724",
+     "modelRunID": "1647de8e-c893-4fef-b1eb-bdd2dbd05570",
+     "node": "generate",
+     "scope": "cast.01",
+     "seconds": 372.09,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 0,
+     "inputHash": "4154a2ac0d18a00c283ce239c67fd10d90f086ce35572dffeefe7bf1deef4f11",
+     "modelRunID": "732d77ce-5013-40c2-9a11-26c7e0d026e5",
+     "node": "generate",
+     "scope": "cast.04",
+     "seconds": 0.0,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 0,
+     "inputHash": "610c324d7a57c7cdf2c6efa49a9597f75659ab8b00ce7098f30cf726ebf5f7a0",
+     "modelRunID": "7e2e7f8e-1ed0-4cf5-bdfa-5ecd4baa05c7",
+     "node": "generate",
+     "scope": "cast.08",
+     "seconds": 0.0,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "4bed5607abb437abe3b3bb1dabf8368744fd18ac9e63ed7b1857e4ccba89c2aa",
+     "modelRunID": "97c9f0eb-67a4-4250-93dd-b836489056c4",
+     "node": "review",
+     "scope": "",
+     "seconds": 291.04,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "27a9c7dfa1257467b6a28b2b49fccd3faf1723d3815ee0413ca78fb437484a6b",
+     "modelRunID": "613e9024-49f6-44da-be50-a166b13a1a5e",
+     "node": "review_second",
+     "scope": "",
+     "seconds": 120.13,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "d261ac7e26030cb75c24d39f4411944f87e03efc3bbde95c3dfd6d8648f004c8",
+     "modelRunID": "a7dbeb96-15ce-41ef-990a-bbb92bd9ce87",
+     "node": "read",
+     "scope": "",
+     "seconds": 293.31,
+     "status": "ok"
+    }
+   ]
+  }
+ },
+ "schema": "miyeonsi.line_graph_recordings.v1"
+}

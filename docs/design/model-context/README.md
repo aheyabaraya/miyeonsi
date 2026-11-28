@@ -28,7 +28,7 @@ python3 -m db.tools.modelctx check   # 원본이 고정 뒤 바뀌었는지 본�
 python3 -m db.tools.modelctx build   # 원본을 바꾼 뒤 색인을 다시 쓴다(변경을 검토한 뒤에만)
 ```
 
-생성기는 `modelctx.load(groups)`로 그룹 텍스트를 읽는다. 묶음이 어긋나 있으면 `MODELCTX_DRIFT`로 멈춘다. 패킷에 싣는 쪽은 `modelctx.block(groups)`(`{packHash, groups, pinned, rules}`)를 쓴다. 편집자 읽기 패킷의 `modelContext`와 생성 패킷의 `sceneContext.modelContext`가 `rules.editing`을 이렇게 싣고, 프롬프트(`editor_reading.v3`, `heroine_reaction.v6`)는 규칙을 되풀이하지 않고 그 글을 가리킨다.
+생성기는 `modelctx.load(groups)`로 그룹 텍스트를 읽는다. 묶음이 어긋나 있으면 `MODELCTX_DRIFT`로 멈춘다. 패킷에 싣는 쪽은 `modelctx.block(groups)`(`{packHash, groups, pinned, rules}`)를 쓴다. 편집자 읽기 패킷의 `modelContext`와 생성 패킷의 `sceneContext.modelContext`가 `rules.editing`을 이렇게 싣고, 프롬프트(`editor_reading.v3`·`v4`, `heroine_reaction.v6`·`v7`)는 규칙을 되풀이하지 않고 그 글을 가리킨다. 사이트와 `gate export`는 읽기를 만든 시점의 규칙 묶음 해시(`gate_reading.rules_hash`)가 지금 해시와 같을 때만 그 읽기를 쓴다(줄 그래프 PR, 2026-11-29). 규칙 글을 고치면 이미 읽은 후보를 다시 읽어야 한다.
 
 ## 알아야 할 것
 

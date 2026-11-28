@@ -445,3 +445,19 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-REG-07 | 협업 변경함의 장·장면 규칙은 사건 표에서 만든 조회표가 정한다. 새 사건에 마이그레이션이 필요 없고, 배포된 조회표와 표의 차이를 읽기만 해서 보고한다. 익명 권한은 변경함 삽입·조회, 조회표 조회뿐이다 | 같음(제약이 네 사건을 박아 HTTP 400) | FS-REG-09 | 충족(원격 적용 대기) | `test_collab_chapters.py`, `collab chapters check` |
 | FR-REG-08 | 껍데기로 등록된 사건은 장면 초안이 없어도 원고 관문·말투 보고·사이트·관계 검사를 깨지 않는다 | 같음 | FS-REG-10 | 충족 | 껍데기 상태 사본에서 원고 관문·생성 파이프라인 시험 통과 |
 | NFR-REG-01 | 등록 명령은 모델을 부르지 않고 원격에 쓰지 않으며 `.env`를 열지 않는다. `collab chapters sync --apply`·마이그레이션 적용은 명시한 사람 몫이다 | AGENTS.md, Founder | FS-REG-04·09 | 충족 | 코드 읽기, 시험의 가짜 클라이언트 |
+
+## 줄 그래프 · 사건 하나에서 반응 대사 전부 (2026-11-29)
+
+| ID | 요구 | 출처 | 기능 | 상태 | 확인 |
+|---|---|---|---|---|---|
+| FR-LGR-01 | 사건 표의 사건 하나를 주면 그 사건의 모든 비트 · 모든 선택지(규칙 점수 +5·0·−5) · 나오는 모든 히로인의 반응 대사 후보가 한 번의 실행으로 대기열에 들어간다. 만들지 않는 칸(스테이지 분할 비트, 규칙 점수가 없는 선택지)은 보고에 이유와 함께 적는다 | Founder 2026-11-29 | FS-LGR-01·03 | 충족 | `test_line_graph`(모아 6줄, 7월 33줄), 실제 실행 두 사건 |
+| FR-LGR-02 | 기존 검사는 하나의 구현으로 남는다: 형식 파서(`validate_object`), 말투 검사, 점수·꼬리표 검사, 두 경로 검토(`review_state`), 읽기와 국소 수정(`reading_core`·`localedit`), 내보내기 필터, 승격 job. 그래프는 이것들을 부르기만 한다 | Founder 2026-11-29 | FS-LGR-04·06·07 | 충족 | `test_line_batch`, 기존 `test_agentq_*`·`test_review_gate`·`test_gate_reading` 그대로 통과 |
+| FR-LGR-03 | 모델 호출은 히로인마다 사건당 1회(생성), 사건당 1회(검토), −5가 있을 때만 Claude 1회(두 번째 경로), 사건당 1회(읽기)다. 형식 오류 재시도는 히로인·비트마다 최대 1회, 다시 쓰기는 줄마다 최대 1회다. 호출 수는 노드별로 기록되어 보고에 나온다 | Founder 2026-11-29 | FS-LGR-05·06·07·08·11 | 충족 | `test_line_graph`(4호출·6호출·재시도·재생성 예산), 실행 보고 |
+| FR-LGR-04 | 같은 입력의 재실행은 모델을 부르지 않고(입력 해시 캐시), 멈춘 실행은 멈춘 노드에서 이어 간다 | AGENTIC_WORKFLOW_REFERENCE §5(멱등) | FS-LGR-01 | 충족 | `test_line_graph.test_a_rerun…`, `…resumed_at_that_node` |
+| FR-LGR-05 | 사람이 결정하기 전에는 승인·승격·결정이 일어나지 않는다. 중단 지점(`human`)에서 사이트 결정을 기다리고, 승격은 기존 job으로만 한다 | 원고 검토 관문(F127~F133) | FS-LGR-09·10 | 충족 | `test_line_graph.HumanAndPromotion` |
+| FR-LGR-06 | 모든 실행·노드는 모델·effort·입력/출력 해시·시간·판정 개수·모델 실행 ID·승격 job과 함께 `agent.db`에 남고 `review verify`가 읽는다 | Founder 2026-11-29 | FS-LGR-11 | 충족 | `test_line_batch.GraphRecords`, `review verify` |
+| FR-LGR-07 | 사이트와 내보내기는 현재 읽기 프롬프트와 현재 고치는 규칙 해시로 만든 읽기만 쓴다 | 감사 5번 | FS-LGR-12 | 충족 | `test_line_batch.SiteExport` |
+| FR-LGR-08 | 사이트 결정은 검토자 이름(변경함 `author`)을 남기고 `collab pull`을 돌린 계정은 따로 남긴다 | 감사 8번 | FS-LGR-13 | 충족 | `test_line_batch.SiteExport` |
+| FR-LGR-09 | 후보는 본문 단위 종류(`unit_kind`)를 갖는다. 지금은 `reaction`만 만든다 | Founder 2026-11-29 | FS-LGR-14 | 충족(자리만) | `test_line_batch.QueueSchema` |
+| NFR-LGR-01 | 변경은 더하기만 한다: 새 표 셋, 후보·읽기·결정 열 하나씩, 새 프롬프트 둘(v6·v3 유지). 옛 큐는 열기만 해도 올라가고 옛 코드가 읽고 써도 깨지지 않는다 | Founder 2026-11-29 | FS-LGR-11·12·13·14 | 충족 | `test_line_batch.QueueSchema`, `test_agentq_review`·`test_f20_queue` |
+| NFR-LGR-02 | LangGraph는 그래프 실행 진입(`python3.14`)에만 필요하다. 나머지 `agentq` 도구와 노드 코드는 어느 Python에서도 돈다. `db.tools.verify`가 두 시험 묶음을 모두 돈다 | Founder 2026-11-29 | FS-LGR-01 | 충족 | `db.tools.verify` 표 |

@@ -21,11 +21,12 @@ def mark_read(agent_db):
         with store.transaction(conn):
             for c in conn.execute("SELECT * FROM candidate WHERE review_status IN ('pending','approved')").fetchall():
                 conn.execute('INSERT OR REPLACE INTO gate_reading (candidate_id, lines_sha256, provider, model, effort, '
-                             'run_id, input_hash, output_sha256, reported_model, verdict, reading, revision_json, '
-                             'revision_check, read_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                             'prompt_id, run_id, input_hash, output_sha256, reported_model, verdict, reading, '
+                             'revision_json, revision_check, read_at, rules_hash) '
+                             'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                              (c['candidate_id'], gate.lines_sha(gate.effective_lines(c)), 'grok', 'grok-4.6', 'xhigh',
-                              'test-read', 'test-read', 'test-read', None, 'pass', 'test reading', None, None,
-                              '2026-11-28T00:00:00Z'))
+                              gate.READING_PROMPT_ID, 'test-read', 'test-read', 'test-read', None, 'pass',
+                              'test reading', None, None, '2026-11-28T00:00:00Z', gate.current_rules_hash()))
     finally:
         conn.close()
 

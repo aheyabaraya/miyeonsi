@@ -1,0 +1,14 @@
+{
+ "key": "610c324d7a57c7cdf2c6efa49a9597f75659ab8b00ce7098f30cf726ebf5f7a0",
+ "recordedFrom": "/Users/yuminseog/loom_hq/.work/agent-runs/7e2e7f8e-1ed0-4cf5-bdfa-5ecd4baa05c7",
+ "outputSha256": "52e057d73b68437ae500fb262254781e12981ab88353629b25769b94ec3b48d4",
+ "kind": "heroine_reaction_batch",
+ "eventID": "p3.common.m07",
+ "castID": "cast.08",
+ "beatIDs": [
+  "p3.common.m07.b1",
+  "p3.common.m07.b2",
+  "p3.common.m07.b3",
+  "p3.common.m07.b4"
+ ]
+}

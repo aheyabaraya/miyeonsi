@@ -56,7 +56,8 @@ def _slot(r):
 
 
 def override_row(cand, run_row, speaker_id, approved_at, lines):
-    pkt = json.loads(run_row['packet_json'])
+    from . import packet as packetmod
+    pkt = packetmod.beat_packet(json.loads(run_row['packet_json']), cand['beat_id'])   # a batch run holds one per beat
     tiers = pkt.get('speechTiers') or []
     if not tiers or set(lines) != set(tiers) or any(not isinstance(lines[t], str) or not lines[t].strip() for t in tiers):
         raise AgentqError('R002', f'approval refused for candidate {cand["candidate_id"]}: lines differ from packet tiers')

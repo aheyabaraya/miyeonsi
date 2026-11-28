@@ -7,6 +7,11 @@ PROMPT_TEMPLATE_ID = 'heroine_reaction.v3'
 # Packet v3 (scene beats, generation pipeline 2026-11-27): v2 + castBinding + sceneContext, rule cell per option.
 SCENE_PROMPT_TEMPLATE_ID = 'heroine_reaction.v6'   # v5 (review gate PR): relation source block; v6 (local-edit PR): editing rules from the model-context pack
 SCENE_PACKET_SCHEMA_VERSION = 3
+# Batch packet (line graph PR, 2026-11-29): the scene packets (v3) of every beat one heroine reacts to in one event,
+# one model call per heroine and event. `beat_packet` hands every consumer of a run's packet its exact v3 beat packet.
+BATCH_PACKET_SCHEMA_VERSION = 4
+BATCH_PROMPT_TEMPLATE_ID = 'heroine_reaction.v7'
+BATCH_OUTPUT_SCHEMA_VERSION = 4
 SCENE_OPTION_KEYS = ('optionID', 'text', 'pole', 'intentID', 'flow', 'ruleDelta', 'ruleTag')
 SLOT_TOKEN = '{slot:'
 PLACEHOLDER = ('{{packet}}', '{{persona}}', '{{voice}}', '{{inputHash}}')
@@ -90,7 +95,7 @@ def load_cast_assets(ctx, cast_id):
 
 def load_prompt(ctx, template_id=PROMPT_TEMPLATE_ID):
     """The prompt template for a packet: v3 for packet v2, v4 (same directory) for scene packet v3."""
-    if template_id not in (PROMPT_TEMPLATE_ID, SCENE_PROMPT_TEMPLATE_ID):
+    if template_id not in (PROMPT_TEMPLATE_ID, SCENE_PROMPT_TEMPLATE_ID, BATCH_PROMPT_TEMPLATE_ID):
         raise AgentqError('I006', f'unknown prompt template: {template_id}')
     path = pathlib.Path(ctx.prompt_path)
     if template_id != PROMPT_TEMPLATE_ID:
@@ -106,11 +111,29 @@ def load_prompt(ctx, template_id=PROMPT_TEMPLATE_ID):
 
 
 def prompt_id_for(packet):
+    if packet.get('packetSchemaVersion') == BATCH_PACKET_SCHEMA_VERSION:
+        return BATCH_PROMPT_TEMPLATE_ID
     return SCENE_PROMPT_TEMPLATE_ID if packet.get('packetSchemaVersion') == SCENE_PACKET_SCHEMA_VERSION \
         else PROMPT_TEMPLATE_ID
 
 
-def build_bundle(packet, assets, prompt, execution=None):
+def is_batch_packet(pkt):
+    return isinstance(pkt, dict) and pkt.get('packetSchemaVersion') == BATCH_PACKET_SCHEMA_VERSION
+
+
+def beat_packet(pkt, beat_id):
+    """The scene packet (v3) of one beat of a run's stored packet.
+
+    A batch run (packet schema 4) holds one v3 packet per beat; every other run's packet is the beat packet itself.
+    Everything that reads a stored run packet for a candidate (voice context, rule state, relation, option text)
+    asks through this function, so a batch run and a single-beat run are read the same way. A beat the batch does
+    not hold gives {} (the caller treats it like a missing packet)."""
+    if is_batch_packet(pkt):
+        return next((b for b in pkt.get('beats') or [] if b.get('beatID') == beat_id), {})
+    return pkt if isinstance(pkt, dict) else {}
+
+
+def build_bundle(packet, assets, prompt, execution=None, output_schema_version=None):
     exe = execution or assets['execution']
     bundle = {
         'packet': packet,
@@ -119,7 +142,7 @@ def build_bundle(packet, assets, prompt, execution=None):
         'voice': {'id': assets['voice']['id'], 'version': assets['voice']['version'],
                   'sha256': assets['voice']['sha256']},
         'prompt': {'templateID': prompt['templateID'], 'sha256': prompt['sha256']},
-        'outputSchemaVersion': OUTPUT_SCHEMA_VERSION,
+        'outputSchemaVersion': output_schema_version or OUTPUT_SCHEMA_VERSION,
         'execution': {'host': exe['host'], 'provider': exe['provider'], 'model': exe['model'], 'effort': exe['effort']},
     }
     return bundle, input_hash(bundle)

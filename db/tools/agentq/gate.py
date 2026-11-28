@@ -93,6 +93,7 @@ CREATE TABLE IF NOT EXISTS gate_decision (
   decided_at     TEXT NOT NULL,
   promoted_job   TEXT,
   reverted_job   TEXT,
+  reviewer       TEXT,
   CHECK (decision <> 'edit_pass' OR (lines_json IS NOT NULL AND voice_status IN ('pass','warn')))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS gate_decision_source ON gate_decision(source_ref) WHERE source_ref IS NOT NULL;
@@ -114,6 +115,7 @@ CREATE TABLE IF NOT EXISTS gate_reading (
   revision_check TEXT CHECK (revision_check IS NULL OR revision_check IN ('pass','warn','fail')),
   proposal_json  TEXT CHECK (proposal_json IS NULL OR json_valid(proposal_json)),
   read_at        TEXT NOT NULL,
+  rules_hash     TEXT,
   CHECK ((verdict = 'revise') = (revision_json IS NOT NULL))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS gate_reading_once ON gate_reading(candidate_id, lines_sha256, provider, model, effort, prompt_id);
@@ -147,9 +149,21 @@ def _migrate_reading_table(conn):
         raise
 
 
+def _add_columns(conn):
+    """Line graph PR (2026-11-29), additive columns on queues that already have the gate tables.
+    gate_decision.reviewer: who decided (the site reviewer's name from the change store for a site decision; the actor
+    for a CLI decision), while `actor` stays the account that wrote the row (the one running `collab pull`).
+    gate_reading.rules_hash: the hash of the pinned editing rules the reading was made under (readings made before
+    the column existed have none and do not count for the export)."""
+    for table, column in (('gate_decision', 'reviewer'), ('gate_reading', 'rules_hash')):
+        if column not in [r[1] for r in conn.execute(f'PRAGMA table_info({table})')]:
+            conn.execute(f'ALTER TABLE {table} ADD COLUMN {column} TEXT')
+
+
 def ensure_tables(conn):
     _migrate_reading_table(conn)
     conn.executescript(GATE_DDL)
+    _add_columns(conn)
 
 
 def lines_sha(lines):
@@ -305,7 +319,7 @@ def _voice_effective(cand):
 
 def candidate_item(ctx, conn, cand, docs, seed_lines):
     run = conn.execute('SELECT * FROM agent_run WHERE run_id=?', (cand['run_id'],)).fetchone()
-    pkt = json.loads(run['packet_json']) if run else {}
+    pkt = packetmod.beat_packet(json.loads(run['packet_json']), cand['beat_id']) if run else {}
     rel = (pkt.get('sceneContext') or {}).get('relation')
     if not rel:
         relmod = contracts.tools_module('voice.relations')
@@ -468,6 +482,10 @@ def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=
 READING_PROMPT_ID = 'editor_reading.v3'
 READING_KIND = 'editor_reading'
 READING_SCHEMA = 3
+# editor_reading.v4 is v3 for a whole event in one call (readbatch.py): the same rules, the same parser core. A reading
+# counts for the site only when it was made by a current prompt under the current pinned editing rules.
+BATCH_READING_PROMPT_ID = 'editor_reading.v4'
+CURRENT_READING_PROMPTS = (READING_PROMPT_ID, BATCH_READING_PROMPT_ID)
 READING_RULE_GROUPS = ('rules.editing',)   # the pinned editing rules the reading reads (model-context pack)
 READING_VERDICTS = ('pass', 'revise', 'reject')
 OVEREDIT = 'revise_rejected_overedit'   # the model asked for a revision, the validator did not accept it: the draft stays
@@ -492,6 +510,11 @@ def reading_packet(ctx, conn, cand, docs, seed_lines):
             'manuscript': docs[cand['event_id']]}
 
 
+def current_rules_hash():
+    """Hash of the pinned editing rules a reading is made under (the model-context pack, group rules.editing)."""
+    return sha256_text(canonical(contracts.tools_module('modelctx').block(READING_RULE_GROUPS)['pinned']))
+
+
 def validate_reading(text, packet, h):
     """The one parser for the editor reply (editor_reading v3), including the local-edit validator.
 
@@ -513,6 +536,14 @@ def validate_reading(text, packet, h):
         raise FormatError('E004', 'packetHash mismatch')
     if obj['candidateID'] != packet['candidateID']:
         raise FormatError('E005', 'candidateID mismatch')
+    return reading_core(obj, packet)
+
+
+def reading_core(obj, packet):
+    """The part of the editor reply that is about one candidate (reading, verdict, edits) and the local-edit
+    judgement. `validate_reading` (one candidate per reply) and `readbatch.validate_batch` (every candidate of an
+    event in one reply) both end here, so a reading is judged the same way in either shape. `packet` needs
+    `candidateLines` and `baseTier`."""
     if not isinstance(obj['reading'], str) or not obj['reading'].strip() or len(obj['reading']) > 600:
         raise FormatError('E006', 'reading must be 1-600 characters')
     if obj['verdict'] not in READING_VERDICTS:
@@ -543,9 +574,16 @@ def validate_reading(text, packet, h):
     return dict(out, status='revise', revision=revision)
 
 
-def _latest_reading(conn, cand_id, sha):
-    return conn.execute('SELECT * FROM gate_reading WHERE candidate_id=? AND lines_sha256=? '
-                        'ORDER BY reading_id DESC LIMIT 1', (cand_id, sha)).fetchone()
+def _latest_reading(conn, cand_id, sha, current_rules=None):
+    """The latest reading of the candidate's lines. With `current_rules` (a rules hash), only a reading made by a
+    current prompt under exactly those rules counts (the site and the export ask this way)."""
+    if current_rules is None:
+        return conn.execute('SELECT * FROM gate_reading WHERE candidate_id=? AND lines_sha256=? '
+                            'ORDER BY reading_id DESC LIMIT 1', (cand_id, sha)).fetchone()
+    marks = ','.join('?' for _ in CURRENT_READING_PROMPTS)
+    return conn.execute(f'SELECT * FROM gate_reading WHERE candidate_id=? AND lines_sha256=? AND rules_hash=? '
+                        f'AND prompt_id IN ({marks}) ORDER BY reading_id DESC LIMIT 1',
+                        (cand_id, sha, current_rules, *CURRENT_READING_PROMPTS)).fetchone()
 
 
 def reading_ok(reading):
@@ -580,11 +618,12 @@ def cmd_read(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=No
             args.append(event)
         rows = [r for r in conn.execute(sql + ' ORDER BY candidate_id', args) if r['event_id'] in DESIGN_EVENT]
         todo = []
+        rules_hash = current_rules_hash()
         for r in rows:
             have = conn.execute('SELECT 1 FROM gate_reading WHERE candidate_id=? AND lines_sha256=? AND provider=? '
-                                'AND model=? AND effort=? AND prompt_id=?',
+                                'AND model=? AND effort=? AND prompt_id=? AND rules_hash=?',
                                 (r['candidate_id'], lines_sha(effective_lines(r)), execution['provider'],
-                                 execution['model'], execution['effort'], READING_PROMPT_ID)).fetchone()
+                                 execution['model'], execution['effort'], READING_PROMPT_ID, rules_hash)).fetchone()
             if have is None:
                 todo.append(r)
             else:
@@ -630,13 +669,13 @@ def cmd_read(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=No
             with store.transaction(conn):
                 conn.execute('INSERT OR REPLACE INTO gate_reading (candidate_id, lines_sha256, provider, model, effort, '
                              'prompt_id, run_id, input_hash, output_sha256, reported_model, verdict, reading, '
-                             'revision_json, revision_check, proposal_json, read_at) '
-                             'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                             'revision_json, revision_check, proposal_json, read_at, rules_hash) '
+                             'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                              (r['candidate_id'], lines_sha(effective_lines(r)), execution['provider'],
                               execution['model'], execution['effort'], READING_PROMPT_ID, run_id, h, sha256_text(raw),
                               ','.join(receipt.get('reported_model_ids') or []) or None, obj['status'],
                               obj['reading'].strip(), canonical(revision) if revision is not None else None,
-                              check, proposal, utc_now()))
+                              check, proposal, utc_now(), current_rules_hash()))
             why = ' ' + ','.join(sorted({f['code'] for f in obj['findings']})) if obj['findings'] else ''
             print(f'READ {r["candidate_id"]} verdict={obj["status"]} revision_check={check or "-"}{why} run={run_id}')
         print(f'READ_DONE runs={len(todo)}' + (f' failures={failures}' if failures else ''))
@@ -648,8 +687,9 @@ def cmd_read(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=No
 # ------------------------------------------------------------------ human decision
 
 def record_decision(ctx, conn, cand_id, decision, edits=None, note=None, over_auto=False, source='cli',
-                    source_ref=None):
-    """Insert one gate_decision (in the caller's transaction). Returns the decision ID."""
+                    source_ref=None, reviewer=None):
+    """Insert one gate_decision (in the caller's transaction). Returns the decision ID. `reviewer` is who decided
+    (a site decision: the reviewer's name from the change store); `actor` is the account that wrote the row."""
     ensure_tables(conn)
     if decision not in ('pass', 'reject', 'edit_pass'):
         raise AgentqError('G030', f'unknown decision: {decision}')
@@ -683,9 +723,9 @@ def record_decision(ctx, conn, cand_id, decision, edits=None, note=None, over_au
             raise AgentqError('G036', _second_review_message(cand_id, state, 'decision'))
     cur = conn.execute(
         'INSERT INTO gate_decision (candidate_id, review_id, decision, lines_json, voice_status, over_auto, actor, '
-        'source, source_ref, note, decided_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+        'source, source_ref, note, decided_at, reviewer) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
         (cand_id, review['review_id'], decision, lines_json, voice, 1 if over_auto else 0, ctx.actor, source,
-         source_ref, note, utc_now()))
+         source_ref, note, utc_now(), reviewer or ctx.actor))
     if decision == 'reject' and cand['review_status'] == 'pending':
         conn.execute("UPDATE candidate SET review_status='rejected' WHERE candidate_id=?", (cand_id,))
         store.append_log(conn, cand_id, 'reject', ctx.actor, utc_now(), f'gate reject ({source}): {note or ""}'.strip())
@@ -700,7 +740,7 @@ def _second_review_message(cand_id, state, what):
 
 def _voice_check(ctx, conn, cand, lines):
     run = conn.execute('SELECT * FROM agent_run WHERE run_id=?', (cand['run_id'],)).fetchone()
-    pkt = json.loads(run['packet_json']) if run else {}
+    pkt = packetmod.beat_packet(json.loads(run['packet_json']), cand['beat_id']) if run else {}
     voice_fn = contracts.resolve_voice(ctx.voice_fn, ctx.voice_stub)
     voice = packetmod.load_cast_assets(ctx, cand['cast_id'])['voice']   # current registry profile, with its text
     profile = {'id': voice['id'], 'version': voice['version'], 'text': voice['text']}
@@ -778,8 +818,8 @@ def _promoted_item(cand, dec, reviews, run, lines, register, previous, at):
            'reviewedBy': '; '.join(f'{r["provider"]}/{r["model"]}/{r["effort"]} run {r["run_id"]}' for r in reviews),
            'reviewVerdict': 'pass' if all(r['verdict'] == 'pass' for r in reviews) else 'fail',
            'reviewScore': min(r['score'] for r in reviews),
-           'decision': dec['decision'], 'decidedBy': dec['actor'], 'decisionSource': dec['source'],
-           'decidedAt': dec['decided_at'], 'replaced': previous}
+           'decision': dec['decision'], 'decidedBy': dec['reviewer'] or dec['actor'], 'pulledBy': dec['actor'],
+           'decisionSource': dec['source'], 'decidedAt': dec['decided_at'], 'replaced': previous}
     return {'speaker': _speaker(cand['cast_id']), 'text': lines[register], 'generated': gen}
 
 
@@ -1050,6 +1090,7 @@ def queue(ctx):
         items = []
         docs = {}
         seed_cache = {}
+        rules_hash = current_rules_hash()
         for cand in conn.execute("SELECT * FROM candidate WHERE review_status IN ('pending','approved') "
                                  "ORDER BY candidate_id"):
             if cand['event_id'] not in DESIGN_EVENT:
@@ -1057,7 +1098,7 @@ def queue(ctx):
             state = review_state(conn, cand)
             if state is None:
                 continue
-            rd = _latest_reading(conn, cand['candidate_id'], lines_sha(effective_lines(cand)))
+            rd = _latest_reading(conn, cand['candidate_id'], lines_sha(effective_lines(cand)), rules_hash)
             review = state['latest']
             dec = _latest_decision(conn, cand['candidate_id'])
             if dec is not None and dec['review_id'] == review['review_id'] and dec['decision'] != 'reject' \
@@ -1163,7 +1204,8 @@ def apply_collab(ctx, rows, accept=False):
                     continue
                 with store.transaction(conn):
                     record_decision(ctx, conn, cid, decision, edits, (op.get('note') or '')[:500] or None,
-                                    over_auto=False, source='collab', source_ref=ref)   # over-auto is CLI-only
+                                    over_auto=False, source='collab', source_ref=ref,   # over-auto is CLI-only
+                                    reviewer=row.get('author') or None)
                 if decision != 'reject':
                     promote_ids.append(cid)
                 out.append({'row': row['id'], 'batch': row['batch_id'], 'ok': True, 'applied': True,
