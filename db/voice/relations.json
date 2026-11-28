@@ -508,8 +508,12 @@
    },
    "reasonKo": "generated. gdd.extracted 5쪽 도서관, mbti.INTJ 5·9절 4월 도서관 안쪽 자리. 조교·선배 지정은 기획서에 없다.",
    "firstMeeting": {
-    "event": null,
+    "event": "p3.m13.meet",
+    "date": "2024-04-12",
     "tier": "polite",
+    "decisions": [
+     "F132"
+    ],
     "placeKo": "도서관",
     "monthMd": "2024-04",
     "status": "generated"

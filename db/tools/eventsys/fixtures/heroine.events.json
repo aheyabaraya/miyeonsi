@@ -82,6 +82,85 @@
           "situation": null
         }
       ]
+    },
+    {
+      "eventID": "ev.2024-04.m13.meet",
+      "templateID": "tpl.heroine_meet.v1",
+      "monthKey": "2024-04",
+      "date": "2024-04-12",
+      "slotCandidates": {
+        "@main": [
+          {
+            "cast": "cast.13",
+            "mbti": "INTJ"
+          }
+        ]
+      },
+      "memoryFlags": [],
+      "ending": {
+        "clears": []
+      },
+      "opens": [],
+      "beats": [
+        {
+          "beatID": "m13.b1",
+          "scoreFocus": "shared",
+          "order": 100,
+          "place": "도서관",
+          "slots": [
+            "@main"
+          ],
+          "choiceKind": "J/P",
+          "options": [
+            {
+              "key": "a",
+              "family": "personality",
+              "appeal": "J"
+            },
+            {
+              "key": "b",
+              "family": "personality",
+              "appeal": "P"
+            },
+            {
+              "key": "c",
+              "family": "personality",
+              "appeal": null
+            }
+          ],
+          "flow": "next_beat",
+          "situation": null
+        },
+        {
+          "beatID": "m13.b2",
+          "scoreFocus": "shared",
+          "order": 200,
+          "place": "도서관",
+          "slots": [
+            "@main"
+          ],
+          "choiceKind": "T/F",
+          "options": [
+            {
+              "key": "a",
+              "family": "personality",
+              "appeal": "T"
+            },
+            {
+              "key": "b",
+              "family": "personality",
+              "appeal": "F"
+            },
+            {
+              "key": "c",
+              "family": "personality",
+              "appeal": null
+            }
+          ],
+          "flow": "end_event",
+          "situation": null
+        }
+      ]
     }
   ]
 }

@@ -8,6 +8,7 @@
    "cast.01": "peer",
    "cast.04": "senior",
    "cast.08": "peer",
+   "cast.13": "peer",
    "cast.16": "peer"
   },
   "stageRange": {
@@ -138,6 +139,17 @@
    "sentenceCount": 34,
    "verdict": "warn"
   },
+  "cast.13": {
+   "checkerVersion": "0.1.0",
+   "endingShare": {},
+   "issues": [],
+   "lineCount": 0,
+   "profileID": "voice.type.INTJ",
+   "profileSHA256": "7b446da9be4743fa35e00b26180c8db0d552862812947c7e2ae9513d1b95ff23",
+   "schema": "miyeonsi.voice_batch_result.v1",
+   "sentenceCount": 0,
+   "verdict": "pass"
+  },
   "cast.16": {
    "checkerVersion": "0.1.0",
    "endingShare": {
@@ -204,6 +216,11 @@
    "checkSha256": "cade3337dd9c3694c8e8f1ba9365501c5f4539995fb83c2c8b1663f2df88e69d",
    "sha256": "b78983fd532aae129a8dd2cef9718f5cd7129a7ccae9c1f068bf0c05514eb5c1",
    "version": "0.1.1"
+  },
+  "voice.type.INTJ": {
+   "checkSha256": "cade3337dd9c3694c8e8f1ba9365501c5f4539995fb83c2c8b1663f2df88e69d",
+   "sha256": "7b446da9be4743fa35e00b26180c8db0d552862812947c7e2ae9513d1b95ff23",
+   "version": "0.1.0"
   },
   "voice.type.ISTP": {
    "checkSha256": "a44151f6aaa9bed6acecf79b88d344e755c53a1b38730d25c3373f1b6c79d6d8",

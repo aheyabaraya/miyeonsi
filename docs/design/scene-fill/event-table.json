@@ -115,6 +115,39 @@
           "gap_must_not_imply": "no unvisited specific shared activity, romantic decision, evidence acquisition or numeric reward occurs offscreen"
         }
       }
+    },
+    {
+      "eventID": "ev.2024-04.m13.meet",
+      "gameEventID": "p3.m13.meet",
+      "prefix": "m13",
+      "kind": "heroine_short",
+      "monthKey": "2024-04",
+      "sceneFile": "docs/design/scene-fill/scenes/heroine-events.json",
+      "linesFile": "docs/design/scene-fill/lines/ev.2024-04.m13.meet.json",
+      "ownedPrefixes": [
+        "p3.m13.meet"
+      ],
+      "castID": "cast.13",
+      "castSlots": {
+        "@main": "cast.13"
+      },
+      "templateFile": "db/tools/eventsys/fixtures/heroine.events.json",
+      "calendar": {
+        "entryID": "p3.cal.2024-04-12",
+        "date": "2024-04-12",
+        "where": "after",
+        "newEntry": {
+          "entry_id": "p3.cal.2024-04-12",
+          "date": "2024-04-12",
+          "title": "2024-04-12 · 연간 개발 검증",
+          "scene_id": "campus_day",
+          "allow_activities": 0,
+          "activity_budget": 0,
+          "time_meaning": "mandatory sequence (heroine first meeting, event table) then dorm-night; scene lighting does not rewind clock",
+          "gap_text_draft": "4월의 어느 날, 도서관에서 새로운 하루가 시작된다.",
+          "gap_must_not_imply": "no unvisited specific shared activity, romantic decision, evidence acquisition or numeric reward occurs offscreen"
+        }
+      }
     }
   ]
 }
