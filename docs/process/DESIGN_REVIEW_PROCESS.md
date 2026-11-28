@@ -51,13 +51,26 @@ PR을 여는 것은 Founder 지시(2026-11-25)에 따른다. 병합은 PR마다 
 
 설계 병합 뒤 제작 순서: 계산기 → **장면 채우기**(비트마다 상황·시간·날씨·배경, 배경 그림 생성) → 말투 검사기 → 판 5 내보내기·게임 연결 → 그림(초상) 연결 → 프로토타입 사건 4개 대사 생성(에이전트, 장면 채우기의 상황 설명을 입력으로) → 실제 플레이 확인. 장면 채우기는 Founder 지시(2026-11-26)로 더했다.
 
+> 2026-11-26 Founder(F70): 프로토타입 범위에서 「초상 연결」·「사건 대사 생성」을 뺀다. 지금 순서: F16 다중 비트 실행·EV16 → 화면 정리 → EV10 조절 → 실제 플레이 확인. 2026-11-27 앞의 셋 병합(#47·#45·#48), 남은 것은 실제 플레이 확인. 2026-11-28 실제 플레이 확인(걷기 5개 통과)까지 끝나 프로토타입 단계는 마무리됐다.
+
 | 제작 | 내용 | 브랜치 | 상태 |
 |---|---|---|---|
 | 1 | 계산기·예산 검사 (`db/tools/eventsys/`, Codex Sol medium 구현) | `claude/calculator-e50929` | 병합 #27 |
 | 2 | 장면 채우기: 프로토타입 사건 4개의 비트마다 상황 설명·계절·날씨·시간·배경, 대사 에이전트 입력 계약, 배경 그림 생성(Codex gpt-6-luna medium. 기존 게임 배경은 쓰지 않고 기획서 VN 배경 그림체로 모두 새로 만든다, F29·F31) | `claude/scene-fill-3d2ed7` | 병합 #29 (게임 화면·대사 350줄·배경 26장·선택지 창 포함) |
 | 3 | 말투 검사기(`db/tools/voice/`, 프로필 `db/voice/profiles/`, ENFP·INFP·ISTP 말투 문서), 대사 350줄 검사 보고 | `claude/voice-checker-041541` | 병합 #31 (실제 말투 실패 0, 콘텐츠 할 일 20: 판 필요) |
 | 4 | 호감 범위: 계산기 `ranges.py`(비트 × 히로인이 될 수 있는 호감 범위, F43), 말투 검사기가 읽음 | `claude/stage-ranges-247463` | 병합 #33 |
-| 5 | 판 5 내보내기·게임 연결: `yeardb.py export` 하나가 `story.json`·`text.ko.json`(·개발 `story.notes.json`)까지 쓰고, 같은 결과 시험 뒤 게임 본편이 판 5를 읽음. 배역 관계·말투 수준 규칙을 말투 프로필에서(검사기와 같은 값) | `claude/format5-export-50085d` | PR 열림 |
+| 5 | 판 5 내보내기·게임 연결: `yeardb.py export` 하나가 `story.json`·`text.ko.json`(·개발 `story.notes.json`)까지 쓰고, 같은 결과 시험 뒤 게임 본편이 판 5를 읽음. 배역 관계·말투 수준 규칙을 말투 프로필에서(검사기와 같은 값) | `claude/format5-export-50085d` | 병합 #39 |
+| 6 | F16 다중 비트 실행: 공통 사건 4개 = 사건 하나(도입 → 비트 → 마무리), 결론·이탈·점검·등장, EV16, 세이브 `eventMerge` (F84~F92) | `claude/f16-multibeat-1d4a0b` | 병합 #47 |
+| 7 | 화면 정리: 모든 플레이어 화면을 새 디자인 하나로, 개발용 문구는 `config.developer` 뒤로 (F79~F82) | `claude/ui-cleanup-9bed20` | 병합 #45 |
+| 8 | EV10 호감 속도: 천장 없이 사건 배분 + 계산기 R3·R9·R10, 새얀 활동 날짜 재배치 (F83, F93~F101) | `claude/f83-affection-cap` | 병합 #48 |
+| 9 | 지는 비트 없애기: 규칙 기반 점수 초점(`rules.plan`), 비트 건너뛰기, 계산기 R11·R12, 3월 b6 같이 걸은 사람 등장 (F102~F107) | `claude/no-lose-beats-b6-focus` | 병합 #50 |
+| 10 | 시험 정리: main에서 실패하던 시험 3묶음은 낡은 시험이었고 코드 버그는 없었다 (F108) | `claude/test-cleanup-3groups` | 병합 #51 |
+| 11 | 프로토타입 마무리: 건너뛴 비트 뒤 대사 고침, 조기 종료 예외 길(짧은 결말) (F109~F117) | `claude/prototype-finish` | 병합 #52 |
+| 12 | 자동 생성 파이프라인: 대사·장면을 스크립트 + Grok으로 만들고 검사·승인·시드·내보내기까지, DB-03·DB-06 (F118~F126) | `claude/generation-pipeline` | 병합 #53 |
+| 13 | 원고 검토 관문: 자동 검토 → 사람 결정 → 원고 승격, 관계 원본, 협업 검토 화면, 다중 모델 시험 (F127~F133) | `claude/review-gate` | 병합 #54 |
+| 14 | 옛 세이브 불러오기 오류 고침: 스크립트 위치 없는 세이브의 `last_audio_event` | `fix/old-save-last-audio` | 병합 #55 |
+
+프로토타입 단계는 끝났다(F70 순서: F16 다중 비트 실행 → 화면 정리 → EV10 조절 → 실제 플레이 확인, 마지막 걷기 확인은 [핸드오프](../handoff/2026-11-28-prototype-sessions.md)). 9~11행은 그 마무리이고, 12·13행부터는 생성 작업이다. 열려 있는 PR #46(F78, DB-09·10 미루기)은 적용할 때 병합한다. 다음 일은 핸드오프 「남은 일」에 모았다.
 
 ## 4. 바꿀 때 지킬 것
 
@@ -65,5 +78,7 @@ PR을 여는 것은 Founder 지시(2026-11-25)에 따른다. 병합은 PR마다 
 
 - 설계를 바꾸면 같은 PR에서 설계서 양식 네 가지, 위키 페이지, 설계도 절을 함께 바꾼다. 설계도와 문서가 어긋나면 PR을 열지 않는다.
 - **변경이 끝난 PR은 항상 제작 지도를 같은 PR에서 갱신한다(Founder 지시 2026-11-25). 그림은 이 페이지의 노드 그래프 형식으로 그린다.** 도구·파일·데이터 길·검사 코드가 바뀌면 `db-flow.json`, 사건 틀·비트·선택·흐름·결론·열림·점검·이탈 규칙이 바뀌면 `event-flow.json`, 표가 바뀌면 `DB_ARCHITECTURE.md`, 대사·점수·검사 규칙이나 남은 일이 바뀌면 `db-must-check.md`를 고친다. 바뀐 것이 없으면 PR 본문 「알아야 할 것」에 「제작 지도 변경 없음」이라고 적는다.
+- **시드·등록부·내용(사건 표, 배역, 관계 원본, 대사 원고, 저장 호환)을 건드린 PR은 `python3 -m db.tools.verify`(같은 일을 하는 `scripts/premerge.sh`) 출력 표를 PR 본문 「확인」에 붙인다**(Founder 지시 2026-11-28: #59가 넓은 점검 없이 병합돼 main이 깨졌다). 표는 한 줄이 한 단계다: `yeardb check`, `migrate --check`, `save_compat check`, 계산기 R1~R13·`budget --heroines`, `ranges`·`score-table`, `voice relations`·`scene-report`, `modelctx`, `persona`, `review verify`(읽기 전용), 사건 표 일관성, 협업 장 규칙, 실행 시험 6개(phase9 `scene_fill_flow`·`event_flow`·`save_contract`·`format5`, phase7 `all_event_modules`, phase5 `annual_module`). Ren'Py는 필요 없고 약 45초이며, 시험이 다시 쓴 증거 파일은 되돌려 준다. 한 단계라도 FAIL이면 병합하지 않는다. 저장 호환 승인 줄이 `NEEDS-APPROVAL-REFERENCE`로 남아 있으면 `save_compat check`가 실패한다(사람이 근거를 적어야 한다).
+- **새 히로인·새 히로인 사건은 파일을 손으로 고치지 않고 `python3 -m db.tools.register heroine|event`로 더한다.** ID를 모든 등록부와 대조하고, 정본 쓰기 길로 쓰고, 파생 파일을 다시 만들고, 사전 점검을 통과해야 바뀐 파일을 쓴다(`--dry-run`은 diff와 체크리스트만). 같은 변경에서 개수를 박은 시험을 고치지 않는다: 시험의 기대값은 데이터에서 나온다(`renpy/phase3-year-runtime/tests/phase3/derived.py`).
 - 정본은 [정본 지도](../plans/2026-11-25-canon-map-draft.md)대로 한 곳만 고친다.
 - 결정은 마스터 플랜 F표에 먼저 적는다.

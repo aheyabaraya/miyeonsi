@@ -1,0 +1,199 @@
+# Temporary QA walk (scratch copy only, prototype finish): injected calendar state, player name 새내기,
+# config.developer False. Choices and the calendar card go through the same core commands as the buttons
+# (synthetic clicks were flaky in earlier walks); dialogue advances natively.
+init 999 python:
+    config.developer = False
+
+init 140 python:
+    qa_rest = 0
+
+    def qa_inject(name):
+        with open(config.basedir + '/game/' + name, encoding='utf-8') as stream:
+            state = json.load(stream)
+        narrative_core.validate_state(state, catalog)
+        store.run_state = state
+
+    def qa_report(name):
+        ending = run_state.get('ending') or {}
+        data = {'date': narrative_core.date_for(run_state, catalog), 'mode': run_state['mode'],
+                'player': run_state['player']['name'], 'developer': config.developer,
+                'ending': {k: ending.get(k) for k in ('endingID', 'kind', 'gameCastID', 'reason', 'eventID')} if ending else None,
+                'endingSeen': run_state['endingSeen'],
+                'endingTitle': player_ending_title(ending_definition()) if ending else None,
+                'completedEvents': [e for e in run_state['completedEvents'] if e.startswith(('p3.common.m0', 'p3.lua.', 'p3.natsu.'))],
+                'choicesMade': [c for c in run_state['choicesMade'] if c.startswith(('p3.common.m05', 'p3.common.m07', 'p3.lua.', 'p3.natsu.'))],
+                'flags': {c: sorted(k for k in r['flags'] if k in ('dropped', 'cut', 'trend.down1', 'introduced')) for c, r in run_state['relationships'].items()},
+                'affection': {c: r['affection'] for c, r in run_state['relationships'].items()},
+                'structureFingerprint': catalog['structureFingerprint'], 'storyFormat': catalog['raw'].get('format'),
+                'agendaRestByReducer': qa_rest}
+        with open(config.basedir + '/' + name, 'w', encoding='utf-8') as stream:
+            json.dump(data, stream, ensure_ascii=False, indent=1)
+
+testcase pf_july:
+    $ _test.timeout = 400.0
+    $ _test.transition_timeout = 0.05
+    $ _preferences.text_cps = 0
+    assert screen "main_menu" timeout 8.0
+    python:
+        activate_route("saeyan")
+    run Start()
+    pause 0.4
+    assert screen "player_setup" timeout 16.0
+    pause 0.5
+    $ qa_inject('qa-state-0719.json')
+    $ renpy.show_screen('story_stage')
+    run Jump('narrative_loop')
+    assert screen 'calendar_card' timeout 10.0
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'begin'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 279 timeout 10.0
+    advance until eval run_state["revision"] >= 280
+    advance until eval run_state["revision"] >= 281
+    advance until eval run_state["revision"] >= 282
+    advance until eval run_state["revision"] >= 283
+    advance until eval run_state["revision"] >= 284
+    advance until eval run_state["revision"] >= 285
+    advance until eval run_state["revision"] >= 286
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', 'p3.common.memory_review.choice.practical'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 287 timeout 10.0
+    advance until eval run_state["revision"] >= 288
+    advance until eval run_state["revision"] >= 289
+    advance until eval run_state["revision"] >= 290
+    advance until eval run_state["revision"] >= 291
+    assert eval run_state["revision"] >= 292 timeout 10.0
+    advance until eval run_state["revision"] >= 293
+    advance until eval run_state["revision"] >= 294
+    advance until eval run_state["revision"] >= 295
+    advance until eval run_state["revision"] >= 296
+    advance until eval run_state["revision"] >= 297
+    advance until eval run_state["revision"] >= 298
+    advance until eval run_state["revision"] >= 299
+    advance until eval run_state["revision"] >= 300
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', 'p3.saeyan.summer.choice.quiet'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 301 timeout 10.0
+    advance until eval run_state["revision"] >= 302
+    advance until eval run_state["revision"] >= 303
+    advance until eval run_state["revision"] >= 304
+    advance until eval run_state["revision"] >= 305
+    advance until eval run_state["revision"] >= 306
+    advance until eval run_state["revision"] >= 307
+    advance until eval run_state["revision"] >= 308
+    assert eval run_state["revision"] >= 309 timeout 10.0
+    advance until eval run_state["revision"] >= 310
+    advance until eval run_state["revision"] >= 311
+    advance until eval run_state["revision"] >= 312
+    advance until eval run_state["revision"] >= 313
+    advance until eval run_state["revision"] >= 314
+    advance until eval run_state["revision"] >= 315
+    advance until eval run_state["revision"] >= 316
+    advance until eval run_state["revision"] >= 317
+    advance until eval run_state["revision"] >= 318
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', 'p3.common.m07.b1.choice.a'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 319 timeout 10.0
+    advance until eval run_state["revision"] >= 320
+    advance until eval run_state["revision"] >= 321
+    advance until eval run_state["revision"] >= 322
+    advance until eval run_state["revision"] >= 323
+    advance until eval run_state["revision"] >= 324
+    advance until eval run_state["revision"] >= 325
+    advance until eval run_state["revision"] >= 326
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', 'p3.common.m07.b2.choice.c'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 327 timeout 10.0
+    advance until eval run_state["revision"] >= 328
+    advance until eval run_state["revision"] >= 329
+    advance until eval run_state["revision"] >= 330
+    advance until eval run_state["revision"] >= 331
+    advance until eval run_state["revision"] >= 332
+    advance until eval run_state["revision"] >= 333
+    advance until eval run_state["revision"] >= 334
+    pause 0.8
+    screenshot 'pf-m07-b3-choice.png'
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', 'p3.common.m07.b3.choice.b'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 335 timeout 10.0
+    advance until eval run_state["revision"] >= 336
+    advance until eval run_state["revision"] >= 337
+    advance until eval run_state["revision"] >= 338
+    advance until eval run_state["revision"] >= 339
+    advance until eval run_state["revision"] >= 340
+    advance until eval run_state["revision"] >= 341
+    advance until eval run_state["revision"] >= 342
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', 'p3.common.m07.b4.choice.b'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 343 timeout 10.0
+    advance until eval run_state["revision"] >= 344
+    advance until eval run_state["revision"] >= 345
+    advance until eval run_state["revision"] >= 346
+    advance until eval run_state["revision"] >= 347
+    advance until eval run_state["revision"] >= 348
+    advance until eval run_state["revision"] >= 349
+    advance until eval run_state["revision"] >= 350
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', 'p3.common.m07.b5.choice.b'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 351 timeout 10.0
+    advance until eval run_state["revision"] >= 352
+    advance until eval run_state["revision"] >= 353
+    advance until eval run_state["revision"] >= 354
+    pause 0.8
+    screenshot 'pf-m07-end.png'
+    advance until eval run_state["revision"] >= 355
+    advance until eval run_state["revision"] >= 356
+    advance until eval run_state["revision"] >= 357
+    advance until eval run_state["revision"] >= 358
+    advance until eval run_state["revision"] >= 359
+    advance until eval run_state["revision"] >= 360
+    advance until eval run_state["revision"] >= 361
+    assert eval run_state["revision"] >= 362 timeout 10.0
+    pause 0.8
+    screenshot 'pf-quick-lua-entry.png'
+    advance until eval run_state["revision"] >= 363
+    advance until eval run_state["revision"] >= 364
+    advance until eval run_state["revision"] >= 365
+    advance until eval run_state["revision"] >= 366
+    advance until eval run_state["revision"] >= 367
+    advance until eval run_state["revision"] >= 368
+    advance until eval run_state["revision"] >= 369
+    advance until eval run_state["revision"] >= 370
+    pause 0.8
+    screenshot 'pf-quick-lua-b1-choice.png'
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', 'p3.lua.ending.quick.b1.choice.a'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 371 timeout 10.0
+    advance until eval run_state["revision"] >= 372
+    advance until eval run_state["revision"] >= 373
+    advance until eval run_state["revision"] >= 374
+    advance until eval run_state["revision"] >= 375
+    advance until eval run_state["revision"] >= 376
+    pause 0.8
+    screenshot 'pf-quick-lua-b2-choice.png'
+    pause 0.6
+    $ store.qa_cmd = commit_captured(narrative_core.command_for(run_state, 'choose', 'p3.lua.ending.quick.b2.choice.a'))
+    run Jump('narrative_loop')
+    assert eval run_state["revision"] >= 377 timeout 10.0
+    advance until eval run_state["revision"] >= 378
+    advance until eval run_state["revision"] >= 379
+    pause 0.8
+    screenshot 'pf-quick-lua-end.png'
+    advance until eval run_state["revision"] >= 380
+    advance until eval run_state["revision"] >= 381
+    advance until eval run_state["revision"] >= 382
+    advance until eval run_state["revision"] >= 383
+    advance until eval run_state["revision"] >= 384
+    assert eval run_state["revision"] >= 385 timeout 10.0
+    assert screen 'ending_result' timeout 10.0
+    pause 0.8
+    screenshot 'pf-quick-lua-result.png'
+    $ qa_report('qa-pf-july.json')

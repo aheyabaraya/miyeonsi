@@ -1,0 +1,9 @@
+{
+ "key": "468b9bd7722471790922b442db662c6214ea55d59a63e36a35ea809990eb54af",
+ "recordedFrom": "/Users/yuminseog/loom_hq/.work/agent-runs/7b209bed-4cbf-4142-bb8f-8ae445f7a880",
+ "outputSha256": "b8310342583a6a5d445bb394ef42d176fc45d220a17c0a8348a3554aa1f77b9d",
+ "kind": "editor_reading",
+ "candidateID": 4,
+ "eventID": "p3.common.m05",
+ "probe": "injected awkward verb (돌아가네) in a doctored copy of candidate 4; never in the shared queue"
+}

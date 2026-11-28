@@ -1,0 +1,24 @@
+{
+  "actorID": "actor.m12",
+  "speakerID": "m12",
+  "gameCastID": "cast.12",
+  "canonicalMemberID": "M12",
+  "canvas": [
+    816,
+    1088
+  ],
+  "displaySize": [
+    540,
+    720
+  ],
+  "anchor": [
+    0.5,
+    1.0
+  ],
+  "status": "generated portrait (member art), static",
+  "motionMode": "portrait",
+  "frames": {
+    "neutral": "images/portraits/M12-portrait.webp"
+  },
+  "patches": {}
+}

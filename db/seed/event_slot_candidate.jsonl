@@ -1,0 +1,12 @@
+{"event_id":"p3.common.m03","slot":"@a","priority":1,"cast_id":"cast.04","condition_id":null}
+{"event_id":"p3.common.m03","slot":"@b","priority":2,"cast_id":"cast.08","condition_id":null}
+{"event_id":"p3.common.m03","slot":"@main","priority":0,"cast_id":"cast.01","condition_id":null}
+{"event_id":"p3.common.m05","slot":"@a","priority":1,"cast_id":"cast.04","condition_id":10199}
+{"event_id":"p3.common.m05","slot":"@b","priority":2,"cast_id":"cast.08","condition_id":10298}
+{"event_id":"p3.common.m05","slot":"@main","priority":0,"cast_id":"cast.01","condition_id":10198}
+{"event_id":"p3.common.m07","slot":"@a","priority":1,"cast_id":"cast.04","condition_id":10528}
+{"event_id":"p3.common.m07","slot":"@b","priority":2,"cast_id":"cast.08","condition_id":10627}
+{"event_id":"p3.common.m07","slot":"@main","priority":0,"cast_id":"cast.01","condition_id":10527}
+{"event_id":"p3.common.m10","slot":"@a","priority":1,"cast_id":"cast.04","condition_id":10865}
+{"event_id":"p3.common.m10","slot":"@b","priority":2,"cast_id":"cast.08","condition_id":10964}
+{"event_id":"p3.common.m10","slot":"@main","priority":0,"cast_id":"cast.01","condition_id":10864}

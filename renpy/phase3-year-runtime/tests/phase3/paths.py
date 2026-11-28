@@ -19,16 +19,25 @@ if str(ROOT / 'game') not in sys.path:
 import p2_core as core
 
 DRAFT = json.loads((DRAFT_ROOT / 'data/saeyan-year.draft.json').read_text())
+# QA witness schedules planned on the current game (qa/MBTI_BUDGET_calc.py, F83 re-plan 2026-11-27):
+# the calendar includes the October common-event day (2024-10-24), Saeyan's activities open on the F83
+# release dates, and no witness reaches 80 before her window (2024-09-08).
 BUDGET = json.loads((DRAFT_ROOT / 'qa/MBTI_BUDGET.json').read_text())
-# Scene-fill adds one mandatory-only day (2024-10-24, the October prototype event) to the draft calendar.
-SCENE_FILL_DATES = ['2024-10-24']
-CALENDAR_DATES = sorted(BUDGET['calendarDates'] + SCENE_FILL_DATES)
+CALENDAR_DATES = BUDGET['calendarDates']
 AUTHORED = {event['id']: event for event in DRAFT['events']}
 # Seed-authored events added after the draft froze (scene-fill p3.common.opening_gate):
 # the oracle reads them from the exported year, which is seed-generated and byte-checked.
 YEAR_RAW = json.loads((ROOT / 'game/data/year.json').read_text())
 AUTHORED.update({event['id']: event for event in YEAR_RAW['events'] if event['id'] not in AUTHORED})
 SCENE_FILL_EVENTS = {event['id'] for event in YEAR_RAW['events'] if event.get('sceneInfo')}
+# F83 release re-plan (Founder 2026-11-27, option a): Saeyan's activities open later than the draft says.
+# Stated here on its own so the availability oracle stays independent of the exported year.
+RELEASE_F83 = {'p3.saeyan.a01': '2024-04-19', 'p3.saeyan.a02': '2024-06-21',
+               'p3.saeyan.a03': '2024-09-20', 'p3.saeyan.a04': '2024-09-20',
+               'p3.saeyan.a05': '2024-10-25', 'p3.saeyan.a06': '2024-10-25',
+               'p3.saeyan.a07': '2024-11-15', 'p3.saeyan.a08': '2024-11-15',
+               'p3.saeyan.a09': '2024-12-20', 'p3.saeyan.a10': '2024-12-20',
+               'p3.saeyan.a11': '2025-01-17', 'p3.saeyan.a12': '2025-01-17'}
 GATE_DATE = '2024-10-25'
 LAST_ACTIVITY_DATE = '2025-01-17'
 FINAL_DATE = '2025-02-14'
@@ -55,6 +64,19 @@ def load_catalog():
     return core.compile_catalog(json.loads((ROOT / 'game/data/year.json').read_text()))
 
 
+def without_departures(raw):
+    """Catalog with the F16 departure rules off (no dropout, no checkpoints).
+
+    For tests about something else (memory callbacks, speech tiers, save backfill) whose scripted
+    choices would otherwise end the year early by design (two bad conclusions in a row, May/July
+    checkpoints). Conclusions (rules.eventOutcome) stay on."""
+    raw = copy.deepcopy(raw)
+    raw['rules'].pop('dropout', None)
+    for event in raw['events']:
+        event.pop('checkpoint', None)
+    return core.compile_catalog(raw)
+
+
 def activity_id(action):
     if action.startswith('a') and action[1:].isdigit():
         return 'p3.saeyan.' + action
@@ -69,9 +91,16 @@ def witness(initial=0, comparison='gt', group='minimumCombinedWitnesses'):
                               if row['initial'] == initial and row['comparison'] == comparison))
 
 
+COMMON_KEY = '@common'   # schedule key: option IDs the witness takes in the merged common events
+
+
 def schedule_for(row):
-    return {day['date']: [activity_id(action) for action in day['optionalActions']]
-            for day in row['schedule']}
+    schedule = {day['date']: [activity_id(action) for action in day['optionalActions']]
+                for day in row['schedule']}
+    if row.get('commonChoices'):
+        # F83 release re-plan: low starts take some of Saeyan's EV16 +5 options before the gate.
+        schedule[COMMON_KEY] = list(row['commonChoices'])
+    return schedule
 
 
 def affection_delta(option, cast=CAST, state=None):
@@ -86,7 +115,8 @@ def bond_delta(option):
     return sum(effect['amount'] for effect in option.get('effects', []) if effect['kind'] == 'bond')
 
 
-def pick_option(state, catalog, outcome='happy', main_policy='positive', bond_policy='positive', overrides=None):
+def pick_option(state, catalog, outcome='happy', main_policy='positive', bond_policy='positive', overrides=None,
+                common=()):
     node = core.current_node(state, catalog)
     options = [o for o in node['options'] if core.evaluate(o.get('requires'), state, catalog)]
     event_id = node['eventID']
@@ -94,9 +124,12 @@ def pick_option(state, catalog, outcome='happy', main_policy='positive', bond_po
     if override:
         return next(o for o in options if o['id'] == override or o['id'].endswith('.choice.' + override))
     if event_id in SCENE_FILL_EVENTS:
-        # Scene-fill events (seed-authored) keep the annual Saeyan QA budget unchanged: take the
+        # Merged common events: the option the witness lists (Saeyan's EV16 +5, F83), otherwise the
         # option that leaves Saeyan's affection alone. Their own paths are walked in
         # tests/phase9/test_scene_fill_flow.py.
+        listed = [o for o in options if o['id'] in common]
+        if listed:
+            return listed[0]
         return min(options, key=lambda o: (abs(affection_delta(o)), o.get('displayOrder', 0), o['id']))
     if event_id == 'p3.saeyan.finale':
         suffix = 'identify' if outcome == 'happy' else 'unresolved'
@@ -141,13 +174,15 @@ def independent_condition(condition, state):
         # The transcript keeps a recent window only; choicesMade keeps every chosen option ID.
         made = any(row['id'] == condition['id'] for row in state['transcript']) or condition['id'] in state.get('choicesMade', [])
         return made == condition.get('value', True)
-    if kind == 'groupOutcome':
-        # Scene-fill (seed 13): F16 conclusion over one month's beat events, from the
-        # per-occurrence records and the exported thresholds (not the reducer's helper).
-        group = YEAR_RAW['outcomeGroups'][condition['group']]
-        total = sum(o['track'][condition['gameCastID']]['deltaSum'] for o in state['occurrences'].values()
-                    if o['eventID'] in group['events'] and condition['gameCastID'] in o.get('track', {}))
-        outcome = 'good' if total >= group['goodMinSum'] else 'bad' if total <= group['badMaxSum'] else 'same'
+    if kind == 'eventOutcome':
+        # F16: running total of the live event for that heroine, thresholds from the exported rules
+        # (independent of the reducer's helper).
+        oid = (state.get('cursor') or {}).get('occurrenceID')
+        occurrence = state['occurrences'].get(oid) if oid else None
+        row = (occurrence or {}).get('track', {}).get(condition['gameCastID']) if occurrence and not occurrence['completed'] else None
+        total = row['deltaSum'] if row else 0
+        rule = YEAR_RAW['rules']['eventOutcome']
+        outcome = 'good' if total >= rule['goodMinSum'] else 'bad' if total <= rule['badMaxSum'] else 'same'
         return outcome == condition['outcome']
     if kind == 'affectionAtLeast':
         return state['relationships'][condition['gameCastID']]['affection'] >= condition['value']
@@ -165,7 +200,8 @@ def independently_available(state, event, catalog):
     if state['mode'] != 'agenda' or event['type'] != 'activity':
         return False
     date = core.date_for(state, catalog)
-    rule = AUTHORED[event['id']]['availability']
+    rule = dict(AUTHORED[event['id']]['availability'])
+    rule['notBefore'] = RELEASE_F83.get(event['id'], rule['notBefore'])
     entry = next(day for day in DRAFT['calendarEntries'] if day['date'] == date)
     if not entry['allowActivities'] or state['calendar']['activitySpent'] + 1 > entry['activityBudget']:
         return False
@@ -196,6 +232,9 @@ class LegalRun:
         self.initial = initial
         self.comparison = comparison
         self.schedule = copy.deepcopy(schedule or {})
+        listed = self.schedule.pop(COMMON_KEY, [])
+        # Listed common-event options belong to the witness's positive plan; negative/neutral walks ignore them.
+        self.common = frozenset(listed) if main_policy in ('positive', 'postneutral', 'postnegative') else frozenset()
         self.outcome = outcome
         self.main_policy = main_policy
         self.bond_policy = bond_policy
@@ -231,7 +270,8 @@ class LegalRun:
         if mode == 'story':
             node = core.current_node(state, catalog)
             if node['kind'] == 'choice':
-                option = pick_option(state, catalog, self.outcome, self.main_policy, self.bond_policy, self.overrides)
+                option = pick_option(state, catalog, self.outcome, self.main_policy, self.bond_policy, self.overrides,
+                                     self.common)
                 return core.command_for(state, 'choose', option['id'])
             return core.command_for(state, 'advance')
         if mode == 'boundary':
@@ -281,7 +321,8 @@ class LegalRun:
             if event_id not in self.event_start_states:
                 self.event_start_states[event_id] = state
             if node['kind'] == 'choice' and self.choice_states is not None:
-                self.choice_states.setdefault(event_id, state)
+                # F16 multi-beat events hold one choice per beat: key those by choice node ID.
+                self.choice_states.setdefault(node['id'] if node.get('beat') and node['beat'] != 'b0' else event_id, state)
             if node['kind'] == 'choice' and event_id == 'p3.saeyan.finale':
                 self.finale_state = state
             if node['kind'] == 'complete':
@@ -355,7 +396,16 @@ class LegalRun:
         check(state['endingSeen'] is True, self.label + ': reached ending completion')
         ending_event = state['ending']['eventID']
         if ending_event == 'p3.common.ending.early_close':
-            check(core.date_for(state, catalog) == GATE_DATE, self.label + ': early close date')
+            if state['ending']['reason'] == 'all_departed':
+                # F16 runtime (RC12): every route heroine was dropped or cut at an event completion
+                # (dropout or the May/July checkpoint), so the year closes before the gate.
+                check(core.date_for(state, catalog) <= GATE_DATE, self.label + ': departure close before gate')
+                check(all(state['relationships'][r['gameCastID']]['flags'].get('dropped') or
+                          state['relationships'][r['gameCastID']]['flags'].get('cut')
+                          for r in catalog['routes'].values() if r.get('runtimeEnabled')),
+                      self.label + ': departure close needs every route heroine gone')
+            else:
+                check(core.date_for(state, catalog) == GATE_DATE, self.label + ': early close date')
             check(state['route']['chosenRouteID'] is None, self.label + ': early close no route')
             check('p3.saeyan.finale' not in state['completedEvents'], self.label + ': early close no finale')
         else:

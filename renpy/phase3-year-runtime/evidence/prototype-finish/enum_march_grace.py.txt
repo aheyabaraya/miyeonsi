@@ -1,0 +1,18 @@
+"""enum_march.py with the hypothetical opening grace (a bad conclusion before 2024-04-19 does not arm trend.down1)."""
+import pathlib, runpy, sys
+G = pathlib.Path(sys.argv[1]); sys.path.insert(0, str(G))
+import p2_core as core
+original = core._apply_conclusion_rules
+
+
+def graced(state, catalog, event, occurrence, newly_dropped):
+    armed = {cid: bool(state['relationships'][cid]['flags'].get('trend.down1')) for cid in occurrence['track']}
+    original(state, catalog, event, occurrence, newly_dropped)
+    if core.date_for(state, catalog) < '2024-04-19':
+        for cid, row in occurrence['track'].items():
+            if row.get('outcome') == 'bad' and not armed[cid]:
+                state['relationships'][cid]['flags'].pop('trend.down1', None)
+
+
+core._apply_conclusion_rules = graced
+runpy.run_path(str(pathlib.Path(__file__).with_name('enum_march.py')), run_name='__main__')

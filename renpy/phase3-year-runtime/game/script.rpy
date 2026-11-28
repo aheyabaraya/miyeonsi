@@ -72,8 +72,9 @@ init -10 python:
 
     renpy.music.register_channel('ambience', mixer='sfx', loop=True)
 
-    def play_event_audio(event_id):
-        audio = catalog['events'][event_id].get('audio') or {}
+    def play_event_audio(event_id, node=None):
+        audio = narrative_core.beat_meta(catalog, node, 'audio') if node else catalog['events'][event_id].get('audio')
+        audio = audio or {}
         bgm = audio.get('bgm', 'keep')
         if bgm is None:
             renpy.music.stop(channel='music', fadeout=0.5)
@@ -94,13 +95,14 @@ init -10 python:
         else:
             renpy.music.stop(channel='ambience', fadeout=0.5)
 
-    def play_event_cutin(event_id):
+    def play_event_cutin(event_id, node=None):
         # A cut-in scene video plays once when its event starts. last_cutin_event is saved,
         # so loading a save inside the event does not replay it.
         video = event_video(event_id)
-        if not video or video['mode'] != 'cutin' or store.last_cutin_event == event_id:
+        marker = narrative_core.beat_marker(node) if node else event_id
+        if not video or video['mode'] != 'cutin' or store.last_cutin_event == marker:
             return
-        store.last_cutin_event = event_id
+        store.last_cutin_event = marker
         renpy.movie_cutscene(video['path'])
 
     def render_name(text):
@@ -355,6 +357,9 @@ init -10 python:
         loaded RunState on a copy. Nothing is applied or re-awarded here."""
         store.speaking_actor_id = None
         store.load_validation_error = ""
+        # Saves made before beat audio (#47) have no last_audio_event; the
+        # year_load_failed path skips the default pass, so set it here (RC2).
+        store.last_audio_event = None
         pending = visual_presentation.take_pending_load()
         visual_presentation.LOAD_FALLBACK['last'] = {'slot': pending.get('slot'), 'runID': (pending.get('state') or {}).get('runID')} if pending else {}
         try:
@@ -522,10 +527,10 @@ label narrative_loop:
             $ commit_captured(_return)
         elif run_state['mode'] == 'story':
             $ scene_node = current_node()
-            if last_audio_event != run_state['cursor']['eventID']:
-                $ last_audio_event = run_state['cursor']['eventID']
-                $ play_event_audio(last_audio_event)
-                $ play_event_cutin(last_audio_event)
+            if last_audio_event != narrative_core.beat_marker(scene_node):
+                $ last_audio_event = narrative_core.beat_marker(scene_node)
+                $ play_event_audio(run_state['cursor']['eventID'], scene_node)
+                $ play_event_cutin(run_state['cursor']['eventID'], scene_node)
             $ prior_scene = active_scene
             $ set_node_visuals(scene_node)
             if prior_scene != active_scene and not persistent.reduced_motion:

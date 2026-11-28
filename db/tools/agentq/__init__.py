@@ -1,4 +1,4 @@
-"""Agent result queue: packet, ingest, review."""
+"""Agent result queue and generation pipeline: packet, ingest, review, generate, scene-gen, line-review."""
 import argparse, getpass, os, pathlib, sys
 from dataclasses import dataclass
 from .hashing import AgentqError
@@ -20,6 +20,9 @@ class Ctx:
     rule_fn: object = None
     inject_fail: str | None = None
     stage_ranges_path: pathlib.Path | None = None
+    overrides_path: pathlib.Path | None = None
+    execution: dict | None = None   # explicit --route binding; None = registry binding (grok-4.6 xhigh)
+    lines_dir: pathlib.Path | None = None   # authored manuscript (review gate promotion target)
 
 
 def _actor_default():
@@ -45,7 +48,94 @@ def _build_parser():
     p.add_argument('--prompt', default=str(store.PROMPT_PATH))
     p.add_argument('--actor', default=None)
     p.add_argument('--voice-stub', action='store_true')
+    p.add_argument('--route', default=None,
+                   help='explicit model route provider:model:effort (grok:grok-4.7:xhigh, claude:claude-opus-5-5:xhigh); '
+                        'default is the registry binding. Never a fallback.')
+    p.add_argument('--overrides', default=None,
+                   help='approved-override source for scene-fill lines (default docs/design/scene-fill/lines/agent-approved.jsonl)')
     sub = p.add_subparsers(dest='command', required=True)
+
+    spe = sub.add_parser('persona')
+    spe.add_argument('action', choices=['build', 'check'])
+
+    sg = sub.add_parser('generate')
+    sg.add_argument('--event', required=True)
+    sg.add_argument('--cast', required=True, action='append')
+    sg.add_argument('--beats', default=None, help='comma-separated seed beat IDs (default: every choice beat)')
+    sg.add_argument('--sample', type=int, default=0)
+    sg.add_argument('--stage-ranges', default=None)
+    sg.add_argument('--canned', default=None, help='replay recorded runs from this directory (offline)')
+    sg.add_argument('--record', default=None, help='store a trimmed copy of each live run here')
+    sg.add_argument('--timeout', type=int, default=None)
+    sg.add_argument('--dry-run', action='store_true', help='build packets only')
+    sg.add_argument('--no-refresh', action='store_true', help='do not rebuild content.db and stage ranges first')
+
+    ssg = sub.add_parser('scene-gen')
+    ssg.add_argument('--event', required=True, help='design event ID, e.g. ev.2024-05.festival')
+    ssg.add_argument('--canned', default=None)
+    ssg.add_argument('--record', default=None)
+    ssg.add_argument('--timeout', type=int, default=None)
+
+    ssc = sub.add_parser('scenes')
+    ssc.add_argument('action', choices=['list', 'show', 'approve', 'reject'])
+    ssc.add_argument('id', type=int, nargs='?')
+    ssc.add_argument('--write-source', action='store_true')
+
+    slr = sub.add_parser('line-review')
+    slr.add_argument('--canned', default=None)
+    slr.add_argument('--record', default=None)
+    slr.add_argument('--no-model', action='store_true')
+    slr.add_argument('--timeout', type=int, default=None)
+    slr.add_argument('--out', default=None)
+    slr.add_argument('--live-missing', action='store_true', help='with --canned: run live for events without a recording')
+
+    sgt = sub.add_parser('gate', help='manuscript review gate: automatic review, decision, promotion')
+    gsub = sgt.add_subparsers(dest='gate_cmd', required=True)
+    gr = gsub.add_parser('review')
+    gr.add_argument('--event')
+    gr.add_argument('--ids', default=None, help='comma-separated candidate IDs')
+    gr.add_argument('--canned', default=None)
+    gr.add_argument('--record', default=None)
+    gr.add_argument('--live-missing', action='store_true')
+    gread = gsub.add_parser('read', help='editor reading: a model reads each candidate in its event flow')
+    gread.add_argument('--event')
+    gread.add_argument('--ids', default=None, help='comma-separated candidate IDs')
+    gread.add_argument('--canned', default=None)
+    gread.add_argument('--record', default=None)
+    gread.add_argument('--timeout', type=int, default=None)
+    gr.add_argument('--timeout', type=int, default=None)
+    gr.add_argument('--needs-second', action='store_true',
+                    help='only the -5 candidates that wait for a second route (F127: Grok and Claude must both pass); '
+                         'pick the missing route with the global --route, e.g. --route claude:claude-opus-5-5:xhigh')
+    gsub.add_parser('list')
+    gd = gsub.add_parser('decide')
+    gd.add_argument('id', type=int)
+    gd.add_argument('decision', choices=['pass', 'reject', 'edit-pass'])
+    gd.add_argument('--tier', action='append', choices=['polite', 'casual'])
+    gd.add_argument('--text', action='append')
+    gd.add_argument('--note')
+    gd.add_argument('--over-auto', action='store_true', help='promote even though the automatic review failed')
+    gp = gsub.add_parser('promote')
+    gp.add_argument('ids', nargs='*', type=int)
+    gp.add_argument('--write-manuscript', action='store_true')
+    gw = gsub.add_parser('withdraw', help='make a human reject of an approved line take effect '
+                                          '(removes its approved-override row, candidate -> rejected)')
+    gw.add_argument('ids', nargs='*', type=int)
+    gw.add_argument('--write-manuscript', action='store_true')
+    gv = gsub.add_parser('revert')
+    gv.add_argument('id', type=int)
+    gv.add_argument('--write-manuscript', action='store_true')
+    ge = gsub.add_parser('export')
+    ge.add_argument('--out', required=True)
+
+    stt = sub.add_parser('trial', help='multi-model generation trial + reviewer comparison (throwaway queues)')
+    stt.add_argument('--out-dir', required=True)
+    stt.add_argument('--canned', default=None)
+    stt.add_argument('--record', default=None)
+    stt.add_argument('--report-dir', default=None)
+    stt.add_argument('--extra-db', action='append', default=[], help='label=path: also review this queue (copy)')
+    stt.add_argument('--timeout', type=int, default=None)
+    stt.add_argument('--stage-ranges', default=None)
 
     sp = sub.add_parser('packet')
     sp.add_argument('--event', required=True)
@@ -60,6 +150,18 @@ def _build_parser():
     si.add_argument('--packet', required=True)
     si.add_argument('--stage-ranges', default=None)
 
+    svg = sub.add_parser('voicegen', help='voice profiles for the 13 types without one (Founder 2026-11-28)')
+    svg.add_argument('--canned', default=None)
+    svg.add_argument('--record', default=None)
+    svg.add_argument('--timeout', type=int, default=None)
+    svg.add_argument('--apply', default=None, metavar='RUN_ID')
+    svg.add_argument('--review', action='store_true', help='model read-review of the generated profiles (records only)')
+    srg = sub.add_parser('relgen', help='relation proposals for the 13 heroines without a relation (Founder 2026-11-28)')
+    srg.add_argument('--canned', default=None)
+    srg.add_argument('--record', default=None)
+    srg.add_argument('--timeout', type=int, default=None)
+    srg.add_argument('--apply', default=None, metavar='RUN_ID', help='write a reviewed proposal into relations.json and the seed')
+    srg.add_argument('--seed', action='store_true', help='write the seed rows for the generated casts (cast, actor, speaker, portraits)')
     sr = sub.add_parser('review')
     rsub = sr.add_subparsers(dest='review_cmd', required=True)
 
@@ -101,6 +203,8 @@ def _build_parser():
 
     sv = rsub.add_parser('verify')
 
+    rsub.add_parser('recover')
+
     sst = rsub.add_parser('stale')
     sst.add_argument('--packets')
 
@@ -129,7 +233,35 @@ def _ctx_from_args(args, voice_fn=None, rule_fn=None, inject_fail=None):
         rule_fn=rule_fn,
         inject_fail=inject_fail,
         stage_ranges_path=pathlib.Path(sr) if sr else None,
+        overrides_path=pathlib.Path(args.overrides) if args.overrides else _default_overrides(args.seed_dir),
+        execution=_route(args.route),
+        lines_dir=_default_lines_dir(args.seed_dir),
     )
+
+
+def _default_lines_dir(seed_dir):
+    """The repository manuscript pairs with the repository seed; a temporary seed uses a sibling `lines` folder
+    when it has one (tests), else no manuscript (promotion refuses with G022, verify skips promoted items)."""
+    if pathlib.Path(seed_dir).resolve() == store.REPO_SEED.resolve():
+        return store.REPO_ROOT / 'docs' / 'design' / 'scene-fill' / 'lines'
+    sibling = pathlib.Path(seed_dir).resolve().parent / 'lines'
+    return sibling if sibling.is_dir() else None
+
+
+def _route(text):
+    if not text:
+        return None
+    from .runner import parse_route
+    return parse_route(text)
+
+
+def _default_overrides(seed_dir):
+    """The repository override source pairs with the repository seed; any other seed directory gets a sibling
+    file, so a temporary seed never reads or writes the repository's approved lines."""
+    if pathlib.Path(seed_dir).resolve() == store.REPO_SEED.resolve():
+        from . import linesonly
+        return pathlib.Path(linesonly.default_overrides_path())
+    return pathlib.Path(seed_dir).resolve().parent / 'agent-approved.jsonl'
 
 
 def dispatch(args, ctx):
@@ -139,6 +271,72 @@ def dispatch(args, ctx):
         return packetmod.cmd_packet(ctx, args.event, args.beat, args.cast, args.sample, args.out)
     if args.command == 'ingest':
         return ingestmod.cmd_ingest(ctx, args.run_id, args.packet)
+    if args.command == 'persona':
+        from . import persona
+        return persona.cmd_persona(ctx, args.action)
+    if args.command == 'generate':
+        from . import driver
+        if args.sample < 0:
+            raise AgentqError('P009', 'sample_index must be >= 0')
+        beats = [b.strip() for b in args.beats.split(',') if b.strip()] if args.beats else None
+        return driver.cmd_generate(ctx, args.event, args.cast, beats, args.sample, args.canned, args.record,
+                                   args.timeout, args.dry_run, refresh=not args.no_refresh)
+    if args.command == 'scene-gen':
+        from . import scenegen
+        return scenegen.cmd_scene_gen(ctx, args.event, args.canned, args.record, args.timeout)
+    if args.command == 'scenes':
+        from . import scenegen
+        if args.action != 'list' and args.id is None:
+            raise AgentqError('A001', f'scenes {args.action} needs a candidate ID')
+        return scenegen.cmd_scenes(ctx, args.action, args.id, args.write_source)
+    if args.command == 'trial':
+        from . import trial
+        extra = dict(x.split('=', 1) for x in args.extra_db)
+        return trial.cmd_trial(ctx, args.out_dir, args.canned, args.record, args.report_dir, timeout=args.timeout,
+                               extra=extra)
+    if args.command == 'voicegen':
+        from . import voicegen
+        if args.review:
+            return voicegen.cmd_review(ctx, args.canned, args.record, args.timeout)
+        if args.apply:
+            return voicegen.apply_proposal(ctx, args.apply)
+        return voicegen.cmd_propose(ctx, args.canned, args.record, args.timeout)
+    if args.command == 'relgen':
+        from . import relgen
+        if args.seed:
+            return relgen.seed_casts(ctx)
+        if args.apply:
+            return relgen.apply_proposal(ctx, args.apply)
+        return relgen.cmd_propose(ctx, args.canned, args.record, args.timeout)
+    if args.command == 'gate':
+        from . import gate
+        g = args.gate_cmd
+        if g == 'review':
+            ids = [int(x) for x in args.ids.split(',') if x.strip()] if args.ids else None
+            return gate.cmd_review(ctx, ids, args.event, args.canned, args.record, args.timeout, args.live_missing,
+                                   args.needs_second)
+        if g == 'read':
+            ids = [int(x) for x in args.ids.split(',') if x.strip()] if args.ids else None
+            return gate.cmd_read(ctx, ids, args.event, args.canned, args.record, args.timeout)
+        if g == 'list':
+            return gate.cmd_list(ctx)
+        if g == 'decide':
+            if len(args.tier or []) != len(args.text or []):
+                raise AgentqError('G033', 'give one --text per --tier')
+            return gate.cmd_decide(ctx, args.id, args.decision.replace('-', '_'), args.tier, args.text, args.note,
+                                   args.over_auto)
+        if g == 'promote':
+            return gate.cmd_promote(ctx, args.ids, args.write_manuscript)
+        if g == 'withdraw':
+            return gate.cmd_withdraw(ctx, args.ids or None, args.write_manuscript)
+        if g == 'revert':
+            return gate.cmd_revert(ctx, args.id, args.write_manuscript)
+        if g == 'export':
+            return gate.cmd_export(ctx, args.out)
+    if args.command == 'line-review':
+        from . import linereview
+        return linereview.cmd_line_review(ctx, args.canned, args.record, args.no_model, args.timeout, args.out,
+                                          args.live_missing)
     cmd = args.review_cmd
     if cmd == 'list':
         return reviewmod.cmd_list(ctx, args.status, args.event, args.beat, args.cast)
@@ -158,6 +356,8 @@ def dispatch(args, ctx):
         return reviewmod.cmd_export_trap_proposals(ctx, args.out)
     if cmd == 'verify':
         return reviewmod.cmd_verify(ctx)
+    if cmd == 'recover':
+        return reviewmod.cmd_recover(ctx)
     if cmd == 'stale':
         return reviewmod.cmd_stale(ctx, args.packets)
     if cmd == 'revert':

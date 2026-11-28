@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paths as p
+import derived
 from paths import core
 
 START_TIME = time.monotonic()
@@ -73,9 +74,10 @@ class AnnualLegalPaths(unittest.TestCase):
 
     def test_000_immutable_authored_contract_and_explicit_B(self):
         global SOURCE_FIELD_COUNT
-        # 51 draft events + 30 scene-fill events (seed-authored: 4 prototype events, one game event per scene)
-        self.assertEqual(len(self.catalog['events']), 81)
-        self.assertEqual(len(self.catalog['choiceIDs']), 101 + 66)
+        # Counts derived from the event table, the quick-ending source and the seed (tests/phase3/derived.py).
+        want = derived.expected(json.loads((p.ROOT / 'game/data/year.json').read_text(encoding='utf-8')))
+        self.assertEqual(len(self.catalog['events']), want['events'])
+        self.assertEqual(len(self.catalog['choiceIDs']), want['choices'])
         self.assertIn('p3.saeyan.project.choice.sound.lake', self.catalog['choiceIDs'])
         self.assertIn('p3.saeyan.project.choice.sound.library', self.catalog['choiceIDs'])
         self.assertEqual([self.catalog['calendar'][i]['date'] for i in self.catalog['calendarOrder']],
@@ -97,9 +99,23 @@ class AnnualLegalPaths(unittest.TestCase):
                 self.assertEqual(runtime_events[event['id']]['id'], event['id'])
                 continue
             for key, value in event.items():
+                if event['id'] in p.RELEASE_F83 and key in ('availability', 'activity'):
+                    # F83 release re-plan (Founder 2026-11-27, seed-authored): only notBefore differs.
+                    value = dict(value, notBefore=p.RELEASE_F83[event['id']])
                 with self.subTest(event=event['id'], field=key):
+                    if (event['id'], key) == ('p3.saeyan.a06', 'lines'):
+                        # PR #52 (prototype finish, F98): a06 opens in autumn now, so its first narrator line was
+                        # rewritten (seed-authored). Same line IDs, speakers and conditions; only that text changed.
+                        got = runtime_events[event['id']][key]
+                        self.assertEqual([{k: v for k, v in row.items() if k != 'text'} for row in got],
+                                         [{k: v for k, v in row.items() if k != 'text'} for row in value])
+                        self.assertEqual([row['text'] for row in got[1:]], [row['text'] for row in value[1:]])
+                        self.assertNotEqual(got[0]['text'], value[0]['text'])
+                        SOURCE_FIELD_COUNT += 1
+                        continue
                     self.assertEqual(runtime_events[event['id']][key], value)
                     SOURCE_FIELD_COUNT += 1
+        self.assertEqual({eid: runtime_events[eid]['availability']['notBefore'] for eid in p.RELEASE_F83}, p.RELEASE_F83)
         # Raw authored draft stays rejected; adaptation is a separate catalog.
         with self.assertRaises(core.RuleError):
             core.compile_catalog(p.DRAFT)
@@ -131,17 +147,24 @@ class AnnualLegalPaths(unittest.TestCase):
                             shown = run.event_transcripts['p3.saeyan.ending.bad']
                             self.assertIn('p3.saeyan.ending.bad.high_relationship.001', shown)
                             self.assertNotIn('p3.saeyan.ending.bad.line.005', shown)
-                        if outcome == 'early_close':
+                        if outcome == 'early_close' and run.state['ending']['reason'] == 'all_departed':
+                            # F16 runtime: the neutral walk leaves 새얀 under the May/July checkpoint (cut).
+                            self.assertIsNone(run.gate_state)
+                            self.assertTrue(run.state['relationships'][p.CAST]['flags'].get('cut') or
+                                            run.state['relationships'][p.CAST]['flags'].get('dropped'))
+                        elif outcome == 'early_close':
                             self.assertEqual(core.affection(run.gate_state, p.CAST), initial)
                             self.assertEqual(run.state['ending']['reason'], 'no_eligible_routes')
         worst = self.primary(0, 'gt', 'happy')
-        self.assertEqual(len(worst.activities), 17)
-        self.assertEqual(sum(date < p.GATE_DATE for date, _ in worst.activities), 16)
+        # F83 release re-plan: 4 Saeyan activities before the gate (a01 4/19, a02 6/21, a03-a04 9/20) plus
+        # 5 of her EV16 common-event +5 options (commonChoices) instead of 9 activities.
+        self.assertEqual(len(worst.activities), 12)
+        self.assertEqual(sum(date < p.GATE_DATE for date, _ in worst.activities), 11)
         self.assertEqual(core.affection(worst.gate_state, p.CAST), 85)
 
     def test_020_all_20_authored_numeric_witnesses_are_legal(self):
         groups = ('minimumCombinedWitnesses', 'conservativeCombinedWitnesses',
-                  'allSevenBuddyPrimaryWitnesses', 'fullTwelveSaeyanAndSevenBuddyConservativeWorstCaseWitnesses')
+                  'allSevenBuddyPrimaryWitnesses', 'fullTwelveSaeyanConservativeWitnesses')
         count = 0
         for group in groups:
             for row in p.BUDGET[group]:
@@ -176,6 +199,8 @@ class AnnualLegalPaths(unittest.TestCase):
                         self.assertEqual(day_state['buddy']['bond'], ledger['bondAfterDay'])
                     if group == groups[-1]:
                         SPECIAL['full-' + row['comparison']] = run
+                    if group == 'allSevenBuddyPrimaryWitnesses' and row['initial'] == 0:
+                        SPECIAL['allbuddy-' + row['comparison']] = run
         self.assertEqual(count, 20)
 
     def test_030_negative_paths_low_affection_bad_and_eligible_decline(self):
@@ -193,8 +218,12 @@ class AnnualLegalPaths(unittest.TestCase):
                                          decline=variant == 'explicit_decline')
                         run.finish()
                         if variant == 'negative_early':
-                            self.assertEqual(core.affection(run.state, p.CAST), 0)
-                            self.assertEqual(run.state['ending']['reason'], 'no_eligible_routes')
+                            # F16 runtime: low choices now end the year at a departure (bad twice in a
+                            # row, or the May/July checkpoint) before the gate.
+                            self.assertEqual(run.state['ending']['reason'], 'all_departed')
+                            flags = run.state['relationships'][p.CAST]['flags']
+                            self.assertTrue(flags.get('cut') or flags.get('dropped'))
+                            self.assertLess(core.date_for(run.state, self.catalog), p.GATE_DATE)
                         elif variant == 'negative_postgate':
                             self.assertLess(core.affection(run.state, p.CAST), 100)
                             self.assertEqual(run.state['ending']['eventID'], 'p3.saeyan.ending.bad')
@@ -260,19 +289,26 @@ class AnnualLegalPaths(unittest.TestCase):
         missing = SPECIAL['missing-prerequisites-all']
         self.assertNotIn('p3.common.memory_review.line.005', missing.event_transcripts['p3.common.memory_review'])
         self.assertIn('p3.common.memory_review.line.006', missing.event_transcripts['p3.common.memory_review'])
-        full = SPECIAL['full-gt']
+        # F83: the all-12-Saeyan run has no room for b07 after 9/20, so the b07 memory is checked on the
+        # all-seven-buddy witness and the full run takes the no-b07 line.
+        full = SPECIAL['allbuddy-gt']
         short = self.primary(0, 'gt', 'hidden')
         self.assertIn('p3.saeyan.ending.hidden.line.013', full.event_transcripts['p3.saeyan.ending.hidden'])
         self.assertNotIn('p3.saeyan.ending.hidden.line.015', full.event_transcripts['p3.saeyan.ending.hidden'])
+        twelve = SPECIAL['full-gt']
+        self.assertIn('p3.saeyan.ending.hidden.line.015', twelve.event_transcripts['p3.saeyan.ending.hidden'])
+        self.assertNotIn('p3.saeyan.ending.hidden.line.013', twelve.event_transcripts['p3.saeyan.ending.hidden'])
         self.assertIn('p3.saeyan.ending.hidden.line.015', short.event_transcripts['p3.saeyan.ending.hidden'])
         self.assertNotIn('p3.saeyan.ending.hidden.line.013', short.event_transcripts['p3.saeyan.ending.hidden'])
         photo_absent = self.primary(40, 'gte', 'happy')
         self.assertNotIn('p3.saeyan.ending.happy.line.005', photo_absent.event_transcripts['p3.saeyan.ending.happy'])
         self.assertIn('p3.saeyan.ending.happy.line.007', photo_absent.event_transcripts['p3.saeyan.ending.happy'])
         for omitted, expected in [(('b02',), '008'), (('b02', 'b05'), '009')]:
-            row = p.witness(0, 'gt', 'fullTwelveSaeyanAndSevenBuddyConservativeWorstCaseWitnesses')
+            # F83: the all-12-Saeyan witness has only b01-b05, so skipping a buddy bond would leave bond < 100
+            # (bad ending). The all-seven-buddy witness keeps 20 bond of slack for the omitted ones.
+            row = p.witness(0, 'gt', 'allSevenBuddyPrimaryWitnesses')
             run = p.LegalRun(self.catalog, 'hidden-memory-' + '-'.join(omitted), 0, 'gt', p.schedule_for(row),
-                             'hidden', 'postneutral', overrides={'p3.naingi.' + b: 'practical' for b in omitted})
+                             'hidden', 'positive', overrides={'p3.naingi.' + b: 'practical' for b in omitted})
             run.finish()
             self.assertEqual(run.state['ending']['eventID'], 'p3.saeyan.ending.hidden')
             shown = run.event_transcripts['p3.saeyan.ending.hidden']
@@ -280,9 +316,41 @@ class AnnualLegalPaths(unittest.TestCase):
             self.assertNotIn('p3.saeyan.ending.hidden.line.007', shown)
             SPECIAL['hidden-memory-' + '-'.join(omitted)] = run
 
+    def full_stage_common_run(self):
+        """Score focus (PR #50): a rotate beat of a common event is skipped while the heroine it opens to is
+        absent. The witness runs leave Lua and Natsu under the presence floors, so this run keeps all three
+        above them (start 60, the option with the largest total affection gain) to reach every common-event
+        choice. Real commands only; checkpoints are the states at each common-event choice node."""
+        state = core.new_run(self.catalog, '검수', 'full-stage-common', profile_id='qa.initial.0', comparison='gt')
+        for cid in ('cast.01', 'cast.04', 'cast.08'):
+            state['relationships'][cid]['affection'] = 60
+        checkpoints = {}
+        for _ in range(6000):
+            if 'p3.common.m10' in state['completedEvents'] or state['mode'] not in ('calendar', 'night', 'agenda', 'story'):
+                break
+            mode = state['mode']
+            if mode == 'story':
+                node = core.current_node(state, self.catalog)
+                if node['kind'] == 'choice':
+                    if node['eventID'].startswith('p3.common.m'):
+                        checkpoints[node['id']] = copy.deepcopy(state)
+                    options = [o for o in node['options'] if core.evaluate(o.get('requires'), state, self.catalog)]
+                    best = max(options, key=lambda o: (sum(e['amount'] for e in o['effects'] if e['kind'] == 'affection'),
+                                                       -o.get('displayOrder', 0)))
+                    command = core.command_for(state, 'choose', best['id'])
+                else:
+                    command = core.command_for(state, 'advance')
+            else:
+                command = core.command_for(state, {'calendar': 'begin', 'night': 'next_day', 'agenda': 'rest'}[mode])
+            state, status = core.execute(state, self.catalog, command)
+            self.assertEqual(status, 'Committed')
+        self.assertIn('p3.common.m10', state['completedEvents'])
+        return type('FullStageRun', (), {'label': 'full-stage-common', 'choice_states': checkpoints})()
+
     def cover_enabled_choice_suffixes(self, run, seen):
-        for event_id, checkpoint in run.choice_states.items():
+        for _key, checkpoint in run.choice_states.items():
             node = core.current_node(checkpoint, self.catalog)
+            event_id = node['eventID']
             for option in node['options']:
                 if not core.evaluate(option.get('requires'), checkpoint, self.catalog):
                     continue
@@ -315,14 +383,24 @@ class AnnualLegalPaths(unittest.TestCase):
         run = SPECIAL['full-gt']
         seen = set()
         self.cover_enabled_choice_suffixes(run, seen)
+        # F83: one run cannot hold all 12 Saeyan activities and current-interference or b06/b07
+        # (10 slots after 9/20), so those choices come from the happy and all-seven-buddy runs.
+        self.cover_enabled_choice_suffixes(self.primary(0, 'gt', 'happy'), seen)
+        self.cover_enabled_choice_suffixes(SPECIAL['allbuddy-gt'], seen)
         for policy, label in (('negative', 'q2-library-prefix'), ('neutral', 'q2-later-prefix')):
             extra = p.LegalRun(self.catalog, label, 0, 'gt', p.schedule_for(p.witness(0, 'gt')),
                                'happy', policy, 'positive', retain_choices=True)
             extra.run_until(lambda s: s['mode'] == 'story' and core.current_node(s, self.catalog)['kind'] == 'choice'
                             and core.current_node(s, self.catalog).get('eventID') == 'p3.saeyan.project')
             self.cover_enabled_choice_suffixes(extra, seen)
-        self.assertEqual(seen, self.catalog['choiceIDs'])
-        self.assertEqual(len(seen), len(self.catalog['choiceIDs']))
+        self.cover_enabled_choice_suffixes(self.full_stage_common_run(), seen)
+        # The quick-ending choices (#52) are only reachable through the early-close exception path (every route
+        # heroine gone, a remaining heroine at 80+); this checkpoint walker never leaves the route, and
+        # tests/phase9/test_quick_ending.py plays those endings. Everything else must still be covered.
+        quick = {cid for cid in self.catalog['choiceIDs'] if '.ending.quick.' in cid}
+        self.assertEqual(len(quick), 12)
+        self.assertEqual(seen, self.catalog['choiceIDs'] - quick)
+        self.assertEqual(len(seen), len(self.catalog['choiceIDs']) - len(quick))
 
     def test_080_idempotence_stale_branch_and_atomic_rejects(self):
         run = self.primary(0, 'gt', 'happy')

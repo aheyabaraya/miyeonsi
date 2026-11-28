@@ -1,5 +1,5 @@
 """Repository paths and tool-version constants for yeardb."""
-import os, pathlib
+import json, os, pathlib
 
 TOOLS_DIR = pathlib.Path(__file__).resolve().parents[1]
 DB_DIR = TOOLS_DIR.parent
@@ -17,14 +17,30 @@ HIGHLIGHT_DEFAULT = pathlib.Path('/Users/yuminseog/loom_hq/storage/highlight')
 
 PYTHON_MIN = (3, 12, 0)
 SQLITE_MIN = (3, 45, 0)
-SEED_FORMAT_CURRENT = 13
+SEED_FORMAT_CURRENT = 15
 
-ACTOR_RUNTIME_FILES = (
-    'game/data/saeyan_actor.json',
-    'game/data/lua_actor.json',
-    'game/data/natsu_actor.json',
-    'game/data/actors.json',
-)
+# Actor runtime files are data, not a list kept here: one per actor_layout seed row (its `_manifestPath`, in
+# manifest order), then the manifest itself. Registering a heroine adds her actor_layout row and nothing in code.
+LEGACY_ACTOR_FILES = ('game/data/saeyan_actor.json', 'game/data/lua_actor.json', 'game/data/natsu_actor.json')
+
+
+def actor_runtime_files(seed_dir=None):
+    """('game/data/<actor>_actor.json', ..., 'game/data/actors.json') for the actor_layout rows of a seed directory."""
+    path = pathlib.Path(seed_dir or SEED) / 'actor_layout.jsonl'
+    rows = [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines() if line.strip()]
+    items = []
+    for row in rows:
+        optional = row.get('optional_json') or {}
+        rel = optional.get('_manifestPath') or 'data/' + row['actor_id'].replace('actor.', '') + '_actor.json'
+        items.append((optional.get('_manifestIndex', 0), optional.get('_manifestKey') or row['actor_id'],
+                      'game/data/' + pathlib.PurePosixPath(rel).name))
+    files = [rel for _i, _k, rel in sorted(items)]
+    # The three first heroines keep the order they always had in this list (saeyan, lua, natsu), then the rest.
+    head = [f for f in LEGACY_ACTOR_FILES if f in files]
+    return tuple(head + [f for f in files if f not in head] + ['game/data/actors.json'])
+
+
+ACTOR_RUNTIME_FILES = actor_runtime_files()
 PROVENANCE_RUNTIME_FILES = (
     'docs/SAEYAN_ASSET_PROVENANCE.json',
     'docs/MVP_BACKGROUND_PROVENANCE.json',

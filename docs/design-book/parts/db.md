@@ -87,7 +87,8 @@ flowchart LR
   - DB-02 판 5 내보내기: **끝남**(#39, `yeardb.py export`가 `story.json`·`text.ko.json`까지 쓴다). 시드 비트에서 바로 여러 비트 사건을 만드는 일은 DB-01과 함께 간다.
   - DB-01 비트별 대사 연결: F16 여러 비트 런타임 세션 몫(사건·비트 구조를 다시 짠다).
   - DB-08 형식 전환 마이그레이션 기준: **이번에 만듦**. 마이그레이션이 `OUTPUT_CHANGE = True`를 적으면 지금 게임 파일과의 바이트 비교를 건너뛰고, 개발자가 `yeardb.py export`로 게임 파일을 다시 만들어 같은 PR에 올린다. 표시가 없으면 판 5 파일까지 바이트 비교한다. F16 여러 비트 작업이 이 길을 쓴다.
-  - 미루기(F78): DB-03 템플릿 사건 승인·DB-06 승인 중단 복구는 에이전트 대사 생성을 다시 시작할 때(프로토타입에서 대사 생성을 뺐다), DB-09 플레이 거울 표는 세이브 검수 도구가 필요할 때(지금은 변환기가 없고 표가 세이브 판 6과 어긋나 있다), DB-10 impact 분류는 콘텐츠를 자주 바꾸는 단계에서 한다.
+  - DB-03 템플릿 사건 승인·DB-06 승인 중단 복구: Founder가 생성 파이프라인 시연을 위해 앞당김(2026-11-27). 공통 사건은 lines-only(승인 대사 원본 → `seed-scenes`), 중단은 job 되돌리기. [`#generation-pipeline`](docs/design-book/parts/generation-pipeline.md) 3절.
+  - 미루기(F78): DB-09 플레이 거울 표는 세이브 검수 도구가 필요할 때(외부 시험 플레이 세이브를 모아 검사할 때, 지금은 변환기가 없고 표가 세이브 판 6과 어긋나 있다), DB-10 impact 분류는 협업 변경이 구조까지 자주 건드릴 때 한다.
 - 「새얀이」처럼 주격인지 애칭인지 사람이 확인할 곳 76줄: [003_review.jsonl](db/migrations/003_review.jsonl)
 - 호감 선택인데 선택지가 3개가 아닌 기존 원고 9건: [pending_rule_exceptions.json](db/pending_rule_exceptions.json) (event-system·ref-cast 작업과 함께 고친다)
 - 시작 호감 색표 256칸(기획서 14쪽)이 아직 비어 있다

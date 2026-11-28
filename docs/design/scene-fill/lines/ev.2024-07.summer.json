@@ -2,159 +2,471 @@
  "eventID": "ev.2024-07.summer",
  "status": "draft — voice checker pending (F14, F22)",
  "writer": "Claude subagent (scene-fill), 2026-11-26",
- "registers": {"cast.01": "casual", "cast.04": "casual", "cast.08": "casual"},
+ "registers": {
+  "cast.01": "casual",
+  "cast.04": "casual",
+  "cast.08": "casual"
+ },
  "scenes": [
   {
    "sceneID": "ev.2024-07.summer.entry",
    "lines": [
-    {"speaker": "narrator", "text": "계절학기 마지막 수업 날. 경영학관 2층 강의실에는 몇 사람만 남아 있었다."},
-    {"speaker": "narrator", "text": "창밖에서 매미가 울었다. 오전인데도 햇빛이 벌써 뜨거웠다."},
-    {"speaker": "saeyan", "text": "잠깐만, 칠판 지우지 마! 오늘이 마지막이니까 찍어 둘래."},
-    {"speaker": "lua", "text": "매미 소리가 교수님 목소리보다 더 크게 들렸어."},
-    {"speaker": "natsu", "text": "블라인드 줄 빠졌네. 이거 걸리는 데가 있어."}
+    {
+     "speaker": "narrator",
+     "text": "계절학기 마지막 수업 날. 경영학관 2층 강의실에는 몇 사람만 남아 있었다."
+    },
+    {
+     "speaker": "narrator",
+     "text": "창밖에서 매미가 울었다. 오전인데도 햇빛이 벌써 뜨거웠다."
+    },
+    {
+     "speaker": "saeyan",
+     "text": "잠깐만, 칠판 지우지 마! 오늘이 마지막이니까 찍어 둘래."
+    },
+    {
+     "speaker": "lua",
+     "text": "매미 소리가 교수님 목소리보다 더 크게 들렸어."
+    },
+    {
+     "speaker": "natsu",
+     "text": "블라인드 줄 빠졌네. 이거 걸리는 데가 있어."
+    }
    ]
   },
   {
    "sceneID": "m07.b1",
    "lines": [
-    {"speaker": "narrator", "text": "수업이 끝나자 강의실에 느슨한 공기가 돌았다. 자연스럽게 남은 방학 이야기가 나왔다."},
-    {"speaker": "saeyan", "text": "불꽃놀이 보기, 밤새 영화 보기, 사진 백 장 찍기. 이게 내 방학 목록이야!"},
-    {"speaker": "lua", "text": "난 달력 앱을 열어 봤는데, 칸이 아직 전부 하얘."},
-    {"speaker": "narrator", "text": "{cast:cast.08|은} 블라인드를 고쳐 놓고 의자를 돌려 앉았다."}
+    {
+     "speaker": "narrator",
+     "text": "수업이 끝나자 강의실에 느슨한 공기가 돌았다. 자연스럽게 남은 방학 이야기가 나왔다."
+    },
+    {
+     "speaker": "saeyan",
+     "text": "불꽃놀이 보기, 밤새 영화 보기, 사진 백 장 찍기. 이게 내 방학 목록이야!"
+    },
+    {
+     "speaker": "lua",
+     "text": "난 달력 앱을 열어 봤는데, 칸이 아직 전부 하얘."
+    },
+    {
+     "speaker": "narrator",
+     "text": "{cast:cast.08|은} 블라인드를 고쳐 놓고 의자를 돌려 앉았다."
+    }
    ],
    "prompt": "방학은 어떻게 보내자고 할까?",
    "options": [
-    {"key": "a", "text": "방학 계획표부터 미리 짜 두자.", "reactions": [
-     {"speaker": "narrator", "text": "{cast:cast.08|은} 말없이 다시 블라인드 쪽으로 눈을 돌렸다."},
-     {"speaker": "saeyan", "text": "방학까지 시간표대로 움직이면 좀 답답하지 않아?"},
-     {"speaker": "lua", "text": "달력이 꽉 차 있으면, 난 뭔가에 쫓기는 기분이 들 것 같아."}
-    ]},
-    {"key": "b", "text": "그때그때 끌리는 대로 하자.", "reactions": [
-     {"speaker": "narrator", "text": "{cast:cast.08|이} 고개를 한 번 끄덕였다."},
-     {"speaker": "saeyan", "text": "그치! 목록은 있어도 순서는 그날 기분으로 정하는 거야."},
-     {"speaker": "lua", "text": "그 말 들으니까 빈칸이 좀 편해 보여."}
-    ]},
-    {"key": "c", "text": "난 아직 하나도 안 정했어.", "reactions": [
-     {"speaker": "saeyan", "text": "그럼 내 목록에서 하나 빌려 가. 아직 많이 남았어."},
-     {"speaker": "lua", "text": "나도 그래. 빈칸이 꽤 많네."}
-    ]}
+    {
+     "key": "a",
+     "text": "방학 계획표부터 미리 짜 두자.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|은} 말없이 다시 블라인드 쪽으로 눈을 돌렸다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "방학까지 시간표대로 움직이면 좀 답답하지 않아?"
+      },
+      {
+       "speaker": "lua",
+       "text": "달력이 꽉 차 있으면, 난 뭔가에 쫓기는 기분이 들 것 같아."
+      }
+     ]
+    },
+    {
+     "key": "b",
+     "text": "그때그때 끌리는 대로 하자.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|이} 고개를 한 번 끄덕였다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "그치! 목록은 있어도 순서는 그날 기분으로 정하는 거야."
+      },
+      {
+       "speaker": "lua",
+       "text": "그 말 들으니까 빈칸이 좀 편해 보여."
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "text": "난 아직 하나도 안 정했어.",
+     "reactions": [
+      {
+       "speaker": "saeyan",
+       "text": "그럼 내 목록에서 하나 빌려 가. 아직 많이 남았어."
+      },
+      {
+       "speaker": "lua",
+       "text": "나도 그래. 빈칸이 꽤 많네."
+      }
+     ]
+    }
    ]
   },
   {
    "sceneID": "m07.b2",
    "lines": [
-    {"speaker": "narrator", "text": "학생식당은 방학이라 서른여섯 가지 메뉴 중 절반만 열려 있었다. 우리는 창가 자리에 앉았다."},
-    {"speaker": "saeyan", "text": "잠깐, 먹기 전에 한 장만! 냉면은 얼음 녹기 전이 제일 예뻐."},
-    {"speaker": "narrator", "text": "{cast:cast.04|은} 창밖 운동장을 보고, {cast:cast.08|은} 물컵에 얼음을 더 넣었다."},
-    {"speaker": "lua", "text": "운동장이 텅 비니까, 축제 때랑 다른 곳 같아."}
+    {
+     "speaker": "narrator",
+     "text": "학생식당은 방학이라 서른여섯 가지 메뉴 중 절반만 열려 있었다. 우리는 창가 자리에 앉았다."
+    },
+    {
+     "speaker": "saeyan",
+     "text": "잠깐, 먹기 전에 한 장만! 냉면은 얼음 녹기 전이 제일 예뻐."
+    },
+    {
+     "speaker": "narrator",
+     "text": "{cast:cast.04|은} 창밖 운동장을 보고, {cast:cast.08|은} 물컵에 얼음을 더 넣었다."
+    },
+    {
+     "speaker": "lua",
+     "text": "운동장이 텅 비니까, 축제 때랑 다른 곳 같아."
+    }
    ],
    "prompt": "무슨 이야기를 할까?",
    "options": [
-    {"key": "a", "text": "축제 날 저녁 공연, 기억나?", "reactions": [
-     {"speaker": "narrator", "text": "{cast:cast.08|이} 얼음을 넣던 손을 잠깐 멈췄다."},
-     {"speaker": "saeyan", "text": "당연히 기억나지. 그날 운동장 진짜 시끄러웠잖아."},
-     {"speaker": "lua", "text": "응. 그날 밤 공기가 아직 조금 생각나."}
-    ], "memoryLines": {
-     "cast.01": "그때 같이 있었던 거, 나 아직 사진첩에 그대로 남겨 놨어.",
-     "cast.04": "그때 옆에 네가 있어서, 생각보다 편했어.",
-     "cast.08": "그때 같이 있던 거. 나쁘지 않았어."
-    }},
-    {"key": "b", "text": "지금 이 냉면 맛은 어때?", "reactions": [
-     {"speaker": "saeyan", "text": "음, 국물은 괜찮은데 면이 좀 불었어."},
-     {"speaker": "lua", "text": "시원해. 오늘은 이걸로 충분한 것 같아."}
-    ]},
-    {"key": "c", "text": "(대답 없이 휴대폰만 본다.)", "reactions": [
-     {"speaker": "narrator", "text": "{cast:cast.08|은} 말없이 자기 컵에만 얼음을 채웠다."},
-     {"speaker": "saeyan", "text": "어, 듣고 있어? 나 혼자 떠든 거야?"},
-     {"speaker": "lua", "text": "아니야. 별 얘기 아니었어."}
-    ]}
+    {
+     "key": "a",
+     "text": "축제 날 저녁 공연, 기억나?",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|이} 얼음을 넣던 손을 잠깐 멈췄다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "당연히 기억나지. 그날 운동장 진짜 시끄러웠잖아."
+      },
+      {
+       "speaker": "lua",
+       "text": "응. 그날 밤 공기가 아직 조금 생각나."
+      }
+     ],
+     "memoryLines": {
+      "cast.01": "그때 같이 있었던 거, 나 아직 사진첩에 그대로 남겨 놨어.",
+      "cast.04": "그때 옆에 네가 있어서, 생각보다 편했어.",
+      "cast.08": "그때 같이 있던 거. 나쁘지 않았어."
+     }
+    },
+    {
+     "key": "b",
+     "text": "지금 이 냉면 맛은 어때?",
+     "reactions": [
+      {
+       "speaker": "saeyan",
+       "text": "음, 국물은 괜찮은데 면이 좀 불었어."
+      },
+      {
+       "speaker": "lua",
+       "text": "시원해. 오늘은 이걸로 충분한 것 같아."
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "text": "(대답 없이 휴대폰만 본다.)",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|은} 말없이 자기 컵에만 얼음을 채웠다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "어, 듣고 있어? 나 혼자 떠든 거야?"
+      },
+      {
+       "speaker": "lua",
+       "text": "아니야. 별 얘기 아니었어."
+      }
+     ]
+    }
    ]
   },
   {
    "sceneID": "m07.b3",
    "lines": [
-    {"speaker": "narrator", "text": "오후 세 시, 정문 거리 아스팔트에서 열기가 올라왔다. 계절학기 수강생들이 노래방 골목 앞에 모였다."},
-    {"speaker": "saeyan", "text": "저기 저 간판! 다들 종강 기념으로 노래방 간대."},
-    {"speaker": "narrator", "text": "{cast:cast.04|은} 그늘진 쪽에 서 있었고, {cast:cast.08|은} 볼링장 입구 쪽을 보고 있었다."},
-    {"speaker": "natsu", "text": "사람 많네."}
+    {
+     "speaker": "narrator",
+     "text": "오후 세 시, 정문 거리 아스팔트에서 열기가 올라왔다. 계절학기 수강생들이 노래방 골목 앞에 모였다."
+    },
+    {
+     "speaker": "saeyan",
+     "text": "저기 저 간판! 다들 종강 기념으로 노래방 간대."
+    },
+    {
+     "speaker": "narrator",
+     "text": "{cast:cast.04|은} 그늘진 쪽에 서 있었고, {cast:cast.08|은} 볼링장 입구 쪽을 보고 있었다."
+    },
+    {
+     "speaker": "natsu",
+     "text": "사람 많네."
+    }
    ],
    "prompt": "같이 들어갈까?",
    "options": [
-    {"key": "a", "text": "다 같이 노래방 들어가자.", "reactions": [
-     {"speaker": "narrator", "text": "{cast:cast.08|은} 볼링장 쪽에서 눈을 떼지 않았다."},
-     {"speaker": "saeyan", "text": "좋아! 첫 곡은 내가 고를게. 다들 들어와!"},
-     {"speaker": "lua", "text": "큰 소리 나는 방은, 난 좀 힘들 것 같은데."}
-    ]},
-    {"key": "b", "text": "우리끼리 조용한 데 갈까?", "reactions": [
-     {"speaker": "narrator", "text": "{cast:cast.08|이} 먼저 그늘 쪽으로 걸음을 옮겼다."},
-     {"speaker": "saeyan", "text": "에이, 종강인데 그냥 빠지는 거야? 좀 아쉽다."},
-     {"speaker": "lua", "text": "응, 그게 좋겠어. 이 정도 인원이 편해."}
-    ]},
-    {"key": "c", "text": "가고 싶은 사람만 가자.", "reactions": [
-     {"speaker": "saeyan", "text": "그래, 억지로 끌고 가는 건 재미없지."},
-     {"speaker": "lua", "text": "그럼 난 조금만 더 생각해 볼게."}
-    ]}
+    {
+     "key": "a",
+     "text": "다 같이 노래방 들어가자.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|은} 볼링장 쪽에서 눈을 떼지 않았다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "와, 더운데 거긴 딱이지! 자, 지금 다 같이 들어가자.",
+       "generated": {
+        "tiers": {},
+        "emotionTag": "flutter",
+        "candidateID": 7,
+        "runID": "094ffb19-e473-4caa-adf9-540570a79dbb",
+        "inputHash": "bb0de076994bcb3e12f1cf8cc8c9650917131f815b8f925e2c1461b81fe33f6f",
+        "approvedAt": "2026-11-27T19:14:53Z",
+        "generatedBy": "grok/grok-4.6/xhigh",
+        "reviewedBy": "grok/grok-4.6/xhigh run d7898a07-69c8-47e6-a3ad-c58c36c22e8f",
+        "reviewVerdict": "pass",
+        "reviewScore": 4,
+        "decision": "edit_pass",
+        "decidedBy": "yuminseog",
+        "decisionSource": "collab",
+        "decidedAt": "2026-11-27T19:14:53Z",
+        "replaced": {
+         "speaker": "saeyan",
+         "text": "좋아! 첫 곡은 내가 고를게. 다들 들어와!"
+        }
+       }
+      },
+      {
+       "speaker": "lua",
+       "text": "큰 소리 나는 방은, 난 좀 힘들 것 같은데."
+      }
+     ]
+    },
+    {
+     "key": "b",
+     "text": "우리끼리 조용한 데 갈까?",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|이} 먼저 그늘 쪽으로 걸음을 옮겼다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "에이, 종강인데 그냥 빠지는 거야? 좀 아쉽다."
+      },
+      {
+       "speaker": "lua",
+       "text": "응, 그게 좋겠어. 이 정도 인원이 편해."
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "text": "가고 싶은 사람만 가자.",
+     "reactions": [
+      {
+       "speaker": "saeyan",
+       "text": "음, 그럼 각자 정하자. 난 저 간판 쪽에서 기다릴게.",
+       "generated": {
+        "tiers": {},
+        "emotionTag": null,
+        "candidateID": 9,
+        "runID": "094ffb19-e473-4caa-adf9-540570a79dbb",
+        "inputHash": "bb0de076994bcb3e12f1cf8cc8c9650917131f815b8f925e2c1461b81fe33f6f",
+        "approvedAt": "2026-11-27T19:14:53Z",
+        "generatedBy": "grok/grok-4.6/xhigh",
+        "reviewedBy": "grok/grok-4.6/xhigh run d7898a07-69c8-47e6-a3ad-c58c36c22e8f",
+        "reviewVerdict": "pass",
+        "reviewScore": 5,
+        "decision": "pass",
+        "decidedBy": "yuminseog",
+        "decisionSource": "collab",
+        "decidedAt": "2026-11-27T19:14:53Z",
+        "replaced": {
+         "speaker": "saeyan",
+         "text": "그래, 억지로 끌고 가는 건 재미없지."
+        }
+       }
+      },
+      {
+       "speaker": "lua",
+       "text": "그럼 난 조금만 더 생각해 볼게."
+      }
+     ]
+    }
    ]
   },
   {
    "sceneID": "m07.b4",
    "lines": [
-    {"speaker": "narrator", "text": "정문 거리를 빠져나와 도서관 2층 열람실로 왔다. 창밖으로 먹구름이 몰려오고 있었다."},
-    {"speaker": "saeyan", "text": "3월부터 모은 캠퍼스 사진 열두 칸, 여름 공모전에 내 볼래. 이번엔 진짜로 할 거야."},
-    {"speaker": "narrator", "text": "{cast:cast.08|이} 외장하드를 노트북에 꽂아 주었다. {cast:cast.04|은} 공모전 안내문을 조용히 읽었다."},
-    {"speaker": "lua", "text": "마감이 8월 말이네. 시간은 있어 보여."}
+    {
+     "speaker": "narrator",
+     "text": "더위를 피해 도서관 2층 열람실로 들어왔다. 창밖으로 먹구름이 몰려오고 있었다."
+    },
+    {
+     "speaker": "saeyan",
+     "text": "3월부터 모은 캠퍼스 사진 열두 칸, 여름 공모전에 내 볼래. 이번엔 진짜로 할 거야."
+    },
+    {
+     "speaker": "narrator",
+     "text": "{cast:cast.08|이} 외장하드를 노트북에 꽂아 주었다. {cast:cast.04|은} 공모전 안내문을 조용히 읽었다."
+    },
+    {
+     "speaker": "lua",
+     "text": "마감이 8월 말이네. 시간은 있어 보여."
+    }
    ],
    "prompt": "어떻게 시작하자고 할까?",
    "options": [
-    {"key": "a", "text": "역할이랑 일정표부터 같이 짜자.", "reactions": [
-     {"speaker": "narrator", "text": "{cast:cast.08|은} 외장하드 선만 만지작거렸다."},
-     {"speaker": "saeyan", "text": "좋아! 내가 표 그릴게. 칸마다 날짜 적고, 고를 사진은 주말마다 정하자."},
-     {"speaker": "lua", "text": "표까지 짜면, 난 좀 숨이 막힐 것 같아."}
-    ]},
-    {"key": "b", "text": "그때그때 찍고 싶은 대로 하자.", "reactions": [
-     {"speaker": "narrator", "text": "{cast:cast.08|이} 고개를 한 번 끄덕였다."},
-     {"speaker": "saeyan", "text": "이번엔 제대로 하고 싶었는데. 그때그때면 또 흐지부지될 거야."},
-     {"speaker": "lua", "text": "응, 찍고 싶을 때 찍은 사진이 더 너다울 것 같아."}
-    ]},
-    {"key": "c", "text": "옆에서 응원만 열심히 할게.", "reactions": [
-     {"speaker": "saeyan", "text": "고마워. 응원받으니까 힘은 난다."},
-     {"speaker": "lua", "text": "나도 안내문은 같이 봐 줄게."}
-    ]}
+    {
+     "key": "a",
+     "text": "역할이랑 일정표부터 같이 짜자.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|은} 외장하드 선만 만지작거렸다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "좋아! 내가 표 그릴게. 칸마다 날짜 적고, 고를 사진은 주말마다 정하자."
+      },
+      {
+       "speaker": "lua",
+       "text": "표까지 짜면, 난 좀 숨이 막힐 것 같아."
+      }
+     ]
+    },
+    {
+     "key": "b",
+     "text": "그때그때 찍고 싶은 대로 하자.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|이} 고개를 한 번 끄덕였다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "이번엔 제대로 하고 싶었는데. 그때그때면 또 흐지부지될 거야."
+      },
+      {
+       "speaker": "lua",
+       "text": "응, 찍고 싶을 때 찍은 사진이 더 너다울 것 같아."
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "text": "옆에서 응원만 열심히 할게.",
+     "reactions": [
+      {
+       "speaker": "saeyan",
+       "text": "고마워. 응원받으니까 힘은 난다."
+      },
+      {
+       "speaker": "lua",
+       "text": "나도 안내문은 같이 봐 줄게."
+      }
+     ]
+    }
    ]
   },
   {
    "sceneID": "m07.b5",
    "lines": [
-    {"speaker": "narrator", "text": "도서관이 문을 닫은 뒤 정문 거리에서 늦은 저녁을 먹고 나오자, 소나기가 쏟아졌다."},
-    {"speaker": "narrator", "text": "버스 정류장 앞, 우산은 하나뿐이었다. 젖은 네온이 길바닥에 번졌다."},
-    {"speaker": "saeyan", "text": "와, 시원하다! 이 비 맞으니까 더위가 싹 날아가."},
-    {"speaker": "narrator", "text": "{cast:cast.04|은} 가게 처마 밑에 서 있었고, {cast:cast.08|은} 편의점 쪽으로 뛰어갈 채비를 했다."}
+    {
+     "speaker": "narrator",
+     "text": "해가 진 뒤 정문 거리에서 늦은 저녁을 먹고 나오자, 소나기가 쏟아졌다."
+    },
+    {
+     "speaker": "narrator",
+     "text": "버스 정류장 앞, 우산은 하나뿐이었다. 젖은 네온이 길바닥에 번졌다."
+    },
+    {
+     "speaker": "saeyan",
+     "text": "와, 시원하다! 이 비 맞으니까 더위가 싹 날아가."
+    },
+    {
+     "speaker": "narrator",
+     "text": "{cast:cast.04|은} 가게 처마 밑에 서 있었고, {cast:cast.08|은} 편의점 쪽으로 뛰어갈 채비를 했다."
+    }
    ],
    "prompt": "어떻게 돌아갈까?",
    "options": [
-    {"key": "a", "text": "다 같이 비 맞으면서 뛰어가자.", "reactions": [
-     {"speaker": "narrator", "text": "{cast:cast.08|은} 젖은 앞머리를 털며 짧게 숨을 내쉬었다."},
-     {"speaker": "saeyan", "text": "좋아! 정류장까지 누가 먼저 가나 내기야!"},
-     {"speaker": "lua", "text": "난 여기 조금 더 있을게. 다 젖는 건 좀 그래."}
-    ]},
-    {"key": "b", "text": "여기서 조용히 비 좀 보다 가자.", "reactions": [
-     {"speaker": "narrator", "text": "{cast:cast.08|이} 뛰려던 자세를 풀고 처마 밑으로 들어왔다."},
-     {"speaker": "saeyan", "text": "에이, 지금 뛰어야 제일 재밌는데."},
-     {"speaker": "lua", "text": "응. 빗소리 듣고 있으니까 좋다."}
-    ]},
-    {"key": "c", "text": "편의점에서 우산 더 사 올게.", "reactions": [
-     {"speaker": "saeyan", "text": "그래. 근데 난 이미 다 젖어서 상관없어."},
-     {"speaker": "lua", "text": "고마워. 여기서 기다리고 있을게."}
-    ]}
+    {
+     "key": "a",
+     "text": "다 같이 비 맞으면서 뛰어가자.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|은} 젖은 앞머리를 털며 짧게 숨을 내쉬었다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "좋아! 정류장까지 누가 먼저 가나 내기야!"
+      },
+      {
+       "speaker": "lua",
+       "text": "난 여기 조금 더 있을게. 다 젖는 건 좀 그래."
+      }
+     ]
+    },
+    {
+     "key": "b",
+     "text": "여기서 조용히 비 좀 보다 가자.",
+     "reactions": [
+      {
+       "speaker": "narrator",
+       "text": "{cast:cast.08|이} 뛰려던 자세를 풀고 처마 밑으로 들어왔다."
+      },
+      {
+       "speaker": "saeyan",
+       "text": "에이, 지금 뛰어야 제일 재밌는데."
+      },
+      {
+       "speaker": "lua",
+       "text": "응. 빗소리 듣고 있으니까 좋다."
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "text": "편의점에서 우산 더 사 올게.",
+     "reactions": [
+      {
+       "speaker": "saeyan",
+       "text": "그래. 근데 난 이미 다 젖어서 상관없어."
+      },
+      {
+       "speaker": "lua",
+       "text": "고마워. 여기서 기다리고 있을게."
+      }
+     ]
+    }
    ]
   },
   {
    "sceneID": "ev.2024-07.summer.ending",
    "lines": [
-    {"speaker": "naingi", "text": "왔냐. 우산 꼴 보니까 비 제대로 맞았네."},
-    {"speaker": "player", "text": "계절학기 끝났어. 이제 진짜 방학이야."},
-    {"speaker": "naingi", "text": "방학이든 뭐든, 이 잘생긴 얼굴은 캠퍼스 밖으로 못 나가거든."},
-    {"speaker": "naingi", "text": "자, 빗소리 들으면서 오늘 하루 정리해 보자."}
+    {
+     "speaker": "naingi",
+     "text": "왔냐. 우산 꼴 보니까 오는 길에 비 제대로 맞았네."
+    },
+    {
+     "speaker": "player",
+     "text": "계절학기 끝났어. 이제 진짜 방학이야."
+    },
+    {
+     "speaker": "naingi",
+     "text": "방학이든 뭐든, 이 잘생긴 얼굴은 캠퍼스 밖으로 못 나가거든."
+    },
+    {
+     "speaker": "naingi",
+     "text": "자, 빗소리 들으면서 오늘 하루 정리해 보자."
+    }
    ],
    "conclusions": {
     "cast.01": {

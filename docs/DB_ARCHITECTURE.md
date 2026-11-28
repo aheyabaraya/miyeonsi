@@ -10,7 +10,7 @@ Owner: db-schema 세션. 정본은 [db/schema.sql](../db/schema.sql)(콘텐츠·
 ```mermaid
 flowchart LR
   seed["db/seed/*.jsonl<br/>시드(정본, git)"] -->|build| cdb["content.db<br/>FK·CHECK·검사"]
-  mig["db/migrations<br/>001~011"] -->|시드 판 1→12| seed
+  mig["db/migrations<br/>001~013"] -->|시드 판 1→14| seed
   cdb -->|export| year["year.json<br/>actor JSON"]
   voice["db/voice/profiles<br/>말투 프로필"] -->|speechTiers| year
   year -->|같은 export 실행<br/>번들 → format5.py| f5["story.json · text.ko.json<br/>(개발만) story.notes.json"]
@@ -24,7 +24,7 @@ flowchart LR
 - **바이트 일치(K1):** `yeardb.py check`가 시드에서 `year.json`, actor JSON, `annual-bundle.json`, `story.json`, `text.ko.json`, 개발 채널의 `story.notes.json`을 다시 만들어 바이트까지 비교한다. `scripts/local_verify.sh`가 돌린다.
 - **점수는 저장하지 않는다(R4):** 결론·이탈·탈락·유력·감정 결과는 규칙 행으로 계산한다. 승인 점수는 언제나 규칙 점수다.
 
-## 1 제작 DB 표 · 시드 판 13 · 기준 커밋 3656d08 (+ 장면 채우기 012)
+## 1 제작 DB 표 · 시드 판 15 · 기준 커밋 3656d08 (+ 장면 채우기 012, F16 런타임 013, 짧은 결말 014)
 
 ### 관계 그림 (이야기 뼈대)
 
@@ -43,6 +43,7 @@ erDiagram
   choice_option ||--o{ effect : "고르면"
   choice_option ||--o{ event_line : "반응"
   event ||--|{ event_line : "본문·마무리"
+  template_beat ||--o{ event_line : "비트 본문 (판 14)"
   event_line ||--o{ line_variant : "말투 변형"
   condition ||--o{ condition : "all/any/not"
   event ||--o| boundary : "10월 경계·피날레"
@@ -114,6 +115,7 @@ erDiagram
 | `rule_pole_affection` | 극 태그 맞음 +5·반대 −5·중립 0 | id | — | 시드 | mbti 03 |
 | `rule_event_outcome` | 결론 문턱 1행: 합 +5↑ 좋음, −5↓ 나쁨 | id | — | 시드 | F16 J2 |
 | `rule_dropout` | 이탈 규칙 1행: 나쁨 2연속 또는 20 뒤 0 | id | — | 시드 | F16 J2 |
+| `rule_quick_ending` | 짧은 결말 최소 호감 1행(80) | id | — | 시드 | Founder 2026-11-27 |
 | `mbti_affinity` | 플레이어 × 히로인 MBTI 시작 호감(256칸, 미입력) | player_mbti, heroine_mbti | mbti_type | 시드 | 기획서 14쪽 색표 |
 | `initial_profile` | 개발용 시작값 묶음 | profile_id | — | 시드 | year.json |
 | `initial_profile_affection` | 시작값 묶음의 배역별 호감 | profile_id, cast_id | cast, initial_profile | 시드 | year.json |
@@ -145,19 +147,19 @@ erDiagram
 | `event` | 사건과 열림 조건 | event_id | calendar_entry, cast, condition, ending, route, scene, world_flag | 시드 | 기획서 8–9·15쪽 |
 | `event_prerequisite` | 먼저 끝내야 하는 사건 | event_id, required_event_id | event | 시드 | year.json |
 | `event_cast_binding` | 사건의 고정 배역(효과 대상·무대) | event_id, role, cast_id | cast, event | 시드 | year.json |
-| `template_beat` | 비트(옛 사건은 b0): 장소·계절·날씨·시간대·상황 태그 | beat_id | event, location, situation_tag | 시드 | F16 M1 |
+| `template_beat` | 비트(옛 사건은 b0): 장소·계절·날씨·시간대·상황 태그. 판 14: `scene_id`(비트 배경), `extra_json`(정보 띠·소리·영상·서 있는 사람) | beat_id | event, location, scene, situation_tag | 시드 | F16 M1, F16 런타임 |
 | `choice` | 비트의 선택(비트당 0~1) | event_id, beat_id | event, template_beat | 시드 | 기획서 14쪽 |
 | `choice_option` | 선택지: 극 태그·하는 일·흐름·달래기 | option_id | choice, condition, emotion, option_intent, personality_pole | 시드 | F16, F23 |
 | `beat_option_authored` | 자리별 관계 품질 기본값 | option_id, slot | choice_option | 시드 | F16, F23 |
 | `beat_option_memory` | 선택지의 기억 쓰기·읽기 | option_id, relationship_flag_id, mode | choice_option, relationship_flag | 시드 | F16 |
-| `event_line` | 대사(본문·후일담·반응·엔딩 이유). 감정 꼬리표·단계·기준 말투 | line_id | choice_option, condition, emotion, event, speaker | 시드 | F15, J4, J6 |
+| `event_line` | 대사(본문·후일담·반응·엔딩 이유). 감정 꼬리표·단계·기준 말투. 판 14: `beat_id`(비트 본문·후일담, NULL = 사건 단위, DB-01) | line_id | choice_option, condition, emotion, event, speaker, template_beat | 시드 | F15, J4, J6, DB-01 |
 | `line_variant` | 대사의 말투 변형(해요체·반말) | line_id, speech_tier | — | 시드 | F20, J6a |
 | `event_callback` | 앞선 선택을 기억하는 대사 | callback_id | condition, event | 시드 | year.json |
 | `effect` | 상태 변화(호감·유대·플래그·단서). 판 13: `when_condition_id`(선택 직전 상태에서 참일 때만 적용 — 기억 읽기·같이 걸은 사람) | effect_id | cast, choice_option, clue, condition, event, relationship_flag, world_flag | 시드 | 기획서 14쪽, F16 P1 |
-| `condition` | 조건 나무(all/any/not + 잎). 판 13: 잎 `groupOutcome`(한 달 비트 사건들의 호감 합 결론 좋음·보통·나쁨, `parameter` = 묶음) | condition_id | cast, choice_option, clue, event, relationship_flag, world_flag | 시드 | AGENTS.md, F16 결론 |
+| `condition` | 조건 나무(all/any/not + 잎). 판 14: 잎 `eventOutcome`(살아 있는 사건의 그 히로인 합 결론 좋음·보통·나쁨). 판 13의 `groupOutcome`은 없앰 | condition_id | cast, choice_option, clue, event, relationship_flag, world_flag | 시드 | AGENTS.md, F16 결론 |
 | `boundary` | 10월 경계와 루트 피날레 | boundary_id | ending, event, route | 시드 | 기획서 14쪽 |
 | `boundary_route` | 경계의 후보 루트 | boundary_id, route_id | boundary, route | 시드 | year.json |
-| `ending` | 엔딩(해피·히든·배드·조기 종료·이탈) | ending_id | cast, event, route | 시드 | 기획서 14쪽, F16 |
+| `ending` | 엔딩(해피·히든·배드·조기 종료·이탈·짧은 결말) | ending_id | cast, event, route | 시드 | 기획서 14쪽, F16, Founder 2026-11-27 |
 
 **진행(F16·F17·단계 맞춤)**
 
@@ -221,12 +223,20 @@ erDiagram
 | 010 | 10→11 | 상황 태그·하는 일·함정(mbti 3bb1736), 등록부 출처 |
 | 011 | 11→12 | 말투 변형, 기준 말투, 배역 관계(비움), 감정 허용 점수, 앞 비트 칸 |
 | 012 | 12→13 | 효과 `when_condition_id`, 조건 잎 `groupOutcome`, 멤버·말하는 사람 `name_color`(장면 채우기, 2026-11-26). 기존 행은 빈 칸만 더함 |
+| 013 | 13→14 | F16 런타임(2026-11-27): `event_line.beat_id`(DB-01), `template_beat.scene_id`·`extra_json`(비트 화면 값), 조건 `groupOutcome` → `eventOutcome`(그 행은 그대로 바꾸고 `seed-scenes`가 다시 만든다), 런타임 플래그 6개(`present`·`dropped`·`trend.down1`·`reached20`·`cut`·`contender`) `runtime_ready=1` |
+| 014 | 14→15 | `rule_quick_ending` 빈 표를 추가하는 형식 이전. 현재 시드는 최소 호감 80 한 행과 `ending.kind=quick` 두 행을 별도로 넣는다. 옛 시드의 내보내기는 그대로다 |
 
-시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 1→13을 돌리고, 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
+시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 1→14를 돌리고, 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
 
 **출력이 바뀌는 마이그레이션(DB-08, 2026-11-27):** 마이그레이션은 끝날 때 내보낸 파일 전부(`yeardb.py check`와 같은 묶음, 판 5 파일 포함)가 지금 게임 파일과 바이트까지 같아야 한다. 게임 파일을 일부러 바꾸는 마이그레이션은 모듈에 `OUTPUT_CHANGE = True`를 적는다. 그 실행은 바이트 비교를 건너뛰고(빌드·검사·내보내기 생성은 그대로), 보고 행에 `outputChange: true`·`check: output-changed`를 남기고 `OUTPUT_CHANGED run: python3 db/tools/yeardb.py export`를 출력한다. 개발자는 내보내기로 게임 파일을 다시 만들어 같은 PR에 올린다. 판 1 시드 시험의 출력이 바뀌면 `db/tests/fixtures/phase1_runtime/`도 다시 만들고 PR에 적는다. 명세: [MIGRATION_OUTPUT_SPEC.md](../db/MIGRATION_OUTPUT_SPEC.md).
 
 ### 세이브 영향
+
+호감 속도(F83, 2026-11-27, 시드 판 14 그대로): 천장 규칙·표는 없다(#48 초안의 마이그레이션 014·`rule_affection_cap`은 병합 전에 지움). 공통 사건 비트의 `capSlots`(7월 새얀 +5는 b1·b3)가 바뀌어 `seed-scenes`가 효과·조건·대사 행을 다시 만들고(조건 ID 번호가 다시 매겨짐), 새얀 활동 12개의 `event.not_before`를 다시 짰다(Founder 결정 안 가). 새얀 구조 지문 `1b49f6ac…`(#47, 내보낸 적 없음) → `c9e00f82…`, ID·규칙은 같다. 내보내지 않은 인벤토리를 바꾸고 F16 합치기 이전 줄이 `c9e00f82…`를 가리킨다. 루아 슬라이스는 `39166ae7…` → `b279f8d0…`(추가형). 세이브 판 6.
+
+지는 선택만 남은 비트 없애기 · 3월 b6 등장(2026-11-27 플레이 점검, 시드 판 14 그대로, 표 모양 변화 없음): 공통 사건 비트의 `capSlots`를 다시 나눠 `seed-scenes`가 효과·조건·대사 행을 다시 만들었다(조건 ID 번호가 다시 매겨짐, `event_slot_candidate.condition_id`도 따라 바뀜). `template_beat`: `p3.common.m03.b6`의 `extra_json.presentRoles = ["@focus"]`와 `focus_from_beat_id = p3.common.m03.b5`(기존 열, 처음으로 값이 들어감). `yeardb`는 `presentRoles`를 내보내지 않고 `activeCastByChoice`로 풀며, 풀리지 않는 역할은 `check_rules`에서 실패한다(`pending_rule_exceptions.json` `present_roles_unresolved`, 지금 0건). PR #50 검토 뒤: `template_beat.extra_json`에 점수 초점 정책 `scoreFocus`와 건너뛰기 조건 `showWhenConditionID`(조건 표 행), 사건 `extra_json`에 `pacing.mainChances`. 표 모양은 그대로(기존 JSON 칸). 내보내기는 `scoreFocus`·`pacing`을 빼고 `showWhenConditionID`를 비트 `showWhen` 조건으로 바꾼다. 새얀 구조 지문 `c9e00f82…` → `b30882ad…`(ID 인벤토리 같음, 추가형, F16 합치기 이전 줄의 도착을 옮김). 루아 슬라이스 그대로.
+
+F16 런타임(판 14, 2026-11-27): 공통 사건 30개가 4개로 합쳐져 구조 지문이 바뀐다(새얀 `1b49f6ac…`, 루아 슬라이스 `39166ae7…` 그대로). 이전 줄 하나(`96e5b67e…` → `1b49f6ac…`)의 `eventMerge`가 옛 세이브를 옮긴다(세이브 계약 21절). 결론·이탈 규칙과 런타임 플래그가 내보내지므로 규칙 지문도 바뀐다(`rulesPolicy: applyForward`).
 
 판 5 내보내기·게임 연결(2026-11-26, 시드 판 13 그대로): 관계 플래그 `tier.casual`·`tier.close` 두 행(`runtime_ready=1`)을 더했고 배역에 `relation`·`speechTiers`가 내보내진다. 게임은 판 5 파일을 읽어 구조 지문이 바뀐다(새얀 `96e5b67e…`, 루아 슬라이스 `39166ae7…`). main 구조에서 추가형으로 자동 이전되며 새 이전 줄은 없다(설계 18.8). 두 행은 표 모양이 아니라 값이라 마이그레이션을 두지 않았다. 플래그가 없는 시드(마이그레이션 시험 자료)는 말투 자료를 내보내지 않아 얼린 판 1 결과와 바이트가 같다.
 
@@ -287,6 +297,100 @@ erDiagram
 | `review_log` | 승인·거절·수정·대체·되돌리기·함정 후보 제안 | log_id | 고치기·지우기 금지(트리거) |
 
 검사 코드: 패킷 P001~P016, 출력 형식 F001~F020, 실행·업그레이드 I001~I008·I301(옛 패킷 판 1)·I303(패킷 맥락이 콘텐츠와 다름), 검토 R001~R013·R101·R102·R302(승인 직전 다시 계산한 규칙 점수·함정·꼬리표가 다름)·R304(지금 규칙 결과 없음). 장면 패킷은 판 2: 비트의 상황 태그·장소, 선택지의 하는 일, mbti 등록부 커밋·sha256을 담아 입력 해시에 들어간다. 흐름은 [INGEST_DESIGN.md](../db/INGEST_DESIGN.md), 명세는 [INGEST_SPEC.md](../db/INGEST_SPEC.md).
+
+## 3-1 자동 생성 파이프라인 (2026-11-27)
+
+`agent.db`에 표 두 개를 더했다(열기만 해도 생김, 후보 표와 `user_version` 3은 그대로). 시드 표 모양은 바뀌지 않았다. 공통 사건의 `line_variant`·`content_provenance` 행을 이제 `seed-scenes`가 쓴다(승인 대사가 있을 때만 파일이 생김).
+
+```mermaid
+erDiagram
+  approval_job ||--o{ candidate : "candidate_ids (JSON)"
+  agent_approved_jsonl ||--o{ event_line : "seed-scenes가 바꾸기/더하기"
+  event_line ||--o{ line_variant : "다른 말투 수준"
+  event_line ||--o| content_provenance : "후보·실행·입력 해시"
+```
+
+| 표·파일 | 한 줄 뜻 | 기본 키 | 규칙 |
+|---|---|---|---|
+| `approval_job` (agent.db) | 파일을 쓰는 승인 1회 | job_id | state started → files_written → done(대기열 승인과 한 커밋) 또는 rolled_back |
+| `scene_candidate` (agent.db) | 장면 초안 1개: 실행·모델·출력 해시·초안·문제·계산기 | candidate_id | check pass만 승인. 같은 사건 새 승인은 앞 승인을 superseded |
+| `docs/design/scene-fill/lines/agent-approved.jsonl` (git) | 승인 대사 원본 | (eventID, beatID, optionID, castID, stage) | 쓰는 쪽 agentq 하나. 읽는 쪽 seed-scenes |
+| `event_line` 공통 사건 반응 줄 | 승인 대사가 원고 줄을 바꾸거나 더함 | line_id | `base_tier`, `emotion_tag` 채움. 점수 행(`effect`)은 바꾸지 않음 |
+| `content_provenance` | 승인 대사로 쓴 줄 → 후보 | (seed_table, seed_row_key) | `review verify`가 원본·대기열과 맞춤 |
+
+세이브 영향: 없음(문장만 바뀜, 구조 지문 그대로). 이번 PR에 커밋된 승인 대사는 설계도 7절에 적은 것뿐이다.
+
+## 3-2 원고 검토 관문 (2026-11-28)
+
+`agent.db`에 표 두 개를 더했다(열기만 해도 생김, 후보 표와 `user_version` 3 그대로). `approval_job.kind`에 `manuscript_promote`를 더했다(SQLite는 CHECK를 못 바꿔 표를 다시 만들고 행은 그대로 옮김). 시드 표 모양은 바뀌지 않았다. 원고 반응 줄에 선택 칸 `generated`가 생겼다.
+
+```mermaid
+erDiagram
+  candidate ||--o{ gate_review : "후보 · 검토한 줄 sha · 경로마다 하나"
+  candidate ||--o{ gate_decision : "사람 결정 (CLI · collab)"
+  gate_review ||--o{ gate_decision : "본 검토"
+  gate_decision ||--o| approval_job : "promoted_job · reverted_job"
+  lines_json_generated ||--|| candidate : "generated.candidateID"
+  lines_json_generated ||--o{ event_line : "seed-scenes (같은 줄 ID)"
+  event_line ||--o{ line_variant : "다른 판"
+  event_line ||--o| content_provenance : "후보·실행·입력 해시"
+```
+
+| 표·파일 | 한 줄 뜻 | 기본 키 | 규칙 |
+|---|---|---|---|
+| `gate_review` (agent.db) | 자동 검토 1건: 후보 × 검토한 줄 × 경로 | review_id, 유일 (candidate_id, lines_sha256, provider, model, effort) | host·공급자·모델·노력·실행 ID·입력/출력 해시·보고 모델·모델 판정·자동 상태(이 한 건의 pass·fail)·점수 1~5·표시·메모. 후보의 자동 상태(`needs_second_review` 포함)는 이 행들에서 읽을 때 `gate.review_state`가 계산한다(F127: 규칙 점수 −5는 grok·claude 두 계열의 현재 줄 검토가 모두 통과해야 pass). 표·열은 바뀌지 않음 |
+| `gate_decision` (agent.db) | 사람 결정 1건 | decision_id, 유일 source_ref(협업 행) | pass·reject·edit_pass(고친 줄·말투 판정 필수)·over_auto·출처(cli·collab)·promoted_job·reverted_job |
+| `approval_job` kind `manuscript_promote` | 승격·되돌리기 1회 | job_id | DB-06 그대로 |
+| 원고 `lines/*.json` 반응 줄 `generated` (git) | 원고에 올라간 생성 대사 | (사건, 장면, 선택지, 히로인 첫 반응) | 쓰는 쪽 `gate promote`/`revert` 하나. `text` = 원고 `registers` 판, 다른 판은 `generated.tiers` |
+| `agent-approved.jsonl` (git) | 원고 승격 전 승인 줄 | (eventID, beatID, optionID, castID, stage) | 한 칸은 이 파일이나 원고 중 하나에만(`slot_twice`) |
+| `db/voice/relations.json` (git) | 관계 원본 | castID | 시드 `cast.relation`은 이 값의 거울(`voice relations --check`) |
+| Supabase `collab_changes` op `review.decision` | 공개 사이트의 검토 결정 | id | 새 마이그레이션 `20261128000000_review_decision.sql`: 연산 목록 + 모양 검사(`/candidates/<id>`, decision 값, 4KB) |
+
+세이브 영향: 없음(이 PR은 원고·시드·게임 자료를 바꾸지 않는다). 승격하면 문장만 바뀌고 줄 ID·구조 지문은 그대로.
+
+## 3-3 사건 표와 새 히로인 사건 (2026-11-28)
+
+표 모양은 바뀌지 않았다. 새 값만 들어간다. 사건 표(`docs/design/scene-fill/event-table.json`)는 DB 표가 아니라 `seed-scenes`가 읽는 설계 자료다.
+
+| 표 | 새 행 | 비고 |
+|---|---|---|
+| `calendar_entry` | `p3.cal.2024-04-05` 하나(`newEntry`, 활동 0) | 앞선 날의 칸 번호는 그대로 |
+| `calendar_slot` | 그 날 `p3.m16.meet` 하나 | |
+| `event` | `p3.m16.meet`(mandatory, `cast_id` 없음, 결론 없음) | 소유 접두사 `p3.m16.meet` |
+| `event_cast_binding` | active·effect_target `cast.16` | |
+| `template_beat` · `choice` · `choice_option` | 도입·비트 2·마무리, 선택 2개(선택지 3개씩) | 비트 ID `p3.m16.meet.entry·b1·b2·end` |
+| `effect` | 선택마다 `cast.16` 호감 −5·0·+5(조건 없음), 완료 때 `introduced` | 규칙 값 그대로 |
+| `event_line` | 본문·반응(손으로 쓴 첫 반응 → 생성 줄로 승격) | 줄 ID 규칙 그대로 |
+| `line_variant` · `content_provenance` | 승격된 생성 줄만 | 해요체 한 판이라 변형 없음 |
+
+세이브 영향: 새 날과 새 사건이 더해지는 구조 변화(추가형, 앞선 ID 그대로). 구조 지문과 옛 세이브 처리는 설계도 「확인」과 PR 본문에 적는다.
+
+## 3-3b 편집자 읽기 표 개정 (2026-11-28, 국소 수정)
+
+`agent.db`의 `gate_reading`을 다시 만들었다(SQLite는 CHECK를 못 바꿔 표를 새로 만들고 모든 행을 옮김. 열기만 해도 한 번 자동으로 됨). 후보·검토·결정 표와 `user_version` 3은 그대로. 시드 표·세이브 영향 없음.
+
+```mermaid
+erDiagram
+  candidate ||--o{ gate_reading : "후보 · 읽은 줄 sha · 경로 · 프롬프트마다 하나"
+```
+
+| 열 | 뜻 |
+|---|---|
+| `prompt_id` | 읽은 프롬프트(`editor_reading.v1`·`v2`·`v3`). 옛 행은 v1. 유일 키 `(candidate_id, lines_sha256, provider, model, effort, prompt_id)`에 들어가서 새 프롬프트는 다시 읽고 옛 읽기는 남는다 |
+| `verdict` | `pass` · `revise`(검사를 지난 수정, `revision_json` 필수) · `reject` · **`revise_rejected_overedit`**(모델이 고치자고 했으나 국소 수정 검사가 막아 초안을 둠, `revision_json` 없음) |
+| `revision_json` | revise에서만: 후보가 가진 **모든 판**의 수정 줄 `{판: 줄}` |
+| `proposal_json` | 모델이 낸 `edits`(v3부터 수정마다 `draftVerb`·`editedVerb`·`sameAction` 포함)와 검사가 찾은 이유(`findings`). pass·reject는 NULL |
+
+규칙: `CHECK ((verdict='revise') = (revision_json IS NOT NULL))`는 그대로다. 사이트·내보내기는 가장 최근 읽기 한 줄만 읽는다(`gate._latest_reading`).
+
+## 3-4 등록 명령이 쓰는 표와 다시 만드는 것 (2026-11-28)
+
+`python3 -m db.tools.register`가 쓰는 정본: `docs/design/scene-fill/event-table.json`(사건 표), `db/tools/eventsys/fixtures/heroine.events.json`(템플릿), `docs/design/scene-fill/lines/<eventID>.json`(줄 껍데기), `db/voice/relations.json`(관계 원본), `db/agent_registry.json`(말투 행), 배역을 더할 때 시드 7표(`cast`·`cast_member_assignment`·`cast_asset`·`speaker`·`actor_layout`·`initial_profile_affection`·`asset_revision`/`asset`)와 저장 호환(`save_migrations.json`, `save_structures/`). 정본 도구로 다시 만드는 것: `score-table.json`, `stage_ranges_prototype.csv`, `docs/design/model-context/index.json`, 말투 보고, `db/personas/`, `year.json`·배우 파일 등 게임 자료. 시드 쓰기는 `relgen.seed_casts`(그 배역이 이미 시드에 있으면 건드리지 않음) 하나이고, 배우 파일 목록(`yeardb.paths.ACTOR_RUNTIME_FILES`)은 `actor_layout` 시드에서 나온다. 사건 상태는 시드·장면 파일에서 `eventsys event-table`이 센다: `registered`(껍데기) → `scenes` → `seeded`.
+
+세이브 영향: 껍데기 사건은 시드를 바꾸지 않아 구조 지문이 그대로다. 배역을 더하면 구조가 바뀌고 인벤토리와 `mapped` 이전 줄(초안, 승인 근거는 사람이 적는다)이 따라온다.
+
+### 협업 변경함의 장 규칙 (2026-11-28)
+`public.collab_chapters`(장·비트 접두사·틀 종류·게임 사건 ID·달)는 사건 표의 한 행이 한 줄이다. `collab_changes.chapter`는 그 표의 외래 키(`NOT VALID`: 이미 쌓인 행은 건드리지 않음), 장면 소속은 같은 표를 읽는 `before insert` 트리거가 본다. 익명은 조회표를 읽기만 하고 변경함에는 삽입·조회만 한다(`revoke insert, update, delete, truncate`). 배포 상태는 `collab chapters check --remote`가 읽기만 해서 사건 표와 비교한다. 마이그레이션 `20261128020000_collab_chapter_lookup.sql`은 아직 원격에 적용되지 않았다.
 
 ## 4 협업 도구(웹) 입력과 내보내기
 

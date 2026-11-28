@@ -55,6 +55,8 @@ def build_raw(story, texts):
         format5_event.decode_display(event, text)
         beats = {b['id']: b for b in event.get('beats', [])}
         require(beats and len(beats) == len(event['beats']), 'Event needs uniquely named beats: ' + event['id'])
+        for beat in beats.values():
+            format5_event.decode_display(beat, text)
         first = min(event['beats'], key=lambda b: (b['order'], b['id']))
         event['scene'] = first['scene']
         for node in event.get('nodes', []):

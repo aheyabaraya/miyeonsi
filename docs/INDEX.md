@@ -55,7 +55,7 @@
 
 ## 결정 정본과 알려진 어긋남
 
-- 현재 결정: [DECISIONS.md](DECISIONS.md), [결정 로그](decisions/DECISION_LOG.md), [DESIGN.md](DESIGN.md) 15절, [min 결정 대기열](plans/2026-10-20-min-decision-queue.md).
+- 현재 결정: [DECISIONS.md](DECISIONS.md) (F16 이후 결정은 그 안의 색인이 [마스터 플랜 F표](plans/2026-11-25-event-system-master-plan.md)를 가리킨다), [결정 로그](decisions/DECISION_LOG.md), [DESIGN.md](DESIGN.md) 15절, [min 결정 대기열](plans/2026-10-20-min-decision-queue.md).
 - `docs/history/2026-10-10-remote/docs/DECISIONS.md`는 2026-10-10 스냅샷이다. 루트 `AGENTS.md`가 이 스냅샷만 가리키던 모호함은 2026-10-20에 정본과 스냅샷을 문장으로 나눴다. 스냅샷은 삭제하지 않는다.
 - 활성 내부 인덱스는 [internal/PROJECT_INDEX.md](internal/PROJECT_INDEX.md)다. 같은 이름의 history 경로 파일은 스냅샷이다.
 - 핸드북 DOCX `handbook/Miyeonsi_Development_Handbook_v0.3.docx`는 재생성하지 않았다. 80 이상 미확정, 256칸 전사 필요, 히든 범위 미결이 그대로다. 차이는 [handbook/README.md](../handbook/README.md)에 적었다.
@@ -70,11 +70,15 @@
 
 - [Current PR10–15 roadmap](plans/2026-11-23-pc-vn-roadmap.md) — **PC first, Ren'Py maintained, Steam goal**; PR10/11/12 were merged into `main` on 2026-11-23 (`ddde144`); #13–#15 are planned.
 - [PR12 local verification/handoff](handoff/2026-11-23-pr12-local-handoff.md) — fetch the stacked branch, run checks, launch Ren'Py, collect evidence.
+- [Prototype sessions handoff](handoff/2026-11-28-prototype-sessions.md) — 2026-11-28: session notes (no-lose beats, collab tool), prototype finish, generation pipeline, review gate and its post-merge steps, the final recorded walk, and the open decisions and to-dos. Decisions F16 onward are indexed in [DECISIONS.md](DECISIONS.md) and live in the master plan F table.
 - [PR12 visual implementation reference](design/PR12_UI_SPEC.md) — code-grounded styles and screen scope, not native screenshots.
 - [Monthly event system design](design/event-system/README.md) — 2026-11-25 F16 edition: one dialogue branch per event, event conclusions open what comes next (ladders, presence, dropout, endings); prototype scope and counts. **Unconfirmed; no runtime change.**
 - [Scene fill (production step 2)](design/scene-fill/README.md) — 2026-11-26: four prototype events, 30 scenes and the background registry. Scene background selection now lives in `art.json`; scene audio lives in `audio.json`. Draft content.
+- [Quick endings (early-close exception route)](design/quick-ending/quick-endings.json) — 2026-11-27: when every route heroine has left, a remaining heroine at 80+ gets a short ending (`ending.kind = quick`, `rules.quickEnding`); draft lines by Claude (prototype exception route), seeded by `python3 -m db.tools.eventsys seed-quick-endings`. Wiki [짧은 결말](wiki/rules/quick-ending.md), design-book part `design-book/parts/prototype-finish.md`.
+- [UI cleanup](design/ui-cleanup/README.md) — 2026-11-27: every player screen in the scene-fill design (one token set in `screens.rpy`), developer text removed or behind `config.developer`; before/after screenshots. Design-book part `design-book/parts/ui-cleanup.md`.
 - [장별 협업 사이트 v2](design/collab-tool/README.md) — 2026-11-26: 표시용 `collab.site.v2`, Supabase 변경함, 개발자 `collab pull`, 공개 번들 `guard`. v1의 Pyodide·GitHub 저장 함수·`collab-inbox.yml`·웹 게임 배포는 제거. 로컬 사이트 생성만 확인, Supabase·Vercel 실연결은 미검증. [ADR-0004](adr/0004-supabase-collab-change-store.md) · [변경함 위키](wiki/data/collab-change-store.md) · [설계도 장](design-book/parts/collab-tool.md).
 - [Heroine voice rules](design/voice/README.md) — voice profile schema, Korean ending/speech-level checker, `ingest.py` contract; per-MBTI [type voice doc template](design/voice/types/TEMPLATE.md) (F14: voice comes only from MBTI type docs), [player style draft](design/voice/player.md). Production step 3 (2026-11-26): checker `db/tools/voice/`, profiles `db/voice/profiles/`, type voice drafts [ENFP](design/voice/types/ENFP.voice.md) · [INFP](design/voice/types/INFP.voice.md) · [ISTP](design/voice/types/ISTP.voice.md), [scene-fill draft check report](design/voice/reports/scene-fill-draft.md).
+- [Generation pipeline](design-book/parts/generation-pipeline.md) — 2026-11-27: heroine reaction lines and event scene drafts by our scripts + the HQ Grok route (`agentq generate`, `scene-gen`), checked, queued, approved into the seed through `lines/agent-approved.jsonl` and `seed-scenes` (DB-03) under crash-safe jobs (DB-06); [automated review of the 350 lines](design/voice/reports/line-review.md).
 - [Runtime/save contract design](design/runtime-save-contract/README.md) — 2026-11-25, Founder approved RC1–RC23 and implemented (PR 6): saves survive text/name/art patches, structure changes migrate, event flow, speech levels, content format 5 reader. Design book: [#runtime](design-book/index.html#runtime).
 - [Local script](../renpy/phase3-year-runtime/scripts/local_verify.sh) — safe source checks/Python regression, optional native lint/launch.
 

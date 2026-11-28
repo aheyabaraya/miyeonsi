@@ -5,6 +5,15 @@
    "slots": [
     "@main"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@main"
+    ],
+    "shownWhenPresent": [
+     "@main"
+    ]
+   },
    "situationTag": "after_crowd_peak",
    "options": [
     {
@@ -54,6 +63,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@b"
+    ],
+    "shownWhenPresent": [
+     "@b"
+    ]
+   },
    "situationTag": null,
    "options": [
     {
@@ -77,8 +95,8 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
-      "cast.04": 5,
+      "cast.01": 0,
+      "cast.04": 0,
       "cast.08": 5
      }
     },
@@ -109,6 +127,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a"
+    ],
+    "shownWhenPresent": [
+     "@a"
+    ]
+   },
    "situationTag": null,
    "options": [
     {
@@ -121,7 +148,7 @@
      "deltas": {
       "cast.01": -5,
       "cast.04": -5,
-      "cast.08": 5
+      "cast.08": 0
      }
     },
     {
@@ -132,7 +159,7 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
+      "cast.01": 0,
       "cast.04": 5,
       "cast.08": -5
      }
@@ -164,6 +191,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@b"
+    ],
+    "shownWhenPresent": [
+     "@b"
+    ]
+   },
    "situationTag": null,
    "options": [
     {
@@ -187,8 +223,8 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
-      "cast.04": 5,
+      "cast.01": 0,
+      "cast.04": 0,
       "cast.08": -5
      }
     },
@@ -219,6 +255,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main",
+     "@a",
+     "@b"
+    ],
+    "shownWhenPresent": null
+   },
    "situationTag": null,
    "options": [
     {
@@ -272,6 +317,13 @@
    "slots": [
     "@focus"
    ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@focus"
+    ],
+    "shownWhenPresent": null
+   },
    "situationTag": null,
    "options": [
     {
@@ -329,6 +381,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a"
+    ],
+    "shownWhenPresent": [
+     "@a"
+    ]
+   },
    "situationTag": null,
    "options": [
     {
@@ -341,7 +402,7 @@
      "deltas": {
       "cast.01": -5,
       "cast.04": -5,
-      "cast.08": 5
+      "cast.08": 0
      }
     },
     {
@@ -352,7 +413,7 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
+      "cast.01": 0,
       "cast.04": 5,
       "cast.08": -5
      }
@@ -384,6 +445,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main",
+     "@a",
+     "@b"
+    ],
+    "shownWhenPresent": null
+   },
    "situationTag": null,
    "options": [
     {
@@ -442,6 +512,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@b"
+    ],
+    "shownWhenPresent": [
+     "@b"
+    ]
+   },
    "situationTag": null,
    "options": [
     {
@@ -465,8 +544,8 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
-      "cast.04": 5,
+      "cast.01": 0,
+      "cast.04": 0,
       "cast.08": -5
      }
     },
@@ -497,6 +576,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a"
+    ],
+    "shownWhenPresent": [
+     "@a"
+    ]
+   },
    "situationTag": "practical_social_task",
    "options": [
     {
@@ -507,9 +595,9 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
+      "cast.01": 0,
       "cast.04": -5,
-      "cast.08": 5
+      "cast.08": 0
      }
     },
     {
@@ -552,6 +640,17 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@a",
+     "@b"
+    ],
+    "shownWhenPresent": [
+     "@a",
+     "@b"
+    ]
+   },
    "situationTag": null,
    "options": [
     {
@@ -562,7 +661,7 @@
      "recall": null,
      "favors": "@main",
      "deltas": {
-      "cast.01": 5,
+      "cast.01": 0,
       "cast.04": 0,
       "cast.08": 0
      }
@@ -609,6 +708,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@b"
+    ],
+    "shownWhenPresent": [
+     "@b"
+    ]
+   },
    "situationTag": null,
    "options": [
     {
@@ -632,8 +740,8 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
-      "cast.04": 5,
+      "cast.01": 0,
+      "cast.04": 0,
       "cast.08": 5
      }
     },
@@ -664,6 +772,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main",
+     "@a",
+     "@b"
+    ],
+    "shownWhenPresent": null
+   },
    "situationTag": null,
    "options": [
     {
@@ -722,6 +839,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@main"
+    ],
+    "shownWhenPresent": [
+     "@main"
+    ]
+   },
    "situationTag": null,
    "options": [
     {
@@ -746,8 +872,8 @@
      "favors": null,
      "deltas": {
       "cast.01": -5,
-      "cast.04": 5,
-      "cast.08": 5
+      "cast.04": 0,
+      "cast.08": 0
      }
     },
     {
@@ -777,6 +903,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a"
+    ],
+    "shownWhenPresent": [
+     "@a"
+    ]
+   },
    "situationTag": "own_passion_project",
    "options": [
     {
@@ -787,7 +922,7 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
+      "cast.01": 0,
       "cast.04": -5,
       "cast.08": -5
      }
@@ -802,7 +937,7 @@
      "deltas": {
       "cast.01": -5,
       "cast.04": 5,
-      "cast.08": 5
+      "cast.08": 0
      }
     },
     {
@@ -832,6 +967,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@b"
+    ],
+    "shownWhenPresent": [
+     "@b"
+    ]
+   },
    "situationTag": null,
    "options": [
     {
@@ -842,7 +986,7 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
+      "cast.01": 0,
       "cast.04": -5,
       "cast.08": -5
      }
@@ -856,7 +1000,7 @@
      "favors": null,
      "deltas": {
       "cast.01": -5,
-      "cast.04": 5,
+      "cast.04": 0,
       "cast.08": 5
      }
     },
@@ -889,6 +1033,17 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a",
+     "@b"
+    ],
+    "shownWhenPresent": [
+     "@a",
+     "@b"
+    ]
+   },
    "situationTag": null,
    "options": [
     {
@@ -912,7 +1067,7 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
+      "cast.01": 0,
       "cast.04": 5,
       "cast.08": -5
      }
@@ -944,6 +1099,17 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a",
+     "@b"
+    ],
+    "shownWhenPresent": [
+     "@a",
+     "@b"
+    ]
+   },
    "situationTag": null,
    "options": [
     {
@@ -967,7 +1133,7 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
+      "cast.01": 0,
       "cast.04": 5,
       "cast.08": -5
      }
@@ -999,6 +1165,17 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a",
+     "@b"
+    ],
+    "shownWhenPresent": [
+     "@a",
+     "@b"
+    ]
+   },
    "situationTag": null,
    "options": [
     {
@@ -1009,7 +1186,7 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
+      "cast.01": 0,
       "cast.04": -5,
       "cast.08": -5
      }
@@ -1054,6 +1231,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main",
+     "@a",
+     "@b"
+    ],
+    "shownWhenPresent": null
+   },
    "situationTag": null,
    "options": [
     {
@@ -1112,6 +1298,17 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "rotate",
+    "open": [
+     "@a",
+     "@b"
+    ],
+    "shownWhenPresent": [
+     "@a",
+     "@b"
+    ]
+   },
    "situationTag": "long_alone",
    "options": [
     {
@@ -1122,7 +1319,7 @@
      "recall": null,
      "favors": null,
      "deltas": {
-      "cast.01": 5,
+      "cast.01": 0,
       "cast.04": 5,
       "cast.08": 0
      }
@@ -1167,6 +1364,15 @@
     "@a",
     "@b"
    ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main",
+     "@a",
+     "@b"
+    ],
+    "shownWhenPresent": null
+   },
    "situationTag": null,
    "options": [
     {
@@ -1206,6 +1412,226 @@
       "cast.01": 0,
       "cast.04": 0,
       "cast.08": 0
+     }
+    }
+   ],
+   "flow": [
+    "end_event",
+    "end_event",
+    "end_event"
+   ]
+  }
+ ],
+ "ev.2024-04.m16.meet": [
+  {
+   "beatID": "m16.b1",
+   "slots": [
+    "@main"
+   ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main"
+    ],
+    "shownWhenPresent": null
+   },
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "J",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.16": 5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "P",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.16": -5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.16": 0
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m16.b2",
+   "slots": [
+    "@main"
+   ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main"
+    ],
+    "shownWhenPresent": null
+   },
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "T",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.16": -5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "F",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.16": 5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.16": 0
+     }
+    }
+   ],
+   "flow": [
+    "end_event",
+    "end_event",
+    "end_event"
+   ]
+  }
+ ],
+ "ev.2024-04.m13.meet": [
+  {
+   "beatID": "m13.b1",
+   "slots": [
+    "@main"
+   ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main"
+    ],
+    "shownWhenPresent": null
+   },
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "J",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.13": 5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "P",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.13": -5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.13": 0
+     }
+    }
+   ],
+   "flow": [
+    "next_beat",
+    "next_beat",
+    "next_beat"
+   ]
+  },
+  {
+   "beatID": "m13.b2",
+   "slots": [
+    "@main"
+   ],
+   "scoreFocus": {
+    "mode": "shared",
+    "open": [
+     "@main"
+    ],
+    "shownWhenPresent": null
+   },
+   "situationTag": null,
+   "options": [
+    {
+     "key": "a",
+     "family": "personality",
+     "appeal": "T",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.13": 5
+     }
+    },
+    {
+     "key": "b",
+     "family": "personality",
+     "appeal": "F",
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.13": -5
+     }
+    },
+    {
+     "key": "c",
+     "family": "personality",
+     "appeal": null,
+     "intent": null,
+     "recall": null,
+     "favors": null,
+     "deltas": {
+      "cast.13": 0
      }
     }
    ],

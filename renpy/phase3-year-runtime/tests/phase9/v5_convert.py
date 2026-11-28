@@ -46,14 +46,24 @@ def convert(catalog):
         row = format5_event.copy_fields(event, save_contract.classify, save_contract.ContractError)
         row['titleKey'] = put('event.%s.title' % eid, event['title'])
         format5_event.encode_display(row, eid, put)
-        row['beats'] = [{'id': 'b0', 'order': 100, 'scene': event['scene']}]
+        chain = event.get('beatChain') or []
+        if chain:
+            # F16 multi-beat events: one format-5 beat per authored beat (presentation fields kept).
+            row['beats'] = []
+            for beat in chain:
+                item = {k: copy.deepcopy(beat[k]) for k in format5_event.BEAT_FIELDS if k in beat}
+                format5_event.encode_display(item, eid + '.' + beat['id'], put)
+                row['beats'].append(item)
+        else:
+            row['beats'] = [{'id': 'b0', 'order': 100, 'scene': event['scene']}]
         row['start'] = event['start']
         row['nodes'] = []
         for nid, node in catalog['nodes'].items():
             if node['eventID'] != eid:
                 continue
-            out = {'id': nid, 'kind': node['kind'], 'beat': 'b0', 'scene': node['scene']}
-            assert node['scene'] == event['scene'] and node['activeCastIDs'] == event.get('activeCastIDs', []), nid
+            out = {'id': nid, 'kind': node['kind'], 'beat': node.get('beat') or 'b0', 'scene': node['scene']}
+            if not chain:
+                assert node['scene'] == event['scene'] and node['activeCastIDs'] == event.get('activeCastIDs', []), nid
             if node.get('pose', 'neutral') != 'neutral':
                 out['pose'] = node['pose']
             if node['kind'] == 'dialogue':

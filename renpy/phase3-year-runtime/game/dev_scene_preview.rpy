@@ -32,7 +32,10 @@ init 20 python:
         return pairs
 
     def preview_known_scene(scene_id):
-        return any((event.get('sceneInfo') or {}).get('sceneID') == scene_id for event in catalog['events'].values())
+        return any((event.get('sceneInfo') or {}).get('sceneID') == scene_id or
+                   any((beat.get('sceneInfo') or {}).get('sceneID') == scene_id
+                       for beat in event.get('beats', event.get('beatChain', [])))
+                   for event in catalog['events'].values())
 
     preview_requested_scene = None
     preview_affection = {}
@@ -77,10 +80,21 @@ init 20 python:
         for event in catalog['events'].values():
             if (event.get('sceneInfo') or {}).get('sceneID') == scene_id:
                 return event['id']
+            for beat in event.get('beats', event.get('beatChain', [])):
+                if (beat.get('sceneInfo') or {}).get('sceneID') == scene_id:
+                    return event['id']
         raise ValueError('알 수 없는 장면: ' + scene_id)
 
+    def preview_beat_for_scene(scene_id):
+        event = catalog['events'][preview_event_for_scene(scene_id)]
+        for beat in event.get('beats', event.get('beatChain', [])):
+            if (beat.get('sceneInfo') or {}).get('sceneID') == scene_id:
+                return beat['id']
+        return (event.get('beats') or [{}])[0].get('id')
+
     def preview_scene_for_event(event_id):
-        return (catalog['events'].get(event_id) or {}).get('sceneInfo', {}).get('sceneID')
+        event = catalog['events'].get(event_id) or {}
+        return (event.get('sceneInfo') or {}).get('sceneID')
 
     def preview_start(scene_id, carry=None):
         event_id = preview_event_for_scene(scene_id)
@@ -104,6 +118,25 @@ init 20 python:
         state['cursor'] = {'eventID': None, 'nodeID': None, 'occurrenceID': None,
                            'gameCastID': None, 'returnPoint': None}
         narrative_core._enter(state, catalog, event_id, {'mode': 'mandatory', 'index': index})
+        target_beat = preview_beat_for_scene(scene_id)
+        if target_beat:
+            node_id = state['cursor']['nodeID']
+            seen = set()
+            while catalog['nodes'][node_id].get('beat') != target_beat:
+                if node_id in seen:
+                    raise ValueError('Scene preview graph cycle')
+                seen.add(node_id)
+                node = catalog['nodes'][node_id]
+                if node['kind'] == 'dialogue':
+                    node_id = node['next']
+                elif node['kind'] == 'choice':
+                    node_id = node['options'][0]['next']
+                elif node['kind'] == 'branch':
+                    node_id = node['otherwise']
+                else:
+                    raise ValueError('Scene preview beat unreachable')
+            state['cursor']['nodeID'] = node_id
+            narrative_core.settle(state, catalog)
         # The synthetic pre-scene state must carry the same command token as new_run/execute produce,
         # otherwise the first advance is rejected with 'Token mismatch'.
         state['token'] = narrative_core.token(state)
@@ -119,7 +152,13 @@ init 20 python:
         if run_state['mode'] != 'story':
             return None
         next_id = run_state['cursor']['eventID']
-        if next_id == current or next_id.split('.')[2] != month:
+        if next_id == current:
+            beat_id = current_node().get('beat')
+            for beat in catalog['events'][current].get('beats', []):
+                if beat['id'] == beat_id:
+                    return (beat.get('sceneInfo') or {}).get('sceneID')
+            return None
+        if next_id.split('.')[2] != month:
             return None
         return preview_scene_for_event(next_id)
 
@@ -145,10 +184,11 @@ label scene_preview:
     show screen story_stage
     while True:
         $ preview_event_id = preview_event_for_scene(preview_current_scene)
-        $ play_event_audio(preview_event_id)
+        $ preview_beat_id = preview_beat_for_scene(preview_current_scene)
+        $ play_event_audio(preview_event_id, current_node())
         $ last_cutin_event = None
-        $ play_event_cutin(preview_event_id)
-        while run_state['mode'] == 'story' and run_state['cursor']['eventID'] == preview_event_id:
+        $ play_event_cutin(preview_event_id, current_node())
+        while run_state['mode'] == 'story' and run_state['cursor']['eventID'] == preview_event_id and current_node().get('beat') == preview_beat_id:
             $ scene_node = current_node()
             $ set_node_visuals(scene_node)
             if scene_node['kind'] == 'dialogue':

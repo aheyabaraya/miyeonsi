@@ -63,7 +63,32 @@ def events(check_trap_caps=True):
         beat.update(others.get('beatFlags', {}).get(beat['beatID'], {}))
     result = [march] + others['events']
     validate(result, check_trap_caps=check_trap_caps)
+    from . import rules
+    rules.annotate(result)   # score focus: one rule, no per-beat slot lists in data
     return result
+
+
+def heroine_events():
+    """Calculator-style templates of the `heroine_short` events in the event table (one heroine in @main).
+
+    Each beat carries its score-focus plan the way rules.annotate sets it for the common events: a heroine's
+    own event is always shown and shared, so the one slot she binds may gain at every decision beat."""
+    from . import event_table
+    result = []
+    for row in event_table.entries('heroine_short'):
+        data = json.loads((ROOT / row['templateFile']).read_text(encoding='utf-8'))
+        event = next(e for e in data['events'] if e['eventID'] == row['eventID'])
+        result.append(event)
+    validate(result)
+    for event in result:
+        for beat in event['beats']:
+            beat['focus'] = {'mode': 'shared', 'open': ['@main']}
+    return result
+
+
+def registered_events():
+    """Every event the event table lists: the calculator's common events, then the heroine templates."""
+    return events() + heroine_events()
 
 
 def validate(events_to_check, check_trap_caps=True):
@@ -82,6 +107,14 @@ def validate(events_to_check, check_trap_caps=True):
             slots = beat.get('slots', [])
             if not set(slots) <= allowed:
                 raise ModelError('E_SLOT', beat['beatID'])
+            if 'capSlots' in beat:
+                # PR #50 review: per-beat slot lists are not data. The score-focus rule decides (rules.plan).
+                raise ModelError('E_CAP_SLOTS', beat['beatID'])
+            focus = beat.get('scoreFocus')
+            if focus not in (None, 'shared', 'rotate'):
+                raise ModelError('E_SCORE_FOCUS', beat['beatID'])
+            if focus == 'rotate' and (slots == ['@focus'] or any(o.get('family') == 'memory' for o in beat.get('options', []))):
+                raise ModelError('E_SCORE_FOCUS', beat['beatID'])   # a memory or @focus beat must stay shared
             options = beat.get('options', [])
             if beat.get('kind', 'decision') == 'decision' and len(options) != 3:
                 raise ModelError('E_OPTIONS', beat['beatID'])
@@ -119,6 +152,9 @@ def validate(events_to_check, check_trap_caps=True):
                                 raise ModelError('E_TRAP_BOUNDARY', cast)
         if len(writes) > 3:
             raise ModelError('E_MEMORY_WRITE', event['eventID'])
+        chances = (event.get('pacing') or {}).get('mainChances')
+        if chances is not None and (type(chances) is not int or chances < 0):
+            raise ModelError('E_PACING', event['eventID'])
         if 'choiceMade' in json.dumps([event.get('opens', []), event.get('openCondition'),
                                        event.get('availability')], ensure_ascii=False):
             raise ModelError('E_OPEN_CHOICE', event['eventID'])

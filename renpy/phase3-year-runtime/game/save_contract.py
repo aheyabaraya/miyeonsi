@@ -117,6 +117,20 @@ FIELD_CLASSES = (
     ('events[].conclusion', STRUCTURE),
     ('events[].checkpoint', STRUCTURE),
     ('events[].ladder', STRUCTURE),
+    ('events[].beatChain', STRUCTURE),
+    ('events[].beatChain[].id', STRUCTURE),
+    ('events[].beatChain[].order', STRUCTURE),
+    ('events[].beatChain[].title', TEXT),
+    ('events[].beatChain[].scene', TEXT),
+    ('events[].beatChain[].sceneInfo', TEXT),
+    ('events[].beatChain[].audio', TEXT),
+    ('events[].beatChain[].video', TEXT),
+    ('events[].beatChain[].activeCastIDs', TEXT),
+    # Who stands on stage when that depends on an earlier choice (`@focus`): display only, keeps saves.
+    ('events[].beatChain[].activeCastByChoice', TEXT),
+    # Score focus (PR #50): a beat is skipped while this condition is false (changes the flow).
+    ('events[].beatChain[].showWhen', STRUCTURE),
+    ('events[].beatChain[].displayOrder', TEXT),
     ('farewellEvents', STRUCTURE),
     ('events[].title', TEXT),
     ('events[].scene', TEXT),
@@ -201,8 +215,6 @@ FIELD_CLASSES = (
     ('scenes.*', TEXT),
     # Scene-fill (seed 13): nameplate colour token per speaker (display only).
     ('speakers.*.nameColor', TEXT),
-    # Scene-fill (seed 13): month conclusion groups decide which wrap-up lines show.
-    ('outcomeGroups.*', STRUCTURE),
     ('worldFlags', STRUCTURE),
     ('relationshipFlags', STRUCTURE),
     ('clues', STRUCTURE),
@@ -264,7 +276,7 @@ FIELD_CLASSES = (
 MAP_FIELDS = frozenset(('initialProfiles', 'affection', 'speakers', 'scenes', 'milestones', 'endings',
                         'templates', 'text', 'profiles', 'characters', 'parameters', 'voiceOverrides',
                         'nodeIDMap', 'choiceIDMap', 'reasonVariantLines', 'parameterOverrides',
-                        'outcomeGroups'))
+                        ))
 # Lists whose order carries no meaning: sorted by key inside fingerprints so a
 # reordered export does not look like a structure change.
 UNORDERED = {'events': 'id', 'casts': 'gameCastID', 'routes': 'routeID', 'calendarEntries': 'id',
@@ -301,6 +313,10 @@ def classify(path):
     pattern list runs once per distinct path, keeping game start-up fast."""
     kind = _CLASS_CACHE.get(path)
     if kind is not None:
+        return kind
+    if path.startswith('events[].beatChain[].lines') or path.startswith('events[].beatChain[].after') or path.startswith('events[].beatChain[].choice'):
+        kind = classify(path.replace('events[].beatChain[]', 'events[]', 1))
+        _CLASS_CACHE[path] = kind
         return kind
     for _, rx, kind, _ in _PATTERNS:
         if rx.match(path):
@@ -557,7 +573,105 @@ def _rename(state, kind, mapping):
                 raise ContractError('A visited calendar date was removed')
 
 
-def _apply_step(state, step, catalog):
+SAFE_POINT_REASON = 'Saved position no longer exists after a choice; use a safe-point save'
+
+
+def _merge_history(values, parts, merged):
+    out = []
+    for value in values:
+        if value in parts:
+            if merged not in out:
+                out.append(merged)
+        else:
+            out.append(value)
+    return out
+
+
+def _event_merge(state, mapping, catalog, core):
+    """Merge completed old scene events or rewind a choice-free open part."""
+    rewound = False
+    for merged, parts in mapping.items():
+        part_set = set(parts)
+        old_rows = [(oid, row) for oid, row in state['occurrences'].items()
+                    if row.get('eventID') in part_set]
+        cursor = state['cursor']
+        # Inside = the live story position is in an unfinished part (after the day the cursor still
+        # names the last completed part until next_day).
+        live = state['occurrences'].get(cursor.get('occurrenceID')) if cursor.get('occurrenceID') else None
+        inside = state.get('mode') == 'story' and cursor.get('eventID') in part_set and bool(live) and not live['completed']
+        if not old_rows and not inside:
+            continue
+        entry_id = old_rows[0][1]['entryID'] if old_rows else state['calendar']['entryID']
+        slots = catalog['calendar'][entry_id]['mandatoryEvents']
+        new_index = slots.index(merged)
+
+        def mapped_index(value):
+            if value < new_index:
+                return value
+            if value < new_index + len(parts):
+                return new_index
+            return value - len(parts) + 1
+
+        if state['calendar']['entryID'] == entry_id:
+            state['calendar']['mandatoryIndex'] = mapped_index(state['calendar']['mandatoryIndex'])
+        ret = cursor.get('returnPoint')
+        if ret and ret.get('mode') == 'mandatory' and state['calendar']['entryID'] == entry_id:
+            ret['index'] = mapped_index(ret['index'])
+        if inside:
+            made = set(state.get('choicesMade', [])) | {r['id'] for r in state.get('transcript', [])}
+            if any(any(chosen.startswith(part + '.choice.') for part in parts) for chosen in made):
+                raise ContractError(SAFE_POINT_REASON)
+            for oid, _ in old_rows:
+                state['occurrences'].pop(oid)
+            state['completedEvents'] = [e for e in state['completedEvents'] if e not in part_set]
+            old_ids = {oid for oid, _ in old_rows}
+            state['completedOccurrences'] = [o for o in state['completedOccurrences'] if o not in old_ids]
+            state['calendar']['completedOccurrencesToday'] = [o for o in state['calendar']['completedOccurrencesToday'] if o not in old_ids]
+            core.enter_migrated_event(state, catalog, merged, new_index)
+            rewound = True
+            continue
+        if not old_rows or {row['eventID'] for _, row in old_rows} != part_set or not all(row['completed'] for _, row in old_rows):
+            raise ContractError('Incomplete old event cannot be merged')
+        ordered_rows = [next((oid, row) for oid, row in old_rows if row['eventID'] == part) for part in parts]
+        old_ids = {oid for oid, _ in old_rows}
+        new_oid = entry_id + '/' + merged + '/1'
+        track, rank = {}, []
+        for _, row in ordered_rows:
+            for cid in row.get('rank', row.get('track', {})):
+                if cid not in rank:
+                    rank.append(cid)
+            for cid, old in row.get('track', {}).items():
+                if cid not in track:
+                    track[cid] = {'start': old['start'], 'deltaSum': 0, 'end': old['end'], 'outcome': None}
+                track[cid]['deltaSum'] += old['deltaSum']
+                track[cid]['end'] = old['end']
+                if old.get('partial'):
+                    track[cid]['partial'] = True
+        replacement = {'eventID': merged, 'entryID': entry_id, 'gameCastID': None,
+                       'cost': 0, 'completed': True, 'track': track, 'rank': rank}
+        occurrences = {}
+        for oid, row in state['occurrences'].items():
+            if oid in old_ids:
+                if new_oid not in occurrences:
+                    occurrences[new_oid] = replacement
+            else:
+                occurrences[oid] = row
+        state['occurrences'] = occurrences
+        if cursor.get('eventID') in part_set:
+            # A save after the day keeps naming the last part: point it at the merged completion.
+            cursor['eventID'] = merged
+            cursor['occurrenceID'] = new_oid
+            cursor['nodeID'] = next(nid for nid, node in catalog['nodes'].items()
+                                    if node['eventID'] == merged and node['kind'] == 'complete')
+        state['completedEvents'] = _merge_history(state['completedEvents'], part_set, merged)
+        state['completedOccurrences'] = _merge_history(state['completedOccurrences'], old_ids, new_oid)
+        state['calendar']['completedOccurrencesToday'] = _merge_history(
+            state['calendar']['completedOccurrencesToday'], old_ids, new_oid)
+    return rewound
+
+
+def _apply_step(state, step, catalog, core):
+    rewound = _event_merge(state, step.get('eventMerge', {}), catalog, core)
     for kind in ('event', 'node', 'choice', 'flag', 'clue', 'route', 'boundary', 'calendar'):
         _rename(state, kind, step.get('idMap', {}).get(kind))
     for cid, change in sorted(step.get('castChanges', {}).items()):
@@ -576,6 +690,7 @@ def _apply_step(state, step, catalog):
     for row in step.get('flagBackfill', []):
         _backfill_flag(state, row, catalog)
     state['structureFingerprint'] = step['to']
+    return rewound
 
 
 def _backfill_flag(state, row, catalog):
@@ -640,19 +755,21 @@ def prepare_load(state, catalog, compat, inventories, core):
                     raise ContractError('Migration chain loop')
                 here = work['structureFingerprint']
                 if here in steps:
-                    _apply_step(work, steps[here], catalog)
+                    if _apply_step(work, steps[here], catalog, core):
+                        status = REWOUND
                 elif here in inventories and additive_compatible(inventories[here], catalog['inventory']):
                     work['structureFingerprint'] = current
                 else:
                     return INCOMPATIBLE, None, 'No migration path from this save structure; original save retained'
-            status = MIGRATED
+            if status != REWOUND:
+                status = MIGRATED
             work['castIdentity'] = cast_identity(catalog)
             cursor = work['cursor']
             node = catalog['nodes'].get(cursor['nodeID']) if cursor['nodeID'] else None
             if cursor['nodeID'] is not None and (node is None or node['eventID'] != cursor['eventID']):
                 if work['mode'] != 'story' or cursor['eventID'] not in catalog['events'] \
                         or _choice_made_in_current_event(work, old_inventory):
-                    return INCOMPATIBLE, None, 'Saved position no longer exists after a choice; use a safe-point save'
+                    return INCOMPATIBLE, None, SAFE_POINT_REASON
                 cursor['nodeID'] = catalog['events'][cursor['eventID']]['start']
                 core.settle(work, catalog)
                 status = REWOUND
@@ -686,6 +803,19 @@ def load_compat(raw_compat, raw_inventories):
     for step in raw_compat['migrations']:
         if not {'from', 'to', 'kind'} <= set(step) or step['kind'] not in ('mapped', 'auto-additive'):
             raise ContractError('Invalid migration entry')
+        merges = step.get('eventMerge', {})
+        if not isinstance(merges, dict):
+            raise ContractError('Invalid eventMerge')
+        target = raw_inventories.get(step['to'])
+        old_parts = []
+        for merged, parts in merges.items():
+            if not isinstance(merged, str) or not isinstance(parts, list) or not parts or any(not isinstance(p, str) for p in parts):
+                raise ContractError('Invalid eventMerge parts')
+            old_parts.extend(parts)
+            if target is None or merged not in target['events'] or any(part in target['events'] for part in parts):
+                raise ContractError('eventMerge target inventory mismatch')
+        if len(old_parts) != len(set(old_parts)) or set(merges) & set(old_parts):
+            raise ContractError('Duplicate eventMerge part')
         for row in step.get('flagBackfill', []):
             if not isinstance(row, dict) or not {'scope', 'flag', 'value', 'whenCompletedEvent'} <= set(row):
                 raise ContractError('Invalid flag backfill entry')

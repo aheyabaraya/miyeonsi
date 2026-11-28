@@ -926,3 +926,68 @@ Status: **승인됨**(RC24~RC30, Founder 「Approve as recommended」 2026-11-25
 - **회상 범위:** 게임 안 회상은 엔딩 사건만 대화 기록에서 다시 그린다. 엔딩 사건은 가장 긴 것이 47노드라 200줄 안에 든다(시험이 확인). 이른 사건은 대화 기록에서 다시 그릴 수 없다.
 - **검사(Python만):** `scripts/local_verify.sh` 통과. `tests/phase9/test_save_contract.py`에 `BoundedHistory` 5개 추가(1년 경로 상한·`choicesMade`, 창 안 재전송 `AlreadyApplied`·창 밖 거절, 불러올 때 줄이기와 멱등, `receiptBase` 변조 → 손상, 엔딩 회상이 창 안에 듦). `tests/phase7/test_all_event_modules.py`의 회상 시험은 대화 기록 안에 남은 가장 최근 선택 사건으로 바꿨다. 기존부터 실패하던 것(이번 변경과 무관): `tests/shell/test_shell_frame.py` 타이틀 문구 2건, `tests/phase5/test_modular_graph.py` `year.json` 해시 골든 1건.
 
+---
+
+## 21. 여러 비트 사건과 사건 합치기 이전 (F16 런타임, 2026-11-27)
+
+Status: 구현함 · 브랜치 `claude/f16-multibeat-1d4a0b`. 설계도 [`#f16-runtime`](../../design-book/parts/f16-runtime.md).
+
+### 21.1 사건 모양
+
+- 옛 `year.json` 사건은 비트 사슬 칸 `events[].beatChain`(S)을 가질 수 있다: `[{id, order, title, scene, sceneInfo?, audio?, video?, activeCastIDs, lines, choice?, after}]`. 컴파일러가 `lines → (비트마다 lines → choice(선택지마다 response) → after) → after → complete`로 펼친다. 노드는 비트 ID(`beat`), 그 비트의 배경(`scene`)·서 있는 사람(`activeCastIDs`)을 가진다. 비트 하나짜리 옛 사건은 그대로다.
+- 판 5 `beats[]`(T)는 `sceneInfo`(글 열쇠)·`audio`·`video`·`activeCastIDs`를 가질 수 있다. 노드의 서 있는 사람은 그 비트 값, 없으면 사건 값이다.
+- 화면 보조(읽기만): `p2_core.beat_meta(catalog, node, field)` = 노드 비트의 값, 없으면 사건 값. 정보 띠·영상·소리가 이것을 읽는다. `beat_marker(node)`는 소리·컷인을 비트마다 한 번 부르는 저장 표지다.
+- `groupOutcome` 조건, `outcomeGroups`, 「묶음 사건은 결론 규칙을 건너뜀」은 없앴다. 마무리 결론 줄은 15절의 `eventOutcome`(살아 있는 사건의 합)을 읽는다.
+- 내보내기가 `rules.eventOutcome`·`rules.dropout`을 넣으므로 15절 결론·이탈 규칙이 모든 흐름 사건(새얀 본편 포함)에 돈다. 공통 사건 4개는 `conclusion: true`, 5·7월은 `checkpoint`, 모두 `presence`를 가진다.
+
+### 21.2 이전 칸 `eventMerge`
+
+옛 사건 여러 개가 새 사건 하나가 될 때(장면 사건 → 여러 비트 사건) 이전 줄에 적는다.
+
+```json
+{"from": "96e5b67e…", "to": "1b49f6ac…", "kind": "mapped", "rulesPolicy": "applyForward",
+ "eventMerge": {"p3.common.m03": ["p3.common.m03.entry", "p3.common.m03.b1", "…", "p3.common.m03.end"]}}
+```
+
+`save_contract._event_merge`가 사본 위에서, 다른 ID 대응표보다 먼저 처리한다.
+
+| 세이브 | 처리 | 결과 |
+|---|---|---|
+| 옛 부분 사건을 모두 마침 | 발생 기록을 하나로: 시작 = 첫 부분의 시작, 합 = 부분 합, 끝 = 마지막 부분의 끝, 결론 `null`, 부분 중 `partial`이 있으면 `partial`. 완료 목록·완료 발생·오늘 완료는 첫 부분 자리에 새 ID 하나 | `migrated` |
+| 커서가 부분 사건 안, 그 사건의 어느 부분에서도 아직 고르지 않음 | 부분 기록을 모두 지우고 새 사건에 보통 입장 규칙으로 들어간다(`p2_core.enter_migrated_event`: 등장·시작 기록. 효과를 다시 주지 않음 — 고르기 전이라 받은 효과가 없다) | `rewound` (RC2 「사건 처음부터」) |
+| 커서가 부분 사건 안, 이미 고름 | 옮기지 않는다. 이유 `Saved position no longer exists after a choice; use a safe-point save` | `incompatible` → 20.4 기본 경로(같은 회차 최근 정상 세이브, RC27) |
+| 그 밖(사건 전, 다른 날) | 칸 위치만 맞춤 | `migrated` |
+
+- 그날 필수 사건 칸이 줄었으므로 `calendar.mandatoryIndex`와 복귀 지점 `index`를 새 칸 위치로 다시 맞춘다.
+- 지난 판정은 다시 하지 않는다(4.3, F49, RC3): 합친 발생 기록의 결론은 비우고, 결론·이탈·점검 플래그를 채우지 않는다.
+- `load_compat`가 검사한다: 부분 ID 중복 없음, 새 사건은 대상 구조에 있고 부분은 없음.
+- 10월 장면 날(10/24)은 지우지 않는다. 다녀간 날짜를 지우는 이전은 4.3·`_rename` calendar가 거절하기 때문이다.
+
+---
+
+## 22. 호감 속도 (F83, 2026-11-27): 세이브 변화 없음
+
+Status: 구현함 · 브랜치 `f83`. 설계도 [`#affection-cap`](../../design-book/parts/affection-cap.md).
+
+- #48 초안의 `rules.affectionCap`, RunState `metOn`, 세이브 판 7(`_convert_v6`)은 지웠다(Founder 리뷰: 천장 없음). 세이브 판은 6 그대로, 규칙 블록도 F16과 같다.
+- 속도는 데이터(공통 사건 비트의 효과 값, 새얀 활동 해금일)로만 바뀐다. 새얀 구조 지문은 `c9e00f82…`이고, 인벤토리는 #47의 `1b49f6ac…`와 지문 빼고 같다(추가형으로도 열림). 내보낸 적 없는 `1b49f6ac`·`7ffaef9e`·`e7f0607b`는 F16의 `f44e7961`처럼 바꾸고, 21절 합치기 이전 줄(`96e5b67e…` → `c9e00f82…`)이 새 지문을 가리킨다. 루아 슬라이스는 `39166ae7…` → `b279f8d0…`(추가형 자동 이전, main 인벤토리 유지). 내보낸 적 없는 `f4d90b86…`와 그 이전 줄은 지웠다.
+- 이미 받은 호감은 바꾸지 않는다. 사건 안 세이브의 처리는 21절 그대로.
+
+---
+
+## 23. 지는 선택만 남은 비트 없애기 · 3월 b6 등장 (2026-11-27 플레이 점검): 추가형
+
+Status: 구현함 · 브랜치 `claude/no-lose-beats-b6-focus`. 설계도 [`#no-lose-beats`](../../design-book/parts/no-lose-beats.md).
+
+- 공통 사건 비트의 효과 값(`capSlots` 재배분)과 조건 ID가 바뀌어 새얀 구조 지문이 `c9e00f82…`(main `14e8ff7`) → `b30882ad…`이 됐다. ID 인벤토리(사건·노드·선택지·플래그)는 지문 빼고 같다. 그래서 `c9e00f82` 세이브는 추가형으로 열리고 새 이전 줄은 넣지 않았다. 21절 합치기 이전 줄(`96e5b67e…`)의 도착은 `b30882ad…`으로 옮겼다(22절과 같은 방식, `c9e00f82` 인벤토리는 main 세이브를 위해 남김). `save_compat.py check`: 출시 구조 0.6.1에서 지금 구조까지 길 있음. 루아 슬라이스 `b279f8d0…` 그대로, 세이브 판 6 그대로.
+- 이미 받은 호감은 바꾸지 않는다(4.3, F49). 사건 안 세이브는 21절 그대로.
+- 비트 `showWhen`(PR #50 검토, 구조 S)은 흐름을 바꾼다. `rotate` 비트의 열린 히로인이 하나도 없으면 `_settle`이 그 비트를 건너뛴다. 건너뛴 비트는 선택·효과·대화 기록을 남기지 않는다. 세이브가 그 비트 안(대사 노드)에 있고 그 비트의 선택이 아직 없으면 다음 명령에서 다음 비트로 넘어간다. 이미 그 비트의 선택을 했으면(옛 세이브) 그 비트를 끝까지 둔다. 21절 합치기(`eventMerge`)는 끝난 사건 기록만 합치므로 영향이 없고, 사건 안 세이브 규칙(선택 전 되감기)도 그대로다.
+- 판 5 비트의 `activeCastByChoice`(고른 선택지 → 서 있는 히로인)는 문장(T) 칸이다(`events[].beatChain[].activeCastByChoice`). 보이는 것만 바꾸고 세이브 구조를 바꾸지 않는다. 런타임은 세이브의 `choicesMade`로 고르므로 옛 세이브도 그대로 맞는 사람을 세운다.
+
+---
+
+## 24. 짧은 결말 (2026-11-27): 새얀 구조 이전
+
+`rules.quickEnding`과 두 quick 엔딩·사건은 구조(S)다. 새얀 구조 지문 `b30882ad…`에서 `b1a290f4…`로 옮기는 검토된 `mapped` 이전은 ID 변경 없이 `rulesPolicy: applyForward`를 쓴다. 옛 저장의 관계·호감·커서·완료 기록은 유지된다. 이탈 상태를 로드할 때 재판정하지 않고 다음 사건 완료의 `_after_completion`에서 새 규칙을 한 번 적용한다. 10월 후보 경계보다 이탈 판정을 먼저 본다. 사건 중 저장은 기존 안전 지점 정책을 따른다.
+
+Lua 슬라이스 입력에서 quick 규칙·엔딩·사건을 제외하므로 구조 지문 `b279f8d0…`은 그대로다. 세이브 판은 6 그대로이며, `save_compat.py check`가 이전 길을 검사한다. 이 절의 Python 테스트는 실제 Ren'Py 실행 증거가 아니다.

@@ -1,0 +1,31 @@
+{
+ "run_id": "aaa1ec94-559e-4cd3-8de7-8bdc3468aec7",
+ "provider": "claude",
+ "profile": "claude-cli",
+ "model": "claude-sonnet-5-5",
+ "requested_model": "claude-sonnet-5-5",
+ "effort": "xhigh",
+ "reported_model_ids": [
+  "claude-sonnet-5-5"
+ ],
+ "exact_model_match": true,
+ "model_identity": "cli_model_usage",
+ "execution_status": "observed",
+ "status": "provider_completed",
+ "exit_code": 0,
+ "provider_completion": true,
+ "stop_reason": "end_turn",
+ "native_session_id": "33141a44-52f3-4615-b5ad-fdd6b9cc29d9",
+ "started_at": "2026-11-27T15:14:02Z",
+ "ended_at": "2026-11-27T15:14:28Z",
+ "elapsed_seconds": 25.5,
+ "prompt_sha256": "db49510ae15d7e536b194f9be7382fd87e903eda7a468a63f6e51378f5b39f98",
+ "host": "claude-cli",
+ "cost_usd": 0.11335,
+ "usage": {
+  "input_tokens": 2,
+  "output_tokens": 3063,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 20679
+ }
+}

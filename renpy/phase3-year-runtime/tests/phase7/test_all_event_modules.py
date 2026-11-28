@@ -5,6 +5,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(ROOT/'game'),str(ROOT/'tests/phase3')]
 import p2_core as core
 import paths as p
+import derived
 from narrative_loader import build_annual_catalog
 from narrative_rules import apply_approved_rules,affinity
 from narrative_replay import event_lines
@@ -32,8 +33,12 @@ class AllEventModules(unittest.TestCase):
         if outcome not in self.runs:self.runs[outcome]=annual(CAT,outcome)
         return self.runs[outcome]
     def test_all51_bound_and_all97_choices_preserved(self):
-        self.assertEqual(set(CAT['narrativeBindings']),set(CAT['events']));self.assertEqual(len(CAT['events']),81)  # + 30 scene-fill events
-        self.assertEqual(CAT['choiceIDs'],LEGACY['choiceIDs']);self.assertEqual(len(CAT['choiceIDs']),101+66)  # + scene-fill 22 beats x 3
+        # Counts are derived from the event table, the quick-ending source and the seed (tests/phase3/derived.py): 51 frozen
+        # annual events + every event the table plays + the quick endings. Registering an event never edits this line.
+        want=derived.expected(RAW)
+        self.assertEqual(set(CAT['narrativeBindings']),set(CAT['events']));self.assertEqual(len(CAT['events']),want['events'])
+        self.assertEqual({e['id'] for e in RAW['events'] if e.get('beatChain')},want['beatEvents'])
+        self.assertEqual(CAT['choiceIDs'],LEGACY['choiceIDs']);self.assertEqual(len(CAT['choiceIDs']),want['choices'])
         self.assertEqual(CAT['calendarOrder'],LEGACY['calendarOrder']);self.assertEqual(CAT['boundaries'],LEGACY['boundaries'])
     def test_every_original_node_runtime_fields_preserved(self):
         for nid,old in LEGACY['nodes'].items():
@@ -47,7 +52,9 @@ class AllEventModules(unittest.TestCase):
     def test_all121_condition_callbacks_preserved(self):
         old={nid:n['condition'] for nid,n in LEGACY['nodes'].items() if 'condition'in n}
         new={nid:n['condition'] for nid,n in CAT['nodes'].items() if 'condition'in n}
-        self.assertEqual(old,new);self.assertEqual(len(new),125+72)  # + scene-fill conditional lines (memory, focus, conclusions)
+        # The original annual events keep their 125 condition-bearing nodes; registered events add their own (memory,
+        # focus, conclusions, presence gates), so the total is not a pin: old and new must match node for node.
+        self.assertEqual(old,new);self.assertGreaterEqual(len(new),derived.FROZEN_ANNUAL_CONDITIONS)
     def test_four_full_annual_outcomes_equivalent_on_same_QA_inputs(self):
         for outcome in ('happy','hidden','bad','early_close'):
             old=annual(LEGACY,outcome);new=self.getrun(outcome)
@@ -132,7 +139,12 @@ class AllEventModules(unittest.TestCase):
         state=core.new_run(CAT,'검수','qa',mbti='ENTJ',profile_id='qa.initial.0',comparison='gt')
         self.assertEqual(core.affection(state,'cast.01'),0);self.assertEqual(state['initialStateProfile'],'qa.initial.0');self.assertEqual(state['candidateComparison'],'gt')
     def test_previous_phase6_save_rejected_without_mutation(self):
-        bundle=json.loads((ROOT/'tests/phase7/phase6-annual-bundle.json').read_text());oldcat=build_annual_catalog(RAW,bundle)
+        bundle=json.loads((ROOT/'tests/phase7/phase6-annual-bundle.json').read_text())
+        # The fixture is the previous phase-6 module (its structure is what this test needs). Its source pin is the year.json
+        # hash at the time it was written, so it differs after every year.json change (PR #59, #52 ...): re-pin it here.
+        import hashlib
+        bundle['sourceSHA256']=hashlib.sha256(json.dumps(RAW,sort_keys=True,ensure_ascii=False).encode('utf-8')).hexdigest()
+        oldcat=build_annual_catalog(RAW,bundle)
         oldstate=core.new_run(oldcat,'검수','phase6');before=copy.deepcopy(oldstate)
         with self.assertRaises(core.RuleError):core.validate_state(oldstate,CAT)
         self.assertEqual(oldstate,before)

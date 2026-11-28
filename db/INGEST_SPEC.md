@@ -431,3 +431,44 @@ state) -> (delta | None, trap_id | None)` keeps its shape; `rule_trap_id` stores
 Tests that said "swapped rule delta" assert "the type_trap row value". The text of §0 R2, §6 and §8 test 7 and the
 `agent_schema.sql` comments are rewritten in the F23 implementation change (not now, to avoid colliding with the F16
 implementation in progress).
+
+## 15 Generation pipeline amendment (2026-11-27)
+
+Founder goal: show that content can be produced automatically through this queue. Design book:
+`docs/design-book/parts/generation-pipeline.md`. Everything below reuses sections 2-8; there is no second workflow.
+
+- Persona (section 3/5): `db/personas/type.<MBTI>.persona.md` are derived digests of the mbti research type documents
+  (sections 1, 3, 4, 5, 6, 7.3, 7.4, 7.10, 8, 9, 10, 11 copied verbatim, heading anchors `{#s<section>}`, source sha256 and
+  type-document version in the header). `agentq.py persona build|check`. Registry version `type.v<doc version>.d1`.
+- Rule table (section 6): without `MIYEONSI_RULE_TABLE`, `contracts.resolve_rule` returns
+  `db.tools.eventsys.agent_rule.rule_delta`, which reads `score_table.cell` -> `rules.score` (with `rules.plan`). It covers the
+  seed options of `p3.common.m03|m05|m07|m10`; memory-recall options and every other option return `(None, None)`.
+  `contracts.tools_module` loads `db.tools.eventsys`/`db.tools.voice` under their real package names (they import each other).
+- Packet v3 (section 4): a beat whose `template_beat.extra_json.sceneInfo.sceneID` exists builds `packetSchemaVersion: 3`:
+  the v2 keys, `situation` = scene `situationKo`, plus `castBinding` (`{slot: castID}` from `event_slot_candidate`) and
+  `sceneContext` (scene context v1 of `eventsys scenes --block` without `background`, `present[]` with castID/name/roleMBTI,
+  plus `beatBody`, `choicePrompt`, `otherSpeakersByOption`, and `modelContext` = `modelctx.block(('rules.editing',))`, the pinned editing rules
+  text with its sha256, which the prompt points at instead of repeating); options add `ruleDelta` and `ruleTag`. Fixed-slot `{slot:@x`
+  tokens become `{cast:cast.NN`. Prompt template `heroine_reaction.v4` (same directory as v3). Ingest preflight requires a v3
+  packet to equal the freshly built one exactly (I303). Other beats keep v2.
+- Output (section 5): `F021: slot token in line for tier <tier>`.
+- Driver: `agentq.py generate` (driver.py, runner.py). Live runs call `bin/loom-agent run --profile <provider> --model
+  <model> --effort <effort>` with the registry binding; `--canned DIR` replays `DIR/<input hash>/` (G001 when absent);
+  `--record DIR` stores a trimmed receipt and the agent text events. Route failures print `ROUTE_ERROR`; nothing is
+  substituted. Registry execution is `grok-4.6` / `xhigh` (Founder decision 2026-11-27; the first demo runs used `grok-4.7` and keep their receipts).
+- Section 7 for scene-fill events (DB-03, lines-only): approval writes only the approved-override source
+  `docs/design/scene-fill/lines/agent-approved.jsonl` (keys `eventID, beatID, optionID, castID, stage, speakerID, baseTier,
+  lines, emotionTag, candidateID, runID, inputHash, approvedAt`); `eventsys seed-scenes` applies it (replace the heroine's
+  first authored reaction, else add after the authored reactions; EV35 two speaking heroines; no effect rows; extra tiers
+  -> `line_variant`; `content_provenance` per written row). Approval stages the seed copy, runs seed-scenes, `load_seed`,
+  `check_rules`, then replaces files under a job. Refusals: R012 stage-split, R013 mixed events, R016 slot already seeded
+  by another candidate without `--write-seed`, R020 override keys. `review verify` adds override and seed checks
+  (`MISMATCH override_bytes|not_seeded|seed_without_override|open_job`). The R004 gate is unchanged.
+- DB-06: table `approval_job` (created on open; `user_version` unchanged) and `<agent.db dir>/jobs/<job_id>/manifest.json`.
+  Order: begin (backups, before/after sha256) -> atomic replace -> queue approval and job `done` in one commit.
+  `review recover` (also run before every `--write-seed`) rolls back open jobs; J002 when a file has other bytes.
+- Scene drafts: `agentq.py scene-gen --event <design event>` and `scenes list|show|approve|reject`; table `scene_candidate`;
+  D002-D012 format checks, `eventsys scenes` S001-S009 on the draft, `budget` R1-R12; approval replaces the event in
+  scenes.json (`generatedBy`) and rebuilds the seed under a job (kind `scene_draft`).
+- Line review: `agentq.py line-review` writes `docs/design/voice/reports/line-review.{md,json}` (L002-L010 for model output).
+

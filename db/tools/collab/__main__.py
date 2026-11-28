@@ -18,7 +18,7 @@ if sys.version_info < (3, 10):
                       'messages': ['Python 3.10 이상이 필요합니다. 사용하는 Python 경로를 확인해 주세요.']}, ensure_ascii=False))
     sys.exit(2)
 
-from db.tools.eventsys import scenes, ranges, scene_seed
+from db.tools.eventsys import event_table, scenes, ranges, scene_seed
 from db.tools.eventsys.model import ROOT
 from db.tools.voice import scene_report
 from db.tools.collab.common import (CAST_NAMES, CheckFailure, LINE_KEYS, line_array, line_item, pointer, pointer_parts,
@@ -30,8 +30,8 @@ GENERATED_DIRS = ('db/seed/', 'renpy/phase3-year-runtime/game/data/')
 GENERATED_FILES = ('docs/design/voice/reports/scene-fill-draft.md',
              'docs/design/voice/reports/scene-fill-draft.json',
              'docs/design/event-system/data/stage_ranges_prototype.csv')
-SPEAKERS = {'narrator', 'player', 'naingi', 'saeyan', 'lua', 'natsu', 'intruder'}
-HEROINE = {'saeyan', 'lua', 'natsu'}
+HEROINE = set(scene_seed.SPEAKER_CAST)            # a speaker that stands for a heroine: every seed cast
+SPEAKERS = {'narrator', 'player', 'naingi', 'intruder'} | HEROINE
 TOKEN = re.compile(r'\{(cast|slot):([^{}|]+)(?:\|[^{}]+)?\}')
 ANY_TOKEN = re.compile(r'\{(?:cast|slot):[^{}]*\}')
 
@@ -69,7 +69,25 @@ def scene_context(scene_id):
 
 
 def line_file(event_id):
-    return DIR / 'lines' / (event_id + '.json')
+    return DIR / 'lines' / event_table.lines_name(event_table.entry(event_id))
+
+
+def event_slots(event_id):
+    """{slot: castID} of an event of the event table."""
+    return event_table.slot_cast(event_table.entry(event_id))
+
+
+def cast_name(cast_id):
+    """Display name of a cast (the seed speaker name)."""
+    names = {r['speaker_id']: r['name'] for r in map(json.loads, (ROOT / 'db/seed/speaker.jsonl').read_text(encoding='utf-8').splitlines())}
+    return next((names.get(sp, '') for sp, cid in scene_seed.SPEAKER_CAST.items() if cid == cast_id), '')
+
+
+def scene_file(scene_id):
+    """Path of the scene file that holds `scene_id` (scenes.json, or a heroine event's own file)."""
+    event, _scene = scene_context(scene_id)
+    rel = Path(event_table.entry(event['eventID'])['sceneFile']).relative_to('docs/design/scene-fill')
+    return DIR / rel
 
 
 def audio_assets():
@@ -91,16 +109,15 @@ def list_data():
         for s in event['scenes']:
             sid = s['sceneID']
             b = bg[art[sid]['background']]
-            prefix = scene_seed.MONTH[event['eventID']][0]
-            suffix = 'entry' if s['kind'] == 'entry' else 'end' if s['kind'] == 'ending' else sid.split('.')[1]
-            game_id = 'p3.common.' + prefix + '.' + suffix
+            row = event_table.entry(event['eventID'])
+            slots = event_table.slot_cast(row)
+            game_id = event_table.game_beat_id(row, sid, s['kind'])
             sound = audio.get(sid, {})
-            present_casts = [scene_seed.SLOT_CAST[slot] for slot in s['present'] if slot in scene_seed.SLOT_CAST]
+            present_casts = [slots[slot] for slot in s['present'] if slot in slots]
             items.append({'sceneID': sid, 'eventID': event['eventID'], 'kind': s['kind'],
                           'date': s.get('date', event['date']), 'clock': s['clock'], 'weather': s['weather'],
                           'timeOfDay': s['timeOfDay'], 'location': {k: s['location'][k] for k in ('nameKo', 'spot')},
-                          'present': {slot: {'castID': scene_seed.SLOT_CAST.get(slot),
-                                             'speakerName': {'@main': '새얀', '@a': '루아', '@b': '나츠'}.get(slot, '')}
+                          'present': {slot: {'castID': slots.get(slot), 'speakerName': cast_name(slots.get(slot))}
                                       for slot in s['present']},
                           'presentCastIDs': present_casts,
                           'defaultAffection': [floor.get((game_id, cid), 0) for cid in present_casts],
@@ -132,7 +149,7 @@ def validate_voice_off(codes, where):
         raise CheckFailure('VOICE_OFF', '끌 수 없는 말투 규칙입니다: ' + ', '.join(map(str, unknown)))
 
 
-def validate_lines(candidate, old, present):
+def validate_lines(candidate, old, present, slots=None):
     if not isinstance(candidate, dict) or candidate.get('sceneID') != old['sceneID']:
         raise CheckFailure('LINE_SHAPE', '장면 ID나 원고 형식이 다릅니다.')
     options = candidate.get('options', [])
@@ -164,6 +181,9 @@ def validate_lines(candidate, old, present):
         elif type(new) is not type(prior):
             raise CheckFailure('LINE_SHAPE', '원고 값 형식이 바뀌었습니다: ' + pointer(parts))
     shape(candidate, old)
+    if _promoted(candidate) != _promoted(old):
+        raise CheckFailure('PROMOTED_LINE', '검토를 통과해 원고에 들어간 생성 대사는 여기서 고칠 수 없습니다. '
+                                            '검토 화면(새 후보)이나 agentq gate revert로 바꿔 주세요.')
     texts = []
     speakers = []
     def visit(value):
@@ -188,11 +208,26 @@ def validate_lines(candidate, old, present):
                 raise CheckFailure('BAD_TOKEN', '잘못된 인물/자리 토큰: ' + match.group())
         if value.count('{cast:') + value.count('{slot:') != len(ANY_TOKEN.findall(value)):
             raise CheckFailure('BAD_TOKEN', '닫히지 않은 인물/자리 토큰이 있습니다.')
-    allowed_heroine = HEROINE if '@focus' in present else {name for name, cid in scene_seed.SPEAKER_CAST.items() if cid in [scene_seed.SLOT_CAST.get(slot) for slot in present]}
+    slots = slots or scene_seed.SLOT_CAST
+    allowed_heroine = HEROINE if '@focus' in present else {name for name, cid in scene_seed.SPEAKER_CAST.items() if cid in [slots.get(slot) for slot in present]}
     if allowed_heroine and not (set(speakers) & HEROINE & allowed_heroine):
         raise CheckFailure('HEROINE_ABSENT', '등장 히로인의 대사가 필요합니다.')
     if (set(speakers) & HEROINE) - allowed_heroine:
         raise CheckFailure('SPEAKER_ABSENT', '장면에 등장하지 않는 히로인이 말합니다.')
+
+
+def _promoted(value):
+    """Canonical bytes of every promoted line item (`generated`) in a lines-file scene, in order."""
+    found = []
+    def walk(v):
+        if isinstance(v, dict):
+            if 'generated' in v:
+                found.append(json.dumps(v, ensure_ascii=False, sort_keys=True))
+            for part in v.values(): walk(part)
+        elif isinstance(v, list):
+            for part in v: walk(part)
+    walk(value)
+    return found
 
 
 def pointer_parent(root, path):
@@ -260,7 +295,7 @@ def writing_apply(scene_id, path):
         candidate = read(Path(path))
     except (OSError, json.JSONDecodeError) as exc:
         raise CheckFailure('LINE_JSON', '원고 JSON을 읽을 수 없습니다: ' + str(exc)) from exc
-    validate_lines(candidate, data['scenes'][index], scene['present'])
+    validate_lines(candidate, data['scenes'][index], scene['present'], event_slots(event['eventID']))
     data['scenes'][index] = candidate
     write_like(target, data)
     return target
@@ -284,7 +319,7 @@ def writing_ops(scene_id, ops):
     data = read(target)
     index = next(i for i, s in enumerate(data['scenes']) if s['sceneID'] == scene_id)
     candidate = apply_patch_ops(data['scenes'][index], ops)
-    validate_lines(candidate, data['scenes'][index], scene['present'])
+    validate_lines(candidate, data['scenes'][index], scene['present'], event_slots(event['eventID']))
     data['scenes'][index] = candidate
     write_like(target, data)
     return target
@@ -325,7 +360,7 @@ def sound_set(scene_id, bgm=None, ambience=None, volume=None):
 def guard(part):
     result = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=all'], cwd=ROOT, capture_output=True, text=True)
     if result.returncode: raise CheckFailure('GIT_STATUS', 'Git 상태를 읽을 수 없습니다.')
-    allowed = {'writing': (('docs/design/scene-fill/lines/',), ('docs/design/scene-fill/scenes.json',)),
+    allowed = {'writing': (('docs/design/scene-fill/lines/',), tuple(event_table.scene_files())),
                'art': (('docs/design/scene-fill/backgrounds/', 'renpy/phase3-year-runtime/game/images/backgrounds/', 'renpy/phase3-year-runtime/game/images/portraits/', 'renpy/phase3-year-runtime/game/video/'), ('docs/design/scene-fill/art.json', 'docs/design/scene-fill/backgrounds.json')),
                'sound': (('docs/design/scene-fill/audio-registry/', 'renpy/phase3-year-runtime/game/audio/'), ('docs/design/scene-fill/audio.json',))}[part]
     bad = []
@@ -348,7 +383,8 @@ def check(part, scene_id=None, use_guard=False, scene_ids=None):
             by_id = {r['sceneID']: r for r in source['scenes']}
             for scene in event['scenes']:
                 if selected_ids and scene['sceneID'] not in selected_ids: continue
-                validate_lines(by_id[scene['sceneID']], by_id[scene['sceneID']], scene['present'])
+                validate_lines(by_id[scene['sceneID']], by_id[scene['sceneID']], scene['present'],
+                               event_slots(event['eventID']))
     if part == 'art':
         check_art_media()
     if part == 'sound':
@@ -449,9 +485,7 @@ def sync(step_runner=None):
 
 def game_event(scene_id):
     event, scene = scene_context(scene_id)
-    prefix = scene_seed.MONTH[event['eventID']][0]
-    suffix = 'entry' if scene['kind'] == 'entry' else 'end' if scene['kind'] == 'ending' else scene_id.split('.')[1]
-    return 'p3.common.' + prefix + '.' + suffix
+    return event_table.game_beat_id(event_table.entry(event['eventID']), scene_id, scene['kind'])
 
 
 def play(scene_id, affection=None, memory=None):
@@ -476,9 +510,9 @@ def play(scene_id, affection=None, memory=None):
             else: os.killpg(group, signal.SIGKILL)
         except (ValueError, ProcessLookupError): pass
     defaults = {}
-    _, scene = scene_context(scene_id)
+    event, scene = scene_context(scene_id)
     for slot in scene['present']:
-        cid = scene_seed.SLOT_CAST.get(slot)
+        cid = event_slots(event['eventID']).get(slot)
         if cid: defaults[cid] = 0
     for row in ranges.rows():
         if row.get('game_event_id') == event_id and row.get('game_cast_id') in defaults:
@@ -705,7 +739,7 @@ def revision_row(asset_id, revision, path, source, rights, changeset, width=None
 def scene_set(scene_id, field, value):
     """Planning field of one scene in scenes.json (situation, mood, clock, weather, time of day, spot, slot role)."""
     scene_context(scene_id)
-    target = DIR / 'scenes.json'
+    target = scene_file(scene_id)
     data = read(target)
     scene = next(s for e in data['events'] for s in e['scenes'] if s['sceneID'] == scene_id)
     value = value.strip()
@@ -1003,12 +1037,27 @@ def parser():
     q = sub.add_parser('play'); q.add_argument('--scene', required=True); q.add_argument('--affection'); q.add_argument('--memory')
     q = sub.add_parser('apply-changeset'); q.add_argument('--dir', required=True)
     q = sub.add_parser('site'); q.add_argument('--out', required=True)
+    q.add_argument('--review-queue', help='review queue JSON from `agentq gate export` (manuscript review gate page)')
+    q.add_argument('--allow-empty-config', action='store_true',
+                   help='local preview/tests only: write an empty Supabase config instead of failing with SITE_CONFIG_EMPTY '
+                        '(a deploy build must never use it)')
+    q = sub.add_parser('config-check', help='read a config.js on stdin (the live one in deploy.sh); exit 1 if it is empty')
     q = sub.add_parser('guard'); q.add_argument('--dir', required=True)
+    q = sub.add_parser('chapters', help='the change-store chapter rule generated from the event table (chapters.py)')
+    chapter_actions = q.add_subparsers(dest='action', required=True)
+    c = chapter_actions.add_parser('check', help='offline rule check; --remote also reads the deployed lookup and reports drift')
+    c.add_argument('--remote', action='store_true', help='read public.collab_chapters through the service key (read only)')
+    chapter_actions.add_parser('sql', help='print the idempotent upsert of the current event table')
+    c = chapter_actions.add_parser('sync', help='upsert missing/changed chapters; a dry run unless --apply (a remote write)')
+    c.add_argument('--apply', action='store_true')
     q = sub.add_parser('pull')
     q.add_argument('--since'); q.add_argument('--chapter'); q.add_argument('--batch')
     q.add_argument('--dry-run', action='store_true'); q.add_argument('--no-apply', action='store_true')
     q.add_argument('--branch', action='store_true'); q.add_argument('--pr', action='store_true')
     q.add_argument('--reject-failed', action='store_true')
+    q.add_argument('--accept-reviews', action='store_true',
+                   help='apply pulled manuscript review decisions (pass/reject/edit-pass) and promote passes; '
+                        'without it they are listed and stay new')
     return p
 
 
@@ -1025,7 +1074,14 @@ def main(argv=None):
             timings.update(result.pop('timingsMs'))
         elif args.command == 'site':
             from db.tools.collab import site
-            result = site.build(Path(args.out))
+            result = site.build(Path(args.out), Path(args.review_queue) if args.review_queue else None,
+                                allow_empty_config=args.allow_empty_config)
+        elif args.command == 'config-check':
+            from db.tools.collab import site
+            problems = site.config_js_problems(sys.stdin.read())
+            print(json.dumps({'ok': not problems, 'codes': ['SITE_CONFIG_EMPTY'] if problems else [], 'messages': problems},
+                             ensure_ascii=False))
+            return 1 if problems else 0
         elif args.command == 'guard':
             from db.tools.collab.site_guard import guard
             result = guard(args.dir)
@@ -1033,6 +1089,15 @@ def main(argv=None):
             for item in result['files']:
                 print(f"{item['bytes']:>10}  {item['path']}", file=sys.stderr)
             return 0 if result['ok'] else 1
+        elif args.command == 'chapters':
+            from db.tools.collab import chapters
+            if args.action == 'sql':
+                print(chapters.render_upsert_sql(chapters.expected_rows()), end='')
+                return 0
+            result = chapters.check(args.remote) if args.action == 'check' else chapters.sync(apply=args.apply)
+            if args.action == 'check' and not result['ok']:
+                print(json.dumps(result, ensure_ascii=False))
+                return 1
         elif args.command == 'pull':
             from db.tools.collab import pull
             result = pull.run(args)

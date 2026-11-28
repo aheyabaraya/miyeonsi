@@ -66,7 +66,7 @@ def cmd_ingest(ctx, run_id, packet_path):
     bundle = doc['bundle']
     pkt = bundle['packet']
     packetmod.refuse_packet_v1(pkt)
-    if not isinstance(pkt, dict) or pkt.get('packetSchemaVersion') != 2:
+    if not isinstance(pkt, dict) or pkt.get('packetSchemaVersion') not in (2, packetmod.SCENE_PACKET_SCHEMA_VERSION):
         raise AgentqError('I006', 'packet object is not packetSchemaVersion 2')
     contracts.packet_state(pkt)
     packetmod.check_packet_against_content(ctx, pkt)
@@ -96,7 +96,7 @@ def cmd_ingest(ctx, run_id, packet_path):
         raise AgentqError('I003', f'run directory not found: {run_id}')
     receipt = _read_receipt(receipt_path)
     provider = receipt.get('provider')
-    if provider not in ('grok', 'codex'):
+    if provider not in ('grok', 'codex', 'claude'):
         raise AgentqError('I004', f'unsupported provider: {provider}')
     raw = output.extract_agent_text(provider, events_path)
     ingested_at = utc_now()

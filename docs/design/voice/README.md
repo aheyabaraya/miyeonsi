@@ -848,6 +848,10 @@ R1이 현재 지문과 비교해 내는 오래됨 사유:
 
 ---
 
+## 11½. 관계 원본 (2026-11-28)
+
+배역마다 플레이어와의 관계와 말투 수준 시간표(첫 만남 사건, 달마다 기본 판)는 [`db/voice/relations.json`](../../../db/voice/relations.json) 한 곳에 둔다. 패킷(`sceneContext.relation`, `speechTiers` 첫째 = 기본 판), 말투 검사 문맥(`relation`, `beforeFirstMeeting`), 장면·짧은 결말 보고, 계산기 `ranges`, 원고 검토 관문, 협업 사이트가 `db/tools/voice/relations.py`로 읽는다. 호감 문턱 숫자는 이 문서 3절의 프로필 `speechTiers.rules`(전역 관계 규칙 + 유형·배역 덮어쓰기)에 그대로 있다. `python3 -m db.tools.voice relations --check`가 시드 `cast.relation`, 시드 첫 만남, 프로필 달 조건, 원고 `registers`가 관계 원본과 같은지 본다. 새 배역은 관계 원본에 먼저 한 줄을 더한다(없으면 패킷 P022).
+
 ## 12. 구현 (제작 3단계, 2026-11-26)
 
 voice-checker 세션(Claude Opus, 규칙은 F11대로 이 세션이 정함). Python도 이 세션이 썼다.

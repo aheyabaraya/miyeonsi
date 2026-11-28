@@ -1,0 +1,59 @@
+"""Build injected calendar states for the prototype-finish Ren'Py walks (same p2_core commands as the buttons).
+
+usage: make_states.py <game dir> <out dir>
+- qa-state-0719.json: 2024-07-19 calendar; Saeyan 45 with trend.down1 (one bad already), Lua 85, Natsu 60.
+- qa-state-0524.json: 2024-05-24 calendar; Saeyan 50, Lua 0, Natsu 0 (Saeyan alone in May).
+Player name 「새내기」.
+"""
+import json, sys, pathlib
+G = pathlib.Path(sys.argv[1]); out = pathlib.Path(sys.argv[2])
+sys.path.insert(0, str(G))
+import p2_core as core, content_loader
+cat = content_loader.build_catalog(json.loads((G / 'data/story.json').read_text()), json.loads((G / 'data/text.ko.json').read_text()))
+
+
+def neutral(state, node, cast='cast.01'):
+    opts = [o for o in node['options'] if core.evaluate(o.get('requires'), state, cat)]
+    return min(opts, key=lambda o: (abs(sum(e['amount'] for e in o['effects'] if e['kind'] == 'affection' and e['gameCastID'] == cast)),
+                                    o.get('displayOrder', 0)))['id']
+
+
+def play_to(state, date):
+    while not (state['mode'] == 'calendar' and core.date_for(state, cat) == date):
+        m = state['mode']
+        if m == 'calendar': c = core.command_for(state, 'begin')
+        elif m == 'night': c = core.command_for(state, 'next_day')
+        elif m == 'agenda': c = core.command_for(state, 'rest')
+        elif m == 'story':
+            node = core.current_node(state, cat)
+            c = core.command_for(state, 'choose', neutral(state, node)) if node['kind'] == 'choice' else core.command_for(state, 'advance')
+        else: raise SystemExit('stuck ' + m)
+        state, status = core.execute(state, cat, c)
+        assert status == 'Committed', status
+    return state
+
+
+def build(run_id, date, values, flags):
+    state = core.new_run(cat, '새내기', run_id, 'ENTJ', profile_id='approved.mbti', comparison='gte')
+    for cid, value in values.items():
+        state['relationships'][cid]['affection'] = value
+    state = play_to(state, date)
+    for cid, value in values.items():
+        state['relationships'][cid]['affection'] = value
+    for cid, f in flags.items():
+        for key, on in f.items():
+            if on: state['relationships'][cid]['flags'][key] = True
+            else: state['relationships'][cid]['flags'].pop(key, None)
+    core.validate_state(state, cat)
+    return state
+
+
+july = build('qa-pf-july', '2024-07-19', {'cast.01': 45, 'cast.04': 85, 'cast.08': 60},
+             {'cast.01': {'trend.down1': True, 'dropped': False, 'cut': False},
+              'cast.04': {'introduced': True, 'dropped': False, 'cut': False, 'trend.down1': False},
+              'cast.08': {'introduced': True, 'dropped': False, 'cut': False, 'trend.down1': False}})
+print('7/19', {c: (r['affection'], sorted(r['flags'])) for c, r in july['relationships'].items()}, 'rev', july['revision'])
+(out / 'qa-state-0719.json').write_text(json.dumps(july, ensure_ascii=False))
+may = build('qa-pf-may', '2024-05-24', {'cast.01': 50, 'cast.04': 0, 'cast.08': 0}, {})
+print('5/24', {c: r['affection'] for c, r in may['relationships'].items()}, 'rev', may['revision'])
+(out / 'qa-state-0524.json').write_text(json.dumps(may, ensure_ascii=False))

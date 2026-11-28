@@ -1,0 +1,12 @@
+{
+ "purpose": "Save-compatibility fixtures only: reducer states written by the main build df2e682 to test loading them into the merged F16 game. Not balance witnesses; the QA witness schedules are renpy/phase3-saeyan-year/qa/MBTI_BUDGET.json.",
+ "saves": {
+  "march-b1-choice": "at the p3.common.m03.b1 choice, before choosing",
+  "march-b2": "inside p3.common.m03.b2 (b1 already chosen)",
+  "march-entry": "inside p3.common.m03.entry (no choice in March yet)",
+  "march-night": "night after 2024-03-29 (all March scene events done)",
+  "october-night": "night after 2024-10-24 (all October scene events done)"
+ },
+ "source": "main df2e682 (pre-F16 scene events)",
+ "structureFingerprint": "96e5b67ec9c7d8bfd43d6f3753b46c75d9d198ae1d928dc37be1b1933a1ba15d"
+}

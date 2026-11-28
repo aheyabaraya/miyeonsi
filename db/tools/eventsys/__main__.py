@@ -1,7 +1,7 @@
 """CLI for prototype event counts, budget checks and validation."""
 import argparse
 import json
-from . import budget, count, ranges, scenes, scene_seed
+from . import budget, count, ranges, scenes, scene_seed, quick_seed, score_table
 from .model import events, unresolved
 
 
@@ -21,20 +21,41 @@ def render(command, result):
     if command == 'budget':
         bands = ('0', '10', '20', '30', '40')
         lines = ['Rule | 0 | 10 | 20 | 30 | 40 | Overall']
-        for name in (f'R{i}' for i in range(1, 9)):
+        for name in (f'R{i}' for i in range(1, 11)):
             row = result[name]
             lines.append(' | '.join([name] + [row['bands'][band]['status'] for band in bands] + [row['status']]))
+        lines.append(' | '.join(['R11'] + ['static'] * len(bands) + [result['R11']['status']]))
+        lines.append(' | '.join(['R12'] + ['static'] * len(bands) + [result['R12']['status']]))
+        lines.append(' | '.join(['R13'] + ['static'] * len(bands) + [result['R13']['status']]))
+        lines.append('R13 departures: ' + str(len(result['R13']['departures'])) + '; branches: ' +
+                     ', '.join(f'{key}={value}' for key, value in result['R13']['branchCounts'].items()))
+        for departure in result['R13']['departures']:
+            lines.append('R13 INFO %s/%s/%s/%s: %s %s -> %s %s' % (
+                departure['policy'], departure['target'], departure['band'], departure['bound'],
+                departure['date'], departure['event'], departure['branch']['ending'],
+                departure['branch']['cast'] or 'common'))
         lines.append('R1 cast.01 letter final affection (pessimistic/optimistic): ' + ', '.join(
             f'{band}={result["R1"]["bands"][band]["bounds"]["pessimistic"]}/'
             f'{result["R1"]["bands"][band]["bounds"]["optimistic"]}' for band in bands))
         lines.append('R2 caps known/including-pending/cap: ' + ', '.join(
             f'{name}={item["known"]}/{item["includingPending"]}/{item["cap"]}'
             for name, item in result['R2']['bands']['0']['caps'].items()))
-        lines.append('R3: UNKNOWN (EV10 undecided); opt first 80 by target and band (pessimistic/optimistic):')
-        for cast in result['representatives']:
-            lines.append('  ' + cast + ': ' + ', '.join(
-                f'{band}={result["R3"]["bands"][band]["first80"][cast]["pessimistic"] or "none"}/'
-                f'{result["R3"]["bands"][band]["first80"][cast]["optimistic"] or "none"}' for band in bands))
+        lines.append('R3 (F83) no first 80 before the window (first met + %s months, open by %s); first 80 by target and band '
+                     '(pessimistic/optimistic):' % (result['R3']['months'], result['R3']['latest']))
+        for policy in ('opt', 'letter'):
+            for cast in result['representatives']:
+                lines.append(f'  {policy} {cast}: ' + ', '.join(
+                    f'{band}={result["R3"]["bands"][band]["first80"][policy][cast]["pessimistic"] or "none"}/'
+                    f'{result["R3"]["bands"][band]["first80"][policy][cast]["optimistic"] or "none"}' for band in bands))
+        early = sorted({(row['cast'], row['first80'], row['window']) for band in bands
+                        if result['R3']['bands'][band].get('measured', True)
+                        for row in result['R3']['bands'][band]['tooEarlyRuns']})
+        lines.append('R3 too early (cast first80<window), measured bands ' + '/'.join(map(str, result['R3']['measuredBands'])) + ': ' +
+                     (', '.join(f'{c} {d}<{w}' for c, d, w in early) or 'none'))
+        info = sorted({(band, row['cast'], row['first80']) for band in bands if not result['R3']['bands'][band].get('measured', True)
+                       for row in result['R3']['bands'][band]['tooEarlyRuns']})
+        lines.append('R3 INFO (intended p.14 head start, start band 20-40, not a failure): ' +
+                     (', '.join(f'{b}:{c} {d}' for b, c, d in info) or 'none'))
         lines.append('R4 letter/slip1 safe from dropout by target/band (pessimistic/optimistic):')
         for cast in result['representatives']:
             lines.append('  ' + cast + ': ' + ', '.join(
@@ -57,13 +78,38 @@ def render(command, result):
                 f'{band}=' + '/'.join(str(result['R8']['bands'][band]['targets'][cast]['bounds'][which][month])
                                      for month in ('5월', '7월', '10월') for which in ('pessimistic', 'optimistic'))
                 for band in bands))
+        lines.append('R9 (F83) earliest first 80 by %s on any policy, by heroine/band (pessimistic/optimistic):' % result['R9']['by'])
+        for cast, row in result['R9']['heroines'].items():
+            lines.append('  ' + cast + ' ' + row['status'] + ' earliest ' + (row['earliest']['pessimistic'] or 'none') + '/' +
+                         (row['earliest']['optimistic'] or 'none') + ': ' + ', '.join(
+                f'{band}={(found["pessimistic"] or "none")}/{(found["optimistic"] or "none")}'
+                for band, found in row['byBand'].items()))
+        lines.append('R10 (F83) scoring-chance gaps in days, letter/pessimistic (burst <%d days, max %d, >=%d different, '
+                     'early share <=%s):' % (result['R10']['burstDays'], result['R10']['maxGap'],
+                                             result['R10']['minDistinctGaps'], result['R10']['frontShare']))
+        for cast in result['representatives']:
+            cells = []
+            for band in bands:
+                row = result['R10']['bands'][band]['targets'][cast]
+                found = row['runs'].get('letter/pessimistic') if row['status'] != 'N/A' else None
+                if found:
+                    cells.append(f'{band}={row["status"]} met {found["metOn"][5:]} lead {found["lead"]} gaps '
+                                 + '/'.join(map(str, found['gaps'])) + f' tail {found["tail"]} early {found["earlyShare"]}')
+            lines.append('  ' + cast + ': ' + '; '.join(cells))
+        lines.append('R11 every shown beat has a winning option for someone present, %d binding x presence cases: ' %
+                     result['R11']['cases'] + ('lose-only ' + ', '.join(result['R11']['loseOnly']) if result['R11']['loseOnly']
+                                               else 'none lose-only'))
+        lines.append('R12 every event shows >= %d decision beats under every presence outcome (%d with @main alone): ' %
+                     (result['R12']['minimum'], result['R12']['minimumAlone']) +
+                     ('; '.join('%s %s %s' % (row['event'], '+'.join(row['present']), row['shown'])
+                                for row in result['R12']['short']) or 'ok'))
         lines.append('Representative player MBTI by target/band:')
         for cast, mapping in result['representatives'].items():
             lines.append('  ' + cast + ': ' + ', '.join(f'{band}={value or "none"}' for band, value in mapping.items()))
         known = result['knownItems'][0]
-        lines.append('Known (F26): Saeyan opt first 80 accepted; fix with EV16: ' + ', '.join(
-            f'{band}={known["first80ByBand"][band]["pessimistic"] or "none"}/'
-            f'{known["first80ByBand"][band]["optimistic"] or "none"}' for band in bands))
+        lines.append(f'F83 pacing window (design check, not a game rule; replaces F26/EV10): first met + '
+                     f'{known["windowMonths"]} months, open by {known["windowLatest"]}; windows: ' + ', '.join(
+                         f'{cid}={"/".join(dates)}' for cid, dates in known['windows'].items()))
         simultaneous = result['simultaneous100AtBoundary']['byPolicyBand']
         groups = [f'{policy}:{band}=' + ','.join(sorted({'+'.join(item['heroines']) for item in items}))
                   for policy, by_band in simultaneous.items() for band, items in by_band.items() if items]
@@ -78,12 +124,31 @@ def render(command, result):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=('count', 'budget', 'validate', 'scenes', 'seed-scenes', 'ranges'))
+    parser.add_argument('command', choices=('count', 'budget', 'validate', 'scenes', 'seed-scenes', 'seed-quick-endings', 'ranges', 'score-table', 'event-table'))
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--storage', action='store_true', help='scenes: also hash the background files outside git')
     parser.add_argument('--block', help='scenes: print the line-agent scene context for one scene ID')
+    parser.add_argument('--heroines', action='store_true', help='budget: report the heroine_short events instead of R1-R13')
     parser.add_argument('--check', action='store_true', help='ranges: exit 1 if the generated files are stale; write nothing')
     args = parser.parse_args(argv)
+    if args.command == 'event-table':
+        from . import event_table
+        problems = event_table.check()
+        if args.json:
+            print(json.dumps({'status': event_table.status(), 'problems': problems}, ensure_ascii=False, sort_keys=True))
+        else:
+            print('\n'.join(f'{eid}\t{state}' for eid, state in event_table.status().items()))
+            print('\n'.join('PROBLEM ' + p for p in problems) if problems else
+                  f'EVENT TABLE OK: {len(event_table.entries())} events')
+        raise SystemExit(1 if problems else 0)
+    if args.command == 'score-table':
+        if args.check:
+            good = score_table.check()
+            print('SCORE TABLE OK' if good else 'SCORE TABLE STALE')
+            raise SystemExit(0 if good else 1)
+        score_table.write()
+        print('WROTE ' + str(score_table.PATH.relative_to(score_table.ROOT)))
+        return
     if args.command == 'ranges':
         result = ranges.calculate()
         if args.json:
@@ -99,6 +164,9 @@ def main(argv=None):
     if args.command == 'seed-scenes':
         print('SEEDED scene-fill events: ' + json.dumps(scene_seed.build(), sort_keys=True))
         return
+    if args.command == 'seed-quick-endings':
+        print('SEEDED quick endings: ' + json.dumps(quick_seed.build(), sort_keys=True))
+        return
     if args.command == 'scenes' and args.block:
         print(json.dumps(scenes.scene_block(args.block), ensure_ascii=False, indent=1))
         return
@@ -110,6 +178,12 @@ def main(argv=None):
             print('\n'.join(problems) if problems else
                   f"SCENES OK: {summary['events']} events, {summary['scenes']} scenes, {summary['backgrounds']} backgrounds")
         raise SystemExit(1 if problems else 0)
+    if args.command == 'budget' and args.heroines:
+        report = budget.heroine_report()
+        print(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=1) if args.json else '\n'.join(
+            f"{r['event']} {r['cast']} {r['mbti']}: decision beats {r['decisionBeats']}, R11 {r['R11']}, R12 {r['R12']}, "
+            f"start {r['start']}, after the event {r['afterEventMin']}..{r['afterEventMax']}, R3 {r['R3']}" for r in report))
+        return
     result = count.calculate() if args.command == 'count' else budget.calculate() if args.command == 'budget' else {
         'valid': True, 'unresolved': unresolved(events())}
     print(json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(',', ':')) if args.json else render(args.command, result))

@@ -1,0 +1,24 @@
+{
+  "actorID": "actor.m02",
+  "speakerID": "m02",
+  "gameCastID": "cast.02",
+  "canonicalMemberID": "M02",
+  "canvas": [
+    816,
+    1088
+  ],
+  "displaySize": [
+    540,
+    720
+  ],
+  "anchor": [
+    0.5,
+    1.0
+  ],
+  "status": "generated portrait (member art), static",
+  "motionMode": "portrait",
+  "frames": {
+    "neutral": "images/portraits/M02-portrait.webp"
+  },
+  "patches": {}
+}

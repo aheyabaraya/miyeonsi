@@ -9,6 +9,32 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 import yeardb  # noqa: E402
 
+def authored_manuscript(src, dst):
+    """Copy the scene-fill manuscript and take the promoted lines back out.
+
+    Since PR #57 (2026-11-28) the real manuscript carries reaction lines promoted by the review gate (items with a
+    `generated` block whose candidate lives in the real shared agent.db). A test queue is empty, so those lines
+    show up in `review verify` as `promoted_unknown_candidate` and every promotion in the test fails with R003.
+    The tests start from the authored lines: each promoted item goes back to the line it replaced."""
+    import shutil
+    dst = pathlib.Path(dst)
+    shutil.copytree(src, dst)
+    for path in sorted(dst.glob('*.json')):
+        doc = json.loads(path.read_text(encoding='utf-8'))
+        if not isinstance(doc, dict) or 'scenes' not in doc:
+            continue
+        changed = False
+        for scene in doc['scenes']:
+            for opt in scene.get('options', []):
+                for i, item in enumerate(opt.get('reactions', [])):
+                    if 'generated' in item:
+                        opt['reactions'][i] = dict(item['generated']['replaced'])
+                        changed = True
+        if changed:
+            path.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    return dst
+
+
 EVENT = 'ev.synthetic'
 CHOICE_ID = 'ev.synthetic.choice'
 BEAT = 'ev.synthetic.b0'
@@ -229,7 +255,9 @@ def _option_row(option_id, event_id, beat_id, display_order, text, appeal=None):
 
 def _seed_rows():
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
-    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 13}]
+    # Follow the schema header so a seed-format bump (15: quick endings, #52) does not break the synthetic seed.
+    version = int((DB_DIR / 'schema.sql').read_text(encoding='utf-8').splitlines()[0].split(':')[1])
+    rows['seed_meta'] = [{'id': 1, 'seed_format_version': version}]
     rows['registry_import'] = [
         {
             'registry': 'situation_tags',

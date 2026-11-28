@@ -9,6 +9,11 @@ SEED = DB_DIR / 'seed'
 MIGRATIONS = DB_DIR / 'migrations'
 LIVE_RUNTIME = REPO / 'renpy/phase3-year-runtime'
 PHASE1_FROZEN = TESTS / 'fixtures' / 'phase1_runtime'
+# The seed format and the migration steps come from the migrations folder, so adding a migration never means editing
+# a test that migrates the frozen v1 seed (the three stale `14`/`013` pins failed on main after PR #52 added 014).
+MIGRATION_STEPS = sorted(p.name[:3] for p in MIGRATIONS.glob('[0-9][0-9][0-9]_*.py'))
+FORMAT = int(MIGRATION_STEPS[-1]) + 1
+STEPS_CSV = ','.join(MIGRATION_STEPS)
 
 
 def _frozen_phase1_runtime():
@@ -224,7 +229,7 @@ def write_png(path, data=PNG_M01):
 def synthetic_rows():
     """Minimal v12 catalog matching CHANGE_MGMT_SPEC §9 fixture plus F16/F23/F20 columns."""
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
-    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 13}]
+    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 15}]
     rows['mbti_type'] = [{'code': 'ENFP', 'sort_order': 0}]
     rows['catalog_meta'] = [{
         'id': 1, 'scope': 'synthetic.change-mgmt', 'schema_version': 4,

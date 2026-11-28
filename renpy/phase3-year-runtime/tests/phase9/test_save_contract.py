@@ -2,7 +2,7 @@
 """Runtime/save contract tests: R5 fingerprints, C9 migration, C10 old saves,
 M2 guarded effects, C2 name tokens. Design: docs/design/runtime-save-contract/README.md
 """
-import copy, json, unittest
+import copy, json, pathlib, unittest
 import save_lib as L
 from save_lib import core, save_contract
 import paths as P
@@ -92,7 +92,11 @@ class FieldClassesAndFingerprints(unittest.TestCase):
 
     def test_role_mbti_is_identity_member_is_not(self):
         state = core.new_run(ANNUAL, '검수', 'identity', profile_id='qa.initial.0')
-        self.assertEqual(state['castIdentity'], {'cast.01': 'ENFP', 'cast.04': 'INFP', 'cast.08': 'ISTP'})
+        # PR #59 (2026-11-28) added the 13 generated casts (role MBTI from the seed cast table): all 16 heroines.
+        self.assertEqual(state['castIdentity'], {
+            'cast.01': 'ENFP', 'cast.02': 'INFJ', 'cast.03': 'ISFJ', 'cast.04': 'INFP', 'cast.05': 'ISFP', 'cast.06': 'ISTJ',
+            'cast.07': 'ENTJ', 'cast.08': 'ISTP', 'cast.09': 'ESFP', 'cast.10': 'ESTP', 'cast.11': 'ENTP', 'cast.12': 'ENFJ',
+            'cast.13': 'INTJ', 'cast.14': 'INTP', 'cast.15': 'ESTJ', 'cast.16': 'ESFJ'})
         self.assertTrue(core.validate_state(state, MUT_ANNUAL))
 
 
@@ -261,28 +265,34 @@ class LoadPreparation(unittest.TestCase):
             save_contract._rename(copy.deepcopy(state), 'event', {state['completedEvents'][0]: None})
 
     def test_natsu_introduced_backfill_on_load(self):
-        # followups 2026-11-26: p3.common.m03.end now sets cast.08 `introduced`; a save from the previous
+        # followups 2026-11-26: p3.common.m03.end sets cast.08 `introduced`; a save from the previous
         # structure that already completed it gets the flag on load (flagBackfill), nothing else changes.
+        # F16 runtime: the states are real main-build saves (old scene-event IDs, see test_event_merge),
+        # relabeled to that earlier structure, so the whole chain runs: backfill -> additive -> eventMerge.
         previous = '149614a0bb23d86d7acc199a1972415aac0dc542667ec5a5c51c9e536a687c0d'
-        run = P.LegalRun(ANNUAL, 'contract-natsu', 0, 'gt', {}, 'bad', 'neutral', 'neutral')
-        run.run_until(lambda s: 'p3.common.m03.end' in s['completedEvents'])
-        state = run.state
-        self.assertIs(state['relationships']['cast.08']['flags'].get('introduced'), True)
-        old = copy.deepcopy(state)
+        fixtures = pathlib.Path(__file__).parent / 'f16-main-saves'
+        night = json.loads((fixtures / 'march-night.json').read_text(encoding='utf-8'))
+        self.assertIn('p3.common.m03.end', night['completedEvents'])
+        old = copy.deepcopy(night)
         old['structureFingerprint'] = previous
         del old['relationships']['cast.08']['flags']['introduced']
         status, loaded, reason = core.prepare_load(old, ANNUAL)
         self.assertEqual(status, save_contract.MIGRATED, reason)
         self.assertIs(loaded['relationships']['cast.08']['flags']['introduced'], True)
-        for key in ('relationships', 'flags', 'buddy', 'completedEvents', 'revision', 'cursor'):
-            self.assertEqual(loaded[key], state[key], key)
+        self.assertEqual(loaded['completedEvents'].count('p3.common.m03'), 1)
+        for key in ('buddy', 'revision'):
+            self.assertEqual(loaded[key], night[key], key)
+        # The save has the three prototype casts; the load adds the 13 casts of PR #59 at the profile's initial value
+        # (migration policy `add`) and changes nothing else.
+        initial = ANNUAL['raw']['initialProfiles'][night['initialStateProfile']]['affection']
+        expected = {c: r['affection'] for c, r in night['relationships'].items()}
+        expected.update({c: v for c, v in initial.items() if c not in expected})
+        self.assertEqual({c: r['affection'] for c, r in loaded['relationships'].items()}, expected)
 
-        run = P.LegalRun(ANNUAL, 'contract-natsu-mid', 0, 'gt', {}, 'bad', 'neutral', 'neutral')
-        run.run_until(lambda s: s['cursor'].get('eventID') == 'p3.common.m03.b3')
-        mid = copy.deepcopy(run.state)
+        mid = json.loads((fixtures / 'march-entry.json').read_text(encoding='utf-8'))
         mid['structureFingerprint'] = previous
         status, loaded, reason = core.prepare_load(mid, ANNUAL)
-        self.assertEqual(status, save_contract.MIGRATED, reason)
+        self.assertEqual(status, save_contract.REWOUND, reason)     # inside March before any choice
         self.assertNotIn('introduced', loaded['relationships']['cast.08']['flags'])
 
     def test_release_gate_is_clean(self):
@@ -413,7 +423,7 @@ class NameTokens(unittest.TestCase):
         self.assertEqual(presentation.safe_text('a{b', state, ANNUAL), 'a{{b')
 
     def test_compile_rejects_bad_tokens_and_names(self):
-        for bad in ('{cast:cast.99}', '{cast:cast.01|에게서}', '{cast:cast.01:은}', '{cast:cast.01.nick}', '{b}강조{/b}', '닫는 } 괄호'):
+        for bad in ('{cast:cast.99}', '{cast:cast.01|에게까지}', '{cast:cast.01:은}', '{cast:cast.01.nick}', '{b}강조{/b}', '닫는 } 괄호'):
             year = copy.deepcopy(L.YEAR)
             year['events'][0]['lines'][0]['text'] = bad
             with self.assertRaises(core.RuleError, msg=bad):

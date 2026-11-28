@@ -1,0 +1,42 @@
+"""Emit a native Ren'Py testcase body for the 4/5 first meeting (ev.2024-04.m16.meet).
+
+usage: gen_walk_m16.py <game dir> <state json> <out steps>
+Walk: calendar card -> begin -> entry -> b1 (choose option b: the edit-passed line) -> b2 (choose option b: the
+passed line) -> wrap-up -> event complete. Screenshots at the two reaction lines (the promoted lines) and the wrap-up.
+Choices go through the same core commands as the buttons (commit_captured); dialogue advances natively."""
+import json, sys, pathlib
+G = pathlib.Path(sys.argv[1]); state_path = pathlib.Path(sys.argv[2]); out = pathlib.Path(sys.argv[3])
+sys.path.insert(0, str(G))
+import p2_core as core, content_loader
+cat = content_loader.build_catalog(json.loads((G / 'data/story.json').read_text()), json.loads((G / 'data/text.ko.json').read_text()))
+state = json.loads(state_path.read_text())
+PICK = {'p3.m16.meet.b1': 'p3.m16.meet.b1.choice.b', 'p3.m16.meet.b2': 'p3.m16.meet.b2.choice.b'}
+SHOTS = {'p3.m16.meet.b1.choice.b.line.002': 'm16-b1-edited-line.png', 'p3.m16.meet.b2.choice.b.line.002': 'm16-b2-passed-line.png',
+         'p3.m16.meet.entry.line.003': 'm16-entry.png'}
+steps, shots, nodes = [], set(), []
+assert state['mode'] == 'calendar', state['mode']
+c = core.command_for(state, 'begin'); steps.append('    click id "calendar_begin"')
+state, st = core.execute(state, cat, c); assert st == 'Committed'
+steps.append('    assert eval run_state["revision"] >= %d timeout 10.0' % state['revision'])
+while state['mode'] == 'story':
+    node = core.current_node(state, cat)
+    nodes.append(node['id'])
+    if node['kind'] == 'choice':
+        pick = next(o['id'] for o in node['options'] if o['id'].endswith('.choice.b'))
+        c = core.command_for(state, 'choose', pick)
+        steps.append("    pause 0.6\n    click id \"%s\"" % pick)
+        state, st = core.execute(state, cat, c); assert st == 'Committed', st
+        steps.append('    assert eval run_state["revision"] >= %d timeout 10.0' % state['revision'])
+        continue
+    if node['id'] in SHOTS and node['id'] not in shots:
+        steps.append("    pause 0.8\n    screenshot '%s'" % SHOTS[node['id']]); shots.add(node['id'])
+    c = core.command_for(state, 'advance')
+    state, st = core.execute(state, cat, c); assert st == 'Committed', st
+    if node['kind'] == 'dialogue':
+        steps.append('    advance until eval run_state["revision"] >= %d' % state['revision'])
+    else:
+        steps.append('    assert eval run_state["revision"] >= %d timeout 10.0' % state['revision'])
+print('final mode', state['mode'], 'completed', [e for e in state['completedEvents'] if e.startswith('p3.m16')], 'nodes', len(nodes))
+print('introduced', state['relationships']['cast.16']['flags'].get('introduced'), 'affection', state['relationships']['cast.16']['affection'])
+steps.append("    pause 0.8\n    $ qa_report('qa-m16.json')")
+out.write_text('\n'.join(steps) + '\n')

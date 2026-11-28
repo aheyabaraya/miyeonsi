@@ -32,7 +32,7 @@ OPTION_FIELDS = ('id', 'next', 'requires', 'effects', 'displayOrder', 'text')
 # These are represented by the expanded graph or by format-5 lookup metadata.
 # The displayed title and scene are restored by content_loader and are compared.
 EVENT_FIELD_IGNORES = frozenset((
-    'lines', 'after', 'choice', 'reasonVariantLines', 'reasonVariants',
+    'lines', 'after', 'choice', 'beatChain', 'reasonVariantLines', 'reasonVariants',
     'graphBinding', 'entryNodeID', 'completionNodeID',
     'start', 'nodes', 'beats', 'titleKey',
 ))
@@ -243,10 +243,34 @@ class ExportedSameGame(unittest.TestCase):
         self.assertEqual(strip(loaded), strip(old))
 
     def test_main_build_saves_open_in_game(self):
-        # A save made by the main build (structure fc91d2..., or older 149614a0... via its reviewed
-        # flagBackfill entry) auto-migrates into the shipped game catalog: no new migration entry.
-        self.assertTrue(save_contract.additive_compatible(L.INVENTORIES[MAIN_SAEYAN], GAME['inventory']))
-        self.assertTrue(save_contract.additive_compatible(L.INVENTORIES[MAIN_LUA], L.lua()['inventory']))
+        # A save made by an earlier main build (structure fc91d2..., or older 149614a0... via its reviewed
+        # flagBackfill entry) reaches the shipped game catalog. F16 runtime: the last step is the reviewed
+        # mapped entry with eventMerge (30 scene events -> 4 events); test_event_merge covers real saves.
+        self.assertFalse(save_contract.additive_compatible(L.INVENTORIES[MAIN_SAEYAN], GAME['inventory']))
+        merge = [m for m in L.COMPAT['migrations'] if m.get('eventMerge')]
+        self.assertEqual(len(merge), 1)
+        self.assertEqual((merge[0]['kind'], merge[0]['to']),
+                         ('mapped', 'b30882ad780ff8b44cfc5e0f4234af4847dbba7195d745bdb5c989a0e71d246c'))
+        # Reviewed steps lead on from the merge to the shipped structure (b30882ad -> b1a290f4 quick endings (#52)
+        # -> f24b964a 13 generated casts (#59)): a chain, not one step.
+        reach, frontier = {merge[0]['to']}, [merge[0]['to']]
+        while frontier:
+            here = frontier.pop()
+            for step in L.COMPAT['migrations']:
+                if step['from'] == here and step['to'] not in reach:
+                    reach.add(step['to'])
+                    frontier.append(step['to'])
+        # The last hop may be automatic: a structure that only adds events, nodes, choices or days to a reviewed one
+        # (the event table's first-meeting event) needs no new step (additive_compatible).
+        self.assertTrue(GAME['structureFingerprint'] in reach or any(
+            fp in L.INVENTORIES and save_contract.additive_compatible(L.INVENTORIES[fp], GAME['inventory']) for fp in reach))
+        self.assertEqual(sorted(merge[0]['eventMerge']), ['p3.common.m03', 'p3.common.m05', 'p3.common.m07', 'p3.common.m10'])
+        # The Lua catalog gained the 13 generated casts (#59): a new cast is a reviewed `mapped` step (policy `add`),
+        # not an automatic additive one.
+        self.assertFalse(save_contract.additive_compatible(L.INVENTORIES[MAIN_LUA], L.lua()['inventory']))
+        self.assertTrue(any(step['from'] == MAIN_LUA and step['to'] == L.lua()['structureFingerprint']
+                            and step['kind'] == 'mapped' and len(step['castChanges']) == 13
+                            for step in L.COMPAT['migrations']))
         run = P.LegalRun(V4, 'main-mid', 0, 'gt', P.schedule_for(P.witness(0, 'gt')), 'happy')
         state = run.run_until(lambda s: s['mode'] == 'boundary')
         for fp in (MAIN_SAEYAN, '149614a0bb23d86d7acc199a1972415aac0dc542667ec5a5c51c9e536a687c0d'):

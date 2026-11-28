@@ -12,6 +12,12 @@ import paths as p
 RAW=json.loads((ROOT/'game/data/year.json').read_text())
 # Historical one-event compatibility regression; current all-event checks are phase7.
 BUNDLE=json.loads((ROOT/'tests/phase7/phase6-annual-bundle.json').read_text())
+# The fixture's source pin is the year.json hash at the time it was written, so it is stale after every content or
+# registry change (it was, again, after PR #60). Its structure is what this test needs: re-pin it to the current
+# year.json the same way tests/phase7 does, so registering content never breaks this module.
+import hashlib
+BUNDLE['sourceSHA256']=hashlib.sha256(json.dumps(RAW,sort_keys=True,ensure_ascii=False).encode('utf-8')).hexdigest()
+import derived
 EVENT='p3.saeyan.a01'
 
 def catalog():return loader.build_annual_catalog(RAW,BUNDLE)
@@ -37,7 +43,7 @@ class AnnualModuleTests(unittest.TestCase):
         (ROOT/'evidence/phase5/annual-module-parity.json').write_text(json.dumps(records,indent=2)+'\n')
     def at_choice(self):
         cat=catalog();run=annual(cat,'happy')
-        run.run_until(lambda s:s['mode']=='agenda' and core.date_for(s,cat)=='2024-03-08')
+        run.run_until(lambda s:s['mode']=='agenda' and core.date_for(s,cat)=='2024-04-19')  # a01 opens 4/19 (F83)
         start=copy.deepcopy(run.state)
         run.state,_=core.execute(start,cat,core.command_for(start,'activity',EVENT))
         run.run_until(lambda s:s['cursor']['nodeID']==EVENT+'.decision')
@@ -63,7 +69,8 @@ class AnnualModuleTests(unittest.TestCase):
         b=copy.deepcopy(BUNDLE);b['module']['characters']['saeyan.annual']['parameterOverrides']['approach']='private_reflection'
         alternate=loader.build_annual_catalog(RAW,b);base=catalog()
         first=annual(base,'happy');other=annual(alternate,'happy')
-        for run in (first,other):run.run_until(lambda s:s['mode']=='agenda' and core.date_for(s,run.catalog)=='2024-03-08')
+        # a01 opens 2024-04-19 (F83 release re-plan)
+        for run in (first,other):run.run_until(lambda s:s['mode']=='agenda' and core.date_for(s,run.catalog)=='2024-04-19')
         s1,_=core.execute(first.state,base,core.command_for(first.state,'activity',EVENT))
         s2,_=core.execute(other.state,alternate,core.command_for(other.state,'activity',EVENT))
         self.assertEqual(s1['cursor']['nodeID'],EVENT+'.line.001')
@@ -99,7 +106,20 @@ class AnnualModuleTests(unittest.TestCase):
         with self.assertRaises(core.RuleError):loader.build_annual_catalog(RAW,b)
     def test_other_events_still_legacy(self):
         cat=catalog();self.assertEqual([e['id'] for e in cat['events'].values() if 'graphBinding' in e],[EVENT])
-        self.assertEqual(len(cat['events']),51);self.assertEqual(len(cat['choiceIDs']),101)
+        # F84 (PR #47): the four common events m03/m05/m07/m10 are multi-beat events (beatChain)
+        # listed after the 51 annual events; none is graph-bound. The 51 annual events keep their
+        # 101 choice ids, and the merged events add their beat options (66 today, derived below).
+        annual=[e for e in cat['events'].values() if not e.get('beatChain')]
+        merged=[e for e in cat['events'].values() if e.get('beatChain')]
+        # #52 adds the two quick-ending events (p3.lua.ending.quick, p3.natsu.ending.quick), also beatChain events,
+        # and every heroine event of the event table that the seed plays is one more (tests/phase3/derived.py).
+        want=derived.expected(RAW)
+        self.assertEqual(len(annual),derived.FROZEN_ANNUAL_EVENTS);self.assertEqual({e['id'] for e in merged},want['beatEvents'])
+        self.assertEqual(len(cat['events']),len(annual)+len(merged))
+        annual_choices={o['id'] for e in annual if e.get('choice') for o in e['choice']['options']}
+        merged_choices={o['id'] for e in merged for b in e['beatChain'] if b.get('choice') for o in b['choice']['options']}
+        self.assertEqual(len(annual_choices),derived.FROZEN_ANNUAL_CHOICES)
+        self.assertEqual(cat['choiceIDs'],annual_choices|merged_choices)
     def test_guidance_equal_for_migrated_activity(self):
         cat,start,_=self.at_choice();legacy=core.compile_catalog(RAW)
         old=copy.deepcopy(start);old['structureFingerprint']=legacy['structureFingerprint'];old['textFingerprint']=legacy['textFingerprint']

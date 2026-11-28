@@ -37,17 +37,17 @@ init -5 python:
 
 style p4_title is button:
     background None
-    hover_background Solid("#ffffff8c")
+    hover_background UI_ROW_FOCUS
     padding (15, 8)
 style p4_title_text is button_text:
-    color "#43485e"
-    hover_color "#767caa"
+    color UI_INK
+    hover_color UI_ACCENT
     size 26
 style p4_choice is button:
-    background Solid("#35394bd9")
-    hover_background Solid("#747ca2ed")
-    insensitive_background Solid("#303342b8")
-    padding (26, 24)
+    background UI_ROW
+    hover_background UI_ROW_FOCUS
+    insensitive_background UI_ROW_OFF
+    padding (26, 20)
 style p4_choice_text is button_text:
-    color "#ffffff"
-    hover_color "#ffffff"
+    color UI_INK
+    hover_color UI_ACCENT

@@ -33,6 +33,17 @@ def with_tiers(spec, lines=False, class_scene=False):
     return put
 
 
+def no_departures(extra):
+    """F16 runtime: walking to July with 새얀 at 0 would end the year at the May checkpoint (cut).
+    This test is about the speech tier, so departure rules are off here (conclusions stay)."""
+    def apply(raw):
+        extra(raw)
+        raw['rules'].pop('dropout', None)
+        for event in raw['events']:
+            event.pop('checkpoint', None)
+    return apply
+
+
 def tier(state, cid='cast.02'):
     return core.speech_tier_now(state, cid)
 
@@ -43,7 +54,7 @@ def first_on(date):
 
 class TierRise(unittest.TestCase):
     def test_senior_needs_affection_and_july_and_never_drops(self):
-        cat = build(start={'cast.01': 0, 'cast.02': 45, 'cast.03': 10}, extra=with_tiers(tiers()))
+        cat = build(start={'cast.01': 0, 'cast.02': 45, 'cast.03': 10}, farewell=(), extra=no_departures(with_tiers(tiers())))
         s = step(run(cat), cat, 'begin')
         self.assertEqual(tier(s), 'polite')                       # 45 but February
         s = until(s, cat, lambda x: core.date_for(x, cat) >= JULY and x['mode'] == 'story')

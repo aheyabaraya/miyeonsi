@@ -73,7 +73,9 @@ class PR12UIContract(unittest.TestCase):
         self.assertNotIn("호감 100이고", ending)
         self.assertNotIn("히든은 호감", ending)
         self.assertIn("ending_definition()", ending)
-        self.assertIn("ending_title(ending, qa_mark=False)", ending)
+        # UI cleanup (2026-11-27): players see a plain ending name, never the "초안 (QA)" draft label.
+        self.assertIn("player_ending_title(ending)", ending)
+        self.assertNotIn("초안", ending)
         # State transitions and bonus scores remain owned by the reducer.
         for name in ("main_menu", "say", "route_choice", "ending_result"):
             snippet = screen(name)

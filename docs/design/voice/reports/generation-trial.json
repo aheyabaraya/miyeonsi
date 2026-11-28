@@ -1,0 +1,2206 @@
+{
+ "schema": "miyeonsi.generation_trial.v1",
+ "packets": [
+  [
+   "p3.common.m05",
+   "cast.01",
+   "p3.common.m05.b3"
+  ],
+  [
+   "p3.common.m05",
+   "cast.04",
+   "p3.common.m05.b1"
+  ],
+  [
+   "p3.common.m03",
+   "cast.08",
+   "p3.common.m03.b4"
+  ]
+ ],
+ "reviewers": [
+  "claude:claude-opus-5-5:xhigh",
+  "grok:grok-4.6:xhigh"
+ ],
+ "generation": [
+  {
+   "queue": "grok:grok-4.6:xhigh",
+   "runID": "9431f237-2152-4239-9ea9-45ddb5aa6d6a",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b3",
+   "cast": "cast.01",
+   "speechTiers": [
+    "casual"
+   ],
+   "provider": "grok",
+   "model": "grok-4.6",
+   "effort": "xhigh",
+   "reported": [
+    "grok-4.6-build"
+   ],
+   "elapsed": 192.55,
+   "costUSD": null,
+   "inputHash": "2d657c6b66d5e387bcf3f7725f3863b749f47c00bab54e53f392b16d66105f3c",
+   "outputSha256": "75003bbb0cb668394cdbce12f70e7b7255c09d2aadee4e404ccd6591b97f446b",
+   "format": "ok",
+   "formatErrors": [],
+   "candidates": [
+    {
+     "candidateID": 1,
+     "optionID": "p3.common.m05.b3.choice.a",
+     "lines": {
+      "casual": "어... 상자부터가 맞긴 하지. 또 쏟아지면 내가 주운 게 다 섞여서 웃기잖아."
+     },
+     "voice": "fail",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": -5,
+     "emotionTag": "hurt",
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "fail",
+       "score": 2,
+       "note": "젤이 섞인다는 농담은 새얀답지만 -5 hurt의 서운함이 약하다. ASCII 말줄임표로 음성 검사도 실패해 교체 전 수정이 필요하다.",
+       "flags": [
+        {
+         "axis": "tone",
+         "fit": "weak",
+         "lineID": "cand.1",
+         "reason": "-5 hurt인데 상자부터가 맞다고 수긍하고 농담으로 넘겨 서운함이 거의 드러나지 않는다."
+        }
+       ],
+       "runID": "c3f3de78-bcbb-498d-b4b0-f58d0668cb4c"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "fail",
+       "auto": "fail",
+       "score": 2,
+       "note": "상자·젤 상황은 맞지만, hurt인데 웃기다고 받아 서운한 반응이 아니다.",
+       "flags": [
+        {
+         "axis": "tone",
+         "fit": "misfit",
+         "lineID": "cand.1",
+         "reason": "-5 hurt인데 상자 수리를 인정한 뒤 주운 젤이 섞일 일을 웃기다고 해서 서운함 대신 농담으로 들린다."
+        }
+       ],
+       "runID": "af883619-5b04-46a0-9067-a8d6f3c97137"
+      }
+     }
+    },
+    {
+     "candidateID": 2,
+     "optionID": "p3.common.m05.b3.choice.b",
+     "lines": {
+      "casual": "오, 만든 사람 생각해서? 난 젤만 이쪽에 모아 둘게."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "반응어로 시작해 젤을 따로 모으겠다는 중립 반응이라 0에 맞는다. 원고보다 과하지 않다.",
+       "flags": [],
+       "runID": "c3f3de78-bcbb-498d-b4b0-f58d0668cb4c"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 3,
+       "note": "선택 이유를 되묻고 젤만 모으겠다는 0점 호응이 역할과 맞다.",
+       "flags": [],
+       "runID": "af883619-5b04-46a0-9067-a8d6f3c97137"
+      }
+     }
+    },
+    {
+     "candidateID": 3,
+     "optionID": "p3.common.m05.b3.choice.c",
+     "lines": {
+      "casual": "어, 선배한테 물어볼 거야? 난 그동안 젤 색깔 맞추고 있을게."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "선배에게 묻겠다는 선택에 담담히 수긍하고 젤 맞추기로 이어져 0에 맞는다. 장면 흐름과 어긋나지 않는다.",
+       "flags": [],
+       "runID": "c3f3de78-bcbb-498d-b4b0-f58d0668cb4c"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "물어보겠다는 말을 받아들이고 젤 색깔을 이어서 맞춰 자연스럽다.",
+       "flags": [],
+       "runID": "af883619-5b04-46a0-9067-a8d6f3c97137"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "queue": "grok:grok-4.6:xhigh",
+   "runID": "b9de469f-3a3c-4b98-975d-f062814d031d",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b1",
+   "cast": "cast.04",
+   "speechTiers": [
+    "casual",
+    "polite"
+   ],
+   "provider": "grok",
+   "model": "grok-4.6",
+   "effort": "xhigh",
+   "reported": [
+    "grok-4.6-build"
+   ],
+   "elapsed": 100.944,
+   "costUSD": null,
+   "inputHash": "e33009970b9174e77936d9b31355aa7ffb2e08547e89cc49e2c727aa640c1203",
+   "outputSha256": "6f50ec63a16effbb3041fd98b66b20410b5d0856b08956717ece794ec09e074c",
+   "format": "ok",
+   "formatErrors": [],
+   "candidates": [
+    {
+     "candidateID": 4,
+     "optionID": "p3.common.m05.b1.choice.a",
+     "lines": {
+      "casual": "가격별로만 나누면 뒷면 문구가 자리를 잃을 것 같아. 숫자부터 보이면 고르던 말이 좀 시들해져.",
+      "polite": "가격별로만 나누면 뒷면 문구가 자리를 잃을 것 같아요. 숫자부터 보이면 고르던 말이 좀 시들해져요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": -5,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "가격별 진열로 문구가 밀리는 아쉬움을 조용히 말해 -5와 INFP 목소리에 맞는다. 두 말단계의 내용도 같다.",
+       "flags": [],
+       "runID": "c3f3de78-bcbb-498d-b4b0-f58d0668cb4c"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "가격 진열에 문구가 묻힌다는 아쉬움이 -5와 루아 역할에 맞다.",
+       "flags": [],
+       "runID": "af883619-5b04-46a0-9067-a8d6f3c97137"
+      }
+     }
+    },
+    {
+     "candidateID": 5,
+     "optionID": "p3.common.m05.b1.choice.b",
+     "lines": {
+      "casual": "그 편이 마음에 닿아. 엽서마다 이야기를 붙이면, 뒷면이 그 장면의 속삭임처럼 이어지거든.",
+      "polite": "그 편이 마음에 닿아요. 엽서마다 이야기를 붙이면, 뒷면이 그 장면의 속삭임처럼 이어지거든요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 5,
+     "emotionTag": "flutter",
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "이야기 붙이기에 마음이 닿는다는 반응이 +5 flutter에 맞는다. '속삭임' 비유는 다소 추상적이지만 루아답다.",
+       "flags": [],
+       "runID": "c3f3de78-bcbb-498d-b4b0-f58d0668cb4c"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "마음에 닿아·속삭임이 +5 설렘과 루아 목소리에 잘 맞는다.",
+       "flags": [],
+       "runID": "af883619-5b04-46a0-9067-a8d6f3c97137"
+      }
+     }
+    },
+    {
+     "candidateID": 6,
+     "optionID": "p3.common.m05.b1.choice.c",
+     "lines": {
+      "casual": "응, 알겠어. 나는 뒷면 문구만 마저 고를게.",
+      "polite": "네, 알겠어요. 저는 뒷면 문구만 마저 고를게요."
+     },
+     "voice": "warn",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "원고와 거의 같은 담담한 0 반응이다. 응/네, 나/저 차이는 말단계 변환일 뿐 실제 내용 차이는 없다.",
+       "flags": [],
+       "runID": "c3f3de78-bcbb-498d-b4b0-f58d0668cb4c"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "맡긴다는 말에 짧게 받아 문구를 이어서 고르겠다는 0점 반응이 안정적이다.",
+       "flags": [],
+       "runID": "af883619-5b04-46a0-9067-a8d6f3c97137"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "queue": "grok:grok-4.6:xhigh",
+   "runID": "ac6ee23c-8218-4b23-ab37-89b6c5b5e537",
+   "event": "p3.common.m03",
+   "beat": "p3.common.m03.b4",
+   "cast": "cast.08",
+   "speechTiers": [
+    "polite"
+   ],
+   "provider": "grok",
+   "model": "grok-4.6",
+   "effort": "xhigh",
+   "reported": [
+    "grok-4.6-build"
+   ],
+   "elapsed": 90.935,
+   "costUSD": null,
+   "inputHash": "f0103ffa2247a4b03cd9d556b305dfffe19592fcb445f48c4c418a309c6c28f0",
+   "outputSha256": "3863eb5fb9fc4b2e99495a5e294c307a26b106ca3e9382e0f87c86356d06d055",
+   "format": "ok",
+   "formatErrors": [],
+   "candidates": [
+    {
+     "candidateID": 7,
+     "optionID": "p3.common.m03.b4.choice.a",
+     "lines": {
+      "polite": "실제 날짜가 있으면 편해요. 같이 볼게요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 5,
+     "emotionTag": "flutter",
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "일정표를 같이 보는 서술과 맞는다. 짧은 해요체로 실용적인 호감(+5)을 ISTP답게 절제해 드러낸다.",
+       "flags": [],
+       "runID": "0ad9ed3c-cb99-4abb-88bd-1559a1e047e2"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "일정부터 보자는 말에 실용적으로 반가워하는 +5로 읽히고, 해요체와 같이 보는 서술과도 맞다.",
+       "flags": [],
+       "runID": "9796bdf0-8197-4f0a-a8e7-a9f9d2f5ce2e"
+      }
+     }
+    },
+    {
+     "candidateID": 8,
+     "optionID": "p3.common.m03.b4.choice.b",
+     "lines": {
+      "polite": "1년은 아직 멀어요. 접는 거나 할게요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": -5,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "fail",
+       "auto": "fail",
+       "score": 2,
+       "note": "-5의 무심한 거리감과 해요체는 맞다. 하지만 '말없이 마저 접었다'는 서술 뒤에 대사가 붙어 모순이 생긴다.",
+       "flags": [
+        {
+         "axis": "flow",
+         "fit": "misfit",
+         "lineID": "cand.8",
+         "reason": "앞 서술은 나츠가 '말없이' 부스 다리를 마저 접었다고 하는데, 그 뒤에 대사를 붙여 서술과 모순된다."
+        }
+       ],
+       "runID": "0ad9ed3c-cb99-4abb-88bd-1559a1e047e2"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "fail",
+       "auto": "fail",
+       "score": 2,
+       "note": "1년을 멀다 하고 접기로 돌아가는 쿨한 -5는 캐릭터에 맞지만, 말없이 접었다는 원고와 어긋난다.",
+       "flags": [
+        {
+         "axis": "flow",
+         "fit": "misfit",
+         "lineID": "cand.8",
+         "reason": "같은 선택 서술에서 나츠는 말없이 부스 다리를 마저 접었는데, 후보는 말로 접겠다고 한다."
+        }
+       ],
+       "runID": "9796bdf0-8197-4f0a-a8e7-a9f9d2f5ce2e"
+      }
+     }
+    },
+    {
+     "candidateID": 9,
+     "optionID": "p3.common.m03.b4.choice.c",
+     "lines": {
+      "polite": "안내지만 있으면 돼요. 접는 건 마저 할게요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "0에 맞는 담담한 반응이고, 부스 다리를 접는 행동과 자연스럽게 이어진다. 해요체의 짧은 답이 ISTP답다.",
+       "flags": [],
+       "runID": "0ad9ed3c-cb99-4abb-88bd-1559a1e047e2"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "안내지만 받아도 충분하다는 무던한 0점 반응이고, 접기를 이어 가 장면 역할과도 맞다.",
+       "flags": [],
+       "runID": "9796bdf0-8197-4f0a-a8e7-a9f9d2f5ce2e"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "queue": "grok:grok-4.7:xhigh",
+   "runID": "9756e041-6b91-427d-bad5-0e9412da8688",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b3",
+   "cast": "cast.01",
+   "speechTiers": [
+    "casual"
+   ],
+   "provider": "grok",
+   "model": "grok-4.7",
+   "effort": "xhigh",
+   "reported": [
+    "grok-4.7-build"
+   ],
+   "elapsed": 350.298,
+   "costUSD": null,
+   "inputHash": "a10151354222435851149bbe887d1d5f3ac5b8868e7e98c5ff9c833d5ce0e80d",
+   "outputSha256": "f763d18af88cd7889dbdaeb4e125d137edcffa0ebbfbac0ae2354b3215b1c9f2",
+   "format": "failed",
+   "formatErrors": [
+    {
+     "code": "F019",
+     "message": "lines tiers differ from packet"
+    }
+   ],
+   "candidates": []
+  },
+  {
+   "queue": "grok:grok-4.7:xhigh",
+   "runID": "66779c2c-db00-4410-af8e-1201fe2f1456",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b1",
+   "cast": "cast.04",
+   "speechTiers": [
+    "casual",
+    "polite"
+   ],
+   "provider": "grok",
+   "model": "grok-4.7",
+   "effort": "xhigh",
+   "reported": [
+    "grok-4.7-build"
+   ],
+   "elapsed": 201.103,
+   "costUSD": null,
+   "inputHash": "7718ed6dd14176d5b5296705f104cdf0ef91213b83bb06b18db2e36a68ab734c",
+   "outputSha256": "a1d396b03be39073bd493e4a8e58ad45025cd8df340f8c372fb2e52b5fbbc955",
+   "format": "ok",
+   "formatErrors": [],
+   "candidates": [
+    {
+     "candidateID": 1,
+     "optionID": "p3.common.m05.b1.choice.a",
+     "lines": {
+      "casual": "가격으로 나누면, 그 자리엔 문구가 안 맞을 것 같아. 고르던 건 잠깐 내려놓을게.",
+      "polite": "가격으로 나누면, 그 자리엔 문구가 안 맞을 것 같아요. 고르던 건 잠깐 내려놓을게요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": -5,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "본문의 '자리에 따라 문구가 달라진다'를 이어받아, 고르던 것을 내려놓는 조용한 실망으로 -5를 보인다. INFP 결에 맞고 두 판의 내용이 같다.",
+       "flags": [],
+       "runID": "b58a664c-19b9-48f1-b07a-35619ef6d2e1"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "가격 나눔에 문구가 안 맞는다는 아쉬움이 -5에 맞고, 고르던 일을 내려놓는 태도도 루아답다.",
+       "flags": [],
+       "runID": "e34882db-4204-49ec-9903-cc9934aaef46"
+      }
+     }
+    },
+    {
+     "candidateID": 2,
+     "optionID": "p3.common.m05.b1.choice.b",
+     "lines": {
+      "casual": "한 장마다 작은 이야기가 열리는 거네. 문구도 그 결에 맞춰 고를게.",
+      "polite": "한 장마다 작은 이야기가 열리는 거네요. 문구도 그 결에 맞춰 고를게요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 5,
+     "emotionTag": "flutter",
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "이야기 진열에 대한 잔잔한 설렘이 +5 flutter에 맞는다. 문구 역할로 이어져 새얀의 들뜬 반응과 겹치지 않는다. 원고와 동등한 수준이다.",
+       "flags": [],
+       "runID": "b58a664c-19b9-48f1-b07a-35619ef6d2e1"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "한 장마다 이야기가 열린다는 말이 +5 설렘에 따뜻하고, 문구를 결에 맞추는 약속도 역할과 같다.",
+       "flags": [],
+       "runID": "e34882db-4204-49ec-9903-cc9934aaef46"
+      }
+     }
+    },
+    {
+     "candidateID": 3,
+     "optionID": "p3.common.m05.b1.choice.c",
+     "lines": {
+      "casual": "응. 자리가 정해지면, 문구는 거기에 맞출게.",
+      "polite": "네. 자리가 정해지면, 문구는 거기에 맞출게요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "0에 맞는 담담한 수락이다. 배치가 정해지면 문구를 맞춘다는 말이 본문 흐름과 새얀의 '내 마음대로 놓아 본다'에 자연스럽게 이어진다.",
+       "flags": [],
+       "runID": "b58a664c-19b9-48f1-b07a-35619ef6d2e1"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "0점답게 담담하고, 자리가 정해지면 문구를 맞추겠다는 말이 앞 대사와도 자연스럽게 이어진다.",
+       "flags": [],
+       "runID": "e34882db-4204-49ec-9903-cc9934aaef46"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "queue": "grok:grok-4.7:xhigh",
+   "runID": "df00676c-ce28-40ff-ab74-113dcae27278",
+   "event": "p3.common.m03",
+   "beat": "p3.common.m03.b4",
+   "cast": "cast.08",
+   "speechTiers": [
+    "polite"
+   ],
+   "provider": "grok",
+   "model": "grok-4.7",
+   "effort": "xhigh",
+   "reported": [
+    "grok-4.7-build"
+   ],
+   "elapsed": 222.273,
+   "costUSD": null,
+   "inputHash": "1e281a346b2812720959865bfb92fa494f35698fdb491e3ad47e6abf4792a83a",
+   "outputSha256": "c500e745d65bd637c9d080651b8064a91b05e626a1a795043147273bad5f3ec3",
+   "format": "ok",
+   "formatErrors": [],
+   "candidates": [
+    {
+     "candidateID": 4,
+     "optionID": "p3.common.m03.b4.choice.a",
+     "lines": {
+      "polite": "일정표 같이 볼게요. 날짜가 적혀 있어요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 5,
+     "emotionTag": "flutter",
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 3,
+       "note": "ISTP다운 짧은 실용 반응이고 해요체도 맞다. 다만 내레이션의 '같이 들여다봤다'를 반복하고, 설렘이 대사로는 약하다.",
+       "flags": [
+        {
+         "axis": "tone",
+         "fit": "weak",
+         "lineID": "cand.4",
+         "reason": "+5 flutter인데 '날짜가 적혀 있어요'는 정보 전달뿐이고, 호감은 직전 내레이션의 행동에만 기대고 있다."
+        }
+       ],
+       "runID": "742b71ce-eac5-478c-b975-045b183a1e45"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "일정표를 같이 보자는 말이 실용적으로 따뜻해 +5에 맞고, 첫 만남 해요체와도 맞다.",
+       "flags": [],
+       "runID": "04faa61b-2c33-409a-be3c-76c46ce3c372"
+      }
+     }
+    },
+    {
+     "candidateID": 5,
+     "optionID": "p3.common.m03.b4.choice.b",
+     "lines": {
+      "polite": "1년은 너무 멀어요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": -5,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 3,
+       "note": "먼 계획에 시큰둥한 -5 반응으로 성격에 맞고 해요체도 맞다. 다만 '말없이' 내레이션과 겹쳐 배치 조정이 필요하다.",
+       "flags": [
+        {
+         "axis": "flow",
+         "fit": "weak",
+         "lineID": "cand.5",
+         "reason": "직전 내레이션이 '말없이 마저 접었다'인데 바로 대사가 붙어 침묵 묘사와 살짝 어긋난다."
+        }
+       ],
+       "runID": "742b71ce-eac5-478c-b975-045b183a1e45"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "1년을 멀다고 자르는 짧은 말이 차갑고, 손만 움직이던 나츠의 -5로 읽힌다.",
+       "flags": [],
+       "runID": "04faa61b-2c33-409a-be3c-76c46ce3c372"
+      }
+     }
+    },
+    {
+     "candidateID": 6,
+     "optionID": "p3.common.m03.b4.choice.c",
+     "lines": {
+      "polite": "안내지는 받았군요. 그거면 돼요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "무심하고 짧은 중립 반응으로 0점과 ISTP 성격에 맞는다. 첫 만남 해요체도 적절하고, 장면 흐름과도 충돌하지 않는다.",
+       "flags": [],
+       "runID": "742b71ce-eac5-478c-b975-045b183a1e45"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "안내지만 있으면 된다는 무난한 말이 0에 맞고, 사진을 더 보자는 새얀과도 겹치지 않는다.",
+       "flags": [],
+       "runID": "04faa61b-2c33-409a-be3c-76c46ce3c372"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "queue": "claude:claude-opus-5-5:xhigh",
+   "runID": "f516ddb7-e353-4613-9293-84b5efc11b44",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b3",
+   "cast": "cast.01",
+   "speechTiers": [
+    "casual"
+   ],
+   "provider": "claude",
+   "model": "claude-opus-5-5",
+   "effort": "xhigh",
+   "reported": [
+    "claude-opus-5-5"
+   ],
+   "elapsed": 26.6,
+   "costUSD": 0.2158,
+   "inputHash": "a44f9f863d45c903816c04c5bdb14e5acacce906e2455c265f5c8f0f91fba3f0",
+   "outputSha256": "4291d1a7d4dbbfdbab5fa87089a1c1380d532e4048008dbfa2f8a9f611140423",
+   "format": "ok",
+   "formatErrors": [],
+   "candidates": [
+    {
+     "candidateID": 1,
+     "optionID": "p3.common.m05.b3.choice.a",
+     "lines": {
+      "casual": "아, 응, 그게 맞지. 그럼 난 젤이나 마저 주울게."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": -5,
+     "emotionTag": "hurt",
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "'젤이나'에 밀려난 서운함이 담겨 hurt에 맞고 젤 줍기 역할과 이어진다. 다만 루아 줄과 첫머리가 조금 겹친다.",
+       "flags": [
+        {
+         "axis": "flow",
+         "fit": "weak",
+         "lineID": "cand.1",
+         "reason": "바로 뒤 루아 줄('응, 상자가 먼저겠지')과 '응+수긍'으로 여는 구조가 겹친다."
+        }
+       ],
+       "runID": "eda16c19-f941-4278-bf15-55149c443074"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "fail",
+       "auto": "fail",
+       "score": 2,
+       "note": "-5 상처인데 맞다고 수긍한다. 젤을 주우며 한 발 물러선 정도라 서운함이 안 읽힌다.",
+       "flags": [
+        {
+         "axis": "tone",
+         "fit": "misfit",
+         "lineID": "cand.1",
+         "reason": "-5 상처인데 그게 맞다며 동의해 서운함이나 억지 밝음이 없다."
+        }
+       ],
+       "runID": "47e2e7fd-ad17-4d3d-bb32-233a46a8fcef"
+      }
+     }
+    },
+    {
+     "candidateID": 2,
+     "optionID": "p3.common.m05.b3.choice.b",
+     "lines": {
+      "casual": "그래, 찢어진 채로 두긴 좀 아깝지. 젤은 내가 계속 주워 둘게."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "0점에 맞는 담담한 동의다. 루아의 장식 걱정을 받아 주면서 자기 젤 줍기 역할을 지킨다.",
+       "flags": [],
+       "runID": "eda16c19-f941-4278-bf15-55149c443074"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 3,
+       "note": "0점에 맞는 가벼운 동의고 젤을 줍는 역할도 유지한다. 장식을 살리자는 말에 비해 반응이 밋밋하다.",
+       "flags": [],
+       "runID": "47e2e7fd-ad17-4d3d-bb32-233a46a8fcef"
+      }
+     }
+    },
+    {
+     "candidateID": 3,
+     "optionID": "p3.common.m05.b3.choice.c",
+     "lines": {
+      "casual": "어, 그래. 가는 김에 이 젤 무슨 색인지도 물어봐 줘."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "본문의 '이건 무슨 색이지?'를 받아 ENFP다운 가벼운 부탁으로 이었다. 0점 중립에 맞고 루아 줄과도 어울린다.",
+       "flags": [],
+       "runID": "eda16c19-f941-4278-bf15-55149c443074"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "반말도 맞고 젤 색을 묻는 습관도 새얀답다. 물어보러 가는 선택과 자연스럽게 이어진다.",
+       "flags": [],
+       "runID": "47e2e7fd-ad17-4d3d-bb32-233a46a8fcef"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "queue": "claude:claude-opus-5-5:xhigh",
+   "runID": "7bbfa36d-39e8-460a-8982-9f24d329e985",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b1",
+   "cast": "cast.04",
+   "speechTiers": [
+    "casual",
+    "polite"
+   ],
+   "provider": "claude",
+   "model": "claude-opus-5-5",
+   "effort": "xhigh",
+   "reported": [
+    "claude-opus-5-5"
+   ],
+   "elapsed": 28.9,
+   "costUSD": 0.2241,
+   "inputHash": "0eb1b204c76272d8392eab367c7e4f0ba2518a8d42f91fc31007ae63c5d3ba06",
+   "outputSha256": "309042097b8c9c55f941cfedf311b7bfa663d591cbfe703f341677e181aab7e1",
+   "format": "ok",
+   "formatErrors": [],
+   "candidates": [
+    {
+     "candidateID": 4,
+     "optionID": "p3.common.m05.b1.choice.a",
+     "lines": {
+      "casual": "그래, 그렇게 하자. 그럼 뒷면 문구는 아무거나 골라도 되겠네.",
+      "polite": "네, 그렇게 해요. 그럼 뒷면 문구는 아무거나 골라도 되겠네요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": -5,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 3,
+       "note": "문구를 '아무거나' 고르게 됐다는 체념은 INFP답다. 하지만 수긍으로 시작해 -5의 실망이 약하게 읽힌다.",
+       "flags": [
+        {
+         "axis": "tone",
+         "fit": "weak",
+         "lineID": "cand.4",
+         "reason": "-5인데 '그래, 그렇게 하자'로 시작해 실망이 함의에만 기대므로 중립적 수긍으로 읽힐 수 있다."
+        }
+       ],
+       "runID": "eda16c19-f941-4278-bf15-55149c443074"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "fail",
+       "auto": "fail",
+       "score": 2,
+       "note": "-5인데 그렇게 하자며 승낙한다. 문구를 아무거나 골라도 된다는 말도 편해진 투로 읽힌다.",
+       "flags": [
+        {
+         "axis": "tone",
+         "fit": "misfit",
+         "lineID": "cand.4",
+         "reason": "-5인데 그렇게 하자고 승낙해 아쉬움이 아니라 동의로 들린다."
+        }
+       ],
+       "runID": "47e2e7fd-ad17-4d3d-bb32-233a46a8fcef"
+      }
+     }
+    },
+    {
+     "candidateID": 5,
+     "optionID": "p3.common.m05.b1.choice.b",
+     "lines": {
+      "casual": "좋다, 그럼 뒷면 문구가 이야기의 마지막 줄이 되겠네. 바람 불 때마다 한 장씩 넘어가는 짧은 책 같을 거야.",
+      "polite": "좋아요, 그럼 뒷면 문구가 이야기의 마지막 줄이 되겠네요. 바람 불 때마다 한 장씩 넘어가는 짧은 책 같을 거예요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 5,
+     "emotionTag": "flutter",
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "바람을 책장 넘김으로 바꾼 상상이 INFP의 설렘과 바람 부는 장면에 잘 맞는다. 두 말투 판의 뜻도 같다.",
+       "flags": [],
+       "runID": "eda16c19-f941-4278-bf15-55149c443074"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "바람 부는 천막에서 엽서를 짧은 책처럼 보는 비유가 루아답고 +5 설렘과도 맞는다.",
+       "flags": [],
+       "runID": "47e2e7fd-ad17-4d3d-bb32-233a46a8fcef"
+      }
+     }
+    },
+    {
+     "candidateID": 6,
+     "optionID": "p3.common.m05.b1.choice.c",
+     "lines": {
+      "casual": "알았어. 놓이는 거 보고 거기 맞는 문구로 골라 볼게.",
+      "polite": "알겠어요. 놓이는 거 보고 거기 맞는 문구로 골라 볼게요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "0점 중립이다. '어디에 놓느냐에 따라'라는 본문을 이어받고, 새얀이 먼저 놓는 흐름에 자연스럽게 맞춘다.",
+       "flags": [],
+       "runID": "eda16c19-f941-4278-bf15-55149c443074"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "새얀이 마음대로 놓는다는 말에 맞춰 문구를 고르겠다는 0점 반응이 앞 대사와도 이어진다.",
+       "flags": [],
+       "runID": "47e2e7fd-ad17-4d3d-bb32-233a46a8fcef"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "queue": "claude:claude-opus-5-5:xhigh",
+   "runID": "a35c319b-f404-4b1a-8d65-f5d549f6b07e",
+   "event": "p3.common.m03",
+   "beat": "p3.common.m03.b4",
+   "cast": "cast.08",
+   "speechTiers": [
+    "polite"
+   ],
+   "provider": "claude",
+   "model": "claude-opus-5-5",
+   "effort": "xhigh",
+   "reported": [
+    "claude-opus-5-5"
+   ],
+   "elapsed": 20.2,
+   "costUSD": 0.2122,
+   "inputHash": "5060b2bc3bb4a8bf88a905c4e355682531984bd63593ff00fc9dfcf37247b8f0",
+   "outputSha256": "5bb3212e807216d2b1bf546ab22037cee56c056469460e3f31c2e6f1181a6cf3",
+   "format": "failed",
+   "formatErrors": [
+    {
+     "code": "F019",
+     "message": "lines tiers differ from packet"
+    }
+   ],
+   "candidates": []
+  },
+  {
+   "queue": "claude:claude-sonnet-5-5:xhigh",
+   "runID": "70c48f18-2fd9-4c4b-bd2e-c23700e23872",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b3",
+   "cast": "cast.01",
+   "speechTiers": [
+    "casual"
+   ],
+   "provider": "claude",
+   "model": "claude-sonnet-5-5",
+   "effort": "xhigh",
+   "reported": [
+    "claude-sonnet-5-5"
+   ],
+   "elapsed": 38.2,
+   "costUSD": 0.1309,
+   "inputHash": "048d05ff4b132929b3d8ef7851d76b33c3cdc2212dac9d1ca79d8eca19de98cc",
+   "outputSha256": "3867619eb48010ab9dc998f1fd4d84687b9983ffc8f2db4c6a74f039cf4c5fdf",
+   "format": "ok",
+   "formatErrors": [],
+   "candidates": [
+    {
+     "candidateID": 1,
+     "optionID": "p3.common.m05.b3.choice.a",
+     "lines": {
+      "casual": "아… 응, 맞는 말이야. 그럼 난 젤이나 마저 주울게!"
+     },
+     "voice": "fail",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": -5,
+     "emotionTag": "hurt",
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "fail",
+       "score": 3,
+       "note": "'아…'와 '젤이나'가 억지 밝음 속 서운함을 보여 ENFP의 상처 습관에 맞는다. 다만 느낌표가 검사기 실패를 남긴다.",
+       "flags": [
+        {
+         "axis": "tone",
+         "fit": "weak",
+         "lineID": "cand.1",
+         "reason": "끝의 느낌표 때문에 서운함이 밝게 덮여 기쁨처럼 읽힐 여지가 있다. 음성 검사기 PUNCT_EXCL_OVER 실패도 남아 있다."
+        }
+       ],
+       "runID": "6b0f8a9e-0068-4621-96a6-7e6311a4774d"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "fail",
+       "auto": "fail",
+       "score": 2,
+       "note": "hurt 점수인데 맞다고 받으며 밝게 끝나, 상처 반응으로 읽히지 않는다.",
+       "flags": [
+        {
+         "axis": "tone",
+         "fit": "misfit",
+         "lineID": "cand.1",
+         "reason": "상처(-5)인데 상대 말을 맞다고 받으며 젤을 줍겠다는 말이 밝게 끝나 기쁨처럼 들린다."
+        }
+       ],
+       "runID": "def74dfd-7056-4489-9677-6eeace35fbb9"
+      }
+     }
+    },
+    {
+     "candidateID": 2,
+     "optionID": "p3.common.m05.b3.choice.b",
+     "lines": {
+      "casual": "어, 장식부터? 응, 그럼 젤 마저 줍고 나도 거들게."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "반응어로 열고 가볍게 따르는 중립 반응이라 0점에 맞는다. 원고보다 과하지 않고, 젤 줍는 역할과도 이어진다.",
+       "flags": [],
+       "runID": "6b0f8a9e-0068-4621-96a6-7e6311a4774d"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "놀란 뒤 젤을 마치고 장식을 돕겠다는 말이 0점과 새얀 말투에 잘 맞는다.",
+       "flags": [],
+       "runID": "def74dfd-7056-4489-9677-6eeace35fbb9"
+      }
+     }
+    },
+    {
+     "candidateID": 3,
+     "optionID": "p3.common.m05.b3.choice.c",
+     "lines": {
+      "casual": "응, 얼른 물어보고 와. 돌아올 땐 젤 색깔 구분 다 끝나 있을걸?"
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "얼른 다녀오라는 말과 장난스러운 자신감이 0점, ENFP 말투, 공연 전 조급함에 모두 맞는다.",
+       "flags": [],
+       "runID": "6b0f8a9e-0068-4621-96a6-7e6311a4774d"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "물어보고 오라는 말과 젤 정리를 마치겠다는 예감이 0점과 새얀 결에 맞는다.",
+       "flags": [],
+       "runID": "def74dfd-7056-4489-9677-6eeace35fbb9"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "queue": "claude:claude-sonnet-5-5:xhigh",
+   "runID": "aaa1ec94-559e-4cd3-8de7-8bdc3468aec7",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b1",
+   "cast": "cast.04",
+   "speechTiers": [
+    "casual",
+    "polite"
+   ],
+   "provider": "claude",
+   "model": "claude-sonnet-5-5",
+   "effort": "xhigh",
+   "reported": [
+    "claude-sonnet-5-5"
+   ],
+   "elapsed": 25.5,
+   "costUSD": 0.1134,
+   "inputHash": "5e2f1374754778c8c52402fbf3323f1485af7410a1efcf673af08018e51b034a",
+   "outputSha256": "dd92ace3356920558b3b28de2e4f8cb166857b4bd3c1948521edbbd8fb6a9d07",
+   "format": "ok",
+   "formatErrors": [],
+   "candidates": [
+    {
+     "candidateID": 4,
+     "optionID": "p3.common.m05.b1.choice.a",
+     "lines": {
+      "casual": "그렇게 놓으면 문구 고르기가 좀 막막해지네. …일단 알겠어.",
+      "polite": "그렇게 놓으면 문구 고르기가 좀 막막해지네요. …일단 알겠어요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": -5,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "문구를 고르던 루아다운 아쉬움과 마지못한 수긍이 -5에 맞는다. 반말 판과 해요체 판의 뜻도 같다.",
+       "flags": [],
+       "runID": "6b0f8a9e-0068-4621-96a6-7e6311a4774d"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "문구 고르기가 막막해진다는 아쉬움 뒤에 받아들임이 있어 -5와 루아 결에 맞는다.",
+       "flags": [],
+       "runID": "def74dfd-7056-4489-9677-6eeace35fbb9"
+      }
+     }
+    },
+    {
+     "candidateID": 5,
+     "optionID": "p3.common.m05.b1.choice.b",
+     "lines": {
+      "casual": "이야기를 붙이면 뒷면 문구가 엽서마다 작은 창문이 될 것 같아. 바람 부는 날 읽으면 더 좋겠다.",
+      "polite": "이야기를 붙이면 뒷면 문구가 엽서마다 작은 창문이 될 것 같아요. 바람 부는 날 읽으면 더 좋겠어요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 5,
+     "emotionTag": "flutter",
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "엽서를 작은 창문에 비유한 상상과 바람 언급이 +5 설렘과 장면의 날씨에 잘 맞는다. 원고보다 생생하다.",
+       "flags": [],
+       "runID": "6b0f8a9e-0068-4621-96a6-7e6311a4774d"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "뒷면을 창문에 빗대고 바람을 얹은 말이 +5 설렘과 루아 목소리에 잘 맞는다.",
+       "flags": [],
+       "runID": "def74dfd-7056-4489-9677-6eeace35fbb9"
+      }
+     }
+    },
+    {
+     "candidateID": 6,
+     "optionID": "p3.common.m05.b1.choice.c",
+     "lines": {
+      "casual": "응, 알겠어. 놓이는 걸 보고 문구를 맞춰 볼게.",
+      "polite": "네, 알겠어요. 놓이는 걸 보고 문구를 맞춰 볼게요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "새얀이 놓는 걸 보고 문구를 맞추겠다는 중립 반응이라 흐름이 자연스럽다. '놓이는 걸'은 조금 어색하다.",
+       "flags": [],
+       "runID": "6b0f8a9e-0068-4621-96a6-7e6311a4774d"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "놓인 자리를 보고 문구를 맞추겠다는 말이 0점과 앞 장면의 루아 역할에 이어진다.",
+       "flags": [],
+       "runID": "def74dfd-7056-4489-9677-6eeace35fbb9"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "queue": "claude:claude-sonnet-5-5:xhigh",
+   "runID": "ef0f2095-e091-4edf-b041-596cbad3dd42",
+   "event": "p3.common.m03",
+   "beat": "p3.common.m03.b4",
+   "cast": "cast.08",
+   "speechTiers": [
+    "polite"
+   ],
+   "provider": "claude",
+   "model": "claude-sonnet-5-5",
+   "effort": "xhigh",
+   "reported": [
+    "claude-sonnet-5-5"
+   ],
+   "elapsed": 39.3,
+   "costUSD": 0.1384,
+   "inputHash": "e7ec40353802b43057c8ece3e1db6d60f2ea1b1cdd39d4dc6c860fd692358147",
+   "outputSha256": "85a90d9f8e462aa44e1bf600c55741c7b4345176040b1c1cb38704babbbad630",
+   "format": "failed",
+   "formatErrors": [
+    {
+     "code": "F005",
+     "message": "output shape mismatch: $.reactions"
+    }
+   ],
+   "candidates": []
+  },
+  {
+   "queue": "claude:claude-haiku-5-5:xhigh",
+   "runID": "ee1df81e-9034-4197-8b28-b77b2b3c7c1b",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b3",
+   "cast": "cast.01",
+   "speechTiers": [
+    "casual"
+   ],
+   "provider": "claude",
+   "model": "claude-haiku-5-5",
+   "effort": "xhigh",
+   "reported": [
+    "claude-haiku-5-5"
+   ],
+   "elapsed": 50.1,
+   "costUSD": 0.0096,
+   "inputHash": "8dc9735a1d5fb4f4e89c53f905e8fa070a79dde15b02d2a192ac910f3c4d9b80",
+   "outputSha256": "11f9e2c5cf2efb86b4ba6ae039acccc15ead9a1cbfe175bc0800adc5605b9a6a",
+   "format": "ok",
+   "formatErrors": [],
+   "candidates": [
+    {
+     "candidateID": 1,
+     "optionID": "p3.common.m05.b3.choice.a",
+     "lines": {
+      "casual": "어... 괜찮아! 나는 젤부터 주울게."
+     },
+     "voice": "fail",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": -5,
+     "emotionTag": "hurt",
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "fail",
+       "score": 3,
+       "note": "'어...' 뒤의 억지로 밝은 '괜찮아!'가 ENFP의 hurt 표현과 맞고, 젤 줍기 역할도 이어진다. 문장부호만 손보면 된다.",
+       "flags": [
+        {
+         "axis": "tone",
+         "fit": "weak",
+         "lineID": "cand.1",
+         "reason": "망설임 뒤 억지 밝음은 hurt에 맞지만, ASCII 말줄임표와 느낌표 과다로 음성 검사 실패가 났으니 고쳐야 한다."
+        }
+       ],
+       "runID": "ebdfa00e-46c4-4049-baf4-1e2a269c0681"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "fail",
+       "auto": "fail",
+       "score": 2,
+       "note": "-5 상처인데 상자 수리를 받아들이지 않고 밝게 젤부터 주우겠다고 해서 제 할 일 고수로 들린다.",
+       "flags": [
+        {
+         "axis": "tone",
+         "fit": "misfit",
+         "lineID": "cand.1",
+         "reason": "-5(hurt)인데 상자 우선을 받아 넘기지 않고 괜찮다며 젤부터 주운다고 해서 상처가 안 읽힌다."
+        },
+        {
+         "axis": "flow",
+         "fit": "misfit",
+         "lineID": "cand.1",
+         "reason": "같은 선택에서 나츠와 루아는 상자 수리로 모이는데, 새얀만 젤부터 주우겠다고 해 선택 합의가 깨진다."
+        }
+       ],
+       "runID": "f1f8e061-679e-4f1b-bfa6-c294123cbce9"
+      }
+     }
+    },
+    {
+     "candidateID": 2,
+     "optionID": "p3.common.m05.b3.choice.b",
+     "lines": {
+      "casual": "오, 장식 살리면 무대가 더 예뻐질걸! 근데 공연 얼마나 남았지?"
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "장식 살리기에 호의를 보이면서 공연 시간을 걱정해, 0점의 담백함과 b3의 조급한 분위기를 함께 살린다. 반응어로 시작하는 습관도 맞다.",
+       "flags": [],
+       "runID": "ebdfa00e-46c4-4049-baf4-1e2a269c0681"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 3,
+       "note": "0점치고 감탄이 크다. 공연 시간 질문은 조급한 장면과 맞지만 장식 칭찬은 한 톤 밝다.",
+       "flags": [
+        {
+         "axis": "tone",
+         "fit": "weak",
+         "lineID": "cand.2",
+         "reason": "0점인데 오, 예뻐질걸이 기쁨에 가까워 가벼운 동의보다 온도가 높다."
+        }
+       ],
+       "runID": "f1f8e061-679e-4f1b-bfa6-c294123cbce9"
+      }
+     }
+    },
+    {
+     "candidateID": 3,
+     "optionID": "p3.common.m05.b3.choice.c",
+     "lines": {
+      "casual": "그래, 물어보고 와! 나는 젤부터 색깔별로 주워 둘게."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "원고와 거의 같은 뜻의 중립 반응이고, 젤을 색깔별로 줍던 역할과 이어진다. 원고보다 크게 나아진 점은 없다.",
+       "flags": [],
+       "runID": "ebdfa00e-46c4-4049-baf4-1e2a269c0681"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "반말로 젤 정리를 이어 가 선택과 역할에 잘 맞는다. 원고와 가깝고 흐름도 유지한다.",
+       "flags": [],
+       "runID": "f1f8e061-679e-4f1b-bfa6-c294123cbce9"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "queue": "claude:claude-haiku-5-5:xhigh",
+   "runID": "708f6fc6-4b92-4fa4-a683-debcf3581239",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b1",
+   "cast": "cast.04",
+   "speechTiers": [
+    "casual",
+    "polite"
+   ],
+   "provider": "claude",
+   "model": "claude-haiku-5-5",
+   "effort": "xhigh",
+   "reported": [
+    "claude-haiku-5-5"
+   ],
+   "elapsed": 39.4,
+   "costUSD": 0.0084,
+   "inputHash": "04922cf5f09c3cf837e472b7747042acd0095c318f35fbd8e02f17c4d25c2437",
+   "outputSha256": "7555e71f802c826ffaf307d127ab944edeffdf070244e894a3ee10882bb4f99e",
+   "format": "ok",
+   "formatErrors": [],
+   "candidates": [
+    {
+     "candidateID": 4,
+     "optionID": "p3.common.m05.b1.choice.a",
+     "lines": {
+      "casual": "그럼 그렇게 해. 빨리 끝나긴 하겠다.",
+      "polite": "그럼 그렇게 해요. 빨리 끝나긴 하겠네요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": -5,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 3,
+       "note": "'그럼 그렇게 해'와 '-긴 하겠다'로 서운함을 조용히 내비쳐 -5와 INFP에 맞는다. 다만 문구를 고르던 루아의 아쉬움과는 덜 이어진다.",
+       "flags": [],
+       "runID": "ebdfa00e-46c4-4049-baf4-1e2a269c0681"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 3,
+       "note": "-5의 체념은 읽히나 문구가 묻힌 아쉬움이 없고, 빨리 끝나겠다는 말은 루아치고 실무적이다.",
+       "flags": [
+        {
+         "axis": "tone",
+         "fit": "weak",
+         "lineID": "cand.4",
+         "reason": "-5 체념은 있으나 아쉬움이 약하고, 빨리 끝나긴 하겠다는 말은 실무 긍정으로도 들린다."
+        },
+        {
+         "axis": "flow",
+         "fit": "weak",
+         "lineID": "cand.4",
+         "reason": "앞에서 문구가 진열에 달렸다고 해 놓고, 가격 나눔을 시간 문제로만 받아 앞 대사와 끊긴다."
+        }
+       ],
+       "runID": "f1f8e061-679e-4f1b-bfa6-c294123cbce9"
+      }
+     }
+    },
+    {
+     "candidateID": 5,
+     "optionID": "p3.common.m05.b1.choice.b",
+     "lines": {
+      "casual": "엽서 한 장이 작은 창문 같아지겠다. 그 창을 하나씩 열어 볼 사람이 생기면 기대돼.",
+      "polite": "엽서 한 장이 작은 창문 같아지겠어요. 그 창을 하나씩 열어 볼 사람이 생기면 기대돼요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 5,
+     "emotionTag": "flutter",
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "엽서를 작은 창문에 빗대 설렘을 드러내므로 +5 flutter와 INFP 결에 잘 맞는다. '사람이 생기면 기대돼'는 조금 어색하다.",
+       "flags": [],
+       "runID": "ebdfa00e-46c4-4049-baf4-1e2a269c0681"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "+5 설렘이 창문 비유와 기대돼로 따뜻하게 읽히고, 루아 말투와 즐거운 준비 분위기에도 맞다.",
+       "flags": [],
+       "runID": "f1f8e061-679e-4f1b-bfa6-c294123cbce9"
+      }
+     }
+    },
+    {
+     "candidateID": 6,
+     "optionID": "p3.common.m05.b1.choice.c",
+     "lines": {
+      "casual": "알겠어. 그럼 나는 하던 거 마저 끝낼게.",
+      "polite": "알겠어요. 그럼 저는 하던 거 마저 끝낼게요."
+     },
+     "voice": "warn",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 3,
+       "note": "담담한 중립 반응이고 두 판의 뜻이 같다. 체커 경고는 나는/저는 차이로 보인다. '하던 거'는 원고의 문구 고르기보다 막연하다.",
+       "flags": [],
+       "runID": "ebdfa00e-46c4-4049-baf4-1e2a269c0681"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 3,
+       "note": "0점의 짧은 수긍으로 하던 일을 이어 가 흐름은 유지한다. 하던 거가 원고의 문구보다 헐겁다.",
+       "flags": [],
+       "runID": "f1f8e061-679e-4f1b-bfa6-c294123cbce9"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "queue": "claude:claude-haiku-5-5:xhigh",
+   "runID": "980ae05c-f7c3-4b65-9376-103f5bad4d3b",
+   "event": "p3.common.m03",
+   "beat": "p3.common.m03.b4",
+   "cast": "cast.08",
+   "speechTiers": [
+    "polite"
+   ],
+   "provider": "claude",
+   "model": "claude-haiku-5-5",
+   "effort": "xhigh",
+   "reported": [
+    "claude-haiku-5-5"
+   ],
+   "elapsed": 41.4,
+   "costUSD": 0.0089,
+   "inputHash": "771031d8f0e0da11da65e210167fe39a0e09a627a9392b6a7c1e1b626b01d1e5",
+   "outputSha256": "ed167b9c88c9add378dc835d3df0d78c2e9f9080d16bbe26ff883bd961d6bf4f",
+   "format": "ok",
+   "formatErrors": [],
+   "candidates": [
+    {
+     "candidateID": 7,
+     "optionID": "p3.common.m03.b4.choice.a",
+     "lines": {
+      "polite": "네, 날짜랑 장소부터 보면 돼요. 그게 제일 빨라요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 5,
+     "emotionTag": "flutter",
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "첫 만남 해요체로 짧고 실용적인 동의를 해 ISTP다운 호감을 보인다. 손을 멈춘 서술과도 맞고, 설렘은 담백하게 드러난다.",
+       "flags": [],
+       "runID": "c048621b-b0f6-46e1-847c-ca1b9e269cf4"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "일정부터 보자는 말에 날짜와 장소가 제일 빠르다고 받아, +5를 나츠다운 실무 동의로 보여 준다.",
+       "flags": [],
+       "runID": "03037509-ea87-4c1e-9ed3-71821ddbdaf0"
+      }
+     }
+    },
+    {
+     "candidateID": 8,
+     "optionID": "p3.common.m03.b4.choice.b",
+     "lines": {
+      "polite": "그건 막연해요. 뭘 만들지 정해야 얘기가 되죠."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": -5,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "fail",
+       "auto": "fail",
+       "score": 2,
+       "note": "직설적이고 차가운 반응은 -5와 성격에 맞다. 하지만 같은 선택의 '말없이' 서술과 충돌해 그대로는 넣을 수 없다.",
+       "flags": [
+        {
+         "axis": "flow",
+         "fit": "misfit",
+         "lineID": "cand.8",
+         "reason": "선택 b 서술은 나츠가 '말없이' 부스 다리를 마저 접었다고 하므로, 추가되는 대사가 이 서술과 정면으로 어긋난다."
+        }
+       ],
+       "runID": "c048621b-b0f6-46e1-847c-ca1b9e269cf4"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "fail",
+       "auto": "fail",
+       "score": 2,
+       "note": "막연하다며 자르는 찬 기분은 -5에 맞지만, 말없이 접는 원고와 함께 두면 쓸 수 없다.",
+       "flags": [
+        {
+         "axis": "flow",
+         "fit": "misfit",
+         "lineID": "cand.8",
+         "reason": "같은 선택 서술에서 나츠가 말없이 부스 다리를 접는데, 대사가 그 침묵과 정면으로 어긋난다."
+        }
+       ],
+       "runID": "03037509-ea87-4c1e-9ed3-71821ddbdaf0"
+      }
+     }
+    },
+    {
+     "candidateID": 9,
+     "optionID": "p3.common.m03.b4.choice.c",
+     "lines": {
+      "polite": "알겠어요. 다리는 제가 마저 접을게요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "부스 다리를 마저 접는 중립 반응이라 0점과 장면에 맞다. 다만 말없는 행동에 '알겠어요'로 답하는 연결은 약간 어색하다.",
+       "flags": [],
+       "runID": "c048621b-b0f6-46e1-847c-ca1b9e269cf4"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "안내지만 받아 둔 뒤 다리는 내가 접겠다는 말은 0점의 담담함과 정리 중인 손과 맞는다.",
+       "flags": [],
+       "runID": "03037509-ea87-4c1e-9ed3-71821ddbdaf0"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "queue": "prod",
+   "runID": "029cf7af-e09f-45a8-9e4b-2d81693f9c36",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b3",
+   "cast": "cast.01",
+   "speechTiers": [
+    "casual"
+   ],
+   "provider": "grok",
+   "model": "grok-4.7",
+   "effort": "xhigh",
+   "reported": [],
+   "elapsed": 4.635,
+   "costUSD": null,
+   "inputHash": "497382616c8206a81181bb983c28a560166859b7e0af36186920381a4087f6f1",
+   "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "format": "failed",
+   "formatErrors": [
+    {
+     "code": "F001",
+     "message": "no agent text"
+    }
+   ],
+   "candidates": []
+  },
+  {
+   "queue": "prod",
+   "runID": "70e28fab-d084-4bf9-9358-11d3729cce7b",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b3",
+   "cast": "cast.01",
+   "speechTiers": [
+    "casual"
+   ],
+   "provider": "grok",
+   "model": "grok-4.7",
+   "effort": "xhigh",
+   "reported": [],
+   "elapsed": 5.792,
+   "costUSD": null,
+   "inputHash": "497382616c8206a81181bb983c28a560166859b7e0af36186920381a4087f6f1",
+   "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "format": "failed",
+   "formatErrors": [
+    {
+     "code": "F001",
+     "message": "no agent text"
+    }
+   ],
+   "candidates": []
+  },
+  {
+   "queue": "prod",
+   "runID": "8b85c830-777b-4fa1-8e93-6de786067a6e",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b3",
+   "cast": "cast.01",
+   "speechTiers": [
+    "casual"
+   ],
+   "provider": "grok",
+   "model": "grok-4.7",
+   "effort": "xhigh",
+   "reported": [
+    "grok-4.7-build"
+   ],
+   "elapsed": 305.526,
+   "costUSD": null,
+   "inputHash": "497382616c8206a81181bb983c28a560166859b7e0af36186920381a4087f6f1",
+   "outputSha256": "35ac769b990f1173f67ec09ffae09be4e4382a05d9bccd874ac8b353fdc330c0",
+   "format": "ok",
+   "formatErrors": [],
+   "candidates": [
+    {
+     "candidateID": 1,
+     "optionID": "p3.common.m05.b3.choice.a",
+     "lines": {
+      "casual": "아, 괜찮아. 고치는 동안 젤 색깔은 나중에 내가 할게."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": -5,
+     "emotionTag": "hurt",
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 3,
+       "note": "억지 밝음으로 hurt를 보여 ENFP 습관에 맞고 루아와의 중복도 없앴다. 다만 서운함이 약하고 '고치는 동안…나중에'가 어색하다.",
+       "flags": [
+        {
+         "axis": "tone",
+         "fit": "weak",
+         "lineID": "cand.1",
+         "reason": "hurt가 '괜찮아'의 억지 밝음으로만 암시되어 서운함이 약하게 읽힌다."
+        }
+       ],
+       "runID": "f68e1330-5ff5-40a6-8c62-cfc0d808a265"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 3,
+       "note": "상처인데 괜찮다고 하고 젤 일로 넘어가, 장식이 아깝다는 원고보다 서운함이 약하다.",
+       "flags": [
+        {
+         "axis": "tone",
+         "fit": "weak",
+         "lineID": "cand.1",
+         "reason": "상처(-5) 반응이 ‘아, 괜찮아’와 젤 작업 약속으로만 가 서운함이 거의 안 읽힌다."
+        }
+       ],
+       "runID": "788fcdd7-41f5-4aa4-aab9-33dffe124b56"
+      }
+     }
+    },
+    {
+     "candidateID": 2,
+     "optionID": "p3.common.m05.b3.choice.b",
+     "lines": {
+      "casual": "어, 응. 장식 옆에 비슷한 색 젤을 모아 둘게."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "0점에 맞는 담담한 동의로, 원고의 과한 감탄과 루아 대사 반복을 피했다. 젤을 장식 옆에 모으는 의도는 조금 흐릿하다.",
+       "flags": [],
+       "runID": "f68e1330-5ff5-40a6-8c62-cfc0d808a265"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "0점에 맞게 짧게 받고, 장식 옆에 젤을 모아 두겠다는 역할과도 맞다.",
+       "flags": [],
+       "runID": "788fcdd7-41f5-4aa4-aab9-33dffe124b56"
+      }
+     }
+    },
+    {
+     "candidateID": 3,
+     "optionID": "p3.common.m05.b3.choice.c",
+     "lines": {
+      "casual": "응, 알겠어. 이 젤 색은 내가 마저 맞춰 볼게."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "0점 중립 반응으로 젤 정리 역할을 자연스럽게 잇는다. 플레이어가 물으러 가는 행동에 대한 반응은 원고보다 덜 구체적이다.",
+       "flags": [],
+       "runID": "f68e1330-5ff5-40a6-8c62-cfc0d808a265"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "물어보러 가자는 말에 수긍하고 젤 색을 맞추겠다 해 0점과 역할에 맞다.",
+       "flags": [],
+       "runID": "788fcdd7-41f5-4aa4-aab9-33dffe124b56"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "queue": "prod",
+   "runID": "430614de-6e1b-4a89-9e00-1b336c6ea2f4",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b1",
+   "cast": "cast.04",
+   "speechTiers": [
+    "polite",
+    "casual"
+   ],
+   "provider": "grok",
+   "model": "grok-4.7",
+   "effort": "xhigh",
+   "reported": [],
+   "elapsed": 26.795,
+   "costUSD": null,
+   "inputHash": "1788dc9c91842ade9ffd6c790549210e8fd234667824ec24e0f2a4e432774277",
+   "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "format": "failed",
+   "formatErrors": [
+    {
+     "code": "F001",
+     "message": "no agent text"
+    }
+   ],
+   "candidates": []
+  },
+  {
+   "queue": "prod",
+   "runID": "7217b2b9-6d0d-4898-ab34-59338039b6a3",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b1",
+   "cast": "cast.04",
+   "speechTiers": [
+    "polite",
+    "casual"
+   ],
+   "provider": "grok",
+   "model": "grok-4.7",
+   "effort": "xhigh",
+   "reported": [
+    "grok-4.7-build"
+   ],
+   "elapsed": 311.252,
+   "costUSD": null,
+   "inputHash": "1788dc9c91842ade9ffd6c790549210e8fd234667824ec24e0f2a4e432774277",
+   "outputSha256": "ff212ebd0df857c8e723d3ebaf5a07f039505348a64a0495725d61b9d51720af",
+   "format": "ok",
+   "formatErrors": [],
+   "candidates": [
+    {
+     "candidateID": 4,
+     "optionID": "p3.common.m05.b1.choice.a",
+     "lines": {
+      "casual": "가격별로 놓으면 문구가 뒤에 남네. 나는 그게 조금 아쉬워.",
+      "polite": "가격별로 놓으면 문구가 뒤에 남네요. 저는 그게 조금 아쉬워요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": -5,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "고르던 문구가 뒤로 밀리는 아쉬움을 담아 -5와 INFP 결에 맞는다. 두 판의 뜻이 같고, 말단계도 선배 관계와 단계에 맞다.",
+       "flags": [],
+       "runID": "f68e1330-5ff5-40a6-8c62-cfc0d808a265"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "가격 진열에 문구가 밀린다는 아쉬움이 -5와 앞 대사, 목소리에 잘 맞는다.",
+       "flags": [],
+       "runID": "788fcdd7-41f5-4aa4-aab9-33dffe124b56"
+      }
+     }
+    },
+    {
+     "candidateID": 5,
+     "optionID": "p3.common.m05.b1.choice.b",
+     "lines": {
+      "casual": "엽서마다 다른 이야기가 붙는 거구나. 고르던 문구를 그 첫 줄로 두면 좋겠어.",
+      "polite": "엽서마다 다른 이야기가 붙는 거군요. 고르던 문구를 그 첫 줄로 두면 좋겠어요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 5,
+     "emotionTag": "flutter",
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "자기 문구를 이야기 첫 줄로 잇자고 반겨 +5에 맞고 두 판도 일치한다. 설렘은 조용하지만 INFP 결에 맞다.",
+       "flags": [],
+       "runID": "f68e1330-5ff5-40a6-8c62-cfc0d808a265"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "이야기 진열에 마음이 움직이고 고르던 문구를 보태 +5 설렘에 가깝다.",
+       "flags": [],
+       "runID": "788fcdd7-41f5-4aa4-aab9-33dffe124b56"
+      }
+     }
+    },
+    {
+     "candidateID": 6,
+     "optionID": "p3.common.m05.b1.choice.c",
+     "lines": {
+      "casual": "알겠어. 뒷면 문구는 이어서 고를게.",
+      "polite": "알겠어요. 뒷면 문구는 이어서 고를게요."
+     },
+     "voice": "pass",
+     "score": "match",
+     "tag": "ok",
+     "ruleDelta": 0,
+     "emotionTag": null,
+     "reviews": {
+      "claude:claude-opus-5-5:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 4,
+       "note": "0점에 맞는 담담한 수락으로 문구 고르기 역할을 잇는다. 반말 기본판과 해요체 판의 뜻이 같고, 원고와 비슷한 수준이다.",
+       "flags": [],
+       "runID": "f68e1330-5ff5-40a6-8c62-cfc0d808a265"
+      },
+      "grok:grok-4.6:xhigh": {
+       "verdict": "pass",
+       "auto": "pass",
+       "score": 5,
+       "note": "결정을 넘긴 말에 짧게 받고 문구를 이어 고르겠다는 0점 반응이 알맞다.",
+       "flags": [],
+       "runID": "788fcdd7-41f5-4aa4-aab9-33dffe124b56"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "queue": "prod",
+   "runID": "e0d33c85-6b12-462a-9059-7b5d0527b628",
+   "event": "p3.common.m05",
+   "beat": "p3.common.m05.b1",
+   "cast": "cast.04",
+   "speechTiers": [
+    "polite",
+    "casual"
+   ],
+   "provider": "grok",
+   "model": "grok-4.7",
+   "effort": "xhigh",
+   "reported": [],
+   "elapsed": 5.796,
+   "costUSD": null,
+   "inputHash": "1788dc9c91842ade9ffd6c790549210e8fd234667824ec24e0f2a4e432774277",
+   "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "format": "failed",
+   "formatErrors": [
+    {
+     "code": "F001",
+     "message": "no agent text"
+    }
+   ],
+   "candidates": []
+  }
+ ],
+ "reviewRuns": [
+  {
+   "queue": "grok:grok-4.6:xhigh",
+   "runID": "c3f3de78-bcbb-498d-b4b0-f58d0668cb4c",
+   "reviewer": "claude:claude-opus-5-5:xhigh",
+   "host": "claude-cli",
+   "reported": "claude-opus-5-5",
+   "inputHash": "c9bda8d91c90290676b2a74a195bfdcaec277a57ab335b53c3a0fecfd0ad712a",
+   "outputSha256": "fb44336e6ca0545644802a68f2d2ccf1435a20e52891aaa2c508b6e40824f472",
+   "candidates": 6,
+   "elapsed": 66.6,
+   "costUSD": 0.3556
+  },
+  {
+   "queue": "grok:grok-4.6:xhigh",
+   "runID": "0ad9ed3c-cb99-4abb-88bd-1559a1e047e2",
+   "reviewer": "claude:claude-opus-5-5:xhigh",
+   "host": "claude-cli",
+   "reported": "claude-opus-5-5",
+   "inputHash": "ed193e71b676c807ba7af59770d6f0c81610c992c852fe8f9b7976966ec8eb7b",
+   "outputSha256": "f8d2bb6edab763d2be1df2a068756bc164b6d29c3e5844bc482c3687af6ea904",
+   "candidates": 3,
+   "elapsed": 32.0,
+   "costUSD": 0.2794
+  },
+  {
+   "queue": "grok:grok-4.6:xhigh",
+   "runID": "af883619-5b04-46a0-9067-a8d6f3c97137",
+   "reviewer": "grok:grok-4.6:xhigh",
+   "host": "native-grok",
+   "reported": "grok-4.6-build",
+   "inputHash": "83b7a9870b5af6fd286f3aba39293b77d23970ecd652289beb74059fbc22ec13",
+   "outputSha256": "4ffc452597de5da458fd6b0c419d9e2f9519e2700359beed9562525125bcc297",
+   "candidates": 6,
+   "elapsed": 185.043,
+   "costUSD": null
+  },
+  {
+   "queue": "grok:grok-4.6:xhigh",
+   "runID": "9796bdf0-8197-4f0a-a8e7-a9f9d2f5ce2e",
+   "reviewer": "grok:grok-4.6:xhigh",
+   "host": "native-grok",
+   "reported": "grok-4.6-build",
+   "inputHash": "aaaba25a5542c4a39fd6abf0e48d20964cde860918460626fa5d377e6d44bff1",
+   "outputSha256": "f671e1a00f080dd1fe12c4698c71c6f653a2522e6a675c0a10f9e2f44f2557ab",
+   "candidates": 3,
+   "elapsed": 138.578,
+   "costUSD": null
+  },
+  {
+   "queue": "grok:grok-4.7:xhigh",
+   "runID": "742b71ce-eac5-478c-b975-045b183a1e45",
+   "reviewer": "claude:claude-opus-5-5:xhigh",
+   "host": "claude-cli",
+   "reported": "claude-opus-5-5",
+   "inputHash": "7a5fe5c9385060edc662d896d085f7e74ab35a758f88256d9fcb5fa52d1668ce",
+   "outputSha256": "498c060223b28406273c4cb09ad958b44abe41af6f143e51c56b1cda3c0259ad",
+   "candidates": 3,
+   "elapsed": 35.0,
+   "costUSD": 0.2793
+  },
+  {
+   "queue": "grok:grok-4.7:xhigh",
+   "runID": "b58a664c-19b9-48f1-b07a-35619ef6d2e1",
+   "reviewer": "claude:claude-opus-5-5:xhigh",
+   "host": "claude-cli",
+   "reported": "claude-opus-5-5",
+   "inputHash": "acc842c6598ad1c834e77347e38339cec055da32a09182a347111c9051076e6d",
+   "outputSha256": "3ed125e23068959ae9adff4011e81f0cc1fb95772c9ea4719d204bb4e95c2c62",
+   "candidates": 3,
+   "elapsed": 31.1,
+   "costUSD": 0.2678
+  },
+  {
+   "queue": "grok:grok-4.7:xhigh",
+   "runID": "e34882db-4204-49ec-9903-cc9934aaef46",
+   "reviewer": "grok:grok-4.6:xhigh",
+   "host": "native-grok",
+   "reported": "grok-4.6-build",
+   "inputHash": "76001c3b250931f6c95acfd8817b32d3e1426e566d630b8a80ae89d14296fd30",
+   "outputSha256": "1a0e26dd9cb0206c9fd69f6c2619b4465f12252850fad506cd6e8c6a200c0fc4",
+   "candidates": 3,
+   "elapsed": 110.195,
+   "costUSD": null
+  },
+  {
+   "queue": "grok:grok-4.7:xhigh",
+   "runID": "04faa61b-2c33-409a-be3c-76c46ce3c372",
+   "reviewer": "grok:grok-4.6:xhigh",
+   "host": "native-grok",
+   "reported": "grok-4.6-build",
+   "inputHash": "d2506f9e3a12c00cf0b266b1726abddc047255ddd5b87909cc6708bdfd08d519",
+   "outputSha256": "ea87c15fe6359ee80e82b3894eb867d18752b432e78a6b3f84f3ed802a392377",
+   "candidates": 3,
+   "elapsed": 148.634,
+   "costUSD": null
+  },
+  {
+   "queue": "claude:claude-opus-5-5:xhigh",
+   "runID": "eda16c19-f941-4278-bf15-55149c443074",
+   "reviewer": "claude:claude-opus-5-5:xhigh",
+   "host": "claude-cli",
+   "reported": "claude-opus-5-5",
+   "inputHash": "5f3174415cc90bf230bc721e94977388eb0a4426e87485678bbff4c58aeb0031",
+   "outputSha256": "b1c92791b53c8824043003c4d679976f246c9362e4b718bf65c0a05e18cbd922",
+   "candidates": 6,
+   "elapsed": 60.1,
+   "costUSD": 0.3461
+  },
+  {
+   "queue": "claude:claude-opus-5-5:xhigh",
+   "runID": "47e2e7fd-ad17-4d3d-bb32-233a46a8fcef",
+   "reviewer": "grok:grok-4.6:xhigh",
+   "host": "native-grok",
+   "reported": "grok-4.6-build",
+   "inputHash": "71f69b27ae0b6f77f143a7390761d670bee5d38433041c2c9f3de9fce8abb603",
+   "outputSha256": "8332428df0c36b343f3c345da689da8f3f12244845976cb6053e631047c9d509",
+   "candidates": 6,
+   "elapsed": 177.651,
+   "costUSD": null
+  },
+  {
+   "queue": "claude:claude-sonnet-5-5:xhigh",
+   "runID": "6b0f8a9e-0068-4621-96a6-7e6311a4774d",
+   "reviewer": "claude:claude-opus-5-5:xhigh",
+   "host": "claude-cli",
+   "reported": "claude-opus-5-5",
+   "inputHash": "a97415a3983bfbb4e77a2fab4bc992e93b4d5f46da2d4459a3c27ad0c5a2f9d0",
+   "outputSha256": "c973108876ca858c93d80430c02b8c5cc2b57d10a54a9fcfacd3c2d418fcee53",
+   "candidates": 6,
+   "elapsed": 65.7,
+   "costUSD": 0.3512
+  },
+  {
+   "queue": "claude:claude-sonnet-5-5:xhigh",
+   "runID": "def74dfd-7056-4489-9677-6eeace35fbb9",
+   "reviewer": "grok:grok-4.6:xhigh",
+   "host": "native-grok",
+   "reported": "grok-4.6-build",
+   "inputHash": "23098de7da6f52fc62318a74ab19738d8268656fc6b3a37138f6102777ff95b5",
+   "outputSha256": "deed72db8ad3394b214dae541dbab4cee99526556e6633ca10ea45d542e8e42a",
+   "candidates": 6,
+   "elapsed": 217.245,
+   "costUSD": null
+  },
+  {
+   "queue": "claude:claude-haiku-5-5:xhigh",
+   "runID": "ebdfa00e-46c4-4049-baf4-1e2a269c0681",
+   "reviewer": "claude:claude-opus-5-5:xhigh",
+   "host": "claude-cli",
+   "reported": "claude-opus-5-5",
+   "inputHash": "1203d2ce86fc604152ec2fffdc35d6975878f9ea61170c557229a44c84ef644c",
+   "outputSha256": "8d55f0c1731b55ef5665c89fc2c2800ccb3ce61db40e27e6b3e1c6b72a15053a",
+   "candidates": 6,
+   "elapsed": 82.0,
+   "costUSD": 0.3879
+  },
+  {
+   "queue": "claude:claude-haiku-5-5:xhigh",
+   "runID": "c048621b-b0f6-46e1-847c-ca1b9e269cf4",
+   "reviewer": "claude:claude-opus-5-5:xhigh",
+   "host": "claude-cli",
+   "reported": "claude-opus-5-5",
+   "inputHash": "2e21173f2a99d1f88268d22119641013d495a478b7cdb6b07f57ab47e986699a",
+   "outputSha256": "bc737b5c1714262829777b1db3fcbbfa63f2b4f18b6f09324ee17848c7437ebc",
+   "candidates": 3,
+   "elapsed": 46.1,
+   "costUSD": 0.3054
+  },
+  {
+   "queue": "claude:claude-haiku-5-5:xhigh",
+   "runID": "f1f8e061-679e-4f1b-bfa6-c294123cbce9",
+   "reviewer": "grok:grok-4.6:xhigh",
+   "host": "native-grok",
+   "reported": "grok-4.6-build",
+   "inputHash": "5b62a22cf94a89969e473ec9d7089ee3e1e23ee0988289a851c626d42eb750f5",
+   "outputSha256": "661989866f985e2d8009bae72c5ea09350d5762059a37600c5fb3aca5cf5cf19",
+   "candidates": 6,
+   "elapsed": 239.578,
+   "costUSD": null
+  },
+  {
+   "queue": "claude:claude-haiku-5-5:xhigh",
+   "runID": "03037509-ea87-4c1e-9ed3-71821ddbdaf0",
+   "reviewer": "grok:grok-4.6:xhigh",
+   "host": "native-grok",
+   "reported": "grok-4.6-build",
+   "inputHash": "993ab5aac12e45568563e8fcdf907daefe460fe4ca0dd15a7b84e7b768f5d50a",
+   "outputSha256": "270534bd4d9afa7016bd54387aa4fe2c3a2b5a932a8f0d7d7b7584d21d0157c4",
+   "candidates": 3,
+   "elapsed": 256.97,
+   "costUSD": null
+  },
+  {
+   "queue": "prod",
+   "runID": "f68e1330-5ff5-40a6-8c62-cfc0d808a265",
+   "reviewer": "claude:claude-opus-5-5:xhigh",
+   "host": "claude-cli",
+   "reported": "claude-opus-5-5",
+   "inputHash": "6b06c980323dcc08e83df3e1436ef0156d6782297b920cfeb0ec87ad5e3bae0f",
+   "outputSha256": "8ceef165c74ba5984c0297ba7be29a182119b2a4648c49fdf9d711e89fc7e036",
+   "candidates": 6,
+   "elapsed": 80.6,
+   "costUSD": 0.3874
+  },
+  {
+   "queue": "prod",
+   "runID": "788fcdd7-41f5-4aa4-aab9-33dffe124b56",
+   "reviewer": "grok:grok-4.6:xhigh",
+   "host": "native-grok",
+   "reported": "grok-4.6-build",
+   "inputHash": "111083452a54ff43e223a58bc9548cfcf9986b498e38d09fb910b4051b67d4ad",
+   "outputSha256": "ebf8013fcc78629e1cb33c7bfb278bbe7df99a1a997567246b00d66f2b456f49",
+   "candidates": 6,
+   "elapsed": 174.945,
+   "costUSD": null
+  }
+ ]
+}

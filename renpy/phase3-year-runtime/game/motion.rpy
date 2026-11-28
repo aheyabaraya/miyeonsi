@@ -93,7 +93,8 @@ init -9 python:
             if run_state.get('mode') != 'story':
                 return None
             event_id = (run_state.get('cursor') or {}).get('eventID')
-        video = (catalog['events'].get(event_id) or {}).get('video') if event_id else None
+        node = current_node()
+        video = narrative_core.beat_meta(catalog, node, 'video') if node and node.get('eventID') == event_id else (catalog['events'].get(event_id) or {}).get('video')
         if not video or not renpy.loadable(video.get('path', '')):
             return None
         return video
@@ -145,8 +146,7 @@ init -9 python:
         # Top-right badge: date · weather · clock · place. Weather/clock/place come
         # from the event's exported sceneInfo (scene-fill); events without it show the date.
         node = current_node()
-        event = catalog['events'].get(node.get('eventID')) if node else None
-        info = (event or {}).get('sceneInfo') or {}
+        info = narrative_core.beat_meta(catalog, node, 'sceneInfo') or {}
         # A scene may sit on another day than its calendar entry (October: the night before).
         day = datetime.date.fromisoformat(info.get('date') or narrative_core.date_for(run_state, catalog))
         parts = ["%d년 %d월 %d일 %s" % (day.year, day.month, day.day, "월화수목금토일"[day.weekday()])]

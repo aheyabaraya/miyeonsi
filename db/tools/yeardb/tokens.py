@@ -8,7 +8,7 @@ DEFAULT_LOCALE = 'ko'
 
 # Longest first. Complete supported suffix list from CHANGE_MGMT_SPEC §4.
 PARTICLES_LONGEST = (
-    '이야', '이랑', '으로', '에게', '은', '는', '이', '가', '을', '를',
+    '에게서', '이야', '이랑', '으로', '에게', '은', '는', '이', '가', '을', '를',
     '과', '와', '아', '야', '랑', '로', '의', '도', '만',
 )
 PAIRS = (
@@ -21,7 +21,7 @@ PAIRS = (
     ('이랑', '랑'),
     ('으로', '로'),
 )
-FIXED_PARTICLES = ('의', '에게', '도', '만')
+FIXED_PARTICLES = ('의', '에게', '에게서', '도', '만')
 AMBIGUOUS_PARTICLES = {'이', '이야', '이랑'}
 
 TOKEN_FIELDS = (

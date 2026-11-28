@@ -114,13 +114,38 @@ def default_voice():
     return mod.check_variants_ingest
 
 
+def tools_module(dotted):
+    """A module of the repository tool packages as `db.tools.<dotted>` (eventsys, voice).
+
+    eventsys and voice import each other with relative imports (`..voice`, `..eventsys`), so they must load
+    under their real package names; the repository root goes on sys.path (as `python3 -m db.tools.x` does)."""
+    import importlib, pathlib, sys
+    repo = str(pathlib.Path(__file__).resolve().parents[3])
+    if repo not in sys.path:
+        sys.path.insert(0, repo)
+    try:
+        return importlib.import_module(f'db.tools.{dotted}')
+    except Exception as e:
+        raise AgentqError('C001', f'db.tools.{dotted} not loadable: {e}') from e
+
+
+def eventsys_module(name):
+    """A module of the repository event-system package (db/tools/eventsys)."""
+    return tools_module(f'eventsys.{name}')
+
+
+def default_rule():
+    """Production rule table: the single score rule (eventsys rules.py via score_table.cell)."""
+    return eventsys_module('agent_rule').rule_delta
+
+
 def resolve_rule(rule_fn=None):
     if rule_fn is not None:
         return rule_fn
     spec = os.environ.get('MIYEONSI_RULE_TABLE')
     if spec:
         return _load_spec(spec, 'rule table')
-    return None
+    return default_rule()
 
 
 def parse_allowed_deltas(raw):
@@ -382,6 +407,16 @@ def parse_lines_json(raw):
 
 
 def speech_ctx(packet, cast_row, reaction, line_id, stage_split=False):
+    ctx = _speech_ctx(packet, cast_row, reaction, line_id, stage_split)
+    # Scene packets carry the relation source block (sceneContext.relation): the voice checker then knows the
+    # first-meeting state too (F39), so a polite-only line before the meeting is not checked against casual.
+    rel = ((packet.get('sceneContext') or {}).get('relation') if isinstance(packet, dict) else None) or {}
+    if isinstance(rel, dict) and 'beforeFirstMeeting' in rel:
+        ctx['beforeFirstMeeting'] = bool(rel['beforeFirstMeeting'])
+    return ctx
+
+
+def _speech_ctx(packet, cast_row, reaction, line_id, stage_split=False):
     return {
         'speakerID': cast_row['speaker_id'] if cast_row is not None else None,
         'roleMBTI': cast_row['role_mbti'] if cast_row is not None else None,

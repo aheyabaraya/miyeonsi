@@ -1,0 +1,67 @@
+"""Exact count of the Saeyan-bearing decision paths up to the end of 3/29 and which of them close the year that day.
+
+A path here = (3/8 meet option, 3/29 project option, every 3/29 common-event (m03) decision). The other decisions
+before the end of 3/29 (activities on 2/23 and 3/8 and the 3/29 agenda) track no route heroine, so they only multiply
+every count by the same factor and are taken as `rest`. Played through the real runtime (p2_core commands).
+
+usage: enum_march.py <game dir> [player MBTI ...]
+"""
+import collections, copy, json, sys, pathlib
+G = pathlib.Path(sys.argv[1]); MBTIS = sys.argv[2:] or ['ENTJ']
+sys.path.insert(0, str(G))
+import p2_core as core, content_loader
+cat = content_loader.build_catalog(json.loads((G / 'data/story.json').read_text()), json.loads((G / 'data/text.ko.json').read_text()))
+core.validate_state = lambda state, catalog: True
+core.RECEIPT_WINDOW = 1; core.TRANSCRIPT_WINDOW = 1
+
+
+def step(s, kind, item=None):
+    r, st = core.execute(s, cat, core.command_for(s, kind, item)); assert st == 'Committed', st
+    return r
+
+
+def forced(s):
+    while s['ending'] is None:
+        m = s['mode']
+        if m == 'calendar': s = step(s, 'begin')
+        elif m == 'night': s = step(s, 'next_day')
+        elif m == 'agenda': s = step(s, 'rest')
+        elif m == 'story':
+            if core.current_node(s, cat)['kind'] == 'choice': return s
+            s = step(s, 'advance')
+        else: raise SystemExit(m)
+    return s
+
+
+def options(s):
+    return [o['id'] for o in core.current_node(s, cat)['options'] if core.evaluate(o.get('requires'), s, cat)]
+
+
+def dfs(s, prefix, out):
+    s = forced(s)
+    if s['ending'] is not None:
+        out[('close', s['ending']['endingID'], core.date_for(s, cat), prefix)] += 1; return
+    if core.date_for(s, cat) > '2024-03-29' or (core.date_for(s, cat) == '2024-03-29' and 'p3.common.m03' in s['completedEvents']):
+        out[('open', prefix)] += 1; return
+    ev = s['cursor']['eventID']
+    for o in options(s):
+        tag = prefix
+        if ev in ('p3.saeyan.meet', 'p3.saeyan.project'):
+            tag = prefix + (o.split('.')[-1],)
+        dfs(step(s, 'choose', o), tag, out)
+
+
+for mbti in MBTIS:
+    start = core.new_run(cat, '새내기', 'march-' + mbti, mbti, profile_id='approved.mbti', comparison='gte')
+    out = collections.Counter()
+    dfs(start, (), out)
+    total = sum(out.values()); closed = sum(v for k, v in out.items() if k[0] == 'close')
+    by_pair = collections.defaultdict(lambda: [0, 0])
+    for k, v in out.items():
+        pair = '→'.join(k[-1])
+        by_pair[pair][0 if k[0] == 'close' else 1] += v
+    print(json.dumps({'mbti': mbti, 'start': {c: r['affection'] for c, r in start['relationships'].items()},
+                      'paths': total, 'closedOn0329': closed,
+                      'endings': dict(sum((collections.Counter({k[1] + ' ' + k[2]: v}) for k, v in out.items() if k[0] == 'close'), collections.Counter())),
+                      'byMeetProject': {p: {'closed': c, 'open': o} for p, (c, o) in sorted(by_pair.items())}},
+                     ensure_ascii=False))

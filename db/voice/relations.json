@@ -1,0 +1,728 @@
+{
+ "schema": "miyeonsi.relations.v1",
+ "version": "1.0.0",
+ "status": "approved",
+ "owner": "voice (db/tools/voice/relations.py). Reader of record for relation and base speech tier: agentq packets, the voice checker, the scene report, the calculator ranges, the manuscript review gate and the collab site.",
+ "note": "One row per cast: the relation to the player and the speech-level timeline, taken from Founder decisions only. Stage thresholds stay in the voice profiles (voice.global relation rules, type and cast overrides); `python3 -m db.tools.voice relations --check` proves the seed cast.relation, the profile month gates, the seed first meetings and the manuscript registers agree with this file. A gap is a question in `openQuestions`, never a guessed value.",
+ "fields": {
+  "relation": "peer (동기) | senior (선배) | ta (조교): the player-facing relation (EV38). The seed cast.relation mirrors it.",
+  "firstMeeting.event": "Seed event whose completion sets relationship flag `introduced` for the cast (F39). Until it ends, the cast speaks polite (해요체) only.",
+  "timeline[].fromMonth": "First month (YYYY-MM) the segment applies, after the first meeting.",
+  "timeline[].baseTier": "The tier the manuscript is written in for that month (lines file `registers`) and the first tier of a generation packet. Other reachable tiers are variants.",
+  "timeline[].casualFrom": "When casual becomes reachable in the segment, as stated by the decision (the numbers live in the voice profiles)."
+ },
+ "casts": [
+  {
+   "castID": "cast.01",
+   "speakerID": "saeyan",
+   "nameKo": "새얀",
+   "mbti": "ENFP",
+   "relation": "peer",
+   "relationKo": "동기",
+   "relationDecisions": [
+    "EV38",
+    "F41"
+   ],
+   "firstMeeting": {
+    "event": "p3.saeyan.meet",
+    "date": "2024-03-08",
+    "tier": "polite",
+    "decisions": [
+     "F39"
+    ]
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "casual",
+     "casualFrom": "호감 0부터 (ENFP 유형 덮어쓰기)",
+     "decisions": [
+      "F35"
+     ],
+     "noteKo": "동기. ENFP는 동기에게 호감 0부터 반말(F35). 첫 만남(3/8) 뒤 공통 사건은 모두 반말."
+    }
+   ]
+  },
+  {
+   "castID": "cast.04",
+   "speakerID": "lua",
+   "nameKo": "루아",
+   "mbti": "INFP",
+   "relation": "senior",
+   "relationKo": "선배",
+   "relationDecisions": [
+    "EV38",
+    "F41"
+   ],
+   "firstMeeting": {
+    "event": "p3.saeyan.meet",
+    "date": "2024-03-08",
+    "tier": "polite",
+    "decisions": [
+     "F39"
+    ]
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "없음 (2024-05 전)",
+     "decisions": [
+      "F41",
+      "F42"
+     ],
+     "noteKo": "선배. 2024년 5월 전에는 반말이 없다. 3월 원고는 해요체."
+    },
+    {
+     "fromMonth": "2024-05",
+     "baseTier": "casual",
+     "casualFrom": "2024-05부터 호감 40 (선배 공통 기준)",
+     "decisions": [
+      "F42",
+      "F43"
+     ],
+     "noteKo": "5월부터 호감 40 이상이면 반말. 원고는 반말이 기본이고, 호감 40 미만에서도 나오는 줄의 해요체 판은 생성 단계가 채운다(F42). 그래서 5월 생성 대사의 기본 판은 반말, 해요체는 변형 판이다."
+    }
+   ]
+  },
+  {
+   "castID": "cast.08",
+   "speakerID": "natsu",
+   "nameKo": "나츠",
+   "mbti": "ISTP",
+   "relation": "peer",
+   "relationKo": "동기",
+   "relationDecisions": [
+    "F72",
+    "F91"
+   ],
+   "firstMeeting": {
+    "event": "p3.common.m03",
+    "date": "2024-03-29",
+    "tier": "polite",
+    "decisions": [
+     "F39"
+    ]
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "첫 만남(3월 사건) 동안 없음",
+     "decisions": [
+      "F39"
+     ],
+     "noteKo": "첫 만남이 3월 사건 자체라 3월 사건 동안은 해요체."
+    },
+    {
+     "fromMonth": "2024-05",
+     "baseTier": "casual",
+     "casualFrom": "호감 20 (동기 공통 기준)",
+     "decisions": [
+      "F20",
+      "F72"
+     ],
+     "noteKo": "동기. 호감 20부터 반말(동기 공통 기준, ISTP 덮어쓰기 없음). 원고 5·7·10월은 반말이 기본. 호감 20 미만 해요체 판은 콘텐츠 할 일(F43)."
+    }
+   ]
+  },
+  {
+   "castID": "cast.12",
+   "speakerID": "m12",
+   "nameKo": "세이라",
+   "mbti": "ENFJ",
+   "relation": "peer",
+   "relationKo": "동기",
+   "status": "generated",
+   "relationDecisions": [
+    "F132"
+   ],
+   "provenance": {
+    "generatedBy": "relation_proposal.v1",
+    "runID": "5ad0b060-fe14-4d75-a8a6-2bae2d38b77e",
+    "inputHash": "1b5d9a1239ba9266d3f489272539587b1e299eb61c0de83bc9cde83ea1199bea",
+    "outputSha256": "41587633250b09ef6db6ec30a62a52e717c5bef0ef0bf04b451c67b12ee98d69",
+    "provider": "grok",
+    "model": "grok-4.6",
+    "effort": "xhigh",
+    "reportedModelIDs": [
+     "grok-4.6-build"
+    ],
+    "proposedAt": "2026-11-28T03:35:35Z"
+   },
+   "reasonKo": "generated. gdd.extracted 3쪽 동기·학교 곳곳, mbti.ENFJ 5·9절 학생회관 동아리 박람회, 말투 README 3.7 동기 호감 20.",
+   "firstMeeting": {
+    "event": null,
+    "tier": "polite",
+    "placeKo": "학생회관",
+    "monthMd": "2024-03",
+    "status": "generated"
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "첫 만남 뒤 호감 20 이상",
+     "decisions": [
+      "F132"
+     ],
+     "noteKo": "첫 만남 사건은 아직 없어 만남 전은 해요체만이다."
+    }
+   ]
+  },
+  {
+   "castID": "cast.07",
+   "speakerID": "m07",
+   "nameKo": "레나",
+   "mbti": "ENTJ",
+   "relation": "senior",
+   "relationKo": "선배",
+   "status": "generated",
+   "relationDecisions": [
+    "F132"
+   ],
+   "provenance": {
+    "generatedBy": "relation_proposal.v1",
+    "runID": "5ad0b060-fe14-4d75-a8a6-2bae2d38b77e",
+    "inputHash": "1b5d9a1239ba9266d3f489272539587b1e299eb61c0de83bc9cde83ea1199bea",
+    "outputSha256": "41587633250b09ef6db6ec30a62a52e717c5bef0ef0bf04b451c67b12ee98d69",
+    "provider": "grok",
+    "model": "grok-4.6",
+    "effort": "xhigh",
+    "reportedModelIDs": [
+     "grok-4.6-build"
+    ],
+    "proposedAt": "2026-11-28T03:35:35Z"
+   },
+   "reasonKo": "generated. gdd.extracted 3쪽 학생회장 ENTJ 예시·19쪽 단상 연설·5쪽 학생회관, mbti.ENTJ 5절 학생회관에서 행사를 굴리는 자리.",
+   "firstMeeting": {
+    "event": null,
+    "tier": "polite",
+    "placeKo": "학생회관",
+    "monthMd": "2024-03",
+    "status": "generated"
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "호감 40 이상이고 2024-07 이후",
+     "decisions": [
+      "F132"
+     ],
+     "noteKo": "선배 기본이다. 루아 F42의 5월 달 특례는 이 배역에 적용하지 않는다."
+    }
+   ]
+  },
+  {
+   "castID": "cast.11",
+   "speakerID": "m11",
+   "nameKo": "유즈",
+   "mbti": "ENTP",
+   "relation": "peer",
+   "relationKo": "동기",
+   "status": "generated",
+   "relationDecisions": [
+    "F132"
+   ],
+   "provenance": {
+    "generatedBy": "relation_proposal.v1",
+    "runID": "5ad0b060-fe14-4d75-a8a6-2bae2d38b77e",
+    "inputHash": "1b5d9a1239ba9266d3f489272539587b1e299eb61c0de83bc9cde83ea1199bea",
+    "outputSha256": "41587633250b09ef6db6ec30a62a52e717c5bef0ef0bf04b451c67b12ee98d69",
+    "provider": "grok",
+    "model": "grok-4.6",
+    "effort": "xhigh",
+    "reportedModelIDs": [
+     "grok-4.6-build"
+    ],
+    "proposedAt": "2026-11-28T03:35:35Z"
+   },
+   "reasonKo": "generated. gdd.extracted 3쪽 동기·동아리, mbti.ENTP 9절 3월 학생회관 동아리 박람회, 말투 README 3.7 동기 호감 20.",
+   "firstMeeting": {
+    "event": null,
+    "tier": "polite",
+    "placeKo": "학생회관",
+    "monthMd": "2024-03",
+    "status": "generated"
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "첫 만남 뒤 호감 20 이상",
+     "decisions": [
+      "F132"
+     ],
+     "noteKo": "첫 만남 사건은 아직 없어 만남 전은 해요체만이다."
+    }
+   ]
+  },
+  {
+   "castID": "cast.16",
+   "speakerID": "m16",
+   "nameKo": "모아",
+   "mbti": "ESFJ",
+   "relation": "peer",
+   "relationKo": "동기",
+   "status": "generated",
+   "relationDecisions": [
+    "F132"
+   ],
+   "provenance": {
+    "generatedBy": "relation_proposal.v1",
+    "runID": "5ad0b060-fe14-4d75-a8a6-2bae2d38b77e",
+    "inputHash": "1b5d9a1239ba9266d3f489272539587b1e299eb61c0de83bc9cde83ea1199bea",
+    "outputSha256": "41587633250b09ef6db6ec30a62a52e717c5bef0ef0bf04b451c67b12ee98d69",
+    "provider": "grok",
+    "model": "grok-4.6",
+    "effort": "xhigh",
+    "reportedModelIDs": [
+     "grok-4.6-build"
+    ],
+    "proposedAt": "2026-11-28T03:35:35Z"
+   },
+   "reasonKo": "generated. gdd.extracted 3쪽 동기, mbti.ESFJ 5·9절 역할이 있는 학생회관·4월 축제 부스 준비. 선배라는 기획서 지정은 없다.",
+   "firstMeeting": {
+    "event": "p3.m16.meet",
+    "date": "2024-04-05",
+    "tier": "polite",
+    "decisions": [
+     "F132"
+    ],
+    "placeKo": "학생회관",
+    "monthMd": "2024-04",
+    "status": "generated"
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "첫 만남 뒤 호감 20 이상",
+     "decisions": [
+      "F132"
+     ],
+     "noteKo": "첫 만남은 4/5 학생회관 축제 부스 준비 모임(ev.2024-04.m16.meet)이다. 사건이 끝날 때까지는 해요체만이다."
+    }
+   ]
+  },
+  {
+   "castID": "cast.09",
+   "speakerID": "m09",
+   "nameKo": "아리아",
+   "mbti": "ESFP",
+   "relation": "peer",
+   "relationKo": "동기",
+   "status": "generated",
+   "relationDecisions": [
+    "F132"
+   ],
+   "provenance": {
+    "generatedBy": "relation_proposal.v1",
+    "runID": "5ad0b060-fe14-4d75-a8a6-2bae2d38b77e",
+    "inputHash": "1b5d9a1239ba9266d3f489272539587b1e299eb61c0de83bc9cde83ea1199bea",
+    "outputSha256": "41587633250b09ef6db6ec30a62a52e717c5bef0ef0bf04b451c67b12ee98d69",
+    "provider": "grok",
+    "model": "grok-4.6",
+    "effort": "xhigh",
+    "reportedModelIDs": [
+     "grok-4.6-build"
+    ],
+    "proposedAt": "2026-11-28T03:35:35Z"
+   },
+   "reasonKo": "generated. gdd.extracted 5쪽 식당 메뉴 36가지, mbti.ESFP 5·9절 4월 식당, 말투 README 3.7 동기 호감 20.",
+   "firstMeeting": {
+    "event": null,
+    "tier": "polite",
+    "placeKo": "식당",
+    "monthMd": "2024-04",
+    "status": "generated"
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "첫 만남 뒤 호감 20 이상",
+     "decisions": [
+      "F132"
+     ],
+     "noteKo": "4월 만남 전까지는 해요체만이다."
+    }
+   ]
+  },
+  {
+   "castID": "cast.15",
+   "speakerID": "m15",
+   "nameKo": "단아",
+   "mbti": "ESTJ",
+   "relation": "senior",
+   "relationKo": "선배",
+   "status": "generated",
+   "relationDecisions": [
+    "F132"
+   ],
+   "provenance": {
+    "generatedBy": "relation_proposal.v1",
+    "runID": "5ad0b060-fe14-4d75-a8a6-2bae2d38b77e",
+    "inputHash": "1b5d9a1239ba9266d3f489272539587b1e299eb61c0de83bc9cde83ea1199bea",
+    "outputSha256": "41587633250b09ef6db6ec30a62a52e717c5bef0ef0bf04b451c67b12ee98d69",
+    "provider": "grok",
+    "model": "grok-4.6",
+    "effort": "xhigh",
+    "reportedModelIDs": [
+     "grok-4.6-build"
+    ],
+    "proposedAt": "2026-11-28T03:35:35Z"
+   },
+   "reasonKo": "generated. gdd.extracted 3쪽 선배·역할은 MBTI 반영, mbti.ESTJ 5절 역할이 있는 학생회관·운영이 분명한 행사. 학생회장 지정은 ENTJ뿐이다.",
+   "firstMeeting": {
+    "event": null,
+    "tier": "polite",
+    "placeKo": "학생회관",
+    "monthMd": "2024-03",
+    "status": "generated"
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "호감 40 이상이고 2024-07 이후",
+     "decisions": [
+      "F132"
+     ],
+     "noteKo": "선배 기본이다. 루아 F42의 5월 달 특례는 이 배역에 적용하지 않는다."
+    }
+   ]
+  },
+  {
+   "castID": "cast.10",
+   "speakerID": "m10",
+   "nameKo": "카린",
+   "mbti": "ESTP",
+   "relation": "peer",
+   "relationKo": "동기",
+   "status": "generated",
+   "relationDecisions": [
+    "F132"
+   ],
+   "provenance": {
+    "generatedBy": "relation_proposal.v1",
+    "runID": "5ad0b060-fe14-4d75-a8a6-2bae2d38b77e",
+    "inputHash": "1b5d9a1239ba9266d3f489272539587b1e299eb61c0de83bc9cde83ea1199bea",
+    "outputSha256": "41587633250b09ef6db6ec30a62a52e717c5bef0ef0bf04b451c67b12ee98d69",
+    "provider": "grok",
+    "model": "grok-4.6",
+    "effort": "xhigh",
+    "reportedModelIDs": [
+     "grok-4.6-build"
+    ],
+    "proposedAt": "2026-11-28T03:35:35Z"
+   },
+   "reasonKo": "generated. gdd.extracted 5쪽 정문 거리, mbti.ESTP 5·9절 5월 정문 거리 볼링장·술집, 말투 README 3.7 동기 호감 20.",
+   "firstMeeting": {
+    "event": null,
+    "tier": "polite",
+    "placeKo": "정문 거리",
+    "monthMd": "2024-05",
+    "status": "generated"
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "첫 만남 뒤 호감 20 이상",
+     "decisions": [
+      "F132"
+     ],
+     "noteKo": "5월 만남 전까지는 해요체만이다."
+    }
+   ]
+  },
+  {
+   "castID": "cast.02",
+   "speakerID": "m02",
+   "nameKo": "서린",
+   "mbti": "INFJ",
+   "relation": "peer",
+   "relationKo": "동기",
+   "status": "generated",
+   "relationDecisions": [
+    "F132"
+   ],
+   "provenance": {
+    "generatedBy": "relation_proposal.v1",
+    "runID": "5ad0b060-fe14-4d75-a8a6-2bae2d38b77e",
+    "inputHash": "1b5d9a1239ba9266d3f489272539587b1e299eb61c0de83bc9cde83ea1199bea",
+    "outputSha256": "41587633250b09ef6db6ec30a62a52e717c5bef0ef0bf04b451c67b12ee98d69",
+    "provider": "grok",
+    "model": "grok-4.6",
+    "effort": "xhigh",
+    "reportedModelIDs": [
+     "grok-4.6-build"
+    ],
+    "proposedAt": "2026-11-28T03:35:35Z"
+   },
+   "reasonKo": "generated. gdd.extracted 5쪽 도서관, mbti.INFJ 5·9절 도서관·3월 박람회 뒤 구석에서 숨 고르기, 말투 README 3.7 동기 호감 20.",
+   "firstMeeting": {
+    "event": null,
+    "tier": "polite",
+    "placeKo": "도서관",
+    "monthMd": "2024-03",
+    "status": "generated"
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "첫 만남 뒤 호감 20 이상",
+     "decisions": [
+      "F132"
+     ],
+     "noteKo": "첫 만남 사건은 아직 없어 만남 전은 해요체만이다."
+    }
+   ]
+  },
+  {
+   "castID": "cast.13",
+   "speakerID": "m13",
+   "nameKo": "시온",
+   "mbti": "INTJ",
+   "relation": "peer",
+   "relationKo": "동기",
+   "status": "generated",
+   "relationDecisions": [
+    "F132"
+   ],
+   "provenance": {
+    "generatedBy": "relation_proposal.v1",
+    "runID": "5ad0b060-fe14-4d75-a8a6-2bae2d38b77e",
+    "inputHash": "1b5d9a1239ba9266d3f489272539587b1e299eb61c0de83bc9cde83ea1199bea",
+    "outputSha256": "41587633250b09ef6db6ec30a62a52e717c5bef0ef0bf04b451c67b12ee98d69",
+    "provider": "grok",
+    "model": "grok-4.6",
+    "effort": "xhigh",
+    "reportedModelIDs": [
+     "grok-4.6-build"
+    ],
+    "proposedAt": "2026-11-28T03:35:35Z"
+   },
+   "reasonKo": "generated. gdd.extracted 5쪽 도서관, mbti.INTJ 5·9절 4월 도서관 안쪽 자리. 조교·선배 지정은 기획서에 없다.",
+   "firstMeeting": {
+    "event": "p3.m13.meet",
+    "date": "2024-04-12",
+    "tier": "polite",
+    "decisions": [
+     "F132"
+    ],
+    "placeKo": "도서관",
+    "monthMd": "2024-04",
+    "status": "generated"
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "첫 만남 뒤 호감 20 이상",
+     "decisions": [
+      "F132"
+     ],
+     "noteKo": "4월 만남 전까지는 해요체만이다."
+    }
+   ]
+  },
+  {
+   "castID": "cast.14",
+   "speakerID": "m14",
+   "nameKo": "미루",
+   "mbti": "INTP",
+   "relation": "peer",
+   "relationKo": "동기",
+   "status": "generated",
+   "relationDecisions": [
+    "F132"
+   ],
+   "provenance": {
+    "generatedBy": "relation_proposal.v1",
+    "runID": "5ad0b060-fe14-4d75-a8a6-2bae2d38b77e",
+    "inputHash": "1b5d9a1239ba9266d3f489272539587b1e299eb61c0de83bc9cde83ea1199bea",
+    "outputSha256": "41587633250b09ef6db6ec30a62a52e717c5bef0ef0bf04b451c67b12ee98d69",
+    "provider": "grok",
+    "model": "grok-4.6",
+    "effort": "xhigh",
+    "reportedModelIDs": [
+     "grok-4.6-build"
+    ],
+    "proposedAt": "2026-11-28T03:35:35Z"
+   },
+   "reasonKo": "generated. gdd.extracted 5쪽 도서관, mbti.INTP 5·9절 5월 도서관 안쪽 자리, 말투 README 3.7 동기 호감 20.",
+   "firstMeeting": {
+    "event": null,
+    "tier": "polite",
+    "placeKo": "도서관",
+    "monthMd": "2024-05",
+    "status": "generated"
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "첫 만남 뒤 호감 20 이상",
+     "decisions": [
+      "F132"
+     ],
+     "noteKo": "5월 만남 전까지는 해요체만이다."
+    }
+   ]
+  },
+  {
+   "castID": "cast.03",
+   "speakerID": "m03",
+   "nameKo": "여울",
+   "mbti": "ISFJ",
+   "relation": "peer",
+   "relationKo": "동기",
+   "status": "generated",
+   "relationDecisions": [
+    "F132"
+   ],
+   "provenance": {
+    "generatedBy": "relation_proposal.v1",
+    "runID": "5ad0b060-fe14-4d75-a8a6-2bae2d38b77e",
+    "inputHash": "1b5d9a1239ba9266d3f489272539587b1e299eb61c0de83bc9cde83ea1199bea",
+    "outputSha256": "41587633250b09ef6db6ec30a62a52e717c5bef0ef0bf04b451c67b12ee98d69",
+    "provider": "grok",
+    "model": "grok-4.6",
+    "effort": "xhigh",
+    "reportedModelIDs": [
+     "grok-4.6-build"
+    ],
+    "proposedAt": "2026-11-28T03:35:35Z"
+   },
+   "reasonKo": "generated. gdd.extracted 5쪽 식당, mbti.ISFJ 5·9절 늘 가던 식당·4월 식당, 말투 README 3.7 동기 호감 20.",
+   "firstMeeting": {
+    "event": null,
+    "tier": "polite",
+    "placeKo": "식당",
+    "monthMd": "2024-04",
+    "status": "generated"
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "첫 만남 뒤 호감 20 이상",
+     "decisions": [
+      "F132"
+     ],
+     "noteKo": "4월 만남 전까지는 해요체만이다."
+    }
+   ]
+  },
+  {
+   "castID": "cast.05",
+   "speakerID": "m05",
+   "nameKo": "화이",
+   "mbti": "ISFP",
+   "relation": "peer",
+   "relationKo": "동기",
+   "status": "generated",
+   "relationDecisions": [
+    "F132"
+   ],
+   "provenance": {
+    "generatedBy": "relation_proposal.v1",
+    "runID": "5ad0b060-fe14-4d75-a8a6-2bae2d38b77e",
+    "inputHash": "1b5d9a1239ba9266d3f489272539587b1e299eb61c0de83bc9cde83ea1199bea",
+    "outputSha256": "41587633250b09ef6db6ec30a62a52e717c5bef0ef0bf04b451c67b12ee98d69",
+    "provider": "grok",
+    "model": "grok-4.6",
+    "effort": "xhigh",
+    "reportedModelIDs": [
+     "grok-4.6-build"
+    ],
+    "proposedAt": "2026-11-28T03:35:35Z"
+   },
+   "reasonKo": "generated. gdd.extracted 5쪽 호수, mbti.ISFP 5절 호수·오래된 나무, 말투 README 3.7 동기 호감 20.",
+   "firstMeeting": {
+    "event": null,
+    "tier": "polite",
+    "placeKo": "호수",
+    "monthMd": "2024-04",
+    "status": "generated"
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "첫 만남 뒤 호감 20 이상",
+     "decisions": [
+      "F132"
+     ],
+     "noteKo": "4월 만남 전까지는 해요체만이다."
+    }
+   ]
+  },
+  {
+   "castID": "cast.06",
+   "speakerID": "m06",
+   "nameKo": "이린",
+   "mbti": "ISTJ",
+   "relation": "ta",
+   "relationKo": "조교",
+   "status": "generated",
+   "relationDecisions": [
+    "F132"
+   ],
+   "provenance": {
+    "generatedBy": "relation_proposal.v1",
+    "runID": "5ad0b060-fe14-4d75-a8a6-2bae2d38b77e",
+    "inputHash": "1b5d9a1239ba9266d3f489272539587b1e299eb61c0de83bc9cde83ea1199bea",
+    "outputSha256": "41587633250b09ef6db6ec30a62a52e717c5bef0ef0bf04b451c67b12ee98d69",
+    "provider": "grok",
+    "model": "grok-4.6",
+    "effort": "xhigh",
+    "reportedModelIDs": [
+     "grok-4.6-build"
+    ],
+    "proposedAt": "2026-11-28T03:35:35Z"
+   },
+   "reasonKo": "generated. gdd.extracted 3쪽 조교·수업으로 만남, 5쪽 경영학관, mbti.ISTJ 5절 순서와 익숙함. 누가 조교인지는 기획서에 없어 검토 대상이다.",
+   "firstMeeting": {
+    "event": null,
+    "tier": "polite",
+    "placeKo": "경영학관",
+    "monthMd": "2024-03",
+    "status": "generated"
+   },
+   "timeline": [
+    {
+     "fromMonth": "2024-03",
+     "baseTier": "polite",
+     "casualFrom": "호감 60 이상이고 2024-07 이후, 수업 장면 밖",
+     "decisions": [
+      "F132"
+     ],
+     "noteKo": "조교 기본이다. 수업 장면에서는 조건을 넘어도 해요체다."
+    }
+   ]
+  }
+ ],
+ "futureCast": {
+  "howTo": "새 배역은 casts에 한 줄을 더한다: castID·speakerID·nameKo·mbti, Founder가 정한 relation과 결정 번호, firstMeeting(시드에서 introduced를 켜는 사건), timeline(달마다 기본 판). 정해지지 않은 값은 비우지 말고 openQuestions에 적고 그 배역의 생성은 멈춘다(relations.spec이 R-gap으로 실패).",
+  "required": [
+   "castID",
+   "speakerID",
+   "nameKo",
+   "mbti",
+   "relation",
+   "relationKo",
+   "relationDecisions",
+   "firstMeeting",
+   "timeline"
+  ]
+ },
+ "openQuestions": [
+  "(F132, 확인됨 2026-11-28) 관계·말투 시점은 16명 모두 미리 지정하고 생성 앞단에서 처리한다. 나츠(cast.08) 5월 이후 기본 판 반말은 원고 registers 값이다(결정 번호 없음, 이 파일이 그 값을 적는다).",
+  "나츠 호감 20 미만(5월 b2·b3에서 닿음)의 해요체 판을 생성으로 채우는 작업은 F132대로 생성 단계 몫이다. 아직 만들지 않았다."
+ ]
+}

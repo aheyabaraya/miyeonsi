@@ -1,4 +1,4 @@
--- seed_format_version: 13
+-- seed_format_version: 15
 -- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
 --
 -- Status: design candidate, 2026-11-25. Seed format 12 (F16/F17/F23 + F20 speech-tier variants).
@@ -205,6 +205,13 @@ CREATE TABLE rule_dropout (
   consecutive_bad       INTEGER NOT NULL CHECK (consecutive_bad >= 1),
   floor_after_reached   INTEGER NOT NULL CHECK (floor_after_reached BETWEEN 0 AND 100),
   reversible            INTEGER NOT NULL CHECK (reversible IN (0, 1))
+);
+
+CREATE TABLE rule_quick_ending (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  min_affection INTEGER NOT NULL CHECK (min_affection BETWEEN 0 AND 100),
+  note TEXT,
+  source TEXT
 );
 
 -- Starting affection by player MBTI × heroine MBTI (16×16 = 256 rows) · 기획서 p.14 colour chart
@@ -482,6 +489,8 @@ CREATE TABLE template_beat (
   event_id          TEXT NOT NULL REFERENCES event(event_id) ON DELETE CASCADE,
   order_key         INTEGER NOT NULL CHECK (order_key >= 0 AND order_key % 100 = 0),
   title             TEXT,
+  scene_id          TEXT REFERENCES scene(scene_id),
+  extra_json        TEXT CHECK (extra_json IS NULL OR json_valid(extra_json)),  -- F16 beat presentation (sceneInfo, audio, video, activeCastIDs); NULL = none
   stage_split       INTEGER NOT NULL DEFAULT 0 CHECK (stage_split IN (0, 1)),
   location_id       TEXT REFERENCES location(location_id) DEFERRABLE INITIALLY DEFERRED,
   season            TEXT,
@@ -552,6 +561,7 @@ CREATE TABLE beat_option_memory (
 CREATE TABLE event_line (
   line_id        TEXT PRIMARY KEY,
   event_id       TEXT NOT NULL REFERENCES event(event_id) ON DELETE CASCADE,
+  beat_id        TEXT REFERENCES template_beat(beat_id),
   section        TEXT NOT NULL CHECK (section IN ('body','after','response','reason_variant')),
   option_id      TEXT,
   reason_variant TEXT CHECK (reason_variant IN ('no_eligible_routes','explicit_decline')),
@@ -568,7 +578,7 @@ CREATE TABLE event_line (
   FOREIGN KEY (option_id, event_id) REFERENCES choice_option(option_id, event_id)
 );
 CREATE UNIQUE INDEX event_line_order ON event_line(
-  event_id, section, coalesce(option_id,''), coalesce(reason_variant,''), coalesce(stage,-1), seq);
+  event_id, coalesce(beat_id,''), section, coalesce(option_id,''), coalesce(reason_variant,''), coalesce(stage,-1), seq);
 
 -- Speech-tier wording variants. Never exported to year.json (F20 / K1).
 CREATE TABLE line_variant (
@@ -633,7 +643,7 @@ CREATE TABLE condition (
   kind                  TEXT NOT NULL CHECK (kind IN (
                           'all','any','not','flag','clue','affectionAtLeast','bondAtLeast',
                           'completedEvent','choiceMade','endingReason','personality','routeLocked',
-                          'groupOutcome')),
+                          'eventOutcome')),
   scope                 TEXT CHECK (scope IN ('world','relationship')),
   cast_id               TEXT REFERENCES cast(cast_id),
   world_flag_id         TEXT REFERENCES world_flag(flag_id),
@@ -656,8 +666,7 @@ CREATE TABLE condition (
   CHECK (kind <> 'bondAtLeast'      OR (int_value IS NOT NULL AND int_value BETWEEN 0 AND 100)),
   CHECK (kind <> 'endingReason'     OR (text_value IS NOT NULL AND text_value IN ('no_eligible_routes','explicit_decline'))),
   CHECK (kind <> 'personality'      OR (config_id IS NOT NULL AND parameter IS NOT NULL AND text_value IS NOT NULL)),
-  -- seed 13: month conclusion summed over an outcome group's beat events (parameter = group, text_value = outcome)
-  CHECK (kind <> 'groupOutcome'     OR (cast_id IS NOT NULL AND parameter IS NOT NULL AND text_value IN ('good','same','bad')))
+  CHECK (kind <> 'eventOutcome'     OR (cast_id IS NOT NULL AND text_value IN ('good','same','bad')))
 );
 CREATE UNIQUE INDEX condition_child_order ON condition(parent_id, seq) WHERE parent_id IS NOT NULL;
 
@@ -819,14 +828,15 @@ CREATE TABLE ending (
   ending_id      TEXT PRIMARY KEY,
   route_id       TEXT REFERENCES route(route_id),     -- NULL = common ending
   cast_id        TEXT REFERENCES cast(cast_id),
-  kind           TEXT NOT NULL CHECK (kind IN ('happy','hidden','bad','early_close','bad_early')),
+  kind           TEXT NOT NULL CHECK (kind IN ('happy','hidden','bad','early_close','bad_early','quick')),
   event_id       TEXT NOT NULL UNIQUE REFERENCES event(event_id) DEFERRABLE INITIALLY DEFERRED,
   content_scope  TEXT NOT NULL,
   official       INTEGER NOT NULL CHECK (official IN (0,1)),
   sort_order     INTEGER NOT NULL UNIQUE,
-  CHECK ((route_id IS NULL) = (kind = 'early_close')),
-  CHECK ((route_id IS NULL) = (cast_id IS NULL)),
-  UNIQUE (route_id, kind)
+  CHECK ((route_id IS NULL) = (kind IN ('early_close','quick'))),
+  CHECK ((cast_id IS NULL) = (kind = 'early_close')),
+  UNIQUE (route_id, kind),
+  UNIQUE (cast_id, kind)
 );
 
 -- Seed row → approved agent candidate. Not exported to year.json (agent ingest).
@@ -1081,14 +1091,14 @@ LEFT JOIN run_relationship_flag rf
   ON rf.run_id = rel.run_id AND rf.cast_id = rel.cast_id AND rf.flag_id = 'introduced';
 
 -- Export check: affection choices must have exactly 3 options (Founder decision 2026-11-25). Rows = violations.
--- Kept event-level so the nine pending exceptions still match exactly.
+-- Report the owning event ID so pending exceptions retain their existing keys.
 CREATE VIEW v_check_affection_choice_three AS
 SELECT ch.event_id, count(DISTINCT o.option_id) AS option_count
 FROM choice ch
 JOIN choice_option o ON o.event_id = ch.event_id AND o.beat_id = ch.beat_id
 WHERE EXISTS (SELECT 1 FROM choice_option o2 JOIN effect f ON f.option_id = o2.option_id
-              WHERE o2.event_id = ch.event_id AND f.kind = 'affection')
-GROUP BY ch.event_id
+              WHERE o2.event_id = ch.event_id AND o2.beat_id = ch.beat_id AND f.kind = 'affection')
+GROUP BY ch.event_id, ch.beat_id
 HAVING count(DISTINCT o.option_id) <> 3;
 
 -- Export check: personality choices = 2 opposite poles of one axis + 1 neutral (mbti-criteria). Rows = violations.

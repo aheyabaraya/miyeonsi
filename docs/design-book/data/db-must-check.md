@@ -1,6 +1,6 @@
 # 항상 확인할 것
 
-기준: 2026-11-26 · 시드 판 13 · 판 5 내보내기·게임 연결(제작 5단계). 이 장은 PR이 대사·점수·표·검사를 바꿀 때마다 같은 PR에서 고친다([진행 방식](../../process/DESIGN_REVIEW_PROCESS.md) 1절).
+기준: 2026-11-28 · 시드 판 15 · F16 사건 런타임(여러 비트 사건) · 짧은 결말(조기 종료 예외 길) · 원고 검토 관문. 이 장은 PR이 대사·점수·표·검사를 바꿀 때마다 같은 PR에서 고친다([진행 방식](../../process/DESIGN_REVIEW_PROCESS.md) 1절).
 
 ## 대사 규칙
 
@@ -24,14 +24,25 @@
 | 함정 | 유형 × 상황 태그 × 하는 일의 미리 정한 값(에이전트 의견 아님). 등장 히로인마다 +5 선택지가 하나 이상(이길 길) | F169~F172 | F23 |
 | 점수 대상 | 한 사건의 효과 대상은 사건 주인 + 등장한 히로인(`event_cast_binding` active)뿐. 무대에 없는 히로인의 호감은 바꾸지 못한다 | `p2_core.compile_catalog` `Cross-cast authored binding` | PR 8, Founder 승인 2026-11-25 |
 | 점수 규칙은 한 곳 | 선택 하나의 점수(극·관계 품질·함정·기억·편들기·달래기·감정 이동·꼬리표)는 `db/tools/eventsys/rules.py`만 계산한다. 규칙 값은 시드에서 읽는다. 사건 끝(결론·이탈·점검)은 런타임 `p2_core`와 같은 결과 | `test_eventsys_rules`, `test_eventsys_parity` | formulas 5절, 계산기 |
-| 80점 예산 | 사건·비트·문턱을 바꾸면 `python3 -m db.tools.eventsys budget`을 다시 돌려 R1~R8을 본다. 미정 값은 비관·낙관 두 번. 여러 명이 함께 80은 괜찮고, 동시에 100이면 실패(배드). 점검 탈락도 관계가 끝나는 길 | `budget.py` | formulas 4절, F26, F27 |
+| 80점 예산 | 사건·비트·문턱을 바꾸면 `python3 -m db.tools.eventsys budget`을 다시 돌려 R1~R13을 본다. 미정 값은 비관·낙관 두 번. 여러 명이 함께 80은 괜찮고, 동시에 100이면 실패(배드). 점검 탈락도 관계가 끝나는 길 | `budget.py` | formulas 4절, F26, F27 |
+| 호감 속도 | 게임에 천장 없음. 점수 초점 규칙(`rules.plan`: 비트 `scoreFocus`·사건 `pacing.mainChances`)과 사다리 층 날짜(계산기 자료 → 점수표 → 시드)로 속도를 정한다. 새얀 활동 해금일은 시드 `event.not_before`(원고 대조 시험은 `paths.RELEASE_F83`만 허용). 바꾸면 `budget`의 R3(시작 0·10에서 창 = 만난 날 + 6개월, 늦어도 9/20 전 80 없음. 20~40은 INFO)·R9(히로인마다 10/25까지 80)·R10(점수 기회 간격: 7일 묶음, 63일 넘는 빈 구간 없음, 간격 3가지 이상, 앞쪽 60% 이하)과 새얀 증인 생성기(`MBTI_BUDGET_calc.py`)를 다시 돌린다. **비트 전체를 막아 속도를 맞추지 않는다. 자리 목록(`capSlots`)을 데이터에 쓰지 않는다**: 누가 +를 받는지는 `rules.plan` 하나, 템플릿은 정책(`scoreFocus`, `pacing.mainChances`)만. R11(보이는 비트마다 누군가 +, 두 배정 × 모든 등장 결과)·R12(보이는 결정 비트 2개 이상, 새얀만 등장하면 1개 이상)가 통과해야 한다 | `budget`, `test_eventsys_budget`, `test_eventsys_window` | F83, F93~F101, F102~F105, Founder 플레이 점검 2026-11-27 |
+| 장면 등장 역할 | 장면 `present`의 모든 역할은 화면에 선다: 슬롯 캐스트, 또는 앞 선택으로 풀리는 역할(`@focus` → `activeCastByChoice`). 못 풀면 `yeardb export`·`check` 실패. 일부러 미루면 `pending_rule_exceptions.json` `present_roles_unresolved`에 이유와 함께 | `check_present_roles`, `test_present_roles` | Founder 플레이 점검 2026-11-27 |
 | 단계 범위 | 사건·비트·문턱·달력·배역 관계·말투 프로필을 바꾸면 `python3 -m db.tools.eventsys ranges`로 다시 만든다. `ranges --check`가 CSV(와 `build/`의 jsonl)가 최신인지 본다. 말투 검사·대사 생성의 호감 단계는 이 파일에서만(달별 어림표 금지). 관계가 비면 말투 수준은 둘 다 | `ranges --check`, `test_eventsys_ranges` | formulas 5.2½, F43 |
 | 장면에 맞는 대사 | 비트마다 시각·계절·날씨·장소·상황이 있고, 대사는 그것과 어긋나지 않는다. 등장하지 않은 자리는 말하지 않는다. 자리 역할은 동작일 뿐 성격 근거가 아니다(성격·말투는 유형 문서만). 기억·결론·점수를 사실처럼 말하지 않는다 | `python3 -m db.tools.eventsys scenes`(S001~S009), 장면 맥락 쓰기 규칙 R1~R6 | F14, F16, F28 |
 | 장면은 흐름에서 | 날씨·시간·등장·빈값은 비트 하나씩이 아니라 앞 사건(같은 날 본편, 앞 공통 사건의 기억·결론, 등장 표)에서 정한다. 사건마다 `flowBasis` | 문서 검토 | F28 |
 | 게임 화면 = 장면 데이터 | 게임 사건의 `sceneInfo`(날씨·시각·장소)와 배경은 `scenes.json` 장면과 같아야 한다. 배경 게임 사본은 등록표 해시와 같고 `year.json` `scenes`가 그 사본을 가리킨다. 정보 띠·배경을 화면 코드에 글자로 박지 않는다 | `scenes` 검사 S010·S011 | Founder 2026-11-26, F30 |
-| 장면 사건 = 게임 사건 | 프로토타입 사건은 장면 하나가 필수 게임 사건 하나. 고칠 때는 `lines/*.json`·`scenes.json`을 고치고 `python3 -m db.tools.eventsys seed-scenes`로 시드를 다시 만든다(손으로 시드 행 고치지 않음). 기존 날짜 앞에 끼우지 않는다(세이브 위치가 밀림) | `seed-scenes`, `save_compat.py check` | 장면 채우기 README 10절 |
+| 사건 하나 = 도입 → 비트 → 마무리 | 프로토타입 공통 사건은 게임 사건 하나(`p3.common.m03` 등)이고 장면은 그 비트다(비트 ID = 옛 장면 사건 ID, 선택·대사 ID 그대로). 고칠 때는 `lines/*.json`·`scenes.json`을 고치고 `python3 -m db.tools.eventsys seed-scenes`로 시드를 다시 만든다(손으로 시드 행 고치지 않음). 다녀간 달력 날을 지우거나 기존 날짜 앞에 끼우지 않는다(세이브 위치) | `seed-scenes`, `save_compat.py check`, `test_scene_fill_flow` | F16 런타임 2026-11-27 |
 | 이름표 색 | 말하는 사람마다 다른 색, 흰 글자 대비 ≥ 3, 쌍 거리 ≥ 18. 색은 시드 `name_color`에만 | `tests/phase8/test_name_colors.py` | Founder 2026-11-26 |
 | 함정 수 | 함정 비트는 `trapSlots`에 적은 자리만 센다(비트당 1, 사건·히로인당 1, 10월 전 히로인당 2) | `model.validate`, `simulate`(같은 규칙) | 04 T2, F23 |
+| 등장한 사람만 | 공통 사건에 등장하지 않은 히로인(하한 미만·탈락·이탈·짝 규칙)은 대사·점수·결론 줄·그 사람을 고르는 선택지가 나오지 않는다(시드 조건 `present`). 선택마다 조건 없는 선택지가 하나 이상 | `seed-scenes` 보고(가린 효과·줄·선택지 수), `p2_core` 「unconditional fallback」 | prototype.md 4.3, F16 런타임 |
+| 점수 표는 계산기에서 | `docs/design/scene-fill/lines/score-table.json`은 손으로 고치지 않는다. 계산기 자료(극·작가 값·함정·점수 초점 정책 `scoreFocus`·`pacing.mainChances`)를 고치고 `python3 -m db.tools.eventsys score-table`, `--check`가 최신인지 본다. 새얀 +5 기회는 한 해 8개: 3월 3 · 5월 1 · 7월 2 · 10월 2(EV16 안 A). 자리 목록을 손으로 적지 않는다 | `score-table --check` | F102, F106 |
+| 생성 대사·장면 | 모델이 만든 대사·장면은 대기열(`agent.db`)을 거쳐 사람이 승인한 것만 간다. 공통 사건 대사는 승인 원본 `docs/design/scene-fill/lines/agent-approved.jsonl`(손으로 고치지 않음, agentq만 씀) → `seed-scenes`. 점수는 언제나 규칙 값(lines-only). 패킷은 장면·점수 표·유형 문서 요약·말투 프로필·단계 범위에서만. 생성 대사는 `{cast:…}` 토큰만(F021). 모델 binding은 등록부 그대로(바꾸면 해시가 바뀜). 승인 뒤 `review verify`가 OK여야 한다 | `agentq generate`·ingest F001~F021, `review verify`, `approval_job`(DB-06), `test_generation_pipeline` | Founder 2026-11-27 |
+| 조기 종료 예외 길 | 루트 히로인이 모두 이탈·탈락하면 그 자리에서 마친다(10월 경계보다 먼저). 남은 히로인 중 만남 ∧ 이탈·탈락 아님 ∧ 호감 ≥ 80이면 짧은 결말(같으면 엔딩 표 순서), 없으면 공통 조기 종료. 후보는 엔딩 행(kind `quick`)에서만 읽는다(코드에 캐스트 ID 없음). 짧은 결말 원고는 `quick-endings.json`만 고치고 `seed-quick-endings`로 시드를 만든다. 루트가 생긴 히로인의 짧은 결말은 내보내기가 막는다. 이탈·점검·사건 배분을 바꾸면 `budget` R13과 그 INFO(「모두 떠남」 날짜·갈래 수)를 다시 본다 | `budget` R13, `test_eventsys_quick_ending`, `test_quick_ending`, `voice quick-report --check` | Founder 2026-11-27, RC12 |
+| 건너뛰는 비트 뒤 대사 | 건너뛸 수 있는 비트(`showWhen`) 뒤의 대사·마무리는 앞 비트를 보았다고 전제하지 않는다. 해금일이 바뀐 활동은 열리는 날~1/17 어느 때나 맞는 계절로 쓴다 | 원고 검토, Ren'Py 걷기 | 프로토타입 마무리 |
+| 사건 구조 변경과 세이브 | 사건을 합치거나 나누면 이전 줄을 더한다. 합치기는 `eventMerge`(고르기 전 사건 처음부터, 고른 뒤 안전한 세이브, 지난 판정은 다시 안 함) | `save_compat.py check`, `test_event_merge` | 세이브 계약 21절, RC2 |
+| 생성 대사가 원고에 들어가는 길 | 자동 검토(모델 판정 + 말투 fail 아님 + 꼬리표 ok) → 사람 결정(CLI·협업) → `gate promote` job. 자동 fail은 `--over-auto`와 메모 없이 못 올림 | `gate.py` G040~G045 | Founder 2026-11-27 |
+| −5 반응은 두 검토 경로 | 규칙 점수 −5인 후보는 Grok 경로와 Claude 경로가 모두 통과해야 자동 통과. 한 경로만 있으면 `needs_second_review`(통과 결정 G036, 승격 G046, `--over-auto` 예외). 상태는 `gate.review_state` 한 곳에서 계산해 list·export·decide·promote·review verify가 같이 읽는다. 빠진 경로는 `gate review --needs-second`(+ `--route`) | `test_review_gate`(TwoRouteReview), `review verify`(`promoted_auto_not_pass`) | F127 |
+| 관계와 기본 판 | 배역마다 관계·첫 만남·달마다 기본 판은 `db/voice/relations.json` 한 곳. 패킷 `speechTiers` 첫째 = 기본 판 | `voice relations --check`, P022 | EV38, F35·F39·F41·F42·F43·F72 |
 
 ## 데이터 안전
 
@@ -39,6 +50,7 @@
 |---|---|---|
 | 협업 도구 저장은 검사 통과 후에만 게임 콘텐츠 파일(`yeardb.py export` 결과)을 바꾼다 | `collab apply-changeset`: 모양 검사 → 배열 순서대로 적용 → check → sync, 어디서든 실패하면 건드린 트리 전부 이전 바이트로 | 협업 도구 4절 |
 | 공개 협업 사이트는 코드·시드·말투 규칙·점수를 담지 않는다 | `collab site` 마지막 `collab guard --dir`; 금지 파일·자료 키·서비스 역할 JWT에서 실패 | 협업 사이트 v2 「공개 범위」 |
+| 배포하는 사이트는 공개 Supabase 설정이 비어 있으면 만들지 않는다 | `collab site`가 주소·anon 키가 비면 `SITE_CONFIG_EMPTY`로 출력 폴더를 건드리기 전에 멈춘다(미리보기만 `--allow-empty-config`). `deploy.sh`는 배포 뒤 라이브 `config.js`를 `collab config-check`로 확인하고 실패하면 되돌린다. 값은 어디에도 출력하지 않는다 | `test_collab_pull`(SiteConfigGuardTest) | 빈 설정 배포 사고(2026-11-28) |
 | 익명 사용자는 새 변경 삽입과 조회만 가능하다 | Supabase RLS: anon INSERT `status=new`, SELECT만; UPDATE/DELETE 정책 없음. 실제 배포 후 권한 확인 필요 | 협업 변경함 위키 |
 | 개발자 가져오기는 성공한 배치만 전달 처리한다 | `collab pull`의 `apply-changeset` 성공 뒤 PATCH, 실패는 new 유지 | 협업 사이트 v2 「개발자 가져오기」 |
 | `art.json`·`audio.json`은 각각 그림·소리 파트 파일 | 변경 묶음 `part`의 연산 제한, `collab check --guard`의 파트 경로 검사 | 협업 도구 2절 |
@@ -52,31 +64,54 @@
 - 표 모양은 마이그레이션으로만 바꾼다. 시드 파일을 손으로 고쳐 모양을 바꾸지 않는다.
 - 출시 채널은 권리 미확인 자산을 막는다(A003).
 - 배경 26장(장면 채우기)은 「Founder-commissioned generation, release clearance not yet confirmed」. 원본은 git 밖, 등록표 sha256으로 고정. 제3자 참고 그림(기획서 속 VN 배경·11쪽 기숙사 사진)을 스타일 입력으로 썼다. 출시 전 권리 판단 필요.
-- 에이전트 반응은 사람이 하나씩 승인한 것만 시드로 간다.
+- 에이전트 반응은 사람이 하나씩 승인한 것만 시드로 간다. 원고에는 자동 검토 + 사람 결정(통과·고쳐서 통과)을 거친 것만 `gate promote`가 올린다.
+- 원고의 생성 줄(`generated`)은 `gate promote`/`gate revert`만 쓴다. 협업 반영은 바꾸지 못한다(`PROMOTED_LINE`). 한 칸은 승인 원본이나 원고 중 하나에만(`slot_twice`).
+- 공개 협업 사이트에서 온 검토 결정은 `collab pull --accept-reviews`(개발자 확인)와 시드 권한 없이는 반영되지 않는다. 로그인이 없어 누구나 결정을 보낼 수 있다.
 
 ## 비어 있거나 정해야 하는 것
 
 - 시작 호감 궁합표 256칸(기획서 14쪽 색표) 미입력
 - 주격·애칭 사람 확인 76줄([003_review.jsonl](../../../db/migrations/003_review.jsonl))
 - 선택지 3개 예외 9건([pending_rule_exceptions.json](../../../db/pending_rule_exceptions.json))
-- 사다리 문턱(EV26)·배역 관계(EV38) 행
-- ~~판 5 내보내기(구조 파일 + 글 표)~~ → 제작 5단계에서 내보내기·게임 전환(2026-11-26). DB-02 끝남(#39). 남은 것: 시드 비트에서 바로 여러 비트 사건 내보내기(지금은 번들 그래프를 옮김, DB-01과 함께 F16 세션), 옛 생성기(`compile_year.py`·`build_annual_module.py` 독립 실행·`annual-bundle.json` 게임 사본) 지울지 커맨더 결정, 말투 변형 대사(`line_variant`) 0행
-- ~~형식 전환 마이그레이션 기준(DB-08)~~ → `OUTPUT_CHANGE` 표시(2026-11-27). 남은 일: 템플릿 사건 승인 시드 쓰기(DB-03), 승인 중단 복구(DB-06), 플레이 거울 표(DB-09), impact 분류(DB-10) — F78대로 미룬다(대사 생성 재개 때 DB-03·06, 세이브 검수 도구 때 DB-09, 콘텐츠 변경이 잦아질 때 DB-10). 비트별 대사 연결(DB-01)은 F16 여러 비트 런타임 세션 몫
-- EV10(너무 이른 80 기준 달) 미정 → R3 판정 못 함
-- EV16(공통 사건 새얀 +5 기회 1~2개)이 3월 예시 사건에 아직 안 들어감. 새얀 최적 플레이 3/29(시작 30·40)·5/24(시작 0)에 80 — 알려진 항목(F26), EV16 PR에서 고침
+- 사다리 층 행(`ladder_template`·`ladder_rung`)은 아직 비어 있다. 값은 F100으로 정해졌다(문턱 20/35/55, 비트 2/1/3, 가장 이른 날 4/19·6/21·9/20, 칸 사이 28일 이상). 사다리 사건을 만들 때 넣는다(최종 게임 범위). 배역 관계(EV38)는 시드 `cast.relation`에 있다(F72·F91)
+- ~~판 5 내보내기(구조 파일 + 글 표)~~ → 제작 5단계에서 내보내기·게임 전환(2026-11-26). DB-02 끝남(#39). 남은 것: ~~시드 비트에서 바로 여러 비트 사건 내보내기(DB-01)~~ → 끝남(#47, F92, 판 14), 옛 생성기(`compile_year.py`·`build_annual_module.py` 독립 실행·`annual-bundle.json` 게임 사본) 지울지 커맨더 결정, 말투 변형 대사(`line_variant`)는 3행(생성 대사가 승인될 때마다 늘어남, #53)
+- ~~형식 전환 마이그레이션 기준(DB-08)~~ → `OUTPUT_CHANGE` 표시(2026-11-27). 남은 일: ~~템플릿 사건 승인 시드 쓰기(DB-03), 승인 중단 복구(DB-06)~~ → 자동 생성 파이프라인(2026-11-27, 공통 사건 lines-only·job 되돌리기), 플레이 거울 표(DB-09)는 세이브 검수 도구가 필요할 때, impact 분류(DB-10)는 협업 변경이 구조까지 자주 건드릴 때(F78 제안, 열린 PR #46). 비트별 대사 연결(DB-01)은 #47에서 끝남
+- ~~EV10(너무 이른 80 기준 달) 미정~~ → 정해짐: 천장이 아니라 사건 배분으로 막는다(F83, F93~F101, #48). R3은 시작 0·10에서 만난 뒤 6개월(늦어도 9/20)로 판정하고 시작 20~40은 INFO
+- EV16 = 안 A(3월 3·5월 1·7월 2·10월 2, Founder 승인 2026-11-27, F106). 새얀만 등장한 사건은 보이는 결정 비트 1개여도 됨(Founder 안 나)
+- ~~건너뛰는 비트 뒤 대사의 앞 비트 전제~~ → 고침([#prototype-finish](../parts/prototype-finish.md): 5월 b4·b5·마무리, 7월 b4·b5·마무리, 10월 b4)
+- 루아·나츠 짧은 결말 대사 54줄은 Claude 초안(파이프라인 PR이 다시 만듦). 루트 없는 히로인을 쫓는 플레이는 5/24 점검(새얀 20 미만 탈락)으로 한 해가 닫히는 경우가 많다(계산기 R13 INFO) — Founder 결정 대기(F113·F114, 새얀 이탈 막기 안)
 - ~~5·7·10월 사건의 미정 값 6비트~~ → 장면 채우기에서 채움(F28, [README 3절](../../design/scene-fill/README.md)). Founder 검토 대기
 - 7월 사건 이름 「방학 전」과 본편 7/19(이미 방학) 어긋남 — 장면은 계절학기 마지막 날로 둠
-- 장면 맥락 v1을 에이전트 묶음(v3)에 넣기, 장면을 시드로 옮길 표(`beat_scene` 등) — 대사 생성 단계
+- ~~장면 맥락 v1을 에이전트 묶음(v3)에 넣기~~ → 패킷 v3(2026-11-27). 장면을 시드로 옮길 표(`beat_scene` 등)는 아직
+- 생성 파이프라인 남은 것: 단계 비트 단계별 반응의 시드 칸(R012), 3월 b6 `textByFocus` 대사, 기억 선택지 규칙 점수(상태 생산자 없음). ~~승인 대사를 원고에 되쓸지~~ → 원고 검토 관문(2026-11-28, [#review-gate](../parts/review-gate.md)). 승인 원본에 남은 6줄(5월 b3 새얀·b1 루아)은 관문을 거쳐 승격할지 Founder 결정 대기
+- 관계 원본 질문(F132, 열림): 나츠 5월 이후 기본 판 반말(원고 값, 결정 번호 없음), 나츠 호감 20 미만 해요체 판을 생성으로 채울지
+- 350줄 자동 검토(#53)가 짚은 분위기 안 맞음 2줄(`m03.b6.choice.c.line.004` 새얀 tone, `m10.b5.line.004` 서술 flow)은 아직 원고 그대로다(F126, 콘텐츠 할 일). 공통 조기 종료 글의 「가을·시험」 말(F115)과 7월 b4가 루아에게 열리는 것(F116)도 콘텐츠 할 일
 - ~~배경 게임 폴더 연결~~ → 26장 게임 사본, 장면 ID로 연결(PR #29). 투명 배경 초상(H8 흰 테두리)은 남음
 - 장면 채우기 대사 350줄은 초안. 말투 검사 끝([보고](../../design/voice/reports/scene-fill-draft.md)): 히로인 193줄 중 진짜 말투 실패 0, 경고 7, 콘텐츠 할 일 20(5월 루아 반말 줄의 호감 20 단계 해요체 판, 단계 근거 「어림」, F43). 고쳐 쓰기 전
 - ~~나츠 `cast.08`의 `introduced` 효과가 시드에 없음~~ → 3/29 `p3.common.m03.end` 완료 효과로 더함(2026-11-26 후속). 카사노바의 눈·점검·이탈이 나츠도 본다. 옛 세이브는 `flagBackfill`
 - 말투 프로필 3유형은 Founder 채택(F40, 0.2.0). 공통·플레이어는 초안
-- 배역 관계(`cast.relation`): 새얀 동기, 루아 선배(F41), 나츠 비어 있음 → 말투 보고는 비면 동기로 본다. `year.json`에는 아직 안 나감(런타임 말투 수준은 `casts[].speechTiers`를 읽고 그것도 아직 안 나감 — 판 5 내보내기). 닿는 호감 단계는 달별 근사표(단계 범위 파일 없음)
+- 배역 관계: 새얀 동기, 루아 선배(F41), 나츠 동기(F72·F91). 정본은 `db/voice/relations.json` 한 곳(#54)이고 시드 `cast.relation`은 거울이다. `year.json`·`story.json`의 `casts[].relation`·`speechTiers`로 나간다(F60). 닿는 호감 단계는 계산기 단계 범위(`ranges`, F43~F47)에서 읽는다
 - 서술·나인기 말투 프로필 없음(검사 안 함)
-- 단순화: 5·7·10월 등장 고정(세 사람), 감정 이동 없음, 단계별 반응 없음, 3월 b6 초상 없음, 셋 동점이면 나츠 침묵
-- 달 단위 결론 규칙(경고·이탈)을 장면 사건 묶음에 붙이기
+- 단순화(장면 채우기 초안, #29): 감정 이동 없음, 단계별 반응 없음, 셋 동점이면 나츠 침묵. ~~5·7·10월 등장 고정(세 사람)~~ → F86·F87(#47)로 대체됨: 등장은 계산기 `open.presence` 규칙으로 사건 도입에서 한 번 정하고, 등장 안 한 히로인의 줄·점수·선택지는 시드 조건으로 가린다
+- ~~달 단위 결론 규칙(경고·이탈)을 장면 사건 묶음에 붙이기~~ → 끝남(F85, #47: 결론·이탈 규칙을 모든 흐름 사건에 켬)
 - 계산기: 단계 맞춤 뒤 칸 수(`count`). 엔딩(동시 100 = 실패, F26)은 계산하지 않고 참고 줄만
 - ~~단계 범위: 시드 `stage_split` 0, `agentq` 시드 ID 열쇠~~ → 단계 비트 4개 `stage_split = 1`, `ranges --check`가 0이면 `E_STAGE_SPLIT`, `agentq`는 `game_event_id`·`game_beat_id`로 찾음(2026-11-26 후속). 나츠 관계(EV38) 넣으면 `ranges` 다시.
 - 단계 비트 4개의 단계별 반응 판(EV30·EV31)을 아직 안 씀 → 내보내기 `WARN F168` 4줄(콘텐츠 할 일). 대사 생성 단계에서 씀
-- 단계 범위 위 끝이 5월에 100(새얀·루아): EV16·EV10이 정해지면 좁아진다
+- ~~단계 범위 위 끝이 5월에 100~~ → EV10·EV16이 정해진 뒤(F83·F106) 5월 위 끝은 최대 90, 100은 7월부터([`stage_ranges_prototype.csv`](../../design/event-system/data/stage_ranges_prototype.csv))
 - 협업 사이트 v2([설계](../../design/collab-tool/README.md)): 장별 정적 화면·Supabase 전송·로컬 가져오기·노출 가드 구현. Vercel 배포, DB 권한·실송신·브라우저 확인 대기. 줄별 효과음은 아직 없음
+- 원고 검토 관문(#54) 병합 뒤 할 일(세 가지, 아직 안 함): ① `tools/collab-site`에서 `supabase db push`로 `20261128000000_review_decision.sql` 적용(해야 사이트의 결정 보내기가 된다) ② `gate review`로 승인 원본에 남은 6줄 검토(F129) ③ `bash tools/collab-site/deploy.sh`로 사이트 재배포(공개 Supabase 주소·anon 키가 환경 변수나 `.env.local`에 있어야 한다. 없으면 `SITE_CONFIG_EMPTY`로 멈춘다). 자동 검토 두 경로 합치기(F127)는 코드에 들어갔다(−5 반응 `needs_second_review`, `gate review --needs-second`)
+- 사건 표·새 히로인 한 바퀴(2026-11-28, [#event-table-cycle](../parts/event-table-cycle.md)): 파이프라인이 다루는 사건은 `docs/design/scene-fill/event-table.json` 한 장이고 도구는 사건 ID를 갖지 않는다(기존 네 사건 출력은 바이트 그대로). 모아(`cast.16`) 첫 만남 사건 `ev.2024-04.m16.meet`(4/5)로 장면 생성 → 반응 생성 → 두 경로 검토 → 편집자 읽기 → 사람 결정 → 원고 → 게임을 한 번 돌렸다. 본문·선택지 글은 아직 모델이 쓰지 않는다(Claude 초안)
+- **사이트 결정 보내기는 400**: Supabase 변경함 제약이 네 사건을 박아 두었다. 마이그레이션 `20261128010000_event_table_chapters.sql`을 더했고 적용은 커맨더 몫(`supabase db push`). 적용 뒤 사이트 결정 → `collab pull --accept-reviews` 한 바퀴를 다시 확인해야 한다
+- 새 히로인 사건의 달력 날은 3/29 뒤여야 한다(개발 슬라이스가 달력 앞 세 날을 고정). 계산기 R1~R13은 루트 세 히로인만 보고, 히로인 사건은 `eventsys budget --heroines`가 따로 본다
+- 저장 호환 검사(`save_compat.py check`)는 main에서 이미 실패한다(#59 13명 추가). 이 PR의 새 날·새 사건은 추가형이지만 인벤토리·검토한 이전 줄은 Founder 승인 뒤에 만든다
+- 국소 수정 읽기(2026-11-28, [#local-edit-revisions](../parts/local-edit-revisions.md)): 읽기의 수정은 `db/tools/agentq/localedit.py` 한도(낱말 hunk ≤ 2, hunk ≤ 3, 한쪽 4어절, 남는 몫 0.45, 새 문장 없음, 끝 부호 같음, 어절 이동 없음)를 지나야 하고 모든 판에 같이 적용돼야 한다. 넘치면 초안을 두고 `revise_rejected_overedit`로 사이트에 간다. **구문 검사는 낱말 하나가 다른 행동의 낱말로 바뀌는 것을 못 본다.** 그래서 규칙을 모델 맥락 묶음의 한 글(`docs/design/model-context/editing-rules.md`, E1~E8)에 고정해 읽기·생성 패킷이 같은 글을 싣고, 읽기 답은 수정마다 `draftVerb`·`editedVerb`·`sameAction`을 진술한다(`false`와 글에 묶이지 않은 진술은 버림). **진술이 거짓인 `true`는 못 막는다** 한도는 Founder가 본 사례(받음 9, 막음 3)의 측정값에서 정했고 표본이 작다
+- `gate_reading` 표 개정: `prompt_id`·`proposal_json` 열과 새 상태. 읽기 프롬프트 파일을 제자리에서 고치면 캐시가 낡는다(키는 `prompt_id`): 고치면 새 판으로 올린다(이번에 `editor_reading.v3`). 규칙 글(`editing-rules.md`)을 고치면 `modelctx build`로 색인을 다시 만들어야 하고(안 하면 `MODELCTX_DRIFT`로 멈춤) 읽기·생성 입력 해시가 바뀐다
+- 승인 줄(검토 관문 이전 승인)을 사람이 거절하면 `gate decide ID reject`만으로는 시드에 그 줄이 남는다. `gate withdraw ID --write-manuscript`가 승인 원본 행을 빼고 시드를 다시 만든다
+- 생성 프롬프트 `heroine_reaction.v6`(−5 서운함)와 생성 패킷의 `sceneContext.modelContext`(고치는 규칙 글)로 장면 생성 패킷 입력 해시가 전부 바뀌었다. 옛 녹음은 낡아 건너뛰므로 다시 녹음한 것만 재생된다
+- 등록 명령·사전 점검(2026-11-28, [#register-verify](../parts/register-verify.md)): 새 히로인과 새 히로인 사건은 `python3 -m db.tools.register heroine|event`가 한 거래로 더한다(ID 전 등록부 대조 → 정본 쓰기 길 → 파생 파일 재생성 → 저장 호환 초안 → 사전 점검 → 바뀐 파일만 한꺼번에 쓰기, `--dry-run`은 diff만). 사건은 껍데기(장면·줄 없음)로 등록되고 다음 칸은 `scene-gen`이다. **시드·등록부·내용을 건드린 PR은 `python3 -m db.tools.verify`(또는 `scripts/premerge.sh`) 표를 붙인다**(21단계, 약 45초, Ren'Py 불필요)
+- 저장 호환 승인 줄: `register`가 배역을 더하면 `save_compat.py draft`가 인벤토리와 `mapped` 이전 줄을 쓰고 `approvedBy`를 `NEEDS-APPROVAL-REFERENCE: …`로 둔다. 사람이 진짜 승인 근거로 바꾸기 전에는 `save_compat.py check`가 실패한다(= 병합 불가)
+- 시험 기대값은 데이터에서 나온다: 사건·선택·달력 날·배역 개수는 사건 표·시드·짧은 결말 원본에서 구한다(`tests/phase3/derived.py`). 개수를 손으로 다시 박지 않는다. 옛 51사건·101선택·125조건 노드만 얼린 값이다
+- 협업 사이트 장 규칙은 사건 표에서 나온다(`collab_chapters` 조회표, 마이그레이션 `20261128020000_collab_chapter_lookup.sql`). 새 사건은 마이그레이션이 아니라 `collab chapters sync --apply`(커맨더·Founder 몫)다. 배포된 쪽과의 차이는 `collab chapters check --remote`가 읽기만 해서 보고한다
+- **적용 대기**: 마이그레이션 `20261128020000_collab_chapter_lookup.sql`은 아직 원격에 적용되지 않았다(이 저장소 도구는 원격에 쓰지 않는다). 적용 전에는 사이트가 옛 제약(`20261128010000`)으로 동작한다
+- 등록된 껍데기 사건(`eventsys event-table`의 상태 `registered`)은 장면 초안이 없어 장면 도구·말투 보고·협업 사이트·`gate`에는 아직 보이지 않는다(`event_table.drafted_entries`). `linereview`는 이런 사건을 건너뛴다
+- 등록은 관계 원본을 바꾸므로 모델 맥락 묶음 해시가 바뀌고(#63부터 생성 패킷에 들어간다) 그 해시로 녹음한 재생 시험이 낡아 건너뛴다. 증명 사건(`ev.2024-04.m13.meet`)이 모아 반응 재생(`test_heroine_reactions_replay_through_ingest`) 하나를 건너뜀으로 바꿨다. 다시 녹음하려면 모델 실행(`generate --record`)이 든다

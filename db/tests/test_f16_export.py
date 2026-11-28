@@ -194,7 +194,8 @@ class F16ExportTests(unittest.TestCase):
         err = self._err()
         self.assertEqual(err.code, 'F164')
 
-    def test_f166_second_beat(self):
+    def test_second_beat_exports_beat_chain(self):
+        """F16 runtime: F166 is gone; an event with two beats exports `beatChain` in beat order."""
         self.cat.rows['template_beat'].append(_beat(fx.EVENT, 'ev.synthetic.b1', 100))
         self.cat.rows['choice'].append({
             'event_id': fx.EVENT, 'beat_id': 'ev.synthetic.b1',
@@ -207,9 +208,12 @@ class F16ExportTests(unittest.TestCase):
             _option('ev.synthetic.b1.c', fx.EVENT, 'ev.synthetic.b1', 2, 'Synthetic C'),
         ])
         self.cat.rewrite()
-        err = self._err()
-        self.assertEqual(err.code, 'F166')
-        self.assertEqual(err.message, f'event {fx.EVENT} has multiple beats while K1 export is active')
+        event = next(e for e in self.cat.year_obj()['events'] if e['id'] == fx.EVENT)
+        chain = event['beatChain']
+        self.assertEqual([b['order'] for b in chain], sorted(b['order'] for b in chain))
+        self.assertEqual(chain[-1]['id'], 'ev.synthetic.b1')
+        self.assertEqual([o['id'] for o in chain[-1]['choice']['options']],
+                         ['ev.synthetic.b1.a', 'ev.synthetic.b1.b', 'ev.synthetic.b1.c'])
 
     def test_f167_memory_flag_not_mem(self):
         self.cat.rows['relationship_flag'] = [_flag('introduced', 0, 1)]

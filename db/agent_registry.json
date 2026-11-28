@@ -1,5 +1,36 @@
 {
-  "persona": [],
+  "persona": [
+    {
+      "castID": "cast.01",
+      "id": "persona.type.ENFP",
+      "version": "type.v10.d1",
+      "path": "db/personas/type.ENFP.persona.md"
+    },
+    {
+      "castID": "cast.04",
+      "id": "persona.type.INFP",
+      "version": "type.v9.d1",
+      "path": "db/personas/type.INFP.persona.md"
+    },
+    {
+      "castID": "cast.08",
+      "id": "persona.type.ISTP",
+      "version": "type.v8.d1",
+      "path": "db/personas/type.ISTP.persona.md"
+    },
+    {
+      "castID": "cast.16",
+      "id": "persona.type.ESFJ",
+      "version": "type.v9.d1",
+      "path": "db/personas/type.ESFJ.persona.md"
+    },
+    {
+      "castID": "cast.13",
+      "id": "persona.type.INTJ",
+      "version": "type.v7.d1",
+      "path": "db/personas/type.INTJ.persona.md"
+    }
+  ],
   "voice": [
     {
       "castID": "cast.01",
@@ -18,12 +49,24 @@
       "id": "voice.type.ISTP",
       "version": "0.2.0",
       "path": "db/voice/profiles/type.ISTP.voice.json"
+    },
+    {
+      "castID": "cast.16",
+      "id": "voice.type.ESFJ",
+      "version": "0.1.1",
+      "path": "db/voice/profiles/type.ESFJ.voice.json"
+    },
+    {
+      "castID": "cast.13",
+      "id": "voice.type.INTJ",
+      "version": "0.1.0",
+      "path": "db/voice/profiles/type.INTJ.voice.json"
     }
   ],
   "execution": {
     "host": "native-grok",
     "provider": "grok",
     "model": "grok-4.6",
-    "effort": "high"
+    "effort": "xhigh"
   }
 }

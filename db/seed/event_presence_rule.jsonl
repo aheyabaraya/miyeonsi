@@ -1,0 +1,4 @@
+{"event_id":"p3.common.m03","min_affection":0,"max_present":5,"rank_by":"affection","note":"F16 no-ladder presence","source":"docs/design/event-system/data/checkpoints.csv"}
+{"event_id":"p3.common.m05","min_affection":20,"max_present":5,"rank_by":"affection","note":"F16 no-ladder presence","source":"docs/design/event-system/data/checkpoints.csv"}
+{"event_id":"p3.common.m07","min_affection":40,"max_present":5,"rank_by":"affection","note":"F16 no-ladder presence","source":"docs/design/event-system/data/checkpoints.csv"}
+{"event_id":"p3.common.m10","min_affection":75,"max_present":5,"rank_by":"affection","note":"F16 no-ladder presence","source":"docs/design/event-system/data/checkpoints.csv"}

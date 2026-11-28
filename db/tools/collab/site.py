@@ -5,12 +5,15 @@ import datetime
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
 import time
+from urllib.parse import urlparse
 
 from db.tools.collab.common import CAST_NAMES, CheckFailure, text_rows
+from db.tools.eventsys import event_table
 from db.tools.eventsys.model import ROOT
 
 SCHEMA = 'collab.site.v2'
@@ -19,10 +22,8 @@ SCENE_DIR = 'docs/design/scene-fill'
 RANGE_CSV = 'docs/design/event-system/data/stage_ranges_prototype.csv'
 WEB_DIR = 'tools/collab-site'
 UI_FILES = ('index.html', 'app.js', 'styles.css')
-SLOT_CAST = {'@main': 'cast.01', '@a': 'cast.04', '@b': 'cast.08'}
-HEROINES = ('cast.01', 'cast.04', 'cast.08')
-MONTH_PREFIX = {'ev.2024-03.opening': ('m03', 'p3.cal.2024-03-29'), 'ev.2024-05.festival': ('m05', 'p3.cal.2024-05-24'),
-                'ev.2024-07.summer': ('m07', 'p3.cal.2024-07-19'), 'ev.2024-10.exam': ('m10', 'p3.cal.2024-10-24')}
+HEROINES = ('cast.01', 'cast.04', 'cast.08')       # the route heroines an `@focus` beat can stand for
+MONTH_PREFIX = event_table.month_table()            # design event ID -> (prefix, calendar entry ID, where)
 # Month table used by the voice report when a scene has no calculator range (scene_report.STAGE_RANGE).
 STAGE_APPROX = {'2024-03': [0, 20, 40, 60, 80], '2024-05': [20, 40, 60, 80], '2024-07': [40, 60, 80], '2024-10': [60, 80]}
 WEEKDAY = '월화수목금토일'
@@ -39,9 +40,11 @@ def _seed(name):
 
 
 def game_event_id(event_id, scene):
-    prefix = MONTH_PREFIX[event_id][0]
-    suffix = 'entry' if scene['kind'] == 'entry' else 'end' if scene['kind'] == 'ending' else scene['sceneID'].split('.')[1]
-    return 'p3.common.' + prefix + '.' + suffix
+    return event_table.entry(event_id)['gameEventID']
+
+
+def game_beat_id(event_id, scene):
+    return event_table.game_beat_id(event_table.entry(event_id), scene['sceneID'], scene['kind'])
 
 
 def stage_ranges():
@@ -50,7 +53,10 @@ def stage_ranges():
     with (ROOT / RANGE_CSV).open(encoding='utf-8-sig', newline='') as stream:
         for row in csv.DictReader(stream):
             out.setdefault(row['game_event_id'], []).append({
-                'castID': row['game_cast_id'], 'min': int(row['min_affection']), 'max': int(row['max_affection']),
+                # The CSV keys rows by scene ID (`beat_id`): entry scenes end in `.entry`.
+                'beatID': row['game_event_id'] + '.' + ('entry' if row['beat_id'].endswith('.entry') else row['beat_id'].split('.')[1]),
+                'castID': row['game_cast_id'],
+                'min': int(row['min_affection']), 'max': int(row['max_affection']),
                 'stages': [int(x) for x in row['stages'].split(';') if x != ''],
                 'speechTiers': [x for x in row['speech_tiers'].split(';') if x]})
     return out
@@ -130,7 +136,7 @@ def first_meeting_order():
 
 
 def site_data(game_preview=False):
-    scenes_doc = _json(SCENE_DIR + '/scenes.json')
+    scenes_doc = event_table.load_scenes()
     registry = _json(SCENE_DIR + '/backgrounds.json')
     art = _json(SCENE_DIR + '/art.json')['scenes']
     audio = _json(SCENE_DIR + '/audio.json')['scenes']
@@ -144,7 +150,9 @@ def site_data(game_preview=False):
     scenes = {}
     scene_bg_use = {}
     for event in scenes_doc['events']:
-        lines_doc = _json(SCENE_DIR + '/lines/' + event['eventID'] + '.json')
+        table_row = event_table.entry(event['eventID'])
+        slot_cast = event_table.slot_cast(table_row)
+        lines_doc = _json(table_row['linesFile'])
         lines = {s['sceneID']: s for s in lines_doc['scenes']}
         for scene in event['scenes']:
             sid = scene['sceneID']
@@ -155,9 +163,9 @@ def site_data(game_preview=False):
             bg_id = (art.get(sid) or {}).get('background')
             scene_bg_use.setdefault(bg_id, scene)
             video = (art.get(sid) or {}).get('video')
-            present_casts = [SLOT_CAST[s] for s in scene['present'] if s in SLOT_CAST]
+            present_casts = [slot_cast[s] for s in scene['present'] if s in slot_cast]
             voice_casts = list(HEROINES) if '@focus' in scene['present'] else present_casts
-            event_ranges = {r['castID']: r for r in ranges.get(gid, [])}
+            event_ranges = {r['castID']: r for r in ranges.get(gid, []) if r.get('beatID') == game_beat_id(event['eventID'], scene)}
             voice_ctx = {}
             for cid in voice_casts:
                 cast = cast_by_id[cid]
@@ -178,7 +186,7 @@ def site_data(game_preview=False):
                 'date': date, 'clock': scene['clock'], 'season': scene['season'], 'weather': scene['weather'],
                 'timeOfDay': scene['timeOfDay'],
                 'location': {k: scene['location'].get(k) for k in ('id', 'nameKo', 'spot')},
-                'present': [{'slot': slot, 'castID': SLOT_CAST.get(slot)} for slot in scene['present']],
+                'present': [{'slot': slot, 'castID': slot_cast.get(slot)} for slot in scene['present']],
                 'choiceAxis': scene.get('choiceAxis'),
                 'planning': {'situationKo': scene['situationKo'], 'moodKo': scene['moodKo'],
                              'slotRoles': dict(scene.get('slotRoles') or {}), 'clock': scene['clock'],
@@ -204,21 +212,21 @@ def site_data(game_preview=False):
     entries = sorted(_seed('calendar_entry'), key=lambda r: r['date'])
     slots = sorted(_seed('calendar_slot'), key=lambda r: (r['entry_id'], r['seq']))
     events = {r['event_id']: r for r in _seed('event')}
-    choices = {r['event_id']: r for r in _seed('choice')}
+    choices = {(r['event_id'], r['beat_id']): r for r in _seed('choice')}
     options = {}
     for row in sorted(_seed('choice_option'), key=lambda r: (r['event_id'], r['display_order'])):
-        options.setdefault(row['event_id'], []).append(row)
+        options.setdefault((row['event_id'], row['beat_id']), []).append(row)
     effects = {}
     for row in _seed('effect'):
         if row.get('option_id'):
             effects.setdefault(row['option_id'], []).append(row)
     design_of = {}     # scene-fill game event -> design event ID
-    scene_of = {}      # scene-fill game event -> scene ID
+    scene_of = {}      # scene-fill game beat -> scene ID
     for event in scenes_doc['events']:
         for scene in event['scenes']:
             gid = game_event_id(event['eventID'], scene)
             design_of[gid] = event['eventID']
-            scene_of[gid] = scene['sceneID']
+            scene_of[game_beat_id(event['eventID'], scene)] = scene['sceneID']
 
     months = []
     for entry in entries:
@@ -320,8 +328,8 @@ def add_event(row, parent, node, choices, options):
     node(eid, kind, row['title'], {'mandatory': '필수', 'activity': '활동', 'ending': '엔딩'}.get(row['type'], row['type']), parent,
          {'type': row['type'], 'castID': row['cast_id'], 'purpose': row['purpose'], 'scene': row['scene_id'],
           'notBefore': row['not_before'], 'notAfter': row['not_after'], 'repeatPolicy': row['repeat_policy'],
-          'choicePrompt': (choices.get(eid) or {}).get('prompt'),
-          'options': [{'id': o['option_id'], 'text': o['text']} for o in options.get(eid, [])]})
+          'choicePrompt': (choices.get((eid, eid + '.b0')) or {}).get('prompt'),
+          'options': [{'id': o['option_id'], 'text': o['text']} for o in options.get((eid, eid + '.b0'), [])]})
 
 
 def add_scene_fill(design, node, edge, scenes, choices, options, effects):
@@ -334,10 +342,10 @@ def add_scene_fill(design, node, edge, scenes, choices, options, effects):
              {'sceneID': sid, 'gameEventID': info['gameEventID'], 'kind': scene['kind']})
         nxt = order[index + 1]['sceneID'] if index + 1 < len(order) else None
         gid = info['gameEventID']
-        choice = choices.get(gid)
+        choice = choices.get((gid, game_beat_id(design['eventID'], scene)))
         if choice:
             node(choice['choice_id'], 'choice', choice['prompt'], '선택', sid, {'prompt': choice['prompt'], 'family': choice['choice_family']})
-            for option in options.get(gid, []):
+            for option in options.get((gid, game_beat_id(design['eventID'], scene)), []):
                 key = option['option_id'].rsplit('.', 1)[-1]
                 node(option['option_id'], 'option', option['text'], key, choice['choice_id'],
                      {'key': key, 'text': option['text'], 'appeal': option.get('appeal'), 'favorsSlot': option.get('favors_slot'),
@@ -373,10 +381,40 @@ def asset_files(data):
     return {p: game / p[len('assets/'):] for p in sorted(paths)}
 
 
-def public_data():
-    """Project source data to a small display allow-list; omit all rule and scoring context."""
+REVIEW_ITEM_KEYS = ('candidateID', 'gateKey', 'chapter', 'scene', 'optionKey', 'optionText', 'castID', 'nameKo',
+                    'manuscriptText', 'manuscriptTier', 'lines', 'ruleDelta', 'ruleTagKo', 'relationKo', 'speechKo',
+                    'auto', 'decision')
+
+
+def review_items(path):
+    """Manuscript review gate queue (`agentq gate export`), projected to the display allow-list. This is the one
+    place the public site shows a rule score: the reviewer must judge a candidate against its rule delta and tag
+    (Founder 2026-11-27). No rule tables, axes, profiles or code."""
+    if path is None:
+        return []
+    doc = json.loads(Path(path).read_text(encoding='utf-8'))
+    if doc.get('schema') != 'miyeonsi.review_queue.v1':
+        raise CheckFailure('SITE_REVIEW', '검토 대기열 형식이 다릅니다: ' + str(path))
+    out = []
+    for item in doc['items']:
+        row = {k: item.get(k) for k in REVIEW_ITEM_KEYS}
+        row['lines'] = [{k: l[k] for k in ('tier', 'tierKo', 'text')} for l in item['lines']]
+        row['auto'] = {k: item['auto'].get(k) for k in ('verdict', 'score', 'note', 'reviewer')}
+        row['auto']['flags'] = [{k: f[k] for k in ('axis', 'fit', 'reason')} for f in item['auto'].get('flags', [])]
+        # Editor reading (gate read, Founder 2026-11-28): the reading text and any proposed revision, shown beside the candidate.
+        rd = item.get('reading')
+        row['reading'] = ({k: rd[k] for k in ('verdict', 'reading', 'revision', 'revisionCheck', 'reviewer')}
+                          if rd else None)
+        row['decision'] = {k: item['decision'][k] for k in ('decision', 'source')} if item.get('decision') else None
+        out.append(row)
+    return out
+
+
+def public_data(review_queue=None):
+    """Project source data to a small display allow-list; omit all rule and scoring context (except the review
+    queue's rule delta and tag per candidate, see review_items)."""
     source = site_data()
-    design = _json(SCENE_DIR + '/scenes.json')
+    design = event_table.load_scenes()
     chapters = []
     for event in design['events']:
         scenes = []
@@ -388,7 +426,8 @@ def public_data():
                 'timeOfDay': old['timeOfDay'], 'place': old['location']['nameKo'],
                 'present': [p['castID'] for p in old['present'] if p['castID']],
                 'background': old['art']['background'], 'video': old['art']['video'], 'audio': old['audio'],
-                'rows': [{k: row[k] for k in ('path','group','speaker','speakerPath','text','lineArray')}
+                'rows': [dict({k: row[k] for k in ('path','group','speaker','speakerPath','text','lineArray')},
+                              **({'locked': True} if row.get('locked') else {}))
                          for row in old['rows']],
                 'planning': old['planning']})
         chapters.append({'id': event['eventID'], 'title': event['title'], 'scenes': scenes})
@@ -398,7 +437,8 @@ def public_data():
             'backgrounds': [{k: b[k] for k in ('id','labelKo','path')} for b in source['backgrounds']],
             'audio': [{k: a[k] for k in ('id','labelKo','path','kind')} for a in source['audioAssets']],
             'allowed': {'weather': source['allowed']['weather'], 'timeOfDay': source['allowed']['timeOfDay'],
-                        'rightsStatus': ['unknown','private_only'], 'sourceKind': source['allowed']['sourceKind']}}
+                        'rightsStatus': ['unknown','private_only'], 'sourceKind': source['allowed']['sourceKind']},
+            'review': review_items(review_queue)}
 
 
 def _service_jwt(value):
@@ -410,10 +450,39 @@ def _service_jwt(value):
         return False
 
 
-def public_config():
-    """Read only public configuration; never inspect or interpolate the service key."""
-    values = {'SUPABASE_URL': os.environ.get('COLLAB_SUPABASE_URL', ''),
-              'SUPABASE_ANON_KEY': os.environ.get('COLLAB_SUPABASE_ANON_KEY', '')}
+CONFIG_RE = re.compile(r'window\.COLLAB_CONFIG\s*=\s*(\{.*?\})\s*;', re.S)
+CONFIG_EMPTY_HELP = ('환경 변수 COLLAB_SUPABASE_URL·COLLAB_SUPABASE_ANON_KEY, 또는 저장소 루트의 .env.local'
+                     '(SUPABASE_URL=…, SUPABASE_ANON_KEY=…)에 공개 값을 넣어 주세요(.env.local은 Git에 없어 새 체크아웃·작업 폴더에는 없습니다). '
+                     '배포하려면 이 값이 꼭 있어야 하고, 보내기 없이 화면만 보는 미리보기는 --allow-empty-config로 만듭니다.')
+
+
+def config_js_problems(text):
+    """What is wrong with a public config.js (built or live), as short names: never a value, never a key."""
+    match = CONFIG_RE.search(text or '')
+    try:
+        values = json.loads(match.group(1)) if match else None
+    except ValueError:
+        values = None
+    if not isinstance(values, dict):
+        return ['config.js 형식을 읽지 못했습니다']
+    problems = []
+    url, key = values.get('SUPABASE_URL'), values.get('SUPABASE_ANON_KEY')
+    if not isinstance(url, str) or not url.strip():
+        problems.append('SUPABASE_URL이 비어 있습니다')
+    elif urlparse(url).scheme != 'https' or not urlparse(url).hostname:
+        problems.append('SUPABASE_URL이 https 주소가 아닙니다')
+    if not isinstance(key, str) or not key.strip():
+        problems.append('SUPABASE_ANON_KEY가 비어 있습니다')
+    return problems
+
+
+def public_config(allow_empty=False):
+    """Read only public configuration; never inspect or interpolate the service key.
+
+    An empty URL or anon key ships a site whose change submissions cannot work (this happened on a redeploy from a
+    checkout without .env.local), so it fails with SITE_CONFIG_EMPTY unless `allow_empty` (a local preview)."""
+    values = {'SUPABASE_URL': os.environ.get('COLLAB_SUPABASE_URL', '').strip(),
+              'SUPABASE_ANON_KEY': os.environ.get('COLLAB_SUPABASE_ANON_KEY', '').strip()}
     if not all(values.values()):
         path = ROOT / '.env.local'
         if path.is_file():
@@ -428,6 +497,11 @@ def public_config():
         raise CheckFailure('SITE_KEY', '공개 설정에 서비스 역할 키가 들어갔습니다: ***')
     if values['SUPABASE_URL'] and not values['SUPABASE_URL'].startswith('https://'):
         raise CheckFailure('SITE_CONFIG', 'Supabase URL은 https 주소여야 합니다: ***')
+    if not allow_empty:
+        empty = [name for name, value in values.items() if not value]
+        if empty:
+            raise CheckFailure('SITE_CONFIG_EMPTY', '공개 설정이 비어 있어 배포용 사이트를 만들 수 없습니다(' + ', '.join(empty) +
+                               '). ' + CONFIG_EMPTY_HELP)
     return 'window.COLLAB_CONFIG = ' + json.dumps(values, ensure_ascii=False) + ';\n'
 
 
@@ -443,8 +517,11 @@ def safe_out(out):
     return out
 
 
-def build(out):
+def build(out, review_queue=None, allow_empty_config=False):
+    """Write the site folder. The public config is read first: with no Supabase URL or anon key the build stops
+    (SITE_CONFIG_EMPTY) before it touches the output folder, unless `allow_empty_config` (local preview only)."""
     started = time.monotonic()
+    config_js = public_config(allow_empty_config)
     out = safe_out(out)
     if out.exists():
         shutil.rmtree(out)
@@ -452,7 +529,7 @@ def build(out):
     (out / MARKER).write_text('Generated by python3 -m db.tools.collab site; the whole folder is replaced on rebuild.\n')
     messages = []
     timings = {}
-    data = public_data()
+    data = public_data(review_queue)
     for site_path, source in asset_files(data).items():
         if not source.is_file() or source.is_symlink():
             raise CheckFailure('SITE_ASSET', '게임 사본이 없습니다: ' + str(source.relative_to(ROOT)))
@@ -465,7 +542,9 @@ def build(out):
         messages.append('화면 파일이 아직 없습니다(data·assets만 만듦): ' + ', '.join(missing))
     for name in UI_FILES:
         shutil.copyfile(web / name, out / name)
-    (out / 'config.js').write_text(public_config(), encoding='utf-8')
+    (out / 'config.js').write_text(config_js, encoding='utf-8')
+    if config_js_problems(config_js):
+        messages.append('공개 설정이 비어 있습니다(미리보기): 이 사이트에서는 변경을 보낼 수 없습니다. 배포에는 쓰지 마세요.')
     data_dir = out / 'data'
     data_dir.mkdir(exist_ok=True)
     (data_dir / 'site.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
@@ -475,7 +554,7 @@ def build(out):
     report = guard(out)
     if not report['ok']:
         raise CheckFailure('SITE_GUARD', '공개 산출물 검사 실패: ' + ', '.join(report['errors']))
-    return {'out': str(out), 'scenes': sum(len(c['scenes']) for c in data['chapters']),
+    return {'out': str(out), 'scenes': sum(len(c['scenes']) for c in data['chapters']), 'reviewItems': len(data['review']),
             'assets': len(asset_files(data)), 'bytes': size, 'guard': report,
             'messages': messages or ['사이트 폴더를 만들었습니다.'], 'siteTimingsMs': timings}
 
