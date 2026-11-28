@@ -97,6 +97,12 @@ def _build_parser():
     gr.add_argument('--canned', default=None)
     gr.add_argument('--record', default=None)
     gr.add_argument('--live-missing', action='store_true')
+    gread = gsub.add_parser('read', help='editor reading: a model reads each candidate in its event flow')
+    gread.add_argument('--event')
+    gread.add_argument('--ids', default=None, help='comma-separated candidate IDs')
+    gread.add_argument('--canned', default=None)
+    gread.add_argument('--record', default=None)
+    gread.add_argument('--timeout', type=int, default=None)
     gr.add_argument('--timeout', type=int, default=None)
     gr.add_argument('--needs-second', action='store_true',
                     help='only the -5 candidates that wait for a second route (F127: Grok and Claude must both pass); '
@@ -279,6 +285,9 @@ def dispatch(args, ctx):
             ids = [int(x) for x in args.ids.split(',') if x.strip()] if args.ids else None
             return gate.cmd_review(ctx, ids, args.event, args.canned, args.record, args.timeout, args.live_missing,
                                    args.needs_second)
+        if g == 'read':
+            ids = [int(x) for x in args.ids.split(',') if x.strip()] if args.ids else None
+            return gate.cmd_read(ctx, ids, args.event, args.canned, args.record, args.timeout)
         if g == 'list':
             return gate.cmd_list(ctx)
         if g == 'decide':
