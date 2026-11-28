@@ -397,3 +397,12 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | NFR-GATE-02 | 등록부 기본 binding(`grok-4.6`·`xhigh`)은 바뀌지 않고, 경로는 명시할 때만, 대체 없음 | AGENTS.md, Founder | FS-GATE-08 | 충족 | `db/agent_registry.json` 변경 없음 |
 | FR-GATE-07 | 규칙 점수 −5 반응은 Grok 경로와 Claude 경로가 모두 통과해야 자동 통과로 센다. 한 경로만 있으면 `needs_second_review`로 보이고 승격되지 않는다. 이 판정은 한 곳에서 계산해 목록·내보내기·결정·승격·검증이 같은 값을 읽는다 | F127 | FS-GATE-10 | 충족 | `test_review_gate`(`TwoRouteReview`) |
 | FR-GATE-08 | 빠진 두 번째 경로는 그 후보에만 돌릴 수 있다(`gate review --needs-second`) | F127 | FS-GATE-11 | 충족 | `test_needs_second_runs_exactly_the_waiting_candidates` |
+
+## main 복구 · #59 뒤 (2026-11-28)
+
+| ID | 요구 | 출처 | 상태 | 확인 |
+|---|---|---|---|---|
+| FR-FIX-01 | 카탈로그에 배역이 더해지면 저장 호환 검사(`save_compat.py check`)가 통과하도록 인벤토리와 검토한 이전 줄(`castChanges` `add`)을 둔다. 순수 추가형임을 인벤토리 비교로 확인한다 | 런타임 저장 계약 4.3, FS-GATE-14 | 충족 | `save_compat.py check` exit 0, `test_save_contract`·`test_format5`·`test_event_merge` |
+| FR-FIX-02 | 시험의 기대값은 현재 데이터(16명, 57사건, 179선택, 16 배우)와 같고, 합성 카탈로그는 진짜 배역·멤버 ID와 겹치지 않는다 | 같음 | 충족 | phase3·7·8·9 시험 exit 0 |
+| FR-FIX-03 | 원고 관문 시험은 승격되지 않은 원고에서 시작하고, `review approve`는 원고 폴더를 시드 준비에 넘긴다 | F127, DB-03 | 충족 | `test_review_gate`·`test_generation_pipeline` OK(재녹음이 필요한 1건 건너뜀) |
+| FR-FIX-04 | 화자는 멤버 색을 따르고 자기 `name_color`를 갖지 않는다 | scene-fill 이름표 규칙 | 충족 | `test_name_colors` |
