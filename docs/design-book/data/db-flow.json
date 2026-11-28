@@ -1,6 +1,6 @@
 {
  "_about": "Node graph of the production-DB flow shown by docs/design-book/db-graph.html. Update in the same PR whenever a tool, file, check code or data path changes (docs/process/DESIGN_REVIEW_PROCESS.md). text is Markdown.",
- "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review) · 원고 검토 관문(gate review → 사람 결정 CLI·협업 → gate promote → 원고, DB-06 manuscript_promote) · 관계 원본 relations.json · --route(Grok·Claude) · trial · 2026-11-28 배포 빈 설정 막기(SITE_CONFIG_EMPTY) · −5 반응 두 검토 경로(needs_second_review) · 2026-11-28 사건 표(event-table.json)와 히로인 첫 만남 사건 세이라(cast.12) 한 바퀴: scene-gen → 원고 → generate → gate review·read → 협업 → 시드 · 2026-11-28 편집자 읽기 국소 수정(localedit, editor_reading.v3, 모든 판 함께, 행동 진술 sameAction, revise_rejected_overedit) · 모델 맥락 editing-rules(읽기·생성 같은 글) · 생성 프롬프트 v6(−5 서운함) · gate withdraw · 2026-11-28 등록 명령(register heroine/event: 사건 표 → 템플릿 → 줄 껍데기 → 관계 원본 → 재생성 → 저장 호환 초안) · 사전 점검 한 줄(db.tools.verify) · 협업 사이트 장 규칙이 사건 표에서 나옴(collab_chapters 조회표, chapters check/sync)",
+ "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review) · 원고 검토 관문(gate review → 사람 결정 CLI·협업 → gate promote → 원고, DB-06 manuscript_promote) · 관계 원본 relations.json · --route(Grok·Claude) · trial · 2026-11-28 배포 빈 설정 막기(SITE_CONFIG_EMPTY) · −5 반응 두 검토 경로(needs_second_review) · 2026-11-28 사건 표(event-table.json)와 히로인 첫 만남 사건 세이라(cast.12) 한 바퀴: scene-gen → 원고 → generate → gate review·read → 협업 → 시드 · 2026-11-28 편집자 읽기 국소 수정(localedit, editor_reading.v3, 모든 판 함께, 행동 진술 sameAction, revise_rejected_overedit) · 모델 맥락 editing-rules(읽기·생성 같은 글) · 생성 프롬프트 v6(−5 서운함) · gate withdraw · 2026-11-28 등록 명령(register heroine/event: 사건 표 → 템플릿 → 줄 껍데기 → 관계 원본 → 재생성 → 저장 호환 초안) · 사전 점검 한 줄(db.tools.verify) · 협업 사이트 장 규칙이 사건 표에서 나옴(collab_chapters 조회표, chapters check/sync) · 줄 그래프(2026-11-29): 사건 하나 → 히로인 반응 대사 전부(LangGraph, 호출 수 노드별 기록) · graph_run·graph_step·graph_candidate · 후보 unit_kind · 읽기 필터(프롬프트·규칙 해시) · decidedBy",
  "columns": [
   20,
   270,
@@ -1350,6 +1350,64 @@
     }
    ],
    "text": "`python3 -m db.tools.collab chapters check|sql|sync`. 변경함이 받는 장(사건)과 그 장의 장면을 SQL에 적어 두지 않고 사건 표에서 만든 조회표 `collab_chapters`로 둔다(마이그레이션 `20261128020000`: 외래 키 + 장면 소속 트리거). `check`는 사건 표의 모든 장·장면이 규칙을 통과하는지(오프라인), `--remote`는 배포된 조회표와의 차이(missing·extra·changed)를 읽기만 한다. `sync --apply`(원격 쓰기)와 마이그레이션 적용은 커맨더·Founder 몫. 익명 권한은 그대로(변경함 삽입·조회, 조회표 조회만)."
+  },
+  {
+   "id": "linegraph",
+   "col": 3,
+   "y": 1160,
+   "title": "줄 그래프",
+   "kind": "agent",
+   "sub": "LangGraph · 사건 하나 → 반응 대사 전부 · python3.14",
+   "in": [
+    {
+     "label": "사건 표(비트·선택지·히로인)",
+     "type": "src"
+    },
+    {
+     "label": "관계·고치는 규칙·페르소나",
+     "type": "src"
+    },
+    {
+     "label": "후보·검토·읽기 행",
+     "type": "agent"
+    }
+   ],
+   "out": [
+    {
+     "label": "후보·검토·읽기 행",
+     "type": "agent"
+    },
+    {
+     "label": "검토 대기열 JSON",
+     "type": "agent"
+    },
+    {
+     "label": "실행 기록",
+     "type": "db"
+    }
+   ],
+   "text": "`python3.14 -m db.tools.agentq.graph run --event <사건 ID>`. 기존 검사를 한 번도 다시 쓰지 않고 감싼다. 노드: context(고정 해시) → generate(히로인마다 **1회**: 그 사건의 모든 비트·선택지, `heroine_reaction.v7`) → checks(형식·말투·점수·꼬리표: `output.validate_batch` → `validate_object`, `ingest.insert_reactions`) → [retry_format: 형식이 틀린 비트만 최대 1회] → review(사건 **1회**, `gate.cmd_review`) → [review_second: −5 줄이 있을 때만 Claude **1회**, F127] → read(사건 **1회**, `editor_reading.v4`, 국소 수정 검사) → [regen_line: 읽기·검사가 막은 줄을 한 번만 다시 쓰고 checks로] → export(`gate export`) → human(LangGraph 중단: 사이트 결정을 기다림) → promote(`gate promote` job → seed-scenes → yeardb export → verify). 체크포인트는 `agent.db` 옆 `graph.db`(SQLite)이고 같은 입력은 입력 해시 캐시라 모델을 다시 부르지 않는다. 스테이지 분할 비트와 규칙 점수가 없는 선택지는 만들지 않는다(승격할 자리가 없다). 본문(서술·선택지·결론) 생성은 아직 없다."
+  },
+  {
+   "id": "graphrec",
+   "col": 6,
+   "y": 1160,
+   "title": "graph_run · graph_step",
+   "kind": "db",
+   "sub": "agent.db · 실행·노드 기록 · unit_kind",
+   "in": [
+    {
+     "label": "실행·노드 기록",
+     "type": "db"
+    }
+   ],
+   "out": [
+    {
+     "label": "review verify 대상",
+     "type": "check"
+    }
+   ],
+   "text": "`graph_run`(사건·히로인·고정 해시·상태·`approval_job` 연결), `graph_step`(노드·범위·시도·모델·effort·입력/출력 해시·호출 수·초·판정 개수·모델 실행 ID), `graph_candidate`(이 실행의 후보). 읽기 전용 증거다: 이것으로 결정·상태·파일이 나오지 않는다. `review verify`(`graphdb.verify`)가 단계의 모델 실행이 대기열에 있고 입력 해시가 같은지, 실행의 승격 job이 끝났는지 본다. 후보에는 `unit_kind`(기본 reaction; narration·option_text·conclusion 자리)가 더해졌다."
   }
  ],
  "links": [
@@ -1879,6 +1937,48 @@
    "from": "chapters",
    "out": 0,
    "to": "supa",
+   "in": 0
+  },
+  {
+   "from": "evtable",
+   "out": 0,
+   "to": "linegraph",
+   "in": 0
+  },
+  {
+   "from": "relsrc",
+   "out": 1,
+   "to": "linegraph",
+   "in": 1
+  },
+  {
+   "from": "queue",
+   "out": 2,
+   "to": "linegraph",
+   "in": 2
+  },
+  {
+   "from": "linegraph",
+   "out": 0,
+   "to": "queue",
+   "in": 0
+  },
+  {
+   "from": "linegraph",
+   "out": 1,
+   "to": "collabweb",
+   "in": 0
+  },
+  {
+   "from": "linegraph",
+   "out": 2,
+   "to": "graphrec",
+   "in": 0
+  },
+  {
+   "from": "graphrec",
+   "out": 0,
+   "to": "review",
    "in": 0
   }
  ]

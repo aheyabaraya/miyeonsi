@@ -1394,3 +1394,46 @@ flowchart LR
 - 새 점검 단계는 `verify.steps()`에 한 줄과 파서 하나다.
 - 새 히로인 사건의 틀(`heroine_short` 말고)은 `register event --template`에 더하고 사건 표 종류 목록에 더한다.
 - 다시 만드는 파일이 늘면 `regen.STEPS`에 (점검, 쓰기) 쌍을 더한다.
+
+## 줄 그래프 구조 (2026-11-29)
+
+Founder 지시: 현재 엔지니어링을 유지하고 LangGraph를 얹어, 사건이 있으면 그 사건의 대사가 한꺼번에 나오게 한다. 설계도: [`#line-graph`](design-book/parts/line-graph.md). 원칙(HQ AGENTIC_WORKFLOW_REFERENCE §2~§5·§9): 컨트롤러(그래프)가 상태와 수락을 갖고, 모델 답은 기존 파서와 검사를 통과해야 남으며, 같은 입력의 결과는 입력 해시로 다시 쓰고, 모델에는 정확한 맥락 묶음만 준다.
+
+### 책임
+맡는 것: 노드 순서와 호출 예산(`graph.py`, `graphnodes.py`), 한 히로인·한 사건의 배치 생성(`batch.py`: 패킷 v4, 프롬프트 v7, 한 파서 `output.validate_batch`), 사건 한 번의 읽기(`readbatch.py`: 프롬프트 v4, 한 파서 `gate.reading_core`), 실행·노드 기록(`graphdb.py`), 내보내기 필터와 `decidedBy`(`gate.py`).
+맡지 않는 것: 말투·점수·꼬리표 규칙, 두 경로 검토 규칙(`review_state`), 국소 수정 한도(`localedit`), 사람 결정, 승격·되돌리기(기존 job), 모델 binding, 본문 생성.
+
+```mermaid
+flowchart TB
+  CTX["context<br/>고정 해시 · 0회"] --> GEN["generate<br/>히로인마다 1회"]
+  GEN --> CHK["checks<br/>형식 · 말투 · 점수 · 꼬리표 · 0회"]
+  CHK -- 형식 틀린 비트 --> RET["retry_format<br/>최대 1회 / 히로인"]
+  RET --> CHK
+  CHK -- 검사가 막은 줄 --> REG["regen_line<br/>줄마다 1회"]
+  REG --> CHK
+  CHK --> REV["review<br/>사건 1회"]
+  REV -- −5가 있을 때 --> SEC["review_second<br/>Claude 1회"]
+  SEC --> RD["read<br/>사건 1회"]
+  REV --> RD
+  RD -- 읽기가 reject한 줄 --> REG
+  RD --> EXP["export<br/>gate export · 0회"]
+  EXP --> HUM(["human<br/>LangGraph 중단"])
+  HUM --> PRO["promote<br/>gate promote job → seed-scenes → yeardb export → verify"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| 배치 패킷 (`packetSchemaVersion` 4) | `batch.build_batch_packet` | 프롬프트 v7, `batch.ingest`, 모든 읽는 쪽(`packet.beat_packet`) | `{eventID, castID, beats: [장면 패킷 v3 …], write?, feedback?, retryErrors?}` + 옛 읽는 쪽용 요약 필드. 비트 패킷은 한 비트 실행의 것과 같다 |
+| 배치 답 (`outputSchemaVersion` 4) | 모델 | `output.validate_batch` | `{outputSchemaVersion, packetHash, castID, eventID, beats: [{beatID, reactions}]}`; 비트마다 `validate_object`(F001~F021) |
+| 읽기 배치 패킷·답 | `readbatch.reading_batch_packet`, 모델 | `readbatch.validate_batch` → `gate.reading_core` | 패킷: 원고 한 번 · 규칙 한 번 · 페르소나 히로인마다 한 번 · 후보 목록. 답: `{outputSchemaVersion 4, kind editor_reading_batch, packetHash, readings: [{candidateID, reading, verdict, edits}]}` |
+| 그래프 상태 | 노드 | 다음 노드, 체크포인트 | 식별자·해시·개수만(`LineState`). 패킷·줄은 상태에 두지 않고 `agent.db`에서 읽는다 |
+| 실행 기록 | `graphdb` | `review verify`, 보고 | `graph_run`·`graph_step`·`graph_candidate` |
+
+### 정본과 다시 만드는 것
+정본: 사건 표, 시드, 원고, `agent.db`의 후보·검토·읽기·결정, 모델 맥락 묶음. 그래프는 어느 것도 새로 정본으로 만들지 않는다. 다시 만드는 것: 체크포인트(`graph.db`)와 `graph_*` 표는 증거이며 잃어도 대기열은 그대로다.
+
+### 확장할 때
+- 새 노드는 `graphnodes.Nodes`에 메서드 하나, `graph.build_graph`에 간선 하나, `graphdb.NODES`에 이름 하나다.
+- 본문 생성(서술·선택지 글·결론)은 같은 길로 붙인다: 단위 종류를 `unit_kind`로 두고, 종류마다 배치 패킷·파서·후보 슬롯을 더한 뒤 같은 `checks → review → read → export`를 쓴다. 다른 종류의 후보는 `option_id`·`cast_id`를 풀어 주는 자기 마이그레이션이 필요하다.
+- 호출 예산을 바꾸려면 `retry_done`·`regen_used`와 `route_after_*` 한 곳만 본다.
