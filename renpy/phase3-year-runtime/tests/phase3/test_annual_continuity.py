@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "game"), str(ROOT / "tests/phase3")]
 import p2_core as core
 import paths as p
+import derived
 
 MEET = "p3.saeyan.meet"
 PROJECT = "p3.saeyan.project"
@@ -54,11 +55,12 @@ class AnnualContinuityTests(unittest.TestCase):
 
     def test_all_51_events_and_choice_references(self):
         events = self.raw["events"]
-        # 51 draft events + 30 scene-fill events (22 beat choices x 3 options)
-        self.assertEqual(len(events), 58)  # F16: 30 scene events merged into 4, + 2 quick endings (#52), + 1 heroine first meeting (event table)
-        self.assertEqual(len({e["id"] for e in events}), 58)
-        self.assertEqual(len(self.catalog["choiceIDs"]), 101 + 66 + 12 + 6)  # + 12 quick-ending choices (#52) + 2 beats x 3 (event table)
-        self.assertEqual(len(self.raw["calendarEntries"]), 16)  # + scene-fill 2024-10-24 + heroine first meeting 2024-04-05 (event table)
+        # Counts derived from the event table, the quick-ending source and the seed (tests/phase3/derived.py).
+        want = derived.expected(self.raw)
+        self.assertEqual(len(events), want["events"])
+        self.assertEqual(len({e["id"] for e in events}), want["events"])
+        self.assertEqual(len(self.catalog["choiceIDs"]), want["choices"])
+        self.assertEqual(len(self.raw["calendarEntries"]), want["calendarDays"])
         self.assertEqual(set(self.bundle["sourceEventIDs"]), {e["id"] for e in events})
         def choices(event):
             # F16 multi-beat events hold one choice per beat (beatChain).
@@ -154,7 +156,7 @@ class AnnualContinuityTests(unittest.TestCase):
                 self.assertEqual(state["ending"]["eventID"], ending)
                 self.assertTrue(state["endingSeen"])
                 if outcome != "early_close":
-                    self.assertEqual(len(run.entered_dates), 16)  # + scene-fill 2024-10-24 + heroine first meeting 2024-04-05
+                    self.assertEqual(len(run.entered_dates), derived.expected(self.raw)["calendarDays"])  # every calendar day
 
 
 if __name__ == "__main__":

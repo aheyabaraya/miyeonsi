@@ -199,18 +199,24 @@ def apply_proposal(ctx, run_id):
     return 0
 
 
-def seed_casts(ctx):
+def seed_casts(ctx, only=None, reason=None):
     """Write the seed rows for the generated casts in relations.json (Founder 2026-11-28, 「16명 전부 처리」):
     cast, cast_member_assignment, cast_asset, speaker, actor_layout, and the derived portrait revisions (game root,
-    rights private_only: drafting use under AGENTS.md 2026-10-10). Refuses to run twice (rows must not exist)."""
+    rights private_only: drafting use under AGENTS.md 2026-10-10). Only casts without a seed row are written (a cast
+    that has rows is left alone), so the same writer registers one new heroine later (`db.tools.register heroine`);
+    `only` limits the casts; `reason` replaces the assignment reason text. Stops with exit 1 when there is nothing to write."""
     repo = _repo(ctx)
     seed = repo / 'db' / 'seed'
     rel = json.loads((repo / 'db' / 'voice' / 'relations.json').read_text(encoding='utf-8'))
-    gen = [c for c in rel['casts'] if c.get('status') == 'generated']
     existing = {json.loads(l)['cast_id'] for l in (seed / 'cast.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()}
-    if any(c['castID'] in existing for c in gen):
+    gen = [c for c in rel['casts'] if c.get('status') == 'generated' and c['castID'] not in existing
+           and (only is None or c['castID'] in only)]
+    if not gen:
         print('SEED_CASTS rows already present; stop')
         return 1
+    layout_index = [json.loads(l)['optional_json'].get('_manifestIndex', 0)
+                    for l in (seed / 'actor_layout.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()]
+    manifest_base = max(layout_index, default=-1) + 1   # the next free actors.json position
     deriv = json.loads((repo / 'docs/design/actor-portraits/derivation.json').read_text(encoding='utf-8'))
     dmap = {p['member']: p for p in deriv['portraits']}
     members = {}
@@ -222,22 +228,29 @@ def seed_casts(ctx):
     rows = {'cast.jsonl': [], 'cast_member_assignment.jsonl': [], 'cast_asset.jsonl': [], 'speaker.jsonl': [],
             'actor_layout.jsonl': [], 'asset_revision.jsonl': [], 'initial_profile_affection.jsonl': []}
     upd = {}
-    for n, c in enumerate(sorted(gen, key=lambda c: c['castID']), start=1):
+    for n, c in enumerate(sorted(gen, key=lambda c: c['castID']), start=0):
         mid = 'M' + c['castID'].split('.')[1].zfill(2)
         spk = 'm' + mid[1:]
         actor = 'actor.' + spk
         asset = f'asset.member.{mid}.portrait'
+        if mid not in dmap or mid not in members:
+            print(f'SEED_CASTS {c["castID"]}: member {mid} or its portrait derivation '
+                  f'(docs/design/actor-portraits/derivation.json) is missing; stop')
+            return 1
         d = dmap[mid]
         rows['cast.jsonl'].append({'cast_id': c['castID'], 'role_mbti': c['mbti'], 'relation': c['relation'],
                                    'speaker_id': spk, 'actor_id': actor, 'assignment_kind': None,
                                    'assignment_status': 'pilot_provisional', 'display_order': 100 + int(mid[1:])})
         rows['cast_member_assignment.jsonl'].append({'cast_id': c['castID'], 'seq': 0, 'member_id': mid,
-                                                     'status': 'approved', 'reason': 'generated prototype heroine (Founder 2026-11-28, 16명 전부 처리)',
+                                                     'status': 'approved',
+                                                     'reason': reason or 'generated prototype heroine (Founder 2026-11-28, 16명 전부 처리)',
                                                      'decided_on': '2026-11-28'})
         rows['cast_asset.jsonl'].append({'cast_id': c['castID'], 'use': 'base', 'affection_stage': -1, 'emotion_id': '',
                                          'asset_id': asset})
+        # A speaker follows her member's name color and keeps none of her own (a second copy gave two identical colors,
+        # PR #61 fixed the 13 rows; tests/phase8/test_name_colors.py). The export and the site read the member color.
         rows['speaker.jsonl'].append({'speaker_id': spk, 'name': c['nameKo'], 'actor_id': actor,
-                                      'sort_order': 100 + int(mid[1:]), 'name_color': members[mid].get('name_color')})
+                                      'sort_order': 100 + int(mid[1:]), 'name_color': None})
         rows['actor_layout.jsonl'].append({
             'actor_id': actor, 'cast_id': c['castID'], 'legacy_cast_id': c['castID'], 'member_id': mid, 'speaker_id': spk,
             'base_asset_id': asset, 'base_revision': 2, 'canvas_json': [816, 1088], 'display_size_json': [540, 720],
@@ -247,7 +260,7 @@ def seed_casts(ctx):
             'key_order_json': ['actorID', 'speakerID', 'gameCastID', 'canonicalMemberID', 'canvas', 'displaySize', 'anchor',
                                'status', 'motionMode', 'frames', 'patches'],
             'optional_json': {'status': 'generated portrait (member art), static', 'motionMode': 'portrait',
-                              '_manifestIndex': n + 2, '_manifestKey': actor, '_manifestPath': f'data/{spk}_actor.json'}})
+                              '_manifestIndex': manifest_base + n, '_manifestKey': actor, '_manifestPath': f'data/{spk}_actor.json'}})
         rows['asset_revision.jsonl'].append({
             'asset_id': asset, 'revision': 2, 'path': f'images/portraits/{mid}-portrait.webp', 'path_root': 'game',
             'sha256': d['derivedSha256'], 'bytes': d['derivedBytes'], 'width': 816, 'height': 1088,

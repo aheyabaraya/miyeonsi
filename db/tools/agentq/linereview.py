@@ -81,7 +81,9 @@ def event_packets(repo):
     packets = {}
     for table_row in table.entries():
         ev_id = table_row['eventID']
-        event = next(e for e in scenes_doc['events'] if e['eventID'] == ev_id)
+        event = next((e for e in scenes_doc['events'] if e['eventID'] == ev_id), None)
+        if event is None:
+            continue   # registered (db.tools.register event) but no scene draft yet: nothing to review
         slots = table.slot_cast(table_row)
         profiles = {}
         for cid in slots.values():

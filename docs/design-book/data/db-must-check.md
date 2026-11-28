@@ -104,3 +104,9 @@
 - **사이트 결정 보내기는 400**: Supabase 변경함 제약이 네 사건을 박아 두었다. 마이그레이션 `20261128010000_event_table_chapters.sql`을 더했고 적용은 커맨더 몫(`supabase db push`). 적용 뒤 사이트 결정 → `collab pull --accept-reviews` 한 바퀴를 다시 확인해야 한다
 - 새 히로인 사건의 달력 날은 3/29 뒤여야 한다(개발 슬라이스가 달력 앞 세 날을 고정). 계산기 R1~R13은 루트 세 히로인만 보고, 히로인 사건은 `eventsys budget --heroines`가 따로 본다
 - 저장 호환 검사(`save_compat.py check`)는 main에서 이미 실패한다(#59 13명 추가). 이 PR의 새 날·새 사건은 추가형이지만 인벤토리·검토한 이전 줄은 Founder 승인 뒤에 만든다
+- 등록 명령·사전 점검(2026-11-28, [#register-verify](../parts/register-verify.md)): 새 히로인과 새 히로인 사건은 `python3 -m db.tools.register heroine|event`가 한 거래로 더한다(ID 전 등록부 대조 → 정본 쓰기 길 → 파생 파일 재생성 → 저장 호환 초안 → 사전 점검 → 바뀐 파일만 한꺼번에 쓰기, `--dry-run`은 diff만). 사건은 껍데기(장면·줄 없음)로 등록되고 다음 칸은 `scene-gen`이다. **시드·등록부·내용을 건드린 PR은 `python3 -m db.tools.verify`(또는 `scripts/premerge.sh`) 표를 붙인다**(21단계, 약 45초, Ren'Py 불필요)
+- 저장 호환 승인 줄: `register`가 배역을 더하면 `save_compat.py draft`가 인벤토리와 `mapped` 이전 줄을 쓰고 `approvedBy`를 `NEEDS-APPROVAL-REFERENCE: …`로 둔다. 사람이 진짜 승인 근거로 바꾸기 전에는 `save_compat.py check`가 실패한다(= 병합 불가)
+- 시험 기대값은 데이터에서 나온다: 사건·선택·달력 날·배역 개수는 사건 표·시드·짧은 결말 원본에서 구한다(`tests/phase3/derived.py`). 개수를 손으로 다시 박지 않는다. 옛 51사건·101선택·125조건 노드만 얼린 값이다
+- 협업 사이트 장 규칙은 사건 표에서 나온다(`collab_chapters` 조회표, 마이그레이션 `20261128020000_collab_chapter_lookup.sql`). 새 사건은 마이그레이션이 아니라 `collab chapters sync --apply`(커맨더·Founder 몫)다. 배포된 쪽과의 차이는 `collab chapters check --remote`가 읽기만 해서 보고한다
+- **적용 대기**: 마이그레이션 `20261128020000_collab_chapter_lookup.sql`은 아직 원격에 적용되지 않았다(이 저장소 도구는 원격에 쓰지 않는다). 적용 전에는 사이트가 옛 제약(`20261128010000`)으로 동작한다
+- 등록된 껍데기 사건(`eventsys event-table`의 상태 `registered`)은 장면 초안이 없어 장면 도구·말투 보고·협업 사이트·`gate`에는 아직 보이지 않는다(`event_table.drafted_entries`). `linereview`는 이런 사건을 건너뛴다

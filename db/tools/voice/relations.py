@@ -110,12 +110,24 @@ def before_meeting_for(cast_id, event_id, meetings=None, order=None):
     return bool(meet) and order.get(event_id, ('9999', 0)) <= order[meet['last']]
 
 
+def pending_meetings():
+    """{castID: game event ID} of registered heroine first-meeting events the seed does not have yet.
+
+    `db.tools.register event` adds the event to the event table, its template and this file; the seed rows come
+    later, when the scene draft is approved. Until then the first meeting is registered but unseeded: the relation
+    source may name the event, and its manuscript register is the first-meeting one."""
+    from .scene_report import _jsonl
+    seeded = {r['event_id'] for r in _jsonl('event.jsonl')}
+    return {row['castID']: row['gameEventID'] for row in _events('heroine_short') if row['gameEventID'] not in seeded}
+
+
 def check(path=None):
     """Problems (list of strings): this file vs seed cast.relation, seed first meetings, profiles, manuscript."""
     from .check import tier_for
     from .profile import load_profile
     from .scene_report import first_meetings, _jsonl
     problems = []
+    pending = pending_meetings()
     data = load(path)
     rows = casts(path)
     seed = {r['cast_id']: r for r in _jsonl('cast.jsonl')}
@@ -141,6 +153,8 @@ def check(path=None):
         meet = meetings.get(cid)
         if generated and meet is None and row['firstMeeting'].get('event') is None:
             pass   # Generated prototype cast (Founder 2026-11-28): its first meeting is placed with its event later.
+        elif meet is None and pending.get(cid) == row['firstMeeting'].get('event'):
+            pass   # Registered first-meeting event, not seeded yet (db.tools.register event).
         elif meet is None or meet['last'] != row['firstMeeting']['event']:
             problems.append(f'{cid}: first meeting {row["firstMeeting"]["event"]} != seed '
                             f'{meet["last"] if meet else None}')
@@ -167,7 +181,8 @@ def check(path=None):
             if cid not in rows:
                 problems.append(f'{name}: register for {cid} has no relation row')
                 continue
-            want = spec(cid, month, before_meeting_for(cid, event['gameEventID'], meetings, order), path)['baseTier']
+            before = before_meeting_for(cid, event['gameEventID'], meetings, order) or pending.get(cid) == event['gameEventID']
+            want = spec(cid, month, before, path)['baseTier']
             if tier != want:
                 problems.append(f'{name}: register {cid}={tier} but the relation source says {want}')
     return problems

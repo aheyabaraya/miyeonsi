@@ -124,13 +124,23 @@ def render(command, result):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=('count', 'budget', 'validate', 'scenes', 'seed-scenes', 'seed-quick-endings', 'ranges', 'score-table'))
+    parser.add_argument('command', choices=('count', 'budget', 'validate', 'scenes', 'seed-scenes', 'seed-quick-endings', 'ranges', 'score-table', 'event-table'))
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--storage', action='store_true', help='scenes: also hash the background files outside git')
     parser.add_argument('--block', help='scenes: print the line-agent scene context for one scene ID')
     parser.add_argument('--heroines', action='store_true', help='budget: report the heroine_short events instead of R1-R13')
     parser.add_argument('--check', action='store_true', help='ranges: exit 1 if the generated files are stale; write nothing')
     args = parser.parse_args(argv)
+    if args.command == 'event-table':
+        from . import event_table
+        problems = event_table.check()
+        if args.json:
+            print(json.dumps({'status': event_table.status(), 'problems': problems}, ensure_ascii=False, sort_keys=True))
+        else:
+            print('\n'.join(f'{eid}\t{state}' for eid, state in event_table.status().items()))
+            print('\n'.join('PROBLEM ' + p for p in problems) if problems else
+                  f'EVENT TABLE OK: {len(event_table.entries())} events')
+        raise SystemExit(1 if problems else 0)
     if args.command == 'score-table':
         if args.check:
             good = score_table.check()

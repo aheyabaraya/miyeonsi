@@ -112,11 +112,15 @@ class PersonaAndRule(unittest.TestCase):
     def test_rule_adapter_equals_seed_effects(self):
         from db.tools.eventsys import agent_rule
         effects = [json.loads(l) for l in (REPO / 'db/seed/effect.jsonl').read_text().splitlines() if l.strip()]
+        seeded = {json.loads(l)['option_id'] for l in
+                  (REPO / 'db/seed/choice_option.jsonl').read_text().splitlines() if l.strip()}
         checked = 0
         for (beat, key, cid), cell in agent_rule.cells().items():
             if cell['delta'] is None:
                 continue
             oid = f'{beat}.choice.{key}'
+            if oid not in seeded:
+                continue   # a registered event (db.tools.register event) has rule cells before its scene draft is seeded
             seed = sum(e['amount'] for e in effects if e['option_id'] == oid and e['cast_id'] == cid and e['kind'] == 'affection')
             self.assertEqual(cell['delta'], seed, (oid, cid))
             checked += 1

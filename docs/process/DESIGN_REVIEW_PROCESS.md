@@ -78,5 +78,7 @@ PR을 여는 것은 Founder 지시(2026-11-25)에 따른다. 병합은 PR마다 
 
 - 설계를 바꾸면 같은 PR에서 설계서 양식 네 가지, 위키 페이지, 설계도 절을 함께 바꾼다. 설계도와 문서가 어긋나면 PR을 열지 않는다.
 - **변경이 끝난 PR은 항상 제작 지도를 같은 PR에서 갱신한다(Founder 지시 2026-11-25). 그림은 이 페이지의 노드 그래프 형식으로 그린다.** 도구·파일·데이터 길·검사 코드가 바뀌면 `db-flow.json`, 사건 틀·비트·선택·흐름·결론·열림·점검·이탈 규칙이 바뀌면 `event-flow.json`, 표가 바뀌면 `DB_ARCHITECTURE.md`, 대사·점수·검사 규칙이나 남은 일이 바뀌면 `db-must-check.md`를 고친다. 바뀐 것이 없으면 PR 본문 「알아야 할 것」에 「제작 지도 변경 없음」이라고 적는다.
+- **시드·등록부·내용(사건 표, 배역, 관계 원본, 대사 원고, 저장 호환)을 건드린 PR은 `python3 -m db.tools.verify`(같은 일을 하는 `scripts/premerge.sh`) 출력 표를 PR 본문 「확인」에 붙인다**(Founder 지시 2026-11-28: #59가 넓은 점검 없이 병합돼 main이 깨졌다). 표는 한 줄이 한 단계다: `yeardb check`, `migrate --check`, `save_compat check`, 계산기 R1~R13·`budget --heroines`, `ranges`·`score-table`, `voice relations`·`scene-report`, `modelctx`, `persona`, `review verify`(읽기 전용), 사건 표 일관성, 협업 장 규칙, 실행 시험 6개(phase9 `scene_fill_flow`·`event_flow`·`save_contract`·`format5`, phase7 `all_event_modules`, phase5 `annual_module`). Ren'Py는 필요 없고 약 45초이며, 시험이 다시 쓴 증거 파일은 되돌려 준다. 한 단계라도 FAIL이면 병합하지 않는다. 저장 호환 승인 줄이 `NEEDS-APPROVAL-REFERENCE`로 남아 있으면 `save_compat check`가 실패한다(사람이 근거를 적어야 한다).
+- **새 히로인·새 히로인 사건은 파일을 손으로 고치지 않고 `python3 -m db.tools.register heroine|event`로 더한다.** ID를 모든 등록부와 대조하고, 정본 쓰기 길로 쓰고, 파생 파일을 다시 만들고, 사전 점검을 통과해야 바뀐 파일을 쓴다(`--dry-run`은 diff와 체크리스트만). 같은 변경에서 개수를 박은 시험을 고치지 않는다: 시험의 기대값은 데이터에서 나온다(`renpy/phase3-year-runtime/tests/phase3/derived.py`).
 - 정본은 [정본 지도](../plans/2026-11-25-canon-map-draft.md)대로 한 곳만 고친다.
 - 결정은 마스터 플랜 F표에 먼저 적는다.
