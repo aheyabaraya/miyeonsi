@@ -1,0 +1,112 @@
+{
+ "schema": "miyeonsi.voice_profile.v1",
+ "profileID": "voice.type.ESFJ",
+ "version": "0.1.0",
+ "status": "draft",
+ "origin": "generated",
+ "mbti": "ESFJ",
+ "extends": "voice.global",
+ "voiceDoc": "docs/design/voice/types/ESFJ.voice.md",
+ "sources": [
+  {
+   "kind": "mbti_type_doc",
+   "ref": "docs/research/mbti/types/ESFJ.md",
+   "sha256": "a77918cb2b79b3a0f32ad7c474bbb73cf6b732b0e4d07f06a1c79e8690f2aa6f"
+  }
+ ],
+ "provenance": {
+  "generatedBy": "voice_profile_proposal.v1",
+  "runID": "77d42cac-dbf0-4310-ace9-ac83c4aef6b6",
+  "inputHash": "9fefdff134a362bee9ee1fc6dcc8490f71401b2541951543b0490e4c557ae9ad",
+  "outputSha256": "aecfc1583983bb6918d72658b822870c0cf1d430d9bb0628119f7a9e5be14b66",
+  "model": "grok-4.6",
+  "effort": "xhigh",
+  "reportedModelIDs": [
+   "grok-4.6-build"
+  ],
+  "proposedAt": "2026-11-28T03:58:55Z"
+ },
+ "basis": {
+  "speechLevel": "generated 2026-11-28 (run 77d42cac): draft (planning p.15; global byAddressee)",
+  "speechTiers": "generated 2026-11-28 (run 77d42cac): draft (global default)",
+  "endings": "template: endings copied from the approved ENFP profile (numbers are not generated; F43)",
+  "punctuation": "template: punctuation copied from the approved ENFP profile (numbers are not generated; F43)",
+  "length": "template: length copied from the approved ENFP profile (numbers are not generated; F43)",
+  "cute": "template: cute copied from the approved ENFP profile (numbers are not generated; F43)",
+  "habits": "generated 2026-11-28 (run 77d42cac): research (type doc §10)"
+ },
+ "speechTiers": {
+  "rules": {}
+ },
+ "endings": {
+  "reference": {
+   "hae.eo": 0.26,
+   "haera.da": 0.1,
+   "hae.ne": 0.08,
+   "haera.ja": 0.07,
+   "hae.ji": 0.06,
+   "hae.conn": 0.06,
+   "hae.neunde": 0.05,
+   "hae.lkka": 0.05,
+   "hae.ya": 0.05,
+   "hae.jana": 0.04,
+   "hae.lge": 0.03,
+   "hae.guna": 0.03,
+   "hae.geodeun": 0.03,
+   "hae.llae": 0.02,
+   "hae.geol": 0.01,
+   "haeyo.yo": 0.02
+  }
+ },
+ "punctuation": {
+  "exclaim": {
+   "perLineWarn": 1,
+   "perLineFail": 2,
+   "batchLineShareMax": 0.5
+  },
+  "question": {
+   "perLineWarn": 2,
+   "perLineFail": 3
+  },
+  "ellipsis": {
+   "perLineWarn": 1,
+   "perLineFail": 2
+  }
+ },
+ "length": {
+  "sentenceChars": {
+   "warn": 40,
+   "fail": 55
+  },
+  "lineChars": {
+   "warn": 72,
+   "fail": 90
+  },
+  "sentencesPerLine": {
+   "warn": 3,
+   "fail": 4
+  }
+ },
+ "cute": {
+  "allowedKinds": [
+   "resp",
+   "ng",
+   "stretch",
+   "emoticon"
+  ]
+ },
+ "habits": [
+  "글보다 말로 먼저 한다. (「§10」)",
+  "알아들었는지와 상관없이 고개를 자주 숙여 맞춘다. (「§10」)",
+  "상대 기분을 봐서 말을 에둘러 한다. (「§10」)",
+  "호응이 크고 티가 바로 나며, 기분이 얼굴에 바로 보인다. (「§10」)",
+  "겪은 일을 길게 풀어 자리를 이끈다. (「§10」)",
+  "따뜻한 격려와 일을 진지하게 대하는 말을 좋아하고, 근거 없는 막연한 말은 싫어한다. (「§10」)",
+  "안부를 묻는 것을 기본 예절로 보고, 공감이 버릇처럼 나온다. (「§10」)",
+  "가까운 사람에게는 잔소리가 잦다. (「§10」)"
+ ],
+ "forbidden": [],
+ "changes": [
+  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending."
+ ]
+}

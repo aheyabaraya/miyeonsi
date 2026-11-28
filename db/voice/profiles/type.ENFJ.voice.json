@@ -1,0 +1,112 @@
+{
+ "schema": "miyeonsi.voice_profile.v1",
+ "profileID": "voice.type.ENFJ",
+ "version": "0.1.0",
+ "status": "draft",
+ "origin": "generated",
+ "mbti": "ENFJ",
+ "extends": "voice.global",
+ "voiceDoc": "docs/design/voice/types/ENFJ.voice.md",
+ "sources": [
+  {
+   "kind": "mbti_type_doc",
+   "ref": "docs/research/mbti/types/ENFJ.md",
+   "sha256": "36dc55307b0354c6ef53162b2a97179310f757648303135649aa59430aee9803"
+  }
+ ],
+ "provenance": {
+  "generatedBy": "voice_profile_proposal.v1",
+  "runID": "77d42cac-dbf0-4310-ace9-ac83c4aef6b6",
+  "inputHash": "9fefdff134a362bee9ee1fc6dcc8490f71401b2541951543b0490e4c557ae9ad",
+  "outputSha256": "aecfc1583983bb6918d72658b822870c0cf1d430d9bb0628119f7a9e5be14b66",
+  "model": "grok-4.6",
+  "effort": "xhigh",
+  "reportedModelIDs": [
+   "grok-4.6-build"
+  ],
+  "proposedAt": "2026-11-28T03:58:55Z"
+ },
+ "basis": {
+  "speechLevel": "generated 2026-11-28 (run 77d42cac): draft (planning p.15 banmal example; global byAddressee)",
+  "speechTiers": "generated 2026-11-28 (run 77d42cac): draft (global default; §10 opens talk easily but does not drop honorifics at once)",
+  "endings": "template: endings copied from the approved ENFP profile (numbers are not generated; F43)",
+  "punctuation": "template: punctuation copied from the approved ENFP profile (numbers are not generated; F43)",
+  "length": "template: length copied from the approved ENFP profile (numbers are not generated; F43)",
+  "cute": "template: cute copied from the approved ENFP profile (numbers are not generated; F43)",
+  "habits": "generated 2026-11-28 (run 77d42cac): research (type doc §10)"
+ },
+ "speechTiers": {
+  "rules": {}
+ },
+ "endings": {
+  "reference": {
+   "hae.eo": 0.26,
+   "haera.da": 0.1,
+   "hae.ne": 0.08,
+   "haera.ja": 0.07,
+   "hae.ji": 0.06,
+   "hae.conn": 0.06,
+   "hae.neunde": 0.05,
+   "hae.lkka": 0.05,
+   "hae.ya": 0.05,
+   "hae.jana": 0.04,
+   "hae.lge": 0.03,
+   "hae.guna": 0.03,
+   "hae.geodeun": 0.03,
+   "hae.llae": 0.02,
+   "hae.geol": 0.01,
+   "haeyo.yo": 0.02
+  }
+ },
+ "punctuation": {
+  "exclaim": {
+   "perLineWarn": 1,
+   "perLineFail": 2,
+   "batchLineShareMax": 0.5
+  },
+  "question": {
+   "perLineWarn": 2,
+   "perLineFail": 3
+  },
+  "ellipsis": {
+   "perLineWarn": 1,
+   "perLineFail": 2
+  }
+ },
+ "length": {
+  "sentenceChars": {
+   "warn": 40,
+   "fail": 55
+  },
+  "lineChars": {
+   "warn": 72,
+   "fail": 90
+  },
+  "sentencesPerLine": {
+   "warn": 3,
+   "fail": 4
+  }
+ },
+ "cute": {
+  "allowedKinds": [
+   "resp",
+   "ng",
+   "stretch",
+   "emoticon"
+  ]
+ },
+ "habits": [
+  "글보다 말로 표현하는 쪽이 편하고, 별칭부터 언변능숙형이다. (「§10」)",
+  "싫은 소리는 되도록 삼가고, 직설 대신 겉으로라도 따뜻한 말로 감싼다. (「§10」)",
+  "가까운 키워드에 언변·리액션·스몰 토크가 있고, 먼 키워드에 침묵·직설·포커페이스·장황한 설명이 있다. (「§10」)",
+  "대화의 주도권을 쉽게 잡는다. (「§10」)",
+  "분위기를 읽어 유머로 자리를 풀고, 말솜씨와 글솜씨가 좋다는 서술이 있다. (「§10」)",
+  "기분을 숨기지 못하고 얼굴에 먼저 드러낸다. (「§10」)",
+  "철학적이고 의미 있는 주제로 토론하기를 좋아한다. (「§10」)",
+  "연인의 기분을 자꾸 확인하고, 말재주로 친구를 격려한다. (「§10」)"
+ ],
+ "forbidden": [],
+ "changes": [
+  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending."
+ ]
+}

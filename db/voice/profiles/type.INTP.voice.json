@@ -1,0 +1,112 @@
+{
+ "schema": "miyeonsi.voice_profile.v1",
+ "profileID": "voice.type.INTP",
+ "version": "0.1.0",
+ "status": "draft",
+ "origin": "generated",
+ "mbti": "INTP",
+ "extends": "voice.global",
+ "voiceDoc": "docs/design/voice/types/INTP.voice.md",
+ "sources": [
+  {
+   "kind": "mbti_type_doc",
+   "ref": "docs/research/mbti/types/INTP.md",
+   "sha256": "5395e7a1969ff93cf14411a792e3a69bd1d3fc24a7782b736234931f1751eee8"
+  }
+ ],
+ "provenance": {
+  "generatedBy": "voice_profile_proposal.v1",
+  "runID": "77d42cac-dbf0-4310-ace9-ac83c4aef6b6",
+  "inputHash": "9fefdff134a362bee9ee1fc6dcc8490f71401b2541951543b0490e4c557ae9ad",
+  "outputSha256": "aecfc1583983bb6918d72658b822870c0cf1d430d9bb0628119f7a9e5be14b66",
+  "model": "grok-4.6",
+  "effort": "xhigh",
+  "reportedModelIDs": [
+   "grok-4.6-build"
+  ],
+  "proposedAt": "2026-11-28T03:58:55Z"
+ },
+ "basis": {
+  "speechLevel": "generated 2026-11-28 (run 77d42cac): draft (planning p.15; global byAddressee)",
+  "speechTiers": "generated 2026-11-28 (run 77d42cac): draft (global default; does not start talk §10)",
+  "endings": "template: endings copied from the approved ENFP profile (numbers are not generated; F43)",
+  "punctuation": "template: punctuation copied from the approved ENFP profile (numbers are not generated; F43)",
+  "length": "template: length copied from the approved ENFP profile (numbers are not generated; F43)",
+  "cute": "template: cute copied from the approved ENFP profile (numbers are not generated; F43)",
+  "habits": "generated 2026-11-28 (run 77d42cac): research (type doc §10)"
+ },
+ "speechTiers": {
+  "rules": {}
+ },
+ "endings": {
+  "reference": {
+   "hae.eo": 0.26,
+   "haera.da": 0.1,
+   "hae.ne": 0.08,
+   "haera.ja": 0.07,
+   "hae.ji": 0.06,
+   "hae.conn": 0.06,
+   "hae.neunde": 0.05,
+   "hae.lkka": 0.05,
+   "hae.ya": 0.05,
+   "hae.jana": 0.04,
+   "hae.lge": 0.03,
+   "hae.guna": 0.03,
+   "hae.geodeun": 0.03,
+   "hae.llae": 0.02,
+   "hae.geol": 0.01,
+   "haeyo.yo": 0.02
+  }
+ },
+ "punctuation": {
+  "exclaim": {
+   "perLineWarn": 1,
+   "perLineFail": 2,
+   "batchLineShareMax": 0.5
+  },
+  "question": {
+   "perLineWarn": 2,
+   "perLineFail": 3
+  },
+  "ellipsis": {
+   "perLineWarn": 1,
+   "perLineFail": 2
+  }
+ },
+ "length": {
+  "sentenceChars": {
+   "warn": 40,
+   "fail": 55
+  },
+  "lineChars": {
+   "warn": 72,
+   "fail": 90
+  },
+  "sentencesPerLine": {
+   "warn": 3,
+   "fail": 4
+  }
+ },
+ "cute": {
+  "allowedKinds": [
+   "resp",
+   "ng",
+   "stretch",
+   "emoticon"
+  ]
+ },
+ "habits": [
+  "먼저 대화를 시작하지 않는다. 관심 있는 분야가 나오면 전문가처럼 말이 길어진다. (「§10」)",
+  "객관적이고 정확한 표현을 원하고, 대화에서는 결론을 빨리 묻는다. (「§10」)",
+  "생각하는 침묵이 필요하다. 답이 늦다고 할 말이 없는 것은 아니다. (「§10」)",
+  "내향형인데도 늘 직설적으로 말한다. (「§10」)",
+  "익숙한 주제가 나와야 비로소 말을 꺼낸다. (「§10」)",
+  "왜나를 자주 붙인다. 원인을 알고 싶어서다. (「§10」)",
+  "감정은 생각을 거친 뒤에 느낀다. 슬픈 이야기를 들으면 구조를 먼저 묻는다. (「§10」)",
+  "맞장구는 배운 것을 그대로 쓰는 느낌이 나기도 한다. (「§10」)"
+ ],
+ "forbidden": [],
+ "changes": [
+  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending."
+ ]
+}

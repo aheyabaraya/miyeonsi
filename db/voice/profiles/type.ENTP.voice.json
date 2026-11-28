@@ -1,0 +1,112 @@
+{
+ "schema": "miyeonsi.voice_profile.v1",
+ "profileID": "voice.type.ENTP",
+ "version": "0.1.0",
+ "status": "draft",
+ "origin": "generated",
+ "mbti": "ENTP",
+ "extends": "voice.global",
+ "voiceDoc": "docs/design/voice/types/ENTP.voice.md",
+ "sources": [
+  {
+   "kind": "mbti_type_doc",
+   "ref": "docs/research/mbti/types/ENTP.md",
+   "sha256": "8bb727e78b5ad4f01766693e4ee0918c9b6f588efe13c236fdc004f756132df2"
+  }
+ ],
+ "provenance": {
+  "generatedBy": "voice_profile_proposal.v1",
+  "runID": "77d42cac-dbf0-4310-ace9-ac83c4aef6b6",
+  "inputHash": "9fefdff134a362bee9ee1fc6dcc8490f71401b2541951543b0490e4c557ae9ad",
+  "outputSha256": "aecfc1583983bb6918d72658b822870c0cf1d430d9bb0628119f7a9e5be14b66",
+  "model": "grok-4.6",
+  "effort": "xhigh",
+  "reportedModelIDs": [
+   "grok-4.6-build"
+  ],
+  "proposedAt": "2026-11-28T03:58:55Z"
+ },
+ "basis": {
+  "speechLevel": "generated 2026-11-28 (run 77d42cac): draft (planning p.15; global byAddressee)",
+  "speechTiers": "generated 2026-11-28 (run 77d42cac): draft (global default)",
+  "endings": "template: endings copied from the approved ENFP profile (numbers are not generated; F43)",
+  "punctuation": "template: punctuation copied from the approved ENFP profile (numbers are not generated; F43)",
+  "length": "template: length copied from the approved ENFP profile (numbers are not generated; F43)",
+  "cute": "template: cute copied from the approved ENFP profile (numbers are not generated; F43)",
+  "habits": "generated 2026-11-28 (run 77d42cac): research (type doc §10)"
+ },
+ "speechTiers": {
+  "rules": {}
+ },
+ "endings": {
+  "reference": {
+   "hae.eo": 0.26,
+   "haera.da": 0.1,
+   "hae.ne": 0.08,
+   "haera.ja": 0.07,
+   "hae.ji": 0.06,
+   "hae.conn": 0.06,
+   "hae.neunde": 0.05,
+   "hae.lkka": 0.05,
+   "hae.ya": 0.05,
+   "hae.jana": 0.04,
+   "hae.lge": 0.03,
+   "hae.guna": 0.03,
+   "hae.geodeun": 0.03,
+   "hae.llae": 0.02,
+   "hae.geol": 0.01,
+   "haeyo.yo": 0.02
+  }
+ },
+ "punctuation": {
+  "exclaim": {
+   "perLineWarn": 1,
+   "perLineFail": 2,
+   "batchLineShareMax": 0.5
+  },
+  "question": {
+   "perLineWarn": 2,
+   "perLineFail": 3
+  },
+  "ellipsis": {
+   "perLineWarn": 1,
+   "perLineFail": 2
+  }
+ },
+ "length": {
+  "sentenceChars": {
+   "warn": 40,
+   "fail": 55
+  },
+  "lineChars": {
+   "warn": 72,
+   "fail": 90
+  },
+  "sentencesPerLine": {
+   "warn": 3,
+   "fail": 4
+  }
+ },
+ "cute": {
+  "allowedKinds": [
+   "resp",
+   "ng",
+   "stretch",
+   "emoticon"
+  ]
+ },
+ "habits": [
+  "말로 사람을 즐겁게 하는 힘이 크고, 말로 상처를 주는 힘도 그만큼 크다. (「§10」)",
+  "세부 설명이 빠지거나 뭉뚱그린다. (「§10」)",
+  "질문이 많을수록 관심이 크다는 뜻이다. 왜냐고 묻는 말은 대개 진짜 궁금해서다. (「§10」)",
+  "같은 주제를 되풀이해 듣는 것을 대놓고 싫어한다. (「§10」)",
+  "돌려 말하기와 감정에 호소하는 말, 진지해지라는 요구를 싫어한다. (「§10」)",
+  "가벼운 호감 말은 잘하지만, 정말 마음에 둔 사람 앞에서는 서툴다. (「§10」)",
+  "납득되면 바로 수긍하고, 정당한 비판은 빨리 받는다. (「§10」)",
+  "외향 유형 중에서는 포커페이스가 가능한 편이다. (「§10」)"
+ ],
+ "forbidden": [],
+ "changes": [
+  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending."
+ ]
+}

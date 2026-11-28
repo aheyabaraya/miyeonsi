@@ -146,6 +146,11 @@ def _build_parser():
     si.add_argument('--packet', required=True)
     si.add_argument('--stage-ranges', default=None)
 
+    svg = sub.add_parser('voicegen', help='voice profiles for the 13 types without one (Founder 2026-11-28)')
+    svg.add_argument('--canned', default=None)
+    svg.add_argument('--record', default=None)
+    svg.add_argument('--timeout', type=int, default=None)
+    svg.add_argument('--apply', default=None, metavar='RUN_ID')
     srg = sub.add_parser('relgen', help='relation proposals for the 13 heroines without a relation (Founder 2026-11-28)')
     srg.add_argument('--canned', default=None)
     srg.add_argument('--record', default=None)
@@ -283,6 +288,11 @@ def dispatch(args, ctx):
         extra = dict(x.split('=', 1) for x in args.extra_db)
         return trial.cmd_trial(ctx, args.out_dir, args.canned, args.record, args.report_dir, timeout=args.timeout,
                                extra=extra)
+    if args.command == 'voicegen':
+        from . import voicegen
+        if args.apply:
+            return voicegen.apply_proposal(ctx, args.apply)
+        return voicegen.cmd_propose(ctx, args.canned, args.record, args.timeout)
     if args.command == 'relgen':
         from . import relgen
         if args.apply:
