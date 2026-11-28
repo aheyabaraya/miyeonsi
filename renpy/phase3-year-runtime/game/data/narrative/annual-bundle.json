@@ -56,9 +56,10 @@
     "p3.common.m07",
     "p3.common.m10",
     "p3.lua.ending.quick",
-    "p3.natsu.ending.quick"
+    "p3.natsu.ending.quick",
+    "p3.m12.meet"
   ],
-  "sourceSHA256": "a2427ddcd838b121009c600dc132d893cfe2e95f2b7e4b8eaa8909afbe6e7d1e",
+  "sourceSHA256": "51577a09669204b27450fe887ba63fb9e84721a63c0a2c34905b6874cf7a1477",
   "bindings": {
     "p3.common.prologue": {
       "templateID": "normalized.p3.common.prologue.v1",
@@ -2293,6 +2294,48 @@
         "node0015choice00": "p3.natsu.ending.quick.b2.choice.a",
         "node0015choice01": "p3.natsu.ending.quick.b2.choice.b",
         "node0015choice02": "p3.natsu.ending.quick.b2.choice.c"
+      }
+    },
+    "p3.m12.meet": {
+      "templateID": "normalized.p3.m12.meet.v1",
+      "characterConfigID": null,
+      "gameCastID": null,
+      "nodeIDMap": {
+        "node0000": "p3.m12.meet.b1.choice.a.line.001",
+        "node0001": "p3.m12.meet.b1.choice.a.line.002",
+        "node0002": "p3.m12.meet.b1.choice.b.line.001",
+        "node0003": "p3.m12.meet.b1.choice.b.line.002",
+        "node0004": "p3.m12.meet.b1.choice.c.line.001",
+        "node0005": "p3.m12.meet.b1.choice.c.line.002",
+        "node0006": "p3.m12.meet.b1.decision",
+        "node0007": "p3.m12.meet.b1.line.001",
+        "node0008": "p3.m12.meet.b1.line.002",
+        "node0009": "p3.m12.meet.b1.line.003",
+        "node0010": "p3.m12.meet.b2.choice.a.line.001",
+        "node0011": "p3.m12.meet.b2.choice.a.line.002",
+        "node0012": "p3.m12.meet.b2.choice.b.line.001",
+        "node0013": "p3.m12.meet.b2.choice.b.line.002",
+        "node0014": "p3.m12.meet.b2.choice.c.line.001",
+        "node0015": "p3.m12.meet.b2.choice.c.line.002",
+        "node0016": "p3.m12.meet.b2.decision",
+        "node0017": "p3.m12.meet.b2.line.001",
+        "node0018": "p3.m12.meet.b2.line.002",
+        "node0019": "p3.m12.meet.b2.line.003",
+        "node0020": "p3.m12.meet.complete",
+        "node0021": "p3.m12.meet.end.line.001",
+        "node0022": "p3.m12.meet.end.line.002",
+        "node0023": "p3.m12.meet.end.line.003",
+        "node0024": "p3.m12.meet.entry.line.001",
+        "node0025": "p3.m12.meet.entry.line.002",
+        "node0026": "p3.m12.meet.entry.line.003"
+      },
+      "choiceIDMap": {
+        "node0006choice00": "p3.m12.meet.b1.choice.a",
+        "node0006choice01": "p3.m12.meet.b1.choice.b",
+        "node0006choice02": "p3.m12.meet.b1.choice.c",
+        "node0016choice00": "p3.m12.meet.b2.choice.a",
+        "node0016choice01": "p3.m12.meet.b2.choice.b",
+        "node0016choice02": "p3.m12.meet.b2.choice.c"
       }
     }
   },
@@ -24686,6 +24729,322 @@
           "node0027.text": "왔네. 이거 잡아 줘. 금방 끝나.",
           "node0028.text": "네 자전거야?",
           "node0029.text": "아니. 공용이야. 아무도 안 고치길래."
+        }
+      },
+      "normalized.p3.m12.meet.v1": {
+        "version": 2,
+        "start": "node0024",
+        "nodes": [
+          {
+            "id": "node0000",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0000.text",
+            "originalTextKey": "p3.m12.meet.b1.choice.a.line.001",
+            "next": "node0001"
+          },
+          {
+            "id": "node0001",
+            "kind": "dialogue",
+            "speaker": "m12",
+            "textKey": "node0001.text",
+            "originalTextKey": "p3.m12.meet.b1.choice.a.line.002",
+            "next": "node0017"
+          },
+          {
+            "id": "node0002",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0002.text",
+            "originalTextKey": "p3.m12.meet.b1.choice.b.line.001",
+            "next": "node0003"
+          },
+          {
+            "id": "node0003",
+            "kind": "dialogue",
+            "speaker": "m12",
+            "textKey": "node0003.text",
+            "originalTextKey": "p3.m12.meet.b1.choice.b.line.002",
+            "next": "node0017"
+          },
+          {
+            "id": "node0004",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0004.text",
+            "originalTextKey": "p3.m12.meet.b1.choice.c.line.001",
+            "next": "node0005"
+          },
+          {
+            "id": "node0005",
+            "kind": "dialogue",
+            "speaker": "m12",
+            "textKey": "node0005.text",
+            "originalTextKey": "p3.m12.meet.b1.choice.c.line.002",
+            "next": "node0017"
+          },
+          {
+            "id": "node0006",
+            "kind": "choice",
+            "promptKey": "node0006.prompt",
+            "options": [
+              {
+                "id": "node0006choice00",
+                "textKey": "node0006choice00.label",
+                "next": "node0000",
+                "requires": null,
+                "effects": [
+                  {
+                    "kind": "affection",
+                    "gameCastID": "cast.12",
+                    "amount": -5
+                  }
+                ]
+              },
+              {
+                "id": "node0006choice01",
+                "textKey": "node0006choice01.label",
+                "next": "node0002",
+                "requires": null,
+                "effects": [
+                  {
+                    "kind": "affection",
+                    "gameCastID": "cast.12",
+                    "amount": 5
+                  }
+                ]
+              },
+              {
+                "id": "node0006choice02",
+                "textKey": "node0006choice02.label",
+                "next": "node0004",
+                "requires": null,
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "node0007",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0007.text",
+            "originalTextKey": "p3.m12.meet.b1.line.001",
+            "next": "node0008"
+          },
+          {
+            "id": "node0008",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0008.text",
+            "originalTextKey": "p3.m12.meet.b1.line.002",
+            "next": "node0009"
+          },
+          {
+            "id": "node0009",
+            "kind": "dialogue",
+            "speaker": "m12",
+            "textKey": "node0009.text",
+            "originalTextKey": "p3.m12.meet.b1.line.003",
+            "next": "node0006"
+          },
+          {
+            "id": "node0010",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0010.text",
+            "originalTextKey": "p3.m12.meet.b2.choice.a.line.001",
+            "next": "node0011"
+          },
+          {
+            "id": "node0011",
+            "kind": "dialogue",
+            "speaker": "m12",
+            "textKey": "node0011.text",
+            "originalTextKey": "p3.m12.meet.b2.choice.a.line.002",
+            "next": "node0021"
+          },
+          {
+            "id": "node0012",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0012.text",
+            "originalTextKey": "p3.m12.meet.b2.choice.b.line.001",
+            "next": "node0013"
+          },
+          {
+            "id": "node0013",
+            "kind": "dialogue",
+            "speaker": "m12",
+            "textKey": "node0013.text",
+            "originalTextKey": "p3.m12.meet.b2.choice.b.line.002",
+            "next": "node0021"
+          },
+          {
+            "id": "node0014",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0014.text",
+            "originalTextKey": "p3.m12.meet.b2.choice.c.line.001",
+            "next": "node0015"
+          },
+          {
+            "id": "node0015",
+            "kind": "dialogue",
+            "speaker": "m12",
+            "textKey": "node0015.text",
+            "originalTextKey": "p3.m12.meet.b2.choice.c.line.002",
+            "next": "node0021"
+          },
+          {
+            "id": "node0016",
+            "kind": "choice",
+            "promptKey": "node0016.prompt",
+            "options": [
+              {
+                "id": "node0016choice00",
+                "textKey": "node0016choice00.label",
+                "next": "node0010",
+                "requires": null,
+                "effects": [
+                  {
+                    "kind": "affection",
+                    "gameCastID": "cast.12",
+                    "amount": 5
+                  }
+                ]
+              },
+              {
+                "id": "node0016choice01",
+                "textKey": "node0016choice01.label",
+                "next": "node0012",
+                "requires": null,
+                "effects": [
+                  {
+                    "kind": "affection",
+                    "gameCastID": "cast.12",
+                    "amount": -5
+                  }
+                ]
+              },
+              {
+                "id": "node0016choice02",
+                "textKey": "node0016choice02.label",
+                "next": "node0014",
+                "requires": null,
+                "effects": []
+              }
+            ]
+          },
+          {
+            "id": "node0017",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0017.text",
+            "originalTextKey": "p3.m12.meet.b2.line.001",
+            "next": "node0018"
+          },
+          {
+            "id": "node0018",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0018.text",
+            "originalTextKey": "p3.m12.meet.b2.line.002",
+            "next": "node0019"
+          },
+          {
+            "id": "node0019",
+            "kind": "dialogue",
+            "speaker": "m12",
+            "textKey": "node0019.text",
+            "originalTextKey": "p3.m12.meet.b2.line.003",
+            "next": "node0016"
+          },
+          {
+            "id": "node0020",
+            "kind": "complete"
+          },
+          {
+            "id": "node0021",
+            "kind": "dialogue",
+            "speaker": "naingi",
+            "textKey": "node0021.text",
+            "originalTextKey": "p3.m12.meet.end.line.001",
+            "next": "node0022"
+          },
+          {
+            "id": "node0022",
+            "kind": "dialogue",
+            "speaker": "player",
+            "textKey": "node0022.text",
+            "originalTextKey": "p3.m12.meet.end.line.002",
+            "next": "node0023"
+          },
+          {
+            "id": "node0023",
+            "kind": "dialogue",
+            "speaker": "naingi",
+            "textKey": "node0023.text",
+            "originalTextKey": "p3.m12.meet.end.line.003",
+            "next": "node0020"
+          },
+          {
+            "id": "node0024",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0024.text",
+            "originalTextKey": "p3.m12.meet.entry.line.001",
+            "next": "node0025"
+          },
+          {
+            "id": "node0025",
+            "kind": "dialogue",
+            "speaker": "narrator",
+            "textKey": "node0025.text",
+            "originalTextKey": "p3.m12.meet.entry.line.002",
+            "next": "node0026"
+          },
+          {
+            "id": "node0026",
+            "kind": "dialogue",
+            "speaker": "m12",
+            "textKey": "node0026.text",
+            "originalTextKey": "p3.m12.meet.entry.line.003",
+            "next": "node0007"
+          }
+        ],
+        "text": {
+          "node0000.text": "세이라는 손을 멈추고 바닥의 종이 더미를 한 번 훑어보았다.",
+          "node0001.text": "그게 효율적이긴 하네요. 그럼 그렇게 나눠서 모아 볼게요.",
+          "node0002.text": "세이라의 얼굴이 한결 풀렸다. 가방 주인도 숨을 크게 내쉬었다.",
+          "node0003.text": "고마워요. 그 말 한마디에 분위기가 확 풀리네요.",
+          "node0004.text": "세이라는 잠깐 이쪽을 보다가 다시 종이를 집었다.",
+          "node0005.text": "같이 주워 주셔서 고마워요. 거의 다 모였어요.",
+          "node0006.prompt": "어떻게 도울까?",
+          "node0006choice00.label": "동아리별로 나눠서 모으면 빨라요.",
+          "node0006choice01.label": "괜찮다고, 천천히 하셔도 된다고 말해 줄게요.",
+          "node0006choice02.label": "(말없이 같이 종이를 줍는다.)",
+          "node0007.text": "옆을 지나던 새내기의 가방이 테이블 모서리를 스쳤다. 전단지 더미가 바닥으로 쏟아졌다.",
+          "node0008.text": "가방 주인은 허리를 숙인 채 사과를 잇지 못했다. 세이라도 같이 무릎을 굽혀 종이를 모으기 시작했다.",
+          "node0009.text": "괜찮아요, 금방 주울 수 있어요. 아, 이거 어느 동아리 건지 헷갈리네요.",
+          "node0010.text": "세이라의 목소리가 높아졌다. 접던 현수막을 한쪽 팔에 걸쳤다.",
+          "node0011.text": "잘됐어요! 가면서 동아리들 이야기도 들려드릴게요.",
+          "node0012.text": "세이라는 고개를 끄덕이며 남은 전단지를 상자에 담았다.",
+          "node0013.text": "그렇군요. 오늘 도와주셔서 고마워요. 다음엔 꼭 같이 가요.",
+          "node0014.text": "세이라는 현수막 반대쪽 끝을 잡아 주었다.",
+          "node0015.text": "천천히 정하셔도 돼요. 일단 이것부터 접어요.",
+          "node0016.prompt": "저녁 자리에 갈까?",
+          "node0016choice00.label": "좋아요, 같이 가서 이야기해 봐요.",
+          "node0016choice01.label": "오늘은 정리만 돕고 먼저 들어갈게요.",
+          "node0016choice02.label": "(잠깐 고민하다가 먼저 현수막을 접는다.)",
+          "node0017.text": "해가 기울자 부스 의자가 겹쳐지고 현수막이 하나씩 접혔다. 로비의 소리가 조금씩 낮아졌다.",
+          "node0018.text": "세이라는 남은 사람들에게 오늘 저녁 뒤풀이 자리를 알리며 출입문 쪽으로 손을 흔들었다. 그러다 이쪽을 돌아보았다.",
+          "node0019.text": "저희는 정리 끝나면 근처에서 같이 저녁 먹기로 했어요. 같이 가실래요?",
+          "node0021.text": "오늘 학생회관 로비가 시끌시끌하더라. 첫날부터 사람을 꽤 많이 만났네.",
+          "node0022.text": "처음 보는 사람이 많았어. 정신이 하나도 없었는데 재미는 있었어.",
+          "node0023.text": "세이라는 오늘 처음 본 얼굴이지? 이름을 기억해 두면 다음에 마주쳤을 때 말 붙이기 편해.",
+          "node0024.text": "금요일 오후, 학생회관 1층 로비는 동아리 부스로 빽빽했다. 현수막 아래에서 동아리 이름을 외치는 소리가 겹쳤다.",
+          "node0025.text": "세이라는 안내 테이블 뒤에서 전단지 더미를 반듯하게 맞추고 있었다. 눈이 마주치자 빈 의자를 손으로 가리켰다.",
+          "node0026.text": "신입생이세요? 오늘 사람이 많아서 정신없죠. 여기 잠깐 앉아서 구경하셔도 돼요."
         }
       }
     }
