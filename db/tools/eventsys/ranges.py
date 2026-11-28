@@ -26,15 +26,14 @@ import csv
 import hashlib
 import io
 import json
+from . import event_table, rules, simulate
 from . import open as availability
-from . import rules, simulate
 from .model import DESIGN, ROOT, cast_data, csv_rows, events, jsonl, prototype_data
 
 CALC_VERSION = 'eventsys.ranges.v1'
 JSONL_PATH = ROOT / 'build/eventsys/stage_ranges.jsonl'
 CSV_PATH = DESIGN / 'data/stage_ranges_prototype.csv'
 YEAR_PATH = ROOT / 'renpy/phase3-year-runtime/game/data/year.json'
-SCENES_PATH = ROOT / 'docs/design/scene-fill/scenes.json'
 PROFILES_DIR = ROOT / 'db/voice/profiles'
 SPEECH_TIERS = ('polite', 'casual')
 STAGES = (0, 20, 40, 60, 80)
@@ -133,15 +132,21 @@ def _entries(policy, target, band, bound, event_data):
     return seen
 
 
+def _common(game_event_id):
+    """True for the seed events of the common-slot design events (the calculator's own events)."""
+    row = event_table.by_game(game_event_id)
+    return row is not None and row['kind'] == 'common_slots'
+
+
 def _game_ids():
-    """Design scene ID -> (seed event ID, seed beat ID)."""
+    """Design scene ID -> (seed event ID, seed beat ID), for the common-slot events (the calculator's)."""
     out = {}
     for row in jsonl('template_beat'):
         info = (row.get('extra_json') or {}).get('sceneInfo') or {}
-        if info.get('sceneID'):
+        if info.get('sceneID') and _common(row['event_id']):
             out[info['sceneID']] = (row['event_id'], row['beat_id'])
     for row in jsonl('event'):
-        if row['event_id'] in {eid for eid, _ in out.values()}:
+        if row['event_id'] in {eid for eid, _ in out.values()} or not _common(row['event_id']):
             continue
         for source in (row.get('extra_json') or {}).get('sourceIDs') or ():
             if 'scenes.json#' in source:
@@ -151,9 +156,11 @@ def _game_ids():
 
 def _scenes():
     """{design event ID: [(scene ID, kind)]} for the scenes where heroines speak (entry, beats)."""
-    scenes = json.loads(SCENES_PATH.read_text(encoding='utf-8'))
+    scenes = event_table.load_scenes()
+    common = {row['eventID'] for row in event_table.entries('common_slots')}
     return {event['eventID']: [(scene['sceneID'], scene['kind']) for scene in event['scenes']
-                               if scene['kind'] in ('entry', 'beat')] for event in scenes['events']}
+                               if scene['kind'] in ('entry', 'beat')]
+            for event in scenes['events'] if event['eventID'] in common}
 
 
 def speech_rule(relations):

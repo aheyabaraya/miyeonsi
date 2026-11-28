@@ -1,8 +1,9 @@
 """`agentq.py scene-gen`: event template -> scene draft (model) -> validation -> calculator -> scene review queue.
 
 Input packet (sceneDraft v1), all from existing single sources:
-  - the event template the calculator uses (eventsys model.events(): beats, places, slots, options, flow,
-    score-focus plan from rules.annotate) and each beat's choiceAxis derived from it (choice_axis below);
+  - the event template the calculator uses (eventsys model.registered_events(): beats, places, slots, options,
+    flow, score-focus plan; the common events from rules.annotate, a heroine event's from model.heroine_events())
+    and each beat's choiceAxis derived from it (choice_axis below);
   - calendar date/weekday, slot -> cast binding (fixture slot candidates, names from the seed speaker table);
   - the location registry (every location scenes.json already uses: id, Korean name, planning-doc page) and the
     extracted planning-document text of those pages (docs/sources/derived/*.extracted.txt, PAGE markers);
@@ -113,8 +114,9 @@ def page_text(repo_root, pages):
 def build_packet(repo_root, event_id):
     model = _eventsys('model')
     rules = _eventsys('rules')
-    fixture = [e for e in model.events()]
+    fixture = model.events()
     rules.annotate(fixture)
+    fixture = fixture + model.heroine_events()
     event = next((e for e in fixture if e['eventID'] == event_id), None)
     if event is None:
         raise AgentqError('P030', f'unknown design event: {event_id}')
@@ -124,10 +126,13 @@ def build_packet(repo_root, event_id):
     binding = {slot: {'castID': cid, 'name': speakers.get(cast_rows[cid]['speaker_id']), 'roleMBTI': casts['mbti'][cid]}
                for slot, cid in sorted(casts['slots'].items())}
     mbti_of = {slot: v['roleMBTI'] for slot, v in binding.items()}
-    scenes_doc = json.loads((pathlib.Path(repo_root) / 'docs/design/scene-fill/scenes.json').read_text(encoding='utf-8'))
+    table = _eventsys('event_table')
+    scenes_doc = table.load_scenes()
     registry = location_registry(scenes_doc)
-    events_sorted = sorted(scenes_doc['events'], key=lambda e: e['date'])
-    previous = [e for e in events_sorted if e['date'] < event['date']]
+    place = {row['eventID']: i for i, row in enumerate(table.entries())}
+    mine = (event['date'], place[event_id])
+    events_sorted = sorted(scenes_doc['events'], key=lambda e: (e['date'], place[e['eventID']]))
+    previous = [e for e in events_sorted if (e['date'], place[e['eventID']]) < mine]
     prev = None
     if previous:
         p = previous[-1]
@@ -301,7 +306,7 @@ def cmd_scene_gen(ctx, event_id, canned=None, record_dir=None, timeout=None):
                     (execution['provider'], execution['model'], execution['effort']):
                 raise FormatError('F018', 'execution binding mismatch')
             obj = validate_draft(raw, packet, h)
-            scenes_doc = json.loads((repo / 'docs/design/scene-fill/scenes.json').read_text(encoding='utf-8'))
+            scenes_doc = _eventsys('event_table').load_scenes()
             existing = next((e for e in scenes_doc['events'] if e['eventID'] == event_id), None)
             event = draft_to_event(obj, packet, existing)
             problems, calc = check_draft(event, scenes_doc)
@@ -360,7 +365,8 @@ def _approve_scene(ctx, conn, row, write_source):
     from .seedwrite import AUTHORITY_ENV, SEED_WARNING, refuse_repo_authority
     import os, sys
     from . import linesonly
-    scenes_path = pathlib.Path(ctx.repo_root) / 'docs/design/scene-fill/scenes.json'
+    scene_file = _eventsys('event_table').entry(row['event_id'])['sceneFile']   # the event's own scene file
+    scenes_path = pathlib.Path(ctx.repo_root) / scene_file
     event = json.loads(row['draft_json'])
     event['generatedBy'] = {'sceneCandidateID': row['candidate_id'], 'runID': row['run_id'], 'inputHash': row['input_hash']}
     doc = with_event(json.loads(scenes_path.read_text(encoding='utf-8')), event)
@@ -372,7 +378,8 @@ def _approve_scene(ctx, conn, row, write_source):
         staged_scenes = work / 'scenes.json'
         staged_scenes.write_bytes(new_scenes)
         try:
-            linesonly.scene_seed().build(seed_dir=staged_seed, overrides_path=ctx.overrides_path, scenes_path=staged_scenes)
+            linesonly.scene_seed().build(seed_dir=staged_seed, overrides_path=ctx.overrides_path,
+                                         scenes_staged={scene_file: staged_scenes})
         except (ValueError, KeyError, StopIteration) as e:
             raise AgentqError('R002', f'approval refused: seed-scenes refused the scene draft: {e}') from e
         linesonly._validate(staged_seed)

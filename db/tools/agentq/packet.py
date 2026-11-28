@@ -486,6 +486,12 @@ def _slot_binding(conn, event_id):
         'SELECT slot, cast_id FROM event_slot_candidate WHERE event_id=? ORDER BY slot, priority', (event_id,),
     ):
         out.setdefault(row['slot'], row['cast_id'])
+    if not out:
+        # A heroine_short event has no slot candidate rows: the event table binds her to @main.
+        table = contracts.eventsys_module('event_table')
+        row = table.by_game(event_id)
+        if row is not None and row['kind'] == 'heroine_short':
+            out = table.slot_cast(row)
     return out
 
 

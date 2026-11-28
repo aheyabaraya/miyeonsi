@@ -4,28 +4,28 @@ agentq calls rule_delta(option_id, cast_id, beat_id, state) -> (delta | None, tr
 does not implement scoring: it reads the cells of `score_table.cell`, which calls `rules.score` with the
 score-focus plan (`rules.plan`, `scoreFocus`, `shown`) exactly as the score table and seed-scenes do.
 
-Covered: the seed options of the four prototype common events (`p3.common.mNN.bK.choice.X`, written by
-`seed-scenes`). Anything else returns (None, None) (`no_rule`), as before this adapter existed.
+Covered: the seed options of every event in the event table (`<game event ID>.bK.choice.X`, written by
+`seed-scenes`; the four common events and the heroine events). Anything else returns (None, None) (`no_rule`), as before this adapter existed.
 State: the packet state snapshot is empty (`stateKinds=[]`). A memory-recall option's value depends on the
 run's memories, so it returns (None, None) rather than guessing a state (INGEST_SPEC section 6).
 """
 import re
 from functools import lru_cache
-from . import rules, score_table
-from .model import cast_data, events
+from . import event_table, rules, score_table
+from .model import cast_data, registered_events
 
-OPTION_RE = re.compile(r'^p3\.common\.(m\d\d)\.(b\d+)\.choice\.([a-z])$')
+OPTION_RE = re.compile(r'^(?P<beat>.+\.b\d+)\.choice\.(?P<key>[a-z])$')
 
 
 @lru_cache(None)
 def cells():
-    """{(seed beat ID, option key, castID): {'delta', 'trap', 'tag'}} for the prototype common events."""
+    """{(seed beat ID, option key, castID): {'delta', 'trap', 'tag'}} for the events of the event table."""
     out = {}
-    for event in events():
-        prefix = 'm' + event['eventID'].split('.')[1].split('-')[1]
+    for event in registered_events():
+        game_event = event_table.entry(event['eventID'])['gameEventID']
         casts = cast_data(event)
         for beat in event['beats']:
-            seed_beat = f'p3.common.{prefix}.{beat["beatID"].split(".")[1]}'
+            seed_beat = f'{game_event}.{beat["beatID"].split(".")[1]}'
             slots = beat['slots']
             for option in beat['options']:
                 for slot in (score_table.SLOTS if slots == ['@focus'] else slots):
@@ -42,9 +42,9 @@ def cells():
 def rule_cell(option_id, cast_id, beat_id):
     """The rule cell for a seed option, or None when the adapter does not cover it."""
     m = OPTION_RE.match(option_id or '')
-    if not m or beat_id != f'p3.common.{m.group(1)}.{m.group(2)}':
+    if not m or beat_id != m.group('beat') or event_table.by_game(beat_id) is None:
         return None
-    return cells().get((beat_id, m.group(3), cast_id))
+    return cells().get((beat_id, m.group('key'), cast_id))
 
 
 def rule_delta(option_id, cast_id, beat_id, state):

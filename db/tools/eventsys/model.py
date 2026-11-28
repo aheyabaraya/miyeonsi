@@ -68,6 +68,29 @@ def events(check_trap_caps=True):
     return result
 
 
+def heroine_events():
+    """Calculator-style templates of the `heroine_short` events in the event table (one heroine in @main).
+
+    Each beat carries its score-focus plan the way rules.annotate sets it for the common events: a heroine's
+    own event is always shown and shared, so the one slot she binds may gain at every decision beat."""
+    from . import event_table
+    result = []
+    for row in event_table.entries('heroine_short'):
+        data = json.loads((ROOT / row['templateFile']).read_text(encoding='utf-8'))
+        event = next(e for e in data['events'] if e['eventID'] == row['eventID'])
+        result.append(event)
+    validate(result)
+    for event in result:
+        for beat in event['beats']:
+            beat['focus'] = {'mode': 'shared', 'open': ['@main']}
+    return result
+
+
+def registered_events():
+    """Every event the event table lists: the calculator's common events, then the heroine templates."""
+    return events() + heroine_events()
+
+
 def validate(events_to_check, check_trap_caps=True):
     trap_counts = {}
     caps = trap_caps()

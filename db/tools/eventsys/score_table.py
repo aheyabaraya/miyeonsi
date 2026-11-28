@@ -1,7 +1,7 @@
 """Generate the scene-fill score table from the calculator fixtures."""
 import json
 from . import rules
-from .model import events, cast_data, ROOT
+from .model import registered_events, cast_data, ROOT
 
 PATH = ROOT / 'docs/design/scene-fill/lines/score-table.json'
 SLOTS = ('@main', '@a', '@b')
@@ -24,7 +24,7 @@ def cell(beat, option, slot, mbti):
 
 def calculate(event_data=None):
     output = {}
-    for event in event_data or events():
+    for event in event_data or registered_events():
         casts = cast_data(event)
         rows = []
         for beat in event['beats']:
