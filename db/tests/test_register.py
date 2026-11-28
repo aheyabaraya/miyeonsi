@@ -269,6 +269,82 @@ class HeroineWriter(unittest.TestCase):
         finally:
             scratch.close()
 
+    def test_a_heroine_registration_drafts_the_inventory_and_an_unapproved_step(self):
+        """Founder 2026-11-28: the save-compat inventory and approval line of an added cast are drafted, marked as
+        needing a human reference, and the check fails until a person replaces the marker."""
+        scratch = Scratch()
+        try:
+            portrait = 'asset.member.M14.portrait'
+            for name in ('cast', 'cast_member_assignment', 'cast_asset', 'speaker', 'actor_layout', 'initial_profile_affection',
+                         'asset_revision', 'asset'):
+                rows = [dict(r, current_revision=1) if name == 'asset' and r['asset_id'] == portrait else r for r in scratch.jsonl(name)
+                        if not (r.get('cast_id') == 'cast.14' or r.get('speaker_id') == 'm14'
+                                or (name == 'asset_revision' and r['asset_id'] == portrait and r['revision'] == 2))]
+                scratch.path(f'db/seed/{name}.jsonl').write_text(''.join(
+                    json.dumps(r, ensure_ascii=False, separators=(',', ':')) + '\n' for r in rows), encoding='utf-8')
+            relations = scratch.read_json(heroine.RELATIONS)
+            old = next(c for c in relations['casts'] if c['castID'] == 'cast.14')
+            relations['casts'] = [c for c in relations['casts'] if c['castID'] != 'cast.14']
+            scratch.write_json(heroine.RELATIONS, relations, 1)
+            self.assertEqual(scratch.run(['db/tools/yeardb.py', 'export'])[0], 0)
+            runtime = 'renpy/phase3-year-runtime'
+            self.assertEqual(scratch.run(['scripts/save_compat.py', 'snapshot'], cwd=runtime)[0], 0)   # the "before" structure
+            before = regen.structures(scratch.root)
+            report = Report()
+            heroine.register(scratch, args('heroine', '--member', 'M14', '--relation', old['relation'],
+                                           '--place', old['firstMeeting']['placeKo'], '--month', old['firstMeeting']['monthMd']), report)
+            regen.regenerate(scratch, report)
+            self.assertTrue(regen.draft_compat(scratch, report, 'test basis', before))
+            compat = scratch.read_json(f'{runtime}/game/data/save_migrations.json')
+            step = compat['migrations'][-1]
+            self.assertEqual(step['from'], before['saeyan'] if step['from'] == before['saeyan'] else before['lua'])
+            self.assertEqual(step['castChanges'], {'cast.14': {'policy': 'add'}})
+            self.assertEqual((step['kind'], step['idMap'], step['rulesPolicy']), ('mapped', {}, 'none'))
+            self.assertTrue(step['approvedBy'].startswith('NEEDS-APPROVAL-REFERENCE: test basis'))
+            self.assertTrue(any('human approval reference' in t for t in report.todos))
+            code, out, _err = scratch.run(['scripts/save_compat.py', 'check'], cwd=runtime)
+            self.assertEqual(code, 1)
+            self.assertIn('has no approval reference', out)
+            # A person writes the reference; the same data then passes (the added cast is additive, nothing renamed).
+            for item in compat['migrations']:
+                if item['approvedBy'].startswith('NEEDS-APPROVAL-REFERENCE'):
+                    item['approvedBy'] = 'Founder 2026-11-28 test reference'
+            scratch.write_json(f'{runtime}/game/data/save_migrations.json', compat, 1)
+            self.assertEqual(scratch.run(['scripts/save_compat.py', 'check'], cwd=runtime)[0], 0)
+        finally:
+            scratch.close()
+
+    PROBE = (
+        'import sys, json, copy; sys.path.insert(0, "scripts"); import save_compat as s\n'
+        'inv = s.catalogs()["saeyan"]["inventory"]\n'
+        'ok, bad = copy.deepcopy(inv), copy.deepcopy(inv)\n'
+        'ok["events"]["p3.zz.new"] = "mandatory"\n'
+        'gone = next(iter(bad["events"])); del bad["events"][gone]\n'
+        'renamed = next(iter(bad["choices"])); bad["choices"][renamed] = "p3.zz.other"\n'
+        'bad["casts"]["cast.99"] = "ENFP"\n'
+        'print(json.dumps({"ok": s.additions(inv, ok)[1], "bad": s.additions(inv, bad)[1], "added": s.additions(inv, bad)[0]["casts"]}))\n')
+
+    def test_a_removed_or_renamed_id_is_not_additive(self):
+        """`draft` refuses a change that removes or renames an ID (it needs a reviewed migration by hand), and a draft
+        from a structure that has no inventory writes nothing."""
+        scratch = Scratch()
+        try:
+            runtime = 'renpy/phase3-year-runtime'
+            code, out, err = scratch.run(['-c', self.PROBE], cwd=runtime)
+            self.assertEqual(code, 0, err)
+            result = json.loads(out)
+            self.assertEqual(result['ok'], [])
+            self.assertEqual(len([p for p in result['bad'] if 'changed or removed' in p]), 2, result['bad'])
+            self.assertEqual(result['added'], ['cast.99'])
+            compat_path = scratch.path(f'{runtime}/game/data/save_migrations.json')
+            saved = compat_path.read_bytes()
+            code, out, err = scratch.run(['scripts/save_compat.py', 'draft', '--from', 'saeyan=' + 'f' * 64], cwd=runtime)
+            self.assertEqual(code, 1)
+            self.assertIn('has no inventory', out + err)
+            self.assertEqual(compat_path.read_bytes(), saved)
+        finally:
+            scratch.close()
+
     def test_a_member_without_portrait_derivation_is_refused(self):
         scratch = Scratch()
         try:
