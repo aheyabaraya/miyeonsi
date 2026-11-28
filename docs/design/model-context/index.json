@@ -1,0 +1,230 @@
+{
+ "schema": "miyeonsi.model_context.v1",
+ "packHash": "7d53f36808258cfc1b1d7be07f08b3f19143b8c12ae8e5751fc25e80918e147f",
+ "sources": [
+  {
+   "id": "gdd.extracted",
+   "group": "planning",
+   "path": "docs/sources/derived/공동기획자_창작게임_기획서_두근두근새내기.extracted.txt",
+   "sha256": "32aa773068ac58612cf8129f1ccc2299a40775a6b85e91792e9c5683be529efc",
+   "bytes": 40466,
+   "note": "기획서 추출문. PAGE 마커로 쪽수를 찾는다(3쪽: 선배·동기·조교 16명)."
+  },
+  {
+   "id": "master-plan",
+   "group": "rules.decisions",
+   "path": "docs/plans/2026-11-25-event-system-master-plan.md",
+   "sha256": "2f0a48531bce45c939c7b3f86d3781eb320670b003e3882c1224b79edbd91f9d",
+   "bytes": 51734,
+   "note": "F표. F33–F43(말투 전환), F42(루아), F72·F91(나츠 동기), F132(16명 미리 지정) 포함."
+  },
+  {
+   "id": "decision-index",
+   "group": "rules.decisions",
+   "path": "docs/DECISIONS.md",
+   "sha256": "110c499736c16795b9082ce08a9016072a6f35a1437f47f71984f6a8f30a41a3",
+   "bytes": 18544,
+   "note": "현재 결정 정본."
+  },
+  {
+   "id": "event-system",
+   "group": "rules.events",
+   "path": "docs/design-book/parts/event-system.md",
+   "sha256": "08f2892db962c30e3d8622fb3da8422600b528a1c43bf80bbd271215587d498a",
+   "bytes": 10507,
+   "note": "사건 틀·비트·등장·이탈·짧은 결말."
+  },
+  {
+   "id": "scoring",
+   "group": "rules.events",
+   "path": "docs/design-book/parts/scoring.md",
+   "sha256": "bcbe93c24457267d8495fdb9b91f8726b4d54628ab0d70ff9121a12aba1768e5",
+   "bytes": 1059,
+   "note": "점수 규칙: 비트마다 ±5·0, 점수는 규칙 값."
+  },
+  {
+   "id": "no-lose-beats",
+   "group": "rules.events",
+   "path": "docs/design-book/parts/no-lose-beats.md",
+   "sha256": "04dc2f93f9dfd45996c67defe6400b529d9f38102dba2cf0d9556105b971eb06",
+   "bytes": 14873,
+   "note": "지는 비트 없애기, 열린 히로인 규칙."
+  },
+  {
+   "id": "voice-readme",
+   "group": "rules.voice",
+   "path": "docs/design/voice/README.md",
+   "sha256": "88cd93eeb8bb722c21ed9e53ebbf83c419e337cb23838c5a25ca9869129a0fae",
+   "bytes": 72602,
+   "note": "말투 수준 규칙과 검사 기준."
+  },
+  {
+   "id": "voice-global",
+   "group": "rules.voice",
+   "path": "db/voice/profiles/voice.global.json",
+   "sha256": "003bc498dea16e3942d7b48e940940f9f54a8341b670b32a83b5a0f2d6573f89",
+   "bytes": 7819,
+   "note": "말투 전역 규칙(첫 만남 전 해요체 등)."
+  },
+  {
+   "id": "relations",
+   "group": "rules.relations",
+   "path": "db/voice/relations.json",
+   "sha256": "68d994c664785a1fd6f8f6ff7e03eeec27ab44cd6b182fb43cf34b3dda3e3ba2",
+   "bytes": 7277,
+   "note": "관계와 말투 시간표 원본(3명 확정, 13명 미정)."
+  },
+  {
+   "id": "calendar-slot",
+   "group": "rules.calendar",
+   "path": "db/seed/calendar_slot.jsonl",
+   "sha256": "cba976829fa419e4c5252aa8e8c733a72f5883016eb9a4421fd08935e05a2188",
+   "bytes": 2656,
+   "note": "달력 칸."
+  },
+  {
+   "id": "calendar-entry",
+   "group": "rules.calendar",
+   "path": "db/seed/calendar_entry.jsonl",
+   "sha256": "4a9e702426384eb272e31f0b4659e7a1d45b6b9d1681dcb8f5e32ad086b38eba",
+   "bytes": 7539,
+   "note": "달력 항목."
+  },
+  {
+   "id": "mbti-readme",
+   "group": "personas",
+   "path": "docs/research/mbti/types/README.md",
+   "sha256": "8c4416a6ac1ec512970b3b2dd7f0a591a5e186fdba3d6a6f9a2d02eb7f857c02",
+   "bytes": 7351,
+   "note": "유형 문서 틀과 근거 표시."
+  },
+  {
+   "id": "mbti.ENFJ",
+   "group": "personas",
+   "path": "docs/research/mbti/types/ENFJ.md",
+   "sha256": "36dc55307b0354c6ef53162b2a97179310f757648303135649aa59430aee9803",
+   "bytes": 39123,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.ENFP",
+   "group": "personas",
+   "path": "docs/research/mbti/types/ENFP.md",
+   "sha256": "d880729ec7f0991236baae5c21168605e7da3b7ec2a9e8f0d092012f4ebf178f",
+   "bytes": 35114,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.ENTJ",
+   "group": "personas",
+   "path": "docs/research/mbti/types/ENTJ.md",
+   "sha256": "da311b7e745f55799fce7c59c36c008d254d124e48242ea1a56980958314c0f0",
+   "bytes": 37067,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.ENTP",
+   "group": "personas",
+   "path": "docs/research/mbti/types/ENTP.md",
+   "sha256": "8bb727e78b5ad4f01766693e4ee0918c9b6f588efe13c236fdc004f756132df2",
+   "bytes": 37432,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.ESFJ",
+   "group": "personas",
+   "path": "docs/research/mbti/types/ESFJ.md",
+   "sha256": "a77918cb2b79b3a0f32ad7c474bbb73cf6b732b0e4d07f06a1c79e8690f2aa6f",
+   "bytes": 36567,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.ESFP",
+   "group": "personas",
+   "path": "docs/research/mbti/types/ESFP.md",
+   "sha256": "52e5087e5b588198481a29c898b3d9a4c34806094d266c889fc0bb8946f50a60",
+   "bytes": 35283,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.ESTJ",
+   "group": "personas",
+   "path": "docs/research/mbti/types/ESTJ.md",
+   "sha256": "ffc7e510c2b432dbdd2465425ab1db438a1a2c3f32038b2f01039cd659c63088",
+   "bytes": 36850,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.ESTP",
+   "group": "personas",
+   "path": "docs/research/mbti/types/ESTP.md",
+   "sha256": "3fb3f1d45f0e4a46e2882d421f39ecab6d799f72e660b8eeadbbab31aa05a79e",
+   "bytes": 36351,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.INFJ",
+   "group": "personas",
+   "path": "docs/research/mbti/types/INFJ.md",
+   "sha256": "fe8f1a6b8887325352bf9afac303d8e83c351e5e7c0935873bcb0bc54fcf6dbe",
+   "bytes": 35900,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.INFP",
+   "group": "personas",
+   "path": "docs/research/mbti/types/INFP.md",
+   "sha256": "9f6b247ab8238bbf0e826063f4ea0af6eb988905df54b3241feae5c1d304e425",
+   "bytes": 39306,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.INTJ",
+   "group": "personas",
+   "path": "docs/research/mbti/types/INTJ.md",
+   "sha256": "c873d2ba2d5f87a027b4978fa7e2e65b39d7624c80ca9f05c0fc472a450ff7e5",
+   "bytes": 37395,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.INTP",
+   "group": "personas",
+   "path": "docs/research/mbti/types/INTP.md",
+   "sha256": "5395e7a1969ff93cf14411a792e3a69bd1d3fc24a7782b736234931f1751eee8",
+   "bytes": 36860,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.ISFJ",
+   "group": "personas",
+   "path": "docs/research/mbti/types/ISFJ.md",
+   "sha256": "15c8c59be404f3f93bacd52c31dc8dbf26e8dc179c660b940afa024b10cee11d",
+   "bytes": 36275,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.ISFP",
+   "group": "personas",
+   "path": "docs/research/mbti/types/ISFP.md",
+   "sha256": "6c2b72d19aa3f9ce2b6fa9045d00ca381e25e0672103b84a7f2ae8cdbb399d4e",
+   "bytes": 39350,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.ISTJ",
+   "group": "personas",
+   "path": "docs/research/mbti/types/ISTJ.md",
+   "sha256": "f8a6120b62024da33b43fb248513ac944d93e0534433d691406916b3835a78aa",
+   "bytes": 37929,
+   "note": "유형 문서(성격·말버릇 근거)."
+  },
+  {
+   "id": "mbti.ISTP",
+   "group": "personas",
+   "path": "docs/research/mbti/types/ISTP.md",
+   "sha256": "981d3e87bb5e08a17c3cf10f6d81e6cfeb8f4967bfc3da6dceb850dcb6f59756",
+   "bytes": 38134,
+   "note": "유형 문서(성격·말버릇 근거)."
+  }
+ ]
+}
