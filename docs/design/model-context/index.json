@@ -1,6 +1,6 @@
 {
  "schema": "miyeonsi.model_context.v1",
- "packHash": "7d53f36808258cfc1b1d7be07f08b3f19143b8c12ae8e5751fc25e80918e147f",
+ "packHash": "1f4cb69fb6cf153745867bf0e083fe05001aceb59432174ec838d0787efff1e1",
  "sources": [
   {
    "id": "gdd.extracted",
@@ -70,8 +70,8 @@
    "id": "relations",
    "group": "rules.relations",
    "path": "db/voice/relations.json",
-   "sha256": "68d994c664785a1fd6f8f6ff7e03eeec27ab44cd6b182fb43cf34b3dda3e3ba2",
-   "bytes": 7277,
+   "sha256": "e9c24e5519c3a5bbb346416d7008a55a836f231cdfe7fabb7fae7e95984c83fc",
+   "bytes": 21587,
    "note": "관계와 말투 시간표 원본(3명 확정, 13명 미정)."
   },
   {
