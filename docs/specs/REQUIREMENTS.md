@@ -396,4 +396,14 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | NFR-GATE-01 | 공개 사이트에 코드·비밀이 없다(`collab guard`). 로그인 없는 결정은 개발자 확인(`--accept-reviews`) 전에는 반영되지 않는다 | Founder 2026-11-26·27 | FS-GATE-07 | 충족 | guard 통과, `test_pull_lists_review_decisions_until_accepted` |
 | NFR-GATE-02 | 등록부 기본 binding(`grok-4.6`·`xhigh`)은 바뀌지 않고, 경로는 명시할 때만, 대체 없음 | AGENTS.md, Founder | FS-GATE-08 | 충족 | `db/agent_registry.json` 변경 없음 |
 | FR-GATE-07 | 규칙 점수 −5 반응은 Grok 경로와 Claude 경로가 모두 통과해야 자동 통과로 센다. 한 경로만 있으면 `needs_second_review`로 보이고 승격되지 않는다. 이 판정은 한 곳에서 계산해 목록·내보내기·결정·승격·검증이 같은 값을 읽는다 | F127 | FS-GATE-10 | 충족 | `test_review_gate`(`TwoRouteReview`) |
-| FR-GATE-08 | 빠진 두 번째 경로는 그 후보에만 돌릴 수 있다(`gate review --needs-second`) | F127 | FS-GATE-11 | 충족 | `test_needs_second_runs_exactly_the_waiting_candidates` |
+| FR-GATE-08 | 빠진 두 번째 경로는 그 후보에만 돌릴 수 있다(`gate review --needs-second`) | F127 | FS-GATE-11 | 충족 | `test_needs_second_runs_exactly_the_waiting_candidates` |\n
+
+## 사건 표 · 새 히로인 한 바퀴 (2026-11-28)
+
+| ID | 요구 | 출처 | 기능 | 상태 | 확인 |
+|---|---|---|---|---|---|
+| FR-EVT-01 | 파이프라인이 다루는 사건은 데이터(사건 표)이고, 도구는 사건 ID·접두사를 코드에 두지 않는다. 사건을 더하는 일이 표 한 줄과 사건 자료다 | Founder 2026-11-28 | FS-EVT-01·02 | 충족 | `test_event_table`, 기존 네 사건 출력 비교(설계도 확인 절) |
+| FR-EVT-02 | 기존 네 사건의 출력(시드·`ranges`·`score-table`·계산기 R1~R13·패킷 해시·말투 보고)은 표로 옮긴 뒤에도 바이트 그대로다 | 같음 | FS-EVT-02 | 충족 | 기준 커밋과 같은 명령 출력 비교 |
+| FR-EVT-03 | 새 히로인 한 명의 사건이 관계 → 사건 → 대사 → 편집자 읽기 → 협업 검토 → 원고 → 게임으로 한 번 이어진다 | 같음 | FS-EVT-03~07 | 충족(실행 기록) | `docs/portfolio/2026-11-28-new-heroine-cycle.md`, `test_new_heroine_cycle` |
+| FR-EVT-04 | 계산기 규칙이 깨지면 숫자를 꾸미지 않고 배분으로 고친다. 새 사건이 기존 R1~R13 숫자를 바꾸지 않는다 | 같음 | FS-EVT-05 | 충족 | `eventsys budget` 전체 출력이 기준과 같음, `budget --heroines` |
+| NFR-EVT-01 | 모델 경로·binding은 그대로(`grok-4.6`·`xhigh`, −5 둘째 경로 Claude), 대체 없음 | AGENTS.md | FS-EVT-06 | 충족 | 영수증 |

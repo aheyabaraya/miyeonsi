@@ -1277,3 +1277,44 @@ flowchart LR
 - 새 배역: `relations.json`의 `casts`에 한 줄. 없으면 패킷이 P022로 멈춘다. `voice relations --check`로 시드·프로필·원고와 대조.
 - 새 검토 경로: `--route`만. 기본은 등록부 binding. −5 반응의 두 번째 경로는 `--route claude:<모델>:<노력> gate review --needs-second`로 그 후보에만 돌린다. 필요한 경로 계열은 `gate.REQUIRED_ROUTES`, 두 경로가 필요한 점수는 `gate.TWO_ROUTE_DELTA`.
 - 단계 비트의 단계별 반응을 원고로 올리려면 원고에 단계 칸 자리가 먼저 있어야 한다(지금은 G021·R012).
+
+## 사건 표 구조 · 새 히로인 한 바퀴 (2026-11-28)
+
+Founder 지시: 파이프라인이 다루는 사건을 코드가 아닌 데이터로 두고, 13명 중 한 명으로 자동 생성 한 바퀴를 보인다. 설계도: [`#event-table-cycle`](design-book/parts/event-table-cycle.md).
+
+### 책임
+맡는 것: 사건 표 읽기(`eventsys/event_table.py`), 히로인 사건 템플릿(`model.heroine_events`), 시드 만들기의 사건 종류 분기(`scene_seed`), 히로인 사건의 호감 범위·예산(`ranges.heroine_rows`, `budget.heroine_report`), 장면 생성의 히로인 맥락(`scenegen.heroine_context`).
+맡지 않는 것: 점수·말투·관계 규칙 자체, 게임 런타임·세이브 규칙(그대로), 모델 binding 변경.
+
+```mermaid
+flowchart LR
+  ET["사건 표<br/>event-table.json"] --> SS["seed-scenes<br/>소유 접두사·달력·장면·원고"]
+  ET --> PK["패킷 v3<br/>장면 맥락·슬롯·규칙 점수"]
+  ET --> GT["원고 관문<br/>review·read·export·promote"]
+  ET --> LR["line-review"]
+  ET --> SG["scene-gen · approve"]
+  ET --> VR["말투 장면 보고 · 관계 검사"]
+  ET --> CO["협업 사이트 · collab"]
+  TP["히로인 템플릿<br/>heroine.events.json"] --> SG
+  TP --> ST["score-table · agent_rule"]
+  TP --> RG["ranges · budget --heroines"]
+  SG --> SC["장면 파일"] --> SS
+  ORI["원고 파일"] --> SS
+  SS --> SEED["db/seed"] --> EXP["yeardb export"] --> GAME["게임"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| 사건 표 `miyeonsi.event_table.v1` | 사람(데이터) | 위 도구 모두 | 행: `eventID`·`gameEventID`·`prefix`·`kind`·`monthKey`·`sceneFile`·`linesFile`·`ownedPrefixes`·`calendar`(`entryID`·`date`·`where`·`newEntry?`), 히로인 행은 `castID`·`castSlots`·`templateFile` 더 |
+| 히로인 템플릿 `eventsys.heroine.v1` | 사람(데이터) | `model.heroine_events` | 계산기 사건과 같은 모양(`slotCandidates`는 `@main` 하나) |
+| 장면 파일 | `scenes approve --write-source` | `event_table.load_scenes`(합쳐 읽음) | `scenefill.v1`, 사건마다 자기 파일 |
+| 히로인 줄 입력 해시 | `ranges.heroine_digest` | 패킷 검사(I008) | 템플릿·묶음·궁합 열·관계·말투 프로필 sha256 |
+
+### 정본과 다시 만드는 것
+정본: 사건 표, 템플릿, 장면 파일, 원고 파일. 다시 만드는 것: 시드(`seed-scenes`), `score-table.json`, `stage_ranges_prototype.csv`, 게임 자료(`yeardb export`), 협업 사이트.
+
+### 확장할 때
+- 새 사건: 표 한 행 + 템플릿(또는 계산기 사건) + 장면 파일 + 원고 파일. 도구는 고치지 않는다.
+- 새 히로인 사건은 말투 프로필·페르소나 요약·등록부 행(`persona build`)이 먼저 있어야 한다.
+- 달력은 새 날(`newEntry`)로만 더한다(앞선 날의 칸 번호가 밀리면 세이브 위치가 바뀐다).
