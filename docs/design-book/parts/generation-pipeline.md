@@ -43,6 +43,7 @@ flowchart TB
 | `situation`, `sceneContext.situationKo`·`moodKo`·`clock`·`weather`·`location`·`present[].role` | `scenes.json` (`eventsys scenes --block`과 같은 함수) | 장면 맥락 v1 계약 그대로([README 4절](docs/design/scene-fill/README.md)) |
 | `sceneContext.earlierInEvent` | 같은 사건 앞 장면의 상황 글 | 플레이어가 고른 것은 넣지 않음(한 갈래) |
 | `sceneContext.beatBody`·`choicePrompt`·`otherSpeakersByOption` | content.db(시드) 그 비트의 본문·선택 질문, 같은 선택지의 다른 화자 반응 | 반응이 앞뒤와 맞게. 대상 히로인의 기존 줄은 넣지 않음(새로 씀) |
+| `sceneContext.modelContext` | 모델 맥락 묶음 그룹 `rules.editing`(`modelctx.block`) | 고치는 규칙 한 글(`editing-rules`, E1~E8)의 글과 sha256. 프롬프트는 −5 서운함·판마다 말투·낱말 고르기 규칙을 되풀이하지 않고 이 글을 가리킨다. 글이 바뀌면 입력 해시가 바뀐다 |
 | `castBinding`, `present[].castID·name·roleMBTI` | 시드 `event_slot_candidate`, `speaker.name`, `cast.role_mbti` | 이름은 멤버 자산(이름)뿐. 성격은 넣지 않음 |
 | `options[].ruleDelta`·`ruleTag` | `agent_rule` → `rules.score`(`score_table.cell`) | 장면 채우기 작가가 받았던 점수 표와 같은 값. 점수는 여전히 규칙이 정함 |
 | `speechTiers`·`affectionStage`·`relation`·`month` | `eventsys ranges` | 말투 수준마다 한 줄 |
