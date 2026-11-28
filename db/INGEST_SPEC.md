@@ -447,7 +447,8 @@ Founder goal: show that content can be produced automatically through this queue
 - Packet v3 (section 4): a beat whose `template_beat.extra_json.sceneInfo.sceneID` exists builds `packetSchemaVersion: 3`:
   the v2 keys, `situation` = scene `situationKo`, plus `castBinding` (`{slot: castID}` from `event_slot_candidate`) and
   `sceneContext` (scene context v1 of `eventsys scenes --block` without `background`, `present[]` with castID/name/roleMBTI,
-  plus `beatBody`, `choicePrompt`, `otherSpeakersByOption`); options add `ruleDelta` and `ruleTag`. Fixed-slot `{slot:@x`
+  plus `beatBody`, `choicePrompt`, `otherSpeakersByOption`, and `modelContext` = `modelctx.block(('rules.editing',))`, the pinned editing rules
+  text with its sha256, which the prompt points at instead of repeating); options add `ruleDelta` and `ruleTag`. Fixed-slot `{slot:@x`
   tokens become `{cast:cast.NN`. Prompt template `heroine_reaction.v4` (same directory as v3). Ingest preflight requires a v3
   packet to equal the freshly built one exactly (I303). Other beats keep v2.
 - Output (section 5): `F021: slot token in line for tier <tier>`.

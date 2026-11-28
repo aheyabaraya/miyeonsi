@@ -365,6 +365,24 @@ erDiagram
 
 세이브 영향: 새 날과 새 사건이 더해지는 구조 변화(추가형, 앞선 ID 그대로). 구조 지문과 옛 세이브 처리는 설계도 「확인」과 PR 본문에 적는다.
 
+## 3-3b 편집자 읽기 표 개정 (2026-11-28, 국소 수정)
+
+`agent.db`의 `gate_reading`을 다시 만들었다(SQLite는 CHECK를 못 바꿔 표를 새로 만들고 모든 행을 옮김. 열기만 해도 한 번 자동으로 됨). 후보·검토·결정 표와 `user_version` 3은 그대로. 시드 표·세이브 영향 없음.
+
+```mermaid
+erDiagram
+  candidate ||--o{ gate_reading : "후보 · 읽은 줄 sha · 경로 · 프롬프트마다 하나"
+```
+
+| 열 | 뜻 |
+|---|---|
+| `prompt_id` | 읽은 프롬프트(`editor_reading.v1`·`v2`·`v3`). 옛 행은 v1. 유일 키 `(candidate_id, lines_sha256, provider, model, effort, prompt_id)`에 들어가서 새 프롬프트는 다시 읽고 옛 읽기는 남는다 |
+| `verdict` | `pass` · `revise`(검사를 지난 수정, `revision_json` 필수) · `reject` · **`revise_rejected_overedit`**(모델이 고치자고 했으나 국소 수정 검사가 막아 초안을 둠, `revision_json` 없음) |
+| `revision_json` | revise에서만: 후보가 가진 **모든 판**의 수정 줄 `{판: 줄}` |
+| `proposal_json` | 모델이 낸 `edits`(v3부터 수정마다 `draftVerb`·`editedVerb`·`sameAction` 포함)와 검사가 찾은 이유(`findings`). pass·reject는 NULL |
+
+규칙: `CHECK ((verdict='revise') = (revision_json IS NOT NULL))`는 그대로다. 사이트·내보내기는 가장 최근 읽기 한 줄만 읽는다(`gate._latest_reading`).
+
 ## 3-4 등록 명령이 쓰는 표와 다시 만드는 것 (2026-11-28)
 
 `python3 -m db.tools.register`가 쓰는 정본: `docs/design/scene-fill/event-table.json`(사건 표), `db/tools/eventsys/fixtures/heroine.events.json`(템플릿), `docs/design/scene-fill/lines/<eventID>.json`(줄 껍데기), `db/voice/relations.json`(관계 원본), `db/agent_registry.json`(말투 행), 배역을 더할 때 시드 7표(`cast`·`cast_member_assignment`·`cast_asset`·`speaker`·`actor_layout`·`initial_profile_affection`·`asset_revision`/`asset`)와 저장 호환(`save_migrations.json`, `save_structures/`). 정본 도구로 다시 만드는 것: `score-table.json`, `stage_ranges_prototype.csv`, `docs/design/model-context/index.json`, 말투 보고, `db/personas/`, `year.json`·배우 파일 등 게임 자료. 시드 쓰기는 `relgen.seed_casts`(그 배역이 이미 시드에 있으면 건드리지 않음) 하나이고, 배우 파일 목록(`yeardb.paths.ACTOR_RUNTIME_FILES`)은 `actor_layout` 시드에서 나온다. 사건 상태는 시드·장면 파일에서 `eventsys event-table`이 센다: `registered`(껍데기) → `scenes` → `seeded`.
