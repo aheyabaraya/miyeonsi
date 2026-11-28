@@ -1,7 +1,7 @@
 {
  "schema": "miyeonsi.voice_profile.v1",
  "profileID": "voice.type.ISFJ",
- "version": "0.1.0",
+ "version": "0.1.1",
  "status": "draft",
  "origin": "generated",
  "mbti": "ISFJ",
@@ -24,7 +24,25 @@
   "reportedModelIDs": [
    "grok-4.6-build"
   ],
-  "proposedAt": "2026-11-28T03:58:55Z"
+  "proposedAt": "2026-11-28T03:58:55Z",
+  "revision": {
+   "reviewRunID": "c241f4cd-9101-4a36-99a1-25a74830f92a",
+   "reviewModelIDs": [
+    "claude-opus-5-5"
+   ],
+   "before": {
+    "profileBodySha256": "d80c6b8aaa8d5c0efad1e7e6be76e1d8abed364213ae60c0df897228507b7119",
+    "voiceDocSha256": "f2f2ae312e047ed2395a362f9fa1d9a5252ab9878a617440cf8e27b5344b1837"
+   },
+   "after": {
+    "profileBodySha256": "08a74a9a48e53059d2e04d3afae39757989b4b22d2b15d978cc7e1b801d3f8c9",
+    "voiceDocSha256": "f4630cd433e14d7cd654a7cee5c3d0b236cea8795df006ea8eda67d7744809ac"
+   },
+   "changes": [
+    "voiceMd 「말이 고르다가」→「말을 고르다가」",
+    "habit 7 (상대에게 바라는 것) → 자기 버릇으로 다시 씀"
+   ]
+  }
  },
  "basis": {
   "speechLevel": "generated 2026-11-28 (run 77d42cac): draft (planning p.15; global byAddressee)",
@@ -102,11 +120,12 @@
   "무리 대화에서는 듣고 침묵하는 편이 많다. (「§10」)",
   "자기 마음은 가까운 사람에게도 말로 잘 표현하지 못한다. (「§10」)",
   "위로하는 말을 고르느라 늦어, 성의가 없어 보일 수 있다. (「§10」)",
-  "피드백은 부드럽고 정중한 말이 필요하다. (「§10」)",
+  "위로하는 말을 고르느라 늦어진다. (「§10」)",
   "사람 앞에서는 감정을 잘 드러내지 않는다. (「§10」)"
  ],
  "forbidden": [],
  "changes": [
-  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending."
+  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending.",
+  "0.1.1 (2026-11-28): read-review revisions (run c241f4cd, claude-opus-5-5): voiceMd 「말이 고르다가」→「말을 고르다가」; habit 7 (상대에게 바라는 것) → 자기 버릇으로 다시 씀"
  ]
 }

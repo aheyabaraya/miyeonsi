@@ -1,7 +1,7 @@
 {
  "schema": "miyeonsi.voice_profile.v1",
  "profileID": "voice.type.ESFJ",
- "version": "0.1.0",
+ "version": "0.1.1",
  "status": "draft",
  "origin": "generated",
  "mbti": "ESFJ",
@@ -24,7 +24,26 @@
   "reportedModelIDs": [
    "grok-4.6-build"
   ],
-  "proposedAt": "2026-11-28T03:58:55Z"
+  "proposedAt": "2026-11-28T03:58:55Z",
+  "revision": {
+   "reviewRunID": "c241f4cd-9101-4a36-99a1-25a74830f92a",
+   "reviewModelIDs": [
+    "claude-opus-5-5"
+   ],
+   "before": {
+    "profileBodySha256": "0da7175518ab945444e67b5392d15c52bc9a34282a9b2e95b3632baf80485c12",
+    "voiceDocSha256": "8f31e54d3f97180a9a07b7654f12bbfff2a6400b242f5d26e160fdb49315f19b"
+   },
+   "after": {
+    "profileBodySha256": "0da7175518ab945444e67b5392d15c52bc9a34282a9b2e95b3632baf80485c12",
+    "voiceDocSha256": "26ecd0e41bdb6383010f5b8e95976b9d6ac92cd50b29b59a34f419accef7f11b"
+   },
+   "changes": [
+    "「안부과」→「안부와」(2곳)",
+    "「안부은」→「안부는」",
+    "3-1 「정중한 말이 있어」 제거"
+   ]
+  }
  },
  "basis": {
   "speechLevel": "generated 2026-11-28 (run 77d42cac): draft (planning p.15; global byAddressee)",
@@ -107,6 +126,7 @@
  ],
  "forbidden": [],
  "changes": [
-  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending."
+  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending.",
+  "0.1.1 (2026-11-28): read-review revisions (run c241f4cd, claude-opus-5-5): 「안부과」→「안부와」(2곳); 「안부은」→「안부는」; 3-1 「정중한 말이 있어」 제거"
  ]
 }

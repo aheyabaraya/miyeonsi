@@ -1,7 +1,7 @@
 {
  "schema": "miyeonsi.voice_profile.v1",
  "profileID": "voice.type.ENTP",
- "version": "0.1.0",
+ "version": "0.1.1",
  "status": "draft",
  "origin": "generated",
  "mbti": "ENTP",
@@ -24,7 +24,25 @@
   "reportedModelIDs": [
    "grok-4.6-build"
   ],
-  "proposedAt": "2026-11-28T03:58:55Z"
+  "proposedAt": "2026-11-28T03:58:55Z",
+  "revision": {
+   "reviewRunID": "c241f4cd-9101-4a36-99a1-25a74830f92a",
+   "reviewModelIDs": [
+    "claude-opus-5-5"
+   ],
+   "before": {
+    "profileBodySha256": "8607bc716028c5eba188caf744f02c2ded44c27cfb40f8d93ee1df9d867ea68d",
+    "voiceDocSha256": "bef01207673ea55c231fa62c817b19829480cd55ec16e0f07de493d5639049d8"
+   },
+   "after": {
+    "profileBodySha256": "8607bc716028c5eba188caf744f02c2ded44c27cfb40f8d93ee1df9d867ea68d",
+    "voiceDocSha256": "a38159b405804d62e4668ac70a5d6339726b4a9f5675113c0a96fa0a1a3712ad"
+   },
+   "changes": [
+    "7-2 설렘 「왜냐가 붙음」→「「왜?」가 붙음」",
+    "감탄사 「하」 목록 처리는 미정(기록만)"
+   ]
+  }
  },
  "basis": {
   "speechLevel": "generated 2026-11-28 (run 77d42cac): draft (planning p.15; global byAddressee)",
@@ -107,6 +125,7 @@
  ],
  "forbidden": [],
  "changes": [
-  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending."
+  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending.",
+  "0.1.1 (2026-11-28): read-review revisions (run c241f4cd, claude-opus-5-5): 7-2 설렘 「왜냐가 붙음」→「「왜?」가 붙음」; 감탄사 「하」 목록 처리는 미정(기록만)"
  ]
 }

@@ -1,7 +1,7 @@
 {
  "schema": "miyeonsi.voice_profile.v1",
  "profileID": "voice.type.ISTJ",
- "version": "0.1.0",
+ "version": "0.1.1",
  "status": "draft",
  "origin": "generated",
  "mbti": "ISTJ",
@@ -24,7 +24,25 @@
   "reportedModelIDs": [
    "grok-4.6-build"
   ],
-  "proposedAt": "2026-11-28T03:58:55Z"
+  "proposedAt": "2026-11-28T03:58:55Z",
+  "revision": {
+   "reviewRunID": "c241f4cd-9101-4a36-99a1-25a74830f92a",
+   "reviewModelIDs": [
+    "claude-opus-5-5"
+   ],
+   "before": {
+    "profileBodySha256": "184ef3d0ca1d98a4008765f054973d29bf5e99257eeabb6b42b9458eecc18298",
+    "voiceDocSha256": "18f7117acfcb50ac15fc6c92dcc5726b3211c5b19c5dc30e0fda1393a69b0f25"
+   },
+   "after": {
+    "profileBodySha256": "dc7c918bd13a83f636ffbb1ef85fd1b04c93d7d07c63533be85dbe60e22606e7",
+    "voiceDocSha256": "49d2ceb2ecae5365d6cc024ac6e75ca641a0418d4d5292986e743d9a7a68fa92"
+   },
+   "changes": [
+    "1절 마지막 행 [조사]→[초안]",
+    "habit 7 경계 부분(§7.4)은 꼬리표 변화로 옮기고 1절 버릇만 남김"
+   ]
+  }
  },
  "basis": {
   "speechLevel": "generated 2026-11-28 (run 77d42cac): draft (planning p.15; global byAddressee)",
@@ -102,10 +120,11 @@
   "돌려 말하지 않고 직설적으로 말한다. (「§10」)",
   "미안해도 사과하는 말이 잘 안 나온다. (「§10」)",
   "고칠 점을 바로 말하는 건설적 지적이, 감정 쪽 상대에게는 공격으로 들릴 수 있다. (「§10」)",
-  "말은 적고, 묻는 말에만 답하는 쪽으로 경계를 드러낸다. (「§1」「§7.4」)"
+  "말은 적고, 묻는 말에만 답한다. (「§1」)"
  ],
  "forbidden": [],
  "changes": [
-  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending."
+  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending.",
+  "0.1.1 (2026-11-28): read-review revisions (run c241f4cd, claude-opus-5-5): 1절 마지막 행 [조사]→[초안]; habit 7 경계 부분(§7.4)은 꼬리표 변화로 옮기고 1절 버릇만 남김"
  ]
 }

@@ -1,7 +1,7 @@
 {
  "schema": "miyeonsi.voice_profile.v1",
  "profileID": "voice.type.ESTJ",
- "version": "0.1.0",
+ "version": "0.1.1",
  "status": "draft",
  "origin": "generated",
  "mbti": "ESTJ",
@@ -24,7 +24,25 @@
   "reportedModelIDs": [
    "grok-4.6-build"
   ],
-  "proposedAt": "2026-11-28T03:58:55Z"
+  "proposedAt": "2026-11-28T03:58:55Z",
+  "revision": {
+   "reviewRunID": "c241f4cd-9101-4a36-99a1-25a74830f92a",
+   "reviewModelIDs": [
+    "claude-opus-5-5"
+   ],
+   "before": {
+    "profileBodySha256": "907adea198821a1eabebfd7928ca5eb5092a722957ace6874d167ee6dec7b3e2",
+    "voiceDocSha256": "2e076098260d2edcd6ef0d61cb0362550d79a179862bd5453ab45a939444682a"
+   },
+   "after": {
+    "profileBodySha256": "da3faf5cd926fee29988cd970a2aa642aa7e3645c197dd9abd9b1736c3c331a8",
+    "voiceDocSha256": "7a82cbe76bec40daa0f3d15f27ccd1cb6a824af1fae2de1d20eee0c11bfb0ce7"
+   },
+   "changes": [
+    "1절 마지막 행 [조사]→[초안]",
+    "habit 8(삐짐·감동 꼬리표)을 기본 버릇에서 뺌(7절 꼬리표별 변화에 둠)"
+   ]
+  }
  },
  "basis": {
   "speechLevel": "generated 2026-11-28 (run 77d42cac): draft (planning p.15; global byAddressee)",
@@ -102,11 +120,11 @@
   "숨기거나 돌려 말하지 않는다. 겉으로 보이는 모습이 본모습에 가깝다. (「§10」)",
   "갈등에서도 감정보다 사실과 해결에 초점을 둔다. 단호하게 들릴 수 있다. (「§10」)",
   "기대와 요구를 분명하게 말한다. (「§10」)",
-  "사랑을 말보다 계획과 문제 해결로 보여 준다. (「§1」)",
-  "삐지면 지적이 짧고 세지고, 감동해도 고맙다는 말은 짧다. (「§7.4」)"
+  "사랑을 말보다 계획과 문제 해결로 보여 준다. (「§1」)"
  ],
  "forbidden": [],
  "changes": [
-  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending."
+  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending.",
+  "0.1.1 (2026-11-28): read-review revisions (run c241f4cd, claude-opus-5-5): 1절 마지막 행 [조사]→[초안]; habit 8(삐짐·감동 꼬리표)을 기본 버릇에서 뺌(7절 꼬리표별 변화에 둠)"
  ]
 }

@@ -1,7 +1,7 @@
 {
  "schema": "miyeonsi.voice_profile.v1",
  "profileID": "voice.type.INFJ",
- "version": "0.1.0",
+ "version": "0.1.1",
  "status": "draft",
  "origin": "generated",
  "mbti": "INFJ",
@@ -24,7 +24,26 @@
   "reportedModelIDs": [
    "grok-4.6-build"
   ],
-  "proposedAt": "2026-11-28T03:58:55Z"
+  "proposedAt": "2026-11-28T03:58:55Z",
+  "revision": {
+   "reviewRunID": "c241f4cd-9101-4a36-99a1-25a74830f92a",
+   "reviewModelIDs": [
+    "claude-opus-5-5"
+   ],
+   "before": {
+    "profileBodySha256": "3c2a4c1799f6c8f12e9ab34f9717f2d7633ec761e6373e8597883a858fc8edb8",
+    "voiceDocSha256": "6853d525fb364b34fe3d2462844aa6d138e6e04b80f679b395dc8b222d4d95ef"
+   },
+   "after": {
+    "profileBodySha256": "17837a0064daf574c0c17411e61b78791899aeef15e588544569482cf774ac23",
+    "voiceDocSha256": "aa8205b993c36590838f77712a08f3eafc87db1da8c25c7a5d8fb47c7cc78041"
+   },
+   "changes": [
+    "voiceMd 「말이 고르다가」→「말을 고르다가」",
+    "「과시는 멈」→「멂」",
+    "habit 5에 「FJ 성향이 강하면」 조건 복원(INFJ.txt:224)"
+   ]
+  }
  },
  "basis": {
   "speechLevel": "generated 2026-11-28 (run 77d42cac): draft (planning p.15; global byAddressee)",
@@ -100,12 +119,13 @@
   "어릴 때는 말로 뜻을 잘 못 전하고, 글로 쓰면 뜻이 분명해진다. (「§10」)",
   "따뜻하고 섬세한 말로 사람 대 사람으로 이야기하기를 좋아한다. (「§10」)",
   "속마음을 보여야 할 때는 돌려 말한다. (「§10」)",
-  "거친 말과 비속어를 피한다. (「§10」)",
+  "FJ 성향이 강하면 거친 말과 비속어를 피한다. (「§10」)",
   "스몰토크·직설·과시는 먼 키워드고, 빙빙 돌려 말하기는 가까운 키워드다. (「§10」)",
   "상대를 알고 싶을 때 오래 바라보며 몸짓과 표정을 읽는다. (「§10」)"
  ],
  "forbidden": [],
  "changes": [
-  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending."
+  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending.",
+  "0.1.1 (2026-11-28): read-review revisions (run c241f4cd, claude-opus-5-5): voiceMd 「말이 고르다가」→「말을 고르다가」; 「과시는 멈」→「멂」; habit 5에 「FJ 성향이 강하면」 조건 복원(INFJ.txt:224)"
  ]
 }
