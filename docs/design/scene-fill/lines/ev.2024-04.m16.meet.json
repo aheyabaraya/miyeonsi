@@ -65,7 +65,27 @@
       },
       {
        "speaker": "m16",
-       "text": "바꾸면 다시 맞춰야 할 게 많아요. 그래도 해 볼 수는 있겠네요."
+       "text": "지금 바꾸면 일이 꼬일 것 같아서요. 적어 둔 순서대로 가면 안 될까요?",
+       "generated": {
+        "tiers": {},
+        "emotionTag": null,
+        "candidateID": 17,
+        "runID": "e046f57e-8555-447a-acfc-2c60164b6408",
+        "inputHash": "2500a5db0f7a8bf7e53221fa2b5d7affea675d278ea5f85d464e72d4185a4ef0",
+        "approvedAt": "2026-11-28T06:03:22Z",
+        "generatedBy": "grok/grok-4.6/xhigh",
+        "reviewedBy": "grok/grok-4.6/xhigh run fd8b48af-f5fa-478a-812a-5dbe645f4d7f; claude/claude-opus-5-5/xhigh run 355e73dd-b454-45cd-ba41-3ca1ee5924a6",
+        "reviewVerdict": "pass",
+        "reviewScore": 3,
+        "decision": "edit_pass",
+        "decidedBy": "new-heroine-cycle-test-2026-11-28",
+        "decisionSource": "cli",
+        "decidedAt": "2026-11-28T06:03:22Z",
+        "replaced": {
+         "speaker": "m16",
+         "text": "바꾸면 다시 맞춰야 할 게 많아요. 그래도 해 볼 수는 있겠네요."
+        }
+       }
       }
      ]
     },
@@ -127,7 +147,27 @@
       },
       {
        "speaker": "m16",
-       "text": "그렇게 봐 주시니 고마워요. 만든 사람들도 좋아할 거예요."
+       "text": "손으로 붙인 티가 나서 걱정했어요. 그렇게 봐 주시니 정말 고마워요!",
+       "generated": {
+        "tiers": {},
+        "emotionTag": "moved",
+        "candidateID": 20,
+        "runID": "b9e99823-1a1b-4726-8776-003e966f9c1f",
+        "inputHash": "b04b86251030b54207b8b424afda86e5760ee0b526607d2c751614375128a042",
+        "approvedAt": "2026-11-28T06:03:22Z",
+        "generatedBy": "grok/grok-4.6/xhigh",
+        "reviewedBy": "grok/grok-4.6/xhigh run fd8b48af-f5fa-478a-812a-5dbe645f4d7f",
+        "reviewVerdict": "pass",
+        "reviewScore": 5,
+        "decision": "pass",
+        "decidedBy": "new-heroine-cycle-test-2026-11-28",
+        "decisionSource": "cli",
+        "decidedAt": "2026-11-28T06:03:22Z",
+        "replaced": {
+         "speaker": "m16",
+         "text": "그렇게 봐 주시니 고마워요. 만든 사람들도 좋아할 거예요."
+        }
+       }
       }
      ]
     },

@@ -7,7 +7,8 @@
   "relation": {
    "cast.01": "peer",
    "cast.04": "senior",
-   "cast.08": "peer"
+   "cast.08": "peer",
+   "cast.16": "peer"
   },
   "stageRange": {
    "2024-03": [
@@ -34,11 +35,12 @@
    ]
   },
   "stageRangesInputHash": [
-   "sha256:430c846662505ca64e36d2ea8edd11bffdea5b6ddf7301f7f69bf8dca94acb7c"
+   "sha256:25dada0a0b43c77f3e0df63e3fbee34c2eac78d19a1366ad75dd7a55516202c5",
+   "sha256:48f735b47b4399f9cc9fcc9e8e58f70aa8267397cd6a5617e0d82324ebe6fe0d"
   ],
   "stageRangesSource": "db.tools.eventsys.ranges.rows() (same rows as build/eventsys/stage_ranges.jsonl)",
   "stageSources": {
-   "range": 193
+   "range": 202
   },
   "tiers": "lines/*.json registers (one variant per line)"
  },
@@ -47,7 +49,7 @@
    "checkerVersion": "0.1.0",
    "endingShare": {
     "hae.conn": 0.033,
-    "hae.eo": 0.386,
+    "hae.eo": 0.373,
     "hae.guna": 0.007,
     "hae.jana": 0.033,
     "hae.ji": 0.092,
@@ -58,7 +60,7 @@
     "hae.neunde": 0.059,
     "hae.ya": 0.085,
     "haera.da": 0.092,
-    "haera.ja": 0.092
+    "haera.ja": 0.105
    },
    "issues": [],
    "lineCount": 91,
@@ -135,6 +137,19 @@
    "schema": "miyeonsi.voice_batch_result.v1",
    "sentenceCount": 34,
    "verdict": "warn"
+  },
+  "cast.16": {
+   "checkerVersion": "0.1.0",
+   "endingShare": {
+    "haeyo.yo": 1.0
+   },
+   "issues": [],
+   "lineCount": 9,
+   "profileID": "voice.type.ESFJ",
+   "profileSHA256": "b78983fd532aae129a8dd2cef9718f5cd7129a7ccae9c1f068bf0c05514eb5c1",
+   "schema": "miyeonsi.voice_batch_result.v1",
+   "sentenceCount": 19,
+   "verdict": "pass"
   }
  },
  "checkerVersion": "0.1.0",
@@ -156,12 +171,18 @@
    "designEvent": "ev.2024-03.opening",
    "endsWith": "p3.common.m03",
    "via": "introduced flag"
+  },
+  "cast.16": {
+   "date": "2024-04-05",
+   "designEvent": "ev.2024-04.m16.meet",
+   "endsWith": "p3.m16.meet",
+   "via": "introduced flag"
   }
  },
  "linesFile": "scene-fill-draft.lines.jsonl",
  "notChecked": {
-  "naingi": 46,
-  "narrator": 98
+  "naingi": 48,
+  "narrator": 110
  },
  "profiles": {
   "voice.cast.cast.04": {
@@ -179,6 +200,11 @@
    "sha256": "262e9d4a049c5f25d464120eb27b75b6759ee1e2762e4fcb1e7885d3d9fc31d1",
    "version": "0.2.0"
   },
+  "voice.type.ESFJ": {
+   "checkSha256": "cade3337dd9c3694c8e8f1ba9365501c5f4539995fb83c2c8b1663f2df88e69d",
+   "sha256": "b78983fd532aae129a8dd2cef9718f5cd7129a7ccae9c1f068bf0c05514eb5c1",
+   "version": "0.1.1"
+  },
   "voice.type.ISTP": {
    "checkSha256": "a44151f6aaa9bed6acecf79b88d344e755c53a1b38730d25c3373f1b6c79d6d8",
    "sha256": "4594da32e073b3a8ed5404145d9435fe5436dfb2641ce83e8e67151823a9c50f",
@@ -191,7 +217,8 @@
    "authorException": 0,
    "codes": {
     "LEN_TOO_MANY_SENTENCES:warn": 1,
-    "PUNCT_EXCL_OVER:warn": 5
+    "NAME_LITERAL:warn": 1,
+    "PUNCT_EXCL_OVER:warn": 4
    },
    "contentTodo": 0,
    "fail": 0,
@@ -219,24 +246,34 @@
    "pass": 25,
    "warn": 0
   },
+  "cast.16": {
+   "authorException": 0,
+   "codes": {},
+   "contentTodo": 0,
+   "fail": 0,
+   "lines": 9,
+   "pass": 9,
+   "warn": 0
+  },
   "choice": {
    "authorException": 0,
    "codes": {
-    "LEN_TOO_MANY_SENTENCES:warn": 3
+    "LEN_LINE_LONG:warn": 1,
+    "LEN_TOO_MANY_SENTENCES:warn": 5
    },
    "contentTodo": 0,
    "fail": 0,
-   "lines": 66,
-   "pass": 63,
-   "warn": 3
+   "lines": 72,
+   "pass": 67,
+   "warn": 5
   },
   "player": {
    "authorException": 0,
    "codes": {},
    "contentTodo": 0,
    "fail": 0,
-   "lines": 13,
-   "pass": 13,
+   "lines": 14,
+   "pass": 14,
    "warn": 0
   }
  }
