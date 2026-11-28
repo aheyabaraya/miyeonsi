@@ -10,6 +10,10 @@
 
 한 번 「보내기」가 한 `batch_id`다. 변경 행은 연산·장·장면·작성자·메모를 담고 새 상태에서 시작한다. 파일은 Storage 객체와 권리 메타데이터 행으로 함께 기록한다. 익명 브라우저는 새 행 삽입과 보낸 행 조회만 가능하다. 개발자 `collab pull`이 로컬 정본에 검사를 거쳐 반영한 뒤 서비스 역할로 상태를 `delivered`로 바꾼다. 실패하면 새 상태를 유지하거나 명시적 `--reject-failed`로 거절한다. 작성자 이름은 인증된 신원이 아니다. 사이트가 변경함에 보내려면 공개 `config.js`에 Supabase 주소와 anon 키가 있어야 하므로, 둘 중 하나라도 비면 배포용 빌드는 `SITE_CONFIG_EMPTY`로 멈춘다.
 
+## 장 규칙은 사건 표에서 나온다 (2026-11-28)
+
+변경함이 받는 장(사건)과 그 장의 장면은 SQL에 적어 두지 않고 사건 표에서 만든 조회표 `public.collab_chapters`가 정한다([마이그레이션](../../../tools/collab-site/supabase/migrations/20261128020000_collab_chapter_lookup.sql)). `collab_changes.chapter`는 그 표를 가리키는 외래 키이고, 장면이 그 장에 속하는지(입구·끝은 장 ID, 비트는 그 장의 비트 접두사)는 같은 표를 읽는 트리거가 본다. 익명 권한은 그대로다: 변경함은 삽입·조회, 조회표는 조회만. 새 사건은 마이그레이션이 아니라 `python3 -m db.tools.collab chapters sync --apply`(커맨더·Founder 몫)로 조회표에 한 행 더한다. `collab chapters check --remote`는 배포된 조회표와 사건 표의 차이(없는 것·남는 것·다른 것)를 읽기만 해서 보고한다.
+
 ## 관련
 
 - [파일 하나 파트 하나](../rules/part-ownership.md)

@@ -431,3 +431,17 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-LED-06 | 모델이 지키는 편집 규칙(국소 수정, 행동·대상·뜻·문장 순서 유지, 같은 행동의 낱말로만, 모든 판 같은 수정, 초안 우선, 낱말 고르기, −5 서운함)은 모델 맥락 묶음의 한 글(`editing-rules`)에 있고 sha256으로 고정된다. 편집자 읽기와 반응 생성이 같은 글을 패킷으로 읽고 프롬프트는 규칙을 되풀이하지 않는다. 예시는 지어낸 줄이다 | Founder 2026-11-28 (구문 검사가 못 보는 동사 바꿈은 모델 맥락으로 통제) | FS-LED-09 | 충족 | `test_model_context`, `test_generation_pipeline`, `test_review_gate.ReadFlow`, `modelctx check` |
 | FR-LED-07 | 읽기는 수정마다 span의 동사, 바꾼 동사, 같은 행동인지(`sameAction`)를 진술한다. 진술이 false이거나 글에 묶이지 않았거나 서로 맞지 않으면 수정을 버리고 초안을 둔다. 진술이 거짓인 true는 이 검사가 잡지 못한다(모델의 진술이지 검증이 아니다) | Founder 2026-11-28 (「줍다→던지다」류) | FS-LED-10 | 부분 충족: 형식은 강제, 진술의 참은 모델에 맡김 | `test_local_edit.Action`, `test_gate_reading`, 실행 기록 |
 | NFR-LED-01 | 읽기 표 개정은 행을 지우지 않는다(옛 읽기는 `prompt_id` v1로 남는다). 사이트 공개 항목은 늘지 않는다(`reviewReading` 키 그대로) | AGENTS.md 비밀·공개 규칙 | FS-LED-06 | 충족 | `MigrateReadingTable`, `collab guard` |
+
+## 등록 명령 · 사전 점검 · 협업 장 규칙 (2026-11-28)
+
+| ID | 요구 | 출처 | 기능 | 상태 | 확인 |
+|---|---|---|---|---|---|
+| FR-REG-01 | 새 히로인과 새 히로인 사건은 한 명령(`db.tools.register`)이 한 거래로 더한다: ID 대조 → 정본 쓰기 길 → 파생 파일 재생성 → 저장 호환 초안 → 사전 점검 → 바뀐 파일만 한꺼번에 쓰기. 점검이 실패하면 아무것도 쓰지 않는다 | Founder 2026-11-28 | FS-REG-01·02·04 | 충족 | `db/tests/test_register.py`, 껍데기 사건 드라이런 21단계(PASS 20 + 무관한 공유 대기열 단계 HOLD) |
+| FR-REG-02 | ID는 모든 등록부(시드, 사건 표, 템플릿, 관계 원본, 에이전트 등록부, 폐기 ID)와 대조하고 겹치면 어디인지 적고 멈춘다 | 같음(#59 `cast.02` 중복) | FS-REG-03 | 충족 | `test_register.Ids`, `register ids --check` |
+| FR-REG-03 | 등록한 배역의 시드 행은 생성 배역의 시드 행과 같다(같은 쓰기 코드) | 같음 | FS-REG-02 | 충족 | `test_registering_cast_14_again_reproduces_her_seed_rows` |
+| FR-REG-04 | 배역이 더해지면 저장 호환 인벤토리와 승인 줄 초안을 쓰고, 승인 근거는 사람이 적을 때까지 점검이 실패한다 | 같음(빠진 인벤토리), 런타임 계약 4.3 | FS-REG-05 | 충족 | `save_compat.py draft`·`check`, `HOLD` 규칙 `test_verify` |
+| FR-REG-05 | 병합 전 점검은 한 줄이고 한 표다(21단계, 종료 코드, 초). 시드·등록부·내용을 건드린 PR은 그 표를 붙인다. Ren'Py 없이 끝나고 시험이 다시 쓴 증거 파일을 되돌린다 | 같음(넓은 점검 없는 병합), `DESIGN_REVIEW_PROCESS.md` 4절 | FS-REG-06 | 충족 | `scripts/premerge.sh`(21단계, 약 60초, #63 병합 뒤 21 PASS; 공유 검토 대기열을 다른 세션이 바꾸는 동안은 `review verify` 한 단계가 FAIL일 수 있다) |
+| FR-REG-06 | 시험의 기대값은 개수를 새로 박지 않고 데이터(사건 표·시드·짧은 결말 원본)에서 나온다. 옛 연간 모듈 묶음 시험의 원본 지문은 현재 `year.json`에 맞춰 다시 박는다 | 같음(개수를 박은 시험) | FS-REG-08 | 충족 | phase3·5·7 시험 exit 0 |
+| FR-REG-07 | 협업 변경함의 장·장면 규칙은 사건 표에서 만든 조회표가 정한다. 새 사건에 마이그레이션이 필요 없고, 배포된 조회표와 표의 차이를 읽기만 해서 보고한다. 익명 권한은 변경함 삽입·조회, 조회표 조회뿐이다 | 같음(제약이 네 사건을 박아 HTTP 400) | FS-REG-09 | 충족(원격 적용 대기) | `test_collab_chapters.py`, `collab chapters check` |
+| FR-REG-08 | 껍데기로 등록된 사건은 장면 초안이 없어도 원고 관문·말투 보고·사이트·관계 검사를 깨지 않는다 | 같음 | FS-REG-10 | 충족 | 껍데기 상태 사본에서 원고 관문·생성 파이프라인 시험 통과 |
+| NFR-REG-01 | 등록 명령은 모델을 부르지 않고 원격에 쓰지 않으며 `.env`를 열지 않는다. `collab chapters sync --apply`·마이그레이션 적용은 명시한 사람 몫이다 | AGENTS.md, Founder | FS-REG-04·09 | 충족 | 코드 읽기, 시험의 가짜 클라이언트 |

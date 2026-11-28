@@ -383,6 +383,15 @@ erDiagram
 
 규칙: `CHECK ((verdict='revise') = (revision_json IS NOT NULL))`는 그대로다. 사이트·내보내기는 가장 최근 읽기 한 줄만 읽는다(`gate._latest_reading`).
 
+## 3-4 등록 명령이 쓰는 표와 다시 만드는 것 (2026-11-28)
+
+`python3 -m db.tools.register`가 쓰는 정본: `docs/design/scene-fill/event-table.json`(사건 표), `db/tools/eventsys/fixtures/heroine.events.json`(템플릿), `docs/design/scene-fill/lines/<eventID>.json`(줄 껍데기), `db/voice/relations.json`(관계 원본), `db/agent_registry.json`(말투 행), 배역을 더할 때 시드 7표(`cast`·`cast_member_assignment`·`cast_asset`·`speaker`·`actor_layout`·`initial_profile_affection`·`asset_revision`/`asset`)와 저장 호환(`save_migrations.json`, `save_structures/`). 정본 도구로 다시 만드는 것: `score-table.json`, `stage_ranges_prototype.csv`, `docs/design/model-context/index.json`, 말투 보고, `db/personas/`, `year.json`·배우 파일 등 게임 자료. 시드 쓰기는 `relgen.seed_casts`(그 배역이 이미 시드에 있으면 건드리지 않음) 하나이고, 배우 파일 목록(`yeardb.paths.ACTOR_RUNTIME_FILES`)은 `actor_layout` 시드에서 나온다. 사건 상태는 시드·장면 파일에서 `eventsys event-table`이 센다: `registered`(껍데기) → `scenes` → `seeded`.
+
+세이브 영향: 껍데기 사건은 시드를 바꾸지 않아 구조 지문이 그대로다. 배역을 더하면 구조가 바뀌고 인벤토리와 `mapped` 이전 줄(초안, 승인 근거는 사람이 적는다)이 따라온다.
+
+### 협업 변경함의 장 규칙 (2026-11-28)
+`public.collab_chapters`(장·비트 접두사·틀 종류·게임 사건 ID·달)는 사건 표의 한 행이 한 줄이다. `collab_changes.chapter`는 그 표의 외래 키(`NOT VALID`: 이미 쌓인 행은 건드리지 않음), 장면 소속은 같은 표를 읽는 `before insert` 트리거가 본다. 익명은 조회표를 읽기만 하고 변경함에는 삽입·조회만 한다(`revoke insert, update, delete, truncate`). 배포 상태는 `collab chapters check --remote`가 읽기만 해서 사건 표와 비교한다. 마이그레이션 `20261128020000_collab_chapter_lookup.sql`은 아직 원격에 적용되지 않았다.
+
 ## 4 협업 도구(웹) 입력과 내보내기
 
 | 입력 | 소유 | 시드·게임 출력 |

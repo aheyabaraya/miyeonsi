@@ -2,14 +2,14 @@
 
 자동 생성 파일이다. 고치지 말고 `python3 -m db.tools.voice scene-report`로 다시 만든다. 대사는 고치지 않았다(판정만).
 
-검사기 0.1.0 · 프로필 `voice.cast.cast.04` 0.2.0 `0b9bd009e123`, `voice.player` 0.1.0 `c6d74a95b245`, `voice.type.ENFP` 0.2.0 `262e9d4a049c`, `voice.type.ESFJ` 0.1.1 `b78983fd532a`, `voice.type.ISTP` 0.2.0 `4594da32e073`
+검사기 0.1.0 · 프로필 `voice.cast.cast.04` 0.2.0 `0b9bd009e123`, `voice.player` 0.1.0 `c6d74a95b245`, `voice.type.ENFP` 0.2.0 `262e9d4a049c`, `voice.type.ESFJ` 0.1.1 `b78983fd532a`, `voice.type.INTJ` 0.1.0 `7b446da9be47`, `voice.type.ISTP` 0.2.0 `4594da32e073`
 
 ## 가정 (ctx)
 
 | 칸 | 값 | 이유 |
 |---|---|---|
 | 상대 | 플레이어 | 초안 줄에 상대 표시가 없다 |
-| 관계 | 새얀 cast.01: `peer` · 루아 cast.04: `senior` · 나츠 cast.08: `peer` · 모아 cast.16: `peer` | 시드 `cast.relation`. 비어 있으면 동기로 본다 |
+| 관계 | 새얀 cast.01: `peer` · 루아 cast.04: `senior` · 나츠 cast.08: `peer` · 시온 cast.13: `peer` · 모아 cast.16: `peer` | 시드 `cast.relation`. 비어 있으면 동기로 본다 |
 | 닿는 호감 단계 | 계산기 단계 범위(`ranges.rows()`를 이 실행 안에서 계산, `build/` 파일은 읽지 않음, 입력 해시 `25dada0a0b43, 48f735b47b43`). 범위 줄이 없는 장면만 달별 표 「어림」: 2024-03: 0,20,40,60,80 · 2024-05: 20,40,60,80 · 2024-07: 40,60,80 · 2024-10: 60,80 | 이번 실행: range 202줄. 범위 입력(사건·문턱·달력·관계)이 바뀌면 해시가 바뀌어 `--check`가 오래됨으로 잡는다(F43) |
 | 말투 수준 | 원고 파일 `registers`의 한 변형 | 원고는 줄마다 한 변형만 썼다 |
 | 화면 | `scenes.json` 장면의 `dialogueChannel`(없으면 말 `spoken`). 지금 `message`: m10.b5 | 문자·단체방 화면 규칙(F40) |
@@ -48,6 +48,7 @@
 | 루아 cast.04 (INFP) | `BATCH_END_DRIFT` haeyo.yo | 0.188 | [0.04] |
 | 나츠 cast.08 (ISTP) | `BATCH_END_DRIFT` haeyo.yo | 0.353 | [0.04] |
 | 모아 cast.16 (ESFJ) | 없음 | | |
+| 시온 cast.13 (INTJ) | 없음 | | |
 
 어미 비율(중립 문장 제외):
 
@@ -55,6 +56,7 @@
 - 루아 cast.04 (INFP): `hae.eo` 0.47, `haeyo.yo` 0.188, `hae.lge` 0.085, `haera.da` 0.06, `hae.ne` 0.051, `hae.conn` 0.034
 - 나츠 cast.08 (ISTP): `hae.eo` 0.441, `haeyo.yo` 0.353, `hae.ne` 0.088, `hae.ji` 0.029, `hae.llae` 0.029, `hae.neunde` 0.029
 - 모아 cast.16 (ESFJ): `haeyo.yo` 1.0
+- 시온 cast.13 (INTJ): 
 
 ## 콘텐츠 할 일: 판 필요
 
