@@ -10,6 +10,25 @@ passed; `review_state` computes that in one place and list/export/decide/promote
 """
 import contextlib, io, json, pathlib, shutil, sys, tempfile, unittest, uuid
 
+
+def mark_read(agent_db):
+    """Editor reading (Founder 2026-11-28): a current pass reading for every candidate, so the site export carries
+    them. The reading row is written directly; the model step itself is covered by test_gate_reading."""
+    from db.tools.agentq import gate, store
+    conn = store.open_agent_db(agent_db)
+    try:
+        gate.ensure_tables(conn)
+        with store.transaction(conn):
+            for c in conn.execute("SELECT * FROM candidate WHERE review_status IN ('pending','approved')").fetchall():
+                conn.execute('INSERT OR REPLACE INTO gate_reading (candidate_id, lines_sha256, provider, model, effort, '
+                             'run_id, input_hash, output_sha256, reported_model, verdict, reading, revision_json, '
+                             'revision_check, read_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                             (c['candidate_id'], gate.lines_sha(gate.effective_lines(c)), 'grok', 'grok-4.6', 'xhigh',
+                              'test-read', 'test-read', 'test-read', None, 'pass', 'test reading', None, None,
+                              '2026-11-28T00:00:00Z'))
+    finally:
+        conn.close()
+
 TESTS = pathlib.Path(__file__).resolve().parent
 REPO = TESTS.parent.parent
 sys.path.insert(0, str(TESTS))
@@ -280,6 +299,7 @@ class Promotion(unittest.TestCase):
 
     def test_export_queue(self):
         self.review()
+        mark_read(self.env.agent_db)
         out = pathlib.Path(self.tmp.name) / 'queue.json'
         code, _o, err = self.env.run('gate', 'export', '--out', str(out))
         self.assertEqual(code, 0, err)
@@ -343,6 +363,7 @@ class TwoRouteReview(unittest.TestCase):
         self.assertRegex(out, r'GATE_REVIEW 3 model=pass auto=fail .* status=fail')       # its voice check fails
         self.assertEqual(self.auto(), {1: 'auto=needs_second_review(4)', 2: 'auto=pass(4)', 3: 'auto=fail(4)'})
         queue = pathlib.Path(self.tmp.name) / 'queue.json'
+        mark_read(self.ctx().agent_db)
         self.assertEqual(self.gate('export', '--out', str(queue))[0], 0)
         first = json.loads(queue.read_text(encoding='utf-8'))['items'][0]
         self.assertEqual((first['candidateID'], first['auto']['verdict']), (1, 'needs_second_review'))

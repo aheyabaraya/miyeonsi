@@ -1,0 +1,112 @@
+{
+ "schema": "miyeonsi.voice_profile.v1",
+ "profileID": "voice.type.ISFP",
+ "version": "0.1.0",
+ "status": "draft",
+ "origin": "generated",
+ "mbti": "ISFP",
+ "extends": "voice.global",
+ "voiceDoc": "docs/design/voice/types/ISFP.voice.md",
+ "sources": [
+  {
+   "kind": "mbti_type_doc",
+   "ref": "docs/research/mbti/types/ISFP.md",
+   "sha256": "6c2b72d19aa3f9ce2b6fa9045d00ca381e25e0672103b84a7f2ae8cdbb399d4e"
+  }
+ ],
+ "provenance": {
+  "generatedBy": "voice_profile_proposal.v1",
+  "runID": "77d42cac-dbf0-4310-ace9-ac83c4aef6b6",
+  "inputHash": "9fefdff134a362bee9ee1fc6dcc8490f71401b2541951543b0490e4c557ae9ad",
+  "outputSha256": "aecfc1583983bb6918d72658b822870c0cf1d430d9bb0628119f7a9e5be14b66",
+  "model": "grok-4.6",
+  "effort": "xhigh",
+  "reportedModelIDs": [
+   "grok-4.6-build"
+  ],
+  "proposedAt": "2026-11-28T03:58:55Z"
+ },
+ "basis": {
+  "speechLevel": "generated 2026-11-28 (run 77d42cac): draft (planning p.15; global byAddressee)",
+  "speechTiers": "generated 2026-11-28 (run 77d42cac): draft (global default; does not show inside until she knows the person §10)",
+  "endings": "template: endings copied from the approved ENFP profile (numbers are not generated; F43)",
+  "punctuation": "template: punctuation copied from the approved ENFP profile (numbers are not generated; F43)",
+  "length": "template: length copied from the approved ENFP profile (numbers are not generated; F43)",
+  "cute": "template: cute copied from the approved ENFP profile (numbers are not generated; F43)",
+  "habits": "generated 2026-11-28 (run 77d42cac): research (type doc §10)"
+ },
+ "speechTiers": {
+  "rules": {}
+ },
+ "endings": {
+  "reference": {
+   "hae.eo": 0.26,
+   "haera.da": 0.1,
+   "hae.ne": 0.08,
+   "haera.ja": 0.07,
+   "hae.ji": 0.06,
+   "hae.conn": 0.06,
+   "hae.neunde": 0.05,
+   "hae.lkka": 0.05,
+   "hae.ya": 0.05,
+   "hae.jana": 0.04,
+   "hae.lge": 0.03,
+   "hae.guna": 0.03,
+   "hae.geodeun": 0.03,
+   "hae.llae": 0.02,
+   "hae.geol": 0.01,
+   "haeyo.yo": 0.02
+  }
+ },
+ "punctuation": {
+  "exclaim": {
+   "perLineWarn": 1,
+   "perLineFail": 2,
+   "batchLineShareMax": 0.5
+  },
+  "question": {
+   "perLineWarn": 2,
+   "perLineFail": 3
+  },
+  "ellipsis": {
+   "perLineWarn": 1,
+   "perLineFail": 2
+  }
+ },
+ "length": {
+  "sentenceChars": {
+   "warn": 40,
+   "fail": 55
+  },
+  "lineChars": {
+   "warn": 72,
+   "fail": 90
+  },
+  "sentencesPerLine": {
+   "warn": 3,
+   "fail": 4
+  }
+ },
+ "cute": {
+  "allowedKinds": [
+   "resp",
+   "ng",
+   "stretch",
+   "emoticon"
+  ]
+ },
+ "habits": [
+  "말은 적어도 다정하다. 상대를 잘 알기 전에는 속을 보여 주지 않는다. (「§10」)",
+  "화가 나면 따지기보다 입을 닫는다. (「§10」)",
+  "듣기 싫은 말을 남에게 하지 못하고 혼자 참는다. (「§10」)",
+  "생각을 말해 보라고 하면 대답하기 어려워한다. (「§10」)",
+  "이야기를 자세하게 하고, 구체적인 칭찬을 좋아한다. (「§10」)",
+  "친한 사람에게 더 솔직하게 말한다. 가족과 친구에게는 오히려 냉정해 보일 때도 있다. (「§10」)",
+  "완곡어법은 가까운 키워드고, 직설은 먼 키워드다. (「§10」)",
+  "표정과 말투의 작은 변화를 잘 읽는다. (「§10」)"
+ ],
+ "forbidden": [],
+ "changes": [
+  "0.1.0 (2026-11-28): generated draft from the type document and voice rules; numbers copied from the ENFP template; Founder review pending."
+ ]
+}

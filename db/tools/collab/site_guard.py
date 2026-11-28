@@ -20,11 +20,13 @@ KEYS = {
     'allowed': {'weather','timeOfDay','rightsStatus','sourceKind'},
     # Manuscript review gate (review gate PR): candidate, manuscript line, rule delta/tag, relation, reviewer verdict.
     'reviewItem': {'candidateID','gateKey','chapter','scene','optionKey','optionText','castID','nameKo','manuscriptText',
-                   'manuscriptTier','lines','ruleDelta','ruleTagKo','relationKo','speechKo','auto','decision'},
+                   'manuscriptTier','lines','ruleDelta','ruleTagKo','relationKo','speechKo','auto','decision','reading'},
     'reviewLine': {'tier','tierKo','text'},
     'reviewAuto': {'verdict','score','note','reviewer','flags'},
     'reviewFlag': {'axis','fit','reason'},
     'reviewDecision': {'decision','source'},
+    # Editor reading (gate read, Founder 2026-11-28): the verdict, the reading prose, a proposed line and its voice check.
+    'reviewReading': {'verdict','reading','revision','revisionCheck','reviewer'},
 }
 
 
@@ -40,7 +42,7 @@ def _walk(value, kind, where, errors):
                         'review': 'reviewItem'},
                'chapter': {'scenes': 'scene'},
                'scene': {'background': 'media','video': 'media','audio': 'audioSelection','rows': 'row','planning': 'planning'},
-               'reviewItem': {'lines': 'reviewLine', 'auto': 'reviewAuto', 'decision': 'reviewDecision'},
+               'reviewItem': {'lines': 'reviewLine', 'auto': 'reviewAuto', 'decision': 'reviewDecision', 'reading': 'reviewReading'},
                'reviewAuto': {'flags': 'reviewFlag'}}.get(kind, {}).get(key)
         if sub and child is not None:
             for index, item in enumerate(child) if isinstance(child, list) else [(None, child)]:

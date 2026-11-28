@@ -97,6 +97,12 @@ def _build_parser():
     gr.add_argument('--canned', default=None)
     gr.add_argument('--record', default=None)
     gr.add_argument('--live-missing', action='store_true')
+    gread = gsub.add_parser('read', help='editor reading: a model reads each candidate in its event flow')
+    gread.add_argument('--event')
+    gread.add_argument('--ids', default=None, help='comma-separated candidate IDs')
+    gread.add_argument('--canned', default=None)
+    gread.add_argument('--record', default=None)
+    gread.add_argument('--timeout', type=int, default=None)
     gr.add_argument('--timeout', type=int, default=None)
     gr.add_argument('--needs-second', action='store_true',
                     help='only the -5 candidates that wait for a second route (F127: Grok and Claude must both pass); '
@@ -140,6 +146,18 @@ def _build_parser():
     si.add_argument('--packet', required=True)
     si.add_argument('--stage-ranges', default=None)
 
+    svg = sub.add_parser('voicegen', help='voice profiles for the 13 types without one (Founder 2026-11-28)')
+    svg.add_argument('--canned', default=None)
+    svg.add_argument('--record', default=None)
+    svg.add_argument('--timeout', type=int, default=None)
+    svg.add_argument('--apply', default=None, metavar='RUN_ID')
+    svg.add_argument('--review', action='store_true', help='model read-review of the generated profiles (records only)')
+    srg = sub.add_parser('relgen', help='relation proposals for the 13 heroines without a relation (Founder 2026-11-28)')
+    srg.add_argument('--canned', default=None)
+    srg.add_argument('--record', default=None)
+    srg.add_argument('--timeout', type=int, default=None)
+    srg.add_argument('--apply', default=None, metavar='RUN_ID', help='write a reviewed proposal into relations.json and the seed')
+    srg.add_argument('--seed', action='store_true', help='write the seed rows for the generated casts (cast, actor, speaker, portraits)')
     sr = sub.add_parser('review')
     rsub = sr.add_subparsers(dest='review_cmd', required=True)
 
@@ -272,6 +290,20 @@ def dispatch(args, ctx):
         extra = dict(x.split('=', 1) for x in args.extra_db)
         return trial.cmd_trial(ctx, args.out_dir, args.canned, args.record, args.report_dir, timeout=args.timeout,
                                extra=extra)
+    if args.command == 'voicegen':
+        from . import voicegen
+        if args.review:
+            return voicegen.cmd_review(ctx, args.canned, args.record, args.timeout)
+        if args.apply:
+            return voicegen.apply_proposal(ctx, args.apply)
+        return voicegen.cmd_propose(ctx, args.canned, args.record, args.timeout)
+    if args.command == 'relgen':
+        from . import relgen
+        if args.seed:
+            return relgen.seed_casts(ctx)
+        if args.apply:
+            return relgen.apply_proposal(ctx, args.apply)
+        return relgen.cmd_propose(ctx, args.canned, args.record, args.timeout)
     if args.command == 'gate':
         from . import gate
         g = args.gate_cmd
@@ -279,6 +311,9 @@ def dispatch(args, ctx):
             ids = [int(x) for x in args.ids.split(',') if x.strip()] if args.ids else None
             return gate.cmd_review(ctx, ids, args.event, args.canned, args.record, args.timeout, args.live_missing,
                                    args.needs_second)
+        if g == 'read':
+            ids = [int(x) for x in args.ids.split(',') if x.strip()] if args.ids else None
+            return gate.cmd_read(ctx, ids, args.event, args.canned, args.record, args.timeout)
         if g == 'list':
             return gate.cmd_list(ctx)
         if g == 'decide':

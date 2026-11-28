@@ -1,0 +1,137 @@
+{
+ "schema": "miyeonsi.actor_portrait_derivation.v1",
+ "rightsBasis": "AGENTS.md 2026-10-10 exception: existing member images may be read and used in this game draft with the source recorded. Same basis as the 3 portraits already in the game.",
+ "purpose": "Actor portraits for the 13 generated prototype casts; display 540x720, canvas 816x1088 (as the existing actor layouts).",
+ "portraits": [
+  {
+   "member": "M02",
+   "sourcePath": "storage/highlight/identity/final/M02/M02-portrait.png",
+   "sourceBytes": 2008221,
+   "sourceSha256": "19441127edbe0213c9024dd28743f957f5cbba3545b864c9088057325b30747f",
+   "derivedPath": "renpy/phase3-year-runtime/game/images/portraits/M02-portrait.webp",
+   "derivedBytes": 113628,
+   "derivedSha256": "1bed98e96c3add0293bbef90bbc4eb3339bb83d851966e1f41f4fe88ea3019dd",
+   "transform": "cwebp -q 88 -resize 816 1088 (same 3:4 aspect; white backdrop kept, not keyed)"
+  },
+  {
+   "member": "M03",
+   "sourcePath": "storage/highlight/identity/final/M03/M03-portrait.png",
+   "sourceBytes": 2038737,
+   "sourceSha256": "5b2e0fec3c98418736584df8e89d19925cccaee85da353b5fb0bb9ff3bd5be22",
+   "derivedPath": "renpy/phase3-year-runtime/game/images/portraits/M03-portrait.webp",
+   "derivedBytes": 92878,
+   "derivedSha256": "de11730ff8f07cd6d26c4e3a5e6c0feb39a59d615fca25cec8bca65286103384",
+   "transform": "cwebp -q 88 -resize 816 1088 (same 3:4 aspect; white backdrop kept, not keyed)"
+  },
+  {
+   "member": "M05",
+   "sourcePath": "storage/highlight/identity/final/M05/M05-portrait.png",
+   "sourceBytes": 2278287,
+   "sourceSha256": "68123673e10f2e598b8276989c42540714599f8e972047be07ad8b1494f12a13",
+   "derivedPath": "renpy/phase3-year-runtime/game/images/portraits/M05-portrait.webp",
+   "derivedBytes": 137424,
+   "derivedSha256": "7704a3de01239e0ea1336d7bdfbeb4423fe7705607c5759af1d358640fc40f88",
+   "transform": "cwebp -q 88 -resize 816 1088 (same 3:4 aspect; white backdrop kept, not keyed)"
+  },
+  {
+   "member": "M06",
+   "sourcePath": "storage/highlight/identity/final/M06/M06-portrait.png",
+   "sourceBytes": 1994002,
+   "sourceSha256": "5903cb9ace982b88937119aeed6df7fc68e8ffdca0b08e34ed4d36934dda72fe",
+   "derivedPath": "renpy/phase3-year-runtime/game/images/portraits/M06-portrait.webp",
+   "derivedBytes": 99934,
+   "derivedSha256": "5e5d33dab81f551614d8f69938ba008246a9854e61ded058d112304421281fae",
+   "transform": "cwebp -q 88 -resize 816 1088 (same 3:4 aspect; white backdrop kept, not keyed)"
+  },
+  {
+   "member": "M07",
+   "sourcePath": "storage/highlight/identity/final/M07/M07-portrait.png",
+   "sourceBytes": 2004899,
+   "sourceSha256": "26079ca910fbf403024e963fafb5b6edb6531047735e1ff538f2f7f1db905a8b",
+   "derivedPath": "renpy/phase3-year-runtime/game/images/portraits/M07-portrait.webp",
+   "derivedBytes": 114074,
+   "derivedSha256": "fafdb91cff210f6d496f3391da2954417b2532a7c3e37442dd9d700ed29daa90",
+   "transform": "cwebp -q 88 -resize 816 1088 (same 3:4 aspect; white backdrop kept, not keyed)"
+  },
+  {
+   "member": "M09",
+   "sourcePath": "storage/highlight/identity/final/M09/M09-portrait.png",
+   "sourceBytes": 1697887,
+   "sourceSha256": "6eb9f5bc65a15c11183eb1dc56f879420d6219d03d7950baa43d4914fe4123fa",
+   "derivedPath": "renpy/phase3-year-runtime/game/images/portraits/M09-portrait.webp",
+   "derivedBytes": 74926,
+   "derivedSha256": "902648b1ec05664a3887910926432c48e442c151c6b1886e568128603a3409aa",
+   "transform": "cwebp -q 88 -resize 816 1088 (same 3:4 aspect; white backdrop kept, not keyed)"
+  },
+  {
+   "member": "M10",
+   "sourcePath": "storage/highlight/identity/final/M10/M10-portrait.png",
+   "sourceBytes": 1957210,
+   "sourceSha256": "cd37755b47d382ef35d9ac02a69d49f310eda195fc77af3e903f5bda1bc344ed",
+   "derivedPath": "renpy/phase3-year-runtime/game/images/portraits/M10-portrait.webp",
+   "derivedBytes": 101756,
+   "derivedSha256": "a233ab4b555e6a1d1856c76124088a0a43935b781a8cab25a6fb7a13c91ac233",
+   "transform": "cwebp -q 88 -resize 816 1088 (same 3:4 aspect; white backdrop kept, not keyed)"
+  },
+  {
+   "member": "M11",
+   "sourcePath": "storage/highlight/identity/final/M11/M11-portrait.png",
+   "sourceBytes": 1847548,
+   "sourceSha256": "b4d699790be1a19b6725659f9dc5bffe406f9e48cfc94c833440f20a02ab42e6",
+   "derivedPath": "renpy/phase3-year-runtime/game/images/portraits/M11-portrait.webp",
+   "derivedBytes": 73586,
+   "derivedSha256": "8b4ead11bf7cbd2ff3a96dce48380742f4f736b6afc0a1a38fab45ba0397e93f",
+   "transform": "cwebp -q 88 -resize 816 1088 (same 3:4 aspect; white backdrop kept, not keyed)"
+  },
+  {
+   "member": "M12",
+   "sourcePath": "storage/highlight/identity/final/M12/M12-portrait.png",
+   "sourceBytes": 2032118,
+   "sourceSha256": "c01670ab4be8ebdd9b914d6af32f1271b9d5aa1a6caf6f12019f0d34ef6c0073",
+   "derivedPath": "renpy/phase3-year-runtime/game/images/portraits/M12-portrait.webp",
+   "derivedBytes": 105302,
+   "derivedSha256": "308372141f413726068c4ceee2b17f1d2cce891924b704c4828b4dc2f628ab59",
+   "transform": "cwebp -q 88 -resize 816 1088 (same 3:4 aspect; white backdrop kept, not keyed)"
+  },
+  {
+   "member": "M13",
+   "sourcePath": "storage/highlight/identity/final/M13/M13-portrait.png",
+   "sourceBytes": 1704568,
+   "sourceSha256": "b3314dedebeef56930de8c0066281578a43f5ee5f4ce413eaab8aa296df76ebd",
+   "derivedPath": "renpy/phase3-year-runtime/game/images/portraits/M13-portrait.webp",
+   "derivedBytes": 59852,
+   "derivedSha256": "c8f47758071eed33417cdf58e30e0c26f8b92f3a7d6049445af35ad33b90b6d9",
+   "transform": "cwebp -q 88 -resize 816 1088 (same 3:4 aspect; white backdrop kept, not keyed)"
+  },
+  {
+   "member": "M14",
+   "sourcePath": "storage/highlight/identity/final/M14/M14-portrait.png",
+   "sourceBytes": 2176097,
+   "sourceSha256": "d2c826e68966f6d502fa22dba7bfec930d3af1a3dc7a4cbe76200e773deb7068",
+   "derivedPath": "renpy/phase3-year-runtime/game/images/portraits/M14-portrait.webp",
+   "derivedBytes": 132242,
+   "derivedSha256": "142b73c9bff1fc681cbceffc1ffe3dd47b76694d292fb7e7cc1866f049b02713",
+   "transform": "cwebp -q 88 -resize 816 1088 (same 3:4 aspect; white backdrop kept, not keyed)"
+  },
+  {
+   "member": "M15",
+   "sourcePath": "storage/highlight/identity/final/M15/M15-portrait.png",
+   "sourceBytes": 1914090,
+   "sourceSha256": "618bdcb56b414fa893c927f1d78bf2a39c1639434c79b0558e09e78711a04c45",
+   "derivedPath": "renpy/phase3-year-runtime/game/images/portraits/M15-portrait.webp",
+   "derivedBytes": 105578,
+   "derivedSha256": "1251ca505dcbe05d6510925b3ac3ee9b04d240a27a194493c517ceadf8438313",
+   "transform": "cwebp -q 88 -resize 816 1088 (same 3:4 aspect; white backdrop kept, not keyed)"
+  },
+  {
+   "member": "M16",
+   "sourcePath": "storage/highlight/identity/final/M16/M16-portrait.png",
+   "sourceBytes": 2014538,
+   "sourceSha256": "439a4aa91717ca22d92d6bf6dda1b633b35a0f35f89171826d3791787280a7a0",
+   "derivedPath": "renpy/phase3-year-runtime/game/images/portraits/M16-portrait.webp",
+   "derivedBytes": 103766,
+   "derivedSha256": "101bb7f533c6aff6a47872393856193ba2728a3e41de6c12bc4af29cdcaccb5b",
+   "transform": "cwebp -q 88 -resize 816 1088 (same 3:4 aspect; white backdrop kept, not keyed)"
+  }
+ ]
+}

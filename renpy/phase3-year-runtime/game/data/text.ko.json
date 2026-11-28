@@ -92,11 +92,50 @@
   "cast.cast.01.name": {
    "base": "새얀"
   },
+  "cast.cast.02.name": {
+   "base": "서린"
+  },
+  "cast.cast.03.name": {
+   "base": "여울"
+  },
   "cast.cast.04.name": {
    "base": "루아"
   },
+  "cast.cast.05.name": {
+   "base": "화이"
+  },
+  "cast.cast.06.name": {
+   "base": "이린"
+  },
+  "cast.cast.07.name": {
+   "base": "레나"
+  },
   "cast.cast.08.name": {
    "base": "나츠"
+  },
+  "cast.cast.09.name": {
+   "base": "아리아"
+  },
+  "cast.cast.10.name": {
+   "base": "카린"
+  },
+  "cast.cast.11.name": {
+   "base": "유즈"
+  },
+  "cast.cast.12.name": {
+   "base": "세이라"
+  },
+  "cast.cast.13.name": {
+   "base": "시온"
+  },
+  "cast.cast.14.name": {
+   "base": "미루"
+  },
+  "cast.cast.15.name": {
+   "base": "단아"
+  },
+  "cast.cast.16.name": {
+   "base": "모아"
   },
   "event.p3.common.archive_context.title": {
    "base": "이름과 현재의 틈"
@@ -5628,6 +5667,45 @@
   },
   "speaker.lua.name": {
    "base": "루아"
+  },
+  "speaker.m02.name": {
+   "base": "서린"
+  },
+  "speaker.m03.name": {
+   "base": "여울"
+  },
+  "speaker.m05.name": {
+   "base": "화이"
+  },
+  "speaker.m06.name": {
+   "base": "이린"
+  },
+  "speaker.m07.name": {
+   "base": "레나"
+  },
+  "speaker.m09.name": {
+   "base": "아리아"
+  },
+  "speaker.m10.name": {
+   "base": "카린"
+  },
+  "speaker.m11.name": {
+   "base": "유즈"
+  },
+  "speaker.m12.name": {
+   "base": "세이라"
+  },
+  "speaker.m13.name": {
+   "base": "시온"
+  },
+  "speaker.m14.name": {
+   "base": "미루"
+  },
+  "speaker.m15.name": {
+   "base": "단아"
+  },
+  "speaker.m16.name": {
+   "base": "모아"
   },
   "speaker.naingi.name": {
    "base": "나인기"

@@ -15,6 +15,12 @@ Flow (one implementation; the collab site and the CLI write the same decision ro
      review and both pass (Founder decision F127). With only one family reviewed and no fail the status is
      `needs_second_review`; `gate review --needs-second` runs the missing family for exactly those candidates.
      Every other candidate is judged by its latest review, as before.
+  1b. `gate read` (Founder 2026-11-28, before the collab site): a model reads each candidate in its event flow. The
+     packet is the whole event manuscript with the candidate in its slot, the heroine's persona digest, the relation
+     block, the rule delta and tag (editor_reading.v1, one run per candidate). The reply is `pass`, `revise` (with a
+     proposed line for the base tier, voice-checked again) or `reject`. Stored in `gate_reading`. `gate export` and
+     the collab site carry only candidates whose current reading passes (pass, or revise with a voice check of
+     pass or warn), together with the reading and any proposed revision.
   2. `gate decide ID pass|reject|edit-pass` (or a collab `review.decision` pulled by `collab pull --accept-reviews`):
      the human decision, with edited lines voice-checked like `review edit`. Stored in `gate_decision`.
   3. `gate promote [IDS] --write-manuscript`: the passing candidate becomes the heroine's reaction item in the
@@ -30,7 +36,7 @@ seed provenance rows (a slot may not be both promoted and in the override source
 """
 import json, pathlib
 from .hashing import AgentqError, FormatError, canonical, input_hash, sha256_bytes, sha256_text, utc_now
-from . import contracts, jobs, linereview, linesonly, packet as packetmod, runner, store
+from . import contracts, jobs, linereview, linesonly, output, packet as packetmod, runner, store
 from .seedwrite import SEED_WARNING, effective_lines, refuse_repo_authority
 
 PROMPT_ID = 'manuscript_gate.v1'
@@ -82,6 +88,25 @@ CREATE TABLE IF NOT EXISTS gate_decision (
   CHECK (decision <> 'edit_pass' OR (lines_json IS NOT NULL AND voice_status IN ('pass','warn')))
 );
 CREATE UNIQUE INDEX IF NOT EXISTS gate_decision_source ON gate_decision(source_ref) WHERE source_ref IS NOT NULL;
+CREATE TABLE IF NOT EXISTS gate_reading (
+  reading_id     INTEGER PRIMARY KEY,
+  candidate_id   INTEGER NOT NULL REFERENCES candidate(candidate_id),
+  lines_sha256   TEXT NOT NULL,
+  provider       TEXT NOT NULL,
+  model          TEXT NOT NULL,
+  effort         TEXT NOT NULL,
+  run_id         TEXT NOT NULL,
+  input_hash     TEXT NOT NULL,
+  output_sha256  TEXT NOT NULL,
+  reported_model TEXT,
+  verdict        TEXT NOT NULL CHECK (verdict IN ('pass','revise','reject')),
+  reading        TEXT NOT NULL,
+  revision_json  TEXT CHECK (revision_json IS NULL OR json_valid(revision_json)),
+  revision_check TEXT CHECK (revision_check IS NULL OR revision_check IN ('pass','warn','fail')),
+  read_at        TEXT NOT NULL,
+  CHECK ((verdict = 'revise') = (revision_json IS NOT NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS gate_reading_once ON gate_reading(candidate_id, lines_sha256, provider, model, effort);
 """
 
 
@@ -394,6 +419,154 @@ def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=
             print(f'GATE_RUN {event_id} run={run_id} hash={h[:16]} candidates={len(cands)} '
                   f'route={runner.route_label(execution)} elapsed={receipt.get("elapsed_seconds")}')
         print(f'GATE_REVIEW_DONE runs={len(by_event)}' + (f' failures={failures}' if failures else ''))
+        return 1 if failures else 0
+    finally:
+        conn.close()
+
+
+# ------------------------------------------------------------------ editor reading (Founder 2026-11-28)
+READING_PROMPT_ID = 'editor_reading.v1'
+READING_KIND = 'editor_reading'
+READING_VERDICTS = ('pass', 'revise', 'reject')
+
+
+def reading_packet(ctx, conn, cand, docs, seed_lines):
+    """Packet for one candidate: the whole event manuscript (every beat, other speakers, the wrap-up) with the
+    candidate in its slot, the heroine's persona digest, the relation block, the rule delta and tag."""
+    from . import persona as personamod
+    item = candidate_item(ctx, conn, cand, docs, seed_lines)
+    _reactions, idx = manuscript_slot(docs[cand['event_id']], cand)
+    mbti = contracts.tools_module('voice.relations').cast(cand['cast_id'])['mbti']
+    return {'readingPacketVersion': 1, 'candidateID': cand['candidate_id'], 'lineID': f'cand.{cand["candidate_id"]}',
+            'eventID': cand['event_id'], 'beatID': cand['beat_id'], 'optionID': cand['option_id'],
+            'optionText': item['optionText'], 'scene': item['scene'], 'speaker': item['speaker'],
+            'castID': cand['cast_id'], 'mbti': mbti, 'persona': personamod.build_digest(ctx.repo_root, mbti),
+            'relation': item['relation'], 'baseTier': item['baseTier'], 'candidateLines': item['lines'],
+            'ruleDelta': cand['rule_delta'], 'ruleTag': item['ruleTag'],
+            'slot': {'manuscriptIndex': idx, 'replacesText': item['manuscriptText']},
+            'manuscript': docs[cand['event_id']]}
+
+
+def validate_reading(text, packet, h):
+    """One parser for the editor reply (editor_reading v1). A revise verdict needs a proposed line; others need null."""
+    obj = output.extract_json_object(text)
+    keys = {'outputSchemaVersion', 'kind', 'packetHash', 'candidateID', 'reading', 'verdict', 'revision'}
+    if set(obj) != keys:
+        raise FormatError('E002', 'editor reading shape mismatch')
+    if obj['outputSchemaVersion'] != 1 or obj['kind'] != READING_KIND:
+        raise FormatError('E003', 'unsupported editor reading version or kind')
+    if obj['packetHash'] != h:
+        raise FormatError('E004', 'packetHash mismatch')
+    if obj['candidateID'] != packet['candidateID']:
+        raise FormatError('E005', 'candidateID mismatch')
+    if not isinstance(obj['reading'], str) or not obj['reading'].strip() or len(obj['reading']) > 600:
+        raise FormatError('E006', 'reading must be 1-600 characters')
+    if obj['verdict'] not in READING_VERDICTS:
+        raise FormatError('E007', 'verdict must be pass, revise or reject')
+    rev = obj['revision']
+    if obj['verdict'] == 'revise':
+        if not isinstance(rev, str) or not rev.strip() or len(rev) > 200:
+            raise FormatError('E008', 'a revise verdict needs a revision of 1-200 characters')
+    elif rev is not None:
+        raise FormatError('E008', 'revision must be null unless the verdict is revise')
+    return obj
+
+
+def _latest_reading(conn, cand_id, sha):
+    return conn.execute('SELECT * FROM gate_reading WHERE candidate_id=? AND lines_sha256=? '
+                        'ORDER BY reading_id DESC LIMIT 1', (cand_id, sha)).fetchone()
+
+
+def reading_ok(reading):
+    """Site gate (Founder 2026-11-28) on a `_reading_item` dict: pass, or revise whose voice check is pass or warn."""
+    return reading is not None and (reading['verdict'] == 'pass' or
+                                    (reading['verdict'] == 'revise' and reading['revisionCheck'] in ('pass', 'warn')))
+
+
+def _reading_item(row):
+    return {'verdict': row['verdict'], 'reading': row['reading'],
+            'revision': json.loads(row['revision_json']) if row['revision_json'] else None,
+            'revisionCheck': row['revision_check'], 'reviewer': f'{row["provider"]}/{row["model"]}/{row["effort"]}',
+            'runID': row['run_id']}
+
+
+def cmd_read(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=None):
+    """Editor reading over pending or approved candidates without a current reading on this route. One run per
+    candidate. Exit 1 if any run failed."""
+    execution = _execution(ctx)
+    prompt_bytes = pathlib.Path(ctx.prompt_path).with_name(READING_PROMPT_ID + '.md').read_bytes()
+    conn = store.open_agent_db(ctx.agent_db)
+    try:
+        ensure_tables(conn)
+        sql = "SELECT * FROM candidate WHERE review_status IN ('pending','approved') AND event_id LIKE 'p3.common.m%'"
+        args = []
+        if ids:
+            sql += f' AND candidate_id IN ({",".join("?" for _ in ids)})'
+            args += list(ids)
+        if event:
+            sql += ' AND event_id=?'
+            args.append(event)
+        rows = [r for r in conn.execute(sql + ' ORDER BY candidate_id', args) if r['event_id'] in DESIGN_EVENT]
+        todo = []
+        for r in rows:
+            have = conn.execute('SELECT 1 FROM gate_reading WHERE candidate_id=? AND lines_sha256=? AND provider=? '
+                                'AND model=? AND effort=?', (r['candidate_id'], lines_sha(effective_lines(r)),
+                                                             execution['provider'], execution['model'],
+                                                             execution['effort'])).fetchone()
+            if have is None:
+                todo.append(r)
+            else:
+                print(f'READ_CACHED {r["candidate_id"]}')
+        if not todo:
+            print('READ_DONE runs=0')
+            return 0
+        docs, seed_cache, failures = {}, {}, 0
+        for r in todo:
+            seed_lines = seed_cache.setdefault(r['event_id'], _seed_lines(ctx, r['event_id']))
+            packet = reading_packet(ctx, conn, r, docs, seed_lines)
+            bundle = {'packet': packet, 'prompt': {'templateID': READING_PROMPT_ID,
+                                                   'sha256': sha256_bytes(prompt_bytes)},
+                      'outputSchemaVersion': 1, 'execution': execution}
+            h = input_hash(bundle)
+            prompt = (prompt_bytes.decode('utf-8')
+                      .replace('{{packet}}', json.dumps(packet, ensure_ascii=False, sort_keys=True, separators=(',', ':')))
+                      .replace('{{inputHash}}', h))
+            try:
+                run_id, receipt = runner.run(prompt, h, f'read.{r["candidate_id"]}', execution, ctx.repo_root,
+                                             ctx.runs_dir, canned=canned, record_dir=record_dir, timeout=timeout,
+                                             meta={'kind': READING_KIND, 'candidateID': r['candidate_id'],
+                                                   'eventID': r['event_id']})
+            except AgentqError as e:
+                print(f'READ {r["candidate_id"]} not_run {e.code}: {e.message}')
+                failures += 1
+                continue
+            if not (receipt.get('exit_code') == 0 and receipt.get('status') == 'provider_completed'):
+                print(f'READ {r["candidate_id"]} route_failed status={receipt.get("status")}')
+                failures += 1
+                continue
+            raw = runner.agent_text(ctx.runs_dir, run_id, receipt.get('provider'))
+            try:
+                obj = validate_reading(raw, packet, h)
+            except FormatError as e:
+                print(f'READ {r["candidate_id"]} format_failed {e.code}: {e.message} run={run_id}')
+                failures += 1
+                continue
+            revision, check = None, None
+            if obj['verdict'] == 'revise':
+                revision = dict(effective_lines(r))
+                revision[packet['baseTier']] = obj['revision']
+                check, _findings = _voice_check(ctx, conn, r, revision)
+            with store.transaction(conn):
+                conn.execute('INSERT OR REPLACE INTO gate_reading (candidate_id, lines_sha256, provider, model, effort, '
+                             'run_id, input_hash, output_sha256, reported_model, verdict, reading, revision_json, '
+                             'revision_check, read_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                             (r['candidate_id'], lines_sha(effective_lines(r)), execution['provider'],
+                              execution['model'], execution['effort'], run_id, h, sha256_text(raw),
+                              ','.join(receipt.get('reported_model_ids') or []) or None, obj['verdict'],
+                              obj['reading'].strip(), canonical(revision) if revision is not None else None,
+                              check, utc_now()))
+            print(f'READ {r["candidate_id"]} verdict={obj["verdict"]} revision_check={check or "-"} run={run_id}')
+        print(f'READ_DONE runs={len(todo)}' + (f' failures={failures}' if failures else ''))
         return 1 if failures else 0
     finally:
         conn.close()
@@ -741,6 +914,7 @@ def queue(ctx):
             state = review_state(conn, cand)
             if state is None:
                 continue
+            rd = _latest_reading(conn, cand['candidate_id'], lines_sha(effective_lines(cand)))
             review = state['latest']
             dec = _latest_decision(conn, cand['candidate_id'])
             if dec is not None and dec['review_id'] == review['review_id'] and dec['decision'] != 'reject' \
@@ -772,6 +946,7 @@ def queue(ctx):
                                    for r in state['reviews'] for f in json.loads(r['flags_json'])],
                          'reviewer': ', '.join(f'{r["provider"]}/{r["model"]}/{r["effort"]}' for r in state['reviews']) +
                                      (f' (second review missing: {",".join(state["missing"])})' if state['missing'] else '')},
+                'reading': _reading_item(rd) if rd is not None else None,
                 'decision': ({'decision': dec['decision'], 'by': dec['actor'], 'source': dec['source']}
                              if dec is not None and dec['review_id'] == review['review_id'] else None)})
         return items
@@ -796,7 +971,7 @@ def cmd_list(ctx):
 
 
 def cmd_export(ctx, out):
-    items = queue(ctx)
+    items = [i for i in queue(ctx) if reading_ok(i['reading'])]   # Founder 2026-11-28: the site gets only read candidates
     path = pathlib.Path(out)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({'schema': 'miyeonsi.review_queue.v1', 'items': items}, ensure_ascii=False, indent=1)

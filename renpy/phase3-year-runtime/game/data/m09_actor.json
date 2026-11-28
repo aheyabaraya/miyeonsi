@@ -1,0 +1,24 @@
+{
+  "actorID": "actor.m09",
+  "speakerID": "m09",
+  "gameCastID": "cast.09",
+  "canonicalMemberID": "M09",
+  "canvas": [
+    816,
+    1088
+  ],
+  "displaySize": [
+    540,
+    720
+  ],
+  "anchor": [
+    0.5,
+    1.0
+  ],
+  "status": "generated portrait (member art), static",
+  "motionMode": "portrait",
+  "frames": {
+    "neutral": "images/portraits/M09-portrait.webp"
+  },
+  "patches": {}
+}

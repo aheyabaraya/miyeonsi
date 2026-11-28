@@ -647,6 +647,318 @@
     },
     "politeInClass": false
    }
+  },
+  {
+   "actorID": "actor.m02",
+   "assignmentStatus": "pilot_provisional",
+   "canonicalMemberID": "M02",
+   "displayOrder": 102,
+   "gameCastID": "cast.02",
+   "nameKey": "cast.cast.02.name",
+   "relation": "peer",
+   "roleMBTI": "INFJ",
+   "speakerID": "m02",
+   "speechTiers": {
+    "casual": {
+     "afterIntroduced": true,
+     "minAffection": 20,
+     "notBefore": null
+    },
+    "close": {
+     "afterIntroduced": true,
+     "minAffection": 80,
+     "notBefore": null
+    },
+    "politeInClass": false
+   }
+  },
+  {
+   "actorID": "actor.m03",
+   "assignmentStatus": "pilot_provisional",
+   "canonicalMemberID": "M03",
+   "displayOrder": 103,
+   "gameCastID": "cast.03",
+   "nameKey": "cast.cast.03.name",
+   "relation": "peer",
+   "roleMBTI": "ISFJ",
+   "speakerID": "m03",
+   "speechTiers": {
+    "casual": {
+     "afterIntroduced": true,
+     "minAffection": 20,
+     "notBefore": null
+    },
+    "close": {
+     "afterIntroduced": true,
+     "minAffection": 80,
+     "notBefore": null
+    },
+    "politeInClass": false
+   }
+  },
+  {
+   "actorID": "actor.m05",
+   "assignmentStatus": "pilot_provisional",
+   "canonicalMemberID": "M05",
+   "displayOrder": 105,
+   "gameCastID": "cast.05",
+   "nameKey": "cast.cast.05.name",
+   "relation": "peer",
+   "roleMBTI": "ISFP",
+   "speakerID": "m05",
+   "speechTiers": {
+    "casual": {
+     "afterIntroduced": true,
+     "minAffection": 20,
+     "notBefore": null
+    },
+    "close": {
+     "afterIntroduced": true,
+     "minAffection": 80,
+     "notBefore": null
+    },
+    "politeInClass": false
+   }
+  },
+  {
+   "actorID": "actor.m06",
+   "assignmentStatus": "pilot_provisional",
+   "canonicalMemberID": "M06",
+   "displayOrder": 106,
+   "gameCastID": "cast.06",
+   "nameKey": "cast.cast.06.name",
+   "relation": "ta",
+   "roleMBTI": "ISTJ",
+   "speakerID": "m06",
+   "speechTiers": {
+    "casual": {
+     "afterIntroduced": true,
+     "minAffection": 60,
+     "notBefore": "2024-07-01"
+    },
+    "close": {
+     "afterIntroduced": true,
+     "minAffection": 80,
+     "notBefore": null
+    },
+    "politeInClass": true
+   }
+  },
+  {
+   "actorID": "actor.m07",
+   "assignmentStatus": "pilot_provisional",
+   "canonicalMemberID": "M07",
+   "displayOrder": 107,
+   "gameCastID": "cast.07",
+   "nameKey": "cast.cast.07.name",
+   "relation": "senior",
+   "roleMBTI": "ENTJ",
+   "speakerID": "m07",
+   "speechTiers": {
+    "casual": {
+     "afterIntroduced": true,
+     "minAffection": 40,
+     "notBefore": "2024-07-01"
+    },
+    "close": {
+     "afterIntroduced": true,
+     "minAffection": 80,
+     "notBefore": null
+    },
+    "politeInClass": false
+   }
+  },
+  {
+   "actorID": "actor.m09",
+   "assignmentStatus": "pilot_provisional",
+   "canonicalMemberID": "M09",
+   "displayOrder": 109,
+   "gameCastID": "cast.09",
+   "nameKey": "cast.cast.09.name",
+   "relation": "peer",
+   "roleMBTI": "ESFP",
+   "speakerID": "m09",
+   "speechTiers": {
+    "casual": {
+     "afterIntroduced": true,
+     "minAffection": 20,
+     "notBefore": null
+    },
+    "close": {
+     "afterIntroduced": true,
+     "minAffection": 80,
+     "notBefore": null
+    },
+    "politeInClass": false
+   }
+  },
+  {
+   "actorID": "actor.m10",
+   "assignmentStatus": "pilot_provisional",
+   "canonicalMemberID": "M10",
+   "displayOrder": 110,
+   "gameCastID": "cast.10",
+   "nameKey": "cast.cast.10.name",
+   "relation": "peer",
+   "roleMBTI": "ESTP",
+   "speakerID": "m10",
+   "speechTiers": {
+    "casual": {
+     "afterIntroduced": true,
+     "minAffection": 20,
+     "notBefore": null
+    },
+    "close": {
+     "afterIntroduced": true,
+     "minAffection": 80,
+     "notBefore": null
+    },
+    "politeInClass": false
+   }
+  },
+  {
+   "actorID": "actor.m11",
+   "assignmentStatus": "pilot_provisional",
+   "canonicalMemberID": "M11",
+   "displayOrder": 111,
+   "gameCastID": "cast.11",
+   "nameKey": "cast.cast.11.name",
+   "relation": "peer",
+   "roleMBTI": "ENTP",
+   "speakerID": "m11",
+   "speechTiers": {
+    "casual": {
+     "afterIntroduced": true,
+     "minAffection": 20,
+     "notBefore": null
+    },
+    "close": {
+     "afterIntroduced": true,
+     "minAffection": 80,
+     "notBefore": null
+    },
+    "politeInClass": false
+   }
+  },
+  {
+   "actorID": "actor.m12",
+   "assignmentStatus": "pilot_provisional",
+   "canonicalMemberID": "M12",
+   "displayOrder": 112,
+   "gameCastID": "cast.12",
+   "nameKey": "cast.cast.12.name",
+   "relation": "peer",
+   "roleMBTI": "ENFJ",
+   "speakerID": "m12",
+   "speechTiers": {
+    "casual": {
+     "afterIntroduced": true,
+     "minAffection": 20,
+     "notBefore": null
+    },
+    "close": {
+     "afterIntroduced": true,
+     "minAffection": 80,
+     "notBefore": null
+    },
+    "politeInClass": false
+   }
+  },
+  {
+   "actorID": "actor.m13",
+   "assignmentStatus": "pilot_provisional",
+   "canonicalMemberID": "M13",
+   "displayOrder": 113,
+   "gameCastID": "cast.13",
+   "nameKey": "cast.cast.13.name",
+   "relation": "peer",
+   "roleMBTI": "INTJ",
+   "speakerID": "m13",
+   "speechTiers": {
+    "casual": {
+     "afterIntroduced": true,
+     "minAffection": 20,
+     "notBefore": null
+    },
+    "close": {
+     "afterIntroduced": true,
+     "minAffection": 80,
+     "notBefore": null
+    },
+    "politeInClass": false
+   }
+  },
+  {
+   "actorID": "actor.m14",
+   "assignmentStatus": "pilot_provisional",
+   "canonicalMemberID": "M14",
+   "displayOrder": 114,
+   "gameCastID": "cast.14",
+   "nameKey": "cast.cast.14.name",
+   "relation": "peer",
+   "roleMBTI": "INTP",
+   "speakerID": "m14",
+   "speechTiers": {
+    "casual": {
+     "afterIntroduced": true,
+     "minAffection": 20,
+     "notBefore": null
+    },
+    "close": {
+     "afterIntroduced": true,
+     "minAffection": 80,
+     "notBefore": null
+    },
+    "politeInClass": false
+   }
+  },
+  {
+   "actorID": "actor.m15",
+   "assignmentStatus": "pilot_provisional",
+   "canonicalMemberID": "M15",
+   "displayOrder": 115,
+   "gameCastID": "cast.15",
+   "nameKey": "cast.cast.15.name",
+   "relation": "senior",
+   "roleMBTI": "ESTJ",
+   "speakerID": "m15",
+   "speechTiers": {
+    "casual": {
+     "afterIntroduced": true,
+     "minAffection": 40,
+     "notBefore": "2024-07-01"
+    },
+    "close": {
+     "afterIntroduced": true,
+     "minAffection": 80,
+     "notBefore": null
+    },
+    "politeInClass": false
+   }
+  },
+  {
+   "actorID": "actor.m16",
+   "assignmentStatus": "pilot_provisional",
+   "canonicalMemberID": "M16",
+   "displayOrder": 116,
+   "gameCastID": "cast.16",
+   "nameKey": "cast.cast.16.name",
+   "relation": "peer",
+   "roleMBTI": "ESFJ",
+   "speakerID": "m16",
+   "speechTiers": {
+    "casual": {
+     "afterIntroduced": true,
+     "minAffection": 20,
+     "notBefore": null
+    },
+    "close": {
+     "afterIntroduced": true,
+     "minAffection": 80,
+     "notBefore": null
+    },
+    "politeInClass": false
+   }
   }
  ],
  "clues": [
@@ -28409,8 +28721,21 @@
   "approved.mbti.ENFJ": {
    "affection": {
     "cast.01": 30,
+    "cast.02": 30,
+    "cast.03": 0,
     "cast.04": 40,
-    "cast.08": 0
+    "cast.05": 40,
+    "cast.06": 0,
+    "cast.07": 30,
+    "cast.08": 0,
+    "cast.09": 0,
+    "cast.10": 0,
+    "cast.11": 30,
+    "cast.12": 30,
+    "cast.13": 30,
+    "cast.14": 30,
+    "cast.15": 0,
+    "cast.16": 0
    },
    "bond": 0,
    "developmentOnly": true
@@ -28418,8 +28743,21 @@
   "approved.mbti.ENFP": {
    "affection": {
     "cast.01": 30,
+    "cast.02": 40,
+    "cast.03": 0,
     "cast.04": 30,
-    "cast.08": 0
+    "cast.05": 0,
+    "cast.06": 0,
+    "cast.07": 30,
+    "cast.08": 0,
+    "cast.09": 0,
+    "cast.10": 0,
+    "cast.11": 30,
+    "cast.12": 30,
+    "cast.13": 40,
+    "cast.14": 30,
+    "cast.15": 0,
+    "cast.16": 0
    },
    "bond": 0,
    "developmentOnly": true
@@ -28427,8 +28765,21 @@
   "approved.mbti.ENTJ": {
    "affection": {
     "cast.01": 30,
+    "cast.02": 30,
+    "cast.03": 10,
     "cast.04": 40,
-    "cast.08": 20
+    "cast.05": 20,
+    "cast.06": 10,
+    "cast.07": 30,
+    "cast.08": 20,
+    "cast.09": 20,
+    "cast.10": 20,
+    "cast.11": 30,
+    "cast.12": 30,
+    "cast.13": 30,
+    "cast.14": 40,
+    "cast.15": 10,
+    "cast.16": 10
    },
    "bond": 0,
    "developmentOnly": true
@@ -28436,8 +28787,21 @@
   "approved.mbti.ENTP": {
    "affection": {
     "cast.01": 30,
+    "cast.02": 40,
+    "cast.03": 10,
     "cast.04": 30,
-    "cast.08": 20
+    "cast.05": 20,
+    "cast.06": 10,
+    "cast.07": 30,
+    "cast.08": 20,
+    "cast.09": 20,
+    "cast.10": 20,
+    "cast.11": 30,
+    "cast.12": 30,
+    "cast.13": 40,
+    "cast.14": 30,
+    "cast.15": 10,
+    "cast.16": 10
    },
    "bond": 0,
    "developmentOnly": true
@@ -28445,8 +28809,21 @@
   "approved.mbti.ESFJ": {
    "affection": {
     "cast.01": 0,
+    "cast.02": 0,
+    "cast.03": 30,
     "cast.04": 0,
-    "cast.08": 40
+    "cast.05": 40,
+    "cast.06": 30,
+    "cast.07": 20,
+    "cast.08": 40,
+    "cast.09": 20,
+    "cast.10": 20,
+    "cast.11": 10,
+    "cast.12": 0,
+    "cast.13": 10,
+    "cast.14": 10,
+    "cast.15": 30,
+    "cast.16": 30
    },
    "bond": 0,
    "developmentOnly": true
@@ -28454,8 +28831,21 @@
   "approved.mbti.ESFP": {
    "affection": {
     "cast.01": 0,
+    "cast.02": 0,
+    "cast.03": 40,
     "cast.04": 0,
-    "cast.08": 10
+    "cast.05": 10,
+    "cast.06": 40,
+    "cast.07": 20,
+    "cast.08": 10,
+    "cast.09": 10,
+    "cast.10": 10,
+    "cast.11": 20,
+    "cast.12": 0,
+    "cast.13": 20,
+    "cast.14": 20,
+    "cast.15": 20,
+    "cast.16": 20
    },
    "bond": 0,
    "developmentOnly": true
@@ -28463,8 +28853,21 @@
   "approved.mbti.ESTJ": {
    "affection": {
     "cast.01": 0,
+    "cast.02": 0,
+    "cast.03": 30,
     "cast.04": 0,
-    "cast.08": 40
+    "cast.05": 40,
+    "cast.06": 30,
+    "cast.07": 20,
+    "cast.08": 40,
+    "cast.09": 20,
+    "cast.10": 20,
+    "cast.11": 10,
+    "cast.12": 0,
+    "cast.13": 10,
+    "cast.14": 40,
+    "cast.15": 30,
+    "cast.16": 30
    },
    "bond": 0,
    "developmentOnly": true
@@ -28472,8 +28875,21 @@
   "approved.mbti.ESTP": {
    "affection": {
     "cast.01": 0,
+    "cast.02": 0,
+    "cast.03": 40,
     "cast.04": 0,
-    "cast.08": 10
+    "cast.05": 10,
+    "cast.06": 20,
+    "cast.07": 20,
+    "cast.08": 10,
+    "cast.09": 10,
+    "cast.10": 10,
+    "cast.11": 20,
+    "cast.12": 0,
+    "cast.13": 20,
+    "cast.14": 20,
+    "cast.15": 20,
+    "cast.16": 20
    },
    "bond": 0,
    "developmentOnly": true
@@ -28481,8 +28897,21 @@
   "approved.mbti.INFJ": {
    "affection": {
     "cast.01": 40,
+    "cast.02": 30,
+    "cast.03": 0,
     "cast.04": 30,
-    "cast.08": 0
+    "cast.05": 0,
+    "cast.06": 0,
+    "cast.07": 30,
+    "cast.08": 0,
+    "cast.09": 0,
+    "cast.10": 0,
+    "cast.11": 40,
+    "cast.12": 30,
+    "cast.13": 30,
+    "cast.14": 30,
+    "cast.15": 0,
+    "cast.16": 0
    },
    "bond": 0,
    "developmentOnly": true
@@ -28490,8 +28919,21 @@
   "approved.mbti.INFP": {
    "affection": {
     "cast.01": 30,
+    "cast.02": 30,
+    "cast.03": 0,
     "cast.04": 30,
-    "cast.08": 0
+    "cast.05": 0,
+    "cast.06": 0,
+    "cast.07": 40,
+    "cast.08": 0,
+    "cast.09": 0,
+    "cast.10": 0,
+    "cast.11": 30,
+    "cast.12": 40,
+    "cast.13": 30,
+    "cast.14": 30,
+    "cast.15": 0,
+    "cast.16": 0
    },
    "bond": 0,
    "developmentOnly": true
@@ -28499,8 +28941,21 @@
   "approved.mbti.INTJ": {
    "affection": {
     "cast.01": 40,
+    "cast.02": 30,
+    "cast.03": 10,
     "cast.04": 30,
-    "cast.08": 20
+    "cast.05": 20,
+    "cast.06": 10,
+    "cast.07": 30,
+    "cast.08": 20,
+    "cast.09": 20,
+    "cast.10": 20,
+    "cast.11": 40,
+    "cast.12": 30,
+    "cast.13": 30,
+    "cast.14": 30,
+    "cast.15": 10,
+    "cast.16": 10
    },
    "bond": 0,
    "developmentOnly": true
@@ -28508,8 +28963,21 @@
   "approved.mbti.INTP": {
    "affection": {
     "cast.01": 30,
+    "cast.02": 30,
+    "cast.03": 10,
     "cast.04": 30,
-    "cast.08": 20
+    "cast.05": 20,
+    "cast.06": 10,
+    "cast.07": 40,
+    "cast.08": 20,
+    "cast.09": 20,
+    "cast.10": 20,
+    "cast.11": 30,
+    "cast.12": 30,
+    "cast.13": 30,
+    "cast.14": 30,
+    "cast.15": 40,
+    "cast.16": 10
    },
    "bond": 0,
    "developmentOnly": true
@@ -28517,8 +28985,21 @@
   "approved.mbti.ISFJ": {
    "affection": {
     "cast.01": 0,
+    "cast.02": 0,
+    "cast.03": 30,
     "cast.04": 0,
-    "cast.08": 20
+    "cast.05": 20,
+    "cast.06": 30,
+    "cast.07": 20,
+    "cast.08": 20,
+    "cast.09": 40,
+    "cast.10": 40,
+    "cast.11": 10,
+    "cast.12": 0,
+    "cast.13": 10,
+    "cast.14": 10,
+    "cast.15": 30,
+    "cast.16": 30
    },
    "bond": 0,
    "developmentOnly": true
@@ -28526,8 +29007,21 @@
   "approved.mbti.ISFP": {
    "affection": {
     "cast.01": 0,
+    "cast.02": 0,
+    "cast.03": 20,
     "cast.04": 0,
-    "cast.08": 10
+    "cast.05": 10,
+    "cast.06": 20,
+    "cast.07": 20,
+    "cast.08": 10,
+    "cast.09": 10,
+    "cast.10": 10,
+    "cast.11": 20,
+    "cast.12": 40,
+    "cast.13": 20,
+    "cast.14": 20,
+    "cast.15": 40,
+    "cast.16": 40
    },
    "bond": 0,
    "developmentOnly": true
@@ -28535,8 +29029,21 @@
   "approved.mbti.ISTJ": {
    "affection": {
     "cast.01": 0,
+    "cast.02": 0,
+    "cast.03": 30,
     "cast.04": 0,
-    "cast.08": 20
+    "cast.05": 20,
+    "cast.06": 30,
+    "cast.07": 20,
+    "cast.08": 20,
+    "cast.09": 40,
+    "cast.10": 20,
+    "cast.11": 10,
+    "cast.12": 0,
+    "cast.13": 10,
+    "cast.14": 10,
+    "cast.15": 30,
+    "cast.16": 30
    },
    "bond": 0,
    "developmentOnly": true
@@ -28544,8 +29051,21 @@
   "approved.mbti.ISTP": {
    "affection": {
     "cast.01": 0,
+    "cast.02": 0,
+    "cast.03": 20,
     "cast.04": 0,
-    "cast.08": 10
+    "cast.05": 10,
+    "cast.06": 20,
+    "cast.07": 20,
+    "cast.08": 10,
+    "cast.09": 10,
+    "cast.10": 10,
+    "cast.11": 20,
+    "cast.12": 0,
+    "cast.13": 20,
+    "cast.14": 20,
+    "cast.15": 40,
+    "cast.16": 40
    },
    "bond": 0,
    "developmentOnly": true
@@ -28553,8 +29073,21 @@
   "qa.initial.0": {
    "affection": {
     "cast.01": 0,
+    "cast.02": 0,
+    "cast.03": 0,
     "cast.04": 0,
-    "cast.08": 0
+    "cast.05": 0,
+    "cast.06": 0,
+    "cast.07": 0,
+    "cast.08": 0,
+    "cast.09": 0,
+    "cast.10": 0,
+    "cast.11": 0,
+    "cast.12": 0,
+    "cast.13": 0,
+    "cast.14": 0,
+    "cast.15": 0,
+    "cast.16": 0
    },
    "bond": 0,
    "developmentOnly": true,
@@ -28563,8 +29096,21 @@
   "qa.initial.30": {
    "affection": {
     "cast.01": 30,
+    "cast.02": 0,
+    "cast.03": 0,
     "cast.04": 0,
-    "cast.08": 0
+    "cast.05": 0,
+    "cast.06": 0,
+    "cast.07": 0,
+    "cast.08": 0,
+    "cast.09": 0,
+    "cast.10": 0,
+    "cast.11": 0,
+    "cast.12": 0,
+    "cast.13": 0,
+    "cast.14": 0,
+    "cast.15": 0,
+    "cast.16": 0
    },
    "bond": 0,
    "developmentOnly": true,
@@ -28573,8 +29119,21 @@
   "qa.initial.40": {
    "affection": {
     "cast.01": 40,
+    "cast.02": 0,
+    "cast.03": 0,
     "cast.04": 0,
-    "cast.08": 0
+    "cast.05": 0,
+    "cast.06": 0,
+    "cast.07": 0,
+    "cast.08": 0,
+    "cast.09": 0,
+    "cast.10": 0,
+    "cast.11": 0,
+    "cast.12": 0,
+    "cast.13": 0,
+    "cast.14": 0,
+    "cast.15": 0,
+    "cast.16": 0
    },
    "bond": 0,
    "developmentOnly": true,
@@ -28682,12 +29241,64 @@
    "canonicalMemberID": "M01"
   },
   {
+   "canonicalMBTI": "INFJ",
+   "canonicalMemberID": "M02"
+  },
+  {
+   "canonicalMBTI": "ISFJ",
+   "canonicalMemberID": "M03"
+  },
+  {
    "canonicalMBTI": "INFP",
    "canonicalMemberID": "M04"
   },
   {
+   "canonicalMBTI": "ISFP",
+   "canonicalMemberID": "M05"
+  },
+  {
+   "canonicalMBTI": "ISTJ",
+   "canonicalMemberID": "M06"
+  },
+  {
+   "canonicalMBTI": "ENTJ",
+   "canonicalMemberID": "M07"
+  },
+  {
    "canonicalMBTI": "ISTP",
    "canonicalMemberID": "M08"
+  },
+  {
+   "canonicalMBTI": "ESFP",
+   "canonicalMemberID": "M09"
+  },
+  {
+   "canonicalMBTI": "ESTP",
+   "canonicalMemberID": "M10"
+  },
+  {
+   "canonicalMBTI": "ENTP",
+   "canonicalMemberID": "M11"
+  },
+  {
+   "canonicalMBTI": "ENFJ",
+   "canonicalMemberID": "M12"
+  },
+  {
+   "canonicalMBTI": "INTJ",
+   "canonicalMemberID": "M13"
+  },
+  {
+   "canonicalMBTI": "INTP",
+   "canonicalMemberID": "M14"
+  },
+  {
+   "canonicalMBTI": "ESTJ",
+   "canonicalMemberID": "M15"
+  },
+  {
+   "canonicalMBTI": "ESFJ",
+   "canonicalMemberID": "M16"
   }
  ],
  "narrativeProfiles": {
@@ -28890,6 +29501,58 @@
   "lua": {
    "actorID": "actor.lua",
    "nameKey": "speaker.lua.name"
+  },
+  "m02": {
+   "actorID": "actor.m02",
+   "nameKey": "speaker.m02.name"
+  },
+  "m03": {
+   "actorID": "actor.m03",
+   "nameKey": "speaker.m03.name"
+  },
+  "m05": {
+   "actorID": "actor.m05",
+   "nameKey": "speaker.m05.name"
+  },
+  "m06": {
+   "actorID": "actor.m06",
+   "nameKey": "speaker.m06.name"
+  },
+  "m07": {
+   "actorID": "actor.m07",
+   "nameKey": "speaker.m07.name"
+  },
+  "m09": {
+   "actorID": "actor.m09",
+   "nameKey": "speaker.m09.name"
+  },
+  "m10": {
+   "actorID": "actor.m10",
+   "nameKey": "speaker.m10.name"
+  },
+  "m11": {
+   "actorID": "actor.m11",
+   "nameKey": "speaker.m11.name"
+  },
+  "m12": {
+   "actorID": "actor.m12",
+   "nameKey": "speaker.m12.name"
+  },
+  "m13": {
+   "actorID": "actor.m13",
+   "nameKey": "speaker.m13.name"
+  },
+  "m14": {
+   "actorID": "actor.m14",
+   "nameKey": "speaker.m14.name"
+  },
+  "m15": {
+   "actorID": "actor.m15",
+   "nameKey": "speaker.m15.name"
+  },
+  "m16": {
+   "actorID": "actor.m16",
+   "nameKey": "speaker.m16.name"
   },
   "naingi": {
    "actorID": null,

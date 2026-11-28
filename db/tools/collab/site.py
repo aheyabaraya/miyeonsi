@@ -402,6 +402,10 @@ def review_items(path):
         row['lines'] = [{k: l[k] for k in ('tier', 'tierKo', 'text')} for l in item['lines']]
         row['auto'] = {k: item['auto'].get(k) for k in ('verdict', 'score', 'note', 'reviewer')}
         row['auto']['flags'] = [{k: f[k] for k in ('axis', 'fit', 'reason')} for f in item['auto'].get('flags', [])]
+        # Editor reading (gate read, Founder 2026-11-28): the reading text and any proposed revision, shown beside the candidate.
+        rd = item.get('reading')
+        row['reading'] = ({k: rd[k] for k in ('verdict', 'reading', 'revision', 'revisionCheck', 'reviewer')}
+                          if rd else None)
         row['decision'] = {k: item['decision'][k] for k in ('decision', 'source')} if item.get('decision') else None
         out.append(row)
     return out

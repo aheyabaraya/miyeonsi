@@ -1,5 +1,18 @@
 {
   "actor.lua": "data/lua_actor.json",
   "actor.saeyan": "data/saeyan_actor.json",
-  "actor.natsu": "data/natsu_actor.json"
+  "actor.natsu": "data/natsu_actor.json",
+  "actor.m02": "data/m02_actor.json",
+  "actor.m03": "data/m03_actor.json",
+  "actor.m05": "data/m05_actor.json",
+  "actor.m06": "data/m06_actor.json",
+  "actor.m07": "data/m07_actor.json",
+  "actor.m09": "data/m09_actor.json",
+  "actor.m10": "data/m10_actor.json",
+  "actor.m11": "data/m11_actor.json",
+  "actor.m12": "data/m12_actor.json",
+  "actor.m13": "data/m13_actor.json",
+  "actor.m14": "data/m14_actor.json",
+  "actor.m15": "data/m15_actor.json",
+  "actor.m16": "data/m16_actor.json"
 }
