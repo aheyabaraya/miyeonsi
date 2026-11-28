@@ -901,3 +901,29 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 - 이 히로인의 사건은 그 히로인의 첫 만남이다. 관계 원본 `firstMeeting.event`가 그 사건을 가리키고 `voice relations --check`가 시드와 맞는지 본다.
 - 계산기(R1~R13)는 루트 세 히로인만 본다. 새 히로인의 시작·한 사건 뒤 범위는 `budget --heroines`가 따로 본다.
 - 단계 비트 단계별 반응, `textByFocus`, 기억 선택지는 여전히 생성 대상이 아니다.
+
+## 등록 명령 · 사전 점검 · 협업 장 규칙 (2026-11-28) · 브랜치 `claude/register-verify`
+
+한 줄 요약: 새 히로인과 새 히로인 사건을 더하는 일이 손으로 파일 여러 개를 고치는 일이었고(#59의 `cast.02` 중복, 빠진 저장 호환 인벤토리, 개수를 박은 시험, 협업 변경함 제약의 사건 목록, 넓은 점검 없는 병합), 이를 한 명령(`db.tools.register`)과 사전 점검 한 줄(`db.tools.verify`)로 묶고, 협업 변경함의 장 규칙을 사건 표에서 나오게 했다. 설계도 장: [register-verify](../design-book/parts/register-verify.md). 실행 기록: [docs/portfolio/2026-11-28-register-verify.md](../portfolio/2026-11-28-register-verify.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-REG-01 | `register event --heroine cast.NN --template heroine_short --date YYYY-MM-DD`: 사건 표 행, 계산기 템플릿, 줄 껍데기(`scenes: []`, 첫 만남 말투 register), 관계 원본의 첫 만남(사건·날짜), 에이전트 등록부의 말투 행을 쓰고, 점수 표·모델 맥락 묶음·말투 보고·페르소나 요약을 정본 도구로 다시 만든다. 달력은 앞선 날 칸이거나 새 날(개발 슬라이스 앞 세 날 뒤, 게임 해 안) | 구현됨 | `db/tools/register/event.py` | Founder 2026-11-28 |
+| FS-REG-02 | `register heroine --member MNN --relation … --place … --month …`: 관계 원본 자리표시 행을 쓰고 시드 행(배역·배정·배역 그림·화자·배우 배치·초상 파생 개정·초기 호감)은 `relgen.seed_casts`(13명을 만든 그 쓰기 코드)로 쓴다. 멤버·이름·초상 자산·초상 파생 기록은 밖에서 오는 입력이라 없으면 멈춘다. 화자는 자기 `name_color`를 갖지 않는다 | 구현됨 | `db/tools/register/heroine.py`, `agentq/relgen.py` | 같음 |
+| FS-REG-03 | ID 등록부 대조: 배역·멤버·화자·배우·사건·게임 사건·비트 접두사·소유 접두사·달력 날을 시드, 사건 표, 템플릿, 관계 원본, 에이전트 등록부, 폐기 ID(`retired_id`)와 대조해 겹치면 어디에 있는지 적고 아무것도 만들기 전에 멈춘다. `register ids [--check]`는 다음 빈 ID와 등록부끼리의 어긋남을 보인다 | 구현됨 | `db/tools/register/ids.py` | 같음 |
+| FS-REG-04 | 한 거래: 저장소를 임시 복사본에 떠서(큰 그림 폴더는 연결) 거기서 쓰고, 정본 도구로 다시 만들고, 저장 호환 초안을 쓰고, 사전 점검을 돌린 뒤, 통과하면 바뀐 파일만 한꺼번에 쓴다(중간에 실패하면 되돌림). `--dry-run`은 diff와 체크리스트만, `--no-verify`·`--force`는 명시할 때만 | 구현됨 | `db/tools/register/core.py`, `__main__.py` | 같음 |
+| FS-REG-05 | 저장 호환 초안: 구조 지문이 바뀐 길마다 인벤토리를 쓰고, 배역이 더해지면 `mapped` 이전 줄(`castChanges` `add`)을 쓰되 `approvedBy`는 `NEEDS-APPROVAL-REFERENCE: …`다. ID가 빠지거나 바뀌면 거절한다. `save_compat.py check`는 표식이 남은 줄을 실패로 본다 | 구현됨 | `scripts/save_compat.py` `describe`·`draft`·`check` | 같음, 런타임 계약 4.3 |
+| FS-REG-06 | 사전 점검 한 줄: 21단계(시드·이전·저장 호환, 계산기 R1~R13·히로인 예산, 호감 범위·점수 표, 관계·말투 보고·모델 맥락·페르소나, 원고 관문 읽기 전용, 사건 표 일관성, 협업 장 규칙, 단위 시험 하나, 실행 시험 6개)를 한 표(단계·상태·종료 코드·초·설명)로 보이고 하나라도 FAIL이면 종료 코드 1. 시험이 다시 쓴 증거 파일을 되돌린다 | 구현됨 | `db/tools/verify.py`, `scripts/premerge.sh` | 같음 |
+| FS-REG-07 | 사건 표 일관성 점검: 행의 파일·달력·템플릿 비트·소유 접두사·관계 원본 첫 만남·에이전트 등록부·장면 비트가 서로 맞는지. 사건 상태는 `registered`(껍데기) → `scenes`(장면 초안) → `seeded`(게임이 연주) | 구현됨 | `eventsys/event_table.py` `check`·`status`, `eventsys event-table --check` | 같음 |
+| FS-REG-08 | 시험 기대값은 데이터에서 나온다: 사건·선택·달력 날·배역 개수를 사건 표·시드·짧은 결말 원본에서 구하고 옛 51사건·101선택·125조건 노드만 얼린 값이다. 옛 연간 모듈 묶음 시험의 원본 지문은 현재 `year.json`으로 다시 박는다 | 구현됨 | `tests/phase3/derived.py`, phase3·5·7 시험 | 같음 |
+| FS-REG-09 | 협업 장 규칙: 변경함이 받는 장·장면을 SQL에 적지 않고 사건 표에서 만든 조회표 `collab_chapters`(외래 키 + 장면 소속 트리거)로 둔다. `collab chapters check`는 오프라인 규칙 점검, `--remote`는 배포된 조회표와의 차이만 읽는다. `sync --apply`와 마이그레이션 적용은 사람 몫 | 구현됨(원격 적용 대기) | `db/tools/collab/chapters.py`, 마이그레이션 `20261128020000_collab_chapter_lookup.sql` | 같음 |
+| FS-REG-10 | 껍데기 사건은 장면 초안이 없어도 도구를 깨지 않는다: `linereview`는 건너뛰고, 말투 보고·협업 사이트·장면 검사는 장면이 있는 사건만 센다(`drafted_entries`), 관계 검사는 시드에 아직 없는 등록된 첫 만남을 받아들인다 | 구현됨 | `linereview.py`, `voice/relations.py` `pending_meetings` | 같음 |
+
+### 동작 흐름
+1. `register event` → 복사본에서 표·템플릿·줄 껍데기·관계·등록부를 쓰고 다시 만들기 → 사전 점검 → 통과하면 쓰기.
+2. 다음 칸(사람·모델): `scene-gen` → `scenes approve` → 줄 쓰기 → `generate` → `gate review·read` → 협업 사이트 → `collab pull --accept-reviews` → `seed-scenes` → `yeardb export` → (구조가 바뀌면) `register compat` → `db.tools.verify`.
+
+### 경계와 예외
+- 이 명령은 모델을 부르지 않고, 원격에 쓰지 않고, 장면·줄 글을 만들지 않는다.
+- 새 멤버(이름·초상 그림)는 외부 입력이다. 없으면 `register heroine`이 무엇이 없는지 적고 멈춘다.
+- 저장 호환 승인 근거는 사람이 적는다. 초안 표식이 남은 채로는 `save_compat check`가 실패한다.

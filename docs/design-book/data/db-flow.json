@@ -1,6 +1,6 @@
 {
  "_about": "Node graph of the production-DB flow shown by docs/design-book/db-graph.html. Update in the same PR whenever a tool, file, check code or data path changes (docs/process/DESIGN_REVIEW_PROCESS.md). text is Markdown.",
- "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review) · 원고 검토 관문(gate review → 사람 결정 CLI·협업 → gate promote → 원고, DB-06 manuscript_promote) · 관계 원본 relations.json · --route(Grok·Claude) · trial · 2026-11-28 배포 빈 설정 막기(SITE_CONFIG_EMPTY) · −5 반응 두 검토 경로(needs_second_review) · 2026-11-28 사건 표(event-table.json)와 히로인 첫 만남 사건 세이라(cast.12) 한 바퀴: scene-gen → 원고 → generate → gate review·read → 협업 → 시드",
+ "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review) · 원고 검토 관문(gate review → 사람 결정 CLI·협업 → gate promote → 원고, DB-06 manuscript_promote) · 관계 원본 relations.json · --route(Grok·Claude) · trial · 2026-11-28 배포 빈 설정 막기(SITE_CONFIG_EMPTY) · −5 반응 두 검토 경로(needs_second_review) · 2026-11-28 사건 표(event-table.json)와 히로인 첫 만남 사건 세이라(cast.12) 한 바퀴: scene-gen → 원고 → generate → gate review·read → 협업 → 시드 · 2026-11-28 등록 명령(register heroine/event: 사건 표 → 템플릿 → 줄 껍데기 → 관계 원본 → 재생성 → 저장 호환 초안) · 사전 점검 한 줄(db.tools.verify) · 협업 사이트 장 규칙이 사건 표에서 나옴(collab_chapters 조회표, chapters check/sync)",
  "columns": [
   20,
   270,
@@ -1246,6 +1246,81 @@
     }
    ],
    "text": "`docs/design/scene-fill/event-table.json`: 파이프라인이 다루는 사건의 한 장짜리 목록(사건 ID·게임 사건 ID·비트 접두사·틀 종류 `common_slots`/`heroine_short`·장면 파일·원고 파일·소유 시드 접두사·달력 칸, 새 날 `newEntry`). `seed-scenes`·패킷 v3·`gate`·`line-review`·`scene-gen`·말투 보고·관계 검사·협업 사이트가 `eventsys/event_table.py`로 읽는다. 사건을 더하는 일은 이 표 한 줄과 사건 자료(템플릿·장면·원고)다. 히로인 틀 `heroine_short`(2026-11-28): 한 명이 늘 나오는 첫 만남 사건, 템플릿 `fixtures/heroine.events.json`, 계산기는 `budget --heroines`가 따로 본다."
+  },
+  {
+   "id": "register",
+   "col": 1,
+   "y": 1050,
+   "title": "register",
+   "sub": "heroine · event · compat · ids",
+   "kind": "tool",
+   "in": [
+    {
+     "label": "사건 표",
+     "type": "src"
+    },
+    {
+     "label": "관계 원본",
+     "type": "src"
+    }
+   ],
+   "out": [
+    {
+     "label": "표 행·템플릿·줄 껍데기",
+     "type": "src"
+    },
+    {
+     "label": "시드 행(배역)",
+     "type": "seed"
+    },
+    {
+     "label": "저장 호환 초안",
+     "type": "check"
+    }
+   ],
+   "text": "`python3 -m db.tools.register heroine|event|compat|ids`. 한 번의 거래: 저장소를 임시 복사본에 떠서 ID를 모든 등록부(시드·사건 표·관계 원본·에이전트 등록부·폐기 ID)와 대조하고, 정본 쓰기 길(relgen 시드 쓰기, 사건 표 행, 템플릿, 줄 껍데기, 관계 원본)로 쓰고, 파생 파일(yeardb export·모델 맥락 묶음·점수 표·호감 범위·말투 보고·페르소나 요약)을 정본 도구로 다시 만들고, 구조가 바뀌면 저장 호환 인벤토리와 승인 줄 초안(`NEEDS-APPROVAL-REFERENCE`)을 쓰고, 사전 점검을 돌려 통과하면 바뀐 파일만 한꺼번에 쓴다(실패하면 아무것도 안 씀). `--dry-run`은 diff와 체크리스트만 보인다. 사건은 껍데기(장면·줄 없음)로 등록되고 다음 칸은 `scene-gen`."
+  },
+  {
+   "id": "premerge",
+   "col": 6,
+   "y": 1050,
+   "title": "db.tools.verify",
+   "sub": "사전 점검 한 줄 · PASS/FAIL 표",
+   "kind": "check",
+   "in": [
+    {
+     "label": "저장소 전체",
+     "type": "src"
+    }
+   ],
+   "out": [
+    {
+     "label": "표 · 종료 코드",
+     "type": "check"
+    }
+   ],
+   "text": "`python3 -m db.tools.verify`(또는 `scripts/premerge.sh`). `yeardb check`·`migrate --check`·`save_compat check`·계산기 R1~R13·`budget --heroines`·`ranges`·`score-table`·`voice relations`·`voice scene-report`·`modelctx`·`persona`·`review verify`(읽기 전용, 대기열을 복사해서)·사건 표 일관성·협업 장 규칙·실행 시험 6개(phase9 scene_fill_flow·event_flow·save_contract·format5, phase7 all_event_modules, phase5 annual_module). Ren'Py 없이 약 45초. 시험이 다시 쓴 증거 파일은 되돌린다. 시드·등록부·내용을 건드린 PR은 이 표를 붙인다."
+  },
+  {
+   "id": "chapters",
+   "col": 3,
+   "y": 720,
+   "title": "collab chapters",
+   "sub": "장 규칙 · 조회표 · 드리프트",
+   "kind": "tool",
+   "in": [
+    {
+     "label": "사건 표",
+     "type": "src"
+    }
+   ],
+   "out": [
+    {
+     "label": "collab_chapters 행·SQL",
+     "type": "src"
+    }
+   ],
+   "text": "`python3 -m db.tools.collab chapters check|sql|sync`. 변경함이 받는 장(사건)과 그 장의 장면을 SQL에 적어 두지 않고 사건 표에서 만든 조회표 `collab_chapters`로 둔다(마이그레이션 `20261128020000`: 외래 키 + 장면 소속 트리거). `check`는 사건 표의 모든 장·장면이 규칙을 통과하는지(오프라인), `--remote`는 배포된 조회표와의 차이(missing·extra·changed)를 읽기만 한다. `sync --apply`(원격 쓰기)와 마이그레이션 적용은 커맨더·Founder 몫. 익명 권한은 그대로(변경함 삽입·조회, 조회표 조회만)."
   }
  ],
  "links": [
@@ -1716,6 +1791,48 @@
    "out": 0,
    "to": "lines",
    "in": 2
+  },
+  {
+   "from": "evtable",
+   "out": 0,
+   "to": "register",
+   "in": 0
+  },
+  {
+   "from": "relsrc",
+   "out": 1,
+   "to": "register",
+   "in": 1
+  },
+  {
+   "from": "register",
+   "out": 0,
+   "to": "scenegen",
+   "in": 2
+  },
+  {
+   "from": "register",
+   "out": 1,
+   "to": "seed",
+   "in": 1
+  },
+  {
+   "from": "register",
+   "out": 2,
+   "to": "premerge",
+   "in": 0
+  },
+  {
+   "from": "evtable",
+   "out": 0,
+   "to": "chapters",
+   "in": 0
+  },
+  {
+   "from": "chapters",
+   "out": 0,
+   "to": "supa",
+   "in": 0
   }
  ]
 }
