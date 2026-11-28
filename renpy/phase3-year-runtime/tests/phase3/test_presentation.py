@@ -126,14 +126,16 @@ class PresentationTests(unittest.TestCase):
 
     def test_saeyan_route_and_lua_guest_enabled(self):
         # castMappingVersion phase3.provisional.3: Lua (PR 8) and Natsu (scene-fill) are guest casts (no route).
-        self.assertEqual(set(self.cat['casts']), {'cast.01', 'cast.04', 'cast.08'})
+        # PR #59 added the 13 generated casts (no route, no events): all 16 heroines are in the catalog.
+        self.assertEqual(set(self.cat['casts']), {'cast.%02d' % n for n in range(1, 17)})
         self.assertEqual({r['gameCastID'] for r in self.cat['routes'].values()}, {'cast.01'})
         self.assertEqual(presentation.actors_for_casts(['cast.01'], self.cat), ['actor.saeyan'])
         self.assertEqual(presentation.actors_for_casts(['cast.01', 'cast.04'], self.cat), ['actor.saeyan', 'actor.lua'])
         self.assertEqual(presentation.actors_for_casts(['cast.01', 'cast.04', 'cast.08'], self.cat),
                          ['actor.saeyan', 'actor.lua', 'actor.natsu'])
+        self.assertEqual(presentation.actors_for_casts(['cast.02'], self.cat), ['actor.m02'])   # a PR #59 cast
         with self.assertRaises(ValueError):
-            presentation.actors_for_casts(['cast.02'], self.cat)
+            presentation.actors_for_casts(['cast.99'], self.cat)
 
     def test_supporting_speakers_have_no_actor(self):
         for speaker in ('narrator', 'player', 'intruder', 'naingi'):
@@ -344,7 +346,8 @@ class AdapterContractTests(unittest.TestCase):
         source = (ROOT / 'game/motion.rpy').read_text()
         block = source.split('init -9 python:\n', 1)[1].split('\ninit -8 python:', 1)[0]
         exec(compile(textwrap.dedent(block), 'motion-init-contract', 'exec'), self.ns)
-        self.assertEqual(set(self.ns['ACTOR_MANIFESTS']), {'actor.saeyan', 'actor.lua', 'actor.natsu'})
+        # PR #59 (2026-11-28) registered the actors of the 13 generated casts (actor.m02 ... actor.m16): 16 manifests.
+        self.assertEqual(set(self.ns['ACTOR_MANIFESTS']), {'actor.saeyan', 'actor.lua', 'actor.natsu'} | {'actor.m%02d' % n for n in (2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16)})
         self.ns['active_cast_ids'] = ['cast.01']
         self.ns['active_speaker_id'] = 'saeyan'
         self.ns['actor_speech_callback']('begin')

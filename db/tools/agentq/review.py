@@ -402,7 +402,7 @@ def _lines_only_plan(ctx, conn, rows, at):
             run_by_id[r['run_id']] = dict(conn.execute('SELECT * FROM agent_run WHERE run_id=?', (r['run_id'],)).fetchone())
         speakers[r['cast_id']] = _cast_speaker(ctx.seed_dir, r['cast_id'])
     ov_rows = linesonly.plan_overrides(ctx.overrides_path, planned, run_by_id, speakers, at, effective_lines)
-    after, staged = linesonly.stage(ctx.seed_dir, ctx.overrides_path, ov_rows)
+    after, staged = linesonly.stage(ctx.seed_dir, ctx.overrides_path, ov_rows, lines_dir=ctx.lines_dir)
     return ov_rows, after, staged
 
 

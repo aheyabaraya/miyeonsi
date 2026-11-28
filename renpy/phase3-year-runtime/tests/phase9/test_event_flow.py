@@ -24,7 +24,7 @@ def present(cid):
 def build(start=None, prologue_cast=('cast.01', 'cast.02', 'cast.03'), max_present=2, orient=None,
           farewell=('cast.01', 'cast.02'), checkpoint=None, extra=None):
     """Three heroines; prologue has presence + conclusion; optional orientation rules."""
-    raw = copy.deepcopy(L.YEAR)
+    raw = copy.deepcopy(L.PROTOTYPE_YEAR)
     start = start or {'cast.01': 0, 'cast.02': 30, 'cast.03': 10}
     for n, (cid, name) in enumerate((('cast.02', '하나'), ('cast.03', '두리')), start=2):
         raw['members'].append({'canonicalMemberID': 'M9%d' % n})
