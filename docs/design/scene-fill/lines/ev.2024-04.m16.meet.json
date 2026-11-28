@@ -51,7 +51,27 @@
       },
       {
        "speaker": "m16",
-       "text": "그렇죠, 정해 둔 걸 지키는 게 안전하긴 해요. 그럼 그 순서로 갈게요."
+       "text": "그래요, 원래 순서대로면 저도 마음이 놓여요. 적어 둔 대로 같이 가요.",
+       "generated": {
+        "tiers": {},
+        "emotionTag": null,
+        "candidateID": 16,
+        "runID": "e046f57e-8555-447a-acfc-2c60164b6408",
+        "inputHash": "2500a5db0f7a8bf7e53221fa2b5d7affea675d278ea5f85d464e72d4185a4ef0",
+        "approvedAt": "2026-11-28T06:30:10Z",
+        "generatedBy": "grok/grok-4.6/xhigh",
+        "reviewedBy": "grok/grok-4.6/xhigh run fd8b48af-f5fa-478a-812a-5dbe645f4d7f",
+        "reviewVerdict": "pass",
+        "reviewScore": 5,
+        "decision": "pass",
+        "decidedBy": "yuminseog",
+        "decisionSource": "collab",
+        "decidedAt": "2026-11-28T06:30:10Z",
+        "replaced": {
+         "speaker": "m16",
+         "text": "그렇죠, 정해 둔 걸 지키는 게 안전하긴 해요. 그럼 그 순서로 갈게요."
+        }
+       }
       }
      ]
     },
@@ -133,7 +153,27 @@
       },
       {
        "speaker": "m16",
-       "text": "아, 그 부분은 저도 걸렸어요. 고쳐 볼게요."
+       "text": "제가 간격을 잘 못 봤나 봐요. 다시 맞춰 볼게요.",
+       "generated": {
+        "tiers": {},
+        "emotionTag": "hurt",
+        "candidateID": 19,
+        "runID": "b9e99823-1a1b-4726-8776-003e966f9c1f",
+        "inputHash": "b04b86251030b54207b8b424afda86e5760ee0b526607d2c751614375128a042",
+        "approvedAt": "2026-11-28T06:30:10Z",
+        "generatedBy": "grok/grok-4.6/xhigh",
+        "reviewedBy": "grok/grok-4.6/xhigh run fd8b48af-f5fa-478a-812a-5dbe645f4d7f; claude/claude-opus-5-5/xhigh run 355e73dd-b454-45cd-ba41-3ca1ee5924a6",
+        "reviewVerdict": "pass",
+        "reviewScore": 4,
+        "decision": "edit_pass",
+        "decidedBy": "yuminseog",
+        "decisionSource": "collab",
+        "decidedAt": "2026-11-28T06:30:10Z",
+        "replaced": {
+         "speaker": "m16",
+         "text": "아, 그 부분은 저도 걸렸어요. 고쳐 볼게요."
+        }
+       }
       }
      ]
     },
