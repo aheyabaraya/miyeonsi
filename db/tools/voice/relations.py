@@ -119,6 +119,7 @@ def check(path=None):
     seed = {r['cast_id']: r for r in _jsonl('cast.jsonl')}
     meetings, order = first_meetings()
     for cid, row in rows.items():
+        generated = row.get('status') == 'generated'
         for key in ('castID', 'speakerID', 'nameKo', 'mbti', 'relation', 'relationKo', 'relationDecisions',
                     'firstMeeting', 'timeline'):
             if key not in row:
@@ -126,7 +127,9 @@ def check(path=None):
         if row.get('relation') not in RELATIONS:
             problems.append(f'{cid}: relation must be one of {RELATIONS}')
         s = seed.get(cid)
-        if s is None:
+        if s is None and generated:
+            pass   # Generated prototype cast: its seed row waits for an actor layout (see relgen.py).
+        elif s is None:
             problems.append(f'{cid}: not in seed cast.jsonl')
         else:
             if s.get('relation') != row['relation']:
@@ -134,12 +137,17 @@ def check(path=None):
             if s.get('speaker_id') != row['speakerID'] or s.get('role_mbti') != row['mbti']:
                 problems.append(f'{cid}: seed speaker/MBTI differ from the relation source')
         meet = meetings.get(cid)
-        if meet is None or meet['last'] != row['firstMeeting']['event']:
+        if generated and meet is None and row['firstMeeting'].get('event') is None:
+            pass   # Generated prototype cast (Founder 2026-11-28): its first meeting is placed with its event later.
+        elif meet is None or meet['last'] != row['firstMeeting']['event']:
             problems.append(f'{cid}: first meeting {row["firstMeeting"]["event"]} != seed '
                             f'{meet["last"] if meet else None}')
         months = [seg['fromMonth'] for seg in row['timeline']]
         if months != sorted(months) or len(set(months)) != len(months) or not all(MONTH_RE.match(m) for m in months):
             problems.append(f'{cid}: timeline fromMonth must be unique, ordered YYYY-MM')
+        if generated and not profile_path(cid, row['mbti']).is_file():
+            # The type's voice profile is not written yet (a gap listed in openQuestions). Timeline checks wait for it.
+            continue
         profile = load_profile(profile_path(cid, row['mbti']))
         for seg in row['timeline']:
             if seg['baseTier'] not in TIERS:

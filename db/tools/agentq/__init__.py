@@ -146,6 +146,11 @@ def _build_parser():
     si.add_argument('--packet', required=True)
     si.add_argument('--stage-ranges', default=None)
 
+    srg = sub.add_parser('relgen', help='relation proposals for the 13 heroines without a relation (Founder 2026-11-28)')
+    srg.add_argument('--canned', default=None)
+    srg.add_argument('--record', default=None)
+    srg.add_argument('--timeout', type=int, default=None)
+    srg.add_argument('--apply', default=None, metavar='RUN_ID', help='write a reviewed proposal into relations.json and the seed')
     sr = sub.add_parser('review')
     rsub = sr.add_subparsers(dest='review_cmd', required=True)
 
@@ -278,6 +283,11 @@ def dispatch(args, ctx):
         extra = dict(x.split('=', 1) for x in args.extra_db)
         return trial.cmd_trial(ctx, args.out_dir, args.canned, args.record, args.report_dir, timeout=args.timeout,
                                extra=extra)
+    if args.command == 'relgen':
+        from . import relgen
+        if args.apply:
+            return relgen.apply_proposal(ctx, args.apply)
+        return relgen.cmd_propose(ctx, args.canned, args.record, args.timeout)
     if args.command == 'gate':
         from . import gate
         g = args.gate_cmd
