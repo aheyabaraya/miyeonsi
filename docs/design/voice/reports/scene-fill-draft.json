@@ -49,17 +49,17 @@
    "checkerVersion": "0.1.0",
    "endingShare": {
     "hae.conn": 0.033,
-    "hae.eo": 0.373,
+    "hae.eo": 0.366,
     "hae.guna": 0.007,
     "hae.jana": 0.033,
     "hae.ji": 0.092,
-    "hae.lge": 0.065,
+    "hae.lge": 0.059,
     "hae.lkka": 0.013,
     "hae.llae": 0.026,
     "hae.ne": 0.02,
     "hae.neunde": 0.059,
-    "hae.ya": 0.085,
-    "haera.da": 0.092,
+    "hae.ya": 0.092,
+    "haera.da": 0.098,
     "haera.ja": 0.105
    },
    "issues": [],
@@ -74,17 +74,17 @@
    "checkerVersion": "0.1.0",
    "endingShare": {
     "hae.conn": 0.034,
-    "hae.eo": 0.444,
-    "hae.guna": 0.009,
+    "hae.eo": 0.47,
+    "hae.guna": 0.017,
     "hae.ji": 0.017,
-    "hae.lge": 0.077,
+    "hae.lge": 0.085,
     "hae.llae": 0.009,
-    "hae.ne": 0.043,
+    "hae.ne": 0.051,
     "hae.neunde": 0.026,
     "hae.ya": 0.017,
     "haera.da": 0.06,
     "haera.ja": 0.009,
-    "haeyo.yo": 0.239,
+    "haeyo.yo": 0.188,
     "interj.polite": 0.017
    },
    "issues": [
@@ -94,7 +94,7 @@
      "expected": [
       0.04
      ],
-     "found": 0.239,
+     "found": 0.188,
      "sentenceIndex": null,
      "severity": "warn",
      "stage": null

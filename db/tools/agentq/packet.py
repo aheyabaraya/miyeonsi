@@ -5,7 +5,7 @@ from . import contracts, store
 
 PROMPT_TEMPLATE_ID = 'heroine_reaction.v3'
 # Packet v3 (scene beats, generation pipeline 2026-11-27): v2 + castBinding + sceneContext, rule cell per option.
-SCENE_PROMPT_TEMPLATE_ID = 'heroine_reaction.v5'   # v5 (review gate PR): relation source block
+SCENE_PROMPT_TEMPLATE_ID = 'heroine_reaction.v6'   # v5 (review gate PR): relation source block; v6 (local-edit PR): -5 hurt rule
 SCENE_PACKET_SCHEMA_VERSION = 3
 SCENE_OPTION_KEYS = ('optionID', 'text', 'pole', 'intentID', 'flow', 'ruleDelta', 'ruleTag')
 SLOT_TOKEN = '{slot:'

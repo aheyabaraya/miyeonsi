@@ -116,7 +116,11 @@ class Recordings(unittest.TestCase):
             obj = output.extract_json_object(text)
             self.assertEqual(obj['kind'], 'editor_reading')
             self.assertIn(obj['verdict'], ('pass', 'revise', 'reject'))
-            self.assertEqual(obj['verdict'] == 'revise', isinstance(obj['revision'], str))
+            if obj['outputSchemaVersion'] == 1:     # first prompt (editor_reading.v1): one proposed line, base tier only
+                self.assertEqual(obj['verdict'] == 'revise', isinstance(obj['revision'], str))
+            else:                                   # editor_reading.v2: span edits for every tier
+                self.assertEqual(obj['outputSchemaVersion'], 2)
+                self.assertEqual(obj['verdict'] == 'revise', isinstance(obj['edits'], dict))
 
     def test_gate_reviews_cover_both_routes_for_minus_five(self):
         reviews = receipts_for('manuscript_gate')

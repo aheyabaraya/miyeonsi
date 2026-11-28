@@ -17,10 +17,16 @@ Flow (one implementation; the collab site and the CLI write the same decision ro
      Every other candidate is judged by its latest review, as before.
   1b. `gate read` (Founder 2026-11-28, before the collab site): a model reads each candidate in its event flow. The
      packet is the whole event manuscript with the candidate in its slot, the heroine's persona digest, the relation
-     block, the rule delta and tag (editor_reading.v1, one run per candidate). The reply is `pass`, `revise` (with a
-     proposed line for the base tier, voice-checked again) or `reject`. Stored in `gate_reading`. `gate export` and
-     the collab site carry only candidates whose current reading passes (pass, or revise with a voice check of
-     pass or warn), together with the reading and any proposed revision.
+     block, the rule delta and tag (editor_reading.v2, one run per candidate). The reply is `pass`, `reject` or
+     `revise`. A revise reply is not a rewritten line: it names, for EVERY speech tier the candidate has, the exact
+     span of that tier's draft to change and the replacement for that span only (`edits`). The one parser
+     (`validate_reading`) builds each tier's revision from those spans and hands draft and revision to `localedit`:
+     a revision that is not a local edit (other words changed, sentences reordered or added, a question turned into
+     a statement, over the edit budget, a tier left out or edited differently) is dropped and the candidate keeps
+     its draft with status `revise_rejected_overedit`. A valid revision is voice-checked again (all tiers together).
+     Stored in `gate_reading`. `gate export` and the collab site carry only candidates whose current reading passes
+     (pass, revise_rejected_overedit, or revise with a voice check of pass or warn), together with the reading and
+     any proposed revision.
   2. `gate decide ID pass|reject|edit-pass` (or a collab `review.decision` pulled by `collab pull --accept-reviews`):
      the human decision, with edited lines voice-checked like `review edit`. Stored in `gate_decision`.
   3. `gate promote [IDS] --write-manuscript`: the passing candidate becomes the heroine's reaction item in the
@@ -31,12 +37,14 @@ Flow (one implementation; the collab site and the CLI write the same decision ro
      job (`manuscript_promote`): a crash rolls back to the before-bytes. One writer per row: promoted items are
      written only here (`collab apply` refuses to edit them), override rows only by `review approve`.
   4. `gate revert ID --write-manuscript` puts back the item the promotion replaced (same job and rollback).
+  5. `gate withdraw [IDS] --write-manuscript` makes a human reject of an approved line take effect: its override row
+     leaves `agent-approved.jsonl`, the seed is rebuilt and the candidate becomes rejected (same job and rollback).
 `review verify` covers promoted items: queue status, run and input hash, lines and tag, decision and job, and the
 seed provenance rows (a slot may not be both promoted and in the override source).
 """
 import json, pathlib
 from .hashing import AgentqError, FormatError, canonical, input_hash, sha256_bytes, sha256_text, utc_now
-from . import contracts, jobs, linereview, linesonly, output, packet as packetmod, runner, store
+from . import contracts, jobs, linereview, linesonly, localedit, output, packet as packetmod, runner, store
 from .seedwrite import SEED_WARNING, effective_lines, refuse_repo_authority
 
 PROMPT_ID = 'manuscript_gate.v1'
@@ -95,22 +103,52 @@ CREATE TABLE IF NOT EXISTS gate_reading (
   provider       TEXT NOT NULL,
   model          TEXT NOT NULL,
   effort         TEXT NOT NULL,
+  prompt_id      TEXT NOT NULL DEFAULT 'editor_reading.v1',
   run_id         TEXT NOT NULL,
   input_hash     TEXT NOT NULL,
   output_sha256  TEXT NOT NULL,
   reported_model TEXT,
-  verdict        TEXT NOT NULL CHECK (verdict IN ('pass','revise','reject')),
+  verdict        TEXT NOT NULL CHECK (verdict IN ('pass','revise','reject','revise_rejected_overedit')),
   reading        TEXT NOT NULL,
   revision_json  TEXT CHECK (revision_json IS NULL OR json_valid(revision_json)),
   revision_check TEXT CHECK (revision_check IS NULL OR revision_check IN ('pass','warn','fail')),
+  proposal_json  TEXT CHECK (proposal_json IS NULL OR json_valid(proposal_json)),
   read_at        TEXT NOT NULL,
   CHECK ((verdict = 'revise') = (revision_json IS NOT NULL))
 );
-CREATE UNIQUE INDEX IF NOT EXISTS gate_reading_once ON gate_reading(candidate_id, lines_sha256, provider, model, effort);
+CREATE UNIQUE INDEX IF NOT EXISTS gate_reading_once ON gate_reading(candidate_id, lines_sha256, provider, model, effort, prompt_id);
 """
 
 
+_READING_COLS = ('reading_id, candidate_id, lines_sha256, provider, model, effort, run_id, input_hash, output_sha256, '
+                 'reported_model, verdict, reading, revision_json, revision_check, read_at')
+
+
+def _migrate_reading_table(conn):
+    """gate_reading v1 -> v2 (editor_reading.v2): adds prompt_id and proposal_json, widens the verdict check with
+    revise_rejected_overedit, and makes the unique key include the prompt so a new prompt re-reads without losing the
+    old reading. SQLite cannot alter a CHECK, so the table is rebuilt; every row is kept (prompt_id editor_reading.v1)."""
+    cols = [r[1] for r in conn.execute('PRAGMA table_info(gate_reading)')]
+    if not cols or 'prompt_id' in cols:
+        return
+    new_table = GATE_DDL[GATE_DDL.index('CREATE TABLE IF NOT EXISTS gate_reading'):
+                         GATE_DDL.index('CREATE UNIQUE INDEX IF NOT EXISTS gate_reading_once')]
+    script = ('BEGIN IMMEDIATE;\nDROP INDEX IF EXISTS gate_reading_once;\nALTER TABLE gate_reading RENAME TO gate_reading_v1;\n'
+              + new_table.replace('IF NOT EXISTS ', '') +
+              f"INSERT INTO gate_reading ({_READING_COLS}, prompt_id) SELECT {_READING_COLS}, 'editor_reading.v1' "
+              'FROM gate_reading_v1;\nDROP TABLE gate_reading_v1;\n'
+              'CREATE UNIQUE INDEX gate_reading_once ON gate_reading(candidate_id, lines_sha256, provider, model, effort, '
+              'prompt_id);\nCOMMIT;')
+    try:
+        conn.executescript(script)
+    except Exception:
+        if conn.in_transaction:
+            conn.execute('ROLLBACK')
+        raise
+
+
 def ensure_tables(conn):
+    _migrate_reading_table(conn)
     conn.executescript(GATE_DDL)
 
 
@@ -427,9 +465,11 @@ def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=
 
 
 # ------------------------------------------------------------------ editor reading (Founder 2026-11-28)
-READING_PROMPT_ID = 'editor_reading.v1'
+READING_PROMPT_ID = 'editor_reading.v2'
 READING_KIND = 'editor_reading'
+READING_SCHEMA = 2
 READING_VERDICTS = ('pass', 'revise', 'reject')
+OVEREDIT = 'revise_rejected_overedit'   # the model asked for a revision, the validator did not accept it: the draft stays
 
 
 def reading_packet(ctx, conn, cand, docs, seed_lines):
@@ -450,12 +490,20 @@ def reading_packet(ctx, conn, cand, docs, seed_lines):
 
 
 def validate_reading(text, packet, h):
-    """One parser for the editor reply (editor_reading v1). A revise verdict needs a proposed line; others need null."""
+    """The one parser for the editor reply (editor_reading v2), including the local-edit validator.
+
+    Shape errors raise FormatError (E002-E009). A well-formed reply returns the reply fields plus
+      status    pass | reject | revise | revise_rejected_overedit
+      revision  {tier: text} for every tier of the candidate when status is revise, else None
+      findings  why a revise was dropped (localedit codes), [] otherwise
+    A revise reply carries `edits` = {tier: [{span, to}]} for EVERY tier of the candidate; the revision of each tier
+    is its draft with exactly those spans replaced. localedit decides whether that is a local edit. Anything unsure
+    keeps the draft (status revise_rejected_overedit)."""
     obj = output.extract_json_object(text)
-    keys = {'outputSchemaVersion', 'kind', 'packetHash', 'candidateID', 'reading', 'verdict', 'revision'}
+    keys = {'outputSchemaVersion', 'kind', 'packetHash', 'candidateID', 'reading', 'verdict', 'edits'}
     if set(obj) != keys:
         raise FormatError('E002', 'editor reading shape mismatch')
-    if obj['outputSchemaVersion'] != 1 or obj['kind'] != READING_KIND:
+    if obj['outputSchemaVersion'] != READING_SCHEMA or obj['kind'] != READING_KIND:
         raise FormatError('E003', 'unsupported editor reading version or kind')
     if obj['packetHash'] != h:
         raise FormatError('E004', 'packetHash mismatch')
@@ -465,13 +513,27 @@ def validate_reading(text, packet, h):
         raise FormatError('E006', 'reading must be 1-600 characters')
     if obj['verdict'] not in READING_VERDICTS:
         raise FormatError('E007', 'verdict must be pass, revise or reject')
-    rev = obj['revision']
-    if obj['verdict'] == 'revise':
-        if not isinstance(rev, str) or not rev.strip() or len(rev) > 200:
-            raise FormatError('E008', 'a revise verdict needs a revision of 1-200 characters')
-    elif rev is not None:
-        raise FormatError('E008', 'revision must be null unless the verdict is revise')
-    return obj
+    edits = obj['edits']
+    out = dict(obj, status=obj['verdict'], revision=None, findings=[])
+    if obj['verdict'] != 'revise':
+        if edits is not None:
+            raise FormatError('E008', 'edits must be null unless the verdict is revise')
+        return out
+    if not isinstance(edits, dict) or not edits:
+        raise FormatError('E008', 'a revise verdict needs edits: {tier: [{span, to}]}')
+    for tier, entries in edits.items():
+        if not isinstance(tier, str) or not isinstance(entries, list) \
+                or not 1 <= len(entries) <= localedit.MAX_EDITS_PER_TIER:
+            raise FormatError('E009', f'edits for {tier!r} must be a list of 1-{localedit.MAX_EDITS_PER_TIER} entries')
+        for e in entries:
+            if not isinstance(e, dict) or set(e) != {'span', 'to'} or not isinstance(e['span'], str) \
+                    or not isinstance(e['to'], str) or len(e['to']) > 200:
+                raise FormatError('E009', 'each edit is {"span": <draft words>, "to": <replacement>}')
+    drafts = packet.get('candidateLines') or {}
+    revision, findings = localedit.judge(drafts, edits, reading=obj['reading'], base_tier=packet.get('baseTier'))
+    if revision is None:
+        return dict(out, status=OVEREDIT, findings=findings)
+    return dict(out, status='revise', revision=revision)
 
 
 def _latest_reading(conn, cand_id, sha):
@@ -480,8 +542,9 @@ def _latest_reading(conn, cand_id, sha):
 
 
 def reading_ok(reading):
-    """Site gate (Founder 2026-11-28) on a `_reading_item` dict: pass, or revise whose voice check is pass or warn."""
-    return reading is not None and (reading['verdict'] == 'pass' or
+    """Site gate (Founder 2026-11-28) on a `_reading_item` dict: pass, or a revision the validator dropped (the human
+    sees the draft and the reading's note), or revise whose voice check is pass or warn."""
+    return reading is not None and (reading['verdict'] in ('pass', OVEREDIT) or
                                     (reading['verdict'] == 'revise' and reading['revisionCheck'] in ('pass', 'warn')))
 
 
@@ -512,9 +575,9 @@ def cmd_read(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=No
         todo = []
         for r in rows:
             have = conn.execute('SELECT 1 FROM gate_reading WHERE candidate_id=? AND lines_sha256=? AND provider=? '
-                                'AND model=? AND effort=?', (r['candidate_id'], lines_sha(effective_lines(r)),
-                                                             execution['provider'], execution['model'],
-                                                             execution['effort'])).fetchone()
+                                'AND model=? AND effort=? AND prompt_id=?',
+                                (r['candidate_id'], lines_sha(effective_lines(r)), execution['provider'],
+                                 execution['model'], execution['effort'], READING_PROMPT_ID)).fetchone()
             if have is None:
                 todo.append(r)
             else:
@@ -528,7 +591,7 @@ def cmd_read(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=No
             packet = reading_packet(ctx, conn, r, docs, seed_lines)
             bundle = {'packet': packet, 'prompt': {'templateID': READING_PROMPT_ID,
                                                    'sha256': sha256_bytes(prompt_bytes)},
-                      'outputSchemaVersion': 1, 'execution': execution}
+                      'outputSchemaVersion': READING_SCHEMA, 'execution': execution}
             h = input_hash(bundle)
             prompt = (prompt_bytes.decode('utf-8')
                       .replace('{{packet}}', json.dumps(packet, ensure_ascii=False, sort_keys=True, separators=(',', ':')))
@@ -553,21 +616,22 @@ def cmd_read(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=No
                 print(f'READ {r["candidate_id"]} format_failed {e.code}: {e.message} run={run_id}')
                 failures += 1
                 continue
-            revision, check = None, None
-            if obj['verdict'] == 'revise':
-                revision = dict(effective_lines(r))
-                revision[packet['baseTier']] = obj['revision']
+            revision, check = obj['revision'], None
+            if obj['status'] == 'revise':
                 check, _findings = _voice_check(ctx, conn, r, revision)
+            proposal = canonical({'edits': obj['edits'], 'findings': obj['findings']}) if obj['edits'] else None
             with store.transaction(conn):
                 conn.execute('INSERT OR REPLACE INTO gate_reading (candidate_id, lines_sha256, provider, model, effort, '
-                             'run_id, input_hash, output_sha256, reported_model, verdict, reading, revision_json, '
-                             'revision_check, read_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                             'prompt_id, run_id, input_hash, output_sha256, reported_model, verdict, reading, '
+                             'revision_json, revision_check, proposal_json, read_at) '
+                             'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                              (r['candidate_id'], lines_sha(effective_lines(r)), execution['provider'],
-                              execution['model'], execution['effort'], run_id, h, sha256_text(raw),
-                              ','.join(receipt.get('reported_model_ids') or []) or None, obj['verdict'],
+                              execution['model'], execution['effort'], READING_PROMPT_ID, run_id, h, sha256_text(raw),
+                              ','.join(receipt.get('reported_model_ids') or []) or None, obj['status'],
                               obj['reading'].strip(), canonical(revision) if revision is not None else None,
-                              check, utc_now()))
-            print(f'READ {r["candidate_id"]} verdict={obj["verdict"]} revision_check={check or "-"} run={run_id}')
+                              check, proposal, utc_now()))
+            why = ' ' + ','.join(sorted({f['code'] for f in obj['findings']})) if obj['findings'] else ''
+            print(f'READ {r["candidate_id"]} verdict={obj["status"]} revision_check={check or "-"}{why} run={run_id}')
         print(f'READ_DONE runs={len(todo)}' + (f' failures={failures}' if failures else ''))
         return 1 if failures else 0
     finally:
@@ -856,6 +920,76 @@ def cmd_revert(ctx, cand_id, write_manuscript=False):
                 conn.execute('UPDATE gate_decision SET reverted_job=? WHERE decision_id=?', (job['jobID'], dec['decision_id']))
                 jobs.finish(conn, job['jobID'])
             print(f'REVERTED {cand_id} JOB {job["jobID"]} done files={len(after)}')
+            return 0
+        finally:
+            conn.close()
+
+
+def cmd_withdraw(ctx, ids=None, write_manuscript=False):
+    """Make a human reject of an approved line take effect (Founder 2026-11-28, #1 and #8).
+
+    A line approved before the gate existed stays live through `agent-approved.jsonl`, and `gate decide ID reject`
+    leaves an approved candidate approved. Withdraw takes every approved candidate whose latest decision is reject:
+    its override row (if it has one) is removed, the seed is rebuilt from the manuscript and the remaining overrides,
+    and the candidate becomes rejected, in one DB-06 job (a crash rolls back). Nothing else changes."""
+    from .review import process_lock, verify_seed, _recover
+    if write_manuscript:
+        print(SEED_WARNING, end='')
+        refuse_repo_authority(ctx.seed_dir)
+    with process_lock(ctx.agent_db):
+        conn = store.open_agent_db(ctx.agent_db)
+        try:
+            ensure_tables(conn)
+            picked = []
+            for cand in conn.execute("SELECT * FROM candidate WHERE review_status='approved' ORDER BY candidate_id"):
+                if ids and cand['candidate_id'] not in ids:
+                    continue
+                dec = _latest_decision(conn, cand['candidate_id'])
+                if dec is not None and dec['decision'] == 'reject':
+                    picked.append(cand)
+            asked = set(ids or [])
+            if asked - {c['candidate_id'] for c in picked}:
+                raise AgentqError('G070', 'withdraw refused: candidate(s) '
+                                          f'{sorted(asked - {c["candidate_id"] for c in picked})} are not approved with a reject decision')
+            if not picked:
+                print('WITHDRAW nothing to withdraw')
+                return 0
+            cand_ids = [c['candidate_id'] for c in picked]
+            rows = linesonly.load_rows(ctx.overrides_path)
+            kept = [r for r in rows if r['candidateID'] not in cand_ids]
+            after = {}
+            if len(kept) != len(rows):
+                after, _staged = linesonly.stage(ctx.seed_dir, ctx.overrides_path, kept, lines_dir=lines_dir_for(ctx))
+            for c in picked:
+                held = any(r['candidateID'] == c['candidate_id'] for r in rows)
+                print(f'WITHDRAW_PREVIEW {c["candidate_id"]} {"override row removed" if held else "no override row"}')
+            for path in sorted(after, key=str):
+                print(f'FILE {path}')
+            if not write_manuscript:
+                return 0
+            _recover(conn)
+            if verify_seed(conn, ctx.seed_dir, ctx.overrides_path, lines_dir_for(ctx)):
+                raise AgentqError('R003', 'provenance and queue disagree; run review verify')
+            at = utc_now()
+
+            def commit(c):
+                for cid in cand_ids:
+                    c.execute("UPDATE candidate SET review_status='rejected' WHERE candidate_id=? AND review_status='approved'",
+                              (cid,))
+                    store.append_log(c, cid, 'reject', ctx.actor, at, 'gate withdraw: the human reject takes effect')
+
+            if after:
+                job = jobs.begin(conn, ctx.agent_db, 'manuscript_promote', cand_ids, after)
+                jobs.apply(conn, job, inject_fail=ctx.inject_fail)
+                with store.transaction(conn):
+                    commit(conn)
+                    jobs.finish(conn, job['jobID'])
+                print(f'JOB {job["jobID"]} done files={len(after)}')
+            else:
+                with store.transaction(conn):
+                    commit(conn)
+            for cid in cand_ids:
+                print(f'WITHDRAWN {cid}')
             return 0
         finally:
             conn.close()
