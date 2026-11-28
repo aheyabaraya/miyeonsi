@@ -45,15 +45,15 @@
 | 누구 | 코드 | 값 | 기준 |
 |---|---|---|---|
 | 새얀 cast.01 (ENFP) | 없음 | | |
-| 루아 cast.04 (INFP) | `BATCH_END_DRIFT` haeyo.yo | 0.239 | [0.04] |
+| 루아 cast.04 (INFP) | `BATCH_END_DRIFT` haeyo.yo | 0.188 | [0.04] |
 | 나츠 cast.08 (ISTP) | `BATCH_END_DRIFT` haeyo.yo | 0.353 | [0.04] |
 | 모아 cast.16 (ESFJ) | 없음 | | |
 | 시온 cast.13 (INTJ) | 없음 | | |
 
 어미 비율(중립 문장 제외):
 
-- 새얀 cast.01 (ENFP): `hae.eo` 0.373, `haera.ja` 0.105, `hae.ji` 0.092, `haera.da` 0.092, `hae.ya` 0.085, `hae.lge` 0.065
-- 루아 cast.04 (INFP): `hae.eo` 0.444, `haeyo.yo` 0.239, `hae.lge` 0.077, `haera.da` 0.06, `hae.ne` 0.043, `hae.conn` 0.034
+- 새얀 cast.01 (ENFP): `hae.eo` 0.366, `haera.ja` 0.105, `haera.da` 0.098, `hae.ji` 0.092, `hae.ya` 0.092, `hae.lge` 0.059
+- 루아 cast.04 (INFP): `hae.eo` 0.47, `haeyo.yo` 0.188, `hae.lge` 0.085, `haera.da` 0.06, `hae.ne` 0.051, `hae.conn` 0.034
 - 나츠 cast.08 (ISTP): `hae.eo` 0.441, `haeyo.yo` 0.353, `hae.ne` 0.088, `hae.ji` 0.029, `hae.llae` 0.029, `hae.neunde` 0.029
 - 모아 cast.16 (ESFJ): `haeyo.yo` 1.0
 - 시온 cast.13 (INTJ): 

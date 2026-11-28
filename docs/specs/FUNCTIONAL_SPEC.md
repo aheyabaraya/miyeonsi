@@ -844,7 +844,7 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 | 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
 |---|---|---|---|---|
 | FS-GATE-01 | 관계 원본: 배역마다 관계(동기·선배·조교), 결정 번호, 첫 만남 사건, 달마다 기본 판. `voice relations [--check]`가 시드 `cast.relation`·첫 만남·프로필 달 조건·원고 `registers`와 맞는지 본다 | 구현됨 | `db/voice/relations.json`, `db/tools/voice/relations.py` | Founder 2026-11-27, EV38, F35·F39·F41·F42·F43·F72·F91. F132(2026-11-28): 16명 모두 미리 지정. 3명(새얀·루아·나츠)만 확정, 나머지 13명은 `pendingCasts`에 `unknown`과 질문으로 둔다(기획서·시드에 관계 없음) |
-| FS-GATE-12 | 편집자 읽기: 후보마다 사건 원고 전체·자리·페르소나·관계·규칙 방향을 모델에 넘겨 pass·revise·reject를 받는다. revise는 고친 줄을 말투·규칙 검사에 다시 넣는다. 내보내기와 사이트는 읽기가 통과한 후보만 싣고 읽기 글과 제안을 보인다 | 구현됨(2026-11-28 실행 기록) | `db/tools/agentq/gate.py` `cmd_read`·`reading_ok`, `db/prompts/editor_reading.v1.md`, `tools/collab-site/app.js`, `db/tools/collab/site_guard.py` | Founder 2026-11-28 |
+| FS-GATE-12 | 편집자 읽기: 후보마다 사건 원고 전체·자리·페르소나·관계·규칙 방향을 모델에 넘겨 pass·revise·reject를 받는다. 패킷에는 고치는 규칙 한 글(`modelContext`, FS-LED-09)이 실린다. revise는 줄을 다시 쓰지 않고 **판마다 `{span, to, draftVerb, editedVerb, sameAction}`**를 내며, 파서가 초안에 끼워 수정 줄을 만들고 국소 수정·행동 진술 검사(FS-LED-01~04·10)를 거친 뒤 말투·규칙 검사에 다시 넣는다. 내보내기와 사이트는 읽기가 통과한 후보(pass, 초안을 둔 `revise_rejected_overedit`, 말투 검사를 지난 revise)만 싣고 읽기 글과 제안을 보인다 | 구현됨(2026-11-28 실행 기록, 국소 수정 개정 2026-11-28) | `db/tools/agentq/gate.py` `cmd_read`·`validate_reading`·`reading_ok`, `db/tools/agentq/localedit.py`, `db/prompts/editor_reading.v3.md`, `tools/collab-site/app.js`, `db/tools/collab/site_guard.py` | Founder 2026-11-28 |
 | FS-GATE-13 | 관계 제안: 맥락 묶음(고정된 규칙 원본)을 읽고 관계 미정 13명의 관계, 첫 만남 시기·장소, 말투 시간표를 제안한다. 최종 응답은 JSON 객체 하나여야 하고, 적용은 검토 뒤에만 한다. 생성 배역은 `generated`로 표시하고 출처를 붙인다 | 부분 구현(시드 행·말투 프로필·사건은 대기) | `db/tools/agentq/relgen.py`, `db/prompts/relation_proposal.v1.md`, `db/voice/relations.json`, `db/tools/voice/relations.py` | Founder 2026-11-28 「13명 애들한테 지금 3명 뽑은 것처럼 만들어오세요」 |
 | FS-GATE-14 | 생성 배역 16명 전부: 13명의 말투 프로필(draft, origin generated)·말투 문서, 초상 파생(WebP 816×1088, 권리 private_only), 시드 행과 배우 배치. 숫자는 ENFP 템플릿에서 복사한다(F43). 말투 검토는 도구 없는 Claude 경로로 돌린다 | 부분 구현(검토 9개 미반영, 사건 주기 대기) | `db/tools/agentq/voicegen.py`, `db/tools/agentq/relgen.py --seed`, `db/tools/yeardb/paths.py`, `docs/design/actor-portraits/derivation.json`, `docs/portfolio/2026-11-28-generated-casts.md` | Founder 2026-11-28 「16명 전부 처리」 |
 | FS-GATE-02 | 패킷 v3에 `sceneContext.relation`(관계·기본 판·첫 만남 전인지·결정), `speechTiers` 첫째 = 기본 판. 프롬프트 `heroine_reaction.v5`. 말투 검사 문맥에 `beforeFirstMeeting`. 관계 원본에 없는 배역은 P022 | 구현됨 | `packet.py`, `contracts.speech_ctx`, `db/prompts/heroine_reaction.v5.md` | 같음 |
@@ -901,6 +901,33 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 - 이 히로인의 사건은 그 히로인의 첫 만남이다. 관계 원본 `firstMeeting.event`가 그 사건을 가리키고 `voice relations --check`가 시드와 맞는지 본다.
 - 계산기(R1~R13)는 루트 세 히로인만 본다. 새 히로인의 시작·한 사건 뒤 범위는 `budget --heroines`가 따로 본다.
 - 단계 비트 단계별 반응, `textByFocus`, 기억 선택지는 여전히 생성 대상이 아니다.
+
+## 국소 수정 읽기 · 모든 판 함께 · −5 서운함 · 승인 줄 거절 (2026-11-28)
+
+한 줄 요약: Founder가 생성 21줄을 읽고 고칠 것 셋을 정했다. 읽기의 수정은 초안의 국소 수정이어야 하고(검사로 강제), 후보가 가진 모든 판에 같이 적용되어야 하며, 생성은 −5에서 서운함이 줄에 보이게 쓴다. 설계도 [`#local-edit-revisions`](../design-book/parts/local-edit-revisions.md).
+
+| 기능 ID | 기능 | 상태 | 있는 곳 | 근거 |
+|---|---|---|---|---|
+| FS-LED-01 | 국소 수정 검사 `localedit.check_tier(draft, revision, spans)`: 어절 단위 비교. 새 문장 없음, 물음표·느낌표 수와 끝 부호 같음, 낱말 hunk ≤ 2, hunk ≤ 3, hunk 한쪽 ≤ 4어절, 남는 몫 ≥ 0.45, 어절 이동 없음, 바뀐 어절은 이름 붙인 span 안. 어기면 코드와 함께 거절 | 구현됨 | `db/tools/agentq/localedit.py` | `test_local_edit` (Founder 사례 #2·#4·#6·#10·#13·#15·#17·#18·#19 받음, #3·#5·#12 막음) |
+| FS-LED-02 | 읽기 답 v3(`outputSchemaVersion` 3): `edits` = {판: [{span, to, draftVerb, editedVerb, sameAction}] 1~3개}. 한 파서 `validate_reading`이 판마다 초안에 끼워 수정 줄을 만들고 `localedit.judge`에 넘긴다. 넘치면 초안을 두고 상태 `revise_rejected_overedit`(이유 코드는 `proposal_json`) | 구현됨 | `gate.validate_reading`, `db/prompts/editor_reading.v3.md` | `test_gate_reading` |
+| FS-LED-03 | 모든 판 함께: 후보의 모든 판에 수정이 있고(`tier_missing`), 수가 같고(`tier_count_differs`), 같은 자리의 두 판이 같은 낱말을 쓴다(`tier_drift`). 기본 판 span은 읽기 글에 인용돼 있다(`span_not_named`) | 구현됨 | `localedit.judge` | `test_local_edit`, `test_gate_reading` |
+| FS-LED-04 | 초안을 둔 후보도 사이트에 간다(초안 + 읽기 글, 제안 수정 없음). 사이트 라벨 「고칠 곳 있음 · 제안은 범위를 넘어 후보 줄을 그대로 둠」 | 구현됨 | `gate.reading_ok`, `tools/collab-site/app.js` | `test_gate_reading.SiteGate` |
+| FS-LED-05 | 낱말 고르기 기준(규칙 E6): 명사·동사가 이 장면의 대상·행동에 맞는 구체적인 낱말인지, 높임 정도가 관계와 첫 만남 거리에 맞는지. 이미 자연스러우면 pass(E5). 규칙 글은 모델 맥락 `editing-rules`에 있고 읽기 프롬프트는 가리키기만 한다 | 구현됨 | `docs/design/model-context/editing-rules.md`, `db/prompts/editor_reading.v3.md` | 실행 기록 |
+| FS-LED-06 | `gate_reading` 표 다시 만들기: `prompt_id`(옛 행은 v1)·`proposal_json` 열, 새 상태, 유일 키에 `prompt_id`. 새 프롬프트는 다시 읽고 옛 읽기는 남는다 | 구현됨 | `gate.ensure_tables`·`_migrate_reading_table` | `test_gate_reading.MigrateReadingTable` |
+| FS-LED-07 | 생성 프롬프트 `heroine_reaction.v6`: 규칙 점수 −5(`hurt`)는 서운함이 줄 안에 보여야 하고(수긍·양보·괜찮다는 말만으로는 안 됨), 성격·말투 프로필·관계를 지킨다. 해요체 줄은 문장마다 해요체로 끝내고, 줄마다 말을 바꾼다(규칙 E8·E4, 글은 모델 맥락 `editing-rules`에 있고 생성 프롬프트는 가리키기만 한다). 검토 −5 두 경로(F127)는 그대로 | 구현됨 | `db/prompts/heroine_reaction.v6.md`, `docs/design/model-context/editing-rules.md`, `packet.SCENE_PROMPT_TEMPLATE_ID` | `test_generation_pipeline`, 실행 기록 |
+| FS-LED-08 | `gate withdraw [IDS] --write-manuscript`: 사람이 거절한 승인 줄(검토 관문 이전 승인)이 시드에서 빠지게 한다. 승인 원본 행 삭제 + 시드 다시 만들기 + 후보 rejected를 DB-06 job 하나로 한다 | 구현됨 | `gate.cmd_withdraw` | `test_review_gate` |
+| FS-LED-09 | 고치는 규칙 한 곳: [`docs/design/model-context/editing-rules.md`](../design/model-context/editing-rules.md)(E1 국소 수정 · E2 행동·대상·뜻·문장 순서 유지 · E3 같은 행동의 낱말로만 · E4 모든 판 같은 수정 · E5 초안 우선 · E6 낱말 고르기 · E7 행동 진술 · E8 −5 서운함)가 모델 맥락 묶음(그룹 `rules.editing`)에 sha256으로 고정돼 있다. 읽기 패킷(`modelContext`)과 생성 패킷(`sceneContext.modelContext`)이 같은 글을 `modelctx.block`으로 싣고, 프롬프트는 규칙을 되풀이하지 않고 가리킨다. 예시는 지어낸 줄이다. 글을 바꾸면 `modelctx build`로 색인을 다시 만들고 입력 해시가 바뀐다 | 구현됨 | `docs/design/model-context/editing-rules.md`, `db/tools/modelctx.py`(`SOURCES`·`block`), `gate.reading_packet`, `packet.to_scene_packet` | `test_model_context`, `test_generation_pipeline`, `test_review_gate.ReadFlow` |
+| FS-LED-10 | 행동 진술(규칙 E3·E7): 수정마다 `draftVerb`(span에 적힌 동사 또는 null)·`editedVerb`(`to`에 적힌 동사 또는 null)·`sameAction`을 낸다. `localedit.check_action`이 수정을 버리는 경우: `sameAction`이 true가 아님(`action_changed`), 진술한 동사가 span·`to`에 없음(`verb_not_in_span`·`verb_not_in_replacement`), 동사가 더해지거나 빠짐(`verb_added`·`verb_dropped`), span·`to`에 진술하지 않은 서술어가 있음(`verb_unstated`, 어미 규칙으로 찾음), 두 판이 다른 동사를 진술함(`tier_drift`). 어기면 초안을 둔다(`revise_rejected_overedit`) | 구현됨 | `localedit.check_action`·`predicates`, `gate.validate_reading` | `test_local_edit.Action`, `test_gate_reading` |
+
+### 동작 흐름
+1. `gate read`(패킷에 `modelContext`) → 읽기 답 v3 → `validate_reading`(모양 E002~E009, 국소 수정·행동 진술 검사) → 말투·규칙 검사(수정이 살아남은 경우) → `gate_reading`.
+2. 통과한 읽기(초안을 둔 것 포함)가 `gate export` → 사이트. 사람 결정은 그대로 `gate decide`·`collab pull --accept-reviews`.
+3. 승인 줄을 사람이 거절하면 `gate decide ID reject` 다음 `gate withdraw ID --write-manuscript`(시드 권한 필요).
+
+### 경계와 예외
+- 검사는 구문 수준이다. 낱말 하나가 다른 뜻의 낱말로 바뀌는 것은 못 막는다(프롬프트와 사람 결정 몫).
+- 옛 읽기(v1) 기록은 그대로 읽는다(`prompt_id` v1). 사이트와 `gate export`는 가장 최근 읽기를 쓴다.
+- 이 PR은 게임 규칙·세이브 구조를 바꾸지 않는다. 승격된 줄은 문장만 바뀐다.
 
 ## 등록 명령 · 사전 점검 · 협업 장 규칙 (2026-11-28) · 브랜치 `claude/register-verify`
 

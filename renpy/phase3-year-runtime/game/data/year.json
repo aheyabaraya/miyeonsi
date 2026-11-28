@@ -17856,7 +17856,7 @@
                   {
                     "id": "p3.common.m05.b1.choice.a.line.003",
                     "speaker": "lua",
-                    "text": "가격별로 놓으면 문구가 뒤에 남네요. 저는 그게 조금 아쉬워요.",
+                    "text": "가격별로 놓으면 문구가 뒤에 남네. 나는 그게 조금 아쉬워.",
                     "condition": {
                       "kind": "flag",
                       "scope": "relationship",
@@ -17936,7 +17936,7 @@
                   {
                     "id": "p3.common.m05.b1.choice.b.line.003",
                     "speaker": "lua",
-                    "text": "엽서마다 다른 이야기가 붙는 거군요. 고르던 문구를 그 첫 줄로 두면 좋겠어요.",
+                    "text": "엽서마다 다른 이야기가 붙는 거구나. 고르던 문구를 그 첫 줄로 두면 좋겠어.",
                     "condition": {
                       "kind": "flag",
                       "scope": "relationship",
@@ -17978,7 +17978,7 @@
                   {
                     "id": "p3.common.m05.b1.choice.c.line.002",
                     "speaker": "lua",
-                    "text": "알겠어요. 뒷면 문구는 이어서 고를게요.",
+                    "text": "알겠어. 뒷면 문구는 이어서 고를게.",
                     "condition": {
                       "kind": "flag",
                       "scope": "relationship",
@@ -18540,7 +18540,7 @@
                   {
                     "id": "p3.common.m05.b3.choice.a.line.002",
                     "speaker": "saeyan",
-                    "text": "아, 괜찮아. 고치는 동안 젤 색깔은 나중에 내가 할게.",
+                    "text": "그건 그런데, 장식은 그냥 두는 거야? 좀 아깝다.",
                     "condition": {
                       "kind": "flag",
                       "scope": "relationship",
@@ -27578,7 +27578,7 @@
                   {
                     "id": "p3.m16.meet.b1.choice.c.line.002",
                     "speaker": "m16",
-                    "text": "천천히 보셔도 돼요. 결정은 그다음에 해도 늦지 않아요.",
+                    "text": "천천히 보셔도 돼요. 어느 쪽이 나을지, 같이 정해 주면 좋겠어요.",
                     "textKey": "p3.m16.meet.b1.choice.c.line.002"
                   }
                 ],
@@ -27717,7 +27717,7 @@
                   {
                     "id": "p3.m16.meet.b2.choice.c.line.002",
                     "speaker": "m16",
-                    "text": "천천히 보셔도 돼요. 마음에 걸리는 곳이 생기면 말씀해 주세요.",
+                    "text": "이 쪽에서 보니까 또 다르네요. 천천히 보셔도 괜찮아요.",
                     "textKey": "p3.m16.meet.b2.choice.c.line.002"
                   }
                 ],

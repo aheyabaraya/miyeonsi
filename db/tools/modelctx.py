@@ -3,7 +3,7 @@
 The pack holds pointers, not copies: each source stays where its owner keeps it, and the index records its path,
 sha256 and size. `build` writes docs/design/model-context/index.json; `check` fails when a source changed without a
 rebuild (so a generator never reads rules that differ from the pinned ones); `load` returns the text of selected
-groups for a packet, after the same check.
+groups for a packet, after the same check; `block` wraps that for a packet (hash, pins and text).
 
 Usage:
   python3 -m db.tools.modelctx build
@@ -30,6 +30,9 @@ SOURCES = [
     ('rules.relations', 'relations', 'db/voice/relations.json', '관계와 말투 시간표 원본(3명 확정, 13명 미정).'),
     ('rules.calendar', 'calendar-slot', 'db/seed/calendar_slot.jsonl', '달력 칸.'),
     ('rules.calendar', 'calendar-entry', 'db/seed/calendar_entry.jsonl', '달력 항목.'),
+    ('rules.editing', 'editing-rules', 'docs/design/model-context/editing-rules.md',
+     '고치는 규칙: 국소 수정, 행동 유지(같은 행동의 낱말만), 모든 판에 같은 수정, 초안 우선, 낱말 고르기, −5 서운함. '
+     '편집자 읽기와 반응 생성이 같은 글을 읽는다.'),
     ('personas', 'mbti-readme', 'docs/research/mbti/types/README.md', '유형 문서 틀과 근거 표시.'),
 ] + [('personas', f'mbti.{t}', f'docs/research/mbti/types/{t}.md', '유형 문서(성격·말버릇 근거).')
      for t in ('ENFJ', 'ENFP', 'ENTJ', 'ENTP', 'ESFJ', 'ESFP', 'ESTJ', 'ESTP',
@@ -85,6 +88,18 @@ def load(groups):
         raise SystemExit('MODELCTX_DRIFT ' + '; '.join(problems))
     doc = json.loads(INDEX.read_text(encoding='utf-8'))
     return {e['id']: (ROOT / e['path']).read_text(encoding='utf-8') for e in doc['sources'] if e['group'] in groups}
+
+
+def block(groups):
+    """The packet block for a model run: {packHash, groups, pinned, rules}. `rules` is the text of the pinned sources
+    of the given groups ({id: text}); `pinned` lists those sources with their sha256 (so the input hash of the run
+    changes when a rule changes). Refuses a drifted pack, like `load`."""
+    groups = set(groups)
+    rules = load(groups)
+    doc = json.loads(INDEX.read_text(encoding='utf-8'))
+    return {'packHash': doc['packHash'], 'groups': sorted(groups),
+            'pinned': [{'id': e['id'], 'sha256': e['sha256']} for e in doc['sources'] if e['group'] in groups],
+            'rules': rules}
 
 
 def main(argv):

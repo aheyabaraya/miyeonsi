@@ -1,6 +1,6 @@
 {
  "schema": "miyeonsi.model_context.v1",
- "packHash": "a8b7b3c596534173a48513482911cf1f1ca9f5e8b030891f0b21da693fa88365",
+ "packHash": "59cd4537273e910ccf56e3293dcf6cdcb1f73d7a6612be4c0e859afaeb5f2d7a",
  "sources": [
   {
    "id": "gdd.extracted",
@@ -89,6 +89,14 @@
    "sha256": "cf93a826c81c472aaed35db979b323af4d4303263fb08c7fca06cde99d2ec805",
    "bytes": 8098,
    "note": "달력 항목."
+  },
+  {
+   "id": "editing-rules",
+   "group": "rules.editing",
+   "path": "docs/design/model-context/editing-rules.md",
+   "sha256": "c80064d6b1604344341f8cc08067a85d5c355841ed751f6efdce4ede1de5483f",
+   "bytes": 6564,
+   "note": "고치는 규칙: 국소 수정, 행동 유지(같은 행동의 낱말만), 모든 판에 같은 수정, 초안 우선, 낱말 고르기, −5 서운함. 편집자 읽기와 반응 생성이 같은 글을 읽는다."
   },
   {
    "id": "mbti-readme",
