@@ -36,10 +36,10 @@ class Client:
         self.key = key
         self.opener = opener or urllib.request.urlopen
 
-    def request(self, path, *, method='GET', body=None, content_type='application/json'):
+    def request(self, path, *, method='GET', body=None, content_type='application/json', prefer='return=minimal'):
         data = None if body is None else (json.dumps(body).encode('utf-8') if content_type == 'application/json' else body)
         headers = {'apikey': self.key, 'Authorization': 'Bearer ' + self.key,
-                   'Content-Type': content_type, 'Prefer': 'return=minimal'}
+                   'Content-Type': content_type, 'Prefer': prefer}
         req = urllib.request.Request(self.url + path, data=data, headers=headers, method=method)
         try:
             with self.opener(req) as response:

@@ -1043,6 +1043,13 @@ def parser():
                         '(a deploy build must never use it)')
     q = sub.add_parser('config-check', help='read a config.js on stdin (the live one in deploy.sh); exit 1 if it is empty')
     q = sub.add_parser('guard'); q.add_argument('--dir', required=True)
+    q = sub.add_parser('chapters', help='the change-store chapter rule generated from the event table (chapters.py)')
+    chapter_actions = q.add_subparsers(dest='action', required=True)
+    c = chapter_actions.add_parser('check', help='offline rule check; --remote also reads the deployed lookup and reports drift')
+    c.add_argument('--remote', action='store_true', help='read public.collab_chapters through the service key (read only)')
+    chapter_actions.add_parser('sql', help='print the idempotent upsert of the current event table')
+    c = chapter_actions.add_parser('sync', help='upsert missing/changed chapters; a dry run unless --apply (a remote write)')
+    c.add_argument('--apply', action='store_true')
     q = sub.add_parser('pull')
     q.add_argument('--since'); q.add_argument('--chapter'); q.add_argument('--batch')
     q.add_argument('--dry-run', action='store_true'); q.add_argument('--no-apply', action='store_true')
@@ -1082,6 +1089,15 @@ def main(argv=None):
             for item in result['files']:
                 print(f"{item['bytes']:>10}  {item['path']}", file=sys.stderr)
             return 0 if result['ok'] else 1
+        elif args.command == 'chapters':
+            from db.tools.collab import chapters
+            if args.action == 'sql':
+                print(chapters.render_upsert_sql(chapters.expected_rows()), end='')
+                return 0
+            result = chapters.check(args.remote) if args.action == 'check' else chapters.sync(apply=args.apply)
+            if args.action == 'check' and not result['ok']:
+                print(json.dumps(result, ensure_ascii=False))
+                return 1
         elif args.command == 'pull':
             from db.tools.collab import pull
             result = pull.run(args)

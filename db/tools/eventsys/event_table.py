@@ -11,6 +11,7 @@ template for `common_slots`, the heroine template for `heroine_short`). No tool 
 """
 import json
 import pathlib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 PATH = ROOT / 'docs/design/scene-fill/event-table.json'
@@ -167,6 +168,130 @@ def load_scenes(staged=None, path=None):
         raise EventTableError('scene file has events missing from the event table: ' + ', '.join(stray))
     merged['events'] = [by_id[r['eventID']] for r in load(path)['events'] if r['eventID'] in by_id]
     return merged
+
+
+EVENT_ID = re.compile(r'^ev\.[0-9]{4}-[0-9]{2}(\.[a-z0-9]+)+$')
+DATE = re.compile(r'^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+
+
+def _jsonl(name):
+    path = ROOT / 'db/seed' / (name + '.jsonl')
+    return [json.loads(l) for l in path.read_text(encoding='utf-8').splitlines() if l.strip()]
+
+
+def status(path=None):
+    """{design event ID: 'registered' | 'scenes' | 'seeded'}: how far each event is through the chain.
+
+    registered = table row, template, lines stub, relation source (no scene draft yet); scenes = the scene file has it;
+    seeded = the seed has its game event (the game plays it)."""
+    scene_ids = {e['eventID'] for rel in scene_files(path) for e in json.loads((ROOT / rel).read_text(encoding='utf-8'))['events']}
+    seeded = {r['event_id'] for r in _jsonl('event')}
+    return {row['eventID']: 'seeded' if row['gameEventID'] in seeded else 'scenes' if row['eventID'] in scene_ids
+            else 'registered' for row in load(path)['events']}
+
+
+def drafted_entries(path=None):
+    """Rows whose scene draft exists (state `scenes` or `seeded`): the events the scene tools, the voice report and the
+    collab site show. A registered skeleton has no scene draft yet and is left out."""
+    state = status(path)
+    return [row for row in load(path)['events'] if state[row['eventID']] != 'registered']
+
+
+def check(path=None):
+    """Consistency of the registry with every file it names (the event-table step of the pre-merge command).
+
+    Returns a list of problems; [] means the table, its templates, lines files, scene files, calendar, relation
+    source and agent registry agree. Checks the contract, not the creative content."""
+    from . import model
+    problems = []
+    data = load(path)
+    seed_casts = {r['cast_id']: r for r in _jsonl('cast')}
+    calendar = {r['entry_id']: r['date'] for r in _jsonl('calendar_entry')}
+    relations = {r['castID']: r for r in json.loads((ROOT / 'db/voice/relations.json').read_text(encoding='utf-8'))['casts']}
+    registry = json.loads((ROOT / 'db/agent_registry.json').read_text(encoding='utf-8'))
+    registered = {kind: {r['castID'] for r in registry[kind]} for kind in ('persona', 'voice')}
+    templates = {e['eventID']: e for e in model.registered_events()}
+    for slot, cid in data['commonSlots'].items():
+        if cid not in seed_casts:
+            problems.append(f'commonSlots {slot}: {cid} is not a seed cast')
+    owned = [(p, r['eventID']) for r in data['events'] for p in r['ownedPrefixes']]
+    owned += [(p, 'extraOwnedPrefixes') for p in data.get('extraOwnedPrefixes', [])]
+    for i, (a, who_a) in enumerate(owned):
+        for b, who_b in owned[i + 1:]:
+            if a == b or a.startswith(b + '.') or b.startswith(a + '.'):
+                problems.append(f'owned prefixes overlap: {a} ({who_a}) and {b} ({who_b})')
+    new_days, scene_ids = {}, {}
+    for rel in scene_files(path):
+        for e in json.loads((ROOT / rel).read_text(encoding='utf-8'))['events']:
+            scene_ids[e['eventID']] = e
+    for row in data['events']:
+        eid = row['eventID']
+        if not EVENT_ID.match(eid) or eid[3:10] != row['monthKey']:
+            problems.append(f'{eid}: eventID must be ev.<YYYY-MM>.<name> and start with its monthKey {row["monthKey"]}')
+        if not re.fullmatch(r'm[0-9]{2}', row['prefix']):
+            problems.append(f'{eid}: prefix {row["prefix"]} must be m<NN>')
+        for key in ('sceneFile', 'linesFile') + (('templateFile',) if row['kind'] == 'heroine_short' else ()):
+            if not (ROOT / row[key]).is_file():
+                problems.append(f'{eid}: {key} {row[key]} does not exist')
+        cal = row['calendar']
+        if not DATE.match(cal['date']) or not cal['entryID'].endswith(cal['date']):
+            problems.append(f'{eid}: calendar date {cal["date"]} does not match entry {cal["entryID"]}')
+        if cal['where'] not in ('after', 'before'):
+            problems.append(f'{eid}: calendar.where must be after or before')
+        new = cal.get('newEntry')
+        if new:
+            if new['entry_id'] != cal['entryID'] or new['date'] != cal['date']:
+                problems.append(f'{eid}: calendar.newEntry differs from the calendar slot')
+            if cal['entryID'] in new_days:
+                problems.append(f'{eid}: calendar day {cal["entryID"]} is also created by {new_days[cal["entryID"]]}')
+            new_days[cal['entryID']] = eid
+        elif cal['entryID'] not in calendar:
+            problems.append(f'{eid}: calendar entry {cal["entryID"]} is not in the seed and the row creates none (newEntry)')
+        if row['monthKey'] != cal['date'][:7]:
+            problems.append(f'{eid}: monthKey {row["monthKey"]} differs from the calendar date {cal["date"]}')
+        lines = ROOT / row['linesFile']
+        if lines.is_file():
+            doc = json.loads(lines.read_text(encoding='utf-8'))
+            bound = set(slot_cast(row, path).values())
+            if doc.get('eventID') != eid:
+                problems.append(f'{eid}: lines file names {doc.get("eventID")}')
+            if not set(doc.get('registers', {})) <= bound:
+                problems.append(f'{eid}: lines file registers {sorted(set(doc["registers"]) - bound)} are not cast in this event')
+        template = templates.get(eid)
+        if template is None:
+            problems.append(f'{eid}: no calculator template (db/tools/eventsys model.registered_events)')
+        else:
+            if template['monthKey'] != row['monthKey']:
+                problems.append(f'{eid}: template monthKey {template["monthKey"]} differs')
+            beat_ids = [b['beatID'] for b in template['beats']]
+            if row['kind'] == 'heroine_short' and (template.get('date') != cal['date'] or
+                                                    any(not b.startswith(row['prefix'] + '.b') for b in beat_ids)):
+                problems.append(f'{eid}: template date or beat IDs do not match the table row ({row["prefix"]}.b<K>)')
+            if eid in scene_ids:
+                drafted = [s['sceneID'] for s in scene_ids[eid]['scenes'] if s['kind'] == 'beat']
+                if sorted(drafted) != sorted(beat_ids):
+                    problems.append(f'{eid}: scene beats {sorted(drafted)} differ from template beats {sorted(beat_ids)}')
+        if row['kind'] != 'heroine_short':
+            continue
+        cid = row['castID']
+        if cid not in seed_casts:
+            problems.append(f'{eid}: {cid} is not a seed cast')
+        elif row['prefix'] != 'm' + cid.split('.')[1]:
+            problems.append(f'{eid}: prefix {row["prefix"]} must be m{cid.split(".")[1]} for {cid}')
+        if row['castSlots'] != {'@main': cid}:
+            problems.append(f'{eid}: castSlots must be {{"@main": "{cid}"}}')
+        rel_row = relations.get(cid)
+        if rel_row is None:
+            problems.append(f'{eid}: db/voice/relations.json has no row for {cid}')
+        else:
+            meeting = rel_row['firstMeeting']
+            if meeting.get('event') != row['gameEventID'] or meeting.get('date') != cal['date']:
+                problems.append(f'{eid}: relation source first meeting {meeting.get("event")} {meeting.get("date")} '
+                                f'differs from {row["gameEventID"]} {cal["date"]}')
+        for kind, ids in registered.items():
+            if cid not in ids:
+                problems.append(f'{eid}: db/agent_registry.json has no {kind} entry for {cid}')
+    return problems
 
 
 def split_scenes(merged, path=None):

@@ -108,4 +108,10 @@
 - `gate_reading` 표 개정: `prompt_id`·`proposal_json` 열과 새 상태. 읽기 프롬프트 파일을 제자리에서 고치면 캐시가 낡는다(키는 `prompt_id`): 고치면 새 판으로 올린다(이번에 `editor_reading.v3`). 규칙 글(`editing-rules.md`)을 고치면 `modelctx build`로 색인을 다시 만들어야 하고(안 하면 `MODELCTX_DRIFT`로 멈춤) 읽기·생성 입력 해시가 바뀐다
 - 승인 줄(검토 관문 이전 승인)을 사람이 거절하면 `gate decide ID reject`만으로는 시드에 그 줄이 남는다. `gate withdraw ID --write-manuscript`가 승인 원본 행을 빼고 시드를 다시 만든다
 - 생성 프롬프트 `heroine_reaction.v6`(−5 서운함)와 생성 패킷의 `sceneContext.modelContext`(고치는 규칙 글)로 장면 생성 패킷 입력 해시가 전부 바뀌었다. 옛 녹음은 낡아 건너뛰므로 다시 녹음한 것만 재생된다
-
+- 등록 명령·사전 점검(2026-11-28, [#register-verify](../parts/register-verify.md)): 새 히로인과 새 히로인 사건은 `python3 -m db.tools.register heroine|event`가 한 거래로 더한다(ID 전 등록부 대조 → 정본 쓰기 길 → 파생 파일 재생성 → 저장 호환 초안 → 사전 점검 → 바뀐 파일만 한꺼번에 쓰기, `--dry-run`은 diff만). 사건은 껍데기(장면·줄 없음)로 등록되고 다음 칸은 `scene-gen`이다. **시드·등록부·내용을 건드린 PR은 `python3 -m db.tools.verify`(또는 `scripts/premerge.sh`) 표를 붙인다**(21단계, 약 45초, Ren'Py 불필요)
+- 저장 호환 승인 줄: `register`가 배역을 더하면 `save_compat.py draft`가 인벤토리와 `mapped` 이전 줄을 쓰고 `approvedBy`를 `NEEDS-APPROVAL-REFERENCE: …`로 둔다. 사람이 진짜 승인 근거로 바꾸기 전에는 `save_compat.py check`가 실패한다(= 병합 불가)
+- 시험 기대값은 데이터에서 나온다: 사건·선택·달력 날·배역 개수는 사건 표·시드·짧은 결말 원본에서 구한다(`tests/phase3/derived.py`). 개수를 손으로 다시 박지 않는다. 옛 51사건·101선택·125조건 노드만 얼린 값이다
+- 협업 사이트 장 규칙은 사건 표에서 나온다(`collab_chapters` 조회표, 마이그레이션 `20261128020000_collab_chapter_lookup.sql`). 새 사건은 마이그레이션이 아니라 `collab chapters sync --apply`(커맨더·Founder 몫)다. 배포된 쪽과의 차이는 `collab chapters check --remote`가 읽기만 해서 보고한다
+- **적용 대기**: 마이그레이션 `20261128020000_collab_chapter_lookup.sql`은 아직 원격에 적용되지 않았다(이 저장소 도구는 원격에 쓰지 않는다). 적용 전에는 사이트가 옛 제약(`20261128010000`)으로 동작한다
+- 등록된 껍데기 사건(`eventsys event-table`의 상태 `registered`)은 장면 초안이 없어 장면 도구·말투 보고·협업 사이트·`gate`에는 아직 보이지 않는다(`event_table.drafted_entries`). `linereview`는 이런 사건을 건너뛴다
+- 등록은 관계 원본을 바꾸므로 모델 맥락 묶음 해시가 바뀌고(#63부터 생성 패킷에 들어간다) 그 해시로 녹음한 재생 시험이 낡아 건너뛴다. 증명 사건(`ev.2024-04.m13.meet`)이 모아 반응 재생(`test_heroine_reactions_replay_through_ingest`) 하나를 건너뜀으로 바꿨다. 다시 녹음하려면 모델 실행(`generate --record`)이 든다

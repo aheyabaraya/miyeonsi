@@ -361,7 +361,7 @@ class CollabTests(unittest.TestCase):
                                      'review'})
         self.assertEqual(data['review'], [])   # review gate queue only with --review-queue
         self.assertEqual(data['schema'], 'collab.site.v2')
-        self.assertEqual(len(data['chapters']), len(__import__('db.tools.eventsys.event_table', fromlist=['x']).entries()))
+        self.assertEqual(len(data['chapters']), len(__import__('db.tools.eventsys.event_table', fromlist=['x']).drafted_entries()))   # a registered skeleton has no scene draft yet
         self.assertEqual(sum(len(c['scenes']) for c in data['chapters']), sum(len(e['scenes']) for e in __import__('db.tools.eventsys.event_table', fromlist=['x']).load_scenes()['events']))
         forbidden = {'voiceRules', 'voiceRuleFamilies', 'voiceCtx', 'stageRanges', 'choiceAxis', 'score', 'scores', 'graph'}
         def walk(value):

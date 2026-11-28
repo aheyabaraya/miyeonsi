@@ -1356,3 +1356,41 @@ flowchart LR
 - 새 판(speech tier)이 생기면 `candidateLines` 키만 늘면 된다(검사는 판 이름을 모른다).
 - 낱말 뜻 비교(같은 행동인지)는 이 검사 밖이다. 모델의 진술(`sameAction`)이 대신하고, 검사는 진술이 글에 묶여 있고(`draftVerb`가 span에, `editedVerb`가 `to`에 있음) 서로 맞는지만 본다. 서술어 찾기는 어미 규칙이라 해체 어간(봐·줘)은 못 본다. 사전·형태소 분석이나 두 번째 모델 판정을 더하려면 새 결정이 필요하다.
 - 고치는 규칙을 바꾸려면 `editing-rules.md`를 고치고 `modelctx build`로 색인을 다시 만든다(입력 해시가 바뀌어 읽기·생성이 다시 돈다). 프롬프트에 규칙을 되풀이해 적지 않는다.
+
+## 등록 명령 · 사전 점검 · 협업 장 규칙 구조 (2026-11-28)
+
+Founder 지시: 새 히로인·새 사건 등록과 병합 전 점검을 사람의 기억이 아니라 도구가 하게 한다. 설계도: [`#register-verify`](design-book/parts/register-verify.md).
+
+### 책임
+맡는 것: ID 등록부 대조·할당(`register/ids.py`), 한 거래(`register/core.py`: 임시 복사본, diff, 한꺼번에 쓰기·되돌리기), 사건·히로인 등록(`register/event.py`·`heroine.py`), 파생 파일 재생성 순서(`register/regen.py`), 저장 호환 초안(`save_compat.py draft`), 사전 점검(`db/tools/verify.py`), 사건 표 일관성 점검(`event_table.check`), 협업 장 규칙(`collab/chapters.py`).
+맡지 않는 것: 점수·말투·관계 규칙 자체, 모델 호출, 원격 쓰기, 장면·줄 글, 저장 호환 승인.
+
+```mermaid
+flowchart LR
+  CLI["register heroine / event"] --> ID["ID 등록부 대조"]
+  ID --> SC["임시 복사본"]
+  SC --> W["정본 쓰기 길<br/>사건 표·템플릿·줄 껍데기·관계 원본·relgen 시드 쓰기"]
+  W --> RG["파생 파일 재생성<br/>yeardb export · 모델 맥락 · 점수 표 · 호감 범위 · 말투 보고 · 페르소나"]
+  RG --> CP["저장 호환 초안<br/>인벤토리 + NEEDS-APPROVAL-REFERENCE"]
+  CP --> V["사전 점검 21단계"]
+  V -- 통과 --> WR["바뀐 파일만 한꺼번에 쓰기"]
+  V -- 실패 --> X["아무것도 쓰지 않음"]
+  ET["사건 표"] --> CH["collab chapters<br/>조회표 · 드리프트"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| 등록 요청 | 사람·세션 | `register` | 인자(히로인·날짜·관계·장소·달) |
+| 거래 결과 | `register` | 저장소 | 바뀐 파일 집합(추가·수정·삭제), 체크리스트(한 일·사람이 할 일·다음 칸) |
+| 사전 점검 표 | `db.tools.verify` | 사람·PR 본문·`register` | 행: 단계·상태(PASS·FAIL·SKIP·HOLD)·종료 코드·초·설명, 종료 코드 0/1 |
+| 저장 호환 초안 | `save_compat.py draft` | 사람(승인 근거 적기) | 인벤토리 파일 + `mapped` 이전 줄(`approvedBy` 표식) |
+| 장 조회표 `collab_chapters` | `collab chapters sql`·`sync` | 변경함의 외래 키·트리거 | 행: 장(사건 ID)·비트 접두사·틀 종류·게임 사건 ID·달 |
+
+### 정본과 다시 만드는 것
+정본: 사건 표, 템플릿, 관계 원본, 시드, 저장 호환 데이터. 다시 만드는 것: 점수 표, 호감 범위, 모델 맥락 묶음, 말투 보고, 페르소나 요약, 게임 자료. `register`는 정본을 정본의 쓰기 길로만 쓰고 파생 파일은 그 도구가 다시 만든다.
+
+### 확장할 때
+- 새 점검 단계는 `verify.steps()`에 한 줄과 파서 하나다.
+- 새 히로인 사건의 틀(`heroine_short` 말고)은 `register event --template`에 더하고 사건 표 종류 목록에 더한다.
+- 다시 만드는 파일이 늘면 `regen.STEPS`에 (점검, 쓰기) 쌍을 더한다.

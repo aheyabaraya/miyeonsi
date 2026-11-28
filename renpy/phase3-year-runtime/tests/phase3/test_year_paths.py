@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paths as p
+import derived
 from paths import core
 
 START_TIME = time.monotonic()
@@ -73,9 +74,10 @@ class AnnualLegalPaths(unittest.TestCase):
 
     def test_000_immutable_authored_contract_and_explicit_B(self):
         global SOURCE_FIELD_COUNT
-        # 51 draft events + 30 scene-fill events (seed-authored: 4 prototype events, one game event per scene)
-        self.assertEqual(len(self.catalog['events']), 58)  # F16: 30 scene events merged into 4, + 2 quick endings (#52), + 1 heroine first meeting (event table)
-        self.assertEqual(len(self.catalog['choiceIDs']), 101 + 66 + 12 + 6)  # + 12 quick-ending choices (#52) + 2 beats x 3 (event table)
+        # Counts derived from the event table, the quick-ending source and the seed (tests/phase3/derived.py).
+        want = derived.expected(json.loads((p.ROOT / 'game/data/year.json').read_text(encoding='utf-8')))
+        self.assertEqual(len(self.catalog['events']), want['events'])
+        self.assertEqual(len(self.catalog['choiceIDs']), want['choices'])
         self.assertIn('p3.saeyan.project.choice.sound.lake', self.catalog['choiceIDs'])
         self.assertIn('p3.saeyan.project.choice.sound.library', self.catalog['choiceIDs'])
         self.assertEqual([self.catalog['calendar'][i]['date'] for i in self.catalog['calendarOrder']],

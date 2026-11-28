@@ -70,21 +70,13 @@ class Table(unittest.TestCase):
         self.assertEqual([e['eventID'] for e in model.events()],
                          [e['eventID'] for e in model.registered_events()][:4])
 
-    def test_change_store_constraints_accept_every_table_event(self):
-        """The Supabase change store checks chapter and scene IDs in SQL; the latest migration must accept every
-        event and scene of the table (the first site decision for ev.2024-03.m12.meet failed on the old list)."""
-        import re
-        sql = (REPO / 'tools/collab-site/supabase/migrations/20261128010000_event_table_chapters.sql').read_text(encoding='utf-8')
-        chapter = re.search(r"chapter ~ '([^']+)'", sql).group(1).replace('[.]', '\\.')
-        scene = re.search(r"scene_id ~ '([^']+)'", sql).group(1).replace('[.]', '\\.')
-        for event in event_table.load_scenes()['events']:
-            self.assertRegex(event['eventID'], chapter)
-            for item in event['scenes']:
-                sid = item['sceneID']
-                self.assertRegex(sid, scene)
-                belongs = (sid.startswith(event['eventID'] + '.') or sid[1:3] == event['eventID'][8:10]
-                           or '.' + sid.split('.')[0] + '.' in event['eventID'])
-                self.assertTrue(belongs, (event['eventID'], sid))
+    def test_change_store_rule_accepts_every_table_event(self):
+        """The Supabase change store reads its chapter rule from the lookup generated from this table
+        (db/tools/collab/chapters.py, migration 20261128020000); every event and scene of the table passes it, drafted
+        or not (the first site decision for ev.2024-03.m12.meet failed on the old hand-written list)."""
+        from db.tools.collab import chapters
+        self.assertEqual(chapters.rule_problems(), [])
+        self.assertEqual(event_table.check(), [])
 
     def test_a_malformed_row_is_refused(self):
         import tempfile
