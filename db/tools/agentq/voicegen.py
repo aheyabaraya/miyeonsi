@@ -148,3 +148,72 @@ def apply_proposal(ctx, run_id):
         (repo / doc_rel).write_text(p['voiceMd'].rstrip() + '\n', encoding='utf-8')
     print(f'VOICEGEN_APPLIED run={run_id} profiles=13 docs=13')
     return 0
+
+
+REVIEW_PROMPT_ID = 'voice_profile_review.v1'
+REVIEW_KIND = 'voice_profile_review'
+VERDICTS = ('pass', 'revise', 'reject')
+
+
+def validate_review(text, h):
+    obj = _final(text) if not text.lstrip().startswith('{') else output.extract_json_object(text)
+    if set(obj) != {'outputSchemaVersion', 'kind', 'packetHash', 'reviews'}:
+        raise FormatError('V002', 'voice review shape mismatch')
+    if obj['outputSchemaVersion'] != 1 or obj['kind'] != REVIEW_KIND or obj['packetHash'] != h:
+        raise FormatError('V003', 'voice review version, kind or packetHash mismatch')
+    rv = obj['reviews']
+    if not isinstance(rv, list) or sorted(r.get('mbti') for r in rv if isinstance(r, dict)) != sorted(PENDING_MBTI):
+        raise FormatError('V005', 'reviews must cover the 13 types exactly once')
+    for r in rv:
+        if set(r) != {'mbti', 'verdict', 'note'} or r['verdict'] not in VERDICTS:
+            raise FormatError('V006', f'review shape or verdict invalid for {r.get("mbti")}')
+        if not isinstance(r['note'], str) or not r['note'].strip() or len(r['note']) > 300:
+            raise FormatError('V010', f'review note must be 1-300 characters for {r["mbti"]}')
+    return obj
+
+
+def cmd_review(ctx, canned=None, record_dir=None, timeout=None):
+    """Model read-review of the 13 generated profiles and voice documents. Records only; nothing is changed.
+    The route is the global --route (a claude route runs with tools disabled: no file writes from a headless run)."""
+    execution = dict(ctx.execution) if getattr(ctx, 'execution', None) else {'host': 'native-grok', 'provider': 'grok', 'model': 'grok-4.6', 'effort': 'xhigh'}
+    repo = _repo(ctx)
+    prompt_bytes = (repo / 'db' / 'prompts' / f'{REVIEW_PROMPT_ID}.md').read_bytes()
+    profs = {}
+    for m in PENDING_MBTI:
+        p = json.loads((repo / 'db/voice/profiles' / f'type.{m}.voice.json').read_text(encoding='utf-8'))
+        profs[m] = {'profile': {k: p[k] for k in ('basis', 'habits', 'forbidden', 'status', 'origin')},
+                    'voiceMd': (repo / p['voiceDoc']).read_text(encoding='utf-8'),
+                    'typeDoc': (repo / 'docs/research/mbti/types' / f'{m}.md').read_text(encoding='utf-8')}
+    import sys
+    sys.path.insert(0, str(repo))
+    from db.tools import modelctx
+    packet = {'reviewPacketVersion': 1, 'rules': modelctx.load({'rules.voice'}), 'profiles': profs}
+    bundle = {'packet': packet, 'prompt': {'templateID': REVIEW_PROMPT_ID, 'sha256': sha256_bytes(prompt_bytes)},
+              'outputSchemaVersion': 1, 'execution': execution}
+    h = input_hash(bundle)
+    prompt = (prompt_bytes.decode('utf-8')
+              .replace('{{packet}}', json.dumps(packet, ensure_ascii=False, sort_keys=True, separators=(',', ':')))
+              .replace('{{inputHash}}', h))
+    try:
+        run_id, receipt = runner.run(prompt, h, 'voicereview', execution, str(repo), ctx.runs_dir, canned=canned,
+                                     record_dir=record_dir, timeout=timeout, meta={'kind': REVIEW_KIND})
+    except AgentqError as e:
+        print(f'VOICEREVIEW not_run {e.code}: {e.message}')
+        return 1
+    if not (receipt.get('exit_code') == 0 and receipt.get('status') == 'provider_completed'):
+        print(f'VOICEREVIEW route_failed status={receipt.get("status")} run={run_id}')
+        return 1
+    raw = runner.agent_text(ctx.runs_dir, run_id, receipt.get('provider'))
+    try:
+        obj = validate_review(raw, h)
+    except FormatError as e:
+        print(f'VOICEREVIEW format_failed {e.code}: {e.message} run={run_id}')
+        return 1
+    out = pathlib.Path(ctx.runs_dir) / 'voicegen' / f'{run_id}.review.json'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({'runID': run_id, 'inputHash': h, 'outputSha256': sha256_text(raw),
+                               'reportedModelIDs': receipt.get('reported_model_ids'), 'reviewedAt': utc_now(),
+                               'reviews': obj['reviews']}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    counts = {v: sum(1 for r in obj['reviews'] if r['verdict'] == v) for v in VERDICTS}
+    print(f'VOICEREVIEW run={run_id} verdicts={counts} file={out}')
+    return 0

@@ -1,3 +1,16 @@
 {"cast_id":"cast.01","role_mbti":"ENFP","relation":"peer","speaker_id":"saeyan","actor_id":"actor.saeyan","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":1}
 {"cast_id":"cast.04","role_mbti":"INFP","relation":"senior","speaker_id":"lua","actor_id":"actor.lua","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":4}
 {"cast_id":"cast.08","role_mbti":"ISTP","relation":"peer","speaker_id":"natsu","actor_id":"actor.natsu","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":8}
+{"cast_id":"cast.02","role_mbti":"INFJ","relation":"peer","speaker_id":"m02","actor_id":"actor.m02","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":102}
+{"cast_id":"cast.03","role_mbti":"ISFJ","relation":"peer","speaker_id":"m03","actor_id":"actor.m03","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":103}
+{"cast_id":"cast.05","role_mbti":"ISFP","relation":"peer","speaker_id":"m05","actor_id":"actor.m05","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":105}
+{"cast_id":"cast.06","role_mbti":"ISTJ","relation":"ta","speaker_id":"m06","actor_id":"actor.m06","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":106}
+{"cast_id":"cast.07","role_mbti":"ENTJ","relation":"senior","speaker_id":"m07","actor_id":"actor.m07","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":107}
+{"cast_id":"cast.09","role_mbti":"ESFP","relation":"peer","speaker_id":"m09","actor_id":"actor.m09","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":109}
+{"cast_id":"cast.10","role_mbti":"ESTP","relation":"peer","speaker_id":"m10","actor_id":"actor.m10","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":110}
+{"cast_id":"cast.11","role_mbti":"ENTP","relation":"peer","speaker_id":"m11","actor_id":"actor.m11","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":111}
+{"cast_id":"cast.12","role_mbti":"ENFJ","relation":"peer","speaker_id":"m12","actor_id":"actor.m12","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":112}
+{"cast_id":"cast.13","role_mbti":"INTJ","relation":"peer","speaker_id":"m13","actor_id":"actor.m13","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":113}
+{"cast_id":"cast.14","role_mbti":"INTP","relation":"peer","speaker_id":"m14","actor_id":"actor.m14","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":114}
+{"cast_id":"cast.15","role_mbti":"ESTJ","relation":"senior","speaker_id":"m15","actor_id":"actor.m15","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":115}
+{"cast_id":"cast.16","role_mbti":"ESFJ","relation":"peer","speaker_id":"m16","actor_id":"actor.m16","assignment_kind":null,"assignment_status":"pilot_provisional","display_order":116}

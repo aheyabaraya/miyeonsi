@@ -180,7 +180,7 @@ def apply_proposal(ctx, run_id):
                                       'casualFrom': t['casualFrom'], 'decisions': ['F132'], 'noteKo': t['noteKo']}
                                      for t in c['timeline']]})
         new_cast.append({'cast_id': cast_id, 'role_mbti': c['mbti'], 'relation': c['relation'], 'speaker_id': speaker,
-                         'actor_id': None, 'assignment_kind': 'generated_prototype', 'assignment_status': 'generated',
+                         'actor_id': None, 'assignment_kind': None, 'assignment_status': 'pilot_provisional',
                          'display_order': 100 + int(mid[1:])})
         new_assign.append({'cast_id': cast_id, 'seq': 0, 'member_id': mid, 'status': 'approved',
                            'reason': 'generated prototype heroine (Founder 2026-11-28 「13명 지금 3명처럼 만들어오세요」)',
@@ -196,4 +196,88 @@ def apply_proposal(ctx, run_id):
     # Seed rows (cast, assignment, asset, speaker) are not written here: each actor needs a layout (actor_layout)
     # with its expression assets first. The generated casts live in relations.json until then.
     print(f'RELGEN_APPLIED run={run_id} casts={len(new_rel)} relations.json (seed rows not written)')
+    return 0
+
+
+def seed_casts(ctx):
+    """Write the seed rows for the generated casts in relations.json (Founder 2026-11-28, 「16명 전부 처리」):
+    cast, cast_member_assignment, cast_asset, speaker, actor_layout, and the derived portrait revisions (game root,
+    rights private_only: drafting use under AGENTS.md 2026-10-10). Refuses to run twice (rows must not exist)."""
+    repo = _repo(ctx)
+    seed = repo / 'db' / 'seed'
+    rel = json.loads((repo / 'db' / 'voice' / 'relations.json').read_text(encoding='utf-8'))
+    gen = [c for c in rel['casts'] if c.get('status') == 'generated']
+    existing = {json.loads(l)['cast_id'] for l in (seed / 'cast.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()}
+    if any(c['castID'] in existing for c in gen):
+        print('SEED_CASTS rows already present; stop')
+        return 1
+    deriv = json.loads((repo / 'docs/design/actor-portraits/derivation.json').read_text(encoding='utf-8'))
+    dmap = {p['member']: p for p in deriv['portraits']}
+    members = {}
+    for l in (seed / 'member.jsonl').read_text(encoding='utf-8').splitlines():
+        if l.strip():
+            r = json.loads(l); members[r['member_id']] = r
+    layout_keys = ['actorID', 'speakerID', 'gameCastID', 'canonicalMemberID', 'canvas', 'displaySize', 'anchor', 'status',
+                   'motionMode', 'frames', 'patches']
+    rows = {'cast.jsonl': [], 'cast_member_assignment.jsonl': [], 'cast_asset.jsonl': [], 'speaker.jsonl': [],
+            'actor_layout.jsonl': [], 'asset_revision.jsonl': [], 'initial_profile_affection.jsonl': []}
+    upd = {}
+    for n, c in enumerate(sorted(gen, key=lambda c: c['castID']), start=1):
+        mid = 'M' + c['castID'].split('.')[1].zfill(2)
+        spk = 'm' + mid[1:]
+        actor = 'actor.' + spk
+        asset = f'asset.member.{mid}.portrait'
+        d = dmap[mid]
+        rows['cast.jsonl'].append({'cast_id': c['castID'], 'role_mbti': c['mbti'], 'relation': c['relation'],
+                                   'speaker_id': spk, 'actor_id': actor, 'assignment_kind': None,
+                                   'assignment_status': 'pilot_provisional', 'display_order': 100 + int(mid[1:])})
+        rows['cast_member_assignment.jsonl'].append({'cast_id': c['castID'], 'seq': 0, 'member_id': mid,
+                                                     'status': 'approved', 'reason': 'generated prototype heroine (Founder 2026-11-28, 16명 전부 처리)',
+                                                     'decided_on': '2026-11-28'})
+        rows['cast_asset.jsonl'].append({'cast_id': c['castID'], 'use': 'base', 'affection_stage': -1, 'emotion_id': '',
+                                         'asset_id': asset})
+        rows['speaker.jsonl'].append({'speaker_id': spk, 'name': c['nameKo'], 'actor_id': actor,
+                                      'sort_order': 100 + int(mid[1:]), 'name_color': members[mid].get('name_color')})
+        rows['actor_layout.jsonl'].append({
+            'actor_id': actor, 'cast_id': c['castID'], 'legacy_cast_id': c['castID'], 'member_id': mid, 'speaker_id': spk,
+            'base_asset_id': asset, 'base_revision': 2, 'canvas_json': [816, 1088], 'display_size_json': [540, 720],
+            'anchor_json': [0.5, 1.0], 'patches_json': {}, 'animation_json': None,
+            'geometry_notes': 'generated prototype: member portrait (derived WebP, white backdrop kept) as the only neutral frame; expressions deferred (F70)',
+            'frame_order_json': ['neutral'], 'frame_assets_json': {'frames': {'neutral': asset}, 'patches': {}},
+            'key_order_json': ['actorID', 'speakerID', 'gameCastID', 'canonicalMemberID', 'canvas', 'displaySize', 'anchor',
+                               'status', 'motionMode', 'frames', 'patches'],
+            'optional_json': {'status': 'generated portrait (member art), static', 'motionMode': 'portrait',
+                              '_manifestIndex': n + 2, '_manifestKey': actor, '_manifestPath': f'data/{spk}_actor.json'}})
+        rows['asset_revision.jsonl'].append({
+            'asset_id': asset, 'revision': 2, 'path': f'images/portraits/{mid}-portrait.webp', 'path_root': 'game',
+            'sha256': d['derivedSha256'], 'bytes': d['derivedBytes'], 'width': 816, 'height': 1088,
+            'source_kind': 'generated', 'source_ref': d['sourcePath'],
+            'creator': 'Loom member art (highlight identity/final), derived by cwebp (docs/design/actor-portraits/derivation.json)',
+            'license_terms': 'AGENTS.md 2026-10-10 exception: existing member images for drafting this game; not cleared for release',
+            'rights_status': 'private_only', 'derived_from': None,
+            'replaced_reason': 'game copy: 816x1088 WebP derived from the highlight source (sha256 in derivation.json)',
+            'created_at': '2026-11-28',
+            'generator_json': {'derivedFromRevision': 1, 'sourceSha256': d['sourceSha256'], 'transform': d['transform']}})
+        upd[asset] = 2
+        for qp in ('qa.initial.0', 'qa.initial.30', 'qa.initial.40'):
+            # Development-only QA value 0, as cast.04 and cast.08 (initial_profile.jsonl: not an approved MBTI lookup).
+            rows['initial_profile_affection.jsonl'].append({'profile_id': qp, 'cast_id': c['castID'], 'affection': 0})
+    for name, add in rows.items():
+        with (seed / name).open('a', encoding='utf-8') as f:
+            for r in add:
+                f.write(json.dumps(r, ensure_ascii=False, separators=(',', ':')) + '\n')
+    # asset.jsonl: current_revision 1 -> 2 for the 13 portraits (only those lines change)
+    path = seed / 'asset.jsonl'
+    lines = path.read_text(encoding='utf-8').splitlines(keepends=True)
+    out = []
+    for l in lines:
+        s = l.strip()
+        if s:
+            r = json.loads(s)
+            if r.get('asset_id') in upd:
+                r['current_revision'] = upd[r['asset_id']]
+                l = json.dumps(r, ensure_ascii=False, separators=(',', ':')) + '\n'
+        out.append(l)
+    path.write_text(''.join(out), encoding='utf-8')
+    print(f'SEED_CASTS_WRITTEN casts={len(gen)} actors={len(gen)} portrait_revisions={len(gen)}')
     return 0

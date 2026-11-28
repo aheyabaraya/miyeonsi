@@ -133,7 +133,20 @@
       "affection": {
         "cast.01": 0,
         "cast.04": 0,
-        "cast.08": 0
+        "cast.08": 0,
+        "cast.02": 0,
+        "cast.03": 0,
+        "cast.05": 0,
+        "cast.06": 0,
+        "cast.07": 0,
+        "cast.09": 0,
+        "cast.10": 0,
+        "cast.11": 0,
+        "cast.12": 0,
+        "cast.13": 0,
+        "cast.14": 0,
+        "cast.15": 0,
+        "cast.16": 0
       },
       "bond": 0,
       "developmentOnly": true,
@@ -143,7 +156,20 @@
       "affection": {
         "cast.01": 30,
         "cast.04": 0,
-        "cast.08": 0
+        "cast.08": 0,
+        "cast.02": 0,
+        "cast.03": 0,
+        "cast.05": 0,
+        "cast.06": 0,
+        "cast.07": 0,
+        "cast.09": 0,
+        "cast.10": 0,
+        "cast.11": 0,
+        "cast.12": 0,
+        "cast.13": 0,
+        "cast.14": 0,
+        "cast.15": 0,
+        "cast.16": 0
       },
       "bond": 0,
       "developmentOnly": true,
@@ -153,7 +179,20 @@
       "affection": {
         "cast.01": 40,
         "cast.04": 0,
-        "cast.08": 0
+        "cast.08": 0,
+        "cast.02": 0,
+        "cast.03": 0,
+        "cast.05": 0,
+        "cast.06": 0,
+        "cast.07": 0,
+        "cast.09": 0,
+        "cast.10": 0,
+        "cast.11": 0,
+        "cast.12": 0,
+        "cast.13": 0,
+        "cast.14": 0,
+        "cast.15": 0,
+        "cast.16": 0
       },
       "bond": 0,
       "developmentOnly": true,
@@ -183,12 +222,64 @@
       "canonicalMemberID": "M01"
     },
     {
+      "canonicalMemberID": "M02",
+      "canonicalMBTI": "INFJ"
+    },
+    {
+      "canonicalMemberID": "M03",
+      "canonicalMBTI": "ISFJ"
+    },
+    {
       "canonicalMemberID": "M04",
       "canonicalMBTI": "INFP"
     },
     {
+      "canonicalMemberID": "M05",
+      "canonicalMBTI": "ISFP"
+    },
+    {
+      "canonicalMemberID": "M06",
+      "canonicalMBTI": "ISTJ"
+    },
+    {
+      "canonicalMemberID": "M07",
+      "canonicalMBTI": "ENTJ"
+    },
+    {
       "canonicalMemberID": "M08",
       "canonicalMBTI": "ISTP"
+    },
+    {
+      "canonicalMemberID": "M09",
+      "canonicalMBTI": "ESFP"
+    },
+    {
+      "canonicalMemberID": "M10",
+      "canonicalMBTI": "ESTP"
+    },
+    {
+      "canonicalMemberID": "M11",
+      "canonicalMBTI": "ENTP"
+    },
+    {
+      "canonicalMemberID": "M12",
+      "canonicalMBTI": "ENFJ"
+    },
+    {
+      "canonicalMemberID": "M13",
+      "canonicalMBTI": "INTJ"
+    },
+    {
+      "canonicalMemberID": "M14",
+      "canonicalMBTI": "INTP"
+    },
+    {
+      "canonicalMemberID": "M15",
+      "canonicalMBTI": "ESTJ"
+    },
+    {
+      "canonicalMemberID": "M16",
+      "canonicalMBTI": "ESFJ"
     }
   ],
   "casts": [
@@ -263,6 +354,318 @@
       },
       "assignmentStatus": "pilot_provisional",
       "displayOrder": 8
+    },
+    {
+      "gameCastID": "cast.02",
+      "canonicalMemberID": "M02",
+      "name": "서린",
+      "roleMBTI": "INFJ",
+      "speakerID": "m02",
+      "actorID": "actor.m02",
+      "relation": "peer",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 20,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 102
+    },
+    {
+      "gameCastID": "cast.03",
+      "canonicalMemberID": "M03",
+      "name": "여울",
+      "roleMBTI": "ISFJ",
+      "speakerID": "m03",
+      "actorID": "actor.m03",
+      "relation": "peer",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 20,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 103
+    },
+    {
+      "gameCastID": "cast.05",
+      "canonicalMemberID": "M05",
+      "name": "화이",
+      "roleMBTI": "ISFP",
+      "speakerID": "m05",
+      "actorID": "actor.m05",
+      "relation": "peer",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 20,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 105
+    },
+    {
+      "gameCastID": "cast.06",
+      "canonicalMemberID": "M06",
+      "name": "이린",
+      "roleMBTI": "ISTJ",
+      "speakerID": "m06",
+      "actorID": "actor.m06",
+      "relation": "ta",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 60,
+          "notBefore": "2024-07-01",
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": true
+      },
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 106
+    },
+    {
+      "gameCastID": "cast.07",
+      "canonicalMemberID": "M07",
+      "name": "레나",
+      "roleMBTI": "ENTJ",
+      "speakerID": "m07",
+      "actorID": "actor.m07",
+      "relation": "senior",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 40,
+          "notBefore": "2024-07-01",
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 107
+    },
+    {
+      "gameCastID": "cast.09",
+      "canonicalMemberID": "M09",
+      "name": "아리아",
+      "roleMBTI": "ESFP",
+      "speakerID": "m09",
+      "actorID": "actor.m09",
+      "relation": "peer",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 20,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 109
+    },
+    {
+      "gameCastID": "cast.10",
+      "canonicalMemberID": "M10",
+      "name": "카린",
+      "roleMBTI": "ESTP",
+      "speakerID": "m10",
+      "actorID": "actor.m10",
+      "relation": "peer",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 20,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 110
+    },
+    {
+      "gameCastID": "cast.11",
+      "canonicalMemberID": "M11",
+      "name": "유즈",
+      "roleMBTI": "ENTP",
+      "speakerID": "m11",
+      "actorID": "actor.m11",
+      "relation": "peer",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 20,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 111
+    },
+    {
+      "gameCastID": "cast.12",
+      "canonicalMemberID": "M12",
+      "name": "세이라",
+      "roleMBTI": "ENFJ",
+      "speakerID": "m12",
+      "actorID": "actor.m12",
+      "relation": "peer",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 20,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 112
+    },
+    {
+      "gameCastID": "cast.13",
+      "canonicalMemberID": "M13",
+      "name": "시온",
+      "roleMBTI": "INTJ",
+      "speakerID": "m13",
+      "actorID": "actor.m13",
+      "relation": "peer",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 20,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 113
+    },
+    {
+      "gameCastID": "cast.14",
+      "canonicalMemberID": "M14",
+      "name": "미루",
+      "roleMBTI": "INTP",
+      "speakerID": "m14",
+      "actorID": "actor.m14",
+      "relation": "peer",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 20,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 114
+    },
+    {
+      "gameCastID": "cast.15",
+      "canonicalMemberID": "M15",
+      "name": "단아",
+      "roleMBTI": "ESTJ",
+      "speakerID": "m15",
+      "actorID": "actor.m15",
+      "relation": "senior",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 40,
+          "notBefore": "2024-07-01",
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 115
+    },
+    {
+      "gameCastID": "cast.16",
+      "canonicalMemberID": "M16",
+      "name": "모아",
+      "roleMBTI": "ESFJ",
+      "speakerID": "m16",
+      "actorID": "actor.m16",
+      "relation": "peer",
+      "speechTiers": {
+        "casual": {
+          "minAffection": 20,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "close": {
+          "minAffection": 80,
+          "notBefore": null,
+          "afterIntroduced": true
+        },
+        "politeInClass": false
+      },
+      "assignmentStatus": "pilot_provisional",
+      "displayOrder": 116
     }
   ],
   "routes": [
@@ -27027,6 +27430,71 @@
       "name": "나츠",
       "actorID": "actor.natsu",
       "nameColor": "#683fa6"
+    },
+    "m02": {
+      "name": "서린",
+      "actorID": "actor.m02",
+      "nameColor": "#1f8dd6"
+    },
+    "m03": {
+      "name": "여울",
+      "actorID": "actor.m03",
+      "nameColor": "#466b0f"
+    },
+    "m05": {
+      "name": "화이",
+      "actorID": "actor.m05",
+      "nameColor": "#e64cbd"
+    },
+    "m06": {
+      "name": "이린",
+      "actorID": "actor.m06",
+      "nameColor": "#246fe0"
+    },
+    "m07": {
+      "name": "레나",
+      "actorID": "actor.m07",
+      "nameColor": "#bb5b1b"
+    },
+    "m09": {
+      "name": "아리아",
+      "actorID": "actor.m09",
+      "nameColor": "#17a117"
+    },
+    "m10": {
+      "name": "카린",
+      "actorID": "actor.m10",
+      "nameColor": "#6324e0"
+    },
+    "m11": {
+      "name": "유즈",
+      "actorID": "actor.m11",
+      "nameColor": "#17a160"
+    },
+    "m12": {
+      "name": "세이라",
+      "actorID": "actor.m12",
+      "nameColor": "#26644b"
+    },
+    "m13": {
+      "name": "시온",
+      "actorID": "actor.m13",
+      "nameColor": "#903772"
+    },
+    "m14": {
+      "name": "미루",
+      "actorID": "actor.m14",
+      "nameColor": "#e02424"
+    },
+    "m15": {
+      "name": "단아",
+      "actorID": "actor.m15",
+      "nameColor": "#d324e0"
+    },
+    "m16": {
+      "name": "모아",
+      "actorID": "actor.m16",
+      "nameColor": "#a18517"
     }
   },
   "scenes": {

@@ -58,7 +58,7 @@
     "p3.lua.ending.quick",
     "p3.natsu.ending.quick"
   ],
-  "sourceSHA256": "8b4d9e2c25059bd53baf324a5b0cf03e142cfcfe66f9cdd06f2f602579911aad",
+  "sourceSHA256": "a2427ddcd838b121009c600dc132d893cfe2e95f2b7e4b8eaa8909afbe6e7d1e",
   "bindings": {
     "p3.common.prologue": {
       "templateID": "normalized.p3.common.prologue.v1",

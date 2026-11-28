@@ -151,11 +151,13 @@ def _build_parser():
     svg.add_argument('--record', default=None)
     svg.add_argument('--timeout', type=int, default=None)
     svg.add_argument('--apply', default=None, metavar='RUN_ID')
+    svg.add_argument('--review', action='store_true', help='model read-review of the generated profiles (records only)')
     srg = sub.add_parser('relgen', help='relation proposals for the 13 heroines without a relation (Founder 2026-11-28)')
     srg.add_argument('--canned', default=None)
     srg.add_argument('--record', default=None)
     srg.add_argument('--timeout', type=int, default=None)
     srg.add_argument('--apply', default=None, metavar='RUN_ID', help='write a reviewed proposal into relations.json and the seed')
+    srg.add_argument('--seed', action='store_true', help='write the seed rows for the generated casts (cast, actor, speaker, portraits)')
     sr = sub.add_parser('review')
     rsub = sr.add_subparsers(dest='review_cmd', required=True)
 
@@ -290,11 +292,15 @@ def dispatch(args, ctx):
                                extra=extra)
     if args.command == 'voicegen':
         from . import voicegen
+        if args.review:
+            return voicegen.cmd_review(ctx, args.canned, args.record, args.timeout)
         if args.apply:
             return voicegen.apply_proposal(ctx, args.apply)
         return voicegen.cmd_propose(ctx, args.canned, args.record, args.timeout)
     if args.command == 'relgen':
         from . import relgen
+        if args.seed:
+            return relgen.seed_casts(ctx)
         if args.apply:
             return relgen.apply_proposal(ctx, args.apply)
         return relgen.cmd_propose(ctx, args.canned, args.record, args.timeout)

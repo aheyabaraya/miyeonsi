@@ -5,3 +5,16 @@
 {"speaker_id":"natsu","name":"나츠","actor_id":"actor.natsu","sort_order":6,"name_color":null}
 {"speaker_id":"player","name":"나","actor_id":null,"sort_order":1,"name_color":"#6f532a"}
 {"speaker_id":"saeyan","name":"새얀","actor_id":"actor.saeyan","sort_order":2,"name_color":null}
+{"speaker_id":"m02","name":"서린","actor_id":"actor.m02","sort_order":102,"name_color":"#1f8dd6"}
+{"speaker_id":"m03","name":"여울","actor_id":"actor.m03","sort_order":103,"name_color":"#466b0f"}
+{"speaker_id":"m05","name":"화이","actor_id":"actor.m05","sort_order":105,"name_color":"#e64cbd"}
+{"speaker_id":"m06","name":"이린","actor_id":"actor.m06","sort_order":106,"name_color":"#246fe0"}
+{"speaker_id":"m07","name":"레나","actor_id":"actor.m07","sort_order":107,"name_color":"#bb5b1b"}
+{"speaker_id":"m09","name":"아리아","actor_id":"actor.m09","sort_order":109,"name_color":"#17a117"}
+{"speaker_id":"m10","name":"카린","actor_id":"actor.m10","sort_order":110,"name_color":"#6324e0"}
+{"speaker_id":"m11","name":"유즈","actor_id":"actor.m11","sort_order":111,"name_color":"#17a160"}
+{"speaker_id":"m12","name":"세이라","actor_id":"actor.m12","sort_order":112,"name_color":"#26644b"}
+{"speaker_id":"m13","name":"시온","actor_id":"actor.m13","sort_order":113,"name_color":"#903772"}
+{"speaker_id":"m14","name":"미루","actor_id":"actor.m14","sort_order":114,"name_color":"#e02424"}
+{"speaker_id":"m15","name":"단아","actor_id":"actor.m15","sort_order":115,"name_color":"#d324e0"}
+{"speaker_id":"m16","name":"모아","actor_id":"actor.m16","sort_order":116,"name_color":"#a18517"}
