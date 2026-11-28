@@ -103,7 +103,7 @@ class Recordings(unittest.TestCase):
             self.assertEqual(receipt['status'], 'provider_completed')
             self.assertEqual(receipt['exit_code'], 0)
             self.assertEqual((receipt['provider'], receipt['model'], receipt['effort']), ('grok', 'grok-4.6', 'xhigh'))
-            self.assertIn(gen['decisionSource'], ('site', 'cli'))
+            self.assertIn(gen['decisionSource'], ('collab', 'cli'))   # collab = decided on the site and pulled
 
     def test_recorded_editor_readings_parse(self):
         readings = receipts_for('editor_reading')
