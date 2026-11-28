@@ -13,6 +13,7 @@ import time
 from urllib.parse import urlparse
 
 from db.tools.collab.common import CAST_NAMES, CheckFailure, text_rows
+from db.tools.eventsys import event_table
 from db.tools.eventsys.model import ROOT
 
 SCHEMA = 'collab.site.v2'
@@ -21,10 +22,8 @@ SCENE_DIR = 'docs/design/scene-fill'
 RANGE_CSV = 'docs/design/event-system/data/stage_ranges_prototype.csv'
 WEB_DIR = 'tools/collab-site'
 UI_FILES = ('index.html', 'app.js', 'styles.css')
-SLOT_CAST = {'@main': 'cast.01', '@a': 'cast.04', '@b': 'cast.08'}
-HEROINES = ('cast.01', 'cast.04', 'cast.08')
-MONTH_PREFIX = {'ev.2024-03.opening': ('m03', 'p3.cal.2024-03-29'), 'ev.2024-05.festival': ('m05', 'p3.cal.2024-05-24'),
-                'ev.2024-07.summer': ('m07', 'p3.cal.2024-07-19'), 'ev.2024-10.exam': ('m10', 'p3.cal.2024-10-24')}
+HEROINES = ('cast.01', 'cast.04', 'cast.08')       # the route heroines an `@focus` beat can stand for
+MONTH_PREFIX = event_table.month_table()            # design event ID -> (prefix, calendar entry ID, where)
 # Month table used by the voice report when a scene has no calculator range (scene_report.STAGE_RANGE).
 STAGE_APPROX = {'2024-03': [0, 20, 40, 60, 80], '2024-05': [20, 40, 60, 80], '2024-07': [40, 60, 80], '2024-10': [60, 80]}
 WEEKDAY = '월화수목금토일'
@@ -41,13 +40,11 @@ def _seed(name):
 
 
 def game_event_id(event_id, scene):
-    prefix = MONTH_PREFIX[event_id][0]
-    return 'p3.common.' + prefix
+    return event_table.entry(event_id)['gameEventID']
 
 
 def game_beat_id(event_id, scene):
-    suffix = 'entry' if scene['kind'] == 'entry' else 'end' if scene['kind'] == 'ending' else scene['sceneID'].split('.')[1]
-    return game_event_id(event_id, scene) + '.' + suffix
+    return event_table.game_beat_id(event_table.entry(event_id), scene['sceneID'], scene['kind'])
 
 
 def stage_ranges():
@@ -139,7 +136,7 @@ def first_meeting_order():
 
 
 def site_data(game_preview=False):
-    scenes_doc = _json(SCENE_DIR + '/scenes.json')
+    scenes_doc = event_table.load_scenes()
     registry = _json(SCENE_DIR + '/backgrounds.json')
     art = _json(SCENE_DIR + '/art.json')['scenes']
     audio = _json(SCENE_DIR + '/audio.json')['scenes']
@@ -153,7 +150,9 @@ def site_data(game_preview=False):
     scenes = {}
     scene_bg_use = {}
     for event in scenes_doc['events']:
-        lines_doc = _json(SCENE_DIR + '/lines/' + event['eventID'] + '.json')
+        table_row = event_table.entry(event['eventID'])
+        slot_cast = event_table.slot_cast(table_row)
+        lines_doc = _json(table_row['linesFile'])
         lines = {s['sceneID']: s for s in lines_doc['scenes']}
         for scene in event['scenes']:
             sid = scene['sceneID']
@@ -164,7 +163,7 @@ def site_data(game_preview=False):
             bg_id = (art.get(sid) or {}).get('background')
             scene_bg_use.setdefault(bg_id, scene)
             video = (art.get(sid) or {}).get('video')
-            present_casts = [SLOT_CAST[s] for s in scene['present'] if s in SLOT_CAST]
+            present_casts = [slot_cast[s] for s in scene['present'] if s in slot_cast]
             voice_casts = list(HEROINES) if '@focus' in scene['present'] else present_casts
             event_ranges = {r['castID']: r for r in ranges.get(gid, []) if r.get('beatID') == game_beat_id(event['eventID'], scene)}
             voice_ctx = {}
@@ -187,7 +186,7 @@ def site_data(game_preview=False):
                 'date': date, 'clock': scene['clock'], 'season': scene['season'], 'weather': scene['weather'],
                 'timeOfDay': scene['timeOfDay'],
                 'location': {k: scene['location'].get(k) for k in ('id', 'nameKo', 'spot')},
-                'present': [{'slot': slot, 'castID': SLOT_CAST.get(slot)} for slot in scene['present']],
+                'present': [{'slot': slot, 'castID': slot_cast.get(slot)} for slot in scene['present']],
                 'choiceAxis': scene.get('choiceAxis'),
                 'planning': {'situationKo': scene['situationKo'], 'moodKo': scene['moodKo'],
                              'slotRoles': dict(scene.get('slotRoles') or {}), 'clock': scene['clock'],
@@ -415,7 +414,7 @@ def public_data(review_queue=None):
     """Project source data to a small display allow-list; omit all rule and scoring context (except the review
     queue's rule delta and tag per candidate, see review_items)."""
     source = site_data()
-    design = _json(SCENE_DIR + '/scenes.json')
+    design = event_table.load_scenes()
     chapters = []
     for event in design['events']:
         scenes = []
