@@ -74,7 +74,8 @@ class Run(unittest.TestCase):
             rows, _ = verify.run(root, only=['modelctx'], skip_tests=True, restore=False)
             self.assertEqual(rows[0]['status'], verify.FAIL)
             held, _ = verify.run(root, only=['modelctx'], skip_tests=True, restore=False, hold={'modelctx check': 'needs a human'})
-            self.assertEqual((held[0]['status'], held[0]['detail']), (verify.HOLD, 'needs a human'))
+            self.assertEqual(held[0]['status'], verify.HOLD)
+            self.assertTrue(held[0]['detail'].startswith('needs a human ['), held[0]['detail'])   # the original failure stays visible
 
     def test_exit_code_is_one_when_a_step_fails(self):
         import contextlib, io

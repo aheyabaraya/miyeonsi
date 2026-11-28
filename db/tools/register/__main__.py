@@ -58,6 +58,8 @@ def transact(args, build):
         if args.verify:
             from db.tools import verify
             hold = {'save_compat check': 'drafted approval line needs a human reference'} if pending else {}
+            hold.update({name: 'accepted with --allow-fail: the failure does not depend on this change'
+                         for name in args.allow_fail})
             rows, _ = verify.run(scratch.root, hold=hold, restore=False,
                                  progress=lambda r: print(f'  check {r["status"]:<5} {r["step"]}', flush=True))
             failed = [r for r in rows if r['status'] == 'FAIL']
@@ -81,6 +83,9 @@ def build_parser():
         p.add_argument('--dry-run', action='store_true', help='stage, check and print the diff; write nothing')
         p.add_argument('--no-verify', dest='verify', action='store_false', help='skip the pre-merge checks in the scratch copy')
         p.add_argument('--force', action='store_true', help='write even when a pre-merge check failed (reported)')
+        p.add_argument('--allow-fail', action='append', default=[], metavar='STEP',
+                       help='accept one named step failing (shown as HOLD), e.g. a shared-queue check that another '
+                            'session changed; every other failing step still stops the write')
         p.add_argument('--diff', action='store_true', help='print the diff also when writing')
         p.add_argument('--full-diff', action='store_true', help='print the whole diff of added files too')
         p.add_argument('--basis', default='drafted by db.tools.register', help='why: written into provenance and approval drafts')
