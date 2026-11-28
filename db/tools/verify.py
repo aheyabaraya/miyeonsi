@@ -187,7 +187,7 @@ def run(root=ROOT, only=None, skip_tests=False, hold=None, restore=True, progres
             except (ValueError, KeyError, TypeError) as exc:
                 status, detail = FAIL, f'unreadable output: {exc}'
         if status == FAIL and step.name in hold:
-            status, detail = HOLD, hold[step.name]
+            status, detail = HOLD, f'{hold[step.name]} [{detail}]'
         detail = detail.replace(str(root) + '/', '')[:120]
         row = {'step': step.name, 'status': status, 'exit': code, 'seconds': round(secs, 1), 'detail': detail}
         rows.append(row)
