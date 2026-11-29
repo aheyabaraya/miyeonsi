@@ -96,6 +96,8 @@ class FakeModel:
         self.gen_text = None
         self.gen_break = None
         self.gen_fail = None
+        self.gen_incomplete = None      # (cast, beat, call_no) -> True: the route ends without a completed run (network)
+        self.inc_count = {}
         self.batch_break = None         # (cast, call no) -> set of beat IDs left malformed (the batch option, v7)
         self.review = None
         self.reading = None
@@ -116,6 +118,25 @@ class FakeModel:
                  timeout=None, meta=None):
         kind = meta['kind']
         provider = execution['provider']
+        if kind == 'heroine_reaction' and self.gen_incomplete:
+            with self.lock:
+                n = self.inc_count[(meta['castID'], meta['beatID'])] = self.inc_count.get((meta['castID'], meta['beatID']), 0) + 1
+            if self.gen_incomplete(meta['castID'], meta['beatID'], n):
+                run_id = str(uuid.uuid4())
+                d = pathlib.Path(runs_dir) / run_id
+                d.mkdir(parents=True)
+                (d / 'events.jsonl').write_text('', encoding='utf-8')
+                receipt = {'run_id': run_id, 'provider': provider, 'model': execution['model'], 'effort': execution['effort'],
+                           'status': 'incomplete', 'exit_code': 1, 'provider_completion': False,
+                           'reported_model_ids': [], 'elapsed_seconds': 0.3, 'model_identity': 'synthetic_fixture'}
+                (d / 'receipt.json').write_text(json.dumps(receipt), encoding='utf-8')
+                with self.lock:
+                    self.calls.append((kind, provider, label))
+                    self.prompts.append((label, prompt_text))
+                    runner.CALLS.append({'label': label, 'mode': 'live', 'provider': provider, 'model': execution['model'],
+                                         'effort': execution['effort'], 'run_id': run_id, 'elapsed': 0.3, 'input_hash': key,
+                                         'status': 'incomplete', 'usage': None, 'cost_usd': None})
+                return run_id, receipt
         body = {'heroine_reaction': self._beat, 'heroine_reaction_batch': self._generate,
                 'manuscript_gate': self._review, 'editor_reading': self._read_one,
                 'editor_reading_batch': self._read}[kind](prompt_text, key, execution, meta)
@@ -127,15 +148,20 @@ class FakeModel:
         d.mkdir(parents=True)
         text = json.dumps(body, ensure_ascii=False) if not isinstance(body, str) else body
         event = {'type': 'result', 'result': text} if provider == 'claude' else {'type': 'text', 'data': text}
-        (d / 'events.jsonl').write_text(json.dumps(event, ensure_ascii=False) + '\n', encoding='utf-8')
+        usage = {'input_tokens': 1000, 'output_tokens': 200, 'cache_read_input_tokens': 100, 'cache_creation_input_tokens': 0}
+        extra = '' if provider == 'claude' else json.dumps({'type': 'usage', 'usage': dict(usage, reasoning_tokens=150)}) + '\n'
+        (d / 'events.jsonl').write_text(json.dumps(event, ensure_ascii=False) + '\n' + extra, encoding='utf-8')
         receipt = {'run_id': run_id, 'provider': provider, 'model': execution['model'], 'effort': execution['effort'],
                    'status': 'provider_completed', 'exit_code': 0, 'provider_completion': True,
                    'reported_model_ids': ['synthetic'], 'elapsed_seconds': 0.1, 'model_identity': 'synthetic_fixture'}
+        if provider == 'claude':
+            receipt['usage'] = usage          # the claude route reports usage in the receipt, the grok route in its events
         (d / 'receipt.json').write_text(json.dumps(receipt), encoding='utf-8')
         with self.lock:
           runner.CALLS.append({'label': label, 'mode': 'live', 'provider': provider, 'model': execution['model'],
                              'effort': execution['effort'], 'run_id': run_id, 'elapsed': 0.1, 'input_hash': key,
-                             'status': 'provider_completed'})
+                             'status': 'provider_completed', 'usage': runner.usage_of(runs_dir, run_id, receipt),
+                             'cost_usd': None})
         return run_id, receipt
 
     # -- generation, one beat: heroine_reaction.v8 (scene packet v3, outputSchemaVersion 3)
@@ -223,7 +249,7 @@ class FakeModel:
 
     # -- reading, one candidate: editor_reading.v5 (full revised line for every tier)
     def _read_one(self, prompt, key, execution, meta):
-        packet = json.loads(prompt.rsplit('packet:\n', 1)[1].strip())
+        packet = json.loads(prompt.rsplit('패킷:\n' if 'editor_reading.v7' in prompt else 'packet:\n', 1)[1].strip())
         spec = (self.reading(packet) if self.reading else None) or {'verdict': 'pass'}
         verdict, revision, note = spec['verdict'], None, '장면 흐름에 자연스럽게 이어진다.'
         if verdict in ('revise', 'revise_same'):
@@ -233,7 +259,8 @@ class FakeModel:
             note = '「접히네」가 어색해서 고친다.'
         elif verdict == 'reject':
             note = '장면과 인물에 맞지 않는다.'
-        return {'outputSchemaVersion': 5, 'kind': 'editor_reading', 'packetHash': key,
+        schema = 7 if 'editor_reading.v7' in prompt else 5
+        return {'outputSchemaVersion': schema, 'kind': 'editor_reading', 'packetHash': key,
                 'candidateID': packet['candidateID'], 'reading': note, 'verdict': verdict, 'revision': revision}
 
     # -- reading, a whole event (unused option): editor_reading.v4

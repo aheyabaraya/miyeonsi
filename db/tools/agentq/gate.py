@@ -6,8 +6,8 @@ v2 (natural axis, one criterion for all classes) stays stored and no longer coun
 the reviews of the CURRENT prompt only (older reviews stay stored, and a decision is checked with the prompt of the review
 it was made on). A current review whose score is HUMAN_CHECK_SCORE or lower (for -5, the lower score of the two routes)
 makes the status `needs_human`: a label for the site (「사람 확인」), not a machine reject and not a refusal: the human
-decision is the resolution. The editor reading is `editor_reading.v6` by default (v5 plus: a revision never weakens the emotion direction): one
-call per candidate, the full revised line of every tier on `revise`; the v3 span edits with the local-edit check (below) are the old path (`--reading-prompt`).
+decision is the resolution. The editor reading is `editor_reading.v7` by default (the wording of editor_reading.v1, the v5-era reader, with a revision
+per speech tier): one call per candidate, the full revised line of every tier on `revise`; the v3 span edits with the local-edit check (below) are the old path (`--reading-prompt`).
 
 Flow (one implementation; the collab site and the CLI write the same decision rows):
   1. `gate review`: one reviewer run per event (and generator route) over every pending or approved candidate that
@@ -565,17 +565,24 @@ READING_SCHEMA_V5 = 5
 # editor_reading.v6 (Founder 2026-11-29): v5 plus one rule, a revision never weakens the emotion direction of the draft
 # (a -5 line keeps its hurt). Same reply (schema 5) and same parser; the current reading prompt.
 READING_V6_ID = 'editor_reading.v6'
-READING_V5_FAMILY = (READING_V5_ID, READING_V6_ID)
-DEFAULT_READING_PROMPT = READING_V6_ID
+# editor_reading.v7 (Founder 2026-11-29, the default): the wording of editor_reading.v1 verbatim (the Korean prompt that
+# revised 9 of the 15 lines of the v5-era chain, #7 #17 #19 ...), changed only in the lines that describe the reply, so
+# that a candidate with two speech tiers gets a revision for each tier. No guidance sentence is added; v6's rule about the
+# emotion direction is not in it. Same parser as v5 (reply schema 7).
+READING_V7_ID = 'editor_reading.v7'
+READING_SCHEMA_V7 = 7
+READING_V5_FAMILY = (READING_V5_ID, READING_V6_ID, READING_V7_ID)
+DEFAULT_READING_PROMPT = READING_V7_ID
 # prompt -> {'schema': reply version, 'rules': whether the prompt reads the pinned editing rules (its readings then
 # carry the rules hash)}
 READING_PROMPTS = {READING_PROMPT_ID: {'schema': READING_SCHEMA, 'rules': True},
                    BATCH_READING_PROMPT_ID: {'schema': 4, 'rules': True},
                    READING_V5_ID: {'schema': READING_SCHEMA_V5, 'rules': False},
-                   READING_V6_ID: {'schema': READING_SCHEMA_V5, 'rules': False}}
+                   READING_V6_ID: {'schema': READING_SCHEMA_V5, 'rules': False},
+                   READING_V7_ID: {'schema': READING_SCHEMA_V7, 'rules': False}}
 # What the site and `gate export` accept: a reading made by a current prompt (and, for a prompt that reads the editing
 # rules, under the current rules hash). Older readings stay stored.
-CURRENT_READING_PROMPTS = (READING_V6_ID,)
+CURRENT_READING_PROMPTS = (READING_V7_ID,)
 READING_RULE_GROUPS = ('rules.editing',)   # the pinned editing rules the reading reads (model-context pack)
 READING_VERDICTS = ('pass', 'revise', 'reject')
 OVEREDIT = 'revise_rejected_overedit'   # the model asked for a revision, the validator did not accept it: the draft stays
@@ -666,10 +673,10 @@ def reading_core(obj, packet):
     return dict(out, status='revise', revision=revision)
 
 
-def validate_reading_v5(text, packet, h):
+def validate_reading_v5(text, packet, h, schema=READING_SCHEMA_V5):
     """The one parser for the editor reply of editor_reading.v5 (no spans, no local-edit judge).
 
-    {outputSchemaVersion 5, kind editor_reading, packetHash, candidateID, reading, verdict, revision}. `revision` is
+    {outputSchemaVersion 5 (v5, v6) or 7 (v7), kind editor_reading, packetHash, candidateID, reading, verdict, revision}. `revision` is
     null unless the verdict is revise; then it holds the full revised line of EVERY tier of the candidate, none blank,
     at least one different from the draft. Returns the reply fields plus status (= verdict), revision, edits None,
     findings []. Shape errors raise FormatError (E002-E011)."""
@@ -677,7 +684,7 @@ def validate_reading_v5(text, packet, h):
     keys = {'outputSchemaVersion', 'kind', 'packetHash', 'candidateID', 'reading', 'verdict', 'revision'}
     if set(obj) != keys:
         raise FormatError('E002', 'editor reading shape mismatch')
-    if obj['outputSchemaVersion'] != READING_SCHEMA_V5 or obj['kind'] != READING_KIND:
+    if obj['outputSchemaVersion'] != schema or obj['kind'] != READING_KIND:
         raise FormatError('E003', 'unsupported editor reading version or kind')
     if obj['packetHash'] != h:
         raise FormatError('E004', 'packetHash mismatch')
@@ -750,7 +757,8 @@ def read_candidates(ctx, ids=None, event=None, canned=None, record_dir=None, tim
     candidate, `workers` of them side by side (the packets are built and the readings stored one by one).
     Returns {'runs', 'failures', 'cached': [ids], 'unread': [ids], 'verdicts': {id: status}}."""
     spec = READING_PROMPTS[prompt_id]
-    validate = validate_reading_v5 if prompt_id in READING_V5_FAMILY else validate_reading
+    validate = ((lambda text, packet, h: validate_reading_v5(text, packet, h, spec['schema']))
+                if prompt_id in READING_V5_FAMILY else validate_reading)
     execution = _execution(ctx)
     prompt_bytes = pathlib.Path(ctx.prompt_path).with_name(prompt_id + '.md').read_bytes()
     out = {'runs': 0, 'failures': 0, 'cached': [], 'unread': [], 'verdicts': {}}

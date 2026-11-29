@@ -249,7 +249,7 @@ class SiteExport(Base):
             self.read([1, 2, 3])                                        # a new reading under the current prompt
             self.assertEqual(self.export_ids(), ids)
             rows = {r['candidate_id']: r['prompt_id'] for r in self.rows('SELECT * FROM gate_reading ORDER BY reading_id')}
-            self.assertEqual(set(rows.values()), {'editor_reading.v6'})
+            self.assertEqual(set(rows.values()), {'editor_reading.v7'})
 
     def test_a_site_decision_records_the_reviewer_and_the_account_that_pulled_it(self):
         with lf.FakeModel(self.ctx) as fake:
@@ -316,7 +316,7 @@ class ReadingV5(Base):
         self.assertEqual(len(reads), 6)                                  # not one call for the event
         self.assertEqual((out['failures'], out['unread']), (0, []))
         by = {r['candidate_id']: r for r in self.rows('SELECT * FROM gate_reading')}
-        self.assertEqual({r['prompt_id'] for r in by.values()}, {'editor_reading.v6'})
+        self.assertEqual({r['prompt_id'] for r in by.values()}, {'editor_reading.v7'})
         self.assertEqual({r['rules_hash'] for r in by.values()}, {None})      # it reads no editing rules
         self.assertEqual(by[1]['verdict'], 'revise')
         self.assertIn('무겁네요', by[1]['revision_json'])
@@ -689,18 +689,40 @@ class GenerationInputs(Base):
         self.assertIn('natural', self.prompt('manuscript_gate.v2'))                 # v2 is kept, untouched
         self.assertNotIn('ruleDelta -5:', self.prompt('manuscript_gate.v2'))
 
-    def test_the_reading_prompt_v6_never_weakens_the_emotion_direction_and_v5_is_unchanged(self):
-        self.assertEqual(gate.DEFAULT_READING_PROMPT, 'editor_reading.v6')
-        self.assertEqual(gate.CURRENT_READING_PROMPTS, ('editor_reading.v6',))
-        v6, v5 = self.prompt('editor_reading.v6'), self.prompt('editor_reading.v5')
+    def test_the_default_reading_prompt_is_the_v1_wording_with_a_revision_per_tier(self):
+        import difflib
+        self.assertEqual(gate.DEFAULT_READING_PROMPT, 'editor_reading.v7')
+        self.assertEqual(gate.CURRENT_READING_PROMPTS, ('editor_reading.v7',))
+        v1, v7 = self.prompt('editor_reading.v1'), self.prompt('editor_reading.v7')
+        changed = [l for l in difflib.unified_diff(v1.splitlines(), v7.splitlines(), lineterm='', n=0)
+                   if l[:1] in '+-' and not l.startswith(('---', '+++'))]
+        self.assertEqual(len(changed), 8)                  # four lines: the title and the three lines that describe the reply
+        self.assertTrue(all(('editor_reading' in l or 'revision' in l or '`revise`' in l or 'revise' in l) for l in changed), changed)
+        self.assertNotIn('weaken', v7)                     # no guidance sentence was added
+        self.assertEqual(len(v7.splitlines()), len(v1.splitlines()))
+        self.assertIn('"outputSchemaVersion": 7', v7)
+        self.assertNotIn('A revision never weakens', v7)
         sentence = 'A revision never weakens the emotion direction of the draft'
-        self.assertIn(sentence, v6)
-        self.assertIn('a -5 line keeps its hurt', v6)
-        self.assertNotIn(sentence, v5)
-        # v6 is v5 plus that rule (and its title)
-        a = v5.replace('(editor_reading.v5)', '(editor_reading.v6)')
-        b = v6
-        self.assertEqual(len(b.splitlines()) - len(a.splitlines()), 1)
+        self.assertIn(sentence, self.prompt('editor_reading.v6'))      # v6 stays for the record
+        self.assertNotIn(sentence, self.prompt('editor_reading.v5'))
+
+    def test_the_v7_reply_gives_a_revision_for_every_tier_a_candidate_has(self):
+        packet = {'candidateID': 7, 'candidateLines': {'casual': '응, 알겠어.', 'polite': '네, 알겠어요.'}}
+        h = 'a' * 64
+        ok = json.dumps({'outputSchemaVersion': 7, 'kind': 'editor_reading', 'packetHash': h, 'candidateID': 7,
+                         'reading': '「알겠어」가 건조하다.', 'verdict': 'revise',
+                         'revision': {'casual': '응, 그럴게.', 'polite': '네, 그럴게요.'}}, ensure_ascii=False)
+        got = gate.validate_reading_v5(ok, packet, h, gate.READING_SCHEMA_V7)
+        self.assertEqual(got['revision'], {'casual': '응, 그럴게.', 'polite': '네, 그럴게요.'})
+        one_tier = json.dumps({'outputSchemaVersion': 7, 'kind': 'editor_reading', 'packetHash': h, 'candidateID': 7,
+                               'reading': 'x', 'verdict': 'revise', 'revision': {'casual': '응, 그럴게.'}}, ensure_ascii=False)
+        with self.assertRaises(FormatError) as e:                      # a candidate with two tiers needs both
+            gate.validate_reading_v5(one_tier, packet, h, gate.READING_SCHEMA_V7)
+        self.assertEqual(e.exception.code, 'E009')
+        with self.assertRaises(FormatError) as e:                      # a v5 reply is not a v7 reply
+            gate.validate_reading_v5(ok.replace('"outputSchemaVersion": 7', '"outputSchemaVersion": 5'), packet, h,
+                                     gate.READING_SCHEMA_V7)
+        self.assertEqual(e.exception.code, 'E003')
 
 
 if __name__ == '__main__':

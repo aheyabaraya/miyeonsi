@@ -55,7 +55,9 @@ class LineState(TypedDict, total=False):
     pending: list         # model replies waiting for `checks`
     candidates: list      # candidate IDs of this run
     beats: dict           # {cast: [beatIDs she reacts to]}: one call each
-    drafts: int           # independent drafts per heroine and beat
+    drafts: int           # independent drafts per heroine and beat (default 1)
+    draft_base: int       # the first draft number (sample_index)
+    review_failed: list   # candidates the review failed: written again once
     drafts_done: list     # keys of the drafts whose reply was ingested
     errors: dict          # {'cast|beat|dN': {code, message, call}} a call whose reply failed the format check
     call_errors: dict     # {'cast|beat|dN': {code, message, kind}} a call that gave no reply
@@ -82,7 +84,7 @@ def build_graph(ctx, cfg, checkpointer):
     g.add_edge('retry_format', 'checks')
     g.add_conditional_edges('review', graphnodes.route_after_review, {'review_second': 'review_second', 'select': 'select'})
     g.add_edge('review_second', 'select')
-    g.add_edge('select', 'read')
+    g.add_conditional_edges('select', graphnodes.route_after_select, {'regen_line': 'regen_line', 'read': 'read'})
     g.add_conditional_edges('read', graphnodes.route_after_read, {'regen_line': 'regen_line', 'export': 'export'})
     g.add_edge('regen_line', 'checks')
     g.add_edge('export', 'human')
@@ -184,6 +186,7 @@ def report(ctx, graph_run_id, samples=8):
         export_step = next((json.loads(s['counts_json']) for s in graphdb.steps(conn, graph_run_id)
                             if s['node'] == 'export'), {})
         out['summary'] = graphnodes.event_summary(conn, cands, range(export_step.get('exportedFromThisRun', 0)))
+        out['efficiency'] = efficiency(graphdb.steps(conn, graph_run_id))
         out['lines'] = line_table(conn, cands)
         out['samples'] = sample_lines(conn, cands, samples)
         out['selection'] = [json.loads(s['counts_json']).get('choices', []) for s in graphdb.steps(conn, graph_run_id)
@@ -191,6 +194,47 @@ def report(ctx, graph_run_id, samples=8):
     finally:
         conn.close()
     return out
+
+
+def efficiency(steps):
+    """What the run cost, from the step records: per node the calls, replays, wall seconds (the node's elapsed time), serial
+    seconds (the sum of its call times: what the same calls take one after another), tokens as the routes report them
+    (null when no call of the node reported; `tokensReportedFor` says how many did), cache hits, route failures and the
+    retries by reason (route: the identical input again; format: the reply failed the format check, a correction is added)."""
+    nodes, tot = {}, {'wallSeconds': 0.0, 'serialSeconds': 0.0, 'liveCalls': 0, 'cacheHits': 0, 'routeFailures': 0,
+                      'routeRetries': 0, 'formatRetries': 0, 'reReads': 0}
+    for st in steps:
+        c = json.loads(st['counts_json'])
+        d = nodes.setdefault(st['node'], {'calls': 0, 'replays': 0, 'wallSeconds': 0.0, 'serialSeconds': 0.0, 'tokens': None,
+                                          'tokensReportedFor': None, 'cacheHits': 0, 'routeFailures': 0, 'routeRetries': 0,
+                                          'formatRetries': 0, 'reReads': 0, 'costUsd': None})
+        d['calls'] += st['calls']
+        d['replays'] += st['replays']
+        d['wallSeconds'] += st['seconds'] or 0.0
+        d['serialSeconds'] += c.get('modelSeconds') or 0.0
+        if c.get('tokens'):
+            d['tokens'] = {k: (d['tokens'] or {}).get(k, 0) + v for k, v in c['tokens'].items()}
+        if c.get('tokensReportedFor'):
+            a, b = (int(x) for x in c['tokensReportedFor'].split('/'))
+            x, y = (int(v) for v in (d['tokensReportedFor'] or '0/0').split('/'))
+            d['tokensReportedFor'] = f'{a + x}/{b + y}'
+        if c.get('costUsd') is not None:
+            d['costUsd'] = round((d['costUsd'] or 0) + c['costUsd'], 4)
+        d['cacheHits'] += (c.get('cacheHits') or 0) + (1 if st['status'] == 'cached' else 0)
+        d['reReads'] += c.get('reReadCalls') or 0         # a reading whose call or reply failed: asked again, same input
+        if st['status'] == 'failed' and c.get('failure') == 'route':
+            d['routeFailures'] += 1
+        if st['node'] == 'retry_format' and c.get('reason'):
+            d['routeRetries' if c.get('reason') == 'route' else 'formatRetries'] += 1
+    for d in nodes.values():
+        d['wallSeconds'], d['serialSeconds'] = round(d['wallSeconds'], 1), round(d['serialSeconds'], 1)
+        for k, tk in (('wallSeconds', 'wallSeconds'), ('serialSeconds', 'serialSeconds'), ('liveCalls', 'calls'),
+                      ('cacheHits', 'cacheHits'), ('routeFailures', 'routeFailures'), ('routeRetries', 'routeRetries'),
+                      ('formatRetries', 'formatRetries'), ('reReads', 'reReads')):
+            tot[k] += d[tk]
+    tot['wallSeconds'], tot['serialSeconds'] = round(tot['wallSeconds'], 1), round(tot['serialSeconds'], 1)
+    ctx = next((json.loads(s_['counts_json']) for s_ in steps if s_['node'] == 'context'), {})
+    return dict(tot, workers=ctx.get('workers'), nodes=nodes)
 
 
 def line_table(conn, cand_ids):
@@ -287,6 +331,18 @@ def format_report(rep):
     for node, v in rep['calls'].items():
         lines.append(f'{node:<14}{v["calls"]:>6}{v["replays"]:>8}{v["seconds"]:>9.1f}')
     lines.append(f'{"total":<14}{rep["liveCalls"]:>6}{rep["replays"]:>8}{rep["seconds"]:>9.1f}')
+    eff = rep.get('efficiency') or {}
+    if eff:
+        lines.append(f'EFFICIENCY workers={eff.get("workers")} wall={eff["wallSeconds"]}s serial={eff["serialSeconds"]}s '
+                     f'liveCalls={eff["liveCalls"]} cacheHits={eff["cacheHits"]} routeFailures={eff["routeFailures"]} '
+                     f'routeRetries={eff["routeRetries"]} formatRetries={eff["formatRetries"]} reReads={eff["reReads"]}')
+        for node, d in eff['nodes'].items():
+            if d['calls'] or d['cacheHits']:
+                tk = d['tokens']
+                tks = 'null' if not tk else f'in={tk.get("input_tokens")} out={tk.get("output_tokens")} ' \
+                    f'cacheRead={tk.get("cache_read_input_tokens")} reasoning={tk.get("reasoning_tokens", "-")}'
+                lines.append(f'  {node:<14} calls={d["calls"]} wall={d["wallSeconds"]}s serial={d["serialSeconds"]}s '
+                             f'tokens[{d["tokensReportedFor"]}]={tks} cacheHits={d["cacheHits"]}')
     lines.append(f'LINES expected={rep.get("expectedLines")} ' + json.dumps(rep['summary'], ensure_ascii=False, sort_keys=True))
     for ln in rep.get('lines', []):
         rv = ' '.join(f'{r["route"]}:{r["verdict"]}/{r["score"]}' for r in ln['reviews'])
@@ -319,7 +375,7 @@ def _config(args):
     return Config(canned=getattr(args, 'canned', None), record=getattr(args, 'record', None),
                   timeout=getattr(args, 'timeout', None), workers=getattr(args, 'workers', 4),
                   second_route=getattr(args, 'second_route', None) or graphnodes.SECOND_ROUTE,
-                  drafts=getattr(args, 'drafts', None) or 3,
+                  drafts=getattr(args, 'drafts', None) or 1, draft_base=getattr(args, 'draft_base', None) or 0,
                   heroines=[h for h in (getattr(args, 'heroines', None) or '').split(',') if h] or None)
 
 
@@ -346,7 +402,8 @@ def build_parser():
             s.add_argument('--record', default=None, help='store a trimmed copy of each live run here')
             s.add_argument('--timeout', type=int, default=None)
             s.add_argument('--workers', type=int, default=4, help='model calls side by side (default 4)')
-            s.add_argument('--drafts', type=int, default=3, help='independent drafts per heroine and beat (default 3)')
+            s.add_argument('--drafts', type=int, default=1, help='independent drafts per heroine and beat (default 1; more: best of N by review)')
+            s.add_argument('--draft-base', type=int, default=0, help='the first draft number / sample index (a fresh base asks for new drafts)')
             s.add_argument('--second-route', default=None, help=f'second review route (default {graphnodes.SECOND_ROUTE})')
         if name == 'run':
             s.add_argument('--dry-run', action='store_true', help='context and packets only: no model call, no record')
@@ -415,7 +472,7 @@ def _dry_run(ctx, cfg, event):
           f'calls={info["plan"]["calls"]} byDelta={info["plan"]["byDelta"]} hash={info["hash"]}')
     for cast in info['heroines']:
         for beat in info['pins']['beats'][cast]:
-            for n in range(cfg.drafts):
+            for n in range(cfg.draft_base, cfg.draft_base + cfg.drafts):
                 prep = beatgen.prepare(ctx, info['gameEvent'], beat, cast, draft=n)
                 if prep['cached']:
                     print(f'CACHED {cast} {beat} d{n} run={prep["runID"]} hash={prep["inputHash"]}')

@@ -62,9 +62,10 @@ class Prompts(unittest.TestCase):
 
     def test_the_default_prompts_read_no_editing_rules(self):
         """Line graph PR revision (2026-11-29): the rules block made the lines read worse, so the default generation
-        prompt (v5, exactly) and the default reading prompt (v6, full revised lines) do not point at
+        prompt (v5, exactly) and the default reading prompt (v7, the v1 wording, a revised line per tier) do not point at
         the pack. v6 and v3 still do, for the old readings and the old runs."""
-        for name in ('heroine_reaction.v5.md', 'heroine_reaction.v8.md', 'editor_reading.v5.md', 'editor_reading.v6.md'):
+        for name in ('heroine_reaction.v5.md', 'heroine_reaction.v8.md', 'editor_reading.v5.md', 'editor_reading.v6.md',
+                     'editor_reading.v7.md'):
             text = (REPO / 'db/prompts' / name).read_text(encoding='utf-8')
             self.assertNotIn('modelContext', text)
             self.assertNotIn('editing-rules', text)

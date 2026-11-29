@@ -37,7 +37,7 @@ class GraphCase(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.env = lf.LineEnv(self.tmp.name)
         self.ctx = self.env.ctx()
-        self.cfg = graphnodes.Config(finish_steps=(), workers=1, drafts=1)    # one draft: the flow tests; BestOfThree uses three
+        self.cfg = graphnodes.Config(finish_steps=(), workers=1)    # the default chain: one draft; BestOfThree uses three
         self.graph_db = pathlib.Path(self.tmp.name) / 'graph.db'
 
     def run_graph(self, event=lf.M16, **kw):
@@ -84,7 +84,7 @@ class HeroineShortEvent(GraphCase):
         self.assertTrue(pathlib.Path(state['export']['path']).is_file())
         run = self.rows('SELECT * FROM graph_run')[0]
         self.assertEqual((run['status'], run['event_id'], run['unit_kind'], run['graph_version']),
-                         ('waiting_human', lf.M16_GAME, 'reaction', 'line_graph.v3'))
+                         ('waiting_human', lf.M16_GAME, 'reaction', 'line_graph.v4'))
         self.assertEqual(self.rows('SELECT count(*) n FROM graph_candidate')[0]['n'], 6)
         steps = {r['node'] for r in self.rows('SELECT node FROM graph_step')}
         self.assertEqual(steps, {'context', 'generate', 'checks', 'review', 'review_second', 'select', 'read', 'export', 'human'})
@@ -94,7 +94,7 @@ class HeroineShortEvent(GraphCase):
         self.assertNotIn('modelContext', gen)
         self.assertNotIn('A -5 line must show its hurt in the line itself', gen)
         self.assertEqual({r['prompt_template_id'] for r in self.rows('SELECT * FROM agent_run')}, {'heroine_reaction.v5'})
-        self.assertEqual({r['prompt_id'] for r in self.rows('SELECT * FROM gate_reading')}, {'editor_reading.v6'})
+        self.assertEqual({r['prompt_id'] for r in self.rows('SELECT * FROM gate_reading')}, {'editor_reading.v7'})
         self.assertEqual({r['prompt_id'] for r in self.rows('SELECT * FROM gate_review')}, {'manuscript_gate.v3'})
         # nothing was decided, approved or promoted
         self.assertEqual(self.rows('SELECT count(*) n FROM gate_decision')[0]['n'], 0)
@@ -157,6 +157,22 @@ class HeroineShortEvent(GraphCase):
         self.assertEqual(result['status'], 'waiting_human')
         self.assertEqual([c[0] for c in after], ['editor_reading'])        # only the one unread candidate is read again
         self.assertEqual(self.rows('SELECT status FROM graph_run')[0]['status'], 'waiting_human')
+
+    def test_a_reading_that_failed_once_is_asked_again_and_the_report_counts_it(self):
+        seen = []
+
+        def reading(c):
+            if c['candidateID'] == 2 and not seen:
+                seen.append(1)
+                return {'verdict': 'revise_same'}         # the first reply fails the check (E010)
+            return None
+
+        with lf.FakeModel(self.ctx) as fake:
+            fake.reading = reading
+            result = self.run_graph()
+        self.assertEqual(result['status'], 'waiting_human')
+        eff = G.report(self.ctx, result['graphRunID'])['efficiency']
+        self.assertEqual((eff['reReads'], eff['nodes']['read']['reReads'], eff['nodes']['read']['calls']), (1, 1, 7))
 
     def test_a_format_error_is_retried_once_for_that_call_with_the_error(self):
         with lf.FakeModel(self.ctx) as fake:
@@ -232,8 +248,8 @@ class CommonEvent(GraphCase):
             result = self.run_graph(lf.SUMMER)
         self.assertEqual(result['status'], 'waiting_human')
         counts = self.node_calls(result)
-        self.assertEqual(counts, {'generate': 12, 'review': 3, 'review_second': 3, 'read': 33})     # review: one per heroine
-        self.assertEqual(len(fake.calls), 51)
+        self.assertEqual(counts, {'generate': 12, 'review': 1, 'review_second': 1, 'read': 33})     # one draft: one review call
+        self.assertEqual(len(fake.calls), 47)
         # 4 beats x 3 options x 3 heroines, less the option the rule table gives no score (b2.a, a memory option);
         # the fifth beat (b5) is stage-split: the manuscript and the seed have no slot for a stage, so it is not asked for
         self.assertEqual(len(result['state']['candidates']), 33)
@@ -258,7 +274,7 @@ class CommonEvent(GraphCase):
         with lf.FakeModel(self.ctx) as fake:
             result = self.run_graph(lf.SUMMER)
         self.assertEqual(len(result['state']['candidates']), 33)
-        self.assertEqual(self.node_calls(result), {'generate': 12, 'review': 3, 'review_second': 3, 'read': 33})
+        self.assertEqual(self.node_calls(result), {'generate': 12, 'review': 1, 'review_second': 1, 'read': 33})
 
     def test_a_call_that_gave_no_reply_is_asked_once_more_and_the_others_are_kept(self):
         with lf.FakeModel(self.ctx) as fake:
@@ -281,6 +297,107 @@ class CommonEvent(GraphCase):
         self.assertEqual(len(result['state']['candidates']), 11)        # 4 beats x 3 options, less the no-score option
         with self.assertRaises(Exception):
             graphnodes.heroines_of(self.ctx, lf.SUMMER_GAME, ['cast.99'])
+
+
+class FinalChain(GraphCase):
+    """The v5-era chain: one draft per heroine and beat, the review only filters (a failed line is written again once, a
+    score of 3 or lower asks for a human), the reading's revision is the proposed line, and the measurements."""
+
+    def test_the_review_fails_a_line_which_is_written_again_once_and_it_is_never_a_choice_between_drafts(self):
+        with lf.FakeModel(self.ctx) as fake:
+            fake.review = lambda provider, line: ('fail', 2, 'tone') if line == 'cand.2' else ('pass', 4)
+            result = self.run_graph()
+            regen = [t for label, t in fake.prompts if label.startswith('beat-regen.')]
+        counts = self.node_calls(result)
+        self.assertEqual((counts['generate'], counts['regen_line']), (2, 1))
+        self.assertIn('the reviewer failed it', regen[0])
+        old = self.rows('SELECT review_status FROM candidate WHERE candidate_id=2')[0]['review_status']
+        self.assertEqual(old, 'rejected')
+        log = self.rows("SELECT note FROM review_log WHERE candidate_id=2")[0]['note']
+        self.assertIn('regenerated', log)
+        sel = json.loads(self.rows("SELECT counts_json FROM graph_step WHERE node='select'")[0]['counts_json'])
+        self.assertEqual((sel['mode'], sel['reviewFailed']), ('filter', 1))       # it names the failed line; it chooses nothing
+        self.assertEqual(self.rows("SELECT count(*) n FROM candidate WHERE review_status='superseded'")[0]['n'], 0)
+        self.assertEqual(len(result['state']['export']['ids']), 6)
+
+    def test_a_line_that_fails_the_review_twice_is_not_written_a_third_time(self):
+        with lf.FakeModel(self.ctx) as fake:
+            fake.review = lambda provider, line: ('fail', 2, 'tone') if line in ('cand.2', 'cand.7') else ('pass', 4)
+            result = self.run_graph()
+        self.assertEqual(self.node_calls(result)['regen_line'], 1)
+        self.assertIn(7, result['state']['export']['ids'])           # the second failure goes to the site as a failure
+        self.assertEqual(self.rows('SELECT review_status FROM candidate WHERE candidate_id=7')[0]['review_status'], 'pending')
+
+    def test_the_default_chain_runs_one_draft_and_a_fresh_base_asks_for_new_ones(self):
+        with lf.FakeModel(self.ctx) as fake:
+            first = self.run_graph()
+            n = len(self.calls(fake, 'heroine_reaction'))
+            self.cfg.draft_base = 3
+            again = self.run_graph()
+            m = len(self.calls(fake, 'heroine_reaction'))
+        self.assertEqual((n, m - n), (2, 2))                          # the new base is a new input: two new calls
+        runs = self.rows('SELECT sample_index FROM agent_run ORDER BY sample_index')
+        self.assertEqual([r['sample_index'] for r in runs][:2], [0, 0])
+        self.assertEqual(sorted({r['sample_index'] for r in runs}), [0, 3])
+        self.assertEqual(again['status'], 'waiting_human')
+
+    def test_a_route_failure_is_asked_again_with_the_identical_input_and_counted_apart_from_a_format_failure(self):
+        with lf.FakeModel(self.ctx) as fake:
+            fake.gen_incomplete = lambda cast, beat, n: beat.endswith('b1') and n == 1          # a network failure, once
+            fake.gen_break = lambda cast, beat, n: beat.endswith('b2') and n == 1                # a format failure, once
+            result = self.run_graph()
+            prompts = {label: t for label, t in fake.prompts}
+        steps = self.rows("SELECT scope, status, counts_json FROM graph_step WHERE node IN ('generate','retry_format') "
+                          "AND (status='failed' OR node='retry_format') ORDER BY step_id")
+        reasons = [(r['scope'].rsplit('.', 1)[-1], json.loads(r['counts_json']).get('reason')) for r in steps
+                   if r['status'] == 'ok']
+        self.assertEqual(sorted(x for _s, x in reasons), ['format', 'route'])
+        failed = [r for r in steps if r['status'] == 'failed']
+        self.assertEqual(json.loads(failed[0]['counts_json'])['failure'], 'route')
+        route_retry = [t for label, t in prompts.items() if label.startswith('beat-retry.') and '.b1' in label][0]
+        first_try = [t for label, t in prompts.items() if label.startswith('beat.') and '.b1' in label][0]
+        self.assertEqual(route_retry, first_try)                      # identical input, no correction paragraph
+        self.assertNotIn('Correction:', route_retry)
+        format_retry = [t for label, t in prompts.items() if label.startswith('beat-retry.') and '.b2' in label][0]
+        self.assertIn('Correction:', format_retry)
+        self.assertEqual(len(result['state']['candidates']), 6)
+
+    def test_every_step_records_the_call_times_the_tokens_the_routes_report_and_the_cache_hits(self):
+        with lf.FakeModel(self.ctx) as fake:
+            result = self.run_graph()
+            again = self.run_graph(fresh=True)
+        steps = {r['node']: json.loads(r['counts_json']) for r in self.rows(
+            "SELECT node, counts_json FROM graph_step WHERE graph_run_id=? ORDER BY step_id", result['graphRunID'])}
+        read = steps['read']
+        self.assertEqual(read['tokensReportedFor'], '6/6')
+        self.assertEqual(read['tokens']['input_tokens'], 6000)
+        self.assertEqual(read['tokens']['reasoning_tokens'], 900)           # the grok route reports it in its events
+        self.assertEqual(len(read['callDetail']), 6)
+        self.assertGreater(read['modelSeconds'], 0)
+        second = steps['review_second']
+        self.assertEqual(second['tokens']['cache_read_input_tokens'], 100)    # the claude route reports it in its receipt
+        self.assertEqual(steps['context']['workers'], 1)
+        # a rerun of the same inputs: no call, every result is a cache hit
+        rerun = {r['node']: json.loads(r['counts_json']) for r in self.rows(
+            "SELECT node, counts_json FROM graph_step WHERE graph_run_id=? ORDER BY step_id", again['graphRunID'])}
+        self.assertEqual(rerun['review']['cacheHits'], 6)
+        self.assertEqual(rerun['read']['cacheHits'], 6)
+        self.assertEqual(self.rows("SELECT count(*) n FROM graph_step WHERE graph_run_id=? AND status='cached'",
+                                   again['graphRunID'])[0]['n'], 2)         # the two generation calls
+        report = G.report(self.ctx, result['graphRunID'])
+        self.assertEqual(report['efficiency']['nodes']['read']['tokens']['input_tokens'], 6000)
+        self.assertGreaterEqual(report['efficiency']['serialSeconds'], 0)
+
+    def test_the_reading_revision_is_the_proposed_line_beside_the_draft_on_the_site(self):
+        with lf.FakeModel(self.ctx) as fake:
+            fake.reading = lambda c: {'verdict': 'revise'} if c['candidateID'] == 1 else None
+            result = self.run_graph()
+        items = json.loads(pathlib.Path(result['state']['export']['path']).read_text(encoding='utf-8'))['items']
+        item = next(i for i in items if i['candidateID'] == 1)
+        self.assertEqual(item['reading']['verdict'], 'revise')
+        self.assertEqual(list(item['reading']['revision']), [l['tier'] for l in item['lines']])   # a revision for each tier
+        self.assertNotEqual(list(item['reading']['revision'].values()), [l['text'] for l in item['lines']])
+        self.assertEqual(self.rows('SELECT count(*) n FROM gate_decision')[0]['n'], 0)  # the human still decides
 
 
 class BestOfThree(GraphCase):
@@ -498,7 +615,7 @@ class RecordedRuns(unittest.TestCase):
     seed and manuscript and a queue whose first candidate ID is the recorded one. When an input changed since (a
     promotion, a rule, a prompt), a recording is stale: the test skips and names the hash to record again."""
 
-    def replay(self, design_event, game_event, expect_replays):
+    def replay(self, design_event, game_event, expect_replays, draft_base=3):
         runs = json.loads(MANIFEST.read_text(encoding='utf-8'))['runs'] if MANIFEST.is_file() else {}
         if design_event not in runs:
             self.skipTest('no recorded run for ' + design_event)
@@ -519,7 +636,8 @@ class RecordedRuns(unittest.TestCase):
         finally:
             conn.close()
         ctx = env.ctx(voice_fn=None)                 # the real voice checker, as in the live run
-        cfg = graphnodes.Config(finish_steps=(), workers=1, canned=str(CANNED))
+        # the recorded runs asked for fresh drafts (draft base 3: new inputs, not the approved runs cached in the queue)
+        cfg = graphnodes.Config(finish_steps=(), workers=1, canned=str(CANNED), draft_base=draft_base)
         from db.tools.agentq.hashing import AgentqError
         import contextlib, io
         printed = io.StringIO()
@@ -545,46 +663,42 @@ class RecordedRuns(unittest.TestCase):
         return result
 
     def test_moa_first_meeting(self):
-        # two beats x three independent drafts, one review run, one Claude run (the -5 drafts), six readings (the kept
-        # lines); nothing was regenerated or retried in this run
-        result = self.replay(lf.M16, lf.M16_GAME, {'generate': 6, 'review': 1, 'review_second': 1, 'read': 6})
-        self.assertEqual(len(result['state']['candidates']), 18)       # three drafts of each of the six cells
+        # the v5-era chain: two beats x one draft (a fresh draft base), one review run and one Claude run (the -5 lines);
+        # the review failed one line, which was written again once (one regeneration) and reviewed again (the other
+        # five reviews were cached by input hash); then six readings, whose revisions are the proposed lines
+        result = self.replay(lf.M16, lf.M16_GAME, {'generate': 2, 'review': 2, 'review_second': 2, 'regen_line': 1,
+                                                  'read': 6})
+        self.assertEqual(len(result['state']['candidates']), 7)        # six cells and the one rewritten line
+        first = json.loads(MANIFEST.read_text(encoding='utf-8'))['runs'][lf.M16]['firstCandidateID']
         conn = self.last_env.conn()
         try:
-            kept = conn.execute("SELECT count(*) FROM candidate WHERE review_status='pending' AND candidate_id>100").fetchone()[0]
-            superseded = conn.execute("SELECT count(*) FROM candidate WHERE review_status='superseded' AND candidate_id>100").fetchone()[0]
+            kept = conn.execute("SELECT count(*) FROM candidate WHERE review_status='pending' AND candidate_id>=?", (first,)).fetchone()[0]
+            superseded = conn.execute("SELECT count(*) FROM candidate WHERE review_status='superseded' AND candidate_id>=?", (first,)).fetchone()[0]
+            rejected = conn.execute("SELECT count(*) FROM candidate WHERE review_status='rejected' AND candidate_id>=?", (first,)).fetchone()[0]
+            proposals = conn.execute("SELECT count(*) FROM gate_reading WHERE verdict='revise' AND revision_check IN ('pass','warn') "
+                                     "AND prompt_id='editor_reading.v7' AND candidate_id>=?", (first,)).fetchone()[0]
         finally:
             conn.close()
-        self.assertEqual((kept, superseded), (6, 12))
+        self.assertEqual((kept, superseded, rejected), (6, 0, 1))      # one draft per cell: nothing to choose between
+        self.assertEqual(proposals, 5)                                 # five readings carry a proposed line
 
-    def test_summer_recordings_are_all_there_and_parse(self):
-        """The 7월 run met a network failure on five generation calls (a route error, retried by the graph with the error
-        as the correction), so the queue it was made against cannot be rebuilt call for call. What can be checked is
-        that every recorded model step has its recording and that the replies parse with the real checks."""
-        from db.tools.agentq import linereview, output
-        runs = json.loads(MANIFEST.read_text(encoding='utf-8'))['runs'] if MANIFEST.is_file() else {}
-        if lf.SUMMER not in runs:
-            self.skipTest('no recorded run for ' + lf.SUMMER)
-        entry = runs[lf.SUMMER]
-        recorded = [st for st in entry['steps'] if st['recorded']]
-        nodes = {}
-        for st in recorded:
-            nodes[st['node']] = nodes.get(st['node'], 0) + 1
-        self.assertGreaterEqual(nodes.get('generate', 0), 31)           # 36 calls, five of them failed on the network
-        self.assertEqual(nodes.get('retry_format'), 5)
-        for st in recorded:
-            folder = CANNED / st['inputHash']
-            self.assertTrue((folder / 'receipt.json').is_file(), st)
-            receipt = json.loads((folder / 'receipt.json').read_text(encoding='utf-8'))
-            self.assertEqual((receipt['status'], receipt['exit_code']), ('provider_completed', 0))
-            events = [json.loads(l) for l in (folder / 'events.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()]
-            text = ''.join(e.get('data') or e.get('result') or '' for e in events)
-            obj = output.extract_json_object(text)
-            if st['node'] in ('generate', 'retry_format', 'regen_line'):
-                self.assertEqual(obj['outputSchemaVersion'], 3)
-                self.assertEqual(obj['castID'], st['scope'].split('|')[0])
-            else:
-                self.assertEqual(obj['kind'], 'manuscript_gate')
+    def test_july_common_event(self):
+        # three heroines x four beats x one draft; the review failed one -5 line (it only shrugged), written again once
+        # and reviewed again (the other 32 reviews cached); 33 readings
+        result = self.replay(lf.SUMMER, lf.SUMMER_GAME, {'generate': 12, 'review': 2, 'review_second': 2,
+                                                        'regen_line': 1, 'read': 33})
+        self.assertEqual(len(result['state']['candidates']), 34)       # 33 cells and the one rewritten line
+        first = json.loads(MANIFEST.read_text(encoding='utf-8'))['runs'][lf.SUMMER]['firstCandidateID']
+        conn = self.last_env.conn()
+        try:
+            counts = dict(conn.execute("SELECT review_status, count(*) FROM candidate WHERE candidate_id>=? "
+                                       "GROUP BY review_status", (first,)).fetchall())
+            reading = dict(conn.execute("SELECT verdict, count(*) FROM gate_reading WHERE candidate_id>=? AND "
+                                        "prompt_id='editor_reading.v7' GROUP BY verdict", (first,)).fetchall())
+        finally:
+            conn.close()
+        self.assertEqual(counts, {'pending': 33, 'rejected': 1})
+        self.assertEqual(reading, {'pass': 16, 'revise': 17})
 
 
 if __name__ == '__main__':

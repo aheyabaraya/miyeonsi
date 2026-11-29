@@ -28,7 +28,7 @@ python3 -m db.tools.modelctx check   # 원본이 고정 뒤 바뀌었는지 본�
 python3 -m db.tools.modelctx build   # 원본을 바꾼 뒤 색인을 다시 쓴다(변경을 검토한 뒤에만)
 ```
 
-생성기는 `modelctx.load(groups)`로 그룹 텍스트를 읽는다. 묶음이 어긋나 있으면 `MODELCTX_DRIFT`로 멈춘다. 패킷에 싣는 쪽은 `modelctx.block(groups)`(`{packHash, groups, pinned, rules}`)를 쓴다. 편집자 읽기 패킷의 `modelContext`와 생성 패킷의 `sceneContext.modelContext`가 `rules.editing`을 이렇게 싣고, 프롬프트(`editor_reading.v3`·`v4`, `heroine_reaction.v6`·`v7`)는 규칙을 되풀이하지 않고 그 글을 가리킨다. **지금의 기본 프롬프트(`heroine_reaction.v5`, `editor_reading.v6`)는 이 묶음을 읽지 않는다**(줄 그래프 PR 되돌림, 2026-11-29: 규칙 블록과 묶음 호출이 줄을 덜 자연스럽게 만든 것으로 보여 v5 때의 길로 돌아갔다). 규칙을 읽는 프롬프트의 읽기는 `gate_reading.rules_hash`로 만든 시점의 규칙 해시를 남긴다.
+생성기는 `modelctx.load(groups)`로 그룹 텍스트를 읽는다. 묶음이 어긋나 있으면 `MODELCTX_DRIFT`로 멈춘다. 패킷에 싣는 쪽은 `modelctx.block(groups)`(`{packHash, groups, pinned, rules}`)를 쓴다. 편집자 읽기 패킷의 `modelContext`와 생성 패킷의 `sceneContext.modelContext`가 `rules.editing`을 이렇게 싣고, 프롬프트(`editor_reading.v3`·`v4`, `heroine_reaction.v6`·`v7`)는 규칙을 되풀이하지 않고 그 글을 가리킨다. **지금의 기본 프롬프트(`heroine_reaction.v5`, `editor_reading.v7`)는 이 묶음을 읽지 않는다**(줄 그래프 PR 되돌림, 2026-11-29: 규칙 블록과 묶음 호출이 줄을 덜 자연스럽게 만든 것으로 보여 v5 때의 길로 돌아갔다). 규칙을 읽는 프롬프트의 읽기는 `gate_reading.rules_hash`로 만든 시점의 규칙 해시를 남긴다.
 
 ## 알아야 할 것
 

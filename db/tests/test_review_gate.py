@@ -492,7 +492,7 @@ class TwoRouteReview(unittest.TestCase):
 
 
 class ReadFlow(unittest.TestCase):
-    """gate read end to end with synthetic model answers. The default prompt is editor_reading.v6 (one call per candidate,
+    """gate read end to end with synthetic model answers. The default prompt is editor_reading.v7 (one call per candidate,
     the full revised line of every tier). editor_reading.v3 stays reachable with `--reading-prompt` for the old readings:
     span edits for every tier, each with its action statement build the revision, a tier left out or an over-edit keeps
     the draft with status revise_rejected_overedit, and the kept draft still reaches the site export with the reading's
@@ -539,8 +539,9 @@ class ReadFlow(unittest.TestCase):
             run_id = str(uuid.uuid4())
             d = pathlib.Path(runs_dir) / run_id
             d.mkdir(parents=True)
-            v5 = '"outputSchemaVersion": 5' in prompt_text
-            body = json.dumps(dict({'outputSchemaVersion': 5 if v5 else 3, 'kind': 'editor_reading', 'packetHash': key,
+            v5 = '"outputSchemaVersion": 5' in prompt_text or '"outputSchemaVersion": 7' in prompt_text
+            schema = 7 if '"outputSchemaVersion": 7' in prompt_text else 5 if v5 else 3
+            body = json.dumps(dict({'outputSchemaVersion': schema, 'kind': 'editor_reading', 'packetHash': key,
                                     'candidateID': cid}, **(self.ANSWERS_V5 if v5 else self.ANSWERS)[cid]),
                               ensure_ascii=False)
             (d / 'events.jsonl').write_text(json.dumps({'type': 'text', 'data': body}, ensure_ascii=False) + '\n',
@@ -597,10 +598,10 @@ class ReadFlow(unittest.TestCase):
         for text in self.read_prompts:
             self.assertNotIn('modelContext', text)
             self.assertNotIn('## E3', text)
-            self.assertIn('the full revised line of that tier', text)
+            self.assertIn('`candidateLines`의 판마다 고친 줄 하나씩', text)      # v7: the v1 wording, a revised line per tier
             self.assertNotIn('{{', text)
         rows = self.rows()
-        self.assertEqual({r['prompt_id'] for r in rows.values()}, {'editor_reading.v6'})
+        self.assertEqual({r['prompt_id'] for r in rows.values()}, {'editor_reading.v7'})
         self.assertEqual(json.loads(rows[1]['revision_json']), self.ANSWERS_V5[1]['revision'])
         self.assertIn(rows[1]['revision_check'], ('pass', 'warn'))              # the revision is voice-checked again
         self.assertEqual({r['verdict'] for r in rows.values()}, {'revise', 'pass'})     # no overedit fallback any more
@@ -624,7 +625,7 @@ class ReadFlow(unittest.TestCase):
         self.env.run('gate', 'read', *self.V3)
         conn = self.env.conn()
         try:
-            conn.execute("DELETE FROM gate_reading WHERE prompt_id='editor_reading.v6'")
+            conn.execute("DELETE FROM gate_reading WHERE prompt_id='editor_reading.v7'")
             conn.commit()
         finally:
             conn.close()

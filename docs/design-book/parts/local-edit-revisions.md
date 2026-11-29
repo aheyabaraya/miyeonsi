@@ -5,7 +5,7 @@
 
 ## 한눈에
 
-> **2026-11-29 상태:** 줄 그래프 PR의 되돌림(Founder)으로 이 장의 span 수정 검사(`localedit`)와 편집 규칙 블록(E1~E8)은 **기본 길에서 빠졌다**. 기본 읽기는 `editor_reading.v6`(고른 후보마다 1회, 모든 판의 전체 수정 줄, 감정을 약하게 하지 않음)이고 기본 생성은 `heroine_reaction.v5` 그대로(−5 문장을 더한 v8은 쓰지 않는다)다. 이 장의 코드·프롬프트(v3·v6)·읽기 기록은 옛 읽기와 옛 실행을 위해 남아 있다(`gate read --reading-prompt editor_reading.v3`). 근거와 증거는 [line-graph](line-graph.md)에 있다.
+> **2026-11-29 상태:** 줄 그래프 PR의 되돌림(Founder)으로 이 장의 span 수정 검사(`localedit`)와 편집 규칙 블록(E1~E8)은 **기본 길에서 빠졌다**. 기본 읽기는 `editor_reading.v7`(= `editor_reading.v1`의 글, 후보마다 1회, 판마다 고친 줄)이고 기본 생성은 `heroine_reaction.v5` 그대로(−5 문장을 더한 v8은 쓰지 않는다), 초안 하나다. 이 장의 코드·프롬프트(v3·v6)·읽기 기록은 옛 읽기와 옛 실행을 위해 남아 있다(`gate read --reading-prompt editor_reading.v3`). 근거와 증거는 [line-graph](line-graph.md)에 있다.
 
 Founder가 생성된 21줄을 읽고(2026-11-28) 「괜찮다, 이대로 해도 되겠다」고 했고, 고칠 것 세 가지와 낱말 고르기 기준 하나를 정했다. 그 뒤 PR 검토에서 **구문 검사가 못 보는 동사 바꿈은 모델 맥락으로 통제하라**고 했다(5번).
 

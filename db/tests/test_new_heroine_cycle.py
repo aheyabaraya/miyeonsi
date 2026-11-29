@@ -118,7 +118,7 @@ class Recordings(unittest.TestCase):
             self.assertIn(obj['verdict'], ('pass', 'revise', 'reject'))
             if obj['outputSchemaVersion'] == 1:     # first prompt (editor_reading.v1): one proposed line, base tier only
                 self.assertEqual(obj['verdict'] == 'revise', isinstance(obj['revision'], str))
-            elif obj['outputSchemaVersion'] == 5:   # editor_reading.v5 (line graph PR): the full revised line of every tier
+            elif obj['outputSchemaVersion'] in (5, 7):   # editor_reading.v5 / v7 (line graph PR): the full revised line of every tier
                 self.assertEqual(obj['verdict'] == 'revise', isinstance(obj['revision'], dict))
                 if obj['revision']:
                     self.assertTrue(all(isinstance(t, str) and t.strip() for t in obj['revision'].values()))

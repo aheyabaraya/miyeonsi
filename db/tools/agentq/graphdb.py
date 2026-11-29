@@ -9,8 +9,10 @@ decision, status or file is derived from them. `verify` is part of `review verif
 import json
 from .hashing import utc_now
 
-GRAPH_VERSION = 'line_graph.v3'   # v1: batched generation and reading (withdrawn); v2: one call per beat and per candidate;
-# v3: best of three drafts per beat, the best kept by review (select), review by score class
+GRAPH_VERSION = 'line_graph.v4'   # v1: batched generation and reading (withdrawn); v2: one call per beat and per candidate;
+# v3: best of three drafts per beat, the best kept by review score (select), review by score class;
+# v4: the v5-era chain: one draft, the review only filters (fail: written again once; score <= 3: human check),
+# editor_reading.v7 (the v1 wording), and per-call measurements (time, tokens, cache hits, route and format retries)
 NODES = ('context', 'generate', 'checks', 'retry_format', 'review', 'review_second', 'select', 'read', 'regen_line',
          'export', 'human', 'promote')
 GRAPH_DDL = """
