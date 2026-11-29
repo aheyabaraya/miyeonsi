@@ -93,14 +93,18 @@ def insert_reactions(conn, run_id, pkt, reactions, cast_row, stage_split, voice_
         })
 
 
-def cmd_ingest(ctx, run_id, packet_path):
+def ingest_run(ctx, run_id, packet_path, only_options=None):
+    """Parse and check one run of a one-beat packet, queue its candidates. Returns {'status': 'ingested' | 'already' |
+    'format_failed', 'candidateIDs': [...], 'error': {code, message} | None}.
+
+    `only_options`: the options whose reactions become candidates (the reply is still checked in full). The graph uses
+    it for a regeneration (only the rejected options) and for options the rule table gives no score."""
     validate_run_id(run_id)
     conn = store.open_agent_db(ctx.agent_db)
     try:
         with store.transaction(conn):
             if store.run_exists(conn, run_id):
-                print(f'ALREADY_INGESTED {run_id}')
-                return 0
+                return {'status': 'already', 'candidateIDs': _run_candidates(conn, run_id), 'error': None}
         # New ID: preflight outside the insert transaction, then insert in one transaction.
     finally:
         conn.close()
@@ -148,8 +152,7 @@ def cmd_ingest(ctx, run_id, packet_path):
     try:
         with store.transaction(conn):
             if store.run_exists(conn, run_id):
-                print(f'ALREADY_INGESTED {run_id}')
-                return 0
+                return {'status': 'already', 'candidateIDs': _run_candidates(conn, run_id), 'error': None}
             try:
                 reactions = output.validate_parsed(
                     raw, pkt, h, bundle['persona']['id'], inventory, receipt, run_id, bundle['execution'],
@@ -159,8 +162,8 @@ def cmd_ingest(ctx, run_id, packet_path):
                 store.insert_run(conn, _run_row(
                     run_id, doc, h, bundle, raw, receipt, 'failed', output.format_errors_json(err), ingested_at,
                 ))
-                print(f'FORMAT_FAILED {run_id} {err.code}: {err.message}')
-                return 2
+                return {'status': 'format_failed', 'candidateIDs': [],
+                        'error': {'code': err.code, 'message': err.message}}
             hit = store.cached_ok_run(conn, h, doc['sampleIndex'])
             if hit is not None and hit['run_id'] != run_id:
                 raise AgentqError('I001', f'cache key already bound to run {hit["run_id"]}')
@@ -173,8 +176,26 @@ def cmd_ingest(ctx, run_id, packet_path):
             store.insert_run(conn, _run_row(
                 run_id, doc, h, bundle, raw, receipt, 'ok', '[]', ingested_at, output_schema_version=3,
             ))
-            insert_reactions(conn, run_id, pkt, reactions, cast_row, stage_split, voice_fn, rule_fn, profile, allowed)
-        print(f'INGESTED {run_id} candidates={len(reactions)}')
-        return 0
+            kept = [r for r in reactions if only_options is None or r['optionID'] in set(only_options)]
+            insert_reactions(conn, run_id, pkt, kept, cast_row, stage_split, voice_fn, rule_fn, profile, allowed)
+            ids = _run_candidates(conn, run_id)
+        return {'status': 'ingested', 'candidateIDs': ids, 'error': None}
     finally:
         conn.close()
+
+
+def _run_candidates(conn, run_id):
+    return [r[0] for r in conn.execute('SELECT candidate_id FROM candidate WHERE run_id=? ORDER BY candidate_id',
+                                       (run_id,))]
+
+
+def cmd_ingest(ctx, run_id, packet_path):
+    res = ingest_run(ctx, run_id, packet_path)
+    if res['status'] == 'already':
+        print(f'ALREADY_INGESTED {run_id}')
+        return 0
+    if res['status'] == 'format_failed':
+        print(f'FORMAT_FAILED {run_id} {res["error"]["code"]}: {res["error"]["message"]}')
+        return 2
+    print(f'INGESTED {run_id} candidates={len(res["candidateIDs"])}')
+    return 0

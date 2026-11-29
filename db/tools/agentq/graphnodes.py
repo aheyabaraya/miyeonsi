@@ -4,27 +4,30 @@ The graph gives an event of the event table and asks for every heroine reaction 
 option (rule delta +5, 0 and -5), every present heroine. Each node wraps one existing piece of engineering and owns one
 verifiable responsibility; none of them re-implements a check:
 
-  context        deterministic   the event's beats, options, rule plan, present roles, relations, voice, persona and
-                                 editing rules, pinned by hash
-  generate       model           ONE call per heroine for all her beats and options (batch.py, heroine_reaction.v7)
+  context        deterministic   the event's beats, options, rule plan, present roles, relations, voice and persona,
+                                 pinned by hash
+  generate       model           ONE call per heroine and beat (beatgen.py, heroine_reaction.v8, scene packet v3), side by side
   checks         deterministic   format (F-codes), voice check, score against the rule, tag against the score
-                                 (`output.validate_batch`, `ingest.insert_reactions`); the same code a one-beat run uses
-  retry_format   model           at most one retry per heroine, over the beats whose reply failed the format, with the error
-  review         model           ONE call for the event's candidates (`gate.cmd_review`, manuscript_gate.v1)
+                                 (`output.validate_parsed`, `ingest.insert_reactions`): the code a one-beat run always had
+  retry_format   model           at most one retry per (heroine, beat) whose reply failed the format, with the error
+  review         model           ONE call for the event's candidates (`gate.cmd_review`, manuscript_gate.v2)
   review_second  model (Claude)  ONE call, only when -5 lines wait for their second route (F127, `--needs-second`)
-  read           model           ONE call for the event (`readbatch.read_batch`, editor_reading.v4, local-edit validator)
-  regen_line     model           one regeneration per line a check or the reading rejected, then back to checks
+  read           model           ONE call per candidate (`gate.read_candidates`, editor_reading.v5), side by side
+  regen_line     model           one regeneration per line a check or the reading rejected (one call per heroine and beat
+                                 that has such lines), then back to checks
   export         deterministic   `gate.cmd_export`: the candidates whose current reading passes
   human          interrupt       waits for the site decisions (`collab pull --accept-reviews`)
   promote        deterministic   `gate.cmd_promote` (the DB-06 job), then seed-scenes, yeardb export, the data checks
 
-The controller (this module and graph.py) owns the state and the acceptance: a model reply is parsed and checked by the
-existing code before anything is kept, an input hash that already has a result is not run again, and nothing is
-approved, promoted or decided here except by the human node's decisions.
+Generation and reading are not batched: they are the model-judgment steps, and batching them (the first version of this
+graph: heroine_reaction.v7 and editor_reading.v4, kept as options in batch.py and readbatch.py) read worse. Review is one
+call per event, as before. The controller (this module and graph.py) owns the state and the acceptance: a model reply is
+parsed and checked by the existing code before anything is kept, an input hash that already has a result is not run
+again, and nothing is approved, promoted or decided here except by the human node's decisions.
 """
 import concurrent.futures, dataclasses, json, os, pathlib, subprocess, sys, time, uuid
 from .hashing import AgentqError, canonical, sha256_bytes, sha256_text, utc_now
-from . import batch, contracts, gate, graphdb, packet as packetmod, readbatch, runner, store
+from . import batch, beatgen, contracts, gate, graphdb, packet as packetmod, runner, store
 from .seedwrite import effective_lines
 
 SECOND_ROUTE = 'claude:claude-opus-5-5:xhigh'
@@ -45,7 +48,7 @@ class Config:
     canned: str | None = None
     record: str | None = None
     timeout: int | None = None
-    workers: int = 3
+    workers: int = 4
     second_route: str = SECOND_ROUTE
     heroines: list | None = None
     export_dir: pathlib.Path | None = None
@@ -65,6 +68,10 @@ def _cands(conn, ids):
 
 def slot_key(c):
     return f'{c["beat_id"]}|{c["option_id"]}|{c["cast_id"]}'
+
+
+def call_key(cast, beat):
+    return f'{cast}|{beat}'
 
 
 def check_failed(c):
@@ -118,8 +125,8 @@ def heroines_of(ctx, game_event, wanted=None):
 
 def build_context(ctx, cfg, event):
     """Everything the graph reads to plan an event, deterministic and pinned: the event-table row, the beats, options,
-    rule plan, present roles, relations, voice, persona and editing rules. Returns {'designEvent', 'gameEvent',
-    'heroines', 'pins', 'hash', 'plan'}; no model runs and nothing is written."""
+    rule plan, present roles, relations, voice and persona. Returns {'designEvent', 'gameEvent', 'heroines', 'pins',
+    'hash', 'plan'}; no model runs and nothing is written."""
     row = _resolve_event(event)
     game_event = row['gameEventID']
     if cfg.refresh:
@@ -128,34 +135,35 @@ def build_context(ctx, cfg, event):
     pins = {'eventTable': sha256_text(canonical(row)), 'beats': {}, 'packets': {}, 'present': {}, 'persona': {},
             'voice': {}, 'relation': {}}
     plan, skipped = [], {}
-    for cast in heroines:
-        packet = batch.build_batch_packet(ctx, game_event, cast)
-        beats = packet['beats']
-        skipped[cast] = batch.beat_ids_for(ctx, game_event, cast, with_skipped=True)[1]
-        write = packet.get('write') or {}
-        pins['beats'][cast] = [b['beatID'] for b in beats]
-        pins['packets'][cast] = sha256_text(canonical(packet))
-        pins['present'][cast] = {b['beatID']: sorted(p.get('castID') for p in b['sceneContext']['present'])
-                                 for b in beats if b.get('sceneContext')}
-        pins['relation'][cast] = beats[0].get('sceneContext', {}).get('relation')
-        assets = packetmod.load_cast_assets(ctx, cast)
-        pins['persona'][cast] = assets['persona']['sha256']
-        pins['voice'][cast] = assets['voice']['sha256']
-        for b in beats:
-            for o in b['options']:
-                if b['beatID'] in write and o['optionID'] not in write[b['beatID']]:
-                    skipped[cast][o['optionID']] = 'no rule score for this option'
-                    continue
-                plan.append({'cast': cast, 'beat': b['beatID'], 'option': o['optionID'], 'ruleDelta': o['ruleDelta'],
-                             'ruleTag': o['ruleTag']})
-    modelctx = contracts.tools_module('modelctx')
+    conn = packetmod.open_content(ctx.content_db)
+    try:
+        for cast in heroines:
+            beats, skipped[cast] = beatgen.plan(ctx, game_event, cast, with_skipped=True)
+            pins['beats'][cast] = beats
+            pins['packets'][cast], pins['present'][cast] = {}, {}
+            for beat in beats:
+                rng = packetmod.stage_range_row(ctx, game_event, beat, cast)
+                packet, _speaker = packetmod.build_packet_object(conn, game_event, beat, cast, stage_range=rng)
+                pins['packets'][cast][beat] = sha256_text(canonical(packet))
+                scene = packet.get('sceneContext') or {}
+                pins['present'][cast][beat] = sorted(p.get('castID') for p in scene.get('present', []))
+                pins['relation'].setdefault(cast, scene.get('relation'))
+                for o in packet['options']:
+                    if o['ruleDelta'] is None:
+                        skipped[cast][o['optionID']] = 'no rule score for this option'
+                        continue
+                    plan.append({'cast': cast, 'beat': beat, 'option': o['optionID'], 'ruleDelta': o['ruleDelta'],
+                                 'ruleTag': o['ruleTag']})
+            assets = packetmod.load_cast_assets(ctx, cast)
+            pins['persona'][cast] = assets['persona']['sha256']
+            pins['voice'][cast] = assets['voice']['sha256']
+    finally:
+        conn.close()
     pins['rulePlan'] = sha256_text(canonical(plan))
     pins['relationsSource'] = _sha_file(pathlib.Path(ctx.repo_root) / 'db/voice/relations.json')
-    pins['editingRules'] = gate.current_rules_hash()
-    pins['modelContextPack'] = modelctx.block(gate.READING_RULE_GROUPS)['packHash']
     prompts = pathlib.Path(ctx.prompt_path).parent
     pins['prompts'] = {pid: _sha_file(prompts / f'{pid}.md') for pid in (
-        packetmod.BATCH_PROMPT_TEMPLATE_ID, gate.PROMPT_ID, gate.BATCH_READING_PROMPT_ID)}
+        packetmod.SCENE_PROMPT_TEMPLATE_ID, gate.PROMPT_ID, gate.DEFAULT_READING_PROMPT)}
     exe = gate._execution(ctx)
     pins['routes'] = {'generate': exe, 'review': exe, 'read': exe, 'second': cfg.second_route}
     by_delta = {}
@@ -163,7 +171,7 @@ def build_context(ctx, cfg, event):
         by_delta[str(p['ruleDelta'])] = by_delta.get(str(p['ruleDelta']), 0) + 1
     return {'designEvent': row['eventID'], 'gameEvent': game_event, 'heroines': heroines, 'pins': pins,
             'hash': sha256_text(canonical(pins)),
-            'plan': {'lines': len(plan), 'byDelta': by_delta,
+            'plan': {'lines': len(plan), 'byDelta': by_delta, 'calls': sum(len(b) for b in pins['beats'].values()),
                      'beats': {c: len(pins['beats'][c]) for c in heroines},
                      'notGenerated': {c: v for c, v in skipped.items() if v}}}
 
@@ -178,7 +186,7 @@ class Nodes:
     # -- records ---------------------------------------------------------------------------------------------------
     def _conn(self):
         conn = store.open_agent_db(self.ctx.agent_db)
-        gate.ensure_tables(conn)       # the readings and decisions the nodes look at (idempotent)
+        gate.ensure_tables(conn)       # the reviews, readings and decisions the nodes look at (idempotent)
         return conn
 
     def _step(self, state, node, status, t0, mark, *, scope='', attempt=1, execution=None, input_hash=None,
@@ -228,22 +236,23 @@ class Nodes:
         self._step(state, 'context', 'ok', t0, mark, input_hash=info['pins']['eventTable'], output_hash=info['hash'],
                    counts={'heroines': len(info['heroines']), **info['plan']})
         print(f'NODE context event={info["designEvent"]} heroines={",".join(info["heroines"])} '
-              f'lines={info["plan"]["lines"]} byDelta={info["plan"]["byDelta"]} hash={info["hash"][:16]}')
+              f'lines={info["plan"]["lines"]} calls={info["plan"]["calls"]} byDelta={info["plan"]["byDelta"]} '
+              f'hash={info["hash"][:16]}')
         return {'graph_run_id': run_id, 'game_event': info['gameEvent'], 'design_event': info['designEvent'],
                 'heroines': info['heroines'], 'context_hash': info['hash'], 'plan': info['plan'],
-                'pending': [], 'candidates': [], 'errors': {}, 'retry_done': [], 'regen_used': [],
-                'second_ids': [], 'rejected': []}
+                'beats': info['pins']['beats'], 'pending': [], 'candidates': [], 'errors': {}, 'retry_done': [],
+                'regen_used': [], 'second_ids': [], 'rejected': [], 'check_failed': [], 'call_errors': {}}
 
-    # -- generate / retry_format / regen_line: one batch call per heroine -------------------------------------------
+    # -- generate / retry_format / regen_line: one call per heroine and beat -----------------------------------------
     def _calls(self, jobs, label):
-        """jobs: [(cast, prep)] -> {cast: (run_id, receipt, packet path)}; the calls run side by side, one per heroine."""
+        """jobs: [(key, prep)] -> {key: (run_id, receipt, packet path) | AgentqError}; side by side, `workers` at a time."""
         def one(job):
-            cast, prep = job
+            key, prep = job
             try:
-                return cast, batch.call(self.ctx, prep, f'{label}.{cast}', self.cfg.canned, self.cfg.record,
-                                        self.cfg.timeout)
-            except AgentqError as e:      # a route that gave no run: the other heroines' calls are kept
-                return cast, e
+                return key, beatgen.call(self.ctx, prep, f'{label}.{key.replace("|", ".")}', self.cfg.canned,
+                                         self.cfg.record, self.cfg.timeout)
+            except AgentqError as e:      # a route that gave no run: the other calls are kept
+                return key, e
         if not jobs:
             return {}
         if self.cfg.workers <= 1 or len(jobs) == 1:
@@ -251,7 +260,7 @@ class Nodes:
         with concurrent.futures.ThreadPoolExecutor(max_workers=min(self.cfg.workers, len(jobs))) as pool:
             return dict(pool.map(one, jobs))
 
-    def _adopt_cached(self, state, node, cast, prep, origin):
+    def _adopt_cached(self, state, node, key, prep, origin):
         """An input that already has a successful run costs no call: its candidates join this graph run."""
         conn = self._conn()
         try:
@@ -259,65 +268,66 @@ class Nodes:
         finally:
             conn.close()
         self._link(state, ids, origin)
-        self._step(state, node, 'cached', time.monotonic(), len(runner.CALLS), scope=cast,
-                   input_hash=prep['inputHash'], model_run_id=prep['runID'],
-                   counts={'candidates': len(ids), 'beats': len(prep['beatIDs'])})
-        print(f'NODE {node} {cast} cached run={prep["runID"]} candidates={len(ids)}')
+        self._step(state, node, 'cached', time.monotonic(), len(runner.CALLS), scope=key,
+                   input_hash=prep['inputHash'], model_run_id=prep['runID'], counts={'candidates': len(ids)})
+        print(f'NODE {node} {key} cached run={prep["runID"]} candidates={len(ids)}')
         return ids
 
-    def _record_calls(self, state, node, jobs, done, t0, mark, pending, call_errors, count_key):
-        """One step row per heroine call (the node's calls are counted once, on the first row)."""
-        for cast, prep in jobs:
-            got = done[cast]
+    def _record_calls(self, state, node, jobs, done, t0, mark, pending, call_errors):
+        """One step row per call (the node's calls are counted once, on the first row)."""
+        for key, prep in jobs:
+            got = done[key]
             if isinstance(got, AgentqError):
-                call_errors[cast] = {'code': got.code, 'message': got.message, 'kind': node}
-                self._step(state, node, 'failed', t0, mark, scope=cast, execution=prep['execution'],
+                call_errors[key] = {'code': got.code, 'message': got.message, 'kind': node}
+                self._step(state, node, 'failed', t0, mark, scope=key, execution=prep['execution'],
                            input_hash=prep['inputHash'], note=f'{got.code}: {got.message}')
-                print(f'NODE {node} {cast} failed {got.code}: {got.message}')
+                print(f'NODE {node} {key} failed {got.code}: {got.message}')
             else:
                 run_id, receipt, path = got
-                pending.append({'cast': cast, 'kind': node, 'runID': run_id, 'packetPath': str(path),
-                                'inputHash': prep['inputHash'], 'beats': prep['beatIDs']})
-                size = len(prep['beatIDs']) if count_key == 'beats' else \
-                    sum(len(v) for v in prep['packet']['write'].values())
-                self._step(state, node, 'ok', t0, mark, scope=cast, execution=prep['execution'],
+                pending.append({'key': key, 'cast': prep['castID'], 'beat': prep['beatID'], 'kind': node,
+                                'runID': run_id, 'packetPath': str(path), 'inputHash': prep['inputHash'],
+                                'only': prep['only']})
+                self._step(state, node, 'ok', t0, mark, scope=key, execution=prep['execution'],
                            input_hash=prep['inputHash'], model_run_id=run_id,
-                           counts={count_key: size, 'elapsed': receipt.get('elapsed_seconds')})
+                           counts={'options': len(prep['only']), 'elapsed': receipt.get('elapsed_seconds')})
             mark, t0 = len(runner.CALLS), time.monotonic()   # the calls of the node are counted on the first row
 
     def generate(self, state):
         t0, mark = time.monotonic(), len(runner.CALLS)
         event, pending, candidates, jobs = state['game_event'], [], list(state.get('candidates', [])), []
         for cast in state['heroines']:
-            prep = batch.prepare(self.ctx, event, cast)
-            if prep['cached']:
-                candidates += self._adopt_cached(state, 'generate', cast, prep, 'generate')
-            else:
-                jobs.append((cast, prep))
-        done = self._calls(jobs, 'batch')
+            for beat in state['beats'][cast]:
+                key = call_key(cast, beat)
+                prep = beatgen.prepare(self.ctx, event, beat, cast)
+                if prep['cached']:
+                    candidates += self._adopt_cached(state, 'generate', key, prep, 'generate')
+                else:
+                    jobs.append((key, prep))
+        done = self._calls(jobs, 'beat')
         call_errors = {}
-        self._record_calls(state, 'generate', jobs, done, t0, mark, pending, call_errors, 'beats')
+        self._record_calls(state, 'generate', jobs, done, t0, mark, pending, call_errors)
         return {'pending': pending, 'candidates': sorted(set(candidates)), 'call_errors': call_errors}
 
     def retry_format(self, state):
         t0, mark = time.monotonic(), len(runner.CALLS)
         event, pending, retry_done = state['game_event'], [], list(state.get('retry_done', []))
         candidates, jobs = list(state.get('candidates', [])), []
-        for cast, errors in sorted(state.get('errors', {}).items()):
-            if cast in retry_done or not errors:
+        for key, err in sorted(state.get('errors', {}).items()):
+            if key in retry_done:
                 continue
-            beats = sorted({e['beatID'] for e in errors if e.get('beatID')}) or None
+            cast, beat = key.split('|')
             # a reply that failed the format check goes back with its error; a call that gave no reply is just asked again
-            told = [{k: e[k] for k in ('beatID', 'code', 'message')} for e in errors if not e.get('call')]
-            prep = batch.prepare(self.ctx, event, cast, beat_ids=beats, retry_errors=told or None)
-            retry_done.append(cast)
+            correction = None if err.get('call') else {'kind': 'format',
+                                                       'errors': [{'code': err['code'], 'message': err['message']}]}
+            prep = beatgen.prepare(self.ctx, event, beat, cast, correction=correction)
+            retry_done.append(key)
             if prep['cached']:
-                candidates += self._adopt_cached(state, 'retry_format', cast, prep, 'retry_format')
+                candidates += self._adopt_cached(state, 'retry_format', key, prep, 'retry_format')
             else:
-                jobs.append((cast, prep))
-        done = self._calls(jobs, 'batch-retry')
+                jobs.append((key, prep))
+        done = self._calls(jobs, 'beat-retry')
         call_errors = {}
-        self._record_calls(state, 'retry_format', jobs, done, t0, mark, pending, call_errors, 'beats')
+        self._record_calls(state, 'retry_format', jobs, done, t0, mark, pending, call_errors)
         return {'pending': pending, 'retry_done': retry_done, 'errors': {}, 'candidates': sorted(set(candidates)),
                 'call_errors': call_errors}
 
@@ -326,44 +336,45 @@ class Nodes:
         event, used = state['game_event'], list(state.get('regen_used', []))
         conn = self._conn()
         try:
-            rows = _cands(conn, state.get('check_failed', []) + state.get('rejected', []))
+            rows = _cands(conn, list(state.get('check_failed', [])) + list(state.get('rejected', [])))
             reading_note = {}
             for c in rows:
                 rd = gate._latest_reading(conn, c['candidate_id'], gate.lines_sha(effective_lines(c)))
                 if rd is not None and rd['verdict'] == 'reject':
                     reading_note[c['candidate_id']] = rd['reading']
-            by_cast = {}
+            by_call = {}
             for c in rows:
                 if slot_key(c) in used or c['review_status'] != 'pending':
                     continue
                 why = check_reasons(c) + ([f'the editor rejected it: {reading_note[c["candidate_id"]]}']
                                           if c['candidate_id'] in reading_note else [])
-                by_cast.setdefault(c['cast_id'], []).append((c, why))
+                by_call.setdefault(call_key(c['cast_id'], c['beat_id']), []).append((c, why))
             jobs, replaced, cached_ids = [], {}, []
-            for cast, items in sorted(by_cast.items()):
-                write, feedback = {}, {}
+            for key, items in sorted(by_call.items()):
+                cast, beat = key.split('|')
+                correction = {'kind': 'regen', 'items': []}
                 for c, why in items:
-                    write.setdefault(c['beat_id'], []).append(c['option_id'])
-                    feedback.setdefault(c['beat_id'], {})[c['option_id']] = {'draft': effective_lines(c), 'why': why}
+                    correction['items'].append({'optionID': c['option_id'], 'draft': effective_lines(c),
+                                                'why': ' | '.join(why)})
                     used.append(slot_key(c))
-                    replaced[c['candidate_id']] = (cast, ' | '.join(why)[:300])
-                beats = [b for b in batch.beat_ids_for(self.ctx, event, cast) if b in write]
-                prep = batch.prepare(self.ctx, event, cast, beat_ids=beats, write=write, feedback=feedback)
+                    replaced[c['candidate_id']] = ' | '.join(why)[:300]
+                prep = beatgen.prepare(self.ctx, event, beat, cast, correction=correction,
+                                       only=[i['optionID'] for i in correction['items']])
                 if prep['cached']:
-                    cached_ids += self._adopt_cached(state, 'regen_line', cast, prep, 'regen_line')
+                    cached_ids += self._adopt_cached(state, 'regen_line', key, prep, 'regen_line')
                 else:
-                    jobs.append((cast, prep))
+                    jobs.append((key, prep))
             # The rejected drafts leave the queue (a machine reject, logged); each line has one regeneration.
             with store.transaction(conn):
-                for cid, (cast, why) in replaced.items():
+                for cid, why in replaced.items():
                     conn.execute("UPDATE candidate SET review_status='rejected' WHERE candidate_id=? AND "
                                  "review_status='pending'", (cid,))
                     store.append_log(conn, cid, 'reject', 'line-graph', utc_now(), f'line graph: regenerated ({why})')
         finally:
             conn.close()
-        done = self._calls(jobs, 'batch-regen')
+        done = self._calls(jobs, 'beat-regen')
         pending, call_errors = [], {}
-        self._record_calls(state, 'regen_line', jobs, done, t0, mark, pending, call_errors, 'lines')
+        self._record_calls(state, 'regen_line', jobs, done, t0, mark, pending, call_errors)
         return {'pending': pending, 'regen_used': used, 'check_failed': [], 'rejected': [], 'call_errors': call_errors,
                 'candidates': sorted(set(state.get('candidates', [])) | set(cached_ids))}
 
@@ -371,72 +382,69 @@ class Nodes:
     def checks(self, state):
         t0, mark = time.monotonic(), len(runner.CALLS)
         candidates, errors = list(state.get('candidates', [])), {}
-        origin_of, all_beats = {}, self._beats(state)
-        # A heroine whose first call gave no reply at all (the route failed) is asked once more, like a format error;
-        # a retry or a regeneration that gives no reply is not asked again (its step row says failed, the report says
-        # which lines are missing, and `graph run --fresh` fills them: every other result is cached).
-        for cast, e in sorted(state.get('call_errors', {}).items()):
+        origin_of = {}
+        # A call that gave no reply at all (the route failed) is asked once more, like a format error; a retry or a
+        # regeneration that gives no reply is not asked again (its step row says failed, the report says which lines
+        # are missing, and `graph run --fresh` fills them: every other result is cached).
+        for key, e in sorted(state.get('call_errors', {}).items()):
             if e.get('kind') == 'generate':
-                errors.setdefault(cast, []).extend(
-                    {'beatID': b, 'code': e['code'], 'message': e['message'], 'call': True} for b in all_beats[cast])
+                errors[key] = {'code': e['code'], 'message': e['message'], 'call': True}
         for p in state.get('pending', []):
-            res = batch.ingest(self.ctx, p['runID'], p['packetPath'])
+            res = beatgen.ingest(self.ctx, p['runID'], p['packetPath'], p['only'])
             candidates += res['candidateIDs']
             origin_of.update({cid: p['kind'] for cid in res['candidateIDs']})
-            errs = []
-            if res['rootError']:
-                errs = [{'code': res['rootError']['code'], 'message': res['rootError']['message'], 'beatID': b}
-                        for b in p['beats']]
-            errs += [{'beatID': b, **e} for b, e in res['beatErrors'].items()]
-            if errs:
-                errors.setdefault(p['cast'], []).extend(errs)
-            print(f'NODE checks {p["cast"]} {p["kind"]} run={p["runID"]} {res["status"]} '
-                  f'candidates={len(res["candidateIDs"])}' + (f' errors={[e["code"] for e in errs]}' if errs else ''))
+            if res['status'] == 'format_failed':
+                errors[p['key']] = {'code': res['error']['code'], 'message': res['error']['message'], 'call': False}
+            print(f'NODE checks {p["key"]} {p["kind"]} run={p["runID"]} {res["status"]} '
+                  f'candidates={len(res["candidateIDs"])}'
+                  + (f' error={res["error"]["code"]}' if res['error'] else ''))
         candidates = sorted(set(candidates))
         for kind in ('generate', 'retry_format', 'regen_line'):
             self._link(state, [c for c, k in origin_of.items() if k == kind], kind)
         conn = self._conn()
         try:
-            rows = [c for c in _cands(conn, candidates) if c['review_status'] == 'pending']
+            all_rows = _cands(conn, candidates)
         finally:
             conn.close()
+        rows = [c for c in all_rows if c['review_status'] == 'pending']
         used = set(state.get('regen_used', []))
         failed = [c['candidate_id'] for c in rows if check_failed(c) and slot_key(c) not in used]
         # A beat counts as written when some candidate of this graph run holds it; a retry covers the rest.
-        conn = self._conn()
-        try:
-            have = {(c['cast_id'], c['beat_id']) for c in _cands(conn, candidates)}
-        finally:
-            conn.close()
+        have = {call_key(c['cast_id'], c['beat_id']) for c in all_rows}
         missing = {}
-        for cast, beats in all_beats.items():
-            gone = [b for b in beats if (cast, b) not in have]
-            if gone:
-                errs = [e for e in errors.get(cast, []) if e.get('beatID') in gone] or \
-                       [{'beatID': b, 'code': 'F001', 'message': 'no reaction was queued for this beat'} for b in gone]
-                missing[cast] = errs
+        for cast, beats in state['beats'].items():
+            for beat in beats:
+                key = call_key(cast, beat)
+                if key not in have:
+                    missing[key] = errors.get(key) or {'code': 'F001', 'message': 'no reaction was queued for this beat',
+                                                       'call': False}
         tally = {'voice': {}, 'score': {}, 'tag': {}}
         for c in rows:
             tally['voice'][c['voice_status']] = tally['voice'].get(c['voice_status'], 0) + 1
             tally['score'][c['score_status']] = tally['score'].get(c['score_status'], 0) + 1
             tally['tag'][c['tag_status']] = tally['tag'].get(c['tag_status'], 0) + 1
         counts = {'candidates': len(candidates), 'pending': len(rows), 'checkFailed': len(failed),
-                  'missingBeats': sum(len(v) for v in missing.values()), **tally}
+                  'missingCalls': len(missing), **tally}
         self._step(state, 'checks', 'ok', t0, mark, counts=counts,
                    output_hash=sha256_text(canonical([r['candidate_id'] for r in rows])))
         print(f'NODE checks voice={tally["voice"]} score={tally["score"]} tag={tally["tag"]} '
-              f'checkFailed={len(failed)} missingBeats={counts["missingBeats"]}')
+              f'checkFailed={len(failed)} missingCalls={len(missing)}')
         return {'pending': [], 'candidates': candidates, 'check_failed': failed, 'errors': missing,
                 'call_errors': {}}
-
-    def _beats(self, state):
-        return {cast: batch.beat_ids_for(self.ctx, state['game_event'], cast) for cast in state['heroines']}
 
     # -- review / review_second -------------------------------------------------------------------------------------
     def _eligible(self, state, conn):
         """The candidates that go to the models: pending and not refused by a deterministic check."""
         return [c for c in _cands(conn, state.get('candidates', []))
                 if c['review_status'] == 'pending' and not check_failed(c)]
+
+    def _auto_counts(self, conn, ids):
+        counts = {}
+        for c in _cands(conn, ids):
+            st = gate.review_state(conn, c)
+            key = st['status'] if st else 'unreviewed'
+            counts[key] = counts.get(key, 0) + 1
+        return counts
 
     def review(self, state):
         t0, mark = time.monotonic(), len(runner.CALLS)
@@ -454,8 +462,9 @@ class Nodes:
         try:
             rows = conn.execute(
                 f'SELECT * FROM gate_review WHERE candidate_id IN ({",".join("?" for _ in ids)}) AND provider=? '
-                'AND model=? AND effort=?', (*ids, execution['provider'], execution['model'],
-                                             execution['effort'])).fetchall()
+                'AND model=? AND effort=? AND coalesce(prompt_id, ?)=?',
+                (*ids, execution['provider'], execution['model'], execution['effort'], gate.LEGACY_PROMPT_ID,
+                 gate.PROMPT_ID)).fetchall()
             cands = {c['candidate_id']: c for c in _cands(conn, ids)}
             second = []
             for cid in ids:
@@ -464,6 +473,7 @@ class Nodes:
                     st = gate.review_state(conn, c)
                     if st is not None and st['status'] == gate.NEEDS_SECOND and 'claude' in st['missing']:
                         second.append(cid)
+            auto = self._auto_counts(conn, ids)
         finally:
             conn.close()
         if code != 0 and not rows:
@@ -471,9 +481,9 @@ class Nodes:
         last = max(rows, key=lambda r: r['review_id']) if rows else None
         counts = {'reviewed': len(rows), 'modelPass': sum(r['verdict'] == 'pass' for r in rows),
                   'modelFail': sum(r['verdict'] == 'fail' for r in rows),
-                  'autoPass': sum(r['auto_status'] == 'pass' for r in rows), 'minus5': sum(
-                      cands[r['candidate_id']]['rule_delta'] == TWO_ROUTE_DELTA for r in rows),
-                  'needsSecond': len(second)}
+                  'scoreLE3': sum(r['score'] <= gate.HUMAN_CHECK_SCORE for r in rows),
+                  'minus5': sum(cands[r['candidate_id']]['rule_delta'] == TWO_ROUTE_DELTA for r in rows),
+                  'needsSecond': len(second), 'auto': auto}
         status = 'ok' if len(rows) == len(ids) and code == 0 else 'failed'
         self._step(state, 'review', status, t0, mark, execution=execution, input_hash=last and last['input_hash'],
                    output_hash=last and last['output_sha256'], model_run_id=last and last['run_id'], counts=counts)
@@ -485,7 +495,7 @@ class Nodes:
                 conn.close()
             raise GraphHold(f'review: {len(ids) - len(rows)} candidate(s) not reviewed (format or route failure)')
         print(f'NODE review reviewed={counts["reviewed"]} modelPass={counts["modelPass"]} '
-              f'modelFail={counts["modelFail"]} needsSecond={len(second)}')
+              f'modelFail={counts["modelFail"]} scoreLE3={counts["scoreLE3"]} needsSecond={len(second)}')
         return {'second_ids': second}
 
     def review_second(self, state):
@@ -499,8 +509,9 @@ class Nodes:
         try:
             rows = conn.execute(
                 f'SELECT * FROM gate_review WHERE candidate_id IN ({",".join("?" for _ in second)}) AND provider=? '
-                'AND model=? AND effort=?', (*second, execution['provider'], execution['model'],
-                                             execution['effort'])).fetchall()
+                'AND model=? AND effort=? AND coalesce(prompt_id, ?)=?',
+                (*second, execution['provider'], execution['model'], execution['effort'], gate.LEGACY_PROMPT_ID,
+                 gate.PROMPT_ID)).fetchall()
             states = {}
             for c in _cands(conn, second):
                 st = gate.review_state(conn, c)
@@ -512,6 +523,7 @@ class Nodes:
                   'modelFail': sum(r['verdict'] == 'fail' for r in rows),
                   'autoPass': sum(s == 'pass' for s in states.values()),
                   'autoFail': sum(s == 'fail' for s in states.values()),
+                  'needsHuman': sum(s == gate.NEEDS_HUMAN for s in states.values()),
                   'stillWaiting': sum(s == gate.NEEDS_SECOND for s in states.values())}
         status = 'ok' if code == 0 else 'failed'
         self._step(state, 'review_second', status, t0, mark, execution=execution,
@@ -524,7 +536,8 @@ class Nodes:
             finally:
                 conn.close()
             raise GraphHold('review_second: the Claude review failed; nothing is substituted (route hold)')
-        print(f'NODE review_second lines={len(second)} autoPass={counts["autoPass"]} autoFail={counts["autoFail"]}')
+        print(f'NODE review_second lines={len(second)} autoPass={counts["autoPass"]} autoFail={counts["autoFail"]} '
+              f'needsHuman={counts["needsHuman"]}')
         return {'second_ids': []}
 
     # -- read ------------------------------------------------------------------------------------------------------
@@ -539,38 +552,36 @@ class Nodes:
         if not ids:
             self._step(state, 'read', 'skipped', t0, mark, note='no candidate to read')
             return {'rejected': []}
-        result = readbatch.read_batch(self.ctx, ids, state['game_event'], self.cfg.canned, self.cfg.record,
-                                      self.cfg.timeout)
+        result = gate.read_candidates(self.ctx, ids, state['game_event'], self.cfg.canned, self.cfg.record,
+                                      self.cfg.timeout, gate.DEFAULT_READING_PROMPT, self.cfg.workers)
         retried = 0
-        if result['unread'] and not result['failures']:
-            # A reply that read most candidates but not all: one more call for the unread ones only.
+        if result['unread']:
+            # A reading whose call or reply failed: one more call for those candidates only.
             retried = len(result['unread'])
-            again = readbatch.read_batch(self.ctx, result['unread'], state['game_event'], self.cfg.canned,
-                                         self.cfg.record, self.cfg.timeout)
+            again = gate.read_candidates(self.ctx, result['unread'], state['game_event'], self.cfg.canned,
+                                         self.cfg.record, self.cfg.timeout, gate.DEFAULT_READING_PROMPT,
+                                         self.cfg.workers)
             result['runs'] += again['runs']
-            result['failures'] += again['failures']
             result['unread'] = again['unread']
         conn = self._conn()
         try:
             rows = {}
             for c in _cands(conn, ids):
-                rd = gate._latest_reading(conn, c['candidate_id'], gate.lines_sha(effective_lines(c)),
-                                          gate.current_rules_hash())
+                rd = gate._latest_reading(conn, c['candidate_id'], gate.lines_sha(effective_lines(c)), current=True)
                 if rd is not None:
                     rows[c['candidate_id']] = rd
+            by_id = {c['candidate_id']: c for c in _cands(conn, ids)}
         finally:
             conn.close()
         verdicts = {}
         for rd in rows.values():
             verdicts[rd['verdict']] = verdicts.get(rd['verdict'], 0) + 1
-        run = result['runs'][-1] if result['runs'] else None
         counts = {'candidates': len(ids), 'read': len(rows), 'unread': len(ids) - len(rows), 'verdicts': verdicts,
-                  'reReadCalls': 1 if retried else 0,
+                  'reReadCalls': retried,
                   'revisionChecks': {k: sum(1 for r in rows.values() if r['revision_check'] == k)
                                      for k in ('pass', 'warn', 'fail')}}
-        status = 'ok' if not result['failures'] else 'failed'
-        self._step(state, 'read', status, t0, mark, execution=execution, input_hash=run and run['inputHash'],
-                   model_run_id=run and run['runID'], counts=counts,
+        status = 'ok' if not result['unread'] else 'failed'
+        self._step(state, 'read', status, t0, mark, execution=execution, counts=counts,
                    output_hash=sha256_text(canonical({str(k): v['verdict'] for k, v in sorted(rows.items())})))
         if status == 'failed':
             conn = self._conn()
@@ -578,15 +589,11 @@ class Nodes:
                 graphdb.set_status(conn, state['graph_run_id'], 'failed')
             finally:
                 conn.close()
-            raise GraphHold(f'read: a reading call failed ({len(ids) - len(rows)} candidate(s) have no reading)')
+            raise GraphHold(f'read: {len(result["unread"])} candidate(s) have no reading after a second call '
+                            '(route or format failure); run again to read them')
         used = set(state.get('regen_used', []))
-        conn = self._conn()
-        try:
-            by_id = {c['candidate_id']: c for c in _cands(conn, ids)}
-        finally:
-            conn.close()
         rejected = [cid for cid, rd in rows.items() if rd['verdict'] == 'reject' and slot_key(by_id[cid]) not in used]
-        print(f'NODE read verdicts={verdicts} rejected={len(rejected)}')
+        print(f'NODE read verdicts={verdicts} rejected={len(rejected)} reReadCalls={retried}')
         return {'rejected': rejected}
 
     # -- export / human / promote ----------------------------------------------------------------------------------
@@ -605,7 +612,7 @@ class Nodes:
             conn.close()
         self._step(state, 'export', 'ok', t0, mark, output_hash=sha256_bytes(path.read_bytes()),
                    counts={'queueItems': len(items), 'exportedFromThisRun': len(exported), **summary})
-        print(f'NODE export items={len(items)} fromThisRun={len(exported)} file={path}')
+        print(f'NODE export items={len(items)} fromThisRun={len(exported)} auto={summary["auto"]} file={path}')
         return {'export': {'path': str(path), 'ids': exported, 'summary': summary}}
 
     def human(self, state):
@@ -712,7 +719,7 @@ class Nodes:
 # ------------------------------------------------------------------ routing (pure functions of the state)
 
 def route_after_checks(state):
-    if state.get('errors') and any(c not in state.get('retry_done', []) for c in state['errors']):
+    if state.get('errors') and any(k not in state.get('retry_done', []) for k in state['errors']):
         return 'retry_format'
     if state.get('check_failed'):
         return 'regen_line'
@@ -735,9 +742,10 @@ def route_after_human(state):
 # ------------------------------------------------------------------ report
 
 def event_summary(conn, candidate_ids, exported_ids=()):
-    """Counts of this run's lines for the report: by reading verdict, rejected, exported."""
-    out = {'lines': 0, 'rejectedByChecks': 0, 'regenerated': 0, 'read': {}, 'exported': len(list(exported_ids))}
-    rules = gate.current_rules_hash()
+    """Counts of this run's lines for the report: by reading verdict, rejected, exported, and by automatic review
+    status (pass, fail, needs_human = the human-check label for a review score of 3 or lower)."""
+    out = {'lines': 0, 'rejectedByChecks': 0, 'regenerated': 0, 'read': {}, 'auto': {},
+           'exported': len(list(exported_ids))}
     cands = _cands(conn, candidate_ids)
     for c in cands:
         out['lines'] += 1
@@ -748,7 +756,7 @@ def event_summary(conn, candidate_ids, exported_ids=()):
                            and o['beat_id'] == c['beat_id'] and o['candidate_id'] > c['candidate_id'] for o in cands)
             out['regenerated' if replaced else 'rejectedByChecks'] += 1
             continue
-        rd = gate._latest_reading(conn, c['candidate_id'], gate.lines_sha(effective_lines(c)), rules)
+        rd = gate._latest_reading(conn, c['candidate_id'], gate.lines_sha(effective_lines(c)), current=True)
         if rd is None:
             key = 'checkFailed' if check_failed(c) else 'unread'
         elif rd['verdict'] == 'revise':
@@ -756,4 +764,7 @@ def event_summary(conn, candidate_ids, exported_ids=()):
         else:
             key = rd['verdict']
         out['read'][key] = out['read'].get(key, 0) + 1
+        st = gate.review_state(conn, c)
+        akey = st['status'] if st else 'unreviewed'
+        out['auto'][akey] = out['auto'].get(akey, 0) + 1
     return out

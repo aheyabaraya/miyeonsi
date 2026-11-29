@@ -5,7 +5,7 @@
 prompt, so the whole chain runs offline through the real parsers and checks. Every answer is a synthetic fixture,
 never model output; the receipt says so.
 """
-import json, pathlib, shutil, sys, tempfile, uuid
+import json, pathlib, shutil, sys, tempfile, threading, uuid
 
 TESTS = pathlib.Path(__file__).resolve().parent
 REPO = TESTS.parent.parent
@@ -79,23 +79,29 @@ def _prompt_json(prompt, prefix):
 
 
 class FakeModel:
-    """Install with `with FakeModel(ctx) as fake:`. Hooks (all optional):
+    """Install with `with FakeModel(ctx) as fake:`. Kinds it answers: heroine_reaction (one beat, prompt v8),
+    manuscript_gate (review, both routes), editor_reading (one candidate, prompt v5), and the unused batch options
+    heroine_reaction_batch (v7) and editor_reading_batch (v4). Hooks (all optional):
       gen_text(cast, beat, option, tier, attempt) -> str | None   the line text (None: the default)
-      gen_break(cast, call_no) -> set of beat IDs whose reactions are left malformed in this call
-      review(provider, lineID) -> ('pass'|'fail', score)
-      reading(candidate dict) -> dict(verdict=..., ...) or None for pass
+      gen_break(cast, beat, call_no) -> True: this call's reply is malformed (one reaction short)   [per-beat calls]
+      gen_fail(cast, beat, call_no) -> True: the route gives no run at all (an AgentqError)            [per-beat calls]
+      review(provider, lineID) -> ('pass'|'fail', score) or (verdict, score, axis) to flag an axis
+      reading(candidate dict) -> dict(verdict=...) or None for pass; verdict: pass | revise | revise_same | reject
     `calls` lists (kind, provider, label) in order."""
 
     def __init__(self, ctx):
         self.ctx = ctx
         self.calls = []
+        self.prompts = []               # (label, prompt text) of every call
         self.gen_text = None
         self.gen_break = None
-        self.gen_fail = None            # (cast, call number) -> True: the route gives no run at all (an AgentqError)
+        self.gen_fail = None
+        self.batch_break = None         # (cast, call no) -> set of beat IDs left malformed (the batch option, v7)
         self.review = None
         self.reading = None
         self.gen_count = {}
         self.attempts = {}
+        self.lock = threading.Lock()
 
     def __enter__(self):
         self.saved = runner.run
@@ -110,9 +116,12 @@ class FakeModel:
                  timeout=None, meta=None):
         kind = meta['kind']
         provider = execution['provider']
-        body = {'heroine_reaction_batch': self._generate, 'manuscript_gate': self._review,
+        body = {'heroine_reaction': self._beat, 'heroine_reaction_batch': self._generate,
+                'manuscript_gate': self._review, 'editor_reading': self._read_one,
                 'editor_reading_batch': self._read}[kind](prompt_text, key, execution, meta)
-        self.calls.append((kind, provider, label))
+        with self.lock:
+            self.calls.append((kind, provider, label))
+            self.prompts.append((label, prompt_text))
         run_id = str(uuid.uuid4())
         d = pathlib.Path(runs_dir) / run_id
         d.mkdir(parents=True)
@@ -123,12 +132,42 @@ class FakeModel:
                    'status': 'provider_completed', 'exit_code': 0, 'provider_completion': True,
                    'reported_model_ids': ['synthetic'], 'elapsed_seconds': 0.1, 'model_identity': 'synthetic_fixture'}
         (d / 'receipt.json').write_text(json.dumps(receipt), encoding='utf-8')
-        runner.CALLS.append({'label': label, 'mode': 'live', 'provider': provider, 'model': execution['model'],
+        with self.lock:
+          runner.CALLS.append({'label': label, 'mode': 'live', 'provider': provider, 'model': execution['model'],
                              'effort': execution['effort'], 'run_id': run_id, 'elapsed': 0.1, 'input_hash': key,
                              'status': 'provider_completed'})
         return run_id, receipt
 
-    # -- generation: heroine_reaction.v7
+    # -- generation, one beat: heroine_reaction.v8 (scene packet v3, outputSchemaVersion 3)
+    def _beat(self, prompt, key, execution, meta):
+        packet = _prompt_json(prompt, 'packet=')
+        persona = _prompt_json(prompt, 'persona=')
+        cast, beat = packet['castID'], packet['beatID']
+        anchor = sorted(output.persona_inventory(persona, 'test'))[0]
+        pid = packetmod.load_cast_assets(self.ctx, cast)['persona']['id']
+        with self.lock:
+            n = self.gen_count[(cast, beat)] = self.gen_count.get((cast, beat), 0) + 1
+            attempts = {}
+            for o in packet['options']:
+                slot = (cast, beat, o['optionID'])
+                attempts[o['optionID']] = self.attempts[slot] = self.attempts.get(slot, 0) + 1
+        if self.gen_fail and self.gen_fail(cast, beat, n):
+            from db.tools.agentq.hashing import AgentqError
+            raise AgentqError('G002', 'loom-agent gave no run id (test)')
+        reactions = []
+        for o in packet['options']:
+            lines = {}
+            for t in packet['speechTiers']:
+                custom = self.gen_text(cast, beat, o['optionID'], t, attempts[o['optionID']]) if self.gen_text else None
+                lines[t] = custom or self.line(t, beat, o['optionID'], attempts[o['optionID']])
+            reactions.append({'optionID': o['optionID'], 'reactionClass': 'neutral',
+                              'affectionDelta': o['ruleDelta'] if o['ruleDelta'] is not None else 0, 'lines': lines,
+                              'otherHeroines': [], 'emotionTag': o['ruleTag'], 'rationale': [f'persona:{pid}#{anchor}']})
+        if self.gen_break and self.gen_break(cast, beat, n):
+            reactions = reactions[:-1]                       # F005: a reaction is missing
+        return {'outputSchemaVersion': 3, 'packetHash': key, 'castID': cast, 'beatID': beat, 'reactions': reactions}
+
+    # -- generation, a whole event (unused option): heroine_reaction.v7
     @staticmethod
     def line(tier, beat, option, attempt=1, marker=''):
         key = f'{beat.rsplit(".", 1)[-1]}{option.rsplit(".", 1)[-1]}'
@@ -143,10 +182,7 @@ class FakeModel:
         anchor = sorted(output.persona_inventory(persona, 'test'))[0]
         pid = packetmod.load_cast_assets(self.ctx, cast)['persona']['id']
         n = self.gen_count[cast] = self.gen_count.get(cast, 0) + 1
-        if self.gen_fail and self.gen_fail(cast, n):
-            from db.tools.agentq.hashing import AgentqError
-            raise AgentqError('G002', 'loom-agent gave no run id (test)')
-        broken = (self.gen_break(cast, n) if self.gen_break else set()) or set()
+        broken = (self.batch_break(cast, n) if self.batch_break else set()) or set()
         write = view.get('write') or {}
         beats = []
         for b in view['beats']:
@@ -176,14 +212,31 @@ class FakeModel:
         provider = execution['provider']
         verdicts, flags = [], []
         for c in packet['candidates']:
-            verdict, score = self.review(provider, c['lineID']) if self.review else ('pass', 4)
+            got = self.review(provider, c['lineID']) if self.review else ('pass', 4)
+            verdict, score = got[0], got[1]
+            axis = got[2] if len(got) > 2 else 'tone'
             if verdict == 'fail':
-                flags.append({'lineID': c['lineID'], 'axis': 'tone', 'fit': 'misfit', 'reason': '점수와 어조가 반대다.'})
+                flags.append({'lineID': c['lineID'], 'axis': axis, 'fit': 'misfit', 'reason': '점수와 어조가 반대다.'})
             verdicts.append({'lineID': c['lineID'], 'verdict': verdict, 'score': score, 'note': '시험용 판정.'})
         return {'outputSchemaVersion': 2, 'kind': 'manuscript_gate', 'packetHash': key, 'eventID': packet['eventID'],
                 'flowNote': '흐름은 이어진다.', 'flags': flags, 'verdicts': verdicts}
 
-    # -- reading: editor_reading.v4
+    # -- reading, one candidate: editor_reading.v5 (full revised line for every tier)
+    def _read_one(self, prompt, key, execution, meta):
+        packet = json.loads(prompt.rsplit('packet:\n', 1)[1].strip())
+        spec = (self.reading(packet) if self.reading else None) or {'verdict': 'pass'}
+        verdict, revision, note = spec['verdict'], None, '장면 흐름에 자연스럽게 이어진다.'
+        if verdict in ('revise', 'revise_same'):
+            drafts = packet['candidateLines']
+            revision = {t: (x.replace('접히네', '무겁네') if verdict == 'revise' else x) for t, x in drafts.items()}
+            verdict = 'revise'
+            note = '「접히네」가 어색해서 고친다.'
+        elif verdict == 'reject':
+            note = '장면과 인물에 맞지 않는다.'
+        return {'outputSchemaVersion': 5, 'kind': 'editor_reading', 'packetHash': key,
+                'candidateID': packet['candidateID'], 'reading': note, 'verdict': verdict, 'revision': revision}
+
+    # -- reading, a whole event (unused option): editor_reading.v4
     def _read(self, prompt, key, execution, meta):
         packet = json.loads(prompt.rsplit('packet:\n', 1)[1].strip())
         readings = []

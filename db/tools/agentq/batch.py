@@ -87,7 +87,8 @@ def build_batch_packet(ctx, event_id, cast_id, beat_ids=None, write=None, feedba
         beats = []
         for bid in wanted:
             rng = packetmod.stage_range_row(ctx, event_id, bid, cast_id)
-            pk, _speaker = packetmod.build_packet_object(conn, event_id, bid, cast_id, stage_range=rng)
+            pk, _speaker = packetmod.build_packet_object(conn, event_id, bid, cast_id, stage_range=rng,
+                                                         model_context=True)   # prompt v7 reads the editing rules
             beats.append(pk)
     finally:
         conn.close()

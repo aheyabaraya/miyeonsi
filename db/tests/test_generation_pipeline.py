@@ -145,7 +145,7 @@ class LinesPipeline(unittest.TestCase):
         doc = self.env.packet_doc(LUA)
         pkt = doc['bundle']['packet']
         self.assertEqual(pkt['packetSchemaVersion'], 3)
-        self.assertEqual(doc['bundle']['prompt']['templateID'], 'heroine_reaction.v6')
+        self.assertEqual(doc['bundle']['prompt']['templateID'], 'heroine_reaction.v8')
         self.assertEqual(pkt['castBinding'], {'@a': LUA, '@b': NATSU, '@main': SAEYAN})
         self.assertEqual(pkt['sceneContext']['sceneID'], 'm05.b3')
         self.assertNotIn('{slot:@', json.dumps(pkt, ensure_ascii=False))
@@ -154,16 +154,26 @@ class LinesPipeline(unittest.TestCase):
         self.assertEqual(pkt['sceneContext']['relation']['relation'], 'senior')
         self.assertTrue(all(r['speaker'] != 'lua' for rows in pkt['sceneContext']['otherSpeakersByOption'].values() for r in rows))
 
-    def test_packet_carries_the_pinned_editing_rules(self):
-        """Founder 2026-11-28: the rules the writer keeps come from the model-context pack, one source; the prompt points
-        at them. The packet block holds their text and sha256, so a changed rule changes the input hash."""
-        import hashlib, pathlib
+    def test_the_default_packet_does_not_carry_the_editing_rules(self):
+        """Line graph PR revision (2026-11-29): the default prompt (heroine_reaction.v8, the v5 text plus one sentence for -5)
+        reads no editing rules, so the scene packet has no `modelContext` block. The v6 packet (rules block) can still be
+        built and checked, and the prompt id follows the packet."""
+        from db.tools.agentq import packet as packetmod
         pkt = self.env.packet_doc(LUA)['bundle']['packet']
-        ctx = pkt['sceneContext']['modelContext']
-        source = pathlib.Path(__file__).resolve().parents[2] / 'docs/design/model-context/editing-rules.md'
-        self.assertEqual(ctx['groups'], ['rules.editing'])
-        self.assertEqual(ctx['rules'], {'editing-rules': source.read_text(encoding='utf-8')})
-        self.assertEqual(ctx['pinned'], [{'id': 'editing-rules', 'sha256': hashlib.sha256(source.read_bytes()).hexdigest()}])
+        self.assertNotIn('modelContext', pkt['sceneContext'])
+        self.assertEqual(packetmod.prompt_id_for(pkt), 'heroine_reaction.v8')
+        with_rules = dict(pkt, sceneContext=dict(pkt['sceneContext'], modelContext={}))
+        self.assertEqual(packetmod.prompt_id_for(with_rules), 'heroine_reaction.v6')
+
+    def test_the_v8_prompt_is_the_v5_text_plus_one_sentence(self):
+        import pathlib
+        prompts = pathlib.Path(__file__).resolve().parents[1] / 'prompts'
+        v5 = (prompts / 'heroine_reaction.v5.md').read_text(encoding='utf-8')
+        v8 = (prompts / 'heroine_reaction.v8.md').read_text(encoding='utf-8')
+        sentence = ' A -5 line must show its hurt in the line itself, in her own voice, never a bare acceptance.'
+        self.assertEqual(v8, v5.replace(' Never mention scores, affection,', sentence + ' Never mention scores, affection,', 1))
+        self.assertNotIn('modelContext', v8)
+        self.assertNotIn('editing rules', v8)
 
     def test_generate_canned_queue_and_cache(self):
         self.env.can(SAEYAN, SAEYAN_LINES)

@@ -28,7 +28,8 @@ python3 db/tools/agentq.py line-review [--no-model|--canned DIR]  # 350줄 자�
 python3 db/tools/agentq.py review recover               # 끝나지 않은 승인 job 되돌리기 (DB-06)
 python3.14 -m db.tools.agentq.graph run --event ev.2024-04.m16.meet [--heroines cast.NN,..] [--canned DIR|--record DIR] [--dry-run]  # 줄 그래프: 사건 하나의 반응 대사 전부(LangGraph는 python3.14만)
 python3.14 -m db.tools.agentq.graph resume|status --event ID   # 사이트 결정 뒤 이어서 / 실행 보고
-python3 db/tools/agentq.py gate read --batch               # 사건 한 번에 읽기(editor_reading.v4)
+python3 db/tools/agentq.py gate read [--reading-prompt editor_reading.v5|v3] [--workers N]   # 후보마다 읽기(기본 v5: 전체 수정 줄; v3는 옛 span 길)
+python3 db/tools/agentq.py gate read --batch               # 쓰지 않는 선택 길: 사건 한 번에 읽기(editor_reading.v4)
 python3 -m db.tools.eventsys validate|count|budget [--json]  # 사건 설계 검증·대사 칸·80점 예산 R1~R8 (계산기, 읽기만)
 python3 -m db.tools.eventsys ranges [--check|--json]  # 장면 × 히로인 단계 범위 → build/eventsys/stage_ranges.jsonl + data/stage_ranges_prototype.csv
 python3 -m db.tools.voice check --profile db/voice/profiles/type.ENFP.voice.json --input L.jsonl  # 말투 검사(한 줄·변형)

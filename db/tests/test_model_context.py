@@ -60,8 +60,18 @@ class Prompts(unittest.TestCase):
             self.assertNotIn(repeated, reading)
             self.assertNotIn(repeated, generation)
 
+    def test_the_default_prompts_read_no_editing_rules(self):
+        """Line graph PR revision (2026-11-29): the rules block made the lines read worse, so the default generation
+        prompt (v8, the v5 text plus one sentence) and the default reading prompt (v5, full revised lines) do not point at
+        the pack. v6 and v3 still do, for the old readings and the old runs."""
+        for name in ('heroine_reaction.v8.md', 'editor_reading.v5.md'):
+            text = (REPO / 'db/prompts' / name).read_text(encoding='utf-8')
+            self.assertNotIn('modelContext', text)
+            self.assertNotIn('editing-rules', text)
+
     def test_no_flagged_line_is_an_example_anywhere_the_model_reads(self):
-        for path in (RULES, READING_PROMPT, GENERATION_PROMPT):
+        for path in (RULES, READING_PROMPT, GENERATION_PROMPT, REPO / 'db/prompts/heroine_reaction.v8.md',
+                     REPO / 'db/prompts/editor_reading.v5.md', REPO / 'db/prompts/manuscript_gate.v2.md'):
             text = path.read_text(encoding='utf-8')
             for line in FLAGGED:
                 with self.subTest(path.name, line=line):

@@ -1,0 +1,26 @@
+{
+ "run_id": "2393c3c7-9714-4fda-9c2e-80afa83a19ab",
+ "provider": "grok",
+ "profile": "grok",
+ "model": "grok-4.6",
+ "requested_model": "grok-4.6",
+ "effort": "xhigh",
+ "reported_model_ids": [
+  "grok-4.6-build"
+ ],
+ "exact_model_match": false,
+ "model_identity": "alias",
+ "execution_status": "observed",
+ "status": "provider_completed",
+ "exit_code": 0,
+ "provider_completion": true,
+ "stop_reason": "end_turn",
+ "native_session_id": "2393c3c7-9714-4fda-9c2e-80afa83a19ab",
+ "started_at": null,
+ "ended_at": "2026-11-29T02:49:09Z",
+ "elapsed_seconds": 69.374,
+ "prompt_sha256": "fde6271e8a029f1e5eaa472143672cc1280e9e30a9d3cf8fa8873198ef97d4fe",
+ "host": null,
+ "cost_usd": null,
+ "usage": null
+}

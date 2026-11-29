@@ -25,8 +25,8 @@ def mark_read(agent_db):
                              'revision_json, revision_check, read_at, rules_hash) '
                              'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                              (c['candidate_id'], gate.lines_sha(gate.effective_lines(c)), 'grok', 'grok-4.6', 'xhigh',
-                              gate.READING_PROMPT_ID, 'test-read', 'test-read', 'test-read', None, 'pass',
-                              'test reading', None, None, '2026-11-28T00:00:00Z', gate.current_rules_hash()))
+                              gate.DEFAULT_READING_PROMPT, 'test-read', 'test-read', 'test-read', None, 'pass',
+                              'test reading', None, None, '2026-11-28T00:00:00Z', None))
     finally:
         conn.close()
 
@@ -492,9 +492,21 @@ class TwoRouteReview(unittest.TestCase):
 
 
 class ReadFlow(unittest.TestCase):
-    """gate read end to end with synthetic model answers (editor_reading.v3): span edits for every tier, each with its action statement build the
-    revision, a tier left out or an over-edit keeps the draft with status revise_rejected_overedit, and the kept
-    draft still reaches the site export with the reading's note."""
+    """gate read end to end with synthetic model answers. The default prompt is editor_reading.v5 (one call per candidate,
+    the full revised line of every tier). editor_reading.v3 stays reachable with `--reading-prompt` for the old readings:
+    span edits for every tier, each with its action statement build the revision, a tier left out or an over-edit keeps
+    the draft with status revise_rejected_overedit, and the kept draft still reaches the site export with the reading's
+    note (only while v3 is a current prompt; it is not any more, see test_a_read_reaches_the_site...)."""
+
+    V3 = ('--reading-prompt', 'editor_reading.v3')
+    ANSWERS_V5 = {
+        1: {'verdict': 'revise', 'reading': '「따로 모아 둘게」가 어색하다. 「따로 챙겨 둘게」로 고친다.',
+            'revision': {'casual': '응, 상자부터 하자. 장식은 내가 따로 챙겨 둘게.',
+                         'polite': '네, 상자부터 해요. 장식은 제가 따로 챙겨 둘게요.'}},
+        2: {'verdict': 'revise', 'reading': '「같이 살려 보자」가 어색하다. 말을 바꿔 다시 쓴다.',
+            'revision': {'casual': '고마워. 이 장식, 함께 살려 보자.', 'polite': '고마워요. 이 장식, 함께 살려 봐요.'}},
+        3: {'verdict': 'pass', 'reading': '앞 줄에 자연스럽게 이어진다.', 'revision': None},
+    }
 
     ANSWERS = {
         1: {'verdict': 'revise', 'reading': '「따로 모아 둘게」가 어색하다. 같은 뜻으로 「따로 챙겨 둘게」로 고친다.',
@@ -527,8 +539,10 @@ class ReadFlow(unittest.TestCase):
             run_id = str(uuid.uuid4())
             d = pathlib.Path(runs_dir) / run_id
             d.mkdir(parents=True)
-            body = json.dumps(dict({'outputSchemaVersion': 3, 'kind': 'editor_reading', 'packetHash': key,
-                                    'candidateID': cid}, **self.ANSWERS[cid]), ensure_ascii=False)
+            v5 = '"outputSchemaVersion": 5' in prompt_text
+            body = json.dumps(dict({'outputSchemaVersion': 5 if v5 else 3, 'kind': 'editor_reading', 'packetHash': key,
+                                    'candidateID': cid}, **(self.ANSWERS_V5 if v5 else self.ANSWERS)[cid]),
+                              ensure_ascii=False)
             (d / 'events.jsonl').write_text(json.dumps({'type': 'text', 'data': body}, ensure_ascii=False) + '\n',
                                             encoding='utf-8')
             receipt = {'run_id': run_id, 'provider': execution['provider'], 'model': execution['model'],
@@ -550,7 +564,7 @@ class ReadFlow(unittest.TestCase):
             conn.close()
 
     def test_every_tier_edited_keeps_the_revision_and_a_missing_tier_keeps_the_draft(self):
-        code, out, err = self.env.run('gate', 'read')
+        code, out, err = self.env.run('gate', 'read', *self.V3)
         self.assertEqual(code, 0, err + out)
         self.assertIn('READ 2 verdict=revise_rejected_overedit', out)
         self.assertIn('tier_missing', out)
@@ -569,14 +583,29 @@ class ReadFlow(unittest.TestCase):
     def test_the_reading_prompt_carries_the_pinned_editing_rules(self):
         import hashlib
         source = REPO / 'docs/design/model-context/editing-rules.md'
-        self.env.run('gate', 'read')
+        self.env.run('gate', 'read', *self.V3)
         self.assertEqual(len(self.read_prompts), 3)
         for text in self.read_prompts:
             self.assertIn('## E3 Never swap one action for another', text)
             self.assertIn(hashlib.sha256(source.read_bytes()).hexdigest(), text)
             self.assertNotIn('{{', text)
 
-    def test_a_read_is_cached_per_prompt_and_the_kept_draft_reaches_the_site(self):
+    def test_the_default_reading_prompt_reads_no_editing_rules_and_asks_for_full_lines(self):
+        code, out, err = self.env.run('gate', 'read')
+        self.assertEqual(code, 0, err + out)
+        self.assertEqual(len(self.read_prompts), 3)
+        for text in self.read_prompts:
+            self.assertNotIn('modelContext', text)
+            self.assertNotIn('## E3', text)
+            self.assertIn('the full revised line of that tier', text)
+            self.assertNotIn('{{', text)
+        rows = self.rows()
+        self.assertEqual({r['prompt_id'] for r in rows.values()}, {'editor_reading.v5'})
+        self.assertEqual(json.loads(rows[1]['revision_json']), self.ANSWERS_V5[1]['revision'])
+        self.assertIn(rows[1]['revision_check'], ('pass', 'warn'))              # the revision is voice-checked again
+        self.assertEqual({r['verdict'] for r in rows.values()}, {'revise', 'pass'})     # no overedit fallback any more
+
+    def test_a_read_is_cached_per_prompt_and_reaches_the_site(self):
         self.env.run('gate', 'read')
         self.assertEqual(sorted(self.reads), [1, 2, 3])
         code, out, err = self.env.run('gate', 'read')
@@ -589,11 +618,19 @@ class ReadFlow(unittest.TestCase):
         self.assertEqual(self.env.run('gate', 'export', '--out', str(queue))[0], 0)
         items = {i['candidateID']: i for i in json.loads(queue.read_text(encoding='utf-8'))['items']}
         self.assertEqual(sorted(items), [1, 2, 3])
-        self.assertEqual(items[2]['reading']['verdict'], 'revise_rejected_overedit')
-        self.assertIsNone(items[2]['reading']['revision'])                   # the human sees the draft and the note
+        self.assertEqual(items[2]['reading']['verdict'], 'revise')
         self.assertEqual(set(items[1]['reading']['revision']), {'casual', 'polite'})
-        self.assertEqual([l['text'] for l in items[2]['lines']],
-                         [LUA_LINES[OPTS[1]]['casual'], LUA_LINES[OPTS[1]]['polite']])
+        # a span-edit (v3) reading is no longer a current reading: the site shows only v5 readings
+        self.env.run('gate', 'read', *self.V3)
+        conn = self.env.conn()
+        try:
+            conn.execute("DELETE FROM gate_reading WHERE prompt_id='editor_reading.v5'")
+            conn.commit()
+        finally:
+            conn.close()
+        self.assertEqual(self.env.run('gate', 'export', '--out', str(queue))[0], 0)
+        left = json.loads(queue.read_text(encoding='utf-8'))['items']
+        self.assertEqual([(i['candidateID'], i['reading']) for i in left], [])
 
 
 class TrialReplay(unittest.TestCase):

@@ -385,7 +385,7 @@ erDiagram
 
 ## 3-3c 줄 그래프 표와 열 (2026-11-29)
 
-`agent.db`에 표 셋과 열 셋을 더했다. 모두 더하기만이다: 열기만 해도 한 번 자동으로 만들어지고(`store.open_agent_db`, `gate.ensure_tables`), 옛 코드가 읽고 써도 깨지지 않는다(새 열은 기본값이 있고 옛 코드의 `INSERT`는 열 이름을 적는다). 시드 표·세이브 영향 없음, `user_version` 3 그대로.
+`agent.db`에 표 셋과 열 넷을 더했다. 모두 더하기만이다: 열기만 해도 한 번 자동으로 만들어지고(`store.open_agent_db`, `gate.ensure_tables`), 옛 코드가 읽고 써도 깨지지 않는다(새 열은 기본값이 있고 옛 코드의 `INSERT`는 열 이름을 적는다). 시드 표·세이브 영향 없음, `user_version` 3 그대로.
 
 ```mermaid
 erDiagram
@@ -400,14 +400,15 @@ erDiagram
 
 | 표·열 | 뜻 | 규칙 |
 |---|---|---|
-| `graph_run` | 사건 하나의 그래프 실행: 스레드·그래프 판(`line_graph.v1`)·게임 사건·디자인 사건·`unit_kind`·히로인·고정 해시·상태(running · waiting_human · done · failed)·`approval_job_id` | 증거일 뿐이다(여기서 결정·상태·파일이 나오지 않는다). `approval_job_id`는 끝난(`done`) `manuscript_promote` job이어야 한다 |
-| `graph_step` | 노드 호출 하나: 노드·범위(히로인)·시도·상태(ok · cached · failed · skipped · waiting)·모델·effort·**호출 수·재생 수**·입력 해시·출력 해시·**모델 실행 ID**·판정 개수(`counts_json`)·초·메모 | `model_run_id`는 `agent_run`(generate · retry_format · regen_line), `gate_review`(review · review_second), `gate_reading`(read)에 있어야 하고 입력 해시가 같아야 한다 |
+| `graph_run` | 사건 하나의 그래프 실행: 스레드·그래프 판(`line_graph.v2`; v1은 사건 한 번 생성·읽기였고 되돌렸다)·게임 사건·디자인 사건·`unit_kind`·히로인·고정 해시·상태(running · waiting_human · done · failed)·`approval_job_id` | 증거일 뿐이다(여기서 결정·상태·파일이 나오지 않는다). `approval_job_id`는 끝난(`done`) `manuscript_promote` job이어야 한다 |
+| `graph_step` | 노드 호출 하나: 노드·범위(`히로인|비트`)·시도·상태(ok · cached · failed · skipped · waiting)·모델·effort·**호출 수·재생 수**·입력 해시·출력 해시·**모델 실행 ID**·판정 개수(`counts_json`)·초·메모 | `model_run_id`는 `agent_run`(generate · retry_format · regen_line), `gate_review`(review · review_second), `gate_reading`(read)에 있어야 하고 입력 해시가 같아야 한다 |
 | `graph_candidate` | 실행이 만든 후보(`origin`: generate · retry_format · regen_line) | 키 `(graph_run_id, candidate_id)` |
 | `candidate.unit_kind` | 본문 단위 종류: `reaction`(기본) · `narration` · `option_text` · `conclusion` | CHECK로 네 값. 슬롯 유일 색인 둘(`candidate_run_slot`, `candidate_one_approved_per_slot`)에 들어갔다. `reaction` 말고는 만들지 않는다(이번 PR 밖) |
-| `gate_reading.rules_hash` | 읽기를 만든 고치는 규칙 묶음 해시 | 비어 있으면(옛 읽기) 사이트·내보내기에 쓰이지 않는다. `gate_reading.prompt_id`가 `editor_reading.v3`·`v4`여야 쓰인다 |
+| `gate_review.prompt_id` | 검토를 만든 프롬프트(`manuscript_gate.v1`·`v2`). 열이 생기기 전 행은 비어 있고 v1이다 | 유일 키에 `coalesce(prompt_id, 'manuscript_gate.v1')`가 들어갔다: 새 프롬프트의 검토는 새 행이고 옛 검토는 남는다. **자동 상태는 현재(v2) 프롬프트의 검토만 본다.** 결정은 자기가 내려진 검토의 프롬프트로 확인된다. 점수 ≤ 3 → `needs_human`은 v2에만 적용된다 |
+| `gate_reading.rules_hash` | 편집 규칙 묶음을 읽는 프롬프트(v3·v4)의 읽기가 만들어진 규칙 묶음 해시. 규칙을 읽지 않는 v5 읽기는 비어 있다 | 사이트·내보내기는 현재 읽기 프롬프트(`editor_reading.v5`)의 읽기만 쓴다. v3·v4 읽기는 남지만 사이트로 가지 않는다 |
 | `gate_decision.reviewer` | 결정한 사람: 사이트 결정은 변경함 `author`, CLI는 `actor` | `actor`는 행을 쓴 계정(`collab pull`을 돌린 계정)으로 남는다. 승격된 줄 `generated.decidedBy` = reviewer, `generated.pulledBy` = actor |
 
-`review verify`는 `graph_step`·`graph_run`을 본다(`graphdb.verify`: 모르는 노드, 대기열에 없는 모델 실행, 다른 입력 해시, 끝나지 않은 승격 job).
+`review verify`는 `graph_step`·`graph_run`을 본다(`graphdb.verify`: 모르는 노드, 대기열에 없는 모델 실행, 다른 입력 해시, 끝나지 않은 승격 job)와, 승격된 줄의 결정이 자기 검토 위에서 통과 또는 사람 확인 상태인지를 본다.
 
 세이브 영향: 없음.
 

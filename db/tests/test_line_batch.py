@@ -7,13 +7,13 @@ goes through the real parsers and checks.
 
 Run: PYTHONPATH=. python3 db/tests/test_line_batch.py
 """
-import json, pathlib, sqlite3, sys, tempfile, unittest
+import dataclasses, json, pathlib, sqlite3, sys, tempfile, unittest
 
 TESTS = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS))
 sys.path.insert(0, str(TESTS.parent.parent))
 import linegraph_fakes as lf  # noqa: E402
-from db.tools.agentq import batch, gate, graphdb, packet as packetmod, readbatch, runner, store  # noqa: E402
+from db.tools.agentq import batch, gate, graphdb, linereview, packet as packetmod, readbatch, runner, store  # noqa: E402
 from db.tools.agentq.hashing import AgentqError, FormatError  # noqa: E402
 
 CAST = 'cast.16'
@@ -59,7 +59,8 @@ class BatchGeneration(Base):
         try:
             for beat in packet['beats']:
                 rng = packetmod.stage_range_row(self.ctx, lf.M16_GAME, beat['beatID'], CAST)
-                exact, _s = packetmod.build_packet_object(conn, lf.M16_GAME, beat['beatID'], CAST, stage_range=rng)
+                exact, _s = packetmod.build_packet_object(conn, lf.M16_GAME, beat['beatID'], CAST, stage_range=rng,
+                                                        model_context=True)      # the v7 prompt reads the rules
                 self.assertEqual(packetmod.beat_packet(packet, beat['beatID']), exact)
         finally:
             conn.close()
@@ -87,7 +88,7 @@ class BatchGeneration(Base):
 
     def test_a_beat_with_a_format_error_does_not_cost_the_others_and_a_retry_covers_it(self):
         with lf.FakeModel(self.ctx) as fake:
-            fake.gen_break = lambda cast, n: {'p3.m16.meet.b2'} if n == 1 else set()
+            fake.batch_break = lambda cast, n: {'p3.m16.meet.b2'} if n == 1 else set()
             prep, res = self.generate(fake)
             self.assertEqual(len(res['candidateIDs']), 3)    # beat b1 only
             self.assertEqual(list(res['beatErrors']), ['p3.m16.meet.b2'])
@@ -225,34 +226,35 @@ class SiteExport(Base):
         gate.cmd_export(self.ctx, str(out))
         return sorted(i['candidateID'] for i in json.loads(out.read_text(encoding='utf-8'))['items'])
 
-    def test_only_a_reading_of_the_current_prompt_and_rules_reaches_the_site(self):
+    def read(self, ids):
+        return gate.read_candidates(self.ctx, ids, lf.M16_GAME)
+
+    def test_only_a_reading_of_the_current_prompt_reaches_the_site(self):
         with lf.FakeModel(self.ctx) as fake:
             ids = self.prepared(fake)
             self.assertEqual(self.export_ids(), [])                     # no reading yet
-            readbatch.read_batch(self.ctx, ids, lf.M16_GAME)
+            self.read(ids)
             self.assertEqual(self.export_ids(), ids)
             conn = self.env.conn()
             try:
-                # an older prompt, an older rules pack and a row from before the column existed are not current
-                conn.execute("UPDATE gate_reading SET prompt_id='editor_reading.v2' WHERE candidate_id=1")
-                conn.execute("UPDATE gate_reading SET rules_hash='0' WHERE candidate_id=2")
-                conn.execute('UPDATE gate_reading SET rules_hash=NULL WHERE candidate_id=3')
+                # the span-edit reading (v3), the batch reading (v4) and an older one are not current: read again
+                conn.execute("UPDATE gate_reading SET prompt_id='editor_reading.v3', rules_hash=? WHERE candidate_id=1",
+                             (gate.current_rules_hash(),))
+                conn.execute("UPDATE gate_reading SET prompt_id='editor_reading.v4', rules_hash=? WHERE candidate_id=2",
+                             (gate.current_rules_hash(),))
+                conn.execute("UPDATE gate_reading SET prompt_id='editor_reading.v1' WHERE candidate_id=3")
             finally:
                 conn.close()
             self.assertEqual(self.export_ids(), [4, 5, 6])
-            # a one-candidate reading (editor_reading.v3) under the current rules counts too
-            conn = self.env.conn()
-            try:
-                conn.execute("UPDATE gate_reading SET prompt_id='editor_reading.v3', rules_hash=?, run_id='r3' "
-                             'WHERE candidate_id=1', (gate.current_rules_hash(),))
-            finally:
-                conn.close()
-            self.assertEqual(self.export_ids(), [1, 4, 5, 6])
+            self.read([1, 2, 3])                                        # a new reading under the current prompt
+            self.assertEqual(self.export_ids(), ids)
+            rows = {r['candidate_id']: r['prompt_id'] for r in self.rows('SELECT * FROM gate_reading ORDER BY reading_id')}
+            self.assertEqual(set(rows.values()), {'editor_reading.v5'})
 
     def test_a_site_decision_records_the_reviewer_and_the_account_that_pulled_it(self):
         with lf.FakeModel(self.ctx) as fake:
             ids = self.prepared(fake)
-            readbatch.read_batch(self.ctx, ids, lf.M16_GAME)
+            self.read(ids)
         conn = self.env.conn()
         try:
             cand = conn.execute("SELECT * FROM candidate WHERE rule_delta=0 ORDER BY candidate_id").fetchone()
@@ -279,7 +281,7 @@ class SiteExport(Base):
     def test_a_promoted_line_names_the_reviewer_not_the_os_user(self):
         with lf.FakeModel(self.ctx) as fake:
             ids = self.prepared(fake)
-            readbatch.read_batch(self.ctx, ids, lf.M16_GAME)
+            self.read(ids)
         conn = self.env.conn()
         try:
             cand = conn.execute("SELECT * FROM candidate WHERE rule_delta=5 ORDER BY candidate_id").fetchone()
@@ -296,6 +298,236 @@ class SiteExport(Base):
         self.assertEqual(len(items), 1)
         gen = items[0]['generated']
         self.assertEqual((gen['decidedBy'], gen['pulledBy'], gen['decisionSource']), ('창작자 희연', 'tester', 'collab'))
+
+
+class ReadingV5(Base):
+    """editor_reading.v5: one call per candidate, the full revised line of every tier on `revise`; no span checks."""
+
+    def candidates(self, fake):
+        _p, res = self.generate(fake)
+        return res['candidateIDs']
+
+    def test_one_call_per_candidate_and_a_revision_holds_every_tier_in_full(self):
+        with lf.FakeModel(self.ctx) as fake:
+            ids = self.candidates(fake)
+            fake.reading = lambda c: {1: {'verdict': 'revise'}, 3: {'verdict': 'reject'}}.get(c['candidateID'])
+            out = gate.read_candidates(self.ctx, ids, lf.M16_GAME)
+            reads = [c for c in fake.calls if c[0] == 'editor_reading']
+        self.assertEqual(len(reads), 6)                                  # not one call for the event
+        self.assertEqual((out['failures'], out['unread']), (0, []))
+        by = {r['candidate_id']: r for r in self.rows('SELECT * FROM gate_reading')}
+        self.assertEqual({r['prompt_id'] for r in by.values()}, {'editor_reading.v5'})
+        self.assertEqual({r['rules_hash'] for r in by.values()}, {None})      # it reads no editing rules
+        self.assertEqual(by[1]['verdict'], 'revise')
+        self.assertIn('무겁네요', by[1]['revision_json'])
+        self.assertIn(by[1]['revision_check'], ('pass', 'warn'))                 # the revision is voice-checked again
+        self.assertIsNone(by[1]['proposal_json'])
+        self.assertEqual(by[3]['verdict'], 'reject')
+        self.assertEqual({by[i]['verdict'] for i in (2, 4, 5, 6)}, {'pass'})
+
+    def test_side_by_side_calls_give_the_same_readings(self):
+        with lf.FakeModel(self.ctx) as fake:
+            ids = self.candidates(fake)
+            out = gate.read_candidates(self.ctx, ids, lf.M16_GAME, workers=3)
+        self.assertEqual(sorted(out['verdicts']), ids)
+
+    def test_there_is_no_span_check_and_no_overedit_fallback(self):
+        """A revision that changes a whole sentence is kept (the pre-local-edit behaviour); only the shape is checked."""
+        packet = {'candidateID': 1, 'candidateLines': {'polite': '네, 알겠어요.', 'casual': '응, 알겠어.'}}
+        ok = {'outputSchemaVersion': 5, 'kind': 'editor_reading', 'packetHash': 'h', 'candidateID': 1,
+              'reading': '다시 쓴다.', 'verdict': 'revise',
+              'revision': {'polite': '아니요, 오늘은 다른 일이 있어요.', 'casual': '아니, 오늘은 다른 일이 있어.'}}
+        got = gate.validate_reading_v5(json.dumps(ok, ensure_ascii=False), packet, 'h')
+        self.assertEqual((got['status'], got['revision']), ('revise', ok['revision']))
+        from db.tools.agentq.hashing import FormatError
+        for patch, code in (({'revision': {'polite': '네.'}}, 'E009'),                       # a tier is missing
+                            ({'revision': {'polite': '네, 알겠어요.', 'casual': '응, 알겠어.'}}, 'E010'),   # equals the draft
+                            ({'revision': {'polite': ' ', 'casual': '응.'}}, 'E009'),
+                            ({'verdict': 'pass'}, 'E008'),                                  # a pass has no revision
+                            ({'packetHash': 'x'}, 'E004'), ({'outputSchemaVersion': 3}, 'E003')):
+            with self.assertRaises(FormatError) as cm:
+                gate.validate_reading_v5(json.dumps(dict(ok, **patch), ensure_ascii=False), packet, 'h')
+            self.assertEqual(cm.exception.code, code, patch)
+        self.assertEqual(gate.validate_reading_v5(json.dumps(dict(ok, verdict='reject', revision=None), ensure_ascii=False),
+                                                  packet, 'h')['status'], 'reject')
+
+    def test_a_second_pass_is_cached_and_a_failed_reply_leaves_the_candidate_unread(self):
+        with lf.FakeModel(self.ctx) as fake:
+            ids = self.candidates(fake)
+            gate.read_candidates(self.ctx, ids, lf.M16_GAME)
+            again = gate.read_candidates(self.ctx, ids, lf.M16_GAME)
+            self.assertEqual((again['runs'], sorted(again['cached'])), (0, sorted(ids)))
+        conn = self.env.conn()
+        try:
+            conn.execute('DELETE FROM gate_reading')
+        finally:
+            conn.close()
+        with lf.FakeModel(self.ctx) as fake:
+            fake.reading = lambda c: {'verdict': 'revise_same'} if c['candidateID'] == 2 else None
+            out = gate.read_candidates(self.ctx, ids, lf.M16_GAME)
+        self.assertEqual((out['failures'], out['unread']), (1, [2]))     # E010: the revision equals the draft
+
+
+class ReviewV2(Base):
+    """manuscript_gate.v2: the natural axis, and review score <= 3 asks for a human check (`needs_human`)."""
+
+    ROUTE = 'claude:claude-opus-5-5:xhigh'
+
+    def setUp(self):
+        super().setUp()
+        with lf.FakeModel(self.ctx) as fake:
+            _p, res = self.generate(fake)
+        self.ids = res['candidateIDs']              # b1: a +5, b -5, c 0; b2: a -5, b +5, c 0
+        conn = self.env.conn()
+        try:
+            gate.ensure_tables(conn)
+        finally:
+            conn.close()
+
+    def review(self, fake, route=None, ids=None, **kw):
+        ctx = dataclasses.replace(self.ctx, execution=runner_route(route)) if route else self.ctx
+        return gate.cmd_review(ctx, ids or self.ids, lf.M16_GAME, **kw)
+
+    def state(self, cid):
+        conn = self.env.conn()
+        try:
+            cand = store.require_candidate(conn, cid)
+            st = gate.review_state(conn, cand)
+            return None if st is None else (st['status'], [r['score'] for r in st['reviews']])
+        finally:
+            conn.close()
+
+    def test_the_review_prompt_has_the_natural_axis_and_the_parser_accepts_it(self):
+        text = (pathlib.Path(self.ctx.prompt_path).with_name(gate.PROMPT_ID + '.md')).read_text(encoding='utf-8')
+        self.assertEqual(gate.PROMPT_ID, 'manuscript_gate.v2')
+        self.assertIn('- natural:', text)
+        self.assertIn('"natural"', text)
+        self.assertIn('natural', linereview.GATE_AXES)
+        v1 = (pathlib.Path(self.ctx.prompt_path).with_name('manuscript_gate.v1.md')).read_text(encoding='utf-8')
+        self.assertNotIn('natural', v1)                                    # the v1 file is untouched
+
+    def test_a_natural_misfit_fails_the_line_and_a_score_of_three_or_less_asks_for_a_human(self):
+        with lf.FakeModel(self.ctx) as fake:
+            fake.review = lambda provider, line: {'cand.1': ('pass', 5), 'cand.2': ('fail', 2, 'natural'),
+                                                 'cand.3': ('pass', 3), 'cand.4': ('pass', 4),
+                                                 'cand.5': ('pass', 4), 'cand.6': ('pass', 2)}[line]
+            self.review(fake)
+        flags = {r['candidate_id']: json.loads(r['flags_json']) for r in self.rows('SELECT * FROM gate_review')}
+        self.assertEqual(flags[2][0]['axis'], 'natural')
+        self.assertEqual(self.state(1), ('pass', [5]))
+        self.assertEqual(self.state(2), ('fail', [2]))                       # a natural misfit is a fail
+        self.assertEqual(self.state(3), ('needs_human', [3]))                # 0 line, pass at score 3
+        self.assertEqual(self.state(6), ('needs_human', [2]))
+        self.assertEqual({r['prompt_id'] for r in self.rows('SELECT * FROM gate_review')}, {'manuscript_gate.v2'})
+
+    def test_for_minus_five_the_lower_score_of_the_two_routes_counts_after_the_second_route(self):
+        with lf.FakeModel(self.ctx) as fake:
+            fake.review = lambda provider, line: ('pass', 4 if provider == 'grok' else 3)
+            self.review(fake)
+            self.assertEqual(self.state(2), ('needs_second_review', [4]))      # -5 waits for Claude first
+            self.assertEqual(self.state(1), ('pass', [4]))
+            self.review(fake, route=self.ROUTE, ids=[2, 4], needs_second=True)
+        self.assertEqual(self.state(2), ('needs_human', [4, 3]))               # then the lower score decides
+        self.assertEqual(self.state(4), ('needs_human', [4, 3]))
+        conn = self.env.conn()
+        try:
+            conn.execute("DELETE FROM gate_review WHERE candidate_id=2 AND provider='claude'")
+        finally:
+            conn.close()
+        with lf.FakeModel(self.ctx) as fake:
+            fake.review = lambda provider, line: ('pass', 5)
+            self.review(fake, route=self.ROUTE, ids=[2], needs_second=True)
+        self.assertEqual(self.state(2), ('pass', [4, 5]))
+
+    def test_needs_human_is_resolved_by_the_human_decision_and_never_blocks_it(self):
+        with lf.FakeModel(self.ctx) as fake:
+            fake.review = lambda provider, line: ('pass', 3)
+            self.review(fake)
+            self.review(fake, route=self.ROUTE, ids=[2, 4], needs_second=True)
+            self.assertEqual(self.state(1), ('needs_human', [3]))
+            gate.read_candidates(self.ctx, self.ids, lf.M16_GAME)
+        conn = self.env.conn()
+        try:
+            with store.transaction(conn):
+                gate.record_decision(self.ctx, conn, 1, 'pass')                # no --over-auto needed
+        finally:
+            conn.close()
+        out = gate.cmd_promote(self.ctx, [1], write_manuscript=True)
+        self.assertEqual(out, 0)
+        conn = self.env.conn()
+        try:
+            from db.tools.agentq import review as reviewmod
+            self.assertEqual(reviewmod.verify_seed(conn, self.env.seed, self.env.overrides, self.env.lines), [])
+            item = [i for i in gate.queue(self.ctx)]
+        finally:
+            conn.close()
+        self.assertEqual({i['candidateID']: i['auto']['verdict'] for i in item}, {i: 'needs_human' for i in (2, 3, 4, 5, 6)})
+        self.assertTrue(all(i['auto']['score'] <= 3 for i in item))
+
+    def test_only_reviews_of_the_current_prompt_count_and_a_decision_keeps_its_own(self):
+        """Older reviews stay stored; the status asks the current prompt (a candidate with only a v1 review has none
+        and is not exported until it is reviewed again). A decision made on a v1 review is checked with the v1 rules:
+        a v1 score of 3 never makes `needs_human` there."""
+        conn = self.env.conn()
+        try:
+            cand = store.require_candidate(conn, 3)
+            sha = gate.lines_sha(gate.effective_lines(cand))
+            conn.execute('INSERT INTO gate_review (candidate_id, lines_sha256, host, provider, model, effort, run_id, '
+                         'input_hash, output_sha256, verdict, auto_status, score, flags_json, note, reviewed_at) '
+                         "VALUES (3,?,'h','grok','grok-4.6','xhigh','r','i','o','pass','pass',3,'[]','v1 review','t')", (sha,))
+            self.assertIsNone(gate.review_state(conn, cand))                          # v2 asks, v1 is not current
+            old = gate.review_state(conn, cand, prompt='manuscript_gate.v1')
+            self.assertEqual(old['status'], 'pass')                                   # score 3 does not matter for v1
+            self.assertEqual(gate.review_prompt(old['latest']), 'manuscript_gate.v1')
+        finally:
+            conn.close()
+        with lf.FakeModel(self.ctx) as fake:
+            fake.review = lambda provider, line: ('pass', 5)
+            self.review(fake, ids=[3])
+        rows = self.rows('SELECT prompt_id, score FROM gate_review WHERE candidate_id=3 ORDER BY review_id')
+        self.assertEqual(rows, [{'prompt_id': None, 'score': 3}, {'prompt_id': 'manuscript_gate.v2', 'score': 5}])
+        self.assertEqual(self.state(3), ('pass', [5]))
+
+    OLD_REVIEW_TABLE = """
+    CREATE TABLE candidate (candidate_id INTEGER PRIMARY KEY);
+    CREATE TABLE gate_review (
+      review_id INTEGER PRIMARY KEY, candidate_id INTEGER NOT NULL REFERENCES candidate(candidate_id),
+      lines_sha256 TEXT NOT NULL, host TEXT NOT NULL, provider TEXT NOT NULL, model TEXT NOT NULL, effort TEXT NOT NULL,
+      run_id TEXT NOT NULL, input_hash TEXT NOT NULL, output_sha256 TEXT NOT NULL, reported_model TEXT,
+      verdict TEXT NOT NULL CHECK (verdict IN ('pass','fail')), auto_status TEXT NOT NULL CHECK (auto_status IN ('pass','fail')),
+      score INTEGER NOT NULL CHECK (score BETWEEN 1 AND 5), flags_json TEXT NOT NULL CHECK (json_valid(flags_json)),
+      note TEXT NOT NULL, reviewed_at TEXT NOT NULL);
+    CREATE UNIQUE INDEX gate_review_once ON gate_review(candidate_id, lines_sha256, provider, model, effort);
+    INSERT INTO candidate VALUES (1);
+    INSERT INTO gate_review (candidate_id, lines_sha256, host, provider, model, effort, run_id, input_hash, output_sha256,
+      verdict, auto_status, score, flags_json, note, reviewed_at)
+      VALUES (1, 's', 'h', 'grok', 'm', 'e', 'r', 'i', 'o', 'pass', 'pass', 3, '[]', 'n', 't');
+    """
+
+    def test_a_queue_from_before_the_prompt_column_keeps_its_reviews_as_v1(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            conn = sqlite3.connect(str(pathlib.Path(tmp) / 'q.db'))
+            conn.isolation_level = None
+            conn.row_factory = sqlite3.Row
+            conn.executescript(self.OLD_REVIEW_TABLE)
+            self.assertNotIn('prompt_id', [r[1] for r in conn.execute('PRAGMA table_info(gate_review)')])
+            gate.ensure_tables(conn)
+            gate.ensure_tables(conn)                                                   # idempotent
+            self.assertIn('prompt_id', [r[1] for r in conn.execute('PRAGMA table_info(gate_review)')])
+            row = conn.execute('SELECT * FROM gate_review').fetchone()
+            self.assertEqual(gate.review_prompt(row), 'manuscript_gate.v1')
+            index = conn.execute("SELECT sql FROM sqlite_master WHERE name='gate_review_once'").fetchone()[0]
+            self.assertIn('prompt_id', index)
+            # a review under the new prompt for the same lines and route is a new row; the v1 row stays
+            conn.execute('INSERT INTO gate_review (candidate_id, lines_sha256, host, provider, model, effort, run_id, '
+                         'input_hash, output_sha256, verdict, auto_status, score, flags_json, note, reviewed_at, prompt_id) '
+                         "VALUES (1,'s','h','grok','m','e','r2','i','o','pass','pass',4,'[]','n','t','manuscript_gate.v2')")
+            self.assertEqual(conn.execute('SELECT count(*) FROM gate_review').fetchone()[0], 2)
+            conn.close()
+
+
+def runner_route(text):
+    return runner.parse_route(text)
 
 
 class QueueSchema(unittest.TestCase):

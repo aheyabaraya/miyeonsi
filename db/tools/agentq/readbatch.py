@@ -106,14 +106,13 @@ def read_batch(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=
             args.append(event)
         rows = [r for r in conn.execute(sql + ' ORDER BY candidate_id', args) if r['event_id'] in gate.DESIGN_EVENT]
         rules_hash = gate.current_rules_hash()
-        marks = ','.join('?' for _ in gate.CURRENT_READING_PROMPTS)
         todo = []
         for r in rows:
             have = conn.execute(
                 'SELECT 1 FROM gate_reading WHERE candidate_id=? AND lines_sha256=? AND provider=? AND model=? '
-                f'AND effort=? AND rules_hash=? AND prompt_id IN ({marks})',
+                'AND effort=? AND rules_hash=? AND prompt_id=?',
                 (r['candidate_id'], gate.lines_sha(effective_lines(r)), execution['provider'], execution['model'],
-                 execution['effort'], rules_hash, *gate.CURRENT_READING_PROMPTS)).fetchone()
+                 execution['effort'], rules_hash, gate.BATCH_READING_PROMPT_ID)).fetchone()
             if have is None:
                 todo.append(r)
             else:
