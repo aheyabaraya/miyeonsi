@@ -400,13 +400,13 @@ erDiagram
 
 | 표·열 | 뜻 | 규칙 |
 |---|---|---|
-| `graph_run` | 사건 하나의 그래프 실행: 스레드·그래프 판(`line_graph.v3`; v1은 사건 한 번 생성·읽기, v2는 −5 한 문장 프롬프트·초안 하나로 되돌린 판)·게임 사건·디자인 사건·`unit_kind`·히로인·고정 해시·상태(running · waiting_human · done · failed)·`approval_job_id` | 증거일 뿐이다(여기서 결정·상태·파일이 나오지 않는다). `approval_job_id`는 끝난(`done`) `manuscript_promote` job이어야 한다 |
-| `graph_step` | 노드 호출 하나: 노드·범위(`히로인|비트|d초안`; 다시 쓰기는 `히로인|비트`)·시도·상태(ok · cached · failed · skipped · waiting)·모델·effort·**호출 수·재생 수**·입력 해시·출력 해시·**모델 실행 ID**·판정 개수(`counts_json`; `select`는 칸마다 초안 셋의 상태·점수·고른 후보)·초·메모 | `model_run_id`는 `agent_run`(generate · retry_format · regen_line), `gate_review`(review · review_second), `gate_reading`(read)에 있어야 하고 입력 해시가 같아야 한다 |
+| `graph_run` | 사건 하나의 그래프 실행: 스레드·그래프 판(`line_graph.v4` = v5 때의 길: 초안 하나·검토는 걸러내기·읽기 v7; v1은 사건 한 번 생성·읽기, v2는 −5 문장 프롬프트, v3는 초안 셋을 검토 점수로 고름)·게임 사건·디자인 사건·`unit_kind`·히로인·고정 해시·상태(running · waiting_human · done · failed)·`approval_job_id` | 증거일 뿐이다(여기서 결정·상태·파일이 나오지 않는다). `approval_job_id`는 끝난(`done`) `manuscript_promote` job이어야 한다 |
+| `graph_step` | 노드 호출 하나: 노드·범위(`히로인|비트|d초안`; 다시 쓰기는 `히로인|비트`)·시도·상태(ok · cached · failed · skipped · waiting)·모델·effort·**호출 수·재생 수**·입력 해시·출력 해시·**모델 실행 ID**·판정 개수와 측정(`counts_json`: `modelSeconds`·`tokens`·`tokensReportedFor`·`costUsd`·`cacheHits`·`callDetail`·재시도 이유; `select`는 걸러낸 줄과, `--drafts N`이면 칸마다 초안의 상태·점수·고른 후보)·초·메모 | `model_run_id`는 `agent_run`(generate · retry_format · regen_line), `gate_review`(review · review_second), `gate_reading`(read)에 있어야 하고 입력 해시가 같아야 한다 |
 | `graph_candidate` | 실행이 만든 후보(`origin`: generate · retry_format · regen_line) | 키 `(graph_run_id, candidate_id)` |
 | `candidate.unit_kind` | 본문 단위 종류: `reaction`(기본) · `narration` · `option_text` · `conclusion` | CHECK로 네 값. 슬롯 유일 색인 둘(`candidate_run_slot`, `candidate_one_approved_per_slot`)에 들어갔다. `reaction` 말고는 만들지 않는다(이번 PR 밖) |
 | `agent_run.sample_index` (기존 열) | 독립 초안 번호 0~2(같은 입력의 독립 시도). 줄 그래프는 초안마다 입력 해시에 `draft`를 넣어 모델 실행을 따로 기록한다 | 캐시 키 `(input_hash, sample_index)`는 그대로다. 한 칸의 초안은 서로 다른 `run_id`의 후보이고, 남지 못한 초안은 `review_status='superseded'`(`review_log` `supersede`, `line-graph`) |
 | `gate_review.prompt_id` | 검토를 만든 프롬프트(`manuscript_gate.v1`·`v2`·`v3`). 열이 생기기 전 행은 비어 있고 v1이다 | 유일 키에 `coalesce(prompt_id, 'manuscript_gate.v1')`가 들어갔다: 새 프롬프트의 검토는 새 행이고 옛 검토는 남는다. **자동 상태는 현재(v3) 프롬프트의 검토만 본다.** 결정은 자기가 내려진 검토의 프롬프트로 확인된다. 점수 ≤ 3 → `needs_human`은 v3에만 적용된다 |
-| `gate_reading.rules_hash` | 편집 규칙 묶음을 읽는 프롬프트(v3·v4)의 읽기가 만들어진 규칙 묶음 해시. 규칙을 읽지 않는 v5·v6 읽기는 비어 있다 | 사이트·내보내기는 현재 읽기 프롬프트(`editor_reading.v6`)의 읽기만 쓴다. v3·v4·v5 읽기는 남지만 사이트로 가지 않는다 |
+| `gate_reading.rules_hash` | 편집 규칙 묶음을 읽는 프롬프트(v3·v4)의 읽기가 만들어진 규칙 묶음 해시. 규칙을 읽지 않는 v5·v6·v7 읽기는 비어 있다 | 사이트·내보내기는 현재 읽기 프롬프트(`editor_reading.v7`)의 읽기만 쓴다. v3~v6 읽기는 남지만 사이트로 가지 않는다 |
 | `gate_decision.reviewer` | 결정한 사람: 사이트 결정은 변경함 `author`, CLI는 `actor` | `actor`는 행을 쓴 계정(`collab pull`을 돌린 계정)으로 남는다. 승격된 줄 `generated.decidedBy` = reviewer, `generated.pulledBy` = actor |
 
 `review verify`는 `graph_step`·`graph_run`을 본다(`graphdb.verify`: 모르는 노드, 대기열에 없는 모델 실행, 다른 입력 해시, 끝나지 않은 승격 job)와, 승격된 줄의 결정이 자기 검토 위에서 통과 또는 사람 확인 상태인지를 본다.
