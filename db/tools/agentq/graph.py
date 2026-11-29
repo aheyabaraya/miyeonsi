@@ -7,15 +7,17 @@
 
 The event's beats, options (rule delta +5, 0 and -5) and present heroines are the grid; the graph fills it:
 
-    context -> generate -> checks -+-> review -+-> read -+-> export -> human -> promote
-                  ^   (1 call per   |  (1 call) |  (1 call    (interrupt)
-                  |   heroine and   |           |   per line)
-                  |   beat)         |           +-> review_second (-5 lines only, Claude, 1 call)
-         retry_format <-- format ---+
-         regen_line  <--- a check or the reading rejected a line (once per line) --- read / checks
+    context -> generate -> checks -+-> review -+-> select -> read -> export -> human -> promote
+                  ^  (3 drafts per  |  (1 call per |  (best      (1 call    (interrupt)
+                  |   heroine and  |   heroine)    |   draft     per kept
+                  |   beat)        |               |   per cell) line)
+                  |                |               +-- review_second (-5 drafts only, Claude, 1 call per heroine)
+         retry_format <-- format --+
+         regen_line  <--- no draft of a cell passed the checks, or the reading rejected the kept line (once per cell)
 
-Generation and reading are the model-judgment steps and are not batched (one call per heroine and beat, one call per
-candidate); the review is one call per event. workers=4 model calls run side by side.
+Generation and reading are the model-judgment steps and are not batched (three independent drafts per heroine and beat,
+one call each; one call per kept candidate). The review judges every draft (one call per heroine) and `select` keeps
+the best draft of each cell. workers=4 model calls run side by side.
 
 The nodes are in graphnodes.py (plain Python; every check is the existing code). This module is the LangGraph wiring,
 the SQLite checkpointer next to agent.db (graph.db) and the command line. LangGraph is needed here only (Python 3.14 on
@@ -53,8 +55,10 @@ class LineState(TypedDict, total=False):
     pending: list         # model replies waiting for `checks`
     candidates: list      # candidate IDs of this run
     beats: dict           # {cast: [beatIDs she reacts to]}: one call each
-    errors: dict          # {'cast|beat': {code, message, call}} a call whose reply failed the format check
-    call_errors: dict     # {'cast|beat': {code, message, kind}} a call that gave no reply
+    drafts: int           # independent drafts per heroine and beat
+    drafts_done: list     # keys of the drafts whose reply was ingested
+    errors: dict          # {'cast|beat|dN': {code, message, call}} a call whose reply failed the format check
+    call_errors: dict     # {'cast|beat|dN': {code, message, kind}} a call that gave no reply
     retry_done: list
     regen_used: list
     check_failed: list
@@ -76,8 +80,9 @@ def build_graph(ctx, cfg, checkpointer):
     g.add_conditional_edges('checks', graphnodes.route_after_checks,
                             {'retry_format': 'retry_format', 'regen_line': 'regen_line', 'review': 'review'})
     g.add_edge('retry_format', 'checks')
-    g.add_conditional_edges('review', graphnodes.route_after_review, {'review_second': 'review_second', 'read': 'read'})
-    g.add_edge('review_second', 'read')
+    g.add_conditional_edges('review', graphnodes.route_after_review, {'review_second': 'review_second', 'select': 'select'})
+    g.add_edge('review_second', 'select')
+    g.add_edge('select', 'read')
     g.add_conditional_edges('read', graphnodes.route_after_read, {'regen_line': 'regen_line', 'export': 'export'})
     g.add_edge('regen_line', 'checks')
     g.add_edge('export', 'human')
@@ -181,6 +186,8 @@ def report(ctx, graph_run_id, samples=8):
         out['summary'] = graphnodes.event_summary(conn, cands, range(export_step.get('exportedFromThisRun', 0)))
         out['lines'] = line_table(conn, cands)
         out['samples'] = sample_lines(conn, cands, samples)
+        out['selection'] = [json.loads(s['counts_json']).get('choices', []) for s in graphdb.steps(conn, graph_run_id)
+                            if s['node'] == 'select']
     finally:
         conn.close()
     return out
@@ -192,7 +199,7 @@ def line_table(conn, cand_ids):
     from .seedwrite import effective_lines
     rows = []
     for c in graphnodes._cands(conn, cand_ids):
-        if c['review_status'] == 'rejected':
+        if c['review_status'] in ('rejected', 'superseded'):
             continue
         sha = gate.lines_sha(effective_lines(c))
         st = gate.review_state(conn, c)
@@ -211,7 +218,7 @@ def sample_lines(conn, cand_ids, n=8):
     from .seedwrite import effective_lines
     rows = []
     for c in graphnodes._cands(conn, cand_ids):
-        if c['review_status'] == 'rejected':
+        if c['review_status'] in ('rejected', 'superseded'):
             continue
         sha = gate.lines_sha(effective_lines(c))
         rd = gate._latest_reading(conn, c['candidate_id'], sha, current=True)
@@ -250,9 +257,13 @@ def write_manifest(ctx, record_dir, graph_run_id):
     try:
         run = graphdb.get_run(conn, graph_run_id)
         cands = graphdb.candidate_ids(conn, graph_run_id)
+        # `recorded`: the run has a recording next to the manifest (a run whose route failed, a network error say, is not
+        # recorded; its retry is, under its own input hash)
         steps = [{'node': s['node'], 'scope': s['scope'], 'attempt': s['attempt'], 'status': s['status'],
                   'inputHash': s['input_hash'], 'modelRunID': s['model_run_id'], 'calls': s['calls'],
-                  'seconds': s['seconds']} for s in graphdb.steps(conn, graph_run_id) if s['model_run_id']]
+                  'seconds': s['seconds'],
+                  'recorded': (pathlib.Path(record_dir) / (s['input_hash'] or '-') / 'receipt.json').is_file()}
+                 for s in graphdb.steps(conn, graph_run_id) if s['model_run_id']]
         entry = {'graphRunID': graph_run_id, 'gameEvent': run['event_id'], 'heroines': json.loads(run['heroines_json']),
                  'contextHash': run['context_hash'], 'firstCandidateID': min(cands) if cands else None,
                  'candidateIDs': cands, 'steps': steps}
@@ -281,6 +292,12 @@ def format_report(rep):
         rv = ' '.join(f'{r["route"]}:{r["verdict"]}/{r["score"]}' for r in ln['reviews'])
         lines.append(f'LINE #{ln["candidateID"]} {ln["cast"]} {ln["beat"]}.{ln["option"]} rule={ln["ruleDelta"]:+d} '
                      f'review={rv} status={ln["status"]} reading={ln["reading"]}')
+    for choices in rep.get('selection') or []:
+        for ch in choices:
+            ds = ' '.join(f'#{d["candidateID"]}(d{d["draft"]} {d["status"]} '
+                          + '/'.join(f'{k[0].upper()}{v}' for k, v in sorted(d['scores'].items(), key=lambda kv: kv[0] != 'grok'))
+                          + (' checkfail' if d['checkFailed'] else '') + ')' for d in ch['drafts'])
+            lines.append(f'CELL {ch["cell"]} chosen=#{ch["chosen"]} drafts: {ds}')
     for cast, why in (rep.get('notGenerated') or {}).items():
         lines.append(f'NOT_GENERATED {cast} ' + json.dumps(why, ensure_ascii=False, sort_keys=True))
     return '\n'.join(lines)
@@ -302,6 +319,7 @@ def _config(args):
     return Config(canned=getattr(args, 'canned', None), record=getattr(args, 'record', None),
                   timeout=getattr(args, 'timeout', None), workers=getattr(args, 'workers', 4),
                   second_route=getattr(args, 'second_route', None) or graphnodes.SECOND_ROUTE,
+                  drafts=getattr(args, 'drafts', None) or 3,
                   heroines=[h for h in (getattr(args, 'heroines', None) or '').split(',') if h] or None)
 
 
@@ -328,6 +346,7 @@ def build_parser():
             s.add_argument('--record', default=None, help='store a trimmed copy of each live run here')
             s.add_argument('--timeout', type=int, default=None)
             s.add_argument('--workers', type=int, default=4, help='model calls side by side (default 4)')
+            s.add_argument('--drafts', type=int, default=3, help='independent drafts per heroine and beat (default 3)')
             s.add_argument('--second-route', default=None, help=f'second review route (default {graphnodes.SECOND_ROUTE})')
         if name == 'run':
             s.add_argument('--dry-run', action='store_true', help='context and packets only: no model call, no record')
@@ -396,11 +415,12 @@ def _dry_run(ctx, cfg, event):
           f'calls={info["plan"]["calls"]} byDelta={info["plan"]["byDelta"]} hash={info["hash"]}')
     for cast in info['heroines']:
         for beat in info['pins']['beats'][cast]:
-            prep = beatgen.prepare(ctx, info['gameEvent'], beat, cast)
-            if prep['cached']:
-                print(f'CACHED {cast} {beat} run={prep["runID"]} hash={prep["inputHash"]}')
-            else:
-                print(f'PACKET {cast} {beat} hash={prep["inputHash"]} prompt_chars={len(prep["promptText"])}')
+            for n in range(cfg.drafts):
+                prep = beatgen.prepare(ctx, info['gameEvent'], beat, cast, draft=n)
+                if prep['cached']:
+                    print(f'CACHED {cast} {beat} d{n} run={prep["runID"]} hash={prep["inputHash"]}')
+                else:
+                    print(f'PACKET {cast} {beat} d{n} hash={prep["inputHash"]} prompt_chars={len(prep["promptText"])}')
     return 0
 
 

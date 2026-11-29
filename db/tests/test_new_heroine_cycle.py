@@ -80,10 +80,7 @@ class Replay(unittest.TestCase):
             code, out, err = cli(tmp, 'generate', '--event', GAME_EVENT, '--cast', CAST, '--canned', str(CANNED))
         self.assertEqual(code, 0, err + out)
         self.assertEqual(out.count('INGESTED'), 2, out)
-        # The recorded run of the line graph PR (heroine_reaction.v8, one call per beat): five of the six lines pass the
-        # voice check; the b2 -5 line was recorded as it came back and failed it (the graph then wrote it again once).
-        self.assertEqual(out.count('voice=pass'), 5, out)
-        self.assertEqual(out.count('voice=fail'), 1, out)
+        self.assertEqual(out.count('voice=pass'), 6, out)
         self.assertEqual(out.count('score=match'), 6, out)
 
 

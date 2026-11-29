@@ -1,12 +1,13 @@
 """Manuscript review gate (Founder 2026-11-27): AI candidate -> automatic reviewer -> human decision -> promotion.
 
-Line graph PR revision (Founder 2026-11-29): the automatic reviewer is `manuscript_gate.v2` (the packet and axes of v1 plus
-the `natural` axis: the Korean must read as speech). A review row records its prompt; the status of a candidate looks at
+Line graph PR revision (Founder 2026-11-29): the automatic reviewer is `manuscript_gate.v3` (the packet and axes of v1 plus
+the `natural` axis: the Korean must read as speech; the `tone` axis has its own criteria per score class, +5, 0 and -5).
+v2 (natural axis, one criterion for all classes) stays stored and no longer counts. A review row records its prompt; the status of a candidate looks at
 the reviews of the CURRENT prompt only (older reviews stay stored, and a decision is checked with the prompt of the review
 it was made on). A current review whose score is HUMAN_CHECK_SCORE or lower (for -5, the lower score of the two routes)
 makes the status `needs_human`: a label for the site (「사람 확인」), not a machine reject and not a refusal: the human
-decision is the resolution. The editor reading is `editor_reading.v5` by default: one call per candidate, the full revised
-line of every tier on `revise`; the v3 span edits with the local-edit check (below) are the old path (`--reading-prompt`).
+decision is the resolution. The editor reading is `editor_reading.v6` by default (v5 plus: a revision never weakens the emotion direction): one
+call per candidate, the full revised line of every tier on `revise`; the v3 span edits with the local-edit check (below) are the old path (`--reading-prompt`).
 
 Flow (one implementation; the collab site and the CLI write the same decision rows):
   1. `gate review`: one reviewer run per event (and generator route) over every pending or approved candidate that
@@ -55,11 +56,12 @@ from .hashing import AgentqError, FormatError, canonical, input_hash, sha256_byt
 from . import contracts, jobs, linereview, linesonly, localedit, output, packet as packetmod, runner, store
 from .seedwrite import SEED_WARNING, effective_lines, refuse_repo_authority
 
-# manuscript_gate.v2 (line graph PR revision, 2026-11-29): v1 plus the `natural` axis (the Korean must read as speech).
+# manuscript_gate.v2 (line graph PR revision, 2026-11-29): v1 plus the `natural` axis (the Korean must read as speech);
+# v3: the `tone` axis with its own criteria per score class (+5 warm and specific, 0 neutral, -5 hurt shown not named).
 # A review row records the prompt it was made with (rows from before the column are v1). The status of a candidate is
 # computed from the reviews of the CURRENT prompt only; older reviews stay stored. A decision keeps the review it was
 # made on, and that review's own prompt decides how the decision is checked afterwards.
-PROMPT_ID = 'manuscript_gate.v2'
+PROMPT_ID = 'manuscript_gate.v3'
 LEGACY_PROMPT_ID = 'manuscript_gate.v1'
 # A current-prompt review whose score is this or lower asks for a human check (status `needs_human`), even when the
 # model's verdict is pass. For a -5 candidate the lower score of the two routes counts. It is a label, not a gate:
@@ -416,10 +418,12 @@ def gate_bundle(packet, execution, prompt_bytes):
 
 
 def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=None, live_missing=False,
-               needs_second=False):
+               needs_second=False, split_by_cast=False, workers=1):
     """Automatic reviewer over candidates without a current review on this route. Exit 1 if any run failed.
     `needs_second`: only the -5 candidates whose status is `needs_second_review` and that lack a review from this
-    route's family (choose the missing family with the global `--route`, e.g. `--route claude:<model>:<effort>`)."""
+    route's family (choose the missing family with the global `--route`, e.g. `--route claude:<model>:<effort>`).
+    `split_by_cast`: one run per event AND heroine instead of one per event (the line graph asks for several drafts of
+    every line, so an event holds three times the candidates); `workers` of those runs side by side."""
     execution = _execution(ctx)
     prompt_bytes = pathlib.Path(ctx.prompt_path).with_name(PROMPT_ID + '.md').read_bytes()
     conn = store.open_agent_db(ctx.agent_db)
@@ -465,8 +469,10 @@ def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=
         failures = 0
         by_event = {}
         for r in todo:
-            by_event.setdefault(r['event_id'], []).append(r)
-        for event_id, cands in sorted(by_event.items()):
+            key = (r['event_id'], r['cast_id'] if split_by_cast else None)
+            by_event.setdefault(key, []).append(r)
+        jobs_ = []
+        for (event_id, cast_key), cands in sorted(by_event.items(), key=lambda kv: (kv[0][0], kv[0][1] or '')):
             docs = {}
             seed_lines = _seed_lines(ctx, event_id)
             items = [candidate_item(ctx, conn, c, docs, seed_lines) for c in cands]
@@ -479,15 +485,31 @@ def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=
             use_canned = canned
             if canned and live_missing and not (pathlib.Path(canned) / h / 'receipt.json').is_file():
                 use_canned = None
+            jobs_.append({'event_id': event_id, 'label': event_id + (f'.{cast_key}' if cast_key else ''), 'cands': cands,
+                          'items': items, 'packet': packet, 'h': h, 'prompt': prompt, 'canned': use_canned})
+
+        def run_one(job):
             try:
-                run_id, receipt = runner.run(prompt, h, f'gate.{event_id}', execution, ctx.repo_root, ctx.runs_dir,
-                                             canned=use_canned, record_dir=record_dir, timeout=timeout,
-                                             meta={'kind': 'manuscript_gate', 'eventID': event_id,
-                                                   'candidateIDs': [c['candidate_id'] for c in cands]})
+                return runner.run(job['prompt'], job['h'], f'gate.{job["label"]}', execution, ctx.repo_root, ctx.runs_dir,
+                                  canned=job['canned'], record_dir=record_dir, timeout=timeout,
+                                  meta={'kind': 'manuscript_gate', 'eventID': job['event_id'],
+                                        'candidateIDs': [c['candidate_id'] for c in job['cands']]})
             except AgentqError as e:
-                print(f'GATE_REVIEW {event_id} not_run {e.code}: {e.message}')
+                return e
+
+        if workers > 1 and len(jobs_) > 1:
+            import concurrent.futures
+            with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, len(jobs_))) as pool:
+                results = list(pool.map(run_one, jobs_))
+        else:
+            results = [run_one(j) for j in jobs_]
+        for job, got in zip(jobs_, results):
+            event_id, cands, items, packet, h = job['label'], job['cands'], job['items'], job['packet'], job['h']
+            if isinstance(got, AgentqError):
+                print(f'GATE_REVIEW {event_id} not_run {got.code}: {got.message}')
                 failures += 1
                 continue
+            run_id, receipt = got
             if not (receipt.get('exit_code') == 0 and receipt.get('status') == 'provider_completed'):
                 print(f'GATE_REVIEW {event_id} route_failed status={receipt.get("status")}')
                 failures += 1
@@ -540,15 +562,20 @@ BATCH_READING_PROMPT_ID = 'editor_reading.v4'
 # voice-checked again like before.
 READING_V5_ID = 'editor_reading.v5'
 READING_SCHEMA_V5 = 5
-DEFAULT_READING_PROMPT = READING_V5_ID
+# editor_reading.v6 (Founder 2026-11-29): v5 plus one rule, a revision never weakens the emotion direction of the draft
+# (a -5 line keeps its hurt). Same reply (schema 5) and same parser; the current reading prompt.
+READING_V6_ID = 'editor_reading.v6'
+READING_V5_FAMILY = (READING_V5_ID, READING_V6_ID)
+DEFAULT_READING_PROMPT = READING_V6_ID
 # prompt -> {'schema': reply version, 'rules': whether the prompt reads the pinned editing rules (its readings then
 # carry the rules hash)}
 READING_PROMPTS = {READING_PROMPT_ID: {'schema': READING_SCHEMA, 'rules': True},
                    BATCH_READING_PROMPT_ID: {'schema': 4, 'rules': True},
-                   READING_V5_ID: {'schema': READING_SCHEMA_V5, 'rules': False}}
+                   READING_V5_ID: {'schema': READING_SCHEMA_V5, 'rules': False},
+                   READING_V6_ID: {'schema': READING_SCHEMA_V5, 'rules': False}}
 # What the site and `gate export` accept: a reading made by a current prompt (and, for a prompt that reads the editing
 # rules, under the current rules hash). Older readings stay stored.
-CURRENT_READING_PROMPTS = (READING_V5_ID,)
+CURRENT_READING_PROMPTS = (READING_V6_ID,)
 READING_RULE_GROUPS = ('rules.editing',)   # the pinned editing rules the reading reads (model-context pack)
 READING_VERDICTS = ('pass', 'revise', 'reject')
 OVEREDIT = 'revise_rejected_overedit'   # the model asked for a revision, the validator did not accept it: the draft stays
@@ -723,7 +750,7 @@ def read_candidates(ctx, ids=None, event=None, canned=None, record_dir=None, tim
     candidate, `workers` of them side by side (the packets are built and the readings stored one by one).
     Returns {'runs', 'failures', 'cached': [ids], 'unread': [ids], 'verdicts': {id: status}}."""
     spec = READING_PROMPTS[prompt_id]
-    validate = validate_reading_v5 if prompt_id == READING_V5_ID else validate_reading
+    validate = validate_reading_v5 if prompt_id in READING_V5_FAMILY else validate_reading
     execution = _execution(ctx)
     prompt_bytes = pathlib.Path(ctx.prompt_path).with_name(prompt_id + '.md').read_bytes()
     out = {'runs': 0, 'failures': 0, 'cached': [], 'unread': [], 'verdicts': {}}

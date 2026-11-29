@@ -105,10 +105,11 @@ def _build_parser():
     gread.add_argument('--timeout', type=int, default=None)
     gread.add_argument('--batch', action='store_true',
                        help='editor_reading.v4: read every candidate of an event in one call (readbatch.py; not the default)')
-    gread.add_argument('--reading-prompt', default='editor_reading.v5',
-                       choices=('editor_reading.v5', 'editor_reading.v3'),
-                       help='the reading prompt: v5 (default, one call per candidate, full revised lines) or v3 '
-                            '(span edits with the local-edit check, for old readings)')
+    gread.add_argument('--reading-prompt', default='editor_reading.v6',
+                       choices=('editor_reading.v6', 'editor_reading.v5', 'editor_reading.v3'),
+                       help='the reading prompt: v6 (default, one call per candidate, full revised lines, a revision '
+                            'never weakens the emotion), v5 (the same without that rule) or v3 (span edits with the '
+                            'local-edit check, for old readings)')
     gread.add_argument('--workers', type=int, default=1, help='readings side by side (default 1)')
     gr.add_argument('--timeout', type=int, default=None)
     gr.add_argument('--needs-second', action='store_true',

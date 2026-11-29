@@ -145,7 +145,7 @@ class LinesPipeline(unittest.TestCase):
         doc = self.env.packet_doc(LUA)
         pkt = doc['bundle']['packet']
         self.assertEqual(pkt['packetSchemaVersion'], 3)
-        self.assertEqual(doc['bundle']['prompt']['templateID'], 'heroine_reaction.v8')
+        self.assertEqual(doc['bundle']['prompt']['templateID'], 'heroine_reaction.v5')
         self.assertEqual(pkt['castBinding'], {'@a': LUA, '@b': NATSU, '@main': SAEYAN})
         self.assertEqual(pkt['sceneContext']['sceneID'], 'm05.b3')
         self.assertNotIn('{slot:@', json.dumps(pkt, ensure_ascii=False))
@@ -155,17 +155,17 @@ class LinesPipeline(unittest.TestCase):
         self.assertTrue(all(r['speaker'] != 'lua' for rows in pkt['sceneContext']['otherSpeakersByOption'].values() for r in rows))
 
     def test_the_default_packet_does_not_carry_the_editing_rules(self):
-        """Line graph PR revision (2026-11-29): the default prompt (heroine_reaction.v8, the v5 text plus one sentence for -5)
+        """Line graph PR revision (2026-11-29): the default prompt (heroine_reaction.v5, exactly; the -5 sentence of v8 was dropped)
         reads no editing rules, so the scene packet has no `modelContext` block. The v6 packet (rules block) can still be
         built and checked, and the prompt id follows the packet."""
         from db.tools.agentq import packet as packetmod
         pkt = self.env.packet_doc(LUA)['bundle']['packet']
         self.assertNotIn('modelContext', pkt['sceneContext'])
-        self.assertEqual(packetmod.prompt_id_for(pkt), 'heroine_reaction.v8')
+        self.assertEqual(packetmod.prompt_id_for(pkt), 'heroine_reaction.v5')
         with_rules = dict(pkt, sceneContext=dict(pkt['sceneContext'], modelContext={}))
         self.assertEqual(packetmod.prompt_id_for(with_rules), 'heroine_reaction.v6')
 
-    def test_the_v8_prompt_is_the_v5_text_plus_one_sentence(self):
+    def test_the_v8_prompt_is_kept_as_history_and_is_the_v5_text_plus_one_sentence(self):
         import pathlib
         prompts = pathlib.Path(__file__).resolve().parents[1] / 'prompts'
         v5 = (prompts / 'heroine_reaction.v5.md').read_text(encoding='utf-8')

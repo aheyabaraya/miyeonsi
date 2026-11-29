@@ -492,7 +492,7 @@ class TwoRouteReview(unittest.TestCase):
 
 
 class ReadFlow(unittest.TestCase):
-    """gate read end to end with synthetic model answers. The default prompt is editor_reading.v5 (one call per candidate,
+    """gate read end to end with synthetic model answers. The default prompt is editor_reading.v6 (one call per candidate,
     the full revised line of every tier). editor_reading.v3 stays reachable with `--reading-prompt` for the old readings:
     span edits for every tier, each with its action statement build the revision, a tier left out or an over-edit keeps
     the draft with status revise_rejected_overedit, and the kept draft still reaches the site export with the reading's
@@ -600,7 +600,7 @@ class ReadFlow(unittest.TestCase):
             self.assertIn('the full revised line of that tier', text)
             self.assertNotIn('{{', text)
         rows = self.rows()
-        self.assertEqual({r['prompt_id'] for r in rows.values()}, {'editor_reading.v5'})
+        self.assertEqual({r['prompt_id'] for r in rows.values()}, {'editor_reading.v6'})
         self.assertEqual(json.loads(rows[1]['revision_json']), self.ANSWERS_V5[1]['revision'])
         self.assertIn(rows[1]['revision_check'], ('pass', 'warn'))              # the revision is voice-checked again
         self.assertEqual({r['verdict'] for r in rows.values()}, {'revise', 'pass'})     # no overedit fallback any more
@@ -624,7 +624,7 @@ class ReadFlow(unittest.TestCase):
         self.env.run('gate', 'read', *self.V3)
         conn = self.env.conn()
         try:
-            conn.execute("DELETE FROM gate_reading WHERE prompt_id='editor_reading.v5'")
+            conn.execute("DELETE FROM gate_reading WHERE prompt_id='editor_reading.v6'")
             conn.commit()
         finally:
             conn.close()

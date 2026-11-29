@@ -12,8 +12,11 @@ the PR. The live seed is still checked against the live game files by `yeardb.py
 
 
 `agentq_canned/line-graph-runs.json` (line graph PR, 2026-11-29) names, for each event the graph ran live, the first
-candidate ID of the queue the recordings were made against and the model run of each step. The review and reading packets
-carry candidate IDs and the manuscript, so `test_line_graph.RecordedRuns` replays the runs from a copy of the repository
-seed and manuscript and a queue that starts at that ID. When the manuscript, the seed, a rule or a prompt changes (a
-promotion from the site, for one), a recording is stale and the test skips; record again with
+candidate ID of the queue the recordings were made against and the model run of each step (`recorded`: the run has a
+recording; a run whose route failed is not recorded). The review and reading packets carry candidate IDs and the
+manuscript, so `test_line_graph.RecordedRuns` replays the 모아 run end to end from a copy of the repository seed and
+manuscript and a queue that starts at that ID. The 7월 run met a network failure on five generation calls, so its queue
+cannot be rebuilt call for call: the test checks that every recorded step has its recording and that the replies parse.
+When the manuscript, the seed, a rule or a prompt changes (a promotion from the site, for one), a recording is stale and
+the replay skips; record again with
 `python3.14 -m db.tools.agentq.graph run --event <id> --record db/tests/fixtures/agentq_canned`.

@@ -249,7 +249,7 @@ class SiteExport(Base):
             self.read([1, 2, 3])                                        # a new reading under the current prompt
             self.assertEqual(self.export_ids(), ids)
             rows = {r['candidate_id']: r['prompt_id'] for r in self.rows('SELECT * FROM gate_reading ORDER BY reading_id')}
-            self.assertEqual(set(rows.values()), {'editor_reading.v5'})
+            self.assertEqual(set(rows.values()), {'editor_reading.v6'})
 
     def test_a_site_decision_records_the_reviewer_and_the_account_that_pulled_it(self):
         with lf.FakeModel(self.ctx) as fake:
@@ -316,7 +316,7 @@ class ReadingV5(Base):
         self.assertEqual(len(reads), 6)                                  # not one call for the event
         self.assertEqual((out['failures'], out['unread']), (0, []))
         by = {r['candidate_id']: r for r in self.rows('SELECT * FROM gate_reading')}
-        self.assertEqual({r['prompt_id'] for r in by.values()}, {'editor_reading.v5'})
+        self.assertEqual({r['prompt_id'] for r in by.values()}, {'editor_reading.v6'})
         self.assertEqual({r['rules_hash'] for r in by.values()}, {None})      # it reads no editing rules
         self.assertEqual(by[1]['verdict'], 'revise')
         self.assertIn('무겁네요', by[1]['revision_json'])
@@ -369,7 +369,8 @@ class ReadingV5(Base):
 
 
 class ReviewV2(Base):
-    """manuscript_gate.v2: the natural axis, and review score <= 3 asks for a human check (`needs_human`)."""
+    """manuscript_gate.v3 (v2 plus criteria per score class): the natural axis, and review score <= 3 asks for a human
+    check (`needs_human`)."""
 
     ROUTE = 'claude:claude-opus-5-5:xhigh'
 
@@ -399,7 +400,7 @@ class ReviewV2(Base):
 
     def test_the_review_prompt_has_the_natural_axis_and_the_parser_accepts_it(self):
         text = (pathlib.Path(self.ctx.prompt_path).with_name(gate.PROMPT_ID + '.md')).read_text(encoding='utf-8')
-        self.assertEqual(gate.PROMPT_ID, 'manuscript_gate.v2')
+        self.assertEqual(gate.PROMPT_ID, 'manuscript_gate.v3')
         self.assertIn('- natural:', text)
         self.assertIn('"natural"', text)
         self.assertIn('natural', linereview.GATE_AXES)
@@ -418,7 +419,7 @@ class ReviewV2(Base):
         self.assertEqual(self.state(2), ('fail', [2]))                       # a natural misfit is a fail
         self.assertEqual(self.state(3), ('needs_human', [3]))                # 0 line, pass at score 3
         self.assertEqual(self.state(6), ('needs_human', [2]))
-        self.assertEqual({r['prompt_id'] for r in self.rows('SELECT * FROM gate_review')}, {'manuscript_gate.v2'})
+        self.assertEqual({r['prompt_id'] for r in self.rows('SELECT * FROM gate_review')}, {'manuscript_gate.v3'})
 
     def test_for_minus_five_the_lower_score_of_the_two_routes_counts_after_the_second_route(self):
         with lf.FakeModel(self.ctx) as fake:
@@ -485,7 +486,7 @@ class ReviewV2(Base):
             fake.review = lambda provider, line: ('pass', 5)
             self.review(fake, ids=[3])
         rows = self.rows('SELECT prompt_id, score FROM gate_review WHERE candidate_id=3 ORDER BY review_id')
-        self.assertEqual(rows, [{'prompt_id': None, 'score': 3}, {'prompt_id': 'manuscript_gate.v2', 'score': 5}])
+        self.assertEqual(rows, [{'prompt_id': None, 'score': 3}, {'prompt_id': 'manuscript_gate.v3', 'score': 5}])
         self.assertEqual(self.state(3), ('pass', [5]))
 
     OLD_REVIEW_TABLE = """
@@ -521,7 +522,7 @@ class ReviewV2(Base):
             # a review under the new prompt for the same lines and route is a new row; the v1 row stays
             conn.execute('INSERT INTO gate_review (candidate_id, lines_sha256, host, provider, model, effort, run_id, '
                          'input_hash, output_sha256, verdict, auto_status, score, flags_json, note, reviewed_at, prompt_id) '
-                         "VALUES (1,'s','h','grok','m','e','r2','i','o','pass','pass',4,'[]','n','t','manuscript_gate.v2')")
+                         "VALUES (1,'s','h','grok','m','e','r2','i','o','pass','pass',4,'[]','n','t','manuscript_gate.v3')")
             self.assertEqual(conn.execute('SELECT count(*) FROM gate_review').fetchone()[0], 2)
             conn.close()
 
@@ -622,6 +623,84 @@ class GraphRecords(unittest.TestCase):
         calls = graphdb.calls_by_node(self.conn, 'g1')
         self.assertEqual((calls['generate']['calls'], calls['review']['calls']), (1, 1))
         self.assertEqual(list(calls), ['generate', 'review'])
+
+
+class GenerationInputs(Base):
+    """Final revision (Founder 2026-11-29): the generation prompt is the v5 text exactly; independent drafts of one input
+    (sample_index 0-2) have their own input hash; an option without a rule score is not in the packet; the prompts
+    of the review (per score class) and the reading (never weaken the emotion)."""
+
+    def prompt(self, name):
+        return pathlib.Path(self.ctx.prompt_path).with_name(name + '.md').read_text(encoding='utf-8')
+
+    def test_the_default_generation_prompt_is_v5_exactly_and_v8_stays_as_history(self):
+        from db.tools.agentq import beatgen
+        self.assertEqual(packetmod.SCENE_PROMPT_TEMPLATE_ID, 'heroine_reaction.v5')
+        prep = beatgen.prepare(self.ctx, lf.M16_GAME, 'p3.m16.meet.b1', CAST, draft=0)
+        self.assertNotIn('A -5 line must show its hurt in the line itself', prep['promptText'])
+        self.assertIn('Never mention scores, affection,', prep['promptText'])
+        self.assertTrue((pathlib.Path(self.ctx.prompt_path).with_name('heroine_reaction.v8.md')).is_file())
+        with self.assertRaises(AgentqError):                     # v8 can no longer be loaded as a generation template
+            packetmod.load_prompt(self.ctx, 'heroine_reaction.v8')
+
+    def test_drafts_of_one_input_have_their_own_hash_and_sample_index_and_the_same_prompt_text(self):
+        import re
+        from db.tools.agentq import beatgen
+        preps = [beatgen.prepare(self.ctx, lf.M16_GAME, 'p3.m16.meet.b1', CAST, draft=n) for n in range(3)]
+        self.assertEqual(len({p['inputHash'] for p in preps}), 3)
+        doc = [json.loads(p['packetPath'].read_text(encoding='utf-8')) for p in preps]
+        self.assertEqual([d['sampleIndex'] for d in doc], [0, 1, 2])
+        self.assertEqual([d['bundle']['draft'] for d in doc], [0, 1, 2])
+        self.assertEqual(len({re.sub(r'[0-9a-f]{64}', '#', p['promptText']) for p in preps}), 1)
+        self.assertEqual(len({p['packetPath'] for p in preps}), 3)          # each draft writes its own packet folder
+
+    def test_an_option_without_a_rule_score_is_left_out_of_the_packet_and_the_replies_are_checked_against_that(self):
+        from db.tools.agentq import beatgen
+        rng = packetmod.stage_range_row(self.ctx, lf.SUMMER_GAME, 'p3.common.m07.b2', 'cast.01')
+        full, _ = packetmod.build_packet_object(packetmod.open_content(self.ctx.content_db), lf.SUMMER_GAME,
+                                                'p3.common.m07.b2', 'cast.01', stage_range=rng)
+        self.assertEqual(len(full['options']), 3)
+        self.assertEqual([o['ruleDelta'] for o in full['options']][0], None)       # b2 a: a memory option
+        prep = beatgen.prepare(self.ctx, lf.SUMMER_GAME, 'p3.common.m07.b2', 'cast.01', draft=0)
+        packet = prep['packet']
+        self.assertEqual([o['optionID'].rsplit('.', 1)[-1] for o in packet['options']], ['b', 'c'])
+        self.assertTrue(all(o['ruleDelta'] is not None for o in packet['options']))
+        self.assertNotIn('choice.a', json.dumps(packet['sceneContext']['otherSpeakersByOption']))
+        self.assertTrue(packetmod.is_scored_only(packet))
+        packetmod.check_packet_against_content(self.ctx, packet)                 # the ingest preflight builds the same packet
+        self.assertFalse(packetmod.is_scored_only(full))                          # a packet with every option still checks against the full build
+        packetmod.check_packet_against_content(self.ctx, full)
+        self.assertEqual(sorted(beatgen.scored_options(packet)), sorted(o['optionID'] for o in packet['options']))
+
+    def test_the_review_prompt_v3_has_the_criteria_of_each_score_class(self):
+        text = self.prompt('manuscript_gate.v3')
+        self.assertIn('ruleDelta +5:', text)
+        self.assertIn('ruleDelta 0:', text)
+        self.assertIn('ruleDelta -5:', text)
+        self.assertIn('not by naming the feeling', text)
+        self.assertIn('속상해요, 아파요, 서운해요', text)
+        self.assertIn('is at least `weak`', text)
+        self.assertIn('A bare acceptance', text)
+        self.assertIn('not generic thanks', text)
+        self.assertIn('not cold', text)
+        for axis in ('- mood:', '- tone:', '- flow:', '- speech:', '- natural:'):
+            self.assertIn(axis, text)
+        self.assertIn('Do not compare candidates with each other', text)           # alternative drafts are not repetition
+        self.assertIn('natural', self.prompt('manuscript_gate.v2'))                 # v2 is kept, untouched
+        self.assertNotIn('ruleDelta -5:', self.prompt('manuscript_gate.v2'))
+
+    def test_the_reading_prompt_v6_never_weakens_the_emotion_direction_and_v5_is_unchanged(self):
+        self.assertEqual(gate.DEFAULT_READING_PROMPT, 'editor_reading.v6')
+        self.assertEqual(gate.CURRENT_READING_PROMPTS, ('editor_reading.v6',))
+        v6, v5 = self.prompt('editor_reading.v6'), self.prompt('editor_reading.v5')
+        sentence = 'A revision never weakens the emotion direction of the draft'
+        self.assertIn(sentence, v6)
+        self.assertIn('a -5 line keeps its hurt', v6)
+        self.assertNotIn(sentence, v5)
+        # v6 is v5 plus that rule (and its title)
+        a = v5.replace('(editor_reading.v5)', '(editor_reading.v6)')
+        b = v6
+        self.assertEqual(len(b.splitlines()) - len(a.splitlines()), 1)
 
 
 if __name__ == '__main__':
