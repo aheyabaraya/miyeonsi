@@ -1397,24 +1397,25 @@ flowchart LR
 
 ## 줄 그래프 구조 (2026-11-29)
 
-Founder 지시: 현재 엔지니어링을 유지하고 LangGraph를 얹어, 사건이 있으면 그 사건의 대사가 한꺼번에 나오게 한다. 설계도: [`#line-graph`](design-book/parts/line-graph.md). 원칙(HQ AGENTIC_WORKFLOW_REFERENCE §2~§5·§9): 컨트롤러(그래프)가 상태와 수락을 갖고, 모델 답은 기존 파서와 검사를 통과해야 남으며, 같은 입력의 결과는 입력 해시로 다시 쓰고, 모델에는 정확한 맥락 묶음만 준다. **판단 단계(생성·읽기)는 묶지 않는다**: 처음 판은 사건 한 번 생성·읽기였으나 줄이 덜 자연스러워(Founder 확인) 히로인 × 비트마다, 후보마다 한 번으로 되돌렸다.
+Founder 지시: 현재 엔지니어링을 유지하고 LangGraph를 얹어, 사건이 있으면 그 사건의 대사가 한꺼번에 나오게 한다. 설계도: [`#line-graph`](design-book/parts/line-graph.md). 원칙(HQ AGENTIC_WORKFLOW_REFERENCE §2~§5·§9): 컨트롤러(그래프)가 상태와 수락을 갖고, 모델 답은 기존 파서와 검사를 통과해야 남으며, 같은 입력의 결과는 입력 해시로 다시 쓰고, 모델에는 정확한 맥락 묶음만 준다. **판단 단계(생성·읽기)는 묶지 않는다**: 처음 판은 사건 한 번 생성·읽기였으나 줄이 덜 자연스러워(Founder 확인) 히로인 × 비트마다, 후보마다 한 번으로 되돌렸다. 되돌린 판은 −5 한 문장을 더한 프롬프트(v8)가 줄이 감정을 이름으로 말하게 해서 **v5 프롬프트 그대로**로 돌아가고(Founder 최종), 줄 품질은 **한 (히로인, 비트)에 독립 초안 셋을 쓰고 검토가 칸마다 하나를 고르는 것**(`select`)과 **점수 계급마다 다른 기준의 검토**(`manuscript_gate.v3`)가 맡는다.
 
 ### 책임
-맡는 것: 노드 순서와 호출 예산(`graph.py`, `graphnodes.py`), 한 (히로인, 비트)의 생성·재시도·다시 쓰기 호출(`beatgen.py`: 장면 패킷 v3, 프롬프트 v8, 정정 문단), 후보마다의 읽기(`gate.read_candidates`: 프롬프트 v5), 현재 검토 프롬프트의 상태와 사람 확인(`gate.review_state`), 실행·노드 기록(`graphdb.py`), 내보내기 필터와 `decidedBy`(`gate.py`).
+맡는 것: 노드 순서와 호출 예산(`graph.py`, `graphnodes.py`), 한 (히로인, 비트)의 초안 셋·재시도·다시 쓰기 호출(`beatgen.py`: 장면 패킷 v3(점수 없는 선택지는 뺌), 프롬프트 v5 그대로, 초안 번호는 입력 해시에만, 정정 문단), 칸마다 가장 나은 초안 고르기(`graphnodes.select`), 고른 후보마다의 읽기(`gate.read_candidates`: 프롬프트 v6), 현재 검토 프롬프트(v3)의 상태와 사람 확인(`gate.review_state`), 실행·노드 기록(`graphdb.py`), 내보내기 필터와 `decidedBy`(`gate.py`).
 맡지 않는 것: 말투·점수·꼬리표 규칙, 두 경로 검토 규칙(F127: `review_state`의 한 곳), 사람 결정, 승격·되돌리기(기존 job), 모델 binding, 본문 생성. 쓰지 않는 선택 길: 사건 한 번 생성(`batch.py`, v7)·읽기(`readbatch.py`, v4).
 
 ```mermaid
 flowchart TB
-  CTX["context<br/>고정 해시 · 0회"] --> GEN["generate<br/>히로인 × 비트마다 1회"]
+  CTX["context<br/>고정 해시 · 0회"] --> GEN["generate<br/>히로인 × 비트 × 초안 셋, 호출마다 1회"]
   GEN --> CHK["checks<br/>형식 · 말투 · 점수 · 꼬리표 · 0회"]
   CHK -- 형식 틀린 호출 --> RET["retry_format<br/>호출마다 최대 1회"]
   RET --> CHK
-  CHK -- 검사가 막은 줄 --> REG["regen_line<br/>줄마다 1회"]
+  CHK -- 어떤 초안도 검사를 못 넘은 칸 --> REG["regen_line<br/>칸마다 1회"]
   REG --> CHK
-  CHK --> REV["review<br/>사건 1회 · manuscript_gate.v2"]
-  REV -- −5가 있을 때 --> SEC["review_second<br/>Claude 1회"]
-  SEC --> RD["read<br/>후보마다 1회 · editor_reading.v5"]
-  REV --> RD
+  CHK --> REV["review<br/>모든 초안 · 히로인마다 1회 · manuscript_gate.v3"]
+  REV -- −5 초안이 있을 때 --> SEC["review_second<br/>Claude · 히로인마다 1회"]
+  SEC --> SEL["select<br/>칸마다 가장 나은 초안 · 0회"]
+  REV --> SEL
+  SEL --> RD["read<br/>고른 후보마다 1회 · editor_reading.v6"]
   RD -- 읽기가 reject한 줄 --> REG
   RD --> EXP["export<br/>gate export · 0회"]
   EXP --> HUM(["human<br/>LangGraph 중단"])
@@ -1424,11 +1425,12 @@ flowchart TB
 ### 입력과 출력 계약
 | 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
 |---|---|---|---|
-| 한 비트 패킷(장면 패킷 v3)과 답(`outputSchemaVersion` 3) | `packet.build_packet_object`(규칙 블록 없음), 모델 | `output.validate_parsed` → `ingest.ingest_run` | v5 때와 같다. 정정(재시도·다시 쓰기)은 번들의 `correction`과 프롬프트 글 뒤의 한 문단이고 입력 해시에 묶인다 |
-| 읽기 답 v5 (`editor_reading`, `outputSchemaVersion` 5) | 모델 | `gate.validate_reading_v5` | `{outputSchemaVersion, kind, packetHash, candidateID, reading, verdict, revision}`; `revision`은 revise에서만 `{판: 전체 수정 줄}`(후보의 모든 판), 그 밖에는 `null` |
-| 검토 답 (`manuscript_gate`, 출력 판 2) | 모델 | `linereview.validate_review` | 축에 `natural`이 더해졌다(`mood`·`tone`·`flow`·`speech`·`natural`) |
+| 한 비트 패킷(장면 패킷 v3)과 답(`outputSchemaVersion` 3) | `packet.build_packet_object(scored_only)`(규칙 블록 없음, 규칙 점수가 없는 선택지는 뺌), 모델 | `output.validate_parsed` → `ingest.ingest_run` | v5 때와 같다. 정정(재시도·다시 쓰기)은 번들의 `correction`과 프롬프트 글 뒤의 한 문단이고, 초안 번호는 번들의 `draft`(프롬프트 글에는 없음)이며 둘 다 입력 해시에 묶인다 |
+| 읽기 답 (`editor_reading.v5`·`v6`, `outputSchemaVersion` 5) | 모델 | `gate.validate_reading_v5` | `{outputSchemaVersion, kind, packetHash, candidateID, reading, verdict, revision}`; `revision`은 revise에서만 `{판: 전체 수정 줄}`(후보의 모든 판), 그 밖에는 `null` |
+| 검토 답 (`manuscript_gate.v3`, 출력 판 2) | 모델(grok·Claude 같은 프롬프트) | `linereview.validate_review` | 축은 `mood`·`tone`·`flow`·`speech`·`natural`이고 `tone`은 점수 계급(+5·0·−5)마다 다른 기준이다 |
 | 자동 상태 | `gate.review_state` | list·export·decide·promote·verify·사이트 | `pass` · `fail` · `needs_second_review` · **`needs_human`**(현재 프롬프트 점수 ≤ 3, −5는 두 경로 중 낮은 쪽) |
 | 그래프 상태 | 노드 | 다음 노드, 체크포인트 | 식별자·해시·개수만(`LineState`). 패킷·줄은 상태에 두지 않고 `agent.db`에서 읽는다 |
+| 칸의 고름 | `graphnodes.select` | 읽기, 보고 | 칸마다 초안 셋의 상태·점수와 고른 후보(`graph_step` `select`의 `counts_json`), 남지 못한 초안은 `superseded` + `review_log` `supersede` |
 | 실행 기록 | `graphdb` | `review verify`, 보고 | `graph_run`·`graph_step`·`graph_candidate` |
 
 ### 정본과 다시 만드는 것
