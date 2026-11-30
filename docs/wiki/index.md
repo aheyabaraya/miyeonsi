@@ -88,3 +88,4 @@ Status: 뼈대 · 2026-11-25
 - [관계 표](rules/relationship-table.md) — 호감 단계마다 관계 이름(처음 보는 사이 … 썸). 말투 규칙과 따로 (F134)
 - [카드](data/context-card.md) — 사건 카드·선택지 카드: 대사 전에 모델이 초안하고 사람이 승인하는 상황 설명 (F135)
 - [변형 키](terms/variant-key.md) — 한 반응 칸 안에서 단계·실제 준 점수로 달라지는 줄을 가리키는 글 (F140)
+- [relationRead](terms/relation-read.md) — 히로인 × 사건 호출이 줄과 함께 내는 「이 사건에서 그녀의 자리」 한 줄 (F151)

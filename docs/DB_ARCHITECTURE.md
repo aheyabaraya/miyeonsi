@@ -446,7 +446,7 @@ erDiagram
 | 표·열 | 한 줄 뜻 | 키 | 정본 여부 | 근거 |
 |---|---|---|---|---|
 | `stage_meaning.relation_ko` (콘텐츠, 새 열) **구현됨(PR 1)** | F134 관계 이름(5행). 비어 있던 표에 처음 값이 들어갔다. `relations.spec()`의 `relationStages`·`currentRelation`이 읽고, `stages.csv`의 같은 열은 시드에서 만든다 | `stage` | 시드 정본, 내보내지 않음(production-only) | F134 |
-| `agent.db` `agent_run.relation_read` (새 열) | 히로인 × 사건 호출이 낸 `relationRead` 한 줄(이 사건에서 그녀가 플레이어를 대하는 자리). 실행 한 행에 한 줄, 그 실행의 후보는 `run_id`로 본다. 고정 표 글이 아니고 내보내지 않는다 | — | 대기열(생성 결과) | F151 |
+| `agent.db` `agent_run.relation_read` (새 열) **구현됨(PR 4)** | 히로인 × 사건 호출이 낸 `relationRead` 한 줄(이 사건에서 그녀가 플레이어를 대하는 자리). 실행 한 행에 한 줄, 그 실행의 후보는 `run_id`로 본다. 고정 표 글이 아니고 내보내지 않는다 | — | 대기열(생성 결과) | F151 |
 | `event_card` (콘텐츠, 새 표) **구현됨(PR 2)** | 승인 사건 카드: `contract`(`event_card.v1`), `body_json`(`carryIn`·진행·목적·감각·히로인별 상태와 바람·`speechPlan`), `skeleton_hash`·`scenes_hash`·`manuscript_hash`, `provenance_json` | `event_id`(→ `event`) | 시드 정본, 구조 표, 내보내지 않음 | F152, F158 |
 | `option_card` (콘텐츠, 새 표) **구현됨(PR 2)** | 승인 선택지 카드: `contract`(`option_card.v1`), `body_json`(`leadIn`·선택지마다 `playerAct`·`fit`·히로인별 `asks`·`feel`·`why`), `event_card_hash`, `provenance_json` | (`event_id`, `beat_id`)(→ `choice`) | 시드 정본, 구조 표, 내보내지 않음 | F152, F155 |
 | `agent.db` `card_candidate` (새 표) **구현됨(PR 2)** | 카드 초안과 사람 고침 판: `kind`(event_card · option_card), `event_id`(시드 사건), `beat_id`(선택지 카드만), `contract`, `draft_json`, `card_hash`, `check_status`(ok · hold · fail)·`check_findings_json`, `review_status`(pending · approved · rejected · superseded · stale), `input_hash`, `context_hash`, `run_id`(사람 판은 NULL), `revision_of`, `author`, 결정한 사람·때·메모, `promoted_job`(→ `approval_job`). 승인은 검사 `fail`이 아닐 때만, 키(종류, 사건, 비트)마다 승인 하나. `superseded`는 새 판이 승인될 때(설계서의 상태 넷에 하나를 더함: 승인된 앞 판을 `stale`과 구별) | `card_id` | 대기열(git 밖) | F142, F152 |
@@ -472,7 +472,7 @@ erDiagram
 | 016 | 16→17 | `event_card`·`option_card` 빈 표(행은 `card promote`가 씀) **(구현됨)** | 2 |
 | 017 | 17→18 | `event_line.variant_key` 열과 정렬 색인 교체 | 6 |
 
-agent DB: **(구현됨, PR 2)** 판 3 → 4. `card_candidate`(더하기), `candidate` 다시 만들기(`variant_key`·`slot_id`, `unit_kind` 넓히기, `option_id`·`cast_id`와 반응 전용 칸 NULL 허용) — 열 때 한 번 자동, 먼저 `<agent.db>.v3.bak`로 그때 바이트를 복사하고, 모든 행과 `candidate_id`를 옮기고(검토·읽기·결정·그래프 행이 가리킴), 외래 키·무결성·행 수를 본 뒤 판을 4로 올린다. 커밋 전 실패는 아무것도 바꾸지 않고, 뒤 실패는 백업으로 되돌린다. `approval_job.kind`에 `card_promote`(임시 이름으로 새 표를 만들어 옛 표 이름으로 바꿔 `graph_run`의 참조가 그대로). 실제 `agent.db` 사본에서 약 2초, 259행·모든 표 행 수·외래 키 그대로. 계획: `context_hash`·`script_hash` 열(PR 5), `agent_run.relation_read`(PR 4).
+agent DB: **(구현됨, PR 2)** 판 3 → 4. `card_candidate`(더하기), `candidate` 다시 만들기(`variant_key`·`slot_id`, `unit_kind` 넓히기, `option_id`·`cast_id`와 반응 전용 칸 NULL 허용) — 열 때 한 번 자동, 먼저 `<agent.db>.v3.bak`로 그때 바이트를 복사하고, 모든 행과 `candidate_id`를 옮기고(검토·읽기·결정·그래프 행이 가리킴), 외래 키·무결성·행 수를 본 뒤 판을 4로 올린다. 커밋 전 실패는 아무것도 바꾸지 않고, 뒤 실패는 백업으로 되돌린다. `approval_job.kind`에 `card_promote`(임시 이름으로 새 표를 만들어 옛 표 이름으로 바꿔 `graph_run`의 참조가 그대로). 실제 `agent.db` 사본에서 약 2초, 259행·모든 표 행 수·외래 키 그대로. `agent_run.relation_read`(PR 4, 더하기만: 열 때 `ALTER TABLE … ADD COLUMN`, CHECK 비어 있지 않은 한 줄; 새 대기열은 처음부터). 줄 맥락 v10 실행 행은 `packet_schema_version` 10, `prompt_template_id` `heroine_reaction.v10`, `packet_json`이 블록 1~7, `output_schema_version` 5. 계획: `context_hash`·`script_hash` 열(PR 5).
 
 ### 세이브 영향 (계획)
 카드 표·관계 표·`relationRead`는 내보내지 않아 세이브와 무관하다. 반응 변형은 같은 노드 안의 `variants`(글 T)라 구조 지문이 그대로다. 감정 이동 결과는 선택지 아래 구조(S) 칸이라 구조 지문이 바뀌지만 ID 인벤토리는 그대로여서 추가형 이전이다. 런타임 상태(`occurrence.track[cid].emotion`, `reaction.given`)는 세이브 판 7에 더하기만 하고, 옛 세이브는 감정 없음·기본 줄로 연다.
