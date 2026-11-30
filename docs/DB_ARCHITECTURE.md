@@ -24,7 +24,7 @@ flowchart LR
 - **바이트 일치(K1):** `yeardb.py check`가 시드에서 `year.json`, actor JSON, `annual-bundle.json`, `story.json`, `text.ko.json`, 개발 채널의 `story.notes.json`을 다시 만들어 바이트까지 비교한다. `scripts/local_verify.sh`가 돌린다.
 - **점수는 저장하지 않는다(R4):** 결론·이탈·탈락·유력·감정 결과는 규칙 행으로 계산한다. 승인 점수는 언제나 규칙 점수다.
 
-## 1 제작 DB 표 · 시드 판 15 · 기준 커밋 3656d08 (+ 장면 채우기 012, F16 런타임 013, 짧은 결말 014)
+## 1 제작 DB 표 · 시드 판 16 · 기준 커밋 3656d08 (+ 장면 채우기 012, F16 런타임 013, 짧은 결말 014, 관계 표 015)
 
 ### 관계 그림 (이야기 뼈대)
 
@@ -177,7 +177,7 @@ erDiagram
 | `memory_line` | 기억 한마디 | cast_id, relationship_flag_id | cast, event_line, relationship_flag | 시드 | F16 |
 | `emotion_shift_line` | 감정 이동 한마디 | cast_id, emotion_id, shift_kind | cast, emotion | 시드 | EV34, J4 |
 | `stage_tail_line` | 단계 한마디(결과별) | cast_id, stage, result | cast | 시드 | EV30, J4 |
-| `stage_meaning` | 단계 뜻 설명(CSV용, 비어 있음) | stage | — | 시드 | J5 |
+| `stage_meaning` | 단계마다 F134 관계 이름 `relation_ko`(5행, 모든 히로인 같음, `relations.spec()`이 제공) + 단계 뜻 메모(CSV용, 아직 비어 있음). 내보내지 않음 | stage | — | 시드 | J5, F134 |
 
 **방 허브(자리만, 내보내지 않음)**
 
@@ -225,8 +225,9 @@ erDiagram
 | 012 | 12→13 | 효과 `when_condition_id`, 조건 잎 `groupOutcome`, 멤버·말하는 사람 `name_color`(장면 채우기, 2026-11-26). 기존 행은 빈 칸만 더함 |
 | 013 | 13→14 | F16 런타임(2026-11-27): `event_line.beat_id`(DB-01), `template_beat.scene_id`·`extra_json`(비트 화면 값), 조건 `groupOutcome` → `eventOutcome`(그 행은 그대로 바꾸고 `seed-scenes`가 다시 만든다), 런타임 플래그 6개(`present`·`dropped`·`trend.down1`·`reached20`·`cut`·`contender`) `runtime_ready=1` |
 | 014 | 14→15 | `rule_quick_ending` 빈 표를 추가하는 형식 이전. 현재 시드는 최소 호감 80 한 행과 `ending.kind=quick` 두 행을 별도로 넣는다. 옛 시드의 내보내기는 그대로다 |
+| 015 | 15→16 | F134 관계 표(생성 틀 PR 1, 2026-11-30): `stage_meaning.relation_ko`(NOT NULL, 빈 글 CHECK)와 5행(0 처음 보는 사이 · 20 얼굴과 이름을 아는 사이 · 40 편한 친구 · 60 호감 있는 친구 · 80 썸). 다른 메모 칸은 그대로. 다른 이름이 이미 있으면 거절. 내보내지 않는 표라 게임 파일 바이트 같음(`OUTPUT_CHANGE` 없음, 실제 시드 보고 `check: passed`) |
 
-시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 1→14를 돌리고, 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
+시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 판 1→16(마이그레이션 001~015)을 돌리고(마지막 판은 `change_fixture.FORMAT`이 마이그레이션 파일에서 읽는다), 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
 
 **출력이 바뀌는 마이그레이션(DB-08, 2026-11-27):** 마이그레이션은 끝날 때 내보낸 파일 전부(`yeardb.py check`와 같은 묶음, 판 5 파일 포함)가 지금 게임 파일과 바이트까지 같아야 한다. 게임 파일을 일부러 바꾸는 마이그레이션은 모듈에 `OUTPUT_CHANGE = True`를 적는다. 그 실행은 바이트 비교를 건너뛰고(빌드·검사·내보내기 생성은 그대로), 보고 행에 `outputChange: true`·`check: output-changed`를 남기고 `OUTPUT_CHANGED run: python3 db/tools/yeardb.py export`를 출력한다. 개발자는 내보내기로 게임 파일을 다시 만들어 같은 PR에 올린다. 판 1 시드 시험의 출력이 바뀌면 `db/tests/fixtures/phase1_runtime/`도 다시 만들고 PR에 적는다. 명세: [MIGRATION_OUTPUT_SPEC.md](../db/MIGRATION_OUTPUT_SPEC.md).
 
@@ -415,9 +416,9 @@ erDiagram
 
 세이브 영향: 없음.
 
-## 3-3d 공유 모델 맥락 · 변형 키 · 카드 표 (설계 PR 0, 2026-11-30 · Founder 검토 반영 · 계획, 아직 없음)
+## 3-3d 공유 모델 맥락 · 변형 키 · 카드 표 (설계 PR 0, 2026-11-30 · Founder 검토 반영 · PR 1 구현, 나머지 계획)
 
-설계만 적는다. 표·열은 아직 없고 구현 PR 1·2·6·8·9가 만든다([설계서](design/generation-frame/README.md) 4·9·11·12절). 결정 F134~F159. 원칙은 이 문서 0절 그대로다: **시드(표별 JSONL)가 하나의 정본 → `content.db` → 검사 → 바이트까지 같은 내보내기**. 승인 카드는 시드 표이고 내보내지 않는다(F152, 카드 파일은 버린 안).
+설계만 적는다. `stage_meaning.relation_ko`는 PR 1(마이그레이션 015)이 만들었다. 나머지 표·열은 아직 없고 구현 PR 2·6·8·9가 만든다([설계서](design/generation-frame/README.md) 4·9·11·12절). 결정 F134~F159. 원칙은 이 문서 0절 그대로다: **시드(표별 JSONL)가 하나의 정본 → `content.db` → 검사 → 바이트까지 같은 내보내기**. 승인 카드는 시드 표이고 내보내지 않는다(F152, 카드 파일은 버린 안).
 
 ### 관계 그림
 
@@ -436,7 +437,7 @@ erDiagram
 
 | 표·열 | 한 줄 뜻 | 키 | 정본 여부 | 근거 |
 |---|---|---|---|---|
-| `stage_meaning.relation_ko` (콘텐츠, 새 열) | F134 관계 이름(5행). 비어 있던 표에 처음 값이 들어간다 | `stage` | 시드 정본, 내보내지 않음(production-only) | F134 |
+| `stage_meaning.relation_ko` (콘텐츠, 새 열) **구현됨(PR 1)** | F134 관계 이름(5행). 비어 있던 표에 처음 값이 들어갔다. `relations.spec()`의 `relationStages`·`currentRelation`이 읽고, `stages.csv`의 같은 열은 시드에서 만든다 | `stage` | 시드 정본, 내보내지 않음(production-only) | F134 |
 | `agent.db` `agent_run.relation_read` (새 열) | 히로인 × 사건 호출이 낸 `relationRead` 한 줄(이 사건에서 그녀가 플레이어를 대하는 자리). 실행 한 행에 한 줄, 그 실행의 후보는 `run_id`로 본다. 고정 표 글이 아니고 내보내지 않는다 | — | 대기열(생성 결과) | F151 |
 | `event_card` (콘텐츠, 새 표) | 승인 사건 카드: `contract`(`event_card.v1`), `body_json`(`carryIn`·진행·목적·감각·히로인별 상태와 바람·`speechPlan`), `skeleton_hash`·`scenes_hash`·`manuscript_hash`, `provenance_json` | `event_id`(→ `event`) | 시드 정본, 구조 표, 내보내지 않음 | F152, F158 |
 | `option_card` (콘텐츠, 새 표) | 승인 선택지 카드: `contract`(`option_card.v1`), `body_json`(`leadIn`·선택지마다 `playerAct`·`fit`·히로인별 `asks`·`feel`·`why`), `event_card_hash`, `provenance_json` | (`event_id`, `beat_id`)(→ `choice`) | 시드 정본, 구조 표, 내보내지 않음 | F152, F155 |
@@ -458,7 +459,7 @@ erDiagram
 
 | 번호 | 판 | 내용 | PR |
 |---|---|---|---|
-| 015 | 15→16 | `stage_meaning.relation_ko` 열과 5행만 | 1 |
+| 015 | 15→16 | `stage_meaning.relation_ko` 열과 5행만 **(구현됨)** | 1 |
 | 016 | 16→17 | `event_card`·`option_card` 빈 표(행은 `card promote`가 씀) | 2 |
 | 017 | 17→18 | `event_line.variant_key` 열과 정렬 색인 교체 | 6 |
 

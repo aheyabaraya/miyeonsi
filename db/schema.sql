@@ -1,4 +1,4 @@
--- seed_format_version: 15
+-- seed_format_version: 16
 -- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
 --
 -- Status: design candidate, 2026-11-25. Seed format 12 (F16/F17/F23 + F20 speech-tier variants).
@@ -786,13 +786,16 @@ CREATE TABLE stage_tail_line (
   PRIMARY KEY (cast_id, stage, result)
 );
 
--- Design notes for CSV 단계.csv. Starts empty; rows come with an authored data step.
+-- Per-stage meaning: design notes for CSV 단계.csv (empty until authored) and the F134 relationship name
+-- (migration 015, the same five rows for every heroine). Production-only: not exported; served by
+-- db/tools/voice/relations.py spec() as relationStages. Speech level is not here (F33-F43).
 CREATE TABLE stage_meaning (
   stage          INTEGER PRIMARY KEY CHECK (stage IN (0, 20, 40, 60, 80)),
   face_note      TEXT,
   dialogue_note  TEXT,
   source         TEXT,
-  note           TEXT
+  note           TEXT,
+  relation_ko    TEXT NOT NULL CHECK (length(trim(relation_ko)) > 0)
 );
 
 -- ------------------------------------------------------ boundaries & endings
