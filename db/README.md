@@ -32,6 +32,7 @@ python3 db/tools/agentq.py gate read [--reading-prompt editor_reading.v7|v6|v5|v
 python3 db/tools/agentq.py gate read --batch               # 쓰지 않는 선택 길: 사건 한 번에 읽기(editor_reading.v4)
 python3 db/tools/agentq.py gate review|read --ids N,..     # 줄 맥락 v10의 줄: 검토 manuscript_gate.v4(히로인 × 사건 1회)·읽기 editor_reading.v8, 생성과 같은 contextHash(다르면 CONTEXT_MISMATCH)
 python3 db/tools/agentq.py gate read --unit event         # 읽기 A/B: v10 줄을 히로인 × 사건 1회로(현재 읽기는 후보마다)
+python3 db/tools/agentq.py aside --cast cast.01 [--kinds emotion,memory,stage] [--dry-run]   # 한마디: 히로인 1회 → 후보(같은 gate review·read)
 python3 -m db.tools.eventsys validate|count|budget [--json]  # 사건 설계 검증·대사 칸·80점 예산 R1~R8 (계산기, 읽기만)
 python3 -m db.tools.eventsys ranges [--check|--json]  # 장면 × 히로인 단계 범위 → build/eventsys/stage_ranges.jsonl + data/stage_ranges_prototype.csv
 python3 -m db.tools.voice check --profile db/voice/profiles/type.ENFP.voice.json --input L.jsonl  # 말투 검사(한 줄·변형)
