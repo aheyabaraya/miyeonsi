@@ -102,7 +102,8 @@ class Migration017(unittest.TestCase):
             (seed / 'seed_meta.jsonl').write_text('{"id":1,"seed_format_version":17}\n', encoding='utf-8')
             migrations = fx.copy_migrations(root / 'migrations')
             code, out, err = fx.run_migrate(['--seed-dir', str(seed), '--migrations-dir', str(migrations)])
-            self.assertEqual((code, out), (0, f'MIGRATED 17 -> {fx.FORMAT} steps=017\n'), err)
+            steps = ','.join(s for s in fx.MIGRATION_STEPS if s >= '017')
+            self.assertEqual((code, out), (0, f'MIGRATED 17 -> {fx.FORMAT} steps={steps}\n'), err)
             for name in ('rule_reaction_speaker.jsonl', 'event_line.jsonl', 'seed_meta.jsonl'):
                 self.assertEqual((seed / name).read_bytes(), (SEED / name).read_bytes(), name)
             row = _jsonl(migrations / 'report.jsonl')[0]

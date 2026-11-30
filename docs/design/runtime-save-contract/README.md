@@ -1003,3 +1003,7 @@ Lua 슬라이스 입력에서 quick 규칙·엔딩·사건을 제외하므로 �
 - **구조 이전:** 감정 이동 표와 변형만이면 추가형이다(ID 인벤토리 같음, 규칙 지문 같음; 시험 `test_variant_and_shift_part_is_additive`). EV35를 켠 `rules.reactionSpeakers`가 규칙 지문을 바꾸므로 새얀 `f1095099…`(main)와 `f24b964a…`(PR #59)에서 `e6b2f600…`로 가는 검토된 `mapped` 이전 줄 둘(`rulesPolicy: applyForward`, `idMap`·`castChanges` 없음)을 넣었다. 루아 슬라이스는 `reactionSpeakers`를 빼서 `c5339091…` 그대로다. `save_compat.py check`: 인벤토리 17, 출시 2, 이전 12 통과.
 - **분류:** `events[].choice.options[].response[].variants`·`events[].nodes[].variants`·`narrativeModule.templates.*.nodes[].variants` T, `…options[].emotionShift` S, `members[].sourceVersion`·`casts[].assignmentKind` D(DB-10이 모든 내보내는 열을 분류하며 더함).
 - **시험:** `tests/phase9/test_variant_lines.py` 9건, `test_format5`(시험용 판 5 변환기도 `variants`·`emotionShift`를 옮김), `test_save_contract`, `test_event_flow`, `test_scene_fill_flow`, `test_speech_tiers`. Ren'Py lint와 7월 걷기 한 번(시험 변형 줄을 메모리에만).
+
+## 26. 세이브 정의는 이 계약 한 곳 (DB-09 닫음, 생성 틀 PR 9, 2026-11-30)
+
+제작 DB 스키마에 있던 플레이 거울 16표와 뷰 `v_casanova_eye`(세이브 판 4 모양, 아무도 읽거나 쓰지 않음)는 마이그레이션 018(시드 판 19)로 뺐다(F145·F153). 세이브의 모양·판·이전은 이 문서와 `save_contract.py`·`p2_core.validate_state`만 정한다. 세이브를 SQL로 볼 일이 생기면 검증기를 따라 푸는 읽기 전용 도구를 그때 만든다. [DB 아키텍처 2절](../../DB_ARCHITECTURE.md).

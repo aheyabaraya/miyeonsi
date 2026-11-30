@@ -24,7 +24,7 @@ flowchart LR
 - **바이트 일치(K1):** `yeardb.py check`가 시드에서 `year.json`, actor JSON, `annual-bundle.json`, `story.json`, `text.ko.json`, 개발 채널의 `story.notes.json`을 다시 만들어 바이트까지 비교한다. `scripts/local_verify.sh`가 돌린다.
 - **점수는 저장하지 않는다(R4):** 결론·이탈·탈락·유력·감정 결과는 규칙 행으로 계산한다. 승인 점수는 언제나 규칙 점수다.
 
-## 1 제작 DB 표 · 시드 판 18 · 기준 커밋 3656d08 (+ 장면 채우기 012, F16 런타임 013, 짧은 결말 014, 관계 표 015, 카드 표 016, 변형 키·반응 줄 017)
+## 1 제작 DB 표 · 시드 판 19 · 기준 커밋 3656d08 (+ 장면 채우기 012, F16 런타임 013, 짧은 결말 014, 관계 표 015, 카드 표 016, 변형 키·반응 줄 017, 플레이 거울 은퇴 018)
 
 ### 관계 그림 (이야기 뼈대)
 
@@ -231,8 +231,9 @@ erDiagram
 | 015 | 15→16 | F134 관계 표(생성 틀 PR 1, 2026-11-30): `stage_meaning.relation_ko`(NOT NULL, 빈 글 CHECK)와 5행(0 처음 보는 사이 · 20 얼굴과 이름을 아는 사이 · 40 편한 친구 · 60 호감 있는 친구 · 80 썸). 다른 메모 칸은 그대로. 다른 이름이 이미 있으면 거절. 내보내지 않는 표라 게임 파일 바이트 같음(`OUTPUT_CHANGE` 없음, 실제 시드 보고 `check: passed`) |
 | 016 | 16→17 | 생성 틀 카드 표(PR 2, 2026-11-30): `event_card`·`option_card` 빈 표. 행이 이미 있으면 거절(카드는 `card promote`만 쓴다). 내보내지 않는 표라 게임 파일 바이트 같음(`OUTPUT_CHANGE` 없음, 실제 시드 보고 `check: passed`) |
 | 017 | 17→18 | 생성 틀 PR 6(2026-11-30): `event_line.variant_key`(기본 `''`)·`reaction_cast_id`(기본 NULL), 정렬 색인이 `coalesce(stage,-1)` 대신 `variant_key`, 반응 줄 고유 색인, `rule_reaction_speaker` 1행(2). 기존 줄은 기본값이라 게임 파일 바이트 같음(`OUTPUT_CHANGE` 없음, 실제 시드 보고 `check: passed`). 같은 PR의 `seed-scenes`가 반응 줄을 표시하고 `choice_option.extra_json.emotionShift`를 써서 게임 파일이 바뀐다(마이그레이션이 아니라 시드 재생성) |
+| 018 | 18→19 | 생성 틀 PR 9(2026-11-30, DB-09 닫기 F145·F153): 손으로 맞추던 플레이 거울 16표와 뷰 `v_casanova_eye`를 `db/schema.sql`에서 뺐다. 시드 파일이 없던 표라 시드 행은 그대로이고, 그 표의 시드 파일이 있으면 거절한다. 게임 파일 바이트 같음(`OUTPUT_CHANGE` 없음, 실제 시드 보고 `check: passed`) |
 
-시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 판 1→18(마이그레이션 001~017)을 돌리고(마지막 판은 `change_fixture.FORMAT`이 마이그레이션 파일에서 읽는다), 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
+시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 판 1→19(마이그레이션 001~018)을 돌리고(마지막 판은 `change_fixture.FORMAT`이 마이그레이션 파일에서 읽는다), 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
 
 **출력이 바뀌는 마이그레이션(DB-08, 2026-11-27):** 마이그레이션은 끝날 때 내보낸 파일 전부(`yeardb.py check`와 같은 묶음, 판 5 파일 포함)가 지금 게임 파일과 바이트까지 같아야 한다. 게임 파일을 일부러 바꾸는 마이그레이션은 모듈에 `OUTPUT_CHANGE = True`를 적는다. 그 실행은 바이트 비교를 건너뛰고(빌드·검사·내보내기 생성은 그대로), 보고 행에 `outputChange: true`·`check: output-changed`를 남기고 `OUTPUT_CHANGED run: python3 db/tools/yeardb.py export`를 출력한다. 개발자는 내보내기로 게임 파일을 다시 만들어 같은 PR에 올린다. 판 1 시드 시험의 출력이 바뀌면 `db/tests/fixtures/phase1_runtime/`도 다시 만들고 PR에 적는다. 명세: [MIGRATION_OUTPUT_SPEC.md](../db/MIGRATION_OUTPUT_SPEC.md).
 
@@ -250,43 +251,16 @@ F16 런타임(판 14, 2026-11-27): 공통 사건 30개가 4개로 합쳐져 구�
 
 **없음.** `year.json`과 actor JSON이 바이트까지 같다. 새 관계 플래그는 `runtime_ready=0`이라 내보내지 않는다. 게임이 새 표를 읽는 일(비트, 결론, 등장, 말투 변형 글 표, `year.json` 판 5)은 runtime-contract 몫이다([year.json 검토](../db/YEAR_JSON_REVIEW.md)).
 
-## 2 플레이 쪽 표 (세이브 거울)
+## 2 세이브의 정의는 한 곳: 런타임 세이브 계약 (DB-09 닫음, 생성 틀 PR 9 · 2026-11-30)
 
-게임은 이 표를 쓰지 않는다. 회차 상태(RunState)는 Ren'Py 세이브 안의 dict이고, 이 표는 그 모양을 적은 계약이다. 검수 때 세이브를 풀어 넣어 조회한다.
+세이브(RunState)의 모양과 규칙은 **런타임 세이브 계약 한 곳**에만 있다: [save_contract.py](../renpy/phase3-year-runtime/game/save_contract.py)(판 `SAVE_SCHEMA_VERSION` 7, 지문 분류 `FIELD_CLASSES`, 이전·불러오기)와 `p2_core.validate_state`(칸마다 검사). 설계는 [런타임 세이브 계약](design/runtime-save-contract/README.md).
 
-> 2026-11-27 주의: 이 표들은 세이브 판 4 시절 모양이다. PR 6 이후 세이브(구조 지문·문장 지문 분리, 판 6의 사건 기록 등)와 어긋나 있고, 세이브를 풀어 넣는 변환기도 없다(검토 DB-09, 남은 일). 지금 세이브의 정확한 모양은 런타임 세이브 계약을 본다.
->
-> 2026-11-30 설계(F145·F153, Founder 확인): DB-09를 지금 닫는다. 정한 길은 손으로 맞추는 이 거울 16표를 은퇴시키고(스키마 마이그레이션 하나, 시드 자료 없음) 세이브 정의를 런타임 세이브 계약(`save_contract.py`, `p2_core.validate_state`) 한 곳에 두는 것이다. 세이브를 SQL로 볼 일이 생기면 그 검증기를 따라 푸는 읽기 전용 도구를 그때 만든다. F78(PR #46, 미루기)은 쓸모가 없어진다. [설계서](design/generation-frame/README.md) 12절.
+예전 이 절의 「플레이 쪽 표(세이브 거울)」 16표(`profile`, `run`, `relationship`, `run_relationship_flag`, `run_world_flag`, `run_clue`, `event_occurrence`, `decision_receipt`, `run_transcript`, `run_boundary_done`, `run_item`, `run_quest`, `run_memory_fragment`, `profile_unlock`, `profile_unlock_archive`, `save_slot`)와 뷰 `v_casanova_eye`는 마이그레이션 018(시드 판 19)로 스키마에서 뺐다(F145·F153, [설계서](design/generation-frame/README.md) 12절). 이유:
+- 손으로 맞추는 두 번째 정의였고 세이브 판 4 모양에 멈춰 있었다(판 6의 사건 기록, 판 7의 켜진 감정·`given`과 어긋남). 세이브를 풀어 넣는 변환기는 없었다.
+- 아무것도 쓰거나 읽지 않았다: 게임은 SQLite를 열지 않고, 도구·시험에도 그 표를 읽는 코드가 없다(시험 `db/tests/test_retire_play_mirror.py`가 코드 전체를 훑어 막는다). 시드 파일도 없었다.
+- 카사노바의 눈은 게임이 RunState에서 계산한다(`p2_core.casanova_eye`).
 
-```mermaid
-erDiagram
-  profile ||--o{ run : "회차"
-  profile ||--o{ profile_unlock : "본 엔딩"
-  run ||--|{ relationship : "배역마다 호감"
-  relationship ||--o{ run_relationship_flag : ""
-  run ||--o{ event_occurrence : "사건 발생"
-  run ||--o{ decision_receipt : "명령 영수증"
-  run ||--o{ run_transcript : "읽은 대사"
-```
-
-| 표 | 한 줄 뜻 | 기본 키 | 부모(FK) | 정본 | 근거 |
-|---|---|---|---|---|---|
-| `profile` | 로컬 프로필 | profile_id | — | 세이브 거울 | p2_core RunState |
-| `run` | 회차 1개 | run_id | boundary, calendar_entry, cast, ending, event, initial_profile, mbti_type, profile, route | 세이브 거울 | p2_core RunState |
-| `relationship` | 회차 × 배역 호감 | run_id, cast_id | cast, run | 세이브 거울 | p2_core RunState |
-| `run_relationship_flag` | 회차의 관계 플래그 | run_id, cast_id, flag_id | relationship, relationship_flag | 세이브 거울 | p2_core RunState |
-| `run_world_flag` | 회차의 세계 플래그 | run_id, flag_id | run, world_flag | 세이브 거울 | p2_core RunState |
-| `run_clue` | 회차의 단서 | run_id, clue_id | clue, run | 세이브 거울 | p2_core RunState |
-| `event_occurrence` | 사건 발생 | run_id, occurrence_id | calendar_entry, cast, event, run | 세이브 거울 | p2_core RunState |
-| `decision_receipt` | 명령 영수증(재전송 무효) | run_id, token | run | 세이브 거울 | p2_core RunState |
-| `run_transcript` | 읽은 대사·고른 선택 | run_id, seq | run, speaker | 세이브 거울 | p2_core RunState |
-| `run_boundary_done` | 처리한 경계 | run_id, boundary_id | boundary, run | 세이브 거울 | p2_core RunState |
-| `run_item` | 허브 아이템(자리만) | run_id, item_id | item, run | 세이브 거울 | p2_core RunState |
-| `run_quest` | 허브 퀘스트(자리만) | run_id, quest_id | quest, run | 세이브 거울 | p2_core RunState |
-| `run_memory_fragment` | 기억 조각(자리만) | run_id, fragment_id | memory_fragment, run | 세이브 거울 | p2_core RunState |
-| `profile_unlock` | 본 엔딩 | profile_id, ending_id | cast, ending, profile, route | 세이브 거울 | p2_core RunState |
-| `profile_unlock_archive` | 옛 계약 기록 보관 | profile_id, archive_id | profile | 세이브 거울 | p2_core RunState |
-| `save_slot` | 세이브 슬롯(Ren'Py가 관리) | profile_id, slot_id | profile, run | 세이브 거울 | p2_core RunState |
+세이브를 SQL로 볼 일이 생기면 그때 이 검증기를 따라 세이브를 풀어 쓰는 읽기 전용 도구(`save inspect`)를 만든다. 버린 안: 거울을 판 7 모양으로 다시 쓰고 변환기와 왕복 시험을 둔다(가장 크고 쓰는 곳이 없음).
 
 ## 3 에이전트 대기열 (agent.db)
 
