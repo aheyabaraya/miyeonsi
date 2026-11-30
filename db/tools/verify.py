@@ -91,6 +91,7 @@ def steps():
     out = [
         Step('yeardb check', ['db/tools/yeardb.py', 'check']),
         Step('migrate --check', ['db/tools/migrate.py', '--check']),
+        Step('yeardb export-paths (DB-10)', ['db/tools/yeardb.py', 'export-paths', '--check']),
         Step('save_compat check', ['scripts/save_compat.py', 'check'], RUNTIME),
         Step('eventsys budget R1-R13', ev + ['budget', '--json'], parse=_budget),
         Step('eventsys budget --heroines', ev + ['budget', '--heroines', '--json'], parse=_heroines),
@@ -107,11 +108,13 @@ def steps():
         Step('unit: line batch', ['db/tests/test_line_batch.py'], parse=_test, tests=True),
         Step('unit: line graph (python3.14)', ['db/tests/test_line_graph.py'], parse=_test, tests=True,
              python=PYTHON_GRAPH),
+        Step('unit: generation frame game (PR 6)', ['db/tests/test_generation_frame_game.py'], parse=_test, tests=True),
     ]
     for name, path in (('phase9 scene_fill_flow', 'tests/phase9/test_scene_fill_flow.py'),
                        ('phase9 event_flow', 'tests/phase9/test_event_flow.py'),
                        ('phase9 save_contract', 'tests/phase9/test_save_contract.py'),
                        ('phase9 format5', 'tests/phase9/test_format5.py'),
+                       ('phase9 variant_lines', 'tests/phase9/test_variant_lines.py'),
                        ('phase7 all_event_modules', 'tests/phase7/test_all_event_modules.py'),
                        ('phase5 annual_module', 'tests/phase5/test_annual_module.py')):
         out.append(Step('runtime ' + name, [path], RUNTIME, _test, tests=True))
