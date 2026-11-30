@@ -262,6 +262,73 @@ class CellView(unittest.TestCase):
         self.assertEqual(errors, [])
 
 
+# Generation frame PR 6 (#71, a sibling branch on #70, not this PR's base) widens LINE_KEYS so a reaction item may
+# carry `variants` and a body line `turn`. These fixtures copy that shape; LINE_KEYS is patched to PR 6's value where
+# the line-item test depends on it.
+PR6_LINE_KEYS = ({'speaker', 'text'}, {'speaker', 'text', 'voiceOff'}, {'speaker', 'text', 'generated'},
+                 {'speaker', 'text', 'variants'}, {'speaker', 'text', 'voiceOff', 'variants'},
+                 {'speaker', 'text', 'generated', 'variants'},
+                 {'speaker', 'text', 'turn'}, {'speaker', 'text', 'voiceOff', 'turn'}, {'speaker', 'text', 'generated', 'turn'})
+
+
+def pr6_scene():
+    gen = {'tiers': {'polite': '[시험] 해요체'}, 'candidateID': 990001, 'runID': 'run.test', 'inputHash': 'sha256:test',
+           'approvedAt': '2026-11-30T00:00:00Z', 'emotionTag': None}
+    return {'sceneID': 'm07.b5',
+            'lines': [{'speaker': 'narrator', 'text': '소나기가 쏟아진다.', 'turn': 'm07.b5.t100'},
+                      {'speaker': 'saeyan', 'text': '우산 하나뿐이네!', 'turn': 'm07.b5.t200', 'generated': gen}],
+            'prompt': '어떻게 할까?',
+            'options': [{'key': 'b', 'text': '같이 쓰자.',
+                         'reactions': [{'speaker': 'saeyan', 'text': '좋아.',
+                                        'variants': [{'key': 'stage=40', 'text': '응, 같이 쓰자.', 'generated': gen},
+                                                     {'key': 'given=0', 'text': '음, 그래.'}]}]}]}
+
+
+class ManuscriptShapesOfPR6(unittest.TestCase):
+    def rows(self):
+        from db.tools.collab import common
+        return {r['path']: r for r in common.text_rows(pr6_scene())}
+
+    def test_turn_is_a_label_and_promoted_variants_are_locked(self):
+        from db.tools.collab import common
+        with patch.object(common, 'LINE_KEYS', PR6_LINE_KEYS):
+            rows = self.rows()
+        self.assertFalse([p for p in rows if p.endswith('/turn') or '/generated' in p])
+        first, promoted = rows['/lines/0/text'], rows['/lines/1/text']
+        self.assertEqual((first['turn'], first['lineArray'], first['locked']), ('m07.b5.t100', '/lines', False))
+        self.assertEqual((promoted['turn'], promoted['locked']), ('m07.b5.t200', True))
+        base = rows['/options/0/reactions/0/text']
+        self.assertEqual((base['variantKey'], base['speakerPath'], base['locked']),
+                         (None, '/options/0/reactions/0/speaker', False))
+        keyed = rows['/options/0/reactions/0/variants/0/text']
+        self.assertEqual((keyed['variantKey'], keyed['locked'], keyed['speaker'], keyed['speakerPath'], keyed['lineArray'],
+                          keyed['group']), ('stage=40', True, 'saeyan', None, None, '선택지 b 반응 변형'))
+        free = rows['/options/0/reactions/0/variants/1/text']
+        self.assertEqual((free['variantKey'], free['locked']), ('given=0', False))
+        self.assertEqual(rows['/options/0/text']['variantKey'], None)        # an option's own key is not a variant key
+
+    def test_without_pr6_line_keys_turn_and_variant_lock_still_hold(self):
+        rows = self.rows()
+        self.assertFalse([p for p in rows if p.endswith('/turn')])
+        self.assertTrue(rows['/options/0/reactions/0/variants/0/text']['locked'])
+
+    def test_public_rows_carry_labels_and_pass_the_guard(self):
+        from db.tools.collab import common
+        with patch.object(common, 'LINE_KEYS', PR6_LINE_KEYS):
+            rows = [site.public_row(r) for r in common.text_rows(pr6_scene())]
+        by_path = {r['path']: r for r in rows}
+        self.assertEqual(by_path['/lines/0/text']['turn'], 'm07.b5.t100')
+        self.assertEqual((by_path['/options/0/reactions/0/variants/0/text']['variantKo'],
+                          by_path['/options/0/reactions/0/variants/0/text']['locked']), ('관계: 편한 친구', True))
+        self.assertEqual(by_path['/options/0/reactions/0/variants/1/text']['variantKo'], '실제 0')
+        self.assertNotIn('turn', by_path['/prompt'])
+        self.assertIsNone(site.variant_name('memory=1'))                      # not a registry key: shown raw
+        errors = []
+        _walk({'chapters': [{'id': 'ev.2024-07.summer', 'title': 't', 'scenes': [{'id': 'm07.b5', 'rows': rows}]}]},
+              'root', 'site', errors)
+        self.assertEqual(errors, [])
+
+
 def rows_of(*ops, batch='00000000-0000-4000-8000-0000000000c1'):
     return [{'id': i + 1, 'batch_id': batch, 'chapter': 'ev.2024-07.summer', 'scene_id': op['scene'], 'op': op['op'],
              'new_value': op, 'author': '검토자', 'note': '카드 검토'} for i, op in enumerate(ops)]

@@ -34,6 +34,18 @@ flowchart LR
 - 「대본 바뀜」은 검토 대기열 항목의 `scriptHash`(그 줄을 쓸 때의 대본)와 `currentScriptHash`(지금 대본)가 둘 다 있고 다를 때만 붙는다. 표시뿐이고 아무것도 다시 부르지 않는다(F159).
 - 카드 글은 원고(lines) 파일에 들어가지 않는다. 사이트의 장면 줄은 원고 파일에서만 나오고, 카드는 따로 `eventCard`·`optionCard` 칸이다.
 
+### 원고의 새 모양 (PR 6이 남긴 것)
+
+PR 6(#71)은 원고 줄에 두 모양을 더한다: 본문 줄의 차례 ID `turn`(`{speaker, text, turn}`)과 반응 줄 아래 변형 `variants: [{key, text, generated?}]`. PR 6 전의 사이트에서는 `turn`이 고칠 수 있는 줄로 보이고, 승격된 변형 줄이 잠금 없이 보였다(적용은 `generated`로 거절). 이 PR에서:
+
+| 모양 | 사이트에서 |
+|---|---|
+| 본문 줄 `turn` | 줄이 아니라 표시다. 줄 목록에 `[차례 t100]`, 편집 칸에 「본문 차례 … 차례 ID는 고치지 않습니다」 |
+| 변형 줄 `variants[].text` | 줄 목록에 `[변형 관계: 편한 친구]`(키를 F134 이름으로), 편집 칸에 키와 「이 상태일 때만 기본 줄 대신 나옵니다」. 말하는 사람은 기본 반응 줄에서만 바꾼다 |
+| 승격된 변형(`generated`가 있음) | 승격된 줄처럼 `[잠김]`, 고칠 수 없음 |
+
+PR 6은 이 PR의 기준이 아니다(둘 다 #70 위의 형제 브랜치). 그래서 시험은 **PR 6 출력 모양의 고정 자료**를 쓰고, 줄 항목 판정이 필요한 곳은 `LINE_KEYS`를 PR 6의 값으로 바꿔 넣어 확인한다(`test_collab_cards` `ManuscriptShapesOfPR6`). `LINE_KEYS` 자체는 고치지 않았다(PR 6 몫). 실제 원고에는 아직 두 모양이 없어 미리보기 화면은 없다.
+
 ## 고치기와 승인 (`card.set` · `card.decision`)
 
 | op | 칸 | 뜻 |
@@ -62,6 +74,7 @@ flowchart LR
 - **배포·마이그레이션 적용 안 함.** `deploy.sh`는 카드 대기열 내보내기와 `--card-queue`를 더했지만 돌리지 않았다. 실제 Supabase 왕복(보내기 → `pull --accept-cards`)은 배포 뒤 확인한다.
 - **`gate.py`를 조금 고쳤다**(생성 쪽 파일, 더하기만): 검토 대기열 항목에 `unitKind`·`slot`·`variantKey`·`stages`·`beforeFirstMeeting`, 그리고 열이 생기면 `relationRead`(`agent_run.relation_read`)·`scriptHash`(`candidate.script_hash`)를 담는다. 지금 대기열에서는 두 값이 없음이다. `currentScriptHash`는 대본을 조립하는 PR 4·5가 더한다.
 - **해석으로 정한 것**: 사람 고침 판이 대기 중인 모델 초안을 `superseded`로 물린다(카드마다 대기 초안 하나). 승인된 카드를 고치면 새 판이 대기로 들어가고 옛 승인 카드는 새 판이 승인될 때까지 그대로다. 검사 메시지는 카드 검토(K101)만 글을 보이고 나머지는 코드의 뜻만 보인다(규칙 값 인용을 막음). 사건 카드의 발화 계획은 지금 장면의 차례만 보인다.
+- **`collab/common.py`의 `text_rows`·`row_group`을 고쳤다**(줄 표시: `turn` 건너뛰기, 변형 키·잠금, 「변형」 묶음 이름). 같은 파일의 `LINE_KEYS`는 PR 6이 고친다. 서로 다른 줄이라 병합은 겹치지 않을 것으로 본다(병합 순서에 따라 한 번 확인).
 - 사건 카드를 고치거나 새로 승인하면 그 사건의 선택지 카드는 새 사건 카드 해시에 맞춰 다시 만들어야 승인된다(PR 2 규칙). 사이트가 「지금 사건 카드와 묶이지 않음」을 보인다.
 
 ## 이번에 바뀐 점
@@ -80,6 +93,6 @@ flowchart LR
 - [기능명세](docs/specs/FUNCTIONAL_SPEC.md) FS-MCX-12·16·17
 - [요구사항](docs/specs/REQUIREMENTS.md) FR-MCX-11·16, NFR-MCX-06
 - [아키텍처](docs/ARCHITECTURE.md)
-- 코드: [site_cards.py](db/tools/collab/site_cards.py) · [card_ops.py](db/tools/collab/card_ops.py) · [site.py](db/tools/collab/site.py) · [site_guard.py](db/tools/collab/site_guard.py) · [pull.py](db/tools/collab/pull.py) · [app.js](tools/collab-site/app.js)
+- 코드: [site_cards.py](db/tools/collab/site_cards.py) · [card_ops.py](db/tools/collab/card_ops.py) · [site.py](db/tools/collab/site.py) · [common.py](db/tools/collab/common.py) · [site_guard.py](db/tools/collab/site_guard.py) · [pull.py](db/tools/collab/pull.py) · [app.js](tools/collab-site/app.js)
 - [Supabase 마이그레이션 파일](tools/collab-site/supabase/migrations/20261130000000_card_ops.sql)
 - [제작 지도](docs/design-book/db-graph.html)
