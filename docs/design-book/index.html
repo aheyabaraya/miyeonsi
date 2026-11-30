@@ -121,7 +121,7 @@ const VIEWS = [
   {id:'game-flow', title:'게임 진행', note:'플레이어가 겪는 순서'},
   {id:'production', title:'제작 흐름', note:'대사가 만들어지는 길'},
   {id:'scoring', title:'한 선택의 점수', note:'−5·0·+5가 정해지는 순서'},
-  {id:'decisions', title:'결정 목록', note:'F1~F133'},
+  {id:'decisions', title:'결정 목록', note:'F1~F159'},
   {id:'terms', title:'핵심 용어', note:'용어 사전 요약'},
   {id:'pr-order', title:'PR 순서', note:'검토·병합 순서'}
 ];
@@ -149,12 +149,14 @@ const LANES = [
     {id:'deploy-guard-two-reviewers', title:'배포 보호 · −5 두 검토자', note:'빈 설정이면 배포 멈춤 · F127 코드화', pr:'#56', status:'ok'},
     {id:'main-fix-after-59', title:'main 복구(#59 뒤)', note:'세이브 호환 승인 · 낡은 시험 원인별 고침', pr:'#61', status:'ok'},
     {id:'event-table-cycle', title:'사건 목록 데이터화', note:'event-table.json · 모아 첫 만남 한 바퀴', pr:'#60', status:'ok'},
-    {id:'local-edit-revisions', title:'국소 수정 · 편집 규칙', note:'모델 컨텍스트 E1~E8 · 같은 행동 확인 · −5 강화', pr:'#63', status:'ok'},
+    {id:'local-edit-revisions', title:'국소 수정 · 편집 규칙', note:'모델 컨텍스트 E1~E8 · 같은 행동 확인 · −5 강화 · 2026-11-29 되돌림(#66)', pr:'#63', status:'ok'},
     {id:'register-verify', title:'등록 · 병합 전 확인', note:'register 명령 · verify 21단계 · 사이트 사건 조회 표', pr:'#62', status:'ok'},
-    {id:'gen-roundtrip', title:'생성 → 편집 → 게임 왕복', note:'한 줄을 AI가 쓰고 사람이 고쳐 게임 화면까지 · 13명 관계 미정', pr:'이 PR', status:'wait'},
-    {id:'editor-reading', title:'편집자 읽기 · 사이트 원고 검토', note:'모델이 흐름 속에서 읽고 제안 · 사이트에 판정과 제안 표시 · 맥락 묶음 고정', pr:'이 PR', status:'wait'},
-    {id:'relation-proposals', title:'13명 관계 제안', note:'맥락 묶음에서 생성 · 생성 표시와 출처 · 시드 행과 말투 프로필은 대기', pr:'이 PR', status:'wait'},
-    {id:'generated-casts', title:'13명 생성 배역', note:'말투 프로필 · 초상 파생 · 시드 행 · 검토 9개 미반영 · 사건 주기 대기', pr:'이 PR', status:'wait'}]},
+    {id:'gen-roundtrip', title:'생성 → 편집 → 게임 왕복', note:'한 줄을 AI가 쓰고 사람이 고쳐 게임 화면까지 · 13명 관계 미정', pr:'#57', status:'ok'},
+    {id:'editor-reading', title:'편집자 읽기 · 사이트 원고 검토', note:'모델이 흐름 속에서 읽고 제안 · 사이트에 판정과 제안 표시 · 맥락 묶음 고정', pr:'#59', status:'ok'},
+    {id:'relation-proposals', title:'13명 관계 제안', note:'맥락 묶음에서 생성 · 생성 표시와 출처 · 시드 행과 말투 프로필은 대기', pr:'#59', status:'ok'},
+    {id:'generated-casts', title:'13명 생성 배역', note:'말투 프로필 · 초상 파생 · 시드 행 · 검토 9개 미반영 · 사건 주기 대기', pr:'#59', status:'ok'},
+    {id:'line-graph', title:'줄 그래프 (LangGraph)', note:'사건 하나에서 반응 대사 전부 · v5 때의 길 · 걸러내기 검토 · 읽기 제안 · 효율 측정', pr:'#66', status:'ok'},
+    {id:'model-context', title:'공유 모델 맥락 · 확장 생성 틀', note:'사건·선택지 카드 · 히로인 × 사건 생성 · 변형 키 · 감정 이동 · F134~F159', pr:'#67', status:'ok'}]},
   {title:'게임', nodes:[
     {id:'runtime', title:'런타임·세이브', note:'처리기 · 사건 흐름 · 세이브 지문', pr:'PR 6 · #17', status:'ok'},
     {id:'casanova', title:'카사노바의 눈', note:'호감·MBTI 표시', pr:'PR 7 · #21', status:'ok'},
