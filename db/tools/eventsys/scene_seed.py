@@ -7,12 +7,22 @@ wrap-up lines read the F16 conclusion of that group (condition `groupOutcome`, s
 
 Scores are the rule values from the calculator fixtures (pole letters, authored values, type traps).
 Memory reads and "the heroine you walked with" use effect `when` guards (seed 13) on
-`choiceMade` / `completedEvent`. Stage beats (`stageBeat` in the calculator fixture, EV30/EV31: one per
-event) get `template_beat.stage_split = 1`. A heroine present in a prototype event who is not yet
-`introduced` by an earlier seed event (p3.saeyan.meet introduces cast.01 and cast.04 on 3/8) gets the
+`choiceMade` / `completedEvent`. Stage beats (`stageBeat` in the calculator fixture, EV30/EV31; an event may have
+several, generation frame 17 row 6) get `template_beat.stage_split = 1`. A heroine present in a prototype event who
+is not yet `introduced` by an earlier seed event (p3.saeyan.meet introduces cast.01 and cast.04 on 3/8) gets the
 relationship flag `introduced` when that event's wrap-up scene completes (F39: the first meeting ends
-with the event; 나츠 cast.08 on 3/29). Known simplifications (documented in the scene-fill README §10):
-all three heroines present in every scene listed with them (no ladder presence), no emotion shifts.
+with the event; 나츠 cast.08 on 3/29). Known simplification (scene-fill README §10): all three heroines present in
+every scene listed with them (no ladder presence).
+
+Generation frame PR 6 (docs/design/generation-frame/README.md 7-9, seed 18):
+- EV35: each heroine's reaction item becomes her reaction line (`event_line.reaction_cast_id`, exported as
+  `reactionOf`). Every present heroine may react; the runtime picks at most rules.reactionSpeakers speakers. The rule
+  here is the runtime's: one reaction line per option and heroine (the old third-speaker refusal is gone).
+- F149: each option carries `extra_json.emotionShift` = per heroine, the rules.score rows (score_table.shift_rows) the
+  game looks up with her active emotion; a March b6 (@focus) cell applies only with the heroine walked with.
+- F157: a reaction item's `variants: [{key, text, generated?}]` become keyed lines (`variant_key`, folded into the
+  base line by the export). Keys come from the registry; `stage` only on a stage beat and never in her first-meeting
+  event (F151), `given` only a score an active emotion she can carry there gives her (F150).
 
 Rerunnable: rows it owns are removed first (event IDs `p3.common.m03|m05|m07|m10.*`, the earlier
 `p3.common.opening_gate`, condition/effect IDs >= 10000, and the `line_variant` / `content_provenance` rows of
@@ -26,8 +36,8 @@ presence condition, beat_id and line ID: the authored sibling), else the line is
 reactions with the same presence guard an authored heroine line gets. Lines only: no score rows (the score stays
 the rule value already in `effect`). The override carries every speech tier: the first packet tier is the
 line's `base_tier`, the others become `line_variant` rows, and each written row gets a `content_provenance` row
-(candidate, run, input hash). An override that no longer fits (option gone, stage-split reaction, a third
-speaking heroine against EV35, a textByFocus option) fails the build.
+(candidate, run, input hash). An override that no longer fits (option gone, a stage-split row: keyed lines come
+from the manuscript `variants`, a textByFocus option) fails the build.
 
 Promoted lines (manuscript review gate, 2026-11-28): a reaction item in the lines file may carry
 `generated` (written only by `agentq gate promote`): {tiers, emotionTag, candidateID, runID, inputHash,
@@ -573,7 +583,10 @@ def _build(overrides, staged_scenes, lines_dir=None):
                     for r in rows:
                         b.line(eid, bid, 'body', None, seq, r['speaker'], r['text'], when=focus_when[cid]); seq += 1
             for r in src.get('lines', []):
-                b.line(eid, bid, 'body', None, seq, r['speaker'], r['text']); seq += 1
+                # A promoted beat_line (`generated`, filled at its `turn`) carries tiers and provenance like a reaction.
+                cid = SPEAKER_CAST.get(r['speaker'])
+                row = promoted_override(r, cid, registers[cid]) if cid and 'generated' in r else None
+                b.line(eid, bid, 'body', None, seq, r['speaker'], r['text'], override=row); seq += 1
             if kind == 'ending':
                 for cid, outcomes in (src.get('conclusions') or {}).items():
                     for outcome in ('good', 'same', 'bad'):

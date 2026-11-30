@@ -241,24 +241,66 @@ def dump_doc(doc):
     return (json.dumps(doc, ensure_ascii=False, indent=1) + '\n').encode('utf-8')
 
 
-def _reactions(doc, beat_id, option_id):
+def _scene(doc, beat_id):
     scene = next((s for s in doc['scenes'] if s['sceneID'] == _scene_id(beat_id)), None)
     if scene is None:
         raise AgentqError('G021', f'scene not in the manuscript: {beat_id}')
+    return scene
+
+
+def _reactions(doc, beat_id, option_id):
+    scene = _scene(doc, beat_id)
     opt = next((o for o in scene.get('options', []) if o.get('key') == _option_key(option_id)), None)
     if opt is None or 'textByFocus' in opt:
         raise AgentqError('G021', f'option has no reaction list in the manuscript: {option_id}')
     return opt.setdefault('reactions', [])
 
 
-def manuscript_slot(doc, cand):
-    """(reaction list, index of the heroine's first reaction or None) for a candidate slot."""
+def _field(cand, name, default):
+    return cand[name] if name in cand.keys() and cand[name] is not None else default
+
+
+def cell_key(cand):
+    """The candidate's cell (F157, design 9.1): unit kind, event, beat, slot, cast, variant key."""
+    return (_field(cand, 'unit_kind', 'reaction'), cand['event_id'], cand['beat_id'],
+            _field(cand, 'slot_id', cand['option_id']), cand['cast_id'], _field(cand, 'variant_key', ''))
+
+
+def _turn_order(turn):
+    """Sort key of a turn ID: `<beat>.t<order>` by order, then `<beat>.talk<k>.<key>` answers (design 9.1)."""
+    tail = turn.rsplit('.t', 1)[-1] if '.talk' not in turn else ''
+    if tail.isdigit():
+        return (0, int(tail), turn)
+    return (1, 0, turn)
+
+
+def manuscript_slot(doc, cand, create=False):
+    """(item list, index of the cell's item or None) for a candidate cell in the manuscript.
+
+    reaction with the base key '': the option's reaction list and the heroine's reaction item (one per option and
+    heroine). reaction with a variant key: that item's `variants` and the entry with the key; the base reaction item
+    must be there (a variant folds into it, design 9.2). beat_line: the scene's body `lines` and the line with that
+    `turn`. Other unit kinds are not promoted into the manuscript yet. create: attach an empty `variants` list to the
+    base item when it has none (promotion only; reads never change the document)."""
+    kind, key = _field(cand, 'unit_kind', 'reaction'), _field(cand, 'variant_key', '')
+    if kind == 'beat_line':
+        lines = _scene(doc, cand['beat_id']).setdefault('lines', [])
+        slot = _field(cand, 'slot_id', None)
+        return lines, next((i for i, item in enumerate(lines) if item.get('turn') == slot), None)
+    if kind != 'reaction':
+        raise AgentqError('G021', f'{kind} cells are not promoted into the manuscript yet: candidate {cand["candidate_id"]}')
     reactions = _reactions(doc, cand['beat_id'], cand['option_id'])
     sp = _speaker(cand['cast_id'])
-    for i, item in enumerate(reactions):
-        if item.get('speaker') == sp:
-            return reactions, i
-    return reactions, None
+    idx = next((i for i, item in enumerate(reactions) if item.get('speaker') == sp), None)
+    if key == '':
+        return reactions, idx
+    if idx is None:
+        raise AgentqError('G021', f'variant {key!r} of {cand["option_id"]} {cand["cast_id"]} needs her base reaction '
+                                  'line in the manuscript first')
+    if create:
+        reactions[idx].setdefault('variants', [])
+    variants = reactions[idx].get('variants', [])
+    return variants, next((i for i, item in enumerate(variants) if item.get('key') == key), None)
 
 
 def promoted_rows(lines_dir):
@@ -273,16 +315,25 @@ def promoted_rows(lines_dir):
             continue
         doc = json.loads(path.read_text(encoding='utf-8'))
         for scene in doc['scenes']:
-            for opt in scene.get('options', []):
-                for item in opt.get('reactions', []):
-                    if 'generated' not in item:
-                        continue
+            beat = f"{ev_seed}.{scene['sceneID'].split('.', 1)[1]}"
+            for item in scene.get('lines', []):
+                if 'generated' in item:   # a promoted beat_line (body line with its turn)
                     cid = seed_mod.SPEAKER_CAST.get(item['speaker'])
                     row = seed_mod.promoted_override(item, cid, doc['registers'][cid])
-                    beat = f"{ev_seed}.{scene['sceneID'].split('.', 1)[1]}"
-                    row.update({'eventID': ev_seed, 'beatID': beat, 'optionID': f'{beat}.choice.{opt["key"]}',
-                                'speakerID': item['speaker']})
+                    row.update({'eventID': ev_seed, 'beatID': beat, 'optionID': None, 'speakerID': item['speaker'],
+                                'turn': item.get('turn')})
                     out[row['candidateID']] = row
+            for opt in scene.get('options', []):
+                for item in opt.get('reactions', []):
+                    cid = seed_mod.SPEAKER_CAST.get(item['speaker'])
+                    keyed = [(v['key'], v) for v in item.get('variants', []) if 'generated' in v]
+                    for key, source in ([('', item)] if 'generated' in item else []) + keyed:
+                        row = seed_mod.promoted_override(source, cid, doc['registers'][cid])
+                        # The slot tuple linesonly compares carries the cell's variant key in `stage` for a keyed
+                        # line (an override row is always a base cell, stage None), so a keyed cell never collides.
+                        row.update({'eventID': ev_seed, 'beatID': beat, 'optionID': f'{beat}.choice.{opt["key"]}',
+                                    'speakerID': item['speaker'], 'variantKey': key, 'stage': key or None})
+                        out[row['candidateID']] = row
     return out
 
 
@@ -992,6 +1043,31 @@ def _promotable(ctx, conn, cand_id):
     return cand, dec, state['reviews'], lines, run
 
 
+def _cell_item(cand, item, previous):
+    """The manuscript item a promoted cell becomes: a reaction item keeps the variants already under it, a keyed
+    line is {key, text, generated}, a beat line keeps its turn."""
+    kind, key = _field(cand, 'unit_kind', 'reaction'), _field(cand, 'variant_key', '')
+    if kind == 'beat_line':
+        item['turn'] = cand['slot_id']
+    elif key:
+        item = {'key': key, 'text': item['text'], 'generated': item['generated']}
+    elif previous is not None and previous.get('variants'):
+        item['variants'] = previous['variants']
+        item['generated']['replaced'] = {k: v for k, v in previous.items() if k != 'variants'}
+    return item
+
+
+def _place(container, idx, item, cand):
+    if idx is not None:
+        container[idx] = item
+    elif _field(cand, 'unit_kind', 'reaction') == 'beat_line':
+        order = _turn_order(item['turn'])
+        container.insert(next((i for i, line in enumerate(container)
+                               if line.get('turn') and _turn_order(line['turn']) > order), len(container)), item)
+    else:
+        container.append(item)
+
+
 def _promoted_item(cand, dec, reviews, run, lines, register, previous, at):
     if register not in lines:
         raise AgentqError('G044', f'promotion refused for candidate {cand["candidate_id"]}: lines have no '
@@ -1015,19 +1091,18 @@ def plan_promotion(ctx, conn, picked, at):
     slots = set()
     for cand, dec, reviews, lines, run in picked:
         doc = docs.setdefault(cand['event_id'], read_doc(lines_dir, cand['event_id']))
-        reactions, idx = manuscript_slot(doc, cand)
-        previous = reactions[idx] if idx is not None else None
+        container, idx = manuscript_slot(doc, cand, create=True)
+        previous = container[idx] if idx is not None else None
         item = _promoted_item(cand, dec, reviews, run, lines, doc['registers'][cand['cast_id']], previous, at)
-        if idx is None:
-            reactions.append(item)
-        else:
-            reactions[idx] = item
+        item = _cell_item(cand, item, previous)
+        _place(container, idx, item, cand)
         changed.add(cand['event_id'])
-        slots.add((cand['event_id'], cand['beat_id'], cand['option_id'], cand['cast_id'], cand['stage']))
+        slots.add(cell_key(cand))
         summary.append((cand['candidate_id'], 'replace' if previous else 'add',
                         previous.get('text') if previous else None, item['text']))
+    # An override row is always a base reaction cell; a promotion of that cell takes its place.
     ov_rows = [r for r in linesonly.load_rows(ctx.overrides_path)
-               if (r['eventID'], r['beatID'], r['optionID'], r['castID'], r['stage']) not in slots]
+               if ('reaction', r['eventID'], r['beatID'], r['optionID'], r['castID'], '') not in slots]
     lines_changes = {f'{_design(eid)}.json': dump_doc(docs[eid]) for eid in sorted(changed)}
     after, _staged = linesonly.stage(ctx.seed_dir, ctx.overrides_path, ov_rows, lines_dir=lines_dir,
                                      lines_changes=lines_changes)
@@ -1056,7 +1131,7 @@ def cmd_promote(ctx, ids, write_manuscript=False):
                 print('PROMOTE nothing to promote')
                 return 0
             picked = [_promotable(ctx, conn, int(i)) for i in sorted(set(ids))]
-            slots = [(c['event_id'], c['beat_id'], c['option_id'], c['cast_id'], c['stage']) for c, *_ in picked]
+            slots = [cell_key(c) for c, *_ in picked]
             if len(slots) != len(set(slots)):
                 raise AgentqError('G045', 'promotion refused: selected candidates share a slot')
             at = utc_now()
@@ -1074,11 +1149,12 @@ def cmd_promote(ctx, ids, write_manuscript=False):
                     fresh = store.require_candidate(c, cand['candidate_id'])
                     if fresh['review_status'] not in ('pending', 'approved'):
                         raise AgentqError('G031', f'candidate {cand["candidate_id"]} changed status')
+                    kind, ev, beat, slot, cast, key = cell_key(cand)
                     for occ in c.execute(
-                            "SELECT candidate_id FROM candidate WHERE event_id=? AND beat_id=? AND option_id=? AND "
-                            "cast_id=? AND stage IS ? AND review_status='approved' AND candidate_id<>?",
-                            (cand['event_id'], cand['beat_id'], cand['option_id'], cand['cast_id'], cand['stage'],
-                             cand['candidate_id'])):
+                            "SELECT candidate_id FROM candidate WHERE unit_kind=? AND event_id IS ? AND beat_id IS ? AND "
+                            "coalesce(slot_id, option_id) IS ? AND cast_id IS ? AND variant_key=? AND "
+                            "review_status='approved' AND candidate_id<>?",
+                            (kind, ev, beat, slot, cast, key, cand['candidate_id'])):
                         c.execute("UPDATE candidate SET review_status='superseded' WHERE candidate_id=?",
                                   (occ['candidate_id'],))
                         store.append_log(c, occ['candidate_id'], 'supersede', ctx.actor, at, 'gate promote')
@@ -1127,10 +1203,14 @@ def cmd_revert(ctx, cand_id, write_manuscript=False):
             if idx is None or (reactions[idx].get('generated') or {}).get('candidateID') != cand_id:
                 raise AgentqError('G051', f'revert refused: the manuscript slot does not hold candidate {cand_id}')
             previous = reactions[idx]['generated'].get('replaced')
+            current_variants = reactions[idx].get('variants')
             if previous is None:
+                if current_variants:
+                    raise AgentqError('G051', f'revert refused: candidate {cand_id} was added and now holds variant '
+                                              'lines; revert those first')
                 reactions.pop(idx)
             else:
-                reactions[idx] = previous
+                reactions[idx] = dict(previous, **({'variants': current_variants} if current_variants else {}))
             restored = (previous or {}).get('generated', {}).get('candidateID')
             name = f'{_design(cand["event_id"])}.json'
             after, _staged = linesonly.stage(ctx.seed_dir, ctx.overrides_path, linesonly.load_rows(ctx.overrides_path),
