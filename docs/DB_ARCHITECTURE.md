@@ -437,7 +437,7 @@ erDiagram
 | 표·열 | 한 줄 뜻 | 키 | 정본 여부 | 근거 |
 |---|---|---|---|---|
 | `stage_meaning.relation_ko` (콘텐츠, 새 열) | F134 관계 이름(5행). 비어 있던 표에 처음 값이 들어간다 | `stage` | 시드 정본, 내보내지 않음(production-only) | F134 |
-| `relation_consideration` (콘텐츠, 새 표) | 관계 종류별 덧붙임 한 문장(`senior`·`ta`, Claude 초안): `text_ko`, `source`(기획서 쪽·결정 ID), `drafted_by` | `relation` | 시드 정본, 내보내지 않음 | F151 |
+| `agent.db` `agent_run.relation_read` (새 열) | 히로인 × 사건 호출이 낸 `relationRead` 한 줄(이 사건에서 그녀가 플레이어를 대하는 자리). 실행 한 행에 한 줄, 그 실행의 후보는 `run_id`로 본다. 고정 표 글이 아니고 내보내지 않는다 | — | 대기열(생성 결과) | F151 |
 | `event_card` (콘텐츠, 새 표) | 승인 사건 카드: `contract`(`event_card.v1`), `body_json`(`carryIn`·진행·목적·감각·히로인별 상태와 바람·`speechPlan`), `skeleton_hash`·`scenes_hash`·`manuscript_hash`, `provenance_json` | `event_id`(→ `event`) | 시드 정본, 구조 표, 내보내지 않음 | F152, F158 |
 | `option_card` (콘텐츠, 새 표) | 승인 선택지 카드: `contract`(`option_card.v1`), `body_json`(`leadIn`·선택지마다 `playerAct`·`fit`·히로인별 `asks`·`feel`·`why`), `event_card_hash`, `provenance_json` | (`event_id`, `beat_id`)(→ `choice`) | 시드 정본, 구조 표, 내보내지 않음 | F152, F155 |
 | `agent.db` `card_candidate` (새 표) | 카드 초안과 사람 고침 판: `kind`(event_card · option_card), `event_id`, `beat_id`(NULL 허용), `draft_json`, `check_status`, `review_status`(pending · approved · rejected · stale), `input_hash`, `context_hash`, `run_id`, `revision_of` | `card_id` | 대기열(git 밖) | F142, F152 |
@@ -451,21 +451,21 @@ erDiagram
 - 카드 표 쓰기는 `card promote` job 하나(이전 바이트 백업 → 교체 → 대기열과 한 커밋, 멈추면 되돌림). 시드 카드 행을 손으로 고치지 않는다.
 - 카드 검사(대기열에서, 그리고 `yeardb check` 때 다시): 계약 판, `fit`·`feel` 값 목록, 편함/부담 방향 = `ruleDelta`(`closedByFocus`면 `neutral`), `leadIn` = `speechPlan`, 뼈대·장면·원고 해시 묶음.
 - 변형 키에는 그 칸이 선언한 축만(단계 비트가 아니면 `stage` 없음, 닿는 감정이 없으면 `given` 없음). 키가 있는 줄에는 같은 칸의 기본 줄(`''`)이 있어야 한다.
-- **DB-10:** 내보내기 모듈의 `EXPORT_PATHS`(콘텐츠 열 → `year.json` 경로) × `save_contract.FIELD_CLASSES`로 S·T·D·production-only를 낸다. `event_card`·`option_card`·`stage_meaning`·`relation_consideration`·`line_variant`는 production-only. 대응표에 없는 콘텐츠 열은 `db.tools.verify`가 실패한다. `impact.py` 구조 표 목록에 카드 표 둘을 더한다.
+- **DB-10:** 내보내기 모듈의 `EXPORT_PATHS`(콘텐츠 열 → `year.json` 경로) × `save_contract.FIELD_CLASSES`로 S·T·D·production-only를 낸다. `event_card`·`option_card`·`stage_meaning`·`line_variant`는 production-only. 대응표에 없는 콘텐츠 열은 `db.tools.verify`가 실패한다. `impact.py` 구조 표 목록에 카드 표 둘을 더한다.
 
 ### 마이그레이션 (계획)
 병합 순서가 설계서 17절대로일 때의 번호다. 셋 다 내보내기 바이트가 같다(`OUTPUT_CHANGE` 없음).
 
 | 번호 | 판 | 내용 | PR |
 |---|---|---|---|
-| 015 | 15→16 | `stage_meaning.relation_ko` 열과 5행, `relation_consideration` 표와 두 행 | 1 |
+| 015 | 15→16 | `stage_meaning.relation_ko` 열과 5행만 | 1 |
 | 016 | 16→17 | `event_card`·`option_card` 빈 표(행은 `card promote`가 씀) | 2 |
 | 017 | 17→18 | `event_line.variant_key` 열과 정렬 색인 교체 | 6 |
 
-agent DB: `card_candidate`, `candidate.variant_key`·`slot_id`, `context_hash`·`script_hash` 열(열기만 하면 자동, 더하기만), `unit_kind` CHECK 넓히기와 `option_id`·`cast_id` NULL 허용(SQLite는 표를 다시 만든다, PR 2).
+agent DB: `card_candidate`, `candidate.variant_key`·`slot_id`, `context_hash`·`script_hash` 열, `agent_run.relation_read`(열기만 하면 자동, 더하기만), `unit_kind` CHECK 넓히기와 `option_id`·`cast_id` NULL 허용(SQLite는 표를 다시 만든다, PR 2).
 
 ### 세이브 영향 (계획)
-카드 표·관계 표는 내보내지 않아 세이브와 무관하다. 반응 변형은 같은 노드 안의 `variants`(글 T)라 구조 지문이 그대로다. 감정 이동 결과는 선택지 아래 구조(S) 칸이라 구조 지문이 바뀌지만 ID 인벤토리는 그대로여서 추가형 이전이다. 런타임 상태(`occurrence.track[cid].emotion`, `reaction.given`)는 세이브 판 7에 더하기만 하고, 옛 세이브는 감정 없음·기본 줄로 연다.
+카드 표·관계 표·`relationRead`는 내보내지 않아 세이브와 무관하다. 반응 변형은 같은 노드 안의 `variants`(글 T)라 구조 지문이 그대로다. 감정 이동 결과는 선택지 아래 구조(S) 칸이라 구조 지문이 바뀌지만 ID 인벤토리는 그대로여서 추가형 이전이다. 런타임 상태(`occurrence.track[cid].emotion`, `reaction.given`)는 세이브 판 7에 더하기만 하고, 옛 세이브는 감정 없음·기본 줄로 연다.
 
 ## 3-4 등록 명령이 쓰는 표와 다시 만드는 것 (2026-11-28)
 

@@ -1,6 +1,6 @@
 {
  "_about": "Node graph of the production-DB flow shown by docs/design-book/db-graph.html. Update in the same PR whenever a tool, file, check code or data path changes (docs/process/DESIGN_REVIEW_PROCESS.md). text is Markdown.",
- "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review) · 원고 검토 관문(gate review → 사람 결정 CLI·협업 → gate promote → 원고, DB-06 manuscript_promote) · 관계 원본 relations.json · --route(Grok·Claude) · trial · 2026-11-28 배포 빈 설정 막기(SITE_CONFIG_EMPTY) · −5 반응 두 검토 경로(needs_second_review) · 2026-11-28 사건 표(event-table.json)와 히로인 첫 만남 사건 세이라(cast.12) 한 바퀴: scene-gen → 원고 → generate → gate review·read → 협업 → 시드 · 2026-11-28 편집자 읽기 국소 수정(localedit, editor_reading.v3, 모든 판 함께, 행동 진술 sameAction, revise_rejected_overedit) · 모델 맥락 editing-rules(읽기·생성 같은 글) · 생성 프롬프트 v6(−5 서운함) · gate withdraw · 2026-11-28 등록 명령(register heroine/event: 사건 표 → 템플릿 → 줄 껍데기 → 관계 원본 → 재생성 → 저장 호환 초안) · 사전 점검 한 줄(db.tools.verify) · 협업 사이트 장 규칙이 사건 표에서 나옴(collab_chapters 조회표, chapters check/sync) · 줄 그래프(2026-11-29): 사건 하나 → 히로인 반응 대사 전부(LangGraph, 호출 수 노드별 기록; 기본 길은 v5 때의 길: v5 프롬프트·초안 하나·검토는 걸러내기(실패는 한 번 다시 쓰기, 점수 ≤ 3은 사람 확인)·읽기 v7 = v1의 글, 묶지 않음; 호출·시간·토큰·캐시 적중 기록) · 검토 v3(점수 계급마다 기준, 자연스러움 축) · graph_run·graph_step·graph_candidate · 후보 unit_kind · 읽기 필터(현재 프롬프트 v7) · decidedBy · 2026-11-30 설계 PR 0(계획, 점선): F134 관계 표 · 카드 단계(사건 카드 → 선택지 카드) · 카드 저장 · 줄 맥락 contextHash(히로인 × 사건 1회, 검토·읽기 같은 해시) · 변형 키 길(stage · given → variant_for) · DB-09·10 계획 · 2026-11-30 PR #67 검토 반영: F149~F157 확인, carryIn(F158), 사건 본문 계획·발화 계획·beat_line·히로인 순서(F159), 승인 카드는 시드 표 event_card·option_card",
+ "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review) · 원고 검토 관문(gate review → 사람 결정 CLI·협업 → gate promote → 원고, DB-06 manuscript_promote) · 관계 원본 relations.json · --route(Grok·Claude) · trial · 2026-11-28 배포 빈 설정 막기(SITE_CONFIG_EMPTY) · −5 반응 두 검토 경로(needs_second_review) · 2026-11-28 사건 표(event-table.json)와 히로인 첫 만남 사건 세이라(cast.12) 한 바퀴: scene-gen → 원고 → generate → gate review·read → 협업 → 시드 · 2026-11-28 편집자 읽기 국소 수정(localedit, editor_reading.v3, 모든 판 함께, 행동 진술 sameAction, revise_rejected_overedit) · 모델 맥락 editing-rules(읽기·생성 같은 글) · 생성 프롬프트 v6(−5 서운함) · gate withdraw · 2026-11-28 등록 명령(register heroine/event: 사건 표 → 템플릿 → 줄 껍데기 → 관계 원본 → 재생성 → 저장 호환 초안) · 사전 점검 한 줄(db.tools.verify) · 협업 사이트 장 규칙이 사건 표에서 나옴(collab_chapters 조회표, chapters check/sync) · 줄 그래프(2026-11-29): 사건 하나 → 히로인 반응 대사 전부(LangGraph, 호출 수 노드별 기록; 기본 길은 v5 때의 길: v5 프롬프트·초안 하나·검토는 걸러내기(실패는 한 번 다시 쓰기, 점수 ≤ 3은 사람 확인)·읽기 v7 = v1의 글, 묶지 않음; 호출·시간·토큰·캐시 적중 기록) · 검토 v3(점수 계급마다 기준, 자연스러움 축) · graph_run·graph_step·graph_candidate · 후보 unit_kind · 읽기 필터(현재 프롬프트 v7) · decidedBy · 2026-11-30 설계 PR 0(계획, 점선): F134 관계 표 · 카드 단계(사건 카드 → 선택지 카드) · 카드 저장 · 줄 맥락 contextHash(히로인 × 사건 1회, 검토·읽기 같은 해시) · 변형 키 길(stage · given → variant_for) · DB-09·10 계획 · 2026-11-30 PR #67 검토 반영: F149~F157 확인, carryIn(F158), 사건 본문 계획·발화 계획·beat_line·히로인 순서(F159), 승인 카드는 시드 표 event_card·option_card · F151 두 번째 고침: 선배·조교 고려는 relationRead로 생성(relation_consideration 없음)",
  "columns": [
   20,
   270,
@@ -1438,7 +1438,7 @@
    "col": 0,
    "y": 1280,
    "title": "F134 관계 표",
-   "sub": "stage_meaning.relation_ko · 계획 PR 1",
+   "sub": "stage_meaning.relation_ko 5행 · 계획 PR 1",
    "kind": "seed",
    "planned": true,
    "in": [],
@@ -1448,7 +1448,7 @@
      "type": "seed"
     }
    ],
-   "text": "**계획(설계 PR 0, F134).** 호감 단계 0·20·40·60·80 → 처음 보는 사이 · 얼굴과 이름을 아는 사이 · 편한 친구 · 호감 있는 친구 · 썸. 모든 히로인에게 같고 선배·조교는 덧붙임 한 문장(Claude 초안, 기획서 3·8쪽과 관계 원본·F20·F41·F42 근거, Founder 수정 가능, 시드 `relation_consideration`, F151). 말투 수준 규칙(F33~F43)과 따로다. 비어 있던 시드 표 `stage_meaning`에 `relation_ko` 열로 두고 `relations.spec()`이 `relationStages`·`relationConsideration`으로 준다. 내보내지 않는다. 설계서 `docs/design/generation-frame/README.md` 4절."
+   "text": "**계획(설계 PR 0, F134·F151).** 호감 단계 0·20·40·60·80 → 처음 보는 사이 · 얼굴과 이름을 아는 사이 · 편한 친구 · 호감 있는 친구 · 썸. 모든 히로인에게 같은 5행이고 관계 종류별 문장은 없다. 말투 수준 규칙(F33~F43)과 따로다. 비어 있던 시드 표 `stage_meaning`에 `relation_ko` 열로 두고(마이그레이션 015) `relations.spec()`이 `relationStages`로 준다. 내보내지 않는다. 선배·조교 고려는 고정 문장이 아니라 히로인 × 사건 호출이 `relationRead`로 생성한다(줄 맥락 노드). 설계서 `docs/design/generation-frame/README.md` 4절."
   },
   {
    "id": "cardgen",
@@ -1530,7 +1530,7 @@
      "type": "agent"
     }
    ],
-   "text": "**계획(F135·F136·F141·F146·F158·F159).** 그래프 `context` 노드가 블록 1 계약(역할극 틀 · 반응 형태 목록 · 출력 형식) → 2 성격(페르소나 요약 · 말투) → 3 관계 표(+ 선배·조교 덧붙임) → 4 사건 카드(그 히로인의 `carryIn`을 앞에, 진행과 넘김, 발화 계획) → 5 선택지 카드(이 히로인 몫 + `leadIn`) → 6 대본(앞 순서 히로인이 쓴 줄, 안 쓴 차례는 요지) → 7 요청(본문 차례 · 도입 · 선택지 × 변형 키 · 결론)을 묶는다. `contextHash` = 블록 1~5 + 프롬프트 ID(검토 v4·읽기 v8이 같아야 함, 다르면 `CONTEXT_MISMATCH`), `scriptHash` = 블록 6(바뀌면 「대본 바뀜」 표시만). 생성은 **히로인 하나 × 사건 전체 1회**(`heroine_reaction.v10`, 출력 판 5: 본문 줄 `beat_line`·도입·반응·결론). 한 사건 안은 `@main` → `@a` → `@b` → 등장 순위로 차례로, 사건끼리는 나란히."
+   "text": "**계획(F135·F136·F141·F146·F158·F159).** 그래프 `context` 노드가 블록 1 계약(역할극 틀 · 반응 형태 목록 · 출력 형식) → 2 성격(페르소나 요약 · 말투) → 3 관계 표(모두 같은 5행) + 그 히로인의 관계 종류·달·단계 범위(데이터만) → 4 사건 카드(그 히로인의 `carryIn`을 앞에, 진행과 넘김, 발화 계획) → 5 선택지 카드(이 히로인 몫 + `leadIn`) → 6 대본(앞 순서 히로인이 쓴 줄, 안 쓴 차례는 요지) → 7 요청(본문 차례 · 도입 · 선택지 × 변형 키 · 결론)을 묶는다. `contextHash` = 블록 1~5 + 프롬프트 ID(검토 v4·읽기 v8이 같아야 함, 다르면 `CONTEXT_MISMATCH`), `scriptHash` = 블록 6(바뀌면 「대본 바뀜」 표시만). 생성은 **히로인 하나 × 사건 전체 1회**(`heroine_reaction.v10`, 출력 판 5: `relationRead` 한 줄 + 본문 줄 `beat_line`·도입·반응·결론). `relationRead`는 이 사건에서 그녀가 플레이어 앞에 어떻게 서 있나를 같은 호출이 생성한 것으로, `agent_run.relation_read`에 저장되고 사이트·검토·읽기가 본다(고정 표 글 아님, F151). 한 사건 안은 `@main` → `@a` → `@b` → 등장 순위로 차례로, 사건끼리는 나란히."
   },
   {
    "id": "variantkey",
