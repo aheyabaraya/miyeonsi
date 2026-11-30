@@ -2,6 +2,8 @@
 
 ## 검토·병합 순서
 
+> **PR 1~8 기록 · 지금 순서는 model-context 17절:** 아래는 2026-11-25 무렵의 PR 1~8 순서·병합 기록·그 뒤 제작 순서다. 지금 구현 순서(설계 PR 0 #67 뒤 PR 1~9)는 [공유 모델 맥락 장](docs/design-book/parts/model-context.md) 「PR 순서」와 [설계서 17절](docs/design/generation-frame/README.md)에 있다.
+
 넓은 범위부터, 다른 PR이 기대는 것부터 연다. 하나씩 검토하고 병합한다(F24).
 
 ```mermaid

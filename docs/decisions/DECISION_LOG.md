@@ -66,6 +66,15 @@
 - **근거:** 2026-11-26 커맨더를 통한 Founder 요청, [협업 사이트 v2 설계](../design/collab-tool/README.md).
 - **실행 경계:** 이번 브랜치는 로컬 구현·문서·커밋만 한다. Supabase 적용, Vercel 배포, 실제 송수신, PR 공개·병합은 수행하지 않았다.
 
+## 2026-11-29 — #63의 국소 수정·편집 규칙을 기본 길에서 되돌린다 (기록 2026-11-30)
+
+- **#63이 더한 것:** 읽기 `editor_reading.v3`의 span 국소 수정(판마다 `{span, to, draftVerb, editedVerb, sameAction}`)과 그 검사 `localedit`(`db/tools/agentq/localedit.py`, 넘치면 `revise_rejected_overedit`), 모델 맥락 묶음에 고정한 편집 규칙 글 E1~E8(`docs/design/model-context/editing-rules.md`, 읽기·생성 패킷의 `sceneContext.modelContext`), 생성 프롬프트 `heroine_reaction.v6`(−5 서운함, E8을 가리킴).
+- **결정:** 2026-11-29 줄 그래프 PR(#66)에서 Founder가 span 수정, 프롬프트 덧붙임(v6, −5 한 문장의 v8), 사건 한 번 배치(생성 `heroine_reaction.v7`, 읽기 `editor_reading.v4`), 검토자가 초안 셋 중 고르기(best of 3)를 되돌렸다. 기본 길은 v5 때의 길이다.
+- **지금 기본 길:** 사건 표 → 장면 패킷 v3(편집 규칙 블록 없음) → 생성 `heroine_reaction.v5`(히로인 × 비트마다 초안 하나) → 형식·말투·점수·꼬리표 검사 → 자동 검토 `manuscript_gate.v3`(걸러내기만, −5는 Claude 경로도, F127) → 읽기 `editor_reading.v7`(후보마다 1회, 판마다 고친 줄 전체, 사이트의 제안 줄) → `gate export` → 협업 사이트 → `collab pull --accept-reviews` → `gate promote` → 원고 `lines/*.json` → `seed-scenes` → `yeardb export` → 게임. 줄 그래프(#66)가 생성부터 승격까지 감싼다.
+- **기록된 이유:** 사건 한 번 생성·읽기는 줄이 덜 자연스러웠다. −5 한 문장(v8)은 줄이 감정을 이름으로 말하게 했다(`db/tools/agentq/packet.py` 머리 주석).
+- **남은 것:** #63의 코드·프롬프트(v3·v6)·읽기 기록과 배치 코드(`batch.py`·`readbatch.py`)는 옛 실행을 위해 남는다(`gate read --reading-prompt editor_reading.v3`, `--drafts N`). v8 파일은 기록으로만 남고 불러오지 않는다. 사이트와 `gate export`는 v7 읽기만 쓴다.
+- **근거:** F146(효율: 검토는 걸러내기만, 초안은 하나), [줄 그래프 장](../design-book/parts/line-graph.md), [국소 수정 장](../design-book/parts/local-edit-revisions.md) 머리 상태, [줄 그래프 실행 기록](../portfolio/2026-11-29-line-graph.md). F 번호는 따로 두지 않았다.
+
 ## 2026-11-30 — 공유 모델 맥락과 확장 생성 틀 (설계 PR 0, F134~F157)
 
 - **결정:** Founder가 공유 맥락 결정 F134(관계 표)·F135(사건 카드 → 선택지 카드 → 대사)와 생성 단위(히로인 하나 × 사건 전체, F136)를 정했고, 말하는 사람(F137), 감정 이동 고침(F138), 단계 비트 풀기(F139), 확장 가능한 변형 키(F140), 관문이 같은 맥락을 읽기(F141), 카드 저장(F142), 협업 사이트(F143), 본문 생성기(F144), DB-09·DB-10을 지금 닫기(F145), 효율(F146), 빈칸만 생성(F147), 시험 사건 7월·모아(F148)를 요청했다. 설계 PR 0이 이것을 계약으로 적었다. 설계가 권하고 Founder 확인을 기다리는 것은 F149~F157(게임에 감정 이동 켜기, 실제 준 점수 키, 첫 만남 전 관계 이름과 선배·조교 덧붙임, 카드 파일, DB-09 거울 은퇴와 DB-10 분류, Q4 같은 호출, 본문 호출 나눔, 점수에 따른 선택지는 틀만, 키 글 형식)이다.

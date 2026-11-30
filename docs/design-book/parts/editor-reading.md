@@ -5,7 +5,7 @@
 
 ## 한눈에
 
-> **2026-11-29 상태:** 기본 읽기 프롬프트는 `editor_reading.v7`다(= v5 때의 읽기 `editor_reading.v1`의 글, 답을 설명하는 줄만 말투 판마다 고친 줄로 바꿈; v6은 영어 가이드 문장을 더한 판): 후보마다 모델 1회, `revise`이면 후보가 가진 모든 판의 전체 수정 줄을 쓴다(v1의 방식을 모든 판으로). span 수정 검사(v3)와 사건 한 번 읽기(v4)는 기본이 아니다. 사이트와 `gate export`는 v7 읽기만 쓴다. [line-graph](line-graph.md) 참고.
+> **2026-11-29 상태:** 기본 읽기 프롬프트는 `editor_reading.v7`다(= v5 때의 읽기 `editor_reading.v1`의 글, 답을 설명하는 줄만 말투 판마다 고친 줄로 바꿈; v6은 영어 가이드 문장을 더한 판): 후보마다 모델 1회, `revise`이면 후보가 가진 모든 판의 전체 수정 줄을 쓴다(v1의 방식을 모든 판으로). span 수정 검사(v3)와 사건 한 번 읽기(v4)는 기본이 아니다. 사이트와 `gate export`는 v7 읽기만 쓴다. [line-graph](docs/design-book/parts/line-graph.md) 참고.
 
 Founder 결정(2026-11-28):
 
@@ -21,11 +21,11 @@ flowchart TB
     P["패킷 v3"] --> G["generate"] --> K["형식 · 말투 · 점수"]
   end
   subgraph READ["편집자 읽기 (새)"]
-    M["맥락 묶음 색인<br/>28 원본 sha256"] -.-> RD
+    M["맥락 묶음 색인<br/>28 원본 sha256<br/>v3만 · 기본 v7은 읽지 않음"] -.-> RD
     K --> RD["gate read<br/>사건 원고 전체 + 자리 + 페르소나 + 관계 + 규칙 방향"]
     RD --> V{"판정"}
     V -- pass --> OK["통과"]
-    V -- revise --> RV["제안 줄 → 말투·규칙 검사"]
+    V -- revise --> RV["제안 줄 → 말투·규칙 검사<br/>기본 v7: 판마다 고친 줄 전체"]
     RV -- pass·warn --> OK
     RV -- fail --> NO["내보내지 않음"]
     V -- reject --> NO
@@ -37,13 +37,13 @@ flowchart TB
 ```mermaid
 sequenceDiagram
   participant G as gate read
-  participant M as 맥락 묶음
+  participant M as 맥락 묶음 (v3만)
   participant Q as 모델 (grok-4.6 xhigh)
   participant V as 말투·규칙 검사
   participant S as gate_reading
-  G->>M: load(groups) — 드리프트면 중단
+  G->>M: load(groups) — 드리프트면 중단 (v3만, 기본 v7은 규칙을 읽지 않음)
   G->>Q: 패킷 (사건 원고, 자리, 페르소나, 관계, ruleDelta·tag)
-  Q-->>G: {reading, verdict, edits}  (v2: 판마다 span·to, 국소 수정 · local-edit-revisions 장)
+  Q-->>G: {reading, verdict, edits}  (기본 v7: 판마다 고친 줄 전체 · span·to 국소 수정은 v3만, local-edit-revisions 장)
   G->>G: validate_reading (E002–E008)
   alt revise
     G->>V: 제안 줄을 기본 판에 넣어 검사
@@ -52,9 +52,11 @@ sequenceDiagram
   G->>S: INSERT (lines_sha256 + 실행 ID + 입력·출력 해시)
 ```
 
-## 이번에 바뀐 점 (국소 수정 · 2026-11-28)
+## 이번에 바뀐 점 (국소 수정 · 2026-11-28) (2026-11-29 되돌림)
 
-읽기의 수정은 이제 줄 전체가 아니라 **판마다 `{span, to, draftVerb, editedVerb, sameAction}`**이고, 한 파서가 초안에 끼워 만든 뒤 국소 수정·행동 진술 검사(`localedit`)를 거친다. 넘치면 초안을 둔다(`revise_rejected_overedit`). 모델이 지키는 규칙은 모델 맥락 묶음의 한 글(`editing-rules`)에서 읽는다. 자세한 것은 [국소 수정 장](local-edit-revisions.md).
+> 아래는 v3만의 길이다. 기본 읽기 `editor_reading.v7`은 규칙 글(`editing-rules`)을 읽지 않고, `revise`이면 판마다 고친 줄 전체를 돌려준다. span 답과 `localedit` 검사는 `--reading-prompt editor_reading.v3`일 때만 쓴다.
+
+읽기의 수정은 이제(v3만) 줄 전체가 아니라 **판마다 `{span, to, draftVerb, editedVerb, sameAction}`**이고, 한 파서가 초안에 끼워 만든 뒤 국소 수정·행동 진술 검사(`localedit`)를 거친다. 넘치면 초안을 둔다(`revise_rejected_overedit`). 모델이 지키는 규칙은 모델 맥락 묶음의 한 글(`editing-rules`)에서 읽는다. 자세한 것은 [국소 수정 장](docs/design-book/parts/local-edit-revisions.md).
 
 ## 바뀐 것
 

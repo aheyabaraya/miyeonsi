@@ -5,6 +5,8 @@
 
 ## 한눈에
 
+> **현재 상태(2026-11-30):** 아래 왕복은 2026-11-28 시험 때의 길이다(`review approve` → 승인 원본 → `gate review`). 지금 기본 길은 사건 표 → 장면 패킷 v3 → 생성 `heroine_reaction.v5`(히로인 × 비트마다 초안 하나) → 형식·말투·점수 검사 → 자동 검토 `manuscript_gate.v3`(걸러내기만, −5는 Claude도, F127) → 읽기 `editor_reading.v7`(판마다 고친 줄 전체, 사이트의 제안 줄) → `gate export` → 협업 사이트 → `collab pull --accept-reviews` → `gate promote` → 원고 `lines/*.json` → `seed-scenes` → `yeardb export` → 게임이고, 줄 그래프(#66)가 생성부터 승격까지 감싼다. 줄 그래프 길에는 `review approve`(승인 원본) 단계가 없다. [줄 그래프 장](docs/design-book/parts/line-graph.md) · [원고 검토 관문 장](docs/design-book/parts/review-gate.md) · [제작 흐름](docs/design-book/parts/production.md)
+
 Founder 결정(2026-11-28): **관계·말투 시점은 히로인 16명 모두 미리 지정하고, 생성 앞단에서 처리한다**(F132). 이 PR은 두 가지를 한다.
 
 1. 관계 원본(`db/voice/relations.json`)에 확인된 세 배역(새얀·루아·나츠)만 적고, 나머지 13명은 **`pendingCasts`에 `unknown`과 질문으로** 둔다. 기획서·시드에 관계가 없어 추측하지 않았다.

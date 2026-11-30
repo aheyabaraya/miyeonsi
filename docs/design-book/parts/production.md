@@ -2,25 +2,30 @@
 
 ## 대사가 만들어지는 길
 
-에이전트는 제작할 때만 돈다(F3). 결과는 검사를 통과하고 사람이 승인해야 시드에 들어간다. 시드가 정본이다.
+에이전트는 제작할 때만 돈다(F3). 결과는 검사·자동 검토·읽기를 지나 사람이 결정해야 원고(`lines/*.json`)에 올라가고, 시드는 원고에서 다시 만든다. 시드가 정본이다. 점수는 언제나 규칙 값이고 대사만 올라간다.
+
+지금 기본 길(2026-11-29 되돌림 뒤, [줄 그래프 장](docs/design-book/parts/line-graph.md)): 줄 그래프(#66)가 생성부터 승격까지를 한 번의 실행으로 감싼다.
 
 ```mermaid
-sequenceDiagram
-  participant T as 유형·말투 문서
-  participant P as 장면 패킷
-  participant A as 히로인 에이전트
-  participant I as ingest 검사
-  participant H as 사람 검토
-  participant S as 시드(정본)
-  participant G as 게임 파일(판 5)
-  T->>P: 성격·말투 판 해시
-  P->>A: 사건·비트·선택지 3개·등장·말투 수준
-  A->>I: 반응 한 줄 + 감정 꼬리표
-  I->>I: 형식 → 말투 → 점수 규칙 대조
-  I->>H: 통과한 반응 초안
-  H->>S: 승인된 대사만(점수는 적지 않음)
-  S->>G: 내보내기(구조 + 글 표, 이름 토큰 풀기)
+flowchart TB
+  ET["사건 표<br/>event-table.json"] --> CTX["장면 패킷 v3<br/>장면 맥락 · 규칙 점수 · 관계 · 페르소나 · 말투"]
+  subgraph LG["줄 그래프 (#66, LangGraph)"]
+    GEN["생성 · 히로인 × 비트마다 1회<br/>heroine_reaction.v5 · 초안 하나"] --> CHK["검사<br/>형식 · 말투 · 점수 · 꼬리표"]
+    CHK --> REV["자동 검토 · manuscript_gate.v3<br/>걸러내기만 · −5는 Claude도 (F127)"]
+    REV --> RD["읽기 · editor_reading.v7<br/>판마다 고친 줄 전체 = 제안 줄"]
+    RD --> EXP["gate export"]
+    EXP --> SITE["협업 사이트<br/>사람: 통과 · 고쳐서 통과 · 거절"]
+    SITE --> PULL["collab pull --accept-reviews"]
+    PULL --> PRO["gate promote job"]
+  end
+  CTX --> GEN
+  PRO --> MS["원고<br/>lines/*.json"]
+  MS --> SS["seed-scenes → 시드(정본)"]
+  SS --> YX["yeardb export<br/>구조 + 글 표(판 5)"]
+  YX --> G["게임"]
 ```
+
+다음 틀(**계획**, 설계만 #67 병합 · 구현 전 PR 1~9): [공유 모델 맥락 · 확장 생성 틀](docs/design-book/parts/model-context.md). 사건 카드 → 선택지 카드 → 히로인 × 사건 생성으로 바뀐다.
 
 ## 바꿀 때
 

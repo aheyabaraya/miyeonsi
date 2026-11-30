@@ -2,6 +2,8 @@
 
 ## 한눈에
 
+> **현재 상태(2026-11-30):** 아래 흐름은 이 장을 쓸 때(#53)의 길이다(`review approve` → 승인 원본 `agent-approved.jsonl` → `seed-scenes`). 지금 기본 길은 사건 표 → 장면 패킷 v3 → 생성 `heroine_reaction.v5`(히로인 × 비트마다 초안 하나) → 형식·말투·점수 검사 → 자동 검토 `manuscript_gate.v3`(걸러내기만, −5는 Claude도, F127) → 읽기 `editor_reading.v7`(판마다 고친 줄 전체, 사이트의 제안 줄) → `gate export` → 협업 사이트 → `collab pull --accept-reviews` → `gate promote` → 원고 `lines/*.json` → `seed-scenes` → `yeardb export` → 게임이고, 줄 그래프(#66)가 생성부터 승격까지 감싼다. 줄 그래프 길에는 `review approve`(승인 원본) 단계가 없다. [줄 그래프 장](docs/design-book/parts/line-graph.md) · [원고 검토 관문 장](docs/design-book/parts/review-gate.md) · [제작 흐름](docs/design-book/parts/production.md)
+
 Founder 목표(2026-11-27): 프로토타입은 「콘텐츠를 자동으로 만들 수 있는가」를 보는 것이다. 지금까지 공통 사건 4개의 장면과 350줄은 Claude 하위 작업이 지시를 받아 써서 시드 원고에 바로 넣었다. 이 장은 **우리 스크립트 + AI**가 같은 입력으로 만들고, 말투 규칙을 적용하고, 출력을 우리 스키마로 검사하고, 시드 → 내보내기 → 게임까지 가는 길을 한 줄로 이었다. 새 길은 만들지 않았다. 원래 있던 단계(`packet` → `loom-agent run` → `ingest` → `review`)를 이어 붙이고 빈 곳(페르소나, 규칙 점수, 장면 맥락, 승인 시드, 중단 복구, 실행기)을 채웠다.
 
 ```mermaid
@@ -43,7 +45,7 @@ flowchart TB
 | `situation`, `sceneContext.situationKo`·`moodKo`·`clock`·`weather`·`location`·`present[].role` | `scenes.json` (`eventsys scenes --block`과 같은 함수) | 장면 맥락 v1 계약 그대로([README 4절](docs/design/scene-fill/README.md)) |
 | `sceneContext.earlierInEvent` | 같은 사건 앞 장면의 상황 글 | 플레이어가 고른 것은 넣지 않음(한 갈래) |
 | `sceneContext.beatBody`·`choicePrompt`·`otherSpeakersByOption` | content.db(시드) 그 비트의 본문·선택 질문, 같은 선택지의 다른 화자 반응 | 반응이 앞뒤와 맞게. 대상 히로인의 기존 줄은 넣지 않음(새로 씀) |
-| `sceneContext.modelContext` | 모델 맥락 묶음 그룹 `rules.editing`(`modelctx.block`) | 고치는 규칙 한 글(`editing-rules`, E1~E8)의 글과 sha256. 프롬프트는 −5 서운함·판마다 말투·낱말 고르기 규칙을 되풀이하지 않고 이 글을 가리킨다. 글이 바뀌면 입력 해시가 바뀐다 |
+| `sceneContext.modelContext` | 모델 맥락 묶음 그룹 `rules.editing`(`modelctx.block`) | **v6·v7 배치 전용, 기본 아님(2026-11-29 되돌림)**: 기본 `heroine_reaction.v5` 패킷에는 이 칸이 없다. 고치는 규칙 한 글(`editing-rules`, E1~E8)의 글과 sha256. 프롬프트는 −5 서운함·판마다 말투·낱말 고르기 규칙을 되풀이하지 않고 이 글을 가리킨다. 글이 바뀌면 입력 해시가 바뀐다 |
 | `castBinding`, `present[].castID·name·roleMBTI` | 시드 `event_slot_candidate`, `speaker.name`, `cast.role_mbti` | 이름은 멤버 자산(이름)뿐. 성격은 넣지 않음 |
 | `options[].ruleDelta`·`ruleTag` | `agent_rule` → `rules.score`(`score_table.cell`) | 장면 채우기 작가가 받았던 점수 표와 같은 값. 점수는 여전히 규칙이 정함 |
 | `speechTiers`·`affectionStage`·`relation`·`month` | `eventsys ranges` | 말투 수준마다 한 줄 |

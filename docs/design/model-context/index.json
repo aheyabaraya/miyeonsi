@@ -1,6 +1,6 @@
 {
  "schema": "miyeonsi.model_context.v1",
- "packHash": "e8a03d461cc7c56597f41726917e26558b416768d3d3e964a2f226f94194fca1",
+ "packHash": "a4b1845db879d4dc111726b46e10a4be141a19dd34942b695245c2ee0ddc6f94",
  "sources": [
   {
    "id": "gdd.extracted",
@@ -22,8 +22,8 @@
    "id": "decision-index",
    "group": "rules.decisions",
    "path": "docs/DECISIONS.md",
-   "sha256": "37b96c716a7f9970c30d7cf390adc6032dc47dfade85e763f6e747e5283e87aa",
-   "bytes": 19367,
+   "sha256": "7abe78236da0ac7ea30b97dab332c6f79c84b423773bb75e7600e5ed6a629833",
+   "bytes": 19878,
    "note": "현재 결정 정본."
   },
   {
@@ -38,8 +38,8 @@
    "id": "scoring",
    "group": "rules.events",
    "path": "docs/design-book/parts/scoring.md",
-   "sha256": "bcbe93c24457267d8495fdb9b91f8726b4d54628ab0d70ff9121a12aba1768e5",
-   "bytes": 1059,
+   "sha256": "93943deea705b20bda8753316b9e072050e4a2d1ad06c71c18099ee0dc20d000",
+   "bytes": 1557,
    "note": "점수 규칙: 비트마다 ±5·0, 점수는 규칙 값."
   },
   {
