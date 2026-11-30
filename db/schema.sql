@@ -1,4 +1,4 @@
--- seed_format_version: 17
+-- seed_format_version: 18
 -- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
 --
 -- Status: design candidate, 2026-11-25. Seed format 12 (F16/F17/F23 + F20 speech-tier variants).
@@ -212,6 +212,15 @@ CREATE TABLE rule_quick_ending (
   min_affection INTEGER NOT NULL CHECK (min_affection BETWEEN 0 AND 100),
   note TEXT,
   source TEXT
+);
+
+-- One row: how many heroines answer a choice out loud (EV35, Founder 2026-11-25 RC13-RC15; seed 18).
+-- Exported as rules.reactionSpeakers only when the content has reaction lines (event_line.reaction_cast_id).
+CREATE TABLE rule_reaction_speaker (
+  id           INTEGER PRIMARY KEY CHECK (id = 1),
+  max_speakers INTEGER NOT NULL CHECK (max_speakers BETWEEN 1 AND 5),
+  note         TEXT,
+  source       TEXT
 );
 
 -- Starting affection by player MBTI × heroine MBTI (16×16 = 256 rows) · 기획서 p.14 colour chart
@@ -570,15 +579,27 @@ CREATE TABLE event_line (
   text           TEXT NOT NULL,
   base_tier      TEXT CHECK (base_tier IN ('polite','casual')),
   emotion_tag    TEXT REFERENCES emotion(emotion_id),
-  stage          INTEGER CHECK (stage IN (0, 20, 40, 60, 80)),
+  stage          INTEGER CHECK (stage IN (0, 20, 40, 60, 80)),   -- mirror of the variant key's stage axis
   text_key       TEXT,
   condition_id   INTEGER UNIQUE REFERENCES condition(condition_id),
+  -- Generation frame PR 6 (seed 18, F157): the variant key `axis=value|axis=value` (registry order,
+  -- db/tools/agentq/variants.py); '' = the base line. A keyed line is folded into its base reaction line.
+  variant_key    TEXT NOT NULL DEFAULT '',
+  -- The heroine whose EV35 reaction to the option this line is (exported as reactionOf); NULL = ordinary line.
+  reaction_cast_id TEXT REFERENCES "cast"(cast_id),
   CHECK ((section = 'response') = (option_id IS NOT NULL)),
   CHECK ((section = 'reason_variant') = (reason_variant IS NOT NULL)),
+  CHECK (reaction_cast_id IS NULL OR section = 'response'),
+  CHECK (variant_key = '' OR reaction_cast_id IS NOT NULL),
+  CHECK ((stage IS NULL) = (instr('|' || variant_key || '|', '|stage=') = 0)),
+  CHECK (stage IS NULL OR instr('|' || variant_key || '|', '|stage=' || stage || '|') > 0),
   FOREIGN KEY (option_id, event_id) REFERENCES choice_option(option_id, event_id)
 );
 CREATE UNIQUE INDEX event_line_order ON event_line(
-  event_id, coalesce(beat_id,''), section, coalesce(option_id,''), coalesce(reason_variant,''), coalesce(stage,-1), seq);
+  event_id, coalesce(beat_id,''), section, coalesce(option_id,''), coalesce(reason_variant,''), variant_key, seq);
+-- One reaction line per option, heroine and variant key (the runtime's `One reaction line per option and heroine`).
+CREATE UNIQUE INDEX event_line_reaction ON event_line(option_id, reaction_cast_id, variant_key)
+  WHERE reaction_cast_id IS NOT NULL;
 
 -- Speech-tier wording variants. Never exported to year.json (F20 / K1).
 CREATE TABLE line_variant (
