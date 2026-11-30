@@ -994,38 +994,41 @@ v1 기록(2026-11-26): `apply-changeset` 11개 연산 성공과 복원, 옛 `--g
 - 규칙 점수가 없는 선택지(`ruleDelta`가 null: 기억 선택지 등)는 생성 패킷에서 뺀다. 모델이 없는 점수를 답하다 F005를 내던 일(2026-11-29 첫 되돌림 판의 실제 실행: 7월 b2 세 호출, 루아는 재시도도 틀려 두 줄이 비었다)이 없고, 그 선택지는 보고에 `NOT_GENERATED`로 이유와 함께 적힌다. 그래프 밖의 `generate` 명령은 옛 패킷(모든 선택지)을 그대로 쓴다.
 - 이 PR은 게임 규칙·세이브 구조를 바꾸지 않는다. 본문(도입·비트 서술·선택지 글·결론) 생성은 만들지 않는다.
 
-## 공유 모델 맥락 · 확장 생성 틀 (설계 PR 0, 2026-11-30) · 브랜치 `claude/model-context-frame-403fda` · 기준 `514a1e2`(PR #66 위)
+## 공유 모델 맥락 · 확장 생성 틀 (설계 PR 0, 2026-11-30, Founder 검토 반영) · 브랜치 `claude/model-context-frame-403fda` · 기준 `514a1e2`(PR #66 위)
 
-한 줄 요약: 한 틀이 사건 → 선택지와 대사 → 호감 점수 → 점수에 따라 달라지는 대사까지 만들고 협업 사이트를 거쳐 게임으로 보낸다. 이 절은 **설계만** 적는다. 아래 기능은 모두 미구현이고 구현 PR 1~9가 하나씩 채운다(설계서 17절). 설계서: [generation-frame](../design/generation-frame/README.md). 설계도 장: [model-context](../design-book/parts/model-context.md).
+한 줄 요약: 한 틀이 사건 → 선택지와 대사 → 호감 점수 → 점수에 따라 달라지는 대사까지 만들고 협업 사이트를 거쳐 게임으로 보낸다. 뒤 단계는 앞 단계의 맥락을 물려받는다(F158). 이 절은 **설계만** 적는다. 아래 기능은 모두 미구현이고 구현 PR 1~9가 하나씩 채운다(설계서 17절). 설계서: [generation-frame](../design/generation-frame/README.md). 설계도 장: [model-context](../design-book/parts/model-context.md).
 
 | 기능 ID | 기능 | 상태 | 있는 곳(계획) | 근거 |
 |---|---|---|---|---|
-| FS-MCX-01 | F134 관계 표: 단계 0·20·40·60·80 → 처음 보는 사이 · 얼굴과 이름을 아는 사이 · 편한 친구 · 호감 있는 친구 · 썸. 모든 히로인에게 같고, 선배·조교는 덧붙임 하나. 말투 수준(F33~F43)은 바꾸지 않는다. 첫 만남 전은 「처음 보는 사이」(R3 확인 대기). `relations.spec()`이 `relationStages`·`relationConsideration`을 돌려준다 | 미구현(설계) | `stage_meaning.relation_ko`, `stages.csv`, `db/tools/voice/relations.py` `spec` | F134, F151 |
-| FS-MCX-02 | 사건 카드 `event_card.v1`: 사건마다 진행·장면 목적·감각·히로인별 상태와 바람(상황에서 나온 것만). 뼈대·장면·원고 해시에 묶임. 모델 초안 → 사람 승인. 여러 사건을 한꺼번에 만들 수 있다 | 미구현(설계) | 카드 그래프(PR 3), `card_candidate`, `docs/design/scene-fill/cards/<eventID>.json` | F135, F136, F152 |
-| FS-MCX-03 | 선택지 카드 `option_card.v1`: 선택 비트마다 1개, 등장 히로인 모두. 선택지마다 플레이어 행동·`fit`(ok · tangled · off_scene), 히로인마다 묻는 것·편함/부담·이유. `ruleDelta`·`closedByFocus`·닿는 실제 점수는 읽기 전용. 카드 검사: 편함/부담 방향 = `ruleDelta`, `fit`이 ok가 아니면 줄 생성 멈춤 | 미구현(설계) | 같음 | F135 |
-| FS-MCX-04 | 줄 맥락 `line_context.v1`: 블록 순서 계약 → 성격 → 관계 표 → 사건 카드 → 선택지 카드(이 히로인 몫) → 대본 → 요청. `contextHash` = 블록 1~6 + 프롬프트 ID. 반응 형태 목록(`silence`·`mixed_refusal`·`alternative`·`comparison`·`hesitation`·`withdrawal`·`small_rebuttal`·`changed_plan`)은 계약 칸 | 미구현(설계) | `graphnodes.build_context`, 새 프롬프트 `heroine_reaction.v10` | F135, F146 |
-| FS-MCX-05 | 생성 단위: 한 호출 = 히로인 하나 × 사건 전체(그 히로인이 서는 모든 비트·선택지·변형 키). 히로인을 섞지 않는다. 출력 판 5(칸마다 `variantKey`·`given`), 저장은 칸마다 `candidate` 행. 비트마다 vs 사건 전체 A/B | 미구현(설계) | `batch.py` 확장(PR 4) | F136 |
+| FS-MCX-01 | F134 관계 표: 단계 0·20·40·60·80 → 처음 보는 사이 · 얼굴과 이름을 아는 사이 · 편한 친구 · 호감 있는 친구 · 썸. 모든 히로인에게 같고, 선배·조교는 덧붙임 한 문장(Claude 초안, 기획서 3·8쪽과 관계 원본·F20·F41·F42 근거, Founder 수정 가능). 말투 수준(F33~F43)은 바꾸지 않는다. 첫 만남 전은 「처음 보는 사이」. `relations.spec()`이 `relationStages`·`relationConsideration`을 돌려준다 | 미구현(설계) | `stage_meaning.relation_ko`, `relation_consideration`(시드), `stages.csv`, `db/tools/voice/relations.py` `spec` | F134, F151 |
+| FS-MCX-02 | 사건 카드 `event_card.v1`: 사건마다 `carryIn`(앞 사건이 끝난 모습, 히로인별 닿는 지난 결론·끝 감정·꺼낼 수 있는 기억·관계 범위 + 모델 요약), 진행(비트마다 `happens`·`handsOff`), 장면 목적, 감각, 히로인별 상태와 바람(`carryIn` + 상황, 유형 설명 없음), 발화 계획(`speechPlan`). 뼈대·장면·원고 해시에 묶임. 모델 초안 → 사람 승인. 여러 사건을 한꺼번에 만들 수 있다 | 미구현(설계) | 카드 그래프(PR 3), `card_candidate`, 시드 `event_card` | F135, F136, F152, F158 |
+| FS-MCX-03 | 선택지 카드 `option_card.v1`: 선택 비트마다 1개, 등장 히로인 모두. 선택 앞 발화 `leadIn`(발화 계획에서 복사), 선택지마다 플레이어 행동·`fit`(ok · tangled · off_scene), 히로인마다 묻는 것·편함/부담·이유(사건 카드의 `carryIn`·진행을 읽음). `ruleDelta`·`closedByFocus`·닿는 실제 점수는 읽기 전용. 카드 검사: 편함/부담 방향 = `ruleDelta`, `fit`이 ok가 아니면 줄 생성 멈춤, `leadIn` = 발화 계획 | 미구현(설계) | `card_candidate`, 시드 `option_card` | F135, F155, F158 |
+| FS-MCX-04 | 줄 맥락 `line_context.v1`: 블록 순서 계약 → 성격 → 관계 표 → 사건 카드(그 히로인의 `carryIn`을 앞에) → 선택지 카드(이 히로인 몫 + `leadIn`) → 대본(앞 순서 히로인이 쓴 줄, 안 쓴 차례는 요지) → 요청. `contextHash` = 블록 1~5 + 프롬프트 ID, `scriptHash` = 블록 6. 반응 형태 목록(`silence`·`mixed_refusal`·`alternative`·`comparison`·`hesitation`·`withdrawal`·`small_rebuttal`·`changed_plan`)은 계약 칸 | 미구현(설계) | `graphnodes.build_context`, 새 프롬프트 `heroine_reaction.v10` | F135, F146 |
+| FS-MCX-05 | 생성 단위: 한 호출 = 히로인 하나 × 사건 전체(그 히로인의 본문 줄 `beat_line`·도입 첫마디·모든 비트의 반응과 변형 키·결론 줄). 히로인을 섞지 않는다. 출력 판 5(칸마다 `unitKind`·`slot`·`variantKey`·`given`), 저장은 칸마다 `candidate` 행. 비트마다 vs 사건 전체 A/B | 미구현(설계) | `batch.py` 확장(PR 4) | F136 |
 | FS-MCX-06 | 말하는 사람: 비트에 선 히로인 모두의 줄을 만들고, 시드는 선택지마다 히로인 한 명당 반응 줄 하나를 허용한다(세 번째 히로인 거절을 없앰). 말로 반응할 2명은 런타임 EV35가 고른다 | 미구현(설계) | `scene_seed.py:603-606`, `p2_core._choose_speakers` | F137, EV35 |
-| FS-MCX-07 | 감정 이동: 시드가 `rules.score`로 선택지 × 히로인 × 들어온 감정의 결과를 내보내고 런타임이 켜진 감정 하나를 들고 적용한다(R1 확인 대기). 실제 준 점수가 기본 점수와 다른 칸은 같은 호출에서 `given` 변형 줄을 쓰고 런타임이 실제 준 점수로 고른다 | 미구현(설계) | `scene_seed.py`, `p2_core.py`, 생성 요청 칸 | F138, F149, F150 |
+| FS-MCX-07 | 감정 이동: 시드가 `rules.score`로 선택지 × 히로인 × 들어온 감정의 결과를 내보내고 런타임이 켜진 감정 하나를 들고 적용한다(F149). 실제 준 점수가 기본 점수와 다른 칸은 같은 호출에서 `given` 변형 줄을 쓰고 런타임이 실제 준 점수로 고른다 | 미구현(설계) | `scene_seed.py`, `p2_core.py`, 생성 요청 칸 | F138, F149, F150 |
 | FS-MCX-08 | 단계 비트: 사건마다 여러 개. 승격 슬롯·시드·내보내기·런타임·세이브 분류·사이트에서 단계 줄이 지나간다. Q4는 A/B(권함: 같은 호출에서 관계 이름으로 이름 붙인 단계 갈래) | 미구현(설계) | `gate.manuscript_slot`, `scene_seed.py:572`, `yeardb/core.py:625`, `p2_core.py`, `save_contract.FIELD_CLASSES` | F139, F154 |
 | FS-MCX-09 | 변형 키: `축=값\|축=값`(등록 순서: `stage`, `given`, 나중 축), 기본 `''`, 말투 판은 키 밖. 생성·agent DB·사이트·승격·원고·시드·내보내기·런타임이 같은 글을 쓴다. 런타임 `variant_for`: 모든 축이 지금 상태와 같은 변형 중 가장 구체적인 것 → 없으면 기본 줄 → 말투 판 | 미구현(설계) | `candidate.variant_key`, `event_line.variant_key`, 반응 노드 `variants` | F140, F157 |
 | FS-MCX-10 | 관문이 같은 맥락: `manuscript_gate.v4`·`editor_reading.v8`이 생성과 같은 `contextHash`를 읽고(다르면 `CONTEXT_MISMATCH`) 상황·관계 축과 같은 반응 형태 목록을 쓴다. 읽기 A/B(후보마다 vs 히로인 × 사건) | 미구현(설계) | `gate.py`, `gate_review.context_hash`, `gate_reading.context_hash` | F141 |
-| FS-MCX-11 | 카드 저장: 초안 agent DB `card_candidate`, 승인본 카드 파일. `extra_json`·원고 파일에는 두지 않는다. 카드는 내보내지 않는다 | 미구현(설계) | `db/agent_schema.sql`, `docs/design/scene-fill/cards/` | F142, F152 |
+| FS-MCX-11 | 카드 저장: 초안 agent DB `card_candidate`, 승인본 **시드 표 `event_card`·`option_card`**(마이그레이션, 다음 시드 판, 구조 표, 내보내지 않음, DB-10이 production-only로 분류). 시드 쓰기는 `card promote` job 하나. `extra_json`·원고 파일·카드 파일에는 두지 않는다 | 미구현(설계) | `db/agent_schema.sql`, `db/schema.sql`, `db/seed/event_card.jsonl`·`option_card.jsonl`, 마이그레이션 016 | F142, F152 |
 | FS-MCX-12 | 협업 사이트: 카드 블록, 관계 이름·단계·변형 키·실제 점수 항목, op `card.set`·`card.decision`(Supabase 마이그레이션). 배포는 따로 승인 | 미구현(설계) | `db/tools/collab/site.py`, `__main__.py` `CHANGESET_OPS`, `tools/collab-site/` | F143 |
-| FS-MCX-13 | 본문 생성기: 서술·선택지 글(사건 1회), 도입 첫마디·결론 줄(히로인 × 사건 호출 안), 한마디(히로인 1회). `unit_kind`에 `entry_line`·`aside` | 미구현(설계) | `candidate.unit_kind` | F144, F155 |
-| FS-MCX-14 | DB-10: 콘텐츠 열 → `year.json` 경로 표(`EXPORT_PATHS`) × `FIELD_CLASSES`로 S·T·D·production-only를 내고, 미분류는 `db.tools.verify` 실패. DB-09: 손으로 맞추는 플레이 거울 표 은퇴(R5 확인 대기) | 미구현(설계) | `db/tools/yeardb/impact.py`, `db/schema.sql` 2절 | F145, F153 |
+| FS-MCX-13 | 본문 생성기: 사건 본문 계획(사건 1회)이 서술·선택지 글·발화 계획(차례 ID·말할 자리·요지, 히로인 말 글 없음)을 쓴다. 히로인의 본문 줄(`beat_line`, 대화 선택 답 포함)·도입 첫마디·반응·결론 줄은 그 히로인의 히로인 × 사건 호출 안. 한마디는 히로인 1회. `unit_kind`에 `beat_line`·`entry_line`·`aside` | 미구현(설계) | `candidate.unit_kind`·`slot_id`, 사건 카드 `speechPlan` | F144, F155, F159 |
+| FS-MCX-14 | DB-10: 콘텐츠 열 → `year.json` 경로 표(`EXPORT_PATHS`) × `FIELD_CLASSES`로 S·T·D·production-only를 내고, 미분류는 `db.tools.verify` 실패. DB-09: 손으로 맞추는 플레이 거울 표 은퇴(F153) | 미구현(설계) | `db/tools/yeardb/impact.py`, `db/schema.sql` 2절 | F145, F153 |
 | FS-MCX-15 | 기존 원고 줄: 지금은 빈칸(그 히로인의 원고 줄도 승격 줄도 없는 칸 × 변형 키)만 만든다 | 미구현(설계) | 줄 그래프 요청 칸 | F147 |
+| FS-MCX-16 | 한 사건 안의 히로인 순서: 자리 순서 `@main` → `@a` → `@b` → 등장 순위. 뒤 히로인의 대본에 앞 히로인의 검사 통과 최신 초안이 들어가고 아직 안 쓴 차례는 발화 계획의 요지. 앞 줄이 바뀌면 뒤 히로인의 `scriptHash`가 바뀌어 사이트에 「대본 바뀜」 표시(자동으로 다시 부르지 않음). 사건끼리는 나란히 | 미구현(설계) | `graphnodes`(PR 4), `rules.SLOT_ORDER` | F159 |
 
 ### 동작 흐름
-1. 뼈대(사건 표·계산기 템플릿) → 사건 카드(모델) → 선택지 카드(모델) → 카드 검사 → 사람 승인(협업 사이트).
+1. 뼈대(사건 표·계산기 템플릿)와 물려받는 맥락(`carryIn`) → 사건 카드(모델) → 사건 본문 계획(서술·선택지 글·발화 계획) → 선택지 카드(모델, `leadIn`) → 카드 검사 → 사람 승인(협업 사이트) → `card promote`가 시드 `event_card`·`option_card`에 쓴다.
 2. `context` 노드가 줄 맥락 블록을 조립하고 `contextHash`를 고정한다.
-3. 히로인마다 사건 전체를 한 번 부른다 → 칸마다 `checks`(그대로) → 검토 v4 · 읽기 v8(같은 해시) → `export` → 사이트 → `collab pull` → 승격 → 시드 → 내보내기.
+3. 히로인마다 사건 전체를 한 번 부른다(한 사건 안은 자리 순서대로, 뒤 히로인은 앞 히로인의 줄을 대본으로) → 칸마다 `checks`(그대로) → 검토 v4 · 읽기 v8(같은 해시) → `export` → 사이트 → `collab pull` → 승격 → 시드 → 내보내기.
 4. 런타임은 반응 노드의 `variants`에서 지금 상태(단계, 실제 준 점수)에 맞는 줄을 고른다.
 설계도 그래프: [model-context](../design-book/parts/model-context.md) 「한눈에」·「감정 이동과 변형 키」.
 
 ### 경계와 예외
 - 카드는 점수를 정하지 않는다. 편함/부담이 `ruleDelta`와 어긋나면 사람에게 간다.
-- `fit`이 ok가 아닌 선택지, 승인되지 않은 카드, 다른 `contextHash`는 그래프를 멈춘다(`GraphHold`, `CONTEXT_MISMATCH`).
+- `fit`이 ok가 아닌 선택지, 승인되지 않은 카드, 다른 `contextHash`는 그래프를 멈춘다(`GraphHold`, `CONTEXT_MISMATCH`). 다른 `scriptHash`는 멈추지 않고 표시만 한다.
+- `carryIn`의 지난 결론·끝 감정은 닿는 값의 집합이다. 카드의 상태·바람은 닿는 값 모두에 맞아야 하고, 특정 결과에만 맞는 말은 조건 붙은 한마디의 몫이다(F16).
+- 카드 표는 내보내지 않는다: `year.json`·판 5 파일·세이브 계약·내보내기 바이트가 그대로다.
 - 변형 줄은 같은 노드 안의 글(T)이라 세이브 커서와 구조 지문이 그대로다. 런타임 상태의 켜진 감정·`given`은 세이브 판 7에 더하기만 하고, 옛 세이브는 기본 줄을 고른다.
 - 다시 그리기·불러오기·회상은 기록된 `before`·`given`·`tiersBefore`로 같은 변형을 고른다(표시는 보상이 아님).
 
