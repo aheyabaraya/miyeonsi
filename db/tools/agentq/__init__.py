@@ -119,9 +119,9 @@ def _build_parser():
                             'a revised line per speech tier), v6 / v5 (the English prompts of the last rounds) or v3 '
                             '(span edits with the local-edit check, for old readings)')
     gread.add_argument('--workers', type=int, default=1, help='readings side by side (default 1)')
-    gread.add_argument('--unit', choices=['candidate', 'event'], default='candidate',
-                       help='lines of the line context (editor_reading.v8): one call per candidate (default) or one per '
-                            'heroine x event (the reading A/B, generation frame PR 5)')
+    gread.add_argument('--unit', choices=['event', 'candidate'], default='event',
+                       help='lines of the line context (editor_reading.v8): one call per heroine x event (default, F174) '
+                            'or, to re-read one disputed line, one per candidate')
     gr.add_argument('--timeout', type=int, default=None)
     gr.add_argument('--workers', type=int, default=1, help='reviews side by side (default 1)')
     gr.add_argument('--needs-second', action='store_true',

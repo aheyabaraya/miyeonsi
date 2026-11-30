@@ -130,7 +130,7 @@ class Asides(cs.CardStage):
         items = gc._candidates(route.gate_prompts[0][1])
         self.assertEqual(len(items), len(ids))
         self.assertTrue(all(i['unitKind'] == 'aside' and i['asideKo'] for i in items))
-        got, out, route = self.gate(gate.read_candidates, ids=ids[:2])
+        got, out, route = self.gate(gate.read_candidates, ids=ids[:2], unit='candidate')   # two lines re-read
         self.assertEqual((got['runs'], got['failures']), (2, 0), out)
         got, out, route = self.gate(gate.read_candidates, ids=ids, unit='event')
         self.assertEqual((got['runs'], got['failures']), (1, 0), out)
