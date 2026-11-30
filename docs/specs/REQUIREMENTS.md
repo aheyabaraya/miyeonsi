@@ -470,7 +470,7 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | NFR-LGR-01 | 변경은 더하기만 한다: 새 표 셋, 후보·읽기·결정·검토 열 하나씩, 새 프롬프트(`heroine_reaction.v7`·`v8`(v8은 기록), `editor_reading.v4`·`v5`·`v6`·`v7`(v7 = v1의 글), `manuscript_gate.v2`·`v3`; 옛 파일은 그대로). 옛 큐는 열기만 해도 올라가고 옛 코드가 읽고 써도 깨지지 않는다 | Founder 2026-11-29 | FS-LGR-09·13·14·15 | 충족 | `test_line_batch.QueueSchema`·`ReviewV2`, `test_agentq_review`·`test_f20_queue` |
 | NFR-LGR-02 | LangGraph는 그래프 실행 진입(`python3.14`)에만 필요하다. 나머지 `agentq` 도구와 노드 코드는 어느 Python에서도 돈다. `db.tools.verify`가 두 시험 묶음을 모두 돈다 | Founder 2026-11-29 | FS-LGR-01 | 충족 | `db.tools.verify` 표 |
 
-## 공유 모델 맥락 · 확장 생성 틀 (설계 PR 0, 2026-11-30)
+## 공유 모델 맥락 · 확장 생성 틀 (설계 PR 0, 2026-11-30, Founder 검토 반영)
 
 설계만 있는 요구다. 상태는 모두 「미충족(설계)」이고 확인 방법 칸이 그 요구를 증명할 구현 PR을 적는다(설계서 17절).
 
@@ -489,8 +489,11 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-MCX-11 | 협업 사이트에서 줄 옆에 카드·관계·단계·변형이 보이고 카드를 고치고 승인할 수 있다 | F143 | FS-MCX-12 | 미충족(설계) | PR 7 사이트 생성 시험(배포는 별도 승인) |
 | FR-MCX-12 | 서술·선택지 글·도입 첫마디·결론 줄·한마디가 같은 검사·검토·읽기 길로 후보가 된다 | F144 | FS-MCX-13 | 미충족(설계) | PR 8 |
 | FR-MCX-13 | 지금은 빈칸만 만든다. 손으로 쓴 줄이 있는 칸의 후보는 만들지 않는다 | F147 | FS-MCX-15 | 미충족(설계) | PR 4 보고 `NOT_GENERATED: authored` |
+| FR-MCX-14 | 사건 카드는 앞 맥락을 물려받는다(`carryIn`: 앞 사건이 끝난 모습, 히로인별 닿는 지난 결론·끝 감정·꺼낼 수 있는 기억·관계 범위). 상태·바람은 `carryIn`과 상황에서 쓰고, 진행은 비트마다 다음 비트에 넘기는 것을 적는다. 선택지 카드와 줄 맥락이 이 칸을 읽는다 | F158 | FS-MCX-02·03·04 | 미충족(설계) | PR 2 계산기 입구 행, PR 3 카드 검사 |
+| FR-MCX-15 | 비트 본문의 히로인 말과 대화 선택 답도 틀이 만든다. 사건 1회는 발화 계획(요지)만 쓰고, 히로인의 말은 그 히로인의 호출이 쓴다. 한 사건 안은 자리 순서대로 부르고 뒤 히로인은 앞 히로인의 줄을 본다. 선택지 카드는 선택 앞 발화를 담는다 | F155, F159 | FS-MCX-03·13·16 | 미충족(설계) | PR 3 `leadIn`(7월 b2), PR 4 대본 시험 |
+| FR-MCX-16 | 선배·조교 덧붙임은 관계 종류마다 한 문장이고 출처(기획서 쪽·관계 원본·마스터 플랜)에 있는 사실만 쓴다. Claude 초안이며 Founder가 고칠 수 있다 | F151 | FS-MCX-01 | 미충족(설계) | PR 1 시드 행·출처 칸 |
 | NFR-MCX-01 | 점수 계산은 `rules.score` 하나다. 카드·런타임은 점수 규칙을 다시 구현하지 않는다 | 원칙(규칙의 정본은 하나), F138 | FS-MCX-03·07 | 미충족(설계) | `test_eventsys_rules`, `test_eventsys_parity` |
-| NFR-MCX-02 | 카드는 `extra_json`·원고 파일·`year.json`에 들어가지 않는다 | F142 | FS-MCX-11 | 미충족(설계) | PR 2 내보내기 바이트 같음 |
+| NFR-MCX-02 | 승인 카드는 시드 표가 정본이고(시드 → 콘텐츠 DB → 검사 → 내보내기), `extra_json`·원고 파일·`year.json`에 들어가지 않는다. 카드 표는 내보내지 않고 DB-10에서 production-only다 | F142, F152 | FS-MCX-11 | 미충족(설계) | PR 2 `yeardb check` 바이트 같음, `migrate --check` |
 | NFR-MCX-03 | 변형은 더하기만 한다: 노드 ID 그대로, 변형 글은 T, 런타임 상태는 세이브 판 7에 더하기만 | F139, F140 | FS-MCX-08·09 | 미충족(설계) | PR 6 `additive_compatible`, 옛 세이브 열기 |
 | NFR-MCX-04 | 모든 콘텐츠 열은 `year.json` 경로(S·T·D) 또는 production-only로 분류되고 미분류는 사전 점검이 막는다 | F145, F153 | FS-MCX-14 | 미충족(설계) | PR 6 `db.tools.verify` |
 | NFR-MCX-05 | 프롬프트 블록은 캐시에 유리한 순서(바깥 → 안)이고, 검토는 걸러내기만 하며 초안은 하나다 | F146 | FS-MCX-04 | 미충족(설계) | PR 4 `graph_step` 캐시 적중 |
