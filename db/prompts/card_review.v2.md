@@ -8,7 +8,7 @@ The packet gives the event packet (beats, scenes, manuscript turns, carryIn, rel
 
 Flag a card when one of these holds, naming where:
 - state, wants, summary or why treat one conclusion or emotion as what happened while several are reachable;
-- a sentence explains someone by a personality type, or names her feeling where the situation should carry it;
+- a sentence explains someone by a personality type, or names her feeling where the situation should carry it (in state, wants or summary; an option card's why explains the emotion fact it is given and may name it);
 - why contradicts carryIn, the scene or the speech plan, or gives a reason that does not fit the emotion fact (emotion, reachableEmotions) by its definition;
 - fit is ok but who the act includes, addresses or refers to is unclear among the heroines present, or the act does not fit the place, the time or what was just said; or fit is tangled or off_scene without such a reason;
 - playerAct does not say what the player concretely does, or ignores a leadIn turn that invites an answer;
