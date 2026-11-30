@@ -2,7 +2,7 @@
 
 한 칸(단위 종류 · 사건 · 비트 · 자리 · 배역) 안에서 상태에 따라 달라지는 줄을 가리키는 글.
 
-- 코드 이름: `variantKey`, 등록부와 읽기·쓰기 `db/tools/agentq/variants.py`, `candidate.variant_key`(agent DB 판 4, 구현됨), `event_line.variant_key`(계획 PR 6), 반응 노드 `variants`(계획), 런타임 `variant_for`(계획)
+- 코드 이름: `variantKey`, 등록부와 읽기·쓰기 `db/tools/agentq/variants.py`, `candidate.variant_key`(agent DB 판 4, 구현됨), `event_line.variant_key`(시드 판 18, 구현됨 PR 6), 원고 반응 항목 `variants`, 반응 노드 `variants`(내보내기가 접음), 런타임 `variant_for`·`line_view`(구현됨 PR 6)
 - 정본 위치: [설계서 9절](../../design/generation-frame/README.md)
 - 결정: F140, F157, F139, F150, F159
 - 쓰지 않는 말: 갈래, 분기(이야기는 한 갈래다, F16)
@@ -12,9 +12,12 @@
 
 agent DB(생성 틀 PR 2)에서는 후보 한 행이 칸 하나다: (`unit_kind`, 사건, 비트, `slot_id`, 배역) + `variant_key`. `stage` 열은 키의 `stage` 값과 같아야 한다. 승인은 칸(변형 키 포함)마다 하나라 같은 반응 칸의 기본 줄과 `given=0` 변형은 따로 승인된다. 순서가 틀리거나(`given=0|stage=40`), 없는 값(`stage=30`)이면 거절한다. 얼마나 늘어날지는 계산기 `eventsys count`의 축별 칸 수로 본다(지금 사건 5개: 기본 198 + given 34 + stage 99 + 둘 다 25 = 356).
 
+게임까지(생성 틀 PR 6): 원고의 반응 항목에 `variants: [{key, text, generated?}]`를 두면 `seed-scenes`가 키 줄(`event_line.variant_key`, 줄 ID `<기본 줄>.v.<키>`)을 만들고, `yeardb export`가 기본 반응 줄의 `variants`로 접는다(노드 ID는 기본 줄 하나라 세이브 커서가 움직이지 않는다). 게임은 그 선택의 반응 기록(`before` = 선택 직전 호감 → 단계, `given` = 실제 준 점수)으로 고르고, 대화 기록 행에 키를 남긴다. 시드는 `stage`를 단계 비트에서만, 그 히로인의 첫 만남 사건이면 받지 않고(F151), `given`은 그 비트에 들고 올 수 있는 감정이 실제로 만드는 값만 받는다.
+
 예: `stage=40|given=0` = 「편한 친구 단계에서, 기본은 +5인 선택지인데 켜진 삐짐 때문에 실제로 0을 준 경우」의 줄.
 
 ## 관련
 - [단계 비트](../rules/stage-beat.md)
 - [감정 꼬리표](../rules/emotion-tag.md)
 - [말투 수준](speech-level.md)
+- [감정 이동](../rules/emotion-shift.md)
