@@ -16,10 +16,13 @@ trap cleanup EXIT
 cd "$repo_root"
 # Manuscript review gate queue from the developer's local agent.db (candidates with an automatic review).
 python3 db/tools/agentq.py gate export --out "$tmp_root/review-queue.json"
+# Card queue (generation frame PR 7): pending and approved event/option cards, read-only from the same agent.db.
+python3 -m db.tools.collab card-export --out "$tmp_root/card-queue.json"
 # The build fails (SITE_CONFIG_EMPTY) when the public Supabase URL and anon key are missing: set
 # COLLAB_SUPABASE_URL / COLLAB_SUPABASE_ANON_KEY or keep them in <repo root>/.env.local. Never pass
 # --allow-empty-config here: that flag is for local previews and tests only.
-python3 -m db.tools.collab site --out "$tmp_root/site" --review-queue "$tmp_root/review-queue.json"
+python3 -m db.tools.collab site --out "$tmp_root/site" --review-queue "$tmp_root/review-queue.json" \
+  --card-queue "$tmp_root/card-queue.json"
 python3 -m db.tools.collab guard --dir "$tmp_root/site"
 cd "$tmp_root/site"
 if [[ -d "$site_root/.vercel-link/.vercel" ]]; then

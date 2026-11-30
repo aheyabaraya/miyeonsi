@@ -514,3 +514,5 @@ agent DB: **(구현됨, PR 2)** 판 3 → 4. `card_candidate`(더하기), `candi
 # Supabase 협업 변경함 · 2026-11-26
 
 `public.collab_changes`와 `public.collab_uploads`, Storage `collab-uploads`는 웹 협업 제안의 **운송용 받은함**이다. 게임의 정본 DB가 아니다. 로컬 `db/seed/**`와 scene-fill 원고가 정본이고 `collab pull`은 `apply-changeset` 성공 뒤에만 받은 행을 `delivered`로 바꾼다. 익명 역할은 새 행 삽입·조회만 허용한다. 권리 상태는 `unknown`·`private_only`만 받는다. 자세한 행·RLS·용량 제한은 [마이그레이션](../tools/collab-site/supabase/migrations/20261126000000_collab_changes.sql)과 [위키](wiki/data/collab-change-store.md)를 따른다. 실서비스 RLS 검증은 아직 없다.
+
+**op `card.set`·`card.decision` (생성 틀 PR 7, 2026-11-30):** 새 마이그레이션 파일 `20261130000000_card_ops.sql`이 연산 목록에 둘을 더하고 모양 검사 `collab_changes_card_shape`를 둔다(`field_path` = `/cards/<카드 번호>` + 고친 칸의 포인터, `cardHash` 형식 `sha256:<64자>`, `card.set` 값은 글 1,000자 이하, `card.decision` 값은 approve·reject와 메모 500자 이하, 4KB). 받은 행은 `collab pull --accept-cards`가 agent DB `card_candidate`에 넣는다(고친 판 `revision_of`, 결정). 시드 `event_card`·`option_card`는 `card promote` job만 쓴다. 익명 권한은 그대로이고, **이 파일은 원격에 적용하지 않았다**(Founder 승인 뒤).

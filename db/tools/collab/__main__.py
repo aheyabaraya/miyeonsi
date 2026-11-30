@@ -533,7 +533,7 @@ def play(scene_id, affection=None, memory=None):
 
 CHANGESET_SCHEMA = 'collab.changeset.v1'
 CHANGESET_ID = re.compile(r'^\d{8}T\d{6}-[0-9a-f]{6}$')
-CHANGESET_PARTS = ('writing', 'art', 'planning', 'sound', 'mixed')
+CHANGESET_PARTS = ('writing', 'art', 'planning', 'sound', 'cards', 'mixed')
 UPLOAD_PATH = re.compile(r'^uploads/[A-Za-z0-9][A-Za-z0-9._-]{0,120}$')
 RIGHTS_KEYS = ('creator', 'sourceKind', 'licenseTerms', 'licenseProof', 'attribution', 'rightsStatus')
 RIGHTS_STATUS = ('unknown', 'private_only')
@@ -558,6 +558,10 @@ CHANGESET_OPS = {
     'art.portrait': ({'castID', 'file', 'rights'}, set(), 'art'),
     'sound.scene': ({'scene'}, {'bgm', 'ambience', 'volume'}, 'sound'),
     'sound.upload': ({'id', 'kind', 'labelKo', 'file', 'rights'}, set(), 'sound'),
+    # Generation frame PR 7 (design 13.1): card edits and decisions write the card queue (agent.db), not repository
+    # files, so they travel alone in a `cards` batch (card_ops; collab pull --accept-cards).
+    'card.set': ({'scene', 'cardID', 'cardHash', 'path', 'value'}, set(), 'cards'),
+    'card.decision': ({'scene', 'cardID', 'cardHash', 'decision'}, {'note'}, 'cards'),
 }
 # Media accepted per upload kind: extensions, magic test, byte limit.
 MEDIA = {
@@ -634,6 +638,9 @@ def validate_changeset(changeset, directory):
     if not isinstance(ops, list) or not ops or len(ops) > 500:
         raise bad('ops는 1~500개 연산 배열이어야 합니다.')
     used_files = set()
+    card_ops_in = [isinstance(op, dict) and CHANGESET_OPS.get(op.get('op'), (0, 0, ''))[2] == 'cards' for op in ops]
+    if any(card_ops_in) and not all(card_ops_in):
+        raise bad('카드 변경(card.*)은 다른 변경과 한 묶음에 넣을 수 없습니다.')
     for index, op in enumerate(ops):
         where = 'ops[' + str(index) + ']'
         if not isinstance(op, dict) or op.get('op') not in CHANGESET_OPS:
@@ -647,6 +654,13 @@ def validate_changeset(changeset, directory):
         name = op['op']
         if 'scene' in op and not isinstance(op['scene'], str):
             raise bad(where + ' scene은 장면 ID 글자여야 합니다.')
+        if part == 'cards':
+            from db.tools.collab import card_ops
+            try:
+                card_ops.validate_op(op, where)
+            except card_ops.CardOpError as exc:
+                raise bad(exc.message) from None
+            continue
         if name.startswith('line.'):
             pointer_parts(op['path'])
             if name == 'line.set' and not isinstance(op['value'], str):
@@ -991,6 +1005,8 @@ def apply_changeset(directory, step_runner=None):
     t = time.monotonic()
     ops = validate_changeset(changeset, directory)
     timings['validate'] = round((time.monotonic() - t) * 1000)
+    if {CHANGESET_OPS[op['op']][2] for op in ops} == {'cards'}:
+        return apply_card_changeset(changeset, ops, timings)
     snapshot = changeset_snapshot()
     try:
         t = time.monotonic()
@@ -1016,6 +1032,28 @@ def apply_changeset(directory, step_runner=None):
             'applied': len(ops), 'messages': messages or ['변경 묶음을 반영했습니다.'], 'timingsMs': timings}
 
 
+def apply_card_changeset(changeset, ops, timings, ctx=None, **hooks):
+    """A `cards` changeset (offline route): the developer running apply-changeset accepts it, so the ops go into the
+    card queue and the promote job as `collab pull --accept-cards` would. No repository file other than the card seed
+    tables (through the promote job) is written."""
+    from db.tools.collab import card_ops
+    t = time.monotonic()
+    rows = [{'id': index, 'batch_id': changeset['id'], 'scene_id': op['scene'], 'op': op['op'], 'new_value': op,
+             'author': changeset['author'], 'note': changeset['note']} for index, op in enumerate(ops)]
+    outcome, promoted = card_ops.apply_rows(ctx, rows, accept=True, **hooks)
+    timings['write'] = round((time.monotonic() - t) * 1000)
+    failed = [o['message'] for o in outcome if not o['ok']]
+    if failed:
+        exc = CheckFailure('CARD_OPS', '; '.join(failed))
+        exc.timings = timings
+        raise exc
+    return {'changeset': changeset['id'], 'part': 'cards', 'author': changeset['author'], 'applied': len(ops),
+            'cards': outcome, 'promote': promoted,
+            'messages': [o['message'] for o in outcome] + ([] if not promoted or promoted.get('ok') else
+                                                            [promoted.get('message', ''), promoted.get('confirm', '')]),
+            'timingsMs': timings}
+
+
 def parser():
     p = JsonParser(prog='python3 -m db.tools.collab')
     sub = p.add_subparsers(dest='command', required=True)
@@ -1038,6 +1076,7 @@ def parser():
     q = sub.add_parser('apply-changeset'); q.add_argument('--dir', required=True)
     q = sub.add_parser('site'); q.add_argument('--out', required=True)
     q.add_argument('--review-queue', help='review queue JSON from `agentq gate export` (manuscript review gate page)')
+    q.add_argument('--card-queue', help='card queue JSON from `collab card-export` (event and option card blocks)')
     q.add_argument('--allow-empty-config', action='store_true',
                    help='local preview/tests only: write an empty Supabase config instead of failing with SITE_CONFIG_EMPTY '
                         '(a deploy build must never use it)')
@@ -1058,6 +1097,12 @@ def parser():
     q.add_argument('--accept-reviews', action='store_true',
                    help='apply pulled manuscript review decisions (pass/reject/edit-pass) and promote passes; '
                         'without it they are listed and stay new')
+    q.add_argument('--accept-cards', action='store_true',
+                   help='apply pulled card edits and decisions (card.set, card.decision) to the card queue and run the '
+                        'card promote job for approved cards; without it they are listed and stay new')
+    q = sub.add_parser('card-export', help='write the card queue (agent.db card_candidate, read-only) for `site --card-queue`')
+    q.add_argument('--out', required=True)
+    q.add_argument('--agent-db', help='agent queue database (default: MIYEONSI_AGENT_DB or the agentq default)')
     return p
 
 
@@ -1075,7 +1120,12 @@ def main(argv=None):
         elif args.command == 'site':
             from db.tools.collab import site
             result = site.build(Path(args.out), Path(args.review_queue) if args.review_queue else None,
-                                allow_empty_config=args.allow_empty_config)
+                                allow_empty_config=args.allow_empty_config,
+                                card_queue=Path(args.card_queue) if args.card_queue else None)
+        elif args.command == 'card-export':
+            from db.tools.collab import site_cards
+            result = site_cards.write_export(Path(args.agent_db) if args.agent_db else site_cards.default_agent_db(),
+                                             Path(args.out))
         elif args.command == 'config-check':
             from db.tools.collab import site
             problems = site.config_js_problems(sys.stdin.read())
