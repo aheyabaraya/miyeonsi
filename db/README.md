@@ -183,7 +183,7 @@ erDiagram
 | `relationship_checkpoint` | 5월/7월 유지·후보 바닥. 지금은 비어 있음 | F16 J3 |
 | `event_outcome_line` / `event_memory_flag` | 사건 끝 대사와 기억 쓰기. 지금은 비어 있음 | F16 |
 | `ladder_template` / `ladder_rung` | 단계 사다리. 지금은 비어 있음 | F16 §9 |
-| `emotion_line` / `memory_line` / `emotion_shift_line` / `stage_tail_line` / `stage_meaning` | 단계·감정 대사와 설계 메모. 지금은 비어 있음 | F16 |
+| `emotion_line` / `memory_line` / `emotion_shift_line` / `stage_tail_line` / `stage_meaning` | 단계·감정 대사와 설계 메모. `stage_meaning.relation_ko`만 F134 관계 이름 5행이 있고(내보내지 않음, `relations.spec()`이 제공) 나머지는 비어 있음 | F16, F134 |
 | `event_callback` | 앞선 선택을 기억하는 조건부 대사 | year.json `callbacks` |
 | `effect` | 상태 변화. 주인은 선택지 또는 사건 완료 중 하나 | 기획서 14쪽 |
 | `condition` | 읽기 전용 조건 나무 (all/any/not + 잎) | AGENTS.md "조건은 읽기" |

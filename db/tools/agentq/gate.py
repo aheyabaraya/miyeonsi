@@ -372,7 +372,9 @@ def candidate_item(ctx, conn, cand, docs, seed_lines):
     rel = (pkt.get('sceneContext') or {}).get('relation')
     if not rel:
         relmod = contracts.tools_module('voice.relations')
-        rel = relmod.spec(cand['cast_id'], pkt.get('month'), relmod.before_meeting_for(cand['cast_id'], cand['event_id']))
+        # The same pre-F134 block a stored run packet carries, so the review/reading packets do not change.
+        rel = relmod.without_relation_table(
+            relmod.spec(cand['cast_id'], pkt.get('month'), relmod.before_meeting_for(cand['cast_id'], cand['event_id'])))
     option = next((o for o in pkt.get('options') or [] if o.get('optionID') == cand['option_id']), {})
     doc = docs.setdefault(cand['event_id'], read_doc(ctx_lines_dir(ctx), cand['event_id']))
     reactions, idx = manuscript_slot(doc, cand)

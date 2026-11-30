@@ -192,7 +192,7 @@ def heroine_context(repo_root, row, event, casts):
     mbti = casts['mbti'][cid]
     pack = json.loads(modelctx.INDEX.read_text(encoding='utf-8'))
     return {'castID': cid, 'mbti': mbti, 'firstMeetingEvent': row['eventID'],
-            'relation': relations.spec(cid, event['monthKey'], True),
+            'relation': relations.without_relation_table(relations.spec(cid, event['monthKey'], True)),
             'persona': personamod.build_digest(repo_root, mbti),
             'modelContext': {'packHash': pack['packHash'],
                              'pinned': [{'id': e['id'], 'sha256': e['sha256']} for e in pack['sources']],

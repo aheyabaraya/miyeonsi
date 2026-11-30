@@ -17,7 +17,7 @@ HIGHLIGHT_DEFAULT = pathlib.Path('/Users/yuminseog/loom_hq/storage/highlight')
 
 PYTHON_MIN = (3, 12, 0)
 SQLITE_MIN = (3, 45, 0)
-SEED_FORMAT_CURRENT = 15
+SEED_FORMAT_CURRENT = 16
 
 # Actor runtime files are data, not a list kept here: one per actor_layout seed row (its `_manifestPath`, in
 # manifest order), then the manifest itself. Registering a heroine adds her actor_layout row and nothing in code.

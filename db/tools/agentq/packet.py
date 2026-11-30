@@ -557,7 +557,8 @@ def relation_source():
 def relation_spec(cast_id, month, event_id):
     rel = relation_source()
     try:
-        return rel.spec(cast_id, month, rel.before_meeting_for(cast_id, event_id))
+        # heroine_reaction v3-v7 packets keep the relation block they had before the F134 table (input hashes stay).
+        return rel.without_relation_table(rel.spec(cast_id, month, rel.before_meeting_for(cast_id, event_id)))
     except rel.RelationGap as e:
         raise AgentqError('P022', f'relation source gap: {e}') from None
 

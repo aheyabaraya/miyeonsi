@@ -1478,7 +1478,7 @@ flowchart TB
 | 사건 카드 | 모델(카드 단계) → 사람 승인 → `card promote` | 사건 본문 계획, 선택지 카드, 줄 맥락 블록 4, 사이트 | `event_card.v1`: `carryIn`·진행(`happens`·`handsOff`)·목적·감각·히로인별 상태와 바람·`speechPlan` + 뼈대·장면·원고 해시. 시드 `event_card` |
 | 사건 본문 계획 | 모델(사건 1회) | 선택지 카드 `leadIn`, 히로인 호출 | 서술·선택지 글 후보, 발화 계획(`turnID`·말할 자리·요지). 히로인 말 글 없음 |
 | 선택지 카드 | 모델 → 카드 검사 → 사람 승인 → `card promote` | 줄 맥락 블록 5, 검토 상황 축, 사이트 | `option_card.v1`: `leadIn`·`playerAct`·`fit`·히로인별 `asks`·`feel`·`why` + 읽기 전용 `ruleDelta`·`closedByFocus`·`reachableGiven`. 시드 `option_card` |
-| 관계 표 | 시드 `stage_meaning.relation_ko` | `relations.spec` → 패킷·검토·읽기·사이트 | 모두 같은 5행. 블록 3에는 그 히로인의 관계 종류·달·단계 범위가 데이터로 함께 들어간다 |
+| 관계 표 **(구현됨, PR 1)** | 시드 `stage_meaning.relation_ko`(마이그레이션 015, 시드 판 16) | `relations.spec` → 패킷·검토·읽기·사이트 | 모두 같은 5행. `spec()`이 `relationStages`(5행: `stage`·`minAffection`·`maxAffection`·`relationKo`)와 `currentRelation`(`relation_at(affection, before_meeting)`: 첫 만남 전은 0단계 「처음 보는 사이」, 점수 없으면 없음)을 더한다. 이 표 이전 패킷(생성 v3~v7·검토·읽기 v7·장면 초안)은 `without_relation_table()`로 예전 블록 그대로(입력 해시·캐시 같음). 블록 3에는 그 히로인의 관계 종류·달·단계 범위가 데이터로 함께 들어간다(PR 4) |
 | `relationRead` | 히로인 × 사건 호출(모델) | `agent_run.relation_read` → 검토 v4·읽기 v8 패킷, 사이트 항목 | 한 줄, 사건마다 생성(고정 표 글 아님), 결정적 검사(비어 있지 않음·한 줄·점수·숫자·유형 글자 없음), 내보내지 않음 |
 | 줄 맥락 | `graphnodes.build_context` | generate·review·read | `line_context.v1` 블록 1~7, `contextHash`(1~5 + 프롬프트 ID, 관문 일치 조건), `scriptHash`(6, 표시만) |
 | 생성 답 | 모델 | `output.validate_object`(칸마다) → `ingest` | 출력 판 5: 맨 위 `relationRead` 한 줄 + 칸(`unitKind` reaction · beat_line · entry_line · conclusion, `slot`, `variantKey`, `given`, `lines{tier}`, `emotionTag`, `form?`) |
@@ -1488,7 +1488,7 @@ flowchart TB
 | 런타임 기록 | `p2_core` | 변형 고르기, 세이브 | `occurrence.track[cid].emotion`, `reaction.given` → 세이브 판 7(더하기만) |
 
 ### 정본과 다시 만드는 것
-정본: 사건 표·시드·원고(그대로), 시드 카드 표 `event_card`·`option_card`(새, 내보내지 않음, 쓰는 길은 `card promote` 하나), 관계 표 `stage_meaning`(새 열), `agent.db`의 후보·카드 초안·검토·읽기·결정. 다시 만드는 것: `stages.csv`(시드에서, EV37), `year.json`·판 5 파일(내보내기), 모델 맥락 색인(`modelctx build`), 체크포인트·`graph_*`(증거).
+정본: 사건 표·시드·원고(그대로), 시드 카드 표 `event_card`·`option_card`(새, 내보내지 않음, 쓰는 길은 `card promote` 하나), 관계 표 `stage_meaning`(새 열), `agent.db`의 후보·카드 초안·검토·읽기·결정. 다시 만드는 것: `stages.csv`의 `relation_ko` 열(시드에서, EV37: `python3 -m db.tools.voice relations --stages-csv`, 어긋나면 `relations --check` 실패), `year.json`·판 5 파일(내보내기), 모델 맥락 색인(`modelctx build`), 체크포인트·`graph_*`(증거).
 
 ### 확장할 때
 - **새 변형 축**(예: 기억): 축 등록부에 한 줄(순서는 뒤에), 그 축을 선언할 칸의 규칙(어디서만), 런타임이 그 값을 읽는 기록 하나. 키 글·저장 열·사이트·승격·내보내기는 그대로 따라온다. 규모는 계산기 `count`의 축별 칸 수로 먼저 본다.

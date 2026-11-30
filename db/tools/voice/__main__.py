@@ -66,9 +66,14 @@ def main(argv=None):
     q.add_argument('--check', action='store_true')
     r = sub.add_parser('relations', help='show each cast relation and speech-level timeline (db/voice/relations.json)')
     r.add_argument('--check', action='store_true', help='fail when the seed, profiles or manuscript disagree')
+    r.add_argument('--stages-csv', action='store_true',
+                   help='rewrite the relation_ko column of the stages.csv ledger from the seed (EV37)')
     args = ap.parse_args(argv)
     if args.cmd == 'relations':
         from . import relations
+        if args.stages_csv:
+            print('WROTE ' + str(relations.write_stages_csv().relative_to(relations.ROOT)))
+            return 0
         if args.check:
             problems = relations.check()
             for line in problems:
