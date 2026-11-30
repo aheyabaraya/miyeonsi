@@ -1,6 +1,6 @@
 # 항상 확인할 것
 
-기준: 2026-11-28 · 시드 판 15 · F16 사건 런타임(여러 비트 사건) · 짧은 결말(조기 종료 예외 길) · 원고 검토 관문. 이 장은 PR이 대사·점수·표·검사를 바꿀 때마다 같은 PR에서 고친다([진행 방식](../../process/DESIGN_REVIEW_PROCESS.md) 1절).
+기준: 2026-11-28 · 시드 판 15 · F16 사건 런타임(여러 비트 사건) · 짧은 결말(조기 종료 예외 길) · 원고 검토 관문 · 2026-11-30 설계 PR 0(공유 모델 맥락, 「계획」 줄은 아직 구현 전). 이 장은 PR이 대사·점수·표·검사를 바꿀 때마다 같은 PR에서 고친다([진행 방식](../../process/DESIGN_REVIEW_PROCESS.md) 1절).
 
 ## 대사 규칙
 
@@ -43,6 +43,13 @@
 | 생성 대사가 원고에 들어가는 길 | 자동 검토(모델 판정 + 말투 fail 아님 + 꼬리표 ok) → 사람 결정(CLI·협업) → `gate promote` job. 자동 fail은 `--over-auto`와 메모 없이 못 올림 | `gate.py` G040~G045 | Founder 2026-11-27 |
 | −5 반응은 두 검토 경로 | 규칙 점수 −5인 후보는 Grok 경로와 Claude 경로가 모두 통과해야 자동 통과. 한 경로만 있으면 `needs_second_review`(통과 결정 G036, 승격 G046, `--over-auto` 예외). 상태는 `gate.review_state` 한 곳에서 계산해 list·export·decide·promote·review verify가 같이 읽는다. 빠진 경로는 `gate review --needs-second`(+ `--route`) | `test_review_gate`(TwoRouteReview), `review verify`(`promoted_auto_not_pass`) | F127 |
 | 관계와 기본 판 | 배역마다 관계·첫 만남·달마다 기본 판은 `db/voice/relations.json` 한 곳. 패킷 `speechTiers` 첫째 = 기본 판 | `voice relations --check`, P022 | EV38, F35·F39·F41·F42·F43·F72 |
+| 관계 이름 (계획) | 단계 0·20·40·60·80 = 처음 보는 사이 · 얼굴과 이름을 아는 사이 · 편한 친구 · 호감 있는 친구 · 썸. 모든 히로인 같음, 선배·조교는 덧붙임 하나. 관계 이름은 말투 수준을 정하지 않는다 | `relations.spec` 한 곳(PR 1), 말투 보고 회귀 | F134, F151(확인 대기) |
+| 카드는 점수를 정하지 않는다 (계획) | 사건 카드·선택지 카드는 `ruleDelta`를 읽기만 하고 이유를 설명한다. 편함/부담 방향이 규칙 점수와 어긋나면 사람에게 간다. `fit`이 ok가 아닌 선택지(엉킴)는 줄 생성 멈춤 | 카드 검사(PR 2), `GraphHold` | F135 |
+| 카드가 있는 곳 (계획) | 초안 agent DB `card_candidate`, 승인본 `docs/design/scene-fill/cards/<eventID>.json`. `extra_json`·원고 lines 파일·`year.json`에 넣지 않는다 | 내보내기 바이트 같음, `common.text_rows` | F142, F152(확인 대기) |
+| 생성 단위와 맥락 (계획) | 한 호출 = 히로인 하나 × 사건 전체, 히로인 섞지 않음, 칸마다 저장. 입력은 상황(카드·대본·관계)과 성격(페르소나 요약·말투) 둘, 반응 형태는 계약 칸(지침 문장 아님). 검토·읽기는 생성과 같은 `contextHash` | `CONTEXT_MISMATCH`(PR 5), `graph_step` | F135, F136, F141 |
+| 변형 키 (계획) | 칸 + `축=값\|축=값`(`stage` → `given`), 기본 `''`, 말투 판은 키 밖. 키에는 그 칸이 선언한 축만. 런타임은 모든 축이 맞는 것 중 가장 구체적 → 기본 줄. 변형은 같은 노드 안의 글(T) | 빌드 검사·`FIELD_CLASSES`(PR 6) | F140, F157(확인 대기) |
+| 말하는 사람 (계획) | 비트에 선 히로인 모두의 줄을 만들고, 선택지마다 히로인 한 명당 반응 줄 하나. 말로 반응할 2명은 런타임 EV35 | `scene_seed`(PR 6), `p2_core._choose_speakers` | F137, EV35 |
+| 감정 이동 (계획) | 지금 게임은 감정 이동을 하지 않는다(계산기만). 켜면 시드가 `rules.score`로 결과를 내보내고 런타임은 찾기만 한다. 실제 준 점수가 기본과 다른 칸은 `given` 변형 줄 | `test_eventsys_parity`(PR 6) | F138, F149·F150(확인 대기) |
 
 ## 데이터 안전
 
@@ -75,7 +82,7 @@
 - 선택지 3개 예외 9건([pending_rule_exceptions.json](../../../db/pending_rule_exceptions.json))
 - 사다리 층 행(`ladder_template`·`ladder_rung`)은 아직 비어 있다. 값은 F100으로 정해졌다(문턱 20/35/55, 비트 2/1/3, 가장 이른 날 4/19·6/21·9/20, 칸 사이 28일 이상). 사다리 사건을 만들 때 넣는다(최종 게임 범위). 배역 관계(EV38)는 시드 `cast.relation`에 있다(F72·F91)
 - ~~판 5 내보내기(구조 파일 + 글 표)~~ → 제작 5단계에서 내보내기·게임 전환(2026-11-26). DB-02 끝남(#39). 남은 것: ~~시드 비트에서 바로 여러 비트 사건 내보내기(DB-01)~~ → 끝남(#47, F92, 판 14), 옛 생성기(`compile_year.py`·`build_annual_module.py` 독립 실행·`annual-bundle.json` 게임 사본) 지울지 커맨더 결정, 말투 변형 대사(`line_variant`)는 3행(생성 대사가 승인될 때마다 늘어남, #53)
-- ~~형식 전환 마이그레이션 기준(DB-08)~~ → `OUTPUT_CHANGE` 표시(2026-11-27). 남은 일: ~~템플릿 사건 승인 시드 쓰기(DB-03), 승인 중단 복구(DB-06)~~ → 자동 생성 파이프라인(2026-11-27, 공통 사건 lines-only·job 되돌리기), 플레이 거울 표(DB-09), impact 분류(DB-10) — 언제 할지는 열린 PR(F78 제안)에서 정한다. 비트별 대사 연결(DB-01)은 F16 여러 비트 런타임 세션 몫
+- ~~형식 전환 마이그레이션 기준(DB-08)~~ → `OUTPUT_CHANGE` 표시(2026-11-27). 남은 일: ~~템플릿 사건 승인 시드 쓰기(DB-03), 승인 중단 복구(DB-06)~~ → 자동 생성 파이프라인(2026-11-27, 공통 사건 lines-only·job 되돌리기), 플레이 거울 표(DB-09), impact 분류(DB-10) — F145(2026-11-30)로 지금 닫는다(방법 F153 확인 대기, F78 대체). 비트별 대사 연결(DB-01)은 F16 여러 비트 런타임 세션 몫
 - ~~EV10(너무 이른 80 기준 달) 미정~~ → 정해짐: 천장이 아니라 사건 배분으로 막는다(F83, F93~F101, #48). R3은 시작 0·10에서 만난 뒤 6개월(늦어도 9/20)로 판정하고 시작 20~40은 INFO
 - EV16 = 안 A(3월 3·5월 1·7월 2·10월 2, Founder 승인 2026-11-27, F106). 새얀만 등장한 사건은 보이는 결정 비트 1개여도 됨(Founder 안 나)
 - ~~건너뛰는 비트 뒤 대사의 앞 비트 전제~~ → 고침([#prototype-finish](../parts/prototype-finish.md): 5월 b4·b5·마무리, 7월 b4·b5·마무리, 10월 b4)
@@ -97,6 +104,7 @@
 - 계산기: 단계 맞춤 뒤 칸 수(`count`). 엔딩(동시 100 = 실패, F26)은 계산하지 않고 참고 줄만
 - ~~단계 범위: 시드 `stage_split` 0, `agentq` 시드 ID 열쇠~~ → 단계 비트 4개 `stage_split = 1`, `ranges --check`가 0이면 `E_STAGE_SPLIT`, `agentq`는 `game_event_id`·`game_beat_id`로 찾음(2026-11-26 후속). 나츠 관계(EV38) 넣으면 `ranges` 다시.
 - 단계 비트 4개의 단계별 반응 판(EV30·EV31)을 아직 안 씀 → 내보내기 `WARN F168` 4줄(콘텐츠 할 일). 대사 생성 단계에서 씀
+- 공유 모델 맥락 설계(2026-11-30, [#model-context](../parts/model-context.md), F134~F157): 단계 비트는 승격·시드(R012)·내보내기·런타임·세이브 분류·사이트에서 막혀 있고 PR 6이 푼다(사건마다 여러 개 허용, F139). DB-09·DB-10은 지금 닫는다(F145, 방법 F153 확인 대기). F78(PR #46)은 대체됨. 범위 밖: 사람 확인 76줄, 선택지 3개 예외 9건, 시작 호감 256칸, 사다리 문턱 EV26. Founder 확인 대기: F149~F157
 - ~~단계 범위 위 끝이 5월에 100~~ → EV10·EV16이 정해진 뒤(F83·F106) 5월 위 끝은 최대 90, 100은 7월부터([`stage_ranges_prototype.csv`](../../design/event-system/data/stage_ranges_prototype.csv))
 - 협업 사이트 v2([설계](../../design/collab-tool/README.md)): 장별 정적 화면·Supabase 전송·로컬 가져오기·노출 가드 구현. Vercel 배포, DB 권한·실송신·브라우저 확인 대기. 줄별 효과음은 아직 없음
 - 원고 검토 관문(#54) 병합 뒤 할 일(세 가지, 아직 안 함): ① `tools/collab-site`에서 `supabase db push`로 `20261128000000_review_decision.sql` 적용(해야 사이트의 결정 보내기가 된다) ② `gate review`로 승인 원본에 남은 6줄 검토(F129) ③ `bash tools/collab-site/deploy.sh`로 사이트 재배포(공개 Supabase 주소·anon 키가 환경 변수나 `.env.local`에 있어야 한다. 없으면 `SITE_CONFIG_EMPTY`로 멈춘다). 자동 검토 두 경로 합치기(F127)는 코드에 들어갔다(−5 반응 `needs_second_review`, `gate review --needs-second`)

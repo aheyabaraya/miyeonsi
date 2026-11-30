@@ -1442,3 +1442,51 @@ flowchart TB
 - 새 노드는 `graphnodes.Nodes`에 메서드 하나, `graph.build_graph`에 간선 하나, `graphdb.NODES`에 이름 하나다.
 - 본문 생성(서술·선택지 글·결론)은 같은 길로 붙인다: 단위 종류를 `unit_kind`로 두고, 종류마다 한 단위 패킷·파서·후보 슬롯을 더한 뒤 같은 `checks → review → read → export`를 쓴다. 판단 단계는 묶지 않는다. 다른 종류의 후보는 `option_id`·`cast_id`를 풀어 주는 자기 마이그레이션이 필요하다.
 - 호출 예산을 바꾸려면 `retry_done`·`regen_used`와 `route_after_*` 한 곳만 본다. 검토 점수 문턱은 `gate.HUMAN_CHECK_SCORE` 한 곳이다.
+
+## 공유 모델 맥락 · 확장 생성 틀 구조 (설계 PR 0, 2026-11-30) · 기준 `514a1e2`
+
+설계만 적는다(코드 변경 없음). 설계서: [generation-frame](design/generation-frame/README.md). 설계도: [`#model-context`](design-book/parts/model-context.md). 원칙: 규칙의 정본은 하나(점수는 `rules.score`), 콘텐츠와 진행 상태 분리(카드는 제작 자료, 게임으로 가지 않음), ID는 의미 보존(변형은 같은 노드 안), 표시와 복원은 보상이 아님(변형 고르기는 읽기 전용).
+
+### 책임
+맡는 것: 카드 계약과 카드 단계(사건 카드 → 선택지 카드 → 검사 → 사람 승인), 줄 맥락의 조립과 `contextHash`, 히로인 × 사건 생성 단위, 변형 키(생성 → agent DB → 사이트 → 승격 → 시드 → 내보내기 → 런타임), 관문이 같은 맥락을 읽게 하는 것, 본문 생성 단위의 나눔, 콘텐츠 열의 세이브 영향 분류(DB-10).
+맡지 않는 것: 점수 규칙(그대로 `rules.score`), 말투 수준 규칙(F33~F43), 사람 결정·승격 job(그대로), 장면 계약(scene-fill v1), 모델 binding(등록부), 창작 칸의 내용.
+
+```mermaid
+flowchart TB
+  SK["뼈대 · 사건 표 · 계산기"] --> EC["사건 카드 event_card.v1"]
+  EC --> OC["선택지 카드 option_card.v1"]
+  RULE[("rules.score · ruleDelta")] --> OC
+  OC --> CC{"카드 검사"} --> APP(["사람 승인 · 사이트"])
+  APP --> CTX["context 노드 · line_context.v1 · contextHash"]
+  F134[("F134 · relations.spec")] --> CTX
+  CTX --> GEN["generate · 히로인 × 사건 1회"]
+  CTX --> BODY["body · 사건 1회 (서술·선택지 글)"]
+  GEN --> CHK["checks · 칸마다"]
+  BODY --> CHK
+  CHK --> REV["review · manuscript_gate.v4"] --> RD["read · editor_reading.v8"]
+  RD --> EXP["export → 사이트 → pull → promote"]
+  EXP --> SEED["seed-scenes · event_line.variant_key"] --> YDB["yeardb export · 노드 variants"]
+  YDB --> RT["p2_core.variant_for · 읽기 전용"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
+|---|---|---|---|
+| 사건 카드 | 모델(카드 단계) → 사람 승인 | 선택지 카드, 줄 맥락 블록 4, 사이트 | `event_card.v1`: 진행·목적·감각·히로인별 상태와 바람 + 뼈대·장면·원고 해시 |
+| 선택지 카드 | 모델 → 카드 검사 → 사람 승인 | 줄 맥락 블록 5, 검토 상황 축, 사이트 | `option_card.v1`: `playerAct`·`fit`·히로인별 `asks`·`feel`·`why` + 읽기 전용 `ruleDelta`·`closedByFocus`·`reachableGiven` |
+| 관계 표 | 시드 `stage_meaning.relation_ko` | `relations.spec` → 패킷·검토·읽기·사이트 | 5행 + 히로인별 `relationConsideration` |
+| 줄 맥락 | `graphnodes.build_context` | generate·review·read | `line_context.v1` 블록 1~7, `contextHash`(1~6 + 프롬프트 ID) |
+| 생성 답 | 모델 | `output.validate_object`(칸마다) → `ingest` | 출력 판 5: 비트 → 선택지 → 칸(`variantKey`, `given`, `lines{tier}`, `emotionTag`, `form?`) |
+| 변형 키 | 요청 칸(결정적) | agent DB, 사이트, 원고, 시드, 내보내기, 런타임 | `축=값\|축=값`, 등록 순서 `stage`·`given`, 기본 `''` |
+| 반응 노드 변형 | `yeardb export` | `p2_core.variant_for` | `response[].variants: [{key, text, textKey, textVariants}]`, 세이브 분류 T |
+| 감정 이동 결과 | 시드(`rules.score`) | 런타임(찾기만) | 선택지 아래 구조(S) 칸. `rules` 아래에 두지 않는다(규칙 지문이 바뀌면 추가형 이전이 안 됨) |
+| 런타임 기록 | `p2_core` | 변형 고르기, 세이브 | `occurrence.track[cid].emotion`, `reaction.given` → 세이브 판 7(더하기만) |
+
+### 정본과 다시 만드는 것
+정본: 사건 표·시드·원고(그대로), 승인 카드 파일 `docs/design/scene-fill/cards/<eventID>.json`(새), 관계 표 `stage_meaning`(새 열), `agent.db`의 후보·카드 초안·검토·읽기·결정. 다시 만드는 것: `stages.csv`(시드에서, EV37), `year.json`·판 5 파일(내보내기), 모델 맥락 색인(`modelctx build`), 체크포인트·`graph_*`(증거).
+
+### 확장할 때
+- **새 변형 축**(예: 기억): 축 등록부에 한 줄(순서는 뒤에), 그 축을 선언할 칸의 규칙(어디서만), 런타임이 그 값을 읽는 기록 하나. 키 글·저장 열·사이트·승격·내보내기는 그대로 따라온다. 규모는 계산기 `count`의 축별 칸 수로 먼저 본다.
+- **새 히로인**: 관계 표는 같다. 페르소나 요약(`persona build`)과 관계 원본 한 행이 필요하다. 생성 호출은 그 히로인이 서는 사건 수만큼 는다.
+- **새 사건**: 뼈대 → 사건 카드 → 선택지 카드 → 승인 뒤에야 줄 생성이 돈다. 카드가 바뀌면 그 사건의 `contextHash`가 바뀌어 옛 캐시는 쓰이지 않는다.
+- **새 본문 단위**: `unit_kind` 값 하나 + 단위 패킷·파서·슬롯. 같은 `checks → review → read → export`를 쓴다.
