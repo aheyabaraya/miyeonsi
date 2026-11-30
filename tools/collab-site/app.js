@@ -92,10 +92,13 @@ function preview() {
   $('speaker').style.color = speaker?.color || '#3154a5'; $('spoken').textContent = row?.text || '';
   $('lineList').replaceChildren();
   currentRows().forEach((item,index) => {
-    const b = make('button', `${index+1}. ${item.text}`, $('lineList'), 'linepick' + (index===selected?' selected':''));
+    const b = make('button', `${index+1}. ${rowTags(item)}${item.text}`, $('lineList'), 'linepick' + (index===selected?' selected':''));
     b.onclick = () => { selected=index; preview(); renderEditor(); };
   });
 }
+// Generation frame PR 6 shapes: a body line's turn ID and a keyed reaction line (variant) shown as labels.
+function shortTurn(turn){return turn.match(/\.(t\d+|talk\d+\.[a-z])$/)?.[1]||turn;}
+function rowTags(row){return `${row.turn?`[차례 ${shortTurn(row.turn)}] `:''}${row.variantKey?`[변형 ${row.variantKo||row.variantKey}] `:''}${row.locked?'[잠김] ':''}`;}
 function rights() {
   const box = $('editor'); make('p','올린 파일은 개발자가 권리를 확인한 뒤 반영합니다.',box,'hint');
   const creator = field('만든 사람', $('author').value || '', () => {});
@@ -124,6 +127,8 @@ function renderEditor() {
   const row = currentRows()[selected];
   if (tab==='lines') {
     if (!row) return;
+    if (row.variantKey) make('p',`변형 줄: ${row.variantKo||''} (키 ${row.variantKey}). 게임에서 이 상태일 때만 기본 줄 대신 나옵니다.`,$('editor'),'hint');
+    if (row.turn) make('p',`본문 차례 ${shortTurn(row.turn)} (${row.turn}). 차례 ID는 고치지 않습니다.`,$('editor'),'hint');
     if (row.locked) { make('p','검토를 통과해 원고에 들어간 생성 대사입니다. 여기서는 고칠 수 없습니다. 바꾸려면 원고 검토에서 새 후보를 보거나 개발자에게 되돌리기를 요청해 주세요.',$('editor'),'hint'); return; }
     field('대사 또는 선택지 문구',row.text,value=>{ add({op:'line.set',scene:scene.id,path:row.path,value},'대사 수정'); row.text=value; preview(); },true);
     if (row.speakerPath) select('말하는 사람',site.speakers.map(s=>[s.id,s.nameKo]),row.speaker,value=>{

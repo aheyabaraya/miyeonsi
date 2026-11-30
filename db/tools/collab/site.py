@@ -429,6 +429,26 @@ def review_items(path):
     return out
 
 
+def public_row(row):
+    """One editable line row for the public site. Generation frame PR 6 shapes (PR 7 display): a body line's turn ID
+    (`turn`, a label, never an editable row) and a keyed reaction line's variant key read as the F134 relationship
+    name; a promoted line or variant is `locked`."""
+    return dict({k: row[k] for k in ('path', 'group', 'speaker', 'speakerPath', 'text', 'lineArray')},
+                **({'locked': True} if row.get('locked') else {}),
+                **({'turn': row['turn']} if row.get('turn') else {}),
+                **({'variantKey': row['variantKey'], 'variantKo': variant_name(row['variantKey'])}
+                   if row.get('variantKey') else {}))
+
+
+def variant_name(key):
+    """「관계: 편한 친구 · 실제 0」 for a manuscript variant key, or None when the key is not a registry key (the seed
+    build refuses such a key; the display does not stop the site for it)."""
+    try:
+        return site_cards.variant_view(key)['variantKo']
+    except CheckFailure:
+        return None
+
+
 def public_data(review_queue=None, card_queue=None):
     """Project source data to a small display allow-list; omit all rule and scoring context (except the review
     queue's rule delta and tag per candidate, see review_items).
@@ -452,9 +472,7 @@ def public_data(review_queue=None, card_queue=None):
                 'timeOfDay': old['timeOfDay'], 'place': old['location']['nameKo'],
                 'present': [p['castID'] for p in old['present'] if p['castID']],
                 'background': old['art']['background'], 'video': old['art']['video'], 'audio': old['audio'],
-                'rows': [dict({k: row[k] for k in ('path','group','speaker','speakerPath','text','lineArray')},
-                              **({'locked': True} if row.get('locked') else {}))
-                         for row in old['rows']],
+                'rows': [public_row(row) for row in old['rows']],
                 'planning': old['planning'],
                 **({'optionCard': option_cards[old['sceneID']]} if old['sceneID'] in option_cards else {})})
         chapters.append({'id': event['eventID'], 'title': event['title'], 'scenes': scenes,

@@ -15,7 +15,7 @@ KEYS = {
               'optionCard'},
     'speaker': {'id','nameKo','color'}, 'cast': {'castID','nameKo','portrait'},
     'asset': {'id','labelKo','path','kind'}, 'media': {'id','path','mode'},
-    'row': {'path','group','speaker','speakerPath','text','lineArray','locked'},
+    'row': {'path','group','speaker','speakerPath','text','lineArray','locked','turn','variantKey','variantKo'},
     'planning': {'situationKo','moodKo','slotRoles','clock','weather','timeOfDay','spot'},
     'audioSelection': {'bgm','ambience','volume'},
     'allowed': {'weather','timeOfDay','rightsStatus','sourceKind'},
