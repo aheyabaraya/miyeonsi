@@ -136,6 +136,26 @@ def _build_parser():
     ge = gsub.add_parser('export')
     ge.add_argument('--out', required=True)
 
+    scd = sub.add_parser('card', help='generation-frame cards: drafts, checks, decisions, the card promote job')
+    csub = scd.add_subparsers(dest='card_command', required=True)
+    cadd = csub.add_parser('add', help='store a card draft from a JSON file (a human revision or a test draft)')
+    cadd.add_argument('--file', required=True)
+    cadd.add_argument('--revision-of', type=int, default=None)
+    clst = csub.add_parser('list')
+    clst.add_argument('--event', default=None, help='seed event ID')
+    cshow = csub.add_parser('show')
+    cshow.add_argument('card_id', type=int)
+    cdec = csub.add_parser('decide')
+    cdec.add_argument('card_id', type=int)
+    cdec.add_argument('decision', choices=['approve', 'reject'])
+    cdec.add_argument('--note', default=None)
+    cchk = csub.add_parser('check', help='re-run the card checks on the queue, or with --seed on the seed card rows')
+    cchk.add_argument('card_ids', nargs='*', type=int)
+    cchk.add_argument('--seed', action='store_true')
+    cpro = csub.add_parser('promote', help='write approved cards into the seed tables (one approval job)')
+    cpro.add_argument('card_ids', nargs='*', type=int)
+    cpro.add_argument('--write-seed', action='store_true')
+
     stt = sub.add_parser('trial', help='multi-model generation trial + reviewer comparison (throwaway queues)')
     stt.add_argument('--out-dir', required=True)
     stt.add_argument('--canned', default=None)
@@ -297,6 +317,9 @@ def dispatch(args, ctx):
         if args.action != 'list' and args.id is None:
             raise AgentqError('A001', f'scenes {args.action} needs a candidate ID')
         return scenegen.cmd_scenes(ctx, args.action, args.id, args.write_source)
+    if args.command == 'card':
+        from . import cards
+        return cards.cmd_card(ctx, args)
     if args.command == 'trial':
         from . import trial
         extra = dict(x.split('=', 1) for x in args.extra_db)

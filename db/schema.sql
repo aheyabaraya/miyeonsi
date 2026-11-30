@@ -1,4 +1,4 @@
--- seed_format_version: 16
+-- seed_format_version: 17
 -- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
 --
 -- Status: design candidate, 2026-11-25. Seed format 12 (F16/F17/F23 + F20 speech-tier variants).
@@ -851,6 +851,37 @@ CREATE TABLE content_provenance (
   input_hash    TEXT NOT NULL,
   approved_at   TEXT NOT NULL,
   PRIMARY KEY (seed_table, seed_row_key)
+);
+
+-- Generation-frame cards (F152, migration 016; docs/design/generation-frame/README.md 5.1, 5.2, 11). Approved cards
+-- only: drafts live in the agent queue (agent.db card_candidate) and the `card promote` job is the one writer of these
+-- rows. Production-only: yeardb export never reads them, so year.json, the format-5 files, the save contract and the
+-- export bytes do not change with them; DB-10 impact classifies them production-only. A card never sets a score:
+-- ruleDelta in an option card is a read-only copy of the score rule. `yeardb check` runs db/tools/yeardb/cards.py.
+-- One event card per event: carryIn, progression (happens / handsOff), purpose, senses, heroine state and wants,
+-- speechPlan (body_json); the skeleton, scene and manuscript hashes it was made from (columns).
+CREATE TABLE event_card (
+  event_id         TEXT PRIMARY KEY REFERENCES event(event_id) ON DELETE CASCADE,
+  contract         TEXT NOT NULL CHECK (contract = 'event_card.v1'),
+  body_json        TEXT NOT NULL CHECK (json_valid(body_json) AND json_type(body_json) = 'object'),
+  skeleton_hash    TEXT NOT NULL CHECK (skeleton_hash LIKE 'sha256:%'),
+  scenes_hash      TEXT NOT NULL CHECK (scenes_hash LIKE 'sha256:%'),
+  manuscript_hash  TEXT NOT NULL CHECK (manuscript_hash LIKE 'sha256:%'),
+  provenance_json  TEXT NOT NULL CHECK (json_valid(provenance_json) AND json_type(provenance_json) = 'object')
+);
+
+-- One option card per decision beat, every present heroine: leadIn (copied from the event card's speech plan),
+-- per option the player's act, fit, and per heroine what it asks, feel and why (body_json). Bound to the event card
+-- by event_card_hash (cards.card_hash of the event card); a different hash means the option card is stale.
+CREATE TABLE option_card (
+  event_id         TEXT NOT NULL REFERENCES event_card(event_id) ON DELETE CASCADE,
+  beat_id          TEXT NOT NULL,
+  contract         TEXT NOT NULL CHECK (contract = 'option_card.v1'),
+  body_json        TEXT NOT NULL CHECK (json_valid(body_json) AND json_type(body_json) = 'object'),
+  event_card_hash  TEXT NOT NULL CHECK (event_card_hash LIKE 'sha256:%'),
+  provenance_json  TEXT NOT NULL CHECK (json_valid(provenance_json) AND json_type(provenance_json) = 'object'),
+  PRIMARY KEY (event_id, beat_id),
+  FOREIGN KEY (event_id, beat_id) REFERENCES choice(event_id, beat_id) ON DELETE CASCADE
 );
 
 -- C4 tombstones. Live PKs of these kinds must not reuse a retired id. Ending event IDs may not be retired.

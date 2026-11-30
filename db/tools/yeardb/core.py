@@ -47,7 +47,7 @@ CONTENT_TABLES = [
     'ladder_template', 'ladder_rung',
     'emotion_line', 'memory_line', 'emotion_shift_line', 'stage_tail_line', 'stage_meaning',
     'boundary', 'boundary_route', 'ending',
-    'content_provenance',
+    'content_provenance', 'event_card', 'option_card',
     'location', 'quest', 'item', 'memory_fragment',
 ]
 STAGES = (0, 20, 40, 60, 80)
@@ -541,11 +541,16 @@ def check_rules(conn):
         for x in sorted(allowed - found):
             problems.append(f'{view}: {x} is fixed; remove it from {pending_path.name}')
     problems.extend(check_present_roles(conn, pending))
+    # Generation-frame cards (F152): approved event/option cards are production-only, but a broken card must not sit
+    # in the seed. Contract, values, hash binding and feel/ruleDelta direction fail; a stale skeleton only warns.
+    from . import cards as cardsmod
+    card_problems, card_warnings = cardsmod.check_seed_cards(conn)
+    problems.extend(card_problems)
     if problems:
         raise ExportError('Rule check failed:\n  ' + '\n  '.join(problems))
     f16_warnings = check_f16_export(conn, pending)
     from . import rules as rulesmod
-    return f16_warnings + (rulesmod.check_f23_traps(conn) or [])
+    return f16_warnings + (rulesmod.check_f23_traps(conn) or []) + card_warnings
 
 
 def _resolve_field(value, names, table, pk, field):

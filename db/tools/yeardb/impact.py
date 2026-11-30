@@ -25,10 +25,14 @@ STRUCTURE_TABLES = {
     'event_open_alt', 'event_presence_rule', 'event_slot_candidate',
     'relationship_checkpoint', 'event_outcome_line', 'event_memory_flag',
     'ladder_template', 'ladder_rung', 'emotion_line', 'memory_line',
-    'emotion_shift_line', 'stage_tail_line', 'stage_meaning',
+    'emotion_shift_line', 'stage_tail_line', 'stage_meaning', 'event_card', 'option_card',
 }
 MIXED_TABLES = {'event', 'choice', 'choice_option', 'event_line', 'event_callback', 'speaker'}
-GROUP_ORDER = ('text', 'note', 'asset', 'structure', 'rule', 'unclassified')
+# DB-10 (F153), first rows: tables the export never reads. A change to them cannot reach year.json, the format-5 files
+# or a save, so impact names them production-only instead of unclassified. The full column -> year.json path map
+# (EXPORT_PATHS x save_contract.FIELD_CLASSES) is generation-frame PR 6.
+PRODUCTION_ONLY_TABLES = {'event_card', 'option_card', 'stage_meaning'}
+GROUP_ORDER = ('text', 'note', 'asset', 'structure', 'rule', 'production-only', 'unclassified')
 LITERAL_FIELDS = {
     'choice_option': ('response_contract', 'extra_json'),
     'event': ('extra_json',),
@@ -55,6 +59,8 @@ def _classify(table, via):
         return 'asset'
     if via.startswith('agent:'):
         return 'unclassified'
+    if table in PRODUCTION_ONLY_TABLES:
+        return 'production-only'
     # Structure-fingerprint list is not received; those rows stay unclassified.
     if table in STRUCTURE_TABLES:
         return 'unclassified'

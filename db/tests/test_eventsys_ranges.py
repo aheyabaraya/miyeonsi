@@ -47,7 +47,8 @@ class StageRangeTests(unittest.TestCase):
                 'speech_tiers', 'relation', 'input_hash', 'calc_version']
         for row in self.rows:
             with self.subTest(row=(row['beat_id'], row['game_cast_id'])):
-                self.assertEqual(list(row), keys)
+                # Entry rows also carry what the heroine brings in from her previous event (generation-frame PR 2).
+                self.assertEqual(list(row), keys + (['carry_in'] if row['scene_kind'] == 'entry' else []))
                 self.assertTrue(0 <= row['min_affection'] <= row['max_affection'] <= 100)
                 self.assertEqual(row['stages'], ranges.stages_between(row['min_affection'], row['max_affection']))
                 per_stage = len(row['stages']) if row['stage_split'] else 1

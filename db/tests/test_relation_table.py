@@ -22,6 +22,9 @@ from db.tools.voice import relations  # noqa: E402
 
 F134 = [(0, '처음 보는 사이'), (20, '얼굴과 이름을 아는 사이'), (40, '편한 친구'), (60, '호감 있는 친구'), (80, '썸')]
 TOPS = {0: 19, 20: 39, 40: 59, 60: 79, 80: 100}
+# Migration 015 and the steps after it (016 adds the generation-frame card tables, which a format-15 seed lacks).
+STEPS = tuple(step for step in fx.MIGRATION_STEPS if step >= '015')
+LATER_TABLES = ('event_card', 'option_card')
 PRE_F134_KEYS = {'castID', 'relation', 'relationKo', 'month', 'beforeFirstMeeting', 'firstMeetingEvent', 'baseTier',
                  'casualFrom', 'decisions', 'noteKo'}
 
@@ -51,8 +54,10 @@ class Migration015(unittest.TestCase):
         self.seed.mkdir()
         for p in SEED.glob('*.jsonl'):
             shutil.copy2(p, self.seed / p.name)
-        # Down: what the seed was at format 15 (stage_meaning empty, no relation_ko).
+        # Down: what the seed was at format 15 (stage_meaning empty, no relation_ko; no tables of later migrations).
         (self.seed / 'stage_meaning.jsonl').write_text('', encoding='utf-8')
+        for table in LATER_TABLES:
+            (self.seed / f'{table}.jsonl').unlink()
         _write_jsonl(self.seed / 'seed_meta.jsonl', [{'id': 1, 'seed_format_version': 15}])
         self.migrations = fx.copy_migrations(root / 'migrations')
 
@@ -65,11 +70,11 @@ class Migration015(unittest.TestCase):
             yeardb.build(':memory:', self.seed)
         self.assertEqual(cm.exception.code, 'S001')
         code, out, err = self.migrate('--check')
-        self.assertEqual((code, out, err), (1, '', 'ERROR M001: pending seed migrations: 015\n'))
+        self.assertEqual((code, out, err), (1, '', f'ERROR M001: pending seed migrations: {",".join(STEPS)}\n'))
 
         code, out, err = self.migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(out, 'MIGRATED 15 -> 16 steps=015\n')
+        self.assertEqual(out, f'MIGRATED 15 -> {fx.FORMAT} steps={",".join(STEPS)}\n')
         for name in ('stage_meaning.jsonl', 'seed_meta.jsonl'):
             self.assertEqual((self.seed / name).read_bytes(), (SEED / name).read_bytes(), name)
         # The runner rewrites every file in canonical order (rows by key, columns in schema order); the rows and
@@ -77,7 +82,8 @@ class Migration015(unittest.TestCase):
         self.assertEqual(_rows_by_table(self.seed), _rows_by_table(SEED))
 
         rows = _jsonl(self.migrations / 'report.jsonl')
-        self.assertEqual(len(rows), 1)
+        self.assertEqual([r['step'] for r in rows], list(STEPS))
+        self.assertTrue(all(r['outputChange'] is False and r['check'] == 'passed' for r in rows))
         row = rows[0]
         self.assertEqual((row['step'], row['fromVersion'], row['toVersion']), ('015', 15, 16))
         self.assertIs(row['outputChange'], False)
@@ -90,7 +96,7 @@ class Migration015(unittest.TestCase):
             self.assertEqual(hashlib.sha256((RUNTIME / rel).read_bytes()).hexdigest(), digest, rel)
 
         code, out, err = self.migrate()
-        self.assertEqual((code, out), (0, 'NOOP seed_format_version=16\n'), err)
+        self.assertEqual((code, out), (0, f'NOOP seed_format_version={fx.FORMAT}\n'), err)
 
     def test_failed_replacement_rolls_back_to_format_15(self):
         before = fx.snapshot_jsonl(self.seed)

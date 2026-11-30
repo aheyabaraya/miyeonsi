@@ -477,23 +477,24 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | ID | 요구 | 출처 | 기능 | 상태 | 확인 |
 |---|---|---|---|---|---|
 | FR-MCX-01 | 관계 이름은 F134 표 하나(모두 같은 5행)에서 나오고 패킷·검토·읽기·사이트가 같은 함수(`relations.spec`)로 읽는다. 말투 수준 판정은 바뀌지 않는다 | F134 | FS-MCX-01 | 충족(PR 1: 표와 제공 함수. 읽는 쪽은 PR 4·5·7) | `db/tests/test_relation_table.py`(마이그레이션 내리기·올리기와 내보내기 해시, 시드 CHECK, `spec`·첫 만남 전, `stages.csv`, 지금 패킷의 관계 블록, 말투 보고 바이트 같음), `voice relations --check` |
-| FR-MCX-02 | 카드는 모델이 초안하고 사람이 승인한다. 카드는 점수를 정하지 않으며 편함/부담 방향이 `ruleDelta`와 어긋나면 사람에게 간다 | F135 | FS-MCX-02·03 | 미충족(설계) | PR 2 카드 검사 시험, PR 3 실제 7월 |
+| FR-MCX-02 | 카드는 모델이 초안하고 사람이 승인한다. 카드는 점수를 정하지 않으며 편함/부담 방향이 `ruleDelta`와 어긋나면 사람에게 간다 | F135 | FS-MCX-02·03 | 부분(PR 2: 방향 검사·승인 길. 모델 초안은 PR 3) | `db/tests/test_generation_frame_storage.py` `CardContract`·`CardQueueAndPromote`(C005·C006, 검사 실패 카드 승인 거절 K005), PR 3 실제 7월 |
 | FR-MCX-03 | 엉킨 선택지(7월 b3 선택지 b)는 선택지 카드에서 `tangled`로 걸리고 그 선택지의 줄 생성이 멈춘다 | F135, F148 | FS-MCX-03 | 미충족(설계) | PR 3 7월 실행 |
 | FR-MCX-04 | 줄 생성 입력은 상황(카드·대본·관계)과 성격(페르소나 요약·말투) 두 가지이고, 반응 형태 목록은 지침 문장이 아니라 계약 칸이다 | F135 | FS-MCX-04 | 미충족(설계) | PR 4 프롬프트·패킷 시험 |
 | FR-MCX-05 | 한 호출은 히로인 하나 × 사건 전체이고 히로인을 섞지 않는다. 저장은 칸마다다 | F136 | FS-MCX-05 | 미충족(설계) | PR 4 `test_line_graph`, A/B 보고 |
 | FR-MCX-06 | 비트에 선 히로인 모두의 줄을 만들고, 말로 반응할 2명은 런타임이 고른다 | F137, EV35 | FS-MCX-06 | 미충족(설계) | PR 6 `test_scene_fill_flow`, 런타임 시험 |
 | FR-MCX-07 | 감정 이동으로 실제 준 점수가 기본 점수와 다른 칸은 그 값에 맞는 변형 줄이 있고, 런타임이 실제 준 점수로 고른다 | F138, F149, F150 | FS-MCX-07 | 미충족(설계) | PR 4 생성, PR 6 런타임 걷기 |
 | FR-MCX-08 | 단계 비트의 단계 줄이 승격·시드·내보내기·런타임까지 지나가고 사건마다 여러 단계 비트를 둘 수 있다 | F139 | FS-MCX-08 | 미충족(설계) | PR 6 `save_compat check`, 걷기 |
-| FR-MCX-09 | 변형 키 하나의 글이 생성부터 런타임까지 같은 칸을 가리키고, 런타임은 가장 구체적인 키 → 기본 줄 순으로 고른다 | F140, F157 | FS-MCX-09 | 미충족(설계) | PR 2 키 시험, PR 6 런타임 시험 |
+| FR-MCX-09 | 변형 키 하나의 글이 생성부터 런타임까지 같은 칸을 가리키고, 런타임은 가장 구체적인 키 → 기본 줄 순으로 고른다 | F140, F157 | FS-MCX-09 | 부분(PR 2: 키와 agent DB) | `test_generation_frame_storage` `QueueV4.test_variant_keys`·`test_one_approved_per_cell_counts_the_variant_key`, PR 6 런타임 시험 |
 | FR-MCX-10 | 검토와 읽기는 생성과 같은 `contextHash`를 읽고 같은 반응 형태 목록을 쓴다 | F141 | FS-MCX-10 | 미충족(설계) | PR 5 해시 일치 시험 |
 | FR-MCX-11 | 협업 사이트에서 줄 옆에 카드·관계·단계·변형이 보이고 카드를 고치고 승인할 수 있다 | F143 | FS-MCX-12 | 미충족(설계) | PR 7 사이트 생성 시험(배포는 별도 승인) |
 | FR-MCX-12 | 서술·선택지 글·도입 첫마디·결론 줄·한마디가 같은 검사·검토·읽기 길로 후보가 된다 | F144 | FS-MCX-13 | 미충족(설계) | PR 8 |
 | FR-MCX-13 | 지금은 빈칸만 만든다. 손으로 쓴 줄이 있는 칸의 후보는 만들지 않는다 | F147 | FS-MCX-15 | 미충족(설계) | PR 4 보고 `NOT_GENERATED: authored` |
-| FR-MCX-14 | 사건 카드는 앞 맥락을 물려받는다(`carryIn`: 앞 사건이 끝난 모습, 히로인별 닿는 지난 결론·끝 감정·꺼낼 수 있는 기억·관계 범위). 상태·바람은 `carryIn`과 상황에서 쓰고, 진행은 비트마다 다음 비트에 넘기는 것을 적는다. 선택지 카드와 줄 맥락이 이 칸을 읽는다 | F158 | FS-MCX-02·03·04 | 미충족(설계) | PR 2 계산기 입구 행, PR 3 카드 검사 |
+| FR-MCX-14 | 사건 카드는 앞 맥락을 물려받는다(`carryIn`: 앞 사건이 끝난 모습, 히로인별 닿는 지난 결론·끝 감정·꺼낼 수 있는 기억·관계 범위). 상태·바람은 `carryIn`과 상황에서 쓰고, 진행은 비트마다 다음 비트에 넘기는 것을 적는다. 선택지 카드와 줄 맥락이 이 칸을 읽는다 | F158 | FS-MCX-02·03·04·18 | 부분(PR 2: 계산기 `carry_in`과 결정적 칸 검사 C012. 카드 글은 PR 3) | `test_generation_frame_storage` `Calculator.test_carry_in_on_entry_rows`·`CardContract.test_repository_checks_catch_stale_and_changed_fields`, PR 3 카드 검사 |
 | FR-MCX-15 | 비트 본문의 히로인 말과 대화 선택 답도 틀이 만든다. 사건 1회는 발화 계획(요지)만 쓰고, 히로인의 말은 그 히로인의 호출이 쓴다. 한 사건 안은 자리 순서대로 부르고 뒤 히로인은 앞 히로인의 줄을 본다. 선택지 카드는 선택 앞 발화를 담는다 | F155, F159 | FS-MCX-03·13·16 | 미충족(설계) | PR 3 `leadIn`(7월 b2), PR 4 대본 시험 |
 | FR-MCX-16 | 선배·조교라는 것이 이 사건에서 그녀의 자리를 어떻게 바꾸는지는 고정 문장이 아니라 그녀의 히로인 × 사건 호출이 생성한다. 관계 종류는 데이터로만 들어가고, 같은 호출이 `relationRead` 한 줄을 내 실행과 함께 저장되며, 사이트와 검토·읽기가 그것을 보고 줄을 판단한다 | F151 | FS-MCX-17 | 미충족(설계) | PR 4 출력 검사·저장, PR 5 관문 패킷, PR 7 사이트 |
-| NFR-MCX-01 | 점수 계산은 `rules.score` 하나다. 카드·런타임은 점수 규칙을 다시 구현하지 않는다 | 원칙(규칙의 정본은 하나), F138 | FS-MCX-03·07 | 미충족(설계) | `test_eventsys_rules`, `test_eventsys_parity` |
-| NFR-MCX-02 | 승인 카드는 시드 표가 정본이고(시드 → 콘텐츠 DB → 검사 → 내보내기), `extra_json`·원고 파일·`year.json`에 들어가지 않는다. 카드 표는 내보내지 않고 DB-10에서 production-only다 | F142, F152 | FS-MCX-11 | 미충족(설계) | PR 2 `yeardb check` 바이트 같음, `migrate --check` |
+| NFR-MCX-01 | 점수 계산은 `rules.score` 하나다. 카드·런타임은 점수 규칙을 다시 구현하지 않는다 | 원칙(규칙의 정본은 하나), F138 | FS-MCX-03·07 | 부분(PR 2: 카드의 `ruleDelta`·`closedByFocus`·`reachableGiven`은 `rules.score`에서 복사하고 검사가 비교) | `test_eventsys_rules`, `test_eventsys_parity`, `test_generation_frame_storage` C012 |
+| NFR-MCX-02 | 승인 카드는 시드 표가 정본이고(시드 → 콘텐츠 DB → 검사 → 내보내기), `extra_json`·원고 파일·`year.json`에 들어가지 않는다. 카드 표는 내보내지 않고 DB-10에서 production-only다 | F142, F152 | FS-MCX-11 | 충족(PR 2) | `test_generation_frame_storage` `FilledCardsAreNotExported`(카드가 찬 시드의 내보내기 파일 전부·세이브 지문 같음), `Migration016`(보고 `outputChange: false`), `yeardb check`, `migrate --check` |
 | NFR-MCX-03 | 변형은 더하기만 한다: 노드 ID 그대로, 변형 글은 T, 런타임 상태는 세이브 판 7에 더하기만 | F139, F140 | FS-MCX-08·09 | 미충족(설계) | PR 6 `additive_compatible`, 옛 세이브 열기 |
-| NFR-MCX-04 | 모든 콘텐츠 열은 `year.json` 경로(S·T·D) 또는 production-only로 분류되고 미분류는 사전 점검이 막는다 | F145, F153 | FS-MCX-14 | 미충족(설계) | PR 6 `db.tools.verify` |
+| NFR-MCX-04 | 모든 콘텐츠 열은 `year.json` 경로(S·T·D) 또는 production-only로 분류되고 미분류는 사전 점검이 막는다 | F145, F153 | FS-MCX-14 | 부분(PR 2: 카드·관계 표가 production-only. 전체 경로 표와 미분류 실패는 PR 6) | `test_generation_frame_storage.test_impact_names_card_tables_production_only`, PR 6 `db.tools.verify` |
 | NFR-MCX-05 | 프롬프트 블록은 캐시에 유리한 순서(바깥 → 안)이고, 검토는 걸러내기만 하며 초안은 하나다 | F146 | FS-MCX-04 | 미충족(설계) | PR 4 `graph_step` 캐시 적중 |
+| NFR-MCX-06 | agent DB 판이 올라가도 옛 대기열의 행·ID·검토·읽기·결정·그래프 기록이 그대로이고, 다시 만들기 전 바이트가 백업에 남는다. 옛 판의 쓰기 길(슬롯 열을 모르는 줄 넣기)도 깨지지 않는다 | 원칙(저장 호환), F157 | FS-MCX-09·13 | 충족(PR 2) | `test_generation_frame_storage` `QueueV4`(행·ID·외래 키·`.v3.bak` 바이트, 옛 쓰기 길), 실제 `agent.db` 사본 다시 만들기 |

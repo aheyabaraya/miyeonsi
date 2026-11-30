@@ -121,6 +121,23 @@ def page_text(repo_root, pages):
     return out
 
 
+def previous_event(event_id, date, scenes_doc=None):
+    """How the event before this one ended (date order, then event-table order): its end scene's situationKo and
+    moodKo. The scene draft and the event card's carryIn.previousEvent (generation frame, F158) read the same value."""
+    table = _eventsys('event_table')
+    scenes_doc = scenes_doc or table.load_scenes()
+    place = {row['eventID']: i for i, row in enumerate(table.entries())}
+    mine = (date, place[event_id])
+    events_sorted = sorted(scenes_doc['events'], key=lambda e: (e['date'], place[e['eventID']]))
+    previous = [e for e in events_sorted if (e['date'], place[e['eventID']]) < mine]
+    if not previous:
+        return None
+    p = previous[-1]
+    ending = next(s for s in p['scenes'] if s['kind'] == 'ending')
+    return {'eventID': p['eventID'], 'title': p['title'], 'date': p['date'],
+            'endingSituationKo': ending['situationKo'], 'endingMoodKo': ending['moodKo']}
+
+
 def build_packet(repo_root, event_id):
     model = _eventsys('model')
     rules = _eventsys('rules')
@@ -136,19 +153,9 @@ def build_packet(repo_root, event_id):
     binding = {slot: {'castID': cid, 'name': speakers.get(cast_rows[cid]['speaker_id']), 'roleMBTI': casts['mbti'][cid]}
                for slot, cid in sorted(casts['slots'].items())}
     mbti_of = {slot: v['roleMBTI'] for slot, v in binding.items()}
-    table = _eventsys('event_table')
-    scenes_doc = table.load_scenes()
+    scenes_doc = _eventsys('event_table').load_scenes()
     registry = location_registry(scenes_doc)
-    place = {row['eventID']: i for i, row in enumerate(table.entries())}
-    mine = (event['date'], place[event_id])
-    events_sorted = sorted(scenes_doc['events'], key=lambda e: (e['date'], place[e['eventID']]))
-    previous = [e for e in events_sorted if (e['date'], place[e['eventID']]) < mine]
-    prev = None
-    if previous:
-        p = previous[-1]
-        ending = next(s for s in p['scenes'] if s['kind'] == 'ending')
-        prev = {'eventID': p['eventID'], 'title': p['title'], 'date': p['date'],
-                'endingSituationKo': ending['situationKo'], 'endingMoodKo': ending['moodKo']}
+    prev = previous_event(event_id, event['date'], scenes_doc)
     date = datetime.date.fromisoformat(event['date'])
     beats = []
     for b in sorted(event['beats'], key=lambda b: b['order']):

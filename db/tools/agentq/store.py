@@ -18,8 +18,13 @@ CANDIDATE_COLS = [
     'reaction_class', 'agent_delta', 'rule_delta', 'rule_trap_id', 'score_status',
     'other_heroine_json', 'emotion_tag', 'tag_status', 'lines_json', 'rationale_json',
     'voice_status', 'voice_findings_json', 'voice_checker_version', 'review_status', 'unit_kind',
+    'slot_id', 'variant_key',
 ]
-UNIT_KINDS = ('reaction', 'narration', 'option_text', 'conclusion')
+# v3 queues (line graph PR) know the first four; schema v4 (generation-frame PR 2) adds the heroine body units of the
+# heroine x event call (beat_line, entry_line) and asides (F155, docs/design/generation-frame/README.md 9.1, 13.2).
+UNIT_KINDS_V3 = ('reaction', 'narration', 'option_text', 'conclusion')
+UNIT_KINDS = UNIT_KINDS_V3 + ('beat_line', 'entry_line', 'aside')
+SCHEMA_VERSION = 4
 
 # Frozen v2 DDL used only to land 1→2 before the 2→3 candidate rebuild.
 V2_SCHEMA = """
@@ -347,11 +352,106 @@ def _upgrade_v2(conn, path, ver):
 
 def open_agent_db(path):
     conn = _open_agent_db(path)
-    from . import graphdb, jobs
+    from . import cards, graphdb, jobs
+    upgrade_v4(conn, path)    # generation-frame PR 2: slot_id, variant_key, new unit kinds (candidate rebuild, first:
+                              # its .v3.bak is the queue exactly as it was before this open)
     jobs.ensure_table(conn)   # DB-06 approval jobs (additive table; no candidate schema change)
     ensure_unit_kind(conn)    # line graph PR: candidate.unit_kind (additive column, default 'reaction')
     graphdb.ensure_tables(conn)   # line graph PR: graph_run / graph_step (additive tables)
+    cards.ensure_table(conn)  # generation-frame PR 2: card_candidate (additive table)
     return conn
+
+
+def _v4_block():
+    """(table DDL, trigger + index DDL) of the v4 candidate, cut from agent_schema.sql (one copy of the DDL)."""
+    text = AGENT_SCHEMA.read_text(encoding='utf-8')
+    block = text[text.index('-- BEGIN candidate v4'):text.index('-- END candidate v4')]
+    table = block[block.index('CREATE TABLE candidate ('):]
+    table, rest = table.split('\n);\n', 1)
+    return table + '\n);\n', rest
+
+
+def upgrade_v4(conn, path):
+    """Schema v3 -> v4 (generation-frame PR 2, 2026-11-30): rebuild `candidate` with slot_id and variant_key, the
+    unit kinds beat_line / entry_line / aside, and the reaction-only columns relaxed for the other kinds.
+
+    SQLite cannot change a CHECK or NOT NULL in place, so the table is rebuilt: a copy of the file goes to
+    <agent.db>.v3.bak first, every row keeps its candidate_id (gate, graph and review rows point at it), a reaction's
+    slot_id is its option_id and its variant key is '' (or `stage=N` when the row has a stage). Rows, the run and log
+    tables and every other table are kept; foreign keys and integrity are checked before the version moves to 4.
+    A failure before the commit changes nothing; a failure after it restores the backup."""
+    if 'variant_key' in _columns(conn, 'candidate'):
+        return
+    path = pathlib.Path(path)
+    bak = path.with_name(path.name + '.v3.bak')
+    if bak.exists():
+        _close_and_i007(conn, 3)
+    quick = conn.execute('PRAGMA quick_check').fetchone()
+    if quick is None or quick[0] != 'ok':
+        _close_and_i007(conn, 3)
+    shutil.copy2(path, bak)
+    old_cols = _columns(conn, 'candidate')
+    before = conn.execute('SELECT count(*) FROM candidate').fetchone()[0]
+    table_sql, rest_sql = _v4_block()
+    copied = [c for c in old_cols if c not in ('slot_id', 'variant_key', 'unit_kind')]
+    unit = 'coalesce(unit_kind, \'reaction\')' if 'unit_kind' in old_cols else "'reaction'"
+    insert = (f'INSERT INTO candidate_v4 ({", ".join(copied)}, unit_kind, slot_id, variant_key) '
+              f'SELECT {", ".join(copied)}, {unit}, option_id, '
+              "CASE WHEN stage IS NULL THEN '' ELSE 'stage=' || stage END FROM candidate")
+    conn.execute('PRAGMA foreign_keys=OFF')
+    committed = False
+    try:
+        conn.execute('BEGIN IMMEDIATE')
+        try:
+            conn.execute(table_sql.replace('CREATE TABLE candidate (', 'CREATE TABLE candidate_v4 (', 1))
+            conn.execute(insert)
+            conn.execute('DROP TABLE candidate')
+            conn.execute('ALTER TABLE candidate_v4 RENAME TO candidate')
+            for statement in _statements(rest_sql):
+                conn.execute(statement)
+            conn.execute(f'PRAGMA user_version={SCHEMA_VERSION}')
+            conn.commit()
+            committed = True
+        except Exception:
+            conn.rollback()
+            raise
+        conn.execute('PRAGMA foreign_keys=ON')
+        fk = conn.execute('PRAGMA foreign_key_check').fetchall()
+        if fk:
+            raise sqlite3.IntegrityError(f'foreign_key_check {fk[:5]}')
+        integrity = conn.execute('PRAGMA integrity_check').fetchone()
+        if integrity is None or integrity[0] != 'ok':
+            raise sqlite3.IntegrityError('integrity_check failed')
+        if conn.execute('SELECT count(*) FROM candidate').fetchone()[0] != before:
+            raise sqlite3.IntegrityError('candidate row count changed')
+    except Exception:
+        conn.execute('PRAGMA foreign_keys=ON')
+        if committed:
+            try:
+                conn.close()
+            except Exception:
+                pass
+            shutil.copy2(bak, path)
+        else:
+            bak.unlink(missing_ok=True)
+        raise
+
+
+def _statements(sql):
+    """Split trigger and index DDL into statements (a trigger body ends with `END;`)."""
+    out, current = [], []
+    for line in sql.splitlines():
+        if line.startswith('--') or not line.strip():
+            continue
+        current.append(line)
+        joined = '\n'.join(current)
+        in_trigger = joined.lstrip().upper().startswith('CREATE TRIGGER')
+        if (in_trigger and joined.rstrip().upper().endswith('END;')) or (not in_trigger and joined.rstrip().endswith(';')):
+            out.append(joined)
+            current = []
+    if current:
+        raise ValueError('unterminated statement in agent_schema.sql candidate block')
+    return out
 
 
 def ensure_unit_kind(conn):
@@ -390,8 +490,11 @@ def _open_agent_db(path):
     ver = conn.execute('PRAGMA user_version').fetchone()[0]
     cols = _columns(conn, 'candidate') if n else []
     if 'lines_json' in cols:
-        if ver != 3:
-            conn.execute('PRAGMA user_version=3')
+        # v3 until open_agent_db rebuilds the candidate table (upgrade_v4); a queue that already has the v4 columns is
+        # v4 even if an older checkout reset the version number.
+        target = SCHEMA_VERSION if 'variant_key' in cols else 3
+        if ver != target:
+            conn.execute(f'PRAGMA user_version={target}')
         return conn
     if _logical_v1(ver, cols):
         _upgrade_v1(conn, path, ver)
@@ -460,8 +563,23 @@ def insert_run(conn, row):
 
 
 def insert_candidate(conn, row):
+    """Insert one cell. The variant key and the stage column mirror each other (a caller may give either); a
+    reaction's slot is its option."""
+    from . import variants
     row = dict(row)
     row.setdefault('unit_kind', 'reaction')
+    axes = variants.parse(row.get('variant_key') or variants.DEFAULT)
+    if row.get('stage') is not None and axes.get('stage', row['stage']) != row['stage']:
+        raise AgentqError('V001', f'stage {row["stage"]} differs from variant key {row.get("variant_key")!r}')
+    if row.get('stage') is not None:
+        axes['stage'] = row['stage']
+    row['variant_key'] = variants.key(axes)
+    row['stage'] = axes.get('stage')
+    if row.get('slot_id') is None and row['unit_kind'] in ('reaction', 'option_text'):
+        row['slot_id'] = row.get('option_id')
+    for column, default in (('other_heroine_json', '[]'), ('voice_findings_json', '{}')):
+        if row.get(column) is None:
+            row[column] = default
     conn.execute(
         f'INSERT INTO candidate ({",".join(CANDIDATE_COLS)}) VALUES ({",".join("?" * len(CANDIDATE_COLS))})',
         [row.get(c) for c in CANDIDATE_COLS],

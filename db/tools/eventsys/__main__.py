@@ -16,7 +16,12 @@ def render(command, result):
         lines += [f'  paths {event}: sequences={value["decision_sequences"]}, played={value["distinct_played_paths"]}'
                   for event, value in result['path_counts'].items()]
         lines += [f'  {key}: {value}' for key, value in result['blocks'].items()]
-        lines += [f'Stage-split cells: UNKNOWN ({result["stage_split_reason"]})']
+        axes = result['axis_cells']
+        lines += ['Reaction cells by variant axis (default + given + stage + stage x given = total):']
+        lines += [f'  {event}: {row["base"]} + {row["given"]} + {row["stage"]} + {row["stageGiven"]} = {row["total"]}'
+                  for event, row in axes['events'].items()]
+        row = axes['total']
+        lines += [f'  all: {row["base"]} + {row["given"]} + {row["stage"]} + {row["stageGiven"]} = {row["total"]}']
         return '\n'.join(lines)
     if command == 'budget':
         bands = ('0', '10', '20', '30', '40')

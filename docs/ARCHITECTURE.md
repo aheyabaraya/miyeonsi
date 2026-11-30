@@ -1445,7 +1445,7 @@ flowchart TB
 
 ## 공유 모델 맥락 · 확장 생성 틀 구조 (설계 PR 0, 2026-11-30, Founder 검토 반영) · 기준 `514a1e2`
 
-설계만 적는다(코드 변경 없음). 설계서: [generation-frame](design/generation-frame/README.md). 설계도: [`#model-context`](design-book/parts/model-context.md). 원칙: 규칙의 정본은 하나(점수는 `rules.score`), 콘텐츠와 진행 상태 분리(카드는 제작 자료, 게임으로 가지 않음), ID는 의미 보존(변형은 같은 노드 안), 표시와 복원은 보상이 아님(변형 고르기는 읽기 전용).
+설계로 시작했고 구현 PR이 하나씩 채운다: PR 1 관계 표, **PR 2 저장 기초 + 결정적 검사**(시드 카드 표·`card_candidate`·`card promote`·카드 검사·agent DB 판 4 칸 키·계산기 `carry_in`·축별 칸 수, 모델 호출 없음). 설계서: [generation-frame](design/generation-frame/README.md). 설계도: [`#model-context`](design-book/parts/model-context.md). 원칙: 규칙의 정본은 하나(점수는 `rules.score`), 콘텐츠와 진행 상태 분리(카드는 제작 자료, 게임으로 가지 않음), ID는 의미 보존(변형은 같은 노드 안), 표시와 복원은 보상이 아님(변형 고르기는 읽기 전용).
 
 ### 책임
 맡는 것: 물려받는 맥락(`carryIn`)의 조립, 카드 계약과 카드 단계(사건 카드 → 사건 본문 계획 → 선택지 카드 → 검사 → 사람 승인 → `card promote`), 줄 맥락의 조립과 `contextHash`·`scriptHash`, 한 사건 안의 히로인 순서, 히로인 × 사건 생성 단위, 변형 키(생성 → agent DB → 사이트 → 승격 → 시드 → 내보내기 → 런타임), 관문이 같은 맥락을 읽게 하는 것, 본문 생성 단위의 나눔, 콘텐츠 열의 세이브 영향 분류(DB-10).
@@ -1474,24 +1474,27 @@ flowchart TB
 ### 입력과 출력 계약
 | 계약 | 만드는 쪽 | 쓰는 쪽 | 형식·판 |
 |---|---|---|---|
-| 물려받는 맥락 | 결정적(앞 사건 끝 장면, 계산기 사건 입구 행, 비트 `choiceAxis.recall`) + 모델 요약 | 사건 카드 → 선택지 카드 → 줄 맥락 | `carryIn`: `previousEvent`, `heroines[castID]`(닿는 지난 결론·끝 감정·기억·관계 범위), `summary` |
-| 사건 카드 | 모델(카드 단계) → 사람 승인 → `card promote` | 사건 본문 계획, 선택지 카드, 줄 맥락 블록 4, 사이트 | `event_card.v1`: `carryIn`·진행(`happens`·`handsOff`)·목적·감각·히로인별 상태와 바람·`speechPlan` + 뼈대·장면·원고 해시. 시드 `event_card` |
+| 물려받는 맥락 **(결정적 부분 구현됨, PR 2)** | 결정적(앞 사건 끝 장면 `scenegen.previous_event`, 계산기 사건 입구 행 `ranges` `carry_in` ← `eventsys reach`, 사건의 기억 키, 관계 범위 → F134 이름) + 모델 요약 | 사건 카드 → 선택지 카드 → 줄 맥락 | `carryIn`: `previousEvent`, `heroines[castID]`(`previousEventID`·`previousPresent`·`conclusions`·`endEmotions`·`recall`·`relationRange{stages, relationKo}`), `summary`. 결정적 칸은 `agentq cards.deterministic(gameEventID)` 하나가 만들고 카드 검사가 같은 함수로 비교한다(C012) |
+| 사건 카드 **(계약·저장 구현됨, PR 2)** | 모델(카드 단계, PR 3) → `card_candidate` → 카드 검사 → 사람 승인(`card decide`) → `card promote` | 사건 본문 계획, 선택지 카드, 줄 맥락 블록 4, 사이트 | `event_card.v1`: `eventID`·`gameEventID`·`beats[]`(`beatID`·`order`·`kind` entry·beat·ending·`choiceID`·`optionIDs`)·`sceneIDs`·`carryIn`·`progression[]`(`happens`·`handsOff`)·`purpose`·`senses[]`·`heroines[]`(`state`·`wants`·`relationByBeat`)·`speechPlan[]`(`turnID`·`beatID`·`speaker`·`gist`) + `skeletonHash`·`scenesHash`·`manuscriptHash`. 카드 해시 = `provenance`·`status`를 뺀 정규 JSON의 sha256. 시드 `event_card` |
 | 사건 본문 계획 | 모델(사건 1회) | 선택지 카드 `leadIn`, 히로인 호출 | 서술·선택지 글 후보, 발화 계획(`turnID`·말할 자리·요지). 히로인 말 글 없음 |
-| 선택지 카드 | 모델 → 카드 검사 → 사람 승인 → `card promote` | 줄 맥락 블록 5, 검토 상황 축, 사이트 | `option_card.v1`: `leadIn`·`playerAct`·`fit`·히로인별 `asks`·`feel`·`why` + 읽기 전용 `ruleDelta`·`closedByFocus`·`reachableGiven`. 시드 `option_card` |
+| 선택지 카드 **(계약·검사·저장 구현됨, PR 2)** | 모델(PR 3) → 카드 검사 → 사람 승인 → `card promote` | 줄 맥락 블록 5, 검토 상황 축, 사이트 | `option_card.v1`: `gameEventID`·`beatID`·`choiceID`·`optionIDs`·`eventCardHash`·`leadIn[]`·`options[]`(`playerAct`·`fit`·`fitReason`·`heroines{castID: asks·feel·why + 읽기 전용 ruleDelta·closedByFocus·reachableGiven}`). 읽기 전용 칸은 `eventsys reach.option_facts`(`score_table.cell`·`rules.score`). 시드 `option_card` |
 | 관계 표 **(구현됨, PR 1)** | 시드 `stage_meaning.relation_ko`(마이그레이션 015, 시드 판 16) | `relations.spec` → 패킷·검토·읽기·사이트 | 모두 같은 5행. `spec()`이 `relationStages`(5행: `stage`·`minAffection`·`maxAffection`·`relationKo`)와 `currentRelation`(`relation_at(affection, before_meeting)`: 첫 만남 전은 0단계 「처음 보는 사이」, 점수 없으면 없음)을 더한다. 이 표 이전 패킷(생성 v3~v7·검토·읽기 v7·장면 초안)은 `without_relation_table()`로 예전 블록 그대로(입력 해시·캐시 같음). 블록 3에는 그 히로인의 관계 종류·달·단계 범위가 데이터로 함께 들어간다(PR 4) |
 | `relationRead` | 히로인 × 사건 호출(모델) | `agent_run.relation_read` → 검토 v4·읽기 v8 패킷, 사이트 항목 | 한 줄, 사건마다 생성(고정 표 글 아님), 결정적 검사(비어 있지 않음·한 줄·점수·숫자·유형 글자 없음), 내보내지 않음 |
 | 줄 맥락 | `graphnodes.build_context` | generate·review·read | `line_context.v1` 블록 1~7, `contextHash`(1~5 + 프롬프트 ID, 관문 일치 조건), `scriptHash`(6, 표시만) |
 | 생성 답 | 모델 | `output.validate_object`(칸마다) → `ingest` | 출력 판 5: 맨 위 `relationRead` 한 줄 + 칸(`unitKind` reaction · beat_line · entry_line · conclusion, `slot`, `variantKey`, `given`, `lines{tier}`, `emotionTag`, `form?`) |
-| 변형 키 | 요청 칸(결정적) | agent DB, 사이트, 원고, 시드, 내보내기, 런타임 | `축=값\|축=값`, 등록 순서 `stage`·`given`, 기본 `''` |
+| 변형 키 **(agent DB까지 구현됨, PR 2)** | 요청 칸(결정적) | agent DB, 사이트, 원고, 시드, 내보내기, 런타임 | `축=값\|축=값`, 등록 순서 `stage`·`given`, 기본 `''`. 등록부와 읽기·쓰기는 `db/tools/agentq/variants.py` 하나. agent DB 칸 = (`unit_kind`, `event_id`, `beat_id`, `slot_id`, `cast_id`, `variant_key`), `stage` 열은 키의 거울 |
 | 반응 노드 변형 | `yeardb export` | `p2_core.variant_for` | `response[].variants: [{key, text, textKey, textVariants}]`, 세이브 분류 T |
 | 감정 이동 결과 | 시드(`rules.score`) | 런타임(찾기만) | 선택지 아래 구조(S) 칸. `rules` 아래에 두지 않는다(규칙 지문이 바뀌면 추가형 이전이 안 됨) |
 | 런타임 기록 | `p2_core` | 변형 고르기, 세이브 | `occurrence.track[cid].emotion`, `reaction.given` → 세이브 판 7(더하기만) |
+| 카드 검사 결과 **(PR 2)** | `yeardb/cards.py`(계약) + `agentq/cards.py`(저장소) | `card_candidate.check_status`·`check_findings_json`, `yeardb check` | 찾은 것 `{code, severity fail·hold, where, message}`. C001 모양·C002 값·C003 해시 묶음·C004 `leadIn`·C005 `feel`↔`ruleDelta`·C006 초점 닫힘·C007 `fit` 보류·C008 유형 글자·점수 말·C009 차례 ID·말할 자리·C010 히로인 목록·C011 입력 낡음·C012 결정적 칸 다름 |
+| 축별 칸 수 **(PR 2)** | `eventsys count` | 규모 판단(9.3절) | `axis_cells`: 사건마다 `base`·`given`·`stage`·`stageGiven`·`total` |
 
 ### 정본과 다시 만드는 것
-정본: 사건 표·시드·원고(그대로), 시드 카드 표 `event_card`·`option_card`(새, 내보내지 않음, 쓰는 길은 `card promote` 하나), 관계 표 `stage_meaning`(새 열), `agent.db`의 후보·카드 초안·검토·읽기·결정. 다시 만드는 것: `stages.csv`의 `relation_ko` 열(시드에서, EV37: `python3 -m db.tools.voice relations --stages-csv`, 어긋나면 `relations --check` 실패), `year.json`·판 5 파일(내보내기), 모델 맥락 색인(`modelctx build`), 체크포인트·`graph_*`(증거).
+정본: 사건 표·시드·원고(그대로), 시드 카드 표 `event_card`·`option_card`(마이그레이션 016, 시드 판 17, 내보내지 않음, 쓰는 길은 `card promote` 하나, `yeardb check`가 다시 검사), 관계 표 `stage_meaning`(새 열), `agent.db`의 후보·카드 초안·검토·읽기·결정. 다시 만드는 것: `stages.csv`의 `relation_ko` 열(시드에서, EV37: `python3 -m db.tools.voice relations --stages-csv`, 어긋나면 `relations --check` 실패), `year.json`·판 5 파일(내보내기), 모델 맥락 색인(`modelctx build`), 체크포인트·`graph_*`(증거).
 
 ### 확장할 때
 - **새 변형 축**(예: 기억): 축 등록부에 한 줄(순서는 뒤에), 그 축을 선언할 칸의 규칙(어디서만), 런타임이 그 값을 읽는 기록 하나. 키 글·저장 열·사이트·승격·내보내기는 그대로 따라온다. 규모는 계산기 `count`의 축별 칸 수로 먼저 본다.
 - **새 히로인**: 관계 표는 같다. 페르소나 요약(`persona build`)과 관계 원본 한 행이 필요하다. 생성 호출은 그 히로인이 서는 사건 수만큼 는다.
 - **새 사건**: 뼈대 → `carryIn` → 사건 카드 → 사건 본문 계획 → 선택지 카드 → 승인 뒤에야 줄 생성이 돈다. 앞 사건이 바뀌면 `carryIn`이 바뀌어 뒤 사건 카드가 낡았다고(`stale`) 표시된다. 카드가 바뀌면 그 사건의 `contextHash`가 바뀌어 옛 캐시는 쓰이지 않는다.
 - **새 본문 단위**: `unit_kind` 값 하나 + 단위 패킷·파서·슬롯. 같은 `checks → review → read → export`를 쓴다.
+- **새 카드 계약 판**(`event_card.v2` 등): `yeardb/cards.py`의 계약 상수와 검사 하나, 시드 표의 `contract` CHECK(마이그레이션), `card_candidate.contract` CHECK. 옛 판 행은 그대로 읽히고 다시 만들 때 새 판이 된다.

@@ -24,7 +24,7 @@ flowchart LR
 - **바이트 일치(K1):** `yeardb.py check`가 시드에서 `year.json`, actor JSON, `annual-bundle.json`, `story.json`, `text.ko.json`, 개발 채널의 `story.notes.json`을 다시 만들어 바이트까지 비교한다. `scripts/local_verify.sh`가 돌린다.
 - **점수는 저장하지 않는다(R4):** 결론·이탈·탈락·유력·감정 결과는 규칙 행으로 계산한다. 승인 점수는 언제나 규칙 점수다.
 
-## 1 제작 DB 표 · 시드 판 16 · 기준 커밋 3656d08 (+ 장면 채우기 012, F16 런타임 013, 짧은 결말 014, 관계 표 015)
+## 1 제작 DB 표 · 시드 판 17 · 기준 커밋 3656d08 (+ 장면 채우기 012, F16 런타임 013, 짧은 결말 014, 관계 표 015, 카드 표 016)
 
 ### 관계 그림 (이야기 뼈대)
 
@@ -178,6 +178,8 @@ erDiagram
 | `emotion_shift_line` | 감정 이동 한마디 | cast_id, emotion_id, shift_kind | cast, emotion | 시드 | EV34, J4 |
 | `stage_tail_line` | 단계 한마디(결과별) | cast_id, stage, result | cast | 시드 | EV30, J4 |
 | `stage_meaning` | 단계마다 F134 관계 이름 `relation_ko`(5행, 모든 히로인 같음, `relations.spec()`이 제공) + 단계 뜻 메모(CSV용, 아직 비어 있음). 내보내지 않음 | stage | — | 시드 | J5, F134 |
+| `event_card` | 승인 사건 카드(생성 틀). `contract` `event_card.v1`, `body_json`(`carryIn`·진행·목적·감각·히로인별 상태와 바람·`speechPlan`·비트 목록), `skeleton_hash`·`scenes_hash`·`manuscript_hash`, `provenance_json`. 쓰는 길은 `card promote` 하나, 내보내지 않음(production-only) | event_id | event | 시드(승인 카드만) | F152, F158 |
+| `option_card` | 승인 선택지 카드. `contract` `option_card.v1`, `body_json`(`leadIn`·선택지마다 `playerAct`·`fit`·히로인별 `asks`·`feel`·`why`와 읽기 전용 점수 칸), `event_card_hash`(사건 카드 해시에 묶임), `provenance_json`. 내보내지 않음 | event_id, beat_id | event_card, choice | 시드(승인 카드만) | F152, F155 |
 
 **방 허브(자리만, 내보내지 않음)**
 
@@ -226,8 +228,9 @@ erDiagram
 | 013 | 13→14 | F16 런타임(2026-11-27): `event_line.beat_id`(DB-01), `template_beat.scene_id`·`extra_json`(비트 화면 값), 조건 `groupOutcome` → `eventOutcome`(그 행은 그대로 바꾸고 `seed-scenes`가 다시 만든다), 런타임 플래그 6개(`present`·`dropped`·`trend.down1`·`reached20`·`cut`·`contender`) `runtime_ready=1` |
 | 014 | 14→15 | `rule_quick_ending` 빈 표를 추가하는 형식 이전. 현재 시드는 최소 호감 80 한 행과 `ending.kind=quick` 두 행을 별도로 넣는다. 옛 시드의 내보내기는 그대로다 |
 | 015 | 15→16 | F134 관계 표(생성 틀 PR 1, 2026-11-30): `stage_meaning.relation_ko`(NOT NULL, 빈 글 CHECK)와 5행(0 처음 보는 사이 · 20 얼굴과 이름을 아는 사이 · 40 편한 친구 · 60 호감 있는 친구 · 80 썸). 다른 메모 칸은 그대로. 다른 이름이 이미 있으면 거절. 내보내지 않는 표라 게임 파일 바이트 같음(`OUTPUT_CHANGE` 없음, 실제 시드 보고 `check: passed`) |
+| 016 | 16→17 | 생성 틀 카드 표(PR 2, 2026-11-30): `event_card`·`option_card` 빈 표. 행이 이미 있으면 거절(카드는 `card promote`만 쓴다). 내보내지 않는 표라 게임 파일 바이트 같음(`OUTPUT_CHANGE` 없음, 실제 시드 보고 `check: passed`) |
 
-시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 판 1→16(마이그레이션 001~015)을 돌리고(마지막 판은 `change_fixture.FORMAT`이 마이그레이션 파일에서 읽는다), 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
+시험은 얼린 판 1 시드([db/tests/fixtures/seed_v1](../db/tests/fixtures/seed_v1))에서 판 1→17(마이그레이션 001~016)을 돌리고(마지막 판은 `change_fixture.FORMAT`이 마이그레이션 파일에서 읽는다), 단계마다 바이트 일치를 본다. 실제 시드에서도 매 단계 바이트 일치였다. 내보낸 결과는 살아 있는 게임 파일이 아니라 함께 얼려 둔 판 1 출력([db/tests/fixtures/phase1_runtime](../db/tests/fixtures/phase1_runtime))과 비교한다. 그래서 콘텐츠 PR이 게임 파일을 바꿔도 마이그레이션 시험은 깨지지 않는다. 지금 시드와 지금 게임 파일의 일치는 `yeardb.py check`가 본다.
 
 **출력이 바뀌는 마이그레이션(DB-08, 2026-11-27):** 마이그레이션은 끝날 때 내보낸 파일 전부(`yeardb.py check`와 같은 묶음, 판 5 파일 포함)가 지금 게임 파일과 바이트까지 같아야 한다. 게임 파일을 일부러 바꾸는 마이그레이션은 모듈에 `OUTPUT_CHANGE = True`를 적는다. 그 실행은 바이트 비교를 건너뛰고(빌드·검사·내보내기 생성은 그대로), 보고 행에 `outputChange: true`·`check: output-changed`를 남기고 `OUTPUT_CHANGED run: python3 db/tools/yeardb.py export`를 출력한다. 개발자는 내보내기로 게임 파일을 다시 만들어 같은 PR에 올린다. 판 1 시드 시험의 출력이 바뀌면 `db/tests/fixtures/phase1_runtime/`도 다시 만들고 PR에 적는다. 명세: [MIGRATION_OUTPUT_SPEC.md](../db/MIGRATION_OUTPUT_SPEC.md).
 
@@ -285,18 +288,21 @@ erDiagram
 
 ## 3 에이전트 대기열 (agent.db)
 
-git 밖 `/Users/yuminseog/loom_hq/.work/miyeonsi-agent/agent.db`. 다시 만들지 않는다(G1). 승인된 반응만 출처와 함께 시드로 간다. 판은 `PRAGMA user_version` 3.
+git 밖 `/Users/yuminseog/loom_hq/.work/miyeonsi-agent/agent.db`. 다시 만들지 않는다(G1). 승인된 반응만 출처와 함께 시드로 간다. 판은 `PRAGMA user_version` 4(생성 틀 PR 2, 2026-11-30: `candidate`를 칸 키 (`unit_kind`, 사건, 비트, `slot_id`, 배역, `variant_key`)로 다시 만듦, 3-3d절). 아래 절들의 「`user_version` 3 그대로」는 그때의 기록이다.
 
 ```mermaid
 erDiagram
   agent_run ||--o{ candidate : "반응 초안"
   candidate ||--o{ review_log : "검토 기록(덧붙이기만)"
+  agent_run ||--o{ card_candidate : "카드 초안(사람 판은 실행 없음)"
+  card_candidate ||--o{ card_candidate : "revision_of"
 ```
 
 | 표 | 한 줄 뜻 | 기본 키 | 규칙 |
 |---|---|---|---|
 | `agent_run` | 에이전트 실행 1회: 입력 해시, 샘플, 페르소나·말투·프롬프트 판, 모델·노력, 원본 출력 | run_id | 형식 통과한 실행만 같은 (입력 해시, 샘플)의 캐시 |
-| `candidate` | 반응 초안: (사건, 비트, 선택지, 히로인, 단계) + 말투별 대사, 감정 꼬리표, 흐름 | candidate_id | 승인 점수 = 규칙 점수, 꼬리표는 그 점수에 허용될 때만, 말투 fail은 승인 불가, 칸마다 승인 하나 |
+| `candidate` | 생성 줄 한 칸: (단위 종류, 사건, 비트, 자리, 히로인) + 변형 키(판 4) + 말투별 대사, 감정 꼬리표, 흐름. 반응의 자리는 선택지 | candidate_id | 반응: 승인 점수 = 규칙 점수, 꼬리표는 그 점수에 허용될 때만. 모든 종류: 말투 fail은 승인 불가, 칸(변형 키 포함)마다 승인 하나 |
+| `card_candidate` | 카드 초안·사람 고침 판과 검사·결정(판 4, 생성 틀 PR 2) | card_id | 검사 fail은 승인 불가, (종류, 사건, 비트)마다 승인 하나, 시드로는 `card promote`만 |
 | `review_log` | 승인·거절·수정·대체·되돌리기·함정 후보 제안 | log_id | 고치기·지우기 금지(트리거) |
 
 검사 코드: 패킷 P001~P016, 출력 형식 F001~F020, 실행·업그레이드 I001~I008·I301(옛 패킷 판 1)·I303(패킷 맥락이 콘텐츠와 다름), 검토 R001~R013·R101·R102·R302(승인 직전 다시 계산한 규칙 점수·함정·꼬리표가 다름)·R304(지금 규칙 결과 없음). 장면 패킷은 판 2: 비트의 상황 태그·장소, 선택지의 하는 일, mbti 등록부 커밋·sha256을 담아 입력 해시에 들어간다. 흐름은 [INGEST_DESIGN.md](../db/INGEST_DESIGN.md), 명세는 [INGEST_SPEC.md](../db/INGEST_SPEC.md).
@@ -416,9 +422,9 @@ erDiagram
 
 세이브 영향: 없음.
 
-## 3-3d 공유 모델 맥락 · 변형 키 · 카드 표 (설계 PR 0, 2026-11-30 · Founder 검토 반영 · PR 1 구현, 나머지 계획)
+## 3-3d 공유 모델 맥락 · 변형 키 · 카드 표 (설계 PR 0, 2026-11-30 · Founder 검토 반영 · PR 1·2 구현, 나머지 계획)
 
-설계만 적는다. `stage_meaning.relation_ko`는 PR 1(마이그레이션 015)이 만들었다. 나머지 표·열은 아직 없고 구현 PR 2·6·8·9가 만든다([설계서](design/generation-frame/README.md) 4·9·11·12절). 결정 F134~F159. 원칙은 이 문서 0절 그대로다: **시드(표별 JSONL)가 하나의 정본 → `content.db` → 검사 → 바이트까지 같은 내보내기**. 승인 카드는 시드 표이고 내보내지 않는다(F152, 카드 파일은 버린 안).
+`stage_meaning.relation_ko`는 PR 1(마이그레이션 015)이, 카드 표·`card_candidate`·`candidate`의 칸 키는 PR 2(마이그레이션 016, agent DB 판 4)가 만들었다. 나머지 표·열은 아직 없고 구현 PR 4·5·6·9가 만든다([설계서](design/generation-frame/README.md) 4·9·11·12절). 결정 F134~F159. 원칙은 이 문서 0절 그대로다: **시드(표별 JSONL)가 하나의 정본 → `content.db` → 검사 → 바이트까지 같은 내보내기**. 승인 카드는 시드 표이고 내보내지 않는다(F152, 카드 파일은 버린 안).
 
 ### 관계 그림
 
@@ -433,37 +439,38 @@ erDiagram
   candidate ||--o{ gate_reading : "context_hash 같음"
 ```
 
-### 표 목록 (계획)
+### 표 목록 (PR 1·2 구현, 나머지 계획)
 
 | 표·열 | 한 줄 뜻 | 키 | 정본 여부 | 근거 |
 |---|---|---|---|---|
 | `stage_meaning.relation_ko` (콘텐츠, 새 열) **구현됨(PR 1)** | F134 관계 이름(5행). 비어 있던 표에 처음 값이 들어갔다. `relations.spec()`의 `relationStages`·`currentRelation`이 읽고, `stages.csv`의 같은 열은 시드에서 만든다 | `stage` | 시드 정본, 내보내지 않음(production-only) | F134 |
 | `agent.db` `agent_run.relation_read` (새 열) | 히로인 × 사건 호출이 낸 `relationRead` 한 줄(이 사건에서 그녀가 플레이어를 대하는 자리). 실행 한 행에 한 줄, 그 실행의 후보는 `run_id`로 본다. 고정 표 글이 아니고 내보내지 않는다 | — | 대기열(생성 결과) | F151 |
-| `event_card` (콘텐츠, 새 표) | 승인 사건 카드: `contract`(`event_card.v1`), `body_json`(`carryIn`·진행·목적·감각·히로인별 상태와 바람·`speechPlan`), `skeleton_hash`·`scenes_hash`·`manuscript_hash`, `provenance_json` | `event_id`(→ `event`) | 시드 정본, 구조 표, 내보내지 않음 | F152, F158 |
-| `option_card` (콘텐츠, 새 표) | 승인 선택지 카드: `contract`(`option_card.v1`), `body_json`(`leadIn`·선택지마다 `playerAct`·`fit`·히로인별 `asks`·`feel`·`why`), `event_card_hash`, `provenance_json` | (`event_id`, `beat_id`)(→ `choice`) | 시드 정본, 구조 표, 내보내지 않음 | F152, F155 |
-| `agent.db` `card_candidate` (새 표) | 카드 초안과 사람 고침 판: `kind`(event_card · option_card), `event_id`, `beat_id`(NULL 허용), `draft_json`, `check_status`, `review_status`(pending · approved · rejected · stale), `input_hash`, `context_hash`, `run_id`, `revision_of` | `card_id` | 대기열(git 밖) | F142, F152 |
-| `candidate.variant_key`·`slot_id` (새 열) | 변형 키 글(기본 `''`)과 자리(반응 = 선택지 ID, 본문 줄 = 차례 ID, 결론 = 결론 값). 슬롯 유일 색인 둘이 (`unit_kind`, 사건, 비트, `slot_id`, 배역, `variant_key`)를 쓴다. `option_id`·`cast_id`는 서술·선택지 글을 위해 NULL 허용. `stage`는 키에서 읽는 거울 열 | — | 대기열 | F140, F159 |
-| `candidate.unit_kind` CHECK (넓힘) | `beat_line`·`entry_line`·`aside` 추가 | — | 대기열 | F144, F155, F159 |
+| `event_card` (콘텐츠, 새 표) **구현됨(PR 2)** | 승인 사건 카드: `contract`(`event_card.v1`), `body_json`(`carryIn`·진행·목적·감각·히로인별 상태와 바람·`speechPlan`), `skeleton_hash`·`scenes_hash`·`manuscript_hash`, `provenance_json` | `event_id`(→ `event`) | 시드 정본, 구조 표, 내보내지 않음 | F152, F158 |
+| `option_card` (콘텐츠, 새 표) **구현됨(PR 2)** | 승인 선택지 카드: `contract`(`option_card.v1`), `body_json`(`leadIn`·선택지마다 `playerAct`·`fit`·히로인별 `asks`·`feel`·`why`), `event_card_hash`, `provenance_json` | (`event_id`, `beat_id`)(→ `choice`) | 시드 정본, 구조 표, 내보내지 않음 | F152, F155 |
+| `agent.db` `card_candidate` (새 표) **구현됨(PR 2)** | 카드 초안과 사람 고침 판: `kind`(event_card · option_card), `event_id`(시드 사건), `beat_id`(선택지 카드만), `contract`, `draft_json`, `card_hash`, `check_status`(ok · hold · fail)·`check_findings_json`, `review_status`(pending · approved · rejected · superseded · stale), `input_hash`, `context_hash`, `run_id`(사람 판은 NULL), `revision_of`, `author`, 결정한 사람·때·메모, `promoted_job`(→ `approval_job`). 승인은 검사 `fail`이 아닐 때만, 키(종류, 사건, 비트)마다 승인 하나. `superseded`는 새 판이 승인될 때(설계서의 상태 넷에 하나를 더함: 승인된 앞 판을 `stale`과 구별) | `card_id` | 대기열(git 밖) | F142, F152 |
+| `candidate.variant_key`·`slot_id` (새 열) **구현됨(PR 2)** | 변형 키 글(기본 `''`)과 자리(반응 = 선택지 ID, 본문 줄 = 차례 ID, 도입 = `entry`, 결론 = 결론 값, 한마디 = 한마디 ID). 슬롯 유일 색인 둘이 (`unit_kind`, 사건, 비트, `slot_id`, 배역, `variant_key`)를 쓴다(빈 칸은 `''`로 묶음). `option_id`·`cast_id`는 서술·선택지 글을 위해 NULL 허용, 반응 전용 칸(`flow`·`reaction_class`·`agent_delta`·`score_status`·`tag_status`)도 반응이 아닌 종류는 NULL 허용(다시 만들 때 한 번에; 반응에는 필수). `stage`는 키의 거울(CHECK 둘). 옛 판 쓰기 길이 `slot_id` 없이 반응을 넣으면 트리거가 선택지 ID로 채운다 | — | 대기열 | F140, F159 |
+| `candidate.unit_kind` CHECK (넓힘) **구현됨(PR 2)** | `beat_line`·`entry_line`·`aside` 추가. 종류마다 칸 모양 CHECK(반응: 선택지·배역·점수 칸, `beat_line`: 비트·배역, `entry_line`: 자리 `entry`, `conclusion`: good·same·bad, 서술·선택지 글: 배역 없음, `aside`: 사건 없어도 됨). 점수 승인 규칙(규칙 점수·꼬리표 ok)은 반응에만 | — | 대기열 | F144, F155, F159 |
 | `gate_review`·`gate_reading`의 `context_hash`·`script_hash` (새 열) | 검토·읽기가 본 줄 맥락 해시(블록 1~5)와 대본 해시. `context_hash`가 후보의 생성 해시와 다르면 `CONTEXT_MISMATCH`, `script_hash`가 다르면 「대본 바뀜」 표시 | — | 대기열 | F141, F159 |
 | `event_line.variant_key` (콘텐츠, 새 열) | 변형 키, 기본 `''`. 정렬 색인 `event_line_order`가 `coalesce(stage,-1)` 대신 이것을 쓴다. `stage` 열은 키의 `stage`와 같아야 한다 | 기존 + variant_key | 시드 정본 | F139, F140 |
 | 선택지 × 히로인 × 들어온 감정의 이동 결과 | `rules.score`가 계산한 실제 준 점수·나가는 감정. 시드가 만들고 선택지 아래 구조 칸으로 내보낸다(`rules` 아래 아님) | — | 계산(시드 쓰기 때) | F138, F149 |
 
-### 제약과 검사 (계획)
-- 카드 표 쓰기는 `card promote` job 하나(이전 바이트 백업 → 교체 → 대기열과 한 커밋, 멈추면 되돌림). 시드 카드 행을 손으로 고치지 않는다.
-- 카드 검사(대기열에서, 그리고 `yeardb check` 때 다시): 계약 판, `fit`·`feel` 값 목록, 편함/부담 방향 = `ruleDelta`(`closedByFocus`면 `neutral`), `leadIn` = `speechPlan`, 뼈대·장면·원고 해시 묶음.
+### 제약과 검사 (PR 2 구현, 나머지 계획)
+- **(구현됨)** 카드 표 쓰기는 `card promote` job 하나(`approval_job` kind `card_promote`: 사본 시드로 먼저 검사 → 이전 바이트 백업 → 교체 → 대기열과 한 커밋, 멈추면 `recover`가 되돌림). 시드 카드 행을 손으로 고치지 않는다. 새 사건 카드에 묶이지 않는 시드 선택지 카드는 같은 job이 빼고 대기열 행을 `stale`로.
+- **(구현됨)** 카드 검사([db/tools/yeardb/cards.py](../db/tools/yeardb/cards.py), 대기열에서와 `yeardb check` 때 다시): 계약 판·칸·값 목록, 편함/부담 방향 = `ruleDelta`(`closedByFocus`면 `neutral`, 기억 선택지는 comfortable·neutral), `fit`이 ok가 아니면 이유 필수 + 보류, `leadIn` = 그 비트의 히로인 본문 차례, 사건 카드 해시·비트·선택지 묶음, 차례 ID·말할 자리, 카드 문장에 유형 글자·점수 말 없음. `yeardb check`에서 계약·묶음 위반은 실패, 뼈대 해시가 지금과 다르면 경고(C011). 대기열에서는 장면·원고 해시와 결정적 칸(`carryIn`·관계 이름·점수 칸)을 지금 계산과 비교한다([db/tools/agentq/cards.py](../db/tools/agentq/cards.py)).
+- **(구현됨)** `impact`가 `event_card`·`option_card`·`stage_meaning`을 `production-only` 묶음으로 낸다(DB-10의 첫 행).
 - 변형 키에는 그 칸이 선언한 축만(단계 비트가 아니면 `stage` 없음, 닿는 감정이 없으면 `given` 없음). 키가 있는 줄에는 같은 칸의 기본 줄(`''`)이 있어야 한다.
 - **DB-10:** 내보내기 모듈의 `EXPORT_PATHS`(콘텐츠 열 → `year.json` 경로) × `save_contract.FIELD_CLASSES`로 S·T·D·production-only를 낸다. `event_card`·`option_card`·`stage_meaning`·`line_variant`는 production-only. 대응표에 없는 콘텐츠 열은 `db.tools.verify`가 실패한다. `impact.py` 구조 표 목록에 카드 표 둘을 더한다.
 
-### 마이그레이션 (계획)
+### 마이그레이션 (015·016 구현됨, 017 계획)
 병합 순서가 설계서 17절대로일 때의 번호다. 셋 다 내보내기 바이트가 같다(`OUTPUT_CHANGE` 없음).
 
 | 번호 | 판 | 내용 | PR |
 |---|---|---|---|
 | 015 | 15→16 | `stage_meaning.relation_ko` 열과 5행만 **(구현됨)** | 1 |
-| 016 | 16→17 | `event_card`·`option_card` 빈 표(행은 `card promote`가 씀) | 2 |
+| 016 | 16→17 | `event_card`·`option_card` 빈 표(행은 `card promote`가 씀) **(구현됨)** | 2 |
 | 017 | 17→18 | `event_line.variant_key` 열과 정렬 색인 교체 | 6 |
 
-agent DB: `card_candidate`, `candidate.variant_key`·`slot_id`, `context_hash`·`script_hash` 열, `agent_run.relation_read`(열기만 하면 자동, 더하기만), `unit_kind` CHECK 넓히기와 `option_id`·`cast_id` NULL 허용(SQLite는 표를 다시 만든다, PR 2).
+agent DB: **(구현됨, PR 2)** 판 3 → 4. `card_candidate`(더하기), `candidate` 다시 만들기(`variant_key`·`slot_id`, `unit_kind` 넓히기, `option_id`·`cast_id`와 반응 전용 칸 NULL 허용) — 열 때 한 번 자동, 먼저 `<agent.db>.v3.bak`로 그때 바이트를 복사하고, 모든 행과 `candidate_id`를 옮기고(검토·읽기·결정·그래프 행이 가리킴), 외래 키·무결성·행 수를 본 뒤 판을 4로 올린다. 커밋 전 실패는 아무것도 바꾸지 않고, 뒤 실패는 백업으로 되돌린다. `approval_job.kind`에 `card_promote`(임시 이름으로 새 표를 만들어 옛 표 이름으로 바꿔 `graph_run`의 참조가 그대로). 실제 `agent.db` 사본에서 약 2초, 259행·모든 표 행 수·외래 키 그대로. 계획: `context_hash`·`script_hash` 열(PR 5), `agent_run.relation_read`(PR 4).
 
 ### 세이브 영향 (계획)
 카드 표·관계 표·`relationRead`는 내보내지 않아 세이브와 무관하다. 반응 변형은 같은 노드 안의 `variants`(글 T)라 구조 지문이 그대로다. 감정 이동 결과는 선택지 아래 구조(S) 칸이라 구조 지문이 바뀌지만 ID 인벤토리는 그대로여서 추가형 이전이다. 런타임 상태(`occurrence.track[cid].emotion`, `reaction.given`)는 세이브 판 7에 더하기만 하고, 옛 세이브는 감정 없음·기본 줄로 연다.
