@@ -294,6 +294,7 @@ flowchart TB
 - **비트에 선 히로인 모두의 줄을 만든다.** 누가 말할지는 런타임 EV35가 정한다.
 - 시드의 「세 번째로 말하는 히로인」 거절(`scene_seed.py:603-606`)은 프로토타입 원고 시절의 제한이다. 규칙을 「선택지마다 히로인 한 명당 반응 줄 하나」로 바꾼다(런타임 검사 `One reaction line per option and heroine`, `p2_core.py:547`과 같은 규칙). 몇 명이든 된다.
 - 확인할 것(PR 6): 등장 히로인 모두의 줄이 `reactionOf` 노드로 내보내져 `reactionCasts`에 들어가는지, 등장하지 않은 히로인의 줄은 `present` 조건으로 가려지는지(F87).
+- PR 6에서 확인한 것(2026-11-30): 내보낸 게임 자료에는 `reactionOf` 노드도 `rules.reactionSpeakers`도 없었다. 위 【봄】은 런타임 코드 이야기이고 실제 게임에서는 EV35가 돌지 않았다. PR 6이 반응 줄 표시(`event_line.reaction_cast_id`)와 `rules.reactionSpeakers`를 내보내 켰다(규칙 지문이 바뀌어 검토된 세이브 이전 줄, [frame-game](../../design-book/parts/frame-game.md)).
 
 ---
 

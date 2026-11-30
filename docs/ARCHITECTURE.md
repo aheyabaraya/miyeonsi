@@ -1445,7 +1445,7 @@ flowchart TB
 
 ## 공유 모델 맥락 · 확장 생성 틀 구조 (설계 PR 0, 2026-11-30, Founder 검토 반영) · 기준 `514a1e2`
 
-설계로 시작했고 구현 PR이 하나씩 채운다: PR 1 관계 표, **PR 2 저장 기초 + 결정적 검사**(시드 카드 표·`card_candidate`·`card promote`·카드 검사·agent DB 판 4 칸 키·계산기 `carry_in`·축별 칸 수, 모델 호출 없음). 설계서: [generation-frame](design/generation-frame/README.md). 설계도: [`#model-context`](design-book/parts/model-context.md). 원칙: 규칙의 정본은 하나(점수는 `rules.score`), 콘텐츠와 진행 상태 분리(카드는 제작 자료, 게임으로 가지 않음), ID는 의미 보존(변형은 같은 노드 안), 표시와 복원은 보상이 아님(변형 고르기는 읽기 전용).
+설계로 시작했고 구현 PR이 하나씩 채운다: PR 1 관계 표, **PR 6 변형과 본문 줄을 게임까지**(원고 `variants`·`turn`, 마이그레이션 017·시드 판 18, 내보내기 접기, EV35 반응 줄, 게임의 감정 이동, `variant_for`, 세이브 판 7, DB-10, 단계 비트 여럿; 설계도 [`#frame-game`](design-book/parts/frame-game.md)), **PR 2 저장 기초 + 결정적 검사**(시드 카드 표·`card_candidate`·`card promote`·카드 검사·agent DB 판 4 칸 키·계산기 `carry_in`·축별 칸 수, 모델 호출 없음). 설계서: [generation-frame](design/generation-frame/README.md). 설계도: [`#model-context`](design-book/parts/model-context.md). 원칙: 규칙의 정본은 하나(점수는 `rules.score`), 콘텐츠와 진행 상태 분리(카드는 제작 자료, 게임으로 가지 않음), ID는 의미 보존(변형은 같은 노드 안), 표시와 복원은 보상이 아님(변형 고르기는 읽기 전용).
 
 ### 책임
 맡는 것: 물려받는 맥락(`carryIn`)의 조립, 카드 계약과 카드 단계(사건 카드 → 사건 본문 계획 → 선택지 카드 → 검사 → 사람 승인 → `card promote`), 줄 맥락의 조립과 `contextHash`·`scriptHash`, 한 사건 안의 히로인 순서, 히로인 × 사건 생성 단위, 변형 키(생성 → agent DB → 사이트 → 승격 → 시드 → 내보내기 → 런타임), 관문이 같은 맥락을 읽게 하는 것, 본문 생성 단위의 나눔, 콘텐츠 열의 세이브 영향 분류(DB-10).
@@ -1482,10 +1482,13 @@ flowchart TB
 | `relationRead` | 히로인 × 사건 호출(모델) | `agent_run.relation_read` → 검토 v4·읽기 v8 패킷, 사이트 항목 | 한 줄, 사건마다 생성(고정 표 글 아님), 결정적 검사(비어 있지 않음·한 줄·점수·숫자·유형 글자 없음), 내보내지 않음 |
 | 줄 맥락 | `graphnodes.build_context` | generate·review·read | `line_context.v1` 블록 1~7, `contextHash`(1~5 + 프롬프트 ID, 관문 일치 조건), `scriptHash`(6, 표시만) |
 | 생성 답 | 모델 | `output.validate_object`(칸마다) → `ingest` | 출력 판 5: 맨 위 `relationRead` 한 줄 + 칸(`unitKind` reaction · beat_line · entry_line · conclusion, `slot`, `variantKey`, `given`, `lines{tier}`, `emotionTag`, `form?`) |
-| 변형 키 **(agent DB까지 구현됨, PR 2)** | 요청 칸(결정적) | agent DB, 사이트, 원고, 시드, 내보내기, 런타임 | `축=값\|축=값`, 등록 순서 `stage`·`given`, 기본 `''`. 등록부와 읽기·쓰기는 `db/tools/agentq/variants.py` 하나. agent DB 칸 = (`unit_kind`, `event_id`, `beat_id`, `slot_id`, `cast_id`, `variant_key`), `stage` 열은 키의 거울 |
-| 반응 노드 변형 | `yeardb export` | `p2_core.variant_for` | `response[].variants: [{key, text, textKey, textVariants}]`, 세이브 분류 T |
-| 감정 이동 결과 | 시드(`rules.score`) | 런타임(찾기만) | 선택지 아래 구조(S) 칸. `rules` 아래에 두지 않는다(규칙 지문이 바뀌면 추가형 이전이 안 됨) |
-| 런타임 기록 | `p2_core` | 변형 고르기, 세이브 | `occurrence.track[cid].emotion`, `reaction.given` → 세이브 판 7(더하기만) |
+| 변형 키 **(agent DB PR 2, 원고·시드·내보내기·런타임 PR 6)** | 요청 칸(결정적) | agent DB, 사이트, 원고, 시드, 내보내기, 런타임 | `축=값\|축=값`, 등록 순서 `stage`·`given`, 기본 `''`. 등록부와 읽기·쓰기는 `db/tools/agentq/variants.py` 하나. agent DB 칸 = (`unit_kind`, `event_id`, `beat_id`, `slot_id`, `cast_id`, `variant_key`), `stage` 열은 키의 거울 |
+| 반응 노드 변형 **(구현됨, PR 6)** | 원고 `variants` → `seed-scenes`(키 줄 `event_line.variant_key`) → `yeardb export`(기본 줄로 접음) | `p2_core.variant_for`·`line_view`, 대화 기록 | `year.json` `response[].variants: [{key, text, textKey}]`, 판 5 `nodes[].variants: [{key, textKey}]`(말투 판은 글 표 `text.ko.json`), 세이브 분류 T. 노드 ID는 기본 줄 하나 |
+| 감정 이동 결과 **(구현됨, PR 6)** | `seed-scenes` ← `score_table.shift_rows`(`rules.score`) | 런타임 `_shifted_effects`(찾기만) | `choice_option.extra_json.emotionShift` → `options[].emotionShift: {castID: {when?, rows: [{from?, base, given, emotion?, minAffection?}]}}`. 선택지 아래 구조(S). 행 없음 = 점수·감정 그대로. `rules` 아래에 두지 않는다(규칙 지문이 바뀌면 추가형 이전이 안 됨) |
+| 런타임 기록 **(구현됨, PR 6)** | `p2_core` | 변형 고르기, 세이브, 대화 기록 | `occurrence.track[cid].emotion`(켜진 감정, 없으면 칸 없음), `reaction.given`(추적 히로인마다 실제 준 점수), 대화 기록 행 `variant` → 세이브 판 7(더하기만, 판 6은 채우지 않고 7로 읽음) |
+| EV35 반응 줄 **(구현됨, PR 6)** | `seed-scenes`(히로인마다 반응 항목 → `event_line.reaction_cast_id`), 표 `rule_reaction_speaker` | `yeardb export` → `reactionOf`, `rules.reactionSpeakers` → `p2_core._choose_speakers` | 선택지 × 히로인마다 반응 줄 하나(DB 고유 색인 = 런타임 검사). 반응 줄이 있을 때만 `reactionSpeakers`를 낸다 |
+| DB-10 내보내기 경로 **(구현됨, PR 6)** | `db/tools/yeardb/export_paths.py` `EXPORT_PATHS` | `yeardb export-paths --check`(verify), `impact` | 콘텐츠 열마다 경로 → `FIELD_CLASSES`(S·T·D), 배우 파일, 순서만, production-only. JSON 열은 키마다. 빠진 열·미분류 경로는 D001 |
+| 승격 슬롯 **(구현됨, PR 6)** | `gate.cell_key`·`manuscript_slot` | `gate promote`·`revert`·`verify` | 칸 키 (단위 종류, 사건, 비트, 자리, 배역, 변형 키). 키 있는 반응 → 기본 반응 항목의 `variants`, `beat_line` → `turn`이 같은 본문 줄(차례 순서로 끼움), 다른 단위는 아직 승격하지 않음(G021) |
 | 카드 검사 결과 **(PR 2)** | `yeardb/cards.py`(계약) + `agentq/cards.py`(저장소) | `card_candidate.check_status`·`check_findings_json`, `yeardb check` | 찾은 것 `{code, severity fail·hold, where, message}`. C001 모양·C002 값·C003 해시 묶음·C004 `leadIn`·C005 `feel`↔`ruleDelta`·C006 초점 닫힘·C007 `fit` 보류·C008 유형 글자·점수 말·C009 차례 ID·말할 자리·C010 히로인 목록·C011 입력 낡음·C012 결정적 칸 다름 |
 | 축별 칸 수 **(PR 2)** | `eventsys count` | 규모 판단(9.3절) | `axis_cells`: 사건마다 `base`·`given`·`stage`·`stageGiven`·`total` |
 

@@ -229,6 +229,10 @@ by the implementer. The reviewer ran everything and fixed:
   rolled back (M003). One-line fix.
 - `impact` classified ID/FK matches on mixed tables (event, choice, choice_option, event_line, event_callback, speaker)
   as `text`; now `unclassified` per §7 "classify by matched column"; token hits stay `text`. Test 8 adjusted to that rule.
+- 2026-11-30 (generation frame PR 6, DB-10 / F153): the structure-fingerprint list landed as
+  `db/tools/yeardb/export_paths.py` (`EXPORT_PATHS` x `save_contract.FIELD_CLASSES`). ID/FK matches now take the
+  matched column's class (`structure`, `text`, `note`, `production-only`) instead of `unclassified`; agent queue rows
+  stay `unclassified`. Test 8 adjusted.
 - `review revert --write-seed` printed the seed-authority warning before R201–R203 checks; now only after validation.
 - Particle rule clarified: a lone `야` means the vocative pair 아/야; the copula must be written `이야` (it is ambiguous
   otherwise after a name swap). The current seed's two copula cases are already `이야`. Test 3 adjusted.
