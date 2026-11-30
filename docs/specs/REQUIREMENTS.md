@@ -485,7 +485,7 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-MCX-07 | 감정 이동으로 실제 준 점수가 기본 점수와 다른 칸은 그 값에 맞는 변형 줄이 있고, 런타임이 실제 준 점수로 고른다 | F138, F149, F150 | FS-MCX-07 | 미충족(설계) | PR 4 생성, PR 6 런타임 걷기 |
 | FR-MCX-08 | 단계 비트의 단계 줄이 승격·시드·내보내기·런타임까지 지나가고 사건마다 여러 단계 비트를 둘 수 있다 | F139 | FS-MCX-08 | 미충족(설계) | PR 6 `save_compat check`, 걷기 |
 | FR-MCX-09 | 변형 키 하나의 글이 생성부터 런타임까지 같은 칸을 가리키고, 런타임은 가장 구체적인 키 → 기본 줄 순으로 고른다 | F140, F157 | FS-MCX-09 | 부분(PR 2: 키와 agent DB) | `test_generation_frame_storage` `QueueV4.test_variant_keys`·`test_one_approved_per_cell_counts_the_variant_key`, PR 6 런타임 시험 |
-| FR-MCX-10 | 검토와 읽기는 생성과 같은 `contextHash`를 읽고 같은 반응 형태 목록을 쓴다 | F141 | FS-MCX-10 | 미충족(설계) | PR 5 해시 일치 시험 |
+| FR-MCX-10 | 검토와 읽기는 생성과 같은 `contextHash`를 읽고 같은 반응 형태 목록을 쓴다 | F141 | FS-MCX-10 | 충족(PR 5) | `test_gate_context`(해시 일치·`CONTEXT_MISMATCH`·「대본 바뀜」), 실제 실행의 생성·검토·읽기 해시 표 |
 | FR-MCX-11 | 협업 사이트에서 줄 옆에 카드·관계·단계·변형이 보이고 카드를 고치고 승인할 수 있다 | F143 | FS-MCX-12 | 미충족(설계) | PR 7 사이트 생성 시험(배포는 별도 승인) |
 | FR-MCX-12 | 서술·선택지 글·도입 첫마디·결론 줄·한마디가 같은 검사·검토·읽기 길로 후보가 된다 | F144 | FS-MCX-13 | 미충족(설계) | PR 8 |
 | FR-MCX-13 | 지금은 빈칸만 만든다. 손으로 쓴 줄이 있는 칸의 후보는 만들지 않는다 | F147 | FS-MCX-15 | 충족(PR 4) | `linegen` 보고 `NOT_GENERATED … manuscript line`, `test_line_context` |

@@ -133,6 +133,9 @@ CREATE UNIQUE INDEX candidate_run_slot
 CREATE UNIQUE INDEX candidate_one_approved_per_slot
   ON candidate(unit_kind, coalesce(event_id, ''), coalesce(beat_id, ''), coalesce(slot_id, option_id),
                coalesce(cast_id, ''), variant_key) WHERE review_status = 'approved';
+-- Generation frame PR 5: candidate.context_hash and candidate.script_hash (the contextHash and scriptHash a line of the
+-- line context was written under; NULL for other candidates) are added on open by store.ensure_hashes, outside the
+-- v4 table text, so the v4 rebuild and its copy of the old rows stay as they are.
 -- END candidate v4
 
 -- Append-only review history. 'propose_trap' records a reviewer's suggestion that an

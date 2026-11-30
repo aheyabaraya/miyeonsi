@@ -89,3 +89,4 @@ Status: 뼈대 · 2026-11-25
 - [카드](data/context-card.md) — 사건 카드·선택지 카드: 대사 전에 모델이 초안하고 사람이 승인하는 상황 설명 (F135)
 - [변형 키](terms/variant-key.md) — 한 반응 칸 안에서 단계·실제 준 점수로 달라지는 줄을 가리키는 글 (F140)
 - [relationRead](terms/relation-read.md) — 히로인 × 사건 호출이 줄과 함께 내는 「이 사건에서 그녀의 자리」 한 줄 (F151)
+- [contextHash · scriptHash](terms/context-hash.md) — 줄이 쓰인 맥락(블록 1~5)과 대본의 해시: 다르면 관문이 멈추고, 대본만 다르면 「대본 바뀜」 (F141)
