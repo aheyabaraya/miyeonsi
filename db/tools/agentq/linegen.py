@@ -568,7 +568,7 @@ def _voice_ctx(ctx, frame, cid, asked, cell, tiers):
             'lineID': f'{asked["slot"]}.agent.{cid}', 'beforeFirstMeeting': frame['firstMeeting'][cid]}
 
 
-def insert_cells(ctx, conn, frame, cid, run_id, parsed, assets):
+def insert_cells(ctx, conn, frame, cid, run_id, parsed, assets, hashes=(None, None)):
     voice_fn = contracts.resolve_voice(getattr(ctx, 'voice_fn', None), getattr(ctx, 'voice_stub', False))
     profile = {'id': assets['voice']['id'], 'version': assets['voice']['version'], 'text': assets['voice']['text']}
     content = packetmod.open_content(ctx.content_db)
@@ -581,7 +581,8 @@ def insert_cells(ctx, conn, frame, cid, run_id, parsed, assets):
         base = {'run_id': run_id, 'event_id': frame['gameEvent'], 'beat_id': asked['beatID'], 'cast_id': cid,
                 'slot_id': asked['slot'], 'variant_key': asked['variantKey'], 'unit_kind': asked['unitKind'],
                 'lines_json': canonical(cell['lines']), 'rationale_json': canonical(cell['rationale']),
-                'review_status': 'pending', 'other_heroine_json': '[]'}
+                'review_status': 'pending', 'other_heroine_json': '[]',
+                'context_hash': hashes[0], 'script_hash': hashes[1]}     # what the gates compare with (PR 5)
         if asked['unitKind'] == 'conclusion':
             status, findings, ver = 'pass', {'skipped': '나인기의 결론 줄: 히로인 말투 검사 대상 아님'}, None
         else:
@@ -635,7 +636,7 @@ def call_heroine(ctx, opts, frame, cid, cells, drafts, beats=None, label_suffix=
                 with store.transaction(conn):
                     conn.execute("UPDATE agent_run SET format_status='ok', format_errors_json='[]', relation_read=? "
                                  'WHERE run_id=?', (rr, prev['run_id']))
-                    ids = insert_cells(ctx, conn, frame, cid, prev['run_id'], parsed, assets)
+                    ids = insert_cells(ctx, conn, frame, cid, prev['run_id'], parsed, assets, (ch, sh))
                 print(f'RECHECKED {label} run={prev["run_id"]} (a stored reply passes the current check)')
                 return dict(result, runID=prev['run_id'], cached=True, relationRead=rr, candidateIDs=ids,
                             lines={cell_id(a): c['lines'] for a, c in parsed})
@@ -676,7 +677,7 @@ def call_heroine(ctx, opts, frame, cid, cells, drafts, beats=None, label_suffix=
             return dict(result, runID=run_id, cached=False, error=f'{e.code}: {e.message}')
         with store.transaction(conn):
             _insert_run(conn, *_run_row(run_id, h, bundle, raw, receipt, 'ok', '[]', assets, rr))
-            ids = insert_cells(ctx, conn, frame, cid, run_id, parsed, assets)
+            ids = insert_cells(ctx, conn, frame, cid, run_id, parsed, assets, (ch, sh))
         return dict(result, runID=run_id, cached=False, relationRead=rr, candidateIDs=ids,
                     lines={cell_id(a): c['lines'] for a, c in parsed})
     finally:
@@ -723,7 +724,8 @@ def reingest(ctx, game_event):
                                         cells, run['persona_id'], inventory, emotion_ids)
             with store.transaction(conn):
                 conn.execute('DELETE FROM candidate WHERE run_id=?', (run['run_id'],))
-                new = insert_cells(ctx, conn, frame, cid, run['run_id'], parsed, assets)
+                new = insert_cells(ctx, conn, frame, cid, run['run_id'], parsed, assets,
+                                   (context_hash(blocks, run['prompt_template_sha256']), script_hash(blocks)))
             out.append((run['run_id'], len(ids), len(new)))
             print(f'REINGESTED {run["run_id"]} {cid} candidates {len(ids)} -> {len(new)}')
     finally:

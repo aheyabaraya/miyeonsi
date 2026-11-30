@@ -1,0 +1,570 @@
+"""Gates on the same context (generation-frame PR 5; docs/design/generation-frame/README.md 10, F135, F141, F151).
+
+The review (`manuscript_gate.v4`) and the reading (`editor_reading.v8`) of a line written by `heroine_reaction.v10`
+(linegen.py) read the blocks its generation read, built by the same code (`linegen.build_blocks`):
+
+  1-5  contract (reaction forms), personality, relation, event card, option cards: rebuilt now from the approved cards
+       and the cast assets; their hash with the generation prompt is the candidate's contextHash. It must equal the
+       hash stored on the candidate at generation (`candidate.context_hash`), else the gate stops for that heroine x
+       event (CONTEXT_MISMATCH): the cards or the persona changed since the line was written.
+  6    the script as it is NOW: the earlier heroines' current drafts (the latest pending or approved candidate of each of
+       their cells in the queue, the edited lines if a human edited them), else the manuscript, the turns not written
+       yet as the plan's gist. A script hash that differs from the generation's does not stop the gate; the queue item
+       carries both (`scriptHash`, `currentScriptHash`) and the site marks 「대본 바뀜」 (README 5.4).
+
+Each review and reading row stores the context and script hashes it read. The candidate's relationRead (its generation
+run's line) goes into the packet; it is the generation's answer, so it is not part of the contextHash.
+
+Units: the review is one call per heroine x event (the generation's unit: one heroine's candidates against her own
+context). The reading is one call per candidate by default (#66 took the event-wide reading back for quality);
+`unit='event'` reads every selected candidate of one heroine x event in one call with the same prompt and the same
+context, for the reading A/B (README 10). Both readings are stored; the per-candidate one is the current one.
+"""
+import concurrent.futures, json, pathlib, re
+from .hashing import AgentqError, FormatError, canonical, input_hash, sha256_bytes, sha256_text, utc_now
+from . import contracts, linegen, linereview, output, packet as packetmod, runner, store, variants
+from .seedwrite import effective_lines
+
+GATE_ID = 'manuscript_gate.v4'
+GATE_SCHEMA = 4
+GATE_AXES = linereview.GATE_AXES + ('situation', 'relation')
+READING_ID = 'editor_reading.v8'
+READING_SCHEMA = 8
+READING_KIND = 'editor_reading'
+READ_UNITS = ('candidate', 'event')
+CONTEXT_MISMATCH = 'CONTEXT_MISMATCH'
+UNIT_KO = {'reaction': '반응', 'beat_line': '본문 줄', 'entry_line': '도입 첫마디', 'conclusion': '결론 줄', 'aside': '한마디'}
+_HEADER = re.compile(r'^### (\S+) · ', re.M)
+
+
+# ------------------------------------------------------------------------------------------------ which lines
+
+def run_of(conn, cand):
+    return conn.execute('SELECT * FROM agent_run WHERE run_id=?', (cand['run_id'],)).fetchone()
+
+
+def is_v10(conn, cand):
+    """A candidate written by the line context (heroine_reaction.v10): the gates read its context, not a scene packet."""
+    run = run_of(conn, cand)
+    return run is not None and run['prompt_template_id'] == linegen.PROMPT_ID
+
+
+def split_v10(conn, rows):
+    """(v10 candidates, the others), each in the given order."""
+    v10 = {r[0] for r in conn.execute('SELECT run_id FROM agent_run WHERE prompt_template_id=?', (linegen.PROMPT_ID,))}
+    return [r for r in rows if r['run_id'] in v10], [r for r in rows if r['run_id'] not in v10]
+
+
+def _request_cell(blocks, cand):
+    key = (cand['unit_kind'], cand['beat_id'], cand['slot_id'], cand['variant_key'])
+    return next((c for c in blocks['request']['cells']
+                 if (c['unitKind'], c['beatID'], c['slot'], c['variantKey']) == key), None)
+
+
+def _reply_cell(run, cand):
+    """The cell of the run's reply (form and lines as the model wrote them)."""
+    try:
+        reply = linegen.cardgen.parse_reply(run['raw_output_json'] or '')
+    except FormatError:
+        return {}
+    for b in reply.get('beats') or ():
+        if b.get('beatID') != cand['beat_id']:
+            continue
+        for c in b.get('cells') or ():
+            if (c.get('unitKind'), c.get('slot'), c.get('variantKey')) == \
+                    (cand['unit_kind'], cand['slot_id'], cand['variant_key']):
+                return c
+    return {}
+
+
+def script_beats(frame, script):
+    """The beats a stored script holds (a per-beat A/B call's script holds one), None when it holds them all."""
+    shown = set(_HEADER.findall(script))
+    beats = [b['beatID'] for b in frame['eventCard']['beats'] if b['kind'] != 'ending']
+    picked = [b for b in beats if b.split('.')[-1] in shown]
+    return None if len(picked) == len(beats) else picked
+
+
+# ------------------------------------------------------------------------------------------------ the context now
+
+def entry_turn(frame, cid):
+    slot = frame['ec']['slotOf'].get(cid)
+    return next((t['turnID'] for t in frame['eventCard']['speechPlan']
+                 if t['speaker'] == slot and t['beatID'].endswith('.entry')), None)
+
+
+def current_drafts(conn, frame, cid):
+    """{(cast, turnID or optionID): text}: the earlier heroines' drafts now in the queue, as linegen.run_event hands
+    them on (the default line of each cell, the first speech tier of its request; a human edit wins)."""
+    order = frame['order']
+    earlier = order[:order.index(cid)]
+    if not earlier:
+        return {}
+    marks = ','.join('?' * len(earlier))
+    rows = conn.execute(
+        f"SELECT c.*, r.packet_json FROM candidate c JOIN agent_run r ON r.run_id=c.run_id "
+        f"WHERE r.prompt_template_id=? AND r.format_status='ok' AND c.event_id=? AND c.cast_id IN ({marks}) "
+        f"AND c.variant_key='' AND c.review_status IN ('pending','approved') "
+        f"AND c.unit_kind IN ('reaction','beat_line','entry_line') ORDER BY c.candidate_id",
+        (linegen.PROMPT_ID, frame['gameEvent'], *earlier)).fetchall()
+    out = {}
+    for c in rows:
+        lines = effective_lines(c)
+        cell = _request_cell(json.loads(c['packet_json']), c) or {}
+        tiers = [t for t in cell.get('tiers') or () if t in lines] or list(lines)
+        turn = c['slot_id'] if c['unit_kind'] != 'entry_line' else entry_turn(frame, c['cast_id'])
+        out[(c['cast_id'], turn)] = lines[tiers[0]]          # later candidates of the same cell win
+    return out
+
+
+def context_now(ctx, conn, frame, cid, prompt_sha, beats=None):
+    """Blocks 1-6 as they are now for one heroine (no request block), with contextHash and scriptHash."""
+    assets = packetmod.load_cast_assets(ctx, cid)
+    blocks = linegen.build_blocks(ctx, frame, cid, [], current_drafts(conn, frame, cid), assets, beats)
+    blocks.pop('request')
+    return blocks, linegen.context_hash(blocks, prompt_sha), linegen.script_hash(blocks)
+
+
+class Frames:
+    """Event frames and per-heroine contexts, built once per gate run."""
+
+    def __init__(self, ctx, conn):
+        self.ctx, self.conn, self.frames, self.contexts = ctx, conn, {}, {}
+
+    def frame(self, event):
+        if event not in self.frames:
+            self.frames[event] = linegen.event_frame(self.ctx, event)
+        return self.frames[event]
+
+    def context(self, event, cid, prompt_sha, beats=None):
+        key = (event, cid, prompt_sha, tuple(beats) if beats else None)
+        if key not in self.contexts:
+            self.contexts[key] = context_now(self.ctx, self.conn, self.frame(event), cid, prompt_sha, beats)
+        return self.contexts[key]
+
+
+def manuscript_text(frame, cand):
+    """The manuscript line in the candidate's cell (her line), or None for an empty cell."""
+    unit, cid = cand['unit_kind'], cand['cast_id']
+    if unit == 'reaction':
+        sp = linegen._speaker(frame, cid)
+        return next((r['text'] for r in frame['lines'] if r['section'] == 'response'
+                     and r['option_id'] == cand['option_id'] and r['speaker_id'] == sp), None)
+    if unit == 'conclusion':
+        for s in frame['ec']['manuscript']['scenes']:
+            got = ((s.get('conclusions') or {}).get(cid) or {}).get(cand['slot_id'])
+            if got:
+                return got
+        return None
+    turn = cand['slot_id'] if unit == 'beat_line' else entry_turn(frame, cid)
+    turns = {t['turnID']: t for ts in linegen.cardgen.manuscript_turns(frame['ec']).values() for t in ts}
+    return (turns.get(turn) or {}).get('text')
+
+
+def item(conn, frame, cand, run):
+    """A candidate as the review and the reading see it: its request cell, the lines (first tier = the request's first),
+    the form it named, the relationRead of its call, the manuscript line in that cell, the checks."""
+    blocks = json.loads(run['packet_json'])
+    cell = _request_cell(blocks, cand) or {}
+    lines = effective_lines(cand)
+    tiers = [t for t in cell.get('tiers') or () if t in lines] + [t for t in lines if t not in (cell.get('tiers') or ())]
+    findings = json.loads(cand['voice_findings_json'] or '{}')
+    codes = sorted({i.get('code') for v in (findings.values() if isinstance(findings, dict) else [])
+                    for i in (v if isinstance(v, list) else []) if isinstance(i, dict) and i.get('code')})
+    reply = _reply_cell(run, cand)
+    out = {'lineID': f'cand.{cand["candidate_id"]}', 'candidateID': cand['candidate_id'], 'unitKind': cand['unit_kind'],
+           'beatID': cand['beat_id'], 'slot': cand['slot_id'], 'variantKey': cand['variant_key'],
+           'speaker': '나인기' if cand['unit_kind'] == 'conclusion' else linegen._name(frame, cand['cast_id']),
+           'lines': {t: lines[t] for t in tiers}, 'form': reply.get('form'), 'relationRead': run['relation_read'],
+           'replacesText': manuscript_text(frame, cand),
+           'voice': cand['edited_voice_status'] if cand['edited_lines_json'] is not None else cand['voice_status'],
+           'voiceCodes': codes}
+    if cand['unit_kind'] in ('beat_line', 'entry_line'):
+        out['gist'] = cell.get('gist')
+    if cand['unit_kind'] == 'reaction':
+        out.update({'optionText': cell.get('optionText'), 'relation': cell.get('relation'),
+                    'ruleDelta': cell.get('ruleDelta'), 'given': cand['rule_delta'], 'ruleTag': cell.get('ruleTag'),
+                    'emotionTag': cand['emotion_tag']})
+        if cell.get('cause'):
+            out['cause'] = cell['cause']
+    return out
+
+
+def voice_check(ctx, frame, cand, lines):
+    """The voice check of new lines for a v10 cell (a reading's revision, a human edit), with the context its generation
+    was checked under (linegen._voice_ctx: one stage for a stage cell). A conclusion is 나인기's line: not checked."""
+    if cand['unit_kind'] == 'conclusion':
+        return 'pass', {}
+    assets = packetmod.load_cast_assets(ctx, cand['cast_id'])
+    profile = {'id': assets['voice']['id'], 'version': assets['voice']['version'], 'text': assets['voice']['text']}
+    asked = {'unitKind': cand['unit_kind'], 'beatID': cand['beat_id'], 'slot': cand['slot_id'],
+             'variantKey': cand['variant_key']}
+    vctx = linegen._voice_ctx(ctx, frame, cand['cast_id'], asked, {'emotionTag': cand['emotion_tag']}, list(lines))
+    voice_fn = contracts.resolve_voice(getattr(ctx, 'voice_fn', None), getattr(ctx, 'voice_stub', False))
+    status, findings, _ver = contracts.call_check_variants(voice_fn, lines, profile, vctx)
+    return status, findings
+
+
+# ------------------------------------------------------------------------------------------------ groups
+
+def groups(ctx, conn, frames, cands, by='event'):
+    """[(group, error)]: the candidates grouped by heroine x event x script scope ('event') or one by one
+    ('candidate'), each group with the context it reads. A group whose rebuilt contextHash differs from the one its
+    candidates were written under is returned with error CONTEXT_MISMATCH and is not sent to a model."""
+    keyed = {}
+    for c in cands:
+        run = run_of(conn, c)
+        blocks = json.loads(run['packet_json'])
+        frame = frames.frame(c['event_id'])
+        beats = script_beats(frame, blocks['script'])
+        key = (c['event_id'], c['cast_id'], run['prompt_template_sha256'], tuple(beats) if beats else None)
+        keyed.setdefault(key, []).append((c, run))
+    out = []
+    for (event, cid, prompt_sha, beats), members in sorted(keyed.items(), key=lambda kv: (kv[0][0], kv[0][1],
+                                                                                            str(kv[0][3]))):
+        frame = frames.frame(event)
+        blocks, ch, sh = frames.context(event, cid, prompt_sha, list(beats) if beats else None)
+        bad = sorted({c['candidate_id'] for c, _r in members if c['context_hash'] != ch})
+        chunks = [members] if by == 'event' else [[m] for m in members]
+        for chunk in chunks:
+            g = {'event': event, 'castID': cid, 'frame': frame, 'blocks': blocks, 'contextHash': ch, 'scriptHash': sh,
+                 'cands': [c for c, _r in chunk], 'items': [item(conn, frame, c, r) for c, r in chunk],
+                 'name': linegen._name(frame, cid)}
+            mine = [c['candidate_id'] for c, _r in chunk if c['candidate_id'] in bad]
+            out.append((g, f'{CONTEXT_MISMATCH}: candidates {mine} were written under another context '
+                           f'(now {ch[:12]})' if mine else None))
+    return out
+
+
+def render(template, g, packet_extra, h):
+    dump = lambda v: json.dumps(v, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    b = g['blocks']
+    return (template.replace('{{name}}', g['name']).replace('{{castID}}', g['castID'])
+            .replace('{{eventID}}', g['event'])
+            .replace('{{reactionForms}}', dump(b['contract']['reactionForms']))
+            .replace('{{persona}}', b['personality']['persona']['text'])
+            .replace('{{voice}}', b['personality']['voice']['text'])
+            .replace('{{relation}}', dump(b['relation'])).replace('{{eventCard}}', dump(b['eventCard']))
+            .replace('{{optionCards}}', dump(b['optionCards'])).replace('{{script}}', b['script'])
+            .replace('{{candidates}}', dump(packet_extra['candidates'])).replace('{{inputHash}}', h))
+
+
+def _bundle(g, prompt_id, prompt_bytes, schema, execution, unit=None):
+    packet = {'contextHash': g['contextHash'], 'scriptHash': g['scriptHash'], 'eventID': g['event'],
+              'castID': g['castID'], 'blocks': g['blocks'], 'candidates': g['items']}
+    bundle = {'packet': packet, 'prompt': {'templateID': prompt_id, 'sha256': sha256_bytes(prompt_bytes)},
+              'outputSchemaVersion': schema, 'execution': execution}
+    if unit:
+        bundle['unit'] = unit
+    return packet, bundle, input_hash(bundle)
+
+
+def _call(ctx, jobs, workers, kind):
+    def one(job):
+        try:
+            return runner.run(job['prompt'], job['h'], job['label'], job['execution'], ctx.repo_root, ctx.runs_dir,
+                              canned=job['canned'], record_dir=job['record'], timeout=job['timeout'],
+                              meta={'kind': kind, 'eventID': job['g']['event'], 'castID': job['g']['castID'],
+                                    'candidateIDs': [c['candidate_id'] for c in job['g']['cands']]})
+        except AgentqError as e:
+            return e
+    if workers > 1 and len(jobs) > 1:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, len(jobs))) as pool:
+            return list(pool.map(one, jobs))
+    return [one(j) for j in jobs]
+
+
+def _receipt_text(ctx, got, execution):
+    """(run_id, receipt, raw text) or raise FormatError for a run that did not complete on the bound route."""
+    if isinstance(got, AgentqError):
+        raise FormatError(got.code, got.message)
+    run_id, receipt = got
+    if not (receipt.get('exit_code') == 0 and receipt.get('status') == 'provider_completed'):
+        raise FormatError('F017', f'receipt status {receipt.get("status")} exit {receipt.get("exit_code")}')
+    if (receipt.get('provider'), receipt.get('model'), receipt.get('effort')) != \
+            (execution['provider'], execution['model'], execution['effort']):
+        raise FormatError('F018', 'execution binding mismatch (nothing is substituted)')
+    return run_id, receipt, runner.agent_text(ctx.runs_dir, run_id, receipt.get('provider'))
+
+
+# ------------------------------------------------------------------------------------------------ review v4
+
+def validate_review(text, packet, h):
+    """manuscript_gate v4 reply: the v2 reply of linereview.validate_review plus castID and the axes `situation`
+    (the line answers what the option card asks of her, or says the turn's gist) and `relation` (it fits the
+    relationship name of its cell and her relationRead). Same L-codes. The reply is read like a generation reply
+    (cardgen.parse_reply: a short line before the object is allowed)."""
+    obj = linegen.cardgen.parse_reply(text)
+    keys = {'outputSchemaVersion', 'kind', 'packetHash', 'eventID', 'castID', 'flowNote', 'flags', 'verdicts'}
+    if not isinstance(obj, dict) or set(obj) != keys:
+        raise FormatError('L002', 'manuscript gate v4 shape mismatch')
+    if obj['outputSchemaVersion'] != GATE_SCHEMA or obj['kind'] != linereview.GATE_KIND:
+        raise FormatError('L003', 'unsupported manuscript gate version or kind')
+    if obj['packetHash'] != h:
+        raise FormatError('L004', 'packetHash mismatch')
+    if obj['eventID'] != packet['eventID'] or obj['castID'] != packet['castID']:
+        raise FormatError('L005', 'eventID or castID mismatch')
+    if not isinstance(obj['flowNote'], str) or not obj['flowNote'].strip():
+        raise FormatError('L002', 'flowNote must be nonblank text')
+    ids = {i['lineID'] for i in packet['candidates']}
+    if not isinstance(obj['flags'], list):
+        raise FormatError('L002', 'flags must be a list')
+    seen = set()
+    for f in obj['flags']:
+        if not isinstance(f, dict) or set(f) != {'lineID', 'axis', 'fit', 'reason'}:
+            raise FormatError('L006', 'flag shape mismatch')
+        if f['lineID'] not in ids:
+            raise FormatError('L007', f'unknown lineID: {f["lineID"]}')
+        if f['axis'] not in GATE_AXES or f['fit'] not in linereview.FITS:
+            raise FormatError('L008', f'invalid axis/fit for {f["lineID"]}')
+        if not isinstance(f['reason'], str) or not f['reason'].strip() or len(f['reason']) > 300:
+            raise FormatError('L009', f'reason must be 1-300 characters for {f["lineID"]}')
+        if (f['lineID'], f['axis']) in seen:
+            raise FormatError('L010', f'duplicate flag {f["lineID"]} {f["axis"]}')
+        seen.add((f['lineID'], f['axis']))
+    linereview._validate_verdicts(obj, ids)
+    return obj
+
+
+def review(ctx, rows, canned=None, record_dir=None, timeout=None, workers=1, execution=None):
+    """manuscript_gate.v4 over v10 candidates without a v4 review of their current lines on this route: one call per
+    heroine x event. Returns {'runs', 'failures', 'held': [{castID, event, error}], 'reviewed': {id: verdict}}."""
+    from . import gate
+    execution = execution or gate._execution(ctx)
+    prompt_bytes = pathlib.Path(ctx.prompt_path).with_name(GATE_ID + '.md').read_bytes()
+    out = {'runs': 0, 'failures': 0, 'held': [], 'reviewed': {}}
+    conn = store.open_agent_db(ctx.agent_db)
+    try:
+        gate.ensure_tables(conn)
+        todo = []
+        for r in rows:
+            have = conn.execute('SELECT 1 FROM gate_review WHERE candidate_id=? AND lines_sha256=? AND provider=? AND '
+                                'model=? AND effort=? AND prompt_id=?',
+                                (r['candidate_id'], gate.lines_sha(effective_lines(r)), execution['provider'],
+                                 execution['model'], execution['effort'], GATE_ID)).fetchone()
+            if have is None:
+                todo.append(r)
+            else:
+                print(f'GATE_CACHED {r["candidate_id"]}')
+        frames = Frames(ctx, conn)
+        jobs = []
+        for g, err in groups(ctx, conn, frames, todo, by='event'):
+            if err:
+                print(f'GATE_HOLD {g["event"]} {g["castID"]} {err}')
+                out['held'].append({'castID': g['castID'], 'event': g['event'], 'error': err})
+                out['failures'] += 1
+                continue
+            packet, _bundle_, h = _bundle(g, GATE_ID, prompt_bytes, GATE_SCHEMA, execution)
+            jobs.append({'g': g, 'packet': packet, 'h': h, 'prompt': render(prompt_bytes.decode('utf-8'), g, packet, h),
+                         'label': f'gate4.{g["frame"]["ec"]["row"]["eventID"]}.{g["castID"]}', 'execution': execution,
+                         'canned': canned, 'record': record_dir, 'timeout': timeout})
+        for job, got in zip(jobs, _call(ctx, jobs, workers, 'manuscript_gate')):
+            g, label = job['g'], job['label']
+            try:
+                run_id, receipt, raw = _receipt_text(ctx, got, execution)
+                obj = validate_review(raw, job['packet'], job['h'])
+            except FormatError as e:
+                print(f'GATE_REVIEW {label} failed {e.code}: {e.message}')
+                out['failures'] += 1
+                continue
+            now = utc_now()
+            with store.transaction(conn):
+                for c, it in zip(g['cands'], g['items']):
+                    v = next(x for x in obj['verdicts'] if x['lineID'] == it['lineID'])
+                    flags = [f for f in obj['flags'] if f['lineID'] == it['lineID']]
+                    auto = 'pass' if (v['verdict'] == 'pass' and it['voice'] != 'fail'
+                                      and (c['tag_status'] or 'ok') == 'ok') else 'fail'
+                    conn.execute(
+                        'INSERT OR REPLACE INTO gate_review (candidate_id, lines_sha256, host, provider, model, effort, '
+                        'run_id, input_hash, output_sha256, reported_model, verdict, auto_status, score, flags_json, '
+                        'note, reviewed_at, prompt_id, context_hash, script_hash) '
+                        'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                        (c['candidate_id'], gate.lines_sha(effective_lines(c)), execution['host'],
+                         execution['provider'], execution['model'], execution['effort'], run_id, job['h'],
+                         sha256_text(raw), ','.join(receipt.get('reported_model_ids') or []) or None, v['verdict'],
+                         auto, v['score'], canonical(flags), v['note'], now, GATE_ID, g['contextHash'],
+                         g['scriptHash']))
+                    out['reviewed'][c['candidate_id']] = v['verdict']
+                    state = gate.review_state(conn, c)
+                    print(f'GATE_REVIEW {c["candidate_id"]} model={v["verdict"]} auto={auto} score={v["score"]} '
+                          f'flags={",".join(f["axis"] + ":" + f["fit"] for f in flags) or "-"} '
+                          f'status={state["status"]} note={v["note"]}')
+            out['runs'] += 1
+            print(f'GATE_RUN {label} run={run_id} candidates={len(g["cands"])} context={g["contextHash"][:12]} '
+                  f'script={g["scriptHash"][:12]} route={runner.route_label(execution)} '
+                  f'elapsed={receipt.get("elapsed_seconds")}')
+        return out
+    finally:
+        conn.close()
+
+
+# ------------------------------------------------------------------------------------------------ reading v8
+
+def _check_one(r, item):
+    if not isinstance(r, dict) or set(r) != {'candidateID', 'reading', 'verdict', 'revision'}:
+        raise FormatError('E002', 'each reading is {candidateID, reading, verdict, revision}')
+    if not isinstance(r['reading'], str) or not r['reading'].strip() or len(r['reading']) > 600:
+        raise FormatError('E006', f'reading must be 1-600 characters ({r["candidateID"]})')
+    from .gate import READING_VERDICTS
+    if r['verdict'] not in READING_VERDICTS:
+        raise FormatError('E007', 'verdict must be pass, revise or reject')
+    out = dict(r, status=r['verdict'], revision=None, edits=None, findings=[])
+    if r['verdict'] != 'revise':
+        if r['revision'] is not None:
+            raise FormatError('E008', 'revision must be null unless the verdict is revise')
+        return out
+    drafts = item['lines']
+    rev = r['revision']
+    if not isinstance(rev, dict) or set(rev) != set(drafts):
+        raise FormatError('E009', f'a revise verdict needs a revision for every tier: {sorted(drafts)}')
+    for tier, line in rev.items():
+        if not isinstance(line, str) or not line.strip() or len(line) > 200:
+            raise FormatError('E009', f'the revision of tier {tier} must be a nonblank line of at most 200 characters')
+        if '{slot:' in line:
+            raise FormatError('E011', f'slot token in the revision of tier {tier}')
+    if all(rev[t].strip() == drafts[t].strip() for t in drafts):
+        raise FormatError('E010', 'the revision equals the draft')
+    return dict(out, revision={t: rev[t].strip() for t in drafts})
+
+
+def validate_reading(text, packet, h):
+    """editor_reading v8 reply: {outputSchemaVersion 8, kind, packetHash, readings: [one per candidate, in order]}; each
+    reading is judged like editor_reading.v7's (E-codes). Returns {candidateID: parsed reading}. The reply is read like a
+    generation reply (cardgen.parse_reply: a short line before the object is allowed)."""
+    obj = linegen.cardgen.parse_reply(text)
+    if not isinstance(obj, dict) or set(obj) != {'outputSchemaVersion', 'kind', 'packetHash', 'readings'}:
+        raise FormatError('E002', 'editor reading v8 shape mismatch')
+    if obj['outputSchemaVersion'] != READING_SCHEMA or obj['kind'] != READING_KIND:
+        raise FormatError('E003', 'unsupported editor reading version or kind')
+    if obj['packetHash'] != h:
+        raise FormatError('E004', 'packetHash mismatch')
+    items = packet['candidates']
+    got = obj['readings']
+    if not isinstance(got, list) or [r.get('candidateID') if isinstance(r, dict) else None for r in got] != \
+            [i['candidateID'] for i in items]:
+        raise FormatError('E005', 'readings must name every candidate once, in the packet order')
+    return {i['candidateID']: _check_one(r, i) for r, i in zip(got, items)}
+
+
+def read(ctx, rows, unit='candidate', canned=None, record_dir=None, timeout=None, workers=1, execution=None):
+    """editor_reading.v8 over v10 candidates without a v8 reading of this unit on this route. Returns
+    {'runs', 'failures', 'held', 'cached', 'unread', 'verdicts'} like gate.read_candidates."""
+    from . import gate
+    if unit not in READ_UNITS:
+        raise AgentqError('G040', f'reading unit must be one of {READ_UNITS}')
+    execution = execution or gate._execution(ctx)
+    prompt_bytes = pathlib.Path(ctx.prompt_path).with_name(READING_ID + '.md').read_bytes()
+    out = {'runs': 0, 'failures': 0, 'held': [], 'cached': [], 'unread': [], 'verdicts': {}}
+    conn = store.open_agent_db(ctx.agent_db)
+    try:
+        gate.ensure_tables(conn)
+        todo = []
+        for r in rows:
+            have = conn.execute('SELECT 1 FROM gate_reading WHERE candidate_id=? AND lines_sha256=? AND provider=? AND '
+                                "model=? AND effort=? AND prompt_id=? AND coalesce(read_unit, 'candidate')=?",
+                                (r['candidate_id'], gate.lines_sha(effective_lines(r)), execution['provider'],
+                                 execution['model'], execution['effort'], READING_ID, unit)).fetchone()
+            if have is None:
+                todo.append(r)
+            else:
+                out['cached'].append(r['candidate_id'])
+                print(f'READ_CACHED {r["candidate_id"]}')
+        frames = Frames(ctx, conn)
+        jobs = []
+        for g, err in groups(ctx, conn, frames, todo, by=unit):
+            if err:
+                print(f'READ_HOLD {g["event"]} {g["castID"]} {err}')
+                out['held'].append({'castID': g['castID'], 'event': g['event'], 'error': err})
+                out['unread'] += [c['candidate_id'] for c in g['cands']]
+                out['failures'] += 1
+                continue
+            packet, _b, h = _bundle(g, READING_ID, prompt_bytes, READING_SCHEMA, execution, unit)
+            tail = f'{g["castID"]}' if unit == 'event' else f'{g["cands"][0]["candidate_id"]}'
+            jobs.append({'g': g, 'packet': packet, 'h': h, 'prompt': render(prompt_bytes.decode('utf-8'), g, packet, h),
+                         'label': f'read8.{unit}.{g["frame"]["ec"]["row"]["eventID"]}.{tail}', 'execution': execution,
+                         'canned': canned, 'record': record_dir, 'timeout': timeout})
+        for job, got in zip(jobs, _call(ctx, jobs, workers, READING_KIND)):
+            g, label = job['g'], job['label']
+            ids = [c['candidate_id'] for c in g['cands']]
+            try:
+                run_id, receipt, raw = _receipt_text(ctx, got, execution)
+                parsed = validate_reading(raw, job['packet'], job['h'])
+            except FormatError as e:
+                print(f'READ {label} failed {e.code}: {e.message}')
+                out['failures'] += 1
+                out['unread'] += ids
+                continue
+            checks = {}
+            for c in g['cands']:
+                p = parsed[c['candidate_id']]
+                if p['status'] == 'revise':
+                    checks[c['candidate_id']], _f = voice_check(ctx, g['frame'], c, p['revision'])
+            with store.transaction(conn):
+                for c in g['cands']:
+                    p, cid = parsed[c['candidate_id']], c['candidate_id']
+                    conn.execute('INSERT OR REPLACE INTO gate_reading (candidate_id, lines_sha256, provider, model, '
+                                 'effort, prompt_id, run_id, input_hash, output_sha256, reported_model, verdict, reading, '
+                                 'revision_json, revision_check, proposal_json, read_at, rules_hash, context_hash, '
+                                 'script_hash, read_unit) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                 (cid, gate.lines_sha(effective_lines(c)), execution['provider'], execution['model'],
+                                  execution['effort'], READING_ID, run_id, job['h'], sha256_text(raw),
+                                  ','.join(receipt.get('reported_model_ids') or []) or None, p['status'],
+                                  p['reading'].strip(), canonical(p['revision']) if p['revision'] else None,
+                                  checks.get(cid), None, utc_now(), None, g['contextHash'], g['scriptHash'], unit))
+                    out['verdicts'][cid] = p['status']
+                    print(f'READ {cid} unit={unit} verdict={p["status"]} revision_check={checks.get(cid) or "-"} '
+                          f'run={run_id}')
+            out['runs'] += 1
+            print(f'READ_RUN {label} run={run_id} candidates={len(ids)} context={g["contextHash"][:12]} '
+                  f'script={g["scriptHash"][:12]} elapsed={receipt.get("elapsed_seconds")}')
+        return out
+    finally:
+        conn.close()
+
+
+# ------------------------------------------------------------------------------------------------ queue items
+
+def queue_item(conn, frames, cand, state, reading, decision):
+    """A v10 candidate as a review-queue item (`gate list`, `gate export`, the collab site): the fields of a v5 item
+    plus unitKind, slot, variantKey, relationRead, scriptHash (at generation) and currentScriptHash (the script it would
+    read now; the site marks 「대본 바뀜」 when they differ)."""
+    from . import gate
+    run = run_of(conn, cand)
+    frame = frames.frame(cand['event_id'])
+    it = item(conn, frame, cand, run)
+    blocks = json.loads(run['packet_json'])
+    beats = script_beats(frame, blocks['script'])
+    _b, _ch, current = frames.context(cand['event_id'], cand['cast_id'], run['prompt_template_sha256'], beats)
+    base = next(iter(it['lines']))
+    review = state['latest']
+    stage = variants.stage(cand['variant_key'])
+    return {
+        'candidateID': cand['candidate_id'], 'status': cand['review_status'],
+        'gateKey': gate.gate_key(cand['candidate_id'], state), 'chapter': gate._design(cand['event_id']),
+        'scene': gate._scene_id(cand['beat_id']) if cand['beat_id'] else None,
+        'optionKey': gate._option_key(cand['option_id']) if cand['option_id'] else None,
+        'optionText': it.get('optionText'), 'castID': cand['cast_id'], 'speaker': gate._speaker(cand['cast_id']),
+        'nameKo': linegen._name(frame, cand['cast_id']), 'manuscriptText': it['replacesText'], 'manuscriptTier': base,
+        'lines': [{'tier': t, 'tierKo': gate.TIER_KO.get(t, t), 'text': x} for t, x in it['lines'].items()],
+        'ruleDelta': cand['rule_delta'], 'ruleTagKo': gate.TAG_KO.get(it.get('ruleTag')) if it.get('ruleTag') else None,
+        'relationKo': ', '.join(it.get('relation') or ()) or None,
+        'speechKo': f'기본 {gate.TIER_KO.get(base, base)}' + (' · 판: ' + ', '.join(gate.TIER_KO.get(t, t)
+                                                                               for t in it['lines'])
+                                                            if len(it['lines']) > 1 else ''),
+        'auto': {'verdict': state['status'], 'model': review['verdict'],
+                 'score': min(r['score'] for r in state['reviews']),
+                 'note': review['note'] if len(state['reviews']) == 1 else
+                 ' | '.join(f'{r["provider"]}: {r["note"]}' for r in state['reviews']),
+                 'voice': it['voice'],
+                 'flags': [{'axis': f['axis'], 'fit': f['fit'], 'reason': f['reason']}
+                           for r in state['reviews'] for f in json.loads(r['flags_json'])],
+                 'reviewer': ', '.join(f'{r["provider"]}/{r["model"]}/{r["effort"]}' for r in state['reviews']) +
+                 (f' (second review missing: {",".join(state["missing"])})' if state['missing'] else '')},
+        'reading': gate._reading_item(reading) if reading is not None else None,
+        'decision': ({'decision': decision['decision'], 'by': decision['actor'], 'source': decision['source']}
+                     if decision is not None and decision['review_id'] == review['review_id'] else None),
+        'unitKind': cand['unit_kind'], 'unitKo': UNIT_KO.get(cand['unit_kind']), 'slot': cand['slot_id'],
+        'variantKey': cand['variant_key'], 'stages': [stage] if stage is not None else None,
+        'beforeFirstMeeting': frame['firstMeeting'][cand['cast_id']], 'relationRead': run['relation_read'],
+        'form': it['form'], 'contextHash': cand['context_hash'], 'scriptHash': cand['script_hash'],
+        'currentScriptHash': current}

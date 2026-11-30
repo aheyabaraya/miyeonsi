@@ -111,7 +111,11 @@ def _build_parser():
                             'a revised line per speech tier), v6 / v5 (the English prompts of the last rounds) or v3 '
                             '(span edits with the local-edit check, for old readings)')
     gread.add_argument('--workers', type=int, default=1, help='readings side by side (default 1)')
+    gread.add_argument('--unit', choices=['candidate', 'event'], default='candidate',
+                       help='lines of the line context (editor_reading.v8): one call per candidate (default) or one per '
+                            'heroine x event (the reading A/B, generation frame PR 5)')
     gr.add_argument('--timeout', type=int, default=None)
+    gr.add_argument('--workers', type=int, default=1, help='reviews side by side (default 1)')
     gr.add_argument('--needs-second', action='store_true',
                     help='only the -5 candidates that wait for a second route (F127: Grok and Claude must both pass); '
                          'pick the missing route with the global --route, e.g. --route claude:claude-opus-5-5:xhigh')
@@ -380,14 +384,14 @@ def dispatch(args, ctx):
         if g == 'review':
             ids = [int(x) for x in args.ids.split(',') if x.strip()] if args.ids else None
             return gate.cmd_review(ctx, ids, args.event, args.canned, args.record, args.timeout, args.live_missing,
-                                   args.needs_second)
+                                   args.needs_second, workers=args.workers)
         if g == 'read':
             ids = [int(x) for x in args.ids.split(',') if x.strip()] if args.ids else None
             if args.batch:
                 from . import readbatch
                 return readbatch.cmd_read_batch(ctx, ids, args.event, args.canned, args.record, args.timeout)
             return gate.cmd_read(ctx, ids, args.event, args.canned, args.record, args.timeout,
-                                 args.reading_prompt, args.workers)
+                                 args.reading_prompt, args.workers, args.unit)
         if g == 'list':
             return gate.cmd_list(ctx)
         if g == 'decide':

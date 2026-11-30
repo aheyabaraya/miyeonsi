@@ -96,7 +96,9 @@ CREATE TABLE IF NOT EXISTS gate_review (
   flags_json     TEXT NOT NULL CHECK (json_valid(flags_json)),
   note           TEXT NOT NULL,
   reviewed_at    TEXT NOT NULL,
-  prompt_id      TEXT
+  prompt_id      TEXT,
+  context_hash   TEXT,   -- manuscript_gate.v4 (generation frame PR 5): blocks 1-5 + generation prompt it read
+  script_hash    TEXT    -- and the script (block 6) it read; NULL for the reviews of scene packets
 );
 CREATE UNIQUE INDEX IF NOT EXISTS gate_review_once ON gate_review(candidate_id, lines_sha256, provider, model, effort,
   coalesce(prompt_id, 'manuscript_gate.v1'));
@@ -138,9 +140,13 @@ CREATE TABLE IF NOT EXISTS gate_reading (
   proposal_json  TEXT CHECK (proposal_json IS NULL OR json_valid(proposal_json)),
   read_at        TEXT NOT NULL,
   rules_hash     TEXT,
+  context_hash   TEXT,   -- editor_reading.v8 (generation frame PR 5): the context and script hashes it read,
+  script_hash    TEXT,
+  read_unit      TEXT CHECK (read_unit IS NULL OR read_unit IN ('candidate','event')),   -- NULL = one per candidate
   CHECK ((verdict = 'revise') = (revision_json IS NOT NULL))
 );
-CREATE UNIQUE INDEX IF NOT EXISTS gate_reading_once ON gate_reading(candidate_id, lines_sha256, provider, model, effort, prompt_id);
+CREATE UNIQUE INDEX IF NOT EXISTS gate_reading_once ON gate_reading(candidate_id, lines_sha256, provider, model, effort,
+  prompt_id, coalesce(read_unit, 'candidate'));
 """
 
 
@@ -177,9 +183,20 @@ def _add_columns(conn):
     for a CLI decision), while `actor` stays the account that wrote the row (the one running `collab pull`).
     gate_reading.rules_hash: the hash of the pinned editing rules the reading was made under (readings made before
     the column existed have none and do not count for the export)."""
-    for table, column in (('gate_decision', 'reviewer'), ('gate_reading', 'rules_hash')):
+    for table, column in (('gate_decision', 'reviewer'), ('gate_reading', 'rules_hash'),
+                          ('gate_review', 'context_hash'), ('gate_review', 'script_hash'),
+                          ('gate_reading', 'context_hash'), ('gate_reading', 'script_hash')):
         if column not in [r[1] for r in conn.execute(f'PRAGMA table_info({table})')]:
             conn.execute(f'ALTER TABLE {table} ADD COLUMN {column} TEXT')
+    # generation frame PR 5: the reading A/B stores a per-candidate and a heroine x event reading of the same lines
+    if 'read_unit' not in [r[1] for r in conn.execute('PRAGMA table_info(gate_reading)')]:
+        conn.execute("ALTER TABLE gate_reading ADD COLUMN read_unit TEXT CHECK (read_unit IS NULL OR "
+                     "read_unit IN ('candidate','event'))")
+    sql = conn.execute("SELECT sql FROM sqlite_master WHERE type='index' AND name='gate_reading_once'").fetchone()
+    if sql is not None and 'read_unit' not in sql[0]:
+        conn.execute('DROP INDEX gate_reading_once')
+        conn.execute("CREATE UNIQUE INDEX gate_reading_once ON gate_reading(candidate_id, lines_sha256, provider, model, "
+                     "effort, prompt_id, coalesce(read_unit, 'candidate'))")
 
 
 def _add_review_prompt(conn):
@@ -293,6 +310,18 @@ def review_prompt(row):
     return row['prompt_id'] or LEGACY_PROMPT_ID
 
 
+# generation frame PR 5: a line written by the line context (heroine_reaction.v10) is reviewed by manuscript_gate.v4,
+# which reads the generation's own context (gatectx.py); every other candidate keeps manuscript_gate.v3.
+CONTEXT_PROMPT_ID = 'manuscript_gate.v4'
+CURRENT_REVIEW_PROMPTS = (PROMPT_ID, CONTEXT_PROMPT_ID)
+
+
+def current_review_prompt(conn, cand):
+    """The review prompt whose reviews count for this candidate now."""
+    from . import gatectx
+    return CONTEXT_PROMPT_ID if gatectx.is_v10(conn, cand) else PROMPT_ID
+
+
 def _latest_review(conn, cand_id, sha=None, prompt=None):
     """The latest review of a candidate under `prompt` (default: the current review prompt)."""
     sql = ('SELECT * FROM gate_review WHERE candidate_id=? AND coalesce(prompt_id, ?)=?'
@@ -320,7 +349,7 @@ def review_state(conn, cand, sha=None, auto_of=None, prompt=None):
     not given for this rule), else `pass`. Any other candidate uses its latest review alone.
     Returns None without a review, else {status, reviews (oldest first), latest, missing (route families)}."""
     sha = sha or lines_sha(effective_lines(cand))
-    prompt = prompt or PROMPT_ID
+    prompt = prompt or current_review_prompt(conn, cand)
     rows = conn.execute('SELECT * FROM gate_review WHERE candidate_id=? AND lines_sha256=? AND '
                         'coalesce(prompt_id, ?)=? ORDER BY review_id',
                         (cand['candidate_id'], sha, LEGACY_PROMPT_ID, prompt)).fetchall()
@@ -339,7 +368,7 @@ def review_state(conn, cand, sha=None, auto_of=None, prompt=None):
         status = 'fail'
     elif missing:
         status = NEEDS_SECOND
-    elif prompt == PROMPT_ID and min(r['score'] for r in used) <= HUMAN_CHECK_SCORE:
+    elif prompt in CURRENT_REVIEW_PROMPTS and min(r['score'] for r in used) <= HUMAN_CHECK_SCORE:
         status = NEEDS_HUMAN
     else:
         status = 'pass'
@@ -440,6 +469,16 @@ def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=
             sql += ' AND event_id=?'
             args.append(event)
         rows = [r for r in conn.execute(sql + ' ORDER BY candidate_id', args) if r['event_id'] in DESIGN_EVENT]
+        from . import gatectx
+        v10, rows = gatectx.split_v10(conn, rows)
+        if needs_second:
+            v10 = [r for r in v10 for st in [review_state(conn, r)]
+                   if st is not None and st['status'] == NEEDS_SECOND and execution['provider'] in st['missing']]
+        v10_failures = 0
+        if v10:    # lines of the line context: manuscript_gate.v4 on their own context (PR 5)
+            got = gatectx.review(ctx, v10, canned, record_dir, timeout, workers, execution)
+            v10_failures = got['failures']
+            print(f'GATE_REVIEW_DONE v10 runs={got["runs"]}' + (f' failures={got["failures"]}' if got['failures'] else ''))
         if needs_second:
             waiting = []
             for r in rows:
@@ -466,7 +505,7 @@ def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=
                 print(f'GATE_CACHED {r["candidate_id"]}')
         if not todo:
             print('GATE_REVIEW_DONE runs=0')
-            return 0
+            return 1 if v10_failures else 0
         _meta, _rows, event_packets = linereview.event_packets(ctx.repo_root)
         failures = 0
         by_event = {}
@@ -545,7 +584,7 @@ def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=
             print(f'GATE_RUN {event_id} run={run_id} hash={h[:16]} candidates={len(cands)} '
                   f'route={runner.route_label(execution)} elapsed={receipt.get("elapsed_seconds")}')
         print(f'GATE_REVIEW_DONE runs={len(by_event)}' + (f' failures={failures}' if failures else ''))
-        return 1 if failures else 0
+        return 1 if failures or v10_failures else 0
     finally:
         conn.close()
 
@@ -574,6 +613,10 @@ READING_V6_ID = 'editor_reading.v6'
 READING_V7_ID = 'editor_reading.v7'
 READING_SCHEMA_V7 = 7
 READING_V5_FAMILY = (READING_V5_ID, READING_V6_ID, READING_V7_ID)
+# editor_reading.v8 (generation frame PR 5): the wording of v7 on the line context of a heroine_reaction.v10 line (its
+# generation's blocks 1-6 and relationRead; gatectx.py); the reply holds one reading per candidate of the call. It is
+# the reading of the v10 lines; every other candidate keeps v7.
+READING_V8_ID = 'editor_reading.v8'
 DEFAULT_READING_PROMPT = READING_V7_ID
 # prompt -> {'schema': reply version, 'rules': whether the prompt reads the pinned editing rules (its readings then
 # carry the rules hash)}
@@ -581,10 +624,11 @@ READING_PROMPTS = {READING_PROMPT_ID: {'schema': READING_SCHEMA, 'rules': True},
                    BATCH_READING_PROMPT_ID: {'schema': 4, 'rules': True},
                    READING_V5_ID: {'schema': READING_SCHEMA_V5, 'rules': False},
                    READING_V6_ID: {'schema': READING_SCHEMA_V5, 'rules': False},
-                   READING_V7_ID: {'schema': READING_SCHEMA_V7, 'rules': False}}
+                   READING_V7_ID: {'schema': READING_SCHEMA_V7, 'rules': False},
+                   READING_V8_ID: {'schema': 8, 'rules': False}}
 # What the site and `gate export` accept: a reading made by a current prompt (and, for a prompt that reads the editing
 # rules, under the current rules hash). Older readings stay stored.
-CURRENT_READING_PROMPTS = (READING_V7_ID,)
+CURRENT_READING_PROMPTS = (READING_V7_ID, READING_V8_ID)
 READING_RULE_GROUPS = ('rules.editing',)   # the pinned editing rules the reading reads (model-context pack)
 READING_VERDICTS = ('pass', 'revise', 'reject')
 OVEREDIT = 'revise_rejected_overedit'   # the model asked for a revision, the validator did not accept it: the draft stays
@@ -735,8 +779,10 @@ def _latest_reading(conn, cand_id, sha, current=False):
         return conn.execute('SELECT * FROM gate_reading WHERE candidate_id=? AND lines_sha256=? '
                             'ORDER BY reading_id DESC LIMIT 1', (cand_id, sha)).fetchone()
     clause, args = _current_reading_clause()
+    # the heroine x event reading of the A/B (read_unit 'event') is stored but is not the current reading
     return conn.execute(f'SELECT * FROM gate_reading WHERE candidate_id=? AND lines_sha256=? AND {clause} '
-                        'ORDER BY reading_id DESC LIMIT 1', (cand_id, sha, *args)).fetchone()
+                        "AND coalesce(read_unit, 'candidate')='candidate' ORDER BY reading_id DESC LIMIT 1",
+                        (cand_id, sha, *args)).fetchone()
 
 
 def reading_ok(reading):
@@ -754,9 +800,11 @@ def _reading_item(row):
 
 
 def read_candidates(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=None,
-                    prompt_id=DEFAULT_READING_PROMPT, workers=1):
+                    prompt_id=DEFAULT_READING_PROMPT, workers=1, unit='candidate'):
     """Editor reading over pending or approved candidates without a current reading on this route: one run per
     candidate, `workers` of them side by side (the packets are built and the readings stored one by one).
+    Lines of the line context (heroine_reaction.v10) are read by editor_reading.v8 on their own context
+    (gatectx.read; `unit` 'event' = the heroine x event reading of the A/B); `prompt_id` is for the others.
     Returns {'runs', 'failures', 'cached': [ids], 'unread': [ids], 'verdicts': {id: status}}."""
     spec = READING_PROMPTS[prompt_id]
     validate = ((lambda text, packet, h: validate_reading_v5(text, packet, h, spec['schema']))
@@ -776,6 +824,15 @@ def read_candidates(ctx, ids=None, event=None, canned=None, record_dir=None, tim
             sql += ' AND event_id=?'
             args.append(event)
         rows = [r for r in conn.execute(sql + ' ORDER BY candidate_id', args) if r['event_id'] in DESIGN_EVENT]
+        from . import gatectx
+        v10, rows = gatectx.split_v10(conn, rows)
+        if v10:
+            got = gatectx.read(ctx, v10, unit, canned, record_dir, timeout, workers, execution)
+            for k in ('runs', 'failures'):
+                out[k] += got[k]
+            out['cached'] += got['cached']
+            out['unread'] += got['unread']
+            out['verdicts'].update(got['verdicts'])
         todo = []
         rules_hash = current_rules_hash() if spec['rules'] else None
         for r in rows:
@@ -789,7 +846,7 @@ def read_candidates(ctx, ids=None, event=None, canned=None, record_dir=None, tim
                 out['cached'].append(r['candidate_id'])
                 print(f'READ_CACHED {r["candidate_id"]}')
         if not todo:
-            print('READ_DONE runs=0')
+            print(f'READ_DONE runs={out["runs"]}')
             return out
         docs, seed_cache, jobs = {}, {}, []
         for r in todo:
@@ -864,9 +921,10 @@ def read_candidates(ctx, ids=None, event=None, canned=None, record_dir=None, tim
 
 
 def cmd_read(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=None,
-             prompt_id=DEFAULT_READING_PROMPT, workers=1):
-    """`gate read`: editor reading, one run per candidate (default editor_reading.v5). Exit 1 if any run failed."""
-    return 1 if read_candidates(ctx, ids, event, canned, record_dir, timeout, prompt_id, workers)['failures'] else 0
+             prompt_id=DEFAULT_READING_PROMPT, workers=1, unit='candidate'):
+    """`gate read`: editor reading, one run per candidate (default editor_reading.v7; v8 for the lines of the line
+    context, `unit` event = one run per heroine x event for the A/B). Exit 1 if any run failed."""
+    return 1 if read_candidates(ctx, ids, event, canned, record_dir, timeout, prompt_id, workers, unit)['failures'] else 0
 
 
 # ------------------------------------------------------------------ human decision
@@ -924,6 +982,9 @@ def _second_review_message(cand_id, state, what):
 
 
 def _voice_check(ctx, conn, cand, lines):
+    from . import gatectx
+    if gatectx.is_v10(conn, cand):          # a line of the line context: the context it was generated under (PR 5)
+        return gatectx.voice_check(ctx, gatectx.Frames(ctx, conn).frame(cand['event_id']), cand, lines)
     run = conn.execute('SELECT * FROM agent_run WHERE run_id=?', (cand['run_id'],)).fetchone()
     pkt = packetmod.beat_packet(json.loads(run['packet_json']), cand['beat_id']) if run else {}
     voice_fn = contracts.resolve_voice(ctx.voice_fn, ctx.voice_stub)
@@ -1276,6 +1337,8 @@ def queue(ctx):
         items = []
         docs = {}
         seed_cache = {}
+        from . import gatectx
+        frames = gatectx.Frames(ctx, conn)
         for cand in conn.execute("SELECT * FROM candidate WHERE review_status IN ('pending','approved') "
                                  "ORDER BY candidate_id"):
             if cand['event_id'] not in DESIGN_EVENT:
@@ -1290,6 +1353,9 @@ def queue(ctx):
                     and dec['promoted_job'] is not None and dec['reverted_job'] is None:
                 continue   # already promoted
             if dec is not None and dec['review_id'] == review['review_id'] and dec['decision'] == 'reject':
+                continue
+            if gatectx.is_v10(conn, cand):    # a line of the line context: its item reads its own context (PR 5)
+                items.append(gatectx.queue_item(conn, frames, cand, state, rd, dec))
                 continue
             seed_lines = seed_cache.setdefault(cand['event_id'], _seed_lines(ctx, cand['event_id']))
             item = candidate_item(ctx, conn, cand, docs, seed_lines)

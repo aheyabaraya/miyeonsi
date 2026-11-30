@@ -360,7 +360,33 @@ def open_agent_db(path):
     graphdb.ensure_tables(conn)   # line graph PR: graph_run / graph_step (additive tables)
     cards.ensure_table(conn)  # generation-frame PR 2: card_candidate (additive table)
     ensure_relation_read(conn)    # generation-frame PR 4: agent_run.relation_read (additive column)
+    ensure_hashes(conn)           # generation-frame PR 5: candidate.context_hash / script_hash (additive columns)
     return conn
+
+
+HASH_COLS = ('context_hash', 'script_hash')
+
+
+def ensure_hashes(conn):
+    """candidate.context_hash and candidate.script_hash (generation frame PR 5, README 10): the contextHash (blocks 1-5
+    + the generation prompt) and the scriptHash (block 6) a line of the line context was written under. The review and
+    the reading compare the context they rebuild with the first (CONTEXT_MISMATCH) and the script with the second
+    (「대본 바뀜」). Additive; NULL for every other candidate. A queue from before the columns gets them filled from its
+    stored v10 run packets (the same hash functions linegen uses), once."""
+    have = _columns(conn, 'candidate')
+    if all(c in have for c in HASH_COLS):
+        return
+    from . import linegen
+    with transaction(conn):
+        for c in HASH_COLS:
+            if c not in have:
+                conn.execute(f'ALTER TABLE candidate ADD COLUMN {c} TEXT')
+        for run in conn.execute("SELECT run_id, packet_json, prompt_template_sha256 FROM agent_run WHERE "
+                                "prompt_template_id=? AND format_status='ok'", (linegen.PROMPT_ID,)).fetchall():
+            blocks = json.loads(run['packet_json'])
+            conn.execute('UPDATE candidate SET context_hash=?, script_hash=? WHERE run_id=?',
+                         (linegen.context_hash(blocks, run['prompt_template_sha256']), linegen.script_hash(blocks),
+                          run['run_id']))
 
 
 def ensure_relation_read(conn):
@@ -590,10 +616,9 @@ def insert_candidate(conn, row):
     for column, default in (('other_heroine_json', '[]'), ('voice_findings_json', '{}')):
         if row.get(column) is None:
             row[column] = default
-    conn.execute(
-        f'INSERT INTO candidate ({",".join(CANDIDATE_COLS)}) VALUES ({",".join("?" * len(CANDIDATE_COLS))})',
-        [row.get(c) for c in CANDIDATE_COLS],
-    )
+    cols = CANDIDATE_COLS + [c for c in HASH_COLS if row.get(c) is not None]   # a line-context cell's hashes
+    conn.execute(f'INSERT INTO candidate ({",".join(cols)}) VALUES ({",".join("?" * len(cols))})',
+                 [row.get(c) for c in cols])
 
 
 def append_log(conn, candidate_id, action, actor, at, note=None):
