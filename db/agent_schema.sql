@@ -72,6 +72,10 @@ CREATE TABLE candidate (
   approved_delta        INTEGER CHECK (approved_delta IN (-5,0,5)),
   edited_lines_json     TEXT CHECK (edited_lines_json IS NULL OR (json_valid(edited_lines_json) AND json_type(edited_lines_json)='object')),
   edited_voice_status   TEXT CHECK (edited_voice_status IN ('pass','warn','fail')),
+  -- Body unit (line graph PR, 2026-11-29): the kind of text this candidate is. Only `reaction` is generated today;
+  -- the others are reserved so narration, option text and conclusions can join this queue later. Existing queues get
+  -- the column on open (store.ensure_unit_kind, default 'reaction').
+  unit_kind             TEXT NOT NULL DEFAULT 'reaction' CHECK (unit_kind IN ('reaction','narration','option_text','conclusion')),
   -- approval rules (design §5): the score is always the rule score (traps are part of the rule)
   -- IS / IS NOT and coalesce so that NULLs cannot slip through a CHECK (SQLite accepts NULL results).
   CHECK (review_status IS NOT 'approved' OR (rule_delta IS NOT NULL AND approved_delta IS rule_delta)),
@@ -82,10 +86,10 @@ CREATE TABLE candidate (
   CHECK (review_status IS NOT 'approved' OR tag_status = 'ok')
 );
 CREATE UNIQUE INDEX candidate_run_slot
-  ON candidate(run_id, beat_id, option_id, cast_id, coalesce(stage, -1));
+  ON candidate(run_id, unit_kind, beat_id, option_id, cast_id, coalesce(stage, -1));
 -- At most one approved reaction per (event, beat, option, cast, stage) slot.
 CREATE UNIQUE INDEX candidate_one_approved_per_slot
-  ON candidate(event_id, beat_id, option_id, cast_id, coalesce(stage, -1)) WHERE review_status = 'approved';
+  ON candidate(unit_kind, event_id, beat_id, option_id, cast_id, coalesce(stage, -1)) WHERE review_status = 'approved';
 
 -- Append-only review history. 'propose_trap' records a reviewer's suggestion that an
 -- unexpected agent reaction may be a new 교차 주의 trap; it never changes the score.
@@ -114,5 +118,8 @@ CREATE TABLE IF NOT EXISTS approval_job (
   created_at    TEXT NOT NULL,
   updated_at    TEXT NOT NULL
 );
+
+-- Line graph (2026-11-29): graph_run / graph_step, one record per event run and per node. Created on open for every
+-- queue (additive tables; no other table changes). The DDL lives with its writer: db/tools/agentq/graphdb.py.
 
 PRAGMA user_version = 3;
