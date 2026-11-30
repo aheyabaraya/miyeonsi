@@ -14,9 +14,13 @@ import hashlib
 import json
 import re
 
-SAVE_SCHEMA_VERSION = 6
+SAVE_SCHEMA_VERSION = 7
 LEGACY_SCHEMA_VERSION = 4
 TRACKLESS_SCHEMA_VERSION = 5  # schema 5: before per-event records (design 15.8)
+# Schema 6 -> 7 (generation frame PR 6, F149/F150) only adds fields: a per-event record may hold the heroine's active
+# emotion (`track[cid].emotion`) and a reaction record the scores actually given (`reaction.given`). A schema-6 save
+# has neither: no active emotion, and its reaction lines show the base line for the `given` axis.
+ADDITIVE_SCHEMA_VERSION = 6
 LABEL_KEYS = ('contentVersion', 'rulesetVersion', 'castMappingVersion', 'buildID')
 STRUCTURE, TEXT, DOC = 'S', 'T', 'D'
 
@@ -197,6 +201,12 @@ FIELD_CLASSES = (
     ('events[].choice.options[].response[].text', TEXT),
     ('events[].choice.options[].response[].textKey', TEXT),
     ('events[].choice.options[].response[].pose', TEXT),
+    # Generation frame PR 6 (F157): keyed lines folded into a reaction line. Text only: the node ID stays the base
+    # line, so the structure fingerprint and save cursors do not move (design 9.2).
+    ('events[].choice.options[].response[].variants', TEXT),
+    # F149: the score rule's result per heroine x incoming emotion (given score, emotion after). Changes the flow,
+    # so structure; kept out of `rules` so the rules fingerprint stays (design 7.2).
+    ('events[].choice.options[].emotionShift', STRUCTURE),
     ('events[].choice.options[].responseContract', DOC),
     ('events[].choice.options[].nextContract', DOC),
     ('events[].choice.options[].visibleWhen', DOC),
@@ -250,6 +260,8 @@ FIELD_CLASSES = (
     ('events[].nodes[].prompt', TEXT),
     ('events[].nodes[].promptKey', TEXT),
     ('events[].nodes[].emotionTag', TEXT),
+    ('events[].nodes[].variants', TEXT),
+    ('events[].nodes[].options[].emotionShift', STRUCTURE),
     ('events[].nodes[].options[].text', TEXT),
     ('events[].nodes[].options[].textKey', TEXT),
     ('events[].nodes[].options[].displayOrder', TEXT),
@@ -268,6 +280,7 @@ FIELD_CLASSES = (
     ('narrativeModule.templates.*.nodes[].emotionTag', TEXT),
     ('narrativeModule.templates.*.nodes[].textKey', TEXT),
     ('narrativeModule.templates.*.nodes[].originalTextKey', TEXT),
+    ('narrativeModule.templates.*.nodes[].variants', TEXT),
     ('narrativeModule.templates.*.nodes[].promptKey', TEXT),
     ('narrativeModule.templates.*.nodes[].options[].textKey', TEXT),
 )
@@ -740,7 +753,7 @@ def prepare_load(state, catalog, compat, inventories, core):
         if version == LEGACY_SCHEMA_VERSION:
             work = _convert_v4(work, compat, inventories)
             status = CONVERTED
-        elif version == TRACKLESS_SCHEMA_VERSION:
+        elif version in (TRACKLESS_SCHEMA_VERSION, ADDITIVE_SCHEMA_VERSION):
             status = CONVERTED
         elif version != SAVE_SCHEMA_VERSION:
             return INCOMPATIBLE, None, 'Unsupported save schema; original save retained'
@@ -775,6 +788,8 @@ def prepare_load(state, catalog, compat, inventories, core):
                 status = REWOUND
         if work['schemaVersion'] == TRACKLESS_SCHEMA_VERSION:
             _convert_v5(work, catalog)
+        elif work['schemaVersion'] == ADDITIVE_SCHEMA_VERSION:
+            work['schemaVersion'] = SAVE_SCHEMA_VERSION   # additive: nothing to fill (no emotion, no given)
         core.compact_history(work, catalog)  # design 20: bounded receipts/transcript
         work['textFingerprint'] = catalog['textFingerprint']
         if status in (MIGRATED, REWOUND):

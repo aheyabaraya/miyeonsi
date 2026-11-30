@@ -39,8 +39,8 @@ Usage (repo root): python3 -m db.tools.eventsys seed-scenes
 """
 import json
 import pathlib
-from . import event_table, rules
-from .model import ROOT
+from . import event_table, rules, score_table
+from .model import ROOT, cast_data
 
 SEED = ROOT / 'db/seed'
 SCENE_DIR = ROOT / 'docs/design/scene-fill'
@@ -236,7 +236,8 @@ class Builder:
                                  'when_condition_id': self.cond(when)})
         self.next_effect += 1
 
-    def line(self, eid, beat_id, section, option_id, seq, speaker, text, when=None, about=None, override=None):
+    def line(self, eid, beat_id, section, option_id, seq, speaker, text, when=None, about=None, override=None,
+             reaction=None):
         base = option_id if option_id else beat_id or eid
         lid = f'{base}.line.{seq + 1:03d}'
         casts = [about or SPEAKER_CAST[speaker]] if about or speaker in SPEAKER_CAST else []
@@ -259,7 +260,25 @@ class Builder:
                                      'beat_id': beat_id if section != 'response' else None,
                                      'reason_variant': None, 'seq': seq, 'speaker_id': speaker, 'text': text,
                                      'base_tier': base_tier, 'emotion_tag': emotion_tag, 'stage': None, 'text_key': lid,
-                                     'condition_id': self.cond(when)})
+                                     'condition_id': self.cond(when), 'variant_key': '', 'reaction_cast_id': reaction})
+        return lid
+
+    def variant_line(self, base_lid, key, axes, text, override=None):
+        """A keyed line of a reaction line (F157): same option, heroine and position; export folds it into the base
+        line's `variants` (no node of its own, no condition). A promoted one carries its tiers and provenance."""
+        base = next(r for r in self.t['event_line'] if r['line_id'] == base_lid)
+        lid = base_lid + '.v.' + key.replace('=', '').replace('|', '.')
+        base_tier = emotion_tag = None
+        if override is not None:
+            base_tier, emotion_tag = override['baseTier'], override['emotionTag']
+            text = override['lines'][base_tier]
+            for tier, variant in sorted(override['lines'].items()):
+                if tier != base_tier:
+                    self.t['line_variant'].append({'line_id': lid, 'speech_tier': tier, 'text': variant, 'text_key': lid})
+            self.applied.append((override, lid))
+        self.t['event_line'].append(dict(base, line_id=lid, text=text, base_tier=base_tier, emotion_tag=emotion_tag,
+                                         stage=axes.get('stage'), text_key=lid, condition_id=None, variant_key=key))
+        return lid
 
     def introduce(self, event_id, cast):
         """Relationship flag `introduced` when `event_id` completes (first meeting, F39)."""
@@ -408,8 +427,52 @@ def promoted_override(item, cast_id, register):
             'inputHash': gen['inputHash'], 'approvedAt': gen['approvedAt']}
 
 
-def _speaking_heroines(rows):
-    return {SPEAKER_CAST[r['speaker']] for r in rows if r['speaker'] in SPEAKER_CAST}
+def _variant_registry():
+    try:
+        from ..agentq import variants      # imported as db.tools.eventsys
+    except ImportError:
+        import agentq.variants as variants  # imported with db/tools on sys.path
+    return variants
+
+
+def _carried(shift_by_cast, fixture_event, cid, scene_id):
+    """Active emotions she can carry into this beat (from the shift rows of the beats before it)."""
+    return score_table.reachable_emotions(fixture_event['beats'], shift_by_cast.get(cid, {})).get(scene_id, {None})
+
+
+def _shifted_given(rows, carried):
+    """Scores only an active emotion she can carry here makes her be given (the `given` axis values, F150)."""
+    return {row['given'] for row in rows if row.get('from') in carried and row['given'] != row['base']}
+
+
+def _variant_lines(b, base_lid, items, cid, oid, register, stage_beat, first_meeting, given):
+    """Keyed lines of a heroine's reaction item (`variants: [{key, text, generated?}]`, design 9.2).
+
+    The key comes from the registry (db/tools/agentq/variants.py). `stage` only on a stage beat and never in her
+    first-meeting event (F151: 「처음 보는 사이」 for the whole event); `given` only a score an active emotion she
+    can carry here really gives her (F150). A promoted one (`generated`) is built like a promoted base line."""
+    registry = _variant_registry()
+    keys = set()
+    for item in items:
+        if not isinstance(item, dict) or set(item) - {'key', 'text', 'generated'} or not isinstance(item.get('text'), str) \
+                or not item['text'].strip():
+            raise ValueError(f'variant line {oid} {cid}: an item is {{key, text, generated?}} with text')
+        declared = (('stage',) if stage_beat and not first_meeting else ()) + (('given',) if given else ())
+        try:
+            axes = registry.validate(item.get('key'), declared)
+        except Exception as exc:
+            why = 'her first meeting (F151)' if first_meeting and stage_beat else 'not a stage beat' \
+                if not stage_beat else 'no active emotion shifts this cell'
+            raise ValueError(f'variant line {oid} {cid} {item.get("key")!r}: {getattr(exc, "message", exc)} '
+                             f'({why})') from None
+        if not axes or item['key'] in keys:
+            raise ValueError(f'variant line {oid} {cid}: key {item["key"]!r} is empty or repeated')
+        if 'given' in axes and axes['given'] not in given:
+            raise ValueError(f'variant line {oid} {cid} {item["key"]!r}: given={axes["given"]} is not a score an '
+                             f'active emotion gives here (reachable {sorted(given)})')
+        keys.add(item['key'])
+        override = promoted_override(item, cid, register) if 'generated' in item else None
+        b.variant_line(base_lid, item['key'], axes, item['text'], override=override)
 
 
 def _build(overrides, staged_scenes, lines_dir=None):
@@ -446,6 +509,9 @@ def _build(overrides, staged_scenes, lines_dir=None):
         union = list(dict.fromkeys(slots[slot] for scene in ev['scenes'] for slot in scene['present'] if slot in slots))
         b.event(group, ev['title'], entry_scene, ev, union, list(slots.values()))
         fixture_event = _fixture_event(ev['eventID'])
+        fixture_casts = cast_data(fixture_event)
+        shift_by_cast = {}    # heroine -> {scene ID: shift rows of every option there} (reachable emotions)
+        option_given = {}     # (option, heroine) -> shift rows (allowed `given` variants)
         if common:
             b.t['event'][-1]['extra_json']['conclusion'] = True
             if fixture_event.get('pacing'):
@@ -548,6 +614,23 @@ def _build(overrides, staged_scenes, lines_dir=None):
                 for slot_name, slot_cast in slots.items():
                     if fopt.get('favors') == slot_name or (fopt.get('favors') == '@d' and slot_name in ('@a', '@b')):
                         favor[sid][slot_cast] = oid
+                # F149: the rule's result per heroine x incoming emotion, looked up by the game (7.2)
+                shift = {}
+                for slot_name in (score_table.SLOTS if fixture_beat['slots'] == ['@focus'] else fixture_beat['slots']):
+                    slot_cast = fixture_casts['slots'].get(slot_name)
+                    if slot_cast not in score['deltas'] or slot_cast not in targets:
+                        continue
+                    rows = score_table.shift_rows(fixture_beat, fopt, slot_name, fixture_casts['mbti'][slot_cast])
+                    shift_by_cast.setdefault(slot_cast, {}).setdefault(sid, []).extend(rows)
+                    if rows:
+                        cell = {'rows': rows}
+                        if 'textByFocus' in opt:   # the @focus beat reacts only with the heroine walked with in b5
+                            cell = {'when': {'kind': 'choiceMade', 'id': favor['m03.b5'][slot_cast], 'value': True},
+                                    'rows': rows}
+                        shift[slot_cast] = cell
+                    option_given[(oid, slot_cast)] = rows
+                if shift:
+                    b.t['choice_option'][-1]['extra_json']['emotionShift'] = dict(sorted(shift.items()))
                 # effects
                 for cid, amount in score['deltas'].items():
                     if cid not in targets:
@@ -581,8 +664,15 @@ def _build(overrides, staged_scenes, lines_dir=None):
                     continue
                 mem = opt.get('memoryLines') or {}
                 used = set()
+                reacted = set()
                 for r in opt.get('reactions', []):
                     cid = SPEAKER_CAST.get(r['speaker'])
+                    if cid in reacted:
+                        # Every present heroine may react; who speaks is the runtime's EV35 choice (design 8). The
+                        # runtime keeps one reaction line per option and heroine, and so does the seed.
+                        raise ValueError(f'reaction lines {oid} {cid}: one reaction line per option and heroine')
+                    if r.get('variants') and not cid:
+                        raise ValueError(f'variant lines {oid}: only a heroine\'s reaction line has variants')
                     if cid in mem and cid not in used:
                         spec = memory_spec(fopt.get('recall') or [], cid, favor)
                         if spec:
@@ -592,21 +682,22 @@ def _build(overrides, staged_scenes, lines_dir=None):
                         if cid in ovr:
                             raise ValueError(f'approved line {oid} {cid}: promoted in the manuscript and still in '
                                              'the override source (one writer per slot)')
-                        if r is not next(x for x in opt['reactions'] if SPEAKER_CAST.get(x['speaker']) == cid):
-                            raise ValueError(f'promoted line {oid} {cid}: only the heroine\'s first reaction may be promoted')
                         row = promoted_override(r, cid, registers[cid])
-                        b.line(eid, None, 'response', oid, rseq, r['speaker'], r['text'], override=row); rseq += 1
-                        continue
-                    b.line(eid, None, 'response', oid, rseq, r['speaker'], r['text'],
-                           override=ovr.pop(cid, None) if cid else None); rseq += 1
-                if any('generated' in r for r in opt.get('reactions', [])) and \
-                        len(_speaking_heroines(opt.get('reactions', []))) > 2:
-                    raise ValueError(f'promoted line {oid}: a third speaking heroine (EV35 allows two)')
-                if ovr and len(_speaking_heroines(opt.get('reactions', [])) | set(ovr)) > 2:
-                    raise ValueError(f'approved line {oid}: a third speaking heroine (EV35 allows two)')
+                        lid = b.line(eid, None, 'response', oid, rseq, r['speaker'], r['text'], override=row,
+                                     reaction=cid); rseq += 1
+                    else:
+                        lid = b.line(eid, None, 'response', oid, rseq, r['speaker'], r['text'],
+                                     override=ovr.pop(cid, None) if cid else None, reaction=cid); rseq += 1
+                    if cid:
+                        reacted.add(cid)
+                        _variant_lines(b, lid, r.get('variants') or [], cid, oid, registers[cid],
+                                       stage_beat=bool(fixture_beat.get('stageBeat')),
+                                       first_meeting=cid not in introduced_before,
+                                       given=_shifted_given(option_given.get((oid, cid), []),
+                                                            _carried(shift_by_cast, fixture_event, cid, sid)))
                 for cid, row in sorted(ovr.items()):    # add: no authored reaction by this heroine
                     speaker = {v: k for k, v in SPEAKER_CAST.items()}[cid]
-                    b.line(eid, None, 'response', oid, rseq, speaker, '', override=row); rseq += 1
+                    b.line(eid, None, 'response', oid, rseq, speaker, '', override=row, reaction=cid); rseq += 1
                 for cid, text in mem.items():
                     spec = memory_spec(fopt.get('recall') or [], cid, favor)
                     if cid not in used and spec:

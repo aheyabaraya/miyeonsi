@@ -112,11 +112,23 @@ def convert(catalog, seed_dir, save_contract):
                 for k in ('condition', 'reactionOf', 'emotionTag'):
                     if node.get(k) is not None:
                         out[k] = copy.deepcopy(node[k])
+                if node.get('variants'):
+                    # Keyed lines of a reaction line (F157): key + text key; speech tiers ride in the text table.
+                    out['variants'] = []
+                    for variant in node['variants']:
+                        vkey = variant.get('textKey')
+                        vkey = vkey if vkey in line_rows else 'line.%s.%s' % (nid, variant['key'])
+                        out['variants'].append({'key': variant['key'], 'textKey': put(vkey, variant['text'])})
             elif node['kind'] == 'choice':
                 out['promptKey'] = put('prompt.' + nid, node['prompt'])
-                out['options'] = [{'id': o['id'], 'textKey': put('option.' + o['id'], o['text']), 'next': o['next'],
-                                   'requires': copy.deepcopy(o.get('requires')), 'effects': copy.deepcopy(o.get('effects', [])),
-                                   'displayOrder': o.get('displayOrder', 0)} for o in node['options']]
+                out['options'] = []
+                for o in node['options']:
+                    opt_row = {'id': o['id'], 'textKey': put('option.' + o['id'], o['text']), 'next': o['next'],
+                               'requires': copy.deepcopy(o.get('requires')), 'effects': copy.deepcopy(o.get('effects', [])),
+                               'displayOrder': o.get('displayOrder', 0)}
+                    if o.get('emotionShift'):
+                        opt_row['emotionShift'] = copy.deepcopy(o['emotionShift'])   # F149 lookup (structure)
+                    out['options'].append(opt_row)
             elif node['kind'] == 'branch':
                 out.update(cases=copy.deepcopy(node['cases']), otherwise=node['otherwise'])
             row['nodes'].append(out)
