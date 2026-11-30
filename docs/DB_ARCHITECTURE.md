@@ -179,7 +179,7 @@ erDiagram
 | `stage_tail_line` | 단계 한마디(결과별) | cast_id, stage, result | cast | 시드 | EV30, J4 |
 | `stage_meaning` | 단계마다 F134 관계 이름 `relation_ko`(5행, 모든 히로인 같음, `relations.spec()`이 제공) + 단계 뜻 메모(CSV용, 아직 비어 있음). 내보내지 않음 | stage | — | 시드 | J5, F134 |
 | `event_card` | 승인 사건 카드(생성 틀). `contract` `event_card.v1`, `body_json`(`carryIn`·진행·목적·감각·히로인별 상태와 바람·`speechPlan`·비트 목록), `skeleton_hash`·`scenes_hash`·`manuscript_hash`, `provenance_json`. 쓰는 길은 `card promote` 하나, 내보내지 않음(production-only) | event_id | event | 시드(승인 카드만) | F152, F158 |
-| `option_card` | 승인 선택지 카드. `contract` `option_card.v1`, `body_json`(`leadIn`·선택지마다 `playerAct`·`fit`·히로인별 `asks`·`feel`·`why`와 읽기 전용 점수 칸), `event_card_hash`(사건 카드 해시에 묶임), `provenance_json`. 내보내지 않음 | event_id, beat_id | event_card, choice | 시드(승인 카드만) | F152, F155 |
+| `option_card` | 승인 선택지 카드. `contract` `option_card.v2`(v1도 받음, F173), `body_json`(`leadIn`·선택지마다 `playerAct`·`fit`·히로인별 `asks`·`why`와 읽기 전용 점수·감정 칸 `ruleDelta`·`closedByFocus`·`reachableGiven`·`emotion`·`reachableEmotions`), `event_card_hash`(사건 카드 해시에 묶임), `provenance_json`. 내보내지 않음 | event_id, beat_id | event_card, choice | 시드(승인 카드만) | F152, F155 |
 
 **방 허브(자리만, 내보내지 않음)**
 
@@ -302,7 +302,7 @@ erDiagram
 |---|---|---|---|
 | `agent_run` | 에이전트 실행 1회: 입력 해시, 샘플, 페르소나·말투·프롬프트 판, 모델·노력, 원본 출력 | run_id | 형식 통과한 실행만 같은 (입력 해시, 샘플)의 캐시 |
 | `candidate` | 생성 줄 한 칸: (단위 종류, 사건, 비트, 자리, 히로인) + 변형 키(판 4) + 말투별 대사, 감정 꼬리표, 흐름. 반응의 자리는 선택지 | candidate_id | 반응: 승인 점수 = 규칙 점수, 꼬리표는 그 점수에 허용될 때만. 모든 종류: 말투 fail은 승인 불가, 칸(변형 키 포함)마다 승인 하나 |
-| `card_candidate` | 카드 초안·사람 고침 판과 검사·결정(판 4, 생성 틀 PR 2) | card_id | 검사 fail은 승인 불가, (종류, 사건, 비트)마다 승인 하나, 시드로는 `card promote`만 |
+| `card_candidate` | 카드 초안·사람 고침 판과 검사·결정(판 4, 생성 틀 PR 2). `contract` CHECK는 `event_card.v1`·`option_card.v1`·`option_card.v2`(F173: v2 전의 대기열은 처음 열 때 표를 다시 만들어 넓힌다, 모든 행·card_id 그대로, `<agent.db>.cards-v1.bak` 사본) | card_id | 검사 fail은 승인 불가, (종류, 사건, 비트)마다 승인 하나, 시드로는 `card promote`만 |
 
 카드 단계(생성 틀 PR 3)의 모델 실행도 `agent_run` 한 행씩이다(`prompt_template_id` `event_card.v1`·`event_body_plan.v1`·`option_card.v1`·`card_review.v1`, 페르소나·말투 칸은 `-`, 같은 입력 해시는 캐시). 사건 카드 행의 `run_id`는 본문 계획 실행, 선택지 카드 행의 `run_id`는 선택지 카드 실행이고, 네 실행 모두 카드의 `provenance.runs`에 있다. 표 모양은 바뀌지 않았다.
 | `review_log` | 승인·거절·수정·대체·되돌리기·함정 후보 제안 | log_id | 고치기·지우기 금지(트리거) |
@@ -448,7 +448,7 @@ erDiagram
 | `stage_meaning.relation_ko` (콘텐츠, 새 열) **구현됨(PR 1)** | F134 관계 이름(5행). 비어 있던 표에 처음 값이 들어갔다. `relations.spec()`의 `relationStages`·`currentRelation`이 읽고, `stages.csv`의 같은 열은 시드에서 만든다 | `stage` | 시드 정본, 내보내지 않음(production-only) | F134 |
 | `agent.db` `agent_run.relation_read` (새 열) **구현됨(PR 4)** | 히로인 × 사건 호출이 낸 `relationRead` 한 줄(이 사건에서 그녀가 플레이어를 대하는 자리). 실행 한 행에 한 줄, 그 실행의 후보는 `run_id`로 본다. 고정 표 글이 아니고 내보내지 않는다 | — | 대기열(생성 결과) | F151 |
 | `event_card` (콘텐츠, 새 표) **구현됨(PR 2)** | 승인 사건 카드: `contract`(`event_card.v1`), `body_json`(`carryIn`·진행·목적·감각·히로인별 상태와 바람·`speechPlan`), `skeleton_hash`·`scenes_hash`·`manuscript_hash`, `provenance_json` | `event_id`(→ `event`) | 시드 정본, 구조 표, 내보내지 않음 | F152, F158 |
-| `option_card` (콘텐츠, 새 표) **구현됨(PR 2)** | 승인 선택지 카드: `contract`(`option_card.v1`), `body_json`(`leadIn`·선택지마다 `playerAct`·`fit`·히로인별 `asks`·`feel`·`why`), `event_card_hash`, `provenance_json` | (`event_id`, `beat_id`)(→ `choice`) | 시드 정본, 구조 표, 내보내지 않음 | F152, F155 |
+| `option_card` (콘텐츠, 새 표) **구현됨(PR 2, v2 F173)** | 승인 선택지 카드: `contract`(`option_card.v2`; CHECK가 v1도 받음 — 표가 비어 있어 데이터 이전 없이 넓힘), `body_json`(`leadIn`·선택지마다 `playerAct`·`fit`·히로인별 `asks`·`why`와 규칙의 읽기 전용 `emotion`·`reachableEmotions`·점수 칸), `event_card_hash`, `provenance_json` | (`event_id`, `beat_id`)(→ `choice`) | 시드 정본, 구조 표, 내보내지 않음 | F152, F155 |
 | `agent.db` `card_candidate` (새 표) **구현됨(PR 2)** | 카드 초안과 사람 고침 판: `kind`(event_card · option_card), `event_id`(시드 사건), `beat_id`(선택지 카드만), `contract`, `draft_json`, `card_hash`, `check_status`(ok · hold · fail)·`check_findings_json`, `review_status`(pending · approved · rejected · superseded · stale), `input_hash`, `context_hash`, `run_id`(사람 판은 NULL), `revision_of`, `author`, 결정한 사람·때·메모, `promoted_job`(→ `approval_job`). 승인은 검사 `fail`이 아닐 때만, 키(종류, 사건, 비트)마다 승인 하나. `superseded`는 새 판이 승인될 때(설계서의 상태 넷에 하나를 더함: 승인된 앞 판을 `stale`과 구별) | `card_id` | 대기열(git 밖) | F142, F152 |
 | `candidate.variant_key`·`slot_id` (새 열) **구현됨(PR 2)** | 변형 키 글(기본 `''`)과 자리(반응 = 선택지 ID, 본문 줄 = 차례 ID, 도입 = `entry`, 결론 = 결론 값, 한마디 = 한마디 ID). 슬롯 유일 색인 둘이 (`unit_kind`, 사건, 비트, `slot_id`, 배역, `variant_key`)를 쓴다(빈 칸은 `''`로 묶음). `option_id`·`cast_id`는 서술·선택지 글을 위해 NULL 허용, 반응 전용 칸(`flow`·`reaction_class`·`agent_delta`·`score_status`·`tag_status`)도 반응이 아닌 종류는 NULL 허용(다시 만들 때 한 번에; 반응에는 필수). `stage`는 키의 거울(CHECK 둘). 옛 판 쓰기 길이 `slot_id` 없이 반응을 넣으면 트리거가 선택지 ID로 채운다 | — | 대기열 | F140, F159 |
 | `candidate.unit_kind` CHECK (넓힘) **구현됨(PR 2)** | `beat_line`·`entry_line`·`aside` 추가. 종류마다 칸 모양 CHECK(반응: 선택지·배역·점수 칸, `beat_line`: 비트·배역, `entry_line`: 자리 `entry`, `conclusion`: good·same·bad, 서술·선택지 글: 배역 없음, `aside`: 사건 없어도 됨). 점수 승인 규칙(규칙 점수·꼬리표 ok)은 반응에만 | — | 대기열 | F144, F155, F159 |
@@ -458,7 +458,7 @@ erDiagram
 
 ### 제약과 검사 (PR 2 구현, 나머지 계획)
 - **(구현됨)** 카드 표 쓰기는 `card promote` job 하나(`approval_job` kind `card_promote`: 사본 시드로 먼저 검사 → 이전 바이트 백업 → 교체 → 대기열과 한 커밋, 멈추면 `recover`가 되돌림). 시드 카드 행을 손으로 고치지 않는다. 새 사건 카드에 묶이지 않는 시드 선택지 카드는 같은 job이 빼고 대기열 행을 `stale`로.
-- **(구현됨)** 카드 검사([db/tools/yeardb/cards.py](../db/tools/yeardb/cards.py), 대기열에서와 `yeardb check` 때 다시): 계약 판·칸·값 목록, 편함/부담 방향 = `ruleDelta`(`closedByFocus`면 `neutral`, 기억 선택지는 comfortable·neutral), `fit`이 ok가 아니면 이유 필수 + 보류, `leadIn` = 그 비트의 히로인 본문 차례, 사건 카드 해시·비트·선택지 묶음, 차례 ID·말할 자리, 카드 문장에 유형 글자·점수 말 없음. `yeardb check`에서 계약·묶음 위반은 실패, 뼈대 해시가 지금과 다르면 경고(C011). 대기열에서는 장면·원고 해시와 결정적 칸(`carryIn`·관계 이름·점수 칸)을 지금 계산과 비교한다([db/tools/agentq/cards.py](../db/tools/agentq/cards.py)).
+- **(구현됨)** 카드 검사([db/tools/yeardb/cards.py](../db/tools/yeardb/cards.py), 대기열에서와 `yeardb check` 때 다시): 계약 판·칸·값 목록, v2 감정 칸 값 목록(7감정 + `none`)과 지금 규칙의 꼬리표(C012, F173), v1 초안의 편함/부담 방향 = `ruleDelta`(`closedByFocus`면 `neutral`, 기억 선택지는 comfortable·neutral), `fit`이 ok가 아니면 이유 필수 + 보류, `leadIn` = 그 비트의 히로인 본문 차례, 사건 카드 해시·비트·선택지 묶음, 차례 ID·말할 자리, 카드 문장에 유형 글자·점수 말 없음. `yeardb check`에서 계약·묶음 위반은 실패, 뼈대 해시가 지금과 다르면 경고(C011). 대기열에서는 장면·원고 해시와 결정적 칸(`carryIn`·관계 이름·점수 칸)을 지금 계산과 비교한다([db/tools/agentq/cards.py](../db/tools/agentq/cards.py)).
 - **(구현됨)** `impact`가 `event_card`·`option_card`·`stage_meaning`을 `production-only` 묶음으로 낸다(DB-10의 첫 행).
 - 변형 키에는 그 칸이 선언한 축만(단계 비트가 아니면 `stage` 없음, 닿는 감정이 없으면 `given` 없음). 키가 있는 줄에는 같은 칸의 기본 줄(`''`)이 있어야 한다.
 - **DB-10:** 내보내기 모듈의 `EXPORT_PATHS`(콘텐츠 열 → `year.json` 경로) × `save_contract.FIELD_CLASSES`로 S·T·D·production-only를 낸다. `event_card`·`option_card`·`stage_meaning`·`line_variant`는 production-only. 대응표에 없는 콘텐츠 열은 `db.tools.verify`가 실패한다. `impact.py` 구조 표 목록에 카드 표 둘을 더한다.
