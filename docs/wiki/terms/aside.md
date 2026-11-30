@@ -2,13 +2,15 @@
 
 반응에 붙는 짧은 대사 한 문장.
 
-- 코드 이름: `aside` (`asideKind`: `emotion` · `memory` · `stage` · `emotionShift`)
+- 코드 이름: `aside` (`asideKind`: `emotion` · `memory` · `stage` · `emotionShift`), 생성 `agentq.py aside`(`heroine_aside.v1`, `asidegen.py`), 대기열 `candidate.unit_kind` aside · `slot_id` `emotion.<감정>.s<단계>` · `memory.<키>` · `stage.s<단계>.r<결과>`
 - 정본 위치: [말투 설계 README 3.5·3.6](../../design/voice/README.md), 언제 붙는지는 사건 시스템 설계
 - 결정: F16 · F19 · F21 · V17 · V18
 - 쓰지 않는 말: 꽂는 한마디, 꼬리, 꼬리 한마디, punchline
 
 ## 설명
 네 종류다. 감정 한마디(히로인 × 감정 × 호감 단계), 기억 한마디(히로인 × 기억), 단계 한마디(히로인 × 호감 단계), 감정 이동 한마디(히로인 × 감정 × 이동 종류, 결과가 감정 때문에 바뀐 반응 앞에 붙음). 모두 한 문장이고, 감정 이동 한마디는 20자 경고·30자 실패, 나머지는 25자 경고·35자 실패가 기본값이다. 감정 이동 한마디는 여러 사건에서 다시 쓰이므로 다른 인물 이름과 점수 말을 쓰지 않는다.
+
+생성 틀 PR 8부터 감정 · 기억 · 단계 한마디는 히로인 1회 호출이 한꺼번에 쓰고, 줄 맥락의 줄과 같은 말투 검사 · 검토 · 읽기를 지나 대기열 후보가 된다(시드 표에 쓰는 길은 아직 없다).
 
 ## 관련
 - [말투 수준](speech-level.md)

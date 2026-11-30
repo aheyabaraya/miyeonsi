@@ -89,6 +89,14 @@ def _build_parser():
     slr.add_argument('--out', default=None)
     slr.add_argument('--live-missing', action='store_true', help='with --canned: run live for events without a recording')
 
+    sas = sub.add_parser('aside', help='asides of one heroine in one call (generation frame PR 8)')
+    sas.add_argument('--cast', required=True, action='append')
+    sas.add_argument('--kinds', default='emotion,memory,stage', help='comma-separated: emotion, memory, stage')
+    sas.add_argument('--canned', default=None)
+    sas.add_argument('--record', default=None)
+    sas.add_argument('--timeout', type=int, default=None)
+    sas.add_argument('--dry-run', action='store_true')
+    sas.add_argument('--report', default=None)
     sgt = sub.add_parser('gate', help='manuscript review gate: automatic review, decision, promotion')
     gsub = sgt.add_subparsers(dest='gate_cmd', required=True)
     gr = gsub.add_parser('review')
@@ -378,6 +386,13 @@ def dispatch(args, ctx):
         if args.apply:
             return relgen.apply_proposal(ctx, args.apply)
         return relgen.cmd_propose(ctx, args.canned, args.record, args.timeout)
+    if args.command == 'aside':
+        from . import asidegen
+        kinds = tuple(k for k in args.kinds.split(',') if k)
+        if not set(kinds) <= set(asidegen.KINDS):
+            raise AgentqError('A001', f'--kinds must be among {asidegen.KINDS}')
+        return asidegen.cmd_aside(ctx, args.cast, kinds, args.canned, args.record, args.timeout, args.dry_run,
+                                  args.report)
     if args.command == 'gate':
         from . import gate
         g = args.gate_cmd

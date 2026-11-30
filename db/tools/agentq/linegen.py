@@ -419,9 +419,10 @@ def build_blocks(ctx, frame, cid, cells, drafts, assets, beats=None):
     }
 
 
-def context_hash(blocks, prompt_sha):
-    """Blocks 1-5 + the prompt (README 5.3): what generation, review and reading must share."""
-    return sha256_text(canonical({'prompt': {'id': PROMPT_ID, 'sha256': prompt_sha},
+def context_hash(blocks, prompt_sha, prompt_id=PROMPT_ID):
+    """Blocks 1-5 + the prompt (README 5.3): what generation, review and reading must share. `prompt_id`: the
+    generation prompt (the aside call, asidegen.py, hashes its blocks the same way under its own prompt)."""
+    return sha256_text(canonical({'prompt': {'id': prompt_id, 'sha256': prompt_sha},
                                   **{k: blocks[k] for k in ('contract', 'personality', 'relation', 'eventCard',
                                                              'optionCards')}}))
 

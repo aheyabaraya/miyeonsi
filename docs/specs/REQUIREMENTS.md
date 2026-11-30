@@ -487,7 +487,7 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | FR-MCX-09 | 변형 키 하나의 글이 생성부터 런타임까지 같은 칸을 가리키고, 런타임은 가장 구체적인 키 → 기본 줄 순으로 고른다 | F140, F157 | FS-MCX-09 | 부분(PR 2: 키와 agent DB) | `test_generation_frame_storage` `QueueV4.test_variant_keys`·`test_one_approved_per_cell_counts_the_variant_key`, PR 6 런타임 시험 |
 | FR-MCX-10 | 검토와 읽기는 생성과 같은 `contextHash`를 읽고 같은 반응 형태 목록을 쓴다 | F141 | FS-MCX-10 | 충족(PR 5) | `test_gate_context`(해시 일치·`CONTEXT_MISMATCH`·「대본 바뀜」), 실제 실행의 생성·검토·읽기 해시 표 |
 | FR-MCX-11 | 협업 사이트에서 줄 옆에 카드·관계·단계·변형이 보이고 카드를 고치고 승인할 수 있다 | F143 | FS-MCX-12 | 미충족(설계) | PR 7 사이트 생성 시험(배포는 별도 승인) |
-| FR-MCX-12 | 서술·선택지 글·도입 첫마디·결론 줄·한마디가 같은 검사·검토·읽기 길로 후보가 된다 | F144 | FS-MCX-13 | 미충족(설계) | PR 8 |
+| FR-MCX-12 | 서술·선택지 글·도입 첫마디·결론 줄·한마디가 같은 검사·검토·읽기 길로 후보가 된다 | F144 | FS-MCX-13 | 부분(PR 4: 도입 첫마디 · 결론 줄, PR 8: 한마디. 서술 · 선택지 글은 아직) | `test_aside`, `test_gate_context` |
 | FR-MCX-13 | 지금은 빈칸만 만든다. 손으로 쓴 줄이 있는 칸의 후보는 만들지 않는다 | F147 | FS-MCX-15 | 충족(PR 4) | `linegen` 보고 `NOT_GENERATED … manuscript line`, `test_line_context` |
 | FR-MCX-14 | 사건 카드는 앞 맥락을 물려받는다(`carryIn`: 앞 사건이 끝난 모습, 히로인별 닿는 지난 결론·끝 감정·꺼낼 수 있는 기억·관계 범위). 상태·바람은 `carryIn`과 상황에서 쓰고, 진행은 비트마다 다음 비트에 넘기는 것을 적는다. 선택지 카드와 줄 맥락이 이 칸을 읽는다 | F158 | FS-MCX-02·03·04·18 | 부분(PR 2: 계산기 `carry_in`과 결정적 칸 검사 C012. 카드 글은 PR 3) | `test_generation_frame_storage` `Calculator.test_carry_in_on_entry_rows`·`CardContract.test_repository_checks_catch_stale_and_changed_fields`, PR 3 카드 검사 |
 | FR-MCX-15 | 비트 본문의 히로인 말과 대화 선택 답도 틀이 만든다. 사건 1회는 발화 계획(요지)만 쓰고, 히로인의 말은 그 히로인의 호출이 쓴다. 한 사건 안은 자리 순서대로 부르고 뒤 히로인은 앞 히로인의 줄을 본다. 선택지 카드는 선택 앞 발화를 담는다 | F155, F159 | FS-MCX-03·13·16 | 부분(PR 3 `leadIn`, PR 4 대본·순서. 대화 선택 답은 아직) | `test_card_stage`, `test_line_context.test_later_heroine_reads_the_earlier_drafts` |

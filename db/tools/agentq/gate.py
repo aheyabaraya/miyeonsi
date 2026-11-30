@@ -468,7 +468,8 @@ def cmd_review(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=
         if event:
             sql += ' AND event_id=?'
             args.append(event)
-        rows = [r for r in conn.execute(sql + ' ORDER BY candidate_id', args) if r['event_id'] in DESIGN_EVENT]
+        rows = [r for r in conn.execute(sql + ' ORDER BY candidate_id', args)
+                if r['event_id'] in DESIGN_EVENT or r['unit_kind'] == 'aside']    # an aside has no event (PR 8)
         from . import gatectx
         v10, rows = gatectx.split_v10(conn, rows)
         if needs_second:
@@ -823,7 +824,8 @@ def read_candidates(ctx, ids=None, event=None, canned=None, record_dir=None, tim
         if event:
             sql += ' AND event_id=?'
             args.append(event)
-        rows = [r for r in conn.execute(sql + ' ORDER BY candidate_id', args) if r['event_id'] in DESIGN_EVENT]
+        rows = [r for r in conn.execute(sql + ' ORDER BY candidate_id', args)
+                if r['event_id'] in DESIGN_EVENT or r['unit_kind'] == 'aside']    # an aside has no event (PR 8)
         from . import gatectx
         v10, rows = gatectx.split_v10(conn, rows)
         if v10:
@@ -983,7 +985,7 @@ def _second_review_message(cand_id, state, what):
 
 def _voice_check(ctx, conn, cand, lines):
     from . import gatectx
-    if gatectx.is_v10(conn, cand):          # a line of the line context: the context it was generated under (PR 5)
+    if gatectx.is_v10(conn, cand):          # a line of the line context or an aside: its own context (PR 5, PR 8)
         return gatectx.voice_check(ctx, gatectx.Frames(ctx, conn).frame(cand['event_id']), cand, lines)
     run = conn.execute('SELECT * FROM agent_run WHERE run_id=?', (cand['run_id'],)).fetchone()
     pkt = packetmod.beat_packet(json.loads(run['packet_json']), cand['beat_id']) if run else {}
@@ -1341,7 +1343,7 @@ def queue(ctx):
         frames = gatectx.Frames(ctx, conn)
         for cand in conn.execute("SELECT * FROM candidate WHERE review_status IN ('pending','approved') "
                                  "ORDER BY candidate_id"):
-            if cand['event_id'] not in DESIGN_EVENT:
+            if cand['event_id'] not in DESIGN_EVENT and cand['unit_kind'] != 'aside':
                 continue
             state = review_state(conn, cand)
             if state is None:
@@ -1354,7 +1356,7 @@ def queue(ctx):
                 continue   # already promoted
             if dec is not None and dec['review_id'] == review['review_id'] and dec['decision'] == 'reject':
                 continue
-            if gatectx.is_v10(conn, cand):    # a line of the line context: its item reads its own context (PR 5)
+            if gatectx.is_v10(conn, cand):    # a line of the line context or an aside: its own context (PR 5, 8)
                 items.append(gatectx.queue_item(conn, frames, cand, state, rd, dec))
                 continue
             seed_lines = seed_cache.setdefault(cand['event_id'], _seed_lines(ctx, cand['event_id']))
