@@ -6,12 +6,13 @@ before-bytes backup, file replace, queue commit with the job's end; rollback on 
 hand: a human change is a new revision row (`revision_of`), decided like any draft.
 
 Checks have two layers:
-  - the contract (db/tools/yeardb/cards.py): fields, values, hash binding, feel = ruleDelta direction, leadIn = speech
-    plan; the same code runs in `yeardb check` on the seed rows;
+  - the contract (db/tools/yeardb/cards.py): fields, values, hash binding, leadIn = speech plan (a v1 draft also feel =
+    ruleDelta direction); the same code runs in `yeardb check` on the seed rows;
   - the repository (here): the skeleton, scene and manuscript the card was made from are still current (C011), and the
     read-only deterministic fields equal what the calculator computes now (C012): carryIn per heroine (previous event,
     presence, reachable conclusions and end emotions, recall keys, relation range), relation names per beat, and every
-    option x heroine `ruleDelta` / `closedByFocus` / `reachableGiven` (eventsys reach).
+    option x heroine `ruleDelta` / `closedByFocus` / `reachableGiven` and, for option_card.v2 (F173), the `emotion` the
+    rules light for her and the `reachableEmotions` (eventsys reach): a card emotion that is not the rules tag fails.
 `deterministic(game_event_id)` is the single builder of those fields; the card stage (PR 3) fills cards from it.
 
 check_status: ok, hold (approvable; options whose fit is not ok hold their lines, GraphHold) or fail (not approvable).
@@ -33,7 +34,7 @@ CREATE TABLE IF NOT EXISTS card_candidate (
   kind                 TEXT NOT NULL CHECK (kind IN ('event_card','option_card')),
   event_id             TEXT NOT NULL,                       -- seed (game) event ID
   beat_id              TEXT,                                -- seed beat ID of an option card; NULL for an event card
-  contract             TEXT NOT NULL CHECK (contract IN ('event_card.v1','option_card.v1')),
+  contract             TEXT NOT NULL CHECK (contract IN ('event_card.v1','option_card.v1','option_card.v2')),
   draft_json           TEXT NOT NULL CHECK (json_valid(draft_json) AND json_type(draft_json) = 'object'),
   card_hash            TEXT NOT NULL,
   check_status         TEXT NOT NULL CHECK (check_status IN ('ok','hold','fail')),
@@ -51,7 +52,7 @@ CREATE TABLE IF NOT EXISTS card_candidate (
   decision_note        TEXT,
   promoted_job         TEXT REFERENCES approval_job(job_id),
   CHECK ((kind = 'event_card') = (beat_id IS NULL)),
-  CHECK (contract = kind || '.v1'),
+  CHECK (contract = kind || '.v1' OR (kind = 'option_card' AND contract = 'option_card.v2')),
   CHECK (review_status IS NOT 'approved' OR check_status IN ('ok','hold')),
   CHECK (review_status NOT IN ('approved','rejected') OR (decided_by IS NOT NULL AND decided_at IS NOT NULL))
 );
@@ -63,7 +64,48 @@ SEED_TABLES = ('event_card', 'option_card')
 
 
 def ensure_table(conn):
+    sql = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='card_candidate'").fetchone()
+    if sql is not None and "'option_card.v2'" not in sql[0]:
+        widen_contracts(conn)
     conn.executescript(CARD_DDL)
+
+
+def widen_contracts(conn):
+    """card_candidate from before option_card.v2 (F173): its CHECKs allow only the v1 contracts. SQLite cannot change a
+    CHECK in place, so the table is rebuilt with every row and card_id kept (the v1 drafts stay v1). A copy of the file
+    goes to <agent.db>.cards-v1.bak first (an in-memory queue has none); foreign keys are checked after the commit and a
+    failure restores the copy."""
+    import shutil
+    path = next((r[2] for r in conn.execute('PRAGMA database_list') if r[1] == 'main'), '')
+    bak = pathlib.Path(path).with_name(pathlib.Path(path).name + '.cards-v1.bak') if path else None
+    if bak is not None and not bak.exists():
+        shutil.copy2(path, bak)
+    before = conn.execute('SELECT count(*) FROM card_candidate').fetchone()[0]
+    table = CARD_DDL[CARD_DDL.index('CREATE TABLE IF NOT EXISTS card_candidate ('):CARD_DDL.index('CREATE UNIQUE INDEX')]
+    if conn.in_transaction:
+        conn.commit()
+    conn.execute('PRAGMA foreign_keys=OFF')
+    try:
+        conn.execute('BEGIN IMMEDIATE')
+        try:
+            conn.execute(table.replace('CREATE TABLE IF NOT EXISTS card_candidate (', 'CREATE TABLE card_candidate_v2 (', 1))
+            conn.execute('INSERT INTO card_candidate_v2 SELECT * FROM card_candidate ORDER BY card_id')
+            conn.execute('DROP TABLE card_candidate')
+            conn.execute('ALTER TABLE card_candidate_v2 RENAME TO card_candidate')
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        conn.execute('PRAGMA foreign_keys=ON')
+        after = conn.execute('SELECT count(*) FROM card_candidate').fetchone()[0]
+        if after != before or conn.execute('PRAGMA foreign_key_check(card_candidate)').fetchall():
+            raise AgentqError('K050', f'card_candidate rebuild lost rows or references ({before} -> {after})')
+    except Exception:
+        conn.execute('PRAGMA foreign_keys=ON')
+        if bak is not None and bak.exists():
+            conn.close()
+            shutil.copy2(bak, path)
+        raise
 
 
 # ------------------------------------------------------------------------------------------------ queue rows
@@ -72,7 +114,7 @@ def _key(card):
     contract_id = card.get('contract')
     if contract_id == contract.EVENT_CARD:
         return 'event_card', card.get('gameEventID'), None
-    if contract_id == contract.OPTION_CARD:
+    if contract_id in contract.OPTION_CONTRACTS:
         return 'option_card', card.get('gameEventID'), card.get('beatID')
     raise AgentqError('K001', f'unknown card contract {contract_id!r}')
 
@@ -209,7 +251,8 @@ def deterministic(game_event_id, range_rows=None):
 
     {'eventID', 'gameEventID', 'previousEvent': {...} | None, 'carryIn': {castID: {...}},
      'relationByBeat': {castID: {beatID: [names]}},
-     'facts': {(beatID, optionID, castID): {'ruleDelta', 'closedByFocus', 'reachableGiven'}}}
+     'facts': {(beatID, optionID, castID): {'ruleDelta', 'closedByFocus', 'reachableGiven', 'emotion',
+                                             'reachableEmotions'}}}
     Beat and option IDs are the seed (game) IDs. A heroine's relation names are [처음 보는 사이] for every beat of
     her first-meeting event (F151); otherwise one name per reachable stage at that beat."""
     ranges, reach = _eventsys('ranges'), _eventsys('reach')
@@ -232,7 +275,8 @@ def deterministic(game_event_id, range_rows=None):
     for cell in reach.cells([event], range_rows):
         facts[(cell['gameBeatID'], cell['optionID'], cell['castID'])] = {
             'ruleDelta': cell['ruleDelta'], 'closedByFocus': cell['closedByFocus'],
-            'reachableGiven': cell['reachableGiven']}
+            'reachableGiven': cell['reachableGiven'], 'emotion': cell['emotion'],
+            'reachableEmotions': cell['reachableEmotions']}
     from .scenegen import previous_event
     return {'eventID': row['eventID'], 'gameEventID': game_event_id,
             'previousEvent': previous_event(row['eventID'], event['date']),
@@ -277,7 +321,9 @@ def check_repository(card, event_card, ctx_repo_root, content_conn, facts=None):
         for option in card.get('options', []):
             for cid, part in (option.get('heroines') or {}).items():
                 want = facts['facts'].get((card.get('beatID'), option.get('optionID'), cid))
-                got = {k: part.get(k) for k in ('ruleDelta', 'closedByFocus', 'reachableGiven')}
+                keys = contract.RULE_FACTS_V1 if card.get('contract') == contract.OPTION_CARD_V1 else contract.RULE_FACTS
+                want = {k: want[k] for k in keys} if want is not None else None
+                got = {k: part.get(k) for k in keys}
                 if want is None:
                     findings.append(contract.finding('C012', contract.FAIL, f'options.{option.get("optionID")}.{cid}',
                                                      'no rule cell for this heroine here'))
@@ -441,7 +487,7 @@ def cmd_card(ctx, args):
         if action == 'add':
             card = json.loads(pathlib.Path(args.file).read_text(encoding='utf-8'))
             event_card = None
-            if card.get('contract') == contract.OPTION_CARD:
+            if card.get('contract') in contract.OPTION_CONTRACTS:
                 event = approved(conn, 'event_card', card.get('gameEventID'))
                 event_card = card_of(event) if event is not None else None
             from .packet import open_content

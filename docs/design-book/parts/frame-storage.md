@@ -10,7 +10,7 @@
 
 1. **시드 카드 표**(마이그레이션 016, 시드 판 16 → 17): 승인된 사건 카드 `event_card`와 선택지 카드 `option_card`. 처음엔 비어 있다. 내보내지 않는다.
 2. **카드 대기열과 승격**: agent DB `card_candidate`에 초안이 쌓이고, 사람이 승인하면 `card promote` job 하나만 시드에 쓴다.
-3. **카드 검사**: 편함/부담이 규칙 점수 방향과 맞는지, 선택 앞 히로인 말(`leadIn`)이 발화 계획과 같은지, 사건 카드 해시에 묶였는지, 카드가 낡지 않았는지.
+3. **카드 검사**: 카드의 감정이 규칙 꼬리표와 같은지(option_card.v2, F173; v1 초안은 편함/부담이 규칙 점수 방향과 맞는지), 선택 앞 히로인 말(`leadIn`)이 발화 계획과 같은지, 사건 카드 해시에 묶였는지, 카드가 낡지 않았는지.
 4. **줄 칸 키**: agent DB 판 4. 칸 = (단위 종류, 사건, 비트, 자리, 배역) + 변형 키. 본문 줄·도입 첫마디·한마디 종류를 더했다.
 5. **계산기**: 사건 입구에서 히로인이 앞 사건에서 들고 올 수 있는 결론·끝 감정(`carryIn`)과, 변형 축별 줄 칸 수.
 
@@ -44,7 +44,7 @@ flowchart LR
 | 곳 | 무엇 | 규칙 |
 |---|---|---|
 | 시드 `event_card` | 사건 하나에 하나. `contract` `event_card.v1`, `body_json`(비트 목록·`carryIn`·진행·목적·감각·히로인별 상태와 바람·발화 계획), 뼈대·장면·원고 해시 열, `provenance_json` | `event_id` → `event`. 내보내지 않음 |
-| 시드 `option_card` | 선택 비트 하나에 하나, 등장 히로인 모두. `body_json`(`leadIn`·선택지마다 플레이어 행동·`fit`·히로인별 묻는 것·편함/부담·이유와 읽기 전용 점수 칸), `event_card_hash` | (`event_id`, `beat_id`) → `choice`, `event_id` → `event_card`. 내보내지 않음 |
+| 시드 `option_card` | 선택 비트 하나에 하나, 등장 히로인 모두. `body_json`(`leadIn`·선택지마다 플레이어 행동·`fit`·히로인별 묻는 것·이유와 읽기 전용 점수 · 감정 칸; v1은 편함/부담), `event_card_hash` | (`event_id`, `beat_id`) → `choice`, `event_id` → `event_card`. 내보내지 않음 |
 | agent DB `card_candidate` | 초안·사람 고침 판(`revision_of`)·검사 결과·결정·승격 job | 승인은 검사 fail이 아닐 때만. 선택지 카드는 승인된 사건 카드와 같은 해시일 때만. (종류, 사건, 비트)마다 승인 하나 |
 | `card promote` | 승인되고 아직 시드에 없는 카드 → 시드 두 파일 | 미리 보기가 기본. 사본 시드로 `yeardb` 검사 → `approval_job`(`card_promote`) → 대기열 커밋과 함께 끝. 멈추면 `recover`가 이전 바이트로. 저장소 시드는 `MIYEONSI_SEED_AUTHORITY=db-seed`일 때만 |
 
@@ -55,10 +55,10 @@ flowchart LR
 
 | 코드 | 무엇을 막나 | 정도 | 어디서 |
 |---|---|---|---|
-| C001 · C002 | 칸이 없거나 남음, 값 목록 밖(결론·감정·단계·`feel`·`fit`) | fail | 대기열 · `yeardb check` |
+| C001 · C002 | 칸이 없거나 남음, 값 목록 밖(결론·감정·단계·`fit`, v1 초안의 `feel`) | fail | 대기열 · `yeardb check` |
 | C003 | 선택지 카드의 사건 카드 해시·비트·선택·선택지 ID가 사건 카드와 다름 | fail | 둘 다 |
 | C004 | `leadIn`이 그 비트의 히로인 본문 차례(발화 계획)와 다름 | fail | 둘 다 |
-| C005 | 편함/부담 ↔ 규칙 점수: comfortable +5 · neutral 0 · burden −5(기억 선택지는 comfortable·neutral) | fail | 둘 다 |
+| C005 | v2: 히로인별 `emotion`·`reachableEmotions`가 값 목록(7감정 + `none`) 안. v1 초안: 편함/부담 ↔ 규칙 점수(comfortable +5 · neutral 0 · burden −5, 기억 선택지는 comfortable·neutral) | fail | 둘 다 |
 | C006 | 점수 초점이 닫은 칸(그 비트는 다른 히로인 차례)인데 neutral이 아님 | fail | 둘 다 |
 | C007 | `fit`이 ok가 아님(tangled · off_scene) → 이유 필수, 그 선택지의 줄은 멈춤 | hold(승인은 됨) | 둘 다 |
 | C008 | 카드 문장에 MBTI 유형 글자나 점수 말(「ENFP라서」, 「+5니까」, 「점수」) | fail | 둘 다 |

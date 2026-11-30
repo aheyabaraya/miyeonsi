@@ -4,7 +4,8 @@
 docs/design/generation-frame/README.md sections 5.1, 5.2, 9, 11, 12 and 17 (PR 2):
   - migration 016 (seed format 16 -> 17): seed tables event_card / option_card, empty, production-only;
   - filled card tables change no exported byte and no save fingerprint; `yeardb check` runs the card contract;
-  - the card contract checks (feel = ruleDelta direction, leadIn = speech plan, hash binding, type letters, fit hold);
+  - the card contract checks (option_card.v2: the emotion facts; a v1 draft's feel = ruleDelta direction; leadIn = speech
+    plan, hash binding, type letters, fit hold);
   - DB-10 impact names the card tables production-only;
   - agent DB schema v4: candidate rebuilt with slot_id / variant_key / new unit kinds, every row and id kept;
   - card_candidate, decisions and the `card promote` job (preview, write, crash recovery, seed authority);
@@ -27,11 +28,11 @@ from yeardb.errors import ExportError  # noqa: E402
 from yeardb.paths import RUNTIME, SEED, YEAR  # noqa: E402
 from db.tools.agentq import cards, jobs, store, variants  # noqa: E402
 from db.tools.agentq.hashing import AgentqError  # noqa: E402
-from db.tools.eventsys import count, ranges, reach  # noqa: E402
+from db.tools.eventsys import agent_rule, count, ranges, reach  # noqa: E402
 
 EVENT = 'p3.common.m07'
 B2, B3 = f'{EVENT}.b2', f'{EVENT}.b3'
-FEEL = {5: 'comfortable', 0: 'neutral', -5: 'burden', reach.MEMORY_DELTA: 'comfortable'}
+FEEL = {5: 'comfortable', 0: 'neutral', -5: 'burden', reach.MEMORY_DELTA: 'comfortable'}   # option_card.v1 drafts
 
 
 def _jsonl(path):
@@ -77,8 +78,7 @@ def synthetic_option_card(event_card, beat_id, det=None):
         heroines = {}
         for cid in casts:
             facts = det['facts'][(beat_id, option_id, cid)]
-            feel = 'neutral' if facts['closedByFocus'] else FEEL[facts['ruleDelta']]
-            heroines[cid] = {'asks': '같이 가자는 말에 답하라고 한다', 'feel': feel, 'why': '상황에서 그렇다', **facts}
+            heroines[cid] = {'asks': '같이 가자는 말에 답하라고 한다', 'why': '상황에서 그렇다', **facts}
         options.append({'optionID': option_id, 'playerAct': '모두에게 말한다', 'fit': 'ok', 'fitReason': None,
                         'heroines': heroines})
     return {'contract': ycards.OPTION_CARD, 'gameEventID': EVENT, 'beatID': beat_id, 'choiceID': beat['choiceID'],
@@ -204,7 +204,7 @@ class FilledCardsAreNotExported(unittest.TestCase):
     def test_seed_check_fails_on_a_broken_card(self):
         broken = copy.deepcopy(self.option_cards)
         part = broken[1]['options'][0]['heroines']['cast.01']       # b3 a: +5 for 새얀
-        part['feel'] = 'burden'
+        part['emotion'] = 'joy'                                       # not one of the seven emotions
         self.fill(option_cards=broken)
         conn = yeardb.build(':memory:', self.seed)
         try:
@@ -264,25 +264,49 @@ class CardContract(unittest.TestCase):
         card['leadIn'] = card['leadIn'][:1]
         self.assertIn('C004', self.codes(ycards.check_option_card(card, self.event_card)))
 
-    def test_feel_follows_rule_delta(self):
+    def test_emotion_is_the_rules_fact(self):
+        """option_card.v2 (F173): the emotion an option lights for her is the rules tag (or none), copied like ruleDelta;
+        a value outside the seven emotions fails the contract (C005), a valid one that is not the rules tag fails the
+        repository check (C012)."""
         card = synthetic_option_card(self.event_card, B3, self.det)
+        self.assertEqual(card['contract'], 'option_card.v2')
         b = card['options'][1]
         self.assertEqual(b['optionID'], f'{B3}.choice.b')
-        # 7월 b3 b: the score focus closes 루아 and 나츠 (another heroine's turn) -> neutral; 새얀 -5 -> burden
-        self.assertEqual({cid: (p['closedByFocus'], p['feel']) for cid, p in b['heroines'].items()},
-                         {'cast.01': (False, 'burden'), 'cast.04': (True, 'neutral'), 'cast.08': (True, 'neutral')})
+        # 7월 b3 b: 새얀 -5 lights hurt (her type table); 루아 and 나츠 are closed by the score focus and light nothing
+        self.assertEqual({cid: (p['ruleDelta'], p['emotion']) for cid, p in b['heroines'].items()},
+                         {'cast.01': (-5, 'hurt'), 'cast.04': (0, 'none'), 'cast.08': (0, 'none')})
+        self.assertEqual(b['heroines']['cast.01']['emotion'],
+                         agent_rule.rule_tag(f'{B3}.choice.b', 'cast.01', B3))        # = the packets' ruleTag
+        self.assertNotIn('feel', b['heroines']['cast.01'])
         self.assertEqual(ycards.check_option_card(card, self.event_card), [])
-        b['heroines']['cast.04']['feel'] = 'comfortable'
-        self.assertIn('C006', self.codes(ycards.check_option_card(card, self.event_card)))
-        b['heroines']['cast.04']['feel'] = 'neutral'
-        b['heroines']['cast.01']['feel'] = 'neutral'
+        b['heroines']['cast.01']['emotion'] = 'joy'
         self.assertIn('C005', self.codes(ycards.check_option_card(card, self.event_card)))
-        memory = synthetic_option_card(self.event_card, B2, self.det)['options'][0]['heroines']['cast.01']
-        self.assertEqual(memory['ruleDelta'], reach.MEMORY_DELTA)
-        for feel, ok in (('comfortable', True), ('neutral', True), ('burden', False)):
-            card2 = synthetic_option_card(self.event_card, B2, self.det)
-            card2['options'][0]['heroines']['cast.01']['feel'] = feel
-            self.assertEqual('C005' in self.codes(ycards.check_option_card(card2, self.event_card)), not ok)
+        b['heroines']['cast.01']['emotion'] = 'flutter'                    # a real emotion, not the rules tag
+        self.assertEqual(ycards.check_option_card(card, self.event_card), [])
+        conn = yeardb.build(':memory:')
+        try:
+            self.assertIn('C012', self.codes(cards.check_repository(card, self.event_card, ROOT, conn, self.det)))
+            b['heroines']['cast.01']['emotion'] = 'hurt'
+            b['heroines']['cast.01']['reachableEmotions'] = ['hurt', 'flutter']
+            self.assertIn('C012', self.codes(cards.check_repository(card, self.event_card, ROOT, conn, self.det)))
+        finally:
+            conn.close()
+        b['heroines']['cast.01']['reachableEmotions'] = []
+        self.assertIn('C005', self.codes(ycards.check_option_card(card, self.event_card)))
+
+    def test_a_v1_draft_still_checks_feel(self):
+        card = synthetic_option_card(self.event_card, B3, self.det)
+        card['contract'] = 'option_card.v1'
+        for option in card['options']:
+            for part in option['heroines'].values():
+                part['feel'] = 'neutral' if part['closedByFocus'] else FEEL[part['ruleDelta']]
+                del part['emotion'], part['reachableEmotions']
+        self.assertEqual(ycards.check_option_card(card, self.event_card), [])
+        card['options'][1]['heroines']['cast.04']['feel'] = 'comfortable'
+        self.assertIn('C006', self.codes(ycards.check_option_card(card, self.event_card)))
+        card['options'][1]['heroines']['cast.04']['feel'] = 'neutral'
+        card['options'][1]['heroines']['cast.01']['feel'] = 'neutral'
+        self.assertIn('C005', self.codes(ycards.check_option_card(card, self.event_card)))
 
     def test_tangled_option_holds_and_needs_a_reason(self):
         card = synthetic_option_card(self.event_card, B3, self.det)
@@ -332,7 +356,6 @@ class CardContract(unittest.TestCase):
             self.assertIn('C012', self.codes(cards.check_repository(card, None, ROOT, conn, self.det)))
             option = synthetic_option_card(self.event_card, B3, self.det)
             option['options'][0]['heroines']['cast.01']['ruleDelta'] = 0
-            option['options'][0]['heroines']['cast.01']['feel'] = 'neutral'
             self.assertIn('C012', self.codes(cards.check_repository(option, self.event_card, ROOT, conn, self.det)))
         finally:
             conn.close()
@@ -518,6 +541,42 @@ class CardQueueAndPromote(unittest.TestCase):
         self.ctx = mock.Mock(seed_dir=self.seed, agent_db=root / 'agent.db', repo_root=ROOT, inject_fail=None,
                              actor='tester')
 
+    def test_a_queue_from_before_option_card_v2_is_widened(self):
+        """F173: an agent queue whose card_candidate allows only the v1 contracts is rebuilt on open: every card and id
+        stays (the v1 drafts stay v1), a backup is kept, and a v2 card can then be queued."""
+        root = pathlib.Path(self.tmp.name) / 'old'
+        root.mkdir()
+        path = root / 'agent.db'
+        conn = store.open_agent_db(path)
+        v1 = copy.deepcopy(self.option_cards[0])
+        v1['contract'] = 'option_card.v1'
+        for option in v1['options']:
+            for part in option['heroines'].values():
+                part['feel'] = 'neutral' if part['closedByFocus'] else FEEL[part['ruleDelta']]
+                del part['emotion'], part['reachableEmotions']
+        old_ddl = cards.CARD_DDL.replace(",'option_card.v2'", '').replace(
+            " OR (kind = 'option_card' AND contract = 'option_card.v2')", '')
+        conn.execute('DROP TABLE card_candidate')
+        conn.executescript(old_ddl)
+        ids = [cards.insert_draft(conn, self.event_card, ycards.check_card(self.event_card), 'model'),
+               cards.insert_draft(conn, v1, ycards.check_card(v1, self.event_card), 'model')]
+        conn.commit()
+        conn.close()
+        conn = store.open_agent_db(path)
+        try:
+            self.assertIn("'option_card.v2'", conn.execute(
+                "SELECT sql FROM sqlite_master WHERE name='card_candidate'").fetchone()[0])
+            self.assertEqual([(r['card_id'], r['contract']) for r in conn.execute(
+                'SELECT card_id, contract FROM card_candidate ORDER BY card_id')],
+                list(zip(ids, ['event_card.v1', 'option_card.v1'])))
+            v2 = cards.insert_draft(conn, self.option_cards[1], ycards.check_card(self.option_cards[1], self.event_card),
+                                    'model')
+            self.assertEqual(conn.execute('SELECT contract FROM card_candidate WHERE card_id=?', (v2,)).fetchone()[0],
+                             'option_card.v2')
+        finally:
+            conn.close()
+        self.assertTrue((root / 'agent.db.cards-v1.bak').is_file())
+
     def add(self, card, findings=None):
         with store.transaction(self.conn):
             return cards.insert_draft(self.conn, card, findings if findings is not None else
@@ -536,14 +595,14 @@ class CardQueueAndPromote(unittest.TestCase):
             cards.decide(self.conn, option, 'approve', 'tester')       # its event card is not approved yet
         self.assertEqual(cm.exception.code, 'K006')
         broken = copy.deepcopy(self.option_cards[1])
-        broken['options'][0]['heroines']['cast.01']['feel'] = 'burden'
+        broken['options'][0]['heroines']['cast.01']['emotion'] = 'joy'
         bad = self.add(broken)
         cards.decide(self.conn, event, 'approve', 'tester')
         cards.decide(self.conn, option, 'approve', 'tester', 'ok')
         with self.assertRaises(AgentqError) as cm:
             cards.decide(self.conn, bad, 'approve', 'tester')
         self.assertEqual(cm.exception.code, 'K005')
-        cards.decide(self.conn, bad, 'reject', 'tester', 'feel')
+        cards.decide(self.conn, bad, 'reject', 'tester', 'emotion')
         # a new event card revision: the old one is superseded, the option card bound to it goes stale
         newer = self.add(dict(self.event_card, purpose='다른 목적'))
         cards.decide(self.conn, newer, 'approve', 'tester')
