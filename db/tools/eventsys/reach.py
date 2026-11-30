@@ -7,7 +7,13 @@ settles it); this module lists every value one heroine can reach instead of foll
 - inside an event: the active emotions she can carry into each decision beat she reacts at;
 - at the end of the event: the conclusions (good / same / bad) and the active emotion she can end with;
 - per option x heroine cell: the rule score at the score table's state (`ruleDelta`, score_table.cell), whether the
-  score focus closed it (`closedByFocus`), and the scores an active emotion can shift it to (`reachableGiven`).
+  score focus closed it (`closedByFocus`), and the scores an active emotion can shift it to (`reachableGiven`);
+- per option x heroine cell, the emotion the option lights for her (F173, option_card.v2): the tag rules.score returns
+  (trap tag, the option's emotion tag, jealousy, the type table, the relationship table, moved on soothe, sulk/moved of
+  a relationship choice, disappointment, wariness), kept only when it is one of the seven emotions and the score
+  given is one it allows (`lit`), else `none`. `emotion` is the value at the score table's state; `reachableEmotions`
+  is every value over the states she can reach at that beat (entry affection, active emotion, first reaction,
+  memories, presence, drift).
 
 Same superset as ranges.beat_deltas: every option at every beat, every presence of the other bound heroines, both
 drift slots, the memory keys off or all on, both bounds of an undecided input, her lowest and highest entry affection,
@@ -19,6 +25,25 @@ from . import conclude, rules, score_table, simulate
 
 CONCLUSION_ORDER = ('good', 'same', 'bad')
 MEMORY_DELTA = '+5 if memory on else 0'
+NO_EMOTION = 'none'
+
+
+def lit(result):
+    """The emotion a rules.score result lights (F173): its tag when the tag is one of the seven emotions and the score
+    given is one that emotion allows (the same filter the active emotion and agent_rule.rule_tag use), else `none`.
+    Display-only tags (anger, flustered) light nothing."""
+    import json
+    tag = result.get('tag')
+    emotion = rules.data()[1].get(tag) if tag else None
+    if emotion is None or result.get('given') not in json.loads(emotion['allowed_deltas'] or '[]'):
+        return NO_EMOTION
+    return tag
+
+
+def emotion_order(values):
+    """The seven emotions in the emotion table's order, then `none`."""
+    order = list(rules.data()[1]) + [NO_EMOTION]
+    return sorted(set(values), key=order.index)
 
 
 def _clamp(value):
@@ -74,12 +99,16 @@ def event_reach(event, slot, mbti, starts):
                         moved = set()
                         if acts:
                             info = beats_out.setdefault(beat['beatID'], {'entryEmotions': set()})
+                            lights = info.setdefault('optionEmotions', {})
                             for start, delta, emotion, first in states:
                                 info['entryEmotions'].add(emotion)
                                 state = {'affection': _clamp(start + delta), 'emotion': emotion,
                                          'memories': list(memories), 'firstReaction': first, 'driftSlot': drift,
                                          'present': set(present)}
                                 for option in options:
+                                    exact = rules.score(option, beat, scored, mbti, state)
+                                    if exact['given'] is not None:      # a bound fills an undecided input: no tag
+                                        lights.setdefault(option['key'], set()).add(lit(exact))
                                     result = simulate.score_bound(option, beat, scored, mbti, state, bound_kind, gaps)
                                     after = (start, delta + result['given'], result['emotion'], False)
                                     if beat_end or option.get('endsEvent'):
@@ -110,13 +139,16 @@ def event_reach(event, slot, mbti, starts):
             'endEmotions': sorted(end_emotions, key=lambda e: (e is not None, e or ''))}
 
 
-def option_facts(beat, option, slot, mbti, entry_emotions, recalled=()):
+def option_facts(beat, option, slot, mbti, entry_emotions, recalled=(), lights=None):
     """Read-only rule facts of one option x heroine cell for an option card (5.2) and the `given` axis (7.2).
 
     ruleDelta: the score table's value (an int, or the memory text); closedByFocus: the score focus closed a score
     this option would otherwise raise; reachableGiven: every score an active emotion she can carry in shifts it to,
-    with the no-emotion value(s); shiftedGiven: the values only an emotion reaches (the `given` variants)."""
-    amount, _result = score_table.cell(beat, option, slot, mbti)
+    with the no-emotion value(s); shiftedGiven: the values only an emotion reaches (the `given` variants).
+    emotion: the emotion the option lights for her at the score table's state (`lit`, F173); reachableEmotions: the
+    values over the states she can reach at this beat (`lights`, from event_reach; without it, the score table's state
+    with each active emotion she can carry in and each memory state)."""
+    amount, result0 = score_table.cell(beat, option, slot, mbti)
     bare = {key: value for key, value in beat.items() if key != 'focus'}
     raw, _ = score_table.cell(bare, option, slot, mbti)
     scored = '@focus' if beat.get('slots') == ['@focus'] else slot
@@ -136,8 +168,18 @@ def option_facts(beat, option, slot, mbti, entry_emotions, recalled=()):
     for emotion in entry_emotions:
         if emotion is not None:
             reachable |= given(emotion)
+    if lights is None:
+        lights = set()
+        for emotion in entry_emotions:
+            for memories in memory_states:
+                state = {'affection': 50, 'emotion': emotion, 'memories': memories, 'driftSlot': slot}
+                exact = rules.score(option, beat, scored, mbti, state)
+                if exact['given'] is not None:
+                    lights.add(lit(exact))
     return {'ruleDelta': amount, 'closedByFocus': closed, 'reachableGiven': sorted(reachable),
-            'shiftedGiven': sorted(reachable - base)}
+            'shiftedGiven': sorted(reachable - base),
+            'emotion': lit(result0) if result0.get('given') is not None else NO_EMOTION,
+            'reachableEmotions': emotion_order(lights) or [NO_EMOTION]}
 
 
 def _game_ids(event):
@@ -179,8 +221,10 @@ def cells(event_data=None, range_rows=None):
                     if slot not in casts['slots'] or slot not in reached:
                         continue
                     cid = casts['slots'][slot]
-                    emotions = reached[slot]['beats'].get(beat['beatID'], {}).get('entryEmotions', {None})
-                    facts = option_facts(beat, option, slot, casts['mbti'][cid], emotions, recalled)
+                    at = reached[slot]['beats'].get(beat['beatID'], {})
+                    emotions = at.get('entryEmotions', {None})
+                    lights = at.get('optionEmotions', {}).get(option['key']) if at else None
+                    facts = option_facts(beat, option, slot, casts['mbti'][cid], emotions, recalled, lights)
                     row = by_key.get((event['eventID'], beat['beatID'], cid))
                     stages = list(row['stages']) if row else []
                     out.append({'eventID': event['eventID'], 'gameEventID': game_event, 'beatID': beat['beatID'],

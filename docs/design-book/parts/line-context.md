@@ -15,7 +15,7 @@ flowchart TB
   B1["1 계약 · 모든 호출이 같은 글<br/>역할극 틀 · 반응 형태 목록 · 출력 판 5"] --> B2["2 성격 · 그 히로인의 1년<br/>페르소나 요약 · 말투 프로필"]
   B2 --> B3["3 관계 · 데이터만<br/>F134 5행 + 관계 종류·달·단계 범위"]
   B3 --> B4["4 사건 카드<br/>그녀의 carryIn을 앞에"]
-  B4 --> B5["5 선택지 카드 · 그녀 몫<br/>leadIn · playerAct · fit · asks·feel·why"]
+  B4 --> B5["5 선택지 카드 · 그녀 몫 (option_card.v2)<br/>leadIn · playerAct · fit · asks · why<br/>규칙 칸 ruleDelta · emotion · reachableEmotions"]
   B5 --> CH(["contextHash = 블록 1~5 + 프롬프트"])
   B5 --> B6["6 대본<br/>앞 순서 히로인의 이번 초안 → 없으면 원고 → 안 쓴 차례는 요지<br/>그녀 자신의 원고 줄은 요지로만"]
   B6 --> SH(["scriptHash = 블록 6"])
@@ -100,3 +100,7 @@ flowchart LR
 - [DB 아키텍처](docs/DB_ARCHITECTURE.md)
 - [줄 맥락 코드](db/tools/agentq/linegen.py) · [프롬프트 v10](db/prompts/heroine_reaction.v10.md)
 - [제작 지도](docs/design-book/db-graph.html)
+
+## 2026-12-01: 블록 5의 감정 (F173)
+
+선택지 카드가 `option_card.v2`가 되면서 블록 5의 그녀 몫은 `asks` · `why`와 규칙 칸 `ruleDelta` · `emotion` · `reachableEmotions`다(v1의 `feel` 대신). 감정은 `none`이 많아 방향이 없으므로 점수 칸(`ruleDelta`)이 방향을 준다. 승인된 선택지 카드 중 v1이 있으면 줄 생성은 `L002`로 멈춘다(`card gen`으로 v2를 다시 쓴다). 블록 5가 바뀌었으니 v1 카드 위에서 쓴 줄의 `contextHash`는 v2 카드 위의 맥락과 다르다(관문에서 `CONTEXT_MISMATCH`).

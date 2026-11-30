@@ -155,7 +155,13 @@ class LineContext(unittest.TestCase):
         self.assertEqual(set(a['relation']['heroine']), {'castID', 'relation', 'month', 'stageRange'})
         self.assertEqual(a['relation']['heroine']['relation'], 'senior')
         self.assertEqual(a['eventCard']['carryIn']['heroines'][0]['castID'], 'cast.04')   # her carryIn first
-        self.assertTrue(all(set(o['her']) == {'asks', 'feel', 'why'} for bc in a['optionCards'] for o in bc['options']))
+        # her part of option_card.v2 (F173): the rule facts with the score that gives the direction
+        self.assertTrue(all(set(o['her']) == {'asks', 'ruleDelta', 'emotion', 'reachableEmotions', 'why'}
+                            for bc in a['optionCards'] for o in bc['options']))
+        b3a = next(o for bc in a['optionCards'] if bc['beatID'].endswith('.b3') for o in bc['options']
+                   if o['optionID'].endswith('choice.a'))
+        self.assertEqual((b3a['her']['ruleDelta'], b3a['her']['emotion']), (-5, 'none'))     # 루아: -5, no emotion
+
         # a stage-beat cell is one stage's line: it asks only for the tier she uses at that stage
         b5 = [c for c in cells if c['unitKind'] == 'reaction' and c['beatID'].endswith('.b5')]
         self.assertTrue(b5)
@@ -164,6 +170,22 @@ class LineContext(unittest.TestCase):
         self.assertEqual([g[2] for g in groups], [None, 40, 60, 80])
         self.assertTrue(all(g[0] is None for g in groups))
         self.assertEqual(len(linegen._groups(cells, 'beat', 'same')), len({c['beatID'] for c in cells}))
+
+    def test_a_v1_option_card_holds_the_lines(self):
+        conn = store.open_agent_db(self.ctx.agent_db)
+        try:
+            row = conn.execute("SELECT * FROM card_candidate WHERE kind='option_card' AND review_status='approved' "
+                               'LIMIT 1').fetchone()
+            card = json.loads(row['draft_json'])
+            card['contract'] = 'option_card.v1'
+            conn.execute('UPDATE card_candidate SET contract=?, draft_json=? WHERE card_id=?',
+                         ('option_card.v1', json.dumps(card, ensure_ascii=False), row['card_id']))
+            conn.commit()
+        finally:
+            conn.close()
+        with self.assertRaises(linegen.LineHold) as cm:
+            linegen.event_frame(self.ctx, row['event_id'])
+        self.assertEqual(cm.exception.code, 'L002')
 
     def test_reply_checks(self):
         for bad in ('ENFP라서 들뜬다', '호감이 60이라 가깝다', '두 줄\n이다', ''):

@@ -183,30 +183,36 @@ class GateContext(lc.LineContext):
         self.assertTrue({'unitKind', 'slot', 'variantKey', 'relationRead', 'form', 'auto', 'lines'} <= set(it))
 
     def test_reading_units(self):
+        """F174: the reading is one call per heroine x event by default; per candidate only when asked for (a disputed
+        line), and the latest reading of the lines is the current one, whichever unit made it."""
         ids = [r['candidate_id'] for r in self.rows("SELECT candidate_id FROM candidate WHERE cast_id='cast.04' AND "
                                                      "unit_kind='reaction' ORDER BY candidate_id")]
         self.assertGreater(len(ids), 1)
         got, out, route = self.run_gate(gate.read_candidates, ids=ids, route=GateRoute(self.ctx.runs_dir,
                                                                                          revise_ids=ids[:1]))
-        self.assertEqual((got['runs'], got['failures']), (len(ids), 0), out)       # one call per candidate
-        got2, out2, route2 = self.run_gate(gate.read_candidates, ids=ids, unit='event')
-        self.assertEqual((got2['runs'], len(route2.gate_prompts)), (1, 1), out2)    # one call for the heroine x event
-        self.assertEqual(len(_candidates(route2.gate_prompts[0][1])), len(ids))
+        self.assertEqual((got['runs'], len(route.gate_prompts)), (1, 1), out)       # default: one call, heroine x event
+        self.assertEqual(len(_candidates(route.gate_prompts[0][1])), len(ids))
+        got2, out2, route2 = self.run_gate(gate.read_candidates, ids=ids[1:2], unit='candidate')
+        self.assertEqual((got2['runs'], got2['failures']), (1, 0), out2)            # one disputed line, read again
         rows = self.rows('SELECT r.*, c.context_hash AS gen_ch FROM gate_reading r JOIN candidate c USING (candidate_id)')
         self.assertEqual(sorted({(r['read_unit'], r['prompt_id']) for r in rows}),
                          [('candidate', 'editor_reading.v8'), ('event', 'editor_reading.v8')])
+        self.assertEqual(sum(r['read_unit'] == 'event' for r in rows), len(ids))
         self.assertTrue(all(r['context_hash'] == r['gen_ch'] for r in rows))
         revised = [r for r in rows if r['verdict'] == 'revise']
         self.assertEqual(len(revised), 1)
         self.assertIn(revised[0]['revision_check'], ('pass', 'warn', 'fail'))
         conn = store.open_agent_db(self.ctx.agent_db)
-        try:                                     # the per-candidate reading is the current one
-            cand = conn.execute('SELECT * FROM candidate WHERE candidate_id=?', (ids[1],)).fetchone()
-            cur = gate._latest_reading(conn, ids[1], gate.lines_sha(gate.effective_lines(cand)), current=True)
-            self.assertEqual(cur['read_unit'], 'candidate')
+        try:
+            current = {}
+            for cid in ids[:2]:
+                cand = conn.execute('SELECT * FROM candidate WHERE candidate_id=?', (cid,)).fetchone()
+                current[cid] = gate._latest_reading(conn, cid, gate.lines_sha(gate.effective_lines(cand)),
+                                                    current=True)['read_unit']
+            self.assertEqual(current, {ids[0]: 'event', ids[1]: 'candidate'})     # the later re-read counts
         finally:
             conn.close()
-        got3, _o, route3 = self.run_gate(gate.read_candidates, ids=ids, unit='event')     # cached
+        got3, _o, route3 = self.run_gate(gate.read_candidates, ids=ids)            # cached
         self.assertEqual((got3['runs'], route3.gate_prompts), (0, []))
 
     def test_reply_checks(self):

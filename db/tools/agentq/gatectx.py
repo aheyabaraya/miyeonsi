@@ -16,9 +16,10 @@ Each review and reading row stores the context and script hashes it read. The ca
 run's line) goes into the packet; it is the generation's answer, so it is not part of the contextHash.
 
 Units: the review is one call per heroine x event (the generation's unit: one heroine's candidates against her own
-context). The reading is one call per candidate by default (#66 took the event-wide reading back for quality);
-`unit='event'` reads every selected candidate of one heroine x event in one call with the same prompt and the same
-context, for the reading A/B (README 10). Both readings are stored; the per-candidate one is the current one.
+context). The reading is one call per heroine x event too (F174, Founder 2026-12-01: never one model call per line):
+every selected candidate of one heroine in one event, with the same prompt and the same context. `unit='candidate'` is
+the explicit way to read one disputed line again. Both are stored (gate_reading.read_unit); the latest reading of the
+lines is the current one, whichever unit made it.
 """
 import concurrent.futures, json, pathlib, re
 from .hashing import AgentqError, FormatError, canonical, input_hash, sha256_bytes, sha256_text, utc_now
@@ -446,7 +447,7 @@ def validate_reading(text, packet, h):
     return {i['candidateID']: _check_one(r, i) for r, i in zip(got, items)}
 
 
-def read(ctx, rows, unit='candidate', canned=None, record_dir=None, timeout=None, workers=1, execution=None):
+def read(ctx, rows, unit='event', canned=None, record_dir=None, timeout=None, workers=1, execution=None):
     """editor_reading.v8 over v10 candidates without a v8 reading of this unit on this route. Returns
     {'runs', 'failures', 'held', 'cached', 'unread', 'verdicts'} like gate.read_candidates."""
     from . import gate

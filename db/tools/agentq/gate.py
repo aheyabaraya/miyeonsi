@@ -779,10 +779,10 @@ def _latest_reading(conn, cand_id, sha, current=False):
         return conn.execute('SELECT * FROM gate_reading WHERE candidate_id=? AND lines_sha256=? '
                             'ORDER BY reading_id DESC LIMIT 1', (cand_id, sha)).fetchone()
     clause, args = _current_reading_clause()
-    # the heroine x event reading of the A/B (read_unit 'event') is stored but is not the current reading
+    # F174: a line of the line context is read per heroine x event; a later single re-read (read_unit 'candidate')
+    # replaces it. The latest reading of these lines counts, whichever unit made it.
     return conn.execute(f'SELECT * FROM gate_reading WHERE candidate_id=? AND lines_sha256=? AND {clause} '
-                        "AND coalesce(read_unit, 'candidate')='candidate' ORDER BY reading_id DESC LIMIT 1",
-                        (cand_id, sha, *args)).fetchone()
+                        'ORDER BY reading_id DESC LIMIT 1', (cand_id, sha, *args)).fetchone()
 
 
 def reading_ok(reading):
@@ -800,11 +800,12 @@ def _reading_item(row):
 
 
 def read_candidates(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=None,
-                    prompt_id=DEFAULT_READING_PROMPT, workers=1, unit='candidate'):
+                    prompt_id=DEFAULT_READING_PROMPT, workers=1, unit='event'):
     """Editor reading over pending or approved candidates without a current reading on this route: one run per
     candidate, `workers` of them side by side (the packets are built and the readings stored one by one).
     Lines of the line context (heroine_reaction.v10) are read by editor_reading.v8 on their own context
-    (gatectx.read; `unit` 'event' = the heroine x event reading of the A/B); `prompt_id` is for the others.
+    (gatectx.read): one call per heroine x event by default (F174); `unit` 'candidate' re-reads single lines. `prompt_id`
+    is for the others (one call per candidate, the v5-era reading v7).
     Returns {'runs', 'failures', 'cached': [ids], 'unread': [ids], 'verdicts': {id: status}}."""
     spec = READING_PROMPTS[prompt_id]
     validate = ((lambda text, packet, h: validate_reading_v5(text, packet, h, spec['schema']))
@@ -921,9 +922,10 @@ def read_candidates(ctx, ids=None, event=None, canned=None, record_dir=None, tim
 
 
 def cmd_read(ctx, ids=None, event=None, canned=None, record_dir=None, timeout=None,
-             prompt_id=DEFAULT_READING_PROMPT, workers=1, unit='candidate'):
-    """`gate read`: editor reading, one run per candidate (default editor_reading.v7; v8 for the lines of the line
-    context, `unit` event = one run per heroine x event for the A/B). Exit 1 if any run failed."""
+             prompt_id=DEFAULT_READING_PROMPT, workers=1, unit='event'):
+    """`gate read`: editor reading. The lines of the line context: editor_reading.v8, one run per heroine x event
+    (F174; `unit` candidate re-reads single lines). Other candidates: one run per candidate (default editor_reading.v7).
+    Exit 1 if any run failed."""
     return 1 if read_candidates(ctx, ids, event, canned, record_dir, timeout, prompt_id, workers, unit)['failures'] else 0
 
 
