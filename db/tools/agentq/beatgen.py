@@ -30,18 +30,22 @@ def scored_options(packet):
     return [o['optionID'] for o in packet['options'] if o['ruleDelta'] is not None]
 
 
-def packet_dir(ctx, beat_id, cast_id, correction=None, draft=None):
-    suffix = ('' if correction is None else '.' + correction['kind']) + ('' if draft is None else f'.d{draft}')
+def packet_dir(ctx, beat_id, cast_id, correction=None, draft=None, script=False):
+    suffix = ('' if correction is None else '.' + correction['kind']) + ('' if draft is None else f'.d{draft}') \
+        + ('.script' if script else '')
     return pathlib.Path(ctx.agent_db).resolve().parent / 'packets' / f'{beat_id}.{cast_id}{suffix}'
 
 
-def prepare(ctx, event_id, beat_id, cast_id, correction=None, only=None, draft=None):
+def prepare(ctx, event_id, beat_id, cast_id, correction=None, only=None, draft=None, script=False, skip_authored=False):
     """Packet and prompt of one (beat, heroine, draft). `only`: the options that become candidates (default: every
     option of the packet). `draft`: the independent draft number (also the sample index of the run). Returns
-    packetmod.prepare_packet's dict plus 'beatID', 'castID', 'only', 'draft'."""
+    packetmod.prepare_packet's dict plus 'beatID', 'castID', 'only', 'draft'.
+
+    `script` / `skip_authored` (experiment, `scriptgen`): ask with the beat as a script (template v9) and leave out the
+    options the heroine has an authored line for. Off by default; nothing about a v5 call changes."""
     prep = packetmod.prepare_packet(ctx, event_id, beat_id, cast_id, draft or 0,
-                                    packet_dir(ctx, beat_id, cast_id, correction, draft), correction,
-                                    scored_only=True, draft=draft)
+                                    packet_dir(ctx, beat_id, cast_id, correction, draft, script), correction,
+                                    scored_only=True, draft=draft, script=script, skip_authored=skip_authored)
     prep.update({'eventID': event_id, 'beatID': beat_id, 'castID': cast_id, 'draft': draft,
                  'only': list(only) if only is not None else scored_options(prep['packet'])})
     return prep

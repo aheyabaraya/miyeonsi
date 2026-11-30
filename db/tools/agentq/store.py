@@ -359,7 +359,17 @@ def open_agent_db(path):
     ensure_unit_kind(conn)    # line graph PR: candidate.unit_kind (additive column, default 'reaction')
     graphdb.ensure_tables(conn)   # line graph PR: graph_run / graph_step (additive tables)
     cards.ensure_table(conn)  # generation-frame PR 2: card_candidate (additive table)
+    ensure_relation_read(conn)    # generation-frame PR 4: agent_run.relation_read (additive column)
     return conn
+
+
+def ensure_relation_read(conn):
+    """agent_run.relation_read (generation frame PR 4, F151): the relationRead line of a heroine x event run. Additive:
+    older rows read NULL, older writers never name the column."""
+    if 'relation_read' in _columns(conn, 'agent_run'):
+        return
+    conn.execute("ALTER TABLE agent_run ADD COLUMN relation_read TEXT CHECK (relation_read IS NULL OR "
+                 "(length(trim(relation_read)) > 0 AND instr(relation_read, char(10)) = 0))")
 
 
 def _v4_block():

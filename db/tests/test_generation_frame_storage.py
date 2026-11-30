@@ -472,7 +472,7 @@ class QueueV4(unittest.TestCase):
                          " persona_sha256, voice_profile_id, voice_profile_version, voice_profile_sha256, host, provider,"
                          " model, effort, exact_model_match, native_session_id, started_at, ended_at, exit_code, "
                          "raw_output_json, raw_output_sha256, output_schema_version, format_status, format_errors_json,"
-                         " ingested_at FROM agent_run WHERE run_id='r'")
+                         " ingested_at, relation_read FROM agent_run WHERE run_id='r'")
             row = dict(conn.execute('SELECT * FROM candidate WHERE candidate_id=10').fetchone())   # approved, key ''
             row.pop('candidate_id')
             row.update(run_id='r2', review_status='pending')

@@ -1445,7 +1445,7 @@ flowchart TB
 
 ## 공유 모델 맥락 · 확장 생성 틀 구조 (설계 PR 0, 2026-11-30, Founder 검토 반영) · 기준 `514a1e2`
 
-설계로 시작했고 구현 PR이 하나씩 채운다: PR 1 관계 표, **PR 2 저장 기초 + 결정적 검사**(시드 카드 표·`card_candidate`·`card promote`·카드 검사·agent DB 판 4 칸 키·계산기 `carry_in`·축별 칸 수, 모델 호출 없음). 설계서: [generation-frame](design/generation-frame/README.md). 설계도: [`#model-context`](design-book/parts/model-context.md). 원칙: 규칙의 정본은 하나(점수는 `rules.score`), 콘텐츠와 진행 상태 분리(카드는 제작 자료, 게임으로 가지 않음), ID는 의미 보존(변형은 같은 노드 안), 표시와 복원은 보상이 아님(변형 고르기는 읽기 전용).
+설계로 시작했고 구현 PR이 하나씩 채운다: PR 1 관계 표, **PR 2 저장 기초 + 결정적 검사**(시드 카드 표·`card_candidate`·`card promote`·카드 검사·agent DB 판 4 칸 키·계산기 `carry_in`·축별 칸 수, 모델 호출 없음), PR 3 카드 단계(`card gen`, 줄 그래프 `--cards`), **PR 4 줄 맥락 v10**(`agentq.py linegen`: 히로인 × 사건 1회, 빈칸만, 히로인 순서와 대본, `relationRead`, A/B `--unit beat`·`--stage split`). 설계서: [generation-frame](design/generation-frame/README.md). 설계도: [`#model-context`](design-book/parts/model-context.md). 원칙: 규칙의 정본은 하나(점수는 `rules.score`), 콘텐츠와 진행 상태 분리(카드는 제작 자료, 게임으로 가지 않음), ID는 의미 보존(변형은 같은 노드 안), 표시와 복원은 보상이 아님(변형 고르기는 읽기 전용).
 
 ### 책임
 맡는 것: 물려받는 맥락(`carryIn`)의 조립, 카드 계약과 카드 단계(사건 카드 → 사건 본문 계획 → 선택지 카드 → 검사 → 사람 승인 → `card promote`), 줄 맥락의 조립과 `contextHash`·`scriptHash`, 한 사건 안의 히로인 순서, 히로인 × 사건 생성 단위, 변형 키(생성 → agent DB → 사이트 → 승격 → 시드 → 내보내기 → 런타임), 관문이 같은 맥락을 읽게 하는 것, 본문 생성 단위의 나눔, 콘텐츠 열의 세이브 영향 분류(DB-10).
@@ -1481,9 +1481,9 @@ flowchart TB
 | 카드 문 **(PR 3)** | `cards.gate` | 줄 그래프 context(`--cards`) | 승인된 사건 카드 + 선택 비트마다 그 해시에 묶인 승인 선택지 카드. 모자라면 `GRAPH_HOLD cards: …`, 있으면 카드 해시를 고정 해시에, `fit`이 ok가 아닌 선택지는 `notGenerated` |
 | 선택지 카드 **(계약·검사·저장 구현됨, PR 2)** | 모델(PR 3) → 카드 검사 → 사람 승인 → `card promote` | 줄 맥락 블록 5, 검토 상황 축, 사이트 | `option_card.v1`: `gameEventID`·`beatID`·`choiceID`·`optionIDs`·`eventCardHash`·`leadIn[]`·`options[]`(`playerAct`·`fit`·`fitReason`·`heroines{castID: asks·feel·why + 읽기 전용 ruleDelta·closedByFocus·reachableGiven}`). 읽기 전용 칸은 `eventsys reach.option_facts`(`score_table.cell`·`rules.score`). 시드 `option_card` |
 | 관계 표 **(구현됨, PR 1)** | 시드 `stage_meaning.relation_ko`(마이그레이션 015, 시드 판 16) | `relations.spec` → 패킷·검토·읽기·사이트 | 모두 같은 5행. `spec()`이 `relationStages`(5행: `stage`·`minAffection`·`maxAffection`·`relationKo`)와 `currentRelation`(`relation_at(affection, before_meeting)`: 첫 만남 전은 0단계 「처음 보는 사이」, 점수 없으면 없음)을 더한다. 이 표 이전 패킷(생성 v3~v7·검토·읽기 v7·장면 초안)은 `without_relation_table()`로 예전 블록 그대로(입력 해시·캐시 같음). 블록 3에는 그 히로인의 관계 종류·달·단계 범위가 데이터로 함께 들어간다(PR 4) |
-| `relationRead` | 히로인 × 사건 호출(모델) | `agent_run.relation_read` → 검토 v4·읽기 v8 패킷, 사이트 항목 | 한 줄, 사건마다 생성(고정 표 글 아님), 결정적 검사(비어 있지 않음·한 줄·점수·숫자·유형 글자 없음), 내보내지 않음 |
-| 줄 맥락 | `graphnodes.build_context` | generate·review·read | `line_context.v1` 블록 1~7, `contextHash`(1~5 + 프롬프트 ID, 관문 일치 조건), `scriptHash`(6, 표시만) |
-| 생성 답 | 모델 | `output.validate_object`(칸마다) → `ingest` | 출력 판 5: 맨 위 `relationRead` 한 줄 + 칸(`unitKind` reaction · beat_line · entry_line · conclusion, `slot`, `variantKey`, `given`, `lines{tier}`, `emotionTag`, `form?`) |
+| `relationRead` **(생성·저장·검사 구현됨, PR 4)** | 히로인 × 사건 호출(모델) | `agent_run.relation_read` → 검토 v4·읽기 v8 패킷, 사이트 항목 | 한 줄, 사건마다 생성(고정 표 글 아님), 결정적 검사(비어 있지 않음·한 줄·점수·숫자·유형 글자 없음), 내보내지 않음 |
+| 줄 맥락 **(구현됨, PR 4)** | `linegen.build_blocks`(카드는 `cards.gate`의 승인본) | generate(`agentq.py linegen`), review·read(PR 5) | `line_context.v1` 블록 1~7, `contextHash`(1~5 + 프롬프트 ID, 관문 일치 조건), `scriptHash`(6, 입력 해시에 들어감, 관문은 표시만). 프롬프트 `heroine_reaction.v10`: 블록 1(계약)은 모든 호출이 같은 글이라 캐시 앞부분, 그녀의 이름은 블록 7에서 처음 나온다 |
+| 생성 답 **(구현됨, PR 4)** | 모델 | `linegen.validate_reply`(요청한 칸과 정확히 같음·말투 판·반응 형태 ID·페르소나 참조·점수 = given·`relationRead` L101) → `insert_cells`(말투 검사기·점수·꼬리표 상태, 칸 행; 단계 비트의 칸은 그 단계 하나로 검사하고 요청도 그 단계의 말단 하나) | 출력 판 5: 맨 위 `relationRead` 한 줄 + 칸(`unitKind` reaction · beat_line · entry_line · conclusion, `slot`, `variantKey`, `given`, `lines{tier}`, `emotionTag`, `form?`) |
 | 변형 키 **(agent DB까지 구현됨, PR 2)** | 요청 칸(결정적) | agent DB, 사이트, 원고, 시드, 내보내기, 런타임 | `축=값\|축=값`, 등록 순서 `stage`·`given`, 기본 `''`. 등록부와 읽기·쓰기는 `db/tools/agentq/variants.py` 하나. agent DB 칸 = (`unit_kind`, `event_id`, `beat_id`, `slot_id`, `cast_id`, `variant_key`), `stage` 열은 키의 거울 |
 | 반응 노드 변형 | `yeardb export` | `p2_core.variant_for` | `response[].variants: [{key, text, textKey, textVariants}]`, 세이브 분류 T |
 | 감정 이동 결과 | 시드(`rules.score`) | 런타임(찾기만) | 선택지 아래 구조(S) 칸. `rules` 아래에 두지 않는다(규칙 지문이 바뀌면 추가형 이전이 안 됨) |

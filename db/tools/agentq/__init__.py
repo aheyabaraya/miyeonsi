@@ -136,6 +136,23 @@ def _build_parser():
     ge = gsub.add_parser('export')
     ge.add_argument('--out', required=True)
 
+    slg = sub.add_parser('linegen', help='line context v10: one heroine x one whole event (generation frame PR 4)')
+    slg.add_argument('--event', required=True, action='append', help='seed event ID; repeat for several')
+    slg.add_argument('--unit', choices=['event', 'beat'], default='event', help='A/B: one call per heroine x event (default) or x beat')
+    slg.add_argument('--stage', choices=['same', 'split'], default='same', help='A/B (F154): stage variants in the same call or a call per stage')
+    slg.add_argument('--all-cells', action='store_true', help='comparison only: also ask the cells the manuscript already has')
+    slg.add_argument('--heroines', default=None, help='comma-separated cast IDs (default: every present heroine, in order)')
+    slg.add_argument('--beats', default=None, help='comma-separated beat suffixes (b2,b3) to keep')
+    slg.add_argument('--canned', default=None)
+    slg.add_argument('--record', default=None)
+    slg.add_argument('--timeout', type=int, default=None)
+    slg.add_argument('--workers', type=int, default=4)
+    slg.add_argument('--dry-run', action='store_true', help='build the contexts and list the cells; no model call')
+    slg.add_argument('--report', default=None)
+    slg.add_argument('--no-refresh', action='store_true', help='do not rebuild content.db and the ranges first (runs side by side)')
+    slg.add_argument('--reingest', action='store_true',
+                     help='check the stored v10 replies of the events again (current checks, stored requests); no model call')
+
     scd = sub.add_parser('card', help='generation-frame cards: drafts, checks, decisions, the card promote job')
     csub = scd.add_subparsers(dest='card_command', required=True)
     cgen = csub.add_parser('gen', help='card stage: event card, body plan, option cards and card review (model calls)')
@@ -325,6 +342,16 @@ def dispatch(args, ctx):
         if args.action != 'list' and args.id is None:
             raise AgentqError('A001', f'scenes {args.action} needs a candidate ID')
         return scenegen.cmd_scenes(ctx, args.action, args.id, args.write_source)
+    if args.command == 'linegen':
+        from . import linegen
+        if args.reingest:
+            for e in args.event:
+                linegen.reingest(ctx, e)
+            return 0
+        return linegen.cmd_linegen(ctx, args.event, args.unit, args.stage, args.all_cells,
+                                   [h for h in (args.heroines or '').split(',') if h] or None,
+                                   [b for b in (args.beats or '').split(',') if b] or None, args.canned, args.record,
+                                   args.timeout, args.workers, args.dry_run, args.report, not args.no_refresh)
     if args.command == 'card':
         from . import cards
         return cards.cmd_card(ctx, args)

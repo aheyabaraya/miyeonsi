@@ -627,7 +627,7 @@ class RecordedRuns(unittest.TestCase):
         conn = env.conn()
         try:       # a queue that already holds candidates 1..first-1, as the live queue did (none of them in play)
             conn.execute("INSERT INTO agent_run VALUES ('dummy','h',0,'{}',3,'p','s','a','1','s','v','1','s','h','p','m',"
-                         "'e',NULL,NULL,NULL,NULL,0,'x','x',3,'ok','[]','t')")
+                         "'e',NULL,NULL,NULL,NULL,0,'x','x',3,'ok','[]','t',NULL)")      # last: relation_read
             for n in range(1, first):
                 conn.execute("INSERT INTO candidate (candidate_id, run_id, event_id, beat_id, option_id, cast_id, flow, "
                              "reaction_class, agent_delta, rule_delta, score_status, tag_status, lines_json, "
