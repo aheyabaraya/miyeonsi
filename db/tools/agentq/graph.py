@@ -8,16 +8,18 @@
 The event's beats, options (rule delta +5, 0 and -5) and present heroines are the grid; the graph fills it:
 
     context -> generate -> checks -+-> review -+-> select -> read -> export -> human -> promote
-                  ^  (3 drafts per  |  (1 call per |  (best      (1 call    (interrupt)
-                  |   heroine and  |   heroine)    |   draft     per kept
-                  |   beat)        |               |   per cell) line)
+                  ^  (1 draft per   |  (1 call per |  (names the  (1 call    (interrupt)
+                  |   heroine and  |   heroine)    |   lines the   per kept
+                  |   beat)        |               |   review      line)
+                  |                |               |   failed)
                   |                |               +-- review_second (-5 drafts only, Claude, 1 call per heroine)
          retry_format <-- format --+
-         regen_line  <--- no draft of a cell passed the checks, or the reading rejected the kept line (once per cell)
+         regen_line  <--- a cell failed the checks or the review, or the reading rejected the kept line (once per cell)
 
-Generation and reading are the model-judgment steps and are not batched (three independent drafts per heroine and beat,
-one call each; one call per kept candidate). The review judges every draft (one call per heroine) and `select` keeps
-the best draft of each cell. workers=4 model calls run side by side.
+Generation and reading are the model-judgment steps and are not batched (one draft per heroine and beat by default,
+one call each; one call per kept candidate). The review only filters: it never chooses between drafts (with the
+`--drafts N` option, `select` keeps the best of N per cell). workers=4 model calls run side by side. With `--cards`
+(generation frame, PR 3) the context node first holds (GraphHold) until the event's cards are approved.
 
 The nodes are in graphnodes.py (plain Python; every check is the existing code). This module is the LangGraph wiring,
 the SQLite checkpointer next to agent.db (graph.db) and the command line. LangGraph is needed here only (Python 3.14 on
@@ -376,6 +378,7 @@ def _config(args):
                   timeout=getattr(args, 'timeout', None), workers=getattr(args, 'workers', 4),
                   second_route=getattr(args, 'second_route', None) or graphnodes.SECOND_ROUTE,
                   drafts=getattr(args, 'drafts', None) or 1, draft_base=getattr(args, 'draft_base', None) or 0,
+                  require_cards=bool(getattr(args, 'cards', False)),
                   heroines=[h for h in (getattr(args, 'heroines', None) or '').split(',') if h] or None)
 
 
@@ -405,6 +408,8 @@ def build_parser():
             s.add_argument('--drafts', type=int, default=1, help='independent drafts per heroine and beat (default 1; more: best of N by review)')
             s.add_argument('--draft-base', type=int, default=0, help='the first draft number / sample index (a fresh base asks for new drafts)')
             s.add_argument('--second-route', default=None, help=f'second review route (default {graphnodes.SECOND_ROUTE})')
+            s.add_argument('--cards', action='store_true',
+                           help='generation frame: hold until the event\'s cards are approved (card decide)')
         if name == 'run':
             s.add_argument('--dry-run', action='store_true', help='context and packets only: no model call, no record')
             s.add_argument('--fresh', action='store_true', help='a new thread even for the same inputs (all caches still hit)')

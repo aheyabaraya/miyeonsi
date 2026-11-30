@@ -477,8 +477,8 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | ID | 요구 | 출처 | 기능 | 상태 | 확인 |
 |---|---|---|---|---|---|
 | FR-MCX-01 | 관계 이름은 F134 표 하나(모두 같은 5행)에서 나오고 패킷·검토·읽기·사이트가 같은 함수(`relations.spec`)로 읽는다. 말투 수준 판정은 바뀌지 않는다 | F134 | FS-MCX-01 | 충족(PR 1: 표와 제공 함수. 읽는 쪽은 PR 4·5·7) | `db/tests/test_relation_table.py`(마이그레이션 내리기·올리기와 내보내기 해시, 시드 CHECK, `spec`·첫 만남 전, `stages.csv`, 지금 패킷의 관계 블록, 말투 보고 바이트 같음), `voice relations --check` |
-| FR-MCX-02 | 카드는 모델이 초안하고 사람이 승인한다. 카드는 점수를 정하지 않으며 편함/부담 방향이 `ruleDelta`와 어긋나면 사람에게 간다 | F135 | FS-MCX-02·03 | 부분(PR 2: 방향 검사·승인 길. 모델 초안은 PR 3) | `db/tests/test_generation_frame_storage.py` `CardContract`·`CardQueueAndPromote`(C005·C006, 검사 실패 카드 승인 거절 K005), PR 3 실제 7월 |
-| FR-MCX-03 | 엉킨 선택지(7월 b3 선택지 b)는 선택지 카드에서 `tangled`로 걸리고 그 선택지의 줄 생성이 멈춘다 | F135, F148 | FS-MCX-03 | 미충족(설계) | PR 3 7월 실행 |
+| FR-MCX-02 | 카드는 모델이 초안하고 사람이 승인한다. 카드는 점수를 정하지 않으며 편함/부담 방향이 `ruleDelta`와 어긋나면 사람에게 간다 | F135 | FS-MCX-02·03 | 충족(PR 2: 방향 검사·승인 길, PR 3: 모델 초안·사람 결정에서 멈춤) | `db/tests/test_generation_frame_storage.py` `CardContract`·`CardQueueAndPromote`(C005·C006, 검사 실패 카드 승인 거절 K005), PR 3 실제 7월 |
+| FR-MCX-03 | 엉킨 선택지(7월 b3 선택지 b)는 선택지 카드에서 `tangled`로 걸리고 그 선택지의 줄 생성이 멈춘다 | F135, F148 | FS-MCX-03 | 충족(PR 3) | `test_card_stage`(보류 선택지는 줄 그래프 계획에서 빠짐), PR 3 7월 실제 실행 |
 | FR-MCX-04 | 줄 생성 입력은 상황(카드·대본·관계)과 성격(페르소나 요약·말투) 두 가지이고, 반응 형태 목록은 지침 문장이 아니라 계약 칸이다 | F135 | FS-MCX-04 | 미충족(설계) | PR 4 프롬프트·패킷 시험 |
 | FR-MCX-05 | 한 호출은 히로인 하나 × 사건 전체이고 히로인을 섞지 않는다. 저장은 칸마다다 | F136 | FS-MCX-05 | 미충족(설계) | PR 4 `test_line_graph`, A/B 보고 |
 | FR-MCX-06 | 비트에 선 히로인 모두의 줄을 만들고, 말로 반응할 2명은 런타임이 고른다 | F137, EV35 | FS-MCX-06 | 미충족(설계) | PR 6 `test_scene_fill_flow`, 런타임 시험 |

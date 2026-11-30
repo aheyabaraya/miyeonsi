@@ -78,11 +78,25 @@ def _key(card):
 
 
 def insert_draft(conn, card, findings, author, *, run_id=None, input_hash=None, context_hash=None, revision_of=None,
-                 at=None):
-    """Store one draft with its check result. Returns the card_id."""
+                 at=None, replace_pending=False):
+    """Store one draft with its check result. Returns the card_id.
+
+    replace_pending (the card stage's model drafts): a pending draft of the same card with the same content is kept
+    (its findings refreshed) instead of a duplicate row, and an older pending model draft of the same card is
+    superseded by the new one, so the person deciding sees one current draft per card. Decided rows never change."""
     kind, event_id, beat_id = _key(card)
     if not event_id or (kind == 'option_card' and not beat_id):
         raise AgentqError('K001', 'a card needs gameEventID (and beatID for an option card)')
+    if replace_pending:
+        h = contract.card_hash(card)
+        same = conn.execute("SELECT card_id FROM card_candidate WHERE review_status='pending' AND kind=? AND event_id=? "
+                            "AND beat_id IS ? AND card_hash=? AND author=?", (kind, event_id, beat_id, h, author)).fetchone()
+        if same is not None:
+            conn.execute('UPDATE card_candidate SET draft_json=?, check_status=?, check_findings_json=? WHERE card_id=?',
+                         (canonical(card), contract.status(findings), canonical(findings), same['card_id']))
+            return same['card_id']
+        conn.execute("UPDATE card_candidate SET review_status='superseded' WHERE review_status='pending' AND kind=? AND "
+                     "event_id=? AND beat_id IS ? AND author=?", (kind, event_id, beat_id, author))
     cur = conn.execute(
         'INSERT INTO card_candidate (kind, event_id, beat_id, contract, draft_json, card_hash, check_status, '
         'check_findings_json, input_hash, context_hash, run_id, revision_of, author, created_at) '
@@ -419,6 +433,11 @@ def cmd_card(ctx, args):
     conn = store.open_agent_db(ctx.agent_db)
     try:
         action = args.card_command
+        if action == 'gen':
+            conn.close()
+            from . import cardgen
+            return cardgen.cmd_card_gen(ctx, args.event, args.canned, args.record, args.timeout, args.workers,
+                                        not args.no_review, args.report)
         if action == 'add':
             card = json.loads(pathlib.Path(args.file).read_text(encoding='utf-8'))
             event_card = None
@@ -478,3 +497,32 @@ def cmd_card(ctx, args):
         raise AgentqError('A001', f'unknown card command: {action}')
     finally:
         conn.close()
+
+
+# ------------------------------------------------------------------------------------------------ line graph gate
+
+def gate(conn, game_event_id):
+    """What the line graph needs before it writes lines for an event (README 5.2, 17 PR 3): the approved event card and
+    an approved option card bound to it for every decision beat. Returns {'ready', 'missing', 'eventCard', 'optionCards',
+    'held'}: `held` lists the options whose fit is not ok; their lines hold (GraphHold) until a person fixes the option
+    or the event and the cards are redone."""
+    event = approved(conn, 'event_card', game_event_id)
+    missing, options, held = [], {}, []
+    if event is None:
+        missing.append(f'event card of {game_event_id}')
+        return {'ready': False, 'missing': missing, 'eventCard': None, 'optionCards': {}, 'held': []}
+    event_card = card_of(event)
+    for beat in event_card.get('beats', ()):
+        if beat.get('kind') != 'beat' or not beat.get('choiceID'):
+            continue
+        row = approved(conn, 'option_card', game_event_id, beat['beatID'])
+        if row is None or card_of(row).get('eventCardHash') != event['card_hash']:
+            missing.append(f'option card of {beat["beatID"]}')
+            continue
+        card = card_of(row)
+        options[beat['beatID']] = {'cardID': row['card_id'], 'cardHash': row['card_hash']}
+        held += [{'beatID': beat['beatID'], 'optionID': o['optionID'], 'fit': o['fit'], 'fitReason': o.get('fitReason')}
+                 for o in card.get('options', ()) if o.get('fit') != 'ok']
+    return {'ready': not missing, 'missing': missing,
+            'eventCard': {'cardID': event['card_id'], 'cardHash': event['card_hash']}, 'optionCards': options,
+            'held': held}

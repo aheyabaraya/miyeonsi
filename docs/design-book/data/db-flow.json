@@ -1,6 +1,6 @@
 {
  "_about": "Node graph of the production-DB flow shown by docs/design-book/db-graph.html. Update in the same PR whenever a tool, file, check code or data path changes (docs/process/DESIGN_REVIEW_PROCESS.md). text is Markdown.",
- "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review) · 원고 검토 관문(gate review → 사람 결정 CLI·협업 → gate promote → 원고, DB-06 manuscript_promote) · 관계 원본 relations.json · --route(Grok·Claude) · trial · 2026-11-28 배포 빈 설정 막기(SITE_CONFIG_EMPTY) · −5 반응 두 검토 경로(needs_second_review) · 2026-11-28 사건 표(event-table.json)와 히로인 첫 만남 사건 세이라(cast.12) 한 바퀴: scene-gen → 원고 → generate → gate review·read → 협업 → 시드 · 2026-11-28 편집자 읽기 국소 수정(localedit, editor_reading.v3, 모든 판 함께, 행동 진술 sameAction, revise_rejected_overedit) · 모델 맥락 editing-rules(읽기·생성 같은 글) · 생성 프롬프트 v6(−5 서운함) · gate withdraw · 2026-11-28 등록 명령(register heroine/event: 사건 표 → 템플릿 → 줄 껍데기 → 관계 원본 → 재생성 → 저장 호환 초안) · 사전 점검 한 줄(db.tools.verify) · 협업 사이트 장 규칙이 사건 표에서 나옴(collab_chapters 조회표, chapters check/sync) · 줄 그래프(2026-11-29): 사건 하나 → 히로인 반응 대사 전부(LangGraph, 호출 수 노드별 기록; 기본 길은 v5 때의 길: v5 프롬프트·초안 하나·검토는 걸러내기(실패는 한 번 다시 쓰기, 점수 ≤ 3은 사람 확인)·읽기 v7 = v1의 글, 묶지 않음; 호출·시간·토큰·캐시 적중 기록) · 검토 v3(점수 계급마다 기준, 자연스러움 축) · graph_run·graph_step·graph_candidate · 후보 unit_kind · 읽기 필터(현재 프롬프트 v7) · decidedBy · 2026-11-30 설계 PR 0(계획, 점선): F134 관계 표 · 카드 단계(사건 카드 → 선택지 카드) · 카드 저장 · 줄 맥락 contextHash(히로인 × 사건 1회, 검토·읽기 같은 해시) · 변형 키 길(stage · given → variant_for) · DB-09·10 계획 · 2026-11-30 PR #67 검토 반영: F149~F157 확인, carryIn(F158), 사건 본문 계획·발화 계획·beat_line·히로인 순서(F159), 승인 카드는 시드 표 event_card·option_card · F151 두 번째 고침: 선배·조교 고려는 relationRead로 생성(relation_consideration 없음) · 2026-11-30 생성 틀 PR 1: F134 관계 표 구현(마이그레이션 015 · 시드 판 16 · relations.spec의 relationStages·currentRelation · stages.csv relation_ko 열, 지금 패킷 v5·v7 입력 해시 그대로) · 2026-11-30 생성 틀 PR 2: 저장 기초 + 결정적 검사(마이그레이션 016 · 시드 판 17 · 시드 event_card·option_card · agent DB card_candidate · card decide·promote(approval_job card_promote) · 카드 검사 C001~C012(yeardb check에서도) · agent DB 판 4 칸 키(unit_kind·slot_id·variant_key, beat_line·entry_line·aside) · 계산기 reach: ranges 입구 행 carry_in, count 축별 칸 수 · impact production-only)",
+ "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review) · 원고 검토 관문(gate review → 사람 결정 CLI·협업 → gate promote → 원고, DB-06 manuscript_promote) · 관계 원본 relations.json · --route(Grok·Claude) · trial · 2026-11-28 배포 빈 설정 막기(SITE_CONFIG_EMPTY) · −5 반응 두 검토 경로(needs_second_review) · 2026-11-28 사건 표(event-table.json)와 히로인 첫 만남 사건 세이라(cast.12) 한 바퀴: scene-gen → 원고 → generate → gate review·read → 협업 → 시드 · 2026-11-28 편집자 읽기 국소 수정(localedit, editor_reading.v3, 모든 판 함께, 행동 진술 sameAction, revise_rejected_overedit) · 모델 맥락 editing-rules(읽기·생성 같은 글) · 생성 프롬프트 v6(−5 서운함) · gate withdraw · 2026-11-28 등록 명령(register heroine/event: 사건 표 → 템플릿 → 줄 껍데기 → 관계 원본 → 재생성 → 저장 호환 초안) · 사전 점검 한 줄(db.tools.verify) · 협업 사이트 장 규칙이 사건 표에서 나옴(collab_chapters 조회표, chapters check/sync) · 줄 그래프(2026-11-29): 사건 하나 → 히로인 반응 대사 전부(LangGraph, 호출 수 노드별 기록; 기본 길은 v5 때의 길: v5 프롬프트·초안 하나·검토는 걸러내기(실패는 한 번 다시 쓰기, 점수 ≤ 3은 사람 확인)·읽기 v7 = v1의 글, 묶지 않음; 호출·시간·토큰·캐시 적중 기록) · 검토 v3(점수 계급마다 기준, 자연스러움 축) · graph_run·graph_step·graph_candidate · 후보 unit_kind · 읽기 필터(현재 프롬프트 v7) · decidedBy · 2026-11-30 설계 PR 0(계획, 점선): F134 관계 표 · 카드 단계(사건 카드 → 선택지 카드) · 카드 저장 · 줄 맥락 contextHash(히로인 × 사건 1회, 검토·읽기 같은 해시) · 변형 키 길(stage · given → variant_for) · DB-09·10 계획 · 2026-11-30 PR #67 검토 반영: F149~F157 확인, carryIn(F158), 사건 본문 계획·발화 계획·beat_line·히로인 순서(F159), 승인 카드는 시드 표 event_card·option_card · F151 두 번째 고침: 선배·조교 고려는 relationRead로 생성(relation_consideration 없음) · 2026-11-30 생성 틀 PR 1: F134 관계 표 구현(마이그레이션 015 · 시드 판 16 · relations.spec의 relationStages·currentRelation · stages.csv relation_ko 열, 지금 패킷 v5·v7 입력 해시 그대로) · 2026-11-30 생성 틀 PR 2: 저장 기초 + 결정적 검사(마이그레이션 016 · 시드 판 17 · 시드 event_card·option_card · agent DB card_candidate · card decide·promote(approval_job card_promote) · 카드 검사 C001~C012(yeardb check에서도) · agent DB 판 4 칸 키(unit_kind·slot_id·variant_key, beat_line·entry_line·aside) · 계산기 reach: ranges 입구 행 carry_in, count 축별 칸 수 · impact production-only) · 2026-11-30 생성 틀 PR 3: 카드 단계(card gen: event_card.v1 → event_body_plan.v1 → option_card.v1 → card_review.v1, 사건마다 차례로·사건끼리 나란히, 입력 해시 캐시, 사람 결정에서 멈춤) · 줄 그래프 --cards(카드 승인 전 GraphHold, fit이 ok가 아닌 선택지는 줄을 만들지 않음)",
  "columns": [
   20,
   270,
@@ -1414,7 +1414,7 @@
      "type": "db"
     }
    ],
-   "text": "`python3.14 -m db.tools.agentq.graph run --event <사건 ID>`. 기존 검사를 한 번도 다시 쓰지 않고 감싼다. 노드: context(고정 해시) → generate(**히로인 × 비트마다 초안 하나**, 호출마다 1회, 나란히: 장면 패킷 v3(규칙 점수가 없는 선택지는 뺌), **`heroine_reaction.v5` 프롬프트 그대로**) → checks(형식·말투·점수·꼬리표) → [retry_format: 형식이 틀린 호출은 오류를 정정 문단으로, 길 실패는 같은 입력으로 최대 1회] → review(**사건 1회**, `manuscript_gate.v3`: 점수 계급 +5·0·−5마다 다른 `tone` 기준 + 자연스러움 축; **걸러내기만**) → [review_second: −5만 Claude 1회, F127] → select(걸러내기: 검토가 fail한 줄을 한 번 다시 쓰게 함; `--drafts N` 선택일 때만 칸마다 가장 나은 초안 고르기) → read(**후보마다 1회**, `editor_reading.v7` = v5 때의 읽기 `editor_reading.v1`의 글, 말투 판마다 고친 줄, 말투 재검사; 수정은 사이트의 제안 줄) → [regen_line: 어떤 초안도 검사를 못 넘은 칸·검토가 fail한 줄·읽기가 reject한 줄을 한 번만 다시 쓰기] → export(`gate export`) → human(LangGraph 중단) → promote(`gate promote` job → seed-scenes → yeardb export → verify). 호출·시간·토큰·캐시 적중은 `graph_step`에 남고 보고의 `EFFICIENCY`가 보인다. 체크포인트는 `agent.db` 옆 `graph.db`이고 같은 입력은 입력 해시 캐시라 모델을 다시 부르지 않는다. 스테이지 분할 비트와 규칙 점수가 없는 선택지는 만들지 않는다(보고에 `NOT_GENERATED`). 사건 한 번 생성(v7)·읽기(v4)와 초안 셋 고르기는 줄이 덜 자연스러워 되돌렸고 선택 길로 남아 있다."
+   "text": "`python3.14 -m db.tools.agentq.graph run --event <사건 ID>`. 기존 검사를 한 번도 다시 쓰지 않고 감싼다. 노드: context(고정 해시) → generate(**히로인 × 비트마다 초안 하나**, 호출마다 1회, 나란히: 장면 패킷 v3(규칙 점수가 없는 선택지는 뺌), **`heroine_reaction.v5` 프롬프트 그대로**) → checks(형식·말투·점수·꼬리표) → [retry_format: 형식이 틀린 호출은 오류를 정정 문단으로, 길 실패는 같은 입력으로 최대 1회] → review(**사건 1회**, `manuscript_gate.v3`: 점수 계급 +5·0·−5마다 다른 `tone` 기준 + 자연스러움 축; **걸러내기만**) → [review_second: −5만 Claude 1회, F127] → select(걸러내기: 검토가 fail한 줄을 한 번 다시 쓰게 함; `--drafts N` 선택일 때만 칸마다 가장 나은 초안 고르기) → read(**후보마다 1회**, `editor_reading.v7` = v5 때의 읽기 `editor_reading.v1`의 글, 말투 판마다 고친 줄, 말투 재검사; 수정은 사이트의 제안 줄) → [regen_line: 어떤 초안도 검사를 못 넘은 칸·검토가 fail한 줄·읽기가 reject한 줄을 한 번만 다시 쓰기] → export(`gate export`) → human(LangGraph 중단) → promote(`gate promote` job → seed-scenes → yeardb export → verify). 호출·시간·토큰·캐시 적중은 `graph_step`에 남고 보고의 `EFFICIENCY`가 보인다. 체크포인트는 `agent.db` 옆 `graph.db`이고 같은 입력은 입력 해시 캐시라 모델을 다시 부르지 않는다. 스테이지 분할 비트와 규칙 점수가 없는 선택지는 만들지 않는다(보고에 `NOT_GENERATED`). 사건 한 번 생성(v7)·읽기(v4)와 초안 셋 고르기는 줄이 덜 자연스러워 되돌렸고 선택 길로 남아 있다. **생성 틀 PR 3:** `--cards`면 context 노드가 먼저 `cards.gate`를 본다: 승인된 사건 카드와 그 해시에 묶인 선택지 카드가 선택 비트마다 없으면 `GRAPH_HOLD cards: …`(모델 호출 없음), 있으면 카드 해시를 고정 해시에 넣고 `fit`이 ok가 아닌 선택지를 `notGenerated`로 뺀다."
   },
   {
    "id": "graphrec",
@@ -1467,26 +1467,25 @@
    "col": 1,
    "y": 1280,
    "title": "카드 단계",
-   "sub": "carryIn → 사건 카드 → 본문 계획 → 선택지 카드 · 계획 PR 3",
+   "sub": "card gen · 사건 카드 → 본문 계획 → 선택지 카드 → 카드 검토 · 구현 PR 3",
    "kind": "agent",
-   "planned": true,
    "in": [
     {
      "label": "뼈대·장면·원고",
      "type": "src"
     },
     {
-     "label": "규칙 점수·닿는 감정",
+     "label": "규칙 점수·닿는 감정 · carryIn",
      "type": "check"
     }
    ],
    "out": [
     {
-     "label": "카드 초안",
+     "label": "카드 초안(대기)",
      "type": "agent"
     }
    ],
-   "text": "**계획(F135·F136·F155·F158·F159).** 물려받는 맥락 `carryIn`(앞 사건이 끝난 모습, 히로인별 닿는 지난 결론·끝 감정·꺼낼 수 있는 기억·관계 범위)을 받아 사건 카드 `event_card.v1`(진행과 비트 사이 넘김 `handsOff`·장면 목적·감각·히로인별 상태와 바람)을 초안하고, 사건 본문 계획(사건 1회)이 서술·선택지 글·발화 계획(차례마다 말할 자리와 요지, 히로인 말 글 없음)을 쓴다. 선택지 카드 `option_card.v1`(비트 하나 × 등장 히로인 모두: 선택 앞 발화 `leadIn`, 플레이어 행동, `fit` ok · tangled · off_scene, 히로인마다 묻는 것·편함/부담·이유)이 뒤따른다. 여러 사건을 한꺼번에 돌릴 수 있다. 카드는 점수를 정하지 않는다(`ruleDelta` 읽기 전용). 카드 검사: 편함/부담 방향 = `ruleDelta`, `fit`이 ok가 아니면 줄 생성 멈춤(7월 b3 b를 여기서 잡음), `leadIn` = 발화 계획."
+   "text": "**구현됨(생성 틀 PR 3, F135·F136·F155·F158·F159).** `python3 db/tools/agentq.py card gen --event <시드 사건> [--event …]`. 사건마다 차례로 네 번: ① `event_card.v1` — `carryIn` 요약·진행(비트마다 `happens`·`handsOff`)·목적·감각·히로인별 상태와 바람(결정적 칸: 비트 목록·해시·`carryIn` 값·비트마다 관계 이름은 `cards.deterministic`에서 스크립트가 넣음); ② `event_body_plan.v1` — 발화 계획: 원고 본문 줄마다 고정 차례 ID(`<비트>.t20`, `.t40` …)와 요지, 진행에 필요하면 새 차례(빈 홀수 열 `t10`·`t30` …), 새 서술 차례의 서술 글, 글 없는 선택지의 선택지 글(히로인 말 글은 쓰지 않음); ③ `option_card.v1` — 선택 비트마다 플레이어 행동·`fit`(+이유)·히로인별 묻는 것·편함/부담·이유(`leadIn`과 규칙 칸은 스크립트가 복사); ④ `card_review.v1` — 걸러내기만: 걸린 카드에 보류 찾은 것 K101. 답은 패킷과 대조(K2xx)하고 카드마다 계약·저장소 검사 뒤 `card_candidate`에 대기로 넣는다. 같은 입력은 `agent_run` 캐시로 다시 부르지 않는다. 사건끼리는 나란히(`--workers`). 사람 결정(`card decide`)에서 멈추고, 줄 그래프는 `--cards`일 때 카드 승인 전 `GraphHold`, `fit`이 ok가 아닌 선택지(7월 b3 b)는 줄을 만들지 않는다. 모델은 등록부 binding(grok-4.6 xhigh) 그대로."
   },
   {
    "id": "cardstore",
