@@ -1445,7 +1445,7 @@ flowchart TB
 
 ## 공유 모델 맥락 · 확장 생성 틀 구조 (설계 PR 0, 2026-11-30, Founder 검토 반영) · 기준 `514a1e2`
 
-설계로 시작했고 구현 PR이 하나씩 채운다: PR 1 관계 표, **PR 6 변형과 본문 줄을 게임까지**(원고 `variants`·`turn`, 마이그레이션 017·시드 판 18, 내보내기 접기, EV35 반응 줄, 게임의 감정 이동, `variant_for`, 세이브 판 7, DB-10, 단계 비트 여럿; 설계도 [`#frame-game`](design-book/parts/frame-game.md)), **PR 2 저장 기초 + 결정적 검사**(시드 카드 표·`card_candidate`·`card promote`·카드 검사·agent DB 판 4 칸 키·계산기 `carry_in`·축별 칸 수, 모델 호출 없음). 설계서: [generation-frame](design/generation-frame/README.md). 설계도: [`#model-context`](design-book/parts/model-context.md). 원칙: 규칙의 정본은 하나(점수는 `rules.score`), 콘텐츠와 진행 상태 분리(카드는 제작 자료, 게임으로 가지 않음), ID는 의미 보존(변형은 같은 노드 안), 표시와 복원은 보상이 아님(변형 고르기는 읽기 전용).
+설계로 시작했고 구현 PR이 하나씩 채운다: PR 1 관계 표, **PR 9 DB-09 닫기**(플레이 거울 표 은퇴, 마이그레이션 018·시드 판 19; 설계도 [`#frame-mirror`](design-book/parts/frame-mirror.md)), **PR 6 변형과 본문 줄을 게임까지**(원고 `variants`·`turn`, 마이그레이션 017·시드 판 18, 내보내기 접기, EV35 반응 줄, 게임의 감정 이동, `variant_for`, 세이브 판 7, DB-10, 단계 비트 여럿; 설계도 [`#frame-game`](design-book/parts/frame-game.md)), **PR 2 저장 기초 + 결정적 검사**(시드 카드 표·`card_candidate`·`card promote`·카드 검사·agent DB 판 4 칸 키·계산기 `carry_in`·축별 칸 수, 모델 호출 없음). 설계서: [generation-frame](design/generation-frame/README.md). 설계도: [`#model-context`](design-book/parts/model-context.md). 원칙: 규칙의 정본은 하나(점수는 `rules.score`), 콘텐츠와 진행 상태 분리(카드는 제작 자료, 게임으로 가지 않음), ID는 의미 보존(변형은 같은 노드 안), 표시와 복원은 보상이 아님(변형 고르기는 읽기 전용).
 
 ### 책임
 맡는 것: 물려받는 맥락(`carryIn`)의 조립, 카드 계약과 카드 단계(사건 카드 → 사건 본문 계획 → 선택지 카드 → 검사 → 사람 승인 → `card promote`), 줄 맥락의 조립과 `contextHash`·`scriptHash`, 한 사건 안의 히로인 순서, 히로인 × 사건 생성 단위, 변형 키(생성 → agent DB → 사이트 → 승격 → 시드 → 내보내기 → 런타임), 관문이 같은 맥락을 읽게 하는 것, 본문 생성 단위의 나눔, 콘텐츠 열의 세이브 영향 분류(DB-10).
@@ -1489,6 +1489,7 @@ flowchart TB
 | EV35 반응 줄 **(구현됨, PR 6)** | `seed-scenes`(히로인마다 반응 항목 → `event_line.reaction_cast_id`), 표 `rule_reaction_speaker` | `yeardb export` → `reactionOf`, `rules.reactionSpeakers` → `p2_core._choose_speakers` | 선택지 × 히로인마다 반응 줄 하나(DB 고유 색인 = 런타임 검사). 반응 줄이 있을 때만 `reactionSpeakers`를 낸다 |
 | DB-10 내보내기 경로 **(구현됨, PR 6)** | `db/tools/yeardb/export_paths.py` `EXPORT_PATHS` | `yeardb export-paths --check`(verify), `impact` | 콘텐츠 열마다 경로 → `FIELD_CLASSES`(S·T·D), 배우 파일, 순서만, production-only. JSON 열은 키마다. 빠진 열·미분류 경로는 D001 |
 | 승격 슬롯 **(구현됨, PR 6)** | `gate.cell_key`·`manuscript_slot` | `gate promote`·`revert`·`verify` | 칸 키 (단위 종류, 사건, 비트, 자리, 배역, 변형 키). 키 있는 반응 → 기본 반응 항목의 `variants`, `beat_line` → `turn`이 같은 본문 줄(차례 순서로 끼움), 다른 단위는 아직 승격하지 않음(G021) |
+| 세이브 정의 **(DB-09 닫음, PR 9)** | `save_contract.py`(판·분류·이전), `p2_core.validate_state` | 게임 불러오기·저장, `save_compat.py` | 한 곳. 제작 DB 스키마의 플레이 거울 16표·`v_casanova_eye`는 마이그레이션 018(시드 판 19)로 은퇴. SQL로 볼 일이 생기면 검증기를 따라 푸는 읽기 전용 도구를 그때 |
 | 카드 검사 결과 **(PR 2)** | `yeardb/cards.py`(계약) + `agentq/cards.py`(저장소) | `card_candidate.check_status`·`check_findings_json`, `yeardb check` | 찾은 것 `{code, severity fail·hold, where, message}`. C001 모양·C002 값·C003 해시 묶음·C004 `leadIn`·C005 `feel`↔`ruleDelta`·C006 초점 닫힘·C007 `fit` 보류·C008 유형 글자·점수 말·C009 차례 ID·말할 자리·C010 히로인 목록·C011 입력 낡음·C012 결정적 칸 다름 |
 | 축별 칸 수 **(PR 2)** | `eventsys count` | 규모 판단(9.3절) | `axis_cells`: 사건마다 `base`·`given`·`stage`·`stageGiven`·`total` |
 

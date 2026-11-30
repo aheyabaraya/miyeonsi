@@ -109,6 +109,7 @@ def steps():
         Step('unit: line graph (python3.14)', ['db/tests/test_line_graph.py'], parse=_test, tests=True,
              python=PYTHON_GRAPH),
         Step('unit: generation frame game (PR 6)', ['db/tests/test_generation_frame_game.py'], parse=_test, tests=True),
+        Step('unit: retire play mirror (PR 9)', ['db/tests/test_retire_play_mirror.py'], parse=_test, tests=True),
     ]
     for name, path in (('phase9 scene_fill_flow', 'tests/phase9/test_scene_fill_flow.py'),
                        ('phase9 event_flow', 'tests/phase9/test_event_flow.py'),
