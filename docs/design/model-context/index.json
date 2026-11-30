@@ -1,6 +1,6 @@
 {
  "schema": "miyeonsi.model_context.v1",
- "packHash": "e8a03d461cc7c56597f41726917e26558b416768d3d3e964a2f226f94194fca1",
+ "packHash": "1b91772d9d4fe973cfc3198500d627cc86abe0f92fcbc263249da4bf8b86831b",
  "sources": [
   {
    "id": "gdd.extracted",
@@ -14,8 +14,8 @@
    "id": "master-plan",
    "group": "rules.decisions",
    "path": "docs/plans/2026-11-25-event-system-master-plan.md",
-   "sha256": "1761ce733c37967d0564f62af315c761d15fa56fd9e703e045ba5ce75c5aa05c",
-   "bytes": 69068,
+   "sha256": "1de713fc12bdda0a0d95efdaaa4f64259129f016153d1f0cfd592e49af26eab2",
+   "bytes": 70858,
    "note": "F표. F33–F43(말투 전환), F42(루아), F72·F91(나츠 동기), F132(16명 미리 지정) 포함."
   },
   {

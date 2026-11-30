@@ -10,7 +10,9 @@ two inputs, situation and personality, as the seven blocks of line_context.v1, o
   3 relation      the F134 table (five rows, the same for everyone) + her relation kind, the month and her stage range
                   in this event: data only, no sentence (F151)
   4 event card    the approved event card, her carryIn first
-  5 option cards  per decision beat: leadIn, the player's act, fit, and her part only
+  5 option cards  per decision beat: leadIn, the player's act, fit, and her part only: what it asks, why, and the
+                  rule facts ruleDelta, emotion and reachableEmotions (option_card.v2, F173; the score gives the
+                  direction, since an option often lights no emotion)
   6 script        the event in play order: narration, the earlier heroines' lines already written (their checked
                   drafts of this run, else the manuscript), turns not written yet as the plan's gist; her own
                   manuscript lines are left out (shown as the plan's gist)
@@ -51,6 +53,8 @@ FORM_IDS = {f['id'] for f in REACTION_FORMS}
 UNIT_ORDER = ('entry_line', 'beat_line', 'reaction', 'conclusion')
 CONCLUSIONS = ('good', 'same', 'bad')
 RELATION_READ_MAX = 160
+# block 5, her part of an option card (option_card.v2): what the model wrote and the rule facts it explains
+HER_KEYS = ('asks', 'ruleDelta', 'emotion', 'reachableEmotions', 'why')
 TYPE_RE = re.compile(r'(?<![A-Za-z])[EI][SN][TF][JP](?![A-Za-z])')
 SCORE_RE = re.compile(r'[0-9]|점수|호감도')
 SLOT_TOKEN = re.compile(r'\{slot:(@[a-z]+)[^}]*\}')
@@ -79,6 +83,10 @@ def event_frame(ctx, game_event):
         option_cards = {b: cards.card_of(conn.execute('SELECT * FROM card_candidate WHERE card_id=?',
                                                       (v['cardID'],)).fetchone())
                         for b, v in gate['optionCards'].items()}
+        old = sorted(b for b, oc in option_cards.items() if oc['contract'] != contract.OPTION_CARD)
+        if old:      # F173: the line context reads the emotion facts of option_card.v2
+            raise LineHold('L002', f'option cards are not {contract.OPTION_CARD} (redraft with `card gen`): '
+                                   + ', '.join(old))
     finally:
         conn.close()
     ec = cardgen.event_context(ctx, game_event)
@@ -318,7 +326,7 @@ def block_option_cards(frame, cid):
         out.append({'beatID': beat_id, 'leadIn': oc['leadIn'],
                     'options': [{'optionID': o['optionID'], 'text': frame['ec']['options'][o['optionID']]['text'],
                                  'playerAct': o['playerAct'], 'fit': o['fit'], 'fitReason': o['fitReason'],
-                                 'her': {k: o['heroines'][cid][k] for k in ('asks', 'feel', 'why')}}
+                                 'her': {k: o['heroines'][cid][k] for k in HER_KEYS}}
                                 for o in oc['options'] if cid in o['heroines']]})
     return out
 

@@ -8,10 +8,12 @@
   2. event_body_plan.v1  the speech plan: every manuscript body turn (fixed turn IDs <beat>.t20, .t40, ...) with a gist,
                          plus new turns where the progression needs them (free odd keys t10, t30, ...); narration only
                          for the new narrator turns, option text only for options with no text. No heroine words;
-  3. option_card.v1      one option card per decision beat, every present heroine: playerAct, fit (+ reason), and per
-                         heroine asks / feel / why. leadIn and the rule facts (ruleDelta, closedByFocus, reachableGiven)
-                         are copied by the script;
-  4. card_review.v1      the review filters only: a flagged card gets a hold finding (K101) for the person who decides.
+  3. option_card.v2      one option card per decision beat, every present heroine: playerAct, fit (+ reason), and per
+                         heroine asks / why. leadIn and the rule facts (ruleDelta, closedByFocus, reachableGiven, and
+                         the emotion the rules light for her with the reachable ones, F173) are copied by the script;
+                         the packet gives the emotion definitions the game uses (emotions.csv); why explains the fact,
+                         it never decides it (v1 had a model-written feel, a three-value copy of ruleDelta);
+  4. card_review.v2      the review filters only: a flagged card gets a hold finding (K101) for the person who decides.
 
 Every reply is parsed (one narration line before the JSON is allowed, #66 lever 4), checked against its packet, and
 each card goes through the contract and repository checks (cards.check_repository) before it is queued as a pending
@@ -28,8 +30,10 @@ from .hashing import AgentqError, FormatError, canonical, input_hash, sha256_byt
 from . import cards, contracts, output, runner, store
 from .cards import contract
 
-PROMPTS = {'event_card': 'event_card.v1', 'event_body_plan': 'event_body_plan.v1', 'option_cards': 'option_card.v1',
-           'card_review': 'card_review.v1'}
+PROMPTS = {'event_card': 'event_card.v1', 'event_body_plan': 'event_body_plan.v1', 'option_cards': 'option_card.v2',
+           'card_review': 'card_review.v2'}
+# Reply schema per call: option_card.v2 answers without `feel` (schema 2); the other calls keep schema 1.
+REPLY_SCHEMA = {'option_cards': 2}
 OUTPUT_SCHEMA = 1
 PACKET_VERSION = 1
 EMOTION_KO = {'sulk': '삐짐', 'jealousy': '질투', 'hurt': '서운함', 'disappointment': '실망', 'wariness': '경계',
@@ -193,7 +197,7 @@ def parse_reply(text):
 
 def bundle_for(kind, packet, prompt_bytes, execution):
     bundle = {'packet': packet, 'prompt': {'templateID': PROMPTS[kind], 'sha256': sha256_bytes(prompt_bytes)},
-              'outputSchemaVersion': OUTPUT_SCHEMA, 'execution': execution}
+              'outputSchemaVersion': REPLY_SCHEMA.get(kind, OUTPUT_SCHEMA), 'execution': execution}
     return bundle, input_hash(bundle)
 
 
@@ -208,7 +212,8 @@ def _run_row(run_id, h, bundle, raw, receipt, status, errors):
             'native_session_id': receipt.get('native_session_id') if isinstance(receipt.get('native_session_id'), str) else None,
             'started_at': receipt.get('started_at'), 'ended_at': receipt.get('ended_at'),
             'exit_code': receipt.get('exit_code') if type(receipt.get('exit_code')) is int else None,
-            'raw_output_json': raw, 'raw_output_sha256': sha256_text(raw), 'output_schema_version': OUTPUT_SCHEMA,
+            'raw_output_json': raw, 'raw_output_sha256': sha256_text(raw),
+            'output_schema_version': bundle['outputSchemaVersion'],
             'format_status': status, 'format_errors_json': errors, 'ingested_at': utc_now()}
 
 
@@ -301,8 +306,9 @@ def _call(ctx, opts, kind, packet, validate, label, correction=None):
 
 
 def _head(obj, kind, h):
-    if obj.get('outputSchemaVersion') != OUTPUT_SCHEMA or obj.get('kind') != kind:
-        raise FormatError('K210', f'expected outputSchemaVersion {OUTPUT_SCHEMA} and kind {kind}')
+    want = REPLY_SCHEMA.get(kind, OUTPUT_SCHEMA)
+    if obj.get('outputSchemaVersion') != want or obj.get('kind') != kind:
+        raise FormatError('K210', f'expected outputSchemaVersion {want} and kind {kind}')
     if obj.get('packetHash') != h:
         raise FormatError('K211', 'packetHash mismatch')
 
@@ -453,10 +459,23 @@ def option_packet(ec, packet, event_card):
                                    'rule': {cid: det['facts'][(b['beatID'], o, cid)] for cid in casts}}
                                   for o in b['optionIDs']]})
     return {'packetVersion': PACKET_VERSION, 'event': {k: packet[k] for k in ('eventID', 'gameEventID', 'title', 'date')},
+            'emotionDefinitions': emotion_definitions(),
             'heroines': packet['heroines'], 'eventCardHash': contract.card_hash(event_card),
             'eventCard': {k: event_card[k] for k in ('carryIn', 'progression', 'purpose', 'senses', 'heroines',
                                                       'speechPlan')},
             'beats': beats}
+
+
+def emotion_definitions():
+    """The seven emotions as the game defines them (docs/design/event-system/data/emotions.csv: Korean name, when the
+    game lights it, the score it allows), and `none`: what the option card packet gives so `why` can explain the
+    emotion fact by the game's own criteria (F173)."""
+    import csv
+    path = pathlib.Path(__file__).resolve().parents[3] / 'docs/design/event-system/data/emotions.csv'
+    with path.open(encoding='utf-8-sig') as f:
+        rows = [{'id': r['emotion_id'], 'ko': r['ko'], 'litWhen': r['tag_on'], 'allowedScore': r['allowed_score']}
+                for r in csv.DictReader(f)]
+    return rows + [{'id': contract.NO_EMOTION, 'ko': '없음', 'litWhen': '위 어느 것에도 해당하지 않음', 'allowedScore': None}]
 
 
 def check_option_reply(opacket):
@@ -481,8 +500,8 @@ def check_option_reply(opacket):
                 if not isinstance(o['heroines'], dict) or sorted(o['heroines']) != casts:
                     raise FormatError('K232', f'{o["optionID"]}: heroines must be {",".join(casts)}')
                 for cid, part in o['heroines'].items():
-                    if not isinstance(part, dict) or set(part) != {'asks', 'feel', 'why'}:
-                        raise FormatError('K213', f'{o["optionID"]}.{cid} keys')
+                    if not isinstance(part, dict) or set(part) != {'asks', 'why'}:
+                        raise FormatError('K213', f'{o["optionID"]}.{cid} keys (asks, why)')
         return obj
     return validate
 
@@ -495,7 +514,7 @@ def assemble_option_cards(ec, event_card, opacket, reply):
         for o in b['options']:
             options.append({'optionID': o['optionID'], 'playerAct': o['playerAct'], 'fit': o['fit'],
                             'fitReason': o['fitReason'] if o['fit'] != 'ok' else (o['fitReason'] or None),
-                            'heroines': {cid: {'asks': part['asks'], 'feel': part['feel'], 'why': part['why'],
+                            'heroines': {cid: {'asks': part['asks'], 'why': part['why'],
                                                **det['facts'][(pb['beatID'], o['optionID'], cid)]}
                                          for cid, part in o['heroines'].items()}})
         out.append({'contract': contract.OPTION_CARD, 'gameEventID': det['gameEventID'], 'beatID': pb['beatID'],
@@ -576,7 +595,7 @@ def run_event(ctx, opts, game_event):
     if opts.get('review', True):
         keys = ['event'] + [oc['beatID'] for oc in option_cards]
         rpacket = {'packetVersion': PACKET_VERSION, 'eventPacket': packet, 'eventCard': event_card,
-                   'optionCards': option_cards}
+                   'optionCards': option_cards, 'emotionDefinitions': opacket['emotionDefinitions']}
         run4, reply4, c4 = call(ctx, opts, 'card_review', rpacket, check_review_reply(keys), f'card.{label}.review')
         review = {'run': run4, 'cards': reply4['cards']}
         flags = {c['card']: c['issues'] for c in reply4['cards'] if c['verdict'] == 'flag'}
