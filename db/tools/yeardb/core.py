@@ -312,7 +312,7 @@ def _pending_three_ids(pending):
 
 
 def check_f16_export(conn, pending=None):
-    """F160–F168. First view in code order, then lexicographic ID, raises CliError."""
+    """F160–F169. First view in code order, then lexicographic ID, raises CliError."""
     pending = pending or {}
     skip_events = _pending_three_ids(pending)
 

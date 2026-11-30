@@ -51,6 +51,8 @@ FIELD_CLASSES = (
     ('members[].canonicalMemberID', TEXT),
     # Member's source MBTI is provenance only; the game reads casts[].roleMBTI.
     ('members[].canonicalMBTI', DOC),
+    # Provenance the export writes when the seed has it (DB-10 classifies every exported column, F153).
+    ('members[].sourceVersion', DOC),
     ('casts[].gameCastID', STRUCTURE),
     ('casts[].roleMBTI', STRUCTURE),
     ('casts[].name', TEXT),
@@ -59,6 +61,7 @@ FIELD_CLASSES = (
     ('casts[].actorID', TEXT),
     ('casts[].displayOrder', TEXT),
     ('casts[].assignmentStatus', DOC),
+    ('casts[].assignmentKind', DOC),
     ('casts[].speechTiers', STRUCTURE),
     ('casts[].relation', TEXT),
     ('casts[].nameKey', TEXT),
