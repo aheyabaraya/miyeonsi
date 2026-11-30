@@ -190,6 +190,7 @@ erDiagram
 | `boundary` / `boundary_route` | 시험 뒤 경로 선택, 경로 피날레 | 기획서 14쪽, year.json `boundaries` |
 | `ending` | 경로별 happy·hidden·bad + 공통 조기 종료. `kind`에 `bad_early` | 기획서 14쪽, year.json `endings` |
 | `content_provenance` | 에이전트 승인이 쓴 시드 행의 출처. year.json으로 나가지 않음 | ingest |
+| `event_card` / `option_card` | 승인된 생성 틀 카드(사건 카드 하나, 선택 비트마다 선택지 카드). `agentq.py card promote`만 쓰고 `yeardb check`가 다시 검사한다. year.json으로 나가지 않음(마이그레이션 016, 시드 판 17) | F152, 생성 틀 PR 2 |
 | `location` / `quest` / `item` / `memory_fragment` | 방 허브: 장소, 퀘스트, 인벤토리, 나인기 기억 | 기획서 16–17쪽. 자리만, 아직 내보내지 않음 |
 
 ### 플레이 쪽 (Part B)
