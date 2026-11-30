@@ -391,7 +391,10 @@ def candidate_item(ctx, conn, cand, docs, seed_lines):
             'lines': _ordered(effective_lines(cand), rel['baseTier']), 'baseTier': rel['baseTier'],
             'ruleDelta': cand['rule_delta'], 'ruleTag': option.get('ruleTag', cand['emotion_tag']),
             'relation': rel, 'stages': pkt.get('affectionStage'), 'voice': _voice_effective(cand),
-            'voiceCodes': codes}
+            'voiceCodes': codes,
+            # Generation frame (design 4, 5.4): stored once generation PR 4-5 add the columns; None before.
+            'relationRead': run['relation_read'] if run is not None and 'relation_read' in run.keys() else None,
+            'scriptHash': cand['script_hash'] if 'script_hash' in cand.keys() else None}
 
 
 def ctx_lines_dir(ctx):
@@ -1315,6 +1318,12 @@ def queue(ctx):
                                    for r in state['reviews'] for f in json.loads(r['flags_json'])],
                          'reviewer': ', '.join(f'{r["provider"]}/{r["model"]}/{r["effort"]}' for r in state['reviews']) +
                                      (f' (second review missing: {",".join(state["missing"])})' if state['missing'] else '')},
+                # Generation frame PR 7 (design 9.1, 13.1): the cell and its variant key for the collab site, which
+                # reads them as the F134 relationship name (collab/site.py cell_view). The script assembler (PR 4-5)
+                # adds currentScriptHash beside scriptHash for the 「대본 바뀜」 mark.
+                'unitKind': cand['unit_kind'], 'slot': cand['slot_id'], 'variantKey': cand['variant_key'],
+                'stages': item['stages'], 'beforeFirstMeeting': bool(item['relation'].get('beforeFirstMeeting')),
+                'relationRead': item['relationRead'], 'scriptHash': item['scriptHash'],
                 'reading': _reading_item(rd) if rd is not None else None,
                 'decision': ({'decision': dec['decision'], 'by': dec['actor'], 'source': dec['source']}
                              if dec is not None and dec['review_id'] == review['review_id'] else None)})

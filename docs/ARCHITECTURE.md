@@ -1030,6 +1030,8 @@ flowchart LR
 
 v1 공개 번들의 Pyodide, Python 검사기, 말투 자료, GitHub `/api/propose`, `collab-inbox.yml`, Ren'Py 웹 게임 미리보기는 v2에서 사용하지 않는다. 사이트는 정적 HTML 미리보기다. Supabase와 Vercel 실제 운영 연결은 아직 검증하지 않았다. 상세 계약은 [협업 사이트 설계](design/collab-tool/README.md)와 [변경함 위키](wiki/data/collab-change-store.md)다.
 
+**생성 틀 PR 7 (2026-11-30):** 같은 `collab.site.v2`에 카드가 실린다. `--card-queue`(카드 대기열 내보내기)가 있으면 장에 `eventCard`, 선택 비트 장면에 `optionCard`가 붙고(없으면 지금 모양 그대로), 검토 항목에 칸·변형 키·관계 이름·`relationRead`·「대본 바뀜」이 붙는다. 카드 고침·결정은 `card.set`·`card.decision` 묶음으로 변경함에 가고 `collab pull --accept-cards`가 카드 대기열과 `card promote` job으로 넣는다. 계약 표는 「공유 모델 맥락 · 확장 생성 틀 구조」의 PR 7 행.
+
 ## F16 사건 런타임 구조 · 여러 비트 사건 (2026-11-27)
 
 ### 책임
@@ -1490,6 +1492,10 @@ flowchart TB
 | 런타임 기록 | `p2_core` | 변형 고르기, 세이브 | `occurrence.track[cid].emotion`, `reaction.given` → 세이브 판 7(더하기만) |
 | 카드 검사 결과 **(PR 2)** | `yeardb/cards.py`(계약) + `agentq/cards.py`(저장소) | `card_candidate.check_status`·`check_findings_json`, `yeardb check` | 찾은 것 `{code, severity fail·hold, where, message}`. C001 모양·C002 값·C003 해시 묶음·C004 `leadIn`·C005 `feel`↔`ruleDelta`·C006 초점 닫힘·C007 `fit` 보류·C008 유형 글자·점수 말·C009 차례 ID·말할 자리·C010 히로인 목록·C011 입력 낡음·C012 결정적 칸 다름 |
 | 축별 칸 수 **(PR 2)** | `eventsys count` | 규모 판단(9.3절) | `axis_cells`: 사건마다 `base`·`given`·`stage`·`stageGiven`·`total` |
+| 카드 대기열 내보내기 **(PR 7)** | `collab card-export`(agent DB를 읽기 전용 URI로 연다. 판 올리기·쓰기 없음) | `collab site --card-queue`, `deploy.sh` | `miyeonsi.card_queue.v1`: `items[]` = `cardID`·`kind`·`gameEventID`·`beatID`·`cardHash`·`checkStatus`·`findings`·`reviewStatus`(대기·승인만)·`revisionOf`·`author`·`createdAt`·`card`(초안 전체). `card_candidate` 표가 없는 옛 대기열은 빈 목록 |
+| 사이트 카드 블록 **(PR 7)** | `site_cards.blocks` | `site.public_data` → `data/site.json` → `app.js` | 장 `eventCard`·장면 `optionCard`. 카드 키마다 대기 초안(가장 새 것) → 없으면 승인 카드. 배열은 초안 순서 그대로라 사이트가 JSON 포인터로 칸을 가리킨다. 규칙 값·해시·출처·차례 ID·기억 키는 빼고, 검사는 코드·뜻·자리(카드 검토 K101만 글). `guard` 허용 목록(`eventCard`·`optionCard`·`cardFinding`·`carryIn`·`carryPrevious`·`carryHeroine`·`progressionStep`·`cardHeroine`·`speechTurn`·`cardOption`·`cardOptionHeroine`)과 값 모양 검사 |
+| 검토 항목의 칸 **(PR 7)** | `gate.queue`(더한 칸: `unitKind`·`slot`·`variantKey`·`stages`·`beforeFirstMeeting`, 열이 있으면 `relationRead`·`scriptHash`) + PR 4·5의 `currentScriptHash` | `site.cell_view` → 항목 `CELL_KEYS` | `variant_view`: 등록부(`variants.parse`)와 F134 표(`relations.relation_stages`)에서 `relationNameKo`·`variantKo`(「관계: 편한 친구 · 실제 0」)·`stage`·`given`. `scriptChanged` = 두 해시가 다 있고 다를 때. 빈 칸은 반응·없음·표시 없음 |
+| 카드 op **(PR 7)** | 사이트 → Supabase `collab_changes`(`card.set`·`card.decision`, 마이그레이션 `20261130000000_card_ops.sql`, 적용 전) | `collab pull --accept-cards`(`pull.card_batch`), `collab apply-changeset`(`part: cards`) → `card_ops.apply_rows` | `card.set {scene, cardID, cardHash, path, value}`(고칠 칸 `card_ops.EDITABLE`), `card.decision {scene, cardID, cardHash, decision approve·reject, note?}`. 카드마다 고친 판 하나(`revision_of`, `provenance.revisedBy`, 대기열 검사와 같은 검사, 보인 대기 초안 `superseded`) → 결정(같은 묶음에서 고친 카드는 고친 판에) → 승인 카드 `card promote` job. 결과 행 `CARD_STALE`·`CARD_PATH`·`CARD_MISSING`·`CARD_REFUSED`. 다른 변경과 섞인 묶음은 거절 |
 
 ### 정본과 다시 만드는 것
 정본: 사건 표·시드·원고(그대로), 시드 카드 표 `event_card`·`option_card`(마이그레이션 016, 시드 판 17, 내보내지 않음, 쓰는 길은 `card promote` 하나, `yeardb check`가 다시 검사), 관계 표 `stage_meaning`(새 열), `agent.db`의 후보·카드 초안·검토·읽기·결정. 다시 만드는 것: `stages.csv`의 `relation_ko` 열(시드에서, EV37: `python3 -m db.tools.voice relations --stages-csv`, 어긋나면 `relations --check` 실패), `year.json`·판 5 파일(내보내기), 모델 맥락 색인(`modelctx build`), 체크포인트·`graph_*`(증거).

@@ -110,15 +110,22 @@ def _git(*args):
     return subprocess.run(['git',*args],cwd=ROOT,check=True,capture_output=True,text=True).stdout.strip()
 
 
-def agentq_gate():
-    """(agentq gate module, context with the repository defaults), loaded the way `db/tools/agentq.py` loads it."""
+def agentq_ctx(name, ctx=None):
+    """(agentq.<name> module, context with the repository defaults unless `ctx`), loaded the way
+    `db/tools/agentq.py` loads the package (one module identity with the context's tools)."""
     import importlib, importlib.util
     spec = importlib.util.spec_from_file_location('agentq_cli', ROOT / 'db' / 'tools' / 'agentq.py')
     cli = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cli)
     package = cli._package()
-    ctx = package._ctx_from_args(package._build_parser().parse_args(['gate', 'list']))
-    return importlib.import_module('agentq.gate'), ctx
+    if ctx is None:
+        ctx = package._ctx_from_args(package._build_parser().parse_args(['gate', 'list']))
+    return importlib.import_module('agentq.' + name), ctx
+
+
+def agentq_gate():
+    """(agentq gate module, context with the repository defaults), loaded the way `db/tools/agentq.py` loads it."""
+    return agentq_ctx('gate')
 
 
 def review_batch(batch_rows, args, client, ctx=None, gate=None):
@@ -143,6 +150,35 @@ def review_batch(batch_rows, args, client, ctx=None, gate=None):
                                              'MIYEONSI_SEED_AUTHORITY=db-seed 필요).'})}
 
 
+def card_batch(batch_rows, args, client, ctx=None, cards=None, check=None, promote=None):
+    """Card edits and decisions (`card.set`, `card.decision`; card_ops): listed without --accept-cards (rows stay
+    new); applied with it into the card queue (a revision per edited card, then the decisions) and the approved cards
+    promoted into the seed by the card promote job. Never mixed with other changes in one batch."""
+    from db.tools.collab import card_ops
+    if any(row['op'] not in card_ops.OPS for row in batch_rows):
+        raise ValueError('카드 변경과 다른 변경이 한 묶음에 섞였습니다.')
+    for row in batch_rows:
+        op = row['new_value'] or {}
+        if op.get('op') != row['op'] or op.get('scene', row['scene_id']) != row['scene_id']:
+            raise ValueError('변경 행의 연산 또는 장면이 다릅니다.')
+        try:
+            card_ops.validate_op(op, 'row ' + str(row['id']))
+        except card_ops.CardOpError as exc:
+            raise ValueError(exc.message) from None
+    accept = bool(getattr(args, 'accept_cards', False)) and not args.dry_run and not args.no_apply
+    outcome, promoted = card_ops.apply_rows(ctx, batch_rows, accept=accept, cards=cards, check=check, promote=promote)
+    batch = batch_rows[0]['batch_id']
+    if accept:
+        if all(o['ok'] for o in outcome):
+            client.mark('collab_changes', batch, 'delivered', 'cards')
+        elif args.reject_failed:
+            client.mark('collab_changes', batch, 'rejected', '; '.join(o['message'] for o in outcome if not o['ok'])[:160])
+    return {'batch': batch, 'applied': accept and all(o['ok'] for o in outcome), 'cards': outcome, 'promote': promoted,
+            'author': batch_rows[0]['author'], 'note': batch_rows[0].get('note') or '',
+            **({} if accept else {'confirm': 'collab pull --accept-cards 로 카드 대기열에 넣고, 승인된 카드는 card promote job이 '
+                                             '시드에 씁니다(MIYEONSI_SEED_AUTHORITY=db-seed 필요).'})}
+
+
 def run(args, *, client=None, apply=None):
     from db.tools.collab import __main__ as core
     client = client or Client()
@@ -159,7 +195,14 @@ def run(args, *, client=None, apply=None):
             raise core.CheckFailure('PULL_DIRTY','가지 생성 전에 작업 트리를 정리해 주세요.')
         branch = 'collab/pull-' + datetime.datetime.now().strftime('%Y%m%d-%H%M')
         _git('switch','-c',branch)
+    from db.tools.collab import card_ops
     for batch,batch_rows in grouped.items():
+        if any(row['op'] in card_ops.OPS for row in batch_rows):
+            try:
+                results.append(card_batch(batch_rows, args, client))
+            except Exception as exc:
+                results.append({'batch':batch,'applied':False,'error':str(exc)})
+            continue
         if any(row['op'] == 'review.decision' for row in batch_rows):
             try:
                 results.append(review_batch(batch_rows, args, client))
