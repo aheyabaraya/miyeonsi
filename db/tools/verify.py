@@ -26,6 +26,8 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 RUNTIME = 'renpy/phase3-year-runtime'
 AGENT_DB = pathlib.Path('/Users/yuminseog/loom_hq/.work/miyeonsi-agent/agent.db')
+# The line graph (db/tools/agentq/graph.py) needs LangGraph, which is installed for this interpreter only.
+PYTHON_GRAPH = pathlib.Path('/opt/homebrew/bin/python3.14')
 PASS, FAIL, SKIP, HOLD = 'PASS', 'FAIL', 'SKIP', 'HOLD'
 
 
@@ -79,8 +81,9 @@ def _chapters(code, out, err):
 
 
 class Step:
-    def __init__(self, name, argv, cwd='', parse=_plain, tests=False):
+    def __init__(self, name, argv, cwd='', parse=_plain, tests=False, python=None):
         self.name, self.argv, self.cwd, self.parse, self.tests = name, argv, cwd, parse, tests
+        self.python = python      # an interpreter other than the one running this check
 
 
 def steps():
@@ -101,6 +104,9 @@ def steps():
         Step('event-table consistency', ev + ['event-table', '--check'], parse=_event_table),
         Step('collab chapters (offline)', ['-m', 'db.tools.collab', 'chapters', 'check'], parse=_chapters),
         Step('unit: event table', ['db/tests/test_event_table.py'], parse=_test, tests=True),
+        Step('unit: line batch', ['db/tests/test_line_batch.py'], parse=_test, tests=True),
+        Step('unit: line graph (python3.14)', ['db/tests/test_line_graph.py'], parse=_test, tests=True,
+             python=PYTHON_GRAPH),
     ]
     for name, path in (('phase9 scene_fill_flow', 'tests/phase9/test_scene_fill_flow.py'),
                        ('phase9 event_flow', 'tests/phase9/test_event_flow.py'),
@@ -118,9 +124,10 @@ def _env(root):
     return env
 
 
-def _run(root, argv, cwd):
+def _run(root, argv, cwd, python=None):
     started = time.monotonic()
-    done = subprocess.run([sys.executable, *argv], cwd=root / cwd, env=_env(root), capture_output=True, text=True)
+    done = subprocess.run([str(python or sys.executable), *argv], cwd=root / cwd, env=_env(root), capture_output=True,
+                          text=True)
     return done.returncode, done.stdout, done.stderr, time.monotonic() - started
 
 
@@ -180,8 +187,10 @@ def run(root=ROOT, only=None, skip_tests=False, hold=None, restore=True, progres
         if step.argv is None:
             ran, status, detail = _review_verify(root)
             code, secs = ran if ran else (None, 0.0)
+        elif step.python is not None and not pathlib.Path(step.python).is_file():
+            code, secs, status, detail = None, 0.0, SKIP, f'{step.python} is not on this machine'
         else:
-            code, out, err, secs = _run(root, step.argv, step.cwd)
+            code, out, err, secs = _run(root, step.argv, step.cwd, step.python)
             try:
                 status, detail = step.parse(code, out, err)
             except (ValueError, KeyError, TypeError) as exc:

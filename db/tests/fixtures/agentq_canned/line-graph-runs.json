@@ -1,0 +1,338 @@
+{
+ "runs": {
+  "ev.2024-04.m16.meet": {
+   "candidateIDs": [
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225
+   ],
+   "contextHash": "e221ac33557464aa445154c25b9ff0d14ae2c793031a03afc004c507d09ee2c5",
+   "firstCandidateID": 219,
+   "gameEvent": "p3.m16.meet",
+   "graphRunID": "deee7b84-aa93-4bc4-b2d9-5ba5370811d1",
+   "heroines": [
+    "cast.16"
+   ],
+   "steps": [
+    {
+     "attempt": 1,
+     "calls": 2,
+     "inputHash": "70fcc403c3d41fe726cea44bf3453184b3c2d019742bcb3f05b61fa1fea766c9",
+     "modelRunID": "79c334fc-1475-4cec-bee2-1e0db6ac8b0f",
+     "node": "generate",
+     "recorded": true,
+     "scope": "cast.16|p3.m16.meet.b1|d3",
+     "seconds": 137.45,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 0,
+     "inputHash": "f549e5bc2a1d3afebfb89cbfdee64d4fefb7b7bcae1ba37d3cf8188a2f583445",
+     "modelRunID": "5b5c7ac0-7bdb-4369-8923-562b1c21c29a",
+     "node": "generate",
+     "recorded": true,
+     "scope": "cast.16|p3.m16.meet.b2|d3",
+     "seconds": 0.0,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "3b7ff422a7cedbcd407aa4443a59dd1cd52994c3ee94b23d599889a95341a7fe",
+     "modelRunID": "dd4e0ead-92c5-445e-8731-7f70ab2229d8",
+     "node": "review",
+     "recorded": true,
+     "scope": "",
+     "seconds": 191.71,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "d56ea063f716d6fbf9f8e77f3de1d64b5e5beda7bb4ce2e16f4331933d2e4c01",
+     "modelRunID": "f1627c45-7e15-4b82-81b7-7bbf3fe36c10",
+     "node": "review_second",
+     "recorded": true,
+     "scope": "",
+     "seconds": 25.66,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "f8df2e67fcfa52fdedef8b18f832ae56012cffa0430eaecd830fd9b17af94896",
+     "modelRunID": "787427b4-a234-49eb-9e8a-00107886109d",
+     "node": "regen_line",
+     "recorded": true,
+     "scope": "cast.16|p3.m16.meet.b2",
+     "seconds": 95.94,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "ff0a85a8932e1ab4f62efe54a09c46bdac826c5191fd6a7bea9d90030eec380c",
+     "modelRunID": "ae08152d-ad1c-40d2-8876-4490c806c51d",
+     "node": "review",
+     "recorded": true,
+     "scope": "",
+     "seconds": 100.5,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "4cc9703ff336dde7033309b577e1c625e5ddd7cc0055feea7c985cb9000d77fd",
+     "modelRunID": "43e609a7-2aa9-46e4-9b43-b8772457321c",
+     "node": "review_second",
+     "recorded": true,
+     "scope": "",
+     "seconds": 26.36,
+     "status": "ok"
+    }
+   ]
+  },
+  "ev.2024-07.summer": {
+   "candidateIDs": [
+    226,
+    227,
+    228,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    242,
+    243,
+    244,
+    245,
+    246,
+    247,
+    248,
+    249,
+    250,
+    251,
+    252,
+    253,
+    254,
+    255,
+    256,
+    257,
+    258,
+    259
+   ],
+   "contextHash": "c239ba287a0ff632223ff74e4db030e6c2f36de705c505cc978771a5d3850fed",
+   "firstCandidateID": 226,
+   "gameEvent": "p3.common.m07",
+   "graphRunID": "77025235-ca2b-4d4d-aa82-4d2571be2938",
+   "heroines": [
+    "cast.01",
+    "cast.04",
+    "cast.08"
+   ],
+   "steps": [
+    {
+     "attempt": 1,
+     "calls": 12,
+     "inputHash": "bff490752835e212bdca2788410d791da33688c20cc46f8ce815de835e613ee1",
+     "modelRunID": "aa8ad5e8-9fbc-48f0-90a5-b7d4d636886f",
+     "node": "generate",
+     "recorded": true,
+     "scope": "cast.01|p3.common.m07.b1|d3",
+     "seconds": 494.62,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 0,
+     "inputHash": "337551e06bca388a6082b5525f69aa01006e53b4d1a3ad7ee4ee35ca818e07af",
+     "modelRunID": "077a5a14-d3bf-48ef-a193-18c9e502138b",
+     "node": "generate",
+     "recorded": true,
+     "scope": "cast.01|p3.common.m07.b2|d3",
+     "seconds": 0.0,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 0,
+     "inputHash": "e2b8955bfb4334c2c1c512ee4d7d00f412146f44c6a9696ef9e286ff4dc18586",
+     "modelRunID": "54e7aaff-aeda-497a-882d-727903a47594",
+     "node": "generate",
+     "recorded": true,
+     "scope": "cast.01|p3.common.m07.b3|d3",
+     "seconds": 0.0,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 0,
+     "inputHash": "dd81ff6d7e86ebf8eee6ba3b81c3ee1f6f9dc664ad472f82f8328c65175931e8",
+     "modelRunID": "8656768a-2252-4583-85f1-38d971b6c5c9",
+     "node": "generate",
+     "recorded": true,
+     "scope": "cast.01|p3.common.m07.b4|d3",
+     "seconds": 0.0,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 0,
+     "inputHash": "bbd80d3c235a023534fb93a56d6adb23c5a4ccd615fdaf9a3bdce8b288328b49",
+     "modelRunID": "0c5c6fb0-e238-457d-9c50-9b85ddd378c5",
+     "node": "generate",
+     "recorded": true,
+     "scope": "cast.04|p3.common.m07.b1|d3",
+     "seconds": 0.0,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 0,
+     "inputHash": "6940b41ff173d51cbc1b4f9e7899f535f45bcc5504bfaffe595fa36f16100315",
+     "modelRunID": "691d2783-d248-44a1-8995-230a81c5a7fd",
+     "node": "generate",
+     "recorded": true,
+     "scope": "cast.04|p3.common.m07.b2|d3",
+     "seconds": 0.0,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 0,
+     "inputHash": "3374505421cb25ea419db7dd0eb0df16091fa6b42e997189736c7dd05f549e32",
+     "modelRunID": "fc2e4a88-53f4-4d80-881c-78c319e27b50",
+     "node": "generate",
+     "recorded": true,
+     "scope": "cast.04|p3.common.m07.b3|d3",
+     "seconds": 0.0,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 0,
+     "inputHash": "2a053163d7834c388bffc744d74af55346eb7c58cd5634bc5e466316492c8d63",
+     "modelRunID": "883446de-2d39-4d8c-b784-b189f3f12f1e",
+     "node": "generate",
+     "recorded": true,
+     "scope": "cast.04|p3.common.m07.b4|d3",
+     "seconds": 0.0,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 0,
+     "inputHash": "2b508041a5597cee12aeec6b749e3d6410d6a2cc8950987c98d04d037b5948f6",
+     "modelRunID": "9b2fed2f-6216-4f24-83b3-ea803d46de96",
+     "node": "generate",
+     "recorded": true,
+     "scope": "cast.08|p3.common.m07.b1|d3",
+     "seconds": 0.0,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 0,
+     "inputHash": "a6f168d21dd92f6221f438af27adb48496675e37427626442194299e3b9d8da6",
+     "modelRunID": "5a906ab0-c969-4086-b021-93dfa7c77708",
+     "node": "generate",
+     "recorded": true,
+     "scope": "cast.08|p3.common.m07.b2|d3",
+     "seconds": 0.0,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 0,
+     "inputHash": "71b39d6d3d1ba457aff9d0fb34c975a1ad5503c81456ee43734450111e1c2bf1",
+     "modelRunID": "3257e801-d43b-40de-b0c4-7319f6a4c97e",
+     "node": "generate",
+     "recorded": true,
+     "scope": "cast.08|p3.common.m07.b3|d3",
+     "seconds": 0.0,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 0,
+     "inputHash": "4549aedce97916723f8fc70a20781b1ba934ab679fb4daf1555f628fd60672b4",
+     "modelRunID": "6ed1f82f-fec1-4695-98f7-b2e273269562",
+     "node": "generate",
+     "recorded": true,
+     "scope": "cast.08|p3.common.m07.b4|d3",
+     "seconds": 0.0,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "48533c443c64276c452921de584494a85ce871b1a3dc12103a1d935077351aaf",
+     "modelRunID": "c0ee6cbd-c3a9-42b1-9ffe-6feffb3bfca2",
+     "node": "review",
+     "recorded": true,
+     "scope": "",
+     "seconds": 287.76,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "bd93d11587e01767f95e0dd61bd8c58638f935905190145e7f3be310e64d5fac",
+     "modelRunID": "b688e115-df10-4ae5-b71e-871ba33f720f",
+     "node": "review_second",
+     "recorded": true,
+     "scope": "",
+     "seconds": 146.08,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "28ea9179248ad30c7f438350d72c5189bfd46727850b6fc18e3ceb6466037b96",
+     "modelRunID": "6869fc9a-4b6b-4093-bf14-48b257b48448",
+     "node": "regen_line",
+     "recorded": true,
+     "scope": "cast.01|p3.common.m07.b2",
+     "seconds": 131.44,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "efd089276ac4eaa2f100d425cdc99974881305cd7babe6992218d96d61177a11",
+     "modelRunID": "8451613a-a4d9-4c4f-8fe2-199b0ecf0c4d",
+     "node": "review",
+     "recorded": true,
+     "scope": "",
+     "seconds": 94.55,
+     "status": "ok"
+    },
+    {
+     "attempt": 1,
+     "calls": 1,
+     "inputHash": "240e3b4c812ff18f81de7e940c2d133ac25aa8673749b9d892eaf12f8c930ccb",
+     "modelRunID": "b8576c33-bbb0-4c3b-8dea-30e7d828c188",
+     "node": "review_second",
+     "recorded": true,
+     "scope": "",
+     "seconds": 36.58,
+     "status": "ok"
+    }
+   ]
+  }
+ },
+ "schema": "miyeonsi.line_graph_recordings.v1"
+}

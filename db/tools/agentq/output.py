@@ -164,10 +164,11 @@ def _check_root_shape(obj, packet=None):
         raise FormatError('F005', 'output shape mismatch: $.beatID')
     stages = _packet_stages(packet)
     split = stages is not None
-    expected_n = 3 * len(stages) if split else 3
+    options = len(packet['options']) if isinstance(packet, dict) and packet.get('options') else 3   # a batch retry may ask for fewer
+    expected_n = options * len(stages) if split else options
     if not isinstance(obj['reactions'], list):
         raise FormatError('F005', 'output shape mismatch: $.reactions')
-    if not split and len(obj['reactions']) != 3:
+    if not split and len(obj['reactions']) != options:
         raise FormatError('F005', 'output shape mismatch: $.reactions')
     if split and len(obj['reactions']) != expected_n:
         raise FormatError('F019', 'stage set mismatch')
@@ -233,6 +234,12 @@ def validate_parsed(text, packet, input_hash, persona_id, inventory, receipt, ru
     if text.strip() == '':
         raise FormatError('F001', 'no agent text')
     obj = extract_json_object(text)
+    return validate_object(obj, packet, input_hash, persona_id, inventory, receipt, run_id, execution, emotion_ids)
+
+
+def validate_object(obj, packet, input_hash, persona_id, inventory, receipt, run_id, execution, emotion_ids=None):
+    """The one format check of a reaction object (outputSchemaVersion 3) for one beat packet. `validate_parsed`
+    (one beat per run) and `validate_batch` (every beat of a batch run, below) both end here."""
     _check_root_shape(obj, packet)
     if obj['outputSchemaVersion'] != OUTPUT_SCHEMA_VERSION:
         raise FormatError('F006', 'unsupported outputSchemaVersion')
@@ -312,3 +319,68 @@ def exact_model_match_value(receipt):
 
 def format_errors_json(err):
     return canonical([{'code': err.code, 'message': err.message}])
+
+
+# ---------------------------------------------------------------- batch output (line graph PR, 2026-11-29)
+BATCH_ROOT_KEYS = ('outputSchemaVersion', 'packetHash', 'castID', 'eventID', 'beats')
+BATCH_OUTPUT_SCHEMA_VERSION = 4
+
+
+def batch_beat_packet(beat_pkt, write_ids):
+    """The beat packet a batch reply is checked against: when the batch asks for only some options of a beat
+    (`write`: a retry or a regeneration), the options the reply must hold are those."""
+    if not write_ids:
+        return beat_pkt
+    if _packet_stages(beat_pkt) is not None:
+        raise FormatError('F005', 'a partial write is not supported for a stage-split beat')
+    want = set(write_ids)
+    return dict(beat_pkt, options=[o for o in beat_pkt['options'] if o['optionID'] in want])
+
+
+def validate_batch(text, packet, input_hash, persona_id, inventory, receipt, run_id, execution, emotion_ids=None):
+    """Batch reply (outputSchemaVersion 4): {outputSchemaVersion, packetHash, castID, eventID, beats: [{beatID,
+    reactions}]}, one entry per beat of the batch packet in packet order.
+
+    Root problems (no text, not one JSON object, wrong root keys, version, hash, cast, event, beat list, receipt,
+    execution binding) raise FormatError: the whole call is unusable. Each beat's reactions then go through
+    `validate_object`, the same check a one-beat run gets, so a beat with a problem does not cost the others.
+    Returns (accepted, errors): accepted {beatID: reactions in packet option order (or stage order)},
+    errors {beatID: FormatError}."""
+    if text.strip() == '':
+        raise FormatError('F001', 'no agent text')
+    obj = extract_json_object(text)
+    if not isinstance(obj, dict) or set(obj) != set(BATCH_ROOT_KEYS):
+        extra = sorted(set(obj) ^ set(BATCH_ROOT_KEYS))[0] if isinstance(obj, dict) else '$'
+        raise FormatError('F005', f'output shape mismatch: $.{extra}')
+    if obj['outputSchemaVersion'] != BATCH_OUTPUT_SCHEMA_VERSION or not _is_int(obj['outputSchemaVersion']):
+        raise FormatError('F006', 'unsupported outputSchemaVersion')
+    if obj['packetHash'] != input_hash:
+        raise FormatError('F007', 'packetHash mismatch')
+    if obj['castID'] != packet['castID']:
+        raise FormatError('F008', 'castID mismatch')
+    if obj['eventID'] != packet['eventID']:
+        raise FormatError('F009', 'eventID mismatch')
+    beats = obj['beats']
+    expected = [b['beatID'] for b in packet['beats']]
+    if not isinstance(beats, list) or not all(isinstance(b, dict) and set(b) == {'beatID', 'reactions'} for b in beats):
+        raise FormatError('F005', 'output shape mismatch: $.beats')
+    if [b['beatID'] for b in beats] != expected:
+        raise FormatError('F009', 'beatID set or order differs from the batch packet')
+    if not _receipt_ok(receipt, run_id):
+        raise FormatError('F017', 'receipt run or completion mismatch')
+    if (receipt.get('model') != execution['model'] or receipt.get('effort') != execution['effort']
+            or receipt.get('provider') != execution['provider']):
+        raise FormatError('F018', 'execution binding mismatch')
+    write = packet.get('write') or {}
+    accepted, errors = {}, {}
+    for beat_pkt, got in zip(packet['beats'], beats):
+        beat_id = beat_pkt['beatID']
+        try:
+            beat_obj = {'outputSchemaVersion': OUTPUT_SCHEMA_VERSION, 'packetHash': input_hash,
+                        'castID': packet['castID'], 'beatID': beat_id, 'reactions': got['reactions']}
+            accepted[beat_id] = validate_object(
+                beat_obj, batch_beat_packet(beat_pkt, write.get(beat_id)), input_hash, persona_id, inventory,
+                receipt, run_id, execution, emotion_ids=emotion_ids)
+        except FormatError as err:
+            errors[beat_id] = err
+    return accepted, errors

@@ -25,6 +25,9 @@ RECEIPT_KEYS = ('run_id', 'provider', 'profile', 'model', 'requested_model', 'ef
 # Routes an explicit `--route provider:model:effort` may select (review gate PR, Founder 2026-11-27). The
 # registry binding stays the default; a route is never substituted for a failed one.
 ROUTE_HOSTS = {'grok': 'native-grok', 'claude': 'claude-cli'}
+# Every model run (or offline replay) made through `run` is noted here, so a caller (the line graph) can count the calls
+# a step made: {'label', 'mode' (live | canned), 'provider', 'model', 'effort', 'run_id', 'elapsed', 'input_hash'}.
+CALLS = []
 CLAUDE_SYSTEM = ('You are a careful writing and review engine for a Korean visual novel project. Follow the user '
                  'message exactly. Do not use tools. Return only what the user message asks for.')
 
@@ -178,6 +181,11 @@ def run(prompt_text, key, label, execution, repo_root, runs_dir, canned=None, re
         mode = 'live'
         if record_dir and receipt.get('status') == 'provider_completed' and receipt.get('exit_code') == 0:
             record(record_dir, key, runs_dir, run_id, meta)
+    CALLS.append({'label': label, 'mode': mode, 'provider': receipt.get('provider'), 'model': receipt.get('model'),
+                  'effort': receipt.get('effort'), 'run_id': run_id, 'elapsed': receipt.get('elapsed_seconds'),
+                  'input_hash': key, 'status': receipt.get('status'),
+                  'usage': usage_of(runs_dir, run_id, receipt) if mode == 'live' else None,
+                  'cost_usd': receipt.get('cost_usd')})
     print(f'RUN {run_id} mode={mode} provider={receipt.get("provider")} model={receipt.get("model")} '
           f'effort={receipt.get("effort")} status={receipt.get("status")} exit={receipt.get("exit_code")} '
           f'reported={",".join(receipt.get("reported_model_ids") or []) or "-"} '
@@ -188,6 +196,29 @@ def run(prompt_text, key, label, execution, repo_root, runs_dir, canned=None, re
         print(f'ROUTE_ERROR {run_id} {found[-1] if found else receipt.get("stop_reason")} '
               f'(route hold: nothing is substituted; see {err})')
     return run_id, receipt
+
+
+def usage_of(runs_dir, run_id, receipt):
+    """Token usage of a run as the route reports it, else None (never estimated): the receipt's `usage` (the claude route)
+    or the `usage` event of events.jsonl (the grok route). Keys: input_tokens, output_tokens, cache_read_input_tokens,
+    cache_creation_input_tokens, reasoning_tokens (the last one only where the route reports it)."""
+    usage = (receipt or {}).get('usage')
+    if isinstance(usage, dict) and any(isinstance(v, (int, float)) for v in usage.values()):
+        return {k: v for k, v in usage.items() if isinstance(v, (int, float))}
+    path = pathlib.Path(runs_dir) / run_id / 'events.jsonl'
+    if not path.is_file():
+        return None
+    found = None
+    for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
+        if '"type":"usage"' not in line.replace(' ', ''):
+            continue
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(ev, dict) and ev.get('type') == 'usage' and isinstance(ev.get('usage'), dict):
+            found = {k: v for k, v in ev['usage'].items() if isinstance(v, (int, float))}
+    return found or None
 
 
 def agent_text(runs_dir, run_id, provider):

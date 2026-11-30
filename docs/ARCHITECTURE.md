@@ -1394,3 +1394,51 @@ flowchart LR
 - 새 점검 단계는 `verify.steps()`에 한 줄과 파서 하나다.
 - 새 히로인 사건의 틀(`heroine_short` 말고)은 `register event --template`에 더하고 사건 표 종류 목록에 더한다.
 - 다시 만드는 파일이 늘면 `regen.STEPS`에 (점검, 쓰기) 쌍을 더한다.
+
+## 줄 그래프 구조 (2026-11-29)
+
+Founder 지시: 현재 엔지니어링을 유지하고 LangGraph를 얹어, 사건이 있으면 그 사건의 대사가 한꺼번에 나오게 한다. 설계도: [`#line-graph`](design-book/parts/line-graph.md). 원칙(HQ AGENTIC_WORKFLOW_REFERENCE §2~§5·§9): 컨트롤러(그래프)가 상태와 수락을 갖고, 모델 답은 기존 파서와 검사를 통과해야 남으며, 같은 입력의 결과는 입력 해시로 다시 쓰고, 모델에는 정확한 맥락 묶음만 준다. **판단 단계(생성·읽기)는 묶지 않는다**: 처음 판은 사건 한 번 생성·읽기였으나 줄이 덜 자연스러워(Founder 확인) 히로인 × 비트마다, 후보마다 한 번으로 되돌렸다. 되돌린 판은 −5 한 문장을 더한 프롬프트(v8)가 줄이 감정을 이름으로 말하게 해서 **v5 프롬프트 그대로**로 돌아갔고, 초안 셋을 점수로 고르는 판(best of 3)은 검토가 감정을 설명하는 줄을 좋아해 줄 품질이 v5 때에 못 미쳐서 **기본 길을 v5 때의 길로 되돌렸다**(Founder 최종): 초안 하나 → 검토는 **걸러내기만**(`manuscript_gate.v3`: fail은 한 번 다시 쓰고 점수 3 이하는 사람 확인) → **읽기는 `editor_reading.v1`의 글**(`editor_reading.v7`: 판마다 고친 줄)이고 그 수정이 사이트의 제안 줄이 된다. best of N은 `--drafts N` 선택이다.
+
+### 책임
+맡는 것: 노드 순서와 호출 예산(`graph.py`, `graphnodes.py`), 한 (히로인, 비트)의 초안(기본 하나)·재시도·다시 쓰기 호출(`beatgen.py`: 장면 패킷 v3(점수 없는 선택지는 뺌), 프롬프트 v5 그대로, 초안 번호는 입력 해시에만, 정정 문단), 걸러내기와 선택(`graphnodes.select`: 검토가 fail한 줄 다시 쓰기, `--drafts N`일 때 칸마다 가장 나은 초안), 후보마다의 읽기(`gate.read_candidates`: 프롬프트 v7 = v1의 글), 현재 검토 프롬프트(v3)의 상태와 사람 확인(`gate.review_state`), 호출·시간·토큰·캐시 적중의 기록(`graphnodes.measure`, `graph.efficiency`), 실행·노드 기록(`graphdb.py`), 내보내기 필터와 `decidedBy`(`gate.py`).
+맡지 않는 것: 말투·점수·꼬리표 규칙, 두 경로 검토 규칙(F127: `review_state`의 한 곳), 사람 결정, 승격·되돌리기(기존 job), 모델 binding, 본문 생성. 쓰지 않는 선택 길: 사건 한 번 생성(`batch.py`, v7)·읽기(`readbatch.py`, v4).
+
+```mermaid
+flowchart TB
+  CTX["context<br/>고정 해시 · 0회"] --> GEN["generate<br/>히로인 × 비트마다 초안 하나"]
+  GEN --> CHK["checks<br/>형식 · 말투 · 점수 · 꼬리표 · 0회"]
+  CHK -- 형식 틀린 호출 · 길 실패 --> RET["retry_format<br/>호출마다 최대 1회 · 길 실패는 같은 입력"]
+  RET --> CHK
+  CHK -- 어떤 초안도 검사를 못 넘은 칸 --> REG["regen_line<br/>칸마다 1회"]
+  REG --> CHK
+  CHK --> REV["review<br/>사건 1회 · manuscript_gate.v3 · 걸러내기"]
+  REV -- −5가 있을 때 --> SEC["review_second<br/>Claude 1회"]
+  SEC --> SEL["select<br/>걸러내기 · 0회<br/>(--drafts N일 때만 고르기)"]
+  REV --> SEL
+  SEL -- 검토가 fail한 줄 --> REG
+  SEL --> RD["read<br/>후보마다 1회 · editor_reading.v7 = v1의 글"]
+  RD -- 읽기가 reject한 줄 --> REG
+  RD --> EXP["export<br/>gate export · 0회"]
+  EXP --> HUM(["human<br/>LangGraph 중단"])
+  HUM --> PRO["promote<br/>gate promote job → seed-scenes → yeardb export → verify"]
+```
+
+### 입력과 출력 계약
+| 계약 | 만드는 쪽 | 쓰는 쪽 | 형식 |
+|---|---|---|---|
+| 한 비트 패킷(장면 패킷 v3)과 답(`outputSchemaVersion` 3) | `packet.build_packet_object(scored_only)`(규칙 블록 없음, 규칙 점수가 없는 선택지는 뺌), 모델 | `output.validate_parsed` → `ingest.ingest_run` | v5 때와 같다. 정정(재시도·다시 쓰기)은 번들의 `correction`과 프롬프트 글 뒤의 한 문단이고, 초안 번호는 번들의 `draft`(프롬프트 글에는 없음)이며 둘 다 입력 해시에 묶인다 |
+| 읽기 답 (`editor_reading.v7`, `outputSchemaVersion` 7; v5·v6은 5) | 모델 | `gate.validate_reading_v5(schema)` | `{outputSchemaVersion, kind, packetHash, candidateID, reading, verdict, revision}`; `revision`은 revise에서만 `{판: 전체 수정 줄}`(후보의 모든 판), 그 밖에는 `null` |
+| 검토 답 (`manuscript_gate.v3`, 출력 판 2) | 모델(grok·Claude 같은 프롬프트) | `linereview.validate_review` | 축은 `mood`·`tone`·`flow`·`speech`·`natural`이고 `tone`은 점수 계급(+5·0·−5)마다 다른 기준이다 |
+| 자동 상태 | `gate.review_state` | list·export·decide·promote·verify·사이트 | `pass` · `fail` · `needs_second_review` · **`needs_human`**(현재 프롬프트 점수 ≤ 3, −5는 두 경로 중 낮은 쪽) |
+| 그래프 상태 | 노드 | 다음 노드, 체크포인트 | 식별자·해시·개수만(`LineState`). 패킷·줄은 상태에 두지 않고 `agent.db`에서 읽는다 |
+| 칸의 걸러냄·고름 | `graphnodes.select` | 다시 쓰기, 읽기, 보고 | 기본은 검토가 fail한 줄의 목록(`reviewFailed`); `--drafts N`이면 칸마다 초안들의 상태·점수와 고른 후보(`graph_step` `select`의 `counts_json`), 남지 못한 초안은 `superseded` + `review_log` `supersede` |
+| 측정 | `graphnodes.measure`(`runner.usage_of`) | 보고(`graph.efficiency`) | 노드·호출마다 `modelSeconds`·`tokens`(길이 알린 만큼, 모르면 null)·`costUsd`·`cacheHits`·재시도의 이유(`graph_step.counts_json`) |
+| 실행 기록 | `graphdb` | `review verify`, 보고 | `graph_run`·`graph_step`·`graph_candidate` |
+
+### 정본과 다시 만드는 것
+정본: 사건 표, 시드, 원고, `agent.db`의 후보·검토·읽기·결정. 그래프는 어느 것도 새로 정본으로 만들지 않는다. 다시 만드는 것: 체크포인트(`graph.db`)와 `graph_*` 표는 증거이며 잃어도 대기열은 그대로다.
+
+### 확장할 때
+- 새 노드는 `graphnodes.Nodes`에 메서드 하나, `graph.build_graph`에 간선 하나, `graphdb.NODES`에 이름 하나다.
+- 본문 생성(서술·선택지 글·결론)은 같은 길로 붙인다: 단위 종류를 `unit_kind`로 두고, 종류마다 한 단위 패킷·파서·후보 슬롯을 더한 뒤 같은 `checks → review → read → export`를 쓴다. 판단 단계는 묶지 않는다. 다른 종류의 후보는 `option_id`·`cast_id`를 풀어 주는 자기 마이그레이션이 필요하다.
+- 호출 예산을 바꾸려면 `retry_done`·`regen_used`와 `route_after_*` 한 곳만 본다. 검토 점수 문턱은 `gate.HUMAN_CHECK_SCORE` 한 곳이다.

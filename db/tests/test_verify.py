@@ -13,7 +13,7 @@ from db.tools import verify  # noqa: E402
 
 REQUIRED = ['yeardb check', 'migrate --check', 'save_compat check', 'eventsys budget R1-R13', 'eventsys ranges --check',
             'eventsys score-table --check', 'voice relations --check', 'voice scene-report --check', 'modelctx check',
-            'review verify (read-only)', 'event-table consistency',
+            'review verify (read-only)', 'event-table consistency', 'unit: line batch', 'unit: line graph (python3.14)',
             'runtime phase9 scene_fill_flow', 'runtime phase9 event_flow', 'runtime phase9 save_contract',
             'runtime phase9 format5', 'runtime phase7 all_event_modules', 'runtime phase5 annual_module']
 

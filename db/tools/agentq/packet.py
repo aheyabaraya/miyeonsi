@@ -5,8 +5,17 @@ from . import contracts, store
 
 PROMPT_TEMPLATE_ID = 'heroine_reaction.v3'
 # Packet v3 (scene beats, generation pipeline 2026-11-27): v2 + castBinding + sceneContext, rule cell per option.
-SCENE_PROMPT_TEMPLATE_ID = 'heroine_reaction.v6'   # v5 (review gate PR): relation source block; v6 (local-edit PR): editing rules from the model-context pack
+# v5 (review gate PR): relation source block. v6 (local-edit PR): + editing rules from the model-context pack in the packet.
+# v8 (line graph PR revert, 2026-11-29): the v5 text plus one sentence for -5; it made lines name the feeling and was
+# dropped (Founder, 2026-11-29): the default is v5 again, exactly. The v8 file stays as history and cannot be loaded.
+SCENE_PROMPT_TEMPLATE_ID = 'heroine_reaction.v5'
+SCENE_PROMPT_V6 = 'heroine_reaction.v6'
 SCENE_PACKET_SCHEMA_VERSION = 3
+# Batch packet (line graph PR, 2026-11-29): the scene packets (v3) of every beat one heroine reacts to in one event,
+# one model call per heroine and event. `beat_packet` hands every consumer of a run's packet its exact v3 beat packet.
+BATCH_PACKET_SCHEMA_VERSION = 4
+BATCH_PROMPT_TEMPLATE_ID = 'heroine_reaction.v7'
+BATCH_OUTPUT_SCHEMA_VERSION = 4
 SCENE_OPTION_KEYS = ('optionID', 'text', 'pole', 'intentID', 'flow', 'ruleDelta', 'ruleTag')
 SLOT_TOKEN = '{slot:'
 PLACEHOLDER = ('{{packet}}', '{{persona}}', '{{voice}}', '{{inputHash}}')
@@ -90,7 +99,7 @@ def load_cast_assets(ctx, cast_id):
 
 def load_prompt(ctx, template_id=PROMPT_TEMPLATE_ID):
     """The prompt template for a packet: v3 for packet v2, v4 (same directory) for scene packet v3."""
-    if template_id not in (PROMPT_TEMPLATE_ID, SCENE_PROMPT_TEMPLATE_ID):
+    if template_id not in (PROMPT_TEMPLATE_ID, SCENE_PROMPT_TEMPLATE_ID, SCENE_PROMPT_V6, BATCH_PROMPT_TEMPLATE_ID):
         raise AgentqError('I006', f'unknown prompt template: {template_id}')
     path = pathlib.Path(ctx.prompt_path)
     if template_id != PROMPT_TEMPLATE_ID:
@@ -106,11 +115,43 @@ def load_prompt(ctx, template_id=PROMPT_TEMPLATE_ID):
 
 
 def prompt_id_for(packet):
-    return SCENE_PROMPT_TEMPLATE_ID if packet.get('packetSchemaVersion') == SCENE_PACKET_SCHEMA_VERSION \
-        else PROMPT_TEMPLATE_ID
+    if packet.get('packetSchemaVersion') == BATCH_PACKET_SCHEMA_VERSION:
+        return BATCH_PROMPT_TEMPLATE_ID
+    if packet.get('packetSchemaVersion') == SCENE_PACKET_SCHEMA_VERSION:
+        return SCENE_PROMPT_V6 if has_model_context(packet) else SCENE_PROMPT_TEMPLATE_ID
+    return PROMPT_TEMPLATE_ID
 
 
-def build_bundle(packet, assets, prompt, execution=None):
+def has_model_context(packet):
+    """A scene packet carries the pinned editing rules (`sceneContext.modelContext`) only for prompt v6 and the batch
+    prompt v7; the default prompt v8 does not read them."""
+    return isinstance(packet, dict) and 'modelContext' in (packet.get('sceneContext') or {})
+
+
+def is_scored_only(packet):
+    """A scene packet built with `scored_only` holds only options that have a rule score. (A packet whose options all have
+    one reads the same either way, so the packet decides which build to compare against at ingest.)"""
+    return (isinstance(packet, dict) and packet.get('packetSchemaVersion') == SCENE_PACKET_SCHEMA_VERSION
+            and bool(packet.get('options')) and all(o.get('ruleDelta') is not None for o in packet['options']))
+
+
+def is_batch_packet(pkt):
+    return isinstance(pkt, dict) and pkt.get('packetSchemaVersion') == BATCH_PACKET_SCHEMA_VERSION
+
+
+def beat_packet(pkt, beat_id):
+    """The scene packet (v3) of one beat of a run's stored packet.
+
+    A batch run (packet schema 4) holds one v3 packet per beat; every other run's packet is the beat packet itself.
+    Everything that reads a stored run packet for a candidate (voice context, rule state, relation, option text)
+    asks through this function, so a batch run and a single-beat run are read the same way. A beat the batch does
+    not hold gives {} (the caller treats it like a missing packet)."""
+    if is_batch_packet(pkt):
+        return next((b for b in pkt.get('beats') or [] if b.get('beatID') == beat_id), {})
+    return pkt if isinstance(pkt, dict) else {}
+
+
+def build_bundle(packet, assets, prompt, execution=None, output_schema_version=None):
     exe = execution or assets['execution']
     bundle = {
         'packet': packet,
@@ -119,7 +160,7 @@ def build_bundle(packet, assets, prompt, execution=None):
         'voice': {'id': assets['voice']['id'], 'version': assets['voice']['version'],
                   'sha256': assets['voice']['sha256']},
         'prompt': {'templateID': prompt['templateID'], 'sha256': prompt['sha256']},
-        'outputSchemaVersion': OUTPUT_SCHEMA_VERSION,
+        'outputSchemaVersion': output_schema_version or OUTPUT_SCHEMA_VERSION,
         'execution': {'host': exe['host'], 'provider': exe['provider'], 'model': exe['model'], 'effort': exe['effort']},
     }
     return bundle, input_hash(bundle)
@@ -375,7 +416,8 @@ def apply_speech_fields(packet, cast, stage_range, beat_id, cast_id, split, spli
     return packet
 
 
-def build_packet_object(conn, event_id, beat_id, cast_id, stage_range=None):
+def build_packet_object(conn, event_id, beat_id, cast_id, stage_range=None, model_context=False,
+                        scored_only=False):
     event = conn.execute('SELECT * FROM event WHERE event_id=?', (event_id,)).fetchone()
     if event is None:
         raise AgentqError('P001', f'event not found: {event_id}')
@@ -464,7 +506,7 @@ def build_packet_object(conn, event_id, beat_id, cast_id, stage_range=None):
     })
     scene_id = _scene_id(beat)
     if scene_id is not None:
-        to_scene_packet(conn, packet, beat, cast, scene_id)
+        to_scene_packet(conn, packet, beat, cast, scene_id, model_context=model_context, scored_only=scored_only)
     return packet, cast['speaker_id']
 
 
@@ -520,8 +562,12 @@ def relation_spec(cast_id, month, event_id):
         raise AgentqError('P022', f'relation source gap: {e}') from None
 
 
-def to_scene_packet(conn, packet, beat, cast, scene_id):
-    """Packet v2 -> v3: scene context (scene-fill contract v1), slot->cast binding, rule cell per option."""
+def to_scene_packet(conn, packet, beat, cast, scene_id, model_context=False, scored_only=False):
+    """Packet v2 -> v3: scene context (scene-fill contract v1), slot->cast binding, rule cell per option.
+
+    `scored_only` (line graph PR, 2026-11-29): leave out the options the rule table gives no score (a memory option, say).
+    The model is not asked for a reaction it cannot be scored against, so it cannot answer a score that does not exist
+    (F005); the graph lists those options as not generated."""
     event_id, beat_id, cast_id = packet['eventID'], packet['beatID'], packet['castID']
     try:
         block = contracts.eventsys_module('scenes').scene_block(scene_id)
@@ -552,10 +598,15 @@ def to_scene_packet(conn, packet, beat, cast, scene_id):
             "AND speaker_id<>? ORDER BY seq", (event_id, o['optionID'], cast['speaker_id']))]
         o['ruleDelta'], _trap = agent_rule.rule_delta(o['optionID'], cast_id, beat_id, {})
         o['ruleTag'] = agent_rule.rule_tag(o['optionID'], cast_id, beat_id)
+    if scored_only:
+        for o in [o for o in packet['options'] if o['ruleDelta'] is None]:
+            co.pop(o['optionID'], None)
+        packet['options'] = [o for o in packet['options'] if o['ruleDelta'] is not None]
     block['otherSpeakersByOption'] = co
     # The pinned editing rules of the model-context pack (docs/design/model-context/editing-rules.md): the one source of
     # the rules the writer keeps (-5 hurt, speech level per tier, word choice). The prompt points at them.
-    block['modelContext'] = contracts.tools_module('modelctx').block(('rules.editing',))
+    if model_context:
+        block['modelContext'] = contracts.tools_module('modelctx').block(('rules.editing',))
     # Relation source (db/voice/relations.json): the relation, first-meeting state and base tier for this cast
     # and month. The base tier goes first in speechTiers, so the approved/promoted row's base_tier follows the
     # relation timeline (5월 루아: casual base, polite variant, F42) instead of the fixed polite-first order.
@@ -617,7 +668,9 @@ def check_packet_against_content(ctx, packet):
             raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
         if packet.get('relation') != rng.get('relation'):
             raise AgentqError('I008', f'packet speech tiers differ from content for beat {beat_id}')
-        expected, _speaker = build_packet_object(conn, event_id, beat_id, cast_id, stage_range=rng)
+        expected, _speaker = build_packet_object(conn, event_id, beat_id, cast_id, stage_range=rng,
+                                                 model_context=has_model_context(packet),
+                                                 scored_only=is_scored_only(packet))
         if packet.get('packetSchemaVersion') != expected['packetSchemaVersion']:
             raise AgentqError('I303', f'packet context differs from content for beat {beat_id}')
         if expected['packetSchemaVersion'] == SCENE_PACKET_SCHEMA_VERSION and packet != expected:
@@ -702,29 +755,57 @@ def cmd_packet(ctx, event_id, beat_id, cast_id, sample, out_dir):
     return 0
 
 
-def prepare_packet(ctx, event_id, beat_id, cast_id, sample, out_dir):
+def correction_text(correction):
+    """The paragraph a retry or a regeneration appends after the prompt template (the template itself is unchanged).
+
+    {'kind': 'format', 'errors': [{code, message}]}: the previous reply failed the format check.
+    {'kind': 'regen', 'items': [{optionID, draft: {tier: line}, why}]}: previous drafts were rejected."""
+    if correction['kind'] == 'format':
+        said = '; '.join(f'{e["code"]}: {e["message"]}' for e in correction['errors'])
+        return ('Correction: your previous reply to this packet was rejected by the format check (' + said + '). '
+                'Return the complete corrected JSON object, with every reaction, following the format above exactly.')
+    lines = ['Rewrite: your previous drafts for the options below were rejected. Return the complete JSON object as '
+             'described above (every reaction). For each option listed here write a different line that does not '
+             'have the stated problem and does not repeat the draft\'s wording.']
+    for item in correction['items']:
+        lines.append(f'- {item["optionID"]}: draft {json.dumps(item["draft"], ensure_ascii=False)}; problem: {item["why"]}')
+    return '\n'.join(lines)
+
+
+def prepare_packet(ctx, event_id, beat_id, cast_id, sample, out_dir, correction=None, scored_only=False, draft=None):
     """Build the packet; {'cached': True, 'runID'} on a cache hit, else write packet.json + prompt.md.
 
-    Returns {'cached': False, 'inputHash', 'packetPath', 'promptText', 'execution'} for a new input."""
+    `correction` (a retry or a regeneration, see correction_text) goes into the bundle, so the input hash pins it, and
+    after the prompt text. `draft` (best of several, line graph PR) goes into the bundle only: the prompt text is the
+    template as it is, so the drafts are independent draws of the same prompt with different input hashes. Returns {'cached': False, 'inputHash', 'packetPath', 'promptText', 'execution', 'packet'}
+    for a new input."""
     if type(sample) is not int or sample < 0:
         raise AgentqError('P009', 'sample_index must be >= 0')
     conn = open_content(ctx.content_db)
     try:
         rng = stage_range_row(ctx, event_id, beat_id, cast_id)
-        packet, _speaker = build_packet_object(conn, event_id, beat_id, cast_id, stage_range=rng)
+        packet, _speaker = build_packet_object(conn, event_id, beat_id, cast_id, stage_range=rng, scored_only=scored_only)
     finally:
         conn.close()
     assets = load_cast_assets(ctx, cast_id)
     prompt = load_prompt(ctx, prompt_id_for(packet))
     bundle, h = build_bundle(packet, assets, prompt, getattr(ctx, 'execution', None))
+    if correction:
+        bundle['correction'] = correction
+    if draft is not None:
+        bundle['draft'] = draft       # independent drafts of one input: a draft index in the hash keeps the runs apart
+    if correction or draft is not None:
+        h = input_hash(bundle)
     agent = store.open_agent_db(ctx.agent_db)
     try:
         hit = store.cached_ok_run(agent, h, sample)
     finally:
         agent.close()
     if hit is not None:
-        return {'cached': True, 'runID': hit['run_id'], 'inputHash': h}
+        return {'cached': True, 'runID': hit['run_id'], 'inputHash': h, 'packet': packet}
     rendered = render_prompt(prompt['text'], packet, assets, h)
+    if correction:
+        rendered = rendered.rstrip('\n') + '\n\n' + correction_text(correction) + '\n'
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     doc = {'inputHash': h, 'sampleIndex': sample, 'bundle': bundle}
@@ -758,4 +839,4 @@ def prepare_packet(ctx, event_id, beat_id, cast_id, sample, out_dir):
                 pkt_path.write_bytes(prev_pkt)
         raise
     return {'cached': False, 'inputHash': h, 'packetPath': pkt_path, 'promptText': prompt_text,
-            'execution': bundle['execution']}
+            'execution': bundle['execution'], 'packet': packet}

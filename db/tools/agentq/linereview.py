@@ -131,7 +131,7 @@ def event_packets(repo):
 
 
 GATE_KIND = 'manuscript_gate'
-GATE_AXES = AXES + ('speech',)
+GATE_AXES = AXES + ('speech', 'natural')   # `natural`: manuscript_gate.v2 (the Korean must read as speech)
 
 
 def validate_review(text, packet, h, kind='line_review'):

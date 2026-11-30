@@ -17,8 +17,9 @@ CANDIDATE_COLS = [
     'run_id', 'event_id', 'beat_id', 'option_id', 'cast_id', 'stage', 'flow',
     'reaction_class', 'agent_delta', 'rule_delta', 'rule_trap_id', 'score_status',
     'other_heroine_json', 'emotion_tag', 'tag_status', 'lines_json', 'rationale_json',
-    'voice_status', 'voice_findings_json', 'voice_checker_version', 'review_status',
+    'voice_status', 'voice_findings_json', 'voice_checker_version', 'review_status', 'unit_kind',
 ]
+UNIT_KINDS = ('reaction', 'narration', 'option_text', 'conclusion')
 
 # Frozen v2 DDL used only to land 1→2 before the 2→3 candidate rebuild.
 V2_SCHEMA = """
@@ -346,9 +347,32 @@ def _upgrade_v2(conn, path, ver):
 
 def open_agent_db(path):
     conn = _open_agent_db(path)
-    from . import jobs
+    from . import graphdb, jobs
     jobs.ensure_table(conn)   # DB-06 approval jobs (additive table; no candidate schema change)
+    ensure_unit_kind(conn)    # line graph PR: candidate.unit_kind (additive column, default 'reaction')
+    graphdb.ensure_tables(conn)   # line graph PR: graph_run / graph_step (additive tables)
     return conn
+
+
+def ensure_unit_kind(conn):
+    """Body units (line graph PR, 2026-11-29): a candidate is one unit of text, and today every unit is a heroine
+    `reaction`. The column names the unit kind so narration, option text and conclusions can join the same queue
+    later without a rebuild. Additive: existing rows read 'reaction', the two slot indexes keep their meaning for
+    them (the kind is added to the key, and every row has the same kind). Nothing else about a kind other than
+    `reaction` is built here: those kinds will relax option_id / cast_id with their own migration."""
+    if 'unit_kind' in _columns(conn, 'candidate'):
+        return
+    kinds = ','.join(f"'{k}'" for k in UNIT_KINDS)
+    with transaction(conn):
+        conn.execute(f"ALTER TABLE candidate ADD COLUMN unit_kind TEXT NOT NULL DEFAULT 'reaction' "
+                     f"CHECK (unit_kind IN ({kinds}))")
+        conn.execute('DROP INDEX IF EXISTS candidate_run_slot')
+        conn.execute('CREATE UNIQUE INDEX candidate_run_slot '
+                     'ON candidate(run_id, unit_kind, beat_id, option_id, cast_id, coalesce(stage, -1))')
+        conn.execute('DROP INDEX IF EXISTS candidate_one_approved_per_slot')
+        conn.execute("CREATE UNIQUE INDEX candidate_one_approved_per_slot "
+                     "ON candidate(unit_kind, event_id, beat_id, option_id, cast_id, coalesce(stage, -1)) "
+                     "WHERE review_status = 'approved'")
 
 
 def _open_agent_db(path):
@@ -436,6 +460,8 @@ def insert_run(conn, row):
 
 
 def insert_candidate(conn, row):
+    row = dict(row)
+    row.setdefault('unit_kind', 'reaction')
     conn.execute(
         f'INSERT INTO candidate ({",".join(CANDIDATE_COLS)}) VALUES ({",".join("?" * len(CANDIDATE_COLS))})',
         [row.get(c) for c in CANDIDATE_COLS],

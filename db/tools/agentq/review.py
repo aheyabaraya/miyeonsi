@@ -11,13 +11,15 @@ from .seedwrite import (
 
 def verify_seed(conn, seed_dir, overrides_path=None, lines_dir=None):
     """Both seed paths: legacy provenance rows (seedwrite) and scene-fill approved lines (linesonly, DB-03), plus
-    the lines promoted into the manuscript by the review gate (gate.verify)."""
+    the lines promoted into the manuscript by the review gate (gate.verify) and the line graph's run records."""
     out = verify_legacy_seed(conn, seed_dir)
     if overrides_path is not None:
         from . import gate
         gate_out, promoted = gate.verify(conn, lines_dir)
         out += gate_out
         out += linesonly.verify(conn, seed_dir, overrides_path, effective_lines, promoted)
+    from . import graphdb
+    out += graphdb.verify(conn)
     return out
 
 
@@ -54,14 +56,17 @@ def _effective_voice(row):
     return row['edited_voice_status'] if row['edited_lines_json'] is not None else row['voice_status']
 
 
-def _packet_from_run(run):
+def _packet_from_run(run, beat_id=None):
+    """The run's stored packet; with `beat_id`, the scene packet of that beat (a batch run holds one per beat)."""
     if run is None or not run['packet_json']:
         return {}
     try:
         obj = json.loads(run['packet_json'])
     except json.JSONDecodeError:
         return {}
-    return obj if isinstance(obj, dict) else {}
+    if not isinstance(obj, dict):
+        return {}
+    return packetmod.beat_packet(obj, beat_id) if beat_id is not None else obj
 
 
 def _tier_cell(packet):
@@ -88,7 +93,7 @@ def _load_emotion_allowed(ctx):
 
 
 def _current_rule_result(ctx, row, run, allowed_by_id):
-    packet = _packet_from_run(run)
+    packet = _packet_from_run(run, row['beat_id'])
     contracts.packet_state(packet)
     rule_fn = contracts.resolve_rule(ctx.rule_fn)
     delta, trap = contracts.call_rule(
@@ -149,7 +154,7 @@ def cmd_list(ctx, status=None, event=None, beat=None, cast=None):
             packet = {}
             if r['run_packet_json']:
                 try:
-                    packet = json.loads(r['run_packet_json'])
+                    packet = packetmod.beat_packet(json.loads(r['run_packet_json']), r['beat_id'])
                 except json.JSONDecodeError:
                     packet = {}
             print('\t'.join([
@@ -168,7 +173,7 @@ def cmd_show(ctx, candidate_id):
     try:
         row = store.require_candidate(conn, candidate_id)
         run = conn.execute('SELECT * FROM agent_run WHERE run_id=?', (row['run_id'],)).fetchone()
-        packet = json.loads(run['packet_json']) if run is not None else {}
+        packet = packetmod.beat_packet(json.loads(run['packet_json']), row['beat_id']) if run is not None else {}
         option_text = ''
         for o in packet.get('options') or []:
             if o.get('optionID') == row['option_id']:
@@ -630,7 +635,7 @@ def _current_receipt(ctx, cast_id):
     }, assets, prompt
 
 
-def _stale_reasons(run, current, ctx):
+def _stale_reasons(run, current, ctx, beat_id=None):
     reasons = []
     if (run['persona_id'] != current['persona_id'] or run['persona_version'] != current['persona_version']
             or run['persona_sha256'] != current['persona_sha256']):
@@ -649,6 +654,8 @@ def _stale_reasons(run, current, ctx):
     if run['packet_json']:
         try:
             packet = json.loads(run['packet_json'])
+            if beat_id is not None:
+                packet = packetmod.beat_packet(packet, beat_id)
         except Exception:
             packet = {}
     if packet.get('rangeInputHash') is not None or packet.get('stages') is not None:
@@ -709,7 +716,7 @@ def cmd_stale(ctx, packets_dir=None):
             run = conn.execute('SELECT * FROM agent_run WHERE run_id=?', (row['run_id'],)).fetchone()
             if run is None:
                 raise AgentqError('R101', f'current registry unresolved for {cid}')
-            reasons = _stale_reasons(run, current_by_cast[cid], ctx)
+            reasons = _stale_reasons(run, current_by_cast[cid], ctx, row['beat_id'])
             current = _current_rule_result(ctx, row, run, allowed)
             stored = (row['rule_delta'], row['rule_trap_id'], row['tag_status'])
             if _rule_mismatch(stored, current):
@@ -791,7 +798,7 @@ def cmd_revert(ctx, candidate_id, write_seed_flag=False):
             if run is None:
                 raise AgentqError('R202', f'previous candidate rule or voice is no longer valid: {candidate_id}')
             voice_fn = contracts.resolve_voice(ctx.voice_fn, ctx.voice_stub)
-            packet = json.loads(run['packet_json']) if run['packet_json'] else {}
+            packet = packetmod.beat_packet(json.loads(run['packet_json']), prev['beat_id']) if run['packet_json'] else {}
             profile = {'id': run['voice_profile_id'], 'version': run['voice_profile_version']}
             line_id = contracts.response_line_id(prev['option_id'], prev['cast_id'], prev['stage'])
             status, _findings, _ver = contracts.call_check_variants(

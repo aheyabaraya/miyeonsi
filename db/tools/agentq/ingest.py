@@ -50,14 +50,61 @@ def _run_row(run_id, doc, h, bundle, raw, receipt, format_status, format_errors,
     }
 
 
-def cmd_ingest(ctx, run_id, packet_path):
+def insert_reactions(conn, run_id, pkt, reactions, cast_row, stage_split, voice_fn, rule_fn, profile, allowed,
+                     unit_kind='reaction'):
+    """The checks every reaction of one beat gets, then its candidate row (status pending): voice check of all
+    tiers, the rule table's score, the tag against the score. `pkt` is the beat's scene packet (v3). One place for the
+    single-beat ingest below and the batch ingest (batch.py)."""
+    state = pkt['state']
+    flow_by_opt = {o['optionID']: o['flow'] for o in pkt['options']}
+    for reaction in reactions:
+        line_id = contracts.response_line_id(
+            reaction['optionID'], pkt['castID'], reaction.get('stage'),
+        )
+        ctx_voice = contracts.speech_ctx(pkt, cast_row, reaction, line_id, stage_split=stage_split)
+        status, findings, checker_ver = contracts.call_check_variants(
+            voice_fn, reaction['lines'], profile, ctx_voice,
+        )
+        delta, trap = contracts.call_rule(rule_fn, reaction['optionID'], pkt['castID'], pkt['beatID'], state)
+        tag = reaction.get('emotionTag')
+        store.insert_candidate(conn, {
+            'run_id': run_id,
+            'event_id': pkt['eventID'],
+            'beat_id': pkt['beatID'],
+            'option_id': reaction['optionID'],
+            'cast_id': pkt['castID'],
+            'stage': reaction.get('stage'),
+            'flow': flow_by_opt[reaction['optionID']],
+            'reaction_class': reaction['reactionClass'],
+            'agent_delta': reaction['affectionDelta'],
+            'rule_delta': delta,
+            'rule_trap_id': trap,
+            'score_status': contracts.score_status(reaction['affectionDelta'], delta),
+            'other_heroine_json': canonical(reaction['otherHeroines']),
+            'emotion_tag': tag,
+            'tag_status': contracts.tag_status(tag, delta, allowed),
+            'lines_json': canonical(reaction['lines']),
+            'rationale_json': canonical(reaction['rationale']),
+            'voice_status': status,
+            'voice_findings_json': canonical(findings),
+            'voice_checker_version': checker_ver,
+            'review_status': 'pending',
+            'unit_kind': unit_kind,
+        })
+
+
+def ingest_run(ctx, run_id, packet_path, only_options=None):
+    """Parse and check one run of a one-beat packet, queue its candidates. Returns {'status': 'ingested' | 'already' |
+    'format_failed', 'candidateIDs': [...], 'error': {code, message} | None}.
+
+    `only_options`: the options whose reactions become candidates (the reply is still checked in full). The graph uses
+    it for a regeneration (only the rejected options) and for options the rule table gives no score."""
     validate_run_id(run_id)
     conn = store.open_agent_db(ctx.agent_db)
     try:
         with store.transaction(conn):
             if store.run_exists(conn, run_id):
-                print(f'ALREADY_INGESTED {run_id}')
-                return 0
+                return {'status': 'already', 'candidateIDs': _run_candidates(conn, run_id), 'error': None}
         # New ID: preflight outside the insert transaction, then insert in one transaction.
     finally:
         conn.close()
@@ -105,8 +152,7 @@ def cmd_ingest(ctx, run_id, packet_path):
     try:
         with store.transaction(conn):
             if store.run_exists(conn, run_id):
-                print(f'ALREADY_INGESTED {run_id}')
-                return 0
+                return {'status': 'already', 'candidateIDs': _run_candidates(conn, run_id), 'error': None}
             try:
                 reactions = output.validate_parsed(
                     raw, pkt, h, bundle['persona']['id'], inventory, receipt, run_id, bundle['execution'],
@@ -116,12 +162,11 @@ def cmd_ingest(ctx, run_id, packet_path):
                 store.insert_run(conn, _run_row(
                     run_id, doc, h, bundle, raw, receipt, 'failed', output.format_errors_json(err), ingested_at,
                 ))
-                print(f'FORMAT_FAILED {run_id} {err.code}: {err.message}')
-                return 2
+                return {'status': 'format_failed', 'candidateIDs': [],
+                        'error': {'code': err.code, 'message': err.message}}
             hit = store.cached_ok_run(conn, h, doc['sampleIndex'])
             if hit is not None and hit['run_id'] != run_id:
                 raise AgentqError('I001', f'cache key already bound to run {hit["run_id"]}')
-            state = pkt['state']
             voice_id, voice_ver = bundle['voice']['id'], bundle['voice']['version']
             profile = {
                 'id': voice_id,
@@ -131,41 +176,26 @@ def cmd_ingest(ctx, run_id, packet_path):
             store.insert_run(conn, _run_row(
                 run_id, doc, h, bundle, raw, receipt, 'ok', '[]', ingested_at, output_schema_version=3,
             ))
-            flow_by_opt = {o['optionID']: o['flow'] for o in pkt['options']}
-            for reaction in reactions:
-                line_id = contracts.response_line_id(
-                    reaction['optionID'], pkt['castID'], reaction.get('stage'),
-                )
-                ctx_voice = contracts.speech_ctx(pkt, cast_row, reaction, line_id, stage_split=stage_split)
-                status, findings, checker_ver = contracts.call_check_variants(
-                    voice_fn, reaction['lines'], profile, ctx_voice,
-                )
-                delta, trap = contracts.call_rule(rule_fn, reaction['optionID'], pkt['castID'], pkt['beatID'], state)
-                tag = reaction.get('emotionTag')
-                store.insert_candidate(conn, {
-                    'run_id': run_id,
-                    'event_id': pkt['eventID'],
-                    'beat_id': pkt['beatID'],
-                    'option_id': reaction['optionID'],
-                    'cast_id': pkt['castID'],
-                    'stage': reaction.get('stage'),
-                    'flow': flow_by_opt[reaction['optionID']],
-                    'reaction_class': reaction['reactionClass'],
-                    'agent_delta': reaction['affectionDelta'],
-                    'rule_delta': delta,
-                    'rule_trap_id': trap,
-                    'score_status': contracts.score_status(reaction['affectionDelta'], delta),
-                    'other_heroine_json': canonical(reaction['otherHeroines']),
-                    'emotion_tag': tag,
-                    'tag_status': contracts.tag_status(tag, delta, allowed),
-                    'lines_json': canonical(reaction['lines']),
-                    'rationale_json': canonical(reaction['rationale']),
-                    'voice_status': status,
-                    'voice_findings_json': canonical(findings),
-                    'voice_checker_version': checker_ver,
-                    'review_status': 'pending',
-                })
-        print(f'INGESTED {run_id} candidates={len(reactions)}')
-        return 0
+            kept = [r for r in reactions if only_options is None or r['optionID'] in set(only_options)]
+            insert_reactions(conn, run_id, pkt, kept, cast_row, stage_split, voice_fn, rule_fn, profile, allowed)
+            ids = _run_candidates(conn, run_id)
+        return {'status': 'ingested', 'candidateIDs': ids, 'error': None}
     finally:
         conn.close()
+
+
+def _run_candidates(conn, run_id):
+    return [r[0] for r in conn.execute('SELECT candidate_id FROM candidate WHERE run_id=? ORDER BY candidate_id',
+                                       (run_id,))]
+
+
+def cmd_ingest(ctx, run_id, packet_path):
+    res = ingest_run(ctx, run_id, packet_path)
+    if res['status'] == 'already':
+        print(f'ALREADY_INGESTED {run_id}')
+        return 0
+    if res['status'] == 'format_failed':
+        print(f'FORMAT_FAILED {run_id} {res["error"]["code"]}: {res["error"]["message"]}')
+        return 2
+    print(f'INGESTED {run_id} candidates={len(res["candidateIDs"])}')
+    return 0

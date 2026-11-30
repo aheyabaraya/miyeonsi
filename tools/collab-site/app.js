@@ -224,7 +224,8 @@ function renderReview(){const items=site.review||[];$('reviewToggle').hidden=!it
     make('p',`규칙 점수 ${item.ruleDelta>0?'+':''}${item.ruleDelta}${item.ruleTagKo?' · 감정 '+item.ruleTagKo:''} · 관계 ${item.relationKo} · ${item.speechKo}`,card,'meta');
     make('p',`지금 원고 (${item.manuscriptTier==='casual'?'반말':'해요체'}): ${item.manuscriptText||'(이 히로인의 원고 줄 없음 · 새로 더함)'}`,card,'current');
     const box=make('div',null,card,'cand');item.lines.forEach(l=>make('p',`후보 ${l.tierKo}: ${l.text}`,box));
-    const a=item.auto,waiting=a.verdict==='needs_second_review';make('p',`자동 검토 (${a.reviewer}): ${({pass:'통과',fail:'안 됨',needs_second_review:'두 번째 검토 필요'})[a.verdict]||a.verdict} · 점수 ${a.score}/5 · ${a.note}`,card,a.verdict==='pass'?'autopass':'autofail');
+    const a=item.auto,waiting=a.verdict==='needs_second_review';make('p',`자동 검토 (${a.reviewer}): ${({pass:'통과',fail:'안 됨',needs_second_review:'두 번째 검토 필요',needs_human:'사람 확인'})[a.verdict]||a.verdict} · 점수 ${a.score}/5 · ${a.note}`,card,a.verdict==='pass'?'autopass':a.verdict==='needs_human'?'autocheck':'autofail');
+    if(a.verdict==='needs_human')make('p','검토 점수가 3 이하라서 사람이 확인해야 합니다. 통과·고쳐서 통과·거절 중 하나로 결정해 주세요(통과 판정이 아니라 확인 요청입니다).',card,'hint');
     if(waiting)make('p','−5 반응은 Grok과 Claude 두 검토가 모두 통과해야 합니다. 두 번째 검토가 끝나면 통과할 수 있고, 거절은 지금도 됩니다.',card,'hint');
     a.flags.forEach(f=>make('p',`- ${f.axis} ${f.fit==='misfit'?'안 맞음':'약함'}: ${f.reason}`,card,'hint'));
     if(item.decision)make('p',`이미 결정됨: ${DECISION_KO[item.decision.decision]} (${item.decision.source})`,card,'hint');
