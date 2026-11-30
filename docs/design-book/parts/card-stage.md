@@ -2,11 +2,11 @@
 
 설계도 아티팩트: https://claude.ai/artifact/SYnb3qv42MC3V7Bzkzubhf#card-stage
 설계서: [docs/design/generation-frame/README.md](docs/design/generation-frame/README.md) 5.1·5.2·5.4·13.2·17절(PR 순서 3)
-결정: F135, F136, F155, F158, F159 · 앞 장: [frame-storage](frame-storage.md)
+결정: F135, F136, F155, F158, F159, F173 · 앞 장: [frame-storage](frame-storage.md)
 
 ## 한눈에
 
-모델이 사건마다 **카드를 쓰고 멈춘다.** 사건 카드(앞 맥락을 물려받은 상황), 사건 본문 계획(누가 어느 차례에 무엇을 말하나), 선택지 카드(플레이어가 하는 일, 장면에 맞는가, 히로인마다 편함/부담과 이유)를 차례로 쓰고, 카드 검토가 걸러낸 뒤 **사람 승인을 기다린다.** 승인 전에는 줄 그래프가 그 사건에서 멈춘다(`GraphHold`). 줄은 아직 쓰지 않는다(PR 4).
+모델이 사건마다 **카드를 쓰고 멈춘다.** 사건 카드(앞 맥락을 물려받은 상황), 사건 본문 계획(누가 어느 차례에 무엇을 말하나), 선택지 카드(플레이어가 하는 일, 장면에 맞는가, 히로인마다 묻는 것과 규칙이 켜는 감정의 이유)를 차례로 쓰고, 카드 검토가 걸러낸 뒤 **사람 승인을 기다린다.** 승인 전에는 줄 그래프가 그 사건에서 멈춘다(`GraphHold`). 줄은 아직 쓰지 않는다(PR 4).
 
 ```mermaid
 flowchart TB
@@ -14,10 +14,10 @@ flowchart TB
   MS["원고 본문 줄<br/>고정 차례 ID t20·t40…"] --> C2
   C1["① event_card.v1<br/>carryIn 요약 · 진행(happens·handsOff)<br/>목적 · 감각 · 상태와 바람"] --> C2["② event_body_plan.v1<br/>발화 계획: 차례마다 말할 자리·요지<br/>새 차례는 t10·t30…"]
   C2 --> EC["사건 카드 완성 · 카드 해시"]
-  EC --> C3["③ option_card.v1<br/>선택 비트마다 playerAct · fit<br/>히로인별 asks · feel · why"]
-  RULE[("규칙 칸 · leadIn<br/>스크립트가 복사")] --> C3
+  EC --> C3["③ option_card.v2<br/>선택 비트마다 playerAct · fit<br/>히로인별 asks · why"]
+  RULE[("규칙 칸 · leadIn<br/>ruleDelta · emotion · reachableEmotions<br/>스크립트가 복사")] --> C3
   C3 --> CHK{"계약 · 저장소 검사"}
-  CHK --> C4["④ card_review.v1<br/>걸러내기만 · 걸리면 보류 K101"]
+  CHK --> C4["④ card_review.v2<br/>걸러내기만 · 걸리면 보류 K101"]
   C4 --> Q[("card_candidate · 대기")]
   Q --> STOP(["사람 결정 card decide<br/>(여기서 멈춤)"])
   STOP -- "승인 전" --> HOLD["줄 그래프 --cards<br/>GRAPH_HOLD cards"]
@@ -30,12 +30,12 @@ flowchart TB
 |---|---|---|---|
 | ① `event_card.v1` | `carryIn` 요약 한두 문장, 비트마다 `happens`·`handsOff`, 목적, 감각, 히로인별 상태와 바람 | 비트 목록, 뼈대·장면·원고 해시, `carryIn`의 계산 값(앞 사건 끝 장면, 결론·끝 감정·기억·관계 범위), 비트마다 관계 이름 | 패킷 해시, 비트 순서 그대로, 히로인 모두(K210~K215) |
 | ② `event_body_plan.v1` | 발화 계획: 원고 줄마다 요지, 필요하면 새 차례(그 비트에 선 히로인이나 서술자), 새 서술 차례의 서술 글 | 원고 본문 줄의 고정 차례 ID(`<비트>.t20`, `.t40` …)와 말할 자리 | 원고 차례가 빠지거나 바뀌면 거절(K221), 새 차례 자리(K222), 서술·선택지 글 개수(K223·K224) |
-| ③ `option_card.v1` | 선택지마다 플레이어 행동, `fit`(ok · tangled · off_scene)과 이유, 히로인마다 묻는 것·편함/부담·이유 | `leadIn`(발화 계획에서 그 비트의 히로인 차례), 규칙 칸(`ruleDelta`·`closedByFocus`·`reachableGiven`), 사건 카드 해시 | 선택 비트·선택지·히로인 목록(K230~K232) |
-| ④ `card_review.v1` | 카드마다 통과 · 걸림과 이유(고치지 않음) | — | 카드 목록과 판정 모양(K240·K241) |
+| ③ `option_card.v2` | 선택지마다 플레이어 행동, `fit`(ok · tangled · off_scene)과 이유, 히로인마다 묻는 것·이유(규칙의 감정과 점수를 설명) | `leadIn`(발화 계획에서 그 비트의 히로인 차례), 규칙 칸(`ruleDelta`·`closedByFocus`·`reachableGiven`·`emotion`·`reachableEmotions`), 감정 정의(`emotions.csv`), 사건 카드 해시 | 선택 비트·선택지·히로인 목록(K230~K232) |
+| ④ `card_review.v2` | 카드마다 통과 · 걸림과 이유(고치지 않음; 이유가 규칙의 감정과 맞지 않으면 걸림) | 감정 정의 | 카드 목록과 판정 모양(K240·K241) |
 
 - 사건 안에서는 차례로(뒤 호출이 앞 결과를 읽는다), 사건끼리는 나란히(`--workers`).
 - 같은 입력이면 다시 부르지 않는다(`agent_run`의 입력 해시 캐시). 답이 검사를 못 넘으면 그 실행을 실패로 남기고 그 사건만 멈춘다. 같은 명령을 다시 돌리면 실패한 호출부터 다시 부른다.
-- 카드는 정해진 점수를 설명만 한다. 편함/부담이 규칙 점수와 어긋나면 그 카드는 승인되지 않는다(C005). 카드 문장에 유형 글자·점수 말이 있으면 실패(C008).
+- 카드는 정해진 점수와 감정을 설명만 한다. 감정은 규칙이 계산해 넣고(F173), 카드의 감정이 지금 규칙의 꼬리표와 다르면 승인되지 않는다(C012). 처음 판 v1은 모델이 편함/부담(`feel`)을 썼고 그 방향을 C005가 봤다. 카드 문장에 유형 글자·점수 말이 있으면 실패(C008).
 - 원고에 이미 줄이 있는 칸은 새로 쓰지 않는다(F147). 그래서 발화 계획은 원고 줄을 그대로 차례로 삼고 요지만 쓴다. 새 서술 차례의 서술 글과 글 없는 선택지의 글은 사건 카드의 출처(`provenance`)에 두고, 원고가 차례 ID를 갖게 되면(PR 6) 칸이 된다.
 
 ## 실제 실행: 7월과 모아
@@ -97,3 +97,18 @@ flowchart TB
 - [카드 단계 코드](db/tools/agentq/cardgen.py)
 - [사건 카드 프롬프트](db/prompts/event_card.v1.md) · [본문 계획](db/prompts/event_body_plan.v1.md) · [선택지 카드](db/prompts/option_card.v1.md) · [카드 검토](db/prompts/card_review.v1.md)
 - [제작 지도](docs/design-book/db-graph.html)
+
+## option_card.v2: 감정 기준 (F173, 2026-12-01)
+
+Founder: 「혹시 진짜 편한지 부담스러운지만 나와있냐? 만약에 맞으면 이전에 감정들 정의할 때와 같은 기준을 적용하는게 더 좋을듯.」 v1의 `feel`은 `ruleDelta`를 편함 · 보통 · 부담 세 값으로 옮긴 모델 칸이었다. v2는 그 칸을 없애고 **규칙이 계산한 감정**을 점수처럼 읽기 전용으로 싣는다.
+
+| 칸 | 누가 | 값 |
+|---|---|---|
+| `emotion` | 규칙(`reach.option_facts` → `rules.score`의 꼬리표) | 7감정(삐짐 · 질투 · 서운함 · 실망 · 경계 · 설렘 · 감동) 중 하나 또는 `none`. 꼬리표가 그 점수를 허용할 때만(`emotions.csv` `allowed_score`). 점수 표의 상태(호감 50, 켜진 감정 없음)에서 = 패킷의 `ruleTag` |
+| `reachableEmotions` | 규칙(`reach.event_reach`) | 그 비트에 닿는 상태(입구 호감, 켜진 감정, 첫 반응, 기억, 등장 조합)마다의 값 |
+| `why` | 모델 | 왜 그 감정(또는 없음)이고 점수가 그 방향인지, 상황에서. 감정을 정하지 않는다 |
+
+- 카드 패킷에 감정 정의(`emotionDefinitions`: 이름 · 켜지는 때 · 허용 점수)를 준다. 카드 검토(`card_review.v2`)는 이유가 감정 정의와 맞는지도 본다.
+- 검사: 값 목록(C005), 지금 규칙과 같음(C012). 카드는 감정을 바꿀 수 없다.
+- 지금 7월 · 모아를 포함한 198칸 중 148칸이 `none`이다. 그래서 줄 맥락 블록 5는 감정과 함께 점수 칸(`ruleDelta`)을 실어 방향을 준다(PR 4).
+- 저장: 시드 `option_card.contract` CHECK와 `card_candidate`가 v1 · v2를 모두 받는다. v2 전의 대기열은 처음 열 때 `card_candidate`를 다시 만들어 넓힌다(모든 행 그대로, 사본 `.cards-v1.bak`). 실제 대기열의 대기 카드 9장은 v1 초안이다.
