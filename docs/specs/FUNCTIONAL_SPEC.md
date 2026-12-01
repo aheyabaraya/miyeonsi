@@ -624,6 +624,7 @@ main(`1bf54a9`)을 이 브랜치에 병합한 상태(`180e267`)에서 2026-11-25
 | FS-COLW-09 | 장면 영상: `art.json` `video` → `events[].video`(T 지문), 배경 반복은 `Movie(loop)`, 컷인은 사건 시작 한 번(불러오기 뒤 다시 안 틂) | 구현됨(Ren'Py 화면 검증 대기) | README 7절 | 세이브 계약 |
 | FS-COLW-10 | 권리 칸(제작자·출처 종류·이용 조건·증빙·표기·권리 상태). 화면·저장 함수·명령 모두 `unknown`·`private_only`만 | 구현됨 | README 8절 | 자산 표, A003 |
 | FS-COLW-11 | `collab guard --dir`: 공개 폴더의 모든 파일·크기, 금지 확장자/이름/경로, v2 JSON 허용 키, 서비스 역할 JWT를 검사. 실패한 사이트는 배포하지 않음 | 로컬 구현·스모크 통과 | README 「한눈에」 | 보안 |
+| FS-COLW-13 | 노드 그래프 보기(v1 복원): `site.json` `nodeMap`은 내부 `graph`에서 노드 `id·kind·title·sub·parent`와 편집 대상 `chapter·scene`, 선 `flow·next·opens`와 이름표만 옮긴다(노드 `data`·효과·활동 횟수 없음). 화면 `graph.js`는 달 열·접기·끌기·확대·미니맵·찾기를 하고, 장면 원고가 있는 노드를 누르면 기존 편집기에서 그 장·장면을 연다. 그래프는 아무것도 보내지 않는다 | 로컬 구현·브라우저 미리보기 확인·배포 전 | README 「노드 그래프 보기」, `db/tools/collab/site.py`(`node_map`), `tools/collab-site/graph.js` | Founder 2026-12-01, ADR-0003 |
 | FS-COLW-12 | 빈 공개 설정 막기: `collab site`는 Supabase 주소나 anon 키가 환경 변수(`COLLAB_SUPABASE_URL`·`COLLAB_SUPABASE_ANON_KEY`)에도 저장소 루트 `.env.local`에도 없으면 `SITE_CONFIG_EMPTY`(비어 있는 이름과 값이 있어야 할 곳을 알리는 한국어 메시지)로 출력 폴더를 건드리기 전에 멈춘다. 화면만 보는 미리보기·시험은 `--allow-empty-config`로만 만든다(이때 결과에 미리보기 안내). `deploy.sh`는 이 플래그를 쓰지 않고, 배포 뒤 라이브 `config.js`를 `collab config-check`(표준입력, 비었거나 https가 아니면 종료 1, 값은 출력하지 않음)로 확인하며 실패하면 되돌린다 | 구현됨 | `db/tools/collab/site.py`(`public_config`·`config_js_problems`), `__main__.py`, `tools/collab-site/deploy.sh` | 빈 설정 배포 사고 2026-11-28 |
 
 ### 동작 흐름

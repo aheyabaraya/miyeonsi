@@ -58,7 +58,7 @@
 | 확인 | 경계 | 근거 |
 |---|---|---|
 | 협업 도구 저장은 검사 통과 후에만 게임 콘텐츠 파일(`yeardb.py export` 결과)을 바꾼다 | `collab apply-changeset`: 모양 검사 → 배열 순서대로 적용 → check → sync, 어디서든 실패하면 건드린 트리 전부 이전 바이트로 | 협업 도구 4절 |
-| 공개 협업 사이트는 코드·시드·말투 규칙·점수를 담지 않는다 | `collab site` 마지막 `collab guard --dir`; 금지 파일·자료 키·서비스 역할 JWT에서 실패 | 협업 사이트 v2 「공개 범위」 |
+| 공개 협업 사이트는 코드·시드·말투 규칙·점수를 담지 않는다 | `collab site` 마지막 `collab guard --dir`; 금지 파일·자료 키·서비스 역할 JWT에서 실패. 노드 그래프 `nodeMap`은 제목·종류·부모·연결만(노드 `data`·효과·활동 횟수는 허용 밖 키로 실패) | 협업 사이트 v2 「공개 범위」 |
 | 배포하는 사이트는 공개 Supabase 설정이 비어 있으면 만들지 않는다 | `collab site`가 주소·anon 키가 비면 `SITE_CONFIG_EMPTY`로 출력 폴더를 건드리기 전에 멈춘다(미리보기만 `--allow-empty-config`). `deploy.sh`는 배포 뒤 라이브 `config.js`를 `collab config-check`로 확인하고 실패하면 되돌린다. 값은 어디에도 출력하지 않는다 | `test_collab_pull`(SiteConfigGuardTest) | 빈 설정 배포 사고(2026-11-28) |
 | 익명 사용자는 새 변경 삽입과 조회만 가능하다 | Supabase RLS: anon INSERT `status=new`, SELECT만; UPDATE/DELETE 정책 없음. 실제 배포 후 권한 확인 필요 | 협업 변경함 위키 |
 | 개발자 가져오기는 성공한 배치만 전달 처리한다 | `collab pull`의 `apply-changeset` 성공 뒤 PATCH, 실패는 new 유지 | 협업 사이트 v2 「개발자 가져오기」 |
