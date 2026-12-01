@@ -1,4 +1,4 @@
--- seed_format_version: 15
+-- seed_format_version: 20
 -- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
 --
 -- Status: design candidate, 2026-11-25. Seed format 12 (F16/F17/F23 + F20 speech-tier variants).
@@ -6,8 +6,7 @@
 --   git text seed (db/seed/*.jsonl)  --load-->  content.db (this schema, rebuilt)
 --   content.db  --export-->  renpy/phase3-year-runtime/game/data/year.json
 -- The game never opens SQLite at runtime (Ren'Py 8.5.3 Python has no sqlite3).
--- Part B (play side) mirrors the RunState dict kept in the Ren'Py save. It is
--- used only for QA dumps and as the shape contract; it is not a runtime DB.
+-- The play side is not here: the save is defined by the runtime save contract (Part B retired, seed 19).
 --
 -- Column rule: anything the runtime evaluates gets a typed column with
 -- constraints. Authoring contract notes the runtime never evaluates are kept
@@ -212,6 +211,15 @@ CREATE TABLE rule_quick_ending (
   min_affection INTEGER NOT NULL CHECK (min_affection BETWEEN 0 AND 100),
   note TEXT,
   source TEXT
+);
+
+-- One row: how many heroines answer a choice out loud (EV35, Founder 2026-11-25 RC13-RC15; seed 18).
+-- Exported as rules.reactionSpeakers only when the content has reaction lines (event_line.reaction_cast_id).
+CREATE TABLE rule_reaction_speaker (
+  id           INTEGER PRIMARY KEY CHECK (id = 1),
+  max_speakers INTEGER NOT NULL CHECK (max_speakers BETWEEN 1 AND 5),
+  note         TEXT,
+  source       TEXT
 );
 
 -- Starting affection by player MBTI × heroine MBTI (16×16 = 256 rows) · 기획서 p.14 colour chart
@@ -549,6 +557,20 @@ CREATE TABLE beat_option_authored (
   PRIMARY KEY (option_id, slot)
 );
 
+-- F175 (seed 20): the batch review's correction of the emotion one option lights for one heroine. Written only by
+-- agentq (manuscript_gate.v5 auto-apply, recorded in the agent DB with old -> new, reason and revert); read by
+-- eventsys.rules through emotion_override.annotate, ahead of every trap, type-table and fallback tag. emotion_id NULL
+-- is an explicit none (it suppresses the fallbacks). The score is not stored here and never changes.
+CREATE TABLE emotion_override (
+  option_id   TEXT NOT NULL REFERENCES choice_option(option_id),
+  cast_id     TEXT NOT NULL REFERENCES cast(cast_id),
+  emotion_id  TEXT REFERENCES emotion(emotion_id),
+  run_id      TEXT NOT NULL CHECK (length(trim(run_id)) > 0),
+  reason      TEXT NOT NULL CHECK (length(trim(reason)) > 0),
+  applied_at  TEXT NOT NULL,
+  PRIMARY KEY (option_id, cast_id)
+);
+
 -- Memory read/write on a beat option. Only mem.* flags are valid (export check F167).
 CREATE TABLE beat_option_memory (
   option_id             TEXT NOT NULL REFERENCES choice_option(option_id) ON DELETE CASCADE,
@@ -570,15 +592,27 @@ CREATE TABLE event_line (
   text           TEXT NOT NULL,
   base_tier      TEXT CHECK (base_tier IN ('polite','casual')),
   emotion_tag    TEXT REFERENCES emotion(emotion_id),
-  stage          INTEGER CHECK (stage IN (0, 20, 40, 60, 80)),
+  stage          INTEGER CHECK (stage IN (0, 20, 40, 60, 80)),   -- mirror of the variant key's stage axis
   text_key       TEXT,
   condition_id   INTEGER UNIQUE REFERENCES condition(condition_id),
+  -- Generation frame PR 6 (seed 18, F157): the variant key `axis=value|axis=value` (registry order,
+  -- db/tools/agentq/variants.py); '' = the base line. A keyed line is folded into its base reaction line.
+  variant_key    TEXT NOT NULL DEFAULT '',
+  -- The heroine whose EV35 reaction to the option this line is (exported as reactionOf); NULL = ordinary line.
+  reaction_cast_id TEXT REFERENCES "cast"(cast_id),
   CHECK ((section = 'response') = (option_id IS NOT NULL)),
   CHECK ((section = 'reason_variant') = (reason_variant IS NOT NULL)),
+  CHECK (reaction_cast_id IS NULL OR section = 'response'),
+  CHECK (variant_key = '' OR reaction_cast_id IS NOT NULL),
+  CHECK ((stage IS NULL) = (instr('|' || variant_key || '|', '|stage=') = 0)),
+  CHECK (stage IS NULL OR instr('|' || variant_key || '|', '|stage=' || stage || '|') > 0),
   FOREIGN KEY (option_id, event_id) REFERENCES choice_option(option_id, event_id)
 );
 CREATE UNIQUE INDEX event_line_order ON event_line(
-  event_id, coalesce(beat_id,''), section, coalesce(option_id,''), coalesce(reason_variant,''), coalesce(stage,-1), seq);
+  event_id, coalesce(beat_id,''), section, coalesce(option_id,''), coalesce(reason_variant,''), variant_key, seq);
+-- One reaction line per option, heroine and variant key (the runtime's `One reaction line per option and heroine`).
+CREATE UNIQUE INDEX event_line_reaction ON event_line(option_id, reaction_cast_id, variant_key)
+  WHERE reaction_cast_id IS NOT NULL;
 
 -- Speech-tier wording variants. Never exported to year.json (F20 / K1).
 CREATE TABLE line_variant (
@@ -786,13 +820,16 @@ CREATE TABLE stage_tail_line (
   PRIMARY KEY (cast_id, stage, result)
 );
 
--- Design notes for CSV 단계.csv. Starts empty; rows come with an authored data step.
+-- Per-stage meaning: design notes for CSV 단계.csv (empty until authored) and the F134 relationship name
+-- (migration 015, the same five rows for every heroine). Production-only: not exported; served by
+-- db/tools/voice/relations.py spec() as relationStages. Speech level is not here (F33-F43).
 CREATE TABLE stage_meaning (
   stage          INTEGER PRIMARY KEY CHECK (stage IN (0, 20, 40, 60, 80)),
   face_note      TEXT,
   dialogue_note  TEXT,
   source         TEXT,
-  note           TEXT
+  note           TEXT,
+  relation_ko    TEXT NOT NULL CHECK (length(trim(relation_ko)) > 0)
 );
 
 -- ------------------------------------------------------ boundaries & endings
@@ -850,6 +887,39 @@ CREATE TABLE content_provenance (
   PRIMARY KEY (seed_table, seed_row_key)
 );
 
+-- Generation-frame cards (F152, migration 016; docs/design/generation-frame/README.md 5.1, 5.2, 11). Approved cards
+-- only: drafts live in the agent queue (agent.db card_candidate) and the `card promote` job is the one writer of these
+-- rows. Production-only: yeardb export never reads them, so year.json, the format-5 files, the save contract and the
+-- export bytes do not change with them; DB-10 impact classifies them production-only. A card never sets a score:
+-- ruleDelta in an option card is a read-only copy of the score rule. `yeardb check` runs db/tools/yeardb/cards.py.
+-- One event card per event: carryIn, progression (happens / handsOff), purpose, senses, heroine state and wants,
+-- speechPlan (body_json); the skeleton, scene and manuscript hashes it was made from (columns).
+CREATE TABLE event_card (
+  event_id         TEXT PRIMARY KEY REFERENCES event(event_id) ON DELETE CASCADE,
+  contract         TEXT NOT NULL CHECK (contract = 'event_card.v1'),
+  body_json        TEXT NOT NULL CHECK (json_valid(body_json) AND json_type(body_json) = 'object'),
+  skeleton_hash    TEXT NOT NULL CHECK (skeleton_hash LIKE 'sha256:%'),
+  scenes_hash      TEXT NOT NULL CHECK (scenes_hash LIKE 'sha256:%'),
+  manuscript_hash  TEXT NOT NULL CHECK (manuscript_hash LIKE 'sha256:%'),
+  provenance_json  TEXT NOT NULL CHECK (json_valid(provenance_json) AND json_type(provenance_json) = 'object')
+);
+
+-- One option card per decision beat, every present heroine: leadIn (copied from the event card's speech plan),
+-- per option the player's act, fit, and per heroine what it asks and why, with the rule facts copied in: ruleDelta,
+-- closedByFocus, reachableGiven and (option_card.v2, F173) the emotion the rules light for her and the reachable ones;
+-- v1 drafts had a model-written feel instead (body_json). Bound to the event card by event_card_hash (cards.card_hash
+-- of the event card); a different hash means the option card is stale.
+CREATE TABLE option_card (
+  event_id         TEXT NOT NULL REFERENCES event_card(event_id) ON DELETE CASCADE,
+  beat_id          TEXT NOT NULL,
+  contract         TEXT NOT NULL CHECK (contract IN ('option_card.v1', 'option_card.v2')),
+  body_json        TEXT NOT NULL CHECK (json_valid(body_json) AND json_type(body_json) = 'object'),
+  event_card_hash  TEXT NOT NULL CHECK (event_card_hash LIKE 'sha256:%'),
+  provenance_json  TEXT NOT NULL CHECK (json_valid(provenance_json) AND json_type(provenance_json) = 'object'),
+  PRIMARY KEY (event_id, beat_id),
+  FOREIGN KEY (event_id, beat_id) REFERENCES choice(event_id, beat_id) ON DELETE CASCADE
+);
+
 -- C4 tombstones. Live PKs of these kinds must not reuse a retired id. Ending event IDs may not be retired.
 CREATE TABLE retired_id (
   id           TEXT NOT NULL,
@@ -888,207 +958,14 @@ CREATE TABLE memory_fragment (
 );
 
 -- ===========================================================================
--- PART B · PLAY SIDE (shape contract of RunState / ProfileState)
--- Lives in the Ren'Py save as a dict of the same shape; loaded into SQLite
--- only for QA inspection. Nothing here is written by the game at runtime.
+-- PART B · PLAY SIDE · retired (seed format 19, migration 018; DB-09, F145 · F153)
+-- The 16 hand-kept tables that mirrored the save-4 RunState, and the view v_casanova_eye over them, are gone:
+-- nothing wrote or read them and they had drifted from the save. The save is defined in one place, the runtime
+-- save contract (renpy/phase3-year-runtime/game/save_contract.py, p2_core.validate_state). Casanova's Eye is
+-- computed by the game from the run state (p2_core.casanova_eye).
 -- ===========================================================================
 
--- Local player profile (not an internet account) · DEMO doc §4 LocalProfile
-CREATE TABLE profile (
-  profile_id              TEXT PRIMARY KEY,
-  profile_schema_version  INTEGER NOT NULL
-);
-
--- One playthrough · p2_core.new_run / validate_state
-CREATE TABLE run (
-  run_id                  TEXT NOT NULL PRIMARY KEY CHECK (length(run_id) > 0 AND instr(run_id,'|') = 0),
-  profile_id              TEXT REFERENCES profile(profile_id),
-  schema_version          INTEGER NOT NULL,
-  content_version         TEXT NOT NULL,
-  ruleset_version         TEXT NOT NULL,
-  cast_mapping_version    TEXT NOT NULL,
-  build_id                TEXT NOT NULL,
-  content_scope           TEXT NOT NULL,
-  contract_fingerprint    TEXT NOT NULL,
-  revision                INTEGER NOT NULL CHECK (revision >= 0),
-  player_name             TEXT NOT NULL CHECK (length(trim(player_name)) BETWEEN 1 AND 12
-                            AND instr(player_name,'{') = 0 AND instr(player_name,'}') = 0
-                            AND instr(player_name,'[') = 0 AND instr(player_name,']') = 0
-                            AND instr(player_name,char(10)) = 0 AND instr(player_name,char(13)) = 0),
-  player_mbti             TEXT NOT NULL REFERENCES mbti_type(code),
-  candidate_comparison    TEXT NOT NULL CHECK (candidate_comparison IN ('gt','gte')),
-  initial_profile_id      TEXT NOT NULL REFERENCES initial_profile(profile_id),
-  mode                    TEXT NOT NULL CHECK (mode IN ('calendar','story','agenda','night','boundary','ending','slice_complete')),
-  calendar_entry_id       TEXT NOT NULL REFERENCES calendar_entry(entry_id),
-  activity_spent          INTEGER NOT NULL CHECK (activity_spent >= 0),
-  mandatory_index         INTEGER NOT NULL CHECK (mandatory_index >= 0),
-  cursor_event_id         TEXT REFERENCES event(event_id),
-  cursor_node_id          TEXT,
-  cursor_occurrence_id    TEXT,
-  cursor_cast_id          TEXT REFERENCES cast(cast_id),
-  cursor_return_json      TEXT CHECK (cursor_return_json IS NULL OR json_valid(cursor_return_json)),
-  bond                    INTEGER NOT NULL CHECK (bond BETWEEN 0 AND 100),     -- 나인기 유대 · 기획서 p.14
-  chosen_route_id         TEXT,
-  chosen_cast_id          TEXT,
-  lock_boundary_id        TEXT REFERENCES boundary(boundary_id),
-  locked_at_revision      INTEGER,
-  pending_boundary_id     TEXT REFERENCES boundary(boundary_id),
-  ending_id               TEXT REFERENCES ending(ending_id),
-  ending_reason           TEXT CHECK (ending_reason IN ('no_eligible_routes','explicit_decline')),
-  ending_resolved_revision INTEGER,
-  ending_seen             INTEGER NOT NULL CHECK (ending_seen IN (0,1)),
-  history_digest          TEXT NOT NULL,
-  token                   TEXT NOT NULL,
-  last_changes_json       TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(last_changes_json)),
-  CHECK ((chosen_route_id IS NULL) = (chosen_cast_id IS NULL)),
-  CHECK (ending_seen = 0 OR ending_id IS NOT NULL),
-  FOREIGN KEY (chosen_route_id, chosen_cast_id) REFERENCES route(route_id, cast_id)
-);
-
--- Affection per heroine in one run (one row per cast; same member in two roles never merges) · 기획서 p.14, DEMO doc §4
-CREATE TABLE relationship (
-  run_id     TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
-  cast_id    TEXT NOT NULL REFERENCES cast(cast_id),
-  affection  INTEGER NOT NULL CHECK (affection BETWEEN 0 AND 100),
-  PRIMARY KEY (run_id, cast_id)
-);
-CREATE TABLE run_relationship_flag (
-  run_id   TEXT NOT NULL,
-  cast_id  TEXT NOT NULL,
-  flag_id  TEXT NOT NULL REFERENCES relationship_flag(flag_id),
-  value    INTEGER NOT NULL CHECK (value IN (0,1)),
-  PRIMARY KEY (run_id, cast_id, flag_id),
-  FOREIGN KEY (run_id, cast_id) REFERENCES relationship(run_id, cast_id) ON DELETE CASCADE
-);
-CREATE TABLE run_world_flag (
-  run_id   TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
-  flag_id  TEXT NOT NULL REFERENCES world_flag(flag_id),
-  value    INTEGER NOT NULL CHECK (value IN (0,1)),
-  PRIMARY KEY (run_id, flag_id)
-);
-CREATE TABLE run_clue (
-  run_id   TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
-  clue_id  TEXT NOT NULL REFERENCES clue(clue_id),
-  seq      INTEGER NOT NULL,
-  PRIMARY KEY (run_id, clue_id),
-  UNIQUE (run_id, seq)
-);
-
--- Each time an event (or a rest) happens; completedEvents/-Occurrences derive from completed_seq · p2_core _enter / rest
-CREATE TABLE event_occurrence (
-  run_id         TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
-  occurrence_id  TEXT NOT NULL,
-  event_id       TEXT REFERENCES event(event_id),       -- NULL = rest
-  entry_id       TEXT NOT NULL REFERENCES calendar_entry(entry_id),
-  cast_id        TEXT REFERENCES cast(cast_id),
-  cost           INTEGER NOT NULL CHECK (cost >= 0),
-  started_seq    INTEGER NOT NULL,
-  completed_seq  INTEGER,                                -- NULL = not completed
-  PRIMARY KEY (run_id, occurrence_id),
-  UNIQUE (run_id, started_seq)
-);
-CREATE UNIQUE INDEX occurrence_completion_order ON event_occurrence(run_id, completed_seq) WHERE completed_seq IS NOT NULL;
-CREATE UNIQUE INDEX occurrence_event_once ON event_occurrence(run_id, event_id) WHERE event_id IS NOT NULL;
-
--- One receipt per applied command token; re-sending the same token never re-applies · AGENTS.md 한 선택은 한 묶음, p2_core.execute
-CREATE TABLE decision_receipt (
-  run_id       TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
-  token        TEXT NOT NULL,
-  fingerprint  TEXT NOT NULL,
-  revision     INTEGER NOT NULL,
-  PRIMARY KEY (run_id, token),
-  UNIQUE (run_id, revision)
-);
-
--- Lines read and choices taken (choiceMade conditions read this) · p2_core transcript
-CREATE TABLE run_transcript (
-  run_id      TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
-  seq         INTEGER NOT NULL,
-  node_id     TEXT NOT NULL,
-  speaker_id  TEXT NOT NULL REFERENCES speaker(speaker_id),
-  text        TEXT NOT NULL,
-  PRIMARY KEY (run_id, seq)
-);
-
--- Boundaries already processed in this run · p2_core processedBoundaryIDs
-CREATE TABLE run_boundary_done (
-  run_id       TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
-  boundary_id  TEXT NOT NULL REFERENCES boundary(boundary_id),
-  seq          INTEGER NOT NULL,
-  PRIMARY KEY (run_id, boundary_id),
-  UNIQUE (run_id, seq)
-);
-
--- Room hub run state (placeholders, not in RunState yet) · 기획서 p.16–17
-CREATE TABLE run_item (
-  run_id    TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
-  item_id   TEXT NOT NULL REFERENCES item(item_id),
-  quantity  INTEGER NOT NULL CHECK (quantity >= 0),
-  PRIMARY KEY (run_id, item_id)
-);
-CREATE TABLE run_quest (
-  run_id    TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
-  quest_id  TEXT NOT NULL REFERENCES quest(quest_id),
-  status    TEXT NOT NULL CHECK (status IN ('open','done')),
-  PRIMARY KEY (run_id, quest_id)
-);
-CREATE TABLE run_memory_fragment (
-  run_id       TEXT NOT NULL REFERENCES run(run_id) ON DELETE CASCADE,
-  fragment_id  TEXT NOT NULL REFERENCES memory_fragment(fragment_id),
-  seq          INTEGER NOT NULL,
-  PRIMARY KEY (run_id, fragment_id)
-);
-
--- Endings seen across runs; loading an old save never removes these · p2_core.profile_unlock, DEMO doc §9
-CREATE TABLE profile_unlock (
-  profile_id     TEXT NOT NULL REFERENCES profile(profile_id) ON DELETE CASCADE,
-  ending_id      TEXT NOT NULL REFERENCES ending(ending_id),
-  route_id       TEXT REFERENCES route(route_id),
-  cast_id        TEXT REFERENCES cast(cast_id),
-  content_scope  TEXT NOT NULL,
-  versions_json  TEXT NOT NULL CHECK (json_valid(versions_json)),
-  snapshot_json  TEXT NOT NULL CHECK (json_valid(snapshot_json)),   -- full RunState at the ending
-  PRIMARY KEY (profile_id, ending_id)
-);
--- Old-contract records kept instead of deleted · p2_core archivedRecords
-CREATE TABLE profile_unlock_archive (
-  profile_id   TEXT NOT NULL REFERENCES profile(profile_id) ON DELETE CASCADE,
-  archive_id   TEXT NOT NULL,                                       -- sha256 of the record
-  record_json  TEXT NOT NULL CHECK (json_valid(record_json)),
-  PRIMARY KEY (profile_id, archive_id)
-);
-
--- Save slots. Ren'Py owns these; listed only so QA dumps can say which slot held which run · DEMO doc §4 SaveSnapshot
-CREATE TABLE save_slot (
-  profile_id     TEXT NOT NULL REFERENCES profile(profile_id) ON DELETE CASCADE,
-  slot_id        TEXT NOT NULL,
-  run_id         TEXT NOT NULL REFERENCES run(run_id),
-  revision       INTEGER NOT NULL,
-  saved_at_utc   TEXT,
-  PRIMARY KEY (profile_id, slot_id)
-);
-
 -- ------------------------------------------------------------------ views
-
--- Casanova's Eye: nothing stored; derived from run state + cast.role_mbti · casanova-eye hand-over (2026-11-25)
-CREATE VIEW v_casanova_eye AS
-SELECT
-  rel.run_id,
-  rel.cast_id,
-  CASE WHEN coalesce(wf.value,0) = 1 AND coalesce(rf.value,0) = 1 THEN 1 ELSE 0 END AS visible,
-  CASE WHEN coalesce(wf.value,0) <> 1 THEN 'eye_not_granted'
-       WHEN coalesce(rf.value,0) <> 1 THEN 'not_introduced'
-       ELSE NULL END AS lock_reason,
-  rel.affection,
-  (rel.affection / 20) * 20 AS stage_floor,
-  min((rel.affection / 20) * 20, 80) AS expression_min_affection,
-  c.role_mbti AS mbti
-FROM relationship rel
-JOIN cast c ON c.cast_id = rel.cast_id
-LEFT JOIN run_world_flag wf
-  ON wf.run_id = rel.run_id AND wf.flag_id = 'naingi_introduced'
-LEFT JOIN run_relationship_flag rf
-  ON rf.run_id = rel.run_id AND rf.cast_id = rel.cast_id AND rf.flag_id = 'introduced';
 
 -- Export check: affection choices must have exactly 3 options (Founder decision 2026-11-25). Rows = violations.
 -- Report the owning event ID so pending exceptions retain their existing keys.
