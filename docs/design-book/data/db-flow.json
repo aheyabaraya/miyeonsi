@@ -1,6 +1,6 @@
 {
  "_about": "Node graph of the production-DB flow shown by docs/design-book/db-graph.html. Update in the same PR whenever a tool, file, check code or data path changes (docs/process/DESIGN_REVIEW_PROCESS.md). text is Markdown.",
- "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review) · 원고 검토 관문(gate review → 사람 결정 CLI·협업 → gate promote → 원고, DB-06 manuscript_promote) · 관계 원본 relations.json · --route(Grok·Claude) · trial · 2026-11-28 배포 빈 설정 막기(SITE_CONFIG_EMPTY) · −5 반응 두 검토 경로(needs_second_review) · 2026-11-28 사건 표(event-table.json)와 히로인 첫 만남 사건 세이라(cast.12) 한 바퀴: scene-gen → 원고 → generate → gate review·read → 협업 → 시드 · 2026-11-28 편집자 읽기 국소 수정(localedit, editor_reading.v3, 모든 판 함께, 행동 진술 sameAction, revise_rejected_overedit) · 모델 맥락 editing-rules(읽기·생성 같은 글) · 생성 프롬프트 v6(−5 서운함) · gate withdraw · 2026-11-28 등록 명령(register heroine/event: 사건 표 → 템플릿 → 줄 껍데기 → 관계 원본 → 재생성 → 저장 호환 초안) · 사전 점검 한 줄(db.tools.verify) · 협업 사이트 장 규칙이 사건 표에서 나옴(collab_chapters 조회표, chapters check/sync) · 줄 그래프(2026-11-29): 사건 하나 → 히로인 반응 대사 전부(LangGraph, 호출 수 노드별 기록; 기본 길은 v5 때의 길: v5 프롬프트·초안 하나·검토는 걸러내기(실패는 한 번 다시 쓰기, 점수 ≤ 3은 사람 확인)·읽기 v7 = v1의 글, 묶지 않음; 호출·시간·토큰·캐시 적중 기록) · 검토 v3(점수 계급마다 기준, 자연스러움 축) · graph_run·graph_step·graph_candidate · 후보 unit_kind · 읽기 필터(현재 프롬프트 v7) · decidedBy · 2026-11-30 설계 PR 0(계획, 점선): F134 관계 표 · 카드 단계(사건 카드 → 선택지 카드) · 카드 저장 · 줄 맥락 contextHash(히로인 × 사건 1회, 검토·읽기 같은 해시) · 변형 키 길(stage · given → variant_for) · DB-09·10 계획 · 2026-11-30 PR #67 검토 반영: F149~F157 확인, carryIn(F158), 사건 본문 계획·발화 계획·beat_line·히로인 순서(F159), 승인 카드는 시드 표 event_card·option_card · F151 두 번째 고침: 선배·조교 고려는 relationRead로 생성(relation_consideration 없음)",
+ "asOf": "2026-11-27 · 점수 초점 규칙(자리 목록 없음) · 비트 건너뛰기(showWhen) · R11·R12 · 3월 b6 등장 · 짧은 결말(조기 종료 예외 길): 원고 → seed-quick-endings, rule_quick_ending, R13, voice quick-report · 시드 판 15 · 자동 생성 파이프라인(페르소나·규칙 어댑터·패킷 v3·generate·DB-03 승인 원본·DB-06 job·scene-gen·line-review) · 원고 검토 관문(gate review → 사람 결정 CLI·협업 → gate promote → 원고, DB-06 manuscript_promote) · 관계 원본 relations.json · --route(Grok·Claude) · trial · 2026-11-28 배포 빈 설정 막기(SITE_CONFIG_EMPTY) · −5 반응 두 검토 경로(needs_second_review) · 2026-11-28 사건 표(event-table.json)와 히로인 첫 만남 사건 세이라(cast.12) 한 바퀴: scene-gen → 원고 → generate → gate review·read → 협업 → 시드 · 2026-11-28 편집자 읽기 국소 수정(localedit, editor_reading.v3, 모든 판 함께, 행동 진술 sameAction, revise_rejected_overedit) · 모델 맥락 editing-rules(읽기·생성 같은 글) · 생성 프롬프트 v6(−5 서운함) · gate withdraw · 2026-11-28 등록 명령(register heroine/event: 사건 표 → 템플릿 → 줄 껍데기 → 관계 원본 → 재생성 → 저장 호환 초안) · 사전 점검 한 줄(db.tools.verify) · 협업 사이트 장 규칙이 사건 표에서 나옴(collab_chapters 조회표, chapters check/sync) · 줄 그래프(2026-11-29): 사건 하나 → 히로인 반응 대사 전부(LangGraph, 호출 수 노드별 기록; 기본 길은 v5 때의 길: v5 프롬프트·초안 하나·검토는 걸러내기(실패는 한 번 다시 쓰기, 점수 ≤ 3은 사람 확인)·읽기 v7 = v1의 글, 묶지 않음; 호출·시간·토큰·캐시 적중 기록) · 검토 v3(점수 계급마다 기준, 자연스러움 축) · graph_run·graph_step·graph_candidate · 후보 unit_kind · 읽기 필터(현재 프롬프트 v7) · decidedBy · 2026-11-30 설계 PR 0(계획, 점선): F134 관계 표 · 카드 단계(사건 카드 → 선택지 카드) · 카드 저장 · 줄 맥락 contextHash(히로인 × 사건 1회, 검토·읽기 같은 해시) · 변형 키 길(stage · given → variant_for) · DB-09·10 계획 · 2026-11-30 PR #67 검토 반영: F149~F157 확인, carryIn(F158), 사건 본문 계획·발화 계획·beat_line·히로인 순서(F159), 승인 카드는 시드 표 event_card·option_card · F151 두 번째 고침: 선배·조교 고려는 relationRead로 생성(relation_consideration 없음) · 2026-12-01 협업 사이트 노드 그래프 복원(nodeMap, 보기 전용)",
  "columns": [
   20,
   270,
@@ -946,7 +946,7 @@
    "col": 1,
    "y": 600,
    "title": "장별 협업 사이트",
-   "sub": "표시용 v2 · 원고 검토 화면 · 배포는 병합 뒤",
+   "sub": "표시용 v2 · 노드 그래프 · 원고 검토 화면 · 배포는 병합 뒤",
    "kind": "tool",
    "in": [
     {
@@ -980,7 +980,7 @@
      "type": "agent"
     }
    ],
-   "text": "공개·무로그인 정적 시제품. collab site가 네 사건의 표시용 장면·대사·자산만 빌드하고 guard가 코드·시드·규칙·서비스 키 노출을 막는다. 배포용 빌드는 공개 Supabase 주소·anon 키가 비면 `SITE_CONFIG_EMPTY`로 멈추고(미리보기만 `--allow-empty-config`), `deploy.sh`는 배포 뒤 라이브 `config.js`를 `collab config-check`로 확인한다(값은 출력하지 않음). 변경은 Supabase 운송함에 보낸다."
+   "text": "공개·무로그인 정적 시제품. collab site가 네 사건의 표시용 장면·대사·자산만 빌드하고 guard가 코드·시드·규칙·서비스 키 노출을 막는다. 배포용 빌드는 공개 Supabase 주소·anon 키가 비면 `SITE_CONFIG_EMPTY`로 멈추고(미리보기만 `--allow-empty-config`), `deploy.sh`는 배포 뒤 라이브 `config.js`를 `collab config-check`로 확인한다(값은 출력하지 않음). 변경은 Supabase 운송함에 보낸다. 머리의 노드 그래프(2026-12-01, v1 그래프 복원)는 `site.json` `nodeMap`(달·날짜·사건·장면·선택·선택지의 제목과 연결만, 효과·호감·자리·목적·활동 횟수 없음)으로 그리고, 노드를 누르면 그 장면을 편집기에서 연다."
   },
   {
    "id": "supa",

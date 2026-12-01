@@ -306,6 +306,7 @@ Unity 요구(FR-UCOL)는 Founder 결정(2026-11-26: Unity 폐기)으로 이 표�
 | NFR-COLW-03 | 사이트 만들기는 시드 쪽 원본을 읽어 표시용 `collab.site.v2`만 만든다. `game/data`는 열지 않는다 | 화면 계약 | FS-COLW-02 | 로컬 구현 | `collab site` 스모크 |
 | NFR-COLW-04 | 배포용 협업 사이트는 공개 Supabase 주소·anon 키가 비어 있으면 만들어지지 않고, 배포된 `config.js`도 같은 기준으로 확인한다. 어떤 검사도 키 값을 출력하지 않는다 | 빈 설정 배포 사고 2026-11-28 | FS-COLW-12 | 충족(실제 배포는 이 PR에서 안 함) | `test_collab_pull`(`SiteConfigGuardTest`) |
 | FR-COLW-08 | 개발자 가져오기는 배치별 변경 묶음을 쓰고, 검사 성공 뒤에만 delivered로 바꾼다 | Founder 2026-11-26 | FS-COLW-06 | 로컬 구현·원격 검증 전 | 가짜 HTTP 단위 시험·실연결 확인 |
+| FR-COLW-10 | 협업 사이트에서 1년 전체(달 → 날짜 → 사건 → 장면 → 선택지)를 노드 그래프로 한눈에 보고, 노드를 눌러 그 장면을 편집기에서 연다. 그래프 자료는 제목과 연결만 담는다 | Founder 2026-11-26(ADR-0003), 2026-12-01 복원 | FS-COLW-13 | 로컬 구현·배포 전 | `test_site_builder_schema_and_never_opens_game_data`, `test_guard_forbidden_files_and_schema`, 브라우저 미리보기 |
 | FR-COLW-09 | 한 장의 지원이 바뀌면 설계도의 해당 장 블록도 같은 PR에서 고친다 | Founder 2026-11-26 | FS-COLW-02 | 문서 반영 | 장별 건수와 현황 대조 |
 
 ## F16 사건 런타임 · 여러 비트 사건

@@ -358,7 +358,7 @@ class CollabTests(unittest.TestCase):
         self.assertEqual([p for p in opened if p and (p == game_data or game_data in p.parents)], [])
         # collab.site.v2: display data only (no rules, voice context, stage ranges or scores).
         self.assertEqual(set(data), {'schema', 'commit', 'chapters', 'speakers', 'casts', 'backgrounds', 'audio', 'allowed',
-                                     'review'})
+                                     'review', 'nodeMap'})
         self.assertEqual(data['review'], [])   # review gate queue only with --review-queue
         self.assertEqual(data['schema'], 'collab.site.v2')
         self.assertEqual(len(data['chapters']), len(__import__('db.tools.eventsys.event_table', fromlist=['x']).drafted_entries()))   # a registered skeleton has no scene draft yet
@@ -380,6 +380,17 @@ class CollabTests(unittest.TestCase):
                     self.assertTrue({'path', 'text'} <= set(row))
         self.assertTrue(all(r['path'].startswith('assets/') for r in data['backgrounds'] + data['audio']))
         self.assertEqual(data['allowed']['rightsStatus'], ['unknown', 'private_only'])
+        # Node graph view: structure only; every chapter and scene is a node that opens itself in the editor.
+        nodes = {n['id']: n for n in data['nodeMap']['nodes']}
+        self.assertTrue(all(set(n) <= {'id', 'kind', 'title', 'sub', 'parent', 'chapter', 'scene'} for n in nodes.values()))
+        self.assertTrue(all(n['parent'] is None or n['parent'] in nodes for n in nodes.values()))
+        self.assertTrue(all(e['kind'] in {'flow', 'next', 'opens'} and e['from'] in nodes and e['to'] in nodes
+                            for e in data['nodeMap']['edges']))
+        for chapter in data['chapters']:
+            self.assertEqual(nodes[chapter['id']].get('chapter'), chapter['id'])
+            for scene in chapter['scenes']:
+                self.assertEqual((nodes[scene['id']]['chapter'], nodes[scene['id']]['scene']), (chapter['id'], scene['id']))
+        self.assertFalse(any('활동 ' in (n['sub'] or '') and '번' in (n['sub'] or '') for n in nodes.values()))   # no activity budget
 
 
 if __name__ == '__main__':

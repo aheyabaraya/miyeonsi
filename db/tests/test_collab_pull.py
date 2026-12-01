@@ -106,6 +106,15 @@ class PullTest(unittest.TestCase):
             minimal['voiceCtx']={};(root/'data/site.json').write_text(json.dumps(minimal))
             self.assertFalse(guard(root)['ok'])
             minimal.pop('voiceCtx');(root/'data/site.json').write_text(json.dumps(minimal))
+            node={'id':'m03.b1.decision.a','kind':'option','title':'x','sub':'a','parent':None,'chapter':'ev','scene':'m03.b1'}
+            minimal['nodeMap']={'nodes':[node],'edges':[{'from':'a','to':'b','kind':'flow','label':'a'}]};(root/'data/site.json').write_text(json.dumps(minimal))
+            self.assertTrue(guard(root)['ok'])
+            for leak in ({'data':{'effects':[]}},{'effects':[]},{'kind':'rule'}):
+                minimal['nodeMap']['nodes']=[{**node,**leak}];(root/'data/site.json').write_text(json.dumps(minimal))
+                self.assertFalse(guard(root)['ok'],leak)
+            minimal['nodeMap']={'nodes':[],'edges':[{'from':'a','to':'b','kind':'contains','label':''}]};(root/'data/site.json').write_text(json.dumps(minimal))
+            self.assertFalse(guard(root)['ok'])
+            minimal.pop('nodeMap');(root/'data/site.json').write_text(json.dumps(minimal))
             payload=base64.urlsafe_b64encode(b'{"role":"service_role"}').decode().rstrip('=')
             (root/'config.js').write_text('const key="eyJh.'+payload+'.signature";')
             self.assertFalse(guard(root)['ok'])
