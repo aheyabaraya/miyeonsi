@@ -8,7 +8,10 @@ only; the edits a person sends back are the ops in card_ops.py.
     it is the one reviewed hand-off between the private queue and the public site. Pending and approved rows only.
   - `blocks(items)`: the public allow-list of each card: the event card of a chapter and the option card of a beat
     scene. Rule values (ruleDelta, closedByFocus, reachableGiven), input hashes, provenance, turn IDs and recall keys
-    never leave. Array order is kept as in the draft, so the site can name a field by its JSON pointer for `card.set`.
+    never leave. The emotion an option lights for a heroine (option_card.v2, F173) leaves only as its Korean name
+    (`emotionKo`, plus `reachableEmotionsKo` when the rules allow more than one), read-only like the review item's rule
+    tag; a v1 draft's `feel` leaves as `feelKo`, read-only, with the card marked `oldVersion`. Array order is kept as in
+    the draft, so the site can name a field by its JSON pointer for `card.set`.
   - `variant_view(...)`: a review item's F134 relationship name, stage and given axes as one Korean label
     (「관계: 편한 친구 · 실제 0」), from the one variant-key registry (agentq.variants) and the one relationship table
     (relations.relation_stages).
@@ -27,12 +30,15 @@ CONCLUSION_KO = {'good': '좋음', 'same': '보통', 'bad': '나쁨'}
 # card's sentences. The others can quote rule values, so the site shows the label and the field.
 FINDING_KO = {
     'C001': '칸 형식이 맞지 않음', 'C002': '허용된 값이 아님', 'C003': '사건 카드와 묶음이 맞지 않음(낡은 카드)',
-    'C004': '도입 말이 발화 계획과 다름', 'C005': '편함·부담이 규칙 방향과 다름', 'C006': '다른 히로인 차례로 닫힌 자리',
+    'C004': '도입 말이 발화 계획과 다름', 'C005': '감정 값이 맞지 않음(옛 판: 편함·부담이 규칙 방향과 다름)',
+    'C006': '다른 히로인 차례로 닫힌 자리',
     'C007': '장면과 맞지 않는 선택지 · 이 선택지의 줄은 보류', 'C008': '카드 글에 성격 유형이나 점수 이야기',
     'C009': '발화 계획의 차례가 맞지 않음', 'C010': '히로인 목록이 맞지 않음',
     'C011': '뼈대·장면·원고가 바뀜(낡은 카드)', 'C012': '계산된 값과 다름', 'K101': '카드 검토 보류',
 }
 REVIEW_PREFIX = 'card review: '
+OPTION_CARD_V1 = 'option_card.v1'
+FEEL_KO = {'comfortable': '편함', 'neutral': '보통', 'burden': '부담'}     # option_card.v1 only
 
 
 # ------------------------------------------------------------------------------------------------ export
@@ -129,6 +135,18 @@ def _emotion_ko(value):
     return '없음' if value is None else TAG_KO.get(value, value) if isinstance(value, str) else None
 
 
+def _card_emotion_ko(value):
+    """An option card emotion (the seven emotions or `none`, yeardb/cards.CARD_EMOTIONS) in Korean."""
+    return '없음' if value == 'none' else _emotion_ko(value) if isinstance(value, str) else None
+
+
+def _option_heroine(cid, h):
+    reach = [e for e in (_card_emotion_ko(x) for x in _list(h.get('reachableEmotions'))) if e]
+    return {'castID': cid, 'asks': _text(h.get('asks')), 'why': _text(h.get('why')),
+            'emotionKo': _card_emotion_ko(h.get('emotion')), 'reachableEmotionsKo': reach if len(reach) > 1 else [],
+            'feelKo': FEEL_KO.get(h.get('feel'), _text(h.get('feel'))) if 'feel' in h else None}
+
+
 def event_block(item, scene_of, slot_cast, entry_scene):
     card = _dict(item.get('card'))
     carry = _dict(card.get('carryIn'))
@@ -164,14 +182,14 @@ def option_block(item, scene, slot_cast, option_text, event_card_hash):
     return {
         **_head(item, scene),
         'eventCardMatches': None if event_card_hash is None else bound == event_card_hash,
+        'oldVersion': card.get('contract') == OPTION_CARD_V1,
         'leadIn': [{'scene': scene, 'speaker': _speaker(_dict(t).get('speaker'), slot_cast), 'gist': _text(_dict(t).get('gist'))}
                    for t in _list(card.get('leadIn'))],
         'options': [{'key': (_text(_dict(o).get('optionID')) or '').rsplit('.', 1)[-1] or None,
                      'text': option_text.get(_dict(o).get('optionID')),
                      'playerAct': _text(_dict(o).get('playerAct')), 'fit': _text(_dict(o).get('fit')),
                      'fitReason': _text(_dict(o).get('fitReason')),
-                     'heroines': [{'castID': cid, 'asks': _text(_dict(h).get('asks')), 'feel': _text(_dict(h).get('feel')),
-                                   'why': _text(_dict(h).get('why'))}
+                     'heroines': [_option_heroine(cid, _dict(h))
                                   for cid, h in sorted(_dict(_dict(o).get('heroines')).items())]}
                     for o in _list(card.get('options'))],
     }

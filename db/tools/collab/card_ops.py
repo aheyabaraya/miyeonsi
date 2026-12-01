@@ -25,13 +25,16 @@ DECISIONS = ('approve', 'reject')
 MAX_TEXT = 1000
 MAX_NOTE = 500
 # Model-filled fields a person may change (design 5.1 / 5.2 「모델」 rows). Read-only copies (beats, hashes, carryIn
-# values, relationByBeat, leadIn, ruleDelta / closedByFocus / reachableGiven) and IDs are not editable.
+# values, relationByBeat, leadIn, the rule facts) and IDs are not editable. Option card heroines: `asks` and `why` only.
+# The rule facts (ruleDelta, closedByFocus, reachableGiven and, option_card.v2 F173, emotion / reachableEmotions) are
+# decided by the rules like the score; v1's model-written `feel` (replaced by emotion) is shown read-only, never edited.
 EDITABLE = {
     'event_card': (r'/carryIn/summary', r'/purpose', r'/senses/\d+', r'/progression/\d+/(happens|handsOff)',
                    r'/heroines/\d+/(state|wants)', r'/speechPlan/\d+/gist'),
-    'option_card': (r'/options/\d+/(playerAct|fit|fitReason)', r'/options/\d+/heroines/cast\.[0-9]{2}/(asks|feel|why)'),
+    'option_card': (r'/options/\d+/(playerAct|fit|fitReason)', r'/options/\d+/heroines/cast\.[0-9]{2}/(asks|why)'),
 }
-ENUMS = {'fit': ('ok', 'tangled', 'off_scene'), 'feel': ('comfortable', 'neutral', 'burden')}
+ENUMS = {'fit': ('ok', 'tangled', 'off_scene')}
+OLD_FIELDS = ('feel',)                   # option_card.v1 only (F173 replaced it by the rules' emotion)
 NULLABLE = ('fitReason', 'handsOff')     # an empty value clears them (null), as the contract allows
 
 
@@ -49,6 +52,17 @@ def card_kind_of(path):
     return None
 
 
+def read_only_reason(path):
+    """Why a card.set path is refused: a rule fact (the rules decide it, like the score), v1's feel, or another field."""
+    from db.tools.yeardb.cards import RULE_FACTS
+    segments = path.split('/') if isinstance(path, str) else []
+    if '/options/' in str(path) and any(seg in RULE_FACTS for seg in segments):
+        return '규칙이 정하는 칸이라 읽기 전용입니다(점수처럼): ' + path
+    if '/options/' in str(path) and any(seg in OLD_FIELDS for seg in segments):
+        return '옛 판(option_card.v1)의 느낌 칸이라 읽기 전용입니다(지금은 규칙이 감정을 정함): ' + path
+    return '고칠 수 없는 카드 칸입니다: ' + str(path)
+
+
 def validate_op(op, where='op'):
     """Static shape of one card op (no queue read). Raises CardOpError('BAD_CHANGESET', ...)."""
     def bad(message):
@@ -60,7 +74,7 @@ def validate_op(op, where='op'):
     if op['op'] == 'card.set':
         path, value = op.get('path'), op.get('value')
         if not isinstance(path, str) or card_kind_of(path) is None:
-            raise bad('고칠 수 없는 카드 칸입니다: ' + str(path))
+            raise bad(read_only_reason(path))
         if not isinstance(value, str) or len(value) > MAX_TEXT:
             raise bad(f'value는 {MAX_TEXT}자 이하 글자여야 합니다.')
         field = path.rsplit('/', 1)[-1]

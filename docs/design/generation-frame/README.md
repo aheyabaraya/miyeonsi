@@ -433,7 +433,7 @@ F78(PR #46, 「DB-09·10 미루기」)은 이 설계로 쓸모가 없어진다. 
 
 - **보기**: 장마다 사건 카드·선택지 카드 블록(`site.public_data`), 검토 항목에 관계 이름·단계·변형 키·실제 점수와 그 실행의 `relationRead`(그녀의 줄 옆, `REVIEW_ITEM_KEYS`, `db/tools/collab/site.py:384`). `relationRead`는 보기만 하고 사이트에서 고치지 않는다(다시 생성으로 바꾼다).
 - **편집·승인**: 새 op 둘.
-  - `card.set`: 모델이 채우는 칸만 고친다.
+  - `card.set`: 모델이 채우는 칸만 고친다. 선택지 카드는 `playerAct`·`fit`·`fitReason`·`asks`·`why`. 규칙 칸(`ruleDelta`·`closedByFocus`·`reachableGiven`·`emotion`·`reachableEmotions`)은 점수처럼 규칙이 정하므로 읽기 전용이다(F173). 사이트는 감정을 한국어 이름으로 보이고, v1 초안의 `feel`은 「옛 판」으로 보이기만 한다.
   - `card.decision`: 승인 · 거절 + 메모.
   - Supabase `collab_changes` op CHECK 마이그레이션, `CHANGESET_OPS`(`db/tools/collab/__main__.py:549`), 적용 함수를 더한다. `collab pull`은 카드 대기열(`card_candidate`)에 결정·새 판을 넣고, 시드 쓰기는 `card promote` job만 한다(11절).
 - **배포는 따로 승인받는다.** 마이그레이션 파일과 로컬 사이트 생성까지가 구현 PR의 범위다.
