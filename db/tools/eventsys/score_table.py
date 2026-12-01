@@ -32,7 +32,7 @@ def shift_rows(beat, option, slot, mbti):
     rows with `minAffection` (the runtime takes the highest floor at or below her affection). A pair whose result is
     "same score, same emotion" at every affection is left out: no row means the rule changes nothing."""
     scored = '@focus' if beat['slots'] == ['@focus'] else slot
-    emotions = [None] + sorted(rules.data()[1])
+    emotions = [None] + sorted(rules.enabled_emotions())     # an emotion that is off is never active
     memory_states = ([], list(option['recall'])) if option.get('family') == 'memory' and option.get('recall') else ([],)
     rows, seen = [], {}
     for memories in memory_states:

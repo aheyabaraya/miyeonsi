@@ -363,14 +363,15 @@ def review_prompt(row):
 
 # generation frame PR 5: a line written by the line context (heroine_reaction.v10) is reviewed by manuscript_gate.v4,
 # which reads the generation's own context (gatectx.py); every other candidate keeps manuscript_gate.v3.
-CONTEXT_PROMPT_ID = 'manuscript_gate.v6'   # F176: one review that also edits (v5 + the editor's revision per line)
-CURRENT_REVIEW_PROMPTS = (PROMPT_ID, CONTEXT_PROMPT_ID)
+CONTEXT_PROMPT_ID = 'manuscript_gate.v7'   # F176 one review that also edits; v7 reads the word-choice rule (2026-12-01)
+CONTEXT_REVIEW_PROMPTS = ('manuscript_gate.v6', CONTEXT_PROMPT_ID)   # v6 still counts for heroine_reaction.v10 lines
+CURRENT_REVIEW_PROMPTS = (PROMPT_ID, *CONTEXT_REVIEW_PROMPTS)
 
 
 def current_review_prompt(conn, cand):
     """The review prompt whose reviews count for this candidate now."""
     from . import gatectx
-    return CONTEXT_PROMPT_ID if gatectx.is_v10(conn, cand) else PROMPT_ID
+    return gatectx.gate_id_for(conn, cand) if gatectx.is_v10(conn, cand) else PROMPT_ID
 
 
 def _latest_review(conn, cand_id, sha=None, prompt=None):
@@ -407,7 +408,7 @@ def review_state(conn, cand, sha=None, auto_of=None, prompt=None):
     if not rows:
         return None
     verdict_of = auto_of or _auto_of(cand)
-    if cand['rule_delta'] == TWO_ROUTE_DELTA and prompt != CONTEXT_PROMPT_ID:   # F176: one review for v10 lines
+    if cand['rule_delta'] == TWO_ROUTE_DELTA and prompt not in CONTEXT_REVIEW_PROMPTS:   # F176: one review, v10 lines
         by_route = {}
         for r in rows:
             by_route[r['provider']] = r
@@ -683,10 +684,13 @@ READING_PROMPTS = {READING_PROMPT_ID: {'schema': READING_SCHEMA, 'rules': True},
                    READING_V8_ID: {'schema': 8, 'rules': False}}
 # What the site and `gate export` accept: a reading made by a current prompt (and, for a prompt that reads the editing
 # rules, under the current rules hash). Older readings stay stored.
-REVIEW_EDIT_ID = 'manuscript_gate.v6'   # F176: the review writes the editor's revision as a reading row (read_unit event)
-READING_PROMPTS[REVIEW_EDIT_ID] = {'schema': 6, 'rules': False}
-CURRENT_READING_PROMPTS = (READING_V7_ID, READING_V8_ID, REVIEW_EDIT_ID)
-READING_RULE_GROUPS = ('rules.editing',)   # the pinned editing rules the reading reads (model-context pack)
+REVIEW_EDIT_ID = CONTEXT_PROMPT_ID   # F176: the review writes the editor's revision as a reading row (read_unit event)
+for _prompt in CONTEXT_REVIEW_PROMPTS:
+    READING_PROMPTS[_prompt] = {'schema': 6, 'rules': False}
+CURRENT_READING_PROMPTS = (READING_V7_ID, READING_V8_ID, *CONTEXT_REVIEW_PROMPTS)
+# The pinned rules the readings that read rules (editor_reading.v3, v4) get: the editing rules and, since E6 points to
+# it (2026-12-01), the word-choice rule.
+READING_RULE_GROUPS = ('rules.editing', 'rules.wording')
 READING_VERDICTS = ('pass', 'revise', 'reject')
 OVEREDIT = 'revise_rejected_overedit'   # the model asked for a revision, the validator did not accept it: the draft stays
 

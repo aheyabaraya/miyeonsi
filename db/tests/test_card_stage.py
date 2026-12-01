@@ -255,7 +255,7 @@ class CardStage(unittest.TestCase):
         try:
             kinds = [r[0] for r in conn.execute('SELECT kind FROM card_candidate WHERE card_id > ?', (before,))]
             self.assertNotIn('event_card', kinds)                         # the approved event card is kept
-            samples = sorted(r[0] for r in conn.execute("SELECT sample_index FROM agent_run WHERE prompt_template_id='option_card.v2'"))
+            samples = sorted(r[0] for r in conn.execute("SELECT sample_index FROM agent_run WHERE prompt_template_id='option_card.v3'"))
             self.assertIn(1, samples)                                       # the fresh call is a new sample
             self.assertIn(0, samples)                                       # the cached run stays
         finally:

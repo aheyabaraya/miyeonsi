@@ -33,8 +33,9 @@ class CardFactsTest(unittest.TestCase):
         def cell(rows, option, cast):
             return next(r for r in rows if r['optionID'] == option and r['castID'] == cast)
         before = reach.cells()
+        # 2026-12-01 switch: 감동 (moved) is off, so 7월 b4 루아 b lights none; 서운함 (hurt) stays on
         self.assertEqual((cell(before, LUA_B, 'cast.04')['emotion'], cell(before, MOA_A, 'cast.16')['emotion']),
-                         ('moved', 'hurt'))
+                         ('none', 'hurt'))
         with OverrideSeed([_row(LUA_B, 'cast.04', 'flutter'), _row(MOA_A, 'cast.16', None)]):
             after = reach.cells()
         self.assertEqual((cell(after, LUA_B, 'cast.04')['emotion'], cell(after, MOA_A, 'cast.16')['emotion']),
@@ -69,8 +70,20 @@ class ReplyTest(unittest.TestCase):
                 gatectx.validate_review(self.reply(bad), self.PACKET, 'h')
 
 
+class SwitchTest(unittest.TestCase):
+    def test_the_review_may_choose_only_emotions_that_are_on(self):
+        self.assertEqual(emotion_review.allowed(5), ['flutter', 'none'])
+        self.assertEqual(emotion_review.allowed(0), ['none'])
+        self.assertEqual(emotion_review.allowed(-5), ['hurt', 'none'])
+        self.assertEqual([d['id'] for d in cardgen.emotion_definitions()], ['hurt', 'flutter', 'none'])
+
+
 class ApplyTest(unittest.TestCase):
     def setUp(self):
+        from db.tests.test_emotion_override import every_emotion_on
+        patch = every_emotion_on()
+        patch.start()
+        self.addCleanup(patch.stop)
         self.tmp = tempfile.TemporaryDirectory()
         base = pathlib.Path(self.tmp.name)
         (base / 'seed').mkdir()
@@ -149,7 +162,7 @@ class CardNoteTest(unittest.TestCase):
         with self.assertRaises(FormatError):
             check({**reply, 'cards': [reply['cards'][0], {**reply['cards'][1], 'issues': [
                 {'where': 'x', 'issue': 'no kind'}]}]}, 'h')
-        self.assertEqual(cardgen.PROMPTS['card_review'], 'card_review.v3')
+        self.assertEqual(cardgen.PROMPTS['card_review'], 'card_review.v4')
 
 
 if __name__ == '__main__':
@@ -169,8 +182,11 @@ class OneReviewTest(unittest.TestCase):
 
     def test_minus_five_v10_line_needs_one_review(self):
         from agentq import gate
-        self.assertEqual((gate.CONTEXT_PROMPT_ID, gatectx.GATE_ID), ('manuscript_gate.v6', 'manuscript_gate.v6'))
+        self.assertEqual((gate.CONTEXT_PROMPT_ID, gatectx.GATE_ID), ('manuscript_gate.v7', 'manuscript_gate.v7'))
+        # v6 reviews and readings still count for heroine_reaction.v10 lines (word-choice rule, 2026-12-01)
+        self.assertEqual(gate.CONTEXT_REVIEW_PROMPTS, ('manuscript_gate.v6', 'manuscript_gate.v7'))
         self.assertIn('manuscript_gate.v6', gate.CURRENT_READING_PROMPTS)
+        self.assertIn('manuscript_gate.v7', gate.CURRENT_READING_PROMPTS)
         conn = sqlite3.connect(':memory:')
         conn.row_factory = sqlite3.Row
         conn.execute('CREATE TABLE gate_review (review_id INTEGER PRIMARY KEY, candidate_id, lines_sha256, prompt_id, '

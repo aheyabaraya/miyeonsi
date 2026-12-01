@@ -15,14 +15,20 @@ GENERATION_PROMPT = REPO / 'db/prompts/heroine_reaction.v6.md'
 
 # Founder-flagged or Founder-reviewed generated lines (new-heroine cycle review 2026-11-28): never an example.
 FLAGGED = ('맞춰 볼게', '주울게', '고치는 동안 젤', '노래방은 다음에', '문구가 뒤에 남네', '같이 주워 주시는', '색깔별로 마저',
-           '엽서마다 다른 이야기가 붙는', '손이 꼬일', '간격을 덜 봤나')
+           '엽서마다 다른 이야기가 붙는', '손이 꼬일', '간격을 덜 봤나',
+           # Founder-flagged option-card nouns (2026-12-01, word-choice rule)
+           '노래방 간판', '냉면 그릇', '빈 달력')
+WORD_CHOICE = REPO / 'docs/design/model-context/word-choice.md'
+# The generation-frame prompts that write or check Korean text: each renders the one word-choice rule (2026-12-01).
+WORD_CHOICE_PROMPTS = ('event_card.v2', 'event_body_plan.v2', 'option_card.v3', 'card_review.v4',
+                       'heroine_reaction.v11', 'manuscript_gate.v7')
 
 
 class Pack(unittest.TestCase):
     def test_the_pack_is_current_and_pins_the_editing_rules(self):
         self.assertEqual(modelctx.check(), [])
         doc = json.loads(modelctx.INDEX.read_text(encoding='utf-8'))
-        self.assertEqual(len(doc['sources']), 29)
+        self.assertEqual(len(doc['sources']), 30)
         entry = next(e for e in doc['sources'] if e['id'] == 'editing-rules')
         self.assertEqual((entry['group'], entry['path']), ('rules.editing', 'docs/design/model-context/editing-rules.md'))
 
@@ -48,6 +54,39 @@ class Pack(unittest.TestCase):
         self.assertIn('never to another object', text)
 
 
+class WordChoice(unittest.TestCase):
+    """Founder 2026-12-01: nouns are the ones people say (not stage-direction props), common loanwords count. One
+    source (`word-choice`), read by every generation-frame prompt that writes or checks Korean text; E6 points at it."""
+
+    def test_one_pinned_source_and_e6_points_at_it(self):
+        doc = json.loads(modelctx.INDEX.read_text(encoding='utf-8'))
+        entry = next(e for e in doc['sources'] if e['id'] == 'word-choice')
+        self.assertEqual((entry['group'], entry['path']), ('rules.wording', 'docs/design/model-context/word-choice.md'))
+        rule = modelctx.rule(modelctx.WORD_CHOICE)
+        self.assertEqual((rule['id'], rule['sha256']), ('word-choice', entry['sha256']))
+        self.assertEqual(rule['text'], WORD_CHOICE.read_text(encoding='utf-8'))
+        e6 = RULES.read_text(encoding='utf-8').split('## E6 Word choice', 1)[1].split('## E7', 1)[0]
+        self.assertIn('word-choice.md', e6)
+        self.assertNotIn('the object that is on the table', e6)      # the old E6 sentence that pulled props into speech
+
+    def test_every_frame_prompt_renders_the_rule_and_does_not_restate_it(self):
+        for name in WORD_CHOICE_PROMPTS:
+            text = (REPO / 'db/prompts' / (name + '.md')).read_text(encoding='utf-8')
+            with self.subTest(name):
+                self.assertEqual(text.count('{{wordChoice}}'), 1)
+                for restated in ('the concrete word for what the scene shows', 'scene objects squeezed',
+                                 'names a prop because the scene has one', 'common loanword'):
+                    self.assertNotIn(restated, text)
+
+    def test_the_code_sends_the_rule_with_each_prompt(self):
+        from db.tools.agentq import cardgen, gatectx, linegen
+        self.assertEqual(sorted(cardgen.PROMPTS.values()), sorted(WORD_CHOICE_PROMPTS[:4]))
+        self.assertEqual((linegen.PROMPT_ID, gatectx.GATE_ID), WORD_CHOICE_PROMPTS[4:])
+        rule = cardgen.word_choice()
+        bundle, _h = cardgen.bundle_for('event_card', {}, b'x', {'host': 'h'}, rule)
+        self.assertEqual(bundle['wordChoice'], {'id': 'word-choice', 'sha256': rule['sha256']})
+
+
 class Prompts(unittest.TestCase):
     def test_both_prompts_point_at_the_pack_and_do_not_repeat_it(self):
         reading = READING_PROMPT.read_text(encoding='utf-8')
@@ -71,7 +110,8 @@ class Prompts(unittest.TestCase):
             self.assertNotIn('editing-rules', text)
 
     def test_no_flagged_line_is_an_example_anywhere_the_model_reads(self):
-        for path in (RULES, READING_PROMPT, GENERATION_PROMPT, REPO / 'db/prompts/heroine_reaction.v8.md',
+        for path in (RULES, WORD_CHOICE, *(REPO / 'db/prompts' / (n + '.md') for n in WORD_CHOICE_PROMPTS),
+                     READING_PROMPT, GENERATION_PROMPT, REPO / 'db/prompts/heroine_reaction.v8.md',
                      REPO / 'db/prompts/editor_reading.v5.md', REPO / 'db/prompts/editor_reading.v6.md',
                      REPO / 'db/prompts/manuscript_gate.v2.md', REPO / 'db/prompts/manuscript_gate.v3.md'):
             text = path.read_text(encoding='utf-8')

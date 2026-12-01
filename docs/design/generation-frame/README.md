@@ -556,3 +556,14 @@ Founder가 F149~F157을 확인했다(2026-11-30). 고침이 붙은 것은 고친
 - **없앤 것:** v10 줄의 따로 읽기(`gate read`는 `READ_SKIPPED`, 한 줄을 다시 읽을 때만 `--unit candidate`), v10 −5 줄의 두 번째 경로(`review_state`가 v6 검토 하나로 판정). F127은 이 길에서 F176으로 대체(superseded)되고, v1~v9 줄에는 그대로다.
 - **기록:** 고친 줄은 `gate_reading`(prompt `manuscript_gate.v6`, read_unit `event`)에 원래 줄(후보 `lines`)과 함께 남아 사이트·대기열이 둘 다 보인다. 코드는 모양만 본다: 판이 다 있는지, 200자 이하, 자리 토큰 없음, 원래 줄과 다름(E009~E011, 아니면 `rejected:` 이유를 남기고 원래 줄 유지), 그리고 말투 검사(`revision_check`). 승인은 사람이 한다(⑦ Founder).
 - **다시 하기:** 감정 고침으로 카드를 다시 쓰면 그 비트의 모든 히로인 반응 줄을 다시 만들고 한 번 더 검토한다(Founder: 「이건 당연한 것」).
+
+## 21. 낱말 고르기 규칙 하나 (F177, 2026-12-01)
+
+- **정본:** [`docs/design/model-context/word-choice.md`](../model-context/word-choice.md)(묶음 그룹 `rules.wording`). W1 명사(사람들이 그 순간 부르는 이름, 소품 · 간판 · 그릇이 아니라 그 물건 자체, 흔한 외래어), W2 동사와 말투, W3 높임, W4 누가 적용하나.
+- **싣는 길:** 카드 호출 네 개는 프롬프트의 `wordChoice`로 받고 묶음에 규칙의 sha256을 고정한다(규칙이 바뀌면 새 호출). 대사 v11은 블록 1 `contract.wordChoice`에 싣고(contextHash에 들어감), 검토 v7은 같은 블록에서 읽는다. 한마디(`heroine_aside.v1`)는 받지 않으며, 그 검토에는 지금 규칙을 싣는다.
+- **옛 줄:** `heroine_reaction.v10` 줄은 v6 검토가 계속 유효하다(`gatectx.gate_id_for`). 새 검토로 다시 보면 블록 1이 달라 `CONTEXT_MISMATCH`로 멈춘다.
+- **이미 있는 글:** 장면 글 · 선택지 글 · 원고 줄은 모델이 사건마다 한 번 읽어 고칠 낱말을 제안했다(제안만, [기록](../scene-fill/noun-proposals/README.md)).
+
+## 22. 감정 스위치 (F178, 2026-12-01)
+
+- 시드 `emotion.enabled`(마이그레이션 020, 시드 판 21). 지금 서운함 · 설렘만 켠다. 읽는 곳과 다시 켜는 순서: [감정 스위치 검토](emotion-switch.md).

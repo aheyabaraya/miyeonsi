@@ -1,0 +1,98 @@
+{
+ "meta": {
+  "runID": "45921d37-b284-464e-ac57-f4bb1cfb1b4a",
+  "inputHash": "2acfa9db4345943efcd70a78127f987aea5d3cf3a6c8c5c72aaf4c6cbb5a73bf",
+  "status": "provider_completed",
+  "exit": 0,
+  "model": "grok-4.6",
+  "effort": "xhigh",
+  "reported": [
+   "grok-4.6-build"
+  ],
+  "elapsed": 208.608,
+  "wordChoiceSha256": "8d05a805d97a1860aea7546582bb1e6392875c63362f37ad23feb65071afc05c",
+  "proposals": 7
+ },
+ "kind": "noun_proposals",
+ "eventID": "ev.2024-07.summer",
+ "packetHash": "2acfa9db4345943efcd70a78127f987aea5d3cf3a6c8c5c72aaf4c6cbb5a73bf",
+ "proposals": [
+  {
+   "where": "m07.b1.slotRoles.@a",
+   "source": "stage",
+   "original": "달력 앱의 빈칸을 본다",
+   "proposed": "아직 빈 방학 일정을 본다",
+   "before": "달력 앱의 빈칸을 본다",
+   "after": "아직 빈 방학 일정을 본다",
+   "rule": "W1",
+   "reason": "빈칸은 일정이 적히는 자리이므로 방학 일정으로 바꾼다.",
+   "check": "ok"
+  },
+  {
+   "where": "p3.common.m07.b1.choice.a",
+   "source": "option",
+   "original": "계획표",
+   "proposed": "계획",
+   "before": "방학 계획표부터 미리 짜 두자.",
+   "after": "방학 계획부터 미리 짜 두자.",
+   "rule": "W1",
+   "reason": "계획표는 계획이 적히는 표이므로 방학 계획으로 바꾼다.",
+   "check": "ok"
+  },
+  {
+   "where": "m07.b1.lines[2]",
+   "source": "manuscript",
+   "original": "칸이 아직 전부 하얘",
+   "proposed": "방학 계획이 아직 하나도 없어",
+   "before": "난 달력 앱을 열어 봤는데, 칸이 아직 전부 하얘.",
+   "after": "난 달력 앱을 열어 봤는데, 방학 계획이 아직 하나도 없어.",
+   "rule": "W1",
+   "reason": "하얀 칸은 달력 칸이므로 사람들이 말하는 방학 계획으로 바꾼다.",
+   "check": "ok"
+  },
+  {
+   "where": "m07.b2.slotRoles.@main",
+   "source": "stage",
+   "original": "냉면 그릇",
+   "proposed": "냉면",
+   "before": "냉면 그릇을 사진부터 찍는다",
+   "after": "냉면을 사진부터 찍는다",
+   "rule": "W1",
+   "reason": "그릇은 음식을 담은 자리이므로 찍는 대상인 냉면으로 바꾼다.",
+   "check": "ok"
+  },
+  {
+   "where": "m07.b3.slotRoles.@main",
+   "source": "stage",
+   "original": "노래방 간판",
+   "proposed": "노래방",
+   "before": "노래방 간판을 가리킨다",
+   "after": "노래방을 가리킨다",
+   "rule": "W1",
+   "reason": "간판은 가게 간판이므로 가리키는 대상인 노래방으로 바꾼다.",
+   "check": "ok"
+  },
+  {
+   "where": "m07.b3.lines[1]",
+   "source": "manuscript",
+   "original": "저 간판",
+   "proposed": "저 노래방",
+   "before": "저기 저 간판! 다들 종강 기념으로 노래방 간대.",
+   "after": "저기 저 노래방! 다들 종강 기념으로 노래방 간대.",
+   "rule": "W1",
+   "reason": "간판은 가게 간판이므로 사람들이 부르는 노래방으로 바꾼다.",
+   "check": "ok"
+  },
+  {
+   "where": "p3.common.m07.b4.choice.a",
+   "source": "option",
+   "original": "일정표",
+   "proposed": "일정",
+   "before": "역할이랑 일정표부터 같이 짜자.",
+   "after": "역할이랑 일정부터 같이 짜자.",
+   "rule": "W1",
+   "reason": "일정표는 일정이 적히는 표이므로 일정으로 바꾼다.",
+   "check": "ok"
+  }
+ ]
+}

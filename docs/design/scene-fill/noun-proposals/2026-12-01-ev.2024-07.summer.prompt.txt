@@ -1,0 +1,52 @@
+# Everyday-noun proposals for one event (noun_proposal.v1)
+
+You check the Korean text of one event of a Korean campus visual novel against the word-choice rule below and propose
+rewrites. You only propose; a person decides. Do not use tools. Do not read or write files.
+
+The packet gives the event's scenes in order. Each scene has its stage directions (situationKo: the situation;
+slotRoles: what each heroine slot is doing; moodKo: the mood), the option texts of its choice (what the player says or
+does), and the manuscript lines already written (speaker, text; narrator = narration).
+
+Stage directions describe what can be seen, but every later step (event card, option cards, heroine lines) copies
+their nouns. So judge every text, directions included, by the rule: where a noun names a prop, a container or a sign
+where people would name the thing itself, or a rare or formal word where people say an everyday word or a common
+loanword, propose the smallest rewrite of that phrase. Keep a verb that is natural. Keep meaning, speaker, speech level
+and everything that already reads naturally. Do not propose a change only because another wording is also fine.
+Proper nouns and place names of the setting stay.
+
+Return exactly one JSON object and nothing else:
+{"kind":"noun_proposals","eventID":<packet eventID>,"packetHash":<inputHash below>,"proposals":[{"where":<scene ID and field: "<sceneID>.situationKo", "<sceneID>.slotRoles.@a", "<sceneID>.moodKo", "<optionID>" or "<sceneID>.lines[<index>]">,"source":"stage"|"option"|"manuscript","original":<the exact phrase as written>,"proposed":<its replacement>,"before":<the whole text as written>,"after":<the whole text with the replacement>,"rule":"W1"|"W2"|"W3","reason":<Korean, one sentence>}]}
+proposals is [] when nothing breaks the rule. original must appear verbatim in before.
+
+wordChoice=# Word choice (model-context source `word-choice`)
+
+Status: 2026-12-01 (Founder). The one word-choice rule for every model call of the generation frame that writes or checks Korean text: the event card (`event_card.v2`), the body plan (`event_body_plan.v2`), the option cards (`option_card.v3`), the card review (`card_review.v4`), the heroine's lines (`heroine_reaction.v11`) and the review that also edits (`manuscript_gate.v7`). Each of those prompts carries this text as `wordChoice` and does not restate it. It replaces the word-choice part of E6 in `editing-rules.md`, which told writers to use "the concrete word for what the scene shows" and so pulled stage-direction props into option text and speech.
+
+The text is pinned in `index.json`. A change to the rule rewrites the section it changes (never an added sentence beside the old one), then `python3 -m db.tools.modelctx build` and a review of the change.
+
+Every Korean example below is invented for this document. None of them is a line of any packet. Never copy one into an answer.
+
+## W1 Nouns: the word people say
+
+- Name a thing with the noun a Korean speaker normally uses for it at that moment. Scene notes, stage directions and narration describe what can be seen; they are not a word list. A prop they name belongs in a line, an option or a card only when that object itself is what the moment is about.
+- Name what the people care about, not the thing around it. People photograph the food, not the dish it is on (「떡볶이 찍자」, not 「떡볶이 접시를 찍자」). They go to a place, not to its signboard (「저기 PC방 가자」, not 「PC방 간판 쪽으로 가자」). They talk about a plan, not the paper it would be written on (「주말 계획 아직 없어」, not 「빈 메모지를 보니까」).
+- Use the common loanword where Koreans normally say it, and the native or Sino-Korean word where that is what they say: 「핸드폰」, 「엘리베이터」, 「카페」 rather than 「휴대 전화」, 「승강기」 in talk; but 「밥」, never 「라이스」.
+- Prefer the short everyday word to a written or formal one when people talk (「같이 가자」, not 「동행하자」).
+
+## W2 Verbs and phrasing
+
+- Use the verb people use for that action at that moment. A natural verb stays.
+- Fix translation-ese, a written-register word in speech, and a wrong particle or ending. Do not polish what already reads as natural Korean.
+
+## W3 Address and speech level (spoken lines)
+
+- The honorific level fits the relation and the first-meeting distance: -시-, 주시다, 해요체 endings, and how she addresses the player. A 선배 does not call the player 선배. A 해요체 heroine who has just met the player is polite and indirect, not blunt.
+
+## W4 Who applies it
+
+- Writers choose every Korean word by W1 to W3: card fields (happens, handsOff, purpose, senses, state, wants, playerAct, asks, why), speech-plan gists, narration, option text and spoken lines. W3 applies to spoken lines and option text.
+- Reviewers flag a word that breaks W1 to W3 (for a line, on the `natural` axis) and, when they revise, choose the replacement by the same rules.
+
+
+packet={"eventID":"ev.2024-07.summer","gameEventID":"p3.common.m07","scenes":[{"kind":"entry","lines":[{"index":0,"speaker":"narrator","text":"계절학기 마지막 수업 날. 경영학관 2층 강의실에는 몇 사람만 남아 있었다."},{"index":1,"speaker":"narrator","text":"창밖에서 매미가 울었다. 오전인데도 햇빛이 벌써 뜨거웠다."},{"index":2,"speaker":"saeyan","text":"잠깐만, 칠판 지우지 마! 오늘이 마지막이니까 찍어 둘래."},{"index":3,"speaker":"lua","text":"매미 소리가 교수님 목소리보다 더 크게 들렸어."},{"index":4,"speaker":"natsu","text":"블라인드 줄 빠졌네. 이거 걸리는 데가 있어."}],"moodKo":"한산한 여름 오전. 매미 소리, 덥고 밝은 빛","options":[],"place":"경영학관","sceneID":"ev.2024-07.summer.entry","situationKo":"여름 계절학기 마지막 수업 날. 정규 학기는 끝났고 캠퍼스는 한산하다(본편 「아무도 없는 축제」와 같은 날). 계절학기를 듣는 몇 사람만 강의실에 남았다.","slotRoles":{"@a":"창가에서 매미 소리를 듣고 있다","@b":"고장 난 블라인드 줄을 만지고 있다","@main":"오늘이 마지막이라며 칠판 사진을 찍는다"},"spot":"2층 강의실"},{"kind":"beat","lines":[{"index":0,"speaker":"narrator","text":"수업이 끝나자 강의실에 느슨한 공기가 돌았다. 자연스럽게 남은 방학 이야기가 나왔다."},{"index":1,"speaker":"saeyan","text":"불꽃놀이 보기, 밤새 영화 보기, 사진 백 장 찍기. 이게 내 방학 목록이야!"},{"index":2,"speaker":"lua","text":"난 달력 앱을 열어 봤는데, 칸이 아직 전부 하얘."},{"index":3,"speaker":"narrator","text":"{cast:cast.08|은} 블라인드를 고쳐 놓고 의자를 돌려 앉았다."}],"moodKo":"느슨한 여름 오전","options":[{"optionID":"p3.common.m07.b1.choice.a","text":"방학 계획표부터 미리 짜 두자."},{"optionID":"p3.common.m07.b1.choice.b","text":"그때그때 끌리는 대로 하자."},{"optionID":"p3.common.m07.b1.choice.c","text":"난 아직 하나도 안 정했어."}],"place":"경영학관","sceneID":"m07.b1","situationKo":"수업이 끝나자 남은 방학을 어떻게 보낼지 이야기가 나온다. 누군가 달력 앱을 열고, 누군가는 아직 아무것도 안 정했다.","slotRoles":{"@a":"달력 앱의 빈칸을 본다","@b":"블라인드를 고쳐 놓고 돌아앉는다","@main":"하고 싶은 것 목록을 소리 내 읽는다"},"spot":"2층 강의실"},{"kind":"beat","lines":[{"index":0,"speaker":"narrator","text":"학생식당은 방학이라 서른여섯 가지 메뉴 중 절반만 열려 있었다. 우리는 창가 자리에 앉았다."},{"index":1,"speaker":"saeyan","text":"잠깐, 먹기 전에 한 장만! 냉면은 얼음 녹기 전이 제일 예뻐."},{"index":2,"speaker":"narrator","text":"{cast:cast.04|은} 창밖 운동장을 보고, {cast:cast.08|은} 물컵에 얼음을 더 넣었다."},{"index":3,"speaker":"lua","text":"운동장이 텅 비니까, 축제 때랑 다른 곳 같아."}],"moodKo":"냉방이 약한 식당, 햇빛 쏟아지는 창","options":[{"optionID":"p3.common.m07.b2.choice.a","text":"축제 날 저녁 공연, 기억나?"},{"optionID":"p3.common.m07.b2.choice.b","text":"지금 이 냉면 맛은 어때?"},{"optionID":"p3.common.m07.b2.choice.c","text":"(대답 없이 휴대폰만 본다.)"}],"place":"학생식당","sceneID":"m07.b2","situationKo":"학생식당. 방학이라 메뉴 36가지 중 절반만 연다. 창가 자리에 앉아 지난 축제와 그 뒤 이야기가 나온다. 지난 일을 꺼낼지, 지금 이야기만 할지, 딴청을 부릴지 고른다.","slotRoles":{"@a":"창밖 운동장을 본다","@b":"물컵에 얼음을 더 넣는다","@main":"냉면 그릇을 사진부터 찍는다"},"spot":"창가 자리"},{"kind":"beat","lines":[{"index":0,"speaker":"narrator","text":"오후 세 시, 정문 거리 아스팔트에서 열기가 올라왔다. 계절학기 수강생들이 노래방 골목 앞에 모였다."},{"index":1,"speaker":"saeyan","text":"저기 저 간판! 다들 종강 기념으로 노래방 간대."},{"index":2,"speaker":"narrator","text":"{cast:cast.04|은} 그늘진 쪽에 서 있었고, {cast:cast.08|은} 볼링장 입구 쪽을 보고 있었다."},{"index":3,"speaker":"natsu","text":"사람 많네."}],"moodKo":"뜨거운 오후, 아스팔트 열기","options":[{"optionID":"p3.common.m07.b3.choice.a","text":"다 같이 노래방 들어가자."},{"optionID":"p3.common.m07.b3.choice.b","text":"우리끼리 조용한 데 갈까?"},{"optionID":"p3.common.m07.b3.choice.c","text":"가고 싶은 사람만 가자."}],"place":"정문 거리","sceneID":"m07.b3","situationKo":"계절학기 종강 모임. 수강생들이 정문 거리 노래방에 간다는데, 골목 앞에서 갈지 말지 머뭇거린다.","slotRoles":{"@a":"그늘진 쪽에 서 있다","@b":"볼링장 입구 쪽을 본다","@main":"노래방 간판을 가리킨다"},"spot":"노래방·볼링장 골목"},{"kind":"beat","lines":[{"index":0,"speaker":"narrator","text":"더위를 피해 도서관 2층 열람실로 들어왔다. 창밖으로 먹구름이 몰려오고 있었다."},{"index":1,"speaker":"saeyan","text":"3월부터 모은 캠퍼스 사진 열두 칸, 여름 공모전에 내 볼래. 이번엔 진짜로 할 거야."},{"index":2,"speaker":"narrator","text":"{cast:cast.08|이} 외장하드를 노트북에 꽂아 주었다. {cast:cast.04|은} 공모전 안내문을 조용히 읽었다."},{"index":3,"speaker":"lua","text":"마감이 8월 말이네. 시간은 있어 보여."}],"moodKo":"창밖으로 먹구름이 몰려온다. 시원한 열람실","options":[{"optionID":"p3.common.m07.b4.choice.a","text":"역할이랑 일정표부터 같이 짜자."},{"optionID":"p3.common.m07.b4.choice.b","text":"그때그때 찍고 싶은 대로 하자."},{"optionID":"p3.common.m07.b4.choice.c","text":"옆에서 응원만 열심히 할게."}],"place":"도서관","sceneID":"m07.b4","situationKo":"모임에서 빠져나와 도서관. {slot:@main}이 3월부터 모은 캠퍼스 사진 열두 칸을 여름 공모전에 내 보고 싶다며, 이번에는 진짜로 해 보겠다고 한다(본편 「열두 번째 칸은 빈칸」에서 이어짐). 마감은 8월 말. 어떻게 시작할지 정한다.","slotRoles":{"@a":"공모전 안내문을 소리 없이 읽는다","@b":"외장하드 연결을 도와준다","@main":"노트북에 사진 폴더를 연다"},"spot":"2층 열람실 창가"},{"kind":"beat","lines":[{"index":0,"speaker":"narrator","text":"해가 진 뒤 정문 거리에서 늦은 저녁을 먹고 나오자, 소나기가 쏟아졌다."},{"index":1,"speaker":"narrator","text":"버스 정류장 앞, 우산은 하나뿐이었다. 젖은 네온이 길바닥에 번졌다."},{"index":2,"speaker":"saeyan","text":"와, 시원하다! 이 비 맞으니까 더위가 싹 날아가."},{"index":3,"speaker":"narrator","text":"{cast:cast.04|은} 가게 처마 밑에 서 있었고, {cast:cast.08|은} 편의점 쪽으로 뛰어갈 채비를 했다."}],"moodKo":"장마철 밤 소나기, 젖은 네온, 우산 하나","options":[{"optionID":"p3.common.m07.b5.choice.a","text":"다 같이 비 맞으면서 뛰어가자."},{"optionID":"p3.common.m07.b5.choice.b","text":"여기서 조용히 비 좀 보다 가자."},{"optionID":"p3.common.m07.b5.choice.c","text":"편의점에서 우산 더 사 올게."}],"place":"정문 거리","sceneID":"m07.b5","situationKo":"도서관 마감 뒤 정문 거리에서 늦은 저녁을 먹고 나오자 소나기가 쏟아진다. 우산은 하나. 플레이어는 어떻게 돌아갈지 정한다.","slotRoles":{"@a":"가게 처마 밑에 서 있다","@b":"편의점 쪽으로 뛰어갈 채비를 한다","@main":"비를 맞으며 웃는다"},"spot":"정문 거리 버스 정류장 앞"},{"kind":"ending","lines":[{"index":0,"speaker":"naingi","text":"왔냐. 우산 꼴 보니까 오는 길에 비 제대로 맞았네."},{"index":1,"speaker":"player","text":"계절학기 끝났어. 이제 진짜 방학이야."},{"index":2,"speaker":"naingi","text":"방학이든 뭐든, 이 잘생긴 얼굴은 캠퍼스 밖으로 못 나가거든."},{"index":3,"speaker":"naingi","text":"자, 빗소리 들으면서 오늘 하루 정리해 보자."}],"moodKo":"눅눅한 여름밤, 빗소리","options":[],"place":"기숙사 방","sceneID":"ev.2024-07.summer.ending","situationKo":"기숙사 방. 젖은 우산이 문 옆에 기대 있다. 빗소리 사이로 매미가 가끔 운다. 나인기가 오늘을 정리한다. 히로인마다 결론 한 줄. 7월 끝 점검(40 미만 탈락·60 이상 유력)이 여기서 정해진다.","slotRoles":{},"spot":"플레이어 1인실"}],"title":"계절학기 종강 날"}
+inputHash=2acfa9db4345943efcd70a78127f987aea5d3cf3a6c8c5c72aaf4c6cbb5a73bf

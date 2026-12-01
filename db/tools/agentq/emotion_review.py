@@ -62,9 +62,10 @@ def _rules():
 
 
 def allowed(rule_delta):
-    """The emotions that light at this score (emotion.allowed_deltas), then none."""
-    emotions = _rules().data()[1]
-    return sorted(e for e, row in emotions.items() if rule_delta in json.loads(row['allowed_deltas'] or '[]')) + [NONE]
+    """The emotions that are on (emotion.enabled) and light at this score (emotion.allowed_deltas), then none."""
+    emotions, on = _rules().data()[1], _rules().enabled_emotions()
+    return sorted(e for e, row in emotions.items()
+                  if e in on and rule_delta in json.loads(row['allowed_deltas'] or '[]')) + [NONE]
 
 
 def cells(conn, frame, cid):

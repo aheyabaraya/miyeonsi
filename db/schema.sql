@@ -1,4 +1,4 @@
--- seed_format_version: 20
+-- seed_format_version: 21
 -- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
 --
 -- Status: design candidate, 2026-11-25. Seed format 12 (F16/F17/F23 + F20 speech-tier variants).
@@ -55,6 +55,9 @@ CREATE TABLE emotion (
   note            TEXT,
   source          TEXT,
   allowed_deltas  TEXT NOT NULL CHECK (json_valid(allowed_deltas) AND json_type(allowed_deltas) = 'array'),
+  -- seed 21 (Founder 2026-12-01): 1 = the game lights this emotion, 0 = kept (definition, lines) but off; the rules
+  -- turn a tag of an emotion that is off into none. Only hurt and flutter are on for now.
+  enabled         INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0, 1)),
   UNIQUE (emotion_id, read_shift)
 );
 

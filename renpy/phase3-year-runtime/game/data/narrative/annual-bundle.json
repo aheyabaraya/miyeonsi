@@ -59,7 +59,7 @@
     "p3.natsu.ending.quick",
     "p3.m16.meet"
   ],
-  "sourceSHA256": "47fb08639bd6d95364a906893546f47da7a6e74a5057bec7a9d1bccadd1a2869",
+  "sourceSHA256": "91afeff30628799e6bba70c80d0787db494280f77193defa385dddc2bbc82001",
   "bindings": {
     "p3.common.prologue": {
       "templateID": "normalized.p3.common.prologue.v1",
@@ -15958,39 +15958,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   }
@@ -16020,43 +15990,8 @@
                     "rows": [
                       {
                         "base": 5,
-                        "given": 5,
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "flutter",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -16075,12 +16010,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -16339,12 +16268,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -16360,12 +16283,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -16378,39 +16295,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   }
@@ -16459,19 +16346,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -16490,12 +16365,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -16505,12 +16374,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -16520,12 +16383,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -16781,39 +16638,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   },
@@ -16826,39 +16653,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   },
@@ -16918,43 +16715,8 @@
                     "rows": [
                       {
                         "base": 5,
-                        "given": 5,
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "flutter",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -16970,12 +16732,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -16994,12 +16750,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -17009,12 +16759,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -17024,12 +16768,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -17295,12 +17033,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -17316,12 +17048,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -17335,37 +17061,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "moved",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "flutter"
                       }
                     ]
                   }
@@ -17421,12 +17117,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -17445,12 +17135,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -17460,12 +17144,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -17475,12 +17153,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -17711,19 +17383,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   },
@@ -17731,96 +17391,8 @@
                     "rows": [
                       {
                         "base": 0,
-                        "given": 0
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "wariness"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "jealousy",
-                        "minAffection": 40
                       }
                     ]
                   },
@@ -17828,96 +17400,8 @@
                     "rows": [
                       {
                         "base": 0,
-                        "given": 0
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "wariness"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "jealousy",
-                        "minAffection": 40
                       }
                     ]
                   }
@@ -17953,96 +17437,8 @@
                     "rows": [
                       {
                         "base": 0,
-                        "given": 0
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "wariness"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "jealousy",
-                        "minAffection": 40
                       }
                     ]
                   },
@@ -18051,19 +17447,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   },
@@ -18071,96 +17455,8 @@
                     "rows": [
                       {
                         "base": 0,
-                        "given": 0
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "wariness"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "jealousy",
-                        "minAffection": 40
                       }
                     ]
                   }
@@ -18190,96 +17486,8 @@
                     "rows": [
                       {
                         "base": 0,
-                        "given": 0
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "wariness"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "jealousy",
-                        "minAffection": 40
                       }
                     ]
                   },
@@ -18287,96 +17495,8 @@
                     "rows": [
                       {
                         "base": 0,
-                        "given": 0
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "wariness"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "jealousy",
-                        "minAffection": 40
                       }
                     ]
                   },
@@ -18385,19 +17505,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -19002,37 +18110,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "moved",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "flutter"
                       }
                     ]
                   },
@@ -19047,18 +18125,12 @@
                         "base": -5,
                         "given": 0,
                         "from": "flutter",
-                        "emotion": "disappointment"
+                        "emotion": "flutter"
                       },
                       {
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "disappointment"
                       }
                     ]
                   },
@@ -19073,18 +18145,12 @@
                         "base": -5,
                         "given": 0,
                         "from": "flutter",
-                        "emotion": "disappointment"
+                        "emotion": "flutter"
                       },
                       {
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "disappointment"
                       }
                     ]
                   }
@@ -19178,39 +18244,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   },
@@ -19224,20 +18260,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "disappointment"
+                        "from": "hurt"
                       }
                     ]
                   },
@@ -19251,20 +18274,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "disappointment"
+                        "from": "hurt"
                       }
                     ]
                   }
@@ -19287,43 +18297,7 @@
                       {
                         "base": 0,
                         "given": 0,
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "disappointment"
+                        "from": "hurt"
                       }
                     ]
                   },
@@ -19337,43 +18311,7 @@
                       {
                         "base": 0,
                         "given": 0,
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "disappointment"
+                        "from": "hurt"
                       }
                     ]
                   },
@@ -19387,43 +18325,7 @@
                       {
                         "base": 0,
                         "given": 0,
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "disappointment"
+                        "from": "hurt"
                       }
                     ]
                   }
@@ -20268,12 +19170,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -20289,12 +19185,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -20360,37 +19250,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "moved",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "flutter"
                       }
                     ]
                   },
@@ -20406,12 +19266,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -20430,12 +19284,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -20445,12 +19293,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -20460,12 +19302,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -20832,12 +19668,6 @@
                   "cast.01": {
                     "rows": [
                       {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
@@ -20846,30 +19676,12 @@
                         "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   },
                   "cast.04": {
                     "rows": [
                       {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
@@ -20878,30 +19690,12 @@
                         "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   },
                   "cast.08": {
                     "rows": [
                       {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
@@ -20910,18 +19704,6 @@
                         "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -20940,12 +19722,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -20955,12 +19731,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -20970,12 +19740,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -21037,12 +19801,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -21058,12 +19816,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -21079,12 +19831,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -21347,39 +20093,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   },
@@ -21392,39 +20108,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   },
@@ -21438,37 +20124,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "moved",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "flutter"
                       }
                     ]
                   }
@@ -21524,12 +20180,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -21548,12 +20198,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -21563,12 +20207,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -21578,12 +20216,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -21826,17 +20458,6 @@
                     "rows": [
                       {
                         "base": -5,
-                        "given": -5,
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
@@ -21844,26 +20465,7 @@
                       {
                         "base": -5,
                         "given": -5,
-                        "from": "hurt",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "sulk"
+                        "from": "hurt"
                       }
                     ]
                   },
@@ -21916,12 +20518,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
                       }
                     ]
                   },
@@ -21929,43 +20525,8 @@
                     "rows": [
                       {
                         "base": 5,
-                        "given": 5,
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "flutter",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -21978,39 +20539,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   }
@@ -22029,12 +20560,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
                       }
                     ]
                   },
@@ -22044,12 +20569,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
                       }
                     ]
                   },
@@ -22059,12 +20578,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -22281,96 +20794,8 @@
                     "rows": [
                       {
                         "base": 0,
-                        "given": 0
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "wariness"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "jealousy",
-                        "minAffection": 40
                       }
                     ]
                   },
@@ -22378,96 +20803,8 @@
                     "rows": [
                       {
                         "base": 0,
-                        "given": 0
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "wariness"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "jealousy",
-                        "minAffection": 40
                       }
                     ]
                   }
@@ -22511,12 +20848,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -22525,19 +20856,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   },
@@ -22546,19 +20865,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -22577,12 +20884,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -22592,12 +20893,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -22607,12 +20902,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -23303,12 +21592,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -23324,12 +21607,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -23342,39 +21619,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   }
@@ -23423,19 +21670,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -23454,12 +21689,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -23469,12 +21698,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -23484,12 +21707,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -23871,12 +22088,6 @@
                   "cast.01": {
                     "rows": [
                       {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
@@ -23885,30 +22096,12 @@
                         "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   },
                   "cast.04": {
                     "rows": [
                       {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
@@ -23917,30 +22110,12 @@
                         "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   },
                   "cast.08": {
                     "rows": [
                       {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
@@ -23949,18 +22124,6 @@
                         "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -23979,12 +22142,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -23994,12 +22151,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -24009,12 +22160,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -24076,12 +22221,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -24097,12 +22236,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -24118,12 +22251,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -24399,37 +22526,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "moved",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "flutter"
                       }
                     ]
                   },
@@ -24445,12 +22542,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -24466,12 +22557,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -24506,39 +22591,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   },
@@ -24575,12 +22630,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -24590,12 +22639,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -24605,12 +22648,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -24877,17 +22914,6 @@
                     "rows": [
                       {
                         "base": -5,
-                        "given": -5,
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
@@ -24895,26 +22921,7 @@
                       {
                         "base": -5,
                         "given": -5,
-                        "from": "hurt",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "sulk"
+                        "from": "hurt"
                       }
                     ]
                   },
@@ -24922,17 +22929,6 @@
                     "rows": [
                       {
                         "base": -5,
-                        "given": -5,
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
@@ -24940,26 +22936,7 @@
                       {
                         "base": -5,
                         "given": -5,
-                        "from": "hurt",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "sulk"
+                        "from": "hurt"
                       }
                     ]
                   }
@@ -25006,39 +22983,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   },
@@ -25046,43 +22993,8 @@
                     "rows": [
                       {
                         "base": 5,
-                        "given": 5,
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "flutter",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -25110,12 +23022,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
                       }
                     ]
                   },
@@ -25125,12 +23031,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
                       }
                     ]
                   },
@@ -25140,12 +23040,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -25420,12 +23314,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -25441,12 +23329,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -25493,39 +23375,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   },
@@ -25543,19 +23395,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -25574,12 +23414,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -25589,12 +23423,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -25604,12 +23432,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -26311,12 +24133,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -26332,12 +24148,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -26351,37 +24161,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "moved",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "flutter"
                       }
                     ]
                   }
@@ -26438,37 +24218,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "moved",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "flutter"
                       }
                     ]
                   },
@@ -26484,12 +24234,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -26508,12 +24252,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -26523,12 +24261,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -26538,12 +24270,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -26803,39 +24529,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   },
@@ -26848,39 +24544,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   },
@@ -26894,37 +24560,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "moved",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "flutter"
                       }
                     ]
                   }
@@ -26975,43 +24611,8 @@
                     "rows": [
                       {
                         "base": 5,
-                        "given": 5,
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "flutter",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -27027,12 +24628,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -27051,12 +24646,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -27066,12 +24655,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -27081,12 +24664,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -27346,12 +24923,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -27367,12 +24938,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -27431,39 +24996,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   },
@@ -27472,19 +25007,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   },
@@ -27493,19 +25016,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -27524,12 +25035,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -27539,12 +25044,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -27554,12 +25053,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -27964,12 +25457,6 @@
                   "cast.01": {
                     "rows": [
                       {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
@@ -27978,30 +25465,12 @@
                         "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   },
                   "cast.04": {
                     "rows": [
                       {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
@@ -28010,30 +25479,12 @@
                         "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   },
                   "cast.08": {
                     "rows": [
                       {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
@@ -28042,18 +25493,6 @@
                         "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -28072,12 +25511,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -28087,12 +25520,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -28102,12 +25529,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -28169,12 +25590,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -28190,12 +25605,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -28211,12 +25620,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -28471,43 +25874,8 @@
                     "rows": [
                       {
                         "base": 5,
-                        "given": 5,
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "flutter",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "moved"
                       }
                     ]
                   },
@@ -28517,12 +25885,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -28554,12 +25916,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
                       }
                     ]
                   },
@@ -28569,12 +25925,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
                       }
                     ]
                   },
@@ -28582,43 +25932,8 @@
                     "rows": [
                       {
                         "base": 5,
-                        "given": 5,
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "flutter",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -28660,17 +25975,6 @@
                     "rows": [
                       {
                         "base": -5,
-                        "given": -5,
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
@@ -28678,26 +25982,7 @@
                       {
                         "base": -5,
                         "given": -5,
-                        "from": "hurt",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "sulk"
+                        "from": "hurt"
                       }
                     ]
                   },
@@ -28710,39 +25995,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   },
@@ -28752,12 +26007,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -29005,19 +26254,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   },
@@ -29025,96 +26262,8 @@
                     "rows": [
                       {
                         "base": 0,
-                        "given": 0
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "wariness"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "jealousy",
-                        "minAffection": 40
                       }
                     ]
                   },
@@ -29122,96 +26271,8 @@
                     "rows": [
                       {
                         "base": 0,
-                        "given": 0
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "flutter"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "flutter",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "hurt",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "jealousy",
-                        "minAffection": 40
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "wariness"
-                      },
-                      {
-                        "base": 0,
-                        "given": 0,
-                        "from": "wariness",
-                        "emotion": "jealousy",
-                        "minAffection": 40
                       }
                     ]
                   }
@@ -29255,12 +26316,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -29269,19 +26324,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   },
@@ -29290,19 +26333,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -29321,12 +26352,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -29336,12 +26361,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   },
@@ -29351,12 +26370,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -30601,19 +27614,7 @@
                       {
                         "base": 5,
                         "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
                       }
                     ]
                   }
@@ -30644,12 +27645,6 @@
                         "base": -5,
                         "given": -5,
                         "from": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -30668,12 +27663,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }
@@ -30792,39 +27781,9 @@
                       },
                       {
                         "base": -5,
-                        "given": -5,
-                        "from": "disappointment",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
                         "given": 0,
                         "from": "flutter",
                         "emotion": "flutter"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": 0,
-                        "from": "moved",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "sulk",
-                        "emotion": "hurt"
-                      },
-                      {
-                        "base": -5,
-                        "given": -5,
-                        "from": "wariness",
-                        "emotion": "hurt"
                       }
                     ]
                   }
@@ -30847,43 +27806,8 @@
                     "rows": [
                       {
                         "base": 5,
-                        "given": 5,
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "disappointment",
-                        "emotion": "disappointment"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "flutter",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "jealousy",
-                        "emotion": "moved"
-                      },
-                      {
-                        "base": 5,
-                        "given": 0,
-                        "from": "sulk",
-                        "emotion": "sulk"
-                      },
-                      {
-                        "base": 5,
-                        "given": 5,
-                        "from": "wariness",
-                        "emotion": "moved"
                       }
                     ]
                   }
@@ -30902,12 +27826,6 @@
                         "base": 0,
                         "given": 0,
                         "from": "hurt"
-                      },
-                      {
-                        "base": 0,
-                        "given": -5,
-                        "from": "jealousy",
-                        "emotion": "jealousy"
                       }
                     ]
                   }

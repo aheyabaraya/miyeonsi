@@ -32,10 +32,7 @@ If the draft already reads naturally, keep it. If you are not sure a change is b
 
 ## E6 Word choice
 
-- Use the concrete word for what the scene shows: the object that is on the table and what the people are physically doing. Read the beat's narration for both.
-- The honorific level fits the relation and the first-meeting distance: -시-, 주시다, 해요체 endings, and how she addresses the player (a 선배 does not call the player 선배; a 해요체 heroine who has just met the player is polite and indirect, not blunt).
-- Fix awkward verb choices, translation-ese and wrong particles or endings. Do not polish a natural line.
-- All of these are fixed locally (E1) and keep the same action (E3).
+Word choice has one rule of its own: `word-choice.md` (model-context source `word-choice`, group `rules.wording`), the same text the generation frame's card, line and review calls read. Every run that reads these editing rules gets it beside them. A revision chooses a word by that rule, as a local edit (E1) that keeps the same action and the same object (E3).
 
 ## E7 Say it before you change it
 

@@ -111,7 +111,7 @@ class LineContext(unittest.TestCase):
             given = next(r for r in rows if r['variant_key'] == 'given=0' and r['slot_id'].endswith('b5.choice.b'))
             self.assertEqual((given['rule_delta'], given['agent_delta'], given['score_status']), (0, 0, 'match'))
             reads = [r['relation_read'] for r in conn.execute("SELECT relation_read FROM agent_run WHERE "
-                                                              "prompt_template_id='heroine_reaction.v10'")]
+                                                              "prompt_template_id='heroine_reaction.v11'")]
             self.assertEqual(len(reads), 4)
             self.assertTrue(all(reads))
             concl = list(conn.execute("SELECT unit_kind, slot_id, beat_id FROM candidate WHERE event_id=?", (MOA,)))

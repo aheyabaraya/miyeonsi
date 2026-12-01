@@ -110,7 +110,8 @@ def cells(ctx, cid, kinds=KINDS, assets=None):
     months, names = _months(), _relation_names()
     out = []
     if 'emotion' in kinds:
-        for e in (r['emotion_id'] for r in _seed('emotion')):
+        # F178 (2026-12-01): only the emotions that are on (emotion.enabled); the others keep their cells for later
+        for e in (r['emotion_id'] for r in _seed('emotion') if r.get('enabled', 1) == 1):
             for s in STAGES:
                 out.append({'unitKind': 'aside', 'slot': f'emotion.{e}.s{s}', 'variantKey': '', 'asideKind': 'emotion',
                             'emotion': e, 'emotionKo': cardgen.EMOTION_KO.get(e, e), 'stage': s, 'relation': names[s],

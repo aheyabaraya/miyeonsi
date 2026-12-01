@@ -2,20 +2,24 @@
 
 `agentq.py card gen --event <id> [--event <id> ...]` runs, per event, three model calls in order and one review call:
 
-  1. event_card.v1       the creative fields of the event card: carryIn summary, progression (happens / handsOff per
+  1. event_card.v2       the creative fields of the event card: carryIn summary, progression (happens / handsOff per
                          beat), purpose, senses, each heroine's state and wants. The deterministic fields (beats, hashes,
                          carryIn values, relationship names per beat) come from cards.deterministic and the skeleton;
-  2. event_body_plan.v1  the speech plan: every manuscript body turn (fixed turn IDs <beat>.t20, .t40, ...) with a gist,
+  2. event_body_plan.v2  the speech plan: every manuscript body turn (fixed turn IDs <beat>.t20, .t40, ...) with a gist,
                          plus new turns where the progression needs them (free odd keys t10, t30, ...); narration only
                          for the new narrator turns, option text only for options with no text. No heroine words;
-  3. option_card.v2      one option card per decision beat, every present heroine: playerAct, fit (+ reason), and per
+  3. option_card.v3      one option card per decision beat, every present heroine: playerAct, fit (+ reason), and per
                          heroine asks / why. leadIn and the rule facts (ruleDelta, closedByFocus, reachableGiven, and
                          the emotion the rules light for her with the reachable ones, F173) are copied by the script;
                          the packet gives the emotion definitions the game uses (emotions.csv); why explains the fact,
                          it never decides it (v1 had a model-written feel, a three-value copy of ruleDelta);
-  4. card_review.v3      the review filters only: a flagged card gets a hold finding (K101) for the person who decides;
+  4. card_review.v4      the review filters only: a flagged card gets a hold finding (K101) for the person who decides;
                         an emotion-fit issue (kind emotion_fit) is a note (K102) for the batch review after the lines
                         (F175), so it never holds the card.
+
+Every call carries the word-choice rule of the model-context pack (`modelctx.rule('word-choice')`, Founder
+2026-12-01): the prompt renders it as `wordChoice` and the bundle pins its sha256, so a changed rule makes a new call.
+The prompt versions are counted apart from the card contracts (event_card.v1 and option_card.v2 stay the data shapes).
 
 Every reply is parsed (one narration line before the JSON is allowed, #66 lever 4), checked against its packet, and
 each card goes through the contract and repository checks (cards.check_repository) before it is queued as a pending
@@ -32,8 +36,8 @@ from .hashing import AgentqError, FormatError, canonical, input_hash, sha256_byt
 from . import cards, contracts, output, runner, store
 from .cards import contract
 
-PROMPTS = {'event_card': 'event_card.v1', 'event_body_plan': 'event_body_plan.v1', 'option_cards': 'option_card.v2',
-           'card_review': 'card_review.v3'}
+PROMPTS = {'event_card': 'event_card.v2', 'event_body_plan': 'event_body_plan.v2', 'option_cards': 'option_card.v3',
+           'card_review': 'card_review.v4'}
 # Reply schema per call: option_card.v2 answers without `feel` (schema 2); the other calls keep schema 1.
 REPLY_SCHEMA = {'option_cards': 2}
 OUTPUT_SCHEMA = 1
@@ -197,8 +201,15 @@ def parse_reply(text):
         return obj
 
 
-def bundle_for(kind, packet, prompt_bytes, execution):
+def word_choice():
+    """The word-choice rule every card call reads (model-context source `word-choice`): {id, sha256, text}."""
+    return contracts.tools_module('modelctx').rule(contracts.tools_module('modelctx').WORD_CHOICE)
+
+
+def bundle_for(kind, packet, prompt_bytes, execution, rule=None):
+    rule = rule or word_choice()
     bundle = {'packet': packet, 'prompt': {'templateID': PROMPTS[kind], 'sha256': sha256_bytes(prompt_bytes)},
+              'wordChoice': {'id': rule['id'], 'sha256': rule['sha256']},
               'outputSchemaVersion': REPLY_SCHEMA.get(kind, OUTPUT_SCHEMA), 'execution': execution}
     return bundle, input_hash(bundle)
 
@@ -249,7 +260,8 @@ class _ReplyFailed(Exception):
 def _call(ctx, opts, kind, packet, validate, label, correction=None):
     prompt_path = pathlib.Path(ctx.prompt_path).with_name(PROMPTS[kind] + '.md')
     prompt_bytes = prompt_path.read_bytes()
-    bundle, h = bundle_for(kind, packet, prompt_bytes, opts['execution'])
+    rule = word_choice()
+    bundle, h = bundle_for(kind, packet, prompt_bytes, opts['execution'], rule)
     if correction:
         bundle['correction'] = correction
         h = input_hash(bundle)
@@ -283,6 +295,7 @@ def _call(ctx, opts, kind, packet, validate, label, correction=None):
         conn.close()
     prompt_text = (prompt_bytes.decode('utf-8')
                    .replace('{{packet}}', json.dumps(packet, ensure_ascii=False, sort_keys=True, separators=(',', ':')))
+                   .replace('{{wordChoice}}', rule['text'])
                    .replace('{{inputHash}}', h)) + (RETRY_NOTE.format(error=correction) if correction else '')
     bundle['_sample'] = sample                       # not hashed: the run row's sample index
     key = h if not sample else f'{h}.s{sample}'
@@ -480,12 +493,14 @@ def option_packet(ec, packet, event_card):
 def emotion_definitions():
     """The seven emotions as the game defines them (docs/design/event-system/data/emotions.csv: Korean name, when the
     game lights it, the score it allows), and `none`: what the option card packet gives so `why` can explain the
-    emotion fact by the game's own criteria (F173)."""
+    emotion fact by the game's own criteria (F173). Only the emotions that are on (emotion.enabled, 2026-12-01: hurt
+    and flutter): a definition of an emotion the rules never light would only invite the model to reach for it."""
     import csv
+    on = _eventsys('rules').enabled_emotions()
     path = pathlib.Path(__file__).resolve().parents[3] / 'docs/design/event-system/data/emotions.csv'
     with path.open(encoding='utf-8-sig') as f:
         rows = [{'id': r['emotion_id'], 'ko': r['ko'], 'litWhen': r['tag_on'], 'allowedScore': r['allowed_score']}
-                for r in csv.DictReader(f)]
+                for r in csv.DictReader(f) if r['emotion_id'] in on]
     return rows + [{'id': contract.NO_EMOTION, 'ko': '없음', 'litWhen': '위 어느 것에도 해당하지 않음', 'allowedScore': None}]
 
 

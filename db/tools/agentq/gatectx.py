@@ -26,7 +26,8 @@ from .hashing import AgentqError, FormatError, canonical, input_hash, sha256_byt
 from . import asidegen, contracts, linegen, linereview, output, packet as packetmod, runner, store, variants
 from .seedwrite import effective_lines
 
-GATE_ID = 'manuscript_gate.v6'     # F176: v5 (F175 emotion verdicts) + the editor's revision per line, one call
+GATE_ID = 'manuscript_gate.v7'     # F176 one review that also edits; v7 reads the word-choice rule (Founder 2026-12-01)
+LEGACY_GATE_IDS = {'heroine_reaction.v10': 'manuscript_gate.v6'}   # writer prompt -> the review that counts for its lines
 GATE_SCHEMA = 6
 EMOTION_VERDICTS = ('keep', 'change')
 GATE_AXES = linereview.GATE_AXES + ('situation', 'relation')
@@ -38,7 +39,7 @@ CONTEXT_MISMATCH = 'CONTEXT_MISMATCH'
 UNIT_KO = {'reaction': '반응', 'beat_line': '본문 줄', 'entry_line': '도입 첫마디', 'conclusion': '결론 줄', 'aside': '한마디'}
 # The prompts whose lines the gates read on their own context: the line context (one heroine x one event) and the
 # asides of one heroine (PR 8: blocks 1-3, no event, no script).
-CONTEXT_PROMPTS = (linegen.PROMPT_ID, asidegen.PROMPT_ID)
+CONTEXT_PROMPTS = (linegen.PROMPT_ID, *linegen.LEGACY_PROMPT_IDS, asidegen.PROMPT_ID)
 ASIDE_EVENT = 'aside'     # what the gate packet and reply carry as eventID for a heroine's asides
 _HEADER = re.compile(r'^### (\S+) · ', re.M)
 
@@ -54,6 +55,13 @@ def is_v10(conn, cand):
     read its own context, not a scene packet."""
     run = run_of(conn, cand)
     return run is not None and run['prompt_template_id'] in CONTEXT_PROMPTS
+
+
+def gate_id_for(conn, cand):
+    """The review prompt whose reviews count for a line-context candidate: v6 for a heroine_reaction.v10 line (its
+    review was made before the word-choice rule), GATE_ID for everything newer."""
+    run = run_of(conn, cand)
+    return LEGACY_GATE_IDS.get(run['prompt_template_id'] if run is not None else None, GATE_ID)
 
 
 def split_v10(conn, rows):
@@ -301,6 +309,7 @@ def render(template, g, packet_extra, h):
     return (template.replace('{{name}}', g['name']).replace('{{castID}}', g['castID'])
             .replace('{{eventID}}', g['event'])
             .replace('{{reactionForms}}', dump(b['contract']['reactionForms']))
+            .replace('{{wordChoice}}', (b['contract'].get('wordChoice') or cardgen_word_choice())['text'])
             .replace('{{persona}}', b['personality']['persona']['text'])
             .replace('{{voice}}', b['personality']['voice']['text'])
             .replace('{{relation}}', dump(b['relation'])).replace('{{eventCard}}', dump(b['eventCard']))
@@ -310,6 +319,12 @@ def render(template, g, packet_extra, h):
             .replace('{{candidates}}', dump(packet_extra['candidates'])).replace('{{inputHash}}', h))
 
 
+def cardgen_word_choice():
+    """The rule for a context without it (an aside's blocks): the current pinned word-choice rule."""
+    from . import cardgen
+    return cardgen.word_choice()
+
+
 def _bundle(g, prompt_id, prompt_bytes, schema, execution, unit=None):
     packet = {'contextHash': g['contextHash'], 'scriptHash': g['scriptHash'], 'eventID': g['event'],
               'castID': g['castID'], 'blocks': g['blocks'], 'candidates': g['items']}
@@ -317,6 +332,9 @@ def _bundle(g, prompt_id, prompt_bytes, schema, execution, unit=None):
         packet.update({'emotionCells': g['emotionCells'], 'emotionDefinitions': g['emotionDefinitions']})
     bundle = {'packet': packet, 'prompt': {'templateID': prompt_id, 'sha256': sha256_bytes(prompt_bytes)},
               'outputSchemaVersion': schema, 'execution': execution}
+    if not g['blocks']['contract'].get('wordChoice'):    # an aside's context: pin the rule the prompt renders
+        rule = cardgen_word_choice()
+        bundle['wordChoice'] = {'id': rule['id'], 'sha256': rule['sha256']}
     if unit:
         bundle['unit'] = unit
     return packet, bundle, input_hash(bundle)
@@ -451,7 +469,7 @@ def review(ctx, rows, canned=None, record_dir=None, timeout=None, workers=1, exe
             have = conn.execute('SELECT 1 FROM gate_review WHERE candidate_id=? AND lines_sha256=? AND provider=? AND '
                                 'model=? AND effort=? AND prompt_id=?',
                                 (r['candidate_id'], gate.lines_sha(effective_lines(r)), execution['provider'],
-                                 execution['model'], execution['effort'], GATE_ID)).fetchone()
+                                 execution['model'], execution['effort'], gate_id_for(conn, r))).fetchone()
             if have is None:
                 todo.append(r)
             else:
@@ -594,7 +612,7 @@ def read(ctx, rows, unit='event', canned=None, record_dir=None, timeout=None, wo
     if unit not in READ_UNITS:
         raise AgentqError('G040', f'reading unit must be one of {READ_UNITS}')
     if unit == 'event':     # F176: review v6 is the editor for v10 lines; no separate reading step
-        print(f'READ_SKIPPED {len(rows)} v10 candidate(s): manuscript_gate.v6 already wrote the editor\'s revision '
+        print(f'READ_SKIPPED {len(rows)} v10 candidate(s): the review (manuscript_gate.v6/v7) already wrote the editor\'s revision '
               '(F176); `--unit candidate` re-reads one disputed line')
         return {'runs': 0, 'failures': 0, 'held': [], 'cached': [], 'unread': [], 'verdicts': {}}
     execution = execution or gate._execution(ctx)

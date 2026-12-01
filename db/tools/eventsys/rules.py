@@ -14,6 +14,13 @@ def data():
 
 
 @lru_cache(None)
+def enabled_emotions():
+    """The emotions the game lights now (`emotion.enabled`; Founder 2026-12-01: hurt and flutter). An emotion that is
+    off keeps its definition and lines; a tag it would give becomes none, and it is never an active emotion."""
+    return frozenset(e for e, row in data()[1].items() if row.get('enabled', 1) == 1)
+
+
+@lru_cache(None)
 def type_tags(mbti):
     path = ROOT / 'docs/research/mbti/types' / (mbti + '.md')
     content = path.read_text()
@@ -84,7 +91,7 @@ def score(option, beat, slot, mbti, state):
                 amount = trap['delta']
     if favored and favored != slot:
         amount = pole['neutral_amount']
-    previous = state.get('emotion')
+    previous = state.get('emotion') if state.get('emotion') in enabled_emotions() else None
     soothed = previous is not None and option.get('sootheFor') == previous
     if previous and not soothed:
         shift = emotions[previous]['read_shift']
@@ -104,8 +111,10 @@ def score(option, beat, slot, mbti, state):
         tag = None if override == 'none' else override
     else:
         tag = _rule_tag(option, beat, slot, mbti, state, trap, amount, soothed)
+    if tag in emotions and tag not in enabled_emotions():
+        tag = None          # an emotion that is off lights nothing (emotion.enabled, the override included)
     if tag in ('anger', 'flustered'):
-        if tag == 'anger' and beat.get('choiceKind') == 'relationship' and amount < 0:
+        if tag == 'anger' and beat.get('choiceKind') == 'relationship' and amount < 0 and 'sulk' in enabled_emotions():
             current = 'sulk'
     elif tag and amount in json.loads(emotions[tag]['allowed_deltas']):
         # A type-table tag can become invalid after an active emotion shifts the score.

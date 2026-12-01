@@ -693,8 +693,8 @@ class GenerationInputs(Base):
         import difflib
         self.assertEqual(gate.DEFAULT_READING_PROMPT, 'editor_reading.v7')
         # editor_reading.v8 (generation frame PR 5) is the reading of the line-context lines; v7 stays for the rest
-        self.assertEqual(gate.CURRENT_READING_PROMPTS, ('editor_reading.v7', 'editor_reading.v8',
-                                                        'manuscript_gate.v6'))   # F176: the review is the editor
+        self.assertEqual(gate.CURRENT_READING_PROMPTS, ('editor_reading.v7', 'editor_reading.v8', 'manuscript_gate.v6',
+                                                        'manuscript_gate.v7'))   # F176: the review is the editor
         v1, v7 = self.prompt('editor_reading.v1'), self.prompt('editor_reading.v7')
         changed = [l for l in difflib.unified_diff(v1.splitlines(), v7.splitlines(), lineterm='', n=0)
                    if l[:1] in '+-' and not l.startswith(('---', '+++'))]
