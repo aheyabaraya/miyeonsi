@@ -10,7 +10,7 @@ Founder 요청으로 설계 값과 계산 결과를 CSV로 관리한다. 엑셀�
 | 파일 | 내용 | 정본 여부 |
 |---|---|---|
 | `decisions.csv` | 결정 목록(F16·F17, EV1~EV37): 주제, 내용, 상태, 날짜, 문서 위치 | 결정의 정본은 마스터 플랜·`docs/DECISIONS.md`(커맨더). 이 표는 사건 시스템 쪽 대장 |
-| `stages.csv` | 호감 단계 0·20·40·60·80: 점수 구간, 표정(기획서 14쪽), 대사 허용 거리감 | 설계 대장. 시드 `expression_stage`와 voice 프로필로 옮겨짐 |
+| `stages.csv` | 호감 단계 0·20·40·60·80: 점수 구간, F134 관계 이름(`relation_ko`), 표정(기획서 14쪽), 대사 허용 거리감 | 설계 대장. 시드 `expression_stage`와 voice 프로필로 옮겨짐. `relation_ko` 열은 시드 `stage_meaning.relation_ko`가 정본이고 `python3 -m db.tools.voice relations --stages-csv`가 다시 만든다(`relations --check`가 대조). `source` 열은 표정·거리감의 출처다 |
 | `emotions.csv` | 감정 7개: 꼬리표가 붙는 반응, 허용 점수, 점수 이동, 유지 범위, 풀어 주는 선택 | 정본은 mbti-criteria 04 문서. 이 표는 요약 |
 | `checkpoints.csv` | 월별 등장 하한, 탈락 문턱, 유력 문턱, 10월 경계 | 설계 대장(EV29·EV32). 시드 `relationship_checkpoint`로 옮겨짐 |
 | `events_prototype.csv` | 프로토타입 공통 사건 4개 × 비트: 날짜, 끼우는 곳, 장소, 자리, 선택 종류, 상황 태그, 흐름, 기억 읽기·쓰기, 핵심 비트 | 설계 대장. 시드 템플릿 표로 옮겨짐 |
