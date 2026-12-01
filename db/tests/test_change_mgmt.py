@@ -244,8 +244,10 @@ class TombstoneImpactCheckTests(unittest.TestCase):
             json.loads(pk)
             cats.append(cat)
             if table == 'event_line':
-                # spec §7: classify by matched column — token hits are text, ID/FK hits are structural (unclassified)
-                self.assertEqual(cat, 'text' if via.startswith('token:') else 'unclassified', ln)
+                # spec §7: classify by matched column — token hits are text; ID/FK hits take the column's DB-10
+                # class (generation frame PR 6, F153): the speaker column is text, IDs and the reaction cast structure.
+                expected = 'text' if via.startswith('token:') or via == 'fk:speaker_id' else 'structure'
+                self.assertEqual(cat, expected, ln)
             if table == 'cast_asset':
                 self.assertEqual(cat, 'asset')
         self.assertIn('text', cats)
@@ -255,7 +257,7 @@ class TombstoneImpactCheckTests(unittest.TestCase):
         self.assertTrue(any('cast_asset' in ln for ln in lines))
         self.assertIn('note', cats)
         order = [c for i, c in enumerate(cats) if i == 0 or c != cats[i - 1]]
-        allowed = ['text', 'note', 'asset', 'structure', 'rule', 'unclassified']
+        allowed = ['text', 'note', 'asset', 'structure', 'rule', 'production-only', 'unclassified']
         self.assertEqual(sorted(order, key=allowed.index), order)
 
         code, stdout, err = self.cat.run('impact', fx.ASSET_NEUTRAL)
@@ -269,7 +271,7 @@ class TombstoneImpactCheckTests(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertIn('event_line', stdout)
         self.assertIn('choice_option', stdout)
-        self.assertIn(f'unclassified\tevent\t{json.dumps({"event_id": fx.EVENT}, separators=(",", ":"))}\tself', stdout)
+        self.assertIn(f'structure\tevent\t{json.dumps({"event_id": fx.EVENT}, separators=(",", ":"))}\tself', stdout)
 
         code, js, err = self.cat.run('impact', fx.CAST, '--json')
         self.assertEqual(code, 0, err)

@@ -120,7 +120,7 @@ PR 6은 이 PR의 기준이 아니다(둘 다 #70 위의 형제 브랜치). 그�
 
 - [설계서](docs/design/generation-frame/README.md)
 - [기능명세](docs/specs/FUNCTIONAL_SPEC.md) FS-MCX-12·16·17
-- [요구사항](docs/specs/REQUIREMENTS.md) FR-MCX-11·16, NFR-MCX-06
+- [요구사항](docs/specs/REQUIREMENTS.md) FR-MCX-11·16, NFR-MCX-10
 - [아키텍처](docs/ARCHITECTURE.md)
 - 코드: [site_cards.py](db/tools/collab/site_cards.py) · [card_ops.py](db/tools/collab/card_ops.py) · [site.py](db/tools/collab/site.py) · [common.py](db/tools/collab/common.py) · [site_guard.py](db/tools/collab/site_guard.py) · [pull.py](db/tools/collab/pull.py) · [app.js](tools/collab-site/app.js)
 - [Supabase 마이그레이션 파일](tools/collab-site/supabase/migrations/20261130000000_card_ops.sql)

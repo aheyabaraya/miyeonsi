@@ -298,6 +298,7 @@ v1의 `feel`(`comfortable` · `neutral` · `burden`)은 `ruleDelta`를 세 값�
 - **비트에 선 히로인 모두의 줄을 만든다.** 누가 말할지는 런타임 EV35가 정한다.
 - 시드의 「세 번째로 말하는 히로인」 거절(`scene_seed.py:603-606`)은 프로토타입 원고 시절의 제한이다. 규칙을 「선택지마다 히로인 한 명당 반응 줄 하나」로 바꾼다(런타임 검사 `One reaction line per option and heroine`, `p2_core.py:547`과 같은 규칙). 몇 명이든 된다.
 - 확인할 것(PR 6): 등장 히로인 모두의 줄이 `reactionOf` 노드로 내보내져 `reactionCasts`에 들어가는지, 등장하지 않은 히로인의 줄은 `present` 조건으로 가려지는지(F87).
+- PR 6에서 확인한 것(2026-11-30): 내보낸 게임 자료에는 `reactionOf` 노드도 `rules.reactionSpeakers`도 없었다. 위 【봄】은 런타임 코드 이야기이고 실제 게임에서는 EV35가 돌지 않았다. PR 6이 반응 줄 표시(`event_line.reaction_cast_id`)와 `rules.reactionSpeakers`를 내보내 켰다(규칙 지문이 바뀌어 검토된 세이브 이전 줄, [frame-game](../../design-book/parts/frame-game.md)).
 
 ---
 
@@ -533,3 +534,25 @@ Founder가 F149~F157을 확인했다(2026-11-30). 고침이 붙은 것은 고친
 - 「……」 줄이 말투 검사를 통과하는지(PR 4 실행).
 - Supabase·Vercel 실연결 상태(이번에 보지 않음).
 - 전체 게임의 최종 사건 수.
+
+## 19. 감정은 모델이 묶어 검토하고 고친다 (F175, 2026-12-01)
+
+- **왜:** 규칙(함정·성격 표·관계 선택 기본값)이 정한 감정이 장면과 맞지 않을 때 카드 검토는 막기만 했고, 다시 써도 같은 칸이 다시 막혔다(7월 b4 루아 b 감동 #30·#35, 모아 b2 a 서운함 #24·#36). Founder 2026-12-01: 감정·맥락·대사의 의미 검토는 코드가 못 하고 모델이 한다. 한 줄 뽑을 때마다가 아니라 다 나온 뒤 묶어서 본다. 고침은 승인 없이 바로 반영하고, 이유와 되돌리기를 남긴다. 사람이 태그를 손으로 고치지 않는다.
+- **검토(PR 11):** 묶은 검토 `manuscript_gate.v5`(히로인 × 사건 1회, v4와 같은 맥락 블록 1~6)가 줄 판정과 함께 그 히로인의 선택지 칸마다(그녀가 점수를 받는 칸, `closedByFocus`가 아닌 칸) 규칙 감정이 장면과 줄에 맞는지 판정한다(`emotions`: 칸마다 `keep` 또는 `change` + 새 감정 7개 중 하나나 `none` + 이유). 감정이 없는 칸에 장면이 분명히 감정을 실으면 더할 수 있다. 칸마다 따로 부르지 않는다. 카드 검토의 감정 맞음 지적은 막지 않는 메모(K102)가 되어 이 검토에 들어간다. 카드는 줄보다 먼저 승인될 수 있다.
+- **저장(PR 10):** 고침은 규칙이 읽는 데이터다. 시드 표 `emotion_override`(option_id, cast_id, emotion_id 또는 NULL = none, run_id, reason, applied_at; 마이그레이션 019, 시드 판 20). `eventsys/emotion_override.annotate`가 계산기 사건(`model.events`·`heroine_events`)의 선택지에 `emotionOverride`를 붙이고, `rules.score`가 함정·선택지 태그·질투·성격 표·관계 표·달램·관계 선택 기본값·실망·경계보다 먼저 읽는다. 명시 none은 기본값을 막는다. 점수는 바꾸지 않는다. 감정은 그 점수를 허락할 때만 켜진다(`emotion.allowed_deltas`).
+- **게임까지(PR 10):** `seed-scenes`가 내보내는 `emotionShift` 행이 같은 `rules.score`를 거치므로 고침이 그대로 실린다. 반응 줄의 `emotion_tag`는 고친 칸을 새 카드로 다시 쓴 줄에서 온다. 게임은 모델을 부르지 않는다.
+- **코드는 모양만:** 새 감정이 7개와 none 중 하나인지, 그 칸 점수를 허락하는지(`allowed_deltas`)만 본다. 틀린 고침은 거절하고 기록한다. 카드·줄 감정은 고침을 포함한 규칙 태그와 같아야 한다(C012). 의미 판단은 하지 않는다.
+- **기록과 되돌리기(PR 11):** agent DB `emotion_correction`에 run, 이전 → 새 감정, 이유, 상태(`applied` · `rejected` · `reverted` · `founder`)를 남긴다. `agentq emotion revert <id>`가 시드 행을 이전 상태로 돌린다. 묶음 보고에 고침이 모두 나온다.
+- **고친 칸만 다시(PR 11):** 고친 칸이 있는 비트의 선택지 카드만 다시 쓰고(`card gen --beats … --fresh`, 고침의 일부라 자동 승인: 행위자 `emotion-review`, 앞 카드는 `revision_of`), 그 칸의 줄만 다시 만든 뒤 한 번 더 검토한다. 두 번째 검토도 다르다고 하면 고치지 않고 Founder 칸(`founder`)으로 표시한다. 한 묶음에서 칸마다 한 번만 고친다.
+- **PR:** 게임 쪽 PR 10(#73 위: 표·마이그레이션·규칙·내보내기), 검토 쪽 PR 11(#77 위, PR 10을 합침).
+
+- **구현(PR 11, 2026-12-01):** `db/prompts/manuscript_gate.v5.md`(v4 기준 그대로 + `emotionCells`·`emotionDefinitions`·`emotions`), `db/prompts/card_review.v3.md`(지적마다 `kind`: `emotion_fit`은 K102 메모), `db/tools/agentq/emotion_review.py`(칸 · 반영 · 거절 · Founder · 되돌리기 · 다시 하기), `agentq emotion list|revert|redo --event`. agentq가 `--seed-dir`을 `MIYEONSI_SEED_DIR`로 넘겨 규칙이 같은 시드의 고침을 읽는다. 저장소 시드에 쓰려면 기존 시드 권한(`MIYEONSI_SEED_AUTHORITY=db-seed`)이 필요하다. 시험 기록: [2026-12-01 감정 검토 Grok 시험](../../portfolio/2026-12-01-emotion-review-grok.md).
+- **알려진 한계:** 다시 쓴 카드는 그 비트의 다른 히로인 줄의 contextHash도 바꾼다(그 줄은 다음 관문에서 `CONTEXT_MISMATCH`로 다시 만들 대상이 된다). 고침이 게임 파일에 실리려면 `seed-scenes`·`yeardb export`를 다시 돌린다.
+
+## 20. 검토 한 번이 편집까지 한다 (F176, 2026-12-01)
+
+- **왜:** 줄 생성 뒤에 ④ 묶은 검토, ⑤ −5 줄의 Claude 두 번째 검토(F127 두 경로), ⑥ 읽기 v8이 따로 돌았다. Founder 2026-12-01: 「검토한번으로 줄이자. 그리고 바로 편집자가 처리가능하도록 말이야.」
+- **한 번:** `manuscript_gate.v6`(히로인 × 사건 1회, 생성과 같은 맥락 블록 1~6)가 한 답에서 줄마다 pass·fail과 축, 고칠 줄에는 편집자의 고친 줄(판마다 한 줄 통째, 의미·감정 방향·점수 방향 그대로, 읽기 v1·v8과 같은 규칙), 선택지 칸마다 감정 판정(F175)을 낸다.
+- **없앤 것:** v10 줄의 따로 읽기(`gate read`는 `READ_SKIPPED`, 한 줄을 다시 읽을 때만 `--unit candidate`), v10 −5 줄의 두 번째 경로(`review_state`가 v6 검토 하나로 판정). F127은 이 길에서 F176으로 대체(superseded)되고, v1~v9 줄에는 그대로다.
+- **기록:** 고친 줄은 `gate_reading`(prompt `manuscript_gate.v6`, read_unit `event`)에 원래 줄(후보 `lines`)과 함께 남아 사이트·대기열이 둘 다 보인다. 코드는 모양만 본다: 판이 다 있는지, 200자 이하, 자리 토큰 없음, 원래 줄과 다름(E009~E011, 아니면 `rejected:` 이유를 남기고 원래 줄 유지), 그리고 말투 검사(`revision_check`). 승인은 사람이 한다(⑦ Founder).
+- **다시 하기:** 감정 고침으로 카드를 다시 쓰면 그 비트의 모든 히로인 반응 줄을 다시 만들고 한 번 더 검토한다(Founder: 「이건 당연한 것」).

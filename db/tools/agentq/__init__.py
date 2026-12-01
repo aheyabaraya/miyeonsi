@@ -89,6 +89,14 @@ def _build_parser():
     slr.add_argument('--out', default=None)
     slr.add_argument('--live-missing', action='store_true', help='with --canned: run live for events without a recording')
 
+    sas = sub.add_parser('aside', help='asides of one heroine in one call (generation frame PR 8)')
+    sas.add_argument('--cast', required=True, action='append')
+    sas.add_argument('--kinds', default='emotion,memory,stage', help='comma-separated: emotion, memory, stage')
+    sas.add_argument('--canned', default=None)
+    sas.add_argument('--record', default=None)
+    sas.add_argument('--timeout', type=int, default=None)
+    sas.add_argument('--dry-run', action='store_true')
+    sas.add_argument('--report', default=None)
     sgt = sub.add_parser('gate', help='manuscript review gate: automatic review, decision, promotion')
     gsub = sgt.add_subparsers(dest='gate_cmd', required=True)
     gr = gsub.add_parser('review')
@@ -111,7 +119,11 @@ def _build_parser():
                             'a revised line per speech tier), v6 / v5 (the English prompts of the last rounds) or v3 '
                             '(span edits with the local-edit check, for old readings)')
     gread.add_argument('--workers', type=int, default=1, help='readings side by side (default 1)')
+    gread.add_argument('--unit', choices=['event', 'candidate'], default='event',
+                       help='lines of the line context (editor_reading.v8): one call per heroine x event (default, F174) '
+                            'or, to re-read one disputed line, one per candidate')
     gr.add_argument('--timeout', type=int, default=None)
+    gr.add_argument('--workers', type=int, default=1, help='reviews side by side (default 1)')
     gr.add_argument('--needs-second', action='store_true',
                     help='only the -5 candidates that wait for a second route (F127: Grok and Claude must both pass); '
                          'pick the missing route with the global --route, e.g. --route claude:claude-opus-5-5:xhigh')
@@ -136,6 +148,36 @@ def _build_parser():
     ge = gsub.add_parser('export')
     ge.add_argument('--out', required=True)
 
+    slg = sub.add_parser('linegen', help='line context v10: one heroine x one whole event (generation frame PR 4)')
+    slg.add_argument('--event', required=True, action='append', help='seed event ID; repeat for several')
+    slg.add_argument('--unit', choices=['event', 'beat'], default='event', help='A/B: one call per heroine x event (default) or x beat')
+    slg.add_argument('--stage', choices=['same', 'split'], default='same', help='A/B (F154): stage variants in the same call or a call per stage')
+    slg.add_argument('--all-cells', action='store_true', help='comparison only: also ask the cells the manuscript already has')
+    slg.add_argument('--heroines', default=None, help='comma-separated cast IDs (default: every present heroine, in order)')
+    slg.add_argument('--beats', default=None, help='comma-separated beat suffixes (b2,b3) to keep')
+    slg.add_argument('--canned', default=None)
+    slg.add_argument('--record', default=None)
+    slg.add_argument('--timeout', type=int, default=None)
+    slg.add_argument('--workers', type=int, default=4)
+    slg.add_argument('--dry-run', action='store_true', help='build the contexts and list the cells; no model call')
+    slg.add_argument('--report', default=None)
+    slg.add_argument('--no-refresh', action='store_true', help='do not rebuild content.db and the ranges first (runs side by side)')
+    slg.add_argument('--reingest', action='store_true',
+                     help='check the stored v10 replies of the events again (current checks, stored requests); no model call')
+
+    sem = sub.add_parser('emotion', help='F175: the batch review\'s emotion corrections (list, revert, redo once)')
+    esub = sem.add_subparsers(dest='emotion_command', required=True)
+    el = esub.add_parser('list', help='every correction: run, old -> new, reason, status')
+    el.add_argument('--event', default=None)
+    er = esub.add_parser('revert', help='put the seed row back as it was before one applied correction')
+    er.add_argument('correction_id', type=int)
+    ed = esub.add_parser('redo', help='one correction round: rewrite the corrected beats\' option cards, regenerate '
+                                      'the corrected cells, review once more (a second disagreement goes to the Founder)')
+    ed.add_argument('--event', required=True, help='seed event ID')
+    ed.add_argument('--canned', default=None)
+    ed.add_argument('--record', default=None)
+    ed.add_argument('--timeout', type=int, default=None)
+    ed.add_argument('--workers', type=int, default=4)
     scd = sub.add_parser('card', help='generation-frame cards: drafts, checks, decisions, the card promote job')
     csub = scd.add_subparsers(dest='card_command', required=True)
     cgen = csub.add_parser('gen', help='card stage: event card, body plan, option cards and card review (model calls)')
@@ -329,6 +371,23 @@ def dispatch(args, ctx):
         if args.action != 'list' and args.id is None:
             raise AgentqError('A001', f'scenes {args.action} needs a candidate ID')
         return scenegen.cmd_scenes(ctx, args.action, args.id, args.write_source)
+    if args.command == 'linegen':
+        from . import linegen
+        if args.reingest:
+            for e in args.event:
+                linegen.reingest(ctx, e)
+            return 0
+        return linegen.cmd_linegen(ctx, args.event, args.unit, args.stage, args.all_cells,
+                                   [h for h in (args.heroines or '').split(',') if h] or None,
+                                   [b for b in (args.beats or '').split(',') if b] or None, args.canned, args.record,
+                                   args.timeout, args.workers, args.dry_run, args.report, not args.no_refresh)
+    if args.command == 'emotion':
+        from . import emotion_review
+        if args.emotion_command == 'list':
+            return emotion_review.cmd_list(ctx, args.event)
+        if args.emotion_command == 'revert':
+            return emotion_review.revert(ctx, args.correction_id)
+        return emotion_review.redo(ctx, args.event, args.canned, args.record, args.timeout, args.workers)
     if args.command == 'card':
         from . import cards
         return cards.cmd_card(ctx, args)
@@ -351,20 +410,27 @@ def dispatch(args, ctx):
         if args.apply:
             return relgen.apply_proposal(ctx, args.apply)
         return relgen.cmd_propose(ctx, args.canned, args.record, args.timeout)
+    if args.command == 'aside':
+        from . import asidegen
+        kinds = tuple(k for k in args.kinds.split(',') if k)
+        if not set(kinds) <= set(asidegen.KINDS):
+            raise AgentqError('A001', f'--kinds must be among {asidegen.KINDS}')
+        return asidegen.cmd_aside(ctx, args.cast, kinds, args.canned, args.record, args.timeout, args.dry_run,
+                                  args.report)
     if args.command == 'gate':
         from . import gate
         g = args.gate_cmd
         if g == 'review':
             ids = [int(x) for x in args.ids.split(',') if x.strip()] if args.ids else None
             return gate.cmd_review(ctx, ids, args.event, args.canned, args.record, args.timeout, args.live_missing,
-                                   args.needs_second)
+                                   args.needs_second, workers=args.workers)
         if g == 'read':
             ids = [int(x) for x in args.ids.split(',') if x.strip()] if args.ids else None
             if args.batch:
                 from . import readbatch
                 return readbatch.cmd_read_batch(ctx, ids, args.event, args.canned, args.record, args.timeout)
             return gate.cmd_read(ctx, ids, args.event, args.canned, args.record, args.timeout,
-                                 args.reading_prompt, args.workers)
+                                 args.reading_prompt, args.workers, args.unit)
         if g == 'list':
             return gate.cmd_list(ctx)
         if g == 'decide':
@@ -417,6 +483,9 @@ def main(argv=None, voice_fn=None, rule_fn=None, inject_fail=None):
     try:
         args = _build_parser().parse_args(argv)
         ctx = _ctx_from_args(args, voice_fn=voice_fn, rule_fn=rule_fn, inject_fail=inject_fail)
+        if pathlib.Path(ctx.seed_dir).resolve() != store.REPO_SEED.resolve():
+            # F175: the rules read the emotion overrides of the seed this run writes (a queue copy reads its own)
+            os.environ['MIYEONSI_SEED_DIR'] = str(ctx.seed_dir)
         return dispatch(args, ctx) or 0
     except AgentqError as e:
         sys.stderr.write(f'ERROR {e.code}: {e.message}\n')

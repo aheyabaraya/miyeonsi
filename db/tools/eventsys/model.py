@@ -65,6 +65,8 @@ def events(check_trap_caps=True):
     validate(result, check_trap_caps=check_trap_caps)
     from . import rules
     rules.annotate(result)   # score focus: one rule, no per-beat slot lists in data
+    from . import emotion_override
+    emotion_override.annotate(result)   # F175: the batch review's emotion corrections
     return result
 
 
@@ -83,6 +85,8 @@ def heroine_events():
     for event in result:
         for beat in event['beats']:
             beat['focus'] = {'mode': 'shared', 'open': ['@main']}
+    from . import emotion_override
+    emotion_override.annotate(result)   # F175
     return result
 
 

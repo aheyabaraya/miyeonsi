@@ -9,7 +9,7 @@ FORBIDDEN_PARTS = {'py','game','api','dev'}
 FORBIDDEN_NAMES = ('seed','rule','profile','voice','.env')
 JWT = re.compile(r'eyJ[A-Za-z0-9_-]+[.]eyJ[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+')
 KEYS = {
-    'root': {'schema','commit','chapters','speakers','casts','backgrounds','audio','allowed','review'},
+    'root': {'schema','commit','chapters','speakers','casts','backgrounds','audio','allowed','review','nodeMap'},
     'chapter': {'id','title','scenes','eventCard'},
     'scene': {'id','kind','title','date','clock','weather','timeOfDay','place','present','background','video','audio','rows','planning',
               'optionCard'},
@@ -47,9 +47,15 @@ KEYS = {
     'speechTurn': {'scene','speaker','gist'},
     'cardOption': {'key','text','playerAct','fit','fitReason','heroines'},
     'cardOptionHeroine': {'castID','asks','why','emotionKo','reachableEmotionsKo','feelKo'},
+    # Node graph view (Founder 2026-12-01): structure and titles only, no node data (effects, appeal, purpose, budget).
+    'nodeMap': {'nodes','edges'},
+    'mapNode': {'id','kind','title','sub','parent','chapter','scene'},
+    'mapEdge': {'from','to','kind','label'},
 }
+MAP_KINDS = {'mapNode': {'month','day','event','scene','choice','option','ending'}, 'mapEdge': {'flow','next','opens'}}
 SUB = {'root': {'chapters': 'chapter','speakers': 'speaker','casts': 'cast','backgrounds': 'asset','audio': 'asset','allowed': 'allowed',
-                'review': 'reviewItem'},
+                'review': 'reviewItem','nodeMap': 'nodeMap'},
+       'nodeMap': {'nodes': 'mapNode', 'edges': 'mapEdge'},
        'chapter': {'scenes': 'scene','eventCard': 'eventCard'},
        'scene': {'background': 'media','video': 'media','audio': 'audioSelection','rows': 'row','planning': 'planning',
                  'optionCard': 'optionCard'},
@@ -75,6 +81,8 @@ def _walk(value, kind, where, errors):
     if not isinstance(value, dict):
         errors.append(where + ': object expected')
         return
+    if kind in MAP_KINDS and value.get('kind') not in MAP_KINDS[kind]:
+        errors.append(where + '/kind: forbidden value')
     extra = set(value) - KEYS[kind]
     for key in sorted(extra):
         errors.append(where + '/' + key + ': forbidden key')

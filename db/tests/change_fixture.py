@@ -369,7 +369,7 @@ def synthetic_rows():
         'line_id': LINE, 'event_id': EVENT, 'section': 'body', 'option_id': None,
         'reason_variant': None, 'seq': 0, 'speaker_id': SPEAKER,
         'text': '{cast:cast.01|은} 간다.', 'base_tier': None, 'emotion_tag': None, 'stage': None,
-        'text_key': LINE, 'condition_id': None,
+        'text_key': LINE, 'condition_id': None, 'variant_key': '', 'reaction_cast_id': None,   # seed 18
     }]
     rows['ending'] = [{
         'ending_id': 'end.synthetic', 'route_id': None, 'cast_id': None, 'kind': 'early_close',

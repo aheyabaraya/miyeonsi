@@ -22,7 +22,7 @@ GAME_DIR = 'renpy/phase3-year-runtime'
 SCENE_DIR = 'docs/design/scene-fill'
 RANGE_CSV = 'docs/design/event-system/data/stage_ranges_prototype.csv'
 WEB_DIR = 'tools/collab-site'
-UI_FILES = ('index.html', 'app.js', 'styles.css')
+UI_FILES = ('index.html', 'app.js', 'graph.js', 'styles.css', 'graph.css')
 HEROINES = ('cast.01', 'cast.04', 'cast.08')       # the route heroines an `@focus` beat can stand for
 MONTH_PREFIX = event_table.month_table()            # design event ID -> (prefix, calendar entry ID, where)
 # Month table used by the voice report when a scene has no calculator range (scene_report.STAGE_RANGE).
@@ -357,6 +357,38 @@ def add_scene_fill(design, node, edge, scenes, choices, options, effects):
             edge(sid, nxt, 'flow')
 
 
+MAP_NODE_KEYS = ('id', 'kind', 'title', 'sub', 'parent')
+MAP_EDGE_KINDS = ('flow', 'next', 'opens')   # `contains` is the node's parent link
+
+
+def node_map(graph):
+    """Display-only projection of the internal `graph` for the site's node view (Founder 2026-12-01, restoring the
+    v1 node graph): node id, kind, title, short subtitle, parent, and the chapter/scene the editor opens. Node `data`
+    (option effects, appeal, favoured slot, choice family, event purpose, activity budget) is never published."""
+    by_id = {n['id']: n for n in graph['nodes']}
+    children = {}
+    for n in graph['nodes']:
+        children[n['parent']] = children.get(n['parent'], 0) + 1
+    nodes = []
+    for n in graph['nodes']:
+        row = {k: n[k] for k in MAP_NODE_KEYS}
+        if n['kind'] == 'day':      # the internal subtitle carries the activity budget
+            row['sub'] = '사건 ' + str(children.get(n['id'], 0)) + '개'
+        cur, scene = n, None
+        while cur:                  # editor target: the scene-fill chapter (design event) and scene above this node
+            if cur['kind'] == 'scene':
+                scene = cur['id']
+            if cur['kind'] == 'event' and cur['data'].get('sceneFill'):
+                row['chapter'] = cur['id']
+                if scene:
+                    row['scene'] = scene
+                break
+            cur = by_id.get(cur['parent'])
+        nodes.append(row)
+    edges = [{k: e[k] for k in ('from', 'to', 'kind', 'label')} for e in graph['edges'] if e['kind'] in MAP_EDGE_KINDS]
+    return {'nodes': nodes, 'edges': edges}
+
+
 def git_commit():
     try:
         result = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True, timeout=10)
@@ -484,6 +516,7 @@ def public_data(review_queue=None, card_queue=None):
             'audio': [{k: a[k] for k in ('id','labelKo','path','kind')} for a in source['audioAssets']],
             'allowed': {'weather': source['allowed']['weather'], 'timeOfDay': source['allowed']['timeOfDay'],
                         'rightsStatus': ['unknown','private_only'], 'sourceKind': source['allowed']['sourceKind']},
+            'nodeMap': node_map(source['graph']),
             'review': review_items(review_queue)}
 
 

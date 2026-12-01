@@ -24,7 +24,7 @@ F134 = [(0, '처음 보는 사이'), (20, '얼굴과 이름을 아는 사이'), 
 TOPS = {0: 19, 20: 39, 40: 59, 60: 79, 80: 100}
 # Migration 015 and the steps after it (016 adds the generation-frame card tables, which a format-15 seed lacks).
 STEPS = tuple(step for step in fx.MIGRATION_STEPS if step >= '015')
-LATER_TABLES = ('event_card', 'option_card')
+LATER_TABLES = ('event_card', 'option_card', 'rule_reaction_speaker')   # tables added by 016, 017
 PRE_F134_KEYS = {'castID', 'relation', 'relationKo', 'month', 'beforeFirstMeeting', 'firstMeetingEvent', 'baseTier',
                  'casualFrom', 'decisions', 'noteKo'}
 
