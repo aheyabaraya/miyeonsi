@@ -21,8 +21,8 @@ from db.tools.collab.site_guard import _walk, guard
 
 EVENT = 'p3.common.m07'
 B3 = 'p3.common.m07.b3'
-RULE_KEYS = {'ruleDelta', 'closedByFocus', 'reachableGiven', 'provenance', 'turnID', 'recall', 'eventCardHash',
-             'skeletonHash', 'scenesHash', 'manuscriptHash', 'relationByBeat'}
+RULE_KEYS = {'ruleDelta', 'closedByFocus', 'reachableGiven', 'emotion', 'reachableEmotions', 'feel', 'provenance',
+             'turnID', 'recall', 'eventCardHash', 'skeletonHash', 'scenesHash', 'manuscriptHash', 'relationByBeat'}
 
 
 def event_card():
@@ -64,20 +64,34 @@ def card_hash(card):
 
 
 def option_card(event_hash):
-    part = lambda asks, feel, delta: {'asks': asks, 'feel': feel, 'why': '이유 ' + asks, 'ruleDelta': delta,
-                                      'closedByFocus': False, 'reachableGiven': [delta]}
+    """option_card.v2 (F173): per heroine the model's asks / why and the rules' facts, emotion and reachableEmotions."""
+    part = lambda asks, emotion, delta, reach=None: {'asks': asks, 'why': '이유 ' + asks, 'ruleDelta': delta,
+                                                     'closedByFocus': False, 'reachableGiven': [delta],
+                                                     'emotion': emotion, 'reachableEmotions': reach or [emotion]}
     return {
-        'contract': 'option_card.v1', 'gameEventID': EVENT, 'beatID': B3, 'choiceID': B3 + '.decision',
+        'contract': 'option_card.v2', 'gameEventID': EVENT, 'beatID': B3, 'choiceID': B3 + '.decision',
         'optionIDs': [B3 + '.choice.a', B3 + '.choice.b'], 'eventCardHash': event_hash,
         'leadIn': [{'turnID': B3 + '.t40', 'speaker': '@main', 'gist': '노래방에 가자며 간판을 가리킨다.'}],
         'options': [{'optionID': B3 + '.choice.a', 'playerAct': '다 같이 들어가자고 한다.', 'fit': 'ok', 'fitReason': None,
-                     'heroines': {'cast.01': part('같이 들어가 달라', 'comfortable', 5),
-                                  'cast.04': part('그늘에서 나오라', 'burden', -5)}},
+                     'heroines': {'cast.01': part('같이 들어가 달라', 'flutter', 5),
+                                  'cast.04': part('그늘에서 나오라', 'wariness', -5, ['jealousy', 'wariness'])}},
                     {'optionID': B3 + '.choice.b', 'playerAct': '우리끼리 조용한 데 가자고 한다.', 'fit': 'tangled',
                      'fitReason': '우리가 누구인지 두 갈래로 들린다.',
-                     'heroines': {'cast.01': part('간판을 거두라', 'burden', -5),
-                                  'cast.04': part('작은 쪽으로 가자', 'neutral', 0)}}],
+                     'heroines': {'cast.01': part('간판을 거두라', 'disappointment', -5),
+                                  'cast.04': part('작은 쪽으로 가자', 'none', 0)}}],
     }
+
+
+def option_card_v1(event_hash):
+    """A draft made before F173: option_card.v1 with the model-written feel and no emotion."""
+    card = option_card(event_hash)
+    card['contract'] = 'option_card.v1'
+    feels = {5: 'comfortable', 0: 'neutral', -5: 'burden'}
+    for option in card['options']:
+        for part in option['heroines'].values():
+            del part['emotion'], part['reachableEmotions']
+            part['feel'] = feels[part['ruleDelta']]
+    return card
 
 
 def queue_items():
@@ -138,10 +152,33 @@ class CardBlocks(unittest.TestCase):
         self.assertEqual([(o['key'], o['text'], o['fit']) for o in opt['options']],
                          [('a', '다 같이 가자!', 'ok'), ('b', '우리끼리 조용한 데 갈까?', 'tangled')])
         self.assertEqual(opt['options'][0]['heroines'][1], {'castID': 'cast.04', 'asks': '그늘에서 나오라',
-                                                            'feel': 'burden', 'why': '이유 그늘에서 나오라'})
+                                                            'why': '이유 그늘에서 나오라', 'emotionKo': '경계',
+                                                            'reachableEmotionsKo': ['질투', '경계'], 'feelKo': None})
+        self.assertFalse(opt['oldVersion'])
+        # One reachable emotion is not listed again; `none` reads 없음.
+        self.assertEqual([(h['emotionKo'], h['reachableEmotionsKo']) for o in opt['options'] for h in o['heroines']],
+                         [('설렘', []), ('경계', ['질투', '경계']), ('실망', []), ('없음', [])])
         self.assertEqual(opt['leadIn'], [{'scene': 'm07.b3', 'speaker': 'cast.01', 'gist': '노래방에 가자며 간판을 가리킨다.'}])
         self.assertEqual(keys_in(ev) & RULE_KEYS, set())
         self.assertEqual(keys_in(opt) & RULE_KEYS, set())
+
+    def test_v1_draft_shows_feel_read_only_as_the_old_version(self):
+        items = queue_items()
+        items[2]['card'] = option_card_v1(card_hash(items[1]['card']))
+        _e, options, _s = site_cards.blocks(items)
+        opt = options['m07.b3']
+        self.assertTrue(opt['oldVersion'])
+        self.assertEqual([(h['feelKo'], h['emotionKo'], h['reachableEmotionsKo']) for o in opt['options']
+                          for h in o['heroines']],
+                         [('편함', None, []), ('부담', None, []), ('부담', None, []), ('보통', None, [])])
+        self.assertEqual(keys_in(opt) & RULE_KEYS, set())
+        errors = []
+        _walk({'chapters': [{'id': 'c', 'title': 't', 'scenes': [{'id': 'm07.b3', 'optionCard': opt}]}]},
+              'root', 'site', errors)
+        self.assertEqual(errors, [])
+
+    def test_finding_labels_name_the_emotion_check(self):
+        self.assertIn('감정', site_cards.FINDING_KO['C005'])
 
     def test_option_card_bound_to_another_event_card_is_marked(self):
         items = queue_items()
@@ -176,9 +213,11 @@ class CardBlocks(unittest.TestCase):
         _walk(root, 'root', 'site', errors)
         self.assertEqual(errors, [])
         opt['options'][0]['heroines'][0]['ruleDelta'] = 5
+        opt['options'][0]['heroines'][0]['emotion'] = 'flutter'
         opt['options'][0]['playerAct'] = {'html': '<b>'}
         _walk(root, 'root', 'site', errors)
         self.assertEqual(errors, ['site/chapters/0/scenes/0/optionCard/options/0/playerAct: forbidden value',
+                                  'site/chapters/0/scenes/0/optionCard/options/0/heroines/0/emotion: forbidden key',
                                   'site/chapters/0/scenes/0/optionCard/options/0/heroines/0/ruleDelta: forbidden key'])
 
     def test_built_site_with_cards_passes_guard(self):
@@ -389,12 +428,32 @@ class CardOps(unittest.TestCase):
                      '/heroines/0/relationByBeat', '/provenance'):
             with self.assertRaises(card_ops.CardOpError, msg=path):
                 card_ops.validate_op(dict(good, path=path))
-        for bad in ({'path': '/options/0/fit', 'value': 'maybe'}, {'path': '/options/0/heroines/cast.04/feel', 'value': 'happy'},
-                    {'value': '  '}, {'value': 'x' * 1001}, {'cardID': True}, {'cardHash': 'abc'}):
+        for bad in ({'path': '/options/0/fit', 'value': 'maybe'}, {'value': '  '}, {'value': 'x' * 1001},
+                    {'cardID': True}, {'cardHash': 'abc'}):
             with self.assertRaises(card_ops.CardOpError, msg=bad):
                 card_ops.validate_op(dict(good, **bad))
         card_ops.validate_op(dict(good, path='/options/0/fitReason', value=''))
-        card_ops.validate_op(dict(good, path='/options/2/heroines/cast.16/feel', value='burden'))
+        for path in ('/options/0/playerAct', '/options/1/fit', '/options/2/heroines/cast.16/asks',
+                     '/options/2/heroines/cast.16/why'):
+            card_ops.validate_op(dict(good, path=path, value='ok'))
+
+    def test_rule_facts_and_v1_feel_are_read_only(self):
+        from db.tools.yeardb.cards import RULE_FACTS
+        good = {'op': 'card.set', 'cardID': 3, 'cardHash': 'sha256:' + 'a' * 64, 'value': 'flutter'}
+        self.assertEqual(set(RULE_FACTS), {'ruleDelta', 'closedByFocus', 'reachableGiven', 'emotion', 'reachableEmotions'})
+        for fact in RULE_FACTS:
+            for path in (f'/options/0/heroines/cast.01/{fact}', f'/options/0/heroines/cast.01/{fact}/0'):
+                with self.assertRaises(card_ops.CardOpError, msg=path) as cm:
+                    card_ops.validate_op(dict(good, path=path))
+                self.assertIn('규칙이 정하는 칸이라 읽기 전용', cm.exception.message)
+        with self.assertRaises(card_ops.CardOpError) as cm:
+            card_ops.validate_op(dict(good, path='/options/0/heroines/cast.04/feel', value='burden'))
+        self.assertIn('옛 판(option_card.v1)', cm.exception.message)
+        self.assertEqual(card_ops.ENUMS, {'fit': ('ok', 'tangled', 'off_scene')})        # no feel enum (F173)
+        self.assertIsNone(card_ops.card_kind_of('/options/0/heroines/cast.04/feel'))
+        with self.assertRaises(card_ops.CardOpError) as cm:
+            card_ops.validate_op(dict(good, path='/purpose/x'))
+        self.assertIn('고칠 수 없는 카드 칸', cm.exception.message)
         decision = {'op': 'card.decision', 'cardID': 3, 'cardHash': good['cardHash'], 'decision': 'approve'}
         card_ops.validate_op(decision)
         for bad in ({'decision': 'pass'}, {'note': 'x' * 501}):
@@ -413,6 +472,38 @@ class CardOps(unittest.TestCase):
             collab.validate_changeset(dict(base, part='cards', ops=[dict(edit, path='/eventCardHash')]), self.temp.name)
         with self.assertRaises(CheckFailure):
             collab.validate_changeset(dict(base, part='writing', ops=[decide]), self.temp.name)
+        for path in ('/options/0/heroines/cast.01/emotion', '/options/0/heroines/cast.01/reachableEmotions/0'):
+            with self.assertRaises(CheckFailure) as cm:
+                collab.validate_changeset(dict(base, part='cards', ops=[dict(edit, path=path, value='moved')]),
+                                          self.temp.name)
+            self.assertEqual(cm.exception.code, 'BAD_CHANGESET')
+            self.assertIn('규칙이 정하는 칸이라 읽기 전용', str(cm.exception))
+
+    def test_pull_refuses_a_rule_fact_edit_that_skipped_validation(self):
+        _eh, oh, _decide, edit, _clear, _dec = self.ops()
+        before = self.table()
+        out, promoted = self.apply(rows_of(dict(edit, path='/options/0/heroines/cast.01/emotion', value='moved')),
+                                   accept=True)
+        self.assertEqual([o['message'].split(':')[0] for o in out], ['CARD_PATH'])
+        self.assertIsNone(promoted)
+        self.assertEqual(self.table(), before)
+
+    def test_edit_of_a_v1_draft_stays_v1_and_keeps_feel(self):
+        conn = self.store.open_agent_db(self.ctx.agent_db)
+        try:
+            with self.store.transaction(conn):
+                old = self.cards.insert_draft(conn, option_card_v1(card_hash(event_card())), [], 'model')
+        finally:
+            conn.close()
+        oh = card_hash(option_card_v1(card_hash(event_card())))
+        why = {'op': 'card.set', 'scene': 'm07.b3', 'cardID': old, 'cardHash': oh,
+               'path': '/options/0/heroines/cast.04/why', 'value': '그늘을 좋아해서 버겁다.'}
+        out, _promoted = self.apply(rows_of(why), accept=True)
+        self.assertTrue(all(o['ok'] and o['applied'] for o in out), out)
+        draft = json.loads(self.table()[-1]['draft_json'])
+        self.assertEqual(draft['contract'], 'option_card.v1')
+        self.assertEqual(draft['options'][0]['heroines']['cast.04']['feel'], 'burden')
+        self.assertEqual(draft['options'][0]['heroines']['cast.04']['why'], '그늘을 좋아해서 버겁다.')
 
     def test_listing_writes_nothing(self):
         before = self.table()
@@ -440,7 +531,9 @@ class CardOps(unittest.TestCase):
         self.assertIsNone(draft['options'][1]['fitReason'])
         self.assertEqual(draft['options'][0]['heroines']['cast.01']['ruleDelta'], 5)      # read-only copies kept
         self.assertEqual(draft['provenance']['revisedBy']['paths'], ['/options/0/playerAct', '/options/1/fitReason'])
-        self.assertEqual(self.checked, [('option_card.v1', False)])                       # one revision, one check
+        self.assertEqual(self.checked, [('option_card.v2', False)])                       # one revision, one check
+        rule = draft['options'][0]['heroines']['cast.04']
+        self.assertEqual((rule['emotion'], rule['reachableEmotions']), ('wariness', ['jealousy', 'wariness']))
         self.assertEqual(promoted, {'ok': True, 'log': []})
         self.assertEqual(self.promoted, [[self.event, revision]])
         self.assertEqual({p: p.read_bytes() for p in lines}, lines_before)               # no lines file touched

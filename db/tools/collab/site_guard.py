@@ -31,11 +31,13 @@ KEYS = {
     # Editor reading (gate read, Founder 2026-11-28): the verdict, the reading prose, a proposed line and its voice check.
     'reviewReading': {'verdict','reading','revision','revisionCheck','reviewer'},
     # Generation-frame cards (PR 7, site_cards.blocks): the model-written card sentences, the person's decision state
-    # and check labels. No rule values (ruleDelta, closedByFocus, reachableGiven), input hashes, provenance, turn IDs
-    # or recall keys: those keys are not listed, so they fail as forbidden keys.
+    # and check labels. No rule values (ruleDelta, closedByFocus, reachableGiven, the raw emotion / reachableEmotions),
+    # input hashes, provenance, turn IDs or recall keys: those keys are not listed, so they fail as forbidden keys. The
+    # rules' emotion leaves only as its Korean name (option_card.v2, F173); a v1 draft's feel only as feelKo.
     'eventCard': {'cardID','cardHash','scene','status','check','revision','findings','carryIn','progression','purpose',
                   'senses','heroines','speechPlan'},
-    'optionCard': {'cardID','cardHash','scene','status','check','revision','findings','eventCardMatches','leadIn','options'},
+    'optionCard': {'cardID','cardHash','scene','status','check','revision','findings','eventCardMatches','oldVersion',
+                   'leadIn','options'},
     'cardFinding': {'code','severity','where','labelKo','message'},
     'carryIn': {'summary','previous','heroines'},
     'carryPrevious': {'title','date','situationKo','moodKo'},
@@ -44,7 +46,7 @@ KEYS = {
     'cardHeroine': {'castID','state','wants'},
     'speechTurn': {'scene','speaker','gist'},
     'cardOption': {'key','text','playerAct','fit','fitReason','heroines'},
-    'cardOptionHeroine': {'castID','asks','feel','why'},
+    'cardOptionHeroine': {'castID','asks','why','emotionKo','reachableEmotionsKo','feelKo'},
 }
 SUB = {'root': {'chapters': 'chapter','speakers': 'speaker','casts': 'cast','backgrounds': 'asset','audio': 'asset','allowed': 'allowed',
                 'review': 'reviewItem'},

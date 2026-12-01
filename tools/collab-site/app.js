@@ -269,7 +269,7 @@ async function sendReview(){const author=$('reviewAuthor').value.trim();const id
 const cardKey='miyeonsi.collab.cards.v1';
 let cardPending=JSON.parse(localStorage.getItem(cardKey)||'[]'),cardStatus='';
 const STATUS_KO={pending:'승인 전',approved:'승인됨'},CHECK_KO={ok:'검사 통과',hold:'검사 보류',fail:'검사 실패'};
-const FIT_KO={ok:'장면과 맞음',tangled:'엉킴 (두 갈래로 읽힘)',off_scene:'장면 밖'},FEEL_KO={comfortable:'편함',neutral:'보통',burden:'부담'};
+const FIT_KO={ok:'장면과 맞음',tangled:'엉킴 (두 갈래로 읽힘)',off_scene:'장면 밖'};
 const UNIT_KO={reaction:'반응',beat_line:'본문 줄',entry_line:'도입 첫마디',conclusion:'결론',narration:'서술',option_text:'선택지 글',aside:'한마디'};
 function saveCards(){localStorage.setItem(cardKey,JSON.stringify(cardPending));}
 function castName(id){return id==='narrator'?'서술':site.casts.find(c=>c.castID===id)?.nameKo||id||'';}
@@ -311,7 +311,7 @@ function renderEventCard(root,card){card.kind='event_card';const box=make('detai
   turns.forEach(([t,i])=>cardField(box,card,`/speechPlan/${i}/gist`,t.gist,`${castName(t.speaker)} · 요지`));
   make('p','사건 카드를 고치거나 새로 승인하면 이 사건의 선택지 카드는 새 사건 카드에 맞춰 다시 만들어야 승인할 수 있습니다.',box,'hint');cardDecision(box,card);}
 function renderOptionCard(root,card){card.kind='option_card';const box=make('details',null,root,'cardblock');box.open=true;
-  make('summary',`선택지 카드 #${card.cardID} · ${sceneLabel(card.scene)} · ${STATUS_KO[card.status]||card.status} · ${CHECK_KO[card.check]||card.check}${card.revision?' · 사람 고침 판':''}`,box);
+  make('summary',`선택지 카드 #${card.cardID} · ${sceneLabel(card.scene)} · ${STATUS_KO[card.status]||card.status} · ${CHECK_KO[card.check]||card.check}${card.revision?' · 사람 고침 판':''}${card.oldVersion?' · 옛 판(v1)':''}`,box);
   if(card.eventCardMatches===false)make('p','이 선택지 카드는 지금 보이는 사건 카드와 묶이지 않았습니다(사건 카드가 새로 나옴). 사건 카드가 승인된 뒤 다시 만들어야 승인할 수 있습니다.',box,'autocheck');
   findings(box,card);
   if(card.leadIn.length){make('h4','선택 앞에서 히로인이 하는 말 (발화 계획에서 옴)',box);card.leadIn.forEach(t=>make('p',`${castName(t.speaker)}: ${t.gist}`,box,'hint'));}
@@ -322,13 +322,14 @@ function renderOptionCard(root,card){card.kind='option_card';const box=make('det
     cardField(ob,card,`/options/${i}/fitReason`,o.fitReason,'맞지 않는 이유 (맞으면 비워 둠)');
     o.heroines.forEach(h=>{const hb=make('div',null,ob,'cardheroine');make('strong',castName(h.castID),hb);
       cardField(hb,card,`/options/${i}/heroines/${h.castID}/asks`,h.asks,'이 선택지가 그녀에게 묻는 것');
-      cardField(hb,card,`/options/${i}/heroines/${h.castID}/feel`,h.feel,'느낌',Object.entries(FEEL_KO));
-      cardField(hb,card,`/options/${i}/heroines/${h.castID}/why`,h.why,'이유');});});
-  make('p','장면과 맞지 않는 선택지(엉킴·장면 밖)는 줄을 만들지 않고 멈춥니다. 편함·보통·부담은 그 선택지의 규칙 점수 방향과 같아야 검사를 지납니다.',box,'hint');cardDecision(box,card);}
+      if(h.emotionKo)make('p',`감정 (규칙이 정함, 읽기 전용): ${h.emotionKo}${h.reachableEmotionsKo.length>1?` · 들고 오는 상태에 따라 ${h.reachableEmotionsKo.join('·')}`:''}`,hb,'hint');
+      if(h.feelKo)make('p',`느낌 (옛 판 v1, 읽기 전용): ${h.feelKo}`,hb,'hint');
+      cardField(hb,card,`/options/${i}/heroines/${h.castID}/why`,h.why,card.oldVersion?'이유':'이유 (그 감정이 왜 켜지는지)');});});
+  make('p','장면과 맞지 않는 선택지(엉킴·장면 밖)는 줄을 만들지 않고 멈춥니다. 감정은 점수처럼 규칙이 정하므로 고칠 수 없습니다. 이유는 그 감정이 왜 켜지는지를 장면에서 설명합니다.',box,'hint');cardDecision(box,card);}
 function shownCards(){const out=new Set();site.chapters.forEach(c=>{if(c.eventCard)out.add(`${c.eventCard.cardID}:${c.eventCard.cardHash}`);c.scenes.forEach(s=>{if(s.optionCard)out.add(`${s.optionCard.cardID}:${s.optionCard.cardHash}`);});});return out;}
 function renderCards(){const root=$('cards');root.replaceChildren();const any=site.chapters.some(c=>c.eventCard||c.scenes.some(s=>s.optionCard));
   root.hidden=!any&&!cardPending.length;if(root.hidden)return;make('h3','카드 · 사건과 선택지의 맥락',root);
-  make('p','모델이 쓴 카드입니다. 고칠 칸은 바로 고치고, 승인·거절을 골라 보내 주세요. 카드는 점수를 정하지 않습니다.',root,'hint');
+  make('p','모델이 쓴 카드입니다. 고칠 칸은 바로 고치고, 승인·거절을 골라 보내 주세요. 카드는 점수와 감정을 정하지 않습니다(규칙이 정함).',root,'hint');
   if(chapter.eventCard)renderEventCard(root,chapter.eventCard);else make('p','이 장에는 아직 사건 카드가 없습니다.',root,'hint');
   if(scene.optionCard)renderOptionCard(root,scene.optionCard);
   if(cardPending.length){const shown=shownCards(),box=make('div',null,root,'cardsend');make('h4',`보낼 카드 변경 (${cardPending.length})`,box);
