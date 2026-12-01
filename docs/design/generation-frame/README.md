@@ -545,3 +545,6 @@ Founder가 F149~F157을 확인했다(2026-11-30). 고침이 붙은 것은 고친
 - **기록과 되돌리기(PR 11):** agent DB `emotion_correction`에 run, 이전 → 새 감정, 이유, 상태(`applied` · `rejected` · `reverted` · `founder`)를 남긴다. `agentq emotion revert <id>`가 시드 행을 이전 상태로 돌린다. 묶음 보고에 고침이 모두 나온다.
 - **고친 칸만 다시(PR 11):** 고친 칸이 있는 비트의 선택지 카드만 다시 쓰고(`card gen --beats … --fresh`, 고침의 일부라 자동 승인: 행위자 `emotion-review`, 앞 카드는 `revision_of`), 그 칸의 줄만 다시 만든 뒤 한 번 더 검토한다. 두 번째 검토도 다르다고 하면 고치지 않고 Founder 칸(`founder`)으로 표시한다. 한 묶음에서 칸마다 한 번만 고친다.
 - **PR:** 게임 쪽 PR 10(#73 위: 표·마이그레이션·규칙·내보내기), 검토 쪽 PR 11(#77 위, PR 10을 합침).
+
+- **구현(PR 11, 2026-12-01):** `db/prompts/manuscript_gate.v5.md`(v4 기준 그대로 + `emotionCells`·`emotionDefinitions`·`emotions`), `db/prompts/card_review.v3.md`(지적마다 `kind`: `emotion_fit`은 K102 메모), `db/tools/agentq/emotion_review.py`(칸 · 반영 · 거절 · Founder · 되돌리기 · 다시 하기), `agentq emotion list|revert|redo --event`. agentq가 `--seed-dir`을 `MIYEONSI_SEED_DIR`로 넘겨 규칙이 같은 시드의 고침을 읽는다. 저장소 시드에 쓰려면 기존 시드 권한(`MIYEONSI_SEED_AUTHORITY=db-seed`)이 필요하다. 시험 기록: [2026-12-01 감정 검토 Grok 시험](../../portfolio/2026-12-01-emotion-review-grok.md).
+- **알려진 한계:** 다시 쓴 카드는 그 비트의 다른 히로인 줄의 contextHash도 바꾼다(그 줄은 다음 관문에서 `CONTEXT_MISMATCH`로 다시 만들 대상이 된다). 고침이 게임 파일에 실리려면 `seed-scenes`·`yeardb export`를 다시 돌린다.

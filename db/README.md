@@ -358,3 +358,4 @@ erDiagram
 6. `003_review.jsonl`의 「새얀이」 73건과 「새얀이야」 2건은 사람이 분류한다.
 
 - 2026-12-01 생성 틀 PR 10(F175): 시드 판 20. 마이그레이션 019가 `emotion_override`(묶은 검토의 감정 고침, 규칙이 먼저 읽음)를 만든다. 내보내기 바이트는 같다.
+- 2026-12-01 생성 틀 PR 11(F175): `python3 db/tools/agentq.py [--seed-dir <dir>] emotion list [--event E]` · `emotion revert <id>` · `emotion redo --event E` — 묶은 검토 v5의 감정 고침 기록·되돌리기·한 번 다시 하기.
