@@ -147,3 +147,4 @@
 - 후보에 `unit_kind`가 있다. 다른 종류(서술·선택지 글·결론)는 `option_id`·`cast_id`를 풀어 주는 마이그레이션이 필요하다. 이번 PR은 자리만 더했다
 - 그래프는 `python3.14`에서만 돈다(LangGraph가 그 해석기에만 설치됨). 나머지 `agentq` 도구와 시험은 어느 Python에서도 돈다. `db.tools.verify`의 `unit: line graph (python3.14)`는 그 해석기가 없으면 SKIP이다
 - 새 대사 후보는 이미 승격된 줄과 같은 칸에 `pending`으로 들어온다. 사이트에서 통과시키면 기존 `gate promote`가 이전 줄을 교체하고(`replaced`에 남음) `gate revert`로 되돌릴 수 있다
+- 2026-12-01 [#frame-wording](../parts/frame-wording.md) (F177 · F178): 카드 · 대사 · 검토의 낱말은 `word-choice` 하나를 따른다(명사는 사람들이 그 순간 부르는 이름, 흔한 외래어). 규칙을 고칠 때는 다시 쓰고 `modelctx build`. 감정은 서운함 · 설렘만 켜져 있다(`emotion.enabled`); 다른 감정을 다시 켜면 sync → 세이브 목록 → 카드 · 줄 다시.
