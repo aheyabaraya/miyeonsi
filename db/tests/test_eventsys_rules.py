@@ -1,11 +1,48 @@
 import unittest
+from unittest import mock
 
 from db.tools.eventsys import rules
 from db.tools.eventsys.model import ModelError, events, validate
 import copy
 
 
+def every_emotion_on():
+    """The rule machinery of all seven emotions, as when each is on (emotion.enabled); the seed lights only hurt and
+    flutter since 2026-12-01, and these tests keep the others ready to be turned back on."""
+    return mock.patch.object(rules, 'enabled_emotions', lambda: frozenset(rules.data()[1]))
+
+
+class SwitchTests(unittest.TestCase):
+    """Founder 2026-12-01: only 서운함 (hurt) and 설렘 (flutter) light; a tag of an emotion that is off is none."""
+
+    def test_the_seed_turns_on_hurt_and_flutter_only(self):
+        self.assertEqual(rules.enabled_emotions(), frozenset({'hurt', 'flutter'}))
+        self.assertEqual(len(rules.data()[1]), 7)          # the five others stay defined
+
+    def test_an_emotion_that_is_off_lights_nothing(self):
+        relationship = {'choiceKind': 'relationship'}
+        sulk = rules.score({'family': 'authored', 'authored': {'@main': -5}}, relationship, '@main', 'ENFP',
+                           {'affection': 50, 'emotion': None})
+        self.assertEqual((sulk['given'], sulk['tag'], sulk['emotion']), (-5, None, None))
+        moved = rules.score({'family': 'authored', 'authored': {'@main': 5}, 'emotionOverride': {'@main': 'moved'}},
+                            relationship, '@main', 'ENFP', {'affection': 50, 'emotion': None})
+        self.assertEqual((moved['given'], moved['tag'], moved['emotion']), (5, None, None))
+        flutter = rules.score({'family': 'authored', 'authored': {'@main': 5}, 'emotionTag': 'flutter'}, {}, '@main',
+                              'ENFP', {'affection': 50, 'emotion': None})
+        self.assertEqual(flutter['emotion'], 'flutter')
+
+    def test_an_active_emotion_that_is_off_shifts_nothing(self):
+        pos = {'family': 'authored', 'authored': {'@main': 5}}
+        self.assertEqual(rules.score(pos, {}, '@main', 'ENFP', {'affection': 50, 'emotion': 'sulk'})['given'], 5)
+        self.assertEqual(rules.score(pos, {}, '@main', 'ENFP', {'affection': 50, 'emotion': 'hurt'})['given'], 0)
+
+
 class ScoreTests(unittest.TestCase):
+    def setUp(self):
+        patch = every_emotion_on()
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def score(self, option, old=50, emotion=None, beat=None, slot='@main', mbti='ENFP'):
         return rules.score(option, beat or {}, slot, mbti, {'affection': old, 'emotion': emotion})
 

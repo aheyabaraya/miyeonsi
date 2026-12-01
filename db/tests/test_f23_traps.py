@@ -32,7 +32,7 @@ TRAP_CSV_ONE = (
 def _emotions():
     return [
         {
-            'emotion_id': eid, 'read_shift': shift, 'lifetime': life,
+            'emotion_id': eid, 'read_shift': shift, 'lifetime': life, 'enabled': 1,
             'note': None, 'source': None,
             'allowed_deltas': json.dumps(yeardb.PUBLISHED_ALLOWED_DELTAS[eid], separators=(',', ':')),
         }

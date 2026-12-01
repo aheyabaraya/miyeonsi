@@ -33,8 +33,9 @@ class CardFactsTest(unittest.TestCase):
         def cell(rows, option, cast):
             return next(r for r in rows if r['optionID'] == option and r['castID'] == cast)
         before = reach.cells()
+        # 2026-12-01 switch: 감동 (moved) is off, so 7월 b4 루아 b lights none; 서운함 (hurt) stays on
         self.assertEqual((cell(before, LUA_B, 'cast.04')['emotion'], cell(before, MOA_A, 'cast.16')['emotion']),
-                         ('moved', 'hurt'))
+                         ('none', 'hurt'))
         with OverrideSeed([_row(LUA_B, 'cast.04', 'flutter'), _row(MOA_A, 'cast.16', None)]):
             after = reach.cells()
         self.assertEqual((cell(after, LUA_B, 'cast.04')['emotion'], cell(after, MOA_A, 'cast.16')['emotion']),
@@ -69,8 +70,20 @@ class ReplyTest(unittest.TestCase):
                 gatectx.validate_review(self.reply(bad), self.PACKET, 'h')
 
 
+class SwitchTest(unittest.TestCase):
+    def test_the_review_may_choose_only_emotions_that_are_on(self):
+        self.assertEqual(emotion_review.allowed(5), ['flutter', 'none'])
+        self.assertEqual(emotion_review.allowed(0), ['none'])
+        self.assertEqual(emotion_review.allowed(-5), ['hurt', 'none'])
+        self.assertEqual([d['id'] for d in cardgen.emotion_definitions()], ['hurt', 'flutter', 'none'])
+
+
 class ApplyTest(unittest.TestCase):
     def setUp(self):
+        from db.tests.test_emotion_override import every_emotion_on
+        patch = every_emotion_on()
+        patch.start()
+        self.addCleanup(patch.stop)
         self.tmp = tempfile.TemporaryDirectory()
         base = pathlib.Path(self.tmp.name)
         (base / 'seed').mkdir()

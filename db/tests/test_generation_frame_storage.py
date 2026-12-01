@@ -669,7 +669,8 @@ class Calculator(unittest.TestCase):
         summer = entry[('ev.2024-07.summer', 'cast.04')]
         self.assertEqual(summer['previous_event'], 'ev.2024-05.festival')
         self.assertEqual(summer['conclusions'], ['good', 'same', 'bad'])
-        self.assertIn('sulk', summer['end_emotions'])
+        self.assertIn('flutter', summer['end_emotions'])        # 2026-12-01: only hurt and flutter are on
+        self.assertTrue(set(summer['end_emotions']) <= {None, 'hurt', 'flutter'})
         self.assertTrue(set(summer['end_emotions']) <= set(ycards.EMOTIONS) | {None})
 
     def test_axis_counts(self):

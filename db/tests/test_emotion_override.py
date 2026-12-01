@@ -61,8 +61,28 @@ def _fixture_option(event_id, beat_suffix, key):
     return event, beat, next(o for o in beat['options'] if o['key'] == key)
 
 
+def every_emotion_on():
+    """The override machinery with all seven emotions on (emotion.enabled; the seed lights hurt and flutter only)."""
+    from unittest import mock
+    return mock.patch.object(rules, 'enabled_emotions', lambda: frozenset(rules.data()[1]))
+
+
 class RuleTest(unittest.TestCase):
     STATE = {'affection': 50, 'emotion': None, 'memories': [], 'driftSlot': '@a'}
+
+    def setUp(self):
+        patch = every_emotion_on()
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_an_override_to_an_emotion_that_is_off_lights_nothing(self):
+        self.addCleanup(lambda: None)
+        beat = {'focus': {'mode': 'shared', 'open': ['@main']}}
+        option = {'family': 'authored', 'authored': {'@main': 5}, 'emotionOverride': {'@main': 'moved'}}
+        from unittest import mock
+        with mock.patch.object(rules, 'enabled_emotions', lambda: frozenset({'hurt', 'flutter'})):
+            off = rules.score(option, beat, '@main', 'ESFJ', dict(self.STATE, driftSlot='@main'))
+        self.assertEqual((off['given'], off['tag'], off['emotion']), (5, None, None))
 
     def test_override_wins_and_none_suppresses_the_fallback(self):
         beat = {'choiceKind': 'relationship', 'focus': {'mode': 'shared', 'open': ['@main', '@a', '@b']}}
@@ -91,6 +111,11 @@ class RuleTest(unittest.TestCase):
 
 
 class AnnotateTest(unittest.TestCase):
+    def setUp(self):
+        patch = every_emotion_on()
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def _cells(self):
         out = {}
         for event_id, suffix, key, cast in (('ev.2024-07.summer', 'b4', 'b', 'cast.04'),
