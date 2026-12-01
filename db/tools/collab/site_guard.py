@@ -10,29 +10,71 @@ FORBIDDEN_NAMES = ('seed','rule','profile','voice','.env')
 JWT = re.compile(r'eyJ[A-Za-z0-9_-]+[.]eyJ[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+')
 KEYS = {
     'root': {'schema','commit','chapters','speakers','casts','backgrounds','audio','allowed','review','nodeMap'},
-    'chapter': {'id','title','scenes'},
-    'scene': {'id','kind','title','date','clock','weather','timeOfDay','place','present','background','video','audio','rows','planning'},
+    'chapter': {'id','title','scenes','eventCard'},
+    'scene': {'id','kind','title','date','clock','weather','timeOfDay','place','present','background','video','audio','rows','planning',
+              'optionCard'},
     'speaker': {'id','nameKo','color'}, 'cast': {'castID','nameKo','portrait'},
     'asset': {'id','labelKo','path','kind'}, 'media': {'id','path','mode'},
-    'row': {'path','group','speaker','speakerPath','text','lineArray','locked'},
+    'row': {'path','group','speaker','speakerPath','text','lineArray','locked','turn','variantKey','variantKo'},
     'planning': {'situationKo','moodKo','slotRoles','clock','weather','timeOfDay','spot'},
     'audioSelection': {'bgm','ambience','volume'},
     'allowed': {'weather','timeOfDay','rightsStatus','sourceKind'},
     # Manuscript review gate (review gate PR): candidate, manuscript line, rule delta/tag, relation, reviewer verdict.
     'reviewItem': {'candidateID','gateKey','chapter','scene','optionKey','optionText','castID','nameKo','manuscriptText',
-                   'manuscriptTier','lines','ruleDelta','ruleTagKo','relationKo','speechKo','auto','decision','reading'},
+                   'manuscriptTier','lines','ruleDelta','ruleTagKo','relationKo','speechKo','auto','decision','reading',
+                   # Generation frame PR 7: cell, variant key as the F134 relationship name, relationRead, 「대본 바뀜」.
+                   'unitKind','slot','variantKey','stage','given','relationNameKo','variantKo','relationRead','scriptChanged'},
     'reviewLine': {'tier','tierKo','text'},
     'reviewAuto': {'verdict','score','note','reviewer','flags'},
     'reviewFlag': {'axis','fit','reason'},
     'reviewDecision': {'decision','source'},
     # Editor reading (gate read, Founder 2026-11-28): the verdict, the reading prose, a proposed line and its voice check.
     'reviewReading': {'verdict','reading','revision','revisionCheck','reviewer'},
+    # Generation-frame cards (PR 7, site_cards.blocks): the model-written card sentences, the person's decision state
+    # and check labels. No rule values (ruleDelta, closedByFocus, reachableGiven, the raw emotion / reachableEmotions),
+    # input hashes, provenance, turn IDs or recall keys: those keys are not listed, so they fail as forbidden keys. The
+    # rules' emotion leaves only as its Korean name (option_card.v2, F173); a v1 draft's feel only as feelKo.
+    'eventCard': {'cardID','cardHash','scene','status','check','revision','findings','carryIn','progression','purpose',
+                  'senses','heroines','speechPlan'},
+    'optionCard': {'cardID','cardHash','scene','status','check','revision','findings','eventCardMatches','oldVersion',
+                   'leadIn','options'},
+    'cardFinding': {'code','severity','where','labelKo','message'},
+    'carryIn': {'summary','previous','heroines'},
+    'carryPrevious': {'title','date','situationKo','moodKo'},
+    'carryHeroine': {'castID','relationKo','conclusionsKo','emotionsKo'},
+    'progressionStep': {'scene','happens','handsOff'},
+    'cardHeroine': {'castID','state','wants'},
+    'speechTurn': {'scene','speaker','gist'},
+    'cardOption': {'key','text','playerAct','fit','fitReason','heroines'},
+    'cardOptionHeroine': {'castID','asks','why','emotionKo','reachableEmotionsKo','feelKo'},
     # Node graph view (Founder 2026-12-01): structure and titles only, no node data (effects, appeal, purpose, budget).
     'nodeMap': {'nodes','edges'},
     'mapNode': {'id','kind','title','sub','parent','chapter','scene'},
     'mapEdge': {'from','to','kind','label'},
 }
 MAP_KINDS = {'mapNode': {'month','day','event','scene','choice','option','ending'}, 'mapEdge': {'flow','next','opens'}}
+SUB = {'root': {'chapters': 'chapter','speakers': 'speaker','casts': 'cast','backgrounds': 'asset','audio': 'asset','allowed': 'allowed',
+                'review': 'reviewItem','nodeMap': 'nodeMap'},
+       'nodeMap': {'nodes': 'mapNode', 'edges': 'mapEdge'},
+       'chapter': {'scenes': 'scene','eventCard': 'eventCard'},
+       'scene': {'background': 'media','video': 'media','audio': 'audioSelection','rows': 'row','planning': 'planning',
+                 'optionCard': 'optionCard'},
+       'reviewItem': {'lines': 'reviewLine', 'auto': 'reviewAuto', 'decision': 'reviewDecision', 'reading': 'reviewReading'},
+       'reviewAuto': {'flags': 'reviewFlag'},
+       'eventCard': {'findings': 'cardFinding','carryIn': 'carryIn','progression': 'progressionStep','heroines': 'cardHeroine',
+                     'speechPlan': 'speechTurn'},
+       'optionCard': {'findings': 'cardFinding','leadIn': 'speechTurn','options': 'cardOption'},
+       'carryIn': {'previous': 'carryPrevious','heroines': 'carryHeroine'},
+       'cardOption': {'heroines': 'cardOptionHeroine'}}
+# Card objects carry display values only: text, numbers, flags, or lists of text. Anything else (a nested object
+# that is not a listed card kind) fails, so a draft cannot smuggle structure through a text field.
+CARD_KINDS = {'eventCard','optionCard','cardFinding','carryIn','carryPrevious','carryHeroine','progressionStep','cardHeroine',
+              'speechTurn','cardOption','cardOptionHeroine'}
+
+
+def _leaf_ok(value):
+    return value is None or isinstance(value, (str, bool, int)) or (
+        isinstance(value, list) and all(isinstance(v, str) or v is None for v in value))
 
 
 def _walk(value, kind, where, errors):
@@ -45,16 +87,12 @@ def _walk(value, kind, where, errors):
     for key in sorted(extra):
         errors.append(where + '/' + key + ': forbidden key')
     for key, child in value.items():
-        sub = {'root': {'chapters': 'chapter','speakers': 'speaker','casts': 'cast','backgrounds': 'asset','audio': 'asset','allowed': 'allowed',
-                        'review': 'reviewItem','nodeMap': 'nodeMap'},
-               'nodeMap': {'nodes': 'mapNode', 'edges': 'mapEdge'},
-               'chapter': {'scenes': 'scene'},
-               'scene': {'background': 'media','video': 'media','audio': 'audioSelection','rows': 'row','planning': 'planning'},
-               'reviewItem': {'lines': 'reviewLine', 'auto': 'reviewAuto', 'decision': 'reviewDecision', 'reading': 'reviewReading'},
-               'reviewAuto': {'flags': 'reviewFlag'}}.get(kind, {}).get(key)
+        sub = SUB.get(kind, {}).get(key)
         if sub and child is not None:
             for index, item in enumerate(child) if isinstance(child, list) else [(None, child)]:
                 _walk(item, sub, where + '/' + key + (('/' + str(index)) if index is not None else ''), errors)
+        elif kind in CARD_KINDS and key in KEYS[kind] and not _leaf_ok(child):
+            errors.append(where + '/' + key + ': forbidden value')
         elif kind == 'planning' and key == 'slotRoles' and isinstance(child, dict):
             if any(not re.fullmatch(r'@[a-z]+', slot) or not isinstance(label, str) for slot, label in child.items()):
                 errors.append(where + '/slotRoles: forbidden key or value')

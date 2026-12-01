@@ -140,6 +140,7 @@ flowchart LR
 
 ## 이번에 바뀐 점
 
+- 2026-11-30 [협업 사이트의 카드와 칸](docs/design-book/parts/frame-site.md)(생성 틀 PR 7): 장마다 사건 카드·선택 비트마다 선택지 카드를 대사 목록 아래에, 검토 항목에 칸·변형 키(「관계: 편한 친구 · 실제 0」)·`relationRead`·「대본 바뀜」. 새 변경 종류 `card.set`·`card.decision`(마이그레이션 `20261130000000_card_ops.sql`), `collab pull --accept-cards`. 배포 전.
 - 2026-12-01 노드 그래프 복원(Founder): 머리에 「한눈에 보기 · 노드 그래프」. `site.json`에 `nodeMap`(제목·연결만), 화면 파일 `graph.js`·`graph.css`가 더해짐(화면 파일 6개). 그래프는 보기 전용이고 변경함 경로는 그대로. 배포 전(Founder 승인 필요).
 
 - 2026-11-28 [원고 검토 관문](docs/design-book/parts/review-gate.md): 머리에 「원고 검토 (n)」 화면. 생성 대사 후보를 지금 원고 줄·선택지·규칙 점수와 감정·관계·말투·자동 검토 옆에 보고 통과/거절/고쳐서 통과 → 새 변경 종류 `review.decision`(마이그레이션 `20261128000000_review_decision.sql`). `collab pull`은 결정을 보여 주기만 하고 `--accept-reviews`일 때 승격. 원고에 올라간 생성 줄은 잠김(`PROMOTED_LINE`). `site.json`에 `review` 칸(이 화면에서만 규칙 점수가 보임). 배포 전.

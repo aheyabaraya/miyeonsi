@@ -342,6 +342,19 @@ class Promotion(unittest.TestCase):
         first = items[0]
         self.assertEqual((first['relationKo'], first['lines'][0]['tier'], first['ruleDelta']), ('선배', 'casual', first['ruleDelta']))
         self.assertTrue(first['manuscriptText'])
+        # Generation frame PR 7: the cell and its variant key travel to the site, which reads them as the F134
+        # relationship name; relationRead / scriptHash stay None until generation PR 4-5 store them.
+        self.assertEqual({k: first[k] for k in ('unitKind', 'variantKey', 'relationRead', 'scriptHash')},
+                         {'unitKind': 'reaction', 'variantKey': '', 'relationRead': None, 'scriptHash': None})
+        self.assertTrue(first['slot'].endswith('.' + first['optionKey']))
+        self.assertTrue(first['stages'] and all(s in (0, 20, 40, 60, 80) for s in first['stages']))
+        from db.tools.collab import site
+        from db.tools.collab.site_guard import _walk
+        shown = site.review_items(out)
+        self.assertTrue(shown[0]['variantKo'].startswith('관계: '))
+        errors = []
+        _walk({'review': shown}, 'root', 'site', errors)
+        self.assertEqual(errors, [])
 
 
 class TwoRouteReview(unittest.TestCase):

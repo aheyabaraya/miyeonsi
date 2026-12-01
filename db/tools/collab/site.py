@@ -12,6 +12,7 @@ import sys
 import time
 from urllib.parse import urlparse
 
+from db.tools.collab import site_cards
 from db.tools.collab.common import CAST_NAMES, CheckFailure, text_rows
 from db.tools.eventsys import event_table
 from db.tools.eventsys.model import ROOT
@@ -413,9 +414,26 @@ def asset_files(data):
     return {p: game / p[len('assets/'):] for p in sorted(paths)}
 
 
+# Generation frame PR 7 (design 9.1, 13.1): the cell (unit kind, slot), its variant key read as the F134 relationship
+# name and the given score, the run's relationRead (shown beside her lines, never edited on the site) and the
+# 「대본 바뀜」 mark (scriptHash moved since the line was written).
+CELL_KEYS = ('unitKind', 'slot', 'variantKey', 'stage', 'given', 'relationNameKo', 'variantKo', 'relationRead',
+             'scriptChanged')
 REVIEW_ITEM_KEYS = ('candidateID', 'gateKey', 'chapter', 'scene', 'optionKey', 'optionText', 'castID', 'nameKo',
                     'manuscriptText', 'manuscriptTier', 'lines', 'ruleDelta', 'ruleTagKo', 'relationKo', 'speechKo',
-                    'auto', 'decision')
+                    'auto', 'decision') + CELL_KEYS
+
+
+def cell_view(item):
+    """The CELL_KEYS of one review queue item. Fields that only generation frame PR 4-5 write (relationRead,
+    scriptHash / currentScriptHash, unit kinds other than reaction) are optional: without them the item is a plain
+    reaction with no relationRead and no 「대본 바뀜」 mark."""
+    read = item.get('relationRead')
+    before, now = item.get('scriptHash'), item.get('currentScriptHash')
+    return {'unitKind': item.get('unitKind') or 'reaction', 'slot': item.get('slot'),
+            **site_cards.variant_view(item.get('variantKey'), item.get('stages'), bool(item.get('beforeFirstMeeting'))),
+            'relationRead': read.strip() if isinstance(read, str) and read.strip() else None,
+            'scriptChanged': bool(before and now and before != now)}
 
 
 def review_items(path):
@@ -430,6 +448,7 @@ def review_items(path):
     out = []
     for item in doc['items']:
         row = {k: item.get(k) for k in REVIEW_ITEM_KEYS}
+        row.update(cell_view(item))
         row['lines'] = [{k: l[k] for k in ('tier', 'tierKo', 'text')} for l in item['lines']]
         row['auto'] = {k: item['auto'].get(k) for k in ('verdict', 'score', 'note', 'reviewer')}
         row['auto']['flags'] = [{k: f[k] for k in ('axis', 'fit', 'reason')} for f in item['auto'].get('flags', [])]
@@ -442,11 +461,38 @@ def review_items(path):
     return out
 
 
-def public_data(review_queue=None):
+def public_row(row):
+    """One editable line row for the public site. Generation frame PR 6 shapes (PR 7 display): a body line's turn ID
+    (`turn`, a label, never an editable row) and a keyed reaction line's variant key read as the F134 relationship
+    name; a promoted line or variant is `locked`."""
+    return dict({k: row[k] for k in ('path', 'group', 'speaker', 'speakerPath', 'text', 'lineArray')},
+                **({'locked': True} if row.get('locked') else {}),
+                **({'turn': row['turn']} if row.get('turn') else {}),
+                **({'variantKey': row['variantKey'], 'variantKo': variant_name(row['variantKey'])}
+                   if row.get('variantKey') else {}))
+
+
+def variant_name(key):
+    """「관계: 편한 친구 · 실제 0」 for a manuscript variant key, or None when the key is not a registry key (the seed
+    build refuses such a key; the display does not stop the site for it)."""
+    try:
+        return site_cards.variant_view(key)['variantKo']
+    except CheckFailure:
+        return None
+
+
+def public_data(review_queue=None, card_queue=None):
     """Project source data to a small display allow-list; omit all rule and scoring context (except the review
-    queue's rule delta and tag per candidate, see review_items)."""
+    queue's rule delta and tag per candidate, see review_items).
+
+    card_queue: the card queue export (`collab card-export`); its cards show as `eventCard` on a chapter and
+    `optionCard` on a beat scene (site_cards.blocks). Without it the site data has no card keys at all."""
     source = site_data()
     design = event_table.load_scenes()
+    event_cards, option_cards = {}, {}
+    if card_queue is not None:
+        option_text = {r['option_id']: r['text'] for r in _seed('choice_option')}
+        event_cards, option_cards, _skipped = site_cards.blocks(site_cards.load(card_queue), option_text)
     chapters = []
     for event in design['events']:
         scenes = []
@@ -458,11 +504,11 @@ def public_data(review_queue=None):
                 'timeOfDay': old['timeOfDay'], 'place': old['location']['nameKo'],
                 'present': [p['castID'] for p in old['present'] if p['castID']],
                 'background': old['art']['background'], 'video': old['art']['video'], 'audio': old['audio'],
-                'rows': [dict({k: row[k] for k in ('path','group','speaker','speakerPath','text','lineArray')},
-                              **({'locked': True} if row.get('locked') else {}))
-                         for row in old['rows']],
-                'planning': old['planning']})
-        chapters.append({'id': event['eventID'], 'title': event['title'], 'scenes': scenes})
+                'rows': [public_row(row) for row in old['rows']],
+                'planning': old['planning'],
+                **({'optionCard': option_cards[old['sceneID']]} if old['sceneID'] in option_cards else {})})
+        chapters.append({'id': event['eventID'], 'title': event['title'], 'scenes': scenes,
+                         **({'eventCard': event_cards[event['eventID']]} if event['eventID'] in event_cards else {})})
     return {'schema': SCHEMA, 'commit': git_commit(), 'chapters': chapters,
             'speakers': [{k: s[k] for k in ('id','nameKo','color')} for s in source['speakers']],
             'casts': [{k: c[k] for k in ('castID','nameKo','portrait')} for c in source['casts']],
@@ -550,7 +596,7 @@ def safe_out(out):
     return out
 
 
-def build(out, review_queue=None, allow_empty_config=False):
+def build(out, review_queue=None, allow_empty_config=False, card_queue=None):
     """Write the site folder. The public config is read first: with no Supabase URL or anon key the build stops
     (SITE_CONFIG_EMPTY) before it touches the output folder, unless `allow_empty_config` (local preview only)."""
     started = time.monotonic()
@@ -562,7 +608,7 @@ def build(out, review_queue=None, allow_empty_config=False):
     (out / MARKER).write_text('Generated by python3 -m db.tools.collab site; the whole folder is replaced on rebuild.\n')
     messages = []
     timings = {}
-    data = public_data(review_queue)
+    data = public_data(review_queue, card_queue)
     for site_path, source in asset_files(data).items():
         if not source.is_file() or source.is_symlink():
             raise CheckFailure('SITE_ASSET', '게임 사본이 없습니다: ' + str(source.relative_to(ROOT)))
@@ -588,6 +634,7 @@ def build(out, review_queue=None, allow_empty_config=False):
     if not report['ok']:
         raise CheckFailure('SITE_GUARD', '공개 산출물 검사 실패: ' + ', '.join(report['errors']))
     return {'out': str(out), 'scenes': sum(len(c['scenes']) for c in data['chapters']), 'reviewItems': len(data['review']),
+            'cards': sum(('eventCard' in c) + sum('optionCard' in s for s in c['scenes']) for c in data['chapters']),
             'assets': len(asset_files(data)), 'bytes': size, 'guard': report,
             'messages': messages or ['사이트 폴더를 만들었습니다.'], 'siteTimingsMs': timings}
 
