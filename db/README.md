@@ -29,7 +29,11 @@ python3 db/tools/agentq.py review recover               # 끝나지 않은 승�
 python3.14 -m db.tools.agentq.graph run --event ev.2024-04.m16.meet [--heroines cast.NN,..] [--canned DIR|--record DIR] [--dry-run]  # 줄 그래프: 사건 하나의 반응 대사 전부(LangGraph는 python3.14만)
 python3.14 -m db.tools.agentq.graph resume|status --event ID   # 사이트 결정 뒤 이어서 / 실행 보고
 python3 db/tools/agentq.py gate read [--reading-prompt editor_reading.v7|v6|v5|v3] [--workers N]   # 후보마다 읽기(기본 v7: v1의 글, 판마다 고친 줄; v3는 옛 span 길)
+python3 db/tools/agentq.py card gen --event p3.common.m07 [--beats b4,b5] [--fresh]   # 카드 단계; --beats는 그 비트의 선택지 카드만(승인된 사건 카드에 묶음), --fresh는 캐시 대신 다시 부름(앞 실행은 기록으로 남음)
 python3 db/tools/agentq.py gate read --batch               # 쓰지 않는 선택 길: 사건 한 번에 읽기(editor_reading.v4)
+python3 db/tools/agentq.py gate review|read --ids N,..     # 줄 맥락 v10의 줄: 검토 manuscript_gate.v4 · 읽기 editor_reading.v8, 둘 다 히로인 × 사건 1회(F174), 생성과 같은 contextHash(다르면 CONTEXT_MISMATCH)
+python3 db/tools/agentq.py gate read --ids N --unit candidate   # 다툼이 있는 한 줄만 다시 읽기(읽기 v8을 후보 하나로)
+python3 db/tools/agentq.py aside --cast cast.01 [--kinds emotion,memory,stage] [--dry-run]   # 한마디: 히로인 1회 → 후보(같은 gate review·read)
 python3 -m db.tools.eventsys validate|count|budget [--json]  # 사건 설계 검증·대사 칸·80점 예산 R1~R8 (계산기, 읽기만)
 python3 -m db.tools.eventsys ranges [--check|--json]  # 장면 × 히로인 단계 범위 → build/eventsys/stage_ranges.jsonl + data/stage_ranges_prototype.csv
 python3 -m db.tools.voice check --profile db/voice/profiles/type.ENFP.voice.json --input L.jsonl  # 말투 검사(한 줄·변형)
@@ -53,7 +57,7 @@ python3 -m db.tools.voice scene-report [--check]  # 장면 채우기 대사 말�
 게임 실행 (플레이어 PC)
   story.json + text.ko.json ─content_loader→ p2_core ─명령→ RunState(dict) ─저장→ Ren'Py 세이브
   year.json ─→ 개발용 루아 슬라이스 · 모듈 검토만 (출시 경로 아님)
-                                         └─ QA 때만 ─▶ SQLite로 풀어 조회 (Part B 테이블)
+                                         (세이브 정의 = save_contract.py · p2_core.validate_state 한 곳)
 ```
 
 판 5 내보내기(설계 [18절](../docs/design/runtime-save-contract/README.md)): 사건은 펼친 노드 그래프, 모든 글은 열쇠로 글 표에 있다. 대화 글 열쇠는 시드 `text_key`(있으면)이고, `base_tier`·`line_variant`가 같은 열쇠에 붙는다. 배역 `relation`과 런타임 `speechTiers`는 시드 `cast.relation`과 말투 프로필(`db/tools/voice/tiers.py`)에서 만들어 `year.json`·`story.json` 모두에 넣는다(시드가 `tier.casual`·`tier.close` 관계 플래그를 등록했을 때만). 말투 검사기 `tier_for`와 같은 프로필을 읽는다.
@@ -183,31 +187,19 @@ erDiagram
 | `relationship_checkpoint` | 5월/7월 유지·후보 바닥. 지금은 비어 있음 | F16 J3 |
 | `event_outcome_line` / `event_memory_flag` | 사건 끝 대사와 기억 쓰기. 지금은 비어 있음 | F16 |
 | `ladder_template` / `ladder_rung` | 단계 사다리. 지금은 비어 있음 | F16 §9 |
-| `emotion_line` / `memory_line` / `emotion_shift_line` / `stage_tail_line` / `stage_meaning` | 단계·감정 대사와 설계 메모. 지금은 비어 있음 | F16 |
+| `emotion_line` / `memory_line` / `emotion_shift_line` / `stage_tail_line` / `stage_meaning` | 단계·감정 대사와 설계 메모. `stage_meaning.relation_ko`만 F134 관계 이름 5행이 있고(내보내지 않음, `relations.spec()`이 제공) 나머지는 비어 있음 | F16, F134 |
 | `event_callback` | 앞선 선택을 기억하는 조건부 대사 | year.json `callbacks` |
 | `effect` | 상태 변화. 주인은 선택지 또는 사건 완료 중 하나 | 기획서 14쪽 |
 | `condition` | 읽기 전용 조건 나무 (all/any/not + 잎) | AGENTS.md "조건은 읽기" |
 | `boundary` / `boundary_route` | 시험 뒤 경로 선택, 경로 피날레 | 기획서 14쪽, year.json `boundaries` |
 | `ending` | 경로별 happy·hidden·bad + 공통 조기 종료. `kind`에 `bad_early` | 기획서 14쪽, year.json `endings` |
 | `content_provenance` | 에이전트 승인이 쓴 시드 행의 출처. year.json으로 나가지 않음 | ingest |
+| `event_card` / `option_card` | 승인된 생성 틀 카드(사건 카드 하나, 선택 비트마다 선택지 카드). `agentq.py card promote`만 쓰고 `yeardb check`가 다시 검사한다. year.json으로 나가지 않음(마이그레이션 016, 시드 판 17) | F152, 생성 틀 PR 2 |
 | `location` / `quest` / `item` / `memory_fragment` | 방 허브: 장소, 퀘스트, 인벤토리, 나인기 기억 | 기획서 16–17쪽. 자리만, 아직 내보내지 않음 |
 
-### 플레이 쪽 (Part B)
+### 플레이 쪽 (Part B) · 은퇴 (시드 판 19)
 
-| 테이블 | 무엇 | 출처 |
-|---|---|---|
-| `profile` | 로컬 프로필 1개 (인터넷 계정 아님) | DEMO 문서 LocalProfile |
-| `run` | 회차 1개: 버전, 이름·MBTI, 모드, 날짜, 커서, 나인기 유대, 선택한 경로, 엔딩 | `p2_core.new_run` |
-| `relationship` | 회차 × 배역 호감 0~100 | 기획서 14쪽 |
-| `run_relationship_flag` / `run_world_flag` / `run_clue` | 회차의 플래그와 단서 | RunState `relationships.flags`, `flags`, `mystery.clues` |
-| `event_occurrence` | 사건(또는 휴식) 발생 1건 | RunState `occurrences` |
-| `decision_receipt` | 명령 토큰 1개당 영수증 1장. 같은 토큰 재전송은 다시 적용하지 않음 | `p2_core.execute`, AGENTS.md "한 선택은 한 묶음" |
-| `run_transcript` | 읽은 대사와 고른 선택 (`choiceMade` 조건이 읽음) | RunState `transcript` |
-| `run_boundary_done` | 이미 처리한 경계 | RunState `processedBoundaryIDs` |
-| `run_item` / `run_quest` / `run_memory_fragment` | 방 허브 회차 상태 | 기획서 16–17쪽. 자리만 |
-| `profile_unlock` / `_archive` | 본 엔딩 기록. 이전 세이브를 불러와도 지우지 않음 | `p2_core.profile_unlock` |
-| `save_slot` | 어느 슬롯에 어느 회차가 있었나. 실제 슬롯은 Ren'Py가 관리 | DEMO 문서 SaveSnapshot |
-| `v_casanova_eye` (뷰) | 카사노바의 눈: 보이나, 잠긴 이유, 호감, 단계, MBTI. 저장 칸 없음 | casanova-eye 인계 |
+플레이 거울 16표(`profile`, `run`, `relationship`, `run_*`, `event_occurrence`, `decision_receipt`, `run_transcript`, `run_boundary_done`, `profile_unlock`·`_archive`, `save_slot`)와 뷰 `v_casanova_eye`는 마이그레이션 018로 뺐다(DB-09, F145·F153, 생성 틀 PR 9). 아무것도 쓰거나 읽지 않았고 세이브 판 4 모양에 멈춰 있었다. 세이브의 정의는 런타임 세이브 계약 한 곳이다: `renpy/phase3-year-runtime/game/save_contract.py`, `p2_core.validate_state`. 카사노바의 눈은 `p2_core.casanova_eye`가 계산한다. [DB 아키텍처 2절](../docs/DB_ARCHITECTURE.md).
 
 ## 4 기획서 규칙을 제약으로 건 곳
 
@@ -364,3 +356,7 @@ erDiagram
 5. 함정 비트의 상황 태그와 `choice_option.intent_id`는 event-system이 채운다. 힌트·수첩 초안은 시드 메모이고 게임에 나가지 않는다.
 5. RunState 맞추기(제안 A)의 QA 변환기는 열린 결정 2번이 정해진 뒤에 만든다.
 6. `003_review.jsonl`의 「새얀이」 73건과 「새얀이야」 2건은 사람이 분류한다.
+
+- 2026-12-01 생성 틀 PR 10(F175): 시드 판 20. 마이그레이션 019가 `emotion_override`(묶은 검토의 감정 고침, 규칙이 먼저 읽음)를 만든다. 내보내기 바이트는 같다.
+- 2026-12-01 생성 틀 PR 11(F175): `python3 db/tools/agentq.py [--seed-dir <dir>] emotion list [--event E]` · `emotion revert <id>` · `emotion redo --event E` — 묶은 검토 v5의 감정 고침 기록·되돌리기·한 번 다시 하기.
+- 2026-12-01 생성 틀 PR 12(F176): v10 줄은 `gate review` 한 번(`manuscript_gate.v6`)이 판정·고친 줄·감정을 낸다. `gate read`는 v10에서 건너뛴다(`--unit candidate`로 한 줄만 다시 읽기).

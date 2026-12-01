@@ -76,7 +76,7 @@ flowchart TB
   EC["사건 카드 event_card.v1<br/>진행(비트가 다음 비트에 넘기는 것) · 장면 목적 · 감각<br/>히로인별 상태와 바람 = carryIn + 상황"] --> BP
   BP["사건 본문 계획 · 사건 1회<br/>서술 · 선택지 글 · 발화 계획(차례마다 말할 자리와 요지)<br/>히로인 말은 쓰지 않음"] --> OC
   RULE[("점수 규칙 (그대로)<br/>ruleDelta · 꼬리표 · 닿는 감정")] --> OC
-  OC["선택지 카드 option_card.v1<br/>비트 하나 · 등장 히로인 모두<br/>선택 앞에서 히로인이 하는 말(발화 계획) · 플레이어 행동<br/>히로인별 편함/부담과 이유 · 장면과 맞는가"] --> CC{"카드 검사·검토<br/>방향 = ruleDelta?<br/>엉킨 선택지?"}
+  OC["선택지 카드 option_card.v2<br/>비트 하나 · 등장 히로인 모두<br/>선택 앞에서 히로인이 하는 말(발화 계획) · 플레이어 행동<br/>히로인별 묻는 것 · 규칙이 켜는 감정(읽기만)과 이유 · 장면과 맞는가"] --> CC{"카드 검사·검토<br/>감정·점수 = 규칙?<br/>엉킨 선택지?"}
   CC -- "엉킴 · 어긋남" --> FIX(["사람: 선택지·사건 고침"])
   FIX --> EC
   CC -- "통과" --> APP(["카드 승인 (협업 사이트)<br/>→ 시드 event_card · option_card"])
@@ -102,7 +102,7 @@ flowchart TB
 | 물려받는 맥락 | 앞 사건이 끝난 모습, 히로인별 지난 결론·끝 감정·꺼낼 수 있는 기억·관계 범위 | `carryIn` 전부 | — |
 | 사건 카드 | 진행(비트 사이 넘김)·장면 목적·감각·히로인별 상태와 바람 | 카드 해시, `carryIn`, `progression` | 점수, 새 비트·선택지, 성격 설명 |
 | 사건 본문 계획 | 서술, 선택지 글, 발화 계획(차례 ID·말할 자리·요지) | 발화 계획, 서술·선택지 글 후보 | 히로인의 말 |
-| 선택지 카드 | 선택 앞 발화(계획에서), 플레이어 행동, 히로인별 편함/부담·이유, 장면 맞음 | 카드 해시, 히로인 몫, `leadIn` | 점수(읽기만), 줄 |
+| 선택지 카드 | 선택 앞 발화(계획에서), 플레이어 행동, 히로인별 묻는 것·이유(규칙의 감정·점수를 설명), 장면 맞음 | 카드 해시, 히로인 몫, `leadIn` | 점수·감정(읽기만), 줄 |
 | 줄 맥락 | 계약·성격·관계·카드·대본·요청을 정해진 순서로 묶음 | `contextHash`(블록 1~5), `scriptHash`(블록 6) | — |
 | 히로인 × 사건 | 그 히로인의 `relationRead`(이 사건에서 플레이어를 대하는 자리)·본문 줄·도입 첫마디·반응(+변형)·결론 줄과 말투 판 | 후보 행(칸마다), 실행의 `relationRead`, 뒤 히로인의 대본 | 점수 결정, 다른 히로인의 말 |
 | 검토·읽기 | 판정·점수·제안 줄 | 같은 `contextHash`의 판정 | 초안 사이의 선택 |
@@ -174,7 +174,7 @@ flowchart TB
 
 **「ENFP라서」 금지는 카드 문장에만 적용된다.** 카드의 상태·바람은 상황과 `carryIn`에서 쓰고 유형 설명을 쓰지 않는다. 성격은 빠지지 않는다: 모든 줄 호출에는 성격 블록(페르소나 요약 + 말투 프로필, 5.3 블록 2)이 따로 들어간다. **상황과 성격을 일부러 두 입력으로 나눈다**(F135). 카드가 성격을 설명하기 시작하면 모델이 특성을 「연기」하는 지금의 문제가 카드 단계로 옮겨 갈 뿐이다.
 
-### 5.2 선택지 카드 `option_card.v1` (선택 비트마다 1개, 등장 히로인 모두)
+### 5.2 선택지 카드 `option_card.v2` (선택 비트마다 1개, 등장 히로인 모두; v1은 2026-12-01 F173으로 바뀜)
 
 히로인을 비교해야 「장면과 맞는가」가 보이므로 비트 하나에 등장 히로인 전부를 한 카드에 둔다(Founder 2026-11-30, Q5 답). 사건 카드의 `carryIn`·`progression`(이 비트로 넘어온 것)·`speechPlan`을 읽는다.
 
@@ -185,12 +185,16 @@ flowchart TB
 | `options[].playerAct` | 모델 | 플레이어가 실제로 하는 말이나 행동(구체적으로, 누구에게, 무엇을). `leadIn`에 답하는 자리라면 무엇에 답하는지 |
 | `options[].fit` | 모델 | `ok` · `tangled` · `off_scene` + 이유. 7월 b3 선택지 b처럼 셋이 있는 자리에서 「우리」가 누구인지 모호한 선택지는 `tangled`가 되어야 한다 |
 | `options[].heroines[castID].asks` | 모델 | 이 선택지가 그 히로인에게 무엇을 묻는가(`leadIn`과 `carryIn`을 고려) |
-| `options[].heroines[castID].feel` | 모델 | `comfortable` · `neutral` · `burden` |
-| `options[].heroines[castID].why` | 모델 | 왜(상황과 물려받은 맥락에서) |
+| `options[].heroines[castID].why` | 모델 | 왜(상황과 물려받은 맥락에서): 규칙이 준 감정(또는 없음)과 점수 방향의 상황적 이유. 감정을 정하지 않고 설명만 한다 |
 | `options[].heroines[castID].ruleDelta`, `closedByFocus`, `reachableGiven` | 규칙(읽기 전용) | 규칙 점수, 점수 초점으로 닫혔는지, 감정 이동으로 닿는 실제 점수(7절) |
+| **`options[].heroines[castID].emotion`** (v2) | 규칙(읽기 전용) | 이 선택지가 그녀에게 켜는 감정: 7감정 중 하나 또는 `none`. `rules.score`가 돌려주는 꼬리표(함정 꼬리표 → 선택지의 감정 꼬리표 → 질투(호감 40 이상, 다른 히로인 편) → 유형 표 → 관계 표 → 달래기의 감동 → 관계 선택의 삐짐·감동 → 기대 장면 0의 실망 → 첫 반응·호감 0의 경계)를, 그 감정이 그 점수를 허용할 때만(`emotions.csv` `allowed_score`) 남긴 값. 점수 표의 상태(호감 50, 켜진 감정 없음)에서 계산한다 = 패킷의 `ruleTag` |
+| **`options[].heroines[castID].reachableEmotions`** (v2) | 규칙(읽기 전용) | 그 비트에 그녀가 닿을 수 있는 상태(입구 호감, 켜진 감정, 첫 반응, 기억, 등장 조합)마다 같은 규칙이 켜는 값의 집합(`reachableGiven`처럼, `reach.event_reach`) |
+
+v1의 `feel`(`comfortable` · `neutral` · `burden`)은 `ruleDelta`를 세 값으로 옮긴 모델 칸이었다. Founder(2026-12-01): 「혹시 진짜 편한지 부담스러운지만 나와있냐? 만약에 맞으면 이전에 감정들 정의할 때와 같은 기준을 적용하는게 더 좋을듯.」 그래서 v2는 `feel`을 없애고 게임이 이미 쓰는 감정 기준(`docs/design/event-system/data/emotions.csv` `tag_on`, 유형 문서 7절 표, `db/tools/eventsys/rules.py`)으로 규칙이 계산한 감정을 점수처럼 읽기 전용으로 싣는다(F173). 카드 패킷은 감정 정의(`emotionDefinitions`: 이름 · 켜지는 때 · 허용 점수)를 함께 준다. 감정은 `none`이 많다(지금 198칸 중 148칸): 방향은 점수 칸(`ruleDelta`)이 준다.
 
 결정적 검사(카드 검사):
-- `feel` 방향이 `ruleDelta`와 맞아야 한다: `comfortable` ↔ +5, `neutral` ↔ 0, `burden` ↔ −5. `closedByFocus`면 `neutral`이고 이유가 「이 비트에서는 다른 사람 차례」여야 한다(7월 b3에서 루아·나츠가 초점으로 0인 경우, `rules.py:97-98`). 어긋나면 사람에게 간다(`tag_status`와 같은 방식).
+- (v2) `emotion`·`reachableEmotions`는 값 목록(7감정 + `none`) 안이어야 하고(C005), 지금 규칙이 계산한 값과 같아야 한다(C012, 점수 칸과 같은 검사). 카드가 감정을 바꿀 수 없다.
+- (v1 초안) `feel` 방향이 `ruleDelta`와 맞아야 한다: `comfortable` ↔ +5, `neutral` ↔ 0, `burden` ↔ −5. `closedByFocus`면 `neutral`(C005·C006). 2026-12-01 전에 만든 대기 초안만 v1이다.
 - `fit`이 `ok`가 아니면 그 선택지의 줄 생성은 멈추고(`GraphHold`) 사람이 선택지나 사건을 고친다.
 - 카드 문장은 점수를 말하지 않는다(「+5니까」 금지). 카드가 `ruleDelta`의 상황적 이유를 설명할 뿐이다.
 - `leadIn`은 발화 계획과 같아야 한다(복사이므로 다르면 카드가 낡은 것).
@@ -294,6 +298,7 @@ flowchart TB
 - **비트에 선 히로인 모두의 줄을 만든다.** 누가 말할지는 런타임 EV35가 정한다.
 - 시드의 「세 번째로 말하는 히로인」 거절(`scene_seed.py:603-606`)은 프로토타입 원고 시절의 제한이다. 규칙을 「선택지마다 히로인 한 명당 반응 줄 하나」로 바꾼다(런타임 검사 `One reaction line per option and heroine`, `p2_core.py:547`과 같은 규칙). 몇 명이든 된다.
 - 확인할 것(PR 6): 등장 히로인 모두의 줄이 `reactionOf` 노드로 내보내져 `reactionCasts`에 들어가는지, 등장하지 않은 히로인의 줄은 `present` 조건으로 가려지는지(F87).
+- PR 6에서 확인한 것(2026-11-30): 내보낸 게임 자료에는 `reactionOf` 노드도 `rules.reactionSpeakers`도 없었다. 위 【봄】은 런타임 코드 이야기이고 실제 게임에서는 EV35가 돌지 않았다. PR 6이 반응 줄 표시(`event_line.reaction_cast_id`)와 `rules.reactionSpeakers`를 내보내 켰다(규칙 지문이 바뀌어 검토된 세이브 이전 줄, [frame-game](../../design-book/parts/frame-game.md)).
 
 ---
 
@@ -366,7 +371,7 @@ flowchart TB
 - `manuscript_gate.v4`와 `editor_reading.v8`은 **생성과 같은 `contextHash`(블록 1~5)** 와 지금의 대본(블록 6)을 읽는다. 검토 행·읽기 행에 `context_hash`와 `script_hash`를 남긴다. `context_hash`가 후보의 생성 해시와 다르면 멈춘다(`CONTEXT_MISMATCH`). `script_hash`가 다르면 멈추지 않고 「대본 바뀜」으로 표시한다(5.4).
 - 검토 축에 둘을 더한다: **상황**(선택지 카드가 이 히로인에게 묻는 것에 답하는가), **관계**(F134 이름과 그 실행의 `relationRead`에 맞는가). 검토·읽기 패킷은 후보의 `relationRead`를 싣는다(생성의 답이므로 `contextHash`에는 들어가지 않는다). `tone`의 −5 기준은 같은 `reactionForms` 목록을 읽는다(「……」·섞인 거절·대안이 `misfit`이 되지 않게).
 - 걸러내기만, 초안 하나, 읽기 = v1의 글이라는 규칙은 그대로다. 새 판은 맥락만 바꾼다.
-- **읽기를 히로인 × 사건으로 시험한다.** 읽기가 토큰의 대부분이다(1년 어림 입력 약 109M 중 읽기, 후보마다 약 32k). #66은 사건 한 번 읽기(`readbatch.py`, `editor_reading.v4`)를 품질 때문에 되돌렸다. 그래서 기본을 바꾸지 않고 PR 5에서 「후보마다」와 「히로인 × 사건마다」를 같은 맥락으로 나란히 비교한다. 히로인 × 사건이면 읽기 호출이 약 3,400 → 약 250, 입력이 약 10~15M이 될 것으로 본다 【추론】.
+- **읽기는 히로인 × 사건으로 묶는다(F174, Founder 2026-12-01).** 읽기가 토큰의 대부분이다(1년 어림 입력 약 109M 중 읽기, 후보마다 약 32k). PR 5에서 「후보마다」와 「히로인 × 사건마다」를 같은 맥락으로 나란히 비교했고(7월·모아 18칸 중 판정 같음 15, 칸당 입력 약 22k vs 약 1.4k), Founder가 묶음을 기본으로 정했다: 「후보마다 부르면 안되니까 모아서 처리해야지. 한 사건씩 묶어서 아니면 최소한 여러 비트들을 묶어서」, 「20000만개면 모델 2만번 부른다는거아니냐. 말이안되잖아.」 그래서 `editor_reading.v8`의 기본은 히로인 × 사건 1회이고, 후보마다는 다툼이 있는 한 줄을 다시 읽을 때만 명시 깃발(`--unit candidate`)로 쓴다. v5 길의 읽기 v7은 그대로다. #66의 되돌림(사건 한 번에 여러 히로인, 편집 규칙 블록과 함께)과 달리 지금 묶음은 한 히로인의 한 사건, 생성과 같은 맥락이다. v10 길의 다른 모델 호출(카드 단계 사건 1회, 줄 생성 히로인 × 사건, 검토 v4 히로인 × 사건, 한마디 히로인 1회)은 이미 후보마다가 아니다.
 
 ---
 
@@ -378,13 +383,13 @@ flowchart TB
 |---|---|---|
 | agent DB `card_candidate`(새 표) | 카드 초안: `card_id`, `kind`(event_card · option_card), `event_id`, `beat_id`(NULL 허용), `draft_json`, `check_status`, `review_status`(pending · approved · rejected · stale), `input_hash`, `context_hash`, `run_id`, 사람 고침 판(`revision_of`) | `candidate`는 반응 모양이라(option_id·cast_id·flow·reaction_class·agent_delta가 NOT NULL) 카드를 담지 못한다. git 밖 대기열 |
 | 시드 표 `event_card`(새) | 승인된 사건 카드: `event_id` 기본 키(→ `event`), `contract`(`event_card.v1`), `body_json`(`carryIn`·`progression`·목적·감각·히로인별 상태와 바람·`speechPlan`), `skeleton_hash`·`scenes_hash`·`manuscript_hash`, `provenance_json` | 정본(git JSONL). 구조 표이고 **내보내지 않는다** |
-| 시드 표 `option_card`(새) | 승인된 선택지 카드: (`event_id`, `beat_id`) 기본 키(→ `choice`), `contract`(`option_card.v1`), `body_json`(`leadIn`·선택지마다 `playerAct`·`fit`·히로인별 `asks`·`feel`·`why`), `event_card_hash`, `provenance_json` | 같음 |
+| 시드 표 `option_card`(새) | 승인된 선택지 카드: (`event_id`, `beat_id`) 기본 키(→ `choice`), `contract`(`option_card.v2`; v1 초안도 받음), `body_json`(`leadIn`·선택지마다 `playerAct`·`fit`·히로인별 `asks`·`why`와 읽기 전용 `ruleDelta`·`closedByFocus`·`reachableGiven`·`emotion`·`reachableEmotions`), `event_card_hash`, `provenance_json` | 같음 |
 
 - **쓰는 길 하나**: 사이트 결정(`card.decision`)·사람 고침(`card.set` → 새 판의 `card_candidate`) → `collab pull` → `card promote` job이 시드 행을 쓴다(DB-06처럼 이전 바이트 백업 → 교체 → 대기열과 한 커밋, 멈추면 되돌림). 시드 카드 행을 손으로 고치지 않는다.
 - **마이그레이션**: 새 표 둘을 더하는 형식 이전 하나, 다음 시드 판(PR 1이 15 → 16이면 이것은 16 → 17). 옛 시드의 내보내기는 바이트까지 같다(`OUTPUT_CHANGE` 없음).
 - **내보내지 않는다**: `yeardb export`는 두 표를 읽지 않는다. `year.json`·판 5 파일·세이브 계약·내보내기 바이트가 그대로다. DB-10의 `EXPORT_PATHS` 분류가 두 표를 `production-only`로 덮는다(12절). `impact.py`의 구조 표 목록에도 넣는다.
 - **읽는 쪽**: 줄 맥락·관문·사이트는 콘텐츠 DB(`content.db`)에서 읽는다. 생성 패킷이 이미 콘텐츠 DB를 읽으므로 같은 길이다(`packet.open_content`). 카드 행의 해시가 `contextHash`에 들어가 카드가 바뀌면 그 사건의 줄 맥락이 새 해시가 된다(의도된 동작).
-- **검사**: 카드 검사(5.2)는 시드 쓰기 전에 대기열에서, 그리고 `yeardb check` 단계에서 다시(계약 판·필드 값·해시 묶음·`fit`·`feel` 값 목록) 돈다.
+- **검사**: 카드 검사(5.2)는 시드 쓰기 전에 대기열에서, 그리고 `yeardb check` 단계에서 다시(계약 판·필드 값·해시 묶음·`fit`·감정 값 목록) 돈다.
 
 두지 않는 곳:
 - **`extra_json`에 넣지 않는다.** `event`·`choice_option`·`template_beat`의 `extra_json`은 `year.json`으로 그대로 합쳐지고(`db/tools/yeardb/core.py:659`, `702`, `736`), 세이브 계약의 「분류되지 않은 칸」 검사가 막는다.
@@ -497,9 +502,9 @@ Founder가 F149~F157을 확인했다(2026-11-30). 고침이 붙은 것은 고친
 |---|---|---|---|
 | 1 | F134 관계 표 | 마이그레이션 015(시드 판 15 → 16): `stage_meaning.relation_ko` + 5행만. `stages.csv` 열, `relations.spec()`의 `relationStages`, `modelctx` 색인 | 패킷·검토·사이트가 한 출처를 읽는다. 말투 검사 결과가 바이트까지 같다(F33~F43 회귀). 내보내기 바이트 같음 |
 | 2 | 저장 기초 + 결정적 검사(모델 없음) | 마이그레이션 016(16 → 17): 시드 표 `event_card`·`option_card`. agent DB: `card_candidate`, `candidate.variant_key`·`slot_id`, `unit_kind` + `beat_line`·`entry_line`·`aside`(표 다시 만들기). 카드 검사(방향 = `ruleDelta`, `leadIn` = 발화 계획, 해시 묶음), `card promote` job, 계산기: 사건 입구 행에 닿는 지난 결론·끝 감정(`carryIn`), `count`의 축별 칸 수, DB-10 분류의 카드 표 행 | 카드가 점수의 정본이 되지 않는다. 내보내기·세이브 지문이 바이트까지 같다. 카드 표가 `production-only`로 분류된다 |
-| 3 | 카드 단계 | `event_card.v1`(`carryIn`·`progression` 넘김 포함), 사건 본문 계획(서술·선택지 글·발화 계획), `option_card.v1`(`leadIn` 포함) 프롬프트, 카드 검사·검토, human 중단, 여러 사건 한꺼번에 | 7월 b3 b가 `tangled`로 걸린다. 7월 b2 선택지 카드의 `leadIn`에 새얀의 사진 제안이 들어간다. 카드 승인 전에는 줄 그래프가 멈춘다(`GraphHold`). 모아 사건 카드가 새로 나온다 |
+| 3 | 카드 단계 | `event_card.v1`(`carryIn`·`progression` 넘김 포함), 사건 본문 계획(서술·선택지 글·발화 계획), `option_card.v2`(`leadIn` 포함, 히로인별 감정은 규칙의 읽기 전용 칸, F173; 처음 판 v1은 `feel`) 프롬프트, 카드 검사·검토, human 중단, 여러 사건 한꺼번에 | 7월 b3 b가 `tangled`로 걸린다. 카드의 감정이 모두 규칙 꼬리표와 같다(C012). 7월 b2 선택지 카드의 `leadIn`에 새얀의 사진 제안이 들어간다. 카드 승인 전에는 줄 그래프가 멈춘다(`GraphHold`). 모아 사건 카드가 새로 나온다 |
 | 4 | 줄 맥락 v10 + 히로인 × 사건 단위 | `heroine_reaction.v10`, 출력 판 5(단위 종류·자리·변형 키, `relationRead`), `agent_run.relation_read` 열과 결정적 검사, 블록 3의 관계 종류·달·단계 범위, 히로인의 본문 줄·도입·반응·결론, 한 사건 안의 히로인 순서와 `scriptHash`, 등장 히로인 모두, 빈칸만. **A/B 둘**: 비트마다 vs 사건 전체(같은 맥락), 단계 같은 호출 vs 단계마다(Q4) | 같은 7월·모아 칸을 v5·v9와 나란히 비교, `graph_step` 토큰·캐시 적중 비교. 뒤 히로인의 대본에 앞 히로인의 줄이 들어간다. 「……」 줄의 말투 검사 결과 |
-| 5 | 관문이 같은 맥락을 | `manuscript_gate.v4`, `editor_reading.v8`(둘 다 `relationRead`를 읽음), `context_hash`·`script_hash` 열, 읽기 A/B(후보마다 vs 히로인 × 사건) | 「……」·섞인 거절이 misfit이 되지 않는다. 생성·검토·읽기의 `contextHash`가 같다 |
+| 5 | 관문이 같은 맥락을 | `manuscript_gate.v4`, `editor_reading.v8`(둘 다 `relationRead`를 읽음), `context_hash`·`script_hash` 열, 읽기 A/B(후보마다 vs 히로인 × 사건) 뒤 기본은 히로인 × 사건(F174) | 「……」·섞인 거절이 misfit이 되지 않는다. 생성·검토·읽기의 `contextHash`가 같다 |
 | 6 | 변형과 본문 줄을 게임까지 | 승격 슬롯의 단위 종류·자리·변형 키, 원고 `variants`·본문 줄 `turn`, `scene_seed`(단계·모든 히로인), 마이그레이션 017(17 → 18): `event_line.variant_key`, 내보내기 접기, `FIELD_CLASSES` 행, 런타임 `variant_for`, 런타임 감정 상태(F149), 세이브 판 7, DB-10 | 더하기만 한 세이브 호환(`additive_compatible`), 실제 걷기에서 고른 단계·실제 점수의 줄이 나온다 |
 | 7 | 협업 사이트 | 카드 블록, 관계·단계·변형 항목, 줄 옆 `relationRead`, 「대본 바뀜」 표시, `card.set`·`card.decision` op, Supabase 마이그레이션 파일 | 팀원이 줄 옆에서 카드를 본다. lines 파일에 카드 문자열이 없다. **배포는 별도 승인** |
 | 8 | 한마디 | `aside`(감정 × 단계·기억·단계 꼬리) 히로인 1회 | 같은 검사·검토·읽기 길로 한마디가 후보가 된다 |
@@ -529,3 +534,25 @@ Founder가 F149~F157을 확인했다(2026-11-30). 고침이 붙은 것은 고친
 - 「……」 줄이 말투 검사를 통과하는지(PR 4 실행).
 - Supabase·Vercel 실연결 상태(이번에 보지 않음).
 - 전체 게임의 최종 사건 수.
+
+## 19. 감정은 모델이 묶어 검토하고 고친다 (F175, 2026-12-01)
+
+- **왜:** 규칙(함정·성격 표·관계 선택 기본값)이 정한 감정이 장면과 맞지 않을 때 카드 검토는 막기만 했고, 다시 써도 같은 칸이 다시 막혔다(7월 b4 루아 b 감동 #30·#35, 모아 b2 a 서운함 #24·#36). Founder 2026-12-01: 감정·맥락·대사의 의미 검토는 코드가 못 하고 모델이 한다. 한 줄 뽑을 때마다가 아니라 다 나온 뒤 묶어서 본다. 고침은 승인 없이 바로 반영하고, 이유와 되돌리기를 남긴다. 사람이 태그를 손으로 고치지 않는다.
+- **검토(PR 11):** 묶은 검토 `manuscript_gate.v5`(히로인 × 사건 1회, v4와 같은 맥락 블록 1~6)가 줄 판정과 함께 그 히로인의 선택지 칸마다(그녀가 점수를 받는 칸, `closedByFocus`가 아닌 칸) 규칙 감정이 장면과 줄에 맞는지 판정한다(`emotions`: 칸마다 `keep` 또는 `change` + 새 감정 7개 중 하나나 `none` + 이유). 감정이 없는 칸에 장면이 분명히 감정을 실으면 더할 수 있다. 칸마다 따로 부르지 않는다. 카드 검토의 감정 맞음 지적은 막지 않는 메모(K102)가 되어 이 검토에 들어간다. 카드는 줄보다 먼저 승인될 수 있다.
+- **저장(PR 10):** 고침은 규칙이 읽는 데이터다. 시드 표 `emotion_override`(option_id, cast_id, emotion_id 또는 NULL = none, run_id, reason, applied_at; 마이그레이션 019, 시드 판 20). `eventsys/emotion_override.annotate`가 계산기 사건(`model.events`·`heroine_events`)의 선택지에 `emotionOverride`를 붙이고, `rules.score`가 함정·선택지 태그·질투·성격 표·관계 표·달램·관계 선택 기본값·실망·경계보다 먼저 읽는다. 명시 none은 기본값을 막는다. 점수는 바꾸지 않는다. 감정은 그 점수를 허락할 때만 켜진다(`emotion.allowed_deltas`).
+- **게임까지(PR 10):** `seed-scenes`가 내보내는 `emotionShift` 행이 같은 `rules.score`를 거치므로 고침이 그대로 실린다. 반응 줄의 `emotion_tag`는 고친 칸을 새 카드로 다시 쓴 줄에서 온다. 게임은 모델을 부르지 않는다.
+- **코드는 모양만:** 새 감정이 7개와 none 중 하나인지, 그 칸 점수를 허락하는지(`allowed_deltas`)만 본다. 틀린 고침은 거절하고 기록한다. 카드·줄 감정은 고침을 포함한 규칙 태그와 같아야 한다(C012). 의미 판단은 하지 않는다.
+- **기록과 되돌리기(PR 11):** agent DB `emotion_correction`에 run, 이전 → 새 감정, 이유, 상태(`applied` · `rejected` · `reverted` · `founder`)를 남긴다. `agentq emotion revert <id>`가 시드 행을 이전 상태로 돌린다. 묶음 보고에 고침이 모두 나온다.
+- **고친 칸만 다시(PR 11):** 고친 칸이 있는 비트의 선택지 카드만 다시 쓰고(`card gen --beats … --fresh`, 고침의 일부라 자동 승인: 행위자 `emotion-review`, 앞 카드는 `revision_of`), 그 칸의 줄만 다시 만든 뒤 한 번 더 검토한다. 두 번째 검토도 다르다고 하면 고치지 않고 Founder 칸(`founder`)으로 표시한다. 한 묶음에서 칸마다 한 번만 고친다.
+- **PR:** 게임 쪽 PR 10(#73 위: 표·마이그레이션·규칙·내보내기), 검토 쪽 PR 11(#77 위, PR 10을 합침).
+
+- **구현(PR 11, 2026-12-01):** `db/prompts/manuscript_gate.v5.md`(v4 기준 그대로 + `emotionCells`·`emotionDefinitions`·`emotions`), `db/prompts/card_review.v3.md`(지적마다 `kind`: `emotion_fit`은 K102 메모), `db/tools/agentq/emotion_review.py`(칸 · 반영 · 거절 · Founder · 되돌리기 · 다시 하기), `agentq emotion list|revert|redo --event`. agentq가 `--seed-dir`을 `MIYEONSI_SEED_DIR`로 넘겨 규칙이 같은 시드의 고침을 읽는다. 저장소 시드에 쓰려면 기존 시드 권한(`MIYEONSI_SEED_AUTHORITY=db-seed`)이 필요하다. 시험 기록: [2026-12-01 감정 검토 Grok 시험](../../portfolio/2026-12-01-emotion-review-grok.md).
+- **알려진 한계:** 다시 쓴 카드는 그 비트의 다른 히로인 줄의 contextHash도 바꾼다(그 줄은 다음 관문에서 `CONTEXT_MISMATCH`로 다시 만들 대상이 된다). 고침이 게임 파일에 실리려면 `seed-scenes`·`yeardb export`를 다시 돌린다.
+
+## 20. 검토 한 번이 편집까지 한다 (F176, 2026-12-01)
+
+- **왜:** 줄 생성 뒤에 ④ 묶은 검토, ⑤ −5 줄의 Claude 두 번째 검토(F127 두 경로), ⑥ 읽기 v8이 따로 돌았다. Founder 2026-12-01: 「검토한번으로 줄이자. 그리고 바로 편집자가 처리가능하도록 말이야.」
+- **한 번:** `manuscript_gate.v6`(히로인 × 사건 1회, 생성과 같은 맥락 블록 1~6)가 한 답에서 줄마다 pass·fail과 축, 고칠 줄에는 편집자의 고친 줄(판마다 한 줄 통째, 의미·감정 방향·점수 방향 그대로, 읽기 v1·v8과 같은 규칙), 선택지 칸마다 감정 판정(F175)을 낸다.
+- **없앤 것:** v10 줄의 따로 읽기(`gate read`는 `READ_SKIPPED`, 한 줄을 다시 읽을 때만 `--unit candidate`), v10 −5 줄의 두 번째 경로(`review_state`가 v6 검토 하나로 판정). F127은 이 길에서 F176으로 대체(superseded)되고, v1~v9 줄에는 그대로다.
+- **기록:** 고친 줄은 `gate_reading`(prompt `manuscript_gate.v6`, read_unit `event`)에 원래 줄(후보 `lines`)과 함께 남아 사이트·대기열이 둘 다 보인다. 코드는 모양만 본다: 판이 다 있는지, 200자 이하, 자리 토큰 없음, 원래 줄과 다름(E009~E011, 아니면 `rejected:` 이유를 남기고 원래 줄 유지), 그리고 말투 검사(`revision_check`). 승인은 사람이 한다(⑦ Founder).
+- **다시 하기:** 감정 고침으로 카드를 다시 쓰면 그 비트의 모든 히로인 반응 줄을 다시 만들고 한 번 더 검토한다(Founder: 「이건 당연한 것」).

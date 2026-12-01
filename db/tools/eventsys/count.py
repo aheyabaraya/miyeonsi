@@ -36,5 +36,17 @@ def calculate():
             'bundle_runs': heroines, 'narration_runs': 8,
             'total_runs': heroine_runs + heroines + 8,
             'with_body_drafts': heroine_runs + heroines + 8 + beats + ladder_heroines * ladder_beats + heroines,
-            'stage_split_reactions': None, 'stage_split_total': None,
-            'stage_split_reason': 'Requires stage reachability per beat; not derivable from base event data'}
+            **axis_cells()}
+
+
+def axis_cells():
+    """Reaction cells per variant axis (generation-frame 9.3, PR 2): the default line of every decision beat x
+    option x bound heroine, + `given` (a score only an active emotion reaches, F150), + `stage` (one line per
+    reachable stage on a stage beat, from the ranges rows), + both. Every registered event (common and heroine)."""
+    from . import reach
+    counted = reach.axis_counts(reach.cells())
+    total = counted['total']
+    return {'axis_cells': counted,
+            'stage_split_reactions': total['stage'] + total['stageGiven'],
+            'stage_split_total': total['total'],
+            'stage_split_reason': None}

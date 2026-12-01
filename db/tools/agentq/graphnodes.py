@@ -5,7 +5,8 @@ option (rule delta +5, 0 and -5), every present heroine. Each node wraps one exi
 verifiable responsibility; none of them re-implements a check:
 
   context        deterministic   the event's beats, options, rule plan, present roles, relations, voice and persona,
-                                 pinned by hash
+                                 pinned by hash; with `require_cards` (generation frame) it first holds until the
+                                 event's cards are approved, and leaves out options whose card fit is not ok
   generate       model           ONE draft per heroine and beat by default (beatgen.py, heroine_reaction.v5, scene packet
                                  v3, one call each, side by side); `drafts=N` asks for N independent drafts (the draft
                                  index is in the input hash, the prompt is the template). Options without a rule score
@@ -29,9 +30,9 @@ verifiable responsibility; none of them re-implements a check:
   promote        deterministic   `gate.cmd_promote` (the DB-06 job), then seed-scenes, yeardb export, the data checks
 
 Generation and reading are not batched: they are the model-judgment steps, and batching them (the first version of this
-graph: heroine_reaction.v7 and editor_reading.v4, kept as options in batch.py and readbatch.py) read worse. Review sees
-every draft of the event (one call per heroine) and `select` keeps the best of each cell; only the kept drafts are read
-and go to the site. The controller (this module and graph.py) owns the state and the acceptance: a model reply is
+graph: heroine_reaction.v7 and editor_reading.v4, kept as options in batch.py and readbatch.py) read worse. By default
+there is one draft per cell and the review only filters it (a failed line is written again once); `select` keeps the
+best draft of a cell only when `drafts>1` is asked for. Only the kept drafts are read and go to the site. The controller (this module and graph.py) owns the state and the acceptance: a model reply is
 parsed and checked by the existing code before anything is kept, an input hash that already has a result is not run
 again, and nothing is approved, promoted or decided here except by the human node's decisions.
 """
@@ -66,6 +67,7 @@ class Config:
     refresh: bool = True
     drafts: int = 1          # independent drafts per heroine and beat; 1 = the v5-era chain (best of N is an option)
     draft_base: int = 0      # the first draft number (agent_run.sample_index); a fresh base asks for new drafts
+    require_cards: bool = False   # generation frame (PR 3): hold until the event's cards are approved (cards.gate)
 
 
 # ------------------------------------------------------------------ small helpers
@@ -175,11 +177,15 @@ def build_context(ctx, cfg, event):
     'hash', 'plan'}; no model runs and nothing is written."""
     row = _resolve_event(event)
     game_event = row['gameEventID']
+    cards_state = card_gate(ctx, game_event) if cfg.require_cards else None
     if cfg.refresh:
         batch.driver.refresh_inputs(ctx)
     heroines = heroines_of(ctx, game_event, cfg.heroines)
     pins = {'eventTable': sha256_text(canonical(row)), 'beats': {}, 'packets': {}, 'present': {}, 'persona': {},
             'voice': {}, 'relation': {}}
+    if cards_state is not None:
+        pins['cards'] = {'event': cards_state['eventCard'], 'options': cards_state['optionCards']}
+    held = {h['optionID']: h for h in (cards_state or {}).get('held', ())}
     plan, skipped = [], {}
     conn = packetmod.open_content(ctx.content_db)
     try:
@@ -197,6 +203,10 @@ def build_context(ctx, cfg, event):
                 for o in packet['options']:
                     if o['ruleDelta'] is None:
                         skipped[cast][o['optionID']] = 'no rule score for this option'
+                        continue
+                    if o['optionID'] in held:
+                        skipped[cast][o['optionID']] = (f'option card fit {held[o["optionID"]]["fit"]}: held until a '
+                                                        'person fixes the option or the event (GraphHold)')
                         continue
                     plan.append({'cast': cast, 'beat': beat, 'option': o['optionID'], 'ruleDelta': o['ruleDelta'],
                                  'ruleTag': o['ruleTag']})
@@ -223,6 +233,22 @@ def build_context(ctx, cfg, event):
                      'calls': sum(len(b) for b in pins['beats'].values()) * cfg.drafts,
                      'beats': {c: len(pins['beats'][c]) for c in heroines},
                      'notGenerated': {c: v for c, v in skipped.items() if v}}}
+
+
+def card_gate(ctx, game_event):
+    """Generation frame (PR 3): the line graph does not write lines for an event before its event card and every
+    option card are approved by a person (`agentq.py card decide`). Raises GraphHold naming what is missing; returns
+    the gate state (card hashes, pinned into the context, and the options whose fit is not ok, which hold)."""
+    from . import cards
+    conn = store.open_agent_db(ctx.agent_db)
+    try:
+        state = cards.gate(conn, game_event)
+    finally:
+        conn.close()
+    if not state['ready']:
+        raise GraphHold('cards: not approved yet: ' + '; '.join(state['missing'])
+                        + ' (run `agentq.py card gen`, then a person approves with `card decide`)')
+    return state
 
 
 # ------------------------------------------------------------------ the nodes

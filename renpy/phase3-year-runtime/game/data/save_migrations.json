@@ -13,6 +13,7 @@
   "bd270f7d80161246816745b7b073f7477d2ec15fe60a0d92d3f612f95c06b3b3",
   "c53390910630f6febbf5840edf841addcdda293aa55ba227bd66bffad8485c2b",
   "c9e00f82072a094f7a5bfd98ee09c15356cc4c322f42de11f5bd948ed8a325c4",
+  "e6b2f600be680ff712a9a3e93e1500725d730731387409ceeb5ed10d2e490e38",
   "f1095099ff8e5b80682ec730c6bf541bd6c7eeeecc1f6bb898556c643f1bdf3f",
   "f24b964aed268cc77c6e099c684dc5627040912c7596b646d0c7b0df28d3fc47",
   "fc91d2b552f71cdb9f465ba26fbf3b00641fbafa45182b34f7a7af4ee65cd108"
@@ -275,6 +276,26 @@
    "note": "Lua slice catalog: the 13 generated casts (PR #59) are added as above, and the two speech-tier relationship flags tier.casual and tier.close (in the main inventory since F16, fc91d2b5 -> 96e5b67e) reach this catalog. Checked additive by comparing the two ID inventories: events, nodes, choices, calendar, routes and boundaries are identical; only 13 casts and 2 flags are new.",
    "rulesPolicy": "none",
    "to": "c53390910630f6febbf5840edf841addcdda293aa55ba227bd66bffad8485c2b"
+  },
+  {
+   "approvedBy": "Basis, not a new approval: the Founder-confirmed generation-frame design (PR #67, 2026-11-30) section 8 (lines for every present heroine; the runtime keeps choosing at most two speakers, EV35 as approved by the Founder 2026-11-25, RC13-RC15) and section 7.2 (F149: the game applies the emotion shift), relayed by the commander session for generation-frame PR 6. This entry takes effect only when the Founder merges that PR",
+   "castChanges": {},
+   "from": "f24b964aed268cc77c6e099c684dc5627040912c7596b646d0c7b0df28d3fc47",
+   "idMap": {},
+   "kind": "mapped",
+   "note": "Generation-frame PR 6: EV35 turns on in the exported game (rules.reactionSpeakers = 2 and reactionOf on the heroines' reaction lines of the scene-fill common events), and each option of those events carries its emotion-shift lookup (F149). No event, node, choice, calendar day, flag, route or boundary is removed or renamed. Old saves keep relationships, scores, cursor and completed history; from the next choice on, at most two heroines answer out loud and an active emotion shifts later scores in the same event (rulesPolicy applyForward). A save inside an event has no active emotion yet (none was recorded) and its reaction lines show the base line.",
+   "rulesPolicy": "applyForward",
+   "to": "e6b2f600be680ff712a9a3e93e1500725d730731387409ceeb5ed10d2e490e38"
+  },
+  {
+   "approvedBy": "Basis, not a new approval: the Founder-confirmed generation-frame design (PR #67, 2026-11-30) section 8 (lines for every present heroine; the runtime keeps choosing at most two speakers, EV35 as approved by the Founder 2026-11-25, RC13-RC15) and section 7.2 (F149: the game applies the emotion shift), relayed by the commander session for generation-frame PR 6. This entry takes effect only when the Founder merges that PR",
+   "castChanges": {},
+   "from": "f1095099ff8e5b80682ec730c6bf541bd6c7eeeecc1f6bb898556c643f1bdf3f",
+   "idMap": {},
+   "kind": "mapped",
+   "note": "Generation-frame PR 6: EV35 turns on in the exported game (rules.reactionSpeakers = 2 and reactionOf on the heroines' reaction lines of the scene-fill common events), and each option of those events carries its emotion-shift lookup (F149). No event, node, choice, calendar day, flag, route or boundary is removed or renamed. Old saves keep relationships, scores, cursor and completed history; from the next choice on, at most two heroines answer out loud and an active emotion shifts later scores in the same event (rulesPolicy applyForward). A save inside an event has no active emotion yet (none was recorded) and its reaction lines show the base line. Same step from the structure the main branch reached additively after PR #59 (the m13/m16 meeting events).",
+   "rulesPolicy": "applyForward",
+   "to": "e6b2f600be680ff712a9a3e93e1500725d730731387409ceeb5ed10d2e490e38"
   }
  ],
  "note": "Save compatibility data. Edit through scripts/save_compat.py and reviewed migration entries.",

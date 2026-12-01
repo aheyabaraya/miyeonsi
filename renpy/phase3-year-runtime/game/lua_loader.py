@@ -35,6 +35,8 @@ def build_lua_catalog(year_raw, lua_bundle, approved_rules=None):
     raw['rules'].pop('eventOutcome', None)
     raw['rules'].pop('dropout', None)
     raw['rules'].pop('quickEnding', None)
+    # EV35 reaction lines live only in the scene-fill common events this slice drops (below).
+    raw['rules'].pop('reactionSpeakers', None)
     quick_events = {ending['eventID'] for ending in raw['endings'] if ending['kind'] == 'quick'}
     raw['endings'] = [ending for ending in raw['endings'] if ending['kind'] != 'quick']
     raw['events'] = [event for event in raw['events'] if event['id'] not in quick_events]

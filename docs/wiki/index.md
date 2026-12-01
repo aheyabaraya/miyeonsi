@@ -67,7 +67,7 @@ Status: 뼈대 · 2026-11-25
 제작 DB(PR 5):
 
 - [시드](data/seed.md) — 게임 콘텐츠의 정본, 표별 JSONL
-- [반응 초안 대기열](data/agent-queue.md) — 에이전트 반응을 검사·승인하는 곳
+- [반응 초안 대기열](data/agent-queue.md) — 에이전트 반응·생성 줄 칸과 카드 초안을 검사·승인하는 곳
 - [원고 검토 관문](data/review-gate.md) — 생성 대사를 자동 검토·사람 결정(CLI·협업 사이트)을 거쳐 원고로 올리는 길과 관계 원본
 - [자산](data/assets.md) — 그림·음성 파일의 판·출처·권리
 
@@ -88,3 +88,7 @@ Status: 뼈대 · 2026-11-25
 - [관계 표](rules/relationship-table.md) — 호감 단계마다 관계 이름(처음 보는 사이 … 썸). 말투 규칙과 따로 (F134)
 - [카드](data/context-card.md) — 사건 카드·선택지 카드: 대사 전에 모델이 초안하고 사람이 승인하는 상황 설명 (F135)
 - [변형 키](terms/variant-key.md) — 한 반응 칸 안에서 단계·실제 준 점수로 달라지는 줄을 가리키는 글 (F140)
+- [relationRead](terms/relation-read.md) — 히로인 × 사건 호출이 줄과 함께 내는 「이 사건에서 그녀의 자리」 한 줄 (F151)
+- [contextHash · scriptHash](terms/context-hash.md) — 줄이 쓰인 맥락(블록 1~5)과 대본의 해시: 다르면 관문이 멈추고, 대본만 다르면 「대본 바뀜」 (F141)
+- [감정 이동](rules/emotion-shift.md) — 켜진 감정이 뒤 선택 점수를 옮기는 규칙 ③. 게임이 시드가 내보낸 `rules.score` 표를 찾아 적용 (F149, 생성 틀 PR 6)
+- [세이브 정의](rules/save-definition.md) — 세이브 모양과 규칙은 런타임 세이브 계약 한 곳. 플레이 거울 표는 은퇴 (DB-09, F153, 생성 틀 PR 9)

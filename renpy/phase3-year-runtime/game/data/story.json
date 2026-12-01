@@ -16285,6 +16285,10 @@
      "id": "p3.common.m03.b1.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b1.choice.a"
+     },
      "scene": "bg.business_hall.classroom.spring_day",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b1.choice.a.line.002"
@@ -16317,6 +16321,10 @@
      "id": "p3.common.m03.b1.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b1.choice.b"
+     },
      "scene": "bg.business_hall.classroom.spring_day",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b1.choice.b.line.002"
@@ -16333,6 +16341,10 @@
      "id": "p3.common.m03.b1.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b1.choice.c"
+     },
      "scene": "bg.business_hall.classroom.spring_day",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b1.choice.c.line.001"
@@ -16358,6 +16370,53 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b1.choice.a",
        "next": "p3.common.m03.b1.choice.a.line.001",
        "requires": null,
@@ -16379,6 +16438,52 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b1.choice.b",
        "next": "p3.common.m03.b1.choice.b.line.001",
        "requires": null,
@@ -16387,6 +16492,23 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b1.choice.c",
        "next": "p3.common.m03.b1.choice.c.line.001",
        "requires": null,
@@ -16474,6 +16596,10 @@
      "id": "p3.common.m03.b2.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b2.choice.a"
+     },
      "scene": "bg.business_hall.auditorium.evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b2.choice.a.line.002"
@@ -16490,6 +16616,10 @@
      "id": "p3.common.m03.b2.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m03.b2.choice.a"
+     },
      "scene": "bg.business_hall.auditorium.evening",
      "speaker": "lua",
      "textKey": "p3.common.m03.b2.choice.a.line.003"
@@ -16522,6 +16652,10 @@
      "id": "p3.common.m03.b2.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b2.choice.b"
+     },
      "scene": "bg.business_hall.auditorium.evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b2.choice.b.line.002"
@@ -16538,6 +16672,10 @@
      "id": "p3.common.m03.b2.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m03.b2.choice.b"
+     },
      "scene": "bg.business_hall.auditorium.evening",
      "speaker": "lua",
      "textKey": "p3.common.m03.b2.choice.b.line.003"
@@ -16554,6 +16692,10 @@
      "id": "p3.common.m03.b2.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b2.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b2.choice.c"
+     },
      "scene": "bg.business_hall.auditorium.evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b2.choice.c.line.001"
@@ -16570,6 +16712,10 @@
      "id": "p3.common.m03.b2.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m03.b2.choice.c"
+     },
      "scene": "bg.business_hall.auditorium.evening",
      "speaker": "lua",
      "textKey": "p3.common.m03.b2.choice.c.line.002"
@@ -16619,6 +16765,95 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b2.choice.a",
        "next": "p3.common.m03.b2.choice.a.line.001",
        "requires": null,
@@ -16640,6 +16875,47 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b2.choice.b",
        "next": "p3.common.m03.b2.choice.b.line.001",
        "requires": null,
@@ -16648,6 +16924,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b2.choice.c",
        "next": "p3.common.m03.b2.choice.c.line.001",
        "requires": null,
@@ -16747,6 +17070,10 @@
      "id": "p3.common.m03.b3.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b3.choice.a"
+     },
      "scene": "bg.cafeteria.spring_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b3.choice.a.line.002"
@@ -16763,6 +17090,10 @@
      "id": "p3.common.m03.b3.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m03.b3.choice.a"
+     },
      "scene": "bg.cafeteria.spring_evening",
      "speaker": "lua",
      "textKey": "p3.common.m03.b3.choice.a.line.003"
@@ -16795,6 +17126,10 @@
      "id": "p3.common.m03.b3.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b3.choice.b"
+     },
      "scene": "bg.cafeteria.spring_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b3.choice.b.line.002"
@@ -16811,6 +17146,10 @@
      "id": "p3.common.m03.b3.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m03.b3.choice.b"
+     },
      "scene": "bg.cafeteria.spring_evening",
      "speaker": "lua",
      "textKey": "p3.common.m03.b3.choice.b.line.003"
@@ -16827,6 +17166,10 @@
      "id": "p3.common.m03.b3.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b3.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b3.choice.c"
+     },
      "scene": "bg.cafeteria.spring_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b3.choice.c.line.001"
@@ -16843,6 +17186,10 @@
      "id": "p3.common.m03.b3.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m03.b3.choice.c"
+     },
      "scene": "bg.cafeteria.spring_evening",
      "speaker": "lua",
      "textKey": "p3.common.m03.b3.choice.c.line.002"
@@ -16880,6 +17227,107 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b3.choice.a",
        "next": "p3.common.m03.b3.choice.a.line.001",
        "requires": null,
@@ -16913,6 +17361,82 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b3.choice.b",
        "next": "p3.common.m03.b3.choice.b.line.001",
        "requires": null,
@@ -16921,6 +17445,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b3.choice.c",
        "next": "p3.common.m03.b3.choice.c.line.001",
        "requires": null,
@@ -17015,6 +17586,10 @@
      "id": "p3.common.m03.b4.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b4.choice.a"
+     },
      "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b4.choice.a.line.002"
@@ -17031,6 +17606,10 @@
      "id": "p3.common.m03.b4.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m03.b4.choice.a"
+     },
      "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "lua",
      "textKey": "p3.common.m03.b4.choice.a.line.003"
@@ -17063,6 +17642,10 @@
      "id": "p3.common.m03.b4.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b4.choice.b"
+     },
      "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b4.choice.b.line.002"
@@ -17079,6 +17662,10 @@
      "id": "p3.common.m03.b4.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m03.b4.choice.b"
+     },
      "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "lua",
      "textKey": "p3.common.m03.b4.choice.b.line.003"
@@ -17095,6 +17682,10 @@
      "id": "p3.common.m03.b4.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b4.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b4.choice.c"
+     },
      "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b4.choice.c.line.001"
@@ -17111,6 +17702,10 @@
      "id": "p3.common.m03.b4.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m03.b4.choice.c"
+     },
      "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "lua",
      "textKey": "p3.common.m03.b4.choice.c.line.002"
@@ -17160,6 +17755,94 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b4.choice.a",
        "next": "p3.common.m03.b4.choice.a.line.001",
        "requires": null,
@@ -17181,6 +17864,47 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b4.choice.b",
        "next": "p3.common.m03.b4.choice.b.line.001",
        "requires": null,
@@ -17189,6 +17913,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b4.choice.c",
        "next": "p3.common.m03.b4.choice.c.line.001",
        "requires": null,
@@ -17272,6 +18043,10 @@
      "id": "p3.common.m03.b5.choice.a.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.choice.a.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b5.choice.a"
+     },
      "scene": "bg.main_gate.spring_sunset",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b5.choice.a.line.001"
@@ -17288,6 +18063,10 @@
      "id": "p3.common.m03.b5.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m03.b5.choice.a"
+     },
      "scene": "bg.main_gate.spring_sunset",
      "speaker": "lua",
      "textKey": "p3.common.m03.b5.choice.a.line.002"
@@ -17304,6 +18083,10 @@
      "id": "p3.common.m03.b5.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.choice.b.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m03.b5.choice.b"
+     },
      "scene": "bg.main_gate.spring_sunset",
      "speaker": "lua",
      "textKey": "p3.common.m03.b5.choice.b.line.001"
@@ -17320,6 +18103,10 @@
      "id": "p3.common.m03.b5.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b5.choice.b"
+     },
      "scene": "bg.main_gate.spring_sunset",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b5.choice.b.line.002"
@@ -17352,6 +18139,10 @@
      "id": "p3.common.m03.b5.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m03.b5.choice.c.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.08",
+      "option": "p3.common.m03.b5.choice.c"
+     },
      "scene": "bg.main_gate.spring_sunset",
      "speaker": "natsu",
      "textKey": "p3.common.m03.b5.choice.c.line.002"
@@ -17368,6 +18159,10 @@
      "id": "p3.common.m03.b5.choice.c.line.003",
      "kind": "dialogue",
      "next": "p3.common.m03.b6.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m03.b5.choice.c"
+     },
      "scene": "bg.main_gate.spring_sunset",
      "speaker": "saeyan",
      "textKey": "p3.common.m03.b5.choice.c.line.003"
@@ -17393,6 +18188,223 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "disappointment",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "flutter",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "hurt",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 0,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "moved",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "sulk",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "wariness",
+           "from": "wariness",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "wariness",
+           "given": 0,
+           "minAffection": 40
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "disappointment",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "flutter",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "hurt",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 0,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "moved",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "sulk",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "wariness",
+           "from": "wariness",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "wariness",
+           "given": 0,
+           "minAffection": 40
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b5.choice.a",
        "next": "p3.common.m03.b5.choice.a.line.001",
        "requires": {
@@ -17420,6 +18432,223 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "disappointment",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "flutter",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "hurt",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 0,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "moved",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "sulk",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "wariness",
+           "from": "wariness",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "wariness",
+           "given": 0,
+           "minAffection": 40
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "disappointment",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "flutter",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "hurt",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 0,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "moved",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "sulk",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "wariness",
+           "from": "wariness",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "wariness",
+           "given": 0,
+           "minAffection": 40
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b5.choice.b",
        "next": "p3.common.m03.b5.choice.b.line.001",
        "requires": {
@@ -17447,6 +18676,223 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "disappointment",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "flutter",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "hurt",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 0,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "moved",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "sulk",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "wariness",
+           "from": "wariness",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "wariness",
+           "given": 0,
+           "minAffection": 40
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "disappointment",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "flutter",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "hurt",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 0,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "moved",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "sulk",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "wariness",
+           "from": "wariness",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "wariness",
+           "given": 0,
+           "minAffection": 40
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m03.b5.choice.c",
        "next": "p3.common.m03.b5.choice.c.line.001",
        "requires": null,
@@ -18056,6 +19502,109 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "wariness",
+           "given": 5
+          }
+         ],
+         "when": {
+          "id": "p3.common.m03.b5.choice.a",
+          "kind": "choiceMade",
+          "value": true
+         }
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "disappointment",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "disappointment",
+           "from": "moved",
+           "given": 0
+          }
+         ],
+         "when": {
+          "id": "p3.common.m03.b5.choice.b",
+          "kind": "choiceMade",
+          "value": true
+         }
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "disappointment",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "disappointment",
+           "from": "moved",
+           "given": 0
+          }
+         ],
+         "when": {
+          "id": "p3.common.m03.b5.choice.c",
+          "kind": "choiceMade",
+          "value": true
+         }
+        }
+       },
        "id": "p3.common.m03.b6.choice.a",
        "next": "p3.common.m03.b6.choice.a.line.001",
        "requires": null,
@@ -18131,6 +19680,112 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ],
+         "when": {
+          "id": "p3.common.m03.b5.choice.a",
+          "kind": "choiceMade",
+          "value": true
+         }
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "sulk",
+           "given": 0
+          }
+         ],
+         "when": {
+          "id": "p3.common.m03.b5.choice.b",
+          "kind": "choiceMade",
+          "value": true
+         }
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "sulk",
+           "given": 0
+          }
+         ],
+         "when": {
+          "id": "p3.common.m03.b5.choice.c",
+          "kind": "choiceMade",
+          "value": true
+         }
+        }
+       },
        "id": "p3.common.m03.b6.choice.b",
        "next": "p3.common.m03.b6.choice.b.line.001",
        "requires": null,
@@ -18139,6 +19794,158 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "wariness",
+           "given": 0
+          }
+         ],
+         "when": {
+          "id": "p3.common.m03.b5.choice.a",
+          "kind": "choiceMade",
+          "value": true
+         }
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "wariness",
+           "given": 0
+          }
+         ],
+         "when": {
+          "id": "p3.common.m03.b5.choice.b",
+          "kind": "choiceMade",
+          "value": true
+         }
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "wariness",
+           "given": 0
+          }
+         ],
+         "when": {
+          "id": "p3.common.m03.b5.choice.c",
+          "kind": "choiceMade",
+          "value": true
+         }
+        }
+       },
        "id": "p3.common.m03.b6.choice.c",
        "next": "p3.common.m03.b6.choice.c.line.001",
        "requires": null,
@@ -18943,6 +20750,10 @@
      "id": "p3.common.m05.b1.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b1.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m05.b1.choice.a"
+     },
      "scene": "bg.student_hall.festival_tents.may_windy_noon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b1.choice.a.line.002"
@@ -18959,6 +20770,10 @@
      "id": "p3.common.m05.b1.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m05.b1.choice.a"
+     },
      "scene": "bg.student_hall.festival_tents.may_windy_noon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b1.choice.a.line.003"
@@ -18991,6 +20806,10 @@
      "id": "p3.common.m05.b1.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b1.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m05.b1.choice.b"
+     },
      "scene": "bg.student_hall.festival_tents.may_windy_noon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b1.choice.b.line.002"
@@ -19007,6 +20826,10 @@
      "id": "p3.common.m05.b1.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m05.b1.choice.b"
+     },
      "scene": "bg.student_hall.festival_tents.may_windy_noon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b1.choice.b.line.003"
@@ -19023,6 +20846,10 @@
      "id": "p3.common.m05.b1.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b1.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m05.b1.choice.c"
+     },
      "scene": "bg.student_hall.festival_tents.may_windy_noon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b1.choice.c.line.001"
@@ -19039,6 +20866,10 @@
      "id": "p3.common.m05.b1.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m05.b1.choice.c"
+     },
      "scene": "bg.student_hall.festival_tents.may_windy_noon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b1.choice.c.line.002"
@@ -19076,6 +20907,59 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b1.choice.a",
        "next": "p3.common.m05.b1.choice.a.line.001",
        "requires": null,
@@ -19109,6 +20993,82 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b1.choice.b",
        "next": "p3.common.m05.b1.choice.b.line.001",
        "requires": null,
@@ -19117,6 +21077,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b1.choice.c",
        "next": "p3.common.m05.b1.choice.c.line.001",
        "requires": null,
@@ -19231,6 +21238,10 @@
      "id": "p3.common.m05.b2.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m05.b2.choice.a"
+     },
      "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b2.choice.a.line.002"
@@ -19273,6 +21284,10 @@
      "id": "p3.common.m05.b2.choice.a.line.004",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.choice.a.line.005",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m05.b2.choice.a"
+     },
      "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b2.choice.a.line.004"
@@ -19315,6 +21330,10 @@
      "id": "p3.common.m05.b2.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.choice.b.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m05.b2.choice.b"
+     },
      "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b2.choice.b.line.001"
@@ -19331,6 +21350,10 @@
      "id": "p3.common.m05.b2.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m05.b2.choice.b"
+     },
      "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b2.choice.b.line.002"
@@ -19363,6 +21386,10 @@
      "id": "p3.common.m05.b2.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b2.choice.c.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m05.b2.choice.c"
+     },
      "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b2.choice.c.line.002"
@@ -19379,6 +21406,10 @@
      "id": "p3.common.m05.b2.choice.c.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m05.b2.choice.c"
+     },
      "scene": "bg.festival_grounds.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b2.choice.c.line.003"
@@ -19468,6 +21499,104 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b2.choice.a",
        "next": "p3.common.m05.b2.choice.a.line.001",
        "requires": null,
@@ -19476,6 +21605,53 @@
       {
        "displayOrder": 1,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b2.choice.b",
        "next": "p3.common.m05.b2.choice.b.line.001",
        "requires": null,
@@ -19521,6 +21697,71 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b2.choice.c",
        "next": "p3.common.m05.b2.choice.c.line.001",
        "requires": null,
@@ -19615,6 +21856,10 @@
      "id": "p3.common.m05.b3.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m05.b3.choice.a"
+     },
      "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b3.choice.a.line.002"
@@ -19631,6 +21876,10 @@
      "id": "p3.common.m05.b3.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m05.b3.choice.a"
+     },
      "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b3.choice.a.line.003"
@@ -19663,6 +21912,10 @@
      "id": "p3.common.m05.b3.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m05.b3.choice.b"
+     },
      "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b3.choice.b.line.002"
@@ -19679,6 +21932,10 @@
      "id": "p3.common.m05.b3.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m05.b3.choice.b"
+     },
      "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b3.choice.b.line.003"
@@ -19695,6 +21952,10 @@
      "id": "p3.common.m05.b3.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b3.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m05.b3.choice.c"
+     },
      "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b3.choice.c.line.001"
@@ -19711,6 +21972,10 @@
      "id": "p3.common.m05.b3.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m05.b3.choice.c"
+     },
      "scene": "bg.field.stage_backstage.may_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m05.b3.choice.c.line.002"
@@ -19760,6 +22025,142 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b3.choice.a",
        "next": "p3.common.m05.b3.choice.a.line.001",
        "requires": null,
@@ -19781,6 +22182,47 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b3.choice.b",
        "next": "p3.common.m05.b3.choice.b.line.001",
        "requires": null,
@@ -19789,6 +22231,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b3.choice.c",
        "next": "p3.common.m05.b3.choice.c.line.001",
        "requires": null,
@@ -19883,6 +22372,10 @@
      "id": "p3.common.m05.b4.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m05.b4.choice.a"
+     },
      "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b4.choice.a.line.002"
@@ -19899,6 +22392,10 @@
      "id": "p3.common.m05.b4.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m05.b4.choice.a"
+     },
      "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "lua",
      "textKey": "p3.common.m05.b4.choice.a.line.003"
@@ -19931,6 +22428,10 @@
      "id": "p3.common.m05.b4.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m05.b4.choice.b"
+     },
      "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "lua",
      "textKey": "p3.common.m05.b4.choice.b.line.002"
@@ -19947,6 +22448,10 @@
      "id": "p3.common.m05.b4.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.08",
+      "option": "p3.common.m05.b4.choice.b"
+     },
      "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "natsu",
      "textKey": "p3.common.m05.b4.choice.b.line.003"
@@ -19963,6 +22468,10 @@
      "id": "p3.common.m05.b4.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b4.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m05.b4.choice.c"
+     },
      "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b4.choice.c.line.001"
@@ -19979,6 +22488,10 @@
      "id": "p3.common.m05.b4.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m05.b4.choice.c"
+     },
      "scene": "bg.festival_grounds.may_cloudy_evening",
      "speaker": "lua",
      "textKey": "p3.common.m05.b4.choice.c.line.002"
@@ -20004,6 +22517,71 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b4.choice.a",
        "next": "p3.common.m05.b4.choice.a.line.001",
        "requires": null,
@@ -20037,6 +22615,112 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b4.choice.b",
        "next": "p3.common.m05.b4.choice.b.line.001",
        "requires": null,
@@ -20045,6 +22729,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b4.choice.c",
        "next": "p3.common.m05.b4.choice.c.line.001",
        "requires": null,
@@ -20139,6 +22870,10 @@
      "id": "p3.common.m05.b5.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m05.b5.choice.a"
+     },
      "scene": "bg.field.concert.may_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b5.choice.a.line.002"
@@ -20171,6 +22906,10 @@
      "id": "p3.common.m05.b5.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m05.b5.choice.b"
+     },
      "scene": "bg.field.concert.may_night",
      "speaker": "lua",
      "textKey": "p3.common.m05.b5.choice.b.line.002"
@@ -20187,6 +22926,10 @@
      "id": "p3.common.m05.b5.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.08",
+      "option": "p3.common.m05.b5.choice.b"
+     },
      "scene": "bg.field.concert.may_night",
      "speaker": "natsu",
      "textKey": "p3.common.m05.b5.choice.b.line.003"
@@ -20203,6 +22946,10 @@
      "id": "p3.common.m05.b5.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m05.b5.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m05.b5.choice.c"
+     },
      "scene": "bg.field.concert.may_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m05.b5.choice.c.line.001"
@@ -20219,6 +22966,10 @@
      "id": "p3.common.m05.b5.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m05.end.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m05.b5.choice.c"
+     },
      "scene": "bg.field.concert.may_night",
      "speaker": "lua",
      "textKey": "p3.common.m05.b5.choice.c.line.002"
@@ -20231,6 +22982,211 @@
       {
        "displayOrder": 0,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "disappointment",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "flutter",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "hurt",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 0,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "moved",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "sulk",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "wariness",
+           "from": "wariness",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "wariness",
+           "given": 0,
+           "minAffection": 40
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "disappointment",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "flutter",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "hurt",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 0,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "moved",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "sulk",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "wariness",
+           "from": "wariness",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "wariness",
+           "given": 0,
+           "minAffection": 40
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b5.choice.a",
        "next": "p3.common.m05.b5.choice.a.line.001",
        "requires": {
@@ -20270,6 +23226,65 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b5.choice.b",
        "next": "p3.common.m05.b5.choice.b.line.001",
        "requires": null,
@@ -20278,6 +23293,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m05.b5.choice.c",
        "next": "p3.common.m05.b5.choice.c.line.001",
        "requires": null,
@@ -21831,6 +24893,10 @@
      "id": "p3.common.m07.b1.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b1.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b1.choice.a"
+     },
      "scene": "bg.business_hall.classroom.summer_morning",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b1.choice.a.line.002"
@@ -21847,6 +24913,10 @@
      "id": "p3.common.m07.b1.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b1.choice.a"
+     },
      "scene": "bg.business_hall.classroom.summer_morning",
      "speaker": "lua",
      "textKey": "p3.common.m07.b1.choice.a.line.003"
@@ -21879,6 +24949,10 @@
      "id": "p3.common.m07.b1.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b1.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b1.choice.b"
+     },
      "scene": "bg.business_hall.classroom.summer_morning",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b1.choice.b.line.002"
@@ -21895,6 +24969,10 @@
      "id": "p3.common.m07.b1.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b1.choice.b"
+     },
      "scene": "bg.business_hall.classroom.summer_morning",
      "speaker": "lua",
      "textKey": "p3.common.m07.b1.choice.b.line.003"
@@ -21911,6 +24989,10 @@
      "id": "p3.common.m07.b1.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b1.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b1.choice.c"
+     },
      "scene": "bg.business_hall.classroom.summer_morning",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b1.choice.c.line.001"
@@ -21927,6 +25009,10 @@
      "id": "p3.common.m07.b1.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b1.choice.c"
+     },
      "scene": "bg.business_hall.classroom.summer_morning",
      "speaker": "lua",
      "textKey": "p3.common.m07.b1.choice.c.line.002"
@@ -21976,6 +25062,95 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b1.choice.a",
        "next": "p3.common.m07.b1.choice.a.line.001",
        "requires": null,
@@ -21997,6 +25172,47 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b1.choice.b",
        "next": "p3.common.m07.b1.choice.b.line.001",
        "requires": null,
@@ -22005,6 +25221,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b1.choice.c",
        "next": "p3.common.m07.b1.choice.c.line.001",
        "requires": null,
@@ -22135,6 +25398,10 @@
      "id": "p3.common.m07.b2.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.choice.a.line.004",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b2.choice.a"
+     },
      "scene": "bg.cafeteria.summer_noon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b2.choice.a.line.003"
@@ -22177,6 +25444,10 @@
      "id": "p3.common.m07.b2.choice.a.line.005",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.choice.a.line.006",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b2.choice.a"
+     },
      "scene": "bg.cafeteria.summer_noon",
      "speaker": "lua",
      "textKey": "p3.common.m07.b2.choice.a.line.005"
@@ -22219,6 +25490,10 @@
      "id": "p3.common.m07.b2.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.choice.b.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b2.choice.b"
+     },
      "scene": "bg.cafeteria.summer_noon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b2.choice.b.line.001"
@@ -22235,6 +25510,10 @@
      "id": "p3.common.m07.b2.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b2.choice.b"
+     },
      "scene": "bg.cafeteria.summer_noon",
      "speaker": "lua",
      "textKey": "p3.common.m07.b2.choice.b.line.002"
@@ -22267,6 +25546,10 @@
      "id": "p3.common.m07.b2.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b2.choice.c.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b2.choice.c"
+     },
      "scene": "bg.cafeteria.summer_noon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b2.choice.c.line.002"
@@ -22283,6 +25566,10 @@
      "id": "p3.common.m07.b2.choice.c.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b2.choice.c"
+     },
      "scene": "bg.cafeteria.summer_noon",
      "speaker": "lua",
      "textKey": "p3.common.m07.b2.choice.c.line.003"
@@ -22372,6 +25659,104 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b2.choice.a",
        "next": "p3.common.m07.b2.choice.a.line.001",
        "requires": null,
@@ -22380,6 +25765,53 @@
       {
        "displayOrder": 1,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b2.choice.b",
        "next": "p3.common.m07.b2.choice.b.line.001",
        "requires": null,
@@ -22425,6 +25857,71 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b2.choice.c",
        "next": "p3.common.m07.b2.choice.c.line.001",
        "requires": null,
@@ -22531,6 +26028,10 @@
      "id": "p3.common.m07.b3.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b3.choice.a"
+     },
      "scene": "bg.gate_street.summer_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b3.choice.a.line.002"
@@ -22547,6 +26048,10 @@
      "id": "p3.common.m07.b3.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b3.choice.a"
+     },
      "scene": "bg.gate_street.summer_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m07.b3.choice.a.line.003"
@@ -22579,6 +26084,10 @@
      "id": "p3.common.m07.b3.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b3.choice.b"
+     },
      "scene": "bg.gate_street.summer_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b3.choice.b.line.002"
@@ -22595,6 +26104,10 @@
      "id": "p3.common.m07.b3.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b3.choice.b"
+     },
      "scene": "bg.gate_street.summer_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m07.b3.choice.b.line.003"
@@ -22611,6 +26124,10 @@
      "id": "p3.common.m07.b3.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b3.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b3.choice.c"
+     },
      "scene": "bg.gate_street.summer_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b3.choice.c.line.001"
@@ -22627,6 +26144,10 @@
      "id": "p3.common.m07.b3.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b3.choice.c"
+     },
      "scene": "bg.gate_street.summer_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m07.b3.choice.c.line.002"
@@ -22676,6 +26197,94 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b3.choice.a",
        "next": "p3.common.m07.b3.choice.a.line.001",
        "requires": null,
@@ -22697,6 +26306,71 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b3.choice.b",
        "next": "p3.common.m07.b3.choice.b.line.001",
        "requires": null,
@@ -22705,6 +26379,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b3.choice.c",
        "next": "p3.common.m07.b3.choice.c.line.001",
        "requires": null,
@@ -22811,6 +26532,10 @@
      "id": "p3.common.m07.b4.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b4.choice.a"
+     },
      "scene": "bg.library.reading_room.summer_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b4.choice.a.line.002"
@@ -22827,6 +26552,10 @@
      "id": "p3.common.m07.b4.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b4.choice.a"
+     },
      "scene": "bg.library.reading_room.summer_evening",
      "speaker": "lua",
      "textKey": "p3.common.m07.b4.choice.a.line.003"
@@ -22859,6 +26588,10 @@
      "id": "p3.common.m07.b4.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b4.choice.b"
+     },
      "scene": "bg.library.reading_room.summer_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b4.choice.b.line.002"
@@ -22875,6 +26608,10 @@
      "id": "p3.common.m07.b4.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b4.choice.b"
+     },
      "scene": "bg.library.reading_room.summer_evening",
      "speaker": "lua",
      "textKey": "p3.common.m07.b4.choice.b.line.003"
@@ -22891,6 +26628,10 @@
      "id": "p3.common.m07.b4.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b4.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b4.choice.c"
+     },
      "scene": "bg.library.reading_room.summer_evening",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b4.choice.c.line.001"
@@ -22907,6 +26648,10 @@
      "id": "p3.common.m07.b4.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b4.choice.c"
+     },
      "scene": "bg.library.reading_room.summer_evening",
      "speaker": "lua",
      "textKey": "p3.common.m07.b4.choice.c.line.002"
@@ -22944,6 +26689,107 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b4.choice.a",
        "next": "p3.common.m07.b4.choice.a.line.001",
        "requires": null,
@@ -22977,6 +26823,106 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b4.choice.b",
        "next": "p3.common.m07.b4.choice.b.line.001",
        "requires": null,
@@ -22985,6 +26931,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b4.choice.c",
        "next": "p3.common.m07.b4.choice.c.line.001",
        "requires": null,
@@ -23091,6 +27084,10 @@
      "id": "p3.common.m07.b5.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b5.choice.a"
+     },
      "scene": "bg.gate_street.summer_night_rain",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b5.choice.a.line.002"
@@ -23107,6 +27104,10 @@
      "id": "p3.common.m07.b5.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b5.choice.a"
+     },
      "scene": "bg.gate_street.summer_night_rain",
      "speaker": "lua",
      "textKey": "p3.common.m07.b5.choice.a.line.003"
@@ -23139,6 +27140,10 @@
      "id": "p3.common.m07.b5.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b5.choice.b"
+     },
      "scene": "bg.gate_street.summer_night_rain",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b5.choice.b.line.002"
@@ -23155,6 +27160,10 @@
      "id": "p3.common.m07.b5.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b5.choice.b"
+     },
      "scene": "bg.gate_street.summer_night_rain",
      "speaker": "lua",
      "textKey": "p3.common.m07.b5.choice.b.line.003"
@@ -23171,6 +27180,10 @@
      "id": "p3.common.m07.b5.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m07.b5.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m07.b5.choice.c"
+     },
      "scene": "bg.gate_street.summer_night_rain",
      "speaker": "saeyan",
      "textKey": "p3.common.m07.b5.choice.c.line.001"
@@ -23187,6 +27200,10 @@
      "id": "p3.common.m07.b5.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m07.end.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m07.b5.choice.c"
+     },
      "scene": "bg.gate_street.summer_night_rain",
      "speaker": "lua",
      "textKey": "p3.common.m07.b5.choice.c.line.002"
@@ -23224,6 +27241,59 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b5.choice.a",
        "next": "p3.common.m07.b5.choice.a.line.001",
        "requires": null,
@@ -23257,6 +27327,83 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b5.choice.b",
        "next": "p3.common.m07.b5.choice.b.line.001",
        "requires": null,
@@ -23265,6 +27412,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m07.b5.choice.c",
        "next": "p3.common.m07.b5.choice.c.line.001",
        "requires": null,
@@ -24888,6 +29082,10 @@
      "id": "p3.common.m10.b1.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b1.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b1.choice.a"
+     },
      "scene": "bg.library.study_room.autumn_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b1.choice.a.line.002"
@@ -24904,6 +29102,10 @@
      "id": "p3.common.m10.b1.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b1.choice.a"
+     },
      "scene": "bg.library.study_room.autumn_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m10.b1.choice.a.line.003"
@@ -24936,6 +29138,10 @@
      "id": "p3.common.m10.b1.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b1.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b1.choice.b"
+     },
      "scene": "bg.library.study_room.autumn_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b1.choice.b.line.002"
@@ -24952,6 +29158,10 @@
      "id": "p3.common.m10.b1.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b1.choice.b"
+     },
      "scene": "bg.library.study_room.autumn_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m10.b1.choice.b.line.003"
@@ -24968,6 +29178,10 @@
      "id": "p3.common.m10.b1.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b1.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b1.choice.c"
+     },
      "scene": "bg.library.study_room.autumn_afternoon",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b1.choice.c.line.001"
@@ -24984,6 +29198,10 @@
      "id": "p3.common.m10.b1.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b1.choice.c"
+     },
      "scene": "bg.library.study_room.autumn_afternoon",
      "speaker": "lua",
      "textKey": "p3.common.m10.b1.choice.c.line.002"
@@ -25033,6 +29251,94 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b1.choice.a",
        "next": "p3.common.m10.b1.choice.a.line.001",
        "requires": null,
@@ -25066,6 +29372,82 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b1.choice.b",
        "next": "p3.common.m10.b1.choice.b.line.001",
        "requires": null,
@@ -25074,6 +29456,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b1.choice.c",
        "next": "p3.common.m10.b1.choice.c.line.001",
        "requires": null,
@@ -25164,6 +29593,10 @@
      "id": "p3.common.m10.b2.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b2.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b2.choice.a"
+     },
      "scene": "bg.library.study_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b2.choice.a.line.002"
@@ -25180,6 +29613,10 @@
      "id": "p3.common.m10.b2.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b2.choice.a"
+     },
      "scene": "bg.library.study_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b2.choice.a.line.003"
@@ -25212,6 +29649,10 @@
      "id": "p3.common.m10.b2.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b2.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b2.choice.b"
+     },
      "scene": "bg.library.study_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b2.choice.b.line.002"
@@ -25228,6 +29669,10 @@
      "id": "p3.common.m10.b2.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b2.choice.b"
+     },
      "scene": "bg.library.study_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b2.choice.b.line.003"
@@ -25244,6 +29689,10 @@
      "id": "p3.common.m10.b2.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b2.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b2.choice.c"
+     },
      "scene": "bg.library.study_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b2.choice.c.line.001"
@@ -25260,6 +29709,10 @@
      "id": "p3.common.m10.b2.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b2.choice.c"
+     },
      "scene": "bg.library.study_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b2.choice.c.line.002"
@@ -25309,6 +29762,142 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "flutter",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b2.choice.a",
        "next": "p3.common.m10.b2.choice.a.line.001",
        "requires": null,
@@ -25342,6 +29931,82 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b2.choice.b",
        "next": "p3.common.m10.b2.choice.b.line.001",
        "requires": null,
@@ -25350,6 +30015,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b2.choice.c",
        "next": "p3.common.m10.b2.choice.c.line.001",
        "requires": null,
@@ -25440,6 +30152,10 @@
      "id": "p3.common.m10.b3.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b3.choice.a"
+     },
      "scene": "bg.library.reading_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b3.choice.a.line.002"
@@ -25456,6 +30172,10 @@
      "id": "p3.common.m10.b3.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b3.choice.a"
+     },
      "scene": "bg.library.reading_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b3.choice.a.line.003"
@@ -25488,6 +30208,10 @@
      "id": "p3.common.m10.b3.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b3.choice.b"
+     },
      "scene": "bg.library.reading_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b3.choice.b.line.002"
@@ -25504,6 +30228,10 @@
      "id": "p3.common.m10.b3.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b3.choice.b"
+     },
      "scene": "bg.library.reading_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b3.choice.b.line.003"
@@ -25520,6 +30248,10 @@
      "id": "p3.common.m10.b3.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b3.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b3.choice.c"
+     },
      "scene": "bg.library.reading_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b3.choice.c.line.001"
@@ -25536,6 +30268,10 @@
      "id": "p3.common.m10.b3.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b3.choice.c"
+     },
      "scene": "bg.library.reading_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b3.choice.c.line.002"
@@ -25573,6 +30309,59 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b3.choice.a",
        "next": "p3.common.m10.b3.choice.a.line.001",
        "requires": null,
@@ -25618,6 +30407,95 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b3.choice.b",
        "next": "p3.common.m10.b3.choice.b.line.001",
        "requires": null,
@@ -25626,6 +30504,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b3.choice.c",
        "next": "p3.common.m10.b3.choice.c.line.001",
        "requires": null,
@@ -25745,6 +30670,10 @@
      "id": "p3.common.m10.b4.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.choice.a.line.004",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b4.choice.a"
+     },
      "scene": "bg.library.front.autumn_night_windy",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b4.choice.a.line.003"
@@ -25797,6 +30726,10 @@
      "id": "p3.common.m10.b4.choice.a.line.005",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.choice.a.line.006",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b4.choice.a"
+     },
      "scene": "bg.library.front.autumn_night_windy",
      "speaker": "lua",
      "textKey": "p3.common.m10.b4.choice.a.line.005"
@@ -25849,6 +30782,10 @@
      "id": "p3.common.m10.b4.choice.b.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.choice.b.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b4.choice.b"
+     },
      "scene": "bg.library.front.autumn_night_windy",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b4.choice.b.line.001"
@@ -25865,6 +30802,10 @@
      "id": "p3.common.m10.b4.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b4.choice.b"
+     },
      "scene": "bg.library.front.autumn_night_windy",
      "speaker": "lua",
      "textKey": "p3.common.m10.b4.choice.b.line.002"
@@ -25890,6 +30831,10 @@
      "id": "p3.common.m10.b4.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b4.choice.c.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b4.choice.c"
+     },
      "scene": "bg.library.front.autumn_night_windy",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b4.choice.c.line.002"
@@ -25906,6 +30851,10 @@
      "id": "p3.common.m10.b4.choice.c.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b4.choice.c"
+     },
      "scene": "bg.library.front.autumn_night_windy",
      "speaker": "lua",
      "textKey": "p3.common.m10.b4.choice.c.line.003"
@@ -26015,6 +30964,104 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b4.choice.a",
        "next": "p3.common.m10.b4.choice.a.line.001",
        "requires": null,
@@ -26023,6 +31070,53 @@
       {
        "displayOrder": 1,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b4.choice.b",
        "next": "p3.common.m10.b4.choice.b.line.001",
        "requires": null,
@@ -26068,6 +31162,71 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b4.choice.c",
        "next": "p3.common.m10.b4.choice.c.line.001",
        "requires": null,
@@ -26158,6 +31317,10 @@
      "id": "p3.common.m10.b5.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b5.choice.a"
+     },
      "scene": "bg.dorm_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b5.choice.a.line.002"
@@ -26174,6 +31337,10 @@
      "id": "p3.common.m10.b5.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b5.choice.a"
+     },
      "scene": "bg.dorm_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b5.choice.a.line.003"
@@ -26206,6 +31373,10 @@
      "id": "p3.common.m10.b5.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b5.choice.b"
+     },
      "scene": "bg.dorm_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b5.choice.b.line.002"
@@ -26222,6 +31393,10 @@
      "id": "p3.common.m10.b5.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.08",
+      "option": "p3.common.m10.b5.choice.b"
+     },
      "scene": "bg.dorm_room.autumn_night",
      "speaker": "natsu",
      "textKey": "p3.common.m10.b5.choice.b.line.003"
@@ -26254,6 +31429,10 @@
      "id": "p3.common.m10.b5.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b5.choice.c.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b5.choice.c"
+     },
      "scene": "bg.dorm_room.autumn_night",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b5.choice.c.line.002"
@@ -26270,6 +31449,10 @@
      "id": "p3.common.m10.b5.choice.c.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b5.choice.c"
+     },
      "scene": "bg.dorm_room.autumn_night",
      "speaker": "lua",
      "textKey": "p3.common.m10.b5.choice.c.line.003"
@@ -26295,6 +31478,76 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b5.choice.a",
        "next": "p3.common.m10.b5.choice.a.line.001",
        "requires": null,
@@ -26316,6 +31569,82 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b5.choice.b",
        "next": "p3.common.m10.b5.choice.b.line.001",
        "requires": null,
@@ -26349,6 +31678,113 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "sulk",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b5.choice.c",
        "next": "p3.common.m10.b5.choice.c.line.001",
        "requires": null,
@@ -26450,6 +31886,10 @@
      "id": "p3.common.m10.b6.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.choice.a.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b6.choice.a"
+     },
      "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b6.choice.a.line.002"
@@ -26466,6 +31906,10 @@
      "id": "p3.common.m10.b6.choice.a.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b6.choice.a"
+     },
      "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "lua",
      "textKey": "p3.common.m10.b6.choice.a.line.003"
@@ -26498,6 +31942,10 @@
      "id": "p3.common.m10.b6.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.choice.b.line.003",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b6.choice.b"
+     },
      "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "lua",
      "textKey": "p3.common.m10.b6.choice.b.line.002"
@@ -26514,6 +31962,10 @@
      "id": "p3.common.m10.b6.choice.b.line.003",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.08",
+      "option": "p3.common.m10.b6.choice.b"
+     },
      "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "natsu",
      "textKey": "p3.common.m10.b6.choice.b.line.003"
@@ -26530,6 +31982,10 @@
      "id": "p3.common.m10.b6.choice.c.line.001",
      "kind": "dialogue",
      "next": "p3.common.m10.b6.choice.c.line.002",
+     "reactionOf": {
+      "gameCastID": "cast.01",
+      "option": "p3.common.m10.b6.choice.c"
+     },
      "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "saeyan",
      "textKey": "p3.common.m10.b6.choice.c.line.001"
@@ -26546,6 +32002,10 @@
      "id": "p3.common.m10.b6.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.common.m10.end.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.04",
+      "option": "p3.common.m10.b6.choice.c"
+     },
      "scene": "bg.library.reading_room.autumn_morning",
      "speaker": "lua",
      "textKey": "p3.common.m10.b6.choice.c.line.002"
@@ -26571,6 +32031,223 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "disappointment",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "flutter",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "hurt",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 0,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "moved",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "sulk",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "wariness",
+           "from": "wariness",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "wariness",
+           "given": 0,
+           "minAffection": 40
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "disappointment",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "flutter",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "hurt",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": 0,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "moved",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "sulk",
+           "given": 0,
+           "minAffection": 40
+          },
+          {
+           "base": 0,
+           "emotion": "wariness",
+           "from": "wariness",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "wariness",
+           "given": 0,
+           "minAffection": 40
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b6.choice.a",
        "next": "p3.common.m10.b6.choice.a.line.001",
        "requires": {
@@ -26610,6 +32287,65 @@
          }
         }
        ],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b6.choice.b",
        "next": "p3.common.m10.b6.choice.b.line.001",
        "requires": null,
@@ -26618,6 +32354,53 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.01": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.04": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        },
+        "cast.08": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.common.m10.b6.choice.c",
        "next": "p3.common.m10.b6.choice.c.line.001",
        "requires": null,
@@ -28820,6 +34603,10 @@
      "id": "p3.m16.meet.b1.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.m16.meet.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.16",
+      "option": "p3.m16.meet.b1.choice.a"
+     },
      "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "m16",
      "textKey": "p3.m16.meet.b1.choice.a.line.002"
@@ -28838,6 +34625,10 @@
      "id": "p3.m16.meet.b1.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.m16.meet.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.16",
+      "option": "p3.m16.meet.b1.choice.b"
+     },
      "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "m16",
      "textKey": "p3.m16.meet.b1.choice.b.line.002"
@@ -28856,6 +34647,10 @@
      "id": "p3.m16.meet.b1.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.m16.meet.b2.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.16",
+      "option": "p3.m16.meet.b1.choice.c"
+     },
      "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "m16",
      "textKey": "p3.m16.meet.b1.choice.c.line.002"
@@ -28874,6 +34669,29 @@
          "kind": "affection"
         }
        ],
+       "emotionShift": {
+        "cast.16": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.m16.meet.b1.choice.a",
        "next": "p3.m16.meet.b1.choice.a.line.001",
        "requires": null,
@@ -28888,6 +34706,29 @@
          "kind": "affection"
         }
        ],
+       "emotionShift": {
+        "cast.16": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "from": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          }
+         ]
+        }
+       },
        "id": "p3.m16.meet.b1.choice.b",
        "next": "p3.m16.meet.b1.choice.b.line.001",
        "requires": null,
@@ -28896,6 +34737,23 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.16": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.m16.meet.b1.choice.c",
        "next": "p3.m16.meet.b1.choice.c.line.001",
        "requires": null,
@@ -28946,6 +34804,10 @@
      "id": "p3.m16.meet.b2.choice.a.line.002",
      "kind": "dialogue",
      "next": "p3.m16.meet.end.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.16",
+      "option": "p3.m16.meet.b2.choice.a"
+     },
      "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "m16",
      "textKey": "p3.m16.meet.b2.choice.a.line.002"
@@ -28964,6 +34826,10 @@
      "id": "p3.m16.meet.b2.choice.b.line.002",
      "kind": "dialogue",
      "next": "p3.m16.meet.end.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.16",
+      "option": "p3.m16.meet.b2.choice.b"
+     },
      "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "m16",
      "textKey": "p3.m16.meet.b2.choice.b.line.002"
@@ -28982,6 +34848,10 @@
      "id": "p3.m16.meet.b2.choice.c.line.002",
      "kind": "dialogue",
      "next": "p3.m16.meet.end.line.001",
+     "reactionOf": {
+      "gameCastID": "cast.16",
+      "option": "p3.m16.meet.b2.choice.c"
+     },
      "scene": "bg.student_hall.lobby_booths.spring_dusk",
      "speaker": "m16",
      "textKey": "p3.m16.meet.b2.choice.c.line.002"
@@ -29000,6 +34870,53 @@
          "kind": "affection"
         }
        ],
+       "emotionShift": {
+        "cast.16": {
+         "rows": [
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "disappointment",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "flutter",
+           "from": "flutter",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "jealousy",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "moved",
+           "from": "moved",
+           "given": 0
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "sulk",
+           "given": -5
+          },
+          {
+           "base": -5,
+           "emotion": "hurt",
+           "from": "wariness",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.m16.meet.b2.choice.a",
        "next": "p3.m16.meet.b2.choice.a.line.001",
        "requires": null,
@@ -29014,6 +34931,52 @@
          "kind": "affection"
         }
        ],
+       "emotionShift": {
+        "cast.16": {
+         "rows": [
+          {
+           "base": 5,
+           "emotion": "moved",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "disappointment",
+           "from": "disappointment",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "flutter",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "jealousy",
+           "given": 5
+          },
+          {
+           "base": 5,
+           "emotion": "sulk",
+           "from": "sulk",
+           "given": 0
+          },
+          {
+           "base": 5,
+           "emotion": "moved",
+           "from": "wariness",
+           "given": 5
+          }
+         ]
+        }
+       },
        "id": "p3.m16.meet.b2.choice.b",
        "next": "p3.m16.meet.b2.choice.b.line.001",
        "requires": null,
@@ -29022,6 +34985,23 @@
       {
        "displayOrder": 2,
        "effects": [],
+       "emotionShift": {
+        "cast.16": {
+         "rows": [
+          {
+           "base": 0,
+           "from": "hurt",
+           "given": 0
+          },
+          {
+           "base": 0,
+           "emotion": "jealousy",
+           "from": "jealousy",
+           "given": -5
+          }
+         ]
+        }
+       },
        "id": "p3.m16.meet.b2.choice.c",
        "next": "p3.m16.meet.b2.choice.c.line.001",
        "requires": null,
@@ -29884,7 +35864,8 @@
   ],
   "quickEnding": {
    "minAffection": 80
-  }
+  },
+  "reactionSpeakers": 2
  },
  "scenes": {
   "bg.business_hall.auditorium.evening": "images/backgrounds/bg.business_hall.auditorium.evening.jpg",

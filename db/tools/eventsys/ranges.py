@@ -26,7 +26,7 @@ import csv
 import hashlib
 import io
 import json
-from . import event_table, rules, simulate
+from . import event_table, reach, rules, simulate
 from . import open as availability
 from .model import DESIGN, ROOT, cast_data, csv_rows, events, jsonl, prototype_data
 
@@ -256,6 +256,9 @@ def heroine_rows(tier_rule=None):
                          'speech_tiers': tier_rule_for(cid, mbti, relations.get(cid), reached,
                                                        event['monthKey'], table_row['gameEventID']),
                          'relation': relations.get(cid), 'input_hash': digest, 'calc_version': CALC_VERSION})
+            if scene['kind'] == 'entry':
+                # Her first meeting (heroine_short): nothing is carried in from an earlier event of hers.
+                rows[-1]['carry_in'] = reach.carry_in(None, '@main', mbti, (), ())
             if beat:
                 smallest, largest = beat_deltas(beat, '@main', mbti, gaps)
                 low, high = max(0, low + smallest), min(100, high + largest)
@@ -280,7 +283,7 @@ def calculate(event_data=None, tier_rule=None):
         entry[cid] = {'start': starts,
                       'high': _entries('opt', cid, starts[-1], 'optimistic', event_data),
                       'low': _entries('min', cid, starts[0], 'pessimistic', event_data)}
-    rows = []
+    rows, entry_state = [], {}
     for event in event_data:
         floor = availability.checkpoint(MONTH_LABEL[event['monthKey']])['presenceFloor'] or 0
         beats = {beat['beatID']: beat for beat in event['beats']}
@@ -295,6 +298,8 @@ def calculate(event_data=None, tier_rule=None):
             high = high_run['affection']
             if low > high:
                 raise ValueError(f'{event["eventID"]} {cid}: lower end {low} above upper end {high}')
+            entry_state[(event['eventID'], cid)] = {
+                'low': low, 'high': high, 'present': {True, bool(low_run and low_run['present'])}}
             for scene, kind in scenes[event['eventID']]:
                 beat = beats.get(scene)
                 focus = bool(beat) and beat.get('slots') == ['@focus']
@@ -321,6 +326,7 @@ def calculate(event_data=None, tier_rule=None):
                     if focus:
                         smallest, largest = min(smallest, 0), max(largest, 0)
                     low, high = max(0, low + smallest), min(100, high + largest)
+    add_carry_in(rows, event_data, entry_state, inverse, mbti)
     rows.extend(heroine_rows(tier_rule))   # heroine_short events of the event table: their own start values and digest
     rows.sort(key=lambda row: (row['event_id'], row['beat_id'], row['game_cast_id']))
     summary = {'rows': len(rows), 'inputHash': digest, 'gaps': sorted(gaps), 'relations': relations,
@@ -330,6 +336,25 @@ def calculate(event_data=None, tier_rule=None):
                                           for eid, run in value['high'].items()}}
                          for cid, value in entry.items()}}
     return {'rows': rows, 'summary': summary}
+
+
+def add_carry_in(result_rows, event_data, entry_state, inverse, mbti):
+    """Entry rows gain `carry_in` (generation-frame PR 2, F158): what the heroine can bring into this event from her
+    previous common event, the latest earlier one she can be present at (reach.carry_in: previous presence,
+    reachable conclusions and end emotions, from her entry range there). The event card's carryIn reads it. Packets
+    read only stages, tiers and the input hash of a row, so this field changes no packet or input hash."""
+    order = sorted(event_data, key=lambda event: event['date'])
+    ids = [event['eventID'] for event in order]
+    for row in result_rows:
+        if row['scene_kind'] != 'entry':
+            continue
+        cid = row['game_cast_id']
+        earlier = order[:ids.index(row['event_id'])]
+        previous = next((event for event in reversed(earlier) if (event['eventID'], cid) in entry_state), None)
+        state = entry_state.get((previous['eventID'], cid)) if previous else None
+        row['carry_in'] = reach.carry_in(previous, inverse[cid], mbti[cid],
+                                         (state['low'], state['high']) if state else (),
+                                         state['present'] if state else ())
 
 
 def rows():
