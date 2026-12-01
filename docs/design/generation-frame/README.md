@@ -548,3 +548,11 @@ Founder가 F149~F157을 확인했다(2026-11-30). 고침이 붙은 것은 고친
 
 - **구현(PR 11, 2026-12-01):** `db/prompts/manuscript_gate.v5.md`(v4 기준 그대로 + `emotionCells`·`emotionDefinitions`·`emotions`), `db/prompts/card_review.v3.md`(지적마다 `kind`: `emotion_fit`은 K102 메모), `db/tools/agentq/emotion_review.py`(칸 · 반영 · 거절 · Founder · 되돌리기 · 다시 하기), `agentq emotion list|revert|redo --event`. agentq가 `--seed-dir`을 `MIYEONSI_SEED_DIR`로 넘겨 규칙이 같은 시드의 고침을 읽는다. 저장소 시드에 쓰려면 기존 시드 권한(`MIYEONSI_SEED_AUTHORITY=db-seed`)이 필요하다. 시험 기록: [2026-12-01 감정 검토 Grok 시험](../../portfolio/2026-12-01-emotion-review-grok.md).
 - **알려진 한계:** 다시 쓴 카드는 그 비트의 다른 히로인 줄의 contextHash도 바꾼다(그 줄은 다음 관문에서 `CONTEXT_MISMATCH`로 다시 만들 대상이 된다). 고침이 게임 파일에 실리려면 `seed-scenes`·`yeardb export`를 다시 돌린다.
+
+## 20. 검토 한 번이 편집까지 한다 (F176, 2026-12-01)
+
+- **왜:** 줄 생성 뒤에 ④ 묶은 검토, ⑤ −5 줄의 Claude 두 번째 검토(F127 두 경로), ⑥ 읽기 v8이 따로 돌았다. Founder 2026-12-01: 「검토한번으로 줄이자. 그리고 바로 편집자가 처리가능하도록 말이야.」
+- **한 번:** `manuscript_gate.v6`(히로인 × 사건 1회, 생성과 같은 맥락 블록 1~6)가 한 답에서 줄마다 pass·fail과 축, 고칠 줄에는 편집자의 고친 줄(판마다 한 줄 통째, 의미·감정 방향·점수 방향 그대로, 읽기 v1·v8과 같은 규칙), 선택지 칸마다 감정 판정(F175)을 낸다.
+- **없앤 것:** v10 줄의 따로 읽기(`gate read`는 `READ_SKIPPED`, 한 줄을 다시 읽을 때만 `--unit candidate`), v10 −5 줄의 두 번째 경로(`review_state`가 v6 검토 하나로 판정). F127은 이 길에서 F176으로 대체(superseded)되고, v1~v9 줄에는 그대로다.
+- **기록:** 고친 줄은 `gate_reading`(prompt `manuscript_gate.v6`, read_unit `event`)에 원래 줄(후보 `lines`)과 함께 남아 사이트·대기열이 둘 다 보인다. 코드는 모양만 본다: 판이 다 있는지, 200자 이하, 자리 토큰 없음, 원래 줄과 다름(E009~E011, 아니면 `rejected:` 이유를 남기고 원래 줄 유지), 그리고 말투 검사(`revision_check`). 승인은 사람이 한다(⑦ Founder).
+- **다시 하기:** 감정 고침으로 카드를 다시 쓰면 그 비트의 모든 히로인 반응 줄을 다시 만들고 한 번 더 검토한다(Founder: 「이건 당연한 것」).
