@@ -29,6 +29,7 @@ python3 db/tools/agentq.py review recover               # 끝나지 않은 승�
 python3.14 -m db.tools.agentq.graph run --event ev.2024-04.m16.meet [--heroines cast.NN,..] [--canned DIR|--record DIR] [--dry-run]  # 줄 그래프: 사건 하나의 반응 대사 전부(LangGraph는 python3.14만)
 python3.14 -m db.tools.agentq.graph resume|status --event ID   # 사이트 결정 뒤 이어서 / 실행 보고
 python3 db/tools/agentq.py gate read [--reading-prompt editor_reading.v7|v6|v5|v3] [--workers N]   # 후보마다 읽기(기본 v7: v1의 글, 판마다 고친 줄; v3는 옛 span 길)
+python3 db/tools/agentq.py card gen --event p3.common.m07 [--beats b4,b5] [--fresh]   # 카드 단계; --beats는 그 비트의 선택지 카드만(승인된 사건 카드에 묶음), --fresh는 캐시 대신 다시 부름(앞 실행은 기록으로 남음)
 python3 db/tools/agentq.py gate read --batch               # 쓰지 않는 선택 길: 사건 한 번에 읽기(editor_reading.v4)
 python3 -m db.tools.eventsys validate|count|budget [--json]  # 사건 설계 검증·대사 칸·80점 예산 R1~R8 (계산기, 읽기만)
 python3 -m db.tools.eventsys ranges [--check|--json]  # 장면 × 히로인 단계 범위 → build/eventsys/stage_ranges.jsonl + data/stage_ranges_prototype.csv
