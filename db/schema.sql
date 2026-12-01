@@ -871,12 +871,14 @@ CREATE TABLE event_card (
 );
 
 -- One option card per decision beat, every present heroine: leadIn (copied from the event card's speech plan),
--- per option the player's act, fit, and per heroine what it asks, feel and why (body_json). Bound to the event card
--- by event_card_hash (cards.card_hash of the event card); a different hash means the option card is stale.
+-- per option the player's act, fit, and per heroine what it asks and why, with the rule facts copied in: ruleDelta,
+-- closedByFocus, reachableGiven and (option_card.v2, F173) the emotion the rules light for her and the reachable ones;
+-- v1 drafts had a model-written feel instead (body_json). Bound to the event card by event_card_hash (cards.card_hash
+-- of the event card); a different hash means the option card is stale.
 CREATE TABLE option_card (
   event_id         TEXT NOT NULL REFERENCES event_card(event_id) ON DELETE CASCADE,
   beat_id          TEXT NOT NULL,
-  contract         TEXT NOT NULL CHECK (contract = 'option_card.v1'),
+  contract         TEXT NOT NULL CHECK (contract IN ('option_card.v1', 'option_card.v2')),
   body_json        TEXT NOT NULL CHECK (json_valid(body_json) AND json_type(body_json) = 'object'),
   event_card_hash  TEXT NOT NULL CHECK (event_card_hash LIKE 'sha256:%'),
   provenance_json  TEXT NOT NULL CHECK (json_valid(provenance_json) AND json_type(provenance_json) = 'object'),

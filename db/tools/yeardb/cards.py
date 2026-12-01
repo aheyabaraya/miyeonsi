@@ -1,13 +1,18 @@
-"""Generation-frame cards: the event_card.v1 / option_card.v1 contracts and their deterministic checks (F152, F158).
+"""Generation-frame cards: the event_card.v1 / option_card.v2 contracts and their deterministic checks (F152, F158, F173).
 
 docs/design/generation-frame/README.md sections 5.1, 5.2, 5.4 and 11. One module, two callers:
   - `yeardb check` (core.check_rules) runs `check_seed_cards` on the approved cards in the seed tables `event_card` and
-    `option_card`: contract version, field values, hash binding and the feel/ruleDelta direction inside each card;
+    `option_card`: contract version, field values and hash binding inside each card (v1 also the feel/ruleDelta
+    direction);
   - the agent queue (db/tools/agentq/cards.py) runs `check_card` on every draft before it can be approved, and adds the
     checks that need the repository (stale skeleton/scenes/manuscript hashes, live rule values, calculator carryIn).
 
-Cards never set a score. `ruleDelta`, `closedByFocus` and `reachableGiven` are read-only copies of the score rule
-(eventsys rules.score); a card only explains them. The checks here are pure: they read the card dicts and the seed
+Cards never set a score or an emotion. `ruleDelta`, `closedByFocus`, `reachableGiven`, `emotion` and
+`reachableEmotions` are read-only copies of the score rule (eventsys rules.score, reach.option_facts); a card only
+explains them. option_card.v2 (F173, Founder 2026-12-01) replaced v1's model-written `feel` (comfortable / neutral /
+burden, a three-value copy of ruleDelta) by the emotion the rules light for her (`emotion`: one of the seven emotions
+or `none`) and the emotions she can light from the states she can carry in (`reachableEmotions`). v1 cards stay
+checkable (the drafts made before v2); new cards are v2. The checks here are pure: they read the card dicts and the seed
 skeleton rows, never the model, the network or the repository files.
 
 A card (the dict a draft holds) is the contract fields plus optional `provenance` / `status`. The card hash is the
@@ -20,8 +25,10 @@ import json
 import re
 
 EVENT_CARD = 'event_card.v1'
-OPTION_CARD = 'option_card.v1'
-CONTRACTS = (EVENT_CARD, OPTION_CARD)
+OPTION_CARD = 'option_card.v2'
+OPTION_CARD_V1 = 'option_card.v1'
+OPTION_CONTRACTS = (OPTION_CARD_V1, OPTION_CARD)
+CONTRACTS = (EVENT_CARD,) + OPTION_CONTRACTS
 NOT_HASHED = ('provenance', 'status')
 
 FEELS = ('comfortable', 'neutral', 'burden')
@@ -29,6 +36,13 @@ FEEL_DELTA = {'comfortable': 5, 'neutral': 0, 'burden': -5}
 FITS = ('ok', 'tangled', 'off_scene')
 CONCLUSIONS = ('good', 'same', 'bad')
 EMOTIONS = ('sulk', 'jealousy', 'hurt', 'disappointment', 'wariness', 'flutter', 'moved')
+NO_EMOTION = 'none'
+CARD_EMOTIONS = EMOTIONS + (NO_EMOTION,)
+# per heroine of an option: what the model writes, then the read-only rule facts
+HEROINE_KEYS_V1 = ('asks', 'feel', 'why', 'ruleDelta', 'closedByFocus', 'reachableGiven')
+HEROINE_KEYS = ('asks', 'why', 'ruleDelta', 'closedByFocus', 'reachableGiven', 'emotion', 'reachableEmotions')
+RULE_FACTS_V1 = ('ruleDelta', 'closedByFocus', 'reachableGiven')
+RULE_FACTS = RULE_FACTS_V1 + ('emotion', 'reachableEmotions')
 STAGES = (0, 20, 40, 60, 80)
 SLOT_SPEAKERS = ('@main', '@a', '@b')
 NARRATOR = 'narrator'
@@ -122,7 +136,7 @@ def seed_row(card, provenance):
         for column, key in EVENT_HASH_COLUMNS:
             row[column] = card[key]
         return 'event_card', row
-    if contract == OPTION_CARD:
+    if contract in OPTION_CONTRACTS:
         body = {k: v for k, v in card.items() if k not in NOT_HASHED + ('contract', 'eventCardHash')}
         return 'option_card', {'event_id': card['gameEventID'], 'beat_id': card['beatID'], 'contract': contract,
                                'body_json': body, 'event_card_hash': card['eventCardHash'],
@@ -364,12 +378,14 @@ def _delta_feels(delta):
 
 
 def check_option_card(card, event_card=None):
-    """Deterministic checks of one option_card.v1 dict; with its event card, the binding and leadIn checks too."""
+    """Deterministic checks of one option card (v2, or a v1 draft); with its event card, the binding and leadIn checks
+    too. Whether `emotion` / `reachableEmotions` equal what the rules compute now is the repository check (C012)."""
     out = []
     if not _keys(out, 'card', card, OPTION_KEYS, OPTIONAL_KEYS):
         return out
-    if card['contract'] != OPTION_CARD:
+    if card['contract'] not in OPTION_CONTRACTS:
         out.append(finding('C001', FAIL, 'contract', f'expected {OPTION_CARD}'))
+    v1 = card['contract'] == OPTION_CARD_V1
     for key in ('gameEventID', 'beatID', 'choiceID', 'eventCardHash'):
         _need_text(out, key, card[key], card_text=False)
     option_ids = card['optionIDs'] if isinstance(card['optionIDs'], list) else []
@@ -409,10 +425,20 @@ def check_option_card(card, event_card=None):
             out.append(finding('C010', FAIL, where + '.heroines', 'every option lists the same heroines'))
         for cid, part in heroines.items():
             w = f'{where}.heroines.{cid}'
-            if not _keys(out, w, part, ('asks', 'feel', 'why', 'ruleDelta', 'closedByFocus', 'reachableGiven')):
+            if not _keys(out, w, part, HEROINE_KEYS_V1 if v1 else HEROINE_KEYS):
                 continue
             _need_text(out, w + '.asks', part['asks'])
             _need_text(out, w + '.why', part['why'])
+            if not v1:
+                _check_rule_facts(out, w, part)
+                if part['emotion'] not in CARD_EMOTIONS:
+                    out.append(finding('C005', FAIL, w + '.emotion', f'{part["emotion"]!r} not in {CARD_EMOTIONS}'))
+                lights = part['reachableEmotions']
+                if not isinstance(lights, list) or not lights or not set(lights) <= set(CARD_EMOTIONS) \
+                        or len(set(lights)) != len(lights):
+                    out.append(finding('C005', FAIL, w + '.reachableEmotions',
+                                       f'needs a non-empty list of distinct values from {CARD_EMOTIONS}'))
+                continue
             if part['feel'] not in FEELS:
                 out.append(finding('C002', FAIL, w + '.feel', f'{part["feel"]!r} not in {FEELS}'))
                 continue
@@ -433,6 +459,16 @@ def check_option_card(card, event_card=None):
     if event_card is not None:
         out.extend(check_binding(card, event_card))
     return out
+
+
+def _check_rule_facts(out, w, part):
+    if not isinstance(part['closedByFocus'], bool):
+        out.append(finding('C001', FAIL, w + '.closedByFocus', 'needs true or false'))
+    given = part['reachableGiven']
+    if not isinstance(given, list) or not set(given) <= {-5, 0, 5}:
+        out.append(finding('C002', FAIL, w + '.reachableGiven', 'needs a list of -5, 0, 5'))
+    if _delta_feels(part['ruleDelta']) is None:
+        out.append(finding('C002', FAIL, w + '.ruleDelta', f'{part["ruleDelta"]!r} is not a rule value'))
 
 
 def check_binding(option_card, event_card):
@@ -468,7 +504,7 @@ def check_card(card, event_card=None):
     contract = card.get('contract') if isinstance(card, dict) else None
     if contract == EVENT_CARD:
         return check_event_card(card)
-    if contract == OPTION_CARD:
+    if contract in OPTION_CONTRACTS:
         return check_option_card(card, event_card)
     return [finding('C001', FAIL, 'contract', f'unknown card contract {contract!r}')]
 

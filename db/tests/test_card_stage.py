@@ -20,7 +20,6 @@ from db.tools.yeardb import cards as contract  # noqa: E402
 EXECUTION = {'host': 'native-grok', 'provider': 'grok', 'model': 'grok-4.6', 'effort': 'xhigh'}
 JULY, MOA = 'p3.common.m07', 'p3.m16.meet'
 B2, B3 = f'{JULY}.b2', f'{JULY}.b3'
-FEEL = {5: 'comfortable', 0: 'neutral', -5: 'burden', '+5 if memory on else 0': 'comfortable'}
 
 
 def fake_reply(prompt_text, flags=None):
@@ -57,14 +56,15 @@ def fake_reply(prompt_text, flags=None):
                 tangled = o['optionID'] == f'{B3}.choice.b'
                 heroines = {}
                 for cid, f in o['rule'].items():
-                    feel = 'neutral' if f['closedByFocus'] else FEEL[f['ruleDelta']]
-                    heroines[cid] = {'asks': '같이 할지 묻는다.', 'feel': feel, 'why': '그 자리에서 그렇다.'}
+                    assert {'emotion', 'reachableEmotions'} <= set(f)          # the rules' emotion is a given fact
+                    heroines[cid] = {'asks': '같이 할지 묻는다.', 'why': '그 자리에서 그렇다.'}
                 opts.append({'optionID': o['optionID'], 'playerAct': '모두에게 말한다.',
                              'fit': 'tangled' if tangled else 'ok',
                              'fitReason': '셋이 있는 자리에서 「우리」가 누구인지 모호하다.' if tangled else None,
                              'heroines': heroines})
             beats.append({'beatID': b['beatID'], 'options': opts})
-        return dict(head, kind='option_cards', beats=beats)
+        assert [e['id'] for e in packet['emotionDefinitions']][-1] == 'none'
+        return dict(head, outputSchemaVersion=2, kind='option_cards', beats=beats)
     if prompt_text.startswith('# Card review'):
         out = [{'card': 'event', 'verdict': 'pass', 'issues': []}]
         for oc in packet['optionCards']:
