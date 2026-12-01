@@ -118,7 +118,7 @@ class GateContext(lc.LineContext):
         reviews = self.rows('SELECT r.*, c.context_hash AS gen_ch, c.script_hash AS gen_sh, c.cast_id FROM gate_review r '
                             'JOIN candidate c ON c.candidate_id=r.candidate_id')
         self.assertTrue(reviews)
-        self.assertEqual({r['prompt_id'] for r in reviews}, {'manuscript_gate.v6'})   # F176: v5 + the editor's revision
+        self.assertEqual({r['prompt_id'] for r in reviews}, {'manuscript_gate.v7'})   # F176 + the word-choice rule
         self.assertTrue(all(r['context_hash'] == r['gen_ch'] and r['script_hash'] == r['gen_sh'] for r in reviews))
         # the review prompt carries the same script and the same context blocks the generation read
         prompts = dict(route.gate_prompts)
@@ -137,7 +137,7 @@ class GateContext(lc.LineContext):
         conn = store.open_agent_db(self.ctx.agent_db)
         try:
             cand = conn.execute('SELECT * FROM candidate WHERE rule_delta=0 LIMIT 1').fetchone()
-            self.assertEqual(gate.current_review_prompt(conn, cand), 'manuscript_gate.v6')
+            self.assertEqual(gate.current_review_prompt(conn, cand), 'manuscript_gate.v7')
             self.assertEqual(gate.review_state(conn, cand)['status'], 'pass')
         finally:
             conn.close()

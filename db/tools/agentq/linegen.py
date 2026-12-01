@@ -5,7 +5,8 @@ relationRead (one line: how she stands toward the player in this event), her bod
 (entry_line), her reactions with their variants (stage, given) and her conclusions (only when empty). The model reads
 two inputs, situation and personality, as the seven blocks of line_context.v1, outermost (shared) first:
 
-  1 contract      the role-play frame, the reaction forms (contract data), the output format (template text)
+  1 contract      the role-play frame, the reaction forms (contract data), the word-choice rule of the model-context
+                  pack (wordChoice, Founder 2026-12-01), the output format (template text)
   2 personality   the persona digest (type-document sections) and the voice profile
   3 relation      the F134 table (five rows, the same for everyone) + her relation kind, the month and her stage range
                   in this event: data only, no sentence (F151)
@@ -34,7 +35,8 @@ from .hashing import AgentqError, FormatError, canonical, input_hash, sha256_byt
 from . import cardgen, cards, contracts, output, packet as packetmod, runner, scriptgen, store, variants
 from .cards import contract
 
-PROMPT_ID = 'heroine_reaction.v10'
+PROMPT_ID = 'heroine_reaction.v11'          # v10 + the word-choice rule in block 1 (Founder 2026-12-01)
+LEGACY_PROMPT_IDS = ('heroine_reaction.v10',)   # earlier line-context prompts: their lines still go to the gates' context
 CONTEXT_ID = 'line_context.v1'
 OUTPUT_SCHEMA = 5
 PACKET_SCHEMA = 10
@@ -413,7 +415,8 @@ def request_block(cells):
 
 def build_blocks(ctx, frame, cid, cells, drafts, assets, beats=None):
     return {
-        'contract': {'contextID': CONTEXT_ID, 'reactionForms': REACTION_FORMS, 'outputSchemaVersion': OUTPUT_SCHEMA},
+        'contract': {'contextID': CONTEXT_ID, 'reactionForms': REACTION_FORMS, 'outputSchemaVersion': OUTPUT_SCHEMA,
+                     'wordChoice': cardgen.word_choice()},
         'personality': {'persona': {'id': assets['persona']['id'], 'version': assets['persona']['version'],
                                     'text': assets['persona']['text']},
                         'voice': {'id': assets['voice']['id'], 'version': assets['voice']['version'],
@@ -443,6 +446,7 @@ def render(template, blocks, h):
     dump = lambda v: json.dumps(v, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
     return (template.replace('{{name}}', blocks['request']['name'])
             .replace('{{reactionForms}}', dump(blocks['contract']['reactionForms']))
+            .replace('{{wordChoice}}', blocks['contract']['wordChoice']['text'])
             .replace('{{persona}}', blocks['personality']['persona']['text'])
             .replace('{{voice}}', blocks['personality']['voice']['text'])
             .replace('{{relation}}', dump(blocks['relation']))

@@ -629,7 +629,7 @@ def to_scene_packet(conn, packet, beat, cast, scene_id, model_context=False, sco
     # The pinned editing rules of the model-context pack (docs/design/model-context/editing-rules.md): the one source of
     # the rules the writer keeps (-5 hurt, speech level per tier, word choice). The prompt points at them.
     if model_context:
-        block['modelContext'] = contracts.tools_module('modelctx').block(('rules.editing',))
+        block['modelContext'] = contracts.tools_module('modelctx').block(('rules.editing', 'rules.wording'))
     # Relation source (db/voice/relations.json): the relation, first-meeting state and base tier for this cast
     # and month. The base tier goes first in speechTiers, so the approved/promoted row's base_tier follows the
     # relation timeline (5월 루아: casual base, polite variant, F42) instead of the fixed polite-first order.

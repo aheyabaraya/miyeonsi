@@ -32,7 +32,10 @@ SOURCES = [
     ('rules.calendar', 'calendar-entry', 'db/seed/calendar_entry.jsonl', '달력 항목.'),
     ('rules.editing', 'editing-rules', 'docs/design/model-context/editing-rules.md',
      '고치는 규칙: 국소 수정, 행동 유지(같은 행동의 낱말만), 모든 판에 같은 수정, 초안 우선, 낱말 고르기, −5 서운함. '
-     '편집자 읽기와 반응 생성이 같은 글을 읽는다.'),
+     '편집자 읽기와 반응 생성이 같은 글을 읽는다. 낱말 고르기(E6)는 word-choice를 가리킨다.'),
+    ('rules.wording', 'word-choice', 'docs/design/model-context/word-choice.md',
+     '낱말 고르기 하나의 규칙(2026-12-01 Founder): 사람들이 그 순간 실제로 부르는 명사, 흔한 외래어, 동사, 높임. '
+     '생성 틀의 카드·본문 계획·선택지 카드·카드 검토·대사·검토가 모두 이 글을 읽는다.'),
     ('personas', 'mbti-readme', 'docs/research/mbti/types/README.md', '유형 문서 틀과 근거 표시.'),
 ] + [('personas', f'mbti.{t}', f'docs/research/mbti/types/{t}.md', '유형 문서(성격·말버릇 근거).')
      for t in ('ENFJ', 'ENFP', 'ENTJ', 'ENTP', 'ESFJ', 'ESFP', 'ESTJ', 'ESTP',
@@ -100,6 +103,23 @@ def block(groups):
     return {'packHash': doc['packHash'], 'groups': sorted(groups),
             'pinned': [{'id': e['id'], 'sha256': e['sha256']} for e in doc['sources'] if e['group'] in groups],
             'rules': rules}
+
+
+def rule(source_id):
+    """One pinned source as a packet value: {id, sha256, text}. A prompt that carries one rule (the word-choice rule
+    of the generation frame) puts this in what its input hash covers, so a changed rule makes a new call. Refuses a
+    drifted pack, like `load`."""
+    problems = check()
+    if problems:
+        raise SystemExit('MODELCTX_DRIFT ' + '; '.join(problems))
+    doc = json.loads(INDEX.read_text(encoding='utf-8'))
+    entry = next((e for e in doc['sources'] if e['id'] == source_id), None)
+    if entry is None:
+        raise SystemExit(f'MODELCTX_UNKNOWN {source_id}')
+    return {'id': entry['id'], 'sha256': entry['sha256'], 'text': (ROOT / entry['path']).read_text(encoding='utf-8')}
+
+
+WORD_CHOICE = 'word-choice'      # the source every generation-frame prompt that writes or checks Korean text carries
 
 
 def main(argv):
