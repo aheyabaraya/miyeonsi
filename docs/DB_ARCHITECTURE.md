@@ -454,6 +454,10 @@ agent DB: **(구현됨, PR 2)** 판 3 → 4. `card_candidate`(더하기), `candi
 
 EV35를 실제 게임에서 켠 것(`rules.reactionSpeakers` = 2, 반응 줄 `reactionOf`)은 규칙 지문을 바꾼다. 그래서 새얀 구조 `f1095099…`(main)·`f24b964a…`(PR #59) → `e6b2f600…`를 검토된 `mapped` 이전 줄(`rulesPolicy: applyForward`, ID 바뀜 없음)로 옮긴다. 루아 슬라이스는 `reactionSpeakers`를 빼서 `c5339091…` 그대로다.
 
+## 3-3e 감정 고침 `emotion_override` (F175, 생성 틀 PR 10, 시드 판 20)
+
+선택지 × 히로인 칸의 감정 고침이다. option_id → `choice_option`, cast_id → `cast`, emotion_id → `emotion` 또는 NULL(명시 none), run_id, reason, applied_at. 기본 키는 option_id × cast_id다. 마이그레이션 019가 빈 표를 만든다. agentq 묶은 검토(`manuscript_gate.v5`)의 자동 반영만 쓰고, `eventsys/emotion_override`가 읽어 `rules.score`에 넘긴다(다른 모든 태그보다 먼저, 점수는 그대로). 내보내기 경로 분류는 production-only다. 게임은 결과인 `emotionShift`와 반응 줄 감정을 읽는다. 기록과 되돌리기는 agent DB `emotion_correction`(PR 11)에 있다.
+
 ## 3-4 등록 명령이 쓰는 표와 다시 만드는 것 (2026-11-28)
 
 `python3 -m db.tools.register`가 쓰는 정본: `docs/design/scene-fill/event-table.json`(사건 표), `db/tools/eventsys/fixtures/heroine.events.json`(템플릿), `docs/design/scene-fill/lines/<eventID>.json`(줄 껍데기), `db/voice/relations.json`(관계 원본), `db/agent_registry.json`(말투 행), 배역을 더할 때 시드 7표(`cast`·`cast_member_assignment`·`cast_asset`·`speaker`·`actor_layout`·`initial_profile_affection`·`asset_revision`/`asset`)와 저장 호환(`save_migrations.json`, `save_structures/`). 정본 도구로 다시 만드는 것: `score-table.json`, `stage_ranges_prototype.csv`, `docs/design/model-context/index.json`, 말투 보고, `db/personas/`, `year.json`·배우 파일 등 게임 자료. 시드 쓰기는 `relgen.seed_casts`(그 배역이 이미 시드에 있으면 건드리지 않음) 하나이고, 배우 파일 목록(`yeardb.paths.ACTOR_RUNTIME_FILES`)은 `actor_layout` 시드에서 나온다. 사건 상태는 시드·장면 파일에서 `eventsys event-table`이 센다: `registered`(껍데기) → `scenes` → `seeded`.

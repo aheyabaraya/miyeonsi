@@ -15,7 +15,7 @@ ASSET_TABLES = {
 RULE_TABLES = {
     'rule_pole_affection', 'rule_event_outcome', 'rule_dropout', 'rule_quick_ending', 'emotion',
     'mbti_affinity', 'ruleset', 'effect', 'condition',
-    'registry_import', 'situation_tag', 'option_intent', 'type_trap',
+    'registry_import', 'situation_tag', 'option_intent', 'type_trap', 'emotion_override',
 }
 # Tables whose rows build game structure (IDs, order, flow). Their ID and FK matches are classified by the matched
 # column's DB-10 class (export_paths: EXPORT_PATHS x save_contract.FIELD_CLASSES), like the mixed tables below.

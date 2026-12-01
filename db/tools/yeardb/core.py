@@ -40,7 +40,7 @@ CONTENT_TABLES = [
     'cast_info_reveal', 'route', 'route_milestone', 'calendar_entry', 'calendar_slot', 'event',
     'template_beat',
     'event_prerequisite', 'event_cast_binding', 'choice', 'choice_option',
-    'beat_option_authored', 'beat_option_memory',
+    'beat_option_authored', 'beat_option_memory', 'emotion_override',
     'condition', 'event_line', 'line_variant', 'event_callback', 'effect',
     'event_open_alt', 'event_presence_rule', 'event_slot_candidate',
     'relationship_checkpoint', 'event_outcome_line', 'event_memory_flag',

@@ -63,6 +63,9 @@ EXPORT_PATHS = {
     'type_trap': {c: PRODUCTION_ONLY for c in ('trap_id', 'mbti', 'situation_tag_id', 'intent_id', 'delta', 'emotion_tag',
                                                'type_doc_ref', 'evidence', 'hint_text_key', 'journal_text_key',
                                                'hint_text_draft', 'journal_text_draft')},
+    # F175: the batch review's emotion corrections (rule input: reach the game through emotionShift and reaction tags).
+    'emotion_override': {c: PRODUCTION_ONLY for c in ('option_id', 'cast_id', 'emotion_id', 'run_id', 'reason',
+                                                      'applied_at')},
     'scene': {'scene_id': ('scenes.*',), 'asset_id': ('scenes.*',), 'sort_order': ORDER},
     'speaker': {'speaker_id': ('speakers.*.name',) + _lines('speaker'), 'name': ('speakers.*.name',),
                 'actor_id': ('speakers.*.actorID',), 'sort_order': ORDER, 'name_color': ('speakers.*.nameColor',)},
