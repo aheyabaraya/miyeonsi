@@ -1003,7 +1003,7 @@ def record_decision(ctx, conn, cand_id, decision, edits=None, note=None, over_au
     cand = store.require_candidate(conn, cand_id)
     if cand['review_status'] not in ('pending', 'approved'):
         raise AgentqError('G031', f'decision refused for candidate {cand_id}: status is {cand["review_status"]}')
-    review = _latest_review(conn, cand_id)
+    review = _latest_review(conn, cand_id, prompt=current_review_prompt(conn, cand))
     if review is None:
         raise AgentqError('G032', f'decision refused for candidate {cand_id}: no automatic review yet (gate review)')
     lines_json = voice = None

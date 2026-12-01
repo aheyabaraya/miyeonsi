@@ -110,6 +110,20 @@ class GateContext(lc.LineContext):
         finally:
             conn.close()
 
+    def test_decide_reads_the_v10_review(self):
+        """A v10 line's human decision reads the review made with its own gate prompt, not the v1-v9 one."""
+        code, out, _route = self.run_gate(gate.cmd_review, event=JULY)
+        self.assertEqual(code, 0, out)
+        cid = self.rows("SELECT candidate_id FROM gate_review WHERE verdict='pass' ORDER BY review_id LIMIT 1")[0]['candidate_id']
+        conn = store.open_agent_db(self.ctx.agent_db)
+        try:
+            with store.transaction(conn):
+                gate.record_decision(self.ctx, conn, cid, 'pass', note='test')
+            row = conn.execute('SELECT decision FROM gate_decision WHERE candidate_id=?', (cid,)).fetchone()
+        finally:
+            conn.close()
+        self.assertEqual(row['decision'], 'pass')
+
     def test_review_reads_the_generation_context(self):
         code, out, route = self.run_gate(gate.cmd_review, event=JULY)
         self.assertEqual(code, 0, out)
