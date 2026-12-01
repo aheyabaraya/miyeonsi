@@ -70,7 +70,7 @@ def fake_reply(prompt_text, flags=None):
         for oc in packet['optionCards']:
             issue = (flags or {}).get(oc['beatID'])
             out.append({'card': oc['beatID'], 'verdict': 'flag' if issue else 'pass',
-                        'issues': [{'where': 'options[0].heroines', 'issue': issue}] if issue else []})
+                        'issues': [{'where': 'options[0].heroines', 'kind': 'other', 'issue': issue}] if issue else []})
         return dict(head, kind='card_review', cards=out)
     raise AssertionError('unknown prompt')
 

@@ -39,8 +39,11 @@ def fake_review(prompt, fail_ids=()):
              for c in cands if c['candidateID'] in fail_ids]
     verdicts = [{'lineID': c['lineID'], 'verdict': 'fail' if c['candidateID'] in fail_ids else 'pass',
                  'score': 2 if c['candidateID'] in fail_ids else 4, 'note': '시험용 판정.'} for c in cands]
-    return {'outputSchemaVersion': 4, 'kind': 'manuscript_gate', 'packetHash': h, 'eventID': ev, 'castID': cid,
-            'flowNote': '흐름이 이어진다.', 'flags': flags, 'verdicts': verdicts}
+    cells = json.loads(prompt.split('## emotionCells\n', 1)[1].split('\n\n## emotionDefinitions', 1)[0])
+    emotions = [{'optionID': c['optionID'], 'verdict': 'keep', 'emotion': c['emotion'], 'reason': '장면과 맞는다.'}
+                for c in cells]
+    return {'outputSchemaVersion': 5, 'kind': 'manuscript_gate', 'packetHash': h, 'eventID': ev, 'castID': cid,
+            'flowNote': '흐름이 이어진다.', 'flags': flags, 'verdicts': verdicts, 'emotions': emotions}
 
 
 def fake_reading(prompt, revise_ids=()):
@@ -115,7 +118,7 @@ class GateContext(lc.LineContext):
         reviews = self.rows('SELECT r.*, c.context_hash AS gen_ch, c.script_hash AS gen_sh, c.cast_id FROM gate_review r '
                             'JOIN candidate c ON c.candidate_id=r.candidate_id')
         self.assertTrue(reviews)
-        self.assertEqual({r['prompt_id'] for r in reviews}, {'manuscript_gate.v4'})
+        self.assertEqual({r['prompt_id'] for r in reviews}, {'manuscript_gate.v5'})   # F175: v4 + emotion verdicts
         self.assertTrue(all(r['context_hash'] == r['gen_ch'] and r['script_hash'] == r['gen_sh'] for r in reviews))
         # the review prompt carries the same script and the same context blocks the generation read
         prompts = dict(route.gate_prompts)
@@ -134,7 +137,7 @@ class GateContext(lc.LineContext):
         conn = store.open_agent_db(self.ctx.agent_db)
         try:
             cand = conn.execute('SELECT * FROM candidate WHERE rule_delta=0 LIMIT 1').fetchone()
-            self.assertEqual(gate.current_review_prompt(conn, cand), 'manuscript_gate.v4')
+            self.assertEqual(gate.current_review_prompt(conn, cand), 'manuscript_gate.v5')
             self.assertEqual(gate.review_state(conn, cand)['status'], 'pass')
         finally:
             conn.close()
@@ -219,8 +222,8 @@ class GateContext(lc.LineContext):
         packet = {'eventID': JULY, 'castID': 'cast.01',
                   'candidates': [{'lineID': 'cand.1', 'candidateID': 1, 'lines': {'casual': '응.'}},
                                  {'lineID': 'cand.2', 'candidateID': 2, 'lines': {'casual': '그래.'}}]}
-        good = {'outputSchemaVersion': 4, 'kind': 'manuscript_gate', 'packetHash': 'h', 'eventID': JULY,
-                'castID': 'cast.01', 'flowNote': '이어진다.',
+        good = {'outputSchemaVersion': 5, 'kind': 'manuscript_gate', 'packetHash': 'h', 'eventID': JULY,
+                'castID': 'cast.01', 'flowNote': '이어진다.', 'emotions': [],
                 'flags': [{'lineID': 'cand.1', 'axis': 'relation', 'fit': 'weak', 'reason': '조금 멀다.'}],
                 'verdicts': [{'lineID': 'cand.1', 'verdict': 'pass', 'score': 3, 'note': '약함.'},
                              {'lineID': 'cand.2', 'verdict': 'pass', 'score': 4, 'note': '좋음.'}]}
@@ -263,6 +266,11 @@ class GateContext(lc.LineContext):
             self.assertIn(line.split('ruleDelta +5: ')[-1], v3)
             self.assertIn(line.split('ruleDelta +5: ')[-1], v4)
         self.assertIn('in one of the reaction forms of block 1, not by naming the feeling', v4)   # the -5 list
+        v5 = (prompts / 'manuscript_gate.v5.md').read_text(encoding='utf-8')    # F175: v4 + emotion verdicts only
+        for line in kept:
+            self.assertIn(line.split('ruleDelta +5: ')[-1], v5)
+        self.assertIn('in one of the reaction forms of block 1, not by naming the feeling', v5)
+        self.assertIn('## emotionCells', v5)
         self.assertNotIn('(hesitation, pulling back, a small push-back, a changed plan, going quiet)', v4)
         v7 = (prompts / 'editor_reading.v7.md').read_text(encoding='utf-8')
         v8 = (prompts / 'editor_reading.v8.md').read_text(encoding='utf-8')

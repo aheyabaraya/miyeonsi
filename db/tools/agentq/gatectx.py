@@ -26,8 +26,9 @@ from .hashing import AgentqError, FormatError, canonical, input_hash, sha256_byt
 from . import asidegen, contracts, linegen, linereview, output, packet as packetmod, runner, store, variants
 from .seedwrite import effective_lines
 
-GATE_ID = 'manuscript_gate.v4'
-GATE_SCHEMA = 4
+GATE_ID = 'manuscript_gate.v5'     # F175 (PR 11): v4 + `emotions`, the emotion verdict of every option cell of hers
+GATE_SCHEMA = 5
+EMOTION_VERDICTS = ('keep', 'change')
 GATE_AXES = linereview.GATE_AXES + ('situation', 'relation')
 READING_ID = 'editor_reading.v8'
 READING_SCHEMA = 8
@@ -304,12 +305,16 @@ def render(template, g, packet_extra, h):
             .replace('{{voice}}', b['personality']['voice']['text'])
             .replace('{{relation}}', dump(b['relation'])).replace('{{eventCard}}', dump(b['eventCard']))
             .replace('{{optionCards}}', dump(b['optionCards'])).replace('{{script}}', b['script'])
+            .replace('{{emotionCells}}', dump(packet_extra.get('emotionCells', [])))
+            .replace('{{emotionDefinitions}}', dump(packet_extra.get('emotionDefinitions', [])))
             .replace('{{candidates}}', dump(packet_extra['candidates'])).replace('{{inputHash}}', h))
 
 
 def _bundle(g, prompt_id, prompt_bytes, schema, execution, unit=None):
     packet = {'contextHash': g['contextHash'], 'scriptHash': g['scriptHash'], 'eventID': g['event'],
               'castID': g['castID'], 'blocks': g['blocks'], 'candidates': g['items']}
+    if 'emotionCells' in g:      # review v5 (F175)
+        packet.update({'emotionCells': g['emotionCells'], 'emotionDefinitions': g['emotionDefinitions']})
     bundle = {'packet': packet, 'prompt': {'templateID': prompt_id, 'sha256': sha256_bytes(prompt_bytes)},
               'outputSchemaVersion': schema, 'execution': execution}
     if unit:
@@ -348,14 +353,17 @@ def _receipt_text(ctx, got, execution):
 # ------------------------------------------------------------------------------------------------ review v4
 
 def validate_review(text, packet, h):
-    """manuscript_gate v4 reply: the v2 reply of linereview.validate_review plus castID and the axes `situation`
+    """manuscript_gate v5 reply: the v2 reply of linereview.validate_review plus castID, the axes `situation`
     (the line answers what the option card asks of her, or says the turn's gist) and `relation` (it fits the
-    relationship name of its cell and her relationRead). Same L-codes. The reply is read like a generation reply
-    (cardgen.parse_reply: a short line before the object is allowed)."""
+    relationship name of its cell and her relationRead), and `emotions` (F175): one verdict per emotion cell, in
+    order. Shape only: keep names the cell's emotion, change names another of the seven or none; whether that emotion
+    allows the cell's score is checked when it is applied (emotion_review.apply records a rejection). Same L-codes.
+    The reply is read like a generation reply (cardgen.parse_reply: a short line before the object is allowed)."""
     obj = linegen.cardgen.parse_reply(text)
-    keys = {'outputSchemaVersion', 'kind', 'packetHash', 'eventID', 'castID', 'flowNote', 'flags', 'verdicts'}
+    keys = {'outputSchemaVersion', 'kind', 'packetHash', 'eventID', 'castID', 'flowNote', 'flags', 'verdicts',
+            'emotions'}
     if not isinstance(obj, dict) or set(obj) != keys:
-        raise FormatError('L002', 'manuscript gate v4 shape mismatch')
+        raise FormatError('L002', 'manuscript gate v5 shape mismatch')
     if obj['outputSchemaVersion'] != GATE_SCHEMA or obj['kind'] != linereview.GATE_KIND:
         raise FormatError('L003', 'unsupported manuscript gate version or kind')
     if obj['packetHash'] != h:
@@ -381,19 +389,40 @@ def validate_review(text, packet, h):
             raise FormatError('L010', f'duplicate flag {f["lineID"]} {f["axis"]}')
         seen.add((f['lineID'], f['axis']))
     linereview._validate_verdicts(obj, ids)
+    _validate_emotions(obj['emotions'], packet.get('emotionCells', []))
     return obj
 
 
-def review(ctx, rows, canned=None, record_dir=None, timeout=None, workers=1, execution=None):
-    """manuscript_gate.v4 over v10 candidates without a v4 review of their current lines on this route: one call per
-    heroine x event. Returns {'runs', 'failures', 'held': [{castID, event, error}], 'reviewed': {id: verdict}}."""
+def _validate_emotions(got, cells):
+    from . import emotion_review
+    names = set(emotion_review._rules().data()[1]) | {emotion_review.NONE}
+    if not isinstance(got, list) or [e.get('optionID') if isinstance(e, dict) else None for e in got] != \
+            [c['optionID'] for c in cells]:
+        raise FormatError('L011', 'emotions must list every emotionCells optionID once, in order')
+    for e, c in zip(got, cells):
+        if set(e) != {'optionID', 'verdict', 'emotion', 'reason'} or e['verdict'] not in EMOTION_VERDICTS:
+            raise FormatError('L012', f'{c["optionID"]}: emotion verdict keys or verdict')
+        if e['emotion'] not in names or (e['verdict'] == 'keep') != (e['emotion'] == c['emotion']):
+            raise FormatError('L013', f'{c["optionID"]}: keep names the cell emotion, change another emotion or none')
+        if not isinstance(e['reason'], str) or not e['reason'].strip() or len(e['reason']) > 300:
+            raise FormatError('L009', f'{c["optionID"]}: reason must be 1-300 characters')
+
+
+def review(ctx, rows, canned=None, record_dir=None, timeout=None, workers=1, execution=None, round_=1):
+    """manuscript_gate.v5 over v10 candidates without a v5 review of their current lines on this route: one call per
+    heroine x event, with the emotion verdict of every option cell of hers (F175). `change` verdicts are applied and
+    recorded at once (emotion_review.apply); `round_` 2 is the second review of a correction round (emotion_review.redo).
+    Returns {'runs', 'failures', 'held': [{castID, event, error}], 'reviewed': {id: verdict}, 'corrections': [...]}."""
     from . import gate
     execution = execution or gate._execution(ctx)
     prompt_bytes = pathlib.Path(ctx.prompt_path).with_name(GATE_ID + '.md').read_bytes()
-    out = {'runs': 0, 'failures': 0, 'held': [], 'reviewed': {}}
+    from . import cardgen, emotion_review
+    out = {'runs': 0, 'failures': 0, 'held': [], 'reviewed': {}, 'corrections': []}
     conn = store.open_agent_db(ctx.agent_db)
     try:
         gate.ensure_tables(conn)
+        emotion_review.ensure_tables(conn)
+        definitions = cardgen.emotion_definitions()
         todo = []
         for r in rows:
             have = conn.execute('SELECT 1 FROM gate_review WHERE candidate_id=? AND lines_sha256=? AND provider=? AND '
@@ -412,6 +441,8 @@ def review(ctx, rows, canned=None, record_dir=None, timeout=None, workers=1, exe
                 out['held'].append({'castID': g['castID'], 'event': g['event'], 'error': err})
                 out['failures'] += 1
                 continue
+            g['emotionCells'] = emotion_review.cells(conn, g['frame'], g['castID']) if g['frame'] is not None else []
+            g['emotionDefinitions'] = definitions
             packet, _bundle_, h = _bundle(g, GATE_ID, prompt_bytes, GATE_SCHEMA, execution)
             jobs.append({'g': g, 'packet': packet, 'h': h, 'prompt': render(prompt_bytes.decode('utf-8'), g, packet, h),
                          'label': f'gate4.{g["label"]}.{g["castID"]}', 'execution': execution,
@@ -447,6 +478,13 @@ def review(ctx, rows, canned=None, record_dir=None, timeout=None, workers=1, exe
                     print(f'GATE_REVIEW {c["candidate_id"]} model={v["verdict"]} auto={auto} score={v["score"]} '
                           f'flags={",".join(f["axis"] + ":" + f["fit"] for f in flags) or "-"} '
                           f'status={state["status"]} note={v["note"]}')
+                fixed = emotion_review.apply(ctx, conn, g['event'], g['castID'], job['packet'].get('emotionCells', []),
+                                             obj['emotions'], run_id, round_)
+                out['corrections'] += fixed
+                for r in fixed:
+                    print(emotion_review.line(r))
+                kept = sum(1 for e in obj['emotions'] if e['verdict'] == 'keep')
+                print(f'GATE_EMOTIONS {label} cells={len(obj["emotions"])} keep={kept} change={len(fixed)}')
             out['runs'] += 1
             print(f'GATE_RUN {label} run={run_id} candidates={len(g["cands"])} context={g["contextHash"][:12]} '
                   f'script={g["scriptHash"][:12]} route={runner.route_label(execution)} '

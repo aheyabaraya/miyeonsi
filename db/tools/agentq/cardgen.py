@@ -13,7 +13,9 @@
                          the emotion the rules light for her with the reachable ones, F173) are copied by the script;
                          the packet gives the emotion definitions the game uses (emotions.csv); why explains the fact,
                          it never decides it (v1 had a model-written feel, a three-value copy of ruleDelta);
-  4. card_review.v2      the review filters only: a flagged card gets a hold finding (K101) for the person who decides.
+  4. card_review.v3      the review filters only: a flagged card gets a hold finding (K101) for the person who decides;
+                        an emotion-fit issue (kind emotion_fit) is a note (K102) for the batch review after the lines
+                        (F175), so it never holds the card.
 
 Every reply is parsed (one narration line before the JSON is allowed, #66 lever 4), checked against its packet, and
 each card goes through the contract and repository checks (cards.check_repository) before it is queued as a pending
@@ -31,7 +33,7 @@ from . import cards, contracts, output, runner, store
 from .cards import contract
 
 PROMPTS = {'event_card': 'event_card.v1', 'event_body_plan': 'event_body_plan.v1', 'option_cards': 'option_card.v2',
-           'card_review': 'card_review.v2'}
+           'card_review': 'card_review.v3'}
 # Reply schema per call: option_card.v2 answers without `feel` (schema 2); the other calls keep schema 1.
 REPLY_SCHEMA = {'option_cards': 2}
 OUTPUT_SCHEMA = 1
@@ -534,6 +536,14 @@ def assemble_option_cards(ec, event_card, opacket, reply):
 
 # ------------------------------------------------------------------------------------------------ 4 review
 
+def review_finding(issue):
+    """A card reviewer's issue as a finding: emotion_fit -> K102 note (F175: the batch review after the lines judges and
+    may correct the emotion; the card is not held), anything else -> K101 hold."""
+    if issue['kind'] == 'emotion_fit':
+        return contract.finding('K102', contract.NOTE, issue['where'], 'card review (emotion fit): ' + issue['issue'])
+    return contract.finding('K101', contract.HOLD, issue['where'], 'card review: ' + issue['issue'])
+
+
 def check_review_reply(card_keys):
     def validate(obj, h):
         _head(obj, 'card_review', h)
@@ -548,8 +558,9 @@ def check_review_reply(card_keys):
             if not isinstance(c['issues'], list) or (c['verdict'] == 'flag') != bool(c['issues']):
                 raise FormatError('K241', f'{c["card"]}: a flag lists its issues, a pass lists none')
             for i in c['issues']:
-                if not isinstance(i, dict) or set(i) != {'where', 'issue'}:
-                    raise FormatError('K241', f'{c["card"]}: issue keys')
+                if not isinstance(i, dict) or set(i) != {'where', 'kind', 'issue'} or \
+                        i['kind'] not in ('emotion_fit', 'other'):
+                    raise FormatError('K241', f'{c["card"]}: issue keys (where, kind emotion_fit|other, issue)')
         return obj
     return validate
 
@@ -611,11 +622,9 @@ def run_event(ctx, opts, game_event):
         review = {'run': run4, 'cards': reply4['cards']}
         flags = {c['card']: c['issues'] for c in reply4['cards'] if c['verdict'] == 'flag'}
         if 'event' in flags:
-            findings += [contract.finding('K101', contract.HOLD, i['where'], 'card review: ' + i['issue'])
-                         for i in flags['event']]
+            findings += [review_finding(i) for i in flags['event']]
         for oc, f in zip(option_cards, option_findings):
-            f += [contract.finding('K101', contract.HOLD, i['where'], 'card review: ' + i['issue'])
-                  for i in flags.get(oc['beatID'], ())]
+            f += [review_finding(i) for i in flags.get(oc['beatID'], ())]
         event_card['provenance']['runs']['review'] = run4
     event_id = _store(ctx, event_card, findings, 'model', run2, None, contract.sha256_of(ec['det']['carryIn']))
     ids = [event_id]
@@ -682,8 +691,7 @@ def _redraft_beats(ctx, opts, ec, packet, label, t0, mark):
         run4, reply4, _c = call(ctx, opts, 'card_review', rpacket, check_review_reply(keys), f'card.{label}.review')
         flags = {c['card']: c['issues'] for c in reply4['cards'] if c['verdict'] == 'flag'}
         for oc, f in zip(option_cards, option_findings):
-            f += [contract.finding('K101', contract.HOLD, i['where'], 'card review: ' + i['issue'])
-                  for i in flags.get(oc['beatID'], ())]
+            f += [review_finding(i) for i in flags.get(oc['beatID'], ())]
     ids = [_store(ctx, oc, f, 'model', run3, None, oc['eventCardHash']) for oc, f in zip(option_cards, option_findings)]
     calls = [c for c in runner.CALLS[mark:] if str(c.get('label', '')).startswith(f'card.{label}.')]
     return ({'event': label, 'gameEvent': ec['row']['gameEventID'], 'cardIDs': ids, 'eventCardID': row['card_id'],

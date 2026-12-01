@@ -783,7 +783,9 @@ def run_event(ctx, opts, game_event):
     heroines = [c for c in frame['order'] if not opts.get('heroines') or c in opts['heroines']]
     drafts, results, skipped = {}, [], {}
     for cid in heroines:
-        cells, skip = requested_cells(ctx, frame, cid, all_cells=opts.get('all_cells', False))
+        cells, skip = requested_cells(ctx, frame, cid, all_cells=opts.get('all_cells', False) or bool(opts.get('options')))
+        if opts.get('options'):    # F175 redo: only the reaction cells of the corrected options, written or not
+            cells = [c for c in cells if c['unitKind'] == 'reaction' and c['slot'] in opts['options']]
         if opts.get('beats'):
             cells = [c for c in cells if c['beatID'].split('.')[-1] in opts['beats']]
         skipped[cid] = skip
@@ -822,9 +824,9 @@ def run_event(ctx, opts, game_event):
 
 
 def cmd_linegen(ctx, events, unit='event', stage='same', all_cells=False, heroines=None, beats=None, canned=None,
-                record=None, timeout=None, workers=4, dry_run=False, report=None, refresh=True):
+                record=None, timeout=None, workers=4, dry_run=False, report=None, refresh=True, options=None):
     opts = {'execution': cardgen._execution(ctx), 'unit': unit, 'stage': stage, 'all_cells': all_cells,
-            'heroines': heroines, 'beats': beats, 'canned': canned, 'record': record, 'timeout': timeout,
+            'heroines': heroines, 'beats': beats, 'options': options, 'canned': canned, 'record': record, 'timeout': timeout,
             'workers': workers, 'dry_run': dry_run, 'mode': f'{unit}/{stage}' + ('/all' if all_cells else '')}
     from . import driver
     if refresh:

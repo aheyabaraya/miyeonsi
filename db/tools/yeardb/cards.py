@@ -66,6 +66,7 @@ TYPE_RE = re.compile(r'(?<![A-Za-z])[EI][SN][TF][JP](?![A-Za-z])')
 SCORE_RE = re.compile(r'[+\-−]\s*[05](?![0-9])|점수')
 
 FAIL, HOLD = 'fail', 'hold'
+NOTE = 'note'      # F175: a card reviewer's emotion-fit remark; never holds a card, goes to the batch review
 
 
 # ------------------------------------------------------------------------------------------------ hashing

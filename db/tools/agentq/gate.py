@@ -363,7 +363,7 @@ def review_prompt(row):
 
 # generation frame PR 5: a line written by the line context (heroine_reaction.v10) is reviewed by manuscript_gate.v4,
 # which reads the generation's own context (gatectx.py); every other candidate keeps manuscript_gate.v3.
-CONTEXT_PROMPT_ID = 'manuscript_gate.v4'
+CONTEXT_PROMPT_ID = 'manuscript_gate.v5'   # F175: v4 + the emotion verdict of every option cell
 CURRENT_REVIEW_PROMPTS = (PROMPT_ID, CONTEXT_PROMPT_ID)
 
 

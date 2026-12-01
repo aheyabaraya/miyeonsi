@@ -165,6 +165,19 @@ def _build_parser():
     slg.add_argument('--reingest', action='store_true',
                      help='check the stored v10 replies of the events again (current checks, stored requests); no model call')
 
+    sem = sub.add_parser('emotion', help='F175: the batch review\'s emotion corrections (list, revert, redo once)')
+    esub = sem.add_subparsers(dest='emotion_command', required=True)
+    el = esub.add_parser('list', help='every correction: run, old -> new, reason, status')
+    el.add_argument('--event', default=None)
+    er = esub.add_parser('revert', help='put the seed row back as it was before one applied correction')
+    er.add_argument('correction_id', type=int)
+    ed = esub.add_parser('redo', help='one correction round: rewrite the corrected beats\' option cards, regenerate '
+                                      'the corrected cells, review once more (a second disagreement goes to the Founder)')
+    ed.add_argument('--event', required=True, help='seed event ID')
+    ed.add_argument('--canned', default=None)
+    ed.add_argument('--record', default=None)
+    ed.add_argument('--timeout', type=int, default=None)
+    ed.add_argument('--workers', type=int, default=4)
     scd = sub.add_parser('card', help='generation-frame cards: drafts, checks, decisions, the card promote job')
     csub = scd.add_subparsers(dest='card_command', required=True)
     cgen = csub.add_parser('gen', help='card stage: event card, body plan, option cards and card review (model calls)')
@@ -368,6 +381,13 @@ def dispatch(args, ctx):
                                    [h for h in (args.heroines or '').split(',') if h] or None,
                                    [b for b in (args.beats or '').split(',') if b] or None, args.canned, args.record,
                                    args.timeout, args.workers, args.dry_run, args.report, not args.no_refresh)
+    if args.command == 'emotion':
+        from . import emotion_review
+        if args.emotion_command == 'list':
+            return emotion_review.cmd_list(ctx, args.event)
+        if args.emotion_command == 'revert':
+            return emotion_review.revert(ctx, args.correction_id)
+        return emotion_review.redo(ctx, args.event, args.canned, args.record, args.timeout, args.workers)
     if args.command == 'card':
         from . import cards
         return cards.cmd_card(ctx, args)
@@ -463,6 +483,9 @@ def main(argv=None, voice_fn=None, rule_fn=None, inject_fail=None):
     try:
         args = _build_parser().parse_args(argv)
         ctx = _ctx_from_args(args, voice_fn=voice_fn, rule_fn=rule_fn, inject_fail=inject_fail)
+        if pathlib.Path(ctx.seed_dir).resolve() != store.REPO_SEED.resolve():
+            # F175: the rules read the emotion overrides of the seed this run writes (a queue copy reads its own)
+            os.environ['MIYEONSI_SEED_DIR'] = str(ctx.seed_dir)
         return dispatch(args, ctx) or 0
     except AgentqError as e:
         sys.stderr.write(f'ERROR {e.code}: {e.message}\n')
