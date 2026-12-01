@@ -1,4 +1,4 @@
--- seed_format_version: 19
+-- seed_format_version: 20
 -- 두근두근 새내기 · authoring database schema (DRAFT for Founder review)
 --
 -- Status: design candidate, 2026-11-25. Seed format 12 (F16/F17/F23 + F20 speech-tier variants).
@@ -555,6 +555,20 @@ CREATE TABLE beat_option_authored (
   slot       TEXT NOT NULL CHECK (length(trim(slot)) > 0),
   amount     INTEGER NOT NULL CHECK (amount IN (-5, 0, 5)),
   PRIMARY KEY (option_id, slot)
+);
+
+-- F175 (seed 20): the batch review's correction of the emotion one option lights for one heroine. Written only by
+-- agentq (manuscript_gate.v5 auto-apply, recorded in the agent DB with old -> new, reason and revert); read by
+-- eventsys.rules through emotion_override.annotate, ahead of every trap, type-table and fallback tag. emotion_id NULL
+-- is an explicit none (it suppresses the fallbacks). The score is not stored here and never changes.
+CREATE TABLE emotion_override (
+  option_id   TEXT NOT NULL REFERENCES choice_option(option_id),
+  cast_id     TEXT NOT NULL REFERENCES cast(cast_id),
+  emotion_id  TEXT REFERENCES emotion(emotion_id),
+  run_id      TEXT NOT NULL CHECK (length(trim(run_id)) > 0),
+  reason      TEXT NOT NULL CHECK (length(trim(reason)) > 0),
+  applied_at  TEXT NOT NULL,
+  PRIMARY KEY (option_id, cast_id)
 );
 
 -- Memory read/write on a beat option. Only mem.* flags are valid (export check F167).

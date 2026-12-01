@@ -1490,6 +1490,7 @@ flowchart TB
 | DB-10 내보내기 경로 **(구현됨, PR 6)** | `db/tools/yeardb/export_paths.py` `EXPORT_PATHS` | `yeardb export-paths --check`(verify), `impact` | 콘텐츠 열마다 경로 → `FIELD_CLASSES`(S·T·D), 배우 파일, 순서만, production-only. JSON 열은 키마다. 빠진 열·미분류 경로는 D001 |
 | 승격 슬롯 **(구현됨, PR 6)** | `gate.cell_key`·`manuscript_slot` | `gate promote`·`revert`·`verify` | 칸 키 (단위 종류, 사건, 비트, 자리, 배역, 변형 키). 키 있는 반응 → 기본 반응 항목의 `variants`, `beat_line` → `turn`이 같은 본문 줄(차례 순서로 끼움), 다른 단위는 아직 승격하지 않음(G021) |
 | 세이브 정의 **(DB-09 닫음, PR 9)** | `save_contract.py`(판·분류·이전), `p2_core.validate_state` | 게임 불러오기·저장, `save_compat.py` | 한 곳. 제작 DB 스키마의 플레이 거울 16표·`v_casanova_eye`는 마이그레이션 018(시드 판 19)로 은퇴. SQL로 볼 일이 생기면 검증기를 따라 푸는 읽기 전용 도구를 그때 |
+| 감정 고침 **(F175, 규칙 쪽 구현됨 PR 10)** | 시드 표 `emotion_override` → `eventsys/emotion_override.annotate`(계산기 사건 `emotionOverride`) → `rules.score`(다른 태그보다 먼저, none은 기본값을 막음) | 카드 사실(C012), 점수 표, `seed-scenes`의 `emotionShift` → 게임 | 쓰는 곳은 agentq 묶은 검토의 자동 반영뿐(PR 11). 점수는 바꾸지 않고, 게임은 모델을 부르지 않는다 |
 | 카드 검사 결과 **(PR 2)** | `yeardb/cards.py`(계약) + `agentq/cards.py`(저장소) | `card_candidate.check_status`·`check_findings_json`, `yeardb check` | 찾은 것 `{code, severity fail·hold, where, message}`. C001 모양·C002 값·C003 해시 묶음·C004 `leadIn`·C005 `feel`↔`ruleDelta`·C006 초점 닫힘·C007 `fit` 보류·C008 유형 글자·점수 말·C009 차례 ID·말할 자리·C010 히로인 목록·C011 입력 낡음·C012 결정적 칸 다름 |
 | 축별 칸 수 **(PR 2)** | `eventsys count` | 규모 판단(9.3절) | `axis_cells`: 사건마다 `base`·`given`·`stage`·`stageGiven`·`total` |
 

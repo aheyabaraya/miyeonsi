@@ -110,6 +110,7 @@ def steps():
              python=PYTHON_GRAPH),
         Step('unit: generation frame game (PR 6)', ['db/tests/test_generation_frame_game.py'], parse=_test, tests=True),
         Step('unit: retire play mirror (PR 9)', ['db/tests/test_retire_play_mirror.py'], parse=_test, tests=True),
+        Step('unit: emotion override (PR 10, F175)', ['db/tests/test_emotion_override.py'], parse=_test, tests=True),
     ]
     for name, path in (('phase9 scene_fill_flow', 'tests/phase9/test_scene_fill_flow.py'),
                        ('phase9 event_flow', 'tests/phase9/test_event_flow.py'),
