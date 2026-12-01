@@ -166,6 +166,10 @@ def _build_parser():
     cgen.add_argument('--timeout', type=int, default=None)
     cgen.add_argument('--workers', type=int, default=4, help='events side by side (default 4)')
     cgen.add_argument('--no-review', action='store_true', help='skip the card review call')
+    cgen.add_argument('--beats', default=None, help='comma-separated decision beats (b4,b5): only their option cards, '
+                      'against the approved event card')
+    cgen.add_argument('--fresh', action='store_true', help='call the model even when the input is unchanged (the '
+                      'cached run stays as history)')
     cgen.add_argument('--report', default=None, help='write the run summary here as JSON')
     cadd = csub.add_parser('add', help='store a card draft from a JSON file (a human revision or a test draft)')
     cadd.add_argument('--file', required=True)

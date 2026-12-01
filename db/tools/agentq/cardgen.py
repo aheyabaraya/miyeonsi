@@ -203,7 +203,8 @@ def bundle_for(kind, packet, prompt_bytes, execution):
 
 def _run_row(run_id, h, bundle, raw, receipt, status, errors):
     exe = bundle['execution']
-    return {'run_id': run_id, 'input_hash': h, 'sample_index': 0, 'packet_json': canonical(bundle['packet']),
+    return {'run_id': run_id, 'input_hash': h, 'sample_index': bundle.get('_sample', 0),
+            'packet_json': canonical(bundle['packet']),
             'packet_schema_version': PACKET_VERSION, 'prompt_template_id': bundle['prompt']['templateID'],
             'prompt_template_sha256': bundle['prompt']['sha256'], 'persona_id': '-', 'persona_version': '-',
             'persona_sha256': '-', 'voice_profile_id': '-', 'voice_profile_version': '-', 'voice_profile_sha256': '-',
@@ -251,16 +252,22 @@ def _call(ctx, opts, kind, packet, validate, label, correction=None):
         bundle['correction'] = correction
         h = input_hash(bundle)
     conn = store.open_agent_db(ctx.agent_db)
+    sample = 0
     try:
-        hit = store.cached_ok_run(conn, h, 0)
+        if opts.get('fresh'):
+            # --fresh: call the model again with the same input; the cached run stays as history (a new sample index)
+            sample = 1 + (conn.execute('SELECT max(sample_index) FROM agent_run WHERE input_hash=?', (h,)).fetchone()[0]
+                          if conn.execute('SELECT 1 FROM agent_run WHERE input_hash=?', (h,)).fetchone() else -1)
+        hit = None if sample else store.cached_ok_run(conn, h, 0)
         if hit is not None:
             raw = conn.execute('SELECT raw_output_json FROM agent_run WHERE run_id=?', (hit['run_id'],)).fetchone()[0]
             print(f'CACHED {label} run={hit["run_id"]}')
             return hit['run_id'], validate(parse_reply(raw), h), True
         # A stored reply of the same input that failed an earlier, stricter check is checked again before a new call:
         # if it passes now, it is that run's answer (marked ok; no model call).
-        for prev in conn.execute("SELECT run_id, raw_output_json FROM agent_run WHERE input_hash=? AND sample_index=0 "
-                                 "AND format_status='failed' ORDER BY ingested_at DESC", (h,)).fetchall():
+        for prev in ([] if sample else conn.execute(
+                "SELECT run_id, raw_output_json FROM agent_run WHERE input_hash=? AND sample_index=0 "
+                "AND format_status='failed' ORDER BY ingested_at DESC", (h,)).fetchall()):
             try:
                 obj = validate(parse_reply(prev['raw_output_json'] or ''), h)
             except FormatError:
@@ -275,11 +282,13 @@ def _call(ctx, opts, kind, packet, validate, label, correction=None):
     prompt_text = (prompt_bytes.decode('utf-8')
                    .replace('{{packet}}', json.dumps(packet, ensure_ascii=False, sort_keys=True, separators=(',', ':')))
                    .replace('{{inputHash}}', h)) + (RETRY_NOTE.format(error=correction) if correction else '')
-    run_id, receipt = runner.run(prompt_text, h, label, opts['execution'], ctx.repo_root, ctx.runs_dir,
+    bundle['_sample'] = sample                       # not hashed: the run row's sample index
+    key = h if not sample else f'{h}.s{sample}'
+    run_id, receipt = runner.run(prompt_text, key, label, opts['execution'], ctx.repo_root, ctx.runs_dir,
                                  canned=opts.get('canned'), record_dir=opts.get('record'), timeout=opts.get('timeout'),
                                  meta={'kind': kind, 'label': label})
-    if opts.get('record') and not opts.get('canned') and (pathlib.Path(opts['record']) / h).is_dir():
-        (pathlib.Path(opts['record']) / h / 'packet.json').write_text(canonical(bundle) + '\n', encoding='utf-8')
+    if opts.get('record') and not opts.get('canned') and (pathlib.Path(opts['record']) / key).is_dir():
+        (pathlib.Path(opts['record']) / key / 'packet.json').write_text(canonical(bundle) + '\n', encoding='utf-8')
     raw = runner.agent_text(ctx.runs_dir, run_id, receipt.get('provider')) if receipt.get('provider') else ''
     conn = store.open_agent_db(ctx.agent_db)
     try:
@@ -564,6 +573,8 @@ def run_event(ctx, opts, game_event):
     ec = event_context(ctx, game_event)
     packet = event_packet(ec)
     label = ec['row']['eventID']
+    if opts.get('beats'):
+        return _redraft_beats(ctx, opts, ec, packet, label, t0, mark)
     run1, reply1, c1 = call(ctx, opts, 'event_card', packet, check_event_card_reply(packet), f'card.{label}.event')
     partial = assemble_event_card(ec, reply1)
     ppacket = body_plan_packet(ec, packet, partial)
@@ -636,8 +647,62 @@ def _execution(ctx):
     return {k: load_registry(ctx.registry_path)['execution'][k] for k in ('host', 'provider', 'model', 'effort')}
 
 
-def cmd_card_gen(ctx, events, canned=None, record=None, timeout=None, workers=4, review=True, report=None):
-    opts = {'execution': _execution(ctx), 'canned': canned, 'record': record, 'timeout': timeout, 'review': review}
+def _redraft_beats(ctx, opts, ec, packet, label, t0, mark):
+    """`--beats`: only the option cards of these decision beats, drafted against the event's APPROVED event card (no
+    event card or body plan call, no new event card draft), then the card review of those cards with that event card."""
+    conn = store.open_agent_db(ctx.agent_db)
+    try:
+        row = cards.approved(conn, 'event_card', ec['row']['gameEventID'])
+    finally:
+        conn.close()
+    if row is None:
+        raise AgentqError('K260', f'{ec["row"]["gameEventID"]}: --beats needs an approved event card (decide it first)')
+    event_card = cards.card_of(row)
+    from .packet import open_content
+    content = open_content(ctx.content_db)
+    try:
+        opacket = option_packet(ec, packet, event_card)
+        want = set(opts['beats'])
+        opacket['beats'] = [b for b in opacket['beats'] if b['beatID'].split('.')[-1] in want or b['beatID'] in want]
+        if len(opacket['beats']) != len(want):
+            raise AgentqError('K261', f'--beats {sorted(want)}: not all are decision beats of {label}')
+        run3, reply3, _c = call(ctx, opts, 'option_cards', opacket, check_option_reply(opacket), f'card.{label}.options')
+        option_cards = assemble_option_cards(ec, event_card, opacket, reply3)
+        option_findings = []
+        for oc in option_cards:
+            oc['provenance'] = {'stage': 'card.v1', 'execution': opts['execution'], 'runs': {'optionCards': run3},
+                                'prompts': {'option_cards': PROMPTS['option_cards']}, 'beats': sorted(want)}
+            option_findings.append(cards.check_repository(oc, event_card, ctx.repo_root, content, ec['det']))
+    finally:
+        content.close()
+    if opts.get('review', True):
+        keys = ['event'] + [oc['beatID'] for oc in option_cards]
+        rpacket = {'packetVersion': PACKET_VERSION, 'eventPacket': packet, 'eventCard': event_card,
+                   'optionCards': option_cards, 'emotionDefinitions': opacket['emotionDefinitions']}
+        run4, reply4, _c = call(ctx, opts, 'card_review', rpacket, check_review_reply(keys), f'card.{label}.review')
+        flags = {c['card']: c['issues'] for c in reply4['cards'] if c['verdict'] == 'flag'}
+        for oc, f in zip(option_cards, option_findings):
+            f += [contract.finding('K101', contract.HOLD, i['where'], 'card review: ' + i['issue'])
+                  for i in flags.get(oc['beatID'], ())]
+    ids = [_store(ctx, oc, f, 'model', run3, None, oc['eventCardHash']) for oc, f in zip(option_cards, option_findings)]
+    calls = [c for c in runner.CALLS[mark:] if str(c.get('label', '')).startswith(f'card.{label}.')]
+    return ({'event': label, 'gameEvent': ec['row']['gameEventID'], 'cardIDs': ids, 'eventCardID': row['card_id'],
+             'eventCardHash': contract.card_hash(event_card), 'status': 'approved, kept', 'findings': [],
+             'optionStatus': {oc['beatID']: contract.status(f) for oc, f in zip(option_cards, option_findings)},
+             'held': [{'beatID': oc['beatID'], 'optionID': o['optionID'], 'fit': o['fit'], 'fitReason': o['fitReason']}
+                      for oc in option_cards for o in oc['options'] if o['fit'] != 'ok'],
+             'leadIn': {oc['beatID']: oc['leadIn'] for oc in option_cards}, 'newTurns': [], 'beats': sorted(opts['beats']),
+             'calls': [{k: c.get(k) for k in ('label', 'mode', 'provider', 'model', 'effort', 'run_id', 'elapsed',
+                                               'usage', 'status')} for c in calls],
+             'seconds': round(time.monotonic() - t0, 1)}, event_card, option_cards)
+
+
+def cmd_card_gen(ctx, events, canned=None, record=None, timeout=None, workers=4, review=True, report=None,
+                 beats=None, fresh=False):
+    """`beats`: only these decision beats' option cards (against the approved event card); `fresh`: call the model even
+    when the input is unchanged (the earlier run stays as history)."""
+    opts = {'execution': _execution(ctx), 'canned': canned, 'record': record, 'timeout': timeout, 'review': review,
+            'beats': beats, 'fresh': fresh}
     from . import driver
     driver.refresh_inputs(ctx)        # content.db and the calculator ranges, when the tool defaults are in use
     store.open_agent_db(ctx.agent_db).close()   # schema and upgrades once, before the workers open it side by side
