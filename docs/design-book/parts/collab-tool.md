@@ -2,7 +2,7 @@
 
 ## 한눈에
 
-로그인 없이 장(시범 사건 4개)을 고르고 장면마다 대사·그림·장면·소리를 고쳐 **제안**하는 단순한 웹 시제품이다(Founder 2026-11-26). 공개 화면은 정적 장면 미리보기(배경·초상·대사 상자)만 보여 주고, **코드·규칙·게임 빌드는 내보내지 않는다.** 고친 것은 Supabase 변경함에 **변경으로만** 쌓이고, 개발자가 `collab pull`로 가져와 로컬 검사를 지나야 원고·시드·게임 자료가 된다. 게임 정본은 시드로 남는다.
+머리의 노드 그래프로 1년(달 → 날짜 → 사건 → 장면 → 선택지)을 한눈에 보고 노드를 눌러 그 장면을 열거나, 로그인 없이 장(시범 사건 4개)을 고르고 장면마다 대사·그림·장면·소리를 고쳐 **제안**하는 단순한 웹 시제품이다(Founder 2026-11-26). 공개 화면은 정적 장면 미리보기(배경·초상·대사 상자)만 보여 주고, **코드·규칙·게임 빌드는 내보내지 않는다.** 고친 것은 Supabase 변경함에 **변경으로만** 쌓이고, 개발자가 `collab pull`로 가져와 로컬 검사를 지나야 원고·시드·게임 자료가 된다. 게임 정본은 시드로 남는다.
 
 기준: 브랜치 `claude/collab-supabase`, main `0b7f638`. **상태: 운영 중** — 공개 주소 https://miyeonsi-collab.vercel.app (v2, `deploy.sh`로 배포), Supabase 프로젝트 `iitnyafglfkvfmvreoxq`(서울, 무료, 다른 계정 「ab luna」). 공개 사이트 → 변경함 → `collab pull` → 게임 자료 왕복을 3월 b5 한 줄로 확인했다.
 
@@ -28,6 +28,37 @@ flowchart LR
   A -->|"성공한 묶음만"| D["delivered 표시"]
   D --> C
 ```
+
+## 노드 그래프 (2026-12-01 복원)
+
+v1에 있던 「한눈에 보는 그래프」(ADR-0003)가 v2에서 빠졌던 것을 되살렸다. 그래프는 보기와 찾기만 하고, 고치는 일은 아래 편집기가 한다.
+
+```mermaid
+flowchart LR
+  subgraph BUILD["collab site (로컬)"]
+    G["site_data() 내부 graph<br/>노드 data에 효과·호감·자리·목적"]
+    M["node_map()<br/>제목·종류·부모·연결만"]
+    GU["collab guard<br/>nodeMap 허용 키·종류"]
+  end
+  subgraph PAGE["공개 사이트"]
+    V["graph.js 노드 그래프<br/>달 열 · 접기 · 끌기·확대 · 미니맵 · 찾기"]
+    E["장면 편집기<br/>대사·그림·장면·소리"]
+  end
+  G --> M -->|"site.json nodeMap"| GU --> V
+  V -->|"노드 누름 → choose(장, 장면)"| E
+  E -->|"보내기 (그대로)"| S[("Supabase 변경함")]
+```
+
+| 노드 | 그래프에 보이는 것 | 누르면 |
+|---|---|---|
+| 달 | 「2024년 3월」 · 날 수 · 사건 수 | 무엇인지 알림 (두 번 누르면 접기) |
+| 날짜 | 「3월 29일 (금)」 · 사건 N개 | 같음 |
+| 사건 (장면 원고 있음) | 제목 · 장면·대사 수 · 변경됨 | 그 장의 첫 장면 |
+| 사건 (원고 없음)·엔딩 | 제목 · 필수/활동/엔딩 | 「장면 원고가 아직 없음」 |
+| 장면 | 자리 · 시각·장소 · 배경 썸네일 · 대사 줄 수 · 변경됨 | 그 장면 |
+| 선택 · 선택지 | 질문 · 선택지 문구와 키 | 그 장면, 선택지는 그 줄 |
+
+공개되지 않는 것: 선택지 효과(호감 수치)·끌림·유리한 자리·선택 묶음, 사건 목적, 날마다 활동 횟수. 증거: [처음 화면](../../design/collab-tool/evidence/graph-restore/graph-home.jpg) · [찾기](../../design/collab-tool/evidence/graph-restore/graph-search.jpg) · [누르면 편집기](../../design/collab-tool/evidence/graph-restore/graph-click-opens-editor.jpg).
 
 ## 장 지도
 
@@ -82,7 +113,7 @@ flowchart LR
 
 ## 공개 범위 (노출 검사)
 
-`collab site`는 끝에서 `collab guard`를 돌린다. 금지: `.py .pyc .rpy .rpyc .rpa .rpyb .map .jsonl .sql .zip .wasm .sh .env`, 이름에 `seed`·`rule`·`profile`·`voice`·`.env`, `py/`·`game/`·`api/`·`dev/` 아래 파일, `site.json`의 허용 밖 키, 서비스 역할 JWT, 심볼릭 링크.
+`collab site`는 끝에서 `collab guard`를 돌린다. 금지: `.py .pyc .rpy .rpyc .rpa .rpyb .map .jsonl .sql .zip .wasm .sh .env`, 이름에 `seed`·`rule`·`profile`·`voice`·`.env`, `py/`·`game/`·`api/`·`dev/` 아래 파일, `site.json`의 허용 밖 키(노드 그래프 `nodeMap`은 노드 `id·kind·title·sub·parent·chapter·scene`, 선 `from·to·kind·label`과 정해진 종류만), 서비스 역할 JWT, 심볼릭 링크.
 
 | 공개되는 것 (2026-11-26 guard 결과) | 수 | 크기 |
 |---|---|---|
@@ -110,6 +141,8 @@ flowchart LR
 ## 이번에 바뀐 점
 
 - 2026-11-30 [협업 사이트의 카드와 칸](docs/design-book/parts/frame-site.md)(생성 틀 PR 7): 장마다 사건 카드·선택 비트마다 선택지 카드를 대사 목록 아래에, 검토 항목에 칸·변형 키(「관계: 편한 친구 · 실제 0」)·`relationRead`·「대본 바뀜」. 새 변경 종류 `card.set`·`card.decision`(마이그레이션 `20261130000000_card_ops.sql`), `collab pull --accept-cards`. 배포 전.
+- 2026-12-01 노드 그래프 복원(Founder): 머리에 「한눈에 보기 · 노드 그래프」. `site.json`에 `nodeMap`(제목·연결만), 화면 파일 `graph.js`·`graph.css`가 더해짐(화면 파일 6개). 그래프는 보기 전용이고 변경함 경로는 그대로. 배포 전(Founder 승인 필요).
+
 - 2026-11-28 [원고 검토 관문](docs/design-book/parts/review-gate.md): 머리에 「원고 검토 (n)」 화면. 생성 대사 후보를 지금 원고 줄·선택지·규칙 점수와 감정·관계·말투·자동 검토 옆에 보고 통과/거절/고쳐서 통과 → 새 변경 종류 `review.decision`(마이그레이션 `20261128000000_review_decision.sql`). `collab pull`은 결정을 보여 주기만 하고 `--accept-reviews`일 때 승격. 원고에 올라간 생성 줄은 잠김(`PROMOTED_LINE`). `site.json`에 `review` 칸(이 화면에서만 규칙 점수가 보임). 배포 전.
 
 - v1(1년 그래프·Pyodide 말투 검사·GitHub 저장 함수·웹 게임)을 **장별 정적 시제품 + Supabase 변경함 + 개발자 pull**로 바꿨다. `tools/collab-web/` → `tools/collab-site/`, `collab-inbox.yml` 삭제.

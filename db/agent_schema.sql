@@ -39,7 +39,12 @@ CREATE TABLE agent_run (
   output_schema_version   INTEGER,
   format_status           TEXT NOT NULL CHECK (format_status IN ('ok','failed')),
   format_errors_json      TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(format_errors_json)),
-  ingested_at             TEXT NOT NULL
+  ingested_at             TEXT NOT NULL,
+  -- Generation frame (PR 4, F151): the heroine x event call's one line on how she stands toward the player in this
+  -- event. Generated per run, never a fixed table text, never exported; its candidates read it by run_id. Older queues
+  -- get the column on open (store.ensure_relation_read).
+  relation_read           TEXT CHECK (relation_read IS NULL OR (length(trim(relation_read)) > 0
+                                      AND instr(relation_read, char(10)) = 0))
 );
 -- Cache key: same input + sample reuses the successful run. Failed runs never block a retry.
 CREATE UNIQUE INDEX agent_run_cache_key ON agent_run(input_hash, sample_index) WHERE format_status = 'ok';
@@ -128,6 +133,9 @@ CREATE UNIQUE INDEX candidate_run_slot
 CREATE UNIQUE INDEX candidate_one_approved_per_slot
   ON candidate(unit_kind, coalesce(event_id, ''), coalesce(beat_id, ''), coalesce(slot_id, option_id),
                coalesce(cast_id, ''), variant_key) WHERE review_status = 'approved';
+-- Generation frame PR 5: candidate.context_hash and candidate.script_hash (the contextHash and scriptHash a line of the
+-- line context was written under; NULL for other candidates) are added on open by store.ensure_hashes, outside the
+-- v4 table text, so the v4 rebuild and its copy of the old rows stay as they are.
 -- END candidate v4
 
 -- Append-only review history. 'propose_trap' records a reviewer's suggestion that an

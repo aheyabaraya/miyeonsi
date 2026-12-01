@@ -86,7 +86,13 @@ def text_rows(scene):
 
 # A promoted line (manuscript review gate) carries `generated` (tiers + provenance); only `agentq gate promote`
 # writes it, so the site shows it locked and `apply-changeset` refuses to change it.
-LINE_KEYS = ({'speaker', 'text'}, {'speaker', 'text', 'voiceOff'}, {'speaker', 'text', 'generated'})
+# Generation frame PR 6 (design 9.2, 13.2): a heroine's reaction item may carry `variants` ([{key, text, generated?}],
+# keyed lines; a promoted one is refused by its own `generated` like a promoted line) and a body line may carry
+# `turn` (the turn ID `<beat>.t<order>` a promoted beat_line fills).
+LINE_KEYS = ({'speaker', 'text'}, {'speaker', 'text', 'voiceOff'}, {'speaker', 'text', 'generated'},
+             {'speaker', 'text', 'variants'}, {'speaker', 'text', 'voiceOff', 'variants'},
+             {'speaker', 'text', 'generated', 'variants'},
+             {'speaker', 'text', 'turn'}, {'speaker', 'text', 'voiceOff', 'turn'}, {'speaker', 'text', 'generated', 'turn'})
 
 
 def line_item(item):

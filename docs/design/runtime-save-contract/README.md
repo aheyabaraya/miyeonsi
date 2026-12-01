@@ -991,3 +991,19 @@ Status: 구현함 · 브랜치 `claude/no-lose-beats-b6-focus`. 설계도 [`#no-
 `rules.quickEnding`과 두 quick 엔딩·사건은 구조(S)다. 새얀 구조 지문 `b30882ad…`에서 `b1a290f4…`로 옮기는 검토된 `mapped` 이전은 ID 변경 없이 `rulesPolicy: applyForward`를 쓴다. 옛 저장의 관계·호감·커서·완료 기록은 유지된다. 이탈 상태를 로드할 때 재판정하지 않고 다음 사건 완료의 `_after_completion`에서 새 규칙을 한 번 적용한다. 10월 후보 경계보다 이탈 판정을 먼저 본다. 사건 중 저장은 기존 안전 지점 정책을 따른다.
 
 Lua 슬라이스 입력에서 quick 규칙·엔딩·사건을 제외하므로 구조 지문 `b279f8d0…`은 그대로다. 세이브 판은 6 그대로이며, `save_compat.py check`가 이전 길을 검사한다. 이 절의 Python 테스트는 실제 Ren'Py 실행 증거가 아니다.
+
+## 25. 감정 이동 · 변형 줄 · EV35 켜기 (생성 틀 PR 6, 2026-11-30): 세이브 판 7 · 새얀 구조 이전
+
+근거: [생성 틀 설계서](../generation-frame/README.md) 7·8·9·12절, F149·F150·F151·F153·F157, EV35(16절). 설계도: [frame-game](../../design-book/parts/frame-game.md).
+
+- **감정 이동(F149):** 선택지마다 내보낸 `emotionShift`(`{castID: {when?, rows}}`, 선택지 아래 S)로 `_shifted_effects`가 선택 직전 상태에서 그 히로인의 기본 점수(조건이 맞는 효과의 합)와 켜진 감정으로 행을 찾는다. 찾은 실제 준 점수로 그 히로인의 호감 효과를 바꾸고 나가는 감정을 `occurrence.track[cid].emotion`에 둔다(없으면 칸 없음). 행이 없으면 점수·감정 그대로. 규칙을 다시 구현하지 않는다. 사건에 들어갈 때 감정은 없다.
+- **변형 줄(F157):** 반응 노드의 `variants: [{key, text, textKey}]`(T). `variant_for`는 읽기 전용이다: 그 선택의 반응 기록에서 단계(`before`)와 실제 준 점수(`given`)를 읽어 모든 축이 같은 변형 중 축이 많은 것(같으면 등록 순서), 없으면 기본 줄. `line_view`가 그 글로 바꾸고 말투 판은 그다음. 대화 기록 행은 `variant` 키를 남긴다.
+- **EV35 켜기:** 내보낸 자료에 그동안 `reactionOf`·`rules.reactionSpeakers`가 없어 16절의 말할 사람 고르기가 실제 게임에서 돌지 않았다. 시드가 히로인마다 반응 줄을 표시하고 내보내기가 둘을 낸다. 지금 원고는 선택지마다 반응 히로인이 둘 이하라 보이는 대사는 같다.
+- **세이브 판 7:** 더하기만. 발생 기록 `track[cid].emotion`(문자열, 선택), `reaction.given`(추적 히로인마다 정수, 선택), 대화 기록 행 `variant`(선택). 판 6 세이브는 `CONVERTED`로 읽고 아무것도 채우지 않는다: 켜진 감정 없음, `given` 축 변형은 고르지 않음(기본 줄), `stage`는 기록된 `before`로 고른다.
+- **구조 이전:** 감정 이동 표와 변형만이면 추가형이다(ID 인벤토리 같음, 규칙 지문 같음; 시험 `test_variant_and_shift_part_is_additive`). EV35를 켠 `rules.reactionSpeakers`가 규칙 지문을 바꾸므로 새얀 `f1095099…`(main)와 `f24b964a…`(PR #59)에서 `e6b2f600…`로 가는 검토된 `mapped` 이전 줄 둘(`rulesPolicy: applyForward`, `idMap`·`castChanges` 없음)을 넣었다. 루아 슬라이스는 `reactionSpeakers`를 빼서 `c5339091…` 그대로다. `save_compat.py check`: 인벤토리 17, 출시 2, 이전 12 통과.
+- **분류:** `events[].choice.options[].response[].variants`·`events[].nodes[].variants`·`narrativeModule.templates.*.nodes[].variants` T, `…options[].emotionShift` S, `members[].sourceVersion`·`casts[].assignmentKind` D(DB-10이 모든 내보내는 열을 분류하며 더함).
+- **시험:** `tests/phase9/test_variant_lines.py` 9건, `test_format5`(시험용 판 5 변환기도 `variants`·`emotionShift`를 옮김), `test_save_contract`, `test_event_flow`, `test_scene_fill_flow`, `test_speech_tiers`. Ren'Py lint와 7월 걷기 한 번(시험 변형 줄을 메모리에만).
+
+## 26. 세이브 정의는 이 계약 한 곳 (DB-09 닫음, 생성 틀 PR 9, 2026-11-30)
+
+제작 DB 스키마에 있던 플레이 거울 16표와 뷰 `v_casanova_eye`(세이브 판 4 모양, 아무도 읽거나 쓰지 않음)는 마이그레이션 018(시드 판 19)로 뺐다(F145·F153). 세이브의 모양·판·이전은 이 문서와 `save_contract.py`·`p2_core.validate_state`만 정한다. 세이브를 SQL로 볼 일이 생기면 검증기를 따라 푸는 읽기 전용 도구를 그때 만든다. [DB 아키텍처 2절](../../DB_ARCHITECTURE.md).
