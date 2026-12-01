@@ -93,10 +93,13 @@ function preview() {
   $('speaker').style.color = speaker?.color || '#3154a5'; $('spoken').textContent = row?.text || '';
   $('lineList').replaceChildren();
   currentRows().forEach((item,index) => {
-    const b = make('button', `${index+1}. ${item.text}`, $('lineList'), 'linepick' + (index===selected?' selected':''));
+    const b = make('button', `${index+1}. ${rowTags(item)}${item.text}`, $('lineList'), 'linepick' + (index===selected?' selected':''));
     b.onclick = () => { selected=index; preview(); renderEditor(); };
   });
 }
+// Generation frame PR 6 shapes: a body line's turn ID and a keyed reaction line (variant) shown as labels.
+function shortTurn(turn){return turn.match(/\.(t\d+|talk\d+\.[a-z])$/)?.[1]||turn;}
+function rowTags(row){return `${row.turn?`[차례 ${shortTurn(row.turn)}] `:''}${row.variantKey?`[변형 ${row.variantKo||row.variantKey}] `:''}${row.locked?'[잠김] ':''}`;}
 function rights() {
   const box = $('editor'); make('p','올린 파일은 개발자가 권리를 확인한 뒤 반영합니다.',box,'hint');
   const creator = field('만든 사람', $('author').value || '', () => {});
@@ -125,6 +128,8 @@ function renderEditor() {
   const row = currentRows()[selected];
   if (tab==='lines') {
     if (!row) return;
+    if (row.variantKey) make('p',`변형 줄: ${row.variantKo||''} (키 ${row.variantKey}). 게임에서 이 상태일 때만 기본 줄 대신 나옵니다.`,$('editor'),'hint');
+    if (row.turn) make('p',`본문 차례 ${shortTurn(row.turn)} (${row.turn}). 차례 ID는 고치지 않습니다.`,$('editor'),'hint');
     if (row.locked) { make('p','검토를 통과해 원고에 들어간 생성 대사입니다. 여기서는 고칠 수 없습니다. 바꾸려면 원고 검토에서 새 후보를 보거나 개발자에게 되돌리기를 요청해 주세요.',$('editor'),'hint'); return; }
     field('대사 또는 선택지 문구',row.text,value=>{ add({op:'line.set',scene:scene.id,path:row.path,value},'대사 수정'); row.text=value; preview(); },true);
     if (row.speakerPath) select('말하는 사람',site.speakers.map(s=>[s.id,s.nameKo]),row.speaker,value=>{
@@ -164,7 +169,7 @@ function renderEditor() {
 function renderPending(){ const root=$('pending');root.replaceChildren();if(!pending.length)make('p','아직 변경이 없습니다.',root,'hint');pending.forEach((entry,index)=>{
   const line=make('div',`${entry.description} · ${entry.sceneId}`,root);make('button','취소',line).onclick=()=>{pending.splice(index,1);save();rebuildVisual();};
 });}
-function choose(ch,sc){chapter=ch;scene=sc;selected=0;preview();renderEditor();refreshSent();}
+function choose(ch,sc){chapter=ch;scene=sc;selected=0;preview();renderEditor();renderCards();refreshSent();}
 function renderChapters(){const root=$('chapters');site.chapters.forEach((ch,i)=>{const group=make('details',null,root);group.open=i===0;make('summary',ch.title,group);
   ch.scenes.forEach((sc,j)=>{const b=make('button',`${j===0?'도입':j===ch.scenes.length-1?'마무리':`비트 ${j}`} · ${sc.title}`,group);b.onclick=()=>choose(ch,sc);});});}
 function headers(){return {'apikey':config.SUPABASE_ANON_KEY,'Authorization':`Bearer ${config.SUPABASE_ANON_KEY}`};}
@@ -220,11 +225,16 @@ function saveReview(){localStorage.setItem(reviewKey,JSON.stringify(reviewPendin
 function renderReview(){const items=site.review||[];$('reviewToggle').hidden=!items.length;$('reviewToggle').textContent=`원고 검토 (${items.length})`;
   const root=$('reviewList');root.replaceChildren();
   items.forEach(item=>{const card=make('div',null,root,'reviewcard');const mine=reviewPending[item.candidateID];
-    make('h3',`${item.chapter} · ${item.scene} · 선택지 ${item.optionKey} · ${item.nameKo}`,card);
-    make('p',`선택지: ${item.optionText}`,card);
+    const unit=item.unitKind&&item.unitKind!=='reaction'?`${UNIT_KO[item.unitKind]||item.unitKind}${item.slot?' '+item.slot:''}`:`선택지 ${item.optionKey}`;
+    make('h3',`${item.chapter} · ${item.scene} · ${unit} · ${item.nameKo}`,card);
+    if(item.optionText)make('p',`선택지: ${item.optionText}`,card);
     make('p',`규칙 점수 ${item.ruleDelta>0?'+':''}${item.ruleDelta}${item.ruleTagKo?' · 감정 '+item.ruleTagKo:''} · 관계 ${item.relationKo} · ${item.speechKo}`,card,'meta');
+    const cell=make('p',null,card,'cell');make('span',item.variantKo||'관계: (단계 정보 없음)',cell);
+    make('span',`변형 ${item.variantKey||'기본'}`,cell,'chip');if(item.stage!=null)make('span',`단계 ${item.stage}`,cell,'chip');
+    if(item.scriptChanged){make('span','대본 바뀜',cell,'chip warn');make('p','이 줄을 쓴 뒤 앞 순서 히로인의 줄이 바뀌어, 지금 대본이 이 줄이 본 대본과 다릅니다. 다시 쓸지는 사람이 정합니다(자동으로 다시 부르지 않음).',card,'hint');}
     make('p',`지금 원고 (${item.manuscriptTier==='casual'?'반말':'해요체'}): ${item.manuscriptText||'(이 히로인의 원고 줄 없음 · 새로 더함)'}`,card,'current');
-    const box=make('div',null,card,'cand');item.lines.forEach(l=>make('p',`후보 ${l.tierKo}: ${l.text}`,box));
+    const box=make('div',null,card,'cand');if(item.relationRead)make('p',`그녀의 자리 (이 사건): ${item.relationRead}`,box,'relread');
+    item.lines.forEach(l=>make('p',`후보 ${l.tierKo}: ${l.text}`,box));
     const a=item.auto,waiting=a.verdict==='needs_second_review';make('p',`자동 검토 (${a.reviewer}): ${({pass:'통과',fail:'안 됨',needs_second_review:'두 번째 검토 필요',needs_human:'사람 확인'})[a.verdict]||a.verdict} · 점수 ${a.score}/5 · ${a.note}`,card,a.verdict==='pass'?'autopass':a.verdict==='needs_human'?'autocheck':'autofail');
     if(a.verdict==='needs_human')make('p','검토 점수가 3 이하라서 사람이 확인해야 합니다. 통과·고쳐서 통과·거절 중 하나로 결정해 주세요(통과 판정이 아니라 확인 요청입니다).',card,'hint');
     if(waiting)make('p','−5 반응은 Grok과 Claude 두 검토가 모두 통과해야 합니다. 두 번째 검토가 끝나면 통과할 수 있고, 거절은 지금도 됩니다.',card,'hint');
@@ -254,6 +264,88 @@ async function sendReview(){const author=$('reviewAuthor').value.trim();const id
     await request('/rest/v1/collab_changes',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(rows)});
     reviewPending={};saveReview();renderReview();$('reviewStatus').textContent='보냈습니다 · 개발자가 확인하고 가져가면 원고에 들어갑니다';
   }catch(e){$('reviewStatus').textContent=`${e.message} · 결정은 남아 있습니다.`;}finally{$('reviewSend').disabled=false;}}
+// Generation-frame cards (PR 7): the chapter's event card and the beat's option card beside the lines. A person edits
+// the model-filled fields (card.set) and approves or rejects (card.decision); these go as their own change batch, and
+// the developer's `collab pull --accept-cards` puts them into the card queue (the card promote job writes the seed).
+const cardKey='miyeonsi.collab.cards.v1';
+let cardPending=JSON.parse(localStorage.getItem(cardKey)||'[]'),cardStatus='';
+const STATUS_KO={pending:'승인 전',approved:'승인됨'},CHECK_KO={ok:'검사 통과',hold:'검사 보류',fail:'검사 실패'};
+const FIT_KO={ok:'장면과 맞음',tangled:'엉킴 (두 갈래로 읽힘)',off_scene:'장면 밖'};
+const UNIT_KO={reaction:'반응',beat_line:'본문 줄',entry_line:'도입 첫마디',conclusion:'결론',narration:'서술',option_text:'선택지 글',aside:'한마디'};
+function saveCards(){localStorage.setItem(cardKey,JSON.stringify(cardPending));}
+function castName(id){return id==='narrator'?'서술':site.casts.find(c=>c.castID===id)?.nameKo||id||'';}
+function sceneLabel(id){const i=chapter.scenes.findIndex(s=>s.id===id);return i<0?'':i===0?'도입':i===chapter.scenes.length-1?'마무리':`비트 ${i}`;}
+function cardEdit(card,path){return cardPending.find(e=>e.op.op==='card.set'&&e.op.cardID===card.cardID&&e.op.path===path);}
+function cardSet(card,path,original,value,label){cardPending=cardPending.filter(e=>!(e.op.op==='card.set'&&e.op.cardID===card.cardID&&e.op.path===path));
+  if(value!==(original??''))cardPending.push({chapter:chapter.id,kind:card.kind,op:{op:'card.set',scene:card.scene,cardID:card.cardID,cardHash:card.cardHash,path,value},description:`카드 #${card.cardID} ${label} 고침`});
+  saveCards();renderCards();}
+function cardField(root,card,path,value,label,choices,single){const edit=cardEdit(card,path);const wrap=make('label',label,root,'field'+(edit?' edited':''));
+  const box=make(choices?'select':single?'input':'textarea',null,wrap);if(choices)for(const [id,title] of choices){const o=make('option',title,box);o.value=id;}
+  box.value=edit?edit.op.value:(value??'');box.onchange=()=>cardSet(card,path,value,box.value,label);return box;}
+function findings(root,card){card.findings.forEach(f=>make('p',`${f.severity==='fail'?'실패':'보류'} ${f.code} · ${f.labelKo}${f.where?` (${f.where})`:''}${f.message?` — ${f.message}`:''}`,root,f.severity==='fail'?'autofail':'autocheck'));}
+function cardDecision(root,card){const mine=cardPending.find(e=>e.op.op==='card.decision'&&e.op.cardID===card.cardID);
+  const edited=cardPending.some(e=>e.op.op==='card.set'&&e.op.cardID===card.cardID);const row=make('div',null,root,'decide');
+  const note=make('input',null,row);note.placeholder='메모 (선택)';note.maxLength=300;note.value=mine?.op.note||'';
+  const decide=d=>{cardPending=cardPending.filter(e=>!(e.op.op==='card.decision'&&e.op.cardID===card.cardID));
+    cardPending.push({chapter:chapter.id,kind:card.kind,op:{op:'card.decision',scene:card.scene,cardID:card.cardID,cardHash:card.cardHash,decision:d,...(note.value.trim()?{note:note.value.trim()}:{})},
+      description:`카드 #${card.cardID} ${d==='approve'?(edited?'고친 판 승인':'승인'):'거절'}`});saveCards();renderCards();};
+  if((card.status==='pending'&&card.check!=='fail')||edited)make('button',edited?'고친 판 승인':'승인',row).onclick=()=>decide('approve');
+  if(card.status==='pending')make('button','거절',row).onclick=()=>decide('reject');
+  if(card.status==='approved'&&!edited)make('p','승인된 카드입니다. 고치면 새 판이 승인 전 카드로 들어갑니다.',root,'hint');
+  if(mine)make('p',`보낼 결정: ${mine.op.decision==='approve'?'승인':'거절'}`,root,'pendingdecision');}
+function renderEventCard(root,card){card.kind='event_card';const box=make('details',null,root,'cardblock');box.open=scene.id===card.scene;
+  make('summary',`사건 카드 #${card.cardID} · ${STATUS_KO[card.status]||card.status} · ${CHECK_KO[card.check]||card.check}${card.revision?' · 사람 고침 판':''}`,box);findings(box,card);
+  const c=card.carryIn;make('h4','물려받는 맥락',box);
+  make('p',c.previous?`앞 사건: ${c.previous.title} (${c.previous.date}) · ${c.previous.situationKo||''} · ${c.previous.moodKo||''}`:'앞 사건 없음 (물려받는 값이 없는 첫 사건)',box,'hint');
+  c.heroines.forEach(h=>make('p',`${castName(h.castID)}: 관계 ${h.relationKo.join(' · ')}${h.conclusionsKo.length?` · 지난 결론 ${h.conclusionsKo.join('·')}`:''}${h.emotionsKo.length?` · 끝 감정 ${h.emotionsKo.join('·')}`:''}`,box,'hint'));
+  cardField(box,card,'/carryIn/summary',c.summary,'물려받는 맥락 요약');
+  make('h4','장면',box);cardField(box,card,'/purpose',card.purpose,'목적 (이 장면이 이야기에서 하는 일)');
+  card.senses.forEach((v,i)=>cardField(box,card,`/senses/${i}`,v,`감각 ${i+1}`,null,true));
+  make('h4','진행 (비트마다 일어나는 일과 다음 비트로 넘기는 것)',box);
+  card.progression.forEach((st,i)=>{const sub=make('div',null,box,'cardstep'+(st.scene===scene.id?' here':''));make('strong',sceneLabel(st.scene)||'비트',sub);
+    cardField(sub,card,`/progression/${i}/happens`,st.happens,'일어나는 일');cardField(sub,card,`/progression/${i}/handsOff`,st.handsOff,'넘기는 것');});
+  make('h4','히로인의 지금 상태와 바람',box);
+  card.heroines.forEach((h,i)=>{const sub=make('div',null,box,'cardheroine');make('strong',castName(h.castID),sub);
+    cardField(sub,card,`/heroines/${i}/state`,h.state,'지금 상태');cardField(sub,card,`/heroines/${i}/wants`,h.wants,'바람');});
+  const turns=card.speechPlan.map((t,i)=>[t,i]).filter(([t])=>t.scene===scene.id);make('h4',`발화 계획 · ${sceneLabel(scene.id)} (${turns.length}차례)`,box);
+  if(!turns.length)make('p','이 장면의 발화 계획은 없습니다. 다른 장면을 고르면 그 장면의 차례가 보입니다.',box,'hint');
+  turns.forEach(([t,i])=>cardField(box,card,`/speechPlan/${i}/gist`,t.gist,`${castName(t.speaker)} · 요지`));
+  make('p','사건 카드를 고치거나 새로 승인하면 이 사건의 선택지 카드는 새 사건 카드에 맞춰 다시 만들어야 승인할 수 있습니다.',box,'hint');cardDecision(box,card);}
+function renderOptionCard(root,card){card.kind='option_card';const box=make('details',null,root,'cardblock');box.open=true;
+  make('summary',`선택지 카드 #${card.cardID} · ${sceneLabel(card.scene)} · ${STATUS_KO[card.status]||card.status} · ${CHECK_KO[card.check]||card.check}${card.revision?' · 사람 고침 판':''}${card.oldVersion?' · 옛 판(v1)':''}`,box);
+  if(card.eventCardMatches===false)make('p','이 선택지 카드는 지금 보이는 사건 카드와 묶이지 않았습니다(사건 카드가 새로 나옴). 사건 카드가 승인된 뒤 다시 만들어야 승인할 수 있습니다.',box,'autocheck');
+  findings(box,card);
+  if(card.leadIn.length){make('h4','선택 앞에서 히로인이 하는 말 (발화 계획에서 옴)',box);card.leadIn.forEach(t=>make('p',`${castName(t.speaker)}: ${t.gist}`,box,'hint'));}
+  card.options.forEach((o,i)=>{const fit=cardEdit(card,`/options/${i}/fit`)?.op.value||o.fit;const ob=make('div',null,box,'cardoption fit-'+fit);
+    make('h4',`선택지 ${o.key}${o.text?' · '+o.text:''}`,ob);
+    cardField(ob,card,`/options/${i}/playerAct`,o.playerAct,'플레이어가 하는 일');
+    cardField(ob,card,`/options/${i}/fit`,o.fit,'장면과 맞는가',Object.entries(FIT_KO));
+    cardField(ob,card,`/options/${i}/fitReason`,o.fitReason,'맞지 않는 이유 (맞으면 비워 둠)');
+    o.heroines.forEach(h=>{const hb=make('div',null,ob,'cardheroine');make('strong',castName(h.castID),hb);
+      cardField(hb,card,`/options/${i}/heroines/${h.castID}/asks`,h.asks,'이 선택지가 그녀에게 묻는 것');
+      if(h.emotionKo)make('p',`감정 (규칙이 정함, 읽기 전용): ${h.emotionKo}${h.reachableEmotionsKo.length>1?` · 들고 오는 상태에 따라 ${h.reachableEmotionsKo.join('·')}`:''}`,hb,'hint');
+      if(h.feelKo)make('p',`느낌 (옛 판 v1, 읽기 전용): ${h.feelKo}`,hb,'hint');
+      cardField(hb,card,`/options/${i}/heroines/${h.castID}/why`,h.why,card.oldVersion?'이유':'이유 (그 감정이 왜 켜지는지)');});});
+  make('p','장면과 맞지 않는 선택지(엉킴·장면 밖)는 줄을 만들지 않고 멈춥니다. 감정은 점수처럼 규칙이 정하므로 고칠 수 없습니다. 이유는 그 감정이 왜 켜지는지를 장면에서 설명합니다.',box,'hint');cardDecision(box,card);}
+function shownCards(){const out=new Set();site.chapters.forEach(c=>{if(c.eventCard)out.add(`${c.eventCard.cardID}:${c.eventCard.cardHash}`);c.scenes.forEach(s=>{if(s.optionCard)out.add(`${s.optionCard.cardID}:${s.optionCard.cardHash}`);});});return out;}
+function renderCards(){const root=$('cards');root.replaceChildren();const any=site.chapters.some(c=>c.eventCard||c.scenes.some(s=>s.optionCard));
+  root.hidden=!any&&!cardPending.length;if(root.hidden)return;make('h3','카드 · 사건과 선택지의 맥락',root);
+  make('p','모델이 쓴 카드입니다. 고칠 칸은 바로 고치고, 승인·거절을 골라 보내 주세요. 카드는 점수와 감정을 정하지 않습니다(규칙이 정함).',root,'hint');
+  if(chapter.eventCard)renderEventCard(root,chapter.eventCard);else make('p','이 장에는 아직 사건 카드가 없습니다.',root,'hint');
+  if(scene.optionCard)renderOptionCard(root,scene.optionCard);
+  if(cardPending.length){const shown=shownCards(),box=make('div',null,root,'cardsend');make('h4',`보낼 카드 변경 (${cardPending.length})`,box);
+    cardPending.forEach((e,i)=>{const stale=!shown.has(`${e.op.cardID}:${e.op.cardHash}`);const line=make('div',`${e.description}${stale?' · 낡음(카드가 바뀜)':''}`,box,stale?'stale':'');
+      make('button','취소',line).onclick=()=>{cardPending.splice(i,1);saveCards();renderCards();};});
+    const row=make('div',null,box,'sendrow');const author=make('input',null,row);author.maxLength=40;author.placeholder='검토자 이름';author.value=localStorage.getItem(authorKey)||'';
+    author.onchange=()=>localStorage.setItem(authorKey,author.value);const btn=make('button','카드 변경 보내기',row);btn.onclick=()=>sendCards(author,btn);}
+  make('p',cardStatus,root).id='cardStatus';}
+async function sendCards(input,btn){const author=input.value.trim();if(!author){cardStatus='이름을 적어 주세요.';renderCards();return;}
+  if(!config.SUPABASE_URL||!config.SUPABASE_ANON_KEY){cardStatus='서버 설정이 없습니다(미리보기에서는 보낼 수 없습니다).';renderCards();return;}
+  btn.disabled=true;try{const batch=crypto.randomUUID();const rank=e=>(e.kind==='event_card'?0:2)+(e.op.op==='card.decision'?1:0);
+    const rows=[...cardPending].sort((a,b)=>rank(a)-rank(b)).map(e=>({batch_id:batch,chapter:e.chapter,scene_id:e.op.scene,op:e.op.op,field_path:`/cards/${e.op.cardID}${e.op.path||''}`,old_value:null,new_value:e.op,author,note:'카드 검토',status:'new'}));
+    await request('/rest/v1/collab_changes',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(rows)});
+    cardPending=[];saveCards();cardStatus='보냈습니다 · 개발자가 가져가면 카드 대기열에 들어갑니다';renderCards();
+  }catch(e){cardStatus=`${e.message} · 카드 변경은 남아 있습니다.`;renderCards();}finally{btn.disabled=false;}}
 async function init(){try{site=await(await fetch('data/site.json')).json();if(site.schema!=='collab.site.v2')throw Error('사이트 자료 형식이 다릅니다.');baseSite=structuredClone(site);pending.forEach(p=>applyVisual(p.op));
   $('author').value=localStorage.getItem(authorKey)||'';$('author').onchange=()=>localStorage.setItem(authorKey,$('author').value);
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderEditor();});
