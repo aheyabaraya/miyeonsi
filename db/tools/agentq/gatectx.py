@@ -26,8 +26,8 @@ from .hashing import AgentqError, FormatError, canonical, input_hash, sha256_byt
 from . import asidegen, contracts, linegen, linereview, output, packet as packetmod, runner, store, variants
 from .seedwrite import effective_lines
 
-GATE_ID = 'manuscript_gate.v5'     # F175 (PR 11): v4 + `emotions`, the emotion verdict of every option cell of hers
-GATE_SCHEMA = 5
+GATE_ID = 'manuscript_gate.v6'     # F176: v5 (F175 emotion verdicts) + the editor's revision per line, one call
+GATE_SCHEMA = 6
 EMOTION_VERDICTS = ('keep', 'change')
 GATE_AXES = linereview.GATE_AXES + ('situation', 'relation')
 READING_ID = 'editor_reading.v8'
@@ -388,9 +388,32 @@ def validate_review(text, packet, h):
         if (f['lineID'], f['axis']) in seen:
             raise FormatError('L010', f'duplicate flag {f["lineID"]} {f["axis"]}')
         seen.add((f['lineID'], f['axis']))
+    revisions = {}
+    for v in obj['verdicts'] if isinstance(obj['verdicts'], list) else ():
+        if not isinstance(v, dict) or 'revision' not in v:
+            raise FormatError('L014', 'every verdict carries revision (null or the revised line per tier)')
+        rev = v.pop('revision')
+        if rev is not None:
+            revisions[v.get('lineID')] = rev
     linereview._validate_verdicts(obj, ids)
     _validate_emotions(obj['emotions'], packet.get('emotionCells', []))
+    obj['revisions'] = revisions      # shape checked per line when stored: a bad revision keeps the original
     return obj
+
+
+def revision_problem(rev, drafts):
+    """Why a review revision cannot be used (None if it can): one nonblank line of at most 200 characters for every
+    tier of the draft, no slot token, not the draft itself (the editor-reading rules E009-E011)."""
+    if not isinstance(rev, dict) or set(rev) != set(drafts):
+        return f'E009 a revision needs exactly the tiers {sorted(drafts)}'
+    for tier, line in rev.items():
+        if not isinstance(line, str) or not line.strip() or len(line) > 200:
+            return f'E009 tier {tier} must be a nonblank line of at most 200 characters'
+        if '{slot:' in line:
+            return f'E011 slot token in tier {tier}'
+    if all(rev[t].strip() == drafts[t].strip() for t in drafts):
+        return 'E010 the revision equals the draft'
+    return None
 
 
 def _validate_emotions(got, cells):
@@ -478,6 +501,28 @@ def review(ctx, rows, canned=None, record_dir=None, timeout=None, workers=1, exe
                     print(f'GATE_REVIEW {c["candidate_id"]} model={v["verdict"]} auto={auto} score={v["score"]} '
                           f'flags={",".join(f["axis"] + ":" + f["fit"] for f in flags) or "-"} '
                           f'status={state["status"]} note={v["note"]}')
+                    rev = obj['revisions'].get(it['lineID'])          # F176: the editor's revision, with the original
+                    problem = revision_problem(rev, effective_lines(c)) if rev is not None else None
+                    check = None
+                    if rev is not None and problem is None:
+                        rev = {t: x.strip() for t, x in rev.items()}
+                        check, _f = voice_check(ctx, g['frame'], c, rev) if g['frame'] is not None else ('skipped', [])
+                    elif problem:
+                        check, rev = 'rejected: ' + problem, None
+                    edit = 'revise' if rev is not None else ('pass' if v['verdict'] == 'pass' else 'reject')
+                    conn.execute('INSERT OR REPLACE INTO gate_reading (candidate_id, lines_sha256, provider, model, '
+                                 'effort, prompt_id, run_id, input_hash, output_sha256, reported_model, verdict, reading, '
+                                 'revision_json, revision_check, proposal_json, read_at, rules_hash, context_hash, '
+                                 'script_hash, read_unit) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                 (c['candidate_id'], gate.lines_sha(effective_lines(c)), execution['provider'],
+                                  execution['model'], execution['effort'], GATE_ID, run_id, job['h'], sha256_text(raw),
+                                  ','.join(receipt.get('reported_model_ids') or []) or None, edit, v['note'],
+                                  canonical(rev) if rev is not None else None, check, None, now, None,
+                                  g['contextHash'], g['scriptHash'], 'event'))
+                    if rev is not None or problem:
+                        print(f'GATE_EDIT {c["candidate_id"]} {edit} check={check} '
+                              f'from={json.dumps(effective_lines(c), ensure_ascii=False)} '
+                              f'to={json.dumps(rev, ensure_ascii=False) if rev else "-"}')
                 fixed = emotion_review.apply(ctx, conn, g['event'], g['castID'], job['packet'].get('emotionCells', []),
                                              obj['emotions'], run_id, round_)
                 out['corrections'] += fixed
@@ -548,6 +593,10 @@ def read(ctx, rows, unit='event', canned=None, record_dir=None, timeout=None, wo
     from . import gate
     if unit not in READ_UNITS:
         raise AgentqError('G040', f'reading unit must be one of {READ_UNITS}')
+    if unit == 'event':     # F176: review v6 is the editor for v10 lines; no separate reading step
+        print(f'READ_SKIPPED {len(rows)} v10 candidate(s): manuscript_gate.v6 already wrote the editor\'s revision '
+              '(F176); `--unit candidate` re-reads one disputed line')
+        return {'runs': 0, 'failures': 0, 'held': [], 'cached': [], 'unread': [], 'verdicts': {}}
     execution = execution or gate._execution(ctx)
     prompt_bytes = pathlib.Path(ctx.prompt_path).with_name(READING_ID + '.md').read_bytes()
     out = {'runs': 0, 'failures': 0, 'held': [], 'cached': [], 'unread': [], 'verdicts': {}}

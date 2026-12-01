@@ -48,9 +48,10 @@ class ReplyTest(unittest.TestCase):
               'emotionCells': [_cell(LUA_B, 5, 'moved'), _cell('p3.common.m07.b4.choice.a', -5, 'sulk')]}
 
     def reply(self, emotions):
-        return json.dumps({'outputSchemaVersion': 5, 'kind': 'manuscript_gate', 'packetHash': 'h',
+        return json.dumps({'outputSchemaVersion': 6, 'kind': 'manuscript_gate', 'packetHash': 'h',
                            'eventID': 'p3.common.m07', 'castID': 'cast.04', 'flowNote': '이어진다.', 'flags': [],
-                           'verdicts': [{'lineID': 'cand.1', 'verdict': 'pass', 'score': 4, 'note': '좋다.'}],
+                           'verdicts': [{'lineID': 'cand.1', 'verdict': 'pass', 'score': 4, 'note': '좋다.',
+                                         'revision': None}],
                            'emotions': emotions}, ensure_ascii=False)
 
     def test_shape(self):
@@ -153,3 +154,30 @@ class CardNoteTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class OneReviewTest(unittest.TestCase):
+    """F176: one review that also edits. A revision keeps every tier, no slot token, not the draft; a -5 v10 line needs
+    no second route."""
+
+    def test_revision_shape(self):
+        drafts = {'polite': '그래요.', 'casual': '그래.'}
+        self.assertIsNone(gatectx.revision_problem({'polite': '그렇군요.', 'casual': '그렇구나.'}, drafts))
+        self.assertIn('E009', gatectx.revision_problem({'polite': '그렇군요.'}, drafts))
+        self.assertIn('E011', gatectx.revision_problem({'polite': '{slot:x}요.', 'casual': '응.'}, drafts))
+        self.assertIn('E010', gatectx.revision_problem(dict(drafts), drafts))
+
+    def test_minus_five_v10_line_needs_one_review(self):
+        from agentq import gate
+        self.assertEqual((gate.CONTEXT_PROMPT_ID, gatectx.GATE_ID), ('manuscript_gate.v6', 'manuscript_gate.v6'))
+        self.assertIn('manuscript_gate.v6', gate.CURRENT_READING_PROMPTS)
+        conn = sqlite3.connect(':memory:')
+        conn.row_factory = sqlite3.Row
+        conn.execute('CREATE TABLE gate_review (review_id INTEGER PRIMARY KEY, candidate_id, lines_sha256, prompt_id, '
+                     'provider, verdict, auto_status, score)')
+        conn.execute("INSERT INTO gate_review VALUES (1, 7, 'sha', 'manuscript_gate.v6', 'grok', 'pass', 'pass', 4)")
+        cand = {'candidate_id': 7, 'rule_delta': -5}
+        st = gate.review_state(conn, cand, sha='sha', auto_of=lambda r: r['auto_status'], prompt='manuscript_gate.v6')
+        self.assertEqual((st['status'], st['missing']), ('pass', []))
+        st3 = gate.review_state(conn, cand, sha='sha', auto_of=lambda r: r['auto_status'], prompt='manuscript_gate.v3')
+        self.assertIsNone(st3)

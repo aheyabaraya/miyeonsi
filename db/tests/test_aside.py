@@ -133,7 +133,8 @@ class Asides(cs.CardStage):
         got, out, route = self.gate(gate.read_candidates, ids=ids[:2], unit='candidate')   # two lines re-read
         self.assertEqual((got['runs'], got['failures']), (2, 0), out)
         got, out, route = self.gate(gate.read_candidates, ids=ids, unit='event')
-        self.assertEqual((got['runs'], got['failures']), (1, 0), out)
+        self.assertEqual((got['runs'], got['failures']), (0, 0), out)       # F176: review v6 is the editor
+        self.assertIn('READ_SKIPPED', out)
         conn = store.open_agent_db(self.ctx.agent_db)
         try:
             gen = {r['candidate_id']: r['context_hash'] for r in conn.execute(

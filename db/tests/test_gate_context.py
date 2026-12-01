@@ -38,11 +38,11 @@ def fake_review(prompt, fail_ids=()):
     flags = [{'lineID': c['lineID'], 'axis': 'situation', 'fit': 'misfit', 'reason': '묻는 것에 답하지 않는다.'}
              for c in cands if c['candidateID'] in fail_ids]
     verdicts = [{'lineID': c['lineID'], 'verdict': 'fail' if c['candidateID'] in fail_ids else 'pass',
-                 'score': 2 if c['candidateID'] in fail_ids else 4, 'note': '시험용 판정.'} for c in cands]
+                 'score': 2 if c['candidateID'] in fail_ids else 4, 'note': '시험용 판정.', 'revision': None} for c in cands]
     cells = json.loads(prompt.split('## emotionCells\n', 1)[1].split('\n\n## emotionDefinitions', 1)[0])
     emotions = [{'optionID': c['optionID'], 'verdict': 'keep', 'emotion': c['emotion'], 'reason': '장면과 맞는다.'}
                 for c in cells]
-    return {'outputSchemaVersion': 5, 'kind': 'manuscript_gate', 'packetHash': h, 'eventID': ev, 'castID': cid,
+    return {'outputSchemaVersion': 6, 'kind': 'manuscript_gate', 'packetHash': h, 'eventID': ev, 'castID': cid,
             'flowNote': '흐름이 이어진다.', 'flags': flags, 'verdicts': verdicts, 'emotions': emotions}
 
 
@@ -118,7 +118,7 @@ class GateContext(lc.LineContext):
         reviews = self.rows('SELECT r.*, c.context_hash AS gen_ch, c.script_hash AS gen_sh, c.cast_id FROM gate_review r '
                             'JOIN candidate c ON c.candidate_id=r.candidate_id')
         self.assertTrue(reviews)
-        self.assertEqual({r['prompt_id'] for r in reviews}, {'manuscript_gate.v5'})   # F175: v4 + emotion verdicts
+        self.assertEqual({r['prompt_id'] for r in reviews}, {'manuscript_gate.v6'})   # F176: v5 + the editor's revision
         self.assertTrue(all(r['context_hash'] == r['gen_ch'] and r['script_hash'] == r['gen_sh'] for r in reviews))
         # the review prompt carries the same script and the same context blocks the generation read
         prompts = dict(route.gate_prompts)
@@ -126,7 +126,7 @@ class GateContext(lc.LineContext):
             gen = self.gen_prompts[f'line.ev.2024-07.summer.{cid}']
             rev = prompts[f'gate4.ev.2024-07.summer.{cid}']
             self.assertEqual(gen.split('## 6 대본\n', 1)[1].split('## 7 요청', 1)[0].strip(),
-                             rev.split('## 6 대본\n', 1)[1].split('## candidates', 1)[0].strip())
+                             rev.split('## 6 대본\n', 1)[1].split('## emotionCells', 1)[0].strip())
             self.assertEqual(gen.split('## 3 관계\n', 1)[1].split('## 6 대본', 1)[0],
                              rev.split('## 3 관계\n', 1)[1].split('## 6 대본', 1)[0])
         items = _candidates(prompts['gate4.ev.2024-07.summer.cast.04'])
@@ -137,7 +137,7 @@ class GateContext(lc.LineContext):
         conn = store.open_agent_db(self.ctx.agent_db)
         try:
             cand = conn.execute('SELECT * FROM candidate WHERE rule_delta=0 LIMIT 1').fetchone()
-            self.assertEqual(gate.current_review_prompt(conn, cand), 'manuscript_gate.v5')
+            self.assertEqual(gate.current_review_prompt(conn, cand), 'manuscript_gate.v6')
             self.assertEqual(gate.review_state(conn, cand)['status'], 'pass')
         finally:
             conn.close()
@@ -152,7 +152,7 @@ class GateContext(lc.LineContext):
             self.assertEqual(code, 1, out)
             self.assertEqual(route.gate_prompts, [])
             self.assertIn('GATE_HOLD p3.common.m07 cast.01 CONTEXT_MISMATCH', out)
-            got, out, route = self.run_gate(gate.read_candidates, event=JULY)
+            got, out, route = self.run_gate(gate.read_candidates, event=JULY, unit='candidate')
             self.assertEqual((got['runs'], route.gate_prompts), (0, []))
             self.assertIn('READ_HOLD', out)
         self.assertEqual(self.rows('SELECT count(*) AS n FROM gate_review')[0]['n'], 0)
@@ -186,47 +186,40 @@ class GateContext(lc.LineContext):
         self.assertTrue({'unitKind', 'slot', 'variantKey', 'relationRead', 'form', 'auto', 'lines'} <= set(it))
 
     def test_reading_units(self):
-        """F174: the reading is one call per heroine x event by default; per candidate only when asked for (a disputed
-        line), and the latest reading of the lines is the current one, whichever unit made it."""
+        """F176: review v6 is the editor for v10 lines, so the heroine x event reading is not run; reading one disputed
+        line (`unit` candidate) still works and its reading is the current one."""
         ids = [r['candidate_id'] for r in self.rows("SELECT candidate_id FROM candidate WHERE cast_id='cast.04' AND "
                                                      "unit_kind='reaction' ORDER BY candidate_id")]
         self.assertGreater(len(ids), 1)
-        got, out, route = self.run_gate(gate.read_candidates, ids=ids, route=GateRoute(self.ctx.runs_dir,
-                                                                                         revise_ids=ids[:1]))
-        self.assertEqual((got['runs'], len(route.gate_prompts)), (1, 1), out)       # default: one call, heroine x event
-        self.assertEqual(len(_candidates(route.gate_prompts[0][1])), len(ids))
-        got2, out2, route2 = self.run_gate(gate.read_candidates, ids=ids[1:2], unit='candidate')
+        got, out, route = self.run_gate(gate.read_candidates, ids=ids)
+        self.assertEqual((got['runs'], len(route.gate_prompts)), (0, 0), out)
+        self.assertIn('READ_SKIPPED', out)
+        got2, out2, route2 = self.run_gate(gate.read_candidates, ids=ids[:1], unit='candidate',
+                                           route=GateRoute(self.ctx.runs_dir, revise_ids=ids[:1]))
         self.assertEqual((got2['runs'], got2['failures']), (1, 0), out2)            # one disputed line, read again
         rows = self.rows('SELECT r.*, c.context_hash AS gen_ch FROM gate_reading r JOIN candidate c USING (candidate_id)')
-        self.assertEqual(sorted({(r['read_unit'], r['prompt_id']) for r in rows}),
-                         [('candidate', 'editor_reading.v8'), ('event', 'editor_reading.v8')])
-        self.assertEqual(sum(r['read_unit'] == 'event' for r in rows), len(ids))
+        self.assertEqual(sorted({(r['read_unit'], r['prompt_id']) for r in rows}), [('candidate', 'editor_reading.v8')])
         self.assertTrue(all(r['context_hash'] == r['gen_ch'] for r in rows))
         revised = [r for r in rows if r['verdict'] == 'revise']
         self.assertEqual(len(revised), 1)
         self.assertIn(revised[0]['revision_check'], ('pass', 'warn', 'fail'))
         conn = store.open_agent_db(self.ctx.agent_db)
         try:
-            current = {}
-            for cid in ids[:2]:
-                cand = conn.execute('SELECT * FROM candidate WHERE candidate_id=?', (cid,)).fetchone()
-                current[cid] = gate._latest_reading(conn, cid, gate.lines_sha(gate.effective_lines(cand)),
-                                                    current=True)['read_unit']
-            self.assertEqual(current, {ids[0]: 'event', ids[1]: 'candidate'})     # the later re-read counts
+            cand = conn.execute('SELECT * FROM candidate WHERE candidate_id=?', (ids[0],)).fetchone()
+            self.assertEqual(gate._latest_reading(conn, ids[0], gate.lines_sha(gate.effective_lines(cand)),
+                                                  current=True)['read_unit'], 'candidate')
         finally:
             conn.close()
-        got3, _o, route3 = self.run_gate(gate.read_candidates, ids=ids)            # cached
-        self.assertEqual((got3['runs'], route3.gate_prompts), (0, []))
 
     def test_reply_checks(self):
         packet = {'eventID': JULY, 'castID': 'cast.01',
                   'candidates': [{'lineID': 'cand.1', 'candidateID': 1, 'lines': {'casual': '응.'}},
                                  {'lineID': 'cand.2', 'candidateID': 2, 'lines': {'casual': '그래.'}}]}
-        good = {'outputSchemaVersion': 5, 'kind': 'manuscript_gate', 'packetHash': 'h', 'eventID': JULY,
+        good = {'outputSchemaVersion': 6, 'kind': 'manuscript_gate', 'packetHash': 'h', 'eventID': JULY,
                 'castID': 'cast.01', 'flowNote': '이어진다.', 'emotions': [],
                 'flags': [{'lineID': 'cand.1', 'axis': 'relation', 'fit': 'weak', 'reason': '조금 멀다.'}],
-                'verdicts': [{'lineID': 'cand.1', 'verdict': 'pass', 'score': 3, 'note': '약함.'},
-                             {'lineID': 'cand.2', 'verdict': 'pass', 'score': 4, 'note': '좋음.'}]}
+                'verdicts': [{'lineID': 'cand.1', 'verdict': 'pass', 'score': 3, 'note': '약함.', 'revision': {'casual': '응, 그래.'}},
+                             {'lineID': 'cand.2', 'verdict': 'pass', 'score': 4, 'note': '좋음.', 'revision': None}]}
         gatectx.validate_review(json.dumps(good), packet, 'h')
         for bad in (dict(good, castID='cast.04'), dict(good, outputSchemaVersion=2),
                     dict(good, flags=[dict(good['flags'][0], axis='taste')]),

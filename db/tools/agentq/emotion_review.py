@@ -14,7 +14,8 @@ once ("바로 반영"); every correction keeps its run, old -> new, reason and a
 - revert(): puts the seed row back as it was before that correction.
 - redo(): for the applied first-round corrections of one event, rewrites the option cards of those beats
   (`card gen --beats --fresh`, approved as part of the correction by actor `emotion-review`; the earlier card is
-  superseded), regenerates only the corrected reaction cells, and reviews them once more (round 2).
+  superseded), regenerates every heroine's reaction cells of those beats (F176: the rewritten card changed all of
+  their contexts) and reviews them once more (round 2).
 """
 import json
 import os
@@ -247,10 +248,11 @@ def redo(ctx, event, canned=None, record=None, timeout=None, workers=4):
             return 1
     finally:
         conn.close()
-    casts = sorted({r['cast_id'] for r in todo})
-    options = sorted({r['option_id'] for r in todo})
-    code = linegen.cmd_linegen(ctx, [event], heroines=casts, options=options, canned=canned, record=record,
-                               timeout=timeout, workers=workers, refresh=False)
+    # F176 (Founder: 「이건 당연한 것」): a rewritten card changes every heroine's context in that beat, so every
+    # heroine's reaction lines of the rewritten beats are regenerated and reviewed again, not only the corrected cells
+    options = sorted({o for card in new_cards for o in json.loads(card['draft_json'])['optionIDs']})
+    code = linegen.cmd_linegen(ctx, [event], options=options, canned=canned, record=record, timeout=timeout,
+                               workers=workers, refresh=False)
     conn = store.open_agent_db(ctx.agent_db)
     try:
         q = ','.join('?' for _ in options)

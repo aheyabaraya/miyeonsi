@@ -363,7 +363,7 @@ def review_prompt(row):
 
 # generation frame PR 5: a line written by the line context (heroine_reaction.v10) is reviewed by manuscript_gate.v4,
 # which reads the generation's own context (gatectx.py); every other candidate keeps manuscript_gate.v3.
-CONTEXT_PROMPT_ID = 'manuscript_gate.v5'   # F175: v4 + the emotion verdict of every option cell
+CONTEXT_PROMPT_ID = 'manuscript_gate.v6'   # F176: one review that also edits (v5 + the editor's revision per line)
 CURRENT_REVIEW_PROMPTS = (PROMPT_ID, CONTEXT_PROMPT_ID)
 
 
@@ -407,7 +407,7 @@ def review_state(conn, cand, sha=None, auto_of=None, prompt=None):
     if not rows:
         return None
     verdict_of = auto_of or _auto_of(cand)
-    if cand['rule_delta'] == TWO_ROUTE_DELTA:
+    if cand['rule_delta'] == TWO_ROUTE_DELTA and prompt != CONTEXT_PROMPT_ID:   # F176: one review for v10 lines
         by_route = {}
         for r in rows:
             by_route[r['provider']] = r
@@ -680,7 +680,9 @@ READING_PROMPTS = {READING_PROMPT_ID: {'schema': READING_SCHEMA, 'rules': True},
                    READING_V8_ID: {'schema': 8, 'rules': False}}
 # What the site and `gate export` accept: a reading made by a current prompt (and, for a prompt that reads the editing
 # rules, under the current rules hash). Older readings stay stored.
-CURRENT_READING_PROMPTS = (READING_V7_ID, READING_V8_ID)
+REVIEW_EDIT_ID = 'manuscript_gate.v6'   # F176: the review writes the editor's revision as a reading row (read_unit event)
+READING_PROMPTS[REVIEW_EDIT_ID] = {'schema': 6, 'rules': False}
+CURRENT_READING_PROMPTS = (READING_V7_ID, READING_V8_ID, REVIEW_EDIT_ID)
 READING_RULE_GROUPS = ('rules.editing',)   # the pinned editing rules the reading reads (model-context pack)
 READING_VERDICTS = ('pass', 'revise', 'reject')
 OVEREDIT = 'revise_rejected_overedit'   # the model asked for a revision, the validator did not accept it: the draft stays
