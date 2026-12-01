@@ -86,7 +86,7 @@ class Asides(cs.CardStage):
     def test_cells_blocks_and_rows(self):
         cells = asidegen.cells(self.ctx, SAEYAN)
         kinds = [c['asideKind'] for c in cells]
-        self.assertEqual(kinds.count('emotion'), 7 * 5)
+        self.assertEqual(kinds.count('emotion'), 2 * 5)    # F178: only hurt and flutter are on (emotion.enabled)
         self.assertEqual(kinds.count('stage'), 5 * 3)
         self.assertGreaterEqual(kinds.count('memory'), 1)
         self.assertEqual(kinds, sorted(kinds, key=['emotion', 'memory', 'stage'].index))

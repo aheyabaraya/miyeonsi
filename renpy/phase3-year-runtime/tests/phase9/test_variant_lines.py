@@ -23,6 +23,7 @@ B5B = 'p3.common.m07.b5.choice.b'
 SAEYAN = 'cast.01'
 MAIN_SAEYAN = 'f1095099ff8e5b80682ec730c6bf541bd6c7eeeecc1f6bb898556c643f1bdf3f'   # main before this PR
 PR59_SAEYAN = 'f24b964aed268cc77c6e099c684dc5627040912c7596b646d0c7b0df28d3fc47'
+PR6_SAEYAN = 'e6b2f600be680ff712a9a3e93e1500725d730731387409ceeb5ed10d2e490e38'    # the structure PR 6's step reaches
 TEST_VARIANTS = (('stage=40', '[시험] 40 단계 줄'), ('given=0', '[시험] 실제 0 줄'),
                  ('stage=40|given=0', '[시험] 40 단계 · 실제 0 줄'))
 
@@ -131,7 +132,8 @@ class EmotionShift(unittest.TestCase):
         import sys
         sys.path.insert(0, str(L.ROOT.parents[1]))
         from db.tools.eventsys import model, rules, score_table
-        emotions = [None] + sorted(rules.data()[1])
+        # F178 (2026-12-01): only an emotion that is on (emotion.enabled) can be active, so only those come in
+        emotions = [None] + sorted(rules.enabled_emotions())
         checked = 0
         for ev in model.registered_events():
             casts = model.cast_data(ev)
@@ -251,9 +253,12 @@ class SpeakersAndSaves(unittest.TestCase):
         self.assertFalse(save_contract.additive_compatible(main, CAT['inventory']))
         steps = {(s['from'], s['to']): s for s in L.COMPAT['migrations']}
         for old in (MAIN_SAEYAN, PR59_SAEYAN):
-            step_row = steps[(old, CAT['structureFingerprint'])]
+            step_row = steps[(old, PR6_SAEYAN)]
             self.assertEqual((step_row['kind'], step_row['rulesPolicy'], step_row['idMap'], step_row['castChanges']),
                              ('mapped', 'applyForward', {}, {}))
+        # F178 (2026-12-01): the emotion switch only drops emotionShift rows; PR 6's structure is contained in the
+        # current one, so saves that reached it load without a new step.
+        self.assertTrue(save_contract.additive_compatible(L.INVENTORIES[PR6_SAEYAN], CAT['inventory']))
 
 
 if __name__ == '__main__':
