@@ -90,7 +90,7 @@ erDiagram
 |---|---|---|---|---|---|
 | `mbti_type` | 16유형 | code | — | 시드 | 기획서 5–6쪽 |
 | `personality_pole` | 극 태그 8개와 반대 극 | pole | — | 시드 | mbti 03 |
-| `emotion` | 감정 7개: 점수 이동, 지속, 허용 점수 | emotion_id | — | 시드 | 04 1.2, F17, J6 |
+| `emotion` | 감정 7개: 점수 이동, 지속, 허용 점수, 켜짐(`enabled`, 시드 판 21: 지금 서운함 · 설렘만 1, F178) | emotion_id | — | 시드 | 04 1.2, F17, J6, F178 |
 | `scene` | 배경 그림(경로는 자산 판에서) | scene_id | asset | 시드 | year.json scenes |
 | `speaker` | 말하는 사람. 판 13: `name_color`(이름표 색 토큰, 비우면 그 배역 멤버의 색) | speaker_id | — | 시드 | year.json speakers(`nameColor`) |
 | `world_flag` | 세계 플래그 목록 | flag_id | — | 시드 | year.json |

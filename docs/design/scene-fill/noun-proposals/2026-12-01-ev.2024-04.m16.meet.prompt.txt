@@ -1,0 +1,52 @@
+# Everyday-noun proposals for one event (noun_proposal.v1)
+
+You check the Korean text of one event of a Korean campus visual novel against the word-choice rule below and propose
+rewrites. You only propose; a person decides. Do not use tools. Do not read or write files.
+
+The packet gives the event's scenes in order. Each scene has its stage directions (situationKo: the situation;
+slotRoles: what each heroine slot is doing; moodKo: the mood), the option texts of its choice (what the player says or
+does), and the manuscript lines already written (speaker, text; narrator = narration).
+
+Stage directions describe what can be seen, but every later step (event card, option cards, heroine lines) copies
+their nouns. So judge every text, directions included, by the rule: where a noun names a prop, a container or a sign
+where people would name the thing itself, or a rare or formal word where people say an everyday word or a common
+loanword, propose the smallest rewrite of that phrase. Keep a verb that is natural. Keep meaning, speaker, speech level
+and everything that already reads naturally. Do not propose a change only because another wording is also fine.
+Proper nouns and place names of the setting stay.
+
+Return exactly one JSON object and nothing else:
+{"kind":"noun_proposals","eventID":<packet eventID>,"packetHash":<inputHash below>,"proposals":[{"where":<scene ID and field: "<sceneID>.situationKo", "<sceneID>.slotRoles.@a", "<sceneID>.moodKo", "<optionID>" or "<sceneID>.lines[<index>]">,"source":"stage"|"option"|"manuscript","original":<the exact phrase as written>,"proposed":<its replacement>,"before":<the whole text as written>,"after":<the whole text with the replacement>,"rule":"W1"|"W2"|"W3","reason":<Korean, one sentence>}]}
+proposals is [] when nothing breaks the rule. original must appear verbatim in before.
+
+wordChoice=# Word choice (model-context source `word-choice`)
+
+Status: 2026-12-01 (Founder). The one word-choice rule for every model call of the generation frame that writes or checks Korean text: the event card (`event_card.v2`), the body plan (`event_body_plan.v2`), the option cards (`option_card.v3`), the card review (`card_review.v4`), the heroine's lines (`heroine_reaction.v11`) and the review that also edits (`manuscript_gate.v7`). Each of those prompts carries this text as `wordChoice` and does not restate it. It replaces the word-choice part of E6 in `editing-rules.md`, which told writers to use "the concrete word for what the scene shows" and so pulled stage-direction props into option text and speech.
+
+The text is pinned in `index.json`. A change to the rule rewrites the section it changes (never an added sentence beside the old one), then `python3 -m db.tools.modelctx build` and a review of the change.
+
+Every Korean example below is invented for this document. None of them is a line of any packet. Never copy one into an answer.
+
+## W1 Nouns: the word people say
+
+- Name a thing with the noun a Korean speaker normally uses for it at that moment. Scene notes, stage directions and narration describe what can be seen; they are not a word list. A prop they name belongs in a line, an option or a card only when that object itself is what the moment is about.
+- Name what the people care about, not the thing around it. People photograph the food, not the dish it is on (「떡볶이 찍자」, not 「떡볶이 접시를 찍자」). They go to a place, not to its signboard (「저기 PC방 가자」, not 「PC방 간판 쪽으로 가자」). They talk about a plan, not the paper it would be written on (「주말 계획 아직 없어」, not 「빈 메모지를 보니까」).
+- Use the common loanword where Koreans normally say it, and the native or Sino-Korean word where that is what they say: 「핸드폰」, 「엘리베이터」, 「카페」 rather than 「휴대 전화」, 「승강기」 in talk; but 「밥」, never 「라이스」.
+- Prefer the short everyday word to a written or formal one when people talk (「같이 가자」, not 「동행하자」).
+
+## W2 Verbs and phrasing
+
+- Use the verb people use for that action at that moment. A natural verb stays.
+- Fix translation-ese, a written-register word in speech, and a wrong particle or ending. Do not polish what already reads as natural Korean.
+
+## W3 Address and speech level (spoken lines)
+
+- The honorific level fits the relation and the first-meeting distance: -시-, 주시다, 해요체 endings, and how she addresses the player. A 선배 does not call the player 선배. A 해요체 heroine who has just met the player is polite and indirect, not blunt.
+
+## W4 Who applies it
+
+- Writers choose every Korean word by W1 to W3: card fields (happens, handsOff, purpose, senses, state, wants, playerAct, asks, why), speech-plan gists, narration, option text and spoken lines. W3 applies to spoken lines and option text.
+- Reviewers flag a word that breaks W1 to W3 (for a line, on the `natural` axis) and, when they revise, choose the replacement by the same rules.
+
+
+packet={"eventID":"ev.2024-04.m16.meet","gameEventID":"p3.m16.meet","scenes":[{"kind":"entry","lines":[{"index":0,"speaker":"narrator","text":"금요일 오후, 학생회관 1층 로비에는 종이 상자와 색 천이 쌓여 있었다. 게시판에는 축제 부스 준비 시간이 적혀 있었다."},{"index":1,"speaker":"narrator","text":"{cast:cast.16|은} 탁자 앞에서 이름 적는 종이와 이름표를 한 장씩 맞추고 있었다. 문을 연 쪽과 눈이 마주치자 빈 의자를 가리켰다."},{"index":2,"speaker":"m16","text":"부스 준비하러 오셨어요? 이름표부터 쓰시면 돼요. 여기 앉으세요."}],"moodKo":"처음 들어선 낮 로비","options":[],"place":"학생회관","sceneID":"ev.2024-04.m16.meet.entry","situationKo":"금요일 오후, 학생회관 1층 로비에 종이 상자와 색 천이 쌓여 있고 게시판에 부스 준비 시간이 적혀 있다. 탁자 앞에 {slot:@main}이 이름 적는 종이와 이름표를 한 장씩 맞추고 있다. 문을 연 주인공과 눈이 마주치고, 아직 이름을 나눈 적 없는 두 사람이 같은 탁자 앞에 선다. 창문으로 들어온 봄 햇살이 바닥 타일을 길게 비춘다.","slotRoles":{"@main":"이름 적는 종이와 이름표를 탁자에 맞춰 놓고 빈 의자를 가리킨다"},"spot":"1층 로비 게시판 앞 탁자"},{"kind":"beat","lines":[{"index":0,"speaker":"narrator","text":"작업 탁자에는 부스 콘셉트와 준비 순서가 적힌 종이가 펼쳐져 있었다. 옆자리 사람들이 장식과 멘트 방향을 새 안으로 바꾸자고 말했다."},{"index":1,"speaker":"narrator","text":"{cast:cast.16|은} 그 종이를 손으로 누른 채 이쪽을 보았다. 적어 둔 순서와 새 안이 같은 탁자 위에 놓였다."},{"index":2,"speaker":"m16","text":"원래는 이 순서대로 하기로 했거든요. 그런데 새 안도 나쁘지 않아서, 어느 쪽이 좋을지 같이 봐 주세요."}],"moodKo":"순서가 흔들리는 탁자","options":[{"optionID":"p3.m16.meet.b1.choice.a","text":"원래 정한 순서대로 하는 게 좋겠어요."},{"optionID":"p3.m16.meet.b1.choice.b","text":"새 안이 재밌어 보여요. 한번 바꿔 봐요."},{"optionID":"p3.m16.meet.b1.choice.c","text":"(콘셉트 종이를 말없이 같이 읽는다.)"}],"place":"학생회관","sceneID":"m16.b1","situationKo":"작업 탁자에 부스 콘셉트와 준비 순서가 적힌 종이가 펼쳐져 있다. 옆자리 사람들이 방금 장식과 멘트 방향을 다른 쪽으로 바꾸자고 말하고, {slot:@main}은 그 종이를 손으로 누른 채 주인공을 본다. 적어 둔 순서와 방금 나온 새 안이 같은 탁자 위에 놓여 있다. 다음 손을 누가 먼저 움직일지, 자리가 잠깐 멈춘다.","slotRoles":{"@main":"콘셉트 종이를 탁자에 눌러 두고 주인공을 바라본다"},"spot":"1층 로비 안쪽 작업 탁자"},{"kind":"beat","lines":[{"index":0,"speaker":"narrator","text":"오후가 기울 무렵, 로비 한쪽에 가벽과 표지판 시안이 세워졌다. {cast:cast.16|은} 모서리를 테이프로 붙인 뒤 한 걸음 물러섰다."},{"index":1,"speaker":"narrator","text":"잘 붙은 면과 간격이 비뚤어진 글씨가 한눈에 들어왔다."},{"index":2,"speaker":"m16","text":"표지판 시안이 나왔는데 어때요? 솔직하게 말씀해 주세요."}],"moodKo":"시안을 마주한 오후","options":[{"optionID":"p3.m16.meet.b2.choice.a","text":"글씨 간격이 비뚤어졌어요. 다시 맞추는 게 좋겠어요."},{"optionID":"p3.m16.meet.b2.choice.b","text":"손으로 만든 느낌이 따뜻해서 좋아요."},{"optionID":"p3.m16.meet.b2.choice.c","text":"(시안을 가만히 같이 바라본다.)"}],"place":"학생회관","sceneID":"m16.b2","situationKo":"오후가 기울 무렵, 로비 한쪽에 가벽과 표지판 시안이 세워져 있다. {slot:@main}이 모서리를 테이프로 붙인 뒤 한 걸음 물러나 시안을 주인공과 같이 본다. 잘 붙은 면과 비뚤어진 글씨 간격이 한눈에 들어온다. 복도 끝에서 식당 쪽 소음이 잠깐 스친다.","slotRoles":{"@main":"가벽에 붙인 표지판 시안을 가리키며 한 걸음 물러선다"},"spot":"1층 로비 한쪽 가벽 앞"},{"kind":"ending","lines":[{"index":0,"speaker":"naingi","text":"오늘 학생회관에서 처음 보는 사람이랑 한참 있었더라. 부스 준비라니, 시작부터 바쁘네."},{"index":1,"speaker":"player","text":"처음 보는 사람이었는데 이야기가 자연스럽게 이어졌어. 아직 이름도 제대로 못 외웠지만."},{"index":2,"speaker":"naingi","text":"{cast:cast.16|은} 오늘 처음 마주친 사람이야. 이름부터 외워 두면 다음에 말 붙이기 편해."}],"moodKo":"평화로운 밤 방","options":[],"place":"기숙사 방","sceneID":"ev.2024-04.m16.meet.ending","situationKo":"남자 기숙사 1인실. 흰빛과 하늘빛이 섞인 방 안에 옷장, 책상, 침대, 창문이 한눈에 들어온다. 창밖에는 아직 잎이 적은 가지와 별이 보이고, 나인기가 책상 모서리에 앉아 오늘 학생회관에서 처음 마주친 사람을 짧게 짚는다. 침대 쪽 불빛만 남아 하루의 순서는 여기까지다.","slotRoles":{},"spot":"창문 옆 책상과 침대"}],"title":"축제 부스 준비"}
+inputHash=fbbf5afbf1a657f19b58085a9c74b8fb6e37036751730f95379e5003e0d0823a

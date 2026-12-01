@@ -36,7 +36,7 @@ ev.2024-05.festival,m05.b3,p3.common.m05,cast.08,나츠,2024-05,peer,10,75,0;20;
 ev.2024-05.festival,m05.b4,p3.common.m05,cast.01,새얀,2024-05,peer,5,85,0;20;40;60;80,5,,3,casual
 ev.2024-05.festival,m05.b4,p3.common.m05,cast.04,루아,2024-05,senior,5,85,0;20;40;60;80,5,,3,polite;casual
 ev.2024-05.festival,m05.b4,p3.common.m05,cast.08,나츠,2024-05,peer,5,80,0;20;40;60;80,5,,3,polite;casual
-ev.2024-05.festival,m05.b5,p3.common.m05,cast.01,새얀,2024-05,peer,0,85,0;20;40;60;80,5,Y,15,casual
+ev.2024-05.festival,m05.b5,p3.common.m05,cast.01,새얀,2024-05,peer,5,85,0;20;40;60;80,5,Y,15,casual
 ev.2024-05.festival,m05.b5,p3.common.m05,cast.04,루아,2024-05,senior,0,90,0;20;40;60;80,5,Y,15,polite;casual
 ev.2024-05.festival,m05.b5,p3.common.m05,cast.08,나츠,2024-05,peer,0,80,0;20;40;60;80,5,Y,15,polite;casual
 ev.2024-07.summer,ev.2024-07.summer.entry,p3.common.m07,cast.01,새얀,2024-07,peer,40,100,40;60;80,3,,1,casual
@@ -77,4 +77,4 @@ ev.2024-10.exam,m10.b5,p3.common.m10,cast.04,루아,2024-10,senior,55,100,40;60;
 ev.2024-10.exam,m10.b5,p3.common.m10,cast.08,나츠,2024-10,peer,55,100,40;60;80,3,,3,casual
 ev.2024-10.exam,m10.b6,p3.common.m10,cast.01,새얀,2024-10,peer,50,100,40;60;80,3,Y,9,casual
 ev.2024-10.exam,m10.b6,p3.common.m10,cast.04,루아,2024-10,senior,50,100,40;60;80,3,Y,9,casual
-ev.2024-10.exam,m10.b6,p3.common.m10,cast.08,나츠,2024-10,peer,50,100,40;60;80,3,Y,9,casual
+ev.2024-10.exam,m10.b6,p3.common.m10,cast.08,나츠,2024-10,peer,55,100,40;60;80,3,Y,9,casual
