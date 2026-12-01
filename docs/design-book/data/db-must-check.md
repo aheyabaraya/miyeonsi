@@ -1,6 +1,6 @@
 # 항상 확인할 것
 
-기준: 2026-11-28 · 시드 판 17(2026-11-30 생성 틀 PR 1·2) · F16 사건 런타임(여러 비트 사건) · 짧은 결말(조기 종료 예외 길) · 원고 검토 관문 · 2026-11-30 설계 PR 0(공유 모델 맥락, 「계획」 줄은 아직 구현 전). 이 장은 PR이 대사·점수·표·검사를 바꿀 때마다 같은 PR에서 고친다([진행 방식](../../process/DESIGN_REVIEW_PROCESS.md) 1절).
+기준: 2026-11-28 · 시드 판 19(2026-11-30 생성 틀 PR 1·2·6·9) · F16 사건 런타임(여러 비트 사건) · 짧은 결말(조기 종료 예외 길) · 원고 검토 관문 · 2026-11-30 설계 PR 0(공유 모델 맥락, 「계획」 줄은 아직 구현 전). 이 장은 PR이 대사·점수·표·검사를 바꿀 때마다 같은 PR에서 고친다([진행 방식](../../process/DESIGN_REVIEW_PROCESS.md) 1절).
 
 ## 대사 규칙
 
@@ -53,6 +53,11 @@
 | 변형 키 (agent DB까지 구현됨, 시드·런타임 계획) | 칸 = (단위 종류, 사건, 비트, 자리, 배역) + `축=값\|축=값`(`stage` → `given`), 기본 `''`, 말투 판은 키 밖. 키에는 그 칸이 선언한 축만. agent DB 판 4: `candidate.variant_key`·`slot_id`, `stage`는 키의 거울(CHECK), 승인 하나는 칸(변형 키 포함)마다. 런타임은 모든 축이 맞는 것 중 가장 구체적 → 기본 줄. 변형은 같은 노드 안의 글(T). 축별 칸 수는 `eventsys count`가 낸다 | `agentq/variants.py`(순서·값 거절), agent DB CHECK, 빌드 검사·`FIELD_CLASSES`(PR 6) | F140, F157 |
 | 말하는 사람 (계획) | 비트에 선 히로인 모두의 줄을 만들고, 선택지마다 히로인 한 명당 반응 줄 하나. 말로 반응할 2명은 런타임 EV35 | `scene_seed`(PR 6), `p2_core._choose_speakers` | F137, EV35 |
 | 감정 이동 (계획) | 지금 게임은 감정 이동을 하지 않는다(계산기만). 켠다(F149): 시드가 `rules.score`로 결과를 내보내고 런타임은 찾기만 한다. 실제 준 점수가 기본과 다른 칸은 `given` 변형 줄 | `test_eventsys_parity`(PR 6) | F138, F149, F150 |
+| 비트 안 히로인 말 (계획) | 사건 1회는 서술·선택지 글·발화 계획(요지)만, 히로인의 본문 줄(`beat_line`)·도입·반응·결론은 그 히로인의 호출. 한 사건 안은 `@main` → `@a` → `@b` → 등장 순위로 차례로, 뒤 히로인은 앞 히로인의 줄을 대본으로. 선택지 카드 `leadIn` = 발화 계획 | 그래프 시험(PR 4), 카드 검사 | F155, F159 |
+| 생성 단위와 맥락 (계획) | 한 호출 = 히로인 하나 × 사건 전체, 히로인 섞지 않음, 칸마다 저장. 입력은 상황(카드·대본·관계)과 성격(페르소나 요약·말투) 둘, 반응 형태는 계약 칸(지침 문장 아님). 검토·읽기는 생성과 같은 `contextHash`(블록 1~5). 대본 `scriptHash`가 바뀌면 표시만 | `CONTEXT_MISMATCH`(PR 5), `graph_step` | F135, F136, F141, F159 |
+| 변형 키 (구현됨: agent DB PR 2, 원고·시드·내보내기·런타임 PR 6) | 칸 = (단위 종류, 사건, 비트, 자리, 배역) + `축=값\|축=값`(`stage` → `given`), 기본 `''`, 말투 판은 키 밖. 키에는 그 칸이 선언한 축만: `stage`는 단계 비트에서만·그 히로인의 첫 만남 사건 제외(F151), `given`은 들고 올 수 있는 감정이 실제로 만드는 값만. 원고 반응 항목 `variants: [{key, text, generated?}]` → 시드 키 줄 `event_line.variant_key`(`stage` 거울 CHECK) → 기본 반응 줄의 `variants`(T)로 접혀 내보냄(노드 ID 그대로) → 런타임 `variant_for`(단계 = 선택 직전 호감, `given` = 실제 준 점수; 모든 축이 맞는 것 중 가장 구체적 → 기본 줄 → 말투 판). 승격된 변형은 자기 `generated`로 잠김. 축별 칸 수는 `eventsys count` | `agentq/variants.py`, `seed-scenes` 거절, `yeardb` F168(단계 20 간격)·F169(기본 줄 있음), 런타임 `compile_catalog`(키·중복), `FIELD_CLASSES` T | F140, F151, F157 |
+| 말하는 사람 (구현됨, PR 6) | 선택지마다 히로인 한 명당 반응 줄 하나(세 번째 히로인 거절은 없앰). 반응 줄은 `event_line.reaction_cast_id` → `reactionOf`. 말로 반응할 사람은 `rules.reactionSpeakers`(2, 표 `rule_reaction_speaker`)명: 실제 준 점수 크기 → 등장 순위. **PR 6 전에는 내보낸 게임에 `reactionOf`·`reactionSpeakers`가 없어 EV35가 꺼져 있었다.** 기억 줄은 반응 줄이 아니다(조건 줄 그대로) | `seed-scenes`, 고유 색인 `event_line_reaction`, `p2_core` 「One reaction line per option and heroine」, `_choose_speakers` | F137, EV35 |
+| 감정 이동 (구현됨, PR 6) | 계산기와 게임이 같다(F149). 시드가 선택지마다 `extra_json.emotionShift` = 히로인마다 `rules.score` 행(들어온 감정 × 기본 점수 → 실제 준 점수·나가는 감정, 호감에 기대면 `minAffection`), 게임은 찾기만 하고 `track[cid].emotion`·`reaction.given`을 남김(세이브 판 7). `rules` 아래에 두지 않는다(규칙 지문). 실제 준 점수가 기본과 다른 칸은 `given` 변형 줄 | `test_variant_lines.test_table_is_the_rule`(모든 경우 = `rules.score`), `test_generation_frame_game`(시드 표 = 점수표 행), 계산기 R1~R13 그대로 | F138, F149, F150 |
 
 ## 데이터 안전
 
@@ -108,6 +113,9 @@
 - ~~단계 범위: 시드 `stage_split` 0, `agentq` 시드 ID 열쇠~~ → 단계 비트 4개 `stage_split = 1`, `ranges --check`가 0이면 `E_STAGE_SPLIT`, `agentq`는 `game_event_id`·`game_beat_id`로 찾음(2026-11-26 후속). 나츠 관계(EV38) 넣으면 `ranges` 다시.
 - 단계 비트 4개의 단계별 반응 판(EV30·EV31)을 아직 안 씀 → 내보내기 `WARN F168` 4줄(콘텐츠 할 일). 대사 생성 단계에서 씀
 - 공유 모델 맥락 설계(2026-11-30, [#model-context](../parts/model-context.md), F134~F157): 단계 비트는 승격·시드(R012)·내보내기·런타임·세이브 분류·사이트에서 막혀 있고 PR 6이 푼다(사건마다 여러 개 허용, F139). DB-09·DB-10은 지금 닫는다(F145, 방법 F153). F78(PR #46)은 대체됨. 범위 밖: 사람 확인 76줄, 선택지 3개 예외 9건, 시작 호감 256칸, 사다리 문턱 EV26. F149~F157은 Founder 확인(2026-11-30, 고침 포함), F158·F159 추가. 마이그레이션 계획 015(`stage_meaning.relation_ko`와 5행만)·016(카드 표)·017(`event_line.variant_key`). F151 두 번째 고침: 선배·조교 고려는 생성(`relationRead`)
+- 생성 틀 PR 9(2026-11-30, [#frame-mirror](../parts/frame-mirror.md)): DB-09 닫음. 플레이 거울 16표·`v_casanova_eye` 은퇴(마이그레이션 018, 시드 판 19, 바이트 같음). 세이브 정의는 `save_contract.py`·`p2_core.validate_state` 한 곳
+- 생성 틀 PR 10(2026-12-01, [#frame-emotion](../parts/frame-emotion.md), F175): 마이그레이션 019(시드 판 20) `emotion_override`. 묶은 검토의 감정 고침을 `rules.score`가 다른 태그보다 먼저 읽고, `emotionShift`로 게임에 간다. 빈 표라 지금 바이트는 같다. 확인할 것: 고침이 생기면 `seed-scenes`·`yeardb export`를 다시 돌려 게임 파일에 싣는다.
+- 생성 틀 PR 6(2026-11-30, [#frame-game](../parts/frame-game.md)): 마이그레이션 017(시드 판 18), EV35를 실제 게임에서 켬(규칙 지문 변경 → 새얀 구조 `f1095099…`·`f24b964a…` → `e6b2f600…` 검토된 이전 줄 applyForward), 게임의 감정 이동(5월·7월 점수가 계산기와 같아짐), 변형 줄 고르기, 세이브 판 7, DB-10 `yeardb export-paths`(verify 단계). 남은 것: 사이트에서 `turn`·승격된 변형의 표시(PR 7), 기억 줄의 EV35, 표정 감정 꼬리표 내보내기(EV36)
 - 생성 틀 PR 2(2026-11-30, [#frame-storage](../parts/frame-storage.md)): 마이그레이션 016(시드 판 17, 카드 표 둘, 내보내지 않음), agent DB 판 4(`candidate` 다시 만들기·`card_candidate`), 카드 검사·승격 job, 계산기 `carry_in`·축별 칸 수. 로컬 `build/eventsys/stage_ranges.jsonl`이 있으면 다시 만든다(입구 행에 `carry_in` 칸이 늘어 `ranges --check`가 낡았다고 봄). 모델 호출 없음
 - ~~단계 범위 위 끝이 5월에 100~~ → EV10·EV16이 정해진 뒤(F83·F106) 5월 위 끝은 최대 90, 100은 7월부터([`stage_ranges_prototype.csv`](../../design/event-system/data/stage_ranges_prototype.csv))
 - 협업 사이트 v2([설계](../../design/collab-tool/README.md)): 장별 정적 화면·Supabase 전송·로컬 가져오기·노출 가드 구현. Vercel 배포, DB 권한·실송신·브라우저 확인 대기. 줄별 효과음은 아직 없음

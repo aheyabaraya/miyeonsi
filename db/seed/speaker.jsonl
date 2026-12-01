@@ -1,10 +1,5 @@
 {"speaker_id":"intruder","name":"침입한 목소리","actor_id":null,"sort_order":4,"name_color":"#9b3b3b"}
 {"speaker_id":"lua","name":"루아","actor_id":"actor.lua","sort_order":5,"name_color":null}
-{"speaker_id":"naingi","name":"나인기","actor_id":null,"sort_order":3,"name_color":"#2e5c7a"}
-{"speaker_id":"narrator","name":"","actor_id":null,"sort_order":0,"name_color":"#be7f55"}
-{"speaker_id":"natsu","name":"나츠","actor_id":"actor.natsu","sort_order":6,"name_color":null}
-{"speaker_id":"player","name":"나","actor_id":null,"sort_order":1,"name_color":"#6f532a"}
-{"speaker_id":"saeyan","name":"새얀","actor_id":"actor.saeyan","sort_order":2,"name_color":null}
 {"speaker_id":"m02","name":"서린","actor_id":"actor.m02","sort_order":102,"name_color":null}
 {"speaker_id":"m03","name":"여울","actor_id":"actor.m03","sort_order":103,"name_color":null}
 {"speaker_id":"m05","name":"화이","actor_id":"actor.m05","sort_order":105,"name_color":null}
@@ -18,3 +13,8 @@
 {"speaker_id":"m14","name":"미루","actor_id":"actor.m14","sort_order":114,"name_color":null}
 {"speaker_id":"m15","name":"단아","actor_id":"actor.m15","sort_order":115,"name_color":null}
 {"speaker_id":"m16","name":"모아","actor_id":"actor.m16","sort_order":116,"name_color":null}
+{"speaker_id":"naingi","name":"나인기","actor_id":null,"sort_order":3,"name_color":"#2e5c7a"}
+{"speaker_id":"narrator","name":"","actor_id":null,"sort_order":0,"name_color":"#be7f55"}
+{"speaker_id":"natsu","name":"나츠","actor_id":"actor.natsu","sort_order":6,"name_color":null}
+{"speaker_id":"player","name":"나","actor_id":null,"sort_order":1,"name_color":"#6f532a"}
+{"speaker_id":"saeyan","name":"새얀","actor_id":"actor.saeyan","sort_order":2,"name_color":null}

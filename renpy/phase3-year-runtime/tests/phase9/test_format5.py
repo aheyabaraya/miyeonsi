@@ -27,8 +27,8 @@ GAME = L.format5()  # exactly what script.rpy builds (shipped inventories only)
 MAIN_SAEYAN = 'fc91d2b552f71cdb9f465ba26fbf3b00641fbafa45182b34f7a7af4ee65cd108'
 MAIN_LUA = '34438494d92691c5edcb1e6b4f540602a7bd18b098ffe7a912bf995436a2da3c'
 NODE_FIELDS = ('eventID', 'kind', 'next', 'condition', 'speaker', 'text', 'prompt', 'cases', 'otherwise',
-               'scene', 'activeCastIDs', 'pose', 'stageBinding', 'reactionOf')
-OPTION_FIELDS = ('id', 'next', 'requires', 'effects', 'displayOrder', 'text')
+               'scene', 'activeCastIDs', 'pose', 'stageBinding', 'reactionOf', 'variants')
+OPTION_FIELDS = ('id', 'next', 'requires', 'effects', 'displayOrder', 'text', 'emotionShift')
 # These are represented by the expanded graph or by format-5 lookup metadata.
 # The displayed title and scene are restored by content_loader and are compared.
 EVENT_FIELD_IGNORES = frozenset((

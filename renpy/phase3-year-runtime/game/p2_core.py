@@ -28,6 +28,10 @@ SPEECH_TIERS = ('polite', 'casual', 'close')
 # F22: wording variants exist only for 해요체/반말; the close (애교) level is a
 # state that permits decoration inside casual lines and shows the casual wording.
 VARIANT_TIERS = ('polite', 'casual')
+# Variant key (generation frame F157, design 9.1): `axis=value|axis=value` in registry order; '' is the base
+# line. The registry of record is db/tools/agentq/variants.py; the game reads the same text form and knows how to
+# read each axis from the reaction record: stage = the stage before the choice, given = the score actually given.
+VARIANT_AXES = (('stage', (0, 20, 40, 60, 80)), ('given', (-5, 0, 5)))
 ONE_WAY_FLAGS = ('dropped', 'cut')
 EARLY_CLOSE_REASONS = ('no_eligible_routes', 'explicit_decline', 'all_departed')
 RANK_KEYS = ('ladder_done', 'affection', 'fixed')
@@ -198,7 +202,7 @@ def _validate_flow_event(event, catalog):
         l = event['ladder']
         require(isinstance(l, dict) and set(l) == {'gameCastID', 'rung'} and l['gameCastID'] in catalog['casts'] and type(l['rung']) is int and l['rung'] >= 0, 'Invalid ladder rung')
 
-V5_DIALOGUE_FIELDS = {'id', 'kind', 'beat', 'scene', 'speaker', 'textKey', 'text', 'next', 'condition', 'reactionOf', 'emotionTag', 'classScene', 'pose'}
+V5_DIALOGUE_FIELDS = {'id', 'kind', 'beat', 'scene', 'speaker', 'textKey', 'text', 'next', 'condition', 'reactionOf', 'emotionTag', 'classScene', 'pose', 'variants'}
 
 def _install_v5_event(event, catalog, raw, add, choice_ids, base):
     """Format 5 (design 18): the exported event graph is taken as-is."""
@@ -220,14 +224,14 @@ def _install_v5_event(event, catalog, raw, add, choice_ids, base):
         if kind == 'dialogue':
             require({'id', 'kind', 'beat', 'scene', 'speaker', 'textKey', 'text', 'next'} <= set(row) <= V5_DIALOGUE_FIELDS, 'Invalid dialogue node fields')
             require(row['speaker'] in raw['speakers'] and isinstance(row['text'], str) and row['text'], 'Invalid dialogue')
-            node.update({k: copy.deepcopy(row[k]) for k in ('speaker', 'text', 'textKey', 'next', 'condition', 'reactionOf', 'emotionTag') if k in row})
+            node.update({k: copy.deepcopy(row[k]) for k in ('speaker', 'text', 'textKey', 'next', 'condition', 'reactionOf', 'emotionTag', 'variants') if k in row})
             edges[nid] = [row['next']]
         elif kind == 'choice':
             require({'id', 'kind', 'beat', 'scene', 'promptKey', 'prompt', 'options'} <= set(row) <= {'id', 'kind', 'beat', 'scene', 'promptKey', 'prompt', 'options', 'classScene'}, 'Invalid choice node fields')
             require(isinstance(row['options'], list) and len(row['options']) >= 2, 'Choice requires alternatives')
             options = []
             for option in row['options']:
-                require(isinstance(option, dict) and {'id', 'textKey', 'text', 'next', 'requires', 'effects'} <= set(option) <= {'id', 'textKey', 'text', 'next', 'requires', 'effects', 'displayOrder'}, 'Invalid choice option fields')
+                require(isinstance(option, dict) and {'id', 'textKey', 'text', 'next', 'requires', 'effects'} <= set(option) <= {'id', 'textKey', 'text', 'next', 'requires', 'effects', 'displayOrder', 'emotionShift'}, 'Invalid choice option fields')
                 require(option['id'] not in choice_ids and option['id'] not in local, 'Duplicate choice ID')
                 choice_ids.add(option['id'])
                 require(isinstance(option['effects'], list), 'Effects must be list')
@@ -259,6 +263,127 @@ def _install_v5_event(event, catalog, raw, add, choice_ids, base):
     walk(event['start'])
     require(done == set(local), 'Unreachable graph node')
     require(any(r['kind'] == 'complete' for r in rows), 'Event needs a completion node')
+
+def parse_variant_key(key):
+    """{'stage': 40, 'given': 0} from 'stage=40|given=0'; {} from ''. RuleError on anything else (registry v1)."""
+    require(isinstance(key, str), 'Variant key must be text')
+    if key == '':
+        return {}
+    names = [name for name, _values in VARIANT_AXES]
+    out, last = {}, -1
+    for part in key.split('|'):
+        name, sep, raw = part.partition('=')
+        require(sep == '=' and name in names and names.index(name) > last, 'Invalid variant key: ' + key)
+        last = names.index(name)
+        require(raw.lstrip('-').isdigit() and str(int(raw)) == raw and int(raw) in dict(VARIANT_AXES)[name], 'Invalid variant key: ' + key)
+        out[name] = int(raw)
+    return out
+
+def _validate_variants(node):
+    """Keyed lines folded into a reaction line (design 9.2): text only, keys from the registry, no repeats."""
+    require(node['kind'] == 'dialogue' and node.get('reactionOf') is not None, 'Variant lines belong to a reaction line')
+    rows = node['variants']
+    require(isinstance(rows, list) and rows, 'Invalid variant list')
+    seen = set()
+    for row in rows:
+        require(isinstance(row, dict) and set(row) <= {'key', 'text', 'textKey'} and isinstance(row.get('text'), str) and row['text'], 'Invalid variant line')
+        require(parse_variant_key(row.get('key')) and row['key'] not in seen, 'Variant key must be non-empty and unique')
+        seen.add(row['key'])
+
+def _validate_emotion_shift(option, catalog, event):
+    """F149: the score rule's results for this option, per heroine (seed-exported, read only here)."""
+    shift = option['emotionShift']
+    require(isinstance(shift, dict), 'Invalid emotion shift table')
+    deltas = catalog['rules'].get('affectionDeltas', [-5, 0, 5])
+    for cid, cell in shift.items():
+        require(cid in event.get('effectTargets', []) and isinstance(cell, dict) and set(cell) <= {'when', 'rows'} and isinstance(cell.get('rows'), list), 'Invalid emotion shift cell')
+        if cell.get('when') is not None:
+            _condition_valid(cell['when'], catalog, event)
+        keys = set()
+        for row in cell['rows']:
+            require(isinstance(row, dict) and {'base', 'given'} <= set(row) <= {'from', 'base', 'given', 'emotion', 'minAffection'}, 'Invalid emotion shift row')
+            require(row['base'] in deltas and row['given'] in deltas, 'Emotion shift outside affection deltas')
+            require(all(row.get(k) is None or (isinstance(row[k], str) and row[k]) for k in ('from', 'emotion')), 'Invalid emotion name')
+            floor = row.get('minAffection', 0)
+            require(type(floor) is int and 0 <= floor <= 100, 'Invalid emotion shift floor')
+            key = (row.get('from'), row['base'], floor)
+            require(key not in keys, 'Duplicate emotion shift row')
+            keys.add(key)
+
+def _shift_row(cell, incoming, base, affection_before):
+    """The exported rule result for (incoming emotion, base score): the row with the highest floor at or below the
+    affection before the choice. None = the rule leaves both the score and the emotion as they are."""
+    rows = [r for r in cell['rows'] if r.get('from') == incoming and r['base'] == base and r.get('minAffection', 0) <= affection_before]
+    return max(rows, key=lambda r: r.get('minAffection', 0)) if rows else None
+
+def _shifted_effects(state, catalog, event, option):
+    """F149 emotion shift in the game, looked up, never recomputed: every `when` reads the pre-choice snapshot.
+
+    Returns (effects to apply, {heroine: given}, {heroine: active emotion after the choice or None}). A heroine the
+    option's table names is scored here: her base is the sum of her effects that apply, the table gives the score
+    actually given and her active emotion after the choice. Everyone else keeps her effects and emotion."""
+    effects = list(option.get('effects', []))
+    shift = option.get('emotionShift') or {}
+    occurrence = _live_occurrence(state)
+    if not shift or occurrence is None:
+        return effects, {}, {}
+    given, emotions, replaced = {}, {}, set()
+    for cid, cell in sorted(shift.items()):
+        row = occurrence['track'].get(cid)
+        if row is None or not evaluate(cell.get('when'), state, catalog):
+            continue   # absent, or not the heroine this option reacts with (score focus @focus)
+        base = sum(e['amount'] for e in effects if e['kind'] == 'affection' and e.get('gameCastID') == cid and evaluate(e.get('when'), state, catalog))
+        hit = _shift_row(cell, row.get('emotion'), base, affection(state, cid))
+        given[cid] = hit['given'] if hit else base
+        emotions[cid] = hit.get('emotion') if hit else row.get('emotion')
+        replaced.add(cid)
+    out = [e for e in effects if not (e['kind'] == 'affection' and e.get('gameCastID') in replaced)]
+    for cid in sorted(replaced):
+        had = any(e['kind'] == 'affection' and e.get('gameCastID') == cid for e in effects)
+        if given[cid] != 0 or had:
+            out.append({'kind': 'affection', 'gameCastID': cid, 'amount': given[cid]})
+    return out, given, emotions
+
+def variant_for(state, catalog, node):
+    """Read-only (design 9.2): the keyed line of a reaction line to show, or None for the base line.
+
+    The state's key is read from the reaction record of the latest choice: stage = the stage before the choice
+    (`before`), given = the score actually given (`given`, save 7; an older record has none). Among variants whose
+    every axis matches, the one with the most axes wins, then registry order. Redraw, load and replay read the same
+    record, so they show the same line (display is not a reward)."""
+    variants = node.get('variants') if node else None
+    ref = node.get('reactionOf') if node else None
+    if not variants or not ref:
+        return None
+    reaction = (_live_occurrence(state) or {}).get('reaction') if state else None
+    if not reaction or reaction.get('option') != ref['option']:
+        return None
+    cid = ref['gameCastID']
+    values = {}
+    if cid in reaction.get('before', {}):
+        values['stage'] = stage_of(reaction['before'][cid])
+    if cid in reaction.get('given', {}):
+        values['given'] = reaction['given'][cid]
+    names = [name for name, _values in VARIANT_AXES]
+    best = None
+    for row in variants:
+        axes = parse_variant_key(row['key'])
+        if all(values.get(name) == value for name, value in axes.items()):
+            rank = (-len(axes), [names.index(name) for name in axes])
+            if best is None or rank < best[0]:
+                best = (rank, row)
+    return best[1] if best else None
+
+def line_view(state, catalog, node):
+    """The dialogue node as shown now: a chosen variant's text and text key over the base line (speech tier after)."""
+    row = variant_for(state, catalog, node)
+    if row is None:
+        return node
+    view = dict(node, text=row['text'])
+    if row.get('textKey'):
+        view['textKey'] = row['textKey']
+    view['variantKey'] = row['key']
+    return view
 
 def is_graph_event(event, catalog):
     return 'graphBinding' in event or catalog['raw'].get('format') == 5
@@ -546,8 +671,13 @@ def compile_catalog(raw):
             require(isinstance(rules.get('reactionSpeakers'), int), 'Reaction lines need rules.reactionSpeakers')
             require((ref['option'], ref['gameCastID']) not in reaction_nodes, 'One reaction line per option and heroine')
             reaction_nodes[(ref['option'], ref['gameCastID'])] = node['id']
+        if node.get('variants') is not None:
+            _validate_variants(node)
         if node['kind'] == 'choice':
-            for option in node['options']: _condition_valid(option.get('requires'),catalog,event)
+            for option in node['options']:
+                _condition_valid(option.get('requires'),catalog,event)
+                if option.get('emotionShift') is not None:
+                    _validate_emotion_shift(option, catalog, event)
         elif node['kind'] == 'branch':
             for case in node['cases']: _condition_valid(case['when'],catalog,event)
     from narrative_slice import validate_definition
@@ -828,7 +958,9 @@ def _choose_speakers(state,catalog,before_state,option_id,applied):
     candidates=[c for c in casts if c in occurrence['track']]
     ordered=sorted(candidates,key=lambda c:(-abs(given.get(c,0)),rank.index(c) if c in rank else len(rank),c))
     occurrence['reaction']={'option':option_id,'speakers':ordered[:catalog['rules']['reactionSpeakers']],
-        'before':{c:affection(before_state,c) for c in occurrence['track']}}
+        'before':{c:affection(before_state,c) for c in occurrence['track']},
+        # Save 7: the score each heroine was actually given (the `given` variant axis); 0 when none applied.
+        'given':{c:given.get(c,0) for c in occurrence['track']}}
     tiers={c:speech_tier_now(before_state,c) for c in occurrence['track'] if 'speechTiers' in catalog['casts'][c]}
     if tiers: occurrence['reaction']['tiersBefore']=tiers
 
@@ -1123,7 +1255,9 @@ def execute(state,catalog,command):
         node=current_node(state,catalog)
         if node['kind']=='dialogue':
             require(kind=='advance' and item is None,'Dialogue requires advance')
-            row={'id':node['id'],'speaker':node['speaker'],'text':node['text']}
+            shown=line_view(state,catalog,node)
+            row={'id':node['id'],'speaker':node['speaker'],'text':shown['text']}
+            if 'variantKey' in shown: row['variant']=shown['variantKey']  # history shows the variant the player saw
             tier=speech_tier_for(state,catalog,node)
             if tier is not None: row['tier']=tier  # history shows the tier the player saw (RC18)
             result['transcript'].append(row)
@@ -1133,8 +1267,14 @@ def execute(state,catalog,command):
             option=next((o for o in node['options'] if o['id']==item),None)
             require(option is not None,'Unknown choice'); require(evaluate(option.get('requires'),state,catalog),'ChoiceUnavailable')
             event=catalog['events'][node['eventID']]
-            # Every `when` reads the untouched pre-command state (M2).
-            applied=apply_effects(result,option.get('effects',[]),catalog,event,state)
+            # Every `when` reads the untouched pre-command state (M2). F149: the option's exported emotion-shift
+            # table turns base scores into the scores actually given and sets each heroine's active emotion.
+            effects,given,emotions=_shifted_effects(state,catalog,event,option)
+            applied=apply_effects(result,effects,catalog,event,state)
+            live=_live_occurrence(result)
+            for cid,emotion in emotions.items():
+                live['track'][cid].pop('emotion',None)
+                if emotion is not None: live['track'][cid]['emotion']=emotion
             _choose_speakers(result,catalog,state,item,applied)
             result['transcript'].append({'id':item,'speaker':'player','text':option['text']})
             result['choicesMade'].append(item)
@@ -1188,13 +1328,15 @@ def _validate_track(occ,catalog):
         require(isinstance(occ['rank'],list) and sorted(occ['rank'])==sorted(track) and len(set(occ['rank']))==len(occ['rank']),'Invalid presence rank record')
     if 'reaction' in occ:
         r=occ['reaction']
-        require(isinstance(r,dict) and {'option','speakers','before'} <= set(r) <= {'option','speakers','before','tiersBefore'} and r['option'] in catalog.get('reactionCasts',{}),'Invalid reaction record')
+        require(isinstance(r,dict) and {'option','speakers','before'} <= set(r) <= {'option','speakers','before','tiersBefore','given'} and r['option'] in catalog.get('reactionCasts',{}),'Invalid reaction record')
+        require('given' not in r or (isinstance(r['given'],dict) and set(r['given'])==set(track) and all(type(v) is int for v in r['given'].values())),'Invalid reaction given scores')
         require(all(t in SPEECH_TIERS for t in r.get('tiersBefore',{}).values()),'Invalid reaction tiers')
         require(isinstance(r['speakers'],list) and len(r['speakers'])<=catalog['rules'].get('reactionSpeakers',0) and set(r['speakers'])<=set(catalog['reactionCasts'][r['option']]) and set(r['speakers'])<=set(track),'Invalid reaction speakers')
         require(isinstance(r['before'],dict) and set(r['before'])==set(track) and all(type(v) is int and 0<=v<=100 for v in r['before'].values()),'Invalid reaction before-values')
     for cid,row in track.items():
         require(cid in catalog['casts'] and isinstance(row,dict),'Unknown per-event record cast')
-        require({'start','deltaSum'} <= set(row) <= {'start','deltaSum','end','outcome','partial'},'Invalid per-event record fields')
+        require({'start','deltaSum'} <= set(row) <= {'start','deltaSum','end','outcome','partial','emotion'},'Invalid per-event record fields')
+        require('emotion' not in row or (isinstance(row['emotion'],str) and bool(row['emotion'])),'Invalid active emotion')
         require(type(row['start']) is int and 0<=row['start']<=100 and type(row['deltaSum']) is int,'Invalid per-event record values')
         require(row.get('partial',True) is True,'Invalid partial marker')
         if occ['completed']:

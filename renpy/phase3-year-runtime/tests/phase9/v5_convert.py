@@ -71,11 +71,19 @@ def convert(catalog):
                 for k in ('condition', 'reactionOf', 'emotionTag'):
                     if node.get(k) is not None:
                         out[k] = copy.deepcopy(node[k])
+                if node.get('variants'):   # keyed lines of a reaction line (F157), as db/tools/yeardb/format5.py
+                    out['variants'] = [{'key': v['key'], 'textKey': put('line.%s.%s' % (nid, v['key']), v['text'])}
+                                       for v in node['variants']]
             elif node['kind'] == 'choice':
                 out['promptKey'] = put('prompt.' + nid, node['prompt'])
-                out['options'] = [{'id': o['id'], 'textKey': put('option.' + o['id'], o['text']), 'next': o['next'],
-                                   'requires': copy.deepcopy(o.get('requires')), 'effects': copy.deepcopy(o.get('effects', [])),
-                                   'displayOrder': o.get('displayOrder', 0)} for o in node['options']]
+                out['options'] = []
+                for o in node['options']:
+                    item = {'id': o['id'], 'textKey': put('option.' + o['id'], o['text']), 'next': o['next'],
+                            'requires': copy.deepcopy(o.get('requires')), 'effects': copy.deepcopy(o.get('effects', [])),
+                            'displayOrder': o.get('displayOrder', 0)}
+                    if o.get('emotionShift'):   # F149 lookup, as the production converter
+                        item['emotionShift'] = copy.deepcopy(o['emotionShift'])
+                    out['options'].append(item)
             elif node['kind'] == 'branch':
                 out.update(cases=copy.deepcopy(node['cases']), otherwise=node['otherwise'])
             row['nodes'].append(out)

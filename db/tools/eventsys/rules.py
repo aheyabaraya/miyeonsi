@@ -97,6 +97,30 @@ def score(option, beat, slot, mbti, state):
     if amount > 0 and not may_gain(beat, slot, state.get('present')):
         amount = pole['neutral_amount']
     current = None if soothed or previous == 'hurt' else previous
+    # F175: the batch review's correction of this option x heroine cell wins over every tag below (an explicit 'none'
+    # lights nothing); emotion_override.annotate puts it on the options every rule caller loads. The score stays.
+    override = (option.get('emotionOverride') or {}).get(slot)
+    if override is not None:
+        tag = None if override == 'none' else override
+    else:
+        tag = _rule_tag(option, beat, slot, mbti, state, trap, amount, soothed)
+    if tag in ('anger', 'flustered'):
+        if tag == 'anger' and beat.get('choiceKind') == 'relationship' and amount < 0:
+            current = 'sulk'
+    elif tag and amount in json.loads(emotions[tag]['allowed_deltas']):
+        # A type-table tag can become invalid after an active emotion shifts the score.
+        current = tag
+    return {'given': amount, 'affection': max(0, min(100, old + amount)),
+            'emotion': current, 'tag': tag, 'trap': trap['trap_id'] if trap else None}
+
+
+def _rule_tag(option, beat, slot, mbti, state, trap, amount, soothed):
+    """The tag the rule gives one option x slot without a review correction: the trap tag, the option tag, jealousy,
+    the type table, the relationship table, moved on soothe, sulk/moved of a relationship choice, disappointment,
+    wariness, in that order."""
+    family, favored, old = option.get('family'), option.get('favors'), state['affection']
+    if favored == '@d':
+        favored = state.get('driftSlot')
     tag = trap['emotion_tag'] if trap else option.get('emotionTag')
     if not tag and favored and favored != slot and old >= jealousy_minimum():
         tag = 'jealousy'
@@ -113,14 +137,7 @@ def score(option, beat, slot, mbti, state):
         tag = 'disappointment'
     if not tag and state.get('firstReaction') and old == 0:
         tag = 'wariness'
-    if tag in ('anger', 'flustered'):
-        if tag == 'anger' and beat.get('choiceKind') == 'relationship' and amount < 0:
-            current = 'sulk'
-    elif tag and amount in json.loads(emotions[tag]['allowed_deltas']):
-        # A type-table tag can become invalid after an active emotion shifts the score.
-        current = tag
-    return {'given': amount, 'affection': max(0, min(100, old + amount)),
-            'emotion': current, 'tag': tag, 'trap': trap['trap_id'] if trap else None}
+    return tag
 
 
 def legacy_amount(option, cast_id):

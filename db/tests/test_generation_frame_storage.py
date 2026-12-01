@@ -104,7 +104,7 @@ class Migration016(unittest.TestCase):
         self.seed.mkdir()
         for p in SEED.glob('*.jsonl'):
             shutil.copy2(p, self.seed / p.name)
-        for table in ('event_card', 'option_card'):
+        for table in ('event_card', 'option_card', 'rule_reaction_speaker'):   # 016's tables, then 017's
             (self.seed / f'{table}.jsonl').unlink()
         (self.seed / 'seed_meta.jsonl').write_text('{"id":1,"seed_format_version":16}\n', encoding='utf-8')
         self.migrations = fx.copy_migrations(root / 'migrations')

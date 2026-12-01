@@ -67,6 +67,8 @@ def build_raw(story, texts):
                 node['classScene'] = True
             if node.get('kind') == 'dialogue':
                 node['text'] = text(node['textKey'])
+                for variant in node.get('variants') or []:
+                    variant['text'] = text(variant['textKey'])
             elif node.get('kind') == 'choice':
                 node['prompt'] = text(node['promptKey'])
                 for option in node['options']:

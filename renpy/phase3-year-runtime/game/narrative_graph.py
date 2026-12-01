@@ -110,7 +110,7 @@ def install(catalog, require, effect_valid):
                 node.update(beat=kept['beat'],scene=kept['scene'],activeCastIDs=list(kept['activeCastIDs']))
             require(node['id'] not in catalog['nodes'], 'Graph node ID collision')
             if kind=='dialogue':
-                require({'id','kind','speaker','textKey','next'} <= set(source) <= {'id','kind','speaker','textKey','next','condition','originalTextKey','reactionOf','emotionTag'}, 'Invalid dialogue node fields')
+                require({'id','kind','speaker','textKey','next'} <= set(source) <= {'id','kind','speaker','textKey','next','condition','originalTextKey','reactionOf','emotionTag','variants'}, 'Invalid dialogue node fields')
                 require(source['speaker']!='@character' or cast_id is not None, 'Neutral graph cannot use character speaker')
                 speaker=catalog['casts'][cast_id]['speakerID'] if source['speaker']=='@character' else source['speaker']
                 require(speaker in raw['speakers'], 'Unknown graph speaker')
@@ -122,6 +122,10 @@ def install(catalog, require, effect_valid):
                     require(isinstance(ref,dict) and set(ref)=={'option','gameCastID'}, 'Invalid reaction reference')
                     node['reactionOf']={'option':choice_id(ref['option']),'gameCastID':cast_id if ref['gameCastID']=='@cast' else ref['gameCastID']}
                 if 'emotionTag' in source: node['emotionTag']=source['emotionTag']
+                if 'variants' in source:
+                    # Keyed lines of a reaction line (F157): text from the template, seed text key kept for tiers.
+                    require(isinstance(source['variants'],list) and all(isinstance(v,dict) and {'key','textKey'} <= set(v) <= {'key','textKey','originalTextKey'} for v in source['variants']), 'Invalid variant lines')
+                    node['variants']=[{'key':v['key'],'text':text(v['textKey']),'textKey':v.get('originalTextKey',v['textKey'])} for v in source['variants']]
                 if 'originalTextKey' in source:
                     require(isinstance(source['originalTextKey'],str) and bool(source['originalTextKey']), 'Invalid original text key')
                     node['textKey']=source['originalTextKey']
@@ -131,10 +135,14 @@ def install(catalog, require, effect_valid):
                 require(isinstance(source['options'],list) and len(source['options'])>=2,'Choice requires alternatives')
                 node.update(prompt=text(source['promptKey']),options=[])
                 for index, option in enumerate(source['options']):
-                    require(isinstance(option,dict) and set(option)=={'id','textKey','next','requires','effects'}, 'Invalid choice option fields')
+                    require(isinstance(option,dict) and {'id','textKey','next','requires','effects'} <= set(option) <= {'id','textKey','next','requires','effects','emotionShift'}, 'Invalid choice option fields')
                     require(isinstance(option['id'],str) and option['id'] and option['id'].replace('_','').replace('-','').isalnum(),'Invalid option ID')
                     oid=choice_id(option['id']); require(oid not in new_choices, 'Duplicate graph choice ID'); new_choices.add(oid)
-                    node['options'].append({'id':oid,'text':text(option['textKey']),'next':target(option['next']), 'requires':condition(option['requires']),'effects':effects(option['effects']),'displayOrder':index})
+                    row={'id':oid,'text':text(option['textKey']),'next':target(option['next']), 'requires':condition(option['requires']),'effects':effects(option['effects']),'displayOrder':index}
+                    if 'emotionShift' in option:   # F149: per heroine, the rule's rows; `when` like any condition
+                        row['emotionShift']={cid:dict(copy.deepcopy(cell),**({'when':condition(cell['when'])} if cell.get('when') is not None else {}))
+                                             for cid,cell in option['emotionShift'].items()}
+                    node['options'].append(row)
                     adjacency[lid].append(option['next'])
                 require(any(o['requires'] is None for o in node['options']), 'Choice requires an unconditional fallback')
             elif kind=='branch':
