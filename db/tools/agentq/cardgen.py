@@ -493,12 +493,14 @@ def option_packet(ec, packet, event_card):
 def emotion_definitions():
     """The seven emotions as the game defines them (docs/design/event-system/data/emotions.csv: Korean name, when the
     game lights it, the score it allows), and `none`: what the option card packet gives so `why` can explain the
-    emotion fact by the game's own criteria (F173)."""
+    emotion fact by the game's own criteria (F173). Only the emotions that are on (emotion.enabled, 2026-12-01: hurt
+    and flutter): a definition of an emotion the rules never light would only invite the model to reach for it."""
     import csv
+    on = _eventsys('rules').enabled_emotions()
     path = pathlib.Path(__file__).resolve().parents[3] / 'docs/design/event-system/data/emotions.csv'
     with path.open(encoding='utf-8-sig') as f:
         rows = [{'id': r['emotion_id'], 'ko': r['ko'], 'litWhen': r['tag_on'], 'allowedScore': r['allowed_score']}
-                for r in csv.DictReader(f)]
+                for r in csv.DictReader(f) if r['emotion_id'] in on]
     return rows + [{'id': contract.NO_EMOTION, 'ko': '없음', 'litWhen': '위 어느 것에도 해당하지 않음', 'allowedScore': None}]
 
 

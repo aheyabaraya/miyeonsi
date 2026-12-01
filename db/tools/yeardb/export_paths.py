@@ -55,7 +55,8 @@ EXPORT_PATHS = {
     'mbti_type': {'code': ('mbtiTypes',), 'sort_order': ORDER},
     'personality_pole': {'pole': PRODUCTION_ONLY, 'axis': PRODUCTION_ONLY, 'opposite_pole': PRODUCTION_ONLY},
     # Rule inputs of the calculator and of seed-scenes (the game reads their results: effects, emotionShift).
-    'emotion': {c: PRODUCTION_ONLY for c in ('emotion_id', 'read_shift', 'lifetime', 'note', 'source', 'allowed_deltas')},
+    'emotion': {c: PRODUCTION_ONLY for c in ('emotion_id', 'read_shift', 'lifetime', 'note', 'source', 'allowed_deltas',
+                                             'enabled')},
     'registry_import': {c: PRODUCTION_ONLY for c in ('registry', 'source_repo_path', 'source_commit', 'file_sha256',
                                                      'registry_version', 'imported_on')},
     'situation_tag': {c: PRODUCTION_ONLY for c in ('situation_tag_id', 'label_ko', 'description_ko', 'sort_order')},
