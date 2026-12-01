@@ -15,9 +15,9 @@ import yeardb  # noqa: E402
 from yeardb import core  # noqa: E402
 
 
-SYNTHETIC_015 = '''import copy
-FROM_VERSION = 15
-TO_VERSION = 16
+SYNTHETIC_NEXT = '''import copy
+FROM_VERSION = {frm}
+TO_VERSION = {to}
 {flag}
 
 def migrate(tables, ctx):
@@ -58,23 +58,26 @@ class MigrationOutputTests(unittest.TestCase):
 
     @contextlib.contextmanager
     def synthetic_step(self, output_change):
-        (self.migrations / '015_synthetic_output.py').write_text(
-            SYNTHETIC_015.format(flag='OUTPUT_CHANGE = True' if output_change else ''),
+        # One synthetic step after the last real migration (fx.FORMAT -> fx.FORMAT + 1).
+        (self.migrations / f'{fx.FORMAT:03d}_synthetic_output.py').write_text(
+            SYNTHETIC_NEXT.format(frm=fx.FORMAT, to=fx.FORMAT + 1,
+                                  flag='OUTPUT_CHANGE = True' if output_change else ''),
             encoding='utf-8',
         )
         schema = self.root / 'schema.sql'
         source = (fx.DB_DIR / 'schema.sql').read_text(encoding='utf-8')
-        self.assertTrue(source.startswith('-- seed_format_version: 15\n'))
-        schema.write_text(source.replace('-- seed_format_version: 15\n',
-                                         '-- seed_format_version: 16\n', 1), encoding='utf-8')
-        with mock.patch.object(core, 'SCHEMA', schema), mock.patch.object(yeardb, 'SEED_FORMAT_CURRENT', 16):
+        self.assertTrue(source.startswith(f'-- seed_format_version: {fx.FORMAT}\n'))
+        schema.write_text(source.replace(f'-- seed_format_version: {fx.FORMAT}\n',
+                                         f'-- seed_format_version: {fx.FORMAT + 1}\n', 1), encoding='utf-8')
+        with mock.patch.object(core, 'SCHEMA', schema), \
+                mock.patch.object(yeardb, 'SEED_FORMAT_CURRENT', fx.FORMAT + 1):
             yield
 
     def test_default_chain_checks_frozen_output(self):
         # The frozen v1 catalog predates format-5 tier flags; this fixture checks year and actors.
         code, stdout, err = self.run_migrate()
         self.assertEqual(code, 0, err)
-        self.assertEqual(stdout, 'MIGRATED 1 -> 15 steps=001,002,003,004,005,006,007,008,009,010,011,012,013,014\n')
+        self.assertEqual(stdout, f'MIGRATED 1 -> {fx.FORMAT} steps={fx.STEPS_CSV}\n')
         self.assertFalse(core.format5_ready(json.loads(fx.YEAR.read_text(encoding='utf-8'))))
         rows = [json.loads(line) for line in (self.migrations / 'report.jsonl').read_text(encoding='utf-8').splitlines()]
         self.assertTrue(rows)
@@ -101,7 +104,7 @@ class MigrationOutputTests(unittest.TestCase):
             code, stdout, err = self.run_migrate()
         self.assertEqual(code, 0, err)
         self.assertTrue(stdout.endswith('OUTPUT_CHANGED run: python3 db/tools/yeardb.py export\n'))
-        self.assertEqual(yeardb.seed_format_version(self.seed), 16)
+        self.assertEqual(yeardb.seed_format_version(self.seed), fx.FORMAT + 1)
         self.assertEqual(self.runtime_hashes(), before_runtime)
         rows = [json.loads(line) for line in (self.migrations / 'report.jsonl').read_text(encoding='utf-8').splitlines()]
         self.assertTrue(all(row['outputChange'] is True and row['check'] == 'output-changed' for row in rows))

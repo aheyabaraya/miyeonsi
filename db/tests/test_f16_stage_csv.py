@@ -90,7 +90,7 @@ class F16StageCsvTests(unittest.TestCase):
         ]
         cat.rows['stage_meaning'] = [{
             'stage': 0, 'face_note': 'Synthetic face', 'dialogue_note': 'Synthetic distance',
-            'source': 'Synthetic source', 'note': 'Synthetic, note',
+            'source': 'Synthetic source', 'note': 'Synthetic, note', 'relation_ko': 'Synthetic relation',
         }]
         cat.rows['expression_stage'] = [{
             'cast_id': fx.CAST, 'min_affection': 0, 'label': None,

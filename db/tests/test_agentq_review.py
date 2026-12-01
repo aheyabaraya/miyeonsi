@@ -3,6 +3,7 @@
 import json, pathlib, sqlite3, sys, tempfile, unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import agentq_fixture as fx  # noqa: E402
+from agentq import store  # noqa: E402
 
 
 def voice_fail_a(variants, profile, ctx):
@@ -422,7 +423,7 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(bak.read_bytes(), original)
         conn = self.h.conn()
         try:
-            self.assertEqual(conn.execute('PRAGMA user_version').fetchone()[0], 3)
+            self.assertEqual(conn.execute('PRAGMA user_version').fetchone()[0], store.SCHEMA_VERSION)
             rows = list(conn.execute(
                 'SELECT candidate_id, review_status, emotion_tag, tag_status, approved_delta, lines_json '
                 'FROM candidate ORDER BY candidate_id'

@@ -229,7 +229,7 @@ def write_png(path, data=PNG_M01):
 def synthetic_rows():
     """Minimal v12 catalog matching CHANGE_MGMT_SPEC §9 fixture plus F16/F23/F20 columns."""
     rows = {t: [] for t in yeardb.CONTENT_TABLES}
-    rows['seed_meta'] = [{'id': 1, 'seed_format_version': 15}]
+    rows['seed_meta'] = [{'id': 1, 'seed_format_version': yeardb.SEED_FORMAT_CURRENT}]
     rows['mbti_type'] = [{'code': 'ENFP', 'sort_order': 0}]
     rows['catalog_meta'] = [{
         'id': 1, 'scope': 'synthetic.change-mgmt', 'schema_version': 4,
@@ -369,7 +369,7 @@ def synthetic_rows():
         'line_id': LINE, 'event_id': EVENT, 'section': 'body', 'option_id': None,
         'reason_variant': None, 'seq': 0, 'speaker_id': SPEAKER,
         'text': '{cast:cast.01|은} 간다.', 'base_tier': None, 'emotion_tag': None, 'stage': None,
-        'text_key': LINE, 'condition_id': None,
+        'text_key': LINE, 'condition_id': None, 'variant_key': '', 'reaction_cast_id': None,   # seed 18
     }]
     rows['ending'] = [{
         'ending_id': 'end.synthetic', 'route_id': None, 'cast_id': None, 'kind': 'early_close',

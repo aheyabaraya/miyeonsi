@@ -191,6 +191,28 @@ def cmd_impact(args):
     return 0
 
 
+def cmd_export_paths(args):
+    """DB-10 (F153): every content column's exported paths and save class; fails on a gap or an unclassified path."""
+    from . import export_paths
+    conn = core.new_db()
+    try:
+        rows = export_paths.check(args.seed_dir, core.CONTENT_TABLES,
+                                  lambda t: [r[1] for r in conn.execute(f'PRAGMA table_info("{t}")')])
+    finally:
+        conn.close()
+    if args.json:
+        for table, column, kind, found in rows:
+            sys.stdout.write(json.dumps({'table': table, 'column': column, 'class': kind, 'paths': found},
+                                        ensure_ascii=False, separators=(',', ':')) + '\n')
+    elif not args.check:
+        for table, column, kind, found in rows:
+            sys.stdout.write(f'{kind}\t{table}.{column}\t{", ".join(found)}\n')
+    counts = {k: sum(1 for r in rows if r[2] == k) for k in ('S', 'T', 'D', 'asset', 'production-only')}
+    sys.stderr.write('OK export paths: %d columns classified (%s)\n' % (
+        len(rows), ', '.join(f'{k} {v}' for k, v in counts.items())))
+    return 0
+
+
 def build_parser():
     ap = argparse.ArgumentParser(
         description='Authoring database tool for 두근두근 새내기.',
@@ -198,7 +220,7 @@ def build_parser():
     )
     ap.add_argument(
         'command',
-        choices=['import', 'build', 'export', 'check', 'impact', 'export-csv', 'sync-registry'],
+        choices=['import', 'build', 'export', 'check', 'impact', 'export-csv', 'sync-registry', 'export-paths'],
     )
     ap.add_argument('id', nargs='?', help='ID for impact')
     ap.add_argument('--year', type=pathlib.Path, default=paths.YEAR)
@@ -234,6 +256,8 @@ def main(argv=None):
             return cmd_export_csv(args) or 0
         if args.command == 'sync-registry':
             return cmd_sync_registry(args) or 0
+        if args.command == 'export-paths':
+            return cmd_export_paths(args) or 0
         return cmd_check(args) or 0
     except CliError as e:
         sys.stderr.write(f'ERROR {e.code}: {e.message}\n')

@@ -75,7 +75,7 @@ class F20QueueTests(unittest.TestCase):
         self.assertEqual(bak.read_bytes(), original)
         conn = self.h.conn()
         try:
-            self.assertEqual(conn.execute('PRAGMA user_version').fetchone()[0], 3)
+            self.assertEqual(conn.execute('PRAGMA user_version').fetchone()[0], store.SCHEMA_VERSION)
             rows = list(conn.execute(
                 'SELECT candidate_id, review_status, lines_json FROM candidate ORDER BY candidate_id',
             ))
@@ -109,7 +109,7 @@ class F20QueueTests(unittest.TestCase):
                 for r in conn.execute('SELECT candidate_id, lines_json FROM candidate')
             }
             self.assertEqual(now, after)
-            self.assertEqual(conn.execute('PRAGMA user_version').fetchone()[0], 3)
+            self.assertEqual(conn.execute('PRAGMA user_version').fetchone()[0], store.SCHEMA_VERSION)
         finally:
             conn.close()
 

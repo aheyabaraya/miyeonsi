@@ -33,24 +33,40 @@ CONTENT_TABLES = [
     'registry_import', 'situation_tag', 'option_intent', 'type_trap',
     'scene', 'speaker', 'world_flag', 'relationship_flag', 'clue',
     'catalog_meta', 'ruleset', 'ruleset_identity_clue', 'ruleset_identity_flag', 'rule_pole_affection',
-    'rule_event_outcome', 'rule_dropout', 'rule_quick_ending',
+    'rule_event_outcome', 'rule_dropout', 'rule_quick_ending', 'rule_reaction_speaker',
     'mbti_affinity', 'initial_profile', 'initial_profile_affection',
     'member', 'member_name', 'cast', 'cast_member_assignment', 'cast_name_override', 'expression_stage',
     'asset', 'asset_revision', 'cast_asset', 'actor_layout', 'retired_id',
     'cast_info_reveal', 'route', 'route_milestone', 'calendar_entry', 'calendar_slot', 'event',
     'template_beat',
     'event_prerequisite', 'event_cast_binding', 'choice', 'choice_option',
-    'beat_option_authored', 'beat_option_memory',
+    'beat_option_authored', 'beat_option_memory', 'emotion_override',
     'condition', 'event_line', 'line_variant', 'event_callback', 'effect',
     'event_open_alt', 'event_presence_rule', 'event_slot_candidate',
     'relationship_checkpoint', 'event_outcome_line', 'event_memory_flag',
     'ladder_template', 'ladder_rung',
     'emotion_line', 'memory_line', 'emotion_shift_line', 'stage_tail_line', 'stage_meaning',
     'boundary', 'boundary_route', 'ending',
-    'content_provenance',
+    'content_provenance', 'event_card', 'option_card',
     'location', 'quest', 'item', 'memory_fragment',
 ]
 STAGES = (0, 20, 40, 60, 80)
+
+
+def variant_registry():
+    """The variant-key registry (db/tools/agentq/variants.py, F157): one list of axes for every reader."""
+    try:
+        from ..agentq import variants      # imported as db.tools.yeardb
+    except ImportError:
+        import agentq.variants as variants  # imported as yeardb with db/tools on sys.path
+    return variants
+
+
+def variant_order(key):
+    """Sort key of a variant key: fewer axes first, then registry order (stable export order)."""
+    axes = variant_registry().parse(key)
+    names = variant_registry().AXIS_NAMES
+    return (len(axes), [names.index(name) for name in axes], [axes[name] for name in axes])
 EMOTION_IDS = ('sulk', 'jealousy', 'hurt', 'disappointment', 'wariness', 'flutter', 'moved')
 PENDING_THREE_VIEW = 'v_check_affection_choice_three'
 
@@ -69,7 +85,8 @@ ORDER = {
                  'independentNarrativeQA'],
     'rules': ['candidateThreshold', 'candidateComparison', 'candidateComparisonsUnderReview', 'approvalStatus',
               'endingPolicy', 'activityBudget', 'affectionDeltas', 'bondDeltas', 'identityRequiredClues',
-              'identityPrerequisiteFlags', 'commonCloseEndingID', 'eventOutcome', 'dropout', 'quickEnding'],
+              'identityPrerequisiteFlags', 'commonCloseEndingID', 'eventOutcome', 'dropout', 'quickEnding',
+              'reactionSpeakers'],
     'event': ['id', 'title', 'type', 'gameCastID', 'effectTargets', 'activeCastIDs', 'repeatPolicy', 'scene',
               'entryNodeID', 'completionNodeID', 'lines', 'after', 'purpose', 'beatContract', 'reads', 'onComplete',
               'availability', 'activityCost', 'returnPoint', 'saveBoundary', 'completionContract', 'status',
@@ -295,7 +312,7 @@ def _pending_three_ids(pending):
 
 
 def check_f16_export(conn, pending=None):
-    """F160–F168. First view in code order, then lexicographic ID, raises CliError."""
+    """F160–F169. First view in code order, then lexicographic ID, raises CliError."""
     pending = pending or {}
     skip_events = _pending_three_ids(pending)
 
@@ -365,6 +382,26 @@ def check_f16_export(conn, pending=None):
     if row:
         raise CliError('F167', f'memory flag is not mem.*: {row[0]}')
 
+    # Variant lines (generation frame PR 6, F157): a valid key, a base reaction line to fold into, and the stage
+    # axis only on a stage beat. More than one stage beat per event is allowed (design 17 row 6).
+    split_beats = {r[0] for r in conn.execute('SELECT beat_id FROM template_beat WHERE stage_split=1')}
+    registry = variant_registry()
+    for line_id, option_id, cast_id, key, beat_id in conn.execute(
+        "SELECT l.line_id, l.option_id, l.reaction_cast_id, l.variant_key, o.beat_id FROM event_line l "
+        "JOIN choice_option o ON o.option_id = l.option_id WHERE l.variant_key <> '' ORDER BY l.line_id",
+    ).fetchall():
+        try:
+            axes = registry.parse(key)
+        except Exception as exc:
+            raise CliError('F169', f'variant line {line_id}: {getattr(exc, "message", exc)}') from None
+        if not conn.execute(
+            "SELECT 1 FROM event_line WHERE option_id=? AND reaction_cast_id=? AND variant_key=''",
+            (option_id, cast_id),
+        ).fetchone():
+            raise CliError('F169', f'variant line {line_id}: no base reaction line for {option_id} {cast_id}')
+        if 'stage' in axes and beat_id not in split_beats:
+            raise CliError('F168', f'stage variant outside a stage beat: {line_id}')
+
     warnings = []
     for beat_id, event_id in conn.execute(
         'SELECT beat_id, event_id FROM template_beat WHERE stage_split=1 ORDER BY beat_id',
@@ -374,26 +411,25 @@ def check_f16_export(conn, pending=None):
             'SELECT option_id FROM choice_option WHERE event_id=? AND beat_id=? ORDER BY option_id',
             (event_id, beat_id),
         ):
-            stages = [
-                r[0] for r in conn.execute(
-                    "SELECT stage FROM event_line WHERE event_id=? AND section='response' AND option_id=?",
-                    (event_id, option_id),
-                )
-            ]
-            if not stages:
-                continue
-            if all(s is None for s in stages):
-                # Stage beat whose stage variants are not written yet (EV30/EV31): the stage-neutral
-                # draft plays for every stage. A content to-do, not a broken split (followups 2026-11-26).
-                undrafted = True
-                continue
-            if any(s is None for s in stages):
-                raise CliError('F168', f'split response missing interior 20-step stage: {beat_id}')
-            present = {s for s in stages if s is not None}
-            lo, hi = min(present), max(present)
-            needed = [s for s in STAGES if lo <= s <= hi]
-            if any(s not in present for s in needed):
-                raise CliError('F168', f'split response missing interior 20-step stage: {beat_id}')
+            per_cast = {}
+            for cast_id, stage in conn.execute(
+                "SELECT reaction_cast_id, stage FROM event_line WHERE event_id=? AND section='response' AND "
+                "option_id=? AND reaction_cast_id IS NOT NULL", (event_id, option_id),
+            ):
+                stages = per_cast.setdefault(cast_id, set())
+                if stage is not None:
+                    stages.add(stage)
+            for cast_id, present in sorted(per_cast.items()):
+                if not present:
+                    # Stage beat whose stage variants are not written yet (EV30/EV31): the base line plays for every
+                    # stage. A content to-do, not a broken split (followups 2026-11-26).
+                    undrafted = True
+                    continue
+                # The base line stands for the lowest stage the cell reaches (design 9.1); the keyed stages above it
+                # must not skip a 20-step stage.
+                lo, hi = min(present), max(present)
+                if any(s not in present for s in STAGES if lo <= s <= hi):
+                    raise CliError('F168', f'split response missing interior 20-step stage: {beat_id} {cast_id}')
         if undrafted:
             warnings.append(('F168', beat_id, f'stage beat {beat_id}: stage variants not drafted (stage-neutral responses)'))
     return warnings
@@ -541,11 +577,16 @@ def check_rules(conn):
         for x in sorted(allowed - found):
             problems.append(f'{view}: {x} is fixed; remove it from {pending_path.name}')
     problems.extend(check_present_roles(conn, pending))
+    # Generation-frame cards (F152): approved event/option cards are production-only, but a broken card must not sit
+    # in the seed. Contract, values, hash binding and feel/ruleDelta direction fail; a stale skeleton only warns.
+    from . import cards as cardsmod
+    card_problems, card_warnings = cardsmod.check_seed_cards(conn)
+    problems.extend(card_problems)
     if problems:
         raise ExportError('Rule check failed:\n  ' + '\n  '.join(problems))
     f16_warnings = check_f16_export(conn, pending)
     from . import rules as rulesmod
-    return f16_warnings + (rulesmod.check_f23_traps(conn) or [])
+    return f16_warnings + (rulesmod.check_f23_traps(conn) or []) + card_warnings
 
 
 def _resolve_field(value, names, table, pk, field):
@@ -621,16 +662,32 @@ def db_to_year(conn):
         effects.setdefault(f['option_id'] or ('event', f['on_complete_event_id']), []).append(o)
 
     lines = {}
-    for l in q('SELECT * FROM event_line ORDER BY seq'):
-        if l['stage'] is not None:
+    keyed = {}       # (option, heroine) -> her keyed lines of that option (generation frame PR 6, F157)
+    reaction = {}    # (option, heroine) -> her base reaction line object
+    for l in q("SELECT * FROM event_line ORDER BY seq, variant_key"):
+        if l['variant_key'] != '':
+            item = {'key': l['variant_key'], 'text': R('event_line', l, 'text')}
+            if l['text_key'] is not None:
+                item['textKey'] = l['text_key']
+            keyed.setdefault((l['option_id'], l['reaction_cast_id']), []).append(item)
             continue
         o = {'id': l['line_id'], 'speaker': l['speaker_id'], 'text': R('event_line', l, 'text')}
         if l['condition_id'] is not None:
             o['condition'] = cond(l['condition_id'])
         if l['text_key'] is not None:
             o['textKey'] = l['text_key']
+        if l['reaction_cast_id'] is not None:
+            # EV35: the heroine's reaction to this option (the runtime picks at most rules.reactionSpeakers).
+            o['reactionOf'] = {'option': l['option_id'], 'gameCastID': l['reaction_cast_id']}
+            reaction[(l['option_id'], l['reaction_cast_id'])] = o
         key = l['option_id'] if l['section'] == 'response' else (l['event_id'], l['beat_id'], l['section'], l['reason_variant'])
         lines.setdefault(key, []).append(o)
+    for slot, items in sorted(keyed.items()):
+        base = reaction.get(slot)
+        if base is None:
+            raise ExportError(f'keyed lines without a base reaction line: option {slot[0]} heroine {slot[1]}')
+        # Folded into the base line (T): its node ID stays, so save cursors do not move (design 9.2).
+        base['variants'] = sorted(items, key=lambda item: variant_order(item['key']))
 
     group = lambda sql, key, val: _group(q(sql), key, val)
     prereq = group('SELECT * FROM event_prerequisite ORDER BY seq', 'event_id', 'required_event_id')
@@ -886,6 +943,12 @@ def db_to_year(conn):
     quick_rule = q('SELECT min_affection FROM rule_quick_ending WHERE id=1')
     if quick_rule and q("SELECT 1 FROM ending WHERE kind='quick' LIMIT 1"):
         rule_obj['quickEnding'] = {'minAffection': quick_rule[0]['min_affection']}
+    # EV35 is exported only when the content has reaction lines, so seeds without them export as before.
+    reaction_rule = q('SELECT max_speakers FROM rule_reaction_speaker WHERE id=1')
+    if q('SELECT 1 FROM event_line WHERE reaction_cast_id IS NOT NULL LIMIT 1'):
+        if not reaction_rule:
+            raise ExportError('Reaction lines require rule_reaction_speaker')
+        rule_obj['reactionSpeakers'] = reaction_rule[0]['max_speakers']
     rule_obj.update(json.loads(rules['extra_json']))
     col = lambda sql, c: [r[c] for r in q(sql)]
     scenes = assetsmod.scene_path_map(conn)

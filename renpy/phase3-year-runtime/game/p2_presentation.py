@@ -168,6 +168,10 @@ def current_text(entry, catalog):
     row_id = (entry or {}).get("id")
     node = (catalog or {}).get("nodes", {}).get(row_id)
     if node is not None and node.get("kind") == "dialogue":
+        key = entry.get("variant")
+        row = next((v for v in node.get("variants") or [] if v.get("key") == key), None) if key else None
+        if row is not None:   # the keyed line the player saw (F157), in her tier then
+            node = dict(node, text=row["text"], **({"textKey": row["textKey"]} if row.get("textKey") else {}))
         return line_text(node, entry.get("tier"), catalog)
     option = (catalog or {}).get("optionsByID", {}).get(row_id)
     if option is not None:

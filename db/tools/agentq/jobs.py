@@ -21,7 +21,7 @@ from .hashing import AgentqError, sha256_bytes, utc_now
 JOB_DDL = """
 CREATE TABLE IF NOT EXISTS approval_job (
   job_id        TEXT PRIMARY KEY,
-  kind          TEXT NOT NULL CHECK (kind IN ('scene_lines','scene_draft','manuscript_promote')),
+  kind          TEXT NOT NULL CHECK (kind IN ('scene_lines','scene_draft','manuscript_promote','card_promote')),
   candidate_ids TEXT NOT NULL CHECK (json_valid(candidate_ids)),
   state         TEXT NOT NULL CHECK (state IN ('started','files_written','done','rolled_back')),
   manifest_path TEXT NOT NULL,
@@ -34,18 +34,25 @@ OPEN_STATES = ('started', 'files_written')
 
 def ensure_table(conn):
     row = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='approval_job'").fetchone()
-    if row is not None and 'manuscript_promote' not in row[0]:
-        # Review gate PR (2026-11-28): widen the kind CHECK (SQLite cannot alter a CHECK; rebuild, rows kept).
-        conn.execute('BEGIN IMMEDIATE')
+    if row is not None and 'card_promote' not in row[0]:
+        # Widen the kind CHECK (review gate PR 2026-11-28: manuscript_promote; generation-frame PR 2 2026-11-30:
+        # card_promote). SQLite cannot alter a CHECK, so the table is rebuilt with every row. The new table is built
+        # under a temporary name and renamed onto the old one: renaming the old table away would make SQLite rewrite
+        # graph_run's REFERENCES approval_job to the temporary name.
+        conn.execute('PRAGMA foreign_keys=OFF')
         try:
-            conn.execute('ALTER TABLE approval_job RENAME TO approval_job_old')
-            conn.execute(JOB_DDL.replace('IF NOT EXISTS ', ''))
-            conn.execute('INSERT INTO approval_job SELECT * FROM approval_job_old')
-            conn.execute('DROP TABLE approval_job_old')
-            conn.commit()
-        except Exception:
-            conn.rollback()
-            raise
+            conn.execute('BEGIN IMMEDIATE')
+            try:
+                conn.execute(JOB_DDL.replace('IF NOT EXISTS approval_job', 'approval_job_new'))
+                conn.execute('INSERT INTO approval_job_new SELECT * FROM approval_job')
+                conn.execute('DROP TABLE approval_job')
+                conn.execute('ALTER TABLE approval_job_new RENAME TO approval_job')
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
+        finally:
+            conn.execute('PRAGMA foreign_keys=ON')
         return
     conn.executescript(JOB_DDL)
 

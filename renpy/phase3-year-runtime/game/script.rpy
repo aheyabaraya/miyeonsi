@@ -65,10 +65,12 @@ init -10 python:
         return visual_presentation.safe_text(text, source, catalog)
 
     def display_line(node, state=None):
-        # F20: the speaking heroine's speech tier picks the wording variant.
+        # F157: a reaction line shows its keyed variant (stage before the choice, score actually given) when one
+        # matches; then F20: the speaking heroine's speech tier picks the wording.
         source = state if state is not None else run_state
+        shown = narrative_core.line_view(source, catalog, node) if source else node
         tier = narrative_core.speech_tier_for(source, catalog, node) if source else None
-        return display_text(visual_presentation.line_text(node, tier, catalog), source)
+        return display_text(visual_presentation.line_text(shown, tier, catalog), source)
 
     renpy.music.register_channel('ambience', mixer='sfx', loop=True)
 

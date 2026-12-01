@@ -15,9 +15,10 @@ ASSET_TABLES = {
 RULE_TABLES = {
     'rule_pole_affection', 'rule_event_outcome', 'rule_dropout', 'rule_quick_ending', 'emotion',
     'mbti_affinity', 'ruleset', 'effect', 'condition',
-    'registry_import', 'situation_tag', 'option_intent', 'type_trap',
+    'registry_import', 'situation_tag', 'option_intent', 'type_trap', 'emotion_override',
 }
-# Runtime-contract fingerprint list is not received; these stay unclassified.
+# Tables whose rows build game structure (IDs, order, flow). Their ID and FK matches are classified by the matched
+# column's DB-10 class (export_paths: EXPORT_PATHS x save_contract.FIELD_CLASSES), like the mixed tables below.
 STRUCTURE_TABLES = {
     'cast', 'route', 'route_milestone', 'calendar_entry', 'calendar_slot',
     'event_prerequisite', 'event_cast_binding', 'boundary', 'boundary_route', 'ending',
@@ -25,10 +26,13 @@ STRUCTURE_TABLES = {
     'event_open_alt', 'event_presence_rule', 'event_slot_candidate',
     'relationship_checkpoint', 'event_outcome_line', 'event_memory_flag',
     'ladder_template', 'ladder_rung', 'emotion_line', 'memory_line',
-    'emotion_shift_line', 'stage_tail_line', 'stage_meaning',
+    'emotion_shift_line', 'stage_tail_line', 'stage_meaning', 'event_card', 'option_card',
 }
 MIXED_TABLES = {'event', 'choice', 'choice_option', 'event_line', 'event_callback', 'speaker'}
-GROUP_ORDER = ('text', 'note', 'asset', 'structure', 'rule', 'unclassified')
+# DB-10 (F153): tables the export never reads. A change to them cannot reach year.json, the format-5 files or a save,
+# so impact names them production-only. Every other column has its class in export_paths (generation-frame PR 6).
+PRODUCTION_ONLY_TABLES = {'event_card', 'option_card', 'stage_meaning'}
+GROUP_ORDER = ('text', 'note', 'asset', 'structure', 'rule', 'production-only', 'unclassified')
 LITERAL_FIELDS = {
     'choice_option': ('response_contract', 'extra_json'),
     'event': ('extra_json',),
@@ -45,7 +49,20 @@ def _category(table):
     return 'unclassified'
 
 
-def _classify(table, via):
+def _column_category(table, columns, seed_dir=None):
+    """Category of the matched columns from their DB-10 class (the strongest: structure > text > note)."""
+    from . import export_paths
+    from .paths import SEED
+    mapped = export_paths.EXPORT_PATHS.get(table, {})
+    columns = [c for c in columns if c in mapped] or list(mapped)
+    kinds = {export_paths.column_class(table, c, seed_dir or SEED) for c in columns}
+    for kind in ('S', 'T', 'D', 'asset', 'production-only'):
+        if kind in kinds:
+            return export_paths.CATEGORY[kind]
+    return 'unclassified'
+
+
+def _classify(table, via, seed_dir=None, pk_cols=()):
     via = str(via)
     if via.startswith('literal:'):
         return 'note'
@@ -54,15 +71,16 @@ def _classify(table, via):
     if via.startswith('asset:'):
         return 'asset'
     if via.startswith('agent:'):
-        return 'unclassified'
-    # Structure-fingerprint list is not received; those rows stay unclassified.
-    if table in STRUCTURE_TABLES:
-        return 'unclassified'
-    # Mixed tables (IDs + display text) matched through an ID/FK column are a
-    # structural reference, not a text change (spec §7 "classify by matched column").
-    if table in MIXED_TABLES and (via == 'self' or via.startswith('fk:')):
-        return 'unclassified'
-    return _category(table)
+        return 'unclassified'   # an agent queue row, not content
+    if table in PRODUCTION_ONLY_TABLES:
+        return 'production-only'
+    # Structure tables, and mixed tables (IDs + display text) matched through an ID/FK column: classify by the
+    # matched column (spec §7), now through its DB-10 class (structure, text or note) instead of unclassified.
+    if table in STRUCTURE_TABLES or (table in MIXED_TABLES and (via == 'self' or via.startswith('fk:'))):
+        columns = list(pk_cols) if via == 'self' else via[3:].split(',') if via.startswith('fk:') else []
+        return _column_category(table, columns, seed_dir)
+    category = _category(table)
+    return _column_category(table, [], seed_dir) if category == 'unclassified' else category
 
 
 def _canonical_pk(pk_cols, row):
@@ -237,7 +255,7 @@ def impact_rows(seed_dir, target, agent_db=None, agent_required=False):
             if not cols:
                 return
             key = _row_key(table, cols, row)
-            cat = category or _classify(table, via)
+            cat = category or _classify(table, via, seed_dir, cols)
             item = (cat, table, _canonical_pk(cols, row), via)
             if (key, via, cat) in visited:
                 return
