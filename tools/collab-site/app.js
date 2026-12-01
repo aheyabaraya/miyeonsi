@@ -1,4 +1,5 @@
 // Display-only scene editor. Validation and game writes remain in the local developer command.
+import {GraphView,KIND_LABEL} from './graph.js';   // node graph view, wired at the end of this file
 // Korean labels for weather and time-of-day codes (display only; the stored value stays the code).
 const KO={clear:'맑음',cloudy:'흐림',windy:'바람',rain:'비',after_rain:'비 갠 뒤',snow:'눈',morning:'아침',noon:'낮',afternoon:'오후',sunset:'해 질 녘',evening:'저녁',night:'밤'};
 const $ = id => document.getElementById(id);
@@ -29,7 +30,7 @@ async function fileGet(id) {
   const value = await new Promise((resolve, reject) => { const tx = db.transaction('files'); const req = tx.objectStore('files').get(id); req.onsuccess = () => resolve(req.result); req.onerror = reject; });
   db.close(); return value;
 }
-function save() { localStorage.setItem(pendingKey, JSON.stringify(pending)); renderPending(); }
+function save() { localStorage.setItem(pendingKey, JSON.stringify(pending)); renderPending(); graphBadges(); }
 function applyVisual(op) {
   const sc=site.chapters.flatMap(c=>c.scenes).find(s=>s.id===op.scene); if(!sc)return;
   if(op.op==='line.insert'||op.op==='line.delete'){
@@ -260,3 +261,40 @@ async function init(){try{site=await(await fetch('data/site.json')).json();if(si
   $('reviewAuthor').value=localStorage.getItem(authorKey)||'';$('reviewSend').onclick=sendReview;
   $('reviewToggle').onclick=()=>{$('review').hidden=!$('review').hidden;};renderReview();window.addEventListener('resize',scale);renderChapters();renderPending();choose(site.chapters[0],site.chapters[0].scenes[0]);
 }catch(e){$('status').textContent=`사이트를 열지 못했습니다: ${e.message}`;}}init();
+
+// Node graph view (Founder 2026-12-01, the v1 graph of ADR-0003 restored): the project at a glance from `nodeMap`
+// (titles and links only). A node under a scene-fill chapter opens that chapter/scene in the editor below; other
+// nodes only say what they are. It starts once init() has drawn the chapter list, so init() itself stays unchanged.
+let graphView=null,graphHits=[],graphHit=-1;
+const graphHiddenKey='miyeonsi.collab.graph.hidden';
+function graphScenes(){return site.chapters.flatMap(c=>c.scenes);}
+function graphBadges(){graphView?.refresh();}
+function graphBadge(id){const n=graphView.nodes.get(id);if(!n?.chapter)return null;const changed=new Set(pending.map(p=>p.sceneId));
+  if(n.kind==='scene'){const sc=graphScenes().find(s=>s.id===id);return sc?{thumb:sc.background?.path||null,extra:`대사 ${sc.rows.length}줄`,changed:changed.has(id)}:null;}
+  if(n.kind==='event'){const ch=site.chapters.find(c=>c.id===id);return ch?{extra:`장면 ${ch.scenes.length}개 · 대사 ${ch.scenes.reduce((a,s)=>a+s.rows.length,0)}줄`,changed:ch.scenes.some(s=>changed.has(s.id))}:null;}
+  return null;}
+function graphPick(id){const n=graphView.nodes.get(id);graphView.select(id);
+  if(!n.chapter){$('gstatus').textContent=`${KIND_LABEL[n.kind]||n.kind} · ${n.title}${n.sub?' · '+n.sub:''} — `+(n.kind==='month'||n.kind==='day'
+    ?'묶음 노드입니다. 그 안의 사건·장면을 누르면 편집기에서 열립니다(두 번 누르면 접기·펼치기).':'장면 원고가 아직 없어 편집기에서 열 수 없습니다.');return;}
+  const ch=site.chapters.find(c=>c.id===n.chapter);if(!ch)return;const sc=ch.scenes.find(s=>s.id===n.scene)||ch.scenes[0];
+  choose(ch,sc);
+  if(n.kind==='choice'||n.kind==='option'){const i=sc.rows.findIndex(r=>r.text===n.title);if(i>=0){selected=i;tab='lines';preview();renderEditor();}}
+  $('gstatus').textContent=`편집기에서 열었습니다: ${ch.title} · ${sc.title}`;
+  document.querySelector('.work').scrollIntoView({behavior:'smooth',block:'start'});}
+function graphSearch(q){q=q.trim().toLowerCase();graphHits=[];graphHit=-1;
+  if(q){const rowsOf=new Map(graphScenes().map(s=>[s.id,s.rows]));
+    for(const n of graphView.nodes.values())if([n.id,n.title,n.sub].some(v=>v&&String(v).toLowerCase().includes(q))||rowsOf.get(n.id)?.some(r=>r.text.toLowerCase().includes(q)))graphHits.push(n.id);}
+  $('gqhits').textContent=graphHits.length?`${graphHit+1}/${graphHits.length}`:q?'0':'';}
+function graphHidden(on){$('graphPane').classList.toggle('closed',on);$('gtoggle').textContent=on?'그래프 보기':'그래프 숨기기';
+  try{localStorage.setItem(graphHiddenKey,on?'1':'');}catch{/* storage blocked */}}
+function startGraph(){if(!site.nodeMap){$('gstatus').textContent='그래프 자료가 없습니다. 사이트 자료를 다시 만들어 주세요.';return;}
+  graphView=new GraphView($('graph'),{onPick:graphPick,badge:graphBadge});graphView.setData(site.nodeMap);requestAnimationFrame(()=>graphView.home());
+  $('gfit').onclick=()=>graphView.fit();$('gzin').onclick=()=>graphView.zoom(1.25);$('gzout').onclick=()=>graphView.zoom(0.8);
+  $('gcollapse').onclick=()=>graphView.setCollapsedKinds('event',true);$('gexpand').onclick=()=>graphView.setCollapsedKinds('event',false);
+  $('gq').oninput=e=>graphSearch(e.target.value);
+  $('gq').onkeydown=e=>{if(e.key==='Escape'){e.target.value='';graphSearch('');return;}if(e.key!=='Enter'||!graphHits.length)return;e.preventDefault();
+    graphHit=(graphHit+(e.shiftKey?-1:1)+graphHits.length)%graphHits.length;const id=graphHits[graphHit];graphView.select(id);graphView.focus(id);
+    $('gqhits').textContent=`${graphHit+1}/${graphHits.length}`;};
+  let hidden=false;try{hidden=localStorage.getItem(graphHiddenKey)==='1';}catch{/* storage blocked */}
+  graphHidden(hidden);$('gtoggle').onclick=()=>graphHidden(!$('graphPane').classList.contains('closed'));}
+new MutationObserver((_,observer)=>{observer.disconnect();startGraph();}).observe($('chapters'),{childList:true});
