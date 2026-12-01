@@ -1,0 +1,53 @@
+/* Node graph view (graph.js). Colours and canvas follow the v1 collab-web graph (commit 2a2957f): a dark grey dot
+   grid like node editors, one colour per node kind. Everything is scoped to .graphpane. */
+.graphpane{
+  --canvas:#1e2228; --grid:#343a44; --node:#2a2f37; --node-line:#3b424d; --node-ink:#e7e3da; --node-muted:#a2a9b6;
+  --k-month:#888780; --k-day:#5f6b7a; --k-event:#7F77DD; --k-scene:#378ADD; --k-choice:#BA7517; --k-option:#D85A30; --k-ending:#D4537E;
+  --e-flow:#1D9E75; --e-next:#888780; --e-opens:#7F77DD; --accent:#ffd166;
+  margin:12px;background:#fff;border:1px solid #dde2ed;border-radius:14px;padding:12px 16px 10px
+}
+.graphpane .gtools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:10px}
+.graphpane .gtools h2{margin:0 8px 0 0}
+.graphpane .gtools .grow{flex:1}
+.graphpane .gtools button{padding:5px 10px;font-size:.88rem}
+.graphpane .gsearch{position:relative}
+.graphpane .gsearch input{width:min(300px,60vw);border:1px solid #bac6d8;border-radius:999px;padding:6px 44px 6px 12px;font:inherit;color:#263044}
+.graphpane .gsearch span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:.78rem;color:#647086;pointer-events:none}
+.graphpane .hint{margin:8px 0 0}
+.graphpane.closed .gv,.graphpane.closed .gtools .gopt{display:none}
+
+.gv{position:relative;height:min(62vh,640px);min-height:320px;overflow:hidden;border-radius:10px;background-color:var(--canvas);
+  background-image:radial-gradient(var(--grid) 1.2px,transparent 1.3px);touch-action:none;user-select:none;cursor:grab}
+.gv.panning{cursor:grabbing}
+.gv svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gv text{font-family:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;dominant-baseline:central}
+.gv .node{cursor:default}
+.gv .node.opens{cursor:pointer}
+.gv .node .body{fill:var(--node);stroke:var(--node-line);stroke-width:1}
+.gv .node .head{opacity:.92}
+.gv .node .t{fill:#fff;font-size:13px;font-weight:600}
+.gv .node .s{fill:var(--node-muted);font-size:11.5px}
+.gv .node .b{fill:var(--node-ink);font-size:11.5px}
+.gv .node .port{stroke:var(--canvas);stroke-width:1.5}
+.gv .node .togg{cursor:pointer}
+.gv .node .tog{fill:#fff;font-size:12px}
+.gv .node .togbg{fill:rgba(0,0,0,.18)}
+.gv .node .chg{fill:#e0a43a}
+.gv .node .chgt{fill:#1d1d1d;font-size:10.5px;font-weight:700}
+.gv .node:hover .body{stroke:#8d97a8}
+.gv .node.sel .body{stroke:#e48aa3;stroke-width:2.5}
+.gv .node.hit .body{stroke:var(--accent);stroke-width:3;animation:gpulse 1.2s ease-in-out 2}
+@keyframes gpulse{50%{stroke-width:7}}
+.gv .edge{fill:none}
+.gv .edge.contains{stroke:#4a525e;stroke-width:1.2}
+.gv .edge.flow{stroke:var(--e-flow);stroke-width:2.2}
+.gv .edge.next{stroke:var(--e-next);stroke-width:1.6;stroke-dasharray:6 5}
+.gv .edge.opens{stroke:var(--e-opens);stroke-width:1.8;stroke-dasharray:2 4}
+.gv .edge.dim{opacity:.18}
+.gv .elabel{fill:var(--node-muted);font-size:11px}
+.gv .mini{position:absolute;left:12px;bottom:12px;width:180px;height:123px;border:1px solid var(--node-line);border-radius:8px;background:rgba(20,23,28,.85);cursor:crosshair}
+.gv .legend{position:absolute;left:12px;top:10px;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--node-muted);pointer-events:none;max-width:70%;background:rgba(20,23,28,.78);padding:3px 10px;border-radius:8px}
+.gv .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.gv .legend b{display:inline-block;width:16px;height:0;border-top:2px solid;margin-right:4px;vertical-align:3px}
+.gv .zoomlbl{position:absolute;right:12px;bottom:12px;font:11.5px ui-monospace,Menlo,monospace;color:var(--node-muted);pointer-events:none}
+@media(max-width:680px){.gv{height:52vh;min-height:280px}.gv .mini{display:none}.gv .legend{max-width:calc(100% - 24px)}}

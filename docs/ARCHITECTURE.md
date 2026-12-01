@@ -1030,6 +1030,10 @@ flowchart LR
 
 v1 공개 번들의 Pyodide, Python 검사기, 말투 자료, GitHub `/api/propose`, `collab-inbox.yml`, Ren'Py 웹 게임 미리보기는 v2에서 사용하지 않는다. 사이트는 정적 HTML 미리보기다. Supabase와 Vercel 실제 운영 연결은 아직 검증하지 않았다. 상세 계약은 [협업 사이트 설계](design/collab-tool/README.md)와 [변경함 위키](wiki/data/collab-change-store.md)다.
 
+### 협업 사이트 노드 그래프 · 2026-12-01
+
+`site_data()`의 내부 `graph`(노드 `data`에 효과·끌림·자리·목적·활동 횟수)는 그대로 비공개다. `site.node_map()`이 표시용 `nodeMap`(노드 `id·kind·title·sub·parent·chapter·scene`, 선 `flow·next·opens`)만 `public_data()`에 더하고, `site_guard`가 허용 키·종류 값을 검사한다. 화면은 `graph.js`(SVG `GraphView`, v1 `14e0605`에서 옮김)·`graph.css`이고 `app.js`는 노드를 누르면 기존 `choose(장, 장면)`를 부른다. 그래프는 상태를 바꾸지 않고(접기·숨기기는 브라우저 저장만) 변경 경로(편집기 → Supabase → `collab pull`)는 바뀌지 않는다. `init()`은 건드리지 않고, 장 목록이 그려진 뒤 그래프를 시작한다.
+
 ## F16 사건 런타임 구조 · 여러 비트 사건 (2026-11-27)
 
 ### 책임
