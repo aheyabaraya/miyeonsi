@@ -483,7 +483,9 @@ def cmd_card(ctx, args):
             conn.close()
             from . import cardgen
             return cardgen.cmd_card_gen(ctx, args.event, args.canned, args.record, args.timeout, args.workers,
-                                        not args.no_review, args.report)
+                                        not args.no_review, args.report,
+                                        [b.strip() for b in args.beats.split(',') if b.strip()] if args.beats else None,
+                                        args.fresh)
         if action == 'add':
             card = json.loads(pathlib.Path(args.file).read_text(encoding='utf-8'))
             event_card = None

@@ -229,6 +229,41 @@ class CardStage(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_beats_and_fresh(self):
+        """card gen --beats: only those option cards, against the approved event card (no new event card draft);
+        --fresh: the same input calls the model again as a new sample and the cached run stays."""
+        code, out, _rep = self.gen([JULY], FakeRoute(self.ctx.runs_dir))
+        conn = store.open_agent_db(self.ctx.agent_db)
+        try:
+            ev = conn.execute("SELECT card_id FROM card_candidate WHERE kind='event_card' AND event_id=?", (JULY,)).fetchone()
+            cards.decide(conn, ev['card_id'], 'approve', 'tester')
+            before = conn.execute('SELECT count(*) FROM card_candidate').fetchone()[0]
+        finally:
+            conn.close()
+        route = FakeRoute(self.ctx.runs_dir)
+        code, out, rep = self.gen([JULY], route, beats=['b4', 'b5'])
+        self.assertEqual(code, 0, out)
+        self.assertEqual(route.calls, ['card.ev.2024-07.summer.options', 'card.ev.2024-07.summer.review'])
+        self.assertEqual(sorted(rep['results'][JULY]['optionStatus']), [f'{JULY}.b4', f'{JULY}.b5'])
+        route = FakeRoute(self.ctx.runs_dir)
+        self.gen([JULY], route, beats=['b4', 'b5'])
+        self.assertEqual(route.calls, [])                                   # the same request again: cached
+        route = FakeRoute(self.ctx.runs_dir)
+        code, out, rep = self.gen([JULY], route, beats=['b4', 'b5'], fresh=True)
+        self.assertEqual((code, route.calls), (0, ['card.ev.2024-07.summer.options', 'card.ev.2024-07.summer.review']))
+        conn = store.open_agent_db(self.ctx.agent_db)
+        try:
+            kinds = [r[0] for r in conn.execute('SELECT kind FROM card_candidate WHERE card_id > ?', (before,))]
+            self.assertNotIn('event_card', kinds)                         # the approved event card is kept
+            samples = sorted(r[0] for r in conn.execute("SELECT sample_index FROM agent_run WHERE prompt_template_id='option_card.v2'"))
+            self.assertIn(1, samples)                                       # the fresh call is a new sample
+            self.assertIn(0, samples)                                       # the cached run stays
+        finally:
+            conn.close()
+        code, out, _rep = self.gen([MOA], FakeRoute(self.ctx.runs_dir), beats=['b1'])   # no approved event card
+        self.assertEqual(code, 1)
+        self.assertIn('K260', out)
+
     def test_reply_checks(self):
         ec = cardgen.event_context(self.ctx, JULY)
         packet = cardgen.event_packet(ec)
