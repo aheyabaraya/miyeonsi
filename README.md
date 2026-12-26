@@ -1,8 +1,8 @@
-# 두근두근 새내기 · 현재 상태 (2026-11-24)
+# 두근두근 새내기
 
-기획서 「두근두근 새내기」를 Ren'Py PC 게임으로 만드는 저장소다. 목표는 Steam 출시이고, 지금은 비공개 개발 후보다.
+기획서 「두근두근 새내기」를 Ren'Py PC 게임으로 만드는 저장소다. 목표는 Steam 출시다.
 
-- **최신 (2026-12-01):** 새 대사 생성 틀(PR #69~#81: 카드 → 히로인 × 사건 대사 → 검토 한 번이 편집·감정 판정까지)과 협업 사이트 노드 그래프(#78)가 `main`에 들어갔다. 7월·모아 대사 103줄이 Founder 승인을 기다린다. 다음 일은 [2026-12-01 핸드오프](docs/handoff/2026-12-01-generation-frame.md).
+- **최신 (2026-12-01):** 새 대사 생성 틀(PR #69~#81: 카드 → 히로인 × 사건 대사 → 검토 한 번이 편집·감정 판정까지)과 협업 사이트 노드 그래프(#78)가 `main`에 들어갔다.
 - **플레이 가능한 것:** 타이틀 → 이름·MBTI 입력 → 새얀 한 명의 연간 본편(14개 날짜, 51개 사건) → 10월 후보 판정 → 엔딩 → 회상. 시작 버튼 이름이 「새얀 1년」이다.
 - **`main`에 있는 것:** PR #10(Q1~Q3 선택 기억), #11(51사건 연속 검사), #12(캠퍼스 VN 화면 개편)가 2026-11-23에 병합됐다(`ddde144`). PR12 화면은 실제 Ren'Py로 띄워 확인한 기록이 아직 없다.
 - **아직 없는 것:** 기획서의 기숙사 방 허브, 히로인 16명, 퀘스트, 인벤토리, 미니게임, 성우 음성.
@@ -10,23 +10,19 @@
 
 처음 읽는 순서는 [AGENTS.md](AGENTS.md) 「읽을 순서」다. 낯선 이름은 [용어집](docs/GLOSSARY.md)을 본다. 이 아래는 단계별 기록이며 위 요약이 최신이다.
 
-## (기록) 2026-10-20 저장소 반영 대상 정정
-
-사용자가 기존 비공개 `aheyabaraya/miyeonsi` 저장소 사용을 확인했다. 새 저장소를 만들지 않고 기존 이력을 보존한 개발 브랜치에 Phase8 / 앱 0.6.1을 반영한다. 아래 새 전용 저장소 또는 loomhq-miyeonsi-game 대상 설명은 과거 준비 기록이며 현재 업로드 대상으로 해석하지 않는다. main 병합·공개 배포·Steam 출시는 이번 작업에 포함하지 않는다.
-
 # Phase8 / 앱0.6.1 읽기·저장 UX 검토
 
 공식 게임의 실제 플레이 관찰을 바탕으로 시작 설정, 도움말, 속도 미리보기, 최근 대화와 자동 저장 접근을 개선했습니다. [관찰과 변경 연결](renpy/phase3-year-runtime/docs/phase8/UX_CHANGE_MAP.md), [실제 참고 플레이 기록](renpy/phase3-year-runtime/docs/phase8/REFERENCE_PLAYLOG.md)을 봅니다. 최신 검증 상태는 evidence/phase8 및 phase8-independent 보고서로 구분합니다. 아래 Phase7/6 기록은 이력입니다.
 
 # Phase7 / 앱 0.6.0 현재 개발 검토
 
-최신 개발 작업은 `renpy/phase3-year-runtime`입니다. [전체51사건 그래프·승인 규칙·저장 정책](renpy/phase3-year-runtime/docs/phase7/ARCHITECTURE.ko.md), [루아3날짜/4사건](renpy/phase3-year-runtime/docs/phase7/LUA_SLICE.md)을 기준으로 봅니다. 기존Phase6가져오기 설명은 아래 역사 기록입니다. 이 작업본 생성은 원격 업로드/공개/Steam 출시를 의미하지 않습니다.
+최신 개발 작업은 `renpy/phase3-year-runtime`입니다. [전체51사건 그래프·승인 규칙·저장 정책](renpy/phase3-year-runtime/docs/phase7/ARCHITECTURE.ko.md), [루아3날짜/4사건](renpy/phase3-year-runtime/docs/phase7/LUA_SLICE.md)을 기준으로 봅니다. 기존Phase6가져오기 설명은 아래 역사 기록입니다.
 
 현재 네이티브 검증 범위와 제한은 [Phase7 QA](renpy/phase3-year-runtime/docs/phase7/NATIVE_QA.md)를 봅니다. 새얀51사건 전체의 그래프 이행과 루아3날짜/4사건을 포함합니다.
 
 # 아래는 Phase6 가져오기 당시의 역사 기록
 
-새얀 한 개 연간 루트와 MBTI/config 기반 서사 모듈을 개발하는 Ren’Py PC 게임 소스입니다. **새 저장소 가져오기 준비본**이며 GitHub 업로드 성공 여부는 실제 원격 커밋으로 확인합니다. 공개 배포·Steam 출시가 아닙니다.
+새얀 한 개 연간 루트와 MBTI/config 기반 서사 모듈을 개발하는 Ren’Py PC 게임 소스입니다.
 
 ## Phase6 당시 구현 · 2026-10-18
 
